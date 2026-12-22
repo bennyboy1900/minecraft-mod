@@ -43,6 +43,7 @@ public class LockoutClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(LockoutClient::reset));
 		ClientTickEvents.START_CLIENT_TICK.register(LockoutClient::startTick);
+		ClientTickEvents.END_CLIENT_TICK.register(StageMusic::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (client.level == null || client.player == null || client.isPaused()) return;
 			ClientMatch.tick();

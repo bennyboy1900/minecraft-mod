@@ -10,6 +10,7 @@
 		"ConsumeItemTriggerMixin",
 		"EnchantmentHelperMixin",
 		"EnchantmentMixin",
+		"EnderDragonFightMixin",
 		"EntityMixin",
 		"FoodDataMixin",
 		"InventoryMixin",

@@ -3,11 +3,16 @@ package dev.lockout.client.hud;
 import dev.lockout.Lockout;
 import dev.lockout.client.CameraRig;
 import dev.lockout.client.ClientMatch;
+import dev.lockout.client.Keys;
+import dev.lockout.client.Style;
 import dev.lockout.client.events.EventsHud;
+import dev.lockout.client.ui.Draw;
 import dev.lockout.core.GameState;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
@@ -24,6 +29,7 @@ public final class Huds {
 			else GameHud.draw(g);
 		}));
 		HudElementRegistry.addLast(Lockout.id("announcements"), guarded(Announcements::draw));
+		HudElementRegistry.addLast(Lockout.id("paused"), guarded(Huds::paused));
 		for (Identifier id : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR,
 				VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL,
 				VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS)) {
@@ -34,6 +40,20 @@ public final class Huds {
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, before -> graphics -> {
 			if (!CameraRig.onStage() || ClientMatch.state == GameState.LOBBY) before.extractRenderState(graphics);
 		});
+	}
+
+	/** After loading a world in the middle of a round everything stands still until the host continues. */
+	private static void paused(GuiGraphicsExtractor g) {
+		if (!ClientMatch.interrupted) return;
+		Draw d = new Draw(g);
+		float x = d.width() / 2F;
+		float y = d.height() / 2F - 52;
+		d.rect(x - 110, y, 220, 34, Style.PANEL);
+		d.rect(x - 110, y, 220, 2, Style.GOLD);
+		d.centered(Component.translatable("lockout.hud.paused"), x, y + 7, 1.2F, Style.GOLD);
+		Component how = ClientMatch.host ? Component.translatable("lockout.hud.paused.host", Keys.HOST_MENU.getTranslatedKeyMessage())
+				: Component.translatable("lockout.hud.paused.wait");
+		d.fittedCentered(how, x, y + 21, 0.85F, 208, Style.WARM);
 	}
 
 	private static HudElement guarded(HudElement element) {

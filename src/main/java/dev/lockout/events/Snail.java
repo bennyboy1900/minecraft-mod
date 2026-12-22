@@ -27,7 +27,7 @@ import java.util.List;
  * cannot be killed, pushed, caged in a boat or lost in a chunk that is not loaded.
  */
 final class Snail {
-	static final double SPEED = 0.06;
+	static final double SPEED = 0.045;
 	private static final double DIG = 0.024;
 	private static final int PORTAL = 120;
 	private static final ResourceKey<net.minecraft.world.damagesource.DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Lockout.id("snail"));
@@ -251,8 +251,8 @@ final class Snail {
 		@Override
 		protected void start() {
 			ServerPlayer p = choose(players());
-			spot = spot(p, 14, 20);
-			if (spot == null) spot = p.blockPosition().relative(p.getDirection(), 16);
+			spot = spot(p, 22, 30);
+			if (spot == null) spot = p.blockPosition().relative(p.getDirection(), 24);
 			mode.release(new Snail(mode, match, p.level(), Vec3.atBottomCenterOf(spot), 60));
 			each(x -> sound(x, SoundEvents.WARDEN_NEARBY_CLOSE, 1, 0.8F));
 			farParticles(p.level(), ParticleTypes.POOF, Vec3.atBottomCenterOf(spot).add(0, 0.4, 0), 30, 0.4, 0.05);

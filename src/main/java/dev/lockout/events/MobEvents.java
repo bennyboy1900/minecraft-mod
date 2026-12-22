@@ -518,7 +518,12 @@ final class MobEvents {
 
 		@Override
 		protected void start() {
-			victim = choose(players().stream().filter(p -> loot(p) >= 0).toList());
+			List<ServerPlayer> rich = players().stream().filter(p -> loot(p) >= 0).toList();
+			if (rich.isEmpty()) {
+				endNow();
+				return;
+			}
+			victim = choose(rich);
 			BlockPos spot = spot(victim, 2, 3);
 			fox = spawn(EntityTypes.FOX, victim.level(), center(spot == null ? victim.blockPosition() : spot), f -> {
 				f.setCustomName(Component.translatable("event.lockout.thief.name"));

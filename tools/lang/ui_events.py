@@ -281,3 +281,6 @@ item.lockout.portal_gun|Portal Gun|Portalkanone
 death.attack.lockout.snail|%1$s was caught by the snail|%1$s wurde von der Schnecke eingeholt
 death.attack.lockout.snail.player|%1$s was caught by the snail|%1$s wurde von der Schnecke eingeholt
 ''')
+L['lockout.hud.paused']=('ROUND PAUSED','RUNDE PAUSIERT')
+L['lockout.hud.paused.host']=('Everybody back? %s continues the round.','Alle wieder da? %s setzt die Runde fort.')
+L['lockout.hud.paused.wait']=('The host continues it as soon as everybody is back.','Der Host setzt sie fort, sobald alle wieder da sind.')

@@ -117,7 +117,7 @@ final class FruitNinjaGame {
 		var player = Minecraft.getInstance().player;
 		int hearts = Math.round(player.getMaxHealth() / 2);
 		for (int i = 0; i < hearts; i++) {
-			float hx = d.width() - 12 - i % 10 * 11, hy = 12 + i / 10 * 11;
+			float hx = d.width() - 12 - i % 10 * 11, hy = 34 + i / 10 * 11;
 			d.centeredShadowed(Component.literal("❤"), hx, hy - 4 + (boom > 0 ? RANDOM.nextFloat() * 3 : 0), 1.2F, 0xFFFF3B4E);
 		}
 		d.centeredShadowed(Component.literal(Integer.toString(score)), d.width() / 2F, 24, 2.6F, Style.GOLD);

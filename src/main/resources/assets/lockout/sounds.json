@@ -160,5 +160,29 @@
 		"sounds": [
 			"lockout:event/end"
 		]
+	},
+	"music.lobby": {
+		"sounds": [
+			{
+				"name": "lockout:music/lobby",
+				"stream": true
+			}
+		]
+	},
+	"music.auction": {
+		"sounds": [
+			{
+				"name": "lockout:music/auction",
+				"stream": true
+			}
+		]
+	},
+	"music.ceremony": {
+		"sounds": [
+			{
+				"name": "lockout:music/ceremony",
+				"stream": true
+			}
+		]
 	}
 }

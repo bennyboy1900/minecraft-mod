@@ -35,6 +35,9 @@ public final class Sounds {
 	public static final SoundEvent EVENT_START = register("event.start");
 	public static final SoundEvent EVENT_SPECIAL = register("event.special");
 	public static final SoundEvent EVENT_END = register("event.end");
+	public static final SoundEvent MUSIC_LOBBY = register("music.lobby");
+	public static final SoundEvent MUSIC_AUCTION = register("music.auction");
+	public static final SoundEvent MUSIC_CEREMONY = register("music.ceremony");
 
 	private Sounds() {
 	}

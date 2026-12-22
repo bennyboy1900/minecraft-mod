@@ -19,7 +19,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -360,7 +359,6 @@ public final class EventsMode extends Mode {
 	public void onKill(ServerPlayer player, LivingEntity victim, DamageSource source) {
 		match.data(player).count("kills", 1);
 		running((r, a) -> r.kill(player, victim));
-		if (victim instanceof EnderDragon) dragonDefeated();
 	}
 
 	@Override

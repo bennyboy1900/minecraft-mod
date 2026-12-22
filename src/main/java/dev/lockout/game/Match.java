@@ -274,6 +274,7 @@ public final class Match {
 			}
 		}
 		round++;
+		dev.lockout.world.DragonFight.renew(server);
 		winner = null;
 		runningTicks = 0;
 		players.values().forEach(PlayerData::resetForMatch);
@@ -462,7 +463,7 @@ public final class Match {
 				setMode(player, GameType.SPECTATOR);
 			} else {
 				mode.apply(player, data);
-				boolean waiting = state == GameState.COUNTDOWN || data.startsAt > runningTicks;
+				boolean waiting = interrupted || state == GameState.COUNTDOWN || data.startsAt > runningTicks;
 				freeze(player, waiting);
 				setMode(player, waiting ? GameType.ADVENTURE : GameType.SURVIVAL);
 			}
@@ -955,8 +956,14 @@ public final class Match {
 	}
 
 	private void rejoinAfterPause(ServerPlayer player) {
-		if (!state.isStaged()) return;
-		toStage(player);
+		if (state.isStaged()) {
+			toStage(player);
+			return;
+		}
+		PlayerData data = data(player);
+		if (data.team == PlayerData.SPECTATOR || state == GameState.COUNTDOWN || data.startsAt > runningTicks) return;
+		freeze(player, false);
+		setMode(player, GameType.SURVIVAL);
 	}
 
 	public boolean interrupted() {

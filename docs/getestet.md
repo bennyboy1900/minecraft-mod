@@ -1,0 +1,38 @@
+# Was getestet ist
+
+Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter Linux, das ein Skript steuert, allein und auf einem eigenen Server mit zwei Spielern. Der Rechner hatte keine Grafikkarte und keinen Tonausgang.
+
+## Im Spiel ausprobiert
+
+**LOCKOUT**
+- Lobby, Einstellungswand, Teams, Start
+- Auktion mit zwei Bietern: bieten, überbieten, Zuschlag, Sonderrunden Mystery und Finale
+- Aufgaben: Gegenstände sammeln, herstellen, Rüstung tragen, Mobs besiegen, Tiere scheren, melken und benennen, Höhe, Tiefe, Entfernung, Nether, Effekte, Level, Schadensarten, Reiten, Schleichen, Stillstehen
+- Punkte, Zeitablauf, Sudden Death, Siegerehrung, Rematch, zurück in die Lobby
+- Welt mitten in der Runde schließen und fortsetzen
+
+**Random Events**
+- Von 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
+- Countdown und laufende Events im HUD, „Tod beendet den Run“, Sieg durch den Drachen, neuer Drache in der nächsten Runde
+
+**Allgemein**
+- Eigener Server mit zwei Spielern
+- Deutsche und englische Anzeige
+
+## Automatische Tests
+
+`./gradlew test` prüft Karte, Auktion, Wertung und Eventauswahl.
+
+## Nicht getestet
+
+- **Essential.** Siehe [multiplayer.md](multiplayer.md).
+- Mehr als zwei Spieler gleichzeitig
+- Windows und macOS, echte Grafikkarten, andere Mods daneben (zum Beispiel Sodium oder Iris)
+- Wie Musik und Sounds klingen: Sie laden ohne Fehler, angehört hat sie noch niemand
+- Ein kompletter Run bis zum Drachen am Stück und die Balance über eine ganze Runde
+- Ein Teil der Events im Nether, im End und tief unter der Erde
+
+## Bekannte Grenzen
+
+- Portale der Portal Gun zeigen einen Wirbel, nicht die andere Seite.
+- Die Zeitumkehr setzt Position, Leben, Hunger und Mobs zurück, aber keine Blöcke und Gegenstände.
