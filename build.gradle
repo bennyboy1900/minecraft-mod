@@ -66,4 +66,5 @@ test {
 // gradlew runClientGameTest -Pconsole=<folder> keeps the game open and runs script files from that folder.
 loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
 	if (project.hasProperty('console')) vmArg "-Dlockout.console=${project.property('console')}"
+	if (project.hasProperty('join')) vmArg "-Dlockout.join=${project.property('join')}"
 }

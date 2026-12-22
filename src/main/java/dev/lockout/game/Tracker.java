@@ -85,7 +85,6 @@ public final class Tracker {
 		int pillarX;
 		int pillarZ;
 		boolean wasSafe = true;
-		int inventoryVersion = -1;
 		final Deque<Vec3> trail = new ArrayDeque<>();
 	}
 
@@ -375,9 +374,7 @@ public final class Tracker {
 		JsonObject trigger = t.task().trigger();
 		int goal = t.task().goal();
 		switch (trigger.get("type").getAsString()) {
-			case "obtain" -> {
-				if (m.inventoryVersion != player.getInventory().getTimesChanged()) set(player, t, holding(player, t));
-			}
+			case "obtain" -> set(player, t, holding(player, t));
 			case "distinct_items" -> {
 				Set<Item> kinds = new HashSet<>();
 				for (int i = 0; i < 36; i++) if (Marks.earned(player.getInventory().getItem(i))) kinds.add(player.getInventory().getItem(i).getItem());
@@ -524,7 +521,6 @@ public final class Tracker {
 
 	private void remember(ServerPlayer player, Motion m) {
 		Vec3 pos = player.position();
-		m.inventoryVersion = player.getInventory().getTimesChanged();
 		if (m.stillAt == null || m.stillAt.distanceTo(pos) > 0.3) {
 			m.stillAt = pos;
 			m.stillTicks = 0;
@@ -540,11 +536,6 @@ public final class Tracker {
 		m.last = pos;
 		m.trail.addLast(pos);
 		while (m.trail.size() > 300 / LOOK) m.trail.removeFirst();
-	}
-
-	/** Whether the open board changed: everything held has to be looked at again. */
-	public void recheck() {
-		motions.values().forEach(m -> m.inventoryVersion = -1);
 	}
 
 	// ------------------------------------------------------------------ persistence

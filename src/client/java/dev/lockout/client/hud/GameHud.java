@@ -130,7 +130,7 @@ public final class GameHud {
 			shown = Math.abs(score - shown) < 0.02F ? score : Mth.lerp(0.12F, shown, score);
 			SHOWN_SCORE.put(team.id(), shown);
 			boolean own = team.id() == ClientMatch.team;
-			Component name = team.name().isEmpty() && team.members().size() == 1 ? Component.literal(team.members().getFirst().name()) : team.displayName();
+			Component name = team.displayName();
 			float w = 92;
 			float x = d.width() - w - 5;
 			d.rect(x, y, w, 13, own ? 0xF02B2E37 : Style.PANEL);

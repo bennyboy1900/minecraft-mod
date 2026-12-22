@@ -64,7 +64,11 @@ final class Console {
 		String rest = String.join(" ", Arrays.copyOfRange(a, 1, a.length));
 		switch (a[0]) {
 			case "wait" -> context.waitTicks(Integer.parseInt(a[1]));
-			case "cmd" -> world.getServer().runCommand(rest);
+			case "cmd" -> {
+				if (world != null) world.getServer().runCommand(rest);
+				else context.runOnClient(client -> client.player.connection.sendCommand(rest));
+			}
+			case "respawn" -> context.runOnClient(client -> client.player.respawn());
 			case "shot" -> context.takeScreenshot(a[1]);
 			case "look" -> input.lookAt(Float.parseFloat(a[1]), Float.parseFloat(a[2]));
 			case "key" -> input.pressKey(key(a[1]));
@@ -88,6 +92,10 @@ final class Console {
 			case "state" -> {
 				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running
 						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps());
+			}
+			case "board" -> {
+				return context.computeOnClient(client -> ClientMatch.board.stream()
+						.map(c -> c.task().id() + ":" + (c.owner() < 0 ? c.progress() + "/" + c.task().goal() : "CLAIMED")).toList().toString());
 			}
 			case "raw" -> {
 				return context.computeOnClient(client -> a.length > 1 ? String.valueOf(ClientMatch.raw.get(a[1])) : ClientMatch.raw.toString());

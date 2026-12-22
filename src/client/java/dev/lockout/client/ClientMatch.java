@@ -34,7 +34,9 @@ public final class ClientMatch {
 			return 0xFF000000 | TeamColors.rgb(id);
 		}
 
+		/** A chosen name, else the player if there is only one, else the colour. */
 		public MutableComponent displayName() {
+			if (name.isEmpty() && members.size() == 1 && state != GameState.LOBBY) return Component.literal(members.getFirst().name());
 			return name.isEmpty() ? Component.translatable("lockout.team." + TeamColors.dye(id)) : Component.literal(name);
 		}
 	}

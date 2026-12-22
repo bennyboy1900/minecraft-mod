@@ -218,9 +218,10 @@ final class MultiplayerEvents {
 			king.addEffect(new MobEffectInstance(MobEffects.GLOWING, length, 0, false, false));
 			king.addEffect(new MobEffectInstance(MobEffects.STRENGTH, length, 1, false, false));
 			king.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, length, 0, false, false));
+			king.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, length, 1, false, false));
 			for (int i = 0; i < 2 + players().size(); i++) {
 				BlockPos spot = spot(king, 12, 18);
-				if (spot != null) spawn(choose(List.of(EntityTypes.HUSK, EntityTypes.VINDICATOR, EntityTypes.SPIDER)), king.level(), center(spot), m -> m.setTarget(king));
+				if (spot != null) spawn(choose(List.of(EntityTypes.HUSK, EntityTypes.ZOMBIE, EntityTypes.SPIDER)), king.level(), center(spot), m -> m.setTarget(king));
 			}
 		}
 
@@ -238,7 +239,7 @@ final class MultiplayerEvents {
 		@Override
 		protected void stop() {
 			if (king == null) return;
-			List.of(MobEffects.GLOWING, MobEffects.STRENGTH, MobEffects.RESISTANCE).forEach(king::removeEffect);
+			List.of(MobEffects.GLOWING, MobEffects.STRENGTH, MobEffects.RESISTANCE, MobEffects.ABSORPTION).forEach(king::removeEffect);
 			if (!lost && time >= length) each(p -> reward(p, p == king ? 3 : 2));
 		}
 	}

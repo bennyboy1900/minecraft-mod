@@ -437,7 +437,6 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 
 	private void boardChanged() {
 		openCache = new HashMap<>();
-		tracker.recheck();
 		match.markDirty();
 	}
 
@@ -1242,6 +1241,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		ObjectiveDef def = Lockout.data().objectives.get(task);
 		if (def == null || index < 0 || index >= board.size()) return false;
 		board.get(index).task = def;
+		board.get(index).owner = NOBODY;
 		boardChanged();
 		return true;
 	}

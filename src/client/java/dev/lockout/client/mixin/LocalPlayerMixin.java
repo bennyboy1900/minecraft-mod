@@ -1,0 +1,21 @@
+package dev.lockout.client.mixin;
+
+import dev.lockout.client.ClientMatch;
+import net.minecraft.client.player.LocalPlayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(LocalPlayer.class)
+abstract class LocalPlayerMixin {
+	/** After a far teleport the ground may still be on its way. Without this the player sinks through it. */
+	@Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+	private void lockout$waitForGround(CallbackInfo ci) {
+		LocalPlayer player = (LocalPlayer) (Object) this;
+		if (ClientMatch.present && !player.level().hasChunkAt(player.blockPosition())) {
+			player.setDeltaMovement(0, 0, 0);
+			ci.cancel();
+		}
+	}
+}
