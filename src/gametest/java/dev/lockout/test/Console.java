@@ -1,0 +1,108 @@
+package dev.lockout.test;
+
+import dev.lockout.client.ClientMatch;
+import dev.lockout.core.GameState;
+import dev.lockout.net.ActionPayload;
+import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+
+/** Drives a running client from script files, which makes it possible to look at the mod without restarting the game. */
+final class Console {
+	private final ClientGameTestContext context;
+	private final TestSingleplayerContext world;
+	private final Path folder;
+
+	Console(ClientGameTestContext context, TestSingleplayerContext world, Path folder) {
+		this.context = context;
+		this.world = world;
+		this.folder = folder;
+	}
+
+	void run() {
+		Path in = folder.resolve("in");
+		Path out = folder.resolve("out");
+		try {
+			Files.writeString(folder.resolve("ready"), "");
+			while (true) {
+				if (!Files.exists(in)) {
+					context.waitTick();
+					continue;
+				}
+				List<String> lines = Files.readAllLines(in);
+				Files.delete(in);
+				StringBuilder log = new StringBuilder();
+				for (String line : lines) {
+					if (line.isBlank() || line.startsWith("#")) continue;
+					if (line.equals("exit")) return;
+					try {
+						String answer = execute(line.strip().split(" "));
+						if (!answer.isEmpty()) log.append(line).append(" => ").append(answer).append('\n');
+					} catch (RuntimeException | AssertionError e) {
+						log.append(line).append(" => ").append(e).append('\n');
+					}
+				}
+				Files.writeString(out.resolveSibling("out.tmp"), log);
+				Files.move(out.resolveSibling("out.tmp"), out);
+			}
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private String execute(String[] a) {
+		TestInput input = context.getInput();
+		String rest = String.join(" ", Arrays.copyOfRange(a, 1, a.length));
+		switch (a[0]) {
+			case "wait" -> context.waitTicks(Integer.parseInt(a[1]));
+			case "cmd" -> world.getServer().runCommand(rest);
+			case "shot" -> context.takeScreenshot(a[1]);
+			case "look" -> input.lookAt(Float.parseFloat(a[1]), Float.parseFloat(a[2]));
+			case "key" -> input.pressKey(key(a[1]));
+			case "hold" -> input.holdKey(key(a[1]));
+			case "release" -> input.releaseKey(key(a[1]));
+			case "code" -> input.pressKey(Integer.parseInt(a[1]));
+			case "scroll" -> input.scroll(Double.parseDouble(a[1]));
+			case "size" -> input.resizeWindow(Integer.parseInt(a[1]), Integer.parseInt(a[2]));
+			case "cursor" -> input.setCursorPos(Double.parseDouble(a[1]), Double.parseDouble(a[2]));
+			case "mouse" -> input.pressMouse(Integer.parseInt(a[1]));
+			case "act" -> context.runOnClient(client -> ClientPlayNetworking.send(new ActionPayload(a[1], a.length > 2 && !a[2].equals("-") ? a[2] : "",
+					a.length > 3 ? Integer.parseInt(a[3]) : 0)));
+			case "set" -> context.runOnClient(client -> {
+				var options = dev.lockout.core.Settings.def(a[1]).options();
+				int steps = Math.floorMod(options.indexOf(a[2]) - options.indexOf(ClientMatch.settings.get(a[1])), options.size());
+				for (int i = 0; i < steps; i++) ClientPlayNetworking.send(new ActionPayload("setting", a[1], 1));
+			});
+			case "until" -> {
+				return "after " + context.waitFor(client -> ClientMatch.state == GameState.valueOf(a[1]), a.length > 2 ? Integer.parseInt(a[2]) : 2000);
+			}
+			case "state" -> {
+				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running
+						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps());
+			}
+			case "raw" -> {
+				return context.computeOnClient(client -> a.length > 1 ? String.valueOf(ClientMatch.raw.get(a[1])) : ClientMatch.raw.toString());
+			}
+			case "lang" -> context.runOnClient(client -> {
+				client.getLanguageManager().setSelected(a[1]);
+				client.reloadResourcePacks();
+			});
+			default -> throw new IllegalArgumentException("Unknown command");
+		}
+		return "";
+	}
+
+	private KeyMapping key(String name) {
+		return context.computeOnClient(client -> Arrays.stream(client.options.keyMappings)
+				.filter(k -> k.getName().equals(name) || k.getName().equals("key." + name)).findFirst().orElseThrow());
+	}
+}

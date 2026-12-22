@@ -1,0 +1,29 @@
+{
+	"required": true,
+	"package": "dev.lockout.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AnvilMenuMixin",
+		"BlockItemMixin",
+		"BlockMixin",
+		"BredAnimalsTriggerMixin",
+		"ConsumeItemTriggerMixin",
+		"EntityMixin",
+		"FoodDataMixin",
+		"InventoryMixin",
+		"ItemStackMixin",
+		"ItemUtilsMixin",
+		"LivingEntityMixin",
+		"PlayerMixin",
+		"ServerPlayerMixin",
+		"SlotMixin",
+		"SummonedEntityTriggerMixin",
+		"TameAnimalTriggerMixin",
+		"ThrownEggMixin",
+		"TntBlockMixin",
+		"UsedTotemTriggerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

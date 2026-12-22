@@ -1,0 +1,129 @@
+package dev.lockout.client;
+
+import dev.lockout.client.hud.Announcements;
+import dev.lockout.client.hud.AuctionHud;
+import dev.lockout.client.hud.GameHud;
+import dev.lockout.client.hud.Huds;
+import dev.lockout.client.render.ArenaRenderer;
+import dev.lockout.client.render.LobbyRenderer;
+import dev.lockout.client.render.WorldEffects;
+import dev.lockout.client.ui.BaseScreen;
+import dev.lockout.client.ui.BoardScreen;
+import dev.lockout.client.ui.HostScreen;
+import dev.lockout.client.ui.LoadoutScreen;
+import dev.lockout.client.ui.Panel;
+import dev.lockout.client.ui.ResultScreen;
+import dev.lockout.core.GameState;
+import dev.lockout.core.RewardDef;
+import dev.lockout.net.SyncPayload;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Util;
+
+import java.util.List;
+
+public class LockoutClient implements ClientModInitializer {
+	private static long lastFrame;
+	private static boolean resultShown;
+
+	@Override
+	public void onInitializeClient() {
+		Keys.init();
+		QuickStart.init();
+		LobbyHud.init();
+		Huds.init();
+		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> receive(payload));
+		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(LockoutClient::reset));
+		ClientTickEvents.START_CLIENT_TICK.register(LockoutClient::startTick);
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (client.level == null || client.player == null || client.isPaused()) return;
+			ClientMatch.tick();
+			CameraRig.tick();
+			WorldEffects.tick();
+			ArenaRenderer.tick();
+			if (ClientMatch.present) Movement.tick(client.player);
+			screens(client);
+		});
+		LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
+			long now = Util.getMillis();
+			float seconds = Math.min(0.1F, (now - lastFrame) / 1000F);
+			lastFrame = now;
+			var camera = context.levelState().cameraRenderState.pos;
+			if (LobbyRenderer.visible()) LobbyRenderer.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
+			if (ArenaRenderer.visible()) ArenaRenderer.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
+			WorldEffects.render(context.poseStack(), context.submitNodeCollector(), camera);
+		});
+	}
+
+	private static void receive(SyncPayload payload) {
+		switch (payload.topic()) {
+			case "match" -> ClientMatch.accept(payload.data());
+			case "effect" -> Effects.accept(payload.data());
+			default -> {
+			}
+		}
+	}
+
+	private static void reset() {
+		ClientMatch.clear();
+		resetVisuals();
+	}
+
+	/** Back to a plain client: nothing of a round may survive an abort or a disconnect. */
+	public static void resetVisuals() {
+		CameraRig.reset();
+		WorldEffects.clear();
+		ArenaRenderer.clear();
+		Announcements.clear();
+		GameHud.clear();
+		resultShown = false;
+		if (Minecraft.getInstance().gui.screen() instanceof BaseScreen screen) screen.onClose();
+	}
+
+	/** Our clicks and keys are taken out of the queue before the game sees them. */
+	private static void startTick(Minecraft client) {
+		if (client.player == null || client.gui.screen() != null || !ClientMatch.present) return;
+		Panel panel = LobbyRenderer.hovered();
+		if (panel != null) {
+			while (client.options.keyUse.consumeClick()) panel.click(1);
+			while (client.options.keyAttack.consumeClick()) panel.click(-1);
+		} else if (ArenaRenderer.visible()) {
+			while (client.options.keyUse.consumeClick()) AuctionHud.click(1, client.options.keyShift.isDown());
+			while (client.options.keyAttack.consumeClick()) AuctionHud.click(-1, false);
+		}
+		while (Keys.HOST_MENU.consumeClick()) client.gui.setScreen(new HostScreen());
+		while (Keys.BOARD.consumeClick()) if (!ClientMatch.board.isEmpty()) client.gui.setScreen(new BoardScreen(null));
+		while (Keys.LOADOUT.consumeClick()) if (!ClientMatch.loadouts.isEmpty()) client.gui.setScreen(new LoadoutScreen());
+		abilities(client);
+	}
+
+	private static void abilities(Minecraft client) {
+		List<RewardDef> active = ClientMatch.team < 0 ? List.of() : ClientMatch.loadout(ClientMatch.team).defs().stream().filter(r -> r.isAbility() && r.active()).toList();
+		while (Keys.ABILITY_1.consumeClick()) if (!active.isEmpty()) ClientMatch.send("ability", active.getFirst().id(), -1);
+		while (Keys.ABILITY_2.consumeClick()) if (active.size() > 1) ClientMatch.send("ability", active.get(1).id(), -1);
+		while (Keys.ABILITY_3.consumeClick()) {
+			List<RewardDef> strategic = BoardScreen.strategic();
+			if (strategic.isEmpty()) continue;
+			if (strategic.size() == 1 && strategic.getFirst().id().equals("insider")) ClientMatch.send("ability", "insider", -1);
+			else client.gui.setScreen(new BoardScreen(strategic.size() == 1 ? strategic.getFirst().id() : null));
+		}
+	}
+
+	/** The statistics open once by themselves, after the winners had their moment. */
+	private static void screens(Minecraft client) {
+		if (ClientMatch.state == GameState.AUCTION_INTRO && ClientMatch.stateTicks == 10 && ClientMatch.host && ClientOptions.get().skipIntro) ClientMatch.send("skip", 0);
+		if (ClientMatch.state != GameState.CEREMONY) {
+			resultShown = false;
+			return;
+		}
+		while (Keys.HOST_MENU.consumeClick() || Keys.BOARD.consumeClick()) client.gui.setScreen(new ResultScreen());
+		if (!resultShown && ClientMatch.stateTicks > 170 && client.gui.screen() == null && ClientMatch.raw.contains("result")) {
+			resultShown = true;
+			client.gui.setScreen(new ResultScreen());
+		}
+	}
+}

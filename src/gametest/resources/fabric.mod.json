@@ -1,0 +1,13 @@
+{
+	"schemaVersion": 1,
+	"id": "lockout-test",
+	"version": "1.0.0",
+	"name": "LOCKOUT tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": ["dev.lockout.test.LockoutClientTest"]
+	},
+	"depends": {
+		"lockout": "*"
+	}
+}

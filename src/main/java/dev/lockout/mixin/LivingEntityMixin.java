@@ -1,0 +1,35 @@
+package dev.lockout.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.lockout.game.Hooks;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+@Mixin(LivingEntity.class)
+abstract class LivingEntityMixin {
+	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
+	private float lockout$damage(float damage, ServerLevel level, DamageSource source) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		float result = damage;
+		if (source.getEntity() instanceof ServerPlayer attacker && attacker != self) {
+			float before = result;
+			result = Hooks.ask(attacker, m -> m.damageDealt(attacker, self, source, before), before);
+		}
+		if (self instanceof ServerPlayer victim) {
+			float before = result;
+			result = Hooks.ask(victim, m -> m.damageTaken(victim, source, before), before);
+		}
+		return result;
+	}
+
+	@ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
+	private double lockout$visibility(double original, ServerLevel level, Entity looker) {
+		return (Object) this instanceof ServerPlayer player ? original * Hooks.ask(player, m -> m.visibility(player, looker), 1.0) : original;
+	}
+}

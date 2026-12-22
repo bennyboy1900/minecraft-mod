@@ -1,0 +1,147 @@
+package dev.lockout.game;
+
+import dev.lockout.core.GameState;
+import dev.lockout.net.ActionPayload;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stat;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+
+/** What makes LOCKOUT and Random Events different. The match owns lobby, teams, spawns, timers and the ceremony. */
+public abstract class Mode {
+	protected final Match match;
+
+	protected Mode(Match match) {
+		this.match = match;
+	}
+
+	/** Called once when the host starts, moves the match into its first state. */
+	public abstract void begin();
+
+	/** The match just changed into this state. */
+	public void enter(GameState state) {
+	}
+
+	public void tick(GameState state) {
+	}
+
+	/** The timer of the state ran out. */
+	public void timeUp(GameState state) {
+	}
+
+	/** Applies everything that belongs on a player of this match: after joining, spawning, respawning or a team change. */
+	public void apply(ServerPlayer player, PlayerData data) {
+	}
+
+	/** Removes everything {@link #apply} did. Must work in every state. */
+	public void remove(ServerPlayer player) {
+	}
+
+	/** @return true when the action belonged to this mode */
+	public boolean onAction(ServerPlayer player, PlayerData data, ActionPayload action) {
+		return false;
+	}
+
+	/** Mode specific part of the snapshot every client gets. */
+	public void write(CompoundTag tag, ServerPlayer viewer, PlayerData data) {
+	}
+
+	public CompoundTag save() {
+		return new CompoundTag();
+	}
+
+	public void load(CompoundTag tag) {
+	}
+
+	public void end() {
+	}
+
+	// ---- things the game reports or asks while the round is running
+
+	public void onStat(ServerPlayer player, Stat<?> stat, int amount) {
+	}
+
+	public void onKill(ServerPlayer player, LivingEntity victim, DamageSource source) {
+	}
+
+	public void onHurt(ServerPlayer player, DamageSource source, float damage) {
+	}
+
+	public void onInteract(ServerPlayer player, Entity entity, ItemStack used, boolean fed) {
+	}
+
+	/** @param type tame, breed or summon */
+	public void onEntity(ServerPlayer player, String type, Entity entity) {
+	}
+
+	public void onEat(ServerPlayer player, ItemStack food) {
+	}
+
+	/** @param type anvil, ignite_tnt, egg_hatch, explode_bed or use_totem */
+	public void onHappening(ServerPlayer player, String type) {
+	}
+
+	public void onBlockBroken(ServerPlayer player, BlockPos pos, BlockState state) {
+	}
+
+	/** @return false to keep the player alive; the mode then has to heal them */
+	public boolean allowDeath(ServerPlayer player, DamageSource source) {
+		return true;
+	}
+
+	public void onDeath(ServerPlayer player, DamageSource source) {
+	}
+
+	/** Damage a player is about to take. */
+	public float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+		return amount;
+	}
+
+	/** Damage a player is about to deal to something. */
+	public float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
+		return amount;
+	}
+
+	public float exhaustion(ServerPlayer player, float amount) {
+		return amount;
+	}
+
+	public float naturalHealing(ServerPlayer player, float amount) {
+		return amount;
+	}
+
+	public int experience(ServerPlayer player, int amount) {
+		return amount;
+	}
+
+	public int durability(ServerPlayer player, ItemStack stack, int amount) {
+		return amount;
+	}
+
+	/** @param drops may be changed or replaced */
+	public List<ItemStack> drops(ServerPlayer player, BlockState state, BlockPos pos, ItemStack tool, List<ItemStack> drops) {
+		return drops;
+	}
+
+	/** How well mobs see the player, 1 is normal. */
+	public double visibility(ServerPlayer player, Entity looker) {
+		return 1;
+	}
+
+	/** @return false when the player may not use this item or block now */
+	public boolean allowUse(ServerPlayer player, ItemStack stack, BlockState block) {
+		return true;
+	}
+
+	/** Air supply, 1 is normal. */
+	public float lungs(ServerPlayer player) {
+		return 1;
+	}
+}

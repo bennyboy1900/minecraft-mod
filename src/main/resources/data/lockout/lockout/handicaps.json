@@ -1,0 +1,669 @@
+{
+	"handicaps": [
+		{
+			"id": "max_health",
+			"icon": "red_dye",
+			"unit": "hearts",
+			"steps": [
+				0.5,
+				1.0,
+				1.5,
+				2.0,
+				2.5,
+				3.0,
+				3.5,
+				4.0,
+				4.5
+			],
+			"cap": 6,
+			"weight": 1.4
+		},
+		{
+			"id": "start_delay",
+			"icon": "clock",
+			"unit": "seconds",
+			"steps": [
+				10,
+				20,
+				30,
+				40,
+				50,
+				60,
+				75,
+				90,
+				120
+			],
+			"cap": 180,
+			"weight": 1.2,
+			"capRound": 0.1
+		},
+		{
+			"id": "movement_speed",
+			"icon": "soul_sand",
+			"unit": "percent",
+			"steps": [
+				2,
+				4,
+				6,
+				8,
+				10,
+				12,
+				14,
+				16,
+				18
+			],
+			"cap": 30,
+			"weight": 1
+		},
+		{
+			"id": "mining_speed",
+			"icon": "wooden_pickaxe",
+			"unit": "percent",
+			"steps": [
+				5,
+				10,
+				15,
+				20,
+				25,
+				30,
+				35,
+				40,
+				45
+			],
+			"cap": 50,
+			"weight": 1
+		},
+		{
+			"id": "inventory_tax",
+			"icon": "barrier",
+			"unit": "slots",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 12,
+			"weight": 1,
+			"conflicts": [
+				"fullinv"
+			]
+		},
+		{
+			"id": "hunger",
+			"icon": "rotten_flesh",
+			"unit": "percent",
+			"steps": [
+				10,
+				20,
+				30,
+				40,
+				50,
+				60,
+				70,
+				80,
+				90
+			],
+			"cap": 120,
+			"weight": 1
+		},
+		{
+			"id": "fragile_tools",
+			"icon": "flint",
+			"unit": "percent",
+			"steps": [
+				10,
+				20,
+				30,
+				40,
+				50,
+				60,
+				70,
+				80,
+				90
+			],
+			"cap": 150,
+			"weight": 1
+		},
+		{
+			"id": "weakness",
+			"icon": "wooden_sword",
+			"unit": "percent",
+			"steps": [
+				5,
+				10,
+				15,
+				20,
+				25,
+				30,
+				35,
+				40,
+				45
+			],
+			"cap": 50,
+			"weight": 1
+		},
+		{
+			"id": "glass_cannon",
+			"icon": "glass",
+			"unit": "percent",
+			"steps": [
+				5,
+				10,
+				15,
+				20,
+				25,
+				30,
+				35,
+				40,
+				45
+			],
+			"cap": 60,
+			"weight": 1
+		},
+		{
+			"id": "heavy_boots",
+			"icon": "iron_boots",
+			"unit": "percent",
+			"steps": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10
+			],
+			"cap": 10,
+			"weight": 1
+		},
+		{
+			"id": "short_breath",
+			"icon": "glass_bottle",
+			"unit": "percent",
+			"steps": [
+				5,
+				10,
+				15,
+				20,
+				25,
+				30,
+				35,
+				40,
+				45
+			],
+			"cap": 45,
+			"weight": 1,
+			"conflicts": [
+				"breath"
+			]
+		},
+		{
+			"id": "slow_swimmer",
+			"icon": "anvil",
+			"unit": "percent",
+			"steps": [
+				5,
+				10,
+				15,
+				20,
+				25,
+				30,
+				35,
+				40,
+				45
+			],
+			"cap": 45,
+			"weight": 1
+		},
+		{
+			"id": "xp_tax",
+			"icon": "experience_bottle",
+			"unit": "percent",
+			"steps": [
+				10,
+				20,
+				30,
+				40,
+				50,
+				60,
+				70,
+				80,
+				90
+			],
+			"cap": 90,
+			"weight": 1,
+			"conflicts": [
+				"xp"
+			]
+		},
+		{
+			"id": "no_sprint",
+			"icon": "leather_boots",
+			"unit": "seconds",
+			"steps": [
+				30,
+				45,
+				60,
+				90,
+				120,
+				150,
+				180,
+				210,
+				240
+			],
+			"cap": 360,
+			"weight": 1,
+			"capRound": 0.25
+		},
+		{
+			"id": "armor_lock",
+			"icon": "iron_chestplate",
+			"unit": "seconds",
+			"steps": [
+				60,
+				90,
+				120,
+				180,
+				240,
+				300,
+				360,
+				420,
+				480
+			],
+			"cap": 720,
+			"weight": 1,
+			"capRound": 0.4
+		},
+		{
+			"id": "crafting_delay",
+			"icon": "crafting_table",
+			"unit": "seconds",
+			"steps": [
+				15,
+				30,
+				45,
+				60,
+				75,
+				90,
+				120,
+				150,
+				180
+			],
+			"cap": 240,
+			"weight": 1,
+			"capRound": 0.15
+		},
+		{
+			"id": "bedrock_pockets",
+			"icon": "bedrock",
+			"unit": "seconds",
+			"steps": [
+				60,
+				90,
+				120,
+				180,
+				240,
+				300,
+				360,
+				480,
+				600
+			],
+			"cap": 900,
+			"weight": 1,
+			"capRound": 0.5
+		},
+		{
+			"id": "fragile_bones",
+			"icon": "bone",
+			"unit": "percent",
+			"steps": [
+				10,
+				20,
+				30,
+				40,
+				50,
+				60,
+				70,
+				80,
+				90
+			],
+			"cap": 100,
+			"weight": 1
+		},
+		{
+			"id": "cold_start",
+			"icon": "blue_ice",
+			"unit": "hearts",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 9,
+			"weight": 1
+		},
+		{
+			"id": "starving_start",
+			"icon": "bowl",
+			"unit": "food",
+			"steps": [
+				2,
+				4,
+				6,
+				8,
+				10,
+				12,
+				14,
+				16,
+				18
+			],
+			"cap": 18,
+			"weight": 1
+		},
+		{
+			"id": "no_shield",
+			"icon": "shield",
+			"unit": "seconds",
+			"steps": [
+				60,
+				90,
+				120,
+				180,
+				240,
+				300,
+				420,
+				540,
+				720
+			],
+			"cap": 900,
+			"weight": 0.6,
+			"capRound": 0.5
+		},
+		{
+			"id": "death_penalty",
+			"icon": "wither_rose",
+			"unit": "seconds",
+			"steps": [
+				5,
+				10,
+				15,
+				20,
+				25,
+				30,
+				40,
+				50,
+				60
+			],
+			"cap": 90,
+			"weight": 1
+		},
+		{
+			"id": "weighted_inventory",
+			"icon": "chest",
+			"unit": "percent",
+			"steps": [
+				2,
+				4,
+				6,
+				8,
+				10,
+				12,
+				14,
+				16,
+				18
+			],
+			"cap": 25,
+			"weight": 1
+		},
+		{
+			"id": "slow_recovery",
+			"icon": "ghast_tear",
+			"unit": "percent",
+			"steps": [
+				10,
+				18,
+				26,
+				34,
+				42,
+				50,
+				58,
+				66,
+				74
+			],
+			"cap": 80,
+			"weight": 1
+		},
+		{
+			"id": "unlucky",
+			"icon": "poisonous_potato",
+			"unit": "percent",
+			"steps": [
+				5,
+				10,
+				15,
+				20,
+				25,
+				30,
+				35,
+				40,
+				45
+			],
+			"cap": 45,
+			"weight": 1
+		},
+		{
+			"id": "slippery_feet",
+			"icon": "packed_ice",
+			"unit": "percent",
+			"steps": [
+				10,
+				20,
+				30,
+				40,
+				50,
+				60,
+				70,
+				80,
+				90
+			],
+			"cap": 90,
+			"weight": 1,
+			"chaos": true
+		},
+		{
+			"id": "bouncy",
+			"icon": "slime_ball",
+			"unit": "level",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 9,
+			"weight": 1,
+			"conflicts": [
+				"still"
+			],
+			"chaos": true
+		},
+		{
+			"id": "hot_feet",
+			"icon": "magma_block",
+			"unit": "level",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 9,
+			"weight": 1,
+			"conflicts": [
+				"still"
+			],
+			"chaos": true
+		},
+		{
+			"id": "chicken_curse",
+			"icon": "egg",
+			"unit": "level",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 9,
+			"weight": 1,
+			"chaos": true
+		},
+		{
+			"id": "heavy_landing",
+			"icon": "heavy_core",
+			"unit": "level",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 9,
+			"weight": 1,
+			"chaos": true
+		},
+		{
+			"id": "restless",
+			"icon": "feather",
+			"unit": "level",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 9,
+			"weight": 1,
+			"conflicts": [
+				"still"
+			],
+			"chaos": true
+		},
+		{
+			"id": "torch_tax",
+			"icon": "torch",
+			"unit": "percent",
+			"steps": [
+				5,
+				10,
+				15,
+				20,
+				25,
+				30,
+				35,
+				40,
+				45
+			],
+			"cap": 45,
+			"weight": 1,
+			"chaos": true
+		},
+		{
+			"id": "darkness_pulse",
+			"icon": "ink_sac",
+			"unit": "level",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 9,
+			"weight": 1,
+			"chaos": true,
+			"visionEffect": true
+		},
+		{
+			"id": "tiny_leaps",
+			"icon": "rabbit_hide",
+			"unit": "level",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 9,
+			"weight": 1,
+			"chaos": true
+		},
+		{
+			"id": "golden_touch",
+			"icon": "gold_block",
+			"unit": "level",
+			"steps": [
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"cap": 9,
+			"weight": 1,
+			"chaos": true
+		}
+	]
+}

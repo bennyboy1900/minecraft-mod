@@ -1,0 +1,41 @@
+package dev.lockout;
+
+import dev.lockout.core.GameData;
+import dev.lockout.game.Match;
+import dev.lockout.net.Net;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class Lockout implements ModInitializer {
+	public static final String MOD_ID = "lockout";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	/** Lobby and auction arena. The dimension only exists in worlds created with the LOCKOUT world type. */
+	public static final ResourceKey<Level> STAGE = ResourceKey.create(Registries.DIMENSION, id("stage"));
+
+	private static GameData data;
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+
+	public static GameData data() {
+		return data;
+	}
+
+	@Override
+	public void onInitialize() {
+		data = GameData.load(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID));
+		Sounds.init();
+		dev.lockout.game.Marks.init();
+		Net.init();
+		Match.init();
+		LOGGER.info("LOCKOUT loaded {} tasks, {} rewards and {} handicaps", data.objectives.size(), data.rewards.size(),
+				data.handicaps.size());
+	}
+}

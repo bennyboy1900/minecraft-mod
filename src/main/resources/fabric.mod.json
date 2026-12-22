@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "lockout",
+	"version": "${version}",
+	"name": "LOCKOUT",
+	"description": "A Minecraft game show: board challenges, auctions and random events, all from one lobby.",
+	"authors": [
+		"bennyboy1900"
+	],
+	"contact": {
+		"sources": "https://github.com/bennyboy1900/minecraft-mod"
+	},
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.lockout.Lockout"
+		],
+		"client": [
+			"dev.lockout.client.LockoutClient"
+		]
+	},
+	"mixins": [
+		"lockout.mixins.json",
+		{
+			"config": "lockout.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"accessWidener": "lockout.classtweaker",
+	"icon": "assets/lockout/icon.png"
+}

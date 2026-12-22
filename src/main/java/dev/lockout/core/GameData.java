@@ -1,0 +1,93 @@
+package dev.lockout.core;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/** All JSON content of the mod. Files in {@code config/lockout/<kind>/} add entries or replace those with the same id. */
+public final class GameData {
+	private static final Gson GSON = new Gson();
+	private static final String ROOT = "/data/lockout/lockout/";
+
+	public final Map<String, ObjectiveDef> objectives = new LinkedHashMap<>();
+	public final Map<String, RewardDef> rewards = new LinkedHashMap<>();
+	public final Map<String, HandicapDef> handicaps = new LinkedHashMap<>();
+	public final JsonObject balancing;
+
+	private GameData(Path overrides) throws IOException {
+		read("objectives", overrides, ObjectiveDef.class).forEach(o -> objectives.put(o.id(), o));
+		read("rewards", overrides, RewardDef.class).forEach(r -> rewards.put(r.id(), r));
+		read("handicaps", overrides, HandicapDef.class).forEach(h -> handicaps.put(h.id(), h));
+		balancing = resource("balancing");
+	}
+
+	/** @param overrides folder with extra JSON files, may be null or missing */
+	public static GameData load(Path overrides) {
+		try {
+			return new GameData(overrides);
+		} catch (IOException e) {
+			throw new IllegalStateException("Could not read the LOCKOUT data files", e);
+		}
+	}
+
+	private static JsonObject resource(String name) throws IOException {
+		try (InputStream in = GameData.class.getResourceAsStream(ROOT + name + ".json")) {
+			if (in == null) throw new IOException("Missing " + ROOT + name + ".json");
+			return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+		}
+	}
+
+	private static <T> List<T> read(String kind, Path overrides, Class<T> type) throws IOException {
+		List<T> list = new ArrayList<>();
+		addAll(resource(kind), kind, type, list);
+		Path folder = overrides == null ? null : overrides.resolve(kind);
+		if (folder != null && Files.isDirectory(folder)) {
+			try (Stream<Path> files = Files.list(folder)) {
+				for (Path file : files.filter(f -> f.toString().endsWith(".json")).sorted().toList()) {
+					try (Reader reader = Files.newBufferedReader(file)) {
+						addAll(JsonParser.parseReader(reader).getAsJsonObject(), kind, type, list);
+					}
+				}
+			}
+		}
+		return list;
+	}
+
+	private static <T> void addAll(JsonObject json, String kind, Class<T> type, List<T> into) {
+		JsonArray array = json.getAsJsonArray(kind);
+		array.forEach(element -> into.add(GSON.fromJson(element, type)));
+	}
+
+	public AuctionPlanner.Balance balance() {
+		JsonObject pools = balancing.getAsJsonObject("pools");
+		Map<String, Double> formats = new HashMap<>();
+		balancing.getAsJsonObject("formats").entrySet().forEach(e -> formats.put(e.getKey(), e.getValue().getAsDouble()));
+		Map<String, List<Double>> rarity = new HashMap<>();
+		balancing.getAsJsonObject("rarity_weights").entrySet().forEach(e -> {
+			List<Double> weights = new ArrayList<>();
+			e.getValue().getAsJsonArray().forEach(w -> weights.add(w.getAsDouble()));
+			rarity.put(e.getKey(), weights);
+		});
+		return new AuctionPlanner.Balance(pools.get("matching").getAsDouble(), pools.get("universal").getAsDouble(),
+				pools.get("wild").getAsDouble(), formats, rarity);
+	}
+
+	public double strength(String group, String option) {
+		return balancing.getAsJsonObject(group).get(option).getAsDouble();
+	}
+}

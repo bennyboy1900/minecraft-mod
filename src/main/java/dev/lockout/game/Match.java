@@ -1,0 +1,954 @@
+package dev.lockout.game;
+
+import dev.lockout.Lockout;
+import dev.lockout.Sounds;
+import dev.lockout.core.GameState;
+import dev.lockout.core.Settings;
+import dev.lockout.events.EventsMode;
+import dev.lockout.net.ActionPayload;
+import dev.lockout.net.Net;
+import dev.lockout.world.Stage;
+import dev.lockout.world.StageBuilder;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/** One per server with a LOCKOUT world. Owns the state machine; everything the players may do is decided here. */
+public final class Match {
+	private static final int COUNTDOWN = 20 * 5;
+	private static final int CEREMONY = 20 * 90;
+	private static Match current;
+
+	public final MinecraftServer server;
+	public final Settings settings = new Settings();
+	private final Team[] teams = new Team[Stage.TEAMS];
+	private final Map<UUID, PlayerData> players = new LinkedHashMap<>();
+	private final Spawns spawns;
+	public final dev.lockout.world.TempBlocks temp;
+	final Set<net.minecraft.core.GlobalPos> markedBlocks = new java.util.HashSet<>();
+	private GameState state = GameState.LOBBY;
+	/** Ticks left in this state, or -1 when it has no time limit. */
+	private int timer = -1;
+	private int stateTicks;
+	private int runningTicks;
+	private Long repeatSeed;
+	private int round;
+	private Mode mode;
+	private List<BlockPos> teamSpawns = List.of();
+	private Integer winner;
+	private boolean dirty = true;
+	/** A match loaded from disk waits for the host instead of running on without players. */
+	private boolean interrupted;
+
+	private Match(MinecraftServer server) {
+		this.server = server;
+		this.spawns = new Spawns(server.overworld());
+		this.temp = new dev.lockout.world.TempBlocks(server);
+		for (int i = 0; i < teams.length; i++) teams[i] = new Team(i);
+	}
+
+	public static void init() {
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			ServerLevel stage = server.getLevel(Lockout.STAGE);
+			if (stage == null) return;
+			current = new Match(server);
+			current.open(stage);
+		});
+		ServerLifecycleEvents.BEFORE_SAVE.register((server, flush, force) -> {
+			if (of(server) != null) of(server).persist();
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			if (current != null && current.server == server) current = null;
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			Match match = of(server);
+			if (match != null) match.tick();
+		});
+		ServerPlayerEvents.JOIN.register(player -> {
+			Match match = of(player.level().getServer());
+			if (match != null) match.onJoin(player);
+		});
+		ServerPlayerEvents.LEAVE.register(player -> {
+			Match match = of(player.level().getServer());
+			if (match != null) match.onLeave(player);
+		});
+		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
+			Match match = of(player.level().getServer());
+			if (match != null) match.onRespawn(player);
+		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			if (of(server) != null) of(server).temp.restoreAll();
+		});
+		Protection.init();
+		Hooks.init();
+		TestCommands.init();
+	}
+
+	/** Null in ordinary worlds, which this mod leaves alone. */
+	public static Match of(MinecraftServer server) {
+		return current != null && current.server == server ? current : null;
+	}
+
+	/** The match a player takes part in, or null in ordinary worlds and on the client. */
+	public static Match of(Entity entity) {
+		return entity.level() instanceof ServerLevel level ? of(level.getServer()) : null;
+	}
+
+	private void open(ServerLevel stage) {
+		CompoundTag saved = store().get();
+		if (saved.getIntOr("stage", 0) != Stage.VERSION) StageBuilder.build(stage);
+		server.getGameRules().set(GameRules.SPAWN_WANDERING_TRADERS, true, server);
+		load(saved);
+	}
+
+	// ------------------------------------------------------------------ state machine
+
+	public GameState state() {
+		return state;
+	}
+
+	public int timer() {
+		return timer;
+	}
+
+	public int stateTicks() {
+		return stateTicks;
+	}
+
+	/** Match time in ticks since "LOCKOUT!". */
+	public int runningTicks() {
+		return runningTicks;
+	}
+
+	public Mode mode() {
+		return mode;
+	}
+
+	public int round() {
+		return round;
+	}
+
+	public Integer winner() {
+		return winner;
+	}
+
+	public void go(GameState next, int ticks) {
+		if (!state.canMoveTo(next)) throw new IllegalStateException(state + " cannot move to " + next);
+		Lockout.LOGGER.debug("{} -> {}", state, next);
+		state = next;
+		timer = ticks;
+		stateTicks = 0;
+		dirty = true;
+		switch (next) {
+			case WORLD_PREPARATION -> effect("fade_out", new CompoundTag());
+			case COUNTDOWN -> placeEveryone();
+			case RUNNING -> release();
+			case FINISHED -> online().forEach(p -> freeze(p, true));
+			case CEREMONY -> ceremony();
+			case AUCTION_INTRO, BOARD_PREVIEW -> {
+				// The first staged state after the lobby brings everyone into the arena.
+				online().stream().filter(p -> p.level() != stage() || p.getZ() < 200).forEach(this::toStage);
+			}
+			case RESET -> {
+				reset();
+				return;
+			}
+			default -> {
+			}
+		}
+		if (mode != null) mode.enter(next);
+	}
+
+	/** Only for restoring a saved round: goes back to an earlier state without running its transition. */
+	void rewind(GameState earlier, int ticks) {
+		state = earlier;
+		timer = ticks;
+		stateTicks = 0;
+	}
+
+	/** Mirrors a clock the mode runs itself. The clients count along, so this needs no snapshot. */
+	void mirrorTimer(int ticks) {
+		timer = ticks;
+	}
+
+	/** Changes the remaining time of the current state, for example when a late bid extends the auction. */
+	public void setTimer(int ticks) {
+		timer = ticks;
+		dirty = true;
+	}
+
+	private void tick() {
+		stateTicks++;
+		temp.tick();
+		if (interrupted) {
+			if (stateTicks % 20 == 0) sync();
+			return;
+		}
+		online().forEach(this::tickPlayer);
+		if (timer > 0) timer--;
+		if (state == GameState.RUNNING || state == GameState.SUDDEN_DEATH) runningTicks++;
+		if (mode != null) mode.tick(state);
+		if (timer == 0) timeUp();
+		if (state == GameState.WORLD_PREPARATION && stateTicks > 30 && spawns.ready()) {
+			teamSpawns = spawns.positions(teams.length);
+			go(GameState.COUNTDOWN, COUNTDOWN);
+		}
+		if (dirty || stateTicks % 100 == 0) sync();
+	}
+
+	private void timeUp() {
+		timer = -1;
+		switch (state) {
+			case COUNTDOWN -> go(GameState.RUNNING, mode instanceof LockoutMode ? roundTicks() : -1);
+			case FINISHED -> go(GameState.CEREMONY, CEREMONY);
+			case CEREMONY -> go(GameState.RESET, -1);
+			default -> mode.timeUp(state);
+		}
+	}
+
+	public int roundTicks() {
+		return settings.getInt("time_limit") * 60 * 20;
+	}
+
+	private void tickPlayer(ServerPlayer player) {
+		PlayerData data = data(player);
+		if (state.isStaged()) {
+			player.getFoodData().setFoodLevel(20);
+			if (player.getHealth() < player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+			if (stateTicks % 20 == 0 && player.level().dimension() == Lockout.STAGE && player.getY() < Stage.LOBBY.getY() - 4) {
+				toStage(player);
+			}
+			player.setRemainingFireTicks(0);
+		}
+		if (state == GameState.RUNNING && data.startsAt == runningTicks && runningTicks > 0) {
+			freeze(player, false);
+			setMode(player, GameType.SURVIVAL);
+			effect(player, "go", new CompoundTag());
+			dirty = true;
+		}
+	}
+
+	// ------------------------------------------------------------------ start and end of a round
+
+	private void start(ServerPlayer host) {
+		if (state != GameState.LOBBY) return;
+		if (activeTeams().isEmpty()) {
+			deny(host, "lockout.error.no_players");
+			return;
+		}
+		if (!settings.get("mode").equals("events")) {
+			for (int i = 0, bots = settings.getInt("test_bots"); i < teams.length && bots > 0; i++) {
+				if (teams[i].active()) continue;
+				teams[i].bot = true;
+				bots--;
+			}
+		}
+		round++;
+		winner = null;
+		runningTicks = 0;
+		players.values().forEach(PlayerData::resetForMatch);
+		mode = settings.get("mode").equals("events") ? new EventsMode(this) : new LockoutMode(this);
+		try {
+			mode.begin();
+		} catch (IllegalStateException tooFewTasks) {
+			Lockout.LOGGER.warn("Could not start: {}", tooFewTasks.getMessage());
+			mode = null;
+			clearBots();
+			round--;
+			deny(host, "lockout.error.too_few_tasks");
+		}
+	}
+
+	/** Seed for board and lots. A custom seed always gives the same ones, a rematch repeats the last. */
+	public long roundSeed() {
+		if (repeatSeed != null) return repeatSeed;
+		return settings.get("seed").equals("custom") ? settings.customSeed() * 31 + 1 : regionSeed();
+	}
+
+	/** Differs for every round in a world, so that nobody starts where the last round was played. */
+	private long regionSeed() {
+		long base = settings.get("seed").equals("custom") ? settings.customSeed() : server.overworld().getSeed() ^ store().get().getLongOr("salt", 0);
+		return base * 31 + round;
+	}
+
+	/** Starts loading the survival area in the background. Called as early as possible. */
+	public void prepareWorld() {
+		boolean lockout = mode instanceof LockoutMode;
+		// The event mode is about beating the game, so it stays near the strongholds around the world centre.
+		int min = lockout ? 2500 + round * 1500 : 400 + round * 350;
+		spawns.choose(regionSeed(), Math.max(1, (int) activeTeams().stream().filter(t -> !t.bot).count()),
+				lockout ? settings.get("spawn_type") : "same", min, min + (lockout ? 1500 : 350));
+	}
+
+	private void placeEveryone() {
+		ServerLevel world = server.overworld();
+		world.clockManager().setTotalTicks(clock(), switch (settings.get("start_time")) {
+			case "noon" -> 6000;
+			case "night" -> 13000;
+			default -> 1000;
+		});
+		boolean rain = settings.get("weather").equals("rain");
+		server.setWeatherParameters(rain ? 0 : 12000, rain ? 12000 : 0, rain, false);
+		GameRules rules = server.getGameRules();
+		rules.set(GameRules.ADVANCE_WEATHER, settings.get("weather").equals("natural"), server);
+		rules.set(GameRules.KEEP_INVENTORY, settings.on("keep_inventory"), server);
+		rules.set(GameRules.PVP, settings.on("pvp"), server);
+		rules.set(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, settings.on("nether"), server);
+		rules.set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
+		rules.set(GameRules.LOCATOR_BAR, mode instanceof EventsMode, server);
+		if (!settings.get("world_border").equals("off")) {
+			world.getWorldBorder().setCenter(spawns.center().getX(), spawns.center().getZ());
+			world.getWorldBorder().setSize(settings.getInt("world_border"));
+		}
+		online().forEach(this::place);
+		spawns.release();
+	}
+
+	private Holder<net.minecraft.world.clock.WorldClock> clock() {
+		return server.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(WorldClocks.OVERWORLD);
+	}
+
+	/** Puts a player at their survival start, no matter whether the round begins now or they were gone for a moment. */
+	private void place(ServerPlayer player) {
+		PlayerData data = data(player);
+		player.stopRiding();
+		clean(player);
+		BlockPos at = teamSpawns.get(teamSpawnIndex(data));
+		int offset = Math.floorMod(player.getId(), 4);
+		Vec3 pos = Vec3.atBottomCenterOf(at).add((offset % 2) * 0.6 - 0.3, 0, (offset / 2) * 0.6 - 0.3);
+		player.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(Level.OVERWORLD, at, 0, 0), true), false);
+		player.teleportTo(server.overworld(), pos.x, pos.y, pos.z, Set.of(), data.team * 45F, 0, true);
+		data.placed = true;
+		if (data.team == PlayerData.SPECTATOR) {
+			setMode(player, GameType.SPECTATOR);
+			return;
+		}
+		mode.apply(player, data);
+		boolean waiting = state == GameState.COUNTDOWN || data.startsAt > runningTicks;
+		setMode(player, waiting ? GameType.ADVENTURE : GameType.SURVIVAL);
+		freeze(player, waiting);
+	}
+
+	public BlockPos spawnOf(ServerPlayer player) {
+		return teamSpawns.isEmpty() ? BlockPos.ZERO : teamSpawns.get(teamSpawnIndex(data(player)));
+	}
+
+	private int teamSpawnIndex(PlayerData data) {
+		int index = 0;
+		for (Team team : teams) {
+			if (team.id == data.team) return index;
+			if (team.active() && !team.bot) index++;
+		}
+		return 0;
+	}
+
+	private void release() {
+		for (ServerPlayer player : online()) {
+			PlayerData data = data(player);
+			if (data.team == PlayerData.SPECTATOR || data.startsAt > 0) continue;
+			setMode(player, GameType.SURVIVAL);
+			freeze(player, false);
+		}
+		sound(Sounds.GO, 1, 1);
+		effect("go", new CompoundTag());
+	}
+
+	/** Ends the round. Further progress is ignored from this moment on. */
+	public void finish(Integer winningTeam) {
+		if (!state.isPlaying()) return;
+		winner = winningTeam;
+		go(GameState.FINISHED, 20 * 6);
+		sound(Sounds.VICTORY, 1, 1);
+	}
+
+	private void ceremony() {
+		temp.restoreAll();
+		server.overworld().getWorldBorder().setSize(net.minecraft.world.level.border.WorldBorder.MAX_SIZE);
+		for (ServerPlayer player : online()) {
+			mode.remove(player);
+			clean(player);
+			freeze(player, false);
+			setMode(player, GameType.ADVENTURE);
+			toStage(player);
+		}
+	}
+
+	private void reset() {
+		temp.restoreAll();
+		markedBlocks.clear();
+		for (ServerPlayer player : online()) {
+			if (mode != null) mode.remove(player);
+			clean(player);
+			freeze(player, false);
+			setMode(player, GameType.ADVENTURE);
+		}
+		if (mode != null) mode.end();
+		mode = null;
+		repeatSeed = null;
+		spawns.release();
+		server.overworld().getWorldBorder().setSize(net.minecraft.world.level.border.WorldBorder.MAX_SIZE);
+		clearBots();
+		runningTicks = 0;
+		winner = null;
+		interrupted = false;
+		players.values().removeIf(d -> !d.online);
+		for (Team team : teams) team.members.removeIf(id -> !players.containsKey(id));
+		players.values().forEach(d -> {
+			d.ready = false;
+			d.placed = false;
+		});
+		state = GameState.RESET;
+		state = GameState.LOBBY;
+		timer = -1;
+		stateTicks = 0;
+		online().forEach(this::toStage);
+		effect("reset", new CompoundTag());
+		dirty = true;
+	}
+
+	private void clearBots() {
+		for (Team team : teams) team.bot = false;
+	}
+
+	// ------------------------------------------------------------------ players
+
+	private void onJoin(ServerPlayer player) {
+		boolean known = players.containsKey(player.getUUID());
+		PlayerData data = players.computeIfAbsent(player.getUUID(), PlayerData::new);
+		data.name = player.getGameProfile().name();
+		data.online = true;
+		data.offlineTicks = 0;
+		dirty = true;
+		if (state == GameState.LOBBY) {
+			if (!known || data.team == PlayerData.SPECTATOR) autoAssign(data);
+			clean(player);
+			setMode(player, GameType.ADVENTURE);
+			freeze(player, false);
+			toStage(player);
+		} else if (state == GameState.COUNTDOWN || state.isPlaying()) {
+			if (!data.placed) {
+				place(player);
+			} else if (data.team == PlayerData.SPECTATOR) {
+				setMode(player, GameType.SPECTATOR);
+			} else {
+				mode.apply(player, data);
+				boolean waiting = state == GameState.COUNTDOWN || data.startsAt > runningTicks;
+				freeze(player, waiting);
+				setMode(player, waiting ? GameType.ADVENTURE : GameType.SURVIVAL);
+			}
+		} else {
+			clean(player);
+			setMode(player, GameType.ADVENTURE);
+			toStage(player);
+		}
+	}
+
+	private void onLeave(ServerPlayer player) {
+		PlayerData data = players.get(player.getUUID());
+		if (data == null) return;
+		data.online = false;
+		data.ready = false;
+		dirty = true;
+		if (state == GameState.LOBBY) {
+			leaveTeam(data);
+			players.remove(player.getUUID());
+		}
+	}
+
+	private void onRespawn(ServerPlayer player) {
+		PlayerData data = data(player);
+		if (mode != null && data.team != PlayerData.SPECTATOR && state.isPlaying()) mode.apply(player, data);
+		if (state.isStaged()) toStage(player);
+	}
+
+	private void autoAssign(PlayerData data) {
+		String size = settings.get("team_size");
+		int limit = size.equals("free") ? 1 : Integer.parseInt(size);
+		for (Team team : teams) {
+			if (team.members.size() < limit && !team.members.isEmpty()) {
+				joinTeam(data, team.id);
+				return;
+			}
+		}
+		for (Team team : teams) {
+			if (!team.active()) {
+				joinTeam(data, team.id);
+				return;
+			}
+		}
+	}
+
+	private void joinTeam(PlayerData data, int team) {
+		leaveTeam(data);
+		data.team = team;
+		teams[team].members.add(data.id);
+		if (teams[team].captain == null) teams[team].captain = data.id;
+	}
+
+	private void leaveTeam(PlayerData data) {
+		if (data.team == PlayerData.SPECTATOR) return;
+		Team team = teams[data.team];
+		team.members.remove(data.id);
+		if (data.id.equals(team.captain)) team.captain = team.members.stream().findFirst().orElse(null);
+		if (team.members.isEmpty()) team.name = "";
+		data.team = PlayerData.SPECTATOR;
+	}
+
+	private void shuffle() {
+		List<PlayerData> all = new ArrayList<>(players.values().stream().filter(d -> d.team != PlayerData.SPECTATOR).toList());
+		Collections.shuffle(all);
+		all.forEach(this::leaveTeam);
+		String option = settings.get("team_size");
+		int size = option.equals("free") ? 2 : Integer.parseInt(option);
+		for (int i = 0; i < all.size(); i++) joinTeam(all.get(i), Math.min(i / size, teams.length - 1));
+	}
+
+	public PlayerData data(ServerPlayer player) {
+		return players.computeIfAbsent(player.getUUID(), PlayerData::new);
+	}
+
+	public PlayerData data(UUID id) {
+		return players.get(id);
+	}
+
+	public Collection<PlayerData> players() {
+		return players.values();
+	}
+
+	public List<ServerPlayer> online() {
+		return server.getPlayerList().getPlayers();
+	}
+
+	/** Online players that take part, without spectators. */
+	public List<ServerPlayer> participants() {
+		return online().stream().filter(p -> data(p).team != PlayerData.SPECTATOR).toList();
+	}
+
+	/** Participants whose own start has come. Only they can make progress. */
+	public List<ServerPlayer> playing() {
+		return participants().stream().filter(p -> state.isPlaying() && data(p).startsAt <= runningTicks && p.isAlive()).toList();
+	}
+
+	public boolean isPlaying(ServerPlayer player) {
+		PlayerData data = players.get(player.getUUID());
+		return state.isPlaying() && !interrupted && data != null && data.team != PlayerData.SPECTATOR && data.startsAt <= runningTicks;
+	}
+
+	public Team team(int id) {
+		return teams[id];
+	}
+
+	public List<Team> activeTeams() {
+		return java.util.Arrays.stream(teams).filter(Team::active).toList();
+	}
+
+	public List<ServerPlayer> members(int team) {
+		return online().stream().filter(p -> data(p).team == team).toList();
+	}
+
+	public ServerLevel stage() {
+		return server.getLevel(Lockout.STAGE);
+	}
+
+	/** The captain, or the first connected member while the captain is gone. */
+	public boolean isCaptain(ServerPlayer player) {
+		int id = data(player).team;
+		if (id == PlayerData.SPECTATOR) return false;
+		Team team = teams[id];
+		PlayerData captain = team.captain == null ? null : players.get(team.captain);
+		if (captain != null && captain.online) return captain.id.equals(player.getUUID());
+		List<ServerPlayer> members = members(id);
+		return !members.isEmpty() && members.getFirst() == player;
+	}
+
+	public boolean isHost(ServerPlayer player) {
+		if (server.isSingleplayerOwner(player.nameAndId())) return true;
+		if (!server.isDedicatedServer()) return false;
+		if (server.getPlayerList().isOp(player.nameAndId())) return true;
+		// A server without an operator online would otherwise be stuck in the lobby.
+		return online().stream().noneMatch(p -> server.getPlayerList().isOp(p.nameAndId())) && online().getFirst() == player;
+	}
+
+	private void setMode(ServerPlayer player, GameType type) {
+		if (player.gameMode() != type) player.setGameMode(type);
+	}
+
+	/** Lobby position, or the player's place in the arena while the show is running. */
+	public void toStage(ServerPlayer player) {
+		PlayerData data = data(player);
+		player.stopRiding();
+		if (state == GameState.LOBBY || state == GameState.RESET || mode == null) {
+			double side = Math.floorMod(player.getId(), 5) - 2;
+			teleport(player, stage(), Stage.LOBBY_SPAWN.add(side, 0, 0), 180, 0);
+			return;
+		}
+		List<Team> active = activeTeams();
+		int index = data.team == PlayerData.SPECTATOR ? -1 : active.indexOf(teams[data.team]);
+		if (index < 0) {
+			teleport(player, stage(), Stage.ARENA_CENTER.add(Math.floorMod(player.getId(), 9) - 4, 3, 23), 180, 10);
+			return;
+		}
+		int place = new ArrayList<>(teams[data.team].members).indexOf(player.getUUID());
+		if (state == GameState.CEREMONY && winner != null && winner == data.team) {
+			double angle = Math.PI * 2 * place / teams[data.team].members.size();
+			teleport(player, stage(), Stage.ARENA_CENTER.add(Math.sin(angle) * 1.5, 1.1, -Math.cos(angle) * 1.5), 180, 0);
+			return;
+		}
+		double angle = Stage.deskAngle(index, active.size());
+		double along = (place - (teams[data.team].members.size() - 1) / 2.0) * 0.9;
+		Vec3 out = new Vec3(Math.sin(angle), 0, Math.cos(angle));
+		Vec3 side = new Vec3(Math.cos(angle), 0, -Math.sin(angle));
+		Vec3 pos = Stage.desk(index, active.size()).add(out.scale(1.4)).add(side.scale(along));
+		teleport(player, stage(), pos, (float) Math.toDegrees(Math.atan2(out.x, -out.z)), 0);
+	}
+
+	private void teleport(ServerPlayer player, ServerLevel level, Vec3 pos, float yaw, float pitch) {
+		player.teleportTo(level, pos.x, pos.y, pos.z, Set.of(), yaw, pitch, true);
+		player.setDeltaMovement(Vec3.ZERO);
+		player.fallDistance = 0;
+	}
+
+	/** A fresh player: no items, effects, experience or advancements from an earlier phase. */
+	private void clean(ServerPlayer player) {
+		player.closeContainer();
+		player.getInventory().clearContent();
+		player.getEnderChestInventory().clearContent();
+		player.inventoryMenu.getCraftSlots().clearContent();
+		player.containerMenu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
+		player.removeAllEffects();
+		player.clearPostEffects();
+		player.setExperienceLevels(0);
+		player.setExperiencePoints(0);
+		player.getFoodData().setFoodLevel(20);
+		player.getFoodData().setSaturation(5);
+		player.setHealth(player.getMaxHealth());
+		player.setRemainingFireTicks(0);
+		player.setTicksFrozen(0);
+		player.setAirSupply(player.getMaxAirSupply());
+		player.fallDistance = 0;
+		for (var advancement : server.getAdvancements().getAllAdvancements()) {
+			var progress = player.getAdvancements().getOrStartProgress(advancement);
+			if (!progress.hasProgress()) continue;
+			List<String> done = new ArrayList<>();
+			progress.getCompletedCriteria().forEach(done::add);
+			done.forEach(c -> player.getAdvancements().revoke(advancement, c));
+		}
+	}
+
+	/** Keeps a dead player waiting without letting them scout or build. */
+	void hold(ServerPlayer player, boolean on) {
+		freeze(player, on);
+		setMode(player, on ? GameType.ADVENTURE : GameType.SURVIVAL);
+	}
+
+	private void freeze(ServerPlayer player, boolean on) {
+		modifier(player, Attributes.MOVEMENT_SPEED, "freeze", on ? -1 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		modifier(player, Attributes.JUMP_STRENGTH, "freeze", on ? -1 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	}
+
+	/** Sets or, with amount 0, removes a transient modifier. Transient means it is never written to the player file. */
+	public static void modifier(ServerPlayer player, Holder<Attribute> attribute, String name, double amount,
+			AttributeModifier.Operation operation) {
+		AttributeInstance instance = player.getAttribute(attribute);
+		if (instance == null) return;
+		if (amount == 0) {
+			instance.removeModifier(Lockout.id(name));
+		} else {
+			instance.addOrUpdateTransientModifier(new AttributeModifier(Lockout.id(name), amount, operation));
+		}
+	}
+
+	// ------------------------------------------------------------------ actions
+
+	public void onAction(ServerPlayer player, ActionPayload action) {
+		PlayerData data = data(player);
+		boolean host = isHost(player);
+		switch (action.action()) {
+			case "setting" -> {
+				if (state != GameState.LOBBY || Settings.defs().stream().noneMatch(d -> d.id().equals(action.target()))) return;
+				if (!host) {
+					deny(player, "lockout.error.host_only");
+					return;
+				}
+				settings.cycle(action.target(), action.value() < 0 ? -1 : 1);
+				sound(Sounds.CHANGE, 0.6F, action.value() < 0 ? 0.9F : 1.1F);
+			}
+			case "seed" -> {
+				if (state != GameState.LOBBY || !host) return;
+				settings.customSeed(net.minecraft.world.level.levelgen.WorldOptions.parseSeed(action.target()).orElse(0));
+				settings.set("seed", action.target().isBlank() ? "random" : "custom");
+			}
+			case "team" -> {
+				if (state != GameState.LOBBY || action.value() < -1 || action.value() >= teams.length || action.value() == data.team) return;
+				if (action.value() >= 0 && !hasRoom(teams[action.value()])) {
+					deny(player, "lockout.error.team_full");
+					return;
+				}
+				if (action.value() < 0) leaveTeam(data);
+				else joinTeam(data, action.value());
+				data.ready = false;
+				sound(Sounds.JOIN, 0.7F, 1);
+				CompoundTag tag = new CompoundTag();
+				tag.putInt("team", data.team);
+				effect("team_joined", tag);
+			}
+			case "ready" -> {
+				if (state != GameState.LOBBY || data.team == PlayerData.SPECTATOR) return;
+				data.ready = !data.ready;
+				sound(Sounds.READY, 0.7F, data.ready ? 1 : 0.8F);
+			}
+			case "captain" -> {
+				if (state == GameState.LOBBY && data.team >= 0) teams[data.team].captain = data.id;
+			}
+			case "team_name" -> {
+				if (state != GameState.LOBBY || data.team < 0) return;
+				String name = action.target().strip();
+				teams[data.team].name = name.length() > 16 ? name.substring(0, 16) : name;
+			}
+			case "shuffle" -> {
+				if (state != GameState.LOBBY || !host) return;
+				shuffle();
+				sound(Sounds.JOIN, 0.7F, 0.9F);
+			}
+			case "start" -> {
+				if (host) start(player);
+				else deny(player, "lockout.error.host_only");
+			}
+			case "resume" -> {
+				if (host && interrupted) {
+					interrupted = false;
+					online().forEach(this::rejoinAfterPause);
+				}
+			}
+			case "abort", "lobby" -> {
+				if (host && state != GameState.LOBBY) go(GameState.RESET, -1);
+			}
+			case "leave" -> {
+				if (host && state != GameState.LOBBY) {
+					// Unlike "lobby", which keeps everything for the next round, this also dissolves the teams.
+					go(GameState.RESET, -1);
+					for (Team team : teams) team.members.clear();
+					players.values().forEach(this::autoAssign);
+				}
+			}
+			case "rematch", "new_board" -> {
+				if (host && state == GameState.CEREMONY) {
+					long before = roundSeed();
+					go(GameState.RESET, -1);
+					repeatSeed = action.action().equals("rematch") ? before : null;
+					start(player);
+				}
+			}
+			default -> {
+				if (mode == null || interrupted || !mode.onAction(player, data, action)) return;
+			}
+		}
+		dirty = true;
+	}
+
+	private boolean hasRoom(Team team) {
+		String size = settings.get("team_size");
+		return size.equals("free") || team.members.size() < Integer.parseInt(size);
+	}
+
+	public void deny(ServerPlayer player, String key) {
+		player.sendOverlayMessage(Component.translatable(key).withColor(0xFF6B5E));
+		sound(player, Sounds.DENY, 0.7F, 1);
+	}
+
+	// ------------------------------------------------------------------ effects
+
+	public void effect(String name, CompoundTag tag) {
+		online().forEach(p -> effect(p, name, tag));
+	}
+
+	public void effect(ServerPlayer player, String name, CompoundTag tag) {
+		CompoundTag copy = tag.copy();
+		copy.putString("effect", name);
+		Net.send(player, "effect", copy);
+	}
+
+	public void sound(SoundEvent sound, float volume, float pitch) {
+		online().forEach(p -> sound(p, sound, volume, pitch));
+	}
+
+	/** Played by the client, which has its own volume setting for the show. */
+	public void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("id", sound.location().toString());
+		tag.putFloat("volume", volume);
+		tag.putFloat("pitch", pitch);
+		effect(player, "sound", tag);
+	}
+
+	// ------------------------------------------------------------------ sync and persistence
+
+	public void markDirty() {
+		dirty = true;
+	}
+
+	private void sync() {
+		dirty = false;
+		CompoundTag shared = new CompoundTag();
+		shared.putString("state", state.name());
+		shared.putInt("timer", timer);
+		shared.putInt("running", runningTicks);
+		shared.putBoolean("interrupted", interrupted);
+		shared.putIntArray("settings", settings.toArray());
+		shared.putString("seed", settings.get("seed").equals("custom") ? Long.toString(settings.customSeed()) : "");
+		if (winner != null) shared.putInt("winner", winner);
+		ListTag teamList = new ListTag();
+		for (Team team : teams) {
+			CompoundTag t = new CompoundTag();
+			t.putString("name", team.name);
+			t.putBoolean("bot", team.bot);
+			ListTag members = new ListTag();
+			for (UUID id : team.members) {
+				PlayerData data = players.get(id);
+				CompoundTag m = new CompoundTag();
+				m.putIntArray("id", net.minecraft.core.UUIDUtil.uuidToIntArray(id));
+				m.putString("name", data.name);
+				m.putBoolean("ready", data.ready);
+				m.putBoolean("online", data.online);
+				m.putBoolean("captain", id.equals(team.captain));
+				members.add(m);
+			}
+			t.put("members", members);
+			teamList.add(t);
+		}
+		shared.put("teams", teamList);
+		for (ServerPlayer player : online()) {
+			PlayerData data = data(player);
+			CompoundTag tag = shared.copy();
+			tag.putInt("team", data.team);
+			tag.putBoolean("host", isHost(player));
+			tag.putBoolean("ready", data.ready);
+			tag.putBoolean("isCaptain", isCaptain(player));
+			tag.putInt("startsAt", data.startsAt);
+			if (mode != null) mode.write(tag, player, data);
+			Net.send(player, "match", tag);
+		}
+	}
+
+	private MatchStore store() {
+		return server.getDataStorage().computeIfAbsent(MatchStore.TYPE);
+	}
+
+	private void persist() {
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("stage", Stage.VERSION);
+		long salt = store().get().getLongOr("salt", 0);
+		tag.putLong("salt", salt != 0 ? salt : server.overworld().getRandom().nextLong());
+		tag.putIntArray("settings", settings.toArray());
+		tag.putLong("customSeed", settings.customSeed());
+		tag.putInt("round", round);
+		if (state != GameState.LOBBY && mode != null) {
+			tag.putString("state", state.name());
+			tag.putInt("timer", timer);
+			tag.putInt("running", runningTicks);
+			if (winner != null) tag.putInt("winner", winner);
+			tag.putBoolean("events", mode instanceof EventsMode);
+			tag.put("mode", mode.save());
+			ListTag list = new ListTag();
+			players.values().forEach(d -> list.add(d.save()));
+			tag.put("players", list);
+			CompoundTag names = new CompoundTag();
+			for (Team team : teams) {
+				CompoundTag t = new CompoundTag();
+				t.putString("name", team.name);
+				t.putBoolean("bot", team.bot);
+				if (team.captain != null) t.putString("captain", team.captain.toString());
+				names.put(Integer.toString(team.id), t);
+			}
+			tag.put("teams", names);
+			long[] spots = teamSpawns.stream().mapToLong(BlockPos::asLong).toArray();
+			tag.putLongArray("spawns", spots);
+		}
+		store().put(tag);
+	}
+
+	private void load(CompoundTag tag) {
+		tag.getIntArray("settings").ifPresent(settings::fromArray);
+		settings.customSeed(tag.getLongOr("customSeed", 0));
+		round = tag.getIntOr("round", 0);
+		String saved = tag.getStringOr("state", "");
+		if (saved.isEmpty()) return;
+		tag.getListOrEmpty("players").forEach(t -> {
+			PlayerData data = PlayerData.load((CompoundTag) t);
+			players.put(data.id, data);
+			if (data.team != PlayerData.SPECTATOR) teams[data.team].members.add(data.id);
+		});
+		CompoundTag names = tag.getCompoundOrEmpty("teams");
+		for (Team team : teams) {
+			CompoundTag t = names.getCompoundOrEmpty(Integer.toString(team.id));
+			team.name = t.getStringOr("name", "");
+			team.bot = t.getBooleanOr("bot", false);
+			t.getString("captain").ifPresent(c -> team.captain = UUID.fromString(c));
+		}
+		List<BlockPos> spots = new ArrayList<>();
+		for (long spot : tag.getLongArray("spawns").orElse(new long[0])) spots.add(BlockPos.of(spot));
+		teamSpawns = spots;
+		state = GameState.valueOf(saved);
+		timer = tag.getIntOr("timer", -1);
+		runningTicks = tag.getIntOr("running", 0);
+		winner = tag.getInt("winner").orElse(null);
+		mode = tag.getBooleanOr("events", false) ? new EventsMode(this) : new LockoutMode(this);
+		try {
+			mode.load(tag.getCompoundOrEmpty("mode"));
+		} catch (RuntimeException broken) {
+			Lockout.LOGGER.error("The saved round cannot be continued, going back to the lobby", broken);
+			mode = null;
+			state = GameState.LOBBY;
+			timer = -1;
+			runningTicks = 0;
+			winner = null;
+			clearBots();
+			return;
+		}
+		if (state == GameState.WORLD_PREPARATION || state.isAuction() || state == GameState.LOADOUT_RECAP
+				|| state == GameState.BOARD_PREVIEW || state == GameState.BOARD_GENERATION) {
+			prepareWorld();
+		}
+		interrupted = true;
+		Lockout.LOGGER.info("Restored an interrupted round in state {}", state);
+	}
+
+	private void rejoinAfterPause(ServerPlayer player) {
+		if (!state.isStaged()) return;
+		toStage(player);
+	}
+
+	public boolean interrupted() {
+		return interrupted;
+	}
+}

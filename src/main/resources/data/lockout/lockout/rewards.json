@@ -1,0 +1,1436 @@
+{
+	"rewards": [
+		{
+			"id": "frost_walker",
+			"icon": "diamond_boots",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "freeze",
+			"color": "#8FE3FF",
+			"weight": 1,
+			"tags": [
+				"water",
+				"explore"
+			],
+			"conflicts": [
+				"aquatic"
+			],
+			"active": true,
+			"cooldown": 1,
+			"params": {
+				"toggle": 1
+			}
+		},
+		{
+			"id": "ice_trail",
+			"icon": "blue_ice",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "wild",
+			"animation": "freeze",
+			"color": "#8FE3FF",
+			"weight": 1,
+			"tags": [
+				"explore",
+				"speed"
+			],
+			"conflicts": [
+				"slippery_feet"
+			]
+		},
+		{
+			"id": "double_jump",
+			"icon": "rabbit_foot",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "spring",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"climb",
+				"fall"
+			],
+			"conflicts": [
+				"wall_climber"
+			]
+		},
+		{
+			"id": "thunder_dash",
+			"icon": "lightning_rod",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "lightning",
+			"color": "#FFE14D",
+			"weight": 1,
+			"tags": [
+				"speed",
+				"combat"
+			],
+			"conflicts": [
+				"ender_shift"
+			],
+			"active": true,
+			"cooldown": 25,
+			"params": {
+				"distance": 8
+			}
+		},
+		{
+			"id": "ender_shift",
+			"icon": "ender_pearl",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "ender",
+			"color": "#B45CFF",
+			"weight": 1,
+			"tags": [
+				"explore",
+				"climb"
+			],
+			"conflicts": [
+				"thunder_dash"
+			],
+			"active": true,
+			"cooldown": 40,
+			"params": {
+				"distance": 16
+			}
+		},
+		{
+			"id": "wall_climber",
+			"icon": "cobweb",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "spring",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"climb",
+				"deep"
+			],
+			"conflicts": [
+				"double_jump"
+			],
+			"params": {
+				"height": 8
+			}
+		},
+		{
+			"id": "air_glider",
+			"icon": "feather",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "wind",
+			"color": "#E8F6FF",
+			"weight": 1,
+			"tags": [
+				"climb",
+				"explore",
+				"fall"
+			],
+			"params": {
+				"stamina": 100
+			}
+		},
+		{
+			"id": "spring_boots",
+			"icon": "slime_block",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "wild",
+			"animation": "spring",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"climb"
+			],
+			"conflicts": [
+				"heavy_boots"
+			]
+		},
+		{
+			"id": "lava_walker",
+			"icon": "magma_block",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "fire",
+			"color": "#FF8A3D",
+			"weight": 1,
+			"tags": [
+				"nether",
+				"deep"
+			]
+		},
+		{
+			"id": "aquatic",
+			"icon": "heart_of_the_sea",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "water",
+			"color": "#35D0C8",
+			"weight": 1,
+			"tags": [
+				"water"
+			],
+			"conflicts": [
+				"frost_walker",
+				"short_breath",
+				"slow_swimmer",
+				"aquatic_kit"
+			]
+		},
+		{
+			"id": "dolphin_boost",
+			"icon": "cod",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "water",
+			"color": "#35D0C8",
+			"weight": 1,
+			"tags": [
+				"water"
+			],
+			"conflicts": [
+				"slow_swimmer"
+			],
+			"active": true,
+			"cooldown": 60,
+			"params": {
+				"duration": 12
+			}
+		},
+		{
+			"id": "magnet",
+			"icon": "iron_ingot",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#D9D9E3",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"nature"
+			],
+			"params": {
+				"radius": 6
+			}
+		},
+		{
+			"id": "timber",
+			"icon": "iron_axe",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "timber",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"nature"
+			],
+			"conflicts": [
+				"lumberjack_kit"
+			]
+		},
+		{
+			"id": "vein_miner",
+			"icon": "diamond_pickaxe",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "mine",
+			"color": "#C9A27A",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"conflicts": [
+				"lucky_miner"
+			],
+			"params": {
+				"limit": 8
+			}
+		},
+		{
+			"id": "auto_smelt",
+			"icon": "furnace",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "fire",
+			"color": "#FF8A3D",
+			"weight": 1,
+			"tags": [
+				"mining"
+			]
+		},
+		{
+			"id": "ore_pulse",
+			"icon": "echo_shard",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "pulse",
+			"color": "#4DE1D2",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"active": true,
+			"cooldown": 90,
+			"params": {
+				"radius": 12
+			}
+		},
+		{
+			"id": "hunters_vision",
+			"icon": "ender_eye",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "pulse",
+			"color": "#FF5C5C",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"animals"
+			],
+			"active": true,
+			"cooldown": 45,
+			"params": {
+				"radius": 40
+			}
+		},
+		{
+			"id": "second_life",
+			"icon": "totem_of_undying",
+			"kind": "ability",
+			"rarity": "legendary",
+			"pool": "universal",
+			"animation": "totem",
+			"color": "#FFC83D",
+			"weight": 1,
+			"tags": [
+				"risk",
+				"combat",
+				"fall"
+			],
+			"uses": 1
+		},
+		{
+			"id": "recall",
+			"icon": "recovery_compass",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "ender",
+			"color": "#B45CFF",
+			"weight": 1,
+			"tags": [
+				"deep",
+				"explore"
+			],
+			"active": true,
+			"cooldown": 5,
+			"uses": 1
+		},
+		{
+			"id": "pocket_crafting",
+			"icon": "crafting_table",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#C9A27A",
+			"weight": 1,
+			"tags": [
+				"mining"
+			],
+			"conflicts": [
+				"crafting_delay"
+			],
+			"active": true,
+			"cooldown": 1
+		},
+		{
+			"id": "portable_storage",
+			"icon": "ender_chest",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#B45CFF",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"nature"
+			],
+			"conflicts": [
+				"inventory_tax"
+			],
+			"active": true,
+			"cooldown": 1
+		},
+		{
+			"id": "lucky_miner",
+			"icon": "raw_gold",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "mine",
+			"color": "#FFC83D",
+			"weight": 1,
+			"tags": [
+				"mining"
+			],
+			"conflicts": [
+				"vein_miner",
+				"unlucky"
+			],
+			"params": {
+				"chance": 0.25
+			}
+		},
+		{
+			"id": "featherweight",
+			"icon": "white_wool",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "wind",
+			"color": "#E8F6FF",
+			"weight": 1,
+			"tags": [
+				"fall",
+				"climb"
+			],
+			"conflicts": [
+				"fragile_bones"
+			],
+			"params": {
+				"reduction": 0.7
+			}
+		},
+		{
+			"id": "vampire",
+			"icon": "redstone",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "life",
+			"color": "#FF5C5C",
+			"weight": 1,
+			"tags": [
+				"combat"
+			],
+			"conflicts": [
+				"slow_recovery"
+			]
+		},
+		{
+			"id": "time_warp",
+			"icon": "clock",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "time",
+			"color": "#FFE14D",
+			"weight": 1,
+			"tags": [
+				"speed",
+				"mining"
+			],
+			"conflicts": [
+				"movement_speed",
+				"mining_speed"
+			],
+			"active": true,
+			"cooldown": 30,
+			"uses": 3,
+			"params": {
+				"duration": 10
+			}
+		},
+		{
+			"id": "xp_engine",
+			"icon": "experience_bottle",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#9BEF4C",
+			"weight": 1,
+			"tags": [
+				"xp"
+			],
+			"conflicts": [
+				"xp_tax"
+			],
+			"params": {
+				"bonus": 0.5
+			}
+		},
+		{
+			"id": "mob_whisperer",
+			"icon": "carved_pumpkin",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "wild",
+			"animation": "life",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"animals",
+				"explore",
+				"risk"
+			]
+		},
+		{
+			"id": "grappling_hook",
+			"icon": "fishing_rod",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "wild",
+			"animation": "orbit",
+			"color": "#D9D9E3",
+			"weight": 1,
+			"tags": [
+				"climb",
+				"explore"
+			],
+			"active": true,
+			"cooldown": 12,
+			"params": {
+				"distance": 32
+			}
+		},
+		{
+			"id": "emergency_platform",
+			"icon": "scaffolding",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "build",
+			"color": "#FFC83D",
+			"weight": 1,
+			"tags": [
+				"fall",
+				"climb"
+			],
+			"active": true,
+			"cooldown": 3,
+			"uses": 3
+		},
+		{
+			"id": "spectral_scout",
+			"icon": "spyglass",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "wild",
+			"animation": "ender",
+			"color": "#B45CFF",
+			"weight": 1,
+			"tags": [
+				"explore"
+			],
+			"active": true,
+			"cooldown": 60,
+			"uses": 3,
+			"params": {
+				"duration": 8,
+				"radius": 48
+			}
+		},
+		{
+			"id": "shockwave",
+			"icon": "mace",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "wild",
+			"animation": "lightning",
+			"color": "#FFE14D",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"fall"
+			]
+		},
+		{
+			"id": "night_owl",
+			"icon": "glow_ink_sac",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "pulse",
+			"color": "#7FA8FF",
+			"weight": 1,
+			"tags": [
+				"deep",
+				"mining"
+			],
+			"conflicts": [
+				"darkness_pulse"
+			]
+		},
+		{
+			"id": "miner_kit",
+			"icon": "iron_pickaxe",
+			"kind": "kit",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "mine",
+			"color": "#C9A27A",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"items": [
+				{
+					"id": "iron_pickaxe",
+					"count": 1
+				},
+				{
+					"id": "torch",
+					"count": 16
+				},
+				{
+					"id": "water_bucket",
+					"count": 1
+				},
+				{
+					"id": "bread",
+					"count": 6
+				}
+			],
+			"grants": [
+				"iron_pickaxe",
+				"torch",
+				"water_bucket",
+				"bread"
+			]
+		},
+		{
+			"id": "explorer_kit",
+			"icon": "filled_map",
+			"kind": "kit",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "build",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"explore"
+			],
+			"items": [
+				{
+					"id": "oak_boat",
+					"count": 1
+				},
+				{
+					"id": "compass",
+					"count": 1
+				},
+				{
+					"id": "white_bed",
+					"count": 1
+				},
+				{
+					"id": "cooked_beef",
+					"count": 12
+				},
+				{
+					"id": "ender_pearl",
+					"count": 2
+				}
+			],
+			"grants": [
+				"oak_boat",
+				"compass",
+				"white_bed",
+				"cooked_beef",
+				"ender_pearl"
+			]
+		},
+		{
+			"id": "hunter_kit",
+			"icon": "iron_sword",
+			"kind": "kit",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#FF5C5C",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"ranged"
+			],
+			"conflicts": [
+				"no_shield"
+			],
+			"items": [
+				{
+					"id": "iron_sword",
+					"count": 1
+				},
+				{
+					"id": "bow",
+					"count": 1
+				},
+				{
+					"id": "arrow",
+					"count": 16
+				},
+				{
+					"id": "shield",
+					"count": 1
+				}
+			],
+			"grants": [
+				"iron_sword",
+				"bow",
+				"arrow",
+				"shield"
+			]
+		},
+		{
+			"id": "lumberjack_kit",
+			"icon": "oak_log",
+			"kind": "kit",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "timber",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"nature"
+			],
+			"conflicts": [
+				"timber"
+			],
+			"items": [
+				{
+					"id": "iron_axe",
+					"count": 1,
+					"enchantments": {
+						"efficiency": 1
+					}
+				},
+				{
+					"id": "oak_log",
+					"count": 16
+				},
+				{
+					"id": "crafting_table",
+					"count": 1
+				},
+				{
+					"id": "bread",
+					"count": 6
+				}
+			],
+			"grants": [
+				"iron_axe",
+				"oak_log",
+				"crafting_table",
+				"bread"
+			]
+		},
+		{
+			"id": "farmer_kit",
+			"icon": "wheat",
+			"kind": "kit",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "build",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"items": [
+				{
+					"id": "wheat_seeds",
+					"count": 16
+				},
+				{
+					"id": "carrot",
+					"count": 4
+				},
+				{
+					"id": "bone_meal",
+					"count": 24
+				},
+				{
+					"id": "water_bucket",
+					"count": 1
+				},
+				{
+					"id": "iron_hoe",
+					"count": 1
+				},
+				{
+					"id": "wheat",
+					"count": 12
+				}
+			],
+			"grants": [
+				"wheat_seeds",
+				"carrot",
+				"bone_meal",
+				"water_bucket",
+				"iron_hoe",
+				"wheat"
+			]
+		},
+		{
+			"id": "aquatic_kit",
+			"icon": "nautilus_shell",
+			"kind": "kit",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "water",
+			"color": "#35D0C8",
+			"weight": 1,
+			"tags": [
+				"water"
+			],
+			"conflicts": [
+				"aquatic"
+			],
+			"items": [
+				{
+					"id": "oak_boat",
+					"count": 1
+				},
+				{
+					"id": "potion",
+					"count": 1,
+					"potion": "long_water_breathing"
+				},
+				{
+					"id": "bucket",
+					"count": 1
+				},
+				{
+					"id": "fishing_rod",
+					"count": 1
+				},
+				{
+					"id": "leather_boots",
+					"count": 1,
+					"enchantments": {
+						"depth_strider": 2
+					}
+				}
+			],
+			"grants": [
+				"oak_boat",
+				"potion",
+				"bucket",
+				"fishing_rod",
+				"leather_boots"
+			]
+		},
+		{
+			"id": "nether_kit",
+			"icon": "netherrack",
+			"kind": "kit",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "fire",
+			"color": "#FF8A3D",
+			"weight": 1,
+			"tags": [
+				"nether"
+			],
+			"items": [
+				{
+					"id": "flint_and_steel",
+					"count": 1
+				},
+				{
+					"id": "golden_helmet",
+					"count": 1
+				},
+				{
+					"id": "potion",
+					"count": 1,
+					"potion": "long_fire_resistance"
+				},
+				{
+					"id": "obsidian",
+					"count": 6
+				}
+			],
+			"grants": [
+				"flint_and_steel",
+				"golden_helmet",
+				"potion",
+				"obsidian"
+			]
+		},
+		{
+			"id": "builder_kit",
+			"icon": "bricks",
+			"kind": "kit",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "build",
+			"color": "#C9A27A",
+			"weight": 1,
+			"tags": [
+				"climb"
+			],
+			"items": [
+				{
+					"id": "bricks",
+					"count": 64
+				},
+				{
+					"id": "water_bucket",
+					"count": 1
+				},
+				{
+					"id": "ladder",
+					"count": 24
+				},
+				{
+					"id": "scaffolding",
+					"count": 32
+				}
+			],
+			"grants": [
+				"bricks",
+				"water_bucket",
+				"ladder",
+				"scaffolding"
+			]
+		},
+		{
+			"id": "blacksmith_kit",
+			"icon": "anvil",
+			"kind": "kit",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "fire",
+			"color": "#FF8A3D",
+			"weight": 1,
+			"tags": [
+				"mining"
+			],
+			"items": [
+				{
+					"id": "iron_ingot",
+					"count": 8
+				},
+				{
+					"id": "furnace",
+					"count": 1
+				},
+				{
+					"id": "coal",
+					"count": 8
+				},
+				{
+					"id": "gold_ingot",
+					"count": 1
+				}
+			],
+			"grants": [
+				"iron_ingot",
+				"furnace",
+				"coal",
+				"gold_ingot"
+			]
+		},
+		{
+			"id": "mystery_chest",
+			"icon": "chest",
+			"kind": "kit",
+			"rarity": "rare",
+			"pool": "wild",
+			"animation": "ender",
+			"color": "#FFC83D",
+			"weight": 1,
+			"params": {
+				"random": 3
+			}
+		},
+		{
+			"id": "enchanter_kit",
+			"icon": "lapis_lazuli",
+			"kind": "kit",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "ender",
+			"color": "#B45CFF",
+			"weight": 1,
+			"tags": [
+				"xp",
+				"mining"
+			],
+			"items": [
+				{
+					"id": "lapis_lazuli",
+					"count": 12
+				}
+			],
+			"grants": [
+				"lapis_lazuli"
+			],
+			"params": {
+				"levels": 8,
+				"random_tool": 1
+			}
+		},
+		{
+			"id": "speedrunner_kit",
+			"icon": "golden_boots",
+			"kind": "kit",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "lightning",
+			"color": "#FFE14D",
+			"weight": 1,
+			"tags": [
+				"speed",
+				"nether",
+				"fall"
+			],
+			"items": [
+				{
+					"id": "oak_boat",
+					"count": 1
+				},
+				{
+					"id": "water_bucket",
+					"count": 1
+				},
+				{
+					"id": "iron_pickaxe",
+					"count": 1
+				},
+				{
+					"id": "iron_axe",
+					"count": 1
+				},
+				{
+					"id": "iron_shovel",
+					"count": 1
+				},
+				{
+					"id": "flint_and_steel",
+					"count": 1
+				},
+				{
+					"id": "bread",
+					"count": 4
+				}
+			],
+			"grants": [
+				"oak_boat",
+				"water_bucket",
+				"iron_pickaxe",
+				"iron_axe",
+				"iron_shovel",
+				"flint_and_steel",
+				"bread"
+			]
+		},
+		{
+			"id": "pearls",
+			"icon": "ender_pearl",
+			"kind": "item",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "ender",
+			"color": "#B45CFF",
+			"weight": 1,
+			"tags": [
+				"explore",
+				"climb"
+			],
+			"items": [
+				{
+					"id": "ender_pearl",
+					"count": 3
+				}
+			],
+			"grants": [
+				"ender_pearl"
+			]
+		},
+		{
+			"id": "totem",
+			"icon": "totem_of_undying",
+			"kind": "item",
+			"rarity": "legendary",
+			"pool": "universal",
+			"animation": "totem",
+			"color": "#FFC83D",
+			"weight": 1,
+			"tags": [
+				"risk"
+			],
+			"items": [
+				{
+					"id": "totem_of_undying",
+					"count": 1
+				}
+			],
+			"grants": [
+				"totem_of_undying"
+			],
+			"params": {
+				"per_team": 1
+			}
+		},
+		{
+			"id": "diamond_pickaxe",
+			"icon": "diamond_pickaxe",
+			"kind": "item",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "mine",
+			"color": "#8FE3FF",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"items": [
+				{
+					"id": "diamond_pickaxe",
+					"count": 1
+				}
+			],
+			"grants": [
+				"diamond_pickaxe"
+			]
+		},
+		{
+			"id": "enchanted_bow",
+			"icon": "bow",
+			"kind": "item",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#FF5C5C",
+			"weight": 1,
+			"tags": [
+				"ranged",
+				"combat"
+			],
+			"items": [
+				{
+					"id": "bow",
+					"count": 1,
+					"enchantments": {
+						"power": 2
+					}
+				},
+				{
+					"id": "arrow",
+					"count": 24
+				}
+			],
+			"grants": [
+				"bow",
+				"arrow"
+			]
+		},
+		{
+			"id": "golden_apples",
+			"icon": "golden_apple",
+			"kind": "item",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "life",
+			"color": "#FFC83D",
+			"weight": 1,
+			"tags": [
+				"risk",
+				"combat"
+			],
+			"items": [
+				{
+					"id": "golden_apple",
+					"count": 2
+				}
+			],
+			"grants": [
+				"golden_apple"
+			]
+		},
+		{
+			"id": "swiftness",
+			"icon": "potion",
+			"kind": "item",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "time",
+			"color": "#8FE3FF",
+			"weight": 1,
+			"tags": [
+				"speed",
+				"explore"
+			],
+			"conflicts": [
+				"movement_speed"
+			],
+			"items": [
+				{
+					"id": "potion",
+					"count": 1,
+					"potion": "long_swiftness"
+				},
+				{
+					"id": "potion",
+					"count": 1,
+					"potion": "long_swiftness"
+				},
+				{
+					"id": "potion",
+					"count": 1,
+					"potion": "long_swiftness"
+				}
+			],
+			"grants": [
+				"potion",
+				"potion",
+				"potion"
+			]
+		},
+		{
+			"id": "trident",
+			"icon": "trident",
+			"kind": "item",
+			"rarity": "epic",
+			"pool": "wild",
+			"animation": "water",
+			"color": "#35D0C8",
+			"weight": 1,
+			"tags": [
+				"water",
+				"climb"
+			],
+			"items": [
+				{
+					"id": "trident",
+					"count": 1,
+					"enchantments": {
+						"riptide": 2
+					}
+				}
+			],
+			"grants": [
+				"trident"
+			]
+		},
+		{
+			"id": "elytra",
+			"icon": "elytra",
+			"kind": "item",
+			"rarity": "legendary",
+			"pool": "wild",
+			"animation": "wind",
+			"color": "#D9C6FF",
+			"weight": 1,
+			"tags": [
+				"climb",
+				"explore",
+				"speed"
+			],
+			"conflicts": [
+				"armor_lock"
+			],
+			"items": [
+				{
+					"id": "elytra",
+					"count": 1,
+					"durability": 60
+				},
+				{
+					"id": "firework_rocket",
+					"count": 4
+				}
+			],
+			"grants": [
+				"elytra",
+				"firework_rocket"
+			],
+			"params": {
+				"per_team": 1
+			}
+		},
+		{
+			"id": "shulker_box",
+			"icon": "shulker_box",
+			"kind": "item",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#B45CFF",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"nature"
+			],
+			"items": [
+				{
+					"id": "shulker_box",
+					"count": 1
+				}
+			],
+			"grants": [
+				"shulker_box"
+			]
+		},
+		{
+			"id": "fortune_pickaxe",
+			"icon": "golden_pickaxe",
+			"kind": "item",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "mine",
+			"color": "#FFC83D",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"items": [
+				{
+					"id": "iron_pickaxe",
+					"count": 1,
+					"enchantments": {
+						"fortune": 3
+					},
+					"durability": 80
+				}
+			],
+			"grants": [
+				"iron_pickaxe"
+			]
+		},
+		{
+			"id": "compass",
+			"icon": "compass",
+			"kind": "strategic",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "pulse",
+			"color": "#FFC83D",
+			"weight": 1,
+			"tags": [
+				"explore"
+			],
+			"active": true,
+			"cooldown": 60,
+			"uses": 3,
+			"params": {
+				"duration": 60
+			}
+		},
+		{
+			"id": "reservation",
+			"icon": "name_tag",
+			"kind": "strategic",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#FFC83D",
+			"weight": 1,
+			"active": true,
+			"cooldown": 1,
+			"uses": 1,
+			"params": {
+				"duration": 45
+			}
+		},
+		{
+			"id": "reroll",
+			"icon": "rail",
+			"kind": "strategic",
+			"rarity": "rare",
+			"pool": "wild",
+			"animation": "time",
+			"color": "#B45CFF",
+			"weight": 1,
+			"active": true,
+			"cooldown": 1,
+			"uses": 1
+		},
+		{
+			"id": "insider",
+			"icon": "writable_book",
+			"kind": "strategic",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "pulse",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"explore"
+			],
+			"active": true,
+			"cooldown": 120,
+			"uses": 3
+		},
+		{
+			"id": "scout_map",
+			"icon": "filled_map",
+			"kind": "strategic",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "build",
+			"color": "#C9A27A",
+			"weight": 1,
+			"tags": [
+				"explore"
+			]
+		},
+		{
+			"id": "joker",
+			"icon": "music_disc_cat",
+			"kind": "strategic",
+			"rarity": "epic",
+			"pool": "wild",
+			"animation": "ender",
+			"color": "#FFC83D",
+			"weight": 1,
+			"active": true,
+			"cooldown": 1,
+			"uses": 1
+		},
+		{
+			"id": "bounty",
+			"icon": "emerald",
+			"kind": "strategic",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#6BD65F",
+			"weight": 1,
+			"active": true,
+			"cooldown": 180,
+			"uses": 3,
+			"params": {
+				"duration": 180
+			}
+		}
+	]
+}

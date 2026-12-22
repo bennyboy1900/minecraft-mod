@@ -1,0 +1,204 @@
+package dev.lockout.core;
+
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** All host settings as named option lists. The wall, the network and the save file only deal with option indices. */
+public final class Settings {
+	public record Def(String id, String group, String icon, List<String> options, String fallback) {
+		int fallbackIndex() {
+			return options.indexOf(fallback);
+		}
+	}
+
+	private static final Map<String, Def> DEFS = new LinkedHashMap<>();
+	private static final List<String> SWITCH = List.of("off", "on");
+	public static final List<String> CATEGORIES = List.of("items", "crafting", "combat", "exploration", "movement",
+			"special", "nether", "animals", "chaos");
+	public static final List<String> EVENT_CATEGORIES = List.of("physics", "body", "mechanics", "challenge", "world", "loot",
+			"camera", "mobs", "multiplayer", "rules", "special");
+	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
+
+	static {
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events");
+		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
+
+		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
+		def("test_bots", "teams", "armor_stand", "0", "0", "1", "2", "3");
+
+		def("board_size", "game", "painting", "5", "3", "4", "5", "6", "7");
+		def("time_limit", "game", "clock", "35", "10", "15", "20", "25", "30", "35", "40", "45", "60", "90", "120");
+		def("difficulty", "game", "iron_sword", "mixed", "easy", "mixed", "hard");
+		def("scoring", "game", "gold_ingot", "fields", "fields", "weighted");
+		def("spawn_type", "game", "red_bed", "balanced", "same", "nearby", "spread", "balanced");
+		toggle("keep_inventory", "game", "chest", true);
+		toggle("pvp", "game", "diamond_sword", false);
+		def("world_border", "game", "structure_void", "off", "off", "1000", "2000", "4000");
+		toggle("sudden_death", "game", "wither_skeleton_skull", true);
+
+		def("auctions", "auction", "bell", "5", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12");
+		def("preview", "auction", "ender_eye", "full", "full", "partial", "progressive", "hidden");
+		def("bid_time", "auction", "clock", "15", "8", "10", "15", "20", "30");
+		def("reward_strength", "auction", "diamond", "normal", "low", "normal", "high");
+		def("handicap_strength", "auction", "anvil", "normal", "low", "normal", "high");
+		def("max_wins", "auction", "golden_helmet", "auto", "auto", "1", "2", "3", "4", "5", "6");
+		def("special_auctions", "auction", "firework_rocket", "rare", "off", "rare", "often");
+		toggle("chaos_handicaps", "auction", "slime_ball", false);
+		toggle("vision_effects", "auction", "ink_sac", true);
+		toggle("reward_ability", "auction", "blaze_powder", true);
+		toggle("reward_kit", "auction", "bundle", true);
+		toggle("reward_item", "auction", "totem_of_undying", true);
+		toggle("reward_strategic", "auction", "compass", true);
+
+		def("seed", "world", "wheat_seeds", "random", "random", "custom");
+		def("start_time", "world", "sunflower", "day", "day", "noon", "night");
+		def("weather", "world", "water_bucket", "clear", "clear", "rain", "natural");
+		toggle("nether", "world", "netherrack", true);
+		toggle("end", "world", "end_stone", false);
+		toggle("structures", "world", "mossy_cobblestone", true);
+		def("rejoin_grace", "world", "name_tag", "5", "1", "3", "5", "10");
+
+		String[] icons = {"diamond", "crafting_table", "bow", "filled_map", "rabbit_foot", "enchanted_book", "blaze_rod", "bone", "tnt"};
+		for (int i = 0; i < CATEGORIES.size(); i++) toggle("cat_" + CATEGORIES.get(i), "objectives", icons[i], true);
+
+		def("event_interval", "events", "clock", "60", "30", "45", "60", "90", "120", "180");
+		def("event_intensity", "events", "blaze_powder", "normal", "calm", "normal", "wild");
+		def("event_goal", "events", "dragon_egg", "dragon", "dragon", "endless");
+		def("event_specials", "events", "nether_star", "rare", "off", "rare", "often");
+		def("event_lives", "events", "totem_of_undying", "endless", "endless", "10", "5", "3", "1");
+		toggle("event_camera", "events", "spyglass", true);
+		String[] eventIcons = {"feather", "armor_stand", "lever", "target", "grass_block", "chest", "spyglass", "creeper_head",
+				"player_head", "writable_book", "nether_star"};
+		for (int i = 0; i < EVENT_CATEGORIES.size(); i++) {
+			if (EVENT_CATEGORIES.get(i).equals("special") || EVENT_CATEGORIES.get(i).equals("camera")) continue;
+			toggle("ev_" + EVENT_CATEGORIES.get(i), "events", eventIcons[i], true);
+		}
+
+		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
+		preset("standard", "board_size", "5", "time_limit", "35", "auctions", "5", "difficulty", "mixed");
+		preset("competitive", "board_size", "5", "time_limit", "45", "auctions", "6", "difficulty", "mixed", "preview", "full",
+				"special_auctions", "off");
+		preset("chaos", "board_size", "5", "time_limit", "40", "auctions", "8", "difficulty", "mixed", "chaos_handicaps", "on",
+				"special_auctions", "often", "handicap_strength", "high", "reward_strength", "high");
+		preset("marathon", "board_size", "7", "time_limit", "90", "auctions", "10", "difficulty", "hard");
+	}
+
+	private final Map<String, Integer> values = new LinkedHashMap<>();
+	private long customSeed;
+
+	public Settings() {
+		DEFS.values().forEach(d -> values.put(d.id(), d.fallbackIndex()));
+	}
+
+	private static void def(String id, String group, String icon, String fallback, String... options) {
+		DEFS.put(id, new Def(id, group, icon, List.of(options), fallback));
+	}
+
+	private static void toggle(String id, String group, String icon, boolean on) {
+		DEFS.put(id, new Def(id, group, icon, SWITCH, on ? "on" : "off"));
+	}
+
+	private static void preset(String id, String... pairs) {
+		Map<String, String> map = new LinkedHashMap<>();
+		for (int i = 0; i < pairs.length; i += 2) map.put(pairs[i], pairs[i + 1]);
+		PRESETS.put(id, map);
+	}
+
+	public static List<Def> defs() {
+		return List.copyOf(DEFS.values());
+	}
+
+	public static List<Def> group(String group) {
+		return DEFS.values().stream().filter(d -> d.group().equals(group)).toList();
+	}
+
+	public static Def def(String id) {
+		Def def = DEFS.get(id);
+		if (def == null) throw new IllegalArgumentException("Unknown setting " + id);
+		return def;
+	}
+
+	public String get(String id) {
+		return def(id).options().get(values.get(id));
+	}
+
+	public int getInt(String id) {
+		return Integer.parseInt(get(id));
+	}
+
+	public boolean on(String id) {
+		return get(id).equals("on");
+	}
+
+	/** Steps through the options in either direction. Changing a preset value turns the preset into "custom". */
+	public void cycle(String id, int direction) {
+		Def def = def(id);
+		int index = Math.floorMod(values.get(id) + direction, def.options().size());
+		set(id, def.options().get(index));
+	}
+
+	public void set(String id, String option) {
+		int index = def(id).options().indexOf(option);
+		if (index < 0) throw new IllegalArgumentException(option + " is no option of " + id);
+		values.put(id, index);
+		if (id.equals("preset")) {
+			applyPreset(option);
+		} else if (List.of("game", "auction").contains(def(id).group())) {
+			values.put("preset", def("preset").options().indexOf("custom"));
+		}
+		if (id.startsWith("cat_") && enabledCategories().isEmpty()) values.put(id, 1);
+	}
+
+	private void applyPreset(String preset) {
+		Map<String, String> changes = PRESETS.get(preset);
+		if (changes == null) return;
+		for (Def def : DEFS.values()) {
+			if (def.group().equals("game") || def.group().equals("auction")) values.put(def.id(), def.fallbackIndex());
+		}
+		changes.forEach((id, option) -> values.put(id, def(id).options().indexOf(option)));
+	}
+
+	public List<String> enabledCategories() {
+		return CATEGORIES.stream().filter(c -> on("cat_" + c)).toList();
+	}
+
+	/** Three wins for five auctions, scaled for other counts. */
+	public int maxWins() {
+		return get("max_wins").equals("auto") ? Math.max(1, (int) Math.ceil(getInt("auctions") * 0.6)) : getInt("max_wins");
+	}
+
+	public long customSeed() {
+		return customSeed;
+	}
+
+	public void customSeed(long seed) {
+		customSeed = seed;
+	}
+
+	public int[] toArray() {
+		return values.values().stream().mapToInt(Integer::intValue).toArray();
+	}
+
+	/** Ignores arrays of another version instead of applying shifted values. */
+	public boolean fromArray(int[] indices) {
+		if (indices.length != DEFS.size()) return false;
+		List<Def> defs = defs();
+		for (int i = 0; i < indices.length; i++) {
+			if (indices[i] < 0 || indices[i] >= defs.get(i).options().size()) return false;
+		}
+		for (int i = 0; i < indices.length; i++) values.put(defs.get(i).id(), indices[i]);
+		return true;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		return o instanceof Settings s && Arrays.equals(toArray(), s.toArray()) && customSeed == s.customSeed;
+	}
+
+	@Override
+	public int hashCode() {
+		return Arrays.hashCode(toArray());
+	}
+}

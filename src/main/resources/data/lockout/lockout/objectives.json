@@ -1,0 +1,7786 @@
+{
+	"objectives": [
+		{
+			"id": "obtain_diamond",
+			"icon": "diamond",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1.4,
+			"groups": [
+				"diamond"
+			],
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"diamond"
+				]
+			}
+		},
+		{
+			"id": "obtain_emerald",
+			"icon": "emerald",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"emerald"
+			],
+			"tags": [
+				"mining",
+				"trade"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"emerald"
+				]
+			}
+		},
+		{
+			"id": "obtain_raw_gold",
+			"icon": "raw_gold",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"gold"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"raw_gold"
+				]
+			}
+		},
+		{
+			"id": "obtain_redstone_16",
+			"icon": "redstone",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"redstone"
+			],
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"goal": 16,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"redstone"
+				]
+			}
+		},
+		{
+			"id": "obtain_lapis_lazuli",
+			"icon": "lapis_lazuli",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"lapis"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"lapis_lazuli"
+				]
+			}
+		},
+		{
+			"id": "obtain_raw_copper_32",
+			"icon": "raw_copper",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"copper"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 32,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"raw_copper"
+				]
+			}
+		},
+		{
+			"id": "obtain_coal_32",
+			"icon": "coal",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"coal"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 32,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"coal"
+				]
+			}
+		},
+		{
+			"id": "obtain_raw_iron_24",
+			"icon": "raw_iron",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"iron"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 24,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"raw_iron"
+				]
+			}
+		},
+		{
+			"id": "obtain_amethyst_shard",
+			"icon": "amethyst_shard",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.6,
+			"groups": [
+				"amethyst"
+			],
+			"tags": [
+				"mining",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"amethyst_shard"
+				]
+			}
+		},
+		{
+			"id": "obtain_ender_pearl",
+			"icon": "ender_pearl",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"enderman"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"ender_pearl"
+				]
+			}
+		},
+		{
+			"id": "obtain_slime_ball",
+			"icon": "slime_ball",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.7,
+			"groups": [
+				"slime"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"slime_ball"
+				]
+			}
+		},
+		{
+			"id": "obtain_saddle",
+			"icon": "saddle",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"saddle"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"saddle"
+				]
+			}
+		},
+		{
+			"id": "obtain_rabbit_hide",
+			"icon": "rabbit_hide",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 0.8,
+			"groups": [
+				"rabbit"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"rabbit_hide"
+				]
+			}
+		},
+		{
+			"id": "obtain_nautilus_shell",
+			"icon": "nautilus_shell",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.4,
+			"groups": [
+				"nautilus"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"nautilus_shell"
+				]
+			}
+		},
+		{
+			"id": "obtain_honey_block",
+			"icon": "honey_block",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"honey"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"honey_block"
+				]
+			}
+		},
+		{
+			"id": "obtain_honeycomb_3",
+			"icon": "honeycomb",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 0.8,
+			"groups": [
+				"honey"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"honeycomb"
+				]
+			}
+		},
+		{
+			"id": "obtain_enchanted_golden_apple",
+			"icon": "enchanted_golden_apple",
+			"category": "items",
+			"difficulty": 5,
+			"minutes": 40,
+			"weight": 0.15,
+			"groups": [
+				"gapple"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"enchanted_golden_apple"
+				]
+			}
+		},
+		{
+			"id": "obtain_golden_apple",
+			"icon": "golden_apple",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"gapple"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"golden_apple"
+				]
+			}
+		},
+		{
+			"id": "obtain_gunpowder_3",
+			"icon": "gunpowder",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"creeper"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"gunpowder"
+				]
+			}
+		},
+		{
+			"id": "obtain_string_8",
+			"icon": "string",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"spider"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"string"
+				]
+			}
+		},
+		{
+			"id": "obtain_ink_sac",
+			"icon": "ink_sac",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"squid"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"ink_sac"
+				]
+			}
+		},
+		{
+			"id": "obtain_glow_ink_sac",
+			"icon": "glow_ink_sac",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"squid"
+			],
+			"tags": [
+				"water",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"glow_ink_sac"
+				]
+			}
+		},
+		{
+			"id": "obtain_kelp",
+			"icon": "kelp",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"kelp"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"kelp"
+				]
+			}
+		},
+		{
+			"id": "obtain_sea_pickle",
+			"icon": "sea_pickle",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.5,
+			"groups": [
+				"reef"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"sea_pickle"
+				]
+			}
+		},
+		{
+			"id": "obtain_sponge",
+			"icon": "sponge",
+			"category": "items",
+			"difficulty": 5,
+			"minutes": 40,
+			"weight": 0.2,
+			"groups": [
+				"monument"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"sponge"
+				]
+			}
+		},
+		{
+			"id": "obtain_sugar_cane_12",
+			"icon": "sugar_cane",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"cane"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 12,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"sugar_cane"
+				]
+			}
+		},
+		{
+			"id": "obtain_cactus",
+			"icon": "cactus",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 0.8,
+			"groups": [
+				"desert"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"cactus"
+				]
+			}
+		},
+		{
+			"id": "obtain_bamboo",
+			"icon": "bamboo",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 0.7,
+			"groups": [
+				"jungle"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"bamboo"
+				]
+			}
+		},
+		{
+			"id": "obtain_cocoa_beans",
+			"icon": "cocoa_beans",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"jungle"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"cocoa_beans"
+				]
+			}
+		},
+		{
+			"id": "obtain_melon_slice",
+			"icon": "melon_slice",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.6,
+			"groups": [
+				"jungle"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"melon_slice"
+				]
+			}
+		},
+		{
+			"id": "obtain_sweet_berries_8",
+			"icon": "sweet_berries",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 0.8,
+			"groups": [
+				"taiga"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"sweet_berries"
+				]
+			}
+		},
+		{
+			"id": "obtain_glow_berries",
+			"icon": "glow_berries",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"lush"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"glow_berries"
+				]
+			}
+		},
+		{
+			"id": "obtain_moss_block",
+			"icon": "moss_block",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"lush"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"moss_block"
+				]
+			}
+		},
+		{
+			"id": "obtain_pointed_dripstone",
+			"icon": "pointed_dripstone",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"dripstone"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"pointed_dripstone"
+				]
+			}
+		},
+		{
+			"id": "obtain_tuff_64",
+			"icon": "tuff",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 0.7,
+			"groups": [
+				"tuff"
+			],
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"goal": 64,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"tuff"
+				]
+			}
+		},
+		{
+			"id": "obtain_obsidian",
+			"icon": "obsidian",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"obsidian"
+			],
+			"tags": [
+				"mining",
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"obsidian"
+				]
+			}
+		},
+		{
+			"id": "obtain_crying_obsidian",
+			"icon": "crying_obsidian",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"ruined_portal"
+			],
+			"tags": [
+				"nether",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"crying_obsidian"
+				]
+			}
+		},
+		{
+			"id": "obtain_egg_3",
+			"icon": "egg",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"chicken"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"egg"
+				]
+			}
+		},
+		{
+			"id": "obtain_bone_5",
+			"icon": "bone",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"skeleton"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"bone"
+				]
+			}
+		},
+		{
+			"id": "obtain_goat_horn",
+			"icon": "goat_horn",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.35,
+			"groups": [
+				"goat"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"goat_horn"
+				]
+			}
+		},
+		{
+			"id": "obtain_turtle_egg",
+			"icon": "turtle_egg",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.35,
+			"groups": [
+				"turtle"
+			],
+			"tags": [
+				"animals",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"turtle_egg"
+				]
+			}
+		},
+		{
+			"id": "obtain_mushroom_stew",
+			"icon": "mushroom_stew",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"mushroom"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"mushroom_stew"
+				]
+			}
+		},
+		{
+			"id": "obtain_name_tag",
+			"icon": "name_tag",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.4,
+			"groups": [
+				"nametag"
+			],
+			"tags": [
+				"explore",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"name_tag"
+				]
+			}
+		},
+		{
+			"id": "obtain_ice",
+			"icon": "ice",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.6,
+			"groups": [
+				"cold"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"ice"
+				]
+			}
+		},
+		{
+			"id": "obtain_blue_orchid",
+			"icon": "blue_orchid",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.5,
+			"groups": [
+				"swamp"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"blue_orchid"
+				]
+			}
+		},
+		{
+			"id": "obtain_lily_pad",
+			"icon": "lily_pad",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 0.7,
+			"groups": [
+				"swamp"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"lily_pad"
+				]
+			}
+		},
+		{
+			"id": "obtain_poisonous_potato",
+			"icon": "poisonous_potato",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 0.3,
+			"groups": [
+				"potato"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"poisonous_potato"
+				]
+			}
+		},
+		{
+			"id": "obtain_beetroot_3",
+			"icon": "beetroot",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 0.6,
+			"groups": [
+				"beetroot"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"beetroot"
+				]
+			}
+		},
+		{
+			"id": "obtain_spider_eye",
+			"icon": "spider_eye",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"spider"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"spider_eye"
+				]
+			}
+		},
+		{
+			"id": "obtain_phantom_membrane",
+			"icon": "phantom_membrane",
+			"category": "items",
+			"difficulty": 5,
+			"minutes": 45,
+			"weight": 0.15,
+			"groups": [
+				"phantom"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"phantom_membrane"
+				]
+			}
+		},
+		{
+			"id": "obtain_heart_of_the_sea",
+			"icon": "heart_of_the_sea",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.3,
+			"groups": [
+				"treasure"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"water",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"heart_of_the_sea"
+				]
+			}
+		},
+		{
+			"id": "obtain_sculk",
+			"icon": "sculk",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.4,
+			"groups": [
+				"sculk"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"sculk"
+				]
+			}
+		},
+		{
+			"id": "obtain_dead_bush",
+			"icon": "dead_bush",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 0.6,
+			"groups": [
+				"desert"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"dead_bush"
+				]
+			}
+		},
+		{
+			"id": "obtain_cobweb",
+			"icon": "cobweb",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.6,
+			"groups": [
+				"cobweb"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"cobweb"
+				]
+			}
+		},
+		{
+			"id": "obtain_book_3",
+			"icon": "book",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"book"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"book"
+				]
+			}
+		},
+		{
+			"id": "wood_types_5",
+			"icon": "oak_log",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 1,
+			"groups": [
+				"wood"
+			],
+			"tags": [
+				"explore",
+				"nature"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"oak_log",
+					"birch_log",
+					"spruce_log",
+					"jungle_log",
+					"acacia_log",
+					"dark_oak_log",
+					"mangrove_log",
+					"cherry_log",
+					"pale_oak_log"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "wood_types_3",
+			"icon": "birch_log",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"wood"
+			],
+			"tags": [
+				"explore",
+				"nature"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"oak_log",
+					"birch_log",
+					"spruce_log",
+					"jungle_log",
+					"acacia_log",
+					"dark_oak_log",
+					"mangrove_log",
+					"cherry_log",
+					"pale_oak_log"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "dyes_8",
+			"icon": "magenta_dye",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"dye"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"white_dye",
+					"orange_dye",
+					"magenta_dye",
+					"light_blue_dye",
+					"yellow_dye",
+					"lime_dye",
+					"pink_dye",
+					"gray_dye",
+					"light_gray_dye",
+					"cyan_dye",
+					"purple_dye",
+					"blue_dye",
+					"brown_dye",
+					"green_dye",
+					"red_dye",
+					"black_dye"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "dyes_4",
+			"icon": "yellow_dye",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"dye"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"white_dye",
+					"orange_dye",
+					"magenta_dye",
+					"light_blue_dye",
+					"yellow_dye",
+					"lime_dye",
+					"pink_dye",
+					"gray_dye",
+					"light_gray_dye",
+					"cyan_dye",
+					"purple_dye",
+					"blue_dye",
+					"brown_dye",
+					"green_dye",
+					"red_dye",
+					"black_dye"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "fish_3",
+			"icon": "tropical_fish",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.7,
+			"groups": [
+				"fish"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"cod",
+					"salmon",
+					"tropical_fish",
+					"pufferfish"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "flowers_5",
+			"icon": "cornflower",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"flower"
+			],
+			"tags": [
+				"nature",
+				"explore"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"dandelion",
+					"poppy",
+					"blue_orchid",
+					"allium",
+					"azure_bluet",
+					"red_tulip",
+					"orange_tulip",
+					"white_tulip",
+					"pink_tulip",
+					"oxeye_daisy",
+					"cornflower",
+					"lily_of_the_valley",
+					"sunflower",
+					"lilac",
+					"rose_bush",
+					"peony",
+					"torchflower"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "seeds_4",
+			"icon": "pumpkin_seeds",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.6,
+			"groups": [
+				"seeds"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"wheat_seeds",
+					"pumpkin_seeds",
+					"melon_seeds",
+					"beetroot_seeds",
+					"cocoa_beans",
+					"torchflower_seeds"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "raw_meat_5",
+			"icon": "beef",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"meat"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"beef",
+					"porkchop",
+					"chicken",
+					"mutton",
+					"rabbit",
+					"cod",
+					"salmon"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "stone_types_6",
+			"icon": "granite",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"stone"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 6,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"cobblestone",
+					"cobbled_deepslate",
+					"granite",
+					"diorite",
+					"andesite",
+					"tuff",
+					"calcite",
+					"sandstone",
+					"blackstone",
+					"basalt",
+					"dripstone_block"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "ores_6",
+			"icon": "raw_iron",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 1,
+			"groups": [
+				"ores"
+			],
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"goal": 6,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"coal",
+					"raw_iron",
+					"raw_copper",
+					"raw_gold",
+					"redstone",
+					"lapis_lazuli",
+					"diamond",
+					"emerald",
+					"quartz"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "music_disc",
+			"icon": "music_disc_cat",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.5,
+			"groups": [
+				"disc"
+			],
+			"tags": [
+				"explore",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"music_disc_13",
+					"music_disc_cat",
+					"music_disc_blocks",
+					"music_disc_chirp",
+					"music_disc_far",
+					"music_disc_mall",
+					"music_disc_mellohi",
+					"music_disc_stal",
+					"music_disc_strad",
+					"music_disc_ward",
+					"music_disc_11",
+					"music_disc_wait",
+					"music_disc_otherside",
+					"music_disc_creator",
+					"music_disc_creator_music_box",
+					"music_disc_precipice",
+					"music_disc_pigstep",
+					"music_disc_relic",
+					"music_disc_5"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "armor_materials_4",
+			"icon": "golden_helmet",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.6,
+			"groups": [
+				"armor"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "armor_materials"
+			},
+			"named": true
+		},
+		{
+			"id": "full_inventory",
+			"icon": "chest",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 0.8,
+			"groups": [
+				"fullinv"
+			],
+			"tags": [
+				"nature",
+				"fullinv"
+			],
+			"goal": 36,
+			"trigger": {
+				"type": "distinct_items"
+			},
+			"named": true
+		},
+		{
+			"id": "stack_random",
+			"icon": "cobblestone",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"stackstone"
+			],
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"goal": 64,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"cobbled_deepslate"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "obtain_iron_block",
+			"icon": "iron_block",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 1,
+			"groups": [
+				"ironblock"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"iron_block"
+				]
+			}
+		},
+		{
+			"id": "obtain_gold_block",
+			"icon": "gold_block",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.6,
+			"groups": [
+				"goldblock"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"gold_block"
+				]
+			}
+		},
+		{
+			"id": "obtain_glass_16",
+			"icon": "glass",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"glass"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 16,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"glass"
+				]
+			}
+		},
+		{
+			"id": "obtain_terracotta_8",
+			"icon": "terracotta",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"terracotta"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"terracotta"
+				]
+			}
+		},
+		{
+			"id": "obtain_dried_kelp_block",
+			"icon": "dried_kelp_block",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"kelp"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"dried_kelp_block"
+				]
+			}
+		},
+		{
+			"id": "obtain_hay_block",
+			"icon": "hay_block",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"hay"
+			],
+			"tags": [
+				"explore",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"hay_block"
+				]
+			}
+		},
+		{
+			"id": "craft_cake",
+			"icon": "cake",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"cake"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"cake"
+				]
+			}
+		},
+		{
+			"id": "craft_piston",
+			"icon": "piston",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"piston"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"piston"
+				]
+			}
+		},
+		{
+			"id": "craft_observer",
+			"icon": "observer",
+			"category": "crafting",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 1,
+			"groups": [
+				"observer"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"mining",
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"observer"
+				]
+			}
+		},
+		{
+			"id": "craft_anvil",
+			"icon": "anvil",
+			"category": "crafting",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 1,
+			"groups": [
+				"ironblock"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"anvil"
+				]
+			}
+		},
+		{
+			"id": "craft_compass",
+			"icon": "compass",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"compass"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"compass"
+				]
+			}
+		},
+		{
+			"id": "craft_clock",
+			"icon": "clock",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"clockc"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"clock"
+				]
+			}
+		},
+		{
+			"id": "craft_enchanting_table",
+			"icon": "enchanting_table",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 17,
+			"weight": 1,
+			"groups": [
+				"enchant"
+			],
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"enchanting_table"
+				]
+			}
+		},
+		{
+			"id": "craft_firework_rocket",
+			"icon": "firework_rocket",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"creeper"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"firework_rocket"
+				]
+			}
+		},
+		{
+			"id": "craft_bookshelf",
+			"icon": "bookshelf",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"book"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"bookshelf"
+				]
+			}
+		},
+		{
+			"id": "craft_crossbow",
+			"icon": "crossbow",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"crossbow"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"crossbow"
+				]
+			}
+		},
+		{
+			"id": "craft_note_block",
+			"icon": "note_block",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"noteblock"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"note_block"
+				]
+			}
+		},
+		{
+			"id": "craft_armor_stand",
+			"icon": "armor_stand",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"stand"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"armor_stand"
+				]
+			}
+		},
+		{
+			"id": "craft_jukebox",
+			"icon": "jukebox",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 1,
+			"groups": [
+				"diamond"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"jukebox"
+				]
+			}
+		},
+		{
+			"id": "craft_lectern",
+			"icon": "lectern",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"book"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"lectern"
+				]
+			}
+		},
+		{
+			"id": "craft_lodestone",
+			"icon": "lodestone",
+			"category": "crafting",
+			"difficulty": 5,
+			"minutes": 45,
+			"weight": 0.4,
+			"groups": [
+				"netherite"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"lodestone"
+				]
+			}
+		},
+		{
+			"id": "craft_target",
+			"icon": "target",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"redstone"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"target"
+				]
+			}
+		},
+		{
+			"id": "craft_daylight_detector",
+			"icon": "daylight_detector",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 1,
+			"groups": [
+				"quartz"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"daylight_detector"
+				]
+			}
+		},
+		{
+			"id": "craft_hopper",
+			"icon": "hopper",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"hopper"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"hopper"
+				]
+			}
+		},
+		{
+			"id": "craft_dispenser",
+			"icon": "dispenser",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"dispenser"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"dispenser"
+				]
+			}
+		},
+		{
+			"id": "craft_sticky_piston",
+			"icon": "sticky_piston",
+			"category": "crafting",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 1,
+			"groups": [
+				"slime"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"sticky_piston"
+				]
+			}
+		},
+		{
+			"id": "craft_powered_rail",
+			"icon": "powered_rail",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"rail"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"powered_rail"
+				]
+			}
+		},
+		{
+			"id": "craft_activator_rail",
+			"icon": "activator_rail",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"rail"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"activator_rail"
+				]
+			}
+		},
+		{
+			"id": "craft_minecart",
+			"icon": "minecart",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"cart"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"minecart"
+				]
+			}
+		},
+		{
+			"id": "craft_tnt",
+			"icon": "tnt",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"creeper"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"tnt"
+				]
+			}
+		},
+		{
+			"id": "craft_fire_charge",
+			"icon": "fire_charge",
+			"category": "crafting",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 1,
+			"groups": [
+				"blaze"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"fire_charge"
+				]
+			}
+		},
+		{
+			"id": "craft_lantern",
+			"icon": "lantern",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"lantern"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"lantern"
+				]
+			}
+		},
+		{
+			"id": "craft_soul_lantern",
+			"icon": "soul_lantern",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 17,
+			"weight": 1,
+			"groups": [
+				"soul"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"soul_lantern"
+				]
+			}
+		},
+		{
+			"id": "craft_campfire",
+			"icon": "campfire",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"campfire"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"campfire"
+				]
+			}
+		},
+		{
+			"id": "craft_composter",
+			"icon": "composter",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 4,
+			"weight": 1,
+			"groups": [
+				"composter"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"composter"
+				]
+			}
+		},
+		{
+			"id": "craft_stonecutter",
+			"icon": "stonecutter",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"stonecutter"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"stonecutter"
+				]
+			}
+		},
+		{
+			"id": "craft_grindstone",
+			"icon": "grindstone",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"grindstone"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"grindstone"
+				]
+			}
+		},
+		{
+			"id": "craft_smithing_table",
+			"icon": "smithing_table",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"smithing"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"smithing_table"
+				]
+			}
+		},
+		{
+			"id": "craft_fletching_table",
+			"icon": "fletching_table",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"fletching"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"fletching_table"
+				]
+			}
+		},
+		{
+			"id": "craft_cartography_table",
+			"icon": "cartography_table",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"cartography"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"cartography_table"
+				]
+			}
+		},
+		{
+			"id": "craft_loom",
+			"icon": "loom",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"spider"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"loom"
+				]
+			}
+		},
+		{
+			"id": "craft_blast_furnace",
+			"icon": "blast_furnace",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"blastf"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"blast_furnace"
+				]
+			}
+		},
+		{
+			"id": "craft_smoker",
+			"icon": "smoker",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"smoker"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"smoker"
+				]
+			}
+		},
+		{
+			"id": "craft_barrel",
+			"icon": "barrel",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 4,
+			"weight": 1,
+			"groups": [
+				"barrel"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"barrel"
+				]
+			}
+		},
+		{
+			"id": "craft_painting",
+			"icon": "painting",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"wool"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"painting"
+				]
+			}
+		},
+		{
+			"id": "craft_item_frame",
+			"icon": "item_frame",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"leather"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"item_frame"
+				]
+			}
+		},
+		{
+			"id": "craft_writable_book",
+			"icon": "writable_book",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"book"
+			],
+			"tags": [
+				"water",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"writable_book"
+				]
+			}
+		},
+		{
+			"id": "craft_map",
+			"icon": "map",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"compass"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"map"
+				]
+			}
+		},
+		{
+			"id": "craft_spyglass",
+			"icon": "spyglass",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 1,
+			"groups": [
+				"amethyst"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"spyglass"
+				]
+			}
+		},
+		{
+			"id": "craft_lightning_rod",
+			"icon": "lightning_rod",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"copper"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"lightning_rod"
+				]
+			}
+		},
+		{
+			"id": "craft_candle",
+			"icon": "candle",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"honey"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"candle"
+				]
+			}
+		},
+		{
+			"id": "craft_beehive",
+			"icon": "beehive",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"honey"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"beehive"
+				]
+			}
+		},
+		{
+			"id": "craft_pumpkin_pie",
+			"icon": "pumpkin_pie",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"pumpkin"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"pumpkin_pie"
+				]
+			}
+		},
+		{
+			"id": "craft_golden_carrot",
+			"icon": "golden_carrot",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"gold"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"golden_carrot"
+				]
+			}
+		},
+		{
+			"id": "craft_rabbit_stew",
+			"icon": "rabbit_stew",
+			"category": "crafting",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 1,
+			"groups": [
+				"rabbit"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"rabbit_stew"
+				]
+			}
+		},
+		{
+			"id": "craft_suspicious_stew",
+			"icon": "suspicious_stew",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"mushroom"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"suspicious_stew"
+				]
+			}
+		},
+		{
+			"id": "craft_flower_pot",
+			"icon": "flower_pot",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"clay"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"flower_pot"
+				]
+			}
+		},
+		{
+			"id": "craft_decorated_pot",
+			"icon": "decorated_pot",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"clay"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"decorated_pot"
+				]
+			}
+		},
+		{
+			"id": "craft_chiseled_bookshelf",
+			"icon": "chiseled_bookshelf",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"book"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"chiseled_bookshelf"
+				]
+			}
+		},
+		{
+			"id": "craft_redstone_lamp",
+			"icon": "redstone_lamp",
+			"category": "crafting",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 1,
+			"groups": [
+				"glowstone"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"redstone_lamp"
+				]
+			}
+		},
+		{
+			"id": "craft_respawn_anchor",
+			"icon": "respawn_anchor",
+			"category": "crafting",
+			"difficulty": 5,
+			"minutes": 34,
+			"weight": 0.4,
+			"groups": [
+				"glowstone"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"respawn_anchor"
+				]
+			}
+		},
+		{
+			"id": "craft_brewing_stand",
+			"icon": "brewing_stand",
+			"category": "crafting",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 1,
+			"groups": [
+				"blaze"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"brewing_stand"
+				]
+			}
+		},
+		{
+			"id": "craft_ender_chest",
+			"icon": "ender_chest",
+			"category": "crafting",
+			"difficulty": 5,
+			"minutes": 34,
+			"weight": 0.4,
+			"groups": [
+				"blaze"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"ender_chest"
+				]
+			}
+		},
+		{
+			"id": "craft_leather_horse_armor",
+			"icon": "leather_horse_armor",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"leather"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"leather_horse_armor"
+				]
+			}
+		},
+		{
+			"id": "craft_fishing_rod",
+			"icon": "fishing_rod",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"fish"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"fishing_rod"
+				]
+			}
+		},
+		{
+			"id": "craft_shears",
+			"icon": "shears",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"shears"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"shears"
+				]
+			}
+		},
+		{
+			"id": "craft_tinted_glass",
+			"icon": "tinted_glass",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 1,
+			"groups": [
+				"amethyst"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"tinted_glass"
+				]
+			}
+		},
+		{
+			"id": "craft_mud_bricks",
+			"icon": "mud_bricks",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"mud"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"mud_bricks"
+				]
+			}
+		},
+		{
+			"id": "craft_crafter",
+			"icon": "crafter",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"redstone"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"crafter"
+				]
+			}
+		},
+		{
+			"id": "craft_copper_bulb",
+			"icon": "copper_bulb",
+			"category": "crafting",
+			"difficulty": 5,
+			"minutes": 32,
+			"weight": 0.4,
+			"groups": [
+				"blaze"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"copper_bulb"
+				]
+			}
+		},
+		{
+			"id": "kill_enderman",
+			"icon": "ender_pearl",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"enderman"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"enderman"
+				]
+			}
+		},
+		{
+			"id": "kill_creeper",
+			"icon": "creeper_head",
+			"category": "combat",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"creeper"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"creeper"
+				]
+			}
+		},
+		{
+			"id": "kill_witch",
+			"icon": "glass_bottle",
+			"category": "combat",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.4,
+			"groups": [
+				"witch"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"witch"
+				]
+			}
+		},
+		{
+			"id": "kill_drowned",
+			"icon": "trident",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"drowned"
+			],
+			"tags": [
+				"combat",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"drowned"
+				]
+			}
+		},
+		{
+			"id": "kill_silverfish",
+			"icon": "stone_bricks",
+			"category": "combat",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.25,
+			"groups": [
+				"stronghold"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"silverfish"
+				]
+			}
+		},
+		{
+			"id": "kill_cave_spider",
+			"icon": "fermented_spider_eye",
+			"category": "combat",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.4,
+			"groups": [
+				"mineshaft"
+			],
+			"tags": [
+				"combat",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"cave_spider"
+				]
+			}
+		},
+		{
+			"id": "kill_slime",
+			"icon": "slime_block",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.6,
+			"groups": [
+				"slime"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"slime"
+				]
+			}
+		},
+		{
+			"id": "kill_pillager",
+			"icon": "crossbow",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.6,
+			"groups": [
+				"pillager"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"combat",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"pillager"
+				]
+			}
+		},
+		{
+			"id": "kill_stray",
+			"icon": "tipped_arrow",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.5,
+			"groups": [
+				"cold"
+			],
+			"tags": [
+				"combat",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"stray"
+				]
+			}
+		},
+		{
+			"id": "kill_husk",
+			"icon": "rotten_flesh",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.5,
+			"groups": [
+				"desert"
+			],
+			"tags": [
+				"combat",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"husk"
+				]
+			}
+		},
+		{
+			"id": "kill_iron_golem",
+			"icon": "iron_ingot",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.8,
+			"groups": [
+				"golem"
+			],
+			"tags": [
+				"combat",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"iron_golem"
+				]
+			}
+		},
+		{
+			"id": "kill_zombie_5",
+			"icon": "zombie_head",
+			"category": "combat",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"zombie"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"zombie"
+				]
+			}
+		},
+		{
+			"id": "kill_spider_3",
+			"icon": "spider_eye",
+			"category": "combat",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"spider"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"spider"
+				]
+			}
+		},
+		{
+			"id": "kill_skeleton_5",
+			"icon": "skeleton_skull",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"skeleton"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"skeleton"
+				]
+			}
+		},
+		{
+			"id": "kill_guardian",
+			"icon": "prismarine_shard",
+			"category": "combat",
+			"difficulty": 5,
+			"minutes": 40,
+			"weight": 0.2,
+			"groups": [
+				"monument"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"combat",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"guardian"
+				]
+			}
+		},
+		{
+			"id": "kill_creeper_bow",
+			"icon": "bow",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"creeper"
+			],
+			"tags": [
+				"combat",
+				"ranged"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"creeper"
+				],
+				"weapon": "bow"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_skeleton_30m",
+			"icon": "spectral_arrow",
+			"category": "combat",
+			"difficulty": 4,
+			"minutes": 16,
+			"weight": 1,
+			"groups": [
+				"skeleton"
+			],
+			"tags": [
+				"combat",
+				"ranged"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"skeleton",
+					"stray",
+					"bogged"
+				],
+				"min_distance": 30
+			},
+			"named": true
+		},
+		{
+			"id": "kill_spider_axe",
+			"icon": "stone_axe",
+			"category": "combat",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"spider"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"spider",
+					"cave_spider"
+				],
+				"weapon": "#axe"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_zombie_shovel",
+			"icon": "iron_shovel",
+			"category": "combat",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"zombie"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"zombie",
+					"husk",
+					"drowned",
+					"zombie_villager"
+				],
+				"weapon": "#shovel"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_types_3",
+			"icon": "iron_sword",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"killtypes"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "kill_types_7",
+			"icon": "diamond_sword",
+			"category": "combat",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 1,
+			"groups": [
+				"killtypes"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 7,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "kill_crit",
+			"icon": "golden_sword",
+			"category": "combat",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"crit"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"critical": true
+			},
+			"named": true
+		},
+		{
+			"id": "kill_5_in_30s",
+			"icon": "netherite_sword",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"multikill"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#any"
+				],
+				"window": 600
+			},
+			"named": true
+		},
+		{
+			"id": "kill_fist",
+			"icon": "rotten_flesh",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"weird_weapon"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"weapon": "#empty"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_hoe",
+			"icon": "golden_hoe",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"weird_weapon"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"weapon": "#hoe"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_trident",
+			"icon": "trident",
+			"category": "combat",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.25,
+			"groups": [
+				"drowned"
+			],
+			"tags": [
+				"combat",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#any"
+				],
+				"weapon": "trident"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_airborne",
+			"icon": "feather",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"fallkill"
+			],
+			"tags": [
+				"combat",
+				"fall"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"airborne": 5
+			},
+			"named": true
+		},
+		{
+			"id": "kill_30_hostiles",
+			"icon": "bone_block",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 1,
+			"groups": [
+				"mass"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 30,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "kill_burning",
+			"icon": "flint_and_steel",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"firekill"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"burning": true
+			},
+			"named": true
+		},
+		{
+			"id": "kill_in_water",
+			"icon": "water_bucket",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"waterkill"
+			],
+			"tags": [
+				"combat",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"in_water": true
+			},
+			"named": true
+		},
+		{
+			"id": "kill_half_heart",
+			"icon": "redstone",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"lowhp"
+			],
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"max_health": 4
+			},
+			"named": true
+		},
+		{
+			"id": "kill_wither_skeleton",
+			"icon": "wither_skeleton_skull",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 28,
+			"weight": 0.6,
+			"groups": [
+				"fortress"
+			],
+			"requires": [
+				"nether",
+				"structures"
+			],
+			"tags": [
+				"combat",
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"wither_skeleton"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "return_fireball",
+			"icon": "fire_charge",
+			"category": "combat",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.6,
+			"groups": [
+				"ghast"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"combat",
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "advancement",
+				"id": "nether/return_to_sender"
+			},
+			"named": true
+		},
+		{
+			"id": "shield_arrow",
+			"icon": "shield",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"shield"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "advancement",
+				"id": "story/deflect_arrow"
+			},
+			"named": true
+		},
+		{
+			"id": "sniper_bullseye",
+			"icon": "target",
+			"category": "combat",
+			"difficulty": 4,
+			"minutes": 16,
+			"weight": 0.6,
+			"groups": [
+				"redstone"
+			],
+			"tags": [
+				"ranged"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "advancement",
+				"id": "adventure/bullseye"
+			},
+			"named": true
+		},
+		{
+			"id": "two_birds",
+			"icon": "phantom_membrane",
+			"category": "combat",
+			"difficulty": 5,
+			"minutes": 55,
+			"weight": 0.08,
+			"groups": [
+				"phantom"
+			],
+			"tags": [
+				"ranged"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "advancement",
+				"id": "adventure/two_birds_one_arrow"
+			},
+			"named": true
+		},
+		{
+			"id": "ol_betsy",
+			"icon": "crossbow",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"crossbow"
+			],
+			"tags": [
+				"ranged"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "advancement",
+				"id": "adventure/ol_betsy"
+			},
+			"named": true
+		},
+		{
+			"id": "find_village",
+			"icon": "bell",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1.3,
+			"groups": [
+				"village"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"#village"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_desert_pyramid",
+			"icon": "chiseled_sandstone",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 0.5,
+			"groups": [
+				"desert"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"desert_pyramid"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_jungle_temple",
+			"icon": "mossy_cobblestone",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.3,
+			"groups": [
+				"jungle"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"jungle_pyramid"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_igloo",
+			"icon": "snow_block",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.3,
+			"groups": [
+				"cold"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"igloo"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_shipwreck",
+			"icon": "oak_boat",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"shipwreck"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"#shipwreck"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_mineshaft",
+			"icon": "rail",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"mineshaft"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"deep",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"#mineshaft"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_ruined_portal",
+			"icon": "crying_obsidian",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"ruined_portal"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore",
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"#ruined_portal"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_ocean_ruin",
+			"icon": "prismarine_bricks",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 14,
+			"weight": 0.8,
+			"groups": [
+				"ocean_ruin"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"water",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"#ocean_ruin"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_outpost",
+			"icon": "dark_oak_log",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 0.6,
+			"groups": [
+				"pillager"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"pillager_outpost"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_trial_chambers",
+			"icon": "trial_key",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.5,
+			"groups": [
+				"trial"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"deep",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"trial_chambers"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_ancient_city",
+			"icon": "sculk_shrieker",
+			"category": "exploration",
+			"difficulty": 5,
+			"minutes": 34,
+			"weight": 0.3,
+			"groups": [
+				"sculk"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"ancient_city"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_monument",
+			"icon": "sea_lantern",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.35,
+			"groups": [
+				"monument"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"water",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"ocean_monument"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_mansion",
+			"icon": "dark_oak_planks",
+			"category": "exploration",
+			"difficulty": 5,
+			"minutes": 45,
+			"weight": 0.08,
+			"groups": [
+				"mansion"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"mansion"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_stronghold",
+			"icon": "end_portal_frame",
+			"category": "exploration",
+			"difficulty": 5,
+			"minutes": 40,
+			"weight": 0.2,
+			"groups": [
+				"stronghold"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"stronghold"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_swamp_hut",
+			"icon": "cauldron",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 26,
+			"weight": 0.2,
+			"groups": [
+				"swamp"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"swamp_hut"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_cherry",
+			"icon": "cherry_leaves",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 18,
+			"weight": 0.6,
+			"groups": [
+				"cherry"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"cherry_grove"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_dripstone",
+			"icon": "dripstone_block",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.8,
+			"groups": [
+				"dripstone"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"dripstone_caves"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_lush",
+			"icon": "flowering_azalea",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.8,
+			"groups": [
+				"lush"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"lush_caves"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_deep_dark",
+			"icon": "sculk_sensor",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.5,
+			"groups": [
+				"sculk"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"deep_dark"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_badlands",
+			"icon": "red_sand",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.35,
+			"groups": [
+				"badlands"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"#is_badlands"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_jungle",
+			"icon": "jungle_log",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 0.6,
+			"groups": [
+				"jungle"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"#is_jungle"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_desert",
+			"icon": "sand",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"desert"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"desert"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_swamp",
+			"icon": "mangrove_propagule",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.7,
+			"groups": [
+				"swamp"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"swamp",
+					"mangrove_swamp"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_savanna",
+			"icon": "acacia_log",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 13,
+			"weight": 0.8,
+			"groups": [
+				"savanna"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"#is_savanna"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_snow",
+			"icon": "powder_snow_bucket",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 13,
+			"weight": 0.8,
+			"groups": [
+				"cold"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"snowy_plains",
+					"ice_spikes",
+					"snowy_taiga",
+					"grove",
+					"snowy_slopes",
+					"frozen_peaks",
+					"jagged_peaks",
+					"snowy_beach",
+					"frozen_river"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_mushroom",
+			"icon": "red_mushroom_block",
+			"category": "exploration",
+			"difficulty": 5,
+			"minutes": 50,
+			"weight": 0.06,
+			"groups": [
+				"mooshroom"
+			],
+			"tags": [
+				"explore",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"mushroom_fields"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_deep_ocean",
+			"icon": "heart_of_the_sea",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"ocean"
+			],
+			"tags": [
+				"water",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"#is_deep_ocean"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_pale",
+			"icon": "pale_oak_log",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.3,
+			"groups": [
+				"pale"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"pale_garden"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biomes_5",
+			"icon": "filled_map",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"biomes"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"#is_overworld"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "biomes_10",
+			"icon": "globe_banner_pattern",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 1,
+			"groups": [
+				"biomes"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"#is_overworld"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "forests_3",
+			"icon": "spruce_sapling",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"forests"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"forest",
+					"flower_forest",
+					"birch_forest",
+					"old_growth_birch_forest",
+					"dark_forest",
+					"pale_garden",
+					"taiga",
+					"old_growth_pine_taiga",
+					"old_growth_spruce_taiga",
+					"snowy_taiga",
+					"windswept_forest",
+					"cherry_grove",
+					"jungle",
+					"sparse_jungle",
+					"bamboo_jungle"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "spawn_distance_1000",
+			"icon": "compass",
+			"category": "exploration",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"distance"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1000,
+			"trigger": {
+				"type": "spawn_distance"
+			},
+			"named": true
+		},
+		{
+			"id": "spawn_distance_2500",
+			"icon": "recovery_compass",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 1,
+			"groups": [
+				"distance"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 2500,
+			"trigger": {
+				"type": "spawn_distance"
+			},
+			"named": true
+		},
+		{
+			"id": "structure_below_zero",
+			"icon": "deepslate_bricks",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 17,
+			"weight": 0.7,
+			"groups": [
+				"deepstructure"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"#any"
+				],
+				"max_y": 0
+			},
+			"named": true
+		},
+		{
+			"id": "structures_3",
+			"icon": "spyglass",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 1,
+			"groups": [
+				"structures3"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"#any"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "height_200",
+			"icon": "feather",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"height"
+			],
+			"tags": [
+				"climb"
+			],
+			"goal": 200,
+			"trigger": {
+				"type": "height",
+				"min": 200
+			},
+			"named": true
+		},
+		{
+			"id": "height_319",
+			"icon": "elytra",
+			"category": "movement",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"height"
+			],
+			"tags": [
+				"climb"
+			],
+			"goal": 319,
+			"trigger": {
+				"type": "height",
+				"min": 319
+			},
+			"named": true
+		},
+		{
+			"id": "depth_50",
+			"icon": "deepslate",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"depth"
+			],
+			"tags": [
+				"deep",
+				"mining"
+			],
+			"goal": 50,
+			"trigger": {
+				"type": "height",
+				"max": -50
+			},
+			"named": true
+		},
+		{
+			"id": "touch_bedrock",
+			"icon": "bedrock",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"depth"
+			],
+			"tags": [
+				"deep",
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stand_on",
+				"blocks": [
+					"bedrock"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "walk_500",
+			"icon": "leather_boots",
+			"category": "movement",
+			"difficulty": 1,
+			"minutes": 4,
+			"weight": 1,
+			"groups": [
+				"walk"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 500,
+			"trigger": {
+				"type": "stat",
+				"stat": "walk_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "sprint_2000",
+			"icon": "golden_boots",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"walk"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 2000,
+			"trigger": {
+				"type": "stat",
+				"stat": "sprint_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "boat_300",
+			"icon": "oak_boat",
+			"category": "movement",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"boat"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 300,
+			"trigger": {
+				"type": "stat",
+				"stat": "boat_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "swim_100",
+			"icon": "cod",
+			"category": "movement",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"swim"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 100,
+			"trigger": {
+				"type": "stat",
+				"stat": "swim_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "jump_300",
+			"icon": "rabbit_foot",
+			"category": "movement",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"jump"
+			],
+			"tags": [
+				"climb"
+			],
+			"goal": 300,
+			"trigger": {
+				"type": "stat",
+				"stat": "jump",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "sneak_150",
+			"icon": "sculk_sensor",
+			"category": "movement",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"sneak"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 150,
+			"trigger": {
+				"type": "stat",
+				"stat": "crouch_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "climb_60",
+			"icon": "ladder",
+			"category": "movement",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"climb"
+			],
+			"tags": [
+				"climb"
+			],
+			"goal": 60,
+			"trigger": {
+				"type": "stat",
+				"stat": "climb_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "minecart_100",
+			"icon": "minecart",
+			"category": "movement",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.8,
+			"groups": [
+				"cart"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 100,
+			"trigger": {
+				"type": "stat",
+				"stat": "minecart_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "horse_300",
+			"icon": "leather_horse_armor",
+			"category": "movement",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.8,
+			"groups": [
+				"horse"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 300,
+			"trigger": {
+				"type": "stat",
+				"stat": "horse_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "underwater_walk_40",
+			"icon": "turtle_helmet",
+			"category": "movement",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"seafloor"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 40,
+			"trigger": {
+				"type": "stat",
+				"stat": "walk_under_water_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "fall_200",
+			"icon": "slime_block",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"fall"
+			],
+			"tags": [
+				"fall",
+				"climb"
+			],
+			"goal": 200,
+			"trigger": {
+				"type": "stat",
+				"stat": "fall_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "fall_30_survive",
+			"icon": "hay_block",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"fallbig"
+			],
+			"tags": [
+				"fall",
+				"climb"
+			],
+			"goal": 30,
+			"trigger": {
+				"type": "fall",
+				"survive": true
+			},
+			"named": true
+		},
+		{
+			"id": "water_mlg_20",
+			"icon": "water_bucket",
+			"category": "movement",
+			"difficulty": 3,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"fallbig"
+			],
+			"tags": [
+				"fall",
+				"climb"
+			],
+			"goal": 20,
+			"trigger": {
+				"type": "fall",
+				"into": "water_bucket"
+			},
+			"named": true
+		},
+		{
+			"id": "boat_clutch",
+			"icon": "spruce_boat",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"fallbig"
+			],
+			"tags": [
+				"fall"
+			],
+			"goal": 12,
+			"trigger": {
+				"type": "fall",
+				"into": "boat"
+			},
+			"named": true
+		},
+		{
+			"id": "hay_landing",
+			"icon": "hay_block",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"fallbig",
+				"hay"
+			],
+			"tags": [
+				"fall"
+			],
+			"goal": 15,
+			"trigger": {
+				"type": "fall",
+				"into": "hay_block"
+			},
+			"named": true
+		},
+		{
+			"id": "underwater_30s",
+			"icon": "turtle_scute",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"dive"
+			],
+			"tags": [
+				"water",
+				"breath"
+			],
+			"goal": 30,
+			"trigger": {
+				"type": "submerged"
+			},
+			"named": true
+		},
+		{
+			"id": "dash_100_in_15s",
+			"icon": "sugar",
+			"category": "movement",
+			"difficulty": 4,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"speed"
+			],
+			"tags": [
+				"speed"
+			],
+			"goal": 100,
+			"trigger": {
+				"type": "speed",
+				"window": 300
+			},
+			"named": true
+		},
+		{
+			"id": "no_jump_400",
+			"icon": "iron_boots",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"jump"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 400,
+			"trigger": {
+				"type": "no_jump"
+			},
+			"named": true
+		},
+		{
+			"id": "standstill_60",
+			"icon": "armor_stand",
+			"category": "movement",
+			"difficulty": 1,
+			"minutes": 2,
+			"weight": 0.8,
+			"groups": [
+				"still"
+			],
+			"tags": [
+				"risk",
+				"still"
+			],
+			"goal": 60,
+			"trigger": {
+				"type": "still"
+			},
+			"named": true
+		},
+		{
+			"id": "tame_wolf",
+			"icon": "bone",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"skeleton"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "tame",
+				"entities": [
+					"wolf"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "tame_cat",
+			"icon": "cod",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.8,
+			"groups": [
+				"village"
+			],
+			"tags": [
+				"animals",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "tame",
+				"entities": [
+					"cat"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "tame_horse",
+			"icon": "golden_apple",
+			"category": "animals",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"horse"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "tame",
+				"entities": [
+					"horse"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "tame_parrot",
+			"icon": "parrot_spawn_egg",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.3,
+			"groups": [
+				"jungle"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "tame",
+				"entities": [
+					"parrot"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "breed_2",
+			"icon": "wheat",
+			"category": "animals",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"breed"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 2,
+			"trigger": {
+				"type": "stat",
+				"stat": "animals_bred",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "breed_chicken",
+			"icon": "wheat_seeds",
+			"category": "animals",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"breed",
+				"chicken"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "breed",
+				"entities": [
+					"chicken"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "breed_pig",
+			"icon": "carrot",
+			"category": "animals",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"breed",
+				"pig"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "breed",
+				"entities": [
+					"pig"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "breed_rabbit",
+			"icon": "dandelion",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.5,
+			"groups": [
+				"breed",
+				"rabbit"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "breed",
+				"entities": [
+					"rabbit"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "breed_fox",
+			"icon": "sweet_berries",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 18,
+			"weight": 0.3,
+			"groups": [
+				"breed",
+				"taiga"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "breed",
+				"entities": [
+					"fox"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "breed_bee",
+			"icon": "honey_bottle",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 0.6,
+			"groups": [
+				"breed",
+				"honey"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "breed",
+				"entities": [
+					"bee"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "shear_sheep",
+			"icon": "shears",
+			"category": "animals",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"shears"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "interact",
+				"entities": [
+					"sheep"
+				],
+				"item": "shears"
+			},
+			"named": true
+		},
+		{
+			"id": "axolotl_bucket",
+			"icon": "axolotl_bucket",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 18,
+			"weight": 0.5,
+			"groups": [
+				"lush"
+			],
+			"tags": [
+				"animals",
+				"water",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"axolotl_bucket"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "fish_bucket",
+			"icon": "salmon_bucket",
+			"category": "animals",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"fish"
+			],
+			"tags": [
+				"animals",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"cod_bucket",
+					"salmon_bucket",
+					"tropical_fish_bucket",
+					"pufferfish_bucket"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "milk",
+			"icon": "milk_bucket",
+			"category": "animals",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"cow"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"milk_bucket"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "honey_safely",
+			"icon": "honey_bottle",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.8,
+			"groups": [
+				"honey"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"honey_bottle"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "ride_pig",
+			"icon": "carrot_on_a_stick",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.7,
+			"groups": [
+				"pig"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "ride",
+				"entities": [
+					"pig"
+				],
+				"steered": true
+			},
+			"named": true
+		},
+		{
+			"id": "ride_horse",
+			"icon": "saddle",
+			"category": "animals",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"horse"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "ride",
+				"entities": [
+					"horse",
+					"donkey",
+					"mule"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "ride_llama",
+			"icon": "red_carpet",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.35,
+			"groups": [
+				"llama"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "ride",
+				"entities": [
+					"llama",
+					"trader_llama",
+					"camel"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "feed_parrot",
+			"icon": "parrot_spawn_egg",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.3,
+			"groups": [
+				"jungle"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "interact",
+				"entities": [
+					"parrot"
+				],
+				"item": "wheat_seeds"
+			},
+			"named": true
+		},
+		{
+			"id": "leash_animal",
+			"icon": "lead",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.6,
+			"groups": [
+				"slime"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "interact",
+				"entities": [
+					"#any"
+				],
+				"item": "lead"
+			},
+			"named": true
+		},
+		{
+			"id": "feed_types_4",
+			"icon": "golden_carrot",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"feed"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "feed",
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "see_types_10",
+			"icon": "spyglass",
+			"category": "animals",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"mobtypes"
+			],
+			"tags": [
+				"animals",
+				"explore"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "near_mobs",
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "brush_armadillo",
+			"icon": "armadillo_scute",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.35,
+			"groups": [
+				"savanna"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "interact",
+				"entities": [
+					"armadillo"
+				],
+				"item": "brush"
+			},
+			"named": true
+		},
+		{
+			"id": "dye_sheep",
+			"icon": "pink_wool",
+			"category": "animals",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"dyesheep"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "interact",
+				"entities": [
+					"sheep"
+				],
+				"item": "#dye"
+			},
+			"named": true
+		},
+		{
+			"id": "cod_dolphin",
+			"icon": "cod",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.6,
+			"groups": [
+				"dolphin"
+			],
+			"tags": [
+				"animals",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "interact",
+				"entities": [
+					"dolphin"
+				],
+				"item": "cod"
+			},
+			"named": true
+		},
+		{
+			"id": "level_10",
+			"icon": "experience_bottle",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"level"
+			],
+			"tags": [
+				"xp",
+				"mining"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "level"
+			},
+			"named": true
+		},
+		{
+			"id": "level_20",
+			"icon": "enchanted_book",
+			"category": "special",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 1,
+			"groups": [
+				"level"
+			],
+			"tags": [
+				"xp",
+				"mining"
+			],
+			"goal": 20,
+			"trigger": {
+				"type": "level"
+			},
+			"named": true
+		},
+		{
+			"id": "effects_3",
+			"icon": "potion",
+			"category": "special",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.6,
+			"groups": [
+				"effects"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "effects",
+				"kind": "beneficial"
+			},
+			"named": true
+		},
+		{
+			"id": "bad_effects_2",
+			"icon": "fermented_spider_eye",
+			"category": "special",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 0.7,
+			"groups": [
+				"effects"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 2,
+			"trigger": {
+				"type": "effects",
+				"kind": "harmful"
+			},
+			"named": true
+		},
+		{
+			"id": "sleep",
+			"icon": "red_bed",
+			"category": "special",
+			"difficulty": 1,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"wool"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "sleep_in_bed",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "enchant_item",
+			"icon": "enchanting_table",
+			"category": "special",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 1,
+			"groups": [
+				"enchant"
+			],
+			"tags": [
+				"xp",
+				"mining",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "enchant_item",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "trade",
+			"icon": "emerald",
+			"category": "special",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 1,
+			"groups": [
+				"village"
+			],
+			"tags": [
+				"explore",
+				"trade"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "traded_with_villager",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "low_health_10s",
+			"icon": "redstone",
+			"category": "special",
+			"difficulty": 3,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"lowhp"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "low_health",
+				"max": 1
+			},
+			"named": true
+		},
+		{
+			"id": "foods_5",
+			"icon": "bread",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"food"
+			],
+			"tags": [
+				"nature",
+				"animals"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "eat",
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "foods_10",
+			"icon": "baked_potato",
+			"category": "special",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 1,
+			"groups": [
+				"food"
+			],
+			"tags": [
+				"nature",
+				"animals"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "eat",
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "damage_types_4",
+			"icon": "cactus",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"damage"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "damage_types"
+			},
+			"named": true
+		},
+		{
+			"id": "damage_types_8",
+			"icon": "lava_bucket",
+			"category": "special",
+			"difficulty": 4,
+			"minutes": 18,
+			"weight": 1,
+			"groups": [
+				"damage"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "damage_types"
+			},
+			"named": true
+		},
+		{
+			"id": "damage_5_hearts",
+			"icon": "pointed_dripstone",
+			"category": "special",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"fallbig"
+			],
+			"tags": [
+				"fall",
+				"climb"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "fall_damage"
+			},
+			"named": true
+		},
+		{
+			"id": "wear_pumpkin",
+			"icon": "carved_pumpkin",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"pumpkin"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "wear",
+				"items": [
+					"carved_pumpkin"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "wear_full_iron",
+			"icon": "iron_chestplate",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"armor"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "wear",
+				"items": [
+					"iron_helmet",
+					"iron_chestplate",
+					"iron_leggings",
+					"iron_boots"
+				],
+				"all": true
+			},
+			"named": true
+		},
+		{
+			"id": "wear_full_leather",
+			"icon": "leather_chestplate",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"armor"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "wear",
+				"items": [
+					"leather_helmet",
+					"leather_chestplate",
+					"leather_leggings",
+					"leather_boots"
+				],
+				"all": true
+			},
+			"named": true
+		},
+		{
+			"id": "wear_full_gold",
+			"icon": "golden_chestplate",
+			"category": "special",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.7,
+			"groups": [
+				"armor"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "wear",
+				"items": [
+					"golden_helmet",
+					"golden_chestplate",
+					"golden_leggings",
+					"golden_boots"
+				],
+				"all": true
+			},
+			"named": true
+		},
+		{
+			"id": "ring_bell",
+			"icon": "bell",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"village"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "bell_ring",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "play_disc",
+			"icon": "jukebox",
+			"category": "special",
+			"difficulty": 5,
+			"minutes": 30,
+			"weight": 0.3,
+			"groups": [
+				"disc"
+			],
+			"tags": [
+				"explore",
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "play_record",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "fish_5",
+			"icon": "fishing_rod",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"fish"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "stat",
+				"stat": "fish_caught",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "cake_slices",
+			"icon": "cake",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"cake"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "stat",
+				"stat": "eat_cake_slice",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "pot_flowers",
+			"icon": "flower_pot",
+			"category": "special",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"clay"
+			],
+			"tags": [
+				"water",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "pot_flower",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "fill_cauldron",
+			"icon": "cauldron",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"cauldron"
+			],
+			"tags": [
+				"mining",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "fill_cauldron",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "tune_noteblock",
+			"icon": "note_block",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"noteblock"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "stat",
+				"stat": "tune_noteblock",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "hit_target",
+			"icon": "target",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"redstone"
+			],
+			"tags": [
+				"ranged",
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "target_hit",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "clean_banner",
+			"icon": "white_banner",
+			"category": "special",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 0.6,
+			"groups": [
+				"cauldron"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "clean_banner",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "bone_meal_10",
+			"icon": "bone_meal",
+			"category": "special",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"skeleton"
+			],
+			"tags": [
+				"nature",
+				"combat"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "use_item",
+				"items": [
+					"bone_meal"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "ender_pearl_throw",
+			"icon": "ender_pearl",
+			"category": "special",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"enderman"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "use_item",
+				"items": [
+					"ender_pearl"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "spyglass_use",
+			"icon": "spyglass",
+			"category": "special",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 1,
+			"groups": [
+				"amethyst"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "use_item",
+				"items": [
+					"spyglass"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "cure_villager",
+			"icon": "golden_apple",
+			"category": "special",
+			"difficulty": 5,
+			"minutes": 50,
+			"weight": 0.1,
+			"groups": [
+				"cure"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "advancement",
+				"id": "story/cure_zombie_villager"
+			},
+			"named": true
+		},
+		{
+			"id": "trim_armor",
+			"icon": "coast_armor_trim_smithing_template",
+			"category": "special",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.4,
+			"groups": [
+				"trim"
+			],
+			"tags": [
+				"explore",
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "advancement",
+				"id": "adventure/trim_with_any_armor_pattern"
+			},
+			"named": true
+		},
+		{
+			"id": "repair_anvil",
+			"icon": "anvil",
+			"category": "special",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.7,
+			"groups": [
+				"ironblock"
+			],
+			"tags": [
+				"mining",
+				"xp"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "anvil"
+			},
+			"named": true
+		},
+		{
+			"id": "dig_blocks_500",
+			"icon": "iron_pickaxe",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"dig"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 500,
+			"trigger": {
+				"type": "mine",
+				"blocks": [
+					"#any"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "mine_ores_40",
+			"icon": "iron_ore",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"oremining"
+			],
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"goal": 40,
+			"trigger": {
+				"type": "mine",
+				"blocks": [
+					"#ores"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "break_tool",
+			"icon": "wooden_pickaxe",
+			"category": "special",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"breaktool"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "break_tool"
+			},
+			"named": true
+		},
+		{
+			"id": "place_types_20",
+			"icon": "bricks",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"place"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 20,
+			"trigger": {
+				"type": "place",
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "place_200",
+			"icon": "cobblestone",
+			"category": "special",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"place"
+			],
+			"tags": [
+				"climb"
+			],
+			"goal": 200,
+			"trigger": {
+				"type": "place"
+			},
+			"named": true
+		},
+		{
+			"id": "enter_nether",
+			"icon": "netherrack",
+			"category": "nether",
+			"difficulty": 2,
+			"minutes": 14,
+			"weight": 1.4,
+			"groups": [
+				"enternether"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "advancement",
+				"id": "story/enter_the_nether"
+			},
+			"named": true
+		},
+		{
+			"id": "obtain_blaze_rod",
+			"icon": "blaze_rod",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 1,
+			"groups": [
+				"blaze"
+			],
+			"requires": [
+				"nether",
+				"structures"
+			],
+			"tags": [
+				"nether",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"blaze_rod"
+				]
+			}
+		},
+		{
+			"id": "obtain_glowstone_dust_4",
+			"icon": "glowstone_dust",
+			"category": "nether",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 1,
+			"groups": [
+				"glowstone"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"glowstone_dust"
+				]
+			}
+		},
+		{
+			"id": "obtain_quartz_16",
+			"icon": "quartz",
+			"category": "nether",
+			"difficulty": 2,
+			"minutes": 15,
+			"weight": 1,
+			"groups": [
+				"quartz"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 16,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"quartz"
+				]
+			}
+		},
+		{
+			"id": "obtain_soul_sand",
+			"icon": "soul_sand",
+			"category": "nether",
+			"difficulty": 3,
+			"minutes": 17,
+			"weight": 1,
+			"groups": [
+				"soul"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"soul_sand"
+				]
+			}
+		},
+		{
+			"id": "obtain_magma_cream",
+			"icon": "magma_cream",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.7,
+			"groups": [
+				"magma"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"magma_cream"
+				]
+			}
+		},
+		{
+			"id": "obtain_ghast_tear",
+			"icon": "ghast_tear",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 26,
+			"weight": 0.5,
+			"groups": [
+				"ghast"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"ghast_tear"
+				]
+			}
+		},
+		{
+			"id": "obtain_ancient_debris",
+			"icon": "ancient_debris",
+			"category": "nether",
+			"difficulty": 5,
+			"minutes": 34,
+			"weight": 0.5,
+			"groups": [
+				"netherite"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"ancient_debris"
+				]
+			}
+		},
+		{
+			"id": "obtain_nether_wart",
+			"icon": "nether_wart",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 26,
+			"weight": 0.6,
+			"groups": [
+				"fortress"
+			],
+			"requires": [
+				"nether",
+				"structures"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"nether_wart"
+				]
+			}
+		},
+		{
+			"id": "obtain_shroomlight",
+			"icon": "shroomlight",
+			"category": "nether",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 0.8,
+			"groups": [
+				"netherforest"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"shroomlight"
+				]
+			}
+		},
+		{
+			"id": "obtain_warped_stem_8",
+			"icon": "warped_stem",
+			"category": "nether",
+			"difficulty": 3,
+			"minutes": 19,
+			"weight": 0.6,
+			"groups": [
+				"netherforest"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"warped_stem"
+				]
+			}
+		},
+		{
+			"id": "obtain_crimson_stem_8",
+			"icon": "crimson_stem",
+			"category": "nether",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 0.7,
+			"groups": [
+				"netherforest"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"crimson_stem"
+				]
+			}
+		},
+		{
+			"id": "obtain_gilded_blackstone",
+			"icon": "gilded_blackstone",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 28,
+			"weight": 0.3,
+			"groups": [
+				"bastion"
+			],
+			"requires": [
+				"nether",
+				"structures"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"gilded_blackstone"
+				]
+			}
+		},
+		{
+			"id": "barter",
+			"icon": "gold_ingot",
+			"category": "nether",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 1,
+			"groups": [
+				"piglin"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"trade"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "advancement",
+				"id": "nether/distract_piglin"
+			},
+			"named": true
+		},
+		{
+			"id": "find_fortress",
+			"icon": "nether_bricks",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 1,
+			"groups": [
+				"fortress"
+			],
+			"requires": [
+				"nether",
+				"structures"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"fortress"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "find_bastion",
+			"icon": "polished_blackstone_bricks",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 1,
+			"groups": [
+				"bastion"
+			],
+			"requires": [
+				"nether",
+				"structures"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "structure",
+				"structures": [
+					"bastion_remnant"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "ride_strider",
+			"icon": "warped_fungus_on_a_stick",
+			"category": "nether",
+			"difficulty": 5,
+			"minutes": 30,
+			"weight": 0.6,
+			"groups": [
+				"strider"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "ride",
+				"entities": [
+					"strider"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "kill_ghast",
+			"icon": "ghast_tear",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.7,
+			"groups": [
+				"ghast"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"ranged"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"ghast"
+				]
+			}
+		},
+		{
+			"id": "kill_magma_cube",
+			"icon": "magma_block",
+			"category": "nether",
+			"difficulty": 3,
+			"minutes": 20,
+			"weight": 0.7,
+			"groups": [
+				"magma"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"magma_cube"
+				]
+			}
+		},
+		{
+			"id": "kill_hoglin",
+			"icon": "cooked_porkchop",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.7,
+			"groups": [
+				"hoglin"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"hoglin"
+				]
+			}
+		},
+		{
+			"id": "kill_zombified_piglin",
+			"icon": "golden_sword",
+			"category": "nether",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 1,
+			"groups": [
+				"piglin"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"zombified_piglin"
+				]
+			}
+		},
+		{
+			"id": "nether_biomes_3",
+			"icon": "warped_nylium",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 1,
+			"groups": [
+				"netherbiomes"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"#is_nether"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "nether_basalt",
+			"icon": "basalt",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.5,
+			"groups": [
+				"netherbiomes"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"basalt_deltas"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "nether_roof_near",
+			"icon": "bedrock",
+			"category": "nether",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.5,
+			"groups": [
+				"netherheight"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"climb"
+			],
+			"goal": 118,
+			"trigger": {
+				"type": "height",
+				"min": 118,
+				"dimension": "the_nether"
+			},
+			"named": true
+		},
+		{
+			"id": "nether_bed",
+			"icon": "black_bed",
+			"category": "nether",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 0.7,
+			"groups": [
+				"wool"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "explode_bed"
+			},
+			"named": true
+		},
+		{
+			"id": "name_mob",
+			"icon": "name_tag",
+			"category": "chaos",
+			"difficulty": 5,
+			"minutes": 30,
+			"weight": 0.3,
+			"groups": [
+				"nametag"
+			],
+			"tags": [
+				"explore",
+				"xp"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "interact",
+				"entities": [
+					"#any"
+				],
+				"item": "name_tag"
+			},
+			"named": true
+		},
+		{
+			"id": "snow_golem",
+			"icon": "snowball",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.7,
+			"groups": [
+				"cold",
+				"pumpkin"
+			],
+			"tags": [
+				"explore",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "summon",
+				"entities": [
+					"snow_golem"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "iron_golem_build",
+			"icon": "iron_block",
+			"category": "chaos",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.6,
+			"groups": [
+				"ironblock",
+				"pumpkin"
+			],
+			"tags": [
+				"mining",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "summon",
+				"entities": [
+					"iron_golem"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "ignite_tnt",
+			"icon": "tnt",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"creeper"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "ignite_tnt"
+			},
+			"named": true
+		},
+		{
+			"id": "slime_landing",
+			"icon": "slime_block",
+			"category": "chaos",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.5,
+			"groups": [
+				"slime"
+			],
+			"tags": [
+				"fall",
+				"combat"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "fall",
+				"into": "slime_block"
+			},
+			"named": true
+		},
+		{
+			"id": "egg_chicken",
+			"icon": "egg",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"chicken"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "egg_hatch"
+			},
+			"named": true
+		},
+		{
+			"id": "pufferfish_survive",
+			"icon": "pufferfish",
+			"category": "chaos",
+			"difficulty": 4,
+			"minutes": 18,
+			"weight": 0.5,
+			"groups": [
+				"fish"
+			],
+			"tags": [
+				"water",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "eat",
+				"items": [
+					"pufferfish"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "goat_ram",
+			"icon": "goat_horn",
+			"category": "chaos",
+			"difficulty": 4,
+			"minutes": 18,
+			"weight": 0.5,
+			"groups": [
+				"goat"
+			],
+			"tags": [
+				"animals",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "hurt_by",
+				"entities": [
+					"goat"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "ride_minecart",
+			"icon": "minecart",
+			"category": "chaos",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"cart"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "ride",
+				"entities": [
+					"minecart"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "villager_boat",
+			"icon": "birch_boat",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"village"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "boat_passenger",
+				"entities": [
+					"villager"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "creeper_boat",
+			"icon": "creeper_head",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"creeper"
+			],
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "boat_passenger",
+				"entities": [
+					"creeper"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "hurt_by_types_5",
+			"icon": "shield",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 1,
+			"groups": [
+				"hurttypes"
+			],
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "hurt_by",
+				"entities": [
+					"#hostile"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "explode_self",
+			"icon": "gunpowder",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"creeper"
+			],
+			"tags": [
+				"risk",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"explosion",
+					"player_explosion"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "drown_damage",
+			"icon": "glass_bottle",
+			"category": "chaos",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"dive"
+			],
+			"tags": [
+				"water",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"drown"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "lava_survive",
+			"icon": "lava_bucket",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"lava"
+			],
+			"tags": [
+				"risk",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"lava"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "bee_sting",
+			"icon": "bee_nest",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 0.8,
+			"groups": [
+				"honey"
+			],
+			"tags": [
+				"animals",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "hurt_by",
+				"entities": [
+					"bee"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "berry_bush_hurt",
+			"icon": "sweet_berries",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 0.7,
+			"groups": [
+				"taiga"
+			],
+			"tags": [
+				"nature",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"sweet_berry_bush"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "freeze",
+			"icon": "powder_snow_bucket",
+			"category": "chaos",
+			"difficulty": 4,
+			"minutes": 18,
+			"weight": 0.4,
+			"groups": [
+				"cold"
+			],
+			"tags": [
+				"explore",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"freeze"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "golem_angry",
+			"icon": "poppy",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 0.8,
+			"groups": [
+				"golem"
+			],
+			"tags": [
+				"risk",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "hurt_by",
+				"entities": [
+					"iron_golem"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "tower_30",
+			"icon": "scaffolding",
+			"category": "chaos",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"pillar"
+			],
+			"tags": [
+				"climb"
+			],
+			"goal": 30,
+			"trigger": {
+				"type": "pillar"
+			},
+			"named": true
+		},
+		{
+			"id": "sneak_flower",
+			"icon": "poppy",
+			"category": "chaos",
+			"difficulty": 1,
+			"minutes": 4,
+			"weight": 1,
+			"groups": [
+				"sneak"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 20,
+			"trigger": {
+				"type": "sneak_holding",
+				"items": [
+					"#flowers"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "totem_use",
+			"icon": "totem_of_undying",
+			"category": "chaos",
+			"difficulty": 5,
+			"minutes": 45,
+			"weight": 0.05,
+			"groups": [
+				"mansion"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "use_totem"
+			},
+			"named": true
+		},
+		{
+			"id": "armor_stand_dress",
+			"icon": "armor_stand",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"stand"
+			],
+			"tags": [
+				"animals",
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "interact",
+				"entities": [
+					"armor_stand"
+				],
+				"item": "#armor"
+			},
+			"named": true
+		}
+	]
+}

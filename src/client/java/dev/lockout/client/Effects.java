@@ -1,0 +1,37 @@
+package dev.lockout.client;
+
+import dev.lockout.client.hud.Announcements;
+import dev.lockout.client.hud.GameHud;
+import dev.lockout.client.render.ArenaRenderer;
+import dev.lockout.client.render.WorldEffects;
+import dev.lockout.client.ui.UiSounds;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.phys.Vec3;
+
+/** One-off happenings sent by the server. State always comes with the snapshot, so losing one of these is harmless. */
+final class Effects {
+	private Effects() {
+	}
+
+	static void accept(CompoundTag tag) {
+		switch (tag.getStringOr("effect", "")) {
+			case "sound" -> UiSounds.play(tag);
+			case "fade_out" -> Announcements.fadeOut();
+			case "go" -> Announcements.go();
+			case "reset" -> LockoutClient.resetVisuals();
+			case "bid" -> ArenaRenderer.bid(tag.getIntOr("team", -1));
+			case "passed" -> ArenaRenderer.passed(tag.getIntOr("team", -1));
+			case "claim" -> Announcements.claim(tag);
+			case "sudden_death" -> Announcements.suddenDeath();
+			case "strategic" -> Announcements.strategic(tag);
+			case "announce" -> Announcements.simple(net.minecraft.network.chat.Component.translatable(tag.getStringOr("key", ""), tag.getIntOr("number", 0)), Style.GOLD);
+			case "compass" -> GameHud.compass(tag);
+			case "ores" -> WorldEffects.ores(tag.getLongArray("ores").orElse(new long[0]));
+			case "glow" -> WorldEffects.glow(tag.getIntArray("entities").orElse(new int[0]), tag.getIntOr("ticks", 60));
+			case "hook" -> WorldEffects.hook(tag.getIntOr("player", -1), new Vec3(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0)), tag.getIntOr("ticks", 0));
+			case "scout" -> CameraRig.scout(tag.getIntOr("ticks", 0), tag.getDoubleOr("radius", 32));
+			default -> {
+			}
+		}
+	}
+}

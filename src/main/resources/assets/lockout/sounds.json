@@ -1,0 +1,164 @@
+{
+	"ui.hover": {
+		"sounds": [
+			"lockout:ui/hover"
+		]
+	},
+	"ui.click": {
+		"sounds": [
+			"lockout:ui/click"
+		]
+	},
+	"ui.change": {
+		"sounds": [
+			"lockout:ui/change"
+		]
+	},
+	"ui.deny": {
+		"sounds": [
+			"lockout:ui/deny"
+		]
+	},
+	"ui.join": {
+		"sounds": [
+			"lockout:ui/join"
+		]
+	},
+	"ui.ready": {
+		"sounds": [
+			"lockout:ui/ready"
+		]
+	},
+	"show.tick": {
+		"subtitle": "subtitles.lockout.show.tick",
+		"sounds": [
+			"lockout:show/tick"
+		]
+	},
+	"show.go": {
+		"subtitle": "subtitles.lockout.show.go",
+		"sounds": [
+			"lockout:show/go"
+		]
+	},
+	"show.intro": {
+		"subtitle": "subtitles.lockout.show.intro",
+		"sounds": [
+			"lockout:show/intro"
+		]
+	},
+	"show.reveal": {
+		"subtitle": "subtitles.lockout.show.reveal",
+		"sounds": [
+			"lockout:show/reveal"
+		]
+	},
+	"show.reveal_rare": {
+		"subtitle": "subtitles.lockout.show.reveal_rare",
+		"sounds": [
+			"lockout:show/reveal_rare"
+		]
+	},
+	"show.reveal_legendary": {
+		"subtitle": "subtitles.lockout.show.reveal_legendary",
+		"sounds": [
+			"lockout:show/reveal_legendary"
+		]
+	},
+	"show.bid": {
+		"subtitle": "subtitles.lockout.show.bid",
+		"sounds": [
+			"lockout:show/bid"
+		]
+	},
+	"show.outbid": {
+		"subtitle": "subtitles.lockout.show.outbid",
+		"sounds": [
+			"lockout:show/outbid"
+		]
+	},
+	"show.final_call": {
+		"subtitle": "subtitles.lockout.show.final_call",
+		"sounds": [
+			"lockout:show/final_call"
+		]
+	},
+	"show.sold": {
+		"subtitle": "subtitles.lockout.show.sold",
+		"sounds": [
+			"lockout:show/sold"
+		]
+	},
+	"show.passed": {
+		"subtitle": "subtitles.lockout.show.passed",
+		"sounds": [
+			"lockout:show/passed"
+		]
+	},
+	"play.claim": {
+		"subtitle": "subtitles.lockout.play.claim",
+		"sounds": [
+			"lockout:play/claim"
+		]
+	},
+	"play.claim_other": {
+		"subtitle": "subtitles.lockout.play.claim_other",
+		"sounds": [
+			"lockout:play/claim_other"
+		]
+	},
+	"play.lead": {
+		"subtitle": "subtitles.lockout.play.lead",
+		"sounds": [
+			"lockout:play/lead"
+		]
+	},
+	"play.match_point": {
+		"subtitle": "subtitles.lockout.play.match_point",
+		"sounds": [
+			"lockout:play/match_point"
+		]
+	},
+	"play.victory": {
+		"subtitle": "subtitles.lockout.play.victory",
+		"sounds": [
+			"lockout:play/victory"
+		]
+	},
+	"play.ability": {
+		"subtitle": "subtitles.lockout.play.ability",
+		"sounds": [
+			"lockout:play/ability"
+		]
+	},
+	"play.ability_ready": {
+		"subtitle": "subtitles.lockout.play.ability_ready",
+		"sounds": [
+			"lockout:play/ability_ready"
+		]
+	},
+	"event.warn": {
+		"subtitle": "subtitles.lockout.event.warn",
+		"sounds": [
+			"lockout:event/warn"
+		]
+	},
+	"event.start": {
+		"subtitle": "subtitles.lockout.event.start",
+		"sounds": [
+			"lockout:event/start"
+		]
+	},
+	"event.special": {
+		"subtitle": "subtitles.lockout.event.special",
+		"sounds": [
+			"lockout:event/special"
+		]
+	},
+	"event.end": {
+		"subtitle": "subtitles.lockout.event.end",
+		"sounds": [
+			"lockout:event/end"
+		]
+	}
+}

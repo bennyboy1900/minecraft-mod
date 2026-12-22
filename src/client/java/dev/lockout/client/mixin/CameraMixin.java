@@ -1,0 +1,66 @@
+package dev.lockout.client.mixin;
+
+import dev.lockout.client.CameraRig;
+import net.minecraft.client.Camera;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Lets the show move the camera and lets events tilt it. Without an active rig nothing here changes anything. */
+@Mixin(Camera.class)
+abstract class CameraMixin {
+	@Shadow
+	@Final
+	private Quaternionf rotation;
+	@Shadow
+	@Final
+	private Vector3f forwards;
+	@Shadow
+	@Final
+	private Vector3f up;
+	@Shadow
+	@Final
+	private Vector3f left;
+	@Shadow
+	private boolean detached;
+	@Shadow
+	private int matrixPropertiesDirty;
+
+	@Shadow
+	protected abstract void setRotation(float yRot, float xRot);
+
+	@Shadow
+	protected abstract void setPosition(Vec3 position);
+
+	@Inject(method = "alignWithEntity", at = @At("RETURN"))
+	private void lockout$rig(float partialTicks, CallbackInfo ci) {
+		CameraRig.Shot shot = CameraRig.shot();
+		if (shot != null) {
+			setRotation(shot.yaw(), shot.pitch());
+			setPosition(shot.position());
+			detached = true;
+		}
+		float roll = CameraRig.roll();
+		if (roll != 0) {
+			rotation.rotateZ((float) Math.toRadians(roll));
+			new Vector3f(0, 0, -1).rotate(rotation, forwards);
+			new Vector3f(0, 1, 0).rotate(rotation, up);
+			new Vector3f(-1, 0, 0).rotate(rotation, left);
+			matrixPropertiesDirty |= 3;
+		}
+	}
+
+	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
+	private void lockout$fov(float partialTicks, CallbackInfoReturnable<Float> cir) {
+		float fov = CameraRig.shot() != null ? CameraRig.shot().fov() : cir.getReturnValueF();
+		cir.setReturnValue(Math.clamp(fov * CameraRig.zoom(), 10, 160));
+	}
+}

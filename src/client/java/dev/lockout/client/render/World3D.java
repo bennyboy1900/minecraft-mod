@@ -1,0 +1,124 @@
+package dev.lockout.client.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import dev.lockout.client.ui.Panel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+/** Free floating things in the world. */
+public final class World3D {
+	private World3D() {
+	}
+
+	public static void item(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, ItemStack stack, float size, float spin) {
+		if (stack.isEmpty()) return;
+		Minecraft client = Minecraft.getInstance();
+		ItemStackRenderState state = new ItemStackRenderState();
+		client.getItemModelResolver().updateForTopItem(state, stack, ItemDisplayContext.FIXED, client.level, null, 0);
+		pose.pushPose();
+		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+		pose.rotate(Axis.YP.rotationDegrees(spin));
+		pose.scale(size, size, size);
+		state.submit(pose, out, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+		pose.popPose();
+	}
+
+	/** Block model stretched to the given size, centred on a point. */
+	public static void block(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, String id, float sx, float sy, float sz, float yaw, float pitch) {
+		if (sx <= 0.01F || sy <= 0.01F || sz <= 0.01F) return;
+		Minecraft client = Minecraft.getInstance();
+		ItemStackRenderState state = new ItemStackRenderState();
+		client.getItemModelResolver().updateForTopItem(state, Panel.stack(id), ItemDisplayContext.NONE, client.level, null, 0);
+		pose.pushPose();
+		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+		pose.rotate(Axis.YP.rotationDegrees(yaw));
+		pose.rotate(Axis.XP.rotationDegrees(pitch));
+		pose.scale(sx, sy, sz);
+		state.submit(pose, out, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+		pose.popPose();
+	}
+
+	/** Additive light, for beams, rings and flashes. */
+	public static void glow(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ab, int cd) {
+		pose.pushPose();
+		pose.translate(-camera.x, -camera.y, -camera.z);
+		// After the walls of text: light in front of a panel would otherwise cut holes into its upper layers.
+		out.order(30).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
+			corner(p, buffer, a, ab);
+			corner(p, buffer, b, ab);
+			corner(p, buffer, c, cd);
+			corner(p, buffer, d, cd);
+			corner(p, buffer, d, cd);
+			corner(p, buffer, c, cd);
+			corner(p, buffer, b, ab);
+			corner(p, buffer, a, ab);
+		});
+		pose.popPose();
+	}
+
+	/** Flat ring of light on the floor. */
+	public static void ring(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 center, double inner, double outer, int innerColor, int outerColor) {
+		pose.pushPose();
+		pose.translate(center.x - camera.x, center.y - camera.y, center.z - camera.z);
+		// After the walls of text: light in front of a panel would otherwise cut holes into its upper layers.
+		out.order(30).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
+			int parts = 48;
+			for (int i = 0; i < parts; i++) {
+				double a = Math.PI * 2 * i / parts;
+				double b = Math.PI * 2 * (i + 1) / parts;
+				buffer.addVertex(p, (float) (Math.sin(a) * outer), 0, (float) (Math.cos(a) * outer)).setColor(outerColor);
+				buffer.addVertex(p, (float) (Math.sin(b) * outer), 0, (float) (Math.cos(b) * outer)).setColor(outerColor);
+				buffer.addVertex(p, (float) (Math.sin(b) * inner), 0, (float) (Math.cos(b) * inner)).setColor(innerColor);
+				buffer.addVertex(p, (float) (Math.sin(a) * inner), 0, (float) (Math.cos(a) * inner)).setColor(innerColor);
+			}
+		});
+		pose.popPose();
+	}
+
+	/** Text that always faces the camera. */
+	public static void label(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, Component text, float size, int color) {
+		Minecraft client = Minecraft.getInstance();
+		pose.pushPose();
+		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+		pose.rotate(client.gameRenderer.mainCamera().rotation());
+		pose.scale(size, -size, size);
+		out.order(1).submitText(pose, -client.font.width(text) / 2F, 0, text.getVisualOrderText(), true, Font.DisplayMode.NORMAL,
+				LightCoordsUtil.FULL_BRIGHT, color, 0, 0);
+		pose.popPose();
+	}
+
+	/** Flat glowing strip on the floor between two points. */
+	public static void strip(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 from, Vec3 to, float width, int fromColor, int toColor) {
+		Vec3 dir = to.subtract(from);
+		Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize().scale(width / 2);
+		quad(pose, out, camera, from.add(side), from.subtract(side), to.subtract(side), to.add(side), fromColor, toColor);
+	}
+
+	/** Two sided quad; the first two corners get one colour, the last two the other. */
+	public static void quad(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ab, int cd) {
+		pose.pushPose();
+		pose.translate(-camera.x, -camera.y, -camera.z);
+		out.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> {
+			corner(p, buffer, a, ab);
+			corner(p, buffer, b, ab);
+			corner(p, buffer, c, cd);
+			corner(p, buffer, d, cd);
+		});
+		pose.popPose();
+	}
+
+	private static void corner(PoseStack.Pose pose, VertexConsumer buffer, Vec3 at, int color) {
+		buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(color);
+	}
+}
