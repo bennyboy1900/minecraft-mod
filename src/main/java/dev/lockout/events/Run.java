@@ -28,6 +28,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
@@ -55,6 +56,12 @@ import java.util.function.Consumer;
 public abstract class Run {
 	/** Entities with this tag belong to an event and vanish when it is over or the world is loaded again. */
 	public static final String TAG = "lockout_event";
+	/** Everything that currently belongs to an event. Whatever carries the tag but is missing here outlived its event. */
+	private static final Set<UUID> ALIVE = new HashSet<>();
+
+	public static boolean orphan(Entity entity) {
+		return entity.entityTags().contains(TAG) && !ALIVE.contains(entity.getUUID());
+	}
 
 	protected EventsMode mode;
 	protected Match match;
@@ -199,8 +206,13 @@ public abstract class Run {
 		mode.gentle(player, source, amount);
 	}
 
+	/** Adds to the movement. Only the client knows how fast its player really is, so it does the sum. */
 	protected void push(ServerPlayer player, Vec3 motion) {
-		Abilities.push(player, player.getDeltaMovement().add(motion));
+		CompoundTag tag = new CompoundTag();
+		tag.putDouble("x", motion.x);
+		tag.putDouble("y", motion.y);
+		tag.putDouble("z", motion.z);
+		show(player, "push", tag);
 	}
 
 	protected void launch(ServerPlayer player, Vec3 motion) {
@@ -396,14 +408,19 @@ public abstract class Run {
 		return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty();
 	}
 
-	/** Random standable place around a player, or null. */
+	/** Random standable place around a player, or null. What is in view counts first, nobody should miss the show. */
 	protected BlockPos spot(ServerPlayer player, double min, double max) {
-		return spot(player.level(), player.blockPosition(), min, max);
+		BlockPos ahead = spot(player.level(), player.blockPosition(), min, max, Math.toRadians(-player.getYRot()), 0.6);
+		return ahead != null ? ahead : spot(player.level(), player.blockPosition(), min, max);
 	}
 
 	protected BlockPos spot(ServerLevel level, BlockPos center, double min, double max) {
+		return spot(level, center, min, max, 0, Math.PI);
+	}
+
+	private BlockPos spot(ServerLevel level, BlockPos center, double min, double max, double middle, double spread) {
 		for (int i = 0; i < 24; i++) {
-			double angle = random.nextDouble() * Math.PI * 2;
+			double angle = middle + (random.nextDouble() * 2 - 1) * spread;
 			double distance = min + random.nextDouble() * (max - min);
 			BlockPos found = ground(level, center.getX() + (int) (Math.sin(angle) * distance), center.getZ() + (int) (Math.cos(angle) * distance), center.getY(), 7, 9);
 			if (found != null && level.getWorldBorder().isWithinBounds(found)) return found;
@@ -420,8 +437,14 @@ public abstract class Run {
 		T entity = create(type, level, at, setup);
 		if (entity == null) return null;
 		entity.addTag(TAG);
-		if (entity instanceof Mob mob) mob.setPersistenceRequired();
+		if (entity instanceof Mob mob) {
+			mob.setPersistenceRequired();
+			// Plenty of them come from above.
+			AttributeInstance fall = mob.getAttribute(Attributes.FALL_DAMAGE_MULTIPLIER);
+			if (fall != null) fall.setBaseValue(0);
+		}
 		entities.add(entity);
+		ALIVE.add(entity.getUUID());
 		level.addFreshEntity(entity);
 		return entity;
 	}
@@ -466,6 +489,7 @@ public abstract class Run {
 	final void finish() {
 		for (ServerPlayer player : match.online()) forget(player);
 		for (Entity entity : entities) {
+			ALIVE.remove(entity.getUUID());
 			if (entity.isRemoved()) continue;
 			entity.ejectPassengers();
 			if (entity.level() instanceof ServerLevel level) particles(level, ParticleTypes.POOF, entity.position().add(0, entity.getBbHeight() / 2, 0), 12, entity.getBbWidth() / 2, 0.03);

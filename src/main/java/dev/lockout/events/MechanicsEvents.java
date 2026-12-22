@@ -211,7 +211,7 @@ final class MechanicsEvents {
 
 		@Override
 		protected void tick(ServerPlayer player) {
-			if (player.isShiftKeyDown() || player.isInWater() || player.getDeltaMovement().y > 0.1 || player.isPassenger()) return;
+			if (player.isShiftKeyDown() || player.isInWater() || player.getKnownMovement().y > 0.1 || player.isPassenger()) return;
 			ServerLevel level = player.level();
 			Vec3 move = player.getKnownMovement();
 			for (int ahead = 0; ahead <= 3; ahead++) {

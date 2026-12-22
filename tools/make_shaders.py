@@ -5,7 +5,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', 'src/main/resources/assets/
 HEAD = '''#version 330
 #extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:globals.glsl>
+#include <minecraft:globals.glsl>
 
 uniform sampler2D InSampler;
 

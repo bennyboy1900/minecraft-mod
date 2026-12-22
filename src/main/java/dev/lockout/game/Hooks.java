@@ -1,5 +1,6 @@
 package dev.lockout.game;
 
+import dev.lockout.events.Run;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -56,6 +57,7 @@ public final class Hooks {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			// Locked slots are no items. Should one ever reach the ground, it is gone.
 			if (entity instanceof ItemEntity item && Marks.locked(item.getItem())) item.discard();
+			if (Run.orphan(entity)) entity.discard();
 		});
 	}
 

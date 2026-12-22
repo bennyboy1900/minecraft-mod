@@ -210,7 +210,8 @@ public final class EventsHud {
 			default -> dx = (1 - Style.easeBack(age / 520F)) * -d.width() * 0.6F;
 		}
 		// On the way out the card flies to its place in the list.
-		float cx = Mth.lerp(out, d.width() / 2F + dx, 64);
+		float middle = EventView.live().size() > 1 ? Math.min(Math.max(d.width() / 2F, 130 + w / 2), d.width() - 5 - w / 2) : d.width() / 2F;
+		float cx = Mth.lerp(out, middle + dx, 64);
 		float cy = Mth.lerp(out, d.height() * 0.25F + dy, 5 + 12);
 		scale *= 1 - out * 0.75F;
 		if (scale <= 0.02F || out >= 1) return;

@@ -370,7 +370,7 @@ final class WorldEvents {
 			if (!every(3) || left() < 20) return;
 			ServerPlayer p = choose(players());
 			if (!p.level().canSeeSky(p.blockPosition().above()) || count > 110) return;
-			Vec3 at = new Vec3(p.getX() + random.nextGaussian() * 8, p.getY() + 20, p.getZ() + random.nextGaussian() * 8);
+			Vec3 at = new Vec3(p.getX() + random.nextGaussian() * 6, p.getY() + 20, p.getZ() + random.nextGaussian() * 6);
 			EntityType<? extends Mob> type = random.nextInt(30) == 0 ? EntityTypes.DOLPHIN : choose(List.of(EntityTypes.COD, EntityTypes.SALMON, EntityTypes.TROPICAL_FISH, EntityTypes.COD, EntityTypes.PUFFERFISH));
 			count++;
 			spawn(type, p.level(), at, f -> f.setDeltaMovement(random.nextGaussian() * 0.1, -0.6, random.nextGaussian() * 0.1));

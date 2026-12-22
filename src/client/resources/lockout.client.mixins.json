@@ -10,7 +10,8 @@
 		"KeyboardInputMixin",
 		"LivingEntityRendererMixin",
 		"MinecraftMixin",
-		"MouseHandlerMixin"
+		"MouseHandlerMixin",
+		"ShaderManagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -60,7 +60,7 @@ final class SpecialEvents {
 		protected void start() {
 			target = choose(players());
 			level = target.level();
-			pos = target.position().add(-60, HEIGHT + 14, -40);
+			pos = target.position().add(Vec3.directionFromRotation(0, target.getYRot() + 20).scale(75)).add(0, HEIGHT + 14, 0);
 			send();
 		}
 
@@ -82,7 +82,8 @@ final class SpecialEvents {
 			if (time < 60 || left() <= 60) return;
 			for (Entity e : level.getEntities((Entity) null, new AABB(pos.x - 3.4, pos.y - HEIGHT - 6, pos.z - 3.4, pos.x + 3.4, pos.y, pos.z + 3.4))) {
 				if (e.isSpectator() || e instanceof ServerPlayer p && !match.isPlaying(p)) continue;
-				double speed = e.getDeltaMovement().y < 0.42 ? 0.13 : 0;
+				double rise = e instanceof ServerPlayer p ? p.getKnownMovement().y : e.getDeltaMovement().y;
+				double speed = rise < 0.42 ? 0.13 : 0;
 				Vec3 in = new Vec3(pos.x - e.getX(), 0, pos.z - e.getZ()).scale(0.03);
 				push(e, in.add(0, speed, 0));
 				if (e instanceof ServerPlayer p) {
@@ -132,7 +133,7 @@ final class SpecialEvents {
 			if (pos == null) {
 				ServerPlayer p = choose(players());
 				level = p.level();
-				double a = random.nextDouble() * Math.PI * 2;
+				double a = Math.toRadians(-p.getYRot()) + (random.nextDouble() - 0.5);
 				int x = (int) (p.getX() + Math.sin(a) * 18);
 				int z = (int) (p.getZ() + Math.cos(a) * 18);
 				pos = new Vec3(x, Math.max(surface(level, x, z), p.getY()) + 13, z);

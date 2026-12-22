@@ -244,10 +244,10 @@ final class PhysicsEvents {
 		@Override
 		protected void tick() {
 			if (time >= gust && time < gust + 30) {
-				double force = 0.105 * power;
+				double force = 0.1 * power;
 				each(p -> {
 					if (!exposed(p)) return;
-					push(p, wind.scale(p.onGround() ? force * 1.5 : force).add(0, p.onGround() && time % 10 == 0 ? 0.12 : 0, 0));
+					push(p, wind.scale(p.onGround() ? force : force * 0.4).add(0, p.onGround() && time % 10 == 0 ? 0.12 : 0, 0));
 				});
 				if (every(4)) each(p -> p.level().getEntities(p, p.getBoundingBox().inflate(16), e -> !(e instanceof ServerPlayer)).forEach(e -> {
 					if (p.level().canSeeSky(e.blockPosition().above())) push(e, wind.scale(0.28 * power));
@@ -277,7 +277,7 @@ final class PhysicsEvents {
 				sound(p, SoundEvents.WARDEN_SONIC_BOOM, 0.5F, 1.6F);
 				particles(p.level(), ParticleTypes.REVERSE_PORTAL, p.position(), 60, 1.5, 0.2);
 				p.level().getEntities(p, p.getBoundingBox().inflate(18), e -> !(e instanceof ServerPlayer)).forEach(e -> push(e, new Vec3(0, 1.0, 0)));
-				launch(p, p.getDeltaMovement().add(0, 1.05, 0));
+				push(p, new Vec3(0, 1.05, 0));
 				p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 26, 0, false, false));
 				softLanding(p, 80);
 			});
@@ -314,7 +314,7 @@ final class PhysicsEvents {
 		protected void tick(ServerPlayer player) {
 			if (!swung(player)) return;
 			Vec3 kick = player.getLookAngle().scale(-1.15);
-			launch(player, player.getDeltaMovement().scale(0.4).add(kick.x, Math.clamp(kick.y, -0.4, 1.15) + 0.15, kick.z));
+			launch(player, player.getKnownMovement().scale(0.4).add(kick.x, Math.clamp(kick.y, -0.4, 1.15) + 0.15, kick.z));
 			softLanding(player, 100);
 			Vec3 at = player.getEyePosition().add(player.getLookAngle());
 			particles(player.level(), ParticleTypes.GUST, at, 1, 0, 0);

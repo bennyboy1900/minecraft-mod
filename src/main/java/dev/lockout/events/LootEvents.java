@@ -59,13 +59,9 @@ final class LootEvents {
 		protected void start() {
 			ServerPlayer p = choose(players());
 			level = p.level();
-			double a = random.nextDouble() * Math.PI * 2;
-			for (int i = 0; i < 12; i++) {
-				int x = (int) (p.getX() + Math.sin(a + i) * (14 + random.nextInt(12)));
-				int z = (int) (p.getZ() + Math.cos(a + i) * (14 + random.nextInt(12)));
-				spot = new BlockPos(x, surface(level, x, z), z);
-				if (standable(level, spot)) break;
-			}
+			spot = spot(p, 14, 24);
+			if (spot != null) spot = new BlockPos(spot.getX(), surface(level, spot.getX(), spot.getZ()), spot.getZ());
+			else spot = p.blockPosition().relative(p.getDirection(), 4);
 			data.put("spot", at(center(spot)));
 			data.putInt("land", match.runningTicks() + FLIGHT);
 			sound(p, SoundEvents.PHANTOM_FLAP, 2, 0.5F);

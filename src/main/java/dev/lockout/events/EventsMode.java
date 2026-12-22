@@ -83,9 +83,20 @@ public final class EventsMode extends Mode {
 		if (!state.isPlaying()) return;
 		int now = match.runningTicks();
 		soft.values().removeIf(until -> until < now);
+		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
+		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
+			if (!active.isEmpty()) match.markDirty();
+			active.forEach(this::close);
+			active.clear();
+			if (next < now + 40) {
+				next = now + 100;
+				match.markDirty();
+			}
+			return;
+		}
 		for (Active a : List.copyOf(active)) guard(a, () -> advance(a, now));
 		if (active.removeIf(a -> a.over)) match.markDirty();
-		if (now >= next && !match.playing().isEmpty()) {
+		if (now >= next) {
 			next = now + match.settings.getInt("event_interval") * 20;
 			fire();
 			match.markDirty();
@@ -173,6 +184,12 @@ public final class EventsMode extends Mode {
 
 	/** Test command: starts an event right away and ends the others that are in its way. */
 	public boolean trigger(String id) {
+		if (id.equals("none")) {
+			active.forEach(this::close);
+			active.clear();
+			match.markDirty();
+			return true;
+		}
 		EventDef def = Catalog.ALL.get(id);
 		if (def == null || !match.state().isPlaying()) return false;
 		active.stream().filter(a -> a.def.id().equals(id) || a.def.channels().stream().anyMatch(def.channels()::contains)).toList().forEach(a -> {

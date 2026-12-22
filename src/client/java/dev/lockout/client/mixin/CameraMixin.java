@@ -1,8 +1,11 @@
 package dev.lockout.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.lockout.client.CameraRig;
 import dev.lockout.client.events.EventCamera;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -67,5 +70,12 @@ abstract class CameraMixin {
 	private void lockout$fov(float partialTicks, CallbackInfoReturnable<Float> cir) {
 		float fov = CameraRig.shot() != null ? CameraRig.shot().fov() : cir.getReturnValueF();
 		cir.setReturnValue(Math.clamp(fov * CameraRig.zoom(), 10, 160));
+	}
+
+	/** Tiny players stand closer to walls than the picture normally begins. */
+	@ModifyExpressionValue(method = {"update", "createCullFrustum"}, at = @At(value = "CONSTANT", args = "floatValue=0.05"))
+	private float lockout$near(float near) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player == null || player.getScale() >= 1 ? near : near * Math.max(0.1F, player.getScale());
 	}
 }

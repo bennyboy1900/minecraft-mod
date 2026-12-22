@@ -8,6 +8,7 @@ import dev.lockout.client.ui.Panel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -81,6 +82,10 @@ public final class EventWorld {
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
 		switch (tag.getStringOr("what", "")) {
+			case "push" -> {
+				LocalPlayer player = Minecraft.getInstance().player;
+				if (player != null) player.setDeltaMovement(player.getDeltaMovement().add(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0)));
+			}
 			case "gauge" -> EventView.gauge(id, tag.getIntOr("value", 0), tag.getIntOr("max", 0));
 			case "shake" -> EventCamera.shake(1);
 			case "step", "strike" -> {
@@ -460,7 +465,7 @@ public final class EventWorld {
 		World3D.block(pose, out, camera, at, color, 1.5F, 1.1F, 0.9F, now, 0);
 		World3D.block(pose, out, camera, at, color, 0.9F, 1.1F, 1.5F, now, 0);
 		World3D.block(pose, out, camera, at.add(0, -0.85, 0), color, 0.3F, 0.25F, 0.3F, now + 45, 0);
-		line(pose, out, camera, hand, at.add(0, -0.95, 0), 0.015, 0xFFF4EFE3);
+		line(pose, out, camera, hand, at.add(0, -0.95, 0), feet.distanceToSqr(camera) < 4 ? 0.003 : 0.015, 0xFFF4EFE3);
 	}
 
 	/** Curtains of light, far away and high up. */

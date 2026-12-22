@@ -70,7 +70,7 @@ final class ChallengeEvents {
 		protected void warn(int left) {
 			if (left % 20 == 0) each(p -> {
 				sound(p, SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), 1, 0.6F + (140 - left) / 200F);
-				particles(p.level(), ParticleTypes.CLOUD, p.position(), 14, 0.5, 0.02);
+				particles(p.level(), ParticleTypes.CLOUD, p.position(), 5, 0.6, 0.02);
 			});
 			if (left != 60) return;
 			each(p -> {
