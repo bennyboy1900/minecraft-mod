@@ -1,25 +1,426 @@
 package dev.lockout.events;
 
+import dev.lockout.Lockout;
+import dev.lockout.Sounds;
+import dev.lockout.core.EventPicker;
 import dev.lockout.core.GameState;
 import dev.lockout.game.Match;
 import dev.lockout.game.Mode;
+import dev.lockout.game.PlayerData;
+import dev.lockout.net.ActionPayload;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stat;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+
+/** Survival with something new every minute. All players are one group. */
 public final class EventsMode extends Mode {
+	private static final int FIRST = 20 * 15;
+	private static final int MOST_AT_ONCE = 3;
+
+	private static final class Active {
+		final EventDef def;
+		final Run run;
+		final int begin;
+		boolean started;
+		boolean over;
+
+		Active(EventDef def, Run run, int begin) {
+			this.def = def;
+			this.run = run;
+			this.begin = begin;
+		}
+	}
+
+	private final List<Active> active = new ArrayList<>();
+	private final Map<UUID, Integer> soft = new HashMap<>();
+	private final Set<UUID> untouchable = new HashSet<>();
+	private EventPicker picker;
+	private int next = FIRST;
+	private int happened;
+	private int lives = -1;
+	private int sinceSpecial;
+	private boolean won;
+
 	public EventsMode(Match match) {
 		super(match);
 	}
 
-	public static java.util.Collection<String> ids() {
-		return java.util.List.of();
+	public static Collection<String> ids() {
+		return Catalog.ALL.keySet();
 	}
 
-	public boolean trigger(String id) {
-		return false;
-	}
+	// ------------------------------------------------------------------ flow
 
 	@Override
 	public void begin() {
+		picker = new EventPicker(match.roundSeed());
+		lives = match.settings.get("event_lives").equals("endless") ? -1 : match.settings.getInt("event_lives");
 		match.prepareWorld();
 		match.go(GameState.WORLD_PREPARATION, -1);
+	}
+
+	@Override
+	public void tick(GameState state) {
+		if (!state.isPlaying()) return;
+		int now = match.runningTicks();
+		soft.values().removeIf(until -> until < now);
+		for (Active a : List.copyOf(active)) guard(a, () -> advance(a, now));
+		if (active.removeIf(a -> a.over)) match.markDirty();
+		if (now >= next && !match.playing().isEmpty()) {
+			next = now + match.settings.getInt("event_interval") * 20;
+			fire();
+			match.markDirty();
+		}
+	}
+
+	private void advance(Active a, int now) {
+		if (!a.started) {
+			if (now < a.begin) {
+				a.run.warn(a.begin - now);
+				return;
+			}
+			a.started = true;
+			match.sound(a.def.special() ? Sounds.EVENT_SPECIAL : Sounds.EVENT_START, 1, 1);
+			a.run.start();
+			a.run.each(a.run::join);
+			match.markDirty();
+		}
+		if (a.run.time > a.run.length || a.run.length == 0 && a.run.time > 0) {
+			close(a);
+			return;
+		}
+		a.run.tick();
+		if (!match.state().isPlaying()) return;
+		a.run.each(a.run::tick);
+		a.run.time++;
+	}
+
+	private void close(Active a) {
+		if (a.over) return;
+		a.over = true;
+		if (a.started) match.sound(Sounds.EVENT_END, 0.6F, 1);
+		a.run.finish();
+	}
+
+	/** A faulty event must never take the round with it. */
+	private void guard(Active a, Runnable action) {
+		try {
+			action.run();
+		} catch (RuntimeException e) {
+			Lockout.LOGGER.error("Event {} failed and is ended", a.def.id(), e);
+			a.over = true;
+			a.run.finish();
+		}
+	}
+
+	private void fire() {
+		Scene scene = new Scene(match.playing().stream().filter(LivingEntity::isAlive).toList(), match.settings);
+		if (scene.players().isEmpty() || active.size() >= MOST_AT_ONCE) return;
+		Set<String> busy = new HashSet<>();
+		active.forEach(a -> busy.addAll(a.def.channels()));
+		String specials = match.settings.get("event_specials");
+		sinceSpecial++;
+		boolean special = !specials.equals("off") && sinceSpecial > (specials.equals("often") ? 4 : 9)
+				&& match.server.overworld().getRandom().nextInt(specials.equals("often") ? 2 : 5) == 0;
+		EventPicker.Entry pick = special ? picker.pick(eligible(scene, true), busy) : null;
+		if (pick != null) sinceSpecial = 0;
+		else pick = picker.pick(eligible(scene, false), busy);
+		if (pick != null) launch(Catalog.ALL.get(pick.id()));
+	}
+
+	private List<EventPicker.Entry> eligible(Scene scene, boolean special) {
+		List<EventPicker.Entry> list = new ArrayList<>();
+		for (EventDef def : Catalog.ALL.values()) {
+			if (def.special() != special) continue;
+			if (def.category().equals("camera") ? !match.settings.on("event_camera") : !special && !match.settings.on("ev_" + def.category())) continue;
+			if (def.when().test(scene)) list.add(def.entry());
+		}
+		return list;
+	}
+
+	private void launch(EventDef def) {
+		double power = switch (match.settings.get("event_intensity")) {
+			case "calm" -> 0.6;
+			case "wild" -> 1.5;
+			default -> 1;
+		};
+		Run run = def.factory().get();
+		run.init(this, match, def, power);
+		active.add(new Active(def, run, match.runningTicks() + def.warning() * 20));
+		happened++;
+		if (def.warning() > 0) match.sound(def.special() ? Sounds.EVENT_SPECIAL : Sounds.EVENT_WARN, 0.9F, 1);
+		match.markDirty();
+	}
+
+	/** Test command: starts an event right away and ends the others that are in its way. */
+	public boolean trigger(String id) {
+		EventDef def = Catalog.ALL.get(id);
+		if (def == null || !match.state().isPlaying()) return false;
+		active.stream().filter(a -> a.def.id().equals(id) || a.def.channels().stream().anyMatch(def.channels()::contains)).toList().forEach(a -> {
+			close(a);
+			active.remove(a);
+		});
+		launch(def);
+		return true;
+	}
+
+	private void endAll() {
+		active.forEach(this::close);
+		active.clear();
+		soft.clear();
+	}
+
+	@Override
+	public void enter(GameState state) {
+		if (state == GameState.FINISHED || state == GameState.RESET) endAll();
+	}
+
+	@Override
+	public void end() {
+		endAll();
+	}
+
+	// ------------------------------------------------------------------ players
+
+	@Override
+	public void apply(ServerPlayer player, PlayerData data) {
+		if (!match.isPlaying(player)) return;
+		for (Active a : List.copyOf(active)) if (a.started && !a.over) guard(a, () -> a.run.join(player));
+	}
+
+	@Override
+	public void remove(ServerPlayer player) {
+		active.forEach(a -> a.run.forget(player));
+	}
+
+	void softLanding(ServerPlayer player, int ticks) {
+		soft.merge(player.getUUID(), match.runningTicks() + ticks, Math::max);
+	}
+
+	/** Damage by an event. Leaves at least one heart, unless the host chose wild. */
+	void gentle(ServerPlayer player, DamageSource source, double amount) {
+		float most = match.settings.get("event_intensity").equals("wild") ? Float.MAX_VALUE : player.getHealth() + player.getAbsorptionAmount() - 2;
+		if (most <= 0) return;
+		untouchable.add(player.getUUID());
+		try {
+			player.setInvulnerableTime(0);
+			player.hurtServer(player.level(), source, (float) Math.min(amount, most));
+		} finally {
+			untouchable.remove(player.getUUID());
+		}
+	}
+
+	void succeeded(ServerPlayer player) {
+		match.data(player).count("passed", 1);
+		CompoundTag tag = new CompoundTag();
+		tag.putString("id", "");
+		tag.putString("what", "success");
+		match.effect(player, "event", tag);
+	}
+
+	@Override
+	public void onDeath(ServerPlayer player, DamageSource source) {
+		match.data(player).count("deaths", 1);
+		active.forEach(a -> a.run.forget(player));
+		if (lives > 0 && --lives == 0) match.finish(null);
+		match.markDirty();
+	}
+
+	/** The end of a run: the dragon falls. */
+	public void dragonDefeated() {
+		if (won || !match.state().isPlaying()) return;
+		won = true;
+		match.markDirty();
+		if (match.settings.get("event_goal").equals("dragon")) match.finish(team());
+	}
+
+	/** The host has seen enough. Without a dragon to beat this is the regular end. */
+	public void endRun() {
+		boolean endless = match.settings.get("event_goal").equals("endless");
+		match.finish(won || endless ? team() : null);
+	}
+
+	private Integer team() {
+		List<ServerPlayer> all = match.participants();
+		return all.isEmpty() ? null : match.data(all.getFirst()).team;
+	}
+
+	private void running(BiConsumer<Run, Active> action) {
+		for (Active a : List.copyOf(active)) if (a.started && !a.over) guard(a, () -> action.accept(a.run, a));
+	}
+
+	@Override
+	public float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+		if (untouchable.contains(player.getUUID())) return amount;
+		float[] value = {amount};
+		running((r, a) -> value[0] = r.damageTaken(player, source, value[0]));
+		if (source.is(DamageTypeTags.IS_FALL) && soft.containsKey(player.getUUID())) {
+			value[0] = Math.min(value[0] * 0.35F, Math.max(0, player.getHealth() + player.getAbsorptionAmount() - 4));
+		}
+		return value[0];
+	}
+
+	@Override
+	public float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
+		float[] value = {amount};
+		running((r, a) -> value[0] = r.damageDealt(player, victim, source, value[0]));
+		return value[0];
+	}
+
+	@Override
+	public void onHurt(ServerPlayer player, DamageSource source, float damage) {
+		running((r, a) -> r.hurt(player, source, damage));
+	}
+
+	@Override
+	public void onKill(ServerPlayer player, LivingEntity victim, DamageSource source) {
+		match.data(player).count("kills", 1);
+		running((r, a) -> r.kill(player, victim));
+		if (victim instanceof EnderDragon) dragonDefeated();
+	}
+
+	@Override
+	public void onEat(ServerPlayer player, ItemStack food) {
+		running((r, a) -> r.eat(player, food));
+	}
+
+	@Override
+	public void onStat(ServerPlayer player, Stat<?> stat, int amount) {
+		if (!active.isEmpty()) running((r, a) -> r.stat(player, stat, amount));
+	}
+
+	@Override
+	public void onBlockBroken(ServerPlayer player, BlockPos pos, BlockState state) {
+		match.data(player).count("mined", 1);
+		running((r, a) -> r.broken(player, pos, state));
+	}
+
+	@Override
+	public void onInteract(ServerPlayer player, Entity entity, ItemStack used, boolean fed) {
+		running((r, a) -> r.interact(player, entity, used));
+	}
+
+	@Override
+	public List<ItemStack> drops(ServerPlayer player, BlockState state, BlockPos pos, ItemStack tool, List<ItemStack> drops) {
+		List<List<ItemStack>> value = new ArrayList<>(List.of(drops));
+		running((r, a) -> value.set(0, r.drops(player, state, pos, value.getFirst())));
+		return value.getFirst();
+	}
+
+	@Override
+	public double visibility(ServerPlayer player, Entity looker) {
+		double[] value = {1};
+		running((r, a) -> value[0] *= r.visibility(player));
+		return value[0];
+	}
+
+	@Override
+	public float naturalHealing(ServerPlayer player, float amount) {
+		float[] value = {amount};
+		running((r, a) -> value[0] = r.healing(player, value[0]));
+		return value[0];
+	}
+
+	@Override
+	public boolean allowUse(ServerPlayer player, ItemStack stack, BlockState block) {
+		boolean[] value = {true};
+		running((r, a) -> value[0] &= r.allowUse(player, stack));
+		return value[0];
+	}
+
+	@Override
+	public boolean onAction(ServerPlayer player, PlayerData data, ActionPayload action) {
+		if (!action.action().equals("event") || !match.isPlaying(player)) return false;
+		running((r, a) -> r.action(player, action.target(), action.value()));
+		return false;
+	}
+
+	// ------------------------------------------------------------------ sync and storage
+
+	@Override
+	public void write(CompoundTag tag, ServerPlayer viewer, PlayerData data) {
+		CompoundTag events = new CompoundTag();
+		events.putInt("next", next);
+		events.putInt("interval", match.settings.getInt("event_interval") * 20);
+		events.putInt("lives", lives);
+		events.putInt("happened", happened);
+		events.putBoolean("won", won);
+		ListTag list = new ListTag();
+		for (Active a : active) {
+			if (a.over) continue;
+			CompoundTag t = new CompoundTag();
+			t.putString("id", a.def.id());
+			t.putInt("begin", a.begin);
+			t.putInt("end", a.begin + (a.started ? a.run.length : a.def.seconds() * 20));
+			CompoundTag extra = a.run.data.copy();
+			a.run.write(viewer, extra);
+			t.put("data", extra);
+			list.add(t);
+		}
+		events.put("active", list);
+		tag.put("events", events);
+		if (match.state() == GameState.FINISHED || match.state() == GameState.CEREMONY) {
+			CompoundTag result = new CompoundTag();
+			ListTag people = new ListTag();
+			for (PlayerData p : match.players()) {
+				if (p.team == PlayerData.SPECTATOR) continue;
+				CompoundTag t = new CompoundTag();
+				t.putString("name", p.name);
+				t.putInt("team", p.team);
+				for (String stat : List.of("passed", "mined", "kills", "deaths")) t.putInt(stat, p.stat(stat));
+				people.add(t);
+			}
+			result.put("players", people);
+			tag.put("result", result);
+		}
+	}
+
+	@Override
+	public CompoundTag save() {
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("next", next);
+		tag.putInt("happened", happened);
+		tag.putInt("lives", lives);
+		tag.putInt("sinceSpecial", sinceSpecial);
+		tag.putBoolean("won", won);
+		CompoundTag seen = new CompoundTag();
+		picker.history().forEach(seen::putInt);
+		tag.put("seen", seen);
+		return tag;
+	}
+
+	/** Running events are not continued after a restart. Their blocks and entities are already cleaned up. */
+	@Override
+	public void load(CompoundTag tag) {
+		WorldEvents.normalClock(match.server);
+		picker = new EventPicker(match.roundSeed() + tag.getIntOr("happened", 0));
+		next = tag.getIntOr("next", FIRST);
+		happened = tag.getIntOr("happened", 0);
+		lives = tag.getIntOr("lives", -1);
+		sinceSpecial = tag.getIntOr("sinceSpecial", 0);
+		won = tag.getBooleanOr("won", false);
+		CompoundTag seen = tag.getCompoundOrEmpty("seen");
+		Map<String, Integer> history = new HashMap<>();
+		seen.keySet().forEach(k -> history.put(k, seen.getIntOr(k, 0)));
+		picker.restore(history);
 	}
 }

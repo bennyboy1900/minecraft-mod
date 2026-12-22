@@ -1,9 +1,12 @@
 package dev.lockout.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.lockout.game.Hooks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import dev.lockout.events.Upside;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -14,5 +17,12 @@ abstract class EntityMixin {
 		// Also asked while the player object is still being created, before it has a level or a connection.
 		if (!((Object) this instanceof ServerPlayer player) || player.connection == null) return original;
 		return (int) (original * Hooks.ask(player, m -> m.lungs(player), 1F));
+	}
+
+	/** With gravity turned around, the ceiling is the ground. */
+	@ModifyExpressionValue(method = "move", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;verticalCollisionBelow:Z", opcode = Opcodes.GETFIELD, ordinal = 0))
+	private boolean lockout$ceiling(boolean below) {
+		Entity self = (Entity) (Object) this;
+		return Upside.down(self) ? self.verticalCollision && !below : below;
 	}
 }

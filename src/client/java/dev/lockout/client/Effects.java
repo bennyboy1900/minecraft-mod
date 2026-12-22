@@ -19,6 +19,7 @@ final class Effects {
 			case "fade_out" -> Announcements.fadeOut();
 			case "go" -> Announcements.go();
 			case "reset" -> LockoutClient.resetVisuals();
+			case "event" -> dev.lockout.client.events.EventWorld.accept(tag);
 			case "bid" -> ArenaRenderer.bid(tag.getIntOr("team", -1));
 			case "passed" -> ArenaRenderer.passed(tag.getIntOr("team", -1));
 			case "claim" -> Announcements.claim(tag);

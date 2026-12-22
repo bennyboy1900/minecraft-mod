@@ -1,6 +1,7 @@
 package dev.lockout.client.mixin;
 
 import dev.lockout.client.CameraRig;
+import dev.lockout.client.events.EventCamera;
 import net.minecraft.client.Camera;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -30,6 +31,8 @@ abstract class CameraMixin {
 	@Final
 	private Vector3f left;
 	@Shadow
+	private Vec3 position;
+	@Shadow
 	private boolean detached;
 	@Shadow
 	private int matrixPropertiesDirty;
@@ -48,6 +51,8 @@ abstract class CameraMixin {
 			setPosition(shot.position());
 			detached = true;
 		}
+		Vec3 offset = EventCamera.offset(partialTicks);
+		if (shot == null && offset != Vec3.ZERO) setPosition(position.add(offset));
 		float roll = CameraRig.roll();
 		if (roll != 0) {
 			rotation.rotateZ((float) Math.toRadians(roll));

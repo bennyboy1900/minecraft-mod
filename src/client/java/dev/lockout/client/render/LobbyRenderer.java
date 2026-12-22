@@ -3,6 +3,9 @@ package dev.lockout.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.Lockout;
 import dev.lockout.client.ClientMatch;
+import dev.lockout.client.events.EventsHud;
+import dev.lockout.events.Catalog;
+import dev.lockout.events.EventDef;
 import dev.lockout.client.Style;
 import dev.lockout.client.ui.Panel;
 import dev.lockout.client.ui.TextInputScreen;
@@ -383,12 +386,16 @@ public final class LobbyRenderer {
 		float phase = time % 6;
 		float pop = Style.easeBack(Math.min(phase * 2, (6 - phase) * 4));
 		RewardDef reward = rewards.get(Math.floorMod(index * 17, rewards.size()));
-		ItemStack stack = Panel.stack(events ? "nether_star" : reward.icon());
+		List<EventDef> all = List.copyOf(Catalog.ALL.values());
+		EventDef event = all.get(Math.floorMod(index * 29, all.size()));
+		ItemStack stack = Panel.stack(events ? event.icon() : reward.icon());
 		World3D.item(pose, out, camera, Stage.SHOWCASE.add(0, 0.9 + Mth.sin(time * 1.6F) * 0.12, 0), stack, 1.9F * Math.max(0.01F, pop), time * 50);
-		Component title = events ? Component.translatable("lockout.mode.events") : Component.translatable("reward.lockout." + reward.id());
-		int color = events ? Style.GOLD : 0xFF000000 | Integer.parseInt(reward.color().substring(1), 16);
+		Component title = events ? EventsHud.name(event.id()) : Component.translatable("reward.lockout." + reward.id());
+		int color = events ? EventsHud.color(event.category()) : 0xFF000000 | Integer.parseInt(reward.color().substring(1), 16);
 		World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.5, 0), title, 0.035F, color);
-		if (!events) {
+		if (events) {
+			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable("event.lockout." + event.id() + ".desc"), 0.013F, Style.MUTED);
+		} else {
 			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable("lockout.rarity." + reward.rarity()), 0.02F, Style.MUTED);
 		}
 	}

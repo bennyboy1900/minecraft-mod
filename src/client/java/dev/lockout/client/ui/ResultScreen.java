@@ -30,7 +30,13 @@ public class ResultScreen extends BaseScreen {
 		float x = width / 2F - w / 2;
 		Integer winner = ClientMatch.winner;
 		Component head = winner == null ? Component.translatable("lockout.result.draw") : Component.translatable("lockout.result.winner", ClientMatch.teamName(winner));
+		if (ClientMatch.isEvents()) head = Component.translatable("lockout.events." + (ClientMatch.raw.getCompoundOrEmpty("events").getBooleanOr("won", false) ? "won" : winner != null ? "survived" : "lost"));
 		d.fittedCentered(head, width / 2F, 9, 1.6F, w, winner == null ? Style.GOLD : ClientMatch.teamColor(winner));
+		if (ClientMatch.isEvents()) {
+			run(result, x, w);
+			buttons(x, height - 46, w);
+			return;
+		}
 		String[] tabs = {"overview", "log", "loadouts"};
 		for (int i = 0; i < tabs.length; i++) {
 			String id = tabs[i];
@@ -50,6 +56,32 @@ public class ResultScreen extends BaseScreen {
 		}
 		d.g.disableScissor();
 		buttons(x, height - 46, w);
+	}
+
+	/** Result of a Random Events run. */
+	private void run(CompoundTag result, float x, float w) {
+		CompoundTag events = ClientMatch.raw.getCompoundOrEmpty("events");
+		d.centered(Component.translatable("lockout.events.count", events.getIntOr("happened", 0), Style.time(ClientMatch.running)), width / 2F, 30, 1, Style.WARM);
+		float top = 46;
+		float h = height - top - 52;
+		d.rect(x, top, w - 3, h, Style.PANEL);
+		String[] stats = {"passed", "mined", "kills", "deaths"};
+		String[] icons = {"golden_apple", "iron_pickaxe", "iron_sword", "bone"};
+		float cw = (w - 150) / 4;
+		for (int i = 0; i < 4; i++) {
+			d.item(icons[i], x + 136 + cw * (i + 0.5F), top + 14, 14);
+			widget("stat" + i, x + 136 + cw * i, top + 5, cw, 18, null, Component.translatable(i == 0 ? "lockout.events.stat.passed" : "lockout.stat." + stats[i]));
+		}
+		float y = top + 27;
+		for (var entry : result.getListOrEmpty("players")) {
+			CompoundTag player = (CompoundTag) entry;
+			d.rect(x + 8, y, w - 19, 16, Style.CARD);
+			d.rect(x + 8, y, 2.5F, 16, ClientMatch.teamColor(player.getIntOr("team", -1)));
+			d.fitted(Component.literal(player.getStringOr("name", "?")), x + 16, y + 4, 1, 112, Style.WARM);
+			for (int i = 0; i < 4; i++) d.centered(Component.literal(Integer.toString(player.getIntOr(stats[i], 0))), x + 136 + cw * (i + 0.5F), y + 4, 1, i == 0 ? Style.GOLD : 0xFFC9CBD1);
+			y += 18;
+			if (y > top + h - 18) break;
+		}
 	}
 
 	private void overview(CompoundTag result, float x, float y, float w, float h) {

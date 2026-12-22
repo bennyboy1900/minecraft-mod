@@ -1,0 +1,490 @@
+package dev.lockout.events;
+
+import dev.lockout.Lockout;
+import dev.lockout.game.Abilities;
+import dev.lockout.game.Match;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stat;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+/**
+ * One occurrence of an event. Subclasses only describe what happens. Attribute changes, temporary entities and blocks
+ * go through the helpers here and are taken back by {@link #finish()}, no matter how the event ends.
+ */
+public abstract class Run {
+	/** Entities with this tag belong to an event and vanish when it is over or the world is loaded again. */
+	public static final String TAG = "lockout_event";
+
+	protected EventsMode mode;
+	protected Match match;
+	protected RandomSource random;
+	protected EventDef def;
+	/** Ticks since the event began. */
+	protected int time;
+	protected int length;
+	/** 0.6 calm, 1 normal, 1.5 wild */
+	protected double power;
+	/** Sent to all clients along with the event. */
+	protected final CompoundTag data = new CompoundTag();
+	private final Set<Holder<Attribute>> touched = new LinkedHashSet<>();
+	private final List<Entity> entities = new ArrayList<>();
+	private final Map<LivingEntity, Set<Holder<Attribute>>> changed = new HashMap<>();
+	/** A number per player, for whatever the event counts. */
+	private final Map<UUID, Integer> numbers = new HashMap<>();
+	private final Map<UUID, Integer> gauges = new HashMap<>();
+	private final Map<UUID, Boolean> sneaking = new HashMap<>();
+	private final Map<UUID, Integer> swings = new HashMap<>();
+	private final Set<UUID> winners = new HashSet<>();
+
+	final void init(EventsMode mode, Match match, EventDef def, double power) {
+		this.mode = mode;
+		this.match = match;
+		this.def = def;
+		this.power = power;
+		this.length = def.seconds() * 20;
+		this.random = match.server.overworld().getRandom();
+	}
+
+	// ---- what an event can do
+
+	/** During the announcement. Used to choose places and to show where danger will be. */
+	protected void warn(int ticksLeft) {
+	}
+
+	protected void start() {
+	}
+
+	protected void tick() {
+	}
+
+	/** Once per tick for every playing player. */
+	protected void tick(ServerPlayer player) {
+	}
+
+	/** A player joined, respawned or changed dimension while the event runs; also called for everyone at the start. */
+	protected void join(ServerPlayer player) {
+	}
+
+	/** Regular or early end. Players are still there, attributes are already back to normal. */
+	protected void stop() {
+	}
+
+	/** Extra data for one viewer. */
+	protected void write(ServerPlayer viewer, CompoundTag tag) {
+	}
+
+	// ---- questions of the game, same meaning as in Mode
+
+	protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+		return amount;
+	}
+
+	protected float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
+		return amount;
+	}
+
+	protected void hurt(ServerPlayer player, DamageSource source, float amount) {
+	}
+
+	protected void kill(ServerPlayer player, LivingEntity victim) {
+	}
+
+	protected void eat(ServerPlayer player, ItemStack food) {
+	}
+
+	protected void stat(ServerPlayer player, Stat<?> stat, int amount) {
+	}
+
+	protected void broken(ServerPlayer player, BlockPos pos, BlockState state) {
+	}
+
+	protected List<ItemStack> drops(ServerPlayer player, BlockState state, BlockPos pos, List<ItemStack> drops) {
+		return drops;
+	}
+
+	protected double visibility(ServerPlayer player) {
+		return 1;
+	}
+
+	protected float healing(ServerPlayer player, float amount) {
+		return amount;
+	}
+
+	protected boolean allowUse(ServerPlayer player, ItemStack stack) {
+		return true;
+	}
+
+	protected void interact(ServerPlayer player, Entity entity, ItemStack used) {
+	}
+
+	/** Something only the client knows: swing, sneak or an answer. */
+	protected void action(ServerPlayer player, String what, int value) {
+	}
+
+	// ---- helpers
+
+	protected List<ServerPlayer> players() {
+		return match.playing().stream().filter(LivingEntity::isAlive).toList();
+	}
+
+	protected void each(Consumer<ServerPlayer> action) {
+		players().forEach(action);
+	}
+
+	protected int left() {
+		return length - time;
+	}
+
+	protected boolean every(int ticks) {
+		return time % ticks == 0;
+	}
+
+	protected void attribute(ServerPlayer player, Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {
+		touched.add(attribute);
+		Match.modifier(player, attribute, "event_" + def.id(), amount, operation);
+	}
+
+	protected void add(ServerPlayer player, Holder<Attribute> attribute, double amount) {
+		attribute(player, attribute, amount, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	/** @param factor 1 for unchanged */
+	protected void multiply(ServerPlayer player, Holder<Attribute> attribute, double factor) {
+		attribute(player, attribute, factor - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	}
+
+	/** Damage by the event itself. Never the final blow, unless the host chose wild. */
+	protected void hurtBy(ServerPlayer player, DamageSource source, double amount) {
+		mode.gentle(player, source, amount);
+	}
+
+	protected void push(ServerPlayer player, Vec3 motion) {
+		Abilities.push(player, player.getDeltaMovement().add(motion));
+	}
+
+	protected void launch(ServerPlayer player, Vec3 motion) {
+		Abilities.push(player, motion);
+	}
+
+	protected void push(Entity entity, Vec3 motion) {
+		if (entity instanceof ServerPlayer player) push(player, motion);
+		else {
+			entity.setDeltaMovement(entity.getDeltaMovement().add(motion));
+			entity.needsSync = true;
+		}
+	}
+
+	/** Falls caused by this event do not kill for the given time. */
+	protected void softLanding(ServerPlayer player, int ticks) {
+		mode.softLanding(player, ticks);
+	}
+
+	protected static void particles(ServerLevel level, ParticleOptions type, Vec3 at, int count, double spread, double speed) {
+		level.sendParticles(type, at.x, at.y, at.z, count, spread, spread, spread, speed);
+	}
+
+	/** Visible from far away. */
+	protected static void farParticles(ServerLevel level, ParticleOptions type, Vec3 at, int count, double spread, double speed) {
+		level.sendParticles(type, true, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
+	}
+
+	protected static ParticleOptions dust(BlockState state) {
+		return new BlockParticleOption(ParticleTypes.BLOCK, state);
+	}
+
+	protected static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.AMBIENT, volume, pitch);
+	}
+
+	/** Sounds of blocks, which have no constants of their own. */
+	protected static SoundEvent named(String id) {
+		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(id));
+	}
+
+	protected static void sound(Entity at, SoundEvent sound, float volume, float pitch) {
+		sound((ServerLevel) at.level(), at.position(), sound, volume, pitch);
+	}
+
+	protected void say(ServerPlayer player, String key, Object... args) {
+		player.sendOverlayMessage(Component.translatable("event.lockout." + def.id() + "." + key, args).withColor(0xFFC83D));
+	}
+
+	/** A one-off happening for the client side of this event. */
+	protected void show(ServerPlayer player, String what, CompoundTag tag) {
+		tag.putString("id", def.id());
+		tag.putString("what", what);
+		match.effect(player, "event", tag);
+	}
+
+	protected void showAll(String what, CompoundTag tag) {
+		match.online().forEach(p -> show(p, what, tag));
+	}
+
+	protected static CompoundTag at(Vec3 pos) {
+		CompoundTag tag = new CompoundTag();
+		tag.putDouble("x", pos.x);
+		tag.putDouble("y", pos.y);
+		tag.putDouble("z", pos.z);
+		return tag;
+	}
+
+	protected int number(ServerPlayer player) {
+		return numbers.getOrDefault(player.getUUID(), 0);
+	}
+
+	protected void number(ServerPlayer player, int value) {
+		numbers.put(player.getUUID(), value);
+	}
+
+	protected int count(ServerPlayer player, int amount) {
+		return numbers.merge(player.getUUID(), amount, Integer::sum);
+	}
+
+	/** A bar on the event card of one player. Only sent when it changes. */
+	protected void gauge(ServerPlayer player, int value, int max) {
+		Integer before = gauges.put(player.getUUID(), value);
+		if (before != null && before == value) return;
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("value", value);
+		tag.putInt("max", max);
+		show(player, "gauge", tag);
+	}
+
+	/** True in the tick in which the player starts to sneak. */
+	protected boolean sneaked(ServerPlayer player) {
+		boolean now = player.isShiftKeyDown();
+		Boolean before = sneaking.put(player.getUUID(), now);
+		return now && before != null && !before;
+	}
+
+	/** True for a single punch, not while a block is being mined. */
+	protected boolean swung(ServerPlayer player) {
+		if (!player.isSwinging()) return false;
+		Integer before = swings.put(player.getUUID(), time);
+		return before == null || time - before > 4;
+	}
+
+	protected boolean hasWon(ServerPlayer player) {
+		return winners.contains(player.getUUID());
+	}
+
+	/** Rewards a player once. The event ends early when everybody has won. */
+	protected void win(ServerPlayer player, int tier) {
+		if (!winners.add(player.getUUID())) return;
+		reward(player, tier);
+		if (players().stream().allMatch(this::hasWon)) endNow();
+	}
+
+	/** Changes a creature until the event is over. */
+	protected void change(LivingEntity entity, Holder<Attribute> attribute, double factor) {
+		AttributeInstance instance = entity.getAttribute(attribute);
+		if (instance == null) return;
+		instance.addOrUpdateTransientModifier(new AttributeModifier(Lockout.id("event_" + def.id()), factor - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		changed.computeIfAbsent(entity, e -> new HashSet<>()).add(attribute);
+	}
+
+	protected boolean isChanged(LivingEntity entity) {
+		return changed.containsKey(entity);
+	}
+
+	protected static List<Mob> monsters(ServerLevel level, Vec3 center, double radius) {
+		return mobs(level, center, radius).stream().filter(m -> m instanceof Enemy).toList();
+	}
+
+	protected static List<Mob> mobs(ServerLevel level, Vec3 center, double radius) {
+		return level.getEntitiesOfClass(Mob.class, AABB.ofSize(center, radius * 2, radius * 2, radius * 2), LivingEntity::isAlive);
+	}
+
+	protected <T> T choose(List<T> list) {
+		return list.get(random.nextInt(list.size()));
+	}
+
+	/** Natural ground: what the world itself is made of, not what players have built. */
+	protected static boolean natural(BlockState state) {
+		return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.BASE_STONE_NETHER)
+				|| state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(Blocks.GRAVEL) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.END_STONE)
+				|| state.is(Blocks.SANDSTONE) || state.is(Blocks.CLAY) || state.is(Blocks.SOUL_SAND) || state.is(Blocks.CRIMSON_NYLIUM) || state.is(Blocks.WARPED_NYLIUM);
+	}
+
+	/** The block somebody stands on. */
+	protected static BlockPos under(Entity entity) {
+		return BlockPos.containing(entity.getX(), entity.getY() - 0.2, entity.getZ());
+	}
+
+	protected static Vec3 center(BlockPos pos) {
+		return Vec3.atBottomCenterOf(pos);
+	}
+
+	/** Success of a challenge: sound, particles, message and a gift. */
+	protected void reward(ServerPlayer player, int tier) {
+		mode.succeeded(player);
+		Gifts.give(player, tier, random);
+	}
+
+	protected void failed(ServerPlayer player) {
+		show(player, "failed", new CompoundTag());
+	}
+
+	protected static BlockState state(String id) {
+		return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id)).defaultBlockState();
+	}
+
+	protected static Block block(String id) {
+		return BuiltInRegistries.BLOCK.getValue(Identifier.parse(id));
+	}
+
+	protected void place(ServerLevel level, BlockPos pos, BlockState state, int ticks) {
+		match.temp.put(level, pos, state, ticks);
+	}
+
+	/** Lowest free block above ground near a height, or null when there is only air, water, lava or stone. */
+	protected static BlockPos ground(ServerLevel level, int x, int z, int near, int up, int down) {
+		for (int y = near + up; y >= near - down; y--) {
+			BlockPos pos = new BlockPos(x, y, z);
+			if (standable(level, pos)) return pos;
+		}
+		return null;
+	}
+
+	protected static boolean standable(ServerLevel level, BlockPos feet) {
+		BlockState below = level.getBlockState(feet.below());
+		return !below.getCollisionShape(level, feet.below()).isEmpty() && free(level, feet) && free(level, feet.above());
+	}
+
+	protected static boolean free(ServerLevel level, BlockPos pos) {
+		return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty();
+	}
+
+	/** Random standable place around a player, or null. */
+	protected BlockPos spot(ServerPlayer player, double min, double max) {
+		return spot(player.level(), player.blockPosition(), min, max);
+	}
+
+	protected BlockPos spot(ServerLevel level, BlockPos center, double min, double max) {
+		for (int i = 0; i < 24; i++) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			double distance = min + random.nextDouble() * (max - min);
+			BlockPos found = ground(level, center.getX() + (int) (Math.sin(angle) * distance), center.getZ() + (int) (Math.cos(angle) * distance), center.getY(), 7, 9);
+			if (found != null && level.getWorldBorder().isWithinBounds(found)) return found;
+		}
+		return null;
+	}
+
+	protected static int surface(ServerLevel level, int x, int z) {
+		return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+	}
+
+	/** Creates an entity that vanishes with the event. */
+	protected <T extends Entity> T spawn(EntityType<T> type, ServerLevel level, Vec3 at, Consumer<T> setup) {
+		T entity = create(type, level, at, setup);
+		if (entity == null) return null;
+		entity.addTag(TAG);
+		if (entity instanceof Mob mob) mob.setPersistenceRequired();
+		entities.add(entity);
+		level.addFreshEntity(entity);
+		return entity;
+	}
+
+	/** Creates an entity that stays in the world. */
+	protected <T extends Entity> T release(EntityType<T> type, ServerLevel level, Vec3 at, Consumer<T> setup) {
+		T entity = create(type, level, at, setup);
+		if (entity != null) level.addFreshEntity(entity);
+		return entity;
+	}
+
+	private <T extends Entity> T create(EntityType<T> type, ServerLevel level, Vec3 at, Consumer<T> setup) {
+		T entity = type.create(level, EntitySpawnReason.EVENT);
+		if (entity == null) return null;
+		entity.snapTo(at.x, at.y, at.z, random.nextFloat() * 360, 0);
+		if (entity instanceof Mob mob) mob.finalizeSpawn(level, level.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.EVENT, null);
+		setup.accept(entity);
+		return entity;
+	}
+
+	/** Takes a temporary entity out of the care of the event, so that it stays. */
+	protected void keep(Entity entity) {
+		entities.remove(entity);
+		entity.removeTag(TAG);
+	}
+
+	protected static void drop(ServerLevel level, Vec3 at, ItemStack stack) {
+		var item = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z, stack);
+		item.setDefaultPickUpDelay();
+		level.addFreshEntity(item);
+	}
+
+	protected void endNow() {
+		length = Math.min(length, time);
+	}
+
+	protected static boolean inLava(ServerLevel level, BlockPos pos) {
+		return level.getFluidState(pos).is(FluidTags.LAVA);
+	}
+
+	/** Always runs, also after an error or an abort. */
+	final void finish() {
+		for (ServerPlayer player : match.online()) forget(player);
+		for (Entity entity : entities) {
+			if (entity.isRemoved()) continue;
+			entity.ejectPassengers();
+			if (entity.level() instanceof ServerLevel level) particles(level, ParticleTypes.POOF, entity.position().add(0, entity.getBbHeight() / 2, 0), 12, entity.getBbWidth() / 2, 0.03);
+			entity.discard();
+		}
+		entities.clear();
+		changed.forEach((entity, list) -> list.forEach(a -> {
+			AttributeInstance instance = entity.getAttribute(a);
+			if (instance != null) instance.removeModifier(Lockout.id("event_" + def.id()));
+		}));
+		changed.clear();
+		try {
+			stop();
+		} catch (RuntimeException e) {
+			Lockout.LOGGER.error("Event {} failed while ending", def.id(), e);
+		}
+	}
+
+	final void forget(ServerPlayer player) {
+		for (Holder<Attribute> attribute : touched) Match.modifier(player, attribute, "event_" + def.id(), 0, AttributeModifier.Operation.ADD_VALUE);
+	}
+}

@@ -618,6 +618,14 @@ public final class Match {
 			teleport(player, stage(), Stage.ARENA_CENTER.add(Math.floorMod(player.getId(), 9) - 4, 3, 23), 180, 10);
 			return;
 		}
+		if (state == GameState.CEREMONY && mode instanceof dev.lockout.events.EventsMode) {
+			// One group, one podium.
+			List<ServerPlayer> all = participants();
+			double angle = Math.PI * 2 * Math.max(0, all.indexOf(player)) / Math.max(1, all.size());
+			double radius = all.size() < 2 ? 0 : all.size() > 6 ? 2 : 1.5;
+			teleport(player, stage(), Stage.ARENA_CENTER.add(Math.sin(angle) * radius, 1.1, -Math.cos(angle) * radius), 180, 0);
+			return;
+		}
 		int place = new ArrayList<>(teams[data.team].members).indexOf(player.getUUID());
 		if (state == GameState.CEREMONY && winner != null && winner == data.team) {
 			double angle = Math.PI * 2 * place / teams[data.team].members.size();
@@ -749,6 +757,9 @@ public final class Match {
 					interrupted = false;
 					online().forEach(this::rejoinAfterPause);
 				}
+			}
+			case "end_run" -> {
+				if (host && state.isPlaying() && mode instanceof dev.lockout.events.EventsMode events) events.endRun();
 			}
 			case "abort", "lobby" -> {
 				if (host && state != GameState.LOBBY) go(GameState.RESET, -1);

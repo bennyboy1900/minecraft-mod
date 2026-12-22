@@ -1,0 +1,19 @@
+package dev.lockout.client.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.lockout.client.events.EventCamera;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.player.LocalPlayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** Keeps the mouse natural while the picture is upside down. */
+@Mixin(MouseHandler.class)
+abstract class MouseHandlerMixin {
+	@WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
+	private void lockout$turn(LocalPlayer player, double x, double y, Operation<Void> original) {
+		float way = EventCamera.turn();
+		original.call(player, x * way, y * way);
+	}
+}

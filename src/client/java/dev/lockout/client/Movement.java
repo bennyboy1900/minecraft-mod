@@ -48,7 +48,13 @@ public final class Movement {
 		}
 		if (free && !ground) {
 			boolean climbing = has("wall_climber") && player.horizontalCollision && player.input.hasForwardImpulse() && climbed < CLIMB && !player.onClimbable();
-			if (climbing) {
+			boolean spider = dev.lockout.client.events.EventView.active("spider") && player.horizontalCollision && !player.onClimbable();
+			if (spider) {
+				Vec3 v = player.getDeltaMovement();
+				boolean up = player.input.hasForwardImpulse() || jump;
+				player.setDeltaMovement(v.x * 0.9, up ? 0.26 : player.isShiftKeyDown() ? 0 : -0.12, v.z * 0.9);
+				player.fallDistance = 0;
+			} else if (climbing) {
 				Vec3 v = player.getDeltaMovement();
 				player.setDeltaMovement(v.x, 0.2, v.z);
 				player.fallDistance = 0;

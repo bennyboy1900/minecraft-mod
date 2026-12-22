@@ -5,8 +5,12 @@
 	"client": [
 		"CameraMixin",
 		"EntityMixin",
+		"FogRendererMixin",
 		"GameRendererMixin",
-		"MinecraftMixin"
+		"KeyboardInputMixin",
+		"LivingEntityRendererMixin",
+		"MinecraftMixin",
+		"MouseHandlerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

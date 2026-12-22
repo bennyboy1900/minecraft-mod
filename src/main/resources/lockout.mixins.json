@@ -15,6 +15,7 @@
 		"ItemUtilsMixin",
 		"LivingEntityMixin",
 		"PlayerMixin",
+		"ServerGamePacketListenerImplMixin",
 		"ServerPlayerMixin",
 		"SlotMixin",
 		"SummonedEntityTriggerMixin",

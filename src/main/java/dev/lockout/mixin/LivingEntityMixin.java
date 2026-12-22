@@ -7,9 +7,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import dev.lockout.events.Upside;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
@@ -31,5 +35,14 @@ abstract class LivingEntityMixin {
 	@ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
 	private double lockout$visibility(double original, ServerLevel level, Entity looker) {
 		return (Object) this instanceof ServerPlayer player ? original * Hooks.ask(player, m -> m.visibility(player, looker), 1.0) : original;
+	}
+
+	/** Jumping always leads away from the ground, wherever that is. */
+	@Inject(method = "jumpFromGround", at = @At("TAIL"))
+	private void lockout$jump(CallbackInfo ci) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (!Upside.down(self)) return;
+		Vec3 motion = self.getDeltaMovement();
+		self.setDeltaMovement(motion.x, -Math.abs(motion.y), motion.z);
 	}
 }

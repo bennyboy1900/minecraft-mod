@@ -1,5 +1,9 @@
 package dev.lockout.client;
 
+import dev.lockout.client.events.EventCamera;
+import dev.lockout.client.events.EventView;
+import dev.lockout.client.events.EventWorld;
+import dev.lockout.client.events.EventsHud;
 import dev.lockout.client.hud.Announcements;
 import dev.lockout.client.hud.AuctionHud;
 import dev.lockout.client.hud.GameHud;
@@ -45,6 +49,8 @@ public class LockoutClient implements ClientModInitializer {
 			CameraRig.tick();
 			WorldEffects.tick();
 			ArenaRenderer.tick();
+			EventWorld.tick();
+			EventsHud.tick();
 			if (ClientMatch.present) Movement.tick(client.player);
 			screens(client);
 		});
@@ -56,6 +62,7 @@ public class LockoutClient implements ClientModInitializer {
 			if (LobbyRenderer.visible()) LobbyRenderer.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 			if (ArenaRenderer.visible()) ArenaRenderer.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 			WorldEffects.render(context.poseStack(), context.submitNodeCollector(), camera);
+			EventWorld.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 		});
 	}
 
@@ -80,6 +87,10 @@ public class LockoutClient implements ClientModInitializer {
 		ArenaRenderer.clear();
 		Announcements.clear();
 		GameHud.clear();
+		EventView.clear();
+		EventWorld.clear();
+		EventsHud.clear();
+		EventCamera.reset();
 		resultShown = false;
 		if (Minecraft.getInstance().gui.screen() instanceof BaseScreen screen) screen.onClose();
 	}

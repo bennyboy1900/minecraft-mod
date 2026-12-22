@@ -17,8 +17,8 @@ public class HostScreen extends BaseScreen {
 	protected void draw() {
 		float w = 190;
 		float x = width / 2F - w / 2;
-		float y = height / 2F - 74;
-		d.rect(x - 8, y, w + 16, 148, Style.PANEL);
+		float y = height / 2F - 84;
+		d.rect(x - 8, y, w + 16, 172, Style.PANEL);
 		d.rect(x - 8, y, w + 16, 2, Style.GOLD);
 		d.centered(title, width / 2F, y + 10, 1.3F, Style.GOLD);
 		d.fittedCentered(Component.translatable("lockout.state." + ClientMatch.state.name().toLowerCase(java.util.Locale.ROOT)), width / 2F, y + 26, 0.9F, w, Style.MUTED);
@@ -33,6 +33,13 @@ public class HostScreen extends BaseScreen {
 				button("skip", Component.translatable("lockout.host.skip"), x, by, w, 20, Style.GOLD, () -> ClientMatch.send("skip", 0), Component.translatable("lockout.host.skip.desc"));
 			}
 			by += 24;
+			if (ClientMatch.isEvents() && ClientMatch.state.isPlaying() && !ClientMatch.interrupted) {
+				button("end_run", Component.translatable("lockout.host.end_run"), x, by, w, 20, Style.GOOD, () -> {
+					ClientMatch.send("end_run", 0);
+					onClose();
+				}, Component.translatable("lockout.host.end_run.desc"));
+				by += 24;
+			}
 			button("abort", Component.translatable(sure ? "lockout.host.abort_sure" : "lockout.host.abort"), x, by, w, 20, Style.BAD, () -> {
 				if (sure) {
 					ClientMatch.send("lobby", 0);

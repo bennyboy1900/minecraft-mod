@@ -1,0 +1,28 @@
+package dev.lockout.client.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.lockout.client.events.EventCamera;
+import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.client.renderer.fog.FogRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** The dense fog of the event with the same name. */
+@Mixin(FogRenderer.class)
+abstract class FogRendererMixin {
+	@ModifyReturnValue(method = "setupFog", at = @At("RETURN"))
+	private FogData lockout$fog(FogData fog) {
+		float t = EventCamera.fog();
+		if (t <= 0) return fog;
+		float far = Math.max(16, fog.renderDistanceEnd);
+		fog.environmentalStart = Math.min(fog.environmentalStart, far + (0.5F - far) * t);
+		fog.environmentalEnd = Math.min(fog.environmentalEnd, far + (13 - far) * t);
+		fog.renderDistanceStart = Math.min(fog.renderDistanceStart, far + (5 - far) * t);
+		fog.renderDistanceEnd = Math.min(fog.renderDistanceEnd, far + (15 - far) * t);
+		fog.skyEnd = Math.min(fog.skyEnd, far + (13 - far) * t);
+		fog.cloudEnd = Math.min(fog.cloudEnd, far + (13 - far) * t);
+		float light = Math.max(0.16F, (fog.color.x + fog.color.y + fog.color.z) / 3 * 0.85F);
+		fog.color.lerp(new org.joml.Vector4f(light, light * 1.02F, light * 1.05F, fog.color.w), t);
+		return fog;
+	}
+}

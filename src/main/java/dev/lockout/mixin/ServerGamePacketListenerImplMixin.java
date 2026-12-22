@@ -1,0 +1,18 @@
+package dev.lockout.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.lockout.game.Hooks;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** Balloons, gliding and turned gravity keep players in the air for longer than the flight check of a server allows. */
+@Mixin(ServerGamePacketListenerImpl.class)
+abstract class ServerGamePacketListenerImplMixin {
+	@ModifyReturnValue(method = "getMaximumFlyingTicks", at = @At("RETURN"))
+	private int lockout$airtime(int original, Entity entity) {
+		return entity instanceof ServerPlayer player && Hooks.ask(player, m -> true, false) ? Integer.MAX_VALUE : original;
+	}
+}

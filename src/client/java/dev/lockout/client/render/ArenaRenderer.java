@@ -523,7 +523,36 @@ public final class ArenaRenderer {
 		}
 	}
 
+	/** Random Events: one group against everything. */
+	private static void runOutcome(Panel p) {
+		CompoundTag events = ClientMatch.raw.getCompoundOrEmpty("events");
+		boolean dragon = events.getBooleanOr("won", false);
+		boolean good = ClientMatch.winner != null;
+		p.fittedCentered(Component.translatable("lockout.events." + (dragon ? "won" : good ? "survived" : "lost")), 220, 16, 2.6F, 410, good ? Style.GOLD : Style.BAD, 3);
+		float grow = Math.max(0, Style.easeOut((ticks() - 10) / 50F));
+		p.fittedCentered(Component.translatable("lockout.events.count", Math.round(events.getIntOr("happened", 0) * grow), Style.time(ClientMatch.running)), 220, 44, 1.2F, 400, Style.WARM, 3);
+		List<CompoundTag> players = ClientMatch.raw.getCompoundOrEmpty("result").getListOrEmpty("players").stream().map(t -> (CompoundTag) t)
+				.sorted((a, b) -> b.getIntOr("passed", 0) - a.getIntOr("passed", 0)).limit(6).toList();
+		String[] stats = {"passed", "mined", "kills", "deaths"};
+		String[] icons = {"golden_apple", "iron_pickaxe", "iron_sword", "bone"};
+		for (int i = 0; i < 4; i++) p.item(icons[i], 232 + i * 48, 70, 14, 3);
+		float row = Math.min(18, 86F / Math.max(1, players.size()));
+		for (int i = 0; i < players.size(); i++) {
+			if (ticks() < 20 + i * 6) continue;
+			CompoundTag player = players.get(i);
+			float y = 82 + i * row;
+			p.rect(24, y, 392, row - 2, Style.CARD, 2);
+			p.rect(24, y, 3, row - 2, ClientMatch.teamColor(player.getIntOr("team", -1)), 3);
+			p.fitted(Component.literal(player.getStringOr("name", "?")), 34, y + row / 2 - 5, 1.1F, 160, Style.WARM, 3);
+			for (int k = 0; k < 4; k++) p.centered(Component.literal(Integer.toString(player.getIntOr(stats[k], 0))), 232 + k * 48, y + row / 2 - 5, 1.1F, k == 0 ? Style.GOLD : Style.WARM, 3);
+		}
+	}
+
 	private static void outcome(Panel p) {
+		if (ClientMatch.isEvents()) {
+			runOutcome(p);
+			return;
+		}
 		Integer winner = ClientMatch.winner;
 		int size = Math.max(1, ClientMatch.boardSize());
 		float cell = 150F / size;
