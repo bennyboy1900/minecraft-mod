@@ -17,6 +17,8 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,6 +55,10 @@ public final class EventsMode extends Mode {
 	private final List<Active> active = new ArrayList<>();
 	private final Map<UUID, Integer> soft = new HashMap<>();
 	private final Set<UUID> untouchable = new HashSet<>();
+	/** Hearts players have lost for the rest of the run. */
+	private final Map<UUID, Integer> lostHearts = new HashMap<>();
+	private final TimeEvents.History history = new TimeEvents.History();
+	private Snail snail;
 	private EventPicker picker;
 	private int next = FIRST;
 	private int happened;
@@ -88,13 +94,16 @@ public final class EventsMode extends Mode {
 			if (!active.isEmpty()) match.markDirty();
 			active.forEach(this::close);
 			active.clear();
+			if (snail != null) snail.tick();
 			if (next < now + 40) {
 				next = now + 100;
 				match.markDirty();
 			}
 			return;
 		}
+		if (active.stream().noneMatch(a -> a.started && a.def.id().equals("time_rewind"))) history.record(match.playing());
 		for (Active a : List.copyOf(active)) guard(a, () -> advance(a, now));
+		if (snail != null && match.state().isPlaying()) snail.tick();
 		if (active.removeIf(a -> a.over)) match.markDirty();
 		if (now >= next) {
 			next = now + match.settings.getInt("event_interval") * 20;
@@ -161,7 +170,7 @@ public final class EventsMode extends Mode {
 	private List<EventPicker.Entry> eligible(Scene scene, boolean special) {
 		List<EventPicker.Entry> list = new ArrayList<>();
 		for (EventDef def : Catalog.ALL.values()) {
-			if (def.special() != special) continue;
+			if (def.special() != special || snail != null && def.id().equals("snail")) continue;
 			if (def.category().equals("camera") ? !match.settings.on("event_camera") : !special && !match.settings.on("ev_" + def.category())) continue;
 			if (def.when().test(scene)) list.add(def.entry());
 		}
@@ -187,6 +196,7 @@ public final class EventsMode extends Mode {
 		if (id.equals("none")) {
 			active.forEach(this::close);
 			active.clear();
+			snail = null;
 			match.markDirty();
 			return true;
 		}
@@ -204,6 +214,8 @@ public final class EventsMode extends Mode {
 		active.forEach(this::close);
 		active.clear();
 		soft.clear();
+		snail = null;
+		history.clear();
 	}
 
 	@Override
@@ -221,12 +233,47 @@ public final class EventsMode extends Mode {
 	@Override
 	public void apply(ServerPlayer player, PlayerData data) {
 		if (!match.isPlaying(player)) return;
+		hearts(player);
 		for (Active a : List.copyOf(active)) if (a.started && !a.over) guard(a, () -> a.run.join(player));
 	}
 
 	@Override
 	public void remove(ServerPlayer player) {
 		active.forEach(a -> a.run.forget(player));
+		Match.modifier(player, Attributes.MAX_HEALTH, "lost_hearts", 0, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	private void hearts(ServerPlayer player) {
+		Match.modifier(player, Attributes.MAX_HEALTH, "lost_hearts", -2 * lostHearts.getOrDefault(player.getUUID(), 0), AttributeModifier.Operation.ADD_VALUE);
+		if (player.isAlive() && player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+	}
+
+	/** For the rest of the run. Three hearts always stay, otherwise nobody could go on. */
+	void loseHeart(ServerPlayer player) {
+		if (player.getMaxHealth() <= 6) return;
+		lostHearts.merge(player.getUUID(), 1, Integer::sum);
+		hearts(player);
+		match.markDirty();
+	}
+
+	void release(Snail snail) {
+		this.snail = snail;
+		match.markDirty();
+	}
+
+	TimeEvents.History history() {
+		return history;
+	}
+
+	/** Death without a way out, for the one event that is about exactly that. */
+	void execute(ServerPlayer player, DamageSource source) {
+		untouchable.add(player.getUUID());
+		try {
+			player.setInvulnerableTime(0);
+			player.hurtServer(player.level(), source, Float.MAX_VALUE);
+		} finally {
+			untouchable.remove(player.getUUID());
+		}
 	}
 
 	void softLanding(ServerPlayer player, int ticks) {
@@ -258,7 +305,8 @@ public final class EventsMode extends Mode {
 	public void onDeath(ServerPlayer player, DamageSource source) {
 		match.data(player).count("deaths", 1);
 		active.forEach(a -> a.run.forget(player));
-		if (lives > 0 && --lives == 0) match.finish(null);
+		boolean out = lives > 0 && --lives == 0;
+		if (out || match.settings.on("event_death_ends")) match.finish(null);
 		match.markDirty();
 	}
 
@@ -381,6 +429,7 @@ public final class EventsMode extends Mode {
 		events.putInt("lives", lives);
 		events.putInt("happened", happened);
 		events.putBoolean("won", won);
+		if (snail != null) events.put("snail", snail.view());
 		ListTag list = new ListTag();
 		for (Active a : active) {
 			if (a.over) continue;
@@ -422,6 +471,10 @@ public final class EventsMode extends Mode {
 		CompoundTag seen = new CompoundTag();
 		picker.history().forEach(seen::putInt);
 		tag.put("seen", seen);
+		if (snail != null) tag.put("snail", snail.save());
+		CompoundTag hearts = new CompoundTag();
+		lostHearts.forEach((id, n) -> hearts.putInt(id.toString(), n));
+		tag.put("hearts", hearts);
 		return tag;
 	}
 
@@ -429,6 +482,10 @@ public final class EventsMode extends Mode {
 	@Override
 	public void load(CompoundTag tag) {
 		WorldEvents.normalClock(match.server);
+		match.server.tickRateManager().setFrozen(false);
+		tag.getCompound("snail").ifPresent(t -> snail = Snail.load(this, match, t));
+		CompoundTag hearts = tag.getCompoundOrEmpty("hearts");
+		hearts.keySet().forEach(k -> lostHearts.put(UUID.fromString(k), hearts.getIntOr(k, 0)));
 		picker = new EventPicker(match.roundSeed() + tag.getIntOr("happened", 0));
 		next = tag.getIntOr("next", FIRST);
 		happened = tag.getIntOr("happened", 0);

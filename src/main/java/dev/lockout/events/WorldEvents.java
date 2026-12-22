@@ -47,6 +47,15 @@ final class WorldEvents {
 		g.add("xray_floor", "glass", "good", 3, 40, 1, "floor", s -> !s.end(), XrayFloor::new);
 		g.add("ore_bloom", "raw_gold", "good", 4, 20, 1.3, "blocks", s -> s.players().stream().anyMatch(p -> p.getY() < 45 && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD), OreBloom::new);
 		g.add("disco_floor", "jukebox", "mixed", 4, 44, 1, "floor light", s -> s.grounded(), DiscoFloor::new);
+		g.add("chunk_shuffle", "crafting_table", "mixed", 5, 45, 0.8, "blocks place ground", ChunkEvents::possible, ChunkEvents.Shuffle::new);
+		g.add("chunk_delete", "structure_void", "bad", 15, 3, 0.8, "blocks place ground", ChunkEvents::possible, ChunkEvents.Delete::new);
+		g.add("anvil_rain", "chipped_anvil", "bad", 5, 28, 1, "sky", Scene::anyOutside, FallingEvents.AnvilRain::new);
+		g.add("tnt_snake", "tnt", "bad", 5, 30, 1, "push place", s -> !s.end(), FallingEvents.TntSnake::new);
+		g.add("healing_rain", "ghast_tear", "good", 2, 20, 1, "weather health", s -> true, ClassicEvents.HealingRain::new);
+		g.add("fireworks", "firework_star", "good", 2, 24, 0.8, "sky", Scene::anyOutside, ClassicEvents.Fireshow::new);
+		g.add("total_darkness", "sculk", "bad", 4, 22, 0.9, "light fog", s -> !s.end(), ClassicEvents.TotalDarkness::new);
+		g.add("web_trap", "cobweb", "bad", 2, 12, 0.9, "blocks", s -> s.grounded() && !s.end(), ClassicEvents.WebTrap::new);
+		g.add("chicken_rain", "feather", "good", 2, 24, 1, "sky", Scene::anyOutside, ClassicEvents.ChickenRain::new);
 		return g.list;
 	}
 

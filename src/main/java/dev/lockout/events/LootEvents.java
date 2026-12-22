@@ -46,6 +46,9 @@ final class LootEvents {
 		g.add("xp_fountain", "experience_bottle", "good", 3, 18, 1, "place", s -> s.grounded(), XpFountain::new);
 		g.add("devils_pact", "nether_star", "mixed", 3, 16, 0.8, "sneak card health", s -> s.players().stream().allMatch(p -> p.getHealth() > 8), DevilsPact::new);
 		g.add("magnet", "iron_block", "good", 2, 45, 1, "items", s -> true, Magnet::new);
+		g.add("food_drop", "cooked_beef", "good", 2, 18, 1, "sky", s -> true, ClassicEvents.FoodDrop::new);
+		g.add("xp_rain", "lapis_lazuli", "good", 2, 20, 1, "sky", s -> true, ClassicEvents.XpRain::new);
+		g.add("lucky_minute", "lily_of_the_valley", "good", 2, 60, 0.9, "drops", s -> true, ClassicEvents.LuckyMinute::new);
 		return g.list;
 	}
 

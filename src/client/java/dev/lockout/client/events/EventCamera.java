@@ -29,10 +29,14 @@ public final class EventCamera {
 	private static float kick;
 	private static float flip;
 	private static Vec3 crane;
+	private static float pace;
+	private static float height;
+	private static int hidden = -1;
 
 	static {
 		for (String pair : List.of("drunk drunk", "old_movie old_movie", "eight_bit eight_bit", "keyhole keyhole", "mirror_world mirror", "comic comic", "eclipse eclipse", "ghost ghost",
-				"frozen_ground frost", "midas gold", "acid_rain acid", "vampire blood", "aurora aurora", "phoenix ember", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood")) {
+				"frozen_ground frost", "midas gold", "acid_rain acid", "vampire blood", "aurora aurora", "phoenix ember", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
+				"bodycam bodycam", "google_maps maps", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind")) {
 			PICTURES.put(pair.split(" ")[0], pair.split(" ")[1]);
 		}
 	}
@@ -45,6 +49,9 @@ public final class EventCamera {
 		kick = 0;
 		flip = 0;
 		crane = null;
+		pace = 0;
+		height = 0;
+		hidden = -1;
 		CameraRig.tilt(0, 1);
 	}
 
@@ -94,7 +101,13 @@ public final class EventCamera {
 		float roll = 180 * Style.easeInOut(flip);
 		float zoom = 1 - 0.16F * Mth.sin((float) Math.PI * flip);
 
+		Hands.frame(seconds);
+		// Slow walking looks through a telescope, running opens the view.
+		Vec3 v = client.player.getDeltaMovement();
+		pace = Mth.lerp(1 - (float) Math.exp(-seconds * 3.5F), pace, (float) Math.min(1.2, (v.horizontalDistance() + Math.max(0, Math.abs(v.y) - 0.1) * 0.6) / 0.28));
 		if (wild) {
+			zoom *= 1 + (0.36F + pace * (calm ? 0.5F : 1.1F) - 1) * EventView.strength("dynamic_zoom", 30, 20);
+			zoom *= 1 + 0.42F * EventView.strength("bodycam", 6, 4);
 			roll += 180 * EventView.strength("upside_down", calm ? 1 : 34, calm ? 1 : 26);
 			float drunk = EventView.strength("drunk", 40, 30);
 			roll += drunk * 9 * Mth.sin(t * 0.9F) * (calm ? 0.3F : 1);
@@ -132,6 +145,13 @@ public final class EventCamera {
 	public static Vec3 offset(float partial) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || !ClientMatch.present || !ClientMatch.isEvents()) return Vec3.ZERO;
+		float cam = ClientOptions.get().cameraEvents ? EventView.strength("bodycam", 6, 4) : 0;
+		if (cam > 0) {
+			// It hangs on the chest and swings with every step.
+			double walk = player.walkAnimation.position(partial) * 0.66, swing = Math.min(1, player.walkAnimation.speed(partial)) * (EventView.calm() ? 0.3 : 1);
+			Vec3 side = Vec3.directionFromRotation(0, player.getViewYRot(partial) + 90);
+			return side.scale(Math.sin(walk) * 0.07 * swing).add(0, -0.42 + Math.abs(Math.cos(walk)) * 0.08 * swing + Math.sin(EventView.now() * 0.08) * 0.01, 0).scale(cam);
+		}
 		double y = flip > 0 ? (player.getBbHeight() - 2 * player.getEyeHeight()) * Style.easeInOut(flip) : 0;
 		float now = EventView.now();
 		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
@@ -139,8 +159,68 @@ public final class EventCamera {
 		return new Vec3(Math.sin(now * 3.3) * 0.09 * force, y + Math.sin(now * 4.7) * 0.1 * force, Math.cos(now * 3.9) * 0.09 * force);
 	}
 
+	/** Everything that takes the camera out of the head of the player. */
+	public static CameraRig.Shot shot(float seconds) {
+		Minecraft client = Minecraft.getInstance();
+		hidden = -1;
+		if (!ClientMatch.isEvents() || EventView.live().isEmpty()) {
+			height = 0;
+			return null;
+		}
+		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		CameraRig.Shot eyes = Hands.eyes(partial);
+		if (eyes != null) {
+			hidden = Hands.driving();
+			return eyes;
+		}
+		if (!ClientOptions.get().cameraEvents) return null;
+		if (EventView.active("random_pov")) {
+			var friend = client.level.getEntity(EventView.get("random_pov").data().getIntOr("eyes", -1));
+			if (friend != null) {
+				hidden = friend.getId();
+				return new CameraRig.Shot(friend.getEyePosition(partial), friend.getViewYRot(partial), friend.getViewXRot(partial), client.options.fov().get());
+			}
+		}
+		boolean map = EventView.active("google_maps");
+		if (map || EventView.active("top_down")) return above(client, seconds, partial, map ? 46 : 13, map ? 52 : 62);
+		height = 0;
+		return director(seconds, 70);
+	}
+
+	/** Straight from above, as high as the ceiling allows. North turns with the player, so forward is always up. */
+	private static CameraRig.Shot above(Minecraft client, float seconds, float partial, double most, float fov) {
+		LocalPlayer player = client.player;
+		Vec3 head = player.getEyePosition(partial);
+		var hit = client.level.clip(new ClipContext(head, head.add(0, most, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
+		float room = (float) (hit.getType() == HitResult.Type.MISS ? most : Math.max(1.2, hit.getLocation().y - head.y - 0.3));
+		height = height == 0 || EventView.calm() ? room : Mth.lerp(1 - (float) Math.exp(-seconds * 4), height, room);
+		// In a cave the picture gets wider instead of higher.
+		return new CameraRig.Shot(head.add(0, height, 0), player.getViewYRot(partial), 90, height < 7 ? 95 : fov);
+	}
+
+	/** Answer to the question which perspective is set. */
+	public static CameraType perspective(CameraType type) {
+		return type == CameraType.FIRST_PERSON && ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && EventView.active("third_person") ? CameraType.THIRD_PERSON_BACK : type;
+	}
+
+	/** Entity whose eyes are borrowed at the moment. */
+	public static int hidden() {
+		return hidden;
+	}
+
+	/** No haze in a flat world. */
+	public static boolean clear() {
+		return ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && EventView.active("flat_world");
+	}
+
+	public static void tick(LocalPlayer player) {
+		if (!ClientMatch.present || !ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) return;
+		Echo.tick(player);
+		Hands.after();
+	}
+
 	/** Camera crane of the director event: changing angles from outside, always with a free view of the player. */
-	public static CameraRig.Shot director(float seconds, float fov) {
+	private static CameraRig.Shot director(float seconds, float fov) {
 		Minecraft client = Minecraft.getInstance();
 		if (!EventView.active("director") || client.options.getCameraType() != CameraType.FIRST_PERSON || !ClientOptions.get().cameraEvents) {
 			crane = null;
@@ -171,7 +251,9 @@ public final class EventCamera {
 	}
 
 	/** Keys as the event wants them. */
-	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input in) {
+	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
+		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
+		var in = Hands.walk(raw);
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());
 		if (EventView.active("only_forward")) return new net.minecraft.world.entity.player.Input(f, false, false, false, in.jump(), in.shift(), in.sprint());

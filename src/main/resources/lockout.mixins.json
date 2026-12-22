@@ -8,6 +8,8 @@
 		"BlockMixin",
 		"BredAnimalsTriggerMixin",
 		"ConsumeItemTriggerMixin",
+		"EnchantmentHelperMixin",
+		"EnchantmentMixin",
 		"EntityMixin",
 		"FoodDataMixin",
 		"InventoryMixin",

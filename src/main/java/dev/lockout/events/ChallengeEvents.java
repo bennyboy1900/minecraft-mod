@@ -42,6 +42,8 @@ final class ChallengeEvents {
 		g.add("scavenger", "bundle", "good", 3, 50, 1, "card", Scene::overworld, Scavenger::new);
 		g.add("silence", "sculk_sensor", "bad", 5, 26, 1, "noise", s -> true, Silence::new);
 		g.add("laser_rope", "redstone_torch", "mixed", 5, 26, 1, "place push", s -> s.grounded() && s.sameLevel() && LaserRope.flat(s.players().getFirst()), LaserRope::new);
+		g.add("waterdrop", "powder_snow_bucket", "mixed", 5, 16, 1.1, "push gravity hotbar", s -> s.outside() && s.grounded(), WaterDrop::new);
+		g.add("fruit_ninja", "melon_slice", "mixed", 5, 30, 1, "camera picture input hotbar card", s -> s.grounded(), FruitNinja::new);
 		return g.list;
 	}
 

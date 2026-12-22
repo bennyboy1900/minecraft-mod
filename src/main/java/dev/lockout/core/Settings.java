@@ -68,6 +68,7 @@ public final class Settings {
 		def("event_goal", "events", "dragon_egg", "dragon", "dragon", "endless");
 		def("event_specials", "events", "nether_star", "rare", "off", "rare", "often");
 		def("event_lives", "events", "totem_of_undying", "endless", "endless", "10", "5", "3", "1");
+		toggle("event_death_ends", "events", "skeleton_skull", false);
 		toggle("event_camera", "events", "spyglass", true);
 		String[] eventIcons = {"feather", "armor_stand", "lever", "target", "grass_block", "chest", "spyglass", "creeper_head",
 				"player_head", "writable_book", "nether_star"};

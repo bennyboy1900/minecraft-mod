@@ -69,6 +69,10 @@ public final class EventWorld {
 		ufo = null;
 		ufoGoal = null;
 		strike = -100;
+		EventProps.clear();
+		Hands.clear();
+		Echo.clear();
+		FruitNinjaGame.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -98,6 +102,11 @@ public final class EventWorld {
 				EventCamera.kick(6);
 				EventsHud.flash(0xFFFF4040, 260);
 			}
+			case "drive", "turn", "released" -> {
+				if (tag.getStringOr("what", "").equals("released")) Hands.clear();
+				else Hands.accept(tag.getStringOr("what", ""), tag);
+			}
+			case "snail" -> EventProps.moved(tag);
 			case "blink" -> EventsHud.flash(0xFFB98CFF, 260);
 			case "success" -> EventsHud.success();
 			case "failed" -> EventsHud.failed();
@@ -180,6 +189,7 @@ public final class EventWorld {
 	}
 
 	public static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds) {
+		EventProps.render(pose, out, camera, seconds, EventView.now());
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;

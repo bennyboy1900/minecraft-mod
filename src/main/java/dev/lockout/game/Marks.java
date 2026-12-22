@@ -4,10 +4,12 @@ import com.mojang.serialization.Codec;
 import dev.lockout.Lockout;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,10 +19,21 @@ public final class Marks {
 	public static final DataComponentType<Boolean> AUCTIONED = register("auctioned");
 	/** Only exists for the length of a random event and vanishes afterwards. */
 	public static final DataComponentType<Boolean> BORROWED = register("borrowed");
+	/** Enchanted without rules: whatever is on it works in the slot where it is worn or held. */
+	public static final DataComponentType<Boolean> WILD_MAGIC = register("wild_magic");
 	/** Fills an inventory slot that a handicap locks. */
 	public static final Item LOCKED_SLOT = item("locked_slot");
 
+	public static final Item PORTAL_GUN = item("portal_gun");
+
 	private Marks() {
+	}
+
+	/** True if every enchantment of this stack counts in the given slot. */
+	public static boolean wild(ItemStack stack, EquipmentSlot slot) {
+		if (!stack.has(WILD_MAGIC)) return false;
+		var equippable = stack.get(DataComponents.EQUIPPABLE);
+		return equippable != null ? equippable.slot() == slot : slot == EquipmentSlot.MAINHAND;
 	}
 
 	private static DataComponentType<Boolean> register(String name) {

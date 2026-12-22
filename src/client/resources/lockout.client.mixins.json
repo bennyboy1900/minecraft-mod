@@ -5,12 +5,14 @@
 	"client": [
 		"CameraMixin",
 		"EntityMixin",
+		"EntityRenderDispatcherMixin",
 		"FogRendererMixin",
 		"GameRendererMixin",
 		"KeyboardInputMixin",
 		"LivingEntityRendererMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
+		"OptionsMixin",
 		"ShaderManagerMixin"
 	],
 	"injectors": {

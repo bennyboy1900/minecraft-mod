@@ -1,0 +1,202 @@
+package dev.lockout.client.events;
+
+import dev.lockout.client.CameraRig;
+import dev.lockout.client.ClientMatch;
+import dev.lockout.game.Marks;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Input;
+
+import java.util.Locale;
+
+/** Who holds the controls: the player, somebody else, or for a moment nobody. */
+public final class Hands {
+	private static final int ATTACK = 128;
+	private static final int USE = 256;
+
+	private static Input own = Input.EMPTY;
+	private static boolean ownAttack;
+	private static boolean ownUse;
+	/** Where the player looks while steering somebody else. */
+	private static float yaw;
+	private static float pitch;
+	private static int driving = -1;
+	/** What the others want from this body. */
+	private static int keys;
+	private static int silent = 100;
+	private static float wantedYaw;
+	private static float wantedPitch;
+	private static boolean attackEdge;
+	private static boolean useEdge;
+	/** Mouse movement for somebody else, and from somebody else. */
+	private static double sentX;
+	private static double sentY;
+	private static double gotX;
+	private static double gotY;
+
+	private Hands() {
+	}
+
+	static void clear() {
+		driving = -1;
+		keys = 0;
+		silent = 100;
+		sentX = sentY = gotX = gotY = 0;
+		attackEdge = useEdge = false;
+	}
+
+	static void accept(String what, CompoundTag tag) {
+		float x = tag.getFloatOr("yaw", 0);
+		float y = tag.getFloatOr("pitch", 0);
+		if (what.equals("turn")) {
+			gotX += x;
+			gotY += y;
+			return;
+		}
+		int next = tag.getIntOr("keys", 0);
+		attackEdge |= (next & ATTACK) != 0 && (keys & ATTACK) == 0;
+		useEdge |= (next & USE) != 0 && (keys & USE) == 0;
+		keys = next;
+		wantedYaw = x;
+		wantedPitch = y;
+		silent = 0;
+	}
+
+	static boolean swapped() {
+		return EventView.active("body_swap") && EventView.get("body_swap").data().contains("drive");
+	}
+
+	/** Attack and use belong to somebody or something else at the moment. */
+	private static boolean busy() {
+		return swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind");
+	}
+
+	/** Before the body moves. */
+	public static void before(LocalPlayer player) {
+		Minecraft client = Minecraft.getInstance();
+		if (!swapped()) {
+			if (driving >= 0) clear();
+			return;
+		}
+		int target = EventView.get("body_swap").data().getIntOr("drive", -1);
+		Entity e = client.level.getEntity(target);
+		if (driving != target && e != null) {
+			driving = target;
+			yaw = e.getYRot();
+			pitch = e.getXRot();
+		}
+		silent++;
+		if (silent > 20) keys = 0;
+		if (silent < 20) {
+			player.setYRot(player.getYRot() + Mth.wrapDegrees(wantedYaw - player.getYRot()));
+			player.setXRot(Math.clamp(wantedPitch, -90, 90));
+		}
+	}
+
+	/** After the body moved: tells the server what these hands do. */
+	public static void after() {
+		if (swapped()) {
+			boolean free = Minecraft.getInstance().gui.screen() == null;
+			int bits = !free ? 0 : (own.forward() ? 1 : 0) | (own.backward() ? 2 : 0) | (own.left() ? 4 : 0) | (own.right() ? 8 : 0) | (own.jump() ? 16 : 0) | (own.shift() ? 32 : 0) | (own.sprint() ? 64 : 0)
+					| (ownAttack ? ATTACK : 0) | (ownUse ? USE : 0);
+			ClientMatch.send("event", String.format(Locale.ROOT, "hands %.2f %.2f", Mth.wrapDegrees(yaw), pitch), bits);
+		} else if (EventView.active("mouse_swap")) {
+			if (sentX != 0 || sentY != 0) ClientMatch.send("event", String.format(Locale.ROOT, "hands %.3f %.3f", sentX, sentY), 0);
+			sentX = sentY = 0;
+		}
+	}
+
+	/** Somebody else's mouse, spread over the pictures between two messages. */
+	static void frame(float seconds) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (gotX == 0 && gotY == 0 || player == null) return;
+		if (!EventView.active("mouse_swap")) {
+			gotX = gotY = 0;
+			return;
+		}
+		double part = 1 - Math.exp(-seconds * 22);
+		player.turn(gotX * part, gotY * part);
+		gotX *= 1 - part;
+		gotY *= 1 - part;
+	}
+
+	/** @return true if this movement of the mouse is not for the own head */
+	public static boolean mouse(double x, double y) {
+		if (!ClientMatch.present || !ClientMatch.isEvents()) return false;
+		if (EventView.active("time_rewind")) return true;
+		if (EventView.active("fruit_ninja")) {
+			FruitNinjaGame.move(x, y);
+			return true;
+		}
+		if (swapped()) {
+			yaw += (float) x * 0.15F;
+			pitch = Math.clamp(pitch + (float) y * 0.15F, -90, 90);
+			return true;
+		}
+		if (EventView.active("mouse_swap")) {
+			sentX += x;
+			sentY += y;
+			return true;
+		}
+		return false;
+	}
+
+	/** Walking keys of the body on this screen. */
+	static Input walk(Input in) {
+		own = in;
+		if (EventView.active("time_rewind") || EventView.active("fruit_ninja")) return Input.EMPTY;
+		if (!swapped()) return in;
+		return new Input((keys & 1) != 0, (keys & 2) != 0, (keys & 4) != 0, (keys & 8) != 0, (keys & 16) != 0, (keys & 32) != 0, (keys & 64) != 0);
+	}
+
+	/** The eyes of the body this player steers. */
+	static CameraRig.Shot eyes(float partial) {
+		Entity e = driving < 0 || !swapped() ? null : Minecraft.getInstance().level.getEntity(driving);
+		return e == null ? null : new CameraRig.Shot(e.getEyePosition(partial), yaw, pitch, Minecraft.getInstance().options.fov().get());
+	}
+
+	static int driving() {
+		return swapped() ? driving : -1;
+	}
+
+	private static boolean gun() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && player.getMainHandItem().is(Marks.PORTAL_GUN);
+	}
+
+	/** Asked for every key the game looks at. */
+	public static boolean click(KeyMapping key, boolean clicked) {
+		var options = Minecraft.getInstance().options;
+		if (key != options.keyAttack && key != options.keyUse || !ClientMatch.present || !ClientMatch.isEvents()) return clicked;
+		boolean attack = key == options.keyAttack;
+		if (swapped()) {
+			boolean edge = attack ? attackEdge : useEdge;
+			if (attack) attackEdge = false;
+			else useEdge = false;
+			// Every click of the own hand is taken out of the queue as well.
+			while (clicked && key.consumeClick()) ;
+			return edge;
+		}
+		if (busy()) return false;
+		if (clicked && gun() && EventView.active("portal_gun")) {
+			ClientMatch.send("event", "portal", attack ? 0 : 1);
+			return false;
+		}
+		return clicked;
+	}
+
+	public static boolean held(KeyMapping key, boolean down) {
+		var options = Minecraft.getInstance().options;
+		if (key != options.keyAttack && key != options.keyUse || !ClientMatch.present || !ClientMatch.isEvents()) return down;
+		boolean attack = key == options.keyAttack;
+		if (attack) ownAttack = down;
+		else ownUse = down;
+		if (swapped()) return (keys & (attack ? ATTACK : USE)) != 0;
+		if (busy() || gun()) return false;
+		return down;
+	}
+}

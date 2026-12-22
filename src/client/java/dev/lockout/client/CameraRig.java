@@ -89,7 +89,7 @@ public final class CameraRig {
 		}
 		Goal goal = client.level.dimension() == Lockout.STAGE && client.player.getZ() > 200 ? goal(client) : null;
 		if (goal == null) {
-			shot = dev.lockout.client.events.EventCamera.director(seconds, 70);
+			shot = dev.lockout.client.events.EventCamera.shot(seconds);
 			position = null;
 			return;
 		}

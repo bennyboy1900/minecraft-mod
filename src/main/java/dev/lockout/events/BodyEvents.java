@@ -42,6 +42,13 @@ final class BodyEvents {
 		g.add("phoenix", "blaze_powder", "good", 3, 60, 0.7, "body fire", s -> true, Phoenix::new);
 		g.add("long_arms", "bamboo", "good", 2, 45, 1, "reach", s -> true, LongArms::new);
 		g.add("glass_bones", "bone", "mixed", 4, 35, 0.9, "health", s -> true, GlassBones::new);
+		g.add("speed_boost", "leather_boots", "good", 2, 30, 0.9, "speed", s -> true, ClassicEvents.SpeedBoost::new);
+		g.add("sonic", "diamond_boots", "mixed", 4, 20, 1, "speed push", s -> !s.end(), ClassicEvents.Sonic::new);
+		g.add("super_jump", "piston", "good", 2, 40, 0.9, "gravity", s -> s.room(4), ClassicEvents.SuperJump::new);
+		g.add("mystery_potion", "potion", "good", 2, 45, 0.9, "card", s -> true, ClassicEvents.MysteryPotion::new);
+		g.add("sudden_hunger", "rotten_flesh", "bad", 2, 3, 0.8, "health", s -> s.players().stream().anyMatch(p -> p.getFoodData().getFoodLevel() > 8), ClassicEvents.SuddenHunger::new);
+		g.add("levitation", "shulker_shell", "mixed", 3, 16, 0.9, "gravity", s -> s.room(6) && !s.end(), ClassicEvents.Float::new);
+		g.add("frozen", "ice", "bad", 3, 8, 0.9, "blocks push", s -> s.grounded() && !s.end(), ClassicEvents.Frozen::new);
 		return g.list;
 	}
 

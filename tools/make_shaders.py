@@ -229,6 +229,110 @@ S['slow'] = '''void main() {
     fragColor = vec4(c * (1.0 - 0.45 * smoothstep(0.5, 1.0, edge())), 1.0);
 }
 '''
+S['bodycam'] = '''void main() {
+    float t = seconds();
+    float aspect = OutSize.x / OutSize.y;
+    vec2 p = (texCoord - 0.5) * 2.0;
+    vec2 q = p * vec2(aspect, 1.0) / length(vec2(aspect, 1.0));
+    float r2 = dot(q, q);
+    /* wide lens: straight lines bend outwards */
+    vec2 uv = 0.5 + 0.5 * p * (0.7 + 0.34 * r2);
+    float d = 0.0035 * r2;
+    vec3 c = vec3(look(uv + q * d).r, look(uv).g, look(uv - q * d).b);
+    vec2 px = 1.2 / OutSize;
+    vec3 soft = (look(uv + px).rgb + look(uv - px).rgb + look(uv + vec2(px.x, -px.y)).rgb + look(uv + vec2(-px.x, px.y)).rgb) * 0.25;
+    c += (c - soft) * 0.55;
+    c = pow(clamp(c, 0.0, 1.0), vec3(0.88));
+    float g = luma(c);
+    c = mix(vec3(g), c, 0.72) * vec3(0.95, 1.02, 1.0);
+    c += (hash(floor(texCoord * OutSize * 0.6) + floor(t * 24.0)) - 0.5) * 0.055;
+    c *= 1.0 - smoothstep(0.72, 1.02, sqrt(r2)) * 0.92;
+    fragColor = vec4(c, 1.0);
+}
+'''
+S['maps'] = '''void main() {
+    vec3 c = look(texCoord).rgb;
+    float g = luma(c);
+    float most = max(c.r, max(c.g, c.b)), least = min(c.r, min(c.g, c.b));
+    float sat = (most - least) / max(most, 0.001);
+    vec3 paint = vec3(0.93, 0.93, 0.91);
+    if (sat > 0.16) {
+        if (c.b >= most - 0.001) paint = vec3(0.62, 0.82, 0.96);
+        else if (c.g >= most - 0.02) paint = vec3(0.76, 0.89, 0.71);
+        else paint = vec3(0.97, 0.93, 0.80);
+    }
+    /* borders between areas, like the edge of a building or a road */
+    vec2 px = 1.5 / OutSize;
+    vec3 a = look(texCoord + vec2(px.x, 0)).rgb - look(texCoord - vec2(px.x, 0)).rgb;
+    vec3 b = look(texCoord + vec2(0, px.y)).rgb - look(texCoord - vec2(0, px.y)).rgb;
+    float line = smoothstep(0.12, 0.4, length(a) + length(b));
+    vec3 satellite = pow(c, vec3(0.8)) * 1.05;
+    vec3 m = paint * (0.72 + 0.42 * smoothstep(0.05, 0.75, g));
+    m = mix(m, satellite, 0.34);
+    m = mix(m, m * 0.62, line * 0.6);
+    fragColor = vec4(m, 1.0);
+}
+'''
+S['tunnel'] = '''void main() {
+    float t = seconds();
+    vec2 p = (texCoord - 0.5) * vec2(OutSize.x / OutSize.y, 1.0);
+    float r = length(p) + 0.004 * sin(atan(p.y, p.x) * 5.0 + t * 1.5);
+    float open = 0.15 + 0.012 * sin(t * 2.2);
+    float see = 1.0 - smoothstep(open, open + 0.09, r);
+    vec3 c = look(texCoord).rgb * see;
+    c += vec3(0.05, 0.02, 0.06) * exp(-abs(r - open - 0.05) * 16.0) * (0.7 + 0.3 * noise(p * 30.0 + t));
+    fragColor = vec4(c, 1.0);
+}
+'''
+S['flat'] = '''void main() {
+    vec2 px = 1.0 / OutSize;
+    vec3 c = vec3(0.0);
+    for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) c += look(texCoord + vec2(x, y) * px * 1.6).rgb;
+    c /= 9.0;
+    /* only the colour stays, light and shadow are taken out */
+    float most = max(c.r, max(c.g, c.b));
+    vec3 hue = c / max(most, 0.02);
+    float tone = mix(0.8, floor(most * 3.0 + 0.5) / 3.0, 0.18);
+    vec3 plain = hue * tone;
+    float g = luma(plain);
+    fragColor = vec4(mix(vec3(g), plain, 1.15), 1.0);
+}
+'''
+S['stopped'] = '''void main() {
+    float t = seconds();
+    vec2 p = texCoord - 0.5;
+    float r = length(p * vec2(OutSize.x / OutSize.y, 1.0));
+    float ring = exp(-abs(r - fract(t * 0.25) * 1.3) * 40.0) * 0.008;
+    vec2 uv = texCoord + p * ring;
+    vec3 c = look(uv).rgb;
+    float g = luma(c);
+    c = mix(vec3(g), c, 0.25) * vec3(0.86, 0.97, 1.14);
+    c = mix(c, c * c * 1.5, 0.25);
+    fragColor = vec4(c * (1.0 - 0.5 * smoothstep(0.5, 1.0, edge())), 1.0);
+}
+'''
+S['rewind'] = '''void main() {
+    float t = seconds();
+    float y = texCoord.y;
+    float line = floor(y * OutSize.y / 3.0);
+    float shift = (hash(vec2(line, floor(t * 20.0))) - 0.5) * 0.004;
+    /* bands of noise that run through the picture, as on a tape */
+    for (int i = 0; i < 3; i++) {
+        float band = fract(t * (0.35 + float(i) * 0.13) + float(i) * 0.37);
+        shift += exp(-abs(y - band) * 60.0) * (0.03 * (hash(vec2(line, floor(t * 30.0))) - 0.35));
+    }
+    vec2 uv = vec2(texCoord.x + shift, y);
+    vec3 c = vec3(look(uv + vec2(0.004, 0)).r, look(uv).g, look(uv - vec2(0.004, 0)).b);
+    float g = luma(c);
+    c = mix(vec3(g), c, 0.7) * vec3(0.95, 1.0, 1.12);
+    for (int i = 0; i < 3; i++) {
+        float band = fract(t * (0.35 + float(i) * 0.13) + float(i) * 0.37);
+        c += exp(-abs(y - band) * 90.0) * step(0.55, hash(vec2(floor(texCoord.x * 160.0), line + floor(t * 40.0)))) * 0.55;
+    }
+    c *= 0.9 + 0.1 * sin(y * OutSize.y * 1.6);
+    fragColor = vec4(c, 1.0);
+}
+'''
 os.makedirs(ROOT + '/post_effect', exist_ok=True)
 os.makedirs(ROOT + '/shaders/post', exist_ok=True)
 def step(shader, source, target, uniforms):
@@ -240,4 +344,54 @@ for name, body in S.items():
     blit = {'BlitConfig': [{'name': 'ColorModulate', 'type': 'vec4', 'value': [1.0, 1.0, 1.0, 1.0]}]}
     effect = {'targets': {'swap': {}}, 'passes': [step(f'lockout:post/{name}', 'minecraft:main', 'swap', None), step('minecraft:post/blit', 'swap', 'minecraft:main', blit)]}
     with open(f'{ROOT}/post_effect/{name}.json', 'w') as f: json.dump(effect, f, indent='\t')
-print(len(S), 'effects')
+
+# Delayed picture: an album with 25 small pictures, one per tick. The one from a second ago is on the screen.
+ALBUM = {'width': 3200, 'height': 1800, 'persistent': True}
+COMMON = HEAD.split('uniform sampler2D')[0]
+STAMP = """uniform sampler2D %sSampler;
+uniform sampler2D AlbumSampler;
+
+layout(location = 0) in vec2 texCoord;
+
+layout(std140) uniform SamplerInfo {
+    vec2 OutSize;
+    vec2 FirstSize;
+    vec2 AlbumSize;
+};
+
+layout(location = 0) out vec4 fragColor;
+
+float ticks() { return GameTime * 24000.0; }
+vec2 place(float tick) { float n = mod(tick, 25.0); return vec2(mod(n, 5.0), floor(n / 5.0)); }
+
+"""
+DELAY = {
+    'delay_store': STAMP % 'Main' + """void main() {
+    vec2 cell = floor(texCoord * 5.0);
+    vec2 mine = place(floor(ticks()));
+    if (all(lessThan(abs(cell - mine), vec2(0.5)))) fragColor = vec4(texture(MainSampler, fract(texCoord * 5.0)).rgb, 1.0);
+    else fragColor = texture(AlbumSampler, texCoord);
+}
+""",
+    'delay_show': STAMP % 'Main' + """vec4 old(float tick) {
+    vec2 inside = clamp(texCoord, vec2(0.002), vec2(0.998));
+    return texture(AlbumSampler, (place(tick) + inside) / 5.0);
+}
+void main() {
+    float now = ticks() - 21.0 + 25.0;
+    vec4 c = mix(old(floor(now)), old(floor(now) + 1.0), fract(now));
+    vec3 fresh = texture(MainSampler, texCoord).rgb;
+    float r = length(texCoord - 0.5);
+    fragColor = vec4(mix(fresh, c.rgb * vec3(0.94, 1.0, 1.08), c.a) * (1.0 - 0.35 * smoothstep(0.45, 0.75, r)), 1.0);
+}
+"""}
+for name, body in DELAY.items():
+    with open(f'{ROOT}/shaders/post/{name}.fsh', 'w') as f: f.write(COMMON + body)
+def two(shader, first, target):
+    p = step(shader, first, target, None)
+    p['inputs'] = [{'sampler_name': 'Main', 'target': first}, {'sampler_name': 'Album', 'target': 'album', 'bilinear': shader.endswith('show')}]
+    return p
+effect = {'targets': {'swap': {}, 'album': ALBUM, 'work': {'width': 3200, 'height': 1800}}, 'passes': [two('lockout:post/delay_store', 'minecraft:main', 'work'), step('minecraft:post/blit', 'work', 'album', blit),
+    two('lockout:post/delay_show', 'minecraft:main', 'swap'), step('minecraft:post/blit', 'swap', 'minecraft:main', blit)]}
+with open(f'{ROOT}/post_effect/delay.json', 'w') as f: json.dump(effect, f, indent='\t')
+print(len(S) + 1, 'effects')

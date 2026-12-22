@@ -12,6 +12,11 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class FogRendererMixin {
 	@ModifyReturnValue(method = "setupFog", at = @At("RETURN"))
 	private FogData lockout$fog(FogData fog) {
+		if (EventCamera.clear()) {
+			fog.environmentalStart = fog.renderDistanceStart = 1000;
+			fog.environmentalEnd = fog.renderDistanceEnd = 1200;
+			return fog;
+		}
 		float t = EventCamera.fog();
 		if (t <= 0) return fog;
 		float far = Math.max(16, fog.renderDistanceEnd);

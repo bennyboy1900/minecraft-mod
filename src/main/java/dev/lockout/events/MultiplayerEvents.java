@@ -39,6 +39,14 @@ final class MultiplayerEvents {
 		g.add("together", "campfire", "mixed", 5, 40, 1, "health card", s -> s.close(80), Together::new);
 		g.add("race", "white_banner", "good", 5, 45, 1, "place", s -> s.close(24) && s.outside(), Race::new);
 		g.add("assemble", "bell", "good", 3, 34, 1, "place", s -> s.group() && s.sameLevel() && !s.close(6), Assemble::new);
+		g.add("inventory_swap", "hopper_minecart", "mixed", 4, 3, 0.6, "hotbar card", Scene::group, ToolEvents.InventorySwap::new);
+		g.add("body_swap", "carved_pumpkin", "bad", 8, 30, 1, "camera picture input hotbar push", s -> s.group() && s.sameLevel() && s.grounded() && !s.end(), () -> new Remote(true));
+		g.add("mouse_swap", "lever", "bad", 6, 28, 1, "input camera", s -> s.group() && !s.end(), () -> new Remote(false));
+		g.add("shared_damage", "bone_meal", "bad", 4, 45, 0.9, "health", Scene::group, GroupEvents.SharedDamage::new);
+		g.add("player_magnet", "iron_ingot", "mixed", 4, 35, 1, "push", s -> s.close(80), () -> new GroupEvents.Poles(true));
+		g.add("player_repulsion", "slime_ball", "mixed", 4, 35, 1, "push", s -> s.close(40) && !s.end(), () -> new GroupEvents.Poles(false));
+		g.add("random_pov", "ender_eye", "bad", 5, 30, 1, "camera", s -> s.group() && s.sameLevel() && !s.end(), GroupEvents.Eyes::new);
+		g.add("teleport_chaos", "ender_pearl", "mixed", 6, 3, 0.9, "place push", s -> s.overworld(), GroupEvents.TeleportChaos::new);
 		return g.list;
 	}
 

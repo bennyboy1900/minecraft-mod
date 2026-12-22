@@ -16,13 +16,17 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** Countdown, announcement and the small cards of running events. */
 public final class EventsHud {
 	private static final int SHOW = 5200;
+	private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd  HH:mm:ss");
 	private static final Map<String, Long> SEEN = new HashMap<>();
 	private static final Map<String, Float> PLACE = new HashMap<>();
 	private static List<Identifier> pictures = List.of();
@@ -119,11 +123,12 @@ public final class EventsHud {
 		SEEN.keySet().removeIf(id -> live.stream().noneMatch(l -> l.id().equals(id)));
 		live.forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
 		timer(d);
-		float y = 5;
+		float y = 25;
 		for (EventView.Live l : live) {
 			chip(d, l, y);
-			y += 27;
+			y += 26;
 		}
+		snail(d, y);
 		live.stream().filter(l -> Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
 		slots(d);
@@ -132,24 +137,37 @@ public final class EventsHud {
 
 	// ------------------------------------------------------------------ always there
 
+	private static final float LEFT = 5;
+	private static final float WIDTH = 122;
+
+	/** Top left: when the next event comes. Everything that still runs hangs below it. */
 	private static void timer(Draw d) {
 		CompoundTag events = ClientMatch.raw.getCompoundOrEmpty("events");
 		int left = Math.max(0, events.getIntOr("next", 0) - ClientMatch.running);
 		int total = Math.max(1, events.getIntOr("interval", 1200));
-		int seconds = (left + 19) / 20;
-		boolean soon = seconds <= 5;
-		float w = 92;
-		float x = d.width() / 2F - w / 2;
-		float pulse = soon && !EventView.calm() ? 1 + 0.08F * (left % 20) / 20F : 1;
-		d.at(d.width() / 2F, 11, pulse, () -> {
-			d.rect(-w / 2, -7, w, 14, Style.PANEL);
-			d.text(Component.translatable("lockout.events.next"), -w / 2 + 6, -3, 0.75F, Style.MUTED);
-			d.right(Component.literal(Style.time(left)), w / 2 - 6, -4, 1, soon ? Style.GOLD : Style.WARM);
-			d.bar(-w / 2, 7, w, 2, 1 - left / (float) total, soon ? Style.GOLD : 0xFF7A8090);
-		});
+		boolean soon = left <= 100;
+		float pulse = soon && !EventView.calm() ? 1 + 0.12F * (left % 20) / 20F : 1;
+		d.rect(LEFT, 5, WIDTH, 17, Style.PANEL);
+		d.item("clock", LEFT + 11, 13, 12);
+		d.fitted(Component.translatable("lockout.events.next"), LEFT + 22, 10, 0.8F, WIDTH - 62, Style.MUTED);
+		Component time = Component.literal(Style.time(left));
+		d.at(LEFT + WIDTH - 19, 13.5F, 1.1F * pulse, () -> d.g.text(d.font, time, -d.font.width(time) / 2, -4, soon ? Style.GOLD : Style.WARM, false));
+		d.bar(LEFT, 21, WIDTH, 1.5F, 1 - left / (float) total, soon ? Style.GOLD : 0xFF7A8090);
 		int lives = events.getIntOr("lives", -1);
-		if (lives < 0) return;
-		for (int i = 0; i < Math.min(10, lives); i++) d.item("totem_of_undying", x + w + 11 + i * 10, 11, 10);
+		for (int i = 0; i < Math.min(10, lives); i++) d.item("totem_of_undying", LEFT + WIDTH + 9 + i * 10, 13, 10);
+	}
+
+	/** Belongs to nobody's list of events any more, but it is still out there. */
+	private static void snail(Draw d, float y) {
+		int distance = EventProps.snailDistance();
+		if (distance == -1 || EventView.get("snail") != null) return;
+		boolean near = distance >= 0 && distance < 12;
+		boolean beat = near && ClientMatch.running / 5 % 2 == 0;
+		d.rect(LEFT, y, WIDTH, 15, beat ? 0xE0501418 : Style.PANEL);
+		d.rect(LEFT, y, 2.5F, 15, near ? Style.BAD : 0xFF78C060);
+		d.item("nautilus_shell", LEFT + 13, y + 7.5F, 11);
+		d.fitted(name("snail"), LEFT + 23, y + 4, 0.8F, 56, Style.WARM);
+		d.right(distance < 0 ? Component.translatable("event.lockout.snail.elsewhere") : Component.literal(distance + " m"), LEFT + WIDTH - 5, y + 4, 0.8F, near ? Style.BAD : Style.MUTED);
 	}
 
 	/** Slides in from the left and shows what is still to come of the event. */
@@ -159,8 +177,8 @@ public final class EventsHud {
 		if (in <= 0) return;
 		float shown = Mth.lerp(0.2F, PLACE.getOrDefault(l.id(), y), y);
 		PLACE.put(l.id(), shown);
-		float w = 118;
-		float x = 5 - (1 - in) * (w + 8);
+		float w = WIDTH;
+		float x = LEFT - (1 - in) * (w + 8);
 		int color = color(l);
 		boolean started = l.started();
 		d.rect(x, shown, w, 24, Style.PANEL);
@@ -210,9 +228,9 @@ public final class EventsHud {
 			default -> dx = (1 - Style.easeBack(age / 520F)) * -d.width() * 0.6F;
 		}
 		// On the way out the card flies to its place in the list.
-		float middle = EventView.live().size() > 1 ? Math.min(Math.max(d.width() / 2F, 130 + w / 2), d.width() - 5 - w / 2) : d.width() / 2F;
+		float middle = Math.min(Math.max(d.width() / 2F, LEFT + WIDTH + 8 + w / 2), d.width() - 5 - w / 2);
 		float cx = Mth.lerp(out, middle + dx, 64);
-		float cy = Mth.lerp(out, d.height() * 0.25F + dy, 5 + 12);
+		float cy = Mth.lerp(out, d.height() * 0.25F + dy, 25 + 12);
 		scale *= 1 - out * 0.75F;
 		if (scale <= 0.02F || out >= 1) return;
 		float glow = special ? 1 : 0;
@@ -296,6 +314,14 @@ public final class EventsHud {
 			}
 			case "devils_pact", "slot_machine" -> d.centeredShadowed(Component.translatable("event.lockout." + l.id() + ".key", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage()), d.width() / 2F, d.height() - 74, 0.9F, Style.GOLD);
 			case "only_forward" -> arrow(d);
+			case "fruit_ninja" -> FruitNinjaGame.draw(d, l);
+			case "bodycam" -> bodycam(d);
+			case "google_maps" -> map(d);
+			case "time_rewind" -> rewind(d, l);
+			case "portal_gun" -> sights(d, l);
+			case "body_swap", "random_pov" -> {
+				if (l.data().contains("holder")) d.centeredShadowed(Component.translatable("event.lockout." + l.id() + ".whose", l.data().getStringOr("holder", "")), d.width() / 2F, 30, 1.1F, Style.GOLD);
+			}
 			case "old_movie" -> movie(d, l);
 			case "hotbar_shuffle" -> {
 				float t = (Util.getMillis() - shuffleSince) / 450F;
@@ -413,5 +439,87 @@ public final class EventsHud {
 		d.rect(x, y, w, 30, Style.alpha(0xFF0C0B0A, in * 0.92F));
 		d.frame(x + 3, y + 3, w - 6, 24, Style.alpha(0xFFE8E0CC, in));
 		d.fittedCentered(text, d.width() / 2F, y + 11, 1.2F, w - 20, Style.alpha(0xFFE8E0CC, Math.max(0.05F, in)));
+	}
+
+	private static void bodycam(Draw d) {
+		if (!ClientOptions.get().cameraEvents) return;
+		int white = 0xE0FFFFFF;
+		boolean blink = Util.getMillis() / 600 % 2 == 0;
+		float x = d.width() - 8;
+		d.right(Component.literal(LocalDateTime.now().format(STAMP)), x, 10, 1, white);
+		d.right(Component.literal("BODYCAM 03  X" + String.format(Locale.ROOT, "%07d", Math.abs(ClientMatch.seed.hashCode()) % 10000000)), x, 21, 0.8F, white);
+		if (blink) d.rect(x - 34, 33, 6, 6, 0xFFFF2A2A);
+		d.right(Component.literal("REC"), x, 32, 1, white);
+		// Battery, slowly getting empty like on every real one.
+		d.frame(x - 60, 32, 16, 8, white);
+		d.rect(x - 44, 34, 2, 4, white);
+		d.rect(x - 58, 34, 9, 4, 0xFF78E070);
+	}
+
+	/** Looks like a map service, belongs to nobody. */
+	private static void map(Draw d) {
+		if (!ClientOptions.get().cameraEvents) return;
+		var player = Minecraft.getInstance().player;
+		float w = Math.min(190, d.width() - 2 * (LEFT + WIDTH + 12));
+		float x = d.width() / 2F - w / 2;
+		d.rect(x, 7, w, 18, 0xFFFFFFFF);
+		d.frame(x, 7, w, 18, 0xFFD0D4DA);
+		var biome = Minecraft.getInstance().level.getBiome(player.blockPosition()).unwrapKey();
+		Component place = biome.map(k -> (Component) Component.translatable(k.identifier().toLanguageKey("biome"))).orElse(Component.literal("?"));
+		d.fitted(Component.translatable("event.lockout.google_maps.search", place), x + 7, 12, 1, w - 32, 0xFF3C4043);
+		d.rect(x + w - 19, 10, 12, 12, 0xFF2F7DE1);
+		d.centered(Component.literal("➤"), x + w - 12.5F, 12, 1, 0xFFFFFFFF);
+		d.rect(x, 28, 74, 13, 0xFFFFFFFF);
+		d.text(Component.literal(player.getBlockX() + ", " + player.getBlockZ()), x + 5, 31, 0.85F, 0xFF5F6368);
+		// The own position: the arrow always points up, because the map turns.
+		float cx = d.width() / 2F, cy = d.height() / 2F;
+		float pulse = Util.getMillis() / 1800F % 1;
+		disc(d, cx, cy, 8 + pulse * 14, Style.alpha(0xFF2F7DE1, 0.35F * (1 - pulse)));
+		disc(d, cx, cy, 6.5F, 0xFFFFFFFF);
+		disc(d, cx, cy, 5, 0xFF2F7DE1);
+		d.centered(Component.literal("▲"), cx + 0.5F, cy - 15, 0.9F, 0xFF2F7DE1);
+		// Zoom buttons and scale for the look.
+		float bx = d.width() - 24, by = d.height() - 74;
+		d.rect(bx, by, 16, 33, 0xFFFFFFFF);
+		d.rect(bx + 3, by + 16, 10, 1, 0xFFD0D4DA);
+		d.centered(Component.literal("+"), bx + 8.5F, by + 4, 1.1F, 0xFF5F6368);
+		d.centered(Component.literal("-"), bx + 8.5F, by + 21, 1.1F, 0xFF5F6368);
+		float blocks = 10 * d.height() / (2 * 46 * (float) Math.tan(Math.toRadians(26)));
+		float sx = d.width() - 34 - blocks;
+		d.rect(sx, d.height() - 46, blocks, 2, 0xFF3C4043);
+		d.rect(sx, d.height() - 50, 1, 6, 0xFF3C4043);
+		d.rect(sx + blocks, d.height() - 50, 1, 6, 0xFF3C4043);
+		d.centered(Component.literal("10 m"), sx + blocks / 2, d.height() - 56, 0.8F, 0xFF202124);
+	}
+
+	private static void disc(Draw d, float x, float y, float r, int color) {
+		for (int i = Math.round(-r); i < r; i++) {
+			float half = Mth.sqrt(Math.max(0, r * r - (i + 0.5F) * (i + 0.5F)));
+			d.g.fill(Math.round(x - half), Math.round(y) + i, Math.round(x + half), Math.round(y) + i + 1, color);
+		}
+	}
+
+	private static void rewind(Draw d, EventView.Live l) {
+		boolean blink = Util.getMillis() / 350 % 2 == 0;
+		if (blink) d.shadowed(Component.literal("◀◀"), d.width() - 98, 12, 1.6F, 0xFFFFFFFF);
+		d.shadowed(Component.translatable("event.lockout.time_rewind.label"), d.width() - 68, 12, 1.6F, 0xFFFFFFFF);
+		int left = Math.max(0, l.left());
+		d.shadowed(Component.literal(String.format(Locale.ROOT, "SP  0:%02d:%02d", left / 20, left % 20 * 5)), d.width() - 98, 28, 1.1F, 0xFFFFFFFF);
+	}
+
+	/** Two arcs around the crosshair, each filled when its portal is open. */
+	private static void sights(Draw d, EventView.Live l) {
+		var player = Minecraft.getInstance().player;
+		if (!player.getMainHandItem().is(dev.lockout.game.Marks.PORTAL_GUN)) return;
+		float cx = d.width() / 2F, cy = d.height() / 2F;
+		for (int side = 0; side < 2; side++) {
+			int color = side == 0 ? 0xFF35A7FF : 0xFFFF8A1E;
+			for (int i = -7; i <= 7; i++) {
+				double a = i * 0.16;
+				float x = cx + (side == 0 ? -1 : 1) * (float) Math.cos(a) * 11, y = cy + (float) Math.sin(a) * 13;
+				d.rect(x - 1, y - 1, 2, 2, color);
+			}
+		}
+		if (ClientMatch.running - l.begin() < 160) d.centeredShadowed(Component.translatable("event.lockout.portal_gun.keys", Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage(), Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage()), cx, d.height() - 74, 0.9F, Style.GOLD);
 	}
 }

@@ -449,6 +449,18 @@ public abstract class Run {
 		return entity;
 	}
 
+	/** Takes over an entity the game itself created. */
+	protected void adopt(Entity entity) {
+		entity.addTag(TAG);
+		entities.add(entity);
+		ALIVE.add(entity.getUUID());
+	}
+
+	/** Hits hard but leaves one heart, unless the host chose wild. */
+	protected float spare(ServerPlayer player, float amount) {
+		return match.settings.get("event_intensity").equals("wild") ? amount : Math.min(amount, Math.max(0, player.getHealth() + player.getAbsorptionAmount() - 2));
+	}
+
 	/** Creates an entity that stays in the world. */
 	protected <T extends Entity> T release(EntityType<T> type, ServerLevel level, Vec3 at, Consumer<T> setup) {
 		T entity = create(type, level, at, setup);

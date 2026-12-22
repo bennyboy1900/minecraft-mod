@@ -1,0 +1,139 @@
+package dev.lockout.world;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.DataLayer;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.lighting.LevelLightEngine;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Whole chunks at once. Block by block this would take the server seconds, so the sections themselves change hands. */
+public final class Chunks {
+	private static final Set<Heightmap.Types> HEIGHTMAPS = EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE);
+
+	/** Everything that belongs to a chunk and can be put somewhere else. */
+	private record Content(ChunkPos from, LevelChunkSection[] sections, Map<BlockPos, CompoundTag> blockEntities, List<DataLayer> sky, List<DataLayer> block, List<Entity> entities) {
+	}
+
+	private Chunks() {
+	}
+
+	/** The way to the dragon has to stay open. */
+	public static boolean precious(LevelChunk chunk) {
+		for (LevelChunkSection section : chunk.getSections()) {
+			if (section.maybeHas(s -> s.is(Blocks.END_PORTAL_FRAME) || s.is(Blocks.END_PORTAL))) return true;
+		}
+		return false;
+	}
+
+	/** Puts the content of from.get(i) into to.get(i). Both lists hold the same chunks. */
+	public static void move(ServerLevel level, List<ChunkPos> from, List<ChunkPos> to) {
+		List<Content> contents = from.stream().map(c -> take(level, c)).toList();
+		for (int i = 0; i < to.size(); i++) put(level, to.get(i), contents.get(i));
+		for (ChunkPos pos : to) send(level, pos);
+	}
+
+	/** Leaves nothing, not even bedrock. */
+	public static void erase(ServerLevel level, ChunkPos pos) {
+		LevelChunk chunk = level.getChunk(pos.x(), pos.z());
+		chunk.clearAllBlockEntities();
+		LevelChunkSection[] sections = chunk.getSections();
+		LevelLightEngine light = level.getLightEngine();
+		for (int i = 0; i < sections.length; i++) {
+			sections[i] = new LevelChunkSection(level.palettedContainerFactory().createForBlockStates(), sections[i].getBiomes());
+			sections[i].recalcBlockCounts();
+			SectionPos at = SectionPos.of(pos, chunk.getSectionYFromSectionIndex(i));
+			level.getPoiManager().checkConsistencyWithBlocks(at, sections[i]);
+			light.updateSectionStatus(at, true);
+		}
+		for (int y = light.getMinLightSection(); y < light.getMaxLightSection(); y++) {
+			SectionPos at = SectionPos.of(pos, y);
+			if (level.dimensionType().hasSkyLight()) light.queueSectionData(LightLayer.SKY, at, new DataLayer(15));
+			light.queueSectionData(LightLayer.BLOCK, at, new DataLayer(0));
+		}
+		Heightmap.primeHeightmaps(chunk, HEIGHTMAPS);
+		chunk.markUnsaved();
+		send(level, pos);
+	}
+
+	private static Content take(ServerLevel level, ChunkPos pos) {
+		LevelChunk chunk = level.getChunk(pos.x(), pos.z());
+		Map<BlockPos, CompoundTag> blockEntities = new HashMap<>();
+		chunk.getBlockEntities().forEach((at, entity) -> blockEntities.put(at.immutable(), entity.saveWithFullMetadata(level.registryAccess())));
+		LevelLightEngine light = level.getLightEngine();
+		List<DataLayer> sky = new ArrayList<>();
+		List<DataLayer> block = new ArrayList<>();
+		for (int y = light.getMinLightSection(); y < light.getMaxLightSection(); y++) {
+			sky.add(copy(light.getLayerListener(LightLayer.SKY).getDataLayerData(SectionPos.of(pos, y))));
+			block.add(copy(light.getLayerListener(LightLayer.BLOCK).getDataLayerData(SectionPos.of(pos, y))));
+		}
+		AABB column = new AABB(pos.getMinBlockX(), level.getMinY() - 64, pos.getMinBlockZ(), pos.getMinBlockX() + 16, level.getMaxY() + 128, pos.getMinBlockZ() + 16);
+		List<Entity> entities = level.getEntities((Entity) null, column, e -> column.contains(e.position()) && !e.isPassenger());
+		chunk.clearAllBlockEntities();
+		return new Content(pos, chunk.getSections().clone(), blockEntities, sky, block, entities);
+	}
+
+	private static DataLayer copy(DataLayer layer) {
+		return layer == null ? null : layer.copy();
+	}
+
+	private static void put(ServerLevel level, ChunkPos pos, Content content) {
+		LevelChunk chunk = level.getChunk(pos.x(), pos.z());
+		int dx = (pos.x() - content.from.x()) * 16;
+		int dz = (pos.z() - content.from.z()) * 16;
+		LevelLightEngine light = level.getLightEngine();
+		LevelChunkSection[] sections = chunk.getSections();
+		for (int i = 0; i < sections.length; i++) {
+			sections[i] = content.sections[i];
+			SectionPos at = SectionPos.of(pos, chunk.getSectionYFromSectionIndex(i));
+			level.getPoiManager().checkConsistencyWithBlocks(at, sections[i]);
+			light.updateSectionStatus(at, sections[i].hasOnlyAir());
+		}
+		for (int i = 0; i < content.sky.size(); i++) {
+			SectionPos at = SectionPos.of(pos, light.getMinLightSection() + i);
+			if (content.sky.get(i) != null) light.queueSectionData(LightLayer.SKY, at, content.sky.get(i));
+			if (content.block.get(i) != null) light.queueSectionData(LightLayer.BLOCK, at, content.block.get(i));
+		}
+		Heightmap.primeHeightmaps(chunk, HEIGHTMAPS);
+		content.blockEntities.forEach((old, tag) -> {
+			BlockPos at = old.offset(dx, 0, dz);
+			BlockEntity entity = BlockEntity.loadStatic(at, chunk.getBlockState(at), tag, level.registryAccess());
+			if (entity != null) chunk.addAndRegisterBlockEntity(entity);
+		});
+		for (Entity entity : content.entities) {
+			if (entity.isRemoved()) continue;
+			Vec3 to = entity.position().add(dx, 0, dz);
+			if (entity instanceof ServerPlayer player) player.teleportTo(level, to.x, to.y, to.z, Set.of(), player.getYRot(), player.getXRot(), true);
+			else entity.teleportTo(to.x, to.y, to.z);
+		}
+		chunk.markUnsaved();
+	}
+
+	/** The light engine works on its own thread, so the picture goes out when it is done. */
+	private static void send(ServerLevel level, ChunkPos pos) {
+		level.getChunkSource().getLightEngine().waitForPendingTasks(pos.x(), pos.z()).thenRunAsync(() -> {
+			LevelChunk chunk = level.getChunk(pos.x(), pos.z());
+			var packet = new ClientboundLevelChunkWithLightPacket(chunk, level.getLightEngine(), null, null);
+			level.getChunkSource().chunkMap.getPlayers(pos, false).forEach(p -> p.connection.send(packet));
+		}, level.getServer());
+	}
+}

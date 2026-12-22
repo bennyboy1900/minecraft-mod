@@ -41,6 +41,13 @@ final class MechanicsEvents {
 		g.add("trapped_blocks", "tripwire_hook", "mixed", 3, 45, 1, "drops", s -> true, TrappedBlocks::new);
 		g.add("force_fists", "breeze_rod", "good", 2, 40, 1, "swing", s -> true, ForceFists::new);
 		g.add("blink", "ender_pearl", "good", 2, 45, 1, "sneak", s -> true, Blink::new);
+		g.add("portal_gun", "end_portal_frame", "good", 3, 60, 1.2, "hotbar place", s -> !s.end(), PortalGun::new);
+		g.add("multi_jump", "rabbit_hide", "good", 2, 45, 1, "gravity", s -> true, AirJump::new);
+		g.add("random_enchants", "enchanted_book", "good", 3, 3, 0.9, "card", ToolEvents::equipped, ToolEvents.Enchant::new);
+		g.add("inventory_upgrade", "smithing_table", "good", 3, 3, 0.6, "card", s -> ToolEvents.anybody(s, i -> ToolEvents.better(i) != null), ToolEvents.Upgrade::new);
+		g.add("random_durability", "grindstone", "mixed", 3, 3, 0.7, "card", s -> ToolEvents.anybody(s, ToolEvents::tool), ToolEvents.Durability::new);
+		g.add("time_stop", "sculk_shrieker", "good", 3, 25, 1, "time", s -> true, TimeEvents.Stop::new);
+		g.add("time_rewind", "clock", "mixed", 3, 15, 0.9, "time push input card", s -> s.settings().get("mode").equals("events"), TimeEvents.Rewind::new);
 		return g.list;
 	}
 
@@ -351,6 +358,27 @@ final class MechanicsEvents {
 			softLanding(player, 80);
 			sound(player, SoundEvents.PLAYER_TELEPORT, 0.8F, 1.6F);
 			show(player, "blink", new CompoundTag());
+		}
+	}
+
+	/** The jumping itself happens on the client, here nobody gets hurt by it. */
+	private static final class AirJump extends Run {
+		@Override
+		protected void action(ServerPlayer player, String what, int value) {
+			if (!what.equals("air")) return;
+			player.fallDistance = 0;
+			particles(player.level(), ParticleTypes.CLOUD, player.position(), 10, 0.25, 0.02);
+			sound(player, SoundEvents.BREEZE_JUMP, 0.5F, 1.4F);
+		}
+
+		@Override
+		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+			return source.is(DamageTypeTags.IS_FALL) ? 0 : amount;
+		}
+
+		@Override
+		protected void stop() {
+			for (ServerPlayer p : match.online()) softLanding(p, 200);
 		}
 	}
 }

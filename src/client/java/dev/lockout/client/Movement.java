@@ -60,6 +60,12 @@ public final class Movement {
 				player.fallDistance = 0;
 				climbed += 0.2;
 				if (player.tickCount % 4 == 0) ClientMatch.send("moved", "climb", 0);
+			} else if (pressed && !wasOnGround && dev.lockout.client.events.EventView.active("multi_jump")) {
+				Vec3 v = player.getDeltaMovement();
+				Vec3 look = player.getViewVector(1).multiply(1, 0, 1).normalize().scale(player.input.hasForwardImpulse() ? 0.14 : 0);
+				player.setDeltaMovement(v.x + look.x, 0.52, v.z + look.z);
+				player.fallDistance = 0;
+				ClientMatch.send("event", "air", 0);
 			} else if (pressed && !wasOnGround && !usedJump && has("double_jump") && !canGlide(player)) {
 				usedJump = true;
 				Vec3 v = player.getDeltaMovement();

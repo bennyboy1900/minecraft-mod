@@ -50,6 +50,7 @@ public class LockoutClient implements ClientModInitializer {
 			WorldEffects.tick();
 			ArenaRenderer.tick();
 			EventWorld.tick();
+			EventCamera.tick(client.player);
 			EventsHud.tick();
 			if (ClientMatch.present) Movement.tick(client.player);
 			screens(client);
@@ -97,6 +98,7 @@ public class LockoutClient implements ClientModInitializer {
 
 	/** Our clicks and keys are taken out of the queue before the game sees them. */
 	private static void startTick(Minecraft client) {
+		if (client.player != null && ClientMatch.present && ClientMatch.isEvents()) dev.lockout.client.events.Hands.before(client.player);
 		if (client.player == null || client.gui.screen() != null || !ClientMatch.present) return;
 		Panel panel = LobbyRenderer.hovered();
 		if (panel != null) {

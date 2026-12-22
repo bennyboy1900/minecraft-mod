@@ -38,6 +38,14 @@ final class CameraEvents {
 		g.add("keyhole", "trial_key", "bad", 5, 28, 1, "picture", s -> !s.end(), Quiet::new);
 		g.add("mirror_world", "glass_pane", "bad", 5, 30, 1, "picture input", s -> !s.end(), Quiet::new);
 		g.add("comic", "ink_sac", "mixed", 3, 40, 1, "picture", s -> true, Quiet::new);
+		g.add("bodycam", "observer", "mixed", 3, 45, 1, "camera picture", s -> true, Quiet::new);
+		g.add("google_maps", "map", "mixed", 4, 40, 1, "camera picture", s -> s.outside() && !s.end(), External::new);
+		g.add("top_down", "cartography_table", "mixed", 3, 40, 1, "camera", s -> !s.end(), External::new);
+		g.add("third_person", "player_head", "mixed", 2, 45, 1, "camera", s -> true, External::new);
+		g.add("delayed_vision", "repeater", "bad", 5, 28, 0.9, "camera picture", s -> !s.end(), External::new);
+		g.add("tunnel_vision", "hopper", "bad", 4, 35, 1, "picture", s -> !s.end(), Quiet::new);
+		g.add("flat_world", "paper", "mixed", 3, 40, 1, "picture light", s -> !s.nether(), Quiet::new);
+		g.add("dynamic_zoom", "target", "mixed", 3, 45, 1, "camera", s -> true, Quiet::new);
 		return g.list;
 	}
 
@@ -59,6 +67,14 @@ final class CameraEvents {
 		@Override
 		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
 			return amount * 0.6F;
+		}
+	}
+
+	/** Whoever sees himself from outside, or too late, takes half the damage. */
+	private static final class External extends Run {
+		@Override
+		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+			return amount * 0.5F;
 		}
 	}
 
