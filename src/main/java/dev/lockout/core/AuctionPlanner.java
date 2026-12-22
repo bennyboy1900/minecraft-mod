@@ -82,7 +82,7 @@ public final class AuctionPlanner {
 
 	private RewardDef reward(Request request, Set<String> used, List<RewardDef> together, boolean finale, Random random) {
 		List<RewardDef> open = rewards.stream()
-				.filter(r -> !used.contains(r.id()) && request.rewardKinds().contains(r.kind()))
+				.filter(r -> !r.pool().equals("swap") && !used.contains(r.id()) && request.rewardKinds().contains(r.kind()))
 				.filter(r -> trivialised(r, request.board()) < 2)
 				.filter(r -> together.stream().noneMatch(t -> t.conflicts().contains(r.id()) || r.conflicts().contains(t.id())))
 				.toList();

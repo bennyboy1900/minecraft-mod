@@ -15,13 +15,20 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Von 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
 - Countdown und laufende Events im HUD, „Tod beendet den Run“, Sieg durch den Drachen, neuer Drache in der nächsten Runde
 
+**Death Swap**
+- Tausch zwischen zwei Spielern, auch zwischen Oberwelt und Nether, Countdown und Auswahl der Fähigkeiten
+- Fallen-Kill mit Gutschrift und Extra-Auswahl, Leben verlieren, Ausscheiden, Sieg, Ergebnisseite
+- Allein gegen Herobrine, fünf seiner sechs Fallen gesehen
+- Von den neuen Fähigkeiten ausprobiert: Phasenschritt, Tunnelschuss, Netzwurf, Guckloch, Fallengespür, Fehlalarm, Ungeduld, Abschiedsgeschenk, Fallenlieferung, Weiche Ankunft
+- Welt mitten in der Runde schließen und fortsetzen
+
 **Allgemein**
 - Eigener Server mit zwei Spielern
 - Deutsche und englische Anzeige
 
 ## Automatische Tests
 
-`./gradlew test` prüft Karte, Auktion, Wertung und Eventauswahl.
+`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl und die Verteilung beim Tausch.
 
 ## Nicht getestet
 

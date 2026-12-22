@@ -76,6 +76,22 @@ public final class EventsMode extends Mode {
 	// ------------------------------------------------------------------ flow
 
 	@Override
+	public boolean versus() {
+		return false;
+	}
+
+	@Override
+	public boolean locatorBar() {
+		return true;
+	}
+
+	/** Beating the game means staying near the strongholds around the world centre. */
+	@Override
+	public int distance(int round) {
+		return 400 + round * 350;
+	}
+
+	@Override
 	public void begin() {
 		picker = new EventPicker(match.roundSeed());
 		lives = match.settings.get("event_lives").equals("endless") ? -1 : match.settings.getInt("event_lives");
@@ -318,6 +334,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** The host has seen enough. Without a dragon to beat this is the regular end. */
+	@Override
 	public void endRun() {
 		boolean endless = match.settings.get("event_goal").equals("endless");
 		match.finish(won || endless ? team() : null);

@@ -144,14 +144,14 @@ public final class GameHud {
 	}
 
 	/** Active abilities on the left above the hotbar, everything else as a small icon. */
-	private static void abilities(Draw d) {
+	static void abilities(Draw d) {
 		float y = d.height() - 26;
 		int slot = 0;
 		List<CompoundTag> list = ClientMatch.raw.getListOrEmpty("abilities").stream().map(t -> (CompoundTag) t).toList();
 		List<CompoundTag> active = list.stream().filter(a -> def(a).active()).toList();
 		for (CompoundTag tag : active) {
 			RewardDef def = def(tag);
-			var key = !def.isAbility() ? Keys.ABILITY_3 : slot == 0 ? Keys.ABILITY_1 : Keys.ABILITY_2;
+			var key = !def.isAbility() || slot > 1 ? Keys.ABILITY_3 : slot == 0 ? Keys.ABILITY_1 : Keys.ABILITY_2;
 			if (def.isAbility()) slot++;
 			int wait = tag.getIntOr("ready", 0) - ClientMatch.running;
 			int left = tag.getIntOr("until", 0) - ClientMatch.running;

@@ -153,6 +153,19 @@ public final class ClientMatch {
 		return (int) Math.sqrt(board.size());
 	}
 
+	/** Modes that share the plain report instead of an own result page. */
+	public static boolean isReport() {
+		return is("swap");
+	}
+
+	public static boolean isLockout() {
+		return is("auction") || is("classic");
+	}
+
+	public static boolean is(String mode) {
+		return settings.get("mode").equals(mode);
+	}
+
 	public static boolean isEvents() {
 		return settings.get("mode").equals("events");
 	}

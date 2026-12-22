@@ -12,6 +12,7 @@ import numpy as np
 RATE = 44100
 OUT = pathlib.Path("src/main/resources/assets/lockout")
 RNG = np.random.default_rng(7)
+Ab = 415.3
 C, D, E, F, G, A, B = 261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88
 
 
@@ -117,6 +118,9 @@ SOUNDS = {
     "event.start": lambda: room(mix((0, 0.6, noise(0.5, 300, 5000, 6, 0.1)), (0.08, 1, bell(D * 2, 1.1)), (0.16, 0.9, bell(F * 2, 1.1)), (0.24, 0.9, bell(A * 2, 1.1)))),
     "event.special": lambda: room(mix((0, 1, noise(1.2, 25, 180, 3)), (0, 0.6, sweep(80, 640, 1.0, 1)), (0.9, 0.8, brass(D, 1.4)), (0.9, 0.7, brass(F, 1.4)),
                                       (0.9, 0.7, brass(A, 1.4)), (0.95, 0.5, bell(D * 4, 1.4)), (1.05, 0.5, bell(A * 4, 1.4))), 0.34, 1.6),
+    "swap.swap": lambda: room(mix((0, 1, sweep(1400, 90, 0.45, 2)), (0, 0.6, noise(0.5, 200, 4000, 5, 0.05)), (0.3, 1, noise(0.5, 25, 160, 6)), (0.34, 0.6, bell(D * 2, 1.2)), (0.4, 0.5, bell(Ab * 2, 1.2))), 0.3, 1.3),
+    "swap.warn": lambda: room(mix((0, 1, tone(D, 0.5, 0.01, 6)), (0, 0.8, tone(Ab, 0.5, 0.01, 6)), (0, 0.5, noise(0.4, 30, 200, 8)))),
+    "swap.trap": lambda: room(mix((0, 1, noise(0.7, 30, 500, 6)), (0.1, 0.8, brass(D, 0.3)), (0.35, 0.8, brass(F, 0.3)), (0.6, 0.9, brass(D * 2, 0.8)))),
     "event.end": lambda: room(melody([A * 2, F * 2, D * 2], 0.08, bell, 0.6)),
 }
 

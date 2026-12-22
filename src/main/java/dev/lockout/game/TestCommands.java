@@ -59,6 +59,16 @@ final class TestCommands {
 				m.testReward(p, StringArgument.getString(c, "reward"));
 				return true;
 			}))));
+			root.then(Commands.literal("swap").executes(c -> run(c.getSource(), (m, p) -> {
+				if (!(m.mode() instanceof dev.lockout.swap.SwapMode swap) || !m.state().isPlaying()) return false;
+				swap.now();
+				return true;
+			})));
+			root.then(Commands.literal("ability").then(word("ability", () -> Lockout.data().rewards.keySet()).executes(c -> run(c.getSource(), (m, p) -> {
+				if (!(m.mode() instanceof dev.lockout.swap.SwapMode swap)) return false;
+				swap.give(p, StringArgument.getString(c, "ability"));
+				return true;
+			}))));
 			root.then(Commands.literal("handicap").then(word("handicap", () -> Lockout.data().handicaps.keySet())
 					.then(Commands.argument("value", DoubleArgument.doubleArg(0, 1000)).executes(c -> lockout(c.getSource(), (m, p) -> {
 						m.testHandicap(p, StringArgument.getString(c, "handicap"), DoubleArgument.getDouble(c, "value"));

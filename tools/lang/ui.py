@@ -6,7 +6,7 @@ def o(k,**kw):
 a('generator.lockout.lockout','LOCKOUT','LOCKOUT')
 a('lockout.quick_start','LOCKOUT','LOCKOUT'); a('lockout.quick_start.desc','Create a world with the LOCKOUT lobby. Your other worlds stay untouched.','Erstellt eine Welt mit der LOCKOUT-Lobby. Deine anderen Welten bleiben unverändert.')
 for k,en,de in [('lockout','LOCKOUT','LOCKOUT')]: a('key.category.lockout.'+k,en,de)
-for k,en,de in [('board','Open board','Karte öffnen'),('loadout','Show loadout','Ausrüstung anzeigen'),('ability_1','Ability 1','Fähigkeit 1'),('ability_2','Ability 2','Fähigkeit 2'),('ability_3','Strategic bonus','Strategischer Bonus'),('host_menu','Match menu','Spielmenü')]: a('key.lockout.'+k,en,de)
+for k,en,de in [('board','Open board','Karte öffnen'),('loadout','Show loadout','Ausrüstung anzeigen'),('ability_1','Ability 1','Fähigkeit 1'),('ability_2','Ability 2','Fähigkeit 2'),('ability_3','Ability 3 or strategic bonus','Fähigkeit 3 oder strategischer Bonus'),('host_menu','Match menu','Spielmenü')]: a('key.lockout.'+k,en,de)
 for k,en,de in [('mode','Mode','Modus'),('teams','Teams','Teams'),('game','Game','Spiel'),('auction','Auction','Auktion'),('world','World','Welt'),('objectives','Tasks','Aufgaben'),('events','Random Events','Random Events')]: a('lockout.group.'+k,en,de)
 M='lockout.mode.'
 a(M+'auction','Auction','Auktion');a(M+'auction.short','Bid handicaps, win perks','Handicaps bieten, Vorteile holen')

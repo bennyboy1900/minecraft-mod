@@ -107,6 +107,11 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 	private int leadChanges;
 	private boolean matchPointShown;
 
+	@Override
+	public int roundTicks() {
+		return settings.getInt("time_limit") * 60 * 20;
+	}
+
 	public LockoutMode(Match match) {
 		super(match);
 		settings = match.settings;

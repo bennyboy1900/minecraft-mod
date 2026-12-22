@@ -8,6 +8,7 @@ import dev.lockout.client.Style;
 import dev.lockout.client.Texts;
 import dev.lockout.client.hud.AuctionHud;
 import dev.lockout.client.ui.Panel;
+import dev.lockout.client.ui.ReportView;
 import dev.lockout.core.GameState;
 import dev.lockout.core.HandicapDef;
 import dev.lockout.core.RewardDef;
@@ -548,9 +549,40 @@ public final class ArenaRenderer {
 		}
 	}
 
+	/** Table for all modes that hand in a plain report. */
+	private static void reportOutcome(Panel p) {
+		p.fittedCentered(ReportView.headline(), 220, 14, 2.6F, 410, ClientMatch.winner == null ? Style.GOLD : ClientMatch.teamColor(ClientMatch.winner), 3);
+		List<String[]> columns = ReportView.columns();
+		List<CompoundTag> players = ReportView.list("players");
+		float cw = Math.min(48, 250F / Math.max(1, columns.size()));
+		float left = 416 - cw * columns.size();
+		for (int i = 0; i < columns.size(); i++) p.item(columns.get(i)[1], left + cw * (i + 0.5F), 52, 15, 3);
+		int count = Math.min(6, players.size());
+		float row = Math.min(20, 104F / Math.max(1, count));
+		for (int i = 0; i < count; i++) {
+			// The winner comes last.
+			float t = Style.easeOut((ticks() - 20 - (count - 1 - i) * 10) / 14F);
+			if (t <= 0) continue;
+			CompoundTag player = players.get(i);
+			float y = 64 + i * row;
+			float x = 24 - (1 - t) * 60;
+			p.rect(x, y, 392, row - 2, i == 0 ? 0xFF3B3219 : Style.CARD, 2);
+			p.rect(x, y, 3, row - 2, ClientMatch.teamColor(player.getIntOr("team", -1)), 3);
+			p.text(Component.literal(i + 1 + "."), x + 8, y + row / 2 - 5, 1.1F, i == 0 ? Style.GOLD : Style.MUTED, 3);
+			p.fitted(Component.literal(player.getStringOr("name", "?")), x + 24, y + row / 2 - 5, 1.1F, left - 60, Style.WARM, 3);
+			for (int k = 0; k < columns.size(); k++) {
+				p.fittedCentered(Component.literal(ReportView.number(player.getIntOr(columns.get(k)[0], 0))), left + cw * (k + 0.5F), y + row / 2 - 5, 1.1F, cw - 3, k == 0 ? Style.GOLD : Style.WARM, 3);
+			}
+		}
+	}
+
 	private static void outcome(Panel p) {
 		if (ClientMatch.isEvents()) {
 			runOutcome(p);
+			return;
+		}
+		if (ClientMatch.isReport()) {
+			reportOutcome(p);
 			return;
 		}
 		Integer winner = ClientMatch.winner;

@@ -196,7 +196,7 @@ public final class Announcements {
 			float t = age / 1300F;
 			int flash = Style.alpha(0xFFFFFFFF, Math.max(0, 0.35F - t * 1.6F));
 			if (!ClientOptions.get().reducedMotion) d.rect(0, 0, d.width(), d.height(), flash);
-			Component text = ClientMatch.isEvents() ? Component.translatable("lockout.countdown.events") : Component.literal("LOCKOUT!");
+			Component text = ClientMatch.isEvents() || ClientMatch.isReport() ? Component.translatable("lockout.countdown." + ClientMatch.settings.get("mode")) : Component.literal("LOCKOUT!");
 			float size = Math.min(5, d.width() * 0.7F / d.font.width(text)) * (0.8F + 0.3F * Style.easeOut(t * 2));
 			d.centeredShadowed(text, d.width() / 2F, d.height() * 0.4F - 4 * size, size, Style.alpha(Style.GOLD, 1 - Math.max(0, t - 0.6F) * 2.5F));
 			return;

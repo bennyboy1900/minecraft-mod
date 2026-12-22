@@ -7,6 +7,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | **LOCKOUT Auktion** | Teams ersteigern Fähigkeiten und bezahlen mit Handicaps. Danach geht es auf die Karte. |
 | **LOCKOUT Klassisch** | Direkt auf die Karte: Wer eine Aufgabe zuerst schafft, sperrt das Feld für alle anderen. |
 | **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 158 Events. |
+| **Death Swap** | Alle paar Minuten steht jeder dort, wo eben noch ein anderer war. Bau Fallen und überleb die der anderen. |
 
 ## Schnellstart
 
@@ -20,9 +21,9 @@ Mit Freunden spielen, auch über Essential: [docs/multiplayer.md](docs/multiplay
 
 | Taste | Funktion |
 | --- | --- |
-| B | Karte öffnen |
+| B | Karte öffnen, in Death Swap: neue Fähigkeit wählen |
 | V | Ausrüstung aller Teams |
-| R, G, H | Fähigkeiten und strategischer Bonus |
+| R, G, H | Drei aktive Fähigkeiten, in LOCKOUT ist H der strategische Bonus |
 | O | Spielmenü: fortsetzen, überspringen, abbrechen, persönliche Optionen |
 
 Alle Tasten lassen sich in den Minecraft-Einstellungen ändern. Unter „Persönliche Optionen“ gibt es Lautstärken und reduzierte Bewegung.
@@ -30,6 +31,14 @@ Alle Tasten lassen sich in den Minecraft-Einstellungen ändern. Unter „Persön
 ## Random Events: Einstellungen
 
 An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und jede Event-Kategorie einzeln ein. **Tod beendet den Run** beendet das Spiel, sobald jemand stirbt.
+
+## Death Swap
+
+- Nach jedem Tausch wählst du eine von drei Fähigkeiten. Drei passen gleichzeitig, danach ersetzt eine neue eine alte. 16 gibt es nur in diesem Modus, zum Beispiel Phasenschritt, Fehlalarm, Anker und Abschiedsgeschenk.
+- Stirbt jemand in den 45 Sekunden nach dem Tausch, zählt das als Falle für den, der vorher dort stand. Dafür gibt es eine Extra-Auswahl.
+- Wer keine Leben mehr hat, schaut zu. Der letzte Spieler oder das letzte Team gewinnt.
+- An der Wand stellst du Abstand, Leben, Rundenlänge, Fähigkeiten-Plätze und die Tausch-Uhr ein. Die Uhr kann auch versteckt laufen.
+- Allein spielst du gegen Herobrine, der bei jedem Tausch eine seiner Fallen bereithält.
 
 ## Weitere Seiten
 

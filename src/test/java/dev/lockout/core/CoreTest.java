@@ -246,4 +246,30 @@ class CoreTest {
 		}
 		assertTrue(counts.size() >= 25, "only " + counts.size() + " different events in 30 picks");
 	}
+
+	@Test
+	void swapsNeverLeaveAnybodyInPlace() {
+		var random = new java.util.Random(4);
+		for (int players = 2; players <= 9; players++) {
+			List<Integer> all = java.util.stream.IntStream.range(0, players).boxed().toList();
+			java.util.Map<Integer, Integer> last = java.util.Map.of();
+			for (int round = 0; round < 50; round++) {
+				var pairs = SwapPairs.pair(all, p -> p, last, random);
+				assertEquals(players, pairs.size());
+				assertEquals(players, new java.util.HashSet<>(pairs.values()).size());
+				pairs.forEach((player, place) -> assertNotEquals(player, place));
+				if (players > 3) for (var entry : pairs.entrySet()) assertNotEquals(entry.getValue(), last.get(entry.getKey()));
+				last = pairs;
+			}
+		}
+		assertTrue(SwapPairs.pair(List.of(1), p -> p, java.util.Map.of(), random).isEmpty());
+	}
+
+	@Test
+	void teamMatesTakeTheOpponentsPlaces() {
+		var random = new java.util.Random(4);
+		for (int round = 0; round < 50; round++) {
+			SwapPairs.pair(List.of(0, 1, 2, 3), p -> p / 2, java.util.Map.of(), random).forEach((player, place) -> assertNotEquals(player / 2, place / 2));
+		}
+	}
 }

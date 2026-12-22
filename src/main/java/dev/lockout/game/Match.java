@@ -4,7 +4,6 @@ import dev.lockout.Lockout;
 import dev.lockout.Sounds;
 import dev.lockout.core.GameState;
 import dev.lockout.core.Settings;
-import dev.lockout.events.EventsMode;
 import dev.lockout.net.ActionPayload;
 import dev.lockout.net.Net;
 import dev.lockout.world.Stage;
@@ -64,6 +63,8 @@ public final class Match {
 	private Long repeatSeed;
 	private int round;
 	private Mode mode;
+	/** Option of the "mode" setting the running round was started with. */
+	private String modeId = "";
 	private List<BlockPos> teamSpawns = List.of();
 	private Integer winner;
 	private boolean dirty = true;
@@ -197,7 +198,7 @@ public final class Match {
 	}
 
 	/** Mirrors a clock the mode runs itself. The clients count along, so this needs no snapshot. */
-	void mirrorTimer(int ticks) {
+	public void mirrorTimer(int ticks) {
 		timer = ticks;
 	}
 
@@ -229,15 +230,11 @@ public final class Match {
 	private void timeUp() {
 		timer = -1;
 		switch (state) {
-			case COUNTDOWN -> go(GameState.RUNNING, mode instanceof LockoutMode ? roundTicks() : -1);
+			case COUNTDOWN -> go(GameState.RUNNING, mode.roundTicks());
 			case FINISHED -> go(GameState.CEREMONY, CEREMONY);
 			case CEREMONY -> go(GameState.RESET, -1);
 			default -> mode.timeUp(state);
 		}
-	}
-
-	public int roundTicks() {
-		return settings.getInt("time_limit") * 60 * 20;
 	}
 
 	private void tickPlayer(ServerPlayer player) {
@@ -266,7 +263,7 @@ public final class Match {
 			deny(host, "lockout.error.no_players");
 			return;
 		}
-		if (!settings.get("mode").equals("events")) {
+		if (List.of("auction", "classic").contains(settings.get("mode"))) {
 			for (int i = 0, bots = settings.getInt("test_bots"); i < teams.length && bots > 0; i++) {
 				if (teams[i].active()) continue;
 				teams[i].bot = true;
@@ -278,7 +275,8 @@ public final class Match {
 		winner = null;
 		runningTicks = 0;
 		players.values().forEach(PlayerData::resetForMatch);
-		mode = settings.get("mode").equals("events") ? new EventsMode(this) : new LockoutMode(this);
+		modeId = settings.get("mode");
+		mode = Mode.create(modeId, this);
 		try {
 			mode.begin();
 		} catch (IllegalStateException tooFewTasks) {
@@ -304,11 +302,9 @@ public final class Match {
 
 	/** Starts loading the survival area in the background. Called as early as possible. */
 	public void prepareWorld() {
-		boolean lockout = mode instanceof LockoutMode;
-		// The event mode is about beating the game, so it stays near the strongholds around the world centre.
-		int min = lockout ? 2500 + round * 1500 : 400 + round * 350;
+		int min = mode.distance(round);
 		spawns.choose(regionSeed(), Math.max(1, (int) activeTeams().stream().filter(t -> !t.bot).count()),
-				lockout ? settings.get("spawn_type") : "same", min, min + (lockout ? 1500 : 350));
+				mode.versus() ? settings.get("spawn_type") : "same", min, mode.distance(round + 1));
 	}
 
 	private void placeEveryone() {
@@ -326,7 +322,7 @@ public final class Match {
 		rules.set(GameRules.PVP, settings.on("pvp"), server);
 		rules.set(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, settings.on("nether"), server);
 		rules.set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
-		rules.set(GameRules.LOCATOR_BAR, mode instanceof EventsMode, server);
+		rules.set(GameRules.LOCATOR_BAR, mode.locatorBar(), server);
 		if (!settings.get("world_border").equals("off")) {
 			world.getWorldBorder().setCenter(spawns.center().getX(), spawns.center().getZ());
 			world.getWorldBorder().setSize(settings.getInt("world_border"));
@@ -356,7 +352,7 @@ public final class Match {
 		}
 		mode.apply(player, data);
 		boolean waiting = state == GameState.COUNTDOWN || data.startsAt > runningTicks;
-		setMode(player, waiting ? GameType.ADVENTURE : GameType.SURVIVAL);
+		setMode(player, waiting ? GameType.ADVENTURE : mode.gameType(data));
 		freeze(player, waiting);
 	}
 
@@ -465,7 +461,7 @@ public final class Match {
 				mode.apply(player, data);
 				boolean waiting = interrupted || state == GameState.COUNTDOWN || data.startsAt > runningTicks;
 				freeze(player, waiting);
-				setMode(player, waiting ? GameType.ADVENTURE : GameType.SURVIVAL);
+				setMode(player, waiting ? GameType.ADVENTURE : mode.gameType(data));
 			}
 		} else {
 			clean(player);
@@ -488,7 +484,10 @@ public final class Match {
 
 	private void onRespawn(ServerPlayer player) {
 		PlayerData data = data(player);
-		if (mode != null && data.team != PlayerData.SPECTATOR && state.isPlaying()) mode.apply(player, data);
+		if (mode != null && data.team != PlayerData.SPECTATOR && state.isPlaying()) {
+			mode.apply(player, data);
+			setMode(player, mode.gameType(data));
+		}
 		if (state.isStaged()) toStage(player);
 	}
 
@@ -619,7 +618,7 @@ public final class Match {
 			teleport(player, stage(), Stage.ARENA_CENTER.add(Math.floorMod(player.getId(), 9) - 4, 3, 23), 180, 10);
 			return;
 		}
-		if (state == GameState.CEREMONY && mode instanceof dev.lockout.events.EventsMode) {
+		if (state == GameState.CEREMONY && !mode.versus()) {
 			// One group, one podium.
 			List<ServerPlayer> all = participants();
 			double angle = Math.PI * 2 * Math.max(0, all.indexOf(player)) / Math.max(1, all.size());
@@ -675,7 +674,7 @@ public final class Match {
 	}
 
 	/** Keeps a dead player waiting without letting them scout or build. */
-	void hold(ServerPlayer player, boolean on) {
+	public void hold(ServerPlayer player, boolean on) {
 		freeze(player, on);
 		setMode(player, on ? GameType.ADVENTURE : GameType.SURVIVAL);
 	}
@@ -760,7 +759,7 @@ public final class Match {
 				}
 			}
 			case "end_run" -> {
-				if (host && state.isPlaying() && mode instanceof dev.lockout.events.EventsMode events) events.endRun();
+				if (host && state.isPlaying() && !interrupted) mode.endRun();
 			}
 			case "abort", "lobby" -> {
 				if (host && state != GameState.LOBBY) go(GameState.RESET, -1);
@@ -889,7 +888,7 @@ public final class Match {
 			tag.putInt("timer", timer);
 			tag.putInt("running", runningTicks);
 			if (winner != null) tag.putInt("winner", winner);
-			tag.putBoolean("events", mode instanceof EventsMode);
+			tag.putString("modeId", modeId);
 			tag.put("mode", mode.save());
 			ListTag list = new ListTag();
 			players.values().forEach(d -> list.add(d.save()));
@@ -934,7 +933,8 @@ public final class Match {
 		timer = tag.getIntOr("timer", -1);
 		runningTicks = tag.getIntOr("running", 0);
 		winner = tag.getInt("winner").orElse(null);
-		mode = tag.getBooleanOr("events", false) ? new EventsMode(this) : new LockoutMode(this);
+		modeId = tag.getStringOr("modeId", settings.get("mode"));
+		mode = Mode.create(modeId, this);
 		try {
 			mode.load(tag.getCompoundOrEmpty("mode"));
 		} catch (RuntimeException broken) {
@@ -963,7 +963,7 @@ public final class Match {
 		PlayerData data = data(player);
 		if (data.team == PlayerData.SPECTATOR || state == GameState.COUNTDOWN || data.startsAt > runningTicks) return;
 		freeze(player, false);
-		setMode(player, GameType.SURVIVAL);
+		setMode(player, mode.gameType(data));
 	}
 
 	public boolean interrupted() {

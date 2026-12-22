@@ -155,6 +155,24 @@
 			"lockout:event/special"
 		]
 	},
+	"swap.swap": {
+		"subtitle": "subtitles.lockout.swap.swap",
+		"sounds": [
+			"lockout:swap/swap"
+		]
+	},
+	"swap.warn": {
+		"subtitle": "subtitles.lockout.swap.warn",
+		"sounds": [
+			"lockout:swap/warn"
+		]
+	},
+	"swap.trap": {
+		"subtitle": "subtitles.lockout.swap.trap",
+		"sounds": [
+			"lockout:swap/trap"
+		]
+	},
 	"event.end": {
 		"subtitle": "subtitles.lockout.event.end",
 		"sounds": [

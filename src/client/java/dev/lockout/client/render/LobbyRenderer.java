@@ -44,6 +44,7 @@ public final class LobbyRenderer {
 	private static final Map<String, String> SHOWN = new HashMap<>();
 	private static final Map<String, Float> FLASH = new HashMap<>();
 	private static float time;
+	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl");
 
 	static {
 		for (int i = 0; i < PODIUMS.length; i++) {
@@ -83,7 +84,8 @@ public final class LobbyRenderer {
 		for (int i = 0; i < PODIUMS.length; i++) podium(i, pose, out, camera, seconds);
 		teamTools(pose, out, camera, seconds);
 		BOARD.begin(pose, out, camera, seconds, REACH);
-		if (ClientMatch.settings.get("mode").equals("events")) eventsPreview(BOARD);
+		if (ClientMatch.isEvents()) eventsPreview(BOARD);
+		else if (ClientMatch.is("swap")) swapPreview(BOARD);
 		else boardPreview(BOARD);
 		BOARD.end();
 		showcase(pose, out, camera);
@@ -96,14 +98,17 @@ public final class LobbyRenderer {
 		p.begin(pose, out, camera, seconds, REACH);
 		p.rect(0, 0, p.width, p.height, Style.INK, 0);
 		String mode = ClientMatch.settings.get("mode");
-		modeCard(p, "auction", 6, "gold_block", mode);
-		modeCard(p, "classic", 126, "iron_sword", mode);
-		modeCard(p, "events", 246, "nether_star", mode);
+		List<String> modes = Settings.def("mode").options();
+		for (int i = 0; i < modes.size(); i++) modeCard(p, modes.get(i), 6 + i % 3 * 121, 4 + i / 3 * 19.5F, MODE_ICONS.get(modes.get(i)), mode);
 		presetsAndSeed(p, 372);
 		if (mode.equals("events")) {
 			group(p, "events", 6, 46, 262, 2, 8);
 			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "difficulty", "world_border");
 			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "rejoin_grace", "end");
+		} else if (mode.equals("swap")) {
+			group(p, "swap", 6, 46, 262, 2, 4);
+			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "difficulty", "spawn_type", "world_border");
+			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "rejoin_grace");
 		} else {
 			boolean auction = mode.equals("auction");
 			group(p, "game", 6, 46, 118, 1, 8);
@@ -115,15 +120,15 @@ public final class LobbyRenderer {
 		p.end();
 	}
 
-	private static void modeCard(Panel p, String id, float x, String icon, String current) {
+	private static void modeCard(Panel p, String id, float x, float y, String icon, String current) {
 		boolean active = current.equals(id);
-		float h = p.widget("mode_" + id, x, 5, 114, 34, d -> choose("mode", id), Component.translatable("lockout.mode." + id),
+		float h = p.widget("mode_" + id, x, y, 118, 18, d -> choose("mode", id), Component.translatable("lockout.mode." + id),
 				Component.translatable("lockout.mode." + id + ".desc"));
-		p.rect(x, 5, 114, 34, active ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, h), 1);
-		p.frame(x, 5, 114, 34, active ? 1.4F : 0.8F, active ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
-		p.item(icon, x + 17, 22, 20 + 3 * h, 3);
-		p.fitted(Component.translatable("lockout.mode." + id), x + 32, 12, 1.15F, 78, active ? Style.GOLD : Style.WARM, 3);
-		p.fitted(Component.translatable("lockout.mode." + id + ".short"), x + 32, 25, 0.7F, 78, Style.MUTED, 3);
+		p.rect(x, y, 118, 18, active ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, h), 1);
+		p.frame(x, y, 118, 18, active ? 1.4F : 0.8F, active ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
+		p.item(icon, x + 11, y + 9, 13 + 3 * h, 3);
+		p.fitted(Component.translatable("lockout.mode." + id), x + 22, y + 3, 1, 92, active ? Style.GOLD : Style.WARM, 3);
+		p.fitted(Component.translatable("lockout.mode." + id + ".short"), x + 22, y + 11.5F, 0.6F, 92, Style.MUTED, 3);
 	}
 
 	/** Steps to a certain option, because the server only knows forwards and backwards. */
@@ -135,10 +140,11 @@ public final class LobbyRenderer {
 	}
 
 	private static void presetsAndSeed(Panel p, float x) {
-		if (ClientMatch.settings.get("mode").equals("events")) {
+		if (!ClientMatch.isLockout()) {
+			String mode = ClientMatch.settings.get("mode");
 			setting(p, Settings.def("preset"), -999, 0, 0);
-			p.fitted(Component.translatable("lockout.wall.events_hint"), x, 10, 0.8F, 162, Style.WARM, 2);
-			p.fitted(Component.translatable("lockout.wall.events_hint2"), x, 22, 0.7F, 162, Style.MUTED, 2);
+			p.wrapped(Component.translatable("lockout.wall." + mode + "_hint"), x, 5, 0.8F, 162, Style.WARM, 2);
+			p.wrapped(Component.translatable("lockout.wall." + mode + "_hint2"), x, 24, 0.75F, 162, Style.MUTED, 2);
 			return;
 		}
 		p.text(Component.translatable("lockout.setting.preset"), x, 5, 0.75F, Style.MUTED, 2);
@@ -208,7 +214,8 @@ public final class LobbyRenderer {
 		if (def.id().equals("board_size")) return Component.literal(value + " × " + value);
 		if (value.chars().allMatch(Character::isDigit)) {
 			return switch (def.id()) {
-				case "time_limit", "rejoin_grace" -> Component.translatable("lockout.option.minutes", value);
+				case "time_limit", "rejoin_grace", "swap_first", "swap_limit" -> Component.translatable("lockout.option.minutes", value);
+				case "swap_interval" -> Component.literal(Style.time(Integer.parseInt(value) * 20));
 				case "bid_time", "event_interval" -> Component.translatable("lockout.option.seconds", value);
 				default -> Component.literal(value);
 			};
@@ -378,10 +385,40 @@ public final class LobbyRenderer {
 		}
 	}
 
+	/** Everything that can turn up after a swap; the heads show what the mode is about. */
+	private static void swapPreview(Panel p) {
+		p.rect(0, 0, p.width, p.height, Style.INK, 0);
+		p.centered(Component.translatable("lockout.mode.swap"), 110, 6, 1.4F, Style.GOLD, 2);
+		float turn = Style.easeInOut(Math.clamp((time % 4 - 2.6F) / 0.7F, 0, 1)) + (int) (time / 4) % 2;
+		List<ClientMatch.Member> members = ClientMatch.teams.stream().flatMap(t -> t.members().stream()).toList();
+		for (int i = 0; i < 2; i++) {
+			double angle = Math.PI * (i + turn);
+			float x = 110 + (float) Math.cos(angle) * 34;
+			float y = 40 + (float) Math.sin(angle) * 11;
+			ItemStack stack = i < members.size() ? head(members.get(i)) : new ItemStack(Items.ZOMBIE_HEAD);
+			p.item(stack, x, y, 20 + 3 * (float) Math.sin(angle), 6 + (int) (4 * Math.sin(angle)));
+		}
+		p.item("ender_pearl", 110, 40, 12 + 2 * Mth.sin(time * 3), 6);
+		p.fittedCentered(Component.translatable("lockout.wall.swap_abilities"), 110, 62, 0.8F, 200, Style.MUTED, 2);
+		List<RewardDef> pool = Lockout.data().rewards.values().stream().filter(r -> r.pool().equals("swap")).toList();
+		for (int i = 0; i < pool.size(); i++) {
+			RewardDef def = pool.get(i);
+			float x = 16 + (i % 8) * 24;
+			float y = 74 + (i / 8) * 26;
+			float h = p.widget("ability_" + def.id(), x, y, 22, 24, null, Component.translatable("reward.lockout." + def.id()),
+					Component.translatable("reward.lockout." + def.id() + ".desc"));
+			p.card(x, y, 22, 24, h, Style.GOLD);
+			p.item(def.icon(), x + 11, y + 12, 14 + 3 * h, 3);
+		}
+		String[] steps = {"trap", "swap", "pick"};
+		for (int i = 0; i < 3; i++) p.fitted(Component.translatable("lockout.wall.swap_step." + steps[i]), 16, 134 + i * 13, 0.85F, 190, Style.WARM, 2);
+	}
+
 	private static void showcase(PoseStack pose, SubmitNodeCollector out, Vec3 camera) {
 		if (ClientMatch.settings.get("mode").equals("classic")) return;
 		boolean events = ClientMatch.settings.get("mode").equals("events");
-		List<RewardDef> rewards = List.copyOf(Lockout.data().rewards.values());
+		boolean swap = ClientMatch.is("swap");
+		List<RewardDef> rewards = Lockout.data().rewards.values().stream().filter(r -> r.pool().equals("swap") == swap).toList();
 		int index = (int) (time / 6);
 		float phase = time % 6;
 		float pop = Style.easeBack(Math.min(phase * 2, (6 - phase) * 4));

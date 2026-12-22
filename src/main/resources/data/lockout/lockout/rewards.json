@@ -584,6 +584,208 @@
 			]
 		},
 		{
+			"id": "trap_sense",
+			"icon": "tripwire_hook",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "swap",
+			"animation": "pulse",
+			"color": "#FFE14D",
+			"weight": 1,
+			"active": true,
+			"cooldown": 25,
+			"params": {
+				"radius": 10
+			}
+		},
+		{
+			"id": "fire_ward",
+			"icon": "blaze_powder",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "swap",
+			"animation": "fire",
+			"color": "#FF8A3D",
+			"weight": 1,
+			"active": true,
+			"cooldown": 90,
+			"params": {
+				"duration": 10
+			}
+		},
+		{
+			"id": "iron_skin",
+			"icon": "netherite_chestplate",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "swap",
+			"animation": "life",
+			"color": "#D9D9E3",
+			"weight": 1,
+			"active": true,
+			"cooldown": 90,
+			"params": {
+				"duration": 8
+			}
+		},
+		{
+			"id": "phase_step",
+			"icon": "chorus_fruit",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "swap",
+			"animation": "ender",
+			"color": "#B45CFF",
+			"weight": 1,
+			"active": true,
+			"cooldown": 40,
+			"params": {
+				"distance": 8
+			}
+		},
+		{
+			"id": "tunnel",
+			"icon": "iron_shovel",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "swap",
+			"animation": "mine",
+			"color": "#C9A27A",
+			"weight": 1,
+			"active": true,
+			"cooldown": 25,
+			"params": {
+				"distance": 8
+			}
+		},
+		{
+			"id": "tnt_throw",
+			"icon": "tnt",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "swap",
+			"animation": "fire",
+			"color": "#FF5C5C",
+			"weight": 1,
+			"active": true,
+			"cooldown": 60
+		},
+		{
+			"id": "web_throw",
+			"icon": "cobweb",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "swap",
+			"animation": "orbit",
+			"color": "#E8F6FF",
+			"weight": 1,
+			"active": true,
+			"cooldown": 45,
+			"params": {
+				"duration": 12
+			}
+		},
+		{
+			"id": "false_alarm",
+			"icon": "bell",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "swap",
+			"animation": "time",
+			"color": "#FFE14D",
+			"weight": 1,
+			"active": true,
+			"cooldown": 120
+		},
+		{
+			"id": "impatience",
+			"icon": "clock",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "swap",
+			"animation": "time",
+			"color": "#FFE14D",
+			"weight": 1,
+			"active": true,
+			"cooldown": 60,
+			"uses": 2
+		},
+		{
+			"id": "anchor",
+			"icon": "heavy_core",
+			"kind": "ability",
+			"rarity": "legendary",
+			"pool": "swap",
+			"animation": "build",
+			"color": "#8A90A8",
+			"weight": 1,
+			"active": true,
+			"cooldown": 1,
+			"uses": 1
+		},
+		{
+			"id": "spyhole",
+			"icon": "ender_eye",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "swap",
+			"animation": "pulse",
+			"color": "#B45CFF",
+			"weight": 1,
+			"active": true,
+			"cooldown": 45
+		},
+		{
+			"id": "foresight",
+			"icon": "recovery_compass",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "swap",
+			"animation": "pulse",
+			"color": "#B45CFF",
+			"weight": 1
+		},
+		{
+			"id": "parting_gift",
+			"icon": "creeper_head",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "swap",
+			"animation": "fire",
+			"color": "#6BD65F",
+			"weight": 1
+		},
+		{
+			"id": "arrival_shield",
+			"icon": "shield",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "swap",
+			"animation": "life",
+			"color": "#FFC83D",
+			"weight": 1
+		},
+		{
+			"id": "trap_supply",
+			"icon": "dispenser",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "swap",
+			"animation": "build",
+			"color": "#C9A27A",
+			"weight": 1
+		},
+		{
+			"id": "demolisher",
+			"icon": "gunpowder",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "swap",
+			"animation": "fire",
+			"color": "#FF8A3D",
+			"weight": 1
+		},
+		{
 			"id": "miner_kit",
 			"icon": "iron_pickaxe",
 			"kind": "kit",

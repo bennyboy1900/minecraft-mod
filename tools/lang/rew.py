@@ -19,8 +19,8 @@ rw('ice_trail','blue_ice',A,'rare','freeze',ICE,'Ice Trail','Eisspur','Sprinting
 rw('double_jump','rabbit_foot',A,'rare','spring',NAT,'Double Jump','Doppelsprung','Press jump again in the air for a second jump.','Drücke in der Luft erneut Springen für einen zweiten Sprung.',['climb','fall'],['wall_climber'])
 rw('thunder_dash','lightning_rod',A,'epic','lightning',ELE,'Thunder Dash','Donnersprint','Dash about eight blocks where you look.','Schieße etwa acht Blöcke in Blickrichtung.',['speed','combat'],['ender_shift'],active=True,cd=25,distance=8)
 rw('ender_shift','ender_pearl',A,'epic','ender',END,'Ender Shift','Endersprung','Teleport to a safe spot you aim at, up to 16 blocks away.','Teleportiere dich an eine sichere anvisierte Stelle bis 16 Blöcke entfernt.',['explore','climb'],['thunder_dash'],active=True,cd=40,distance=16)
-rw('wall_climber','cobweb',A,'rare','spring',NAT,'Wall Climber','Wandkletterer','Hold jump against a wall to climb up to eight blocks.','Halte Springen an einer Wand, um bis zu acht Blöcke zu klettern.',['climb','deep'],['double_jump'],height=8)
-rw('air_glider','feather',A,'rare','wind','#E8F6FF','Air Glider','Luftgleiter','Hold sneak while falling to glide until your stamina runs out.','Halte Schleichen im Fall, um zu gleiten, bis die Ausdauer leer ist.',['climb','explore','fall'],stamina=100)
+rw('wall_climber','cobweb',A,'rare','spring',NAT,'Wall Climber','Wandkletterer','Jump at a wall and keep walking against it to climb up to eight blocks.','Spring an eine Wand und lauf weiter dagegen, um bis zu acht Blöcke zu klettern.',['climb','deep'],['double_jump'],height=8)
+rw('air_glider','feather',A,'rare','wind','#E8F6FF','Air Glider','Luftgleiter','Hold jump while falling to glide until your stamina runs out.','Halte Springen im Fall, um zu gleiten, bis die Ausdauer leer ist.',['climb','explore','fall'],stamina=100)
 rw('spring_boots','slime_block',A,'common','spring',NAT,'Spring Boots','Sprungstiefel','Every third jump in a row launches you high up.','Jeder dritte Sprung in Folge schießt dich hoch hinauf.',['climb'],['heavy_boots'],pool='wild')
 rw('lava_walker','magma_block',A,'epic','fire','#FF8A3D','Lava Walker','Lavaläufer','Lava hardens under you for a moment. You are warned before it melts.','Lava erhärtet kurz unter dir. Vor dem Schmelzen wirst du gewarnt.',['nether','deep'])
 rw('aquatic','heart_of_the_sea',A,'rare','water',WAT,'Aquatic','Meereswesen','Breathe under water and swim a little faster.','Atme unter Wasser und schwimme etwas schneller.',['water'],['frost_walker','short_breath','slow_swimmer','aquatic_kit'])
@@ -47,6 +47,25 @@ rw('spectral_scout','spyglass',A,'rare','ender',END,'Spectral Scout','Geistersp�
 # extra, own ideas
 rw('shockwave','mace',A,'rare','lightning',ELE,'Shockwave','Druckwelle','Landing after a fall of five blocks or more throws nearby monsters away.','Eine Landung nach mindestens fünf Blöcken schleudert nahe Monster weg.',['combat','fall'],pool='wild')
 rw('night_owl','glow_ink_sac',A,'common','pulse','#7FA8FF','Night Owl','Nachteule','You see clearly in caves and at night.','Du siehst in Höhlen und bei Nacht klar.',['deep','mining'],['darkness_pulse'])
+# only in Death Swap
+SW='#B45CFF'
+def sw(*a,**k):rw(*a,pool='swap',**k)
+sw('trap_sense','tripwire_hook',A,'common','pulse',ELE,'Trap Sense','Fallengespür','Shows lava, TNT, pressure plates and other nasty blocks around you for five seconds.','Zeigt fünf Sekunden lang Lava, TNT, Druckplatten und andere böse Blöcke um dich herum.',active=True,cd=25,radius=10)
+sw('fire_ward','blaze_powder',A,'rare','fire','#FF8A3D','Fire Ward','Feuerschutz','Puts you out and makes you fireproof for ten seconds, even in lava.','Löscht dich und macht dich zehn Sekunden feuerfest, sogar in Lava.',active=True,cd=90,duration=10)
+sw('iron_skin','netherite_chestplate',A,'rare','life','#D9D9E3','Iron Skin','Eisenhaut','You take 60 percent less damage for eight seconds.','Du nimmst acht Sekunden lang 60 Prozent weniger Schaden.',active=True,cd=90,duration=8)
+sw('phase_step','chorus_fruit',A,'epic','ender',END,'Phase Step','Phasenschritt','Step through whatever is in front of you, up to eight blocks deep. Also works upwards.','Tritt durch das, was vor dir ist, bis zu acht Blöcke tief. Geht auch nach oben.',active=True,cd=40,distance=8)
+sw('tunnel','iron_shovel',A,'common','mine',EARTH,'Tunnel Shot','Tunnelschuss','Clears a tunnel of eight blocks where you look.','Räumt einen acht Blöcke langen Tunnel in Blickrichtung frei.',active=True,cd=25,distance=8)
+sw('tnt_throw','tnt',A,'epic','fire',LIFE,'Hot Potato','Heiße Kartoffel','Throw lit TNT. It goes off after three seconds.','Wirf gezündetes TNT. Es geht nach drei Sekunden hoch.',active=True,cd=60)
+sw('web_throw','cobweb',A,'rare','orbit','#E8F6FF','Web Shot','Netzwurf','Wraps the spot you aim at in cobwebs for twelve seconds.','Hüllt die anvisierte Stelle für zwölf Sekunden in Spinnweben.',active=True,cd=45,duration=12)
+sw('false_alarm','bell',A,'rare','time',ELE,'False Alarm','Fehlalarm','Everyone else sees a swap countdown that leads to nothing.','Alle anderen sehen einen Countdown zum Tausch, der ins Leere führt.',active=True,cd=120)
+sw('impatience','clock',A,'epic','time',ELE,'Impatience','Ungeduld','The next swap happens in ten seconds. Two uses.','Der nächste Tausch passiert in zehn Sekunden. Zwei Einsätze.',active=True,cd=60,uses=2)
+sw('anchor','heavy_core',A,'legendary','build','#8A90A8','Anchor','Anker','Drop anchor and sit out the next swap. One use.','Wirf den Anker und setz beim nächsten Tausch aus. Ein Einsatz.',active=True,cd=1,uses=1)
+sw('spyhole','ender_eye',A,'common','pulse',END,'Peephole','Guckloch','Tells you where an opponent is right now: dimension, height, biome and health.','Verrät, wo ein Gegner gerade ist: Dimension, Höhe, Biom und Leben.',active=True,cd=45)
+sw('foresight','recovery_compass',A,'rare','pulse',END,'Foresight','Vorahnung','You learn fifteen seconds ahead whose place you will take.','Du erfährst fünfzehn Sekunden vorher, wessen Platz du bekommst.')
+sw('parting_gift','creeper_head',A,'epic','fire',NAT,'Parting Gift','Abschiedsgeschenk','Every swap leaves lit TNT at the place you came from.','Jeder Tausch hinterlässt gezündetes TNT an deinem alten Platz.')
+sw('arrival_shield','shield',A,'rare','life',GOLD,'Soft Arrival','Weiche Ankunft','After every swap you get four extra hearts and slow falling for five seconds.','Nach jedem Tausch bekommst du für fünf Sekunden vier Extraherzen und sanften Fall.')
+sw('trap_supply','dispenser',A,'common','build',EARTH,'Trap Supply','Fallenlieferung','Every swap brings you a random handful of building material for traps.','Jeder Tausch bringt dir eine zufällige Ladung Material für Fallen.')
+sw('demolisher','gunpowder',A,'rare','fire','#FF8A3D','Demolisher','Sprengmeister','Explosions hurt you only a quarter as much.','Explosionen tun dir nur ein Viertel so weh.')
 K='kit'
 rw('miner_kit','iron_pickaxe',K,'common','mine',EARTH,'Miner Kit','Bergbau-Kit','Iron pickaxe, 16 torches, water bucket, 6 bread.','Eisenspitzhacke, 16 Fackeln, Wassereimer, 6 Brot.',['mining','deep'],items=[it('iron_pickaxe'),it('torch',16),it('water_bucket'),it('bread',6)])
 rw('explorer_kit','filled_map',K,'common','build',NAT,'Explorer Kit','Entdecker-Kit','Boat, compass, bed, 12 cooked beef, 2 ender pearls.','Boot, Kompass, Bett, 12 Steaks, 2 Enderperlen.',['explore'],items=[it('oak_boat'),it('compass'),it('white_bed'),it('cooked_beef',12),it('ender_pearl',2)])
@@ -131,8 +150,8 @@ hc('golden_touch','gold_block','level',r(1,1),9,'Golden Touch','Goldene Spur','Y
 # 'fullinv' and 'still' are matched through objective tags
 P=R+'data/lockout/lockout/objectives.json';o=json.load(open(P))
 for x in o['objectives']:
-    if x['id']=='full_inventory':x['tags'].append('fullinv')
-    if x['id']=='standstill_60':x['tags'].append('still')
+    if x['id']=='full_inventory' and 'fullinv' not in x['tags']:x['tags'].append('fullinv')
+    if x['id']=='standstill_60' and 'still' not in x['tags']:x['tags'].append('still')
 json.dump(o,open(P,'w'),indent='\t',ensure_ascii=False)
 json.dump({'handicaps':H},open(R+'data/lockout/lockout/handicaps.json','w'),indent='\t',ensure_ascii=False)
 json.dump({'pools':{'matching':.4,'universal':.4,'wild':.2},

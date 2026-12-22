@@ -8,11 +8,13 @@ import dev.lockout.client.hud.Announcements;
 import dev.lockout.client.hud.AuctionHud;
 import dev.lockout.client.hud.GameHud;
 import dev.lockout.client.hud.Huds;
+import dev.lockout.client.hud.SwapHud;
 import dev.lockout.client.render.ArenaRenderer;
 import dev.lockout.client.render.LobbyRenderer;
 import dev.lockout.client.render.WorldEffects;
 import dev.lockout.client.ui.BaseScreen;
 import dev.lockout.client.ui.BoardScreen;
+import dev.lockout.client.ui.ChoiceScreen;
 import dev.lockout.client.ui.HostScreen;
 import dev.lockout.client.ui.LoadoutScreen;
 import dev.lockout.client.ui.Panel;
@@ -53,6 +55,7 @@ public class LockoutClient implements ClientModInitializer {
 			EventWorld.tick();
 			EventCamera.tick(client.player);
 			EventsHud.tick();
+			SwapHud.tick();
 			if (ClientMatch.present) Movement.tick(client.player);
 			screens(client);
 		});
@@ -89,6 +92,7 @@ public class LockoutClient implements ClientModInitializer {
 		ArenaRenderer.clear();
 		Announcements.clear();
 		GameHud.clear();
+		SwapHud.clear();
 		EventView.clear();
 		EventWorld.clear();
 		EventsHud.clear();
@@ -110,6 +114,9 @@ public class LockoutClient implements ClientModInitializer {
 			while (client.options.keyAttack.consumeClick()) AuctionHud.click(-1, false);
 		}
 		while (Keys.HOST_MENU.consumeClick()) client.gui.setScreen(new HostScreen());
+		if (ClientMatch.is("swap") && ClientMatch.state.isPlaying() && ClientMatch.team >= 0) {
+			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) client.gui.setScreen(new ChoiceScreen());
+		}
 		while (Keys.BOARD.consumeClick()) if (!ClientMatch.board.isEmpty()) client.gui.setScreen(new BoardScreen(null));
 		while (Keys.LOADOUT.consumeClick()) if (!ClientMatch.loadouts.isEmpty()) client.gui.setScreen(new LoadoutScreen());
 		abilities(client);
@@ -120,6 +127,10 @@ public class LockoutClient implements ClientModInitializer {
 		while (Keys.ABILITY_1.consumeClick()) if (!active.isEmpty()) ClientMatch.send("ability", active.getFirst().id(), -1);
 		while (Keys.ABILITY_2.consumeClick()) if (active.size() > 1) ClientMatch.send("ability", active.get(1).id(), -1);
 		while (Keys.ABILITY_3.consumeClick()) {
+			if (active.size() > 2) {
+				ClientMatch.send("ability", active.get(2).id(), -1);
+				continue;
+			}
 			List<RewardDef> strategic = BoardScreen.strategic();
 			if (strategic.isEmpty()) continue;
 			if (strategic.size() == 1 && strategic.getFirst().id().equals("insider")) ClientMatch.send("ability", "insider", -1);

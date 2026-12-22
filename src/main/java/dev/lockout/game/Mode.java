@@ -10,6 +10,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -20,6 +21,43 @@ public abstract class Mode {
 
 	protected Mode(Match match) {
 		this.match = match;
+	}
+
+	/** The mode that belongs to an option of the "mode" setting. */
+	static Mode create(String id, Match match) {
+		return switch (id) {
+			case "events" -> new dev.lockout.events.EventsMode(match);
+			case "swap" -> new dev.lockout.swap.SwapMode(match);
+			default -> new LockoutMode(match);
+		};
+	}
+
+	/** Length of the round in ticks, or -1 when only the mode itself knows the end. */
+	public int roundTicks() {
+		return -1;
+	}
+
+	/** False when everybody plays together against the game. */
+	public boolean versus() {
+		return true;
+	}
+
+	/** Blocks between the world centre and the area of this round. Every round moves further out. */
+	public int distance(int round) {
+		return 2500 + round * 1500;
+	}
+
+	public boolean locatorBar() {
+		return false;
+	}
+
+	/** What a player of the running round is: usually in survival, but some modes have players who are out. */
+	public GameType gameType(PlayerData data) {
+		return GameType.SURVIVAL;
+	}
+
+	/** The host ends an open round early. */
+	public void endRun() {
 	}
 
 	/** Called once when the host starts, moves the match into its first state. */

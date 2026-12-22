@@ -31,16 +31,17 @@ public class ResultScreen extends BaseScreen {
 		Integer winner = ClientMatch.winner;
 		Component head = winner == null ? Component.translatable("lockout.result.draw") : Component.translatable("lockout.result.winner", ClientMatch.teamName(winner));
 		if (ClientMatch.isEvents()) head = Component.translatable("lockout.events." + (ClientMatch.raw.getCompoundOrEmpty("events").getBooleanOr("won", false) ? "won" : winner != null ? "survived" : "lost"));
+		if (ClientMatch.isReport()) head = ReportView.headline();
 		d.fittedCentered(head, width / 2F, 9, 1.6F, w, winner == null ? Style.GOLD : ClientMatch.teamColor(winner));
 		if (ClientMatch.isEvents()) {
 			run(result, x, w);
 			buttons(x, height - 46, w);
 			return;
 		}
-		String[] tabs = {"overview", "log", "loadouts"};
+		String[] tabs = ClientMatch.isReport() ? new String[] {"overview", "log"} : new String[] {"overview", "log", "loadouts"};
 		for (int i = 0; i < tabs.length; i++) {
 			String id = tabs[i];
-			button("tab_" + id, Component.translatable("lockout.result." + id), x + i * (w / 3), 28, w / 3 - 3, 16, id.equals(tab) ? Style.GOLD : Style.LINE, () -> {
+			button("tab_" + id, Component.translatable("lockout.result." + id), x + i * (w / tabs.length), 28, w / tabs.length - 3, 16, id.equals(tab) ? Style.GOLD : Style.LINE, () -> {
 				tab = id;
 				scroll = 0;
 			});
@@ -49,7 +50,10 @@ public class ResultScreen extends BaseScreen {
 		float h = height - top - 52;
 		d.rect(x, top, w - 3, h, Style.PANEL);
 		d.g.enableScissor((int) x, (int) top, (int) (x + w), (int) (top + h));
-		switch (tab) {
+		if (ClientMatch.isReport()) {
+			if (tab.equals("log")) scroll = Math.clamp(scroll, 0, Math.max(0, (int) (ReportView.course(d, x, top, w - 3, h, scroll) - h)));
+			else ReportView.table(this, d, x, top, w - 3, h, scroll = Math.clamp(scroll, 0, Math.max(0, ReportView.list("players").size() * 18 + (ReportView.list("awards").size() + 1) / 2 * 25 + 50 - (int) h)));
+		} else switch (tab) {
 			case "log" -> log(result, x, top, w - 3, h);
 			case "loadouts" -> loadouts(x, top, w - 3, h);
 			default -> overview(result, x, top, w - 3, h);
@@ -192,10 +196,11 @@ public class ResultScreen extends BaseScreen {
 		int[] colors = {Style.GOOD, Style.GOLD, Style.WARM, Style.BAD};
 		for (int i = 0; i < 4; i++) {
 			String id = ids[i];
-			button(id, Component.translatable("lockout.result." + id), x + i * bw, y, bw - 3, 20, colors[i], () -> {
+			String label = id.equals("new_board") && !ClientMatch.isLockout() ? "new_round" : id.equals("rematch") && !ClientMatch.isLockout() ? "same_seed" : id;
+			button(id, Component.translatable("lockout.result." + label), x + i * bw, y, bw - 3, 20, colors[i], () -> {
 				ClientMatch.send(id.equals("change_settings") ? "lobby" : id.equals("lobby") ? "leave" : id, 0);
 				onClose();
-			}, Component.translatable("lockout.result." + id + ".desc"));
+			}, Component.translatable("lockout.result." + label + ".desc"));
 		}
 		button("watch", Component.translatable("lockout.result.ceremony"), width / 2F - 60, y + 23, 120, 16, Style.LINE, this::onClose);
 	}

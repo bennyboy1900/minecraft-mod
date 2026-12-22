@@ -62,7 +62,7 @@ import java.util.UUID;
 import java.util.function.Function;
 
 /** Server side of all abilities. The client only asks; range, cooldown and uses are always checked here. */
-public final class Abilities {
+public class Abilities {
 	private static final class State {
 		Vec3 hook;
 		int hookUntil;
@@ -73,13 +73,13 @@ public final class Abilities {
 		SimpleContainer storage;
 	}
 
-	private final Match match;
+	protected final Match match;
 	private final Function<PlayerData, Loadout> loadouts;
 	private final Map<UUID, State> states = new HashMap<>();
 	/** Personal storages outlive logging out. */
 	private final Map<UUID, CompoundTag> saved = new HashMap<>();
 
-	Abilities(Match match, Function<PlayerData, Loadout> loadouts) {
+	public Abilities(Match match, Function<PlayerData, Loadout> loadouts) {
 		this.match = match;
 		this.loadouts = loadouts;
 	}
@@ -98,11 +98,11 @@ public final class Abilities {
 
 	// ------------------------------------------------------------------ use counting
 
-	private boolean running(ServerPlayer player, String id) {
+	protected boolean running(ServerPlayer player, String id) {
 		return match.data(player).stat("until:" + id) > match.runningTicks();
 	}
 
-	int usesLeft(PlayerData data, RewardDef def) {
+	public int usesLeft(PlayerData data, RewardDef def) {
 		return def.uses() == 0 ? -1 : def.uses() - data.stat("used:" + def.id());
 	}
 
@@ -111,7 +111,7 @@ public final class Abilities {
 		return data.stat("ready:" + def.id()) <= match.runningTicks() && usesLeft(data, def) != 0;
 	}
 
-	void spend(ServerPlayer player, RewardDef def) {
+	public void spend(ServerPlayer player, RewardDef def) {
 		PlayerData data = match.data(player);
 		data.stats.put("ready:" + def.id(), match.runningTicks() + def.cooldown() * 20);
 		data.count("used:" + def.id(), 1);
@@ -120,7 +120,7 @@ public final class Abilities {
 	}
 
 	/** Strategic rewards belong to the whole team, so their uses are shared. */
-	boolean spendForTeam(ServerPlayer player, RewardDef def) {
+	public boolean spendForTeam(ServerPlayer player, RewardDef def) {
 		if (!ready(player, def)) {
 			match.deny(player, usesLeft(match.data(player), def) == 0 ? "lockout.error.no_uses" : "lockout.error.cooldown");
 			return false;
@@ -135,7 +135,7 @@ public final class Abilities {
 		return true;
 	}
 
-	void write(ServerPlayer player, CompoundTag tag) {
+	public void write(ServerPlayer player, CompoundTag tag) {
 		PlayerData data = match.data(player);
 		ListTag list = new ListTag();
 		for (RewardDef def : loadouts.apply(data).defs()) {
@@ -158,7 +158,7 @@ public final class Abilities {
 	// ------------------------------------------------------------------ active abilities
 
 	/** Everything that does not need a board field. Returns false when the id is not one of those. */
-	boolean use(ServerPlayer player, RewardDef def) {
+	public boolean use(ServerPlayer player, RewardDef def) {
 		if (!ready(player, def)) {
 			match.deny(player, usesLeft(match.data(player), def) == 0 ? "lockout.error.no_uses" : "lockout.error.cooldown");
 			return true;
@@ -176,12 +176,17 @@ public final class Abilities {
 			case "grappling_hook" -> hook(player, def.param("distance", 32));
 			case "emergency_platform" -> platform(player);
 			case "spectral_scout" -> scout(player, def);
-			default -> false;
+			default -> special(player, def);
 		};
 		if (!done) return true;
 		if (!def.id().equals("recall") || match.data(player).stat("recall_set") == 0) spend(player, def);
 		match.sound(player, Sounds.ABILITY, 0.5F, 1);
 		return true;
+	}
+
+	/** Abilities that only one mode knows. Returns true when it worked and counts as a use. */
+	protected boolean special(ServerPlayer player, RewardDef def) {
+		return false;
 	}
 
 	private boolean toggleFrost(ServerPlayer player) {
@@ -212,7 +217,7 @@ public final class Abilities {
 		return true;
 	}
 
-	private BlockHitResult aim(ServerPlayer player, double distance) {
+	protected BlockHitResult aim(ServerPlayer player, double distance) {
 		Vec3 eye = player.getEyePosition();
 		return player.level().clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(distance)), ClipContext.Block.COLLIDER,
 				ClipContext.Fluid.NONE, player));
@@ -239,7 +244,7 @@ public final class Abilities {
 		return false;
 	}
 
-	private static boolean safe(ServerPlayer player, BlockPos feet) {
+	protected static boolean safe(ServerPlayer player, BlockPos feet) {
 		ServerLevel level = player.level();
 		BlockState ground = level.getBlockState(feet.below());
 		if (ground.getCollisionShape(level, feet.below()).isEmpty() || ground.is(Blocks.MAGMA_BLOCK) || ground.is(Blocks.CACTUS)) return false;
@@ -419,13 +424,13 @@ public final class Abilities {
 
 	// ------------------------------------------------------------------ permanent abilities
 
-	void apply(ServerPlayer player) {
+	public void apply(ServerPlayer player) {
 		Match.modifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, "ability_feather", has(player, "featherweight") ? -param("featherweight", "reduction", 0.7) : 0, Operation.ADD_MULTIPLIED_TOTAL);
 		boolean jumper = has(player, "spring_boots") || has(player, "double_jump");
 		Match.modifier(player, Attributes.SAFE_FALL_DISTANCE, "ability_jumper", jumper ? 3 : 0, Operation.ADD_VALUE);
 	}
 
-	void remove(ServerPlayer player) {
+	public void remove(ServerPlayer player) {
 		Match.modifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, "ability_feather", 0, Operation.ADD_VALUE);
 		Match.modifier(player, Attributes.SAFE_FALL_DISTANCE, "ability_jumper", 0, Operation.ADD_VALUE);
 		Match.modifier(player, Attributes.MOVEMENT_SPEED, "ability_warp", 0, Operation.ADD_VALUE);
@@ -442,7 +447,7 @@ public final class Abilities {
 		return factor * (float) (1 - loadouts.apply(match.data(player)).handicap("slow_swimmer") / 100);
 	}
 
-	void tick(ServerPlayer player) {
+	public void tick(ServerPlayer player) {
 		State state = state(player);
 		ServerLevel level = player.level();
 		int time = match.runningTicks();
@@ -534,7 +539,7 @@ public final class Abilities {
 
 	// ------------------------------------------------------------------ hooks
 
-	boolean allowDeath(ServerPlayer player) {
+	public boolean allowDeath(ServerPlayer player) {
 		RewardDef life = Lockout.data().rewards.get("second_life");
 		if (!has(player, "second_life") || usesLeft(match.data(player), life) == 0) return true;
 		spend(player, life);
@@ -554,7 +559,7 @@ public final class Abilities {
 		return false;
 	}
 
-	void onKill(ServerPlayer player, LivingEntity victim) {
+	public void onKill(ServerPlayer player, LivingEntity victim) {
 		State state = state(player);
 		if (!has(player, "vampire") || victim.getType().getCategory() != MobCategory.MONSTER || state.vampireAt > match.runningTicks()) return;
 		state.vampireAt = match.runningTicks() + 30;
@@ -562,15 +567,15 @@ public final class Abilities {
 		player.level().sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.6, player.getZ(), 2, 0.3, 0.2, 0.3, 0);
 	}
 
-	int experience(ServerPlayer player, int amount) {
+	public int experience(ServerPlayer player, int amount) {
 		return has(player, "xp_engine") ? Handicaps.scaled(player, amount, 1 + param("xp_engine", "bonus", 0.5)) : amount;
 	}
 
-	double visibility(ServerPlayer player) {
+	public double visibility(ServerPlayer player) {
 		return has(player, "mob_whisperer") ? 0.45 : 1;
 	}
 
-	List<ItemStack> drops(ServerPlayer player, BlockState state, BlockPos pos, ItemStack tool, List<ItemStack> drops) {
+	public List<ItemStack> drops(ServerPlayer player, BlockState state, BlockPos pos, ItemStack tool, List<ItemStack> drops) {
 		if (!Tracker.isOre(state) || drops.isEmpty()) return drops;
 		List<ItemStack> result = new ArrayList<>(drops);
 		boolean silk = drops.stream().anyMatch(s -> s.is(state.getBlock().asItem()));
@@ -590,7 +595,7 @@ public final class Abilities {
 		}).orElse(stack)).toList());
 	}
 
-	void onBlockBroken(ServerPlayer player, BlockPos pos, BlockState state) {
+	public void onBlockBroken(ServerPlayer player, BlockPos pos, BlockState state) {
 		State own = state(player);
 		if (own.chaining) return;
 		boolean timber = has(player, "timber") && state.is(BlockTags.LOGS) && player.getMainHandItem().is(ItemTags.AXES) && !player.level().getBlockState(pos.below()).is(BlockTags.LOGS);
@@ -605,7 +610,7 @@ public final class Abilities {
 	}
 
 	/** Breaks connected blocks as if the player had mined each of them. */
-	static void breakConnected(ServerPlayer player, BlockPos start, java.util.function.Predicate<BlockState> same, int limit, boolean tree) {
+	public static void breakConnected(ServerPlayer player, BlockPos start, java.util.function.Predicate<BlockState> same, int limit, boolean tree) {
 		ServerLevel level = player.level();
 		Deque<BlockPos> open = new ArrayDeque<>(List.of(start));
 		Set<BlockPos> seen = new HashSet<>(open);
@@ -633,7 +638,7 @@ public final class Abilities {
 	}
 
 	/** The client moved itself with one of its movement abilities. */
-	void onMoved(ServerPlayer player, String how) {
+	public void onMoved(ServerPlayer player, String how) {
 		boolean allowed = switch (how) {
 			case "double" -> has(player, "double_jump");
 			case "climb" -> has(player, "wall_climber");
@@ -655,18 +660,18 @@ public final class Abilities {
 		}
 	}
 
-	private static void play(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+	protected static void play(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
 	}
 
-	private static void say(ServerPlayer player, String key) {
+	protected static void say(ServerPlayer player, String key) {
 		player.sendOverlayMessage(Component.translatable(key).withColor(0xFFC83D));
 	}
 
 	// ------------------------------------------------------------------ handing out
 
 	/** Kits and items, marked so that they never complete a task. */
-	void give(ServerPlayer player, RewardDef def, boolean onlyOnce) {
+	public void give(ServerPlayer player, RewardDef def, boolean onlyOnce) {
 		for (var json : def.items()) {
 			ItemStack stack = stack(player, json);
 			if (def.params().has("per_team") && !onlyOnce) continue;
@@ -692,7 +697,7 @@ public final class Abilities {
 		if (def.id().equals("scout_map") && onlyOnce) hand(player, scoutMap(player));
 	}
 
-	private void hand(ServerPlayer player, ItemStack stack) {
+	protected void hand(ServerPlayer player, ItemStack stack) {
 		stack.set(Marks.AUCTIONED, true);
 		if (!player.getInventory().add(stack)) player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
 	}
@@ -723,13 +728,13 @@ public final class Abilities {
 		return map;
 	}
 
-	CompoundTag save() {
+	public CompoundTag save() {
 		CompoundTag tag = new CompoundTag();
 		saved.forEach((id, t) -> tag.put(id.toString(), t));
 		return tag;
 	}
 
-	void load(CompoundTag tag) {
+	public void load(CompoundTag tag) {
 		tag.keySet().forEach(k -> saved.put(UUID.fromString(k), tag.getCompoundOrEmpty(k)));
 	}
 }

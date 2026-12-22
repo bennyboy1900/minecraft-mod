@@ -22,7 +22,7 @@ public final class Settings {
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
 	static {
-		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events");
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
 
 		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
@@ -76,6 +76,15 @@ public final class Settings {
 			if (EVENT_CATEGORIES.get(i).equals("special") || EVENT_CATEGORIES.get(i).equals("camera")) continue;
 			toggle("ev_" + EVENT_CATEGORIES.get(i), "events", eventIcons[i], true);
 		}
+
+		def("swap_interval", "swap", "ender_pearl", "300", "60", "120", "180", "300", "420", "600");
+		def("swap_first", "swap", "clock", "same", "same", "3", "5", "10", "15");
+		def("swap_clock", "swap", "recovery_compass", "visible", "visible", "late", "hidden");
+		def("swap_lives", "swap", "totem_of_undying", "3", "1", "2", "3", "5", "endless");
+		def("swap_limit", "swap", "sunflower", "60", "off", "30", "45", "60", "90", "120");
+		toggle("swap_abilities", "swap", "nether_star", true);
+		def("swap_slots", "swap", "bundle", "3", "1", "2", "3", "5");
+		toggle("swap_bonus", "swap", "tnt", true);
 
 		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
 		preset("standard", "board_size", "5", "time_limit", "35", "auctions", "5", "difficulty", "mixed");
