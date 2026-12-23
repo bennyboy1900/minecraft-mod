@@ -54,6 +54,8 @@ public final class Match {
 	private final Map<UUID, PlayerData> players = new LinkedHashMap<>();
 	/** Operators the creator of a singleplayer world has named. Only a dedicated server remembers its operators itself. */
 	private final Set<UUID> operators = new java.util.LinkedHashSet<>();
+	/** Whether everyone may look things up in the lobby. Whoever runs the game always may. */
+	private boolean codexOpen = true;
 	private final Spawns spawns;
 	public final dev.lockout.world.TempBlocks temp;
 	final Set<net.minecraft.core.GlobalPos> markedBlocks = new java.util.HashSet<>();
@@ -218,6 +220,7 @@ public final class Match {
 			return;
 		}
 		online().forEach(this::tickPlayer);
+		countSeconds();
 		if (timer > 0) timer--;
 		if (state == GameState.RUNNING || state == GameState.SUDDEN_DEATH) runningTicks++;
 		if (mode != null) mode.tick(state);
@@ -227,6 +230,12 @@ public final class Match {
 			go(GameState.COUNTDOWN, COUNTDOWN);
 		}
 		if (dirty || stateTicks % 100 == 0) sync();
+	}
+
+	/** Heard before the start and in the last ten seconds of a round. */
+	private void countSeconds() {
+		boolean close = state == GameState.COUNTDOWN || state == GameState.RUNNING && timer <= 200;
+		if (close && timer > 0 && timer % 20 == 0) sound(Sounds.TICK, 0.9F, timer <= 60 ? 1.3F : 1);
 	}
 
 	private void timeUp() {
@@ -809,6 +818,15 @@ public final class Match {
 				if (other == null || state != GameState.LOBBY) return;
 				appoint(player, other, action.value() > 0);
 			}
+			case "codex" -> {
+				if (state != GameState.LOBBY) return;
+				if (!host) {
+					deny(player, "lockout.error.host_only");
+					return;
+				}
+				codexOpen = action.value() > 0;
+				sound(Sounds.CHANGE, 0.6F, codexOpen ? 1.1F : 0.9F);
+			}
 			case "ready" -> {
 				if (state != GameState.LOBBY || data.team == PlayerData.SPECTATOR) return;
 				data.ready = !data.ready;
@@ -949,6 +967,7 @@ public final class Match {
 				list.add(p);
 			}
 			shared.put("everyone", list);
+			shared.putBoolean("codex", codexOpen);
 		}
 		for (ServerPlayer player : online()) {
 			PlayerData data = data(player);
@@ -979,6 +998,7 @@ public final class Match {
 		ListTag trusted = new ListTag();
 		operators.forEach(id -> trusted.add(net.minecraft.nbt.StringTag.valueOf(id.toString())));
 		tag.put("operators", trusted);
+		tag.putBoolean("codex", codexOpen);
 		if (state != GameState.LOBBY && mode != null) {
 			tag.putString("state", state.name());
 			tag.putInt("timer", timer);
@@ -1008,6 +1028,7 @@ public final class Match {
 		tag.getIntArray("settings").ifPresent(settings::fromArray);
 		settings.customSeed(tag.getLongOr("customSeed", 0));
 		round = tag.getIntOr("round", 0);
+		codexOpen = tag.getBooleanOr("codex", true);
 		tag.getListOrEmpty("operators").forEach(t -> t.asString().ifPresent(id -> operators.add(UUID.fromString(id))));
 		String saved = tag.getStringOr("state", "");
 		if (saved.isEmpty()) return;

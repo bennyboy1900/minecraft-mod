@@ -101,8 +101,10 @@ public final class LobbyRenderer {
 		if (aimed >= 0) ClientMatch.send("team", aimed);
 		else if (panel != null) panel.click(direction);
 		else if (book) {
-			UiSounds.click();
-			Minecraft.getInstance().gui.setScreen(new CodexScreen());
+			if (CodexScreen.allowed()) {
+				UiSounds.click();
+				Minecraft.getInstance().gui.setScreen(new CodexScreen());
+			} else UiSounds.play(dev.lockout.Sounds.DENY, 1, 0.6F);
 		}
 	}
 
@@ -133,7 +135,7 @@ public final class LobbyRenderer {
 
 	public static List<Component> tooltip() {
 		if (!visible()) return null;
-		if (book && hovered() == null) return List.of(Component.translatable("lockout.codex.title").withColor(Style.GOLD), Component.translatable("lockout.codex.open"));
+		if (book && hovered() == null) return List.of(Component.translatable("lockout.codex.title").withColor(Style.GOLD), Component.translatable(CodexScreen.allowed() ? "lockout.codex.open" : "lockout.codex.locked"));
 		if (aimed >= 0 && aimed < ClientMatch.teams.size()) return List.of(ClientMatch.teams.get(aimed).displayName(), Component.translatable(aimed == ClientMatch.team ? "lockout.team.own" : "lockout.team.join"));
 		return ALL.stream().map(Panel::tooltip).filter(t -> t != null).findFirst().orElse(null);
 	}
@@ -457,7 +459,7 @@ public final class LobbyRenderer {
 	/** Player management for the creator of the world and its operators. Everyone else may look. */
 	private static void players(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds) {
 		Panel p = PLAYERS;
-		int rows = 8;
+		int rows = 7;
 		p.begin(pose, out, camera, seconds, REACH);
 		p.rect(0, 0, p.width, p.height, Style.INK, 0);
 		p.frame(0, 0, p.width, p.height, 1.2F, 0xFF9A7314, 1);
@@ -479,7 +481,22 @@ public final class LobbyRenderer {
 			}
 			p.centered(Component.translatable("lockout.players.page", playerPage + 1, pages), 234, 8.5F, 0.6F, Style.MUTED, 2);
 		}
+		codexSwitch(p, 128);
 		p.end();
+	}
+
+	/** Keeps curious players from reading up on what is still to come. */
+	private static void codexSwitch(Panel p, float y) {
+		boolean open = ClientMatch.codexOpen;
+		float h = p.widget("codex_switch", 6, y, 248, 15, d -> {
+			UiSounds.click();
+			ClientMatch.send("codex", open ? 0 : 1);
+		}, Component.translatable("lockout.players.codex"), Component.translatable("lockout.players.codex.desc"),
+				Component.translatable(ClientMatch.host ? "lockout.wall.click_hint" : "lockout.wall.host_hint").withColor(Style.MUTED));
+		p.card(6, y, 248, 15, h, Style.GOLD);
+		p.item("knowledge_book", 15, y + 7.5F, 10 + 2 * h, 3);
+		p.fitted(Component.translatable("lockout.players.codex"), 24, y + 4.4F, 0.85F, 130, Style.WARM, 3);
+		p.right(Component.translatable(open ? "lockout.players.codex.all" : "lockout.players.codex.host"), 249, y + 4.4F, 0.85F, open ? Style.GOLD : Style.MUTED, 3);
 	}
 
 	private static void playerRow(Panel p, ClientMatch.Person person, float y) {
@@ -684,7 +701,7 @@ public final class LobbyRenderer {
 	private static void showcase(PoseStack pose, SubmitNodeCollector out, Vec3 camera) {
 		float lit = book ? 0.75F + 0.25F * Mth.sin(time * 6) : 0.25F + 0.1F * Mth.sin(time * 2);
 		World3D.ring(pose, out, camera, new Vec3(Stage.SHOWCASE.x, Stage.LOBBY.getY() + 1.03, Stage.SHOWCASE.z), 2.6, 3.1, Style.alpha(Style.GOLD, lit), Style.alpha(Style.GOLD, 0));
-		World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, -0.25, 0), Component.translatable("lockout.codex.sign"), 0.02F, book ? Style.GOLD : Style.WARM);
+		World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, -0.25, 0), Component.translatable(CodexScreen.allowed() ? "lockout.codex.sign" : "lockout.codex.sign.locked"), 0.02F, !CodexScreen.allowed() ? Style.MUTED : book ? Style.GOLD : Style.WARM);
 		if (ClientMatch.is("classic")) {
 			ObjectiveDef quest = List.copyOf(Lockout.data().objectives.values()).get((int) (time / 5) * 37 % Lockout.data().objectives.size());
 			float size = 1.9F * Math.max(0.01F, Style.easeBack(Math.min(time % 5 * 2, (5 - time % 5) * 4)));
