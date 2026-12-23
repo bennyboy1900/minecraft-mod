@@ -1,240 +1,1179 @@
 {
 	"ui.hover": {
 		"sounds": [
-			"lockout:ui/hover"
+			"minecraft:entity/itemframe/rotate_item1",
+			"minecraft:entity/itemframe/rotate_item2",
+			"minecraft:entity/itemframe/rotate_item3"
 		]
 	},
 	"ui.click": {
 		"sounds": [
-			"lockout:ui/click"
+			"minecraft:random/wood_click"
 		]
 	},
 	"ui.change": {
 		"sounds": [
-			"lockout:ui/change"
+			"minecraft:random/wood_click"
 		]
 	},
 	"ui.deny": {
 		"sounds": [
-			"lockout:ui/deny"
+			"minecraft:block/decorated_pot/insert_fail1",
+			"minecraft:block/decorated_pot/insert_fail2"
 		]
 	},
 	"ui.join": {
 		"sounds": [
-			"lockout:ui/join"
+			"minecraft:block/scaffold/place1",
+			"minecraft:block/scaffold/place3"
 		]
 	},
 	"ui.ready": {
 		"sounds": [
-			"lockout:ui/ready"
+			"minecraft:item/shield/block1",
+			"minecraft:item/shield/block3",
+			"minecraft:item/shield/block4",
+			"minecraft:item/shield/block5"
 		]
 	},
 	"show.tick": {
 		"subtitle": "subtitles.lockout.show.tick",
 		"sounds": [
-			"lockout:show/tick"
+			"minecraft:random/wood_click"
 		]
 	},
 	"show.go": {
 		"subtitle": "subtitles.lockout.show.go",
 		"sounds": [
-			"lockout:show/go"
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
 		]
 	},
 	"show.intro": {
 		"subtitle": "subtitles.lockout.show.intro",
 		"sounds": [
-			"lockout:show/intro"
+			"minecraft:note/snare"
+		]
+	},
+	"show.reel_tick": {
+		"subtitle": "subtitles.lockout.show.reel_tick",
+		"sounds": [
+			"minecraft:random/wood_click"
+		]
+	},
+	"show.reel_stop": {
+		"subtitle": "subtitles.lockout.show.reel_stop",
+		"sounds": [
+			"minecraft:tile/piston/in"
 		]
 	},
 	"show.reveal": {
 		"subtitle": "subtitles.lockout.show.reveal",
 		"sounds": [
-			"lockout:show/reveal"
+			"minecraft:block/vault/eject1",
+			"minecraft:block/vault/eject2",
+			"minecraft:block/vault/eject3"
 		]
 	},
 	"show.reveal_rare": {
 		"subtitle": "subtitles.lockout.show.reveal_rare",
 		"sounds": [
-			"lockout:show/reveal_rare"
+			"minecraft:item/trident/return1"
 		]
 	},
 	"show.reveal_legendary": {
 		"subtitle": "subtitles.lockout.show.reveal_legendary",
 		"sounds": [
-			"lockout:show/reveal_legendary"
+			"minecraft:note/snare"
 		]
 	},
 	"show.bid": {
 		"subtitle": "subtitles.lockout.show.bid",
 		"sounds": [
-			"lockout:show/bid"
+			"minecraft:item/shield/block1",
+			"minecraft:item/shield/block3",
+			"minecraft:item/shield/block4",
+			"minecraft:item/shield/block5"
 		]
 	},
 	"show.outbid": {
 		"subtitle": "subtitles.lockout.show.outbid",
 		"sounds": [
-			"lockout:show/outbid"
+			"minecraft:note/guitar"
 		]
 	},
 	"show.final_call": {
 		"subtitle": "subtitles.lockout.show.final_call",
 		"sounds": [
-			"lockout:show/final_call"
+			"minecraft:mob/warden/heartbeat_1"
 		]
 	},
 	"show.sold": {
 		"subtitle": "subtitles.lockout.show.sold",
 		"sounds": [
-			"lockout:show/sold"
+			"minecraft:item/shield/block1",
+			"minecraft:item/shield/block3",
+			"minecraft:item/shield/block4",
+			"minecraft:item/shield/block5"
 		]
 	},
 	"show.passed": {
 		"subtitle": "subtitles.lockout.show.passed",
 		"sounds": [
-			"lockout:show/passed"
+			"minecraft:note/trumpet_oxidized"
 		]
 	},
 	"play.claim": {
 		"subtitle": "subtitles.lockout.play.claim",
 		"sounds": [
-			"lockout:play/claim"
+			"minecraft:block/vault/insert"
 		]
 	},
 	"play.claim_other": {
 		"subtitle": "subtitles.lockout.play.claim_other",
 		"sounds": [
-			"lockout:play/claim_other"
+			"minecraft:block/iron_trapdoor/close1"
 		]
 	},
 	"play.lead": {
 		"subtitle": "subtitles.lockout.play.lead",
 		"sounds": [
-			"lockout:play/lead"
+			"minecraft:note/flute"
 		]
 	},
 	"play.match_point": {
 		"subtitle": "subtitles.lockout.play.match_point",
 		"sounds": [
-			"lockout:play/match_point"
+			"minecraft:mob/warden/heartbeat_1"
 		]
 	},
 	"play.victory": {
 		"subtitle": "subtitles.lockout.play.victory",
 		"sounds": [
-			"lockout:play/victory"
+			"minecraft:note/snare"
 		]
 	},
 	"play.ability": {
 		"subtitle": "subtitles.lockout.play.ability",
 		"sounds": [
-			"lockout:play/ability"
+			"minecraft:entity/wind_charge/wind_burst2"
 		]
 	},
 	"play.ability_ready": {
 		"subtitle": "subtitles.lockout.play.ability_ready",
 		"sounds": [
-			"lockout:play/ability_ready"
+			"minecraft:note/bell"
 		]
 	},
 	"event.warn": {
 		"subtitle": "subtitles.lockout.event.warn",
 		"sounds": [
-			"lockout:event/warn"
+			"minecraft:event/mob_effects/raid_omen"
 		]
 	},
 	"event.start": {
 		"subtitle": "subtitles.lockout.event.start",
 		"sounds": [
-			"lockout:event/start"
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_physics": {
+		"subtitle": "subtitles.lockout.event.start_physics",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_body": {
+		"subtitle": "subtitles.lockout.event.start_body",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_mechanics": {
+		"subtitle": "subtitles.lockout.event.start_mechanics",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_challenge": {
+		"subtitle": "subtitles.lockout.event.start_challenge",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_world": {
+		"subtitle": "subtitles.lockout.event.start_world",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_loot": {
+		"subtitle": "subtitles.lockout.event.start_loot",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_camera": {
+		"subtitle": "subtitles.lockout.event.start_camera",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_mobs": {
+		"subtitle": "subtitles.lockout.event.start_mobs",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_multiplayer": {
+		"subtitle": "subtitles.lockout.event.start_multiplayer",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"event.start_rules": {
+		"subtitle": "subtitles.lockout.event.start_rules",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
 		]
 	},
 	"event.special": {
 		"subtitle": "subtitles.lockout.event.special",
 		"sounds": [
-			"lockout:event/special"
-		]
-	},
-	"swap.swap": {
-		"subtitle": "subtitles.lockout.swap.swap",
-		"sounds": [
-			"lockout:swap/swap"
-		]
-	},
-	"swap.warn": {
-		"subtitle": "subtitles.lockout.swap.warn",
-		"sounds": [
-			"lockout:swap/warn"
-		]
-	},
-	"swap.trap": {
-		"subtitle": "subtitles.lockout.swap.trap",
-		"sounds": [
-			"lockout:swap/trap"
-		]
-	},
-	"market.coin": {
-		"subtitle": "subtitles.lockout.market.coin",
-		"sounds": [
-			"lockout:market/coin"
-		]
-	},
-	"market.jackpot": {
-		"subtitle": "subtitles.lockout.market.jackpot",
-		"sounds": [
-			"lockout:market/jackpot"
-		]
-	},
-	"market.buy": {
-		"subtitle": "subtitles.lockout.market.buy",
-		"sounds": [
-			"lockout:market/buy"
-		]
-	},
-	"market.bell": {
-		"subtitle": "subtitles.lockout.market.bell",
-		"sounds": [
-			"lockout:market/bell"
+			"minecraft:block/end_portal/endportal"
 		]
 	},
 	"event.end": {
 		"subtitle": "subtitles.lockout.event.end",
 		"sounds": [
-			"lockout:event/end"
+			"minecraft:block/beacon/deactivate"
+		]
+	},
+	"swap.swap": {
+		"subtitle": "subtitles.lockout.swap.swap",
+		"sounds": [
+			"minecraft:mob/endermen/portal"
+		]
+	},
+	"swap.warn": {
+		"subtitle": "subtitles.lockout.swap.warn",
+		"sounds": [
+			"minecraft:mob/warden/heartbeat_4"
+		]
+	},
+	"swap.trap": {
+		"subtitle": "subtitles.lockout.swap.trap",
+		"sounds": [
+			"minecraft:mob/evocation_illager/fangs"
+		]
+	},
+	"market.coin": {
+		"subtitle": "subtitles.lockout.market.coin",
+		"sounds": [
+			"minecraft:item/armor/equip_chain1",
+			"minecraft:item/armor/equip_chain2",
+			"minecraft:item/armor/equip_chain4",
+			"minecraft:item/armor/equip_chain5"
+		]
+	},
+	"market.jackpot": {
+		"subtitle": "subtitles.lockout.market.jackpot",
+		"sounds": [
+			"minecraft:item/armor/equip_chain1",
+			"minecraft:item/armor/equip_chain2",
+			"minecraft:item/armor/equip_chain4",
+			"minecraft:item/armor/equip_chain5"
+		]
+	},
+	"market.buy": {
+		"subtitle": "subtitles.lockout.market.buy",
+		"sounds": [
+			"minecraft:item/bundle/insert_fail"
+		]
+	},
+	"market.bell": {
+		"subtitle": "subtitles.lockout.market.bell",
+		"sounds": [
+			"minecraft:block/bell/bell_use01",
+			"minecraft:block/bell/bell_use02"
+		]
+	},
+	"market.throw": {
+		"subtitle": "subtitles.lockout.market.throw",
+		"sounds": [
+			"minecraft:item/trident/throw1"
+		]
+	},
+	"market.stick": {
+		"subtitle": "subtitles.lockout.market.stick",
+		"sounds": [
+			"minecraft:random/anvil_land"
+		]
+	},
+	"market.blast": {
+		"subtitle": "subtitles.lockout.market.blast",
+		"sounds": [
+			"minecraft:random/explode1"
+		]
+	},
+	"force.quest": {
+		"subtitle": "subtitles.lockout.force.quest",
+		"sounds": [
+			"minecraft:item/book/open_flip1"
+		]
+	},
+	"force.point": {
+		"subtitle": "subtitles.lockout.force.point",
+		"sounds": [
+			"minecraft:random/successful_hit"
+		]
+	},
+	"force.lost": {
+		"subtitle": "subtitles.lockout.force.lost",
+		"sounds": [
+			"minecraft:note/guitar"
+		]
+	},
+	"force.skipped": {
+		"subtitle": "subtitles.lockout.force.skipped",
+		"sounds": [
+			"minecraft:random/bow"
+		]
+	},
+	"stage.freeze": {
+		"subtitle": "subtitles.lockout.stage.freeze",
+		"sounds": [
+			"minecraft:event/mob_effects/freezing"
+		]
+	},
+	"stage.spring": {
+		"subtitle": "subtitles.lockout.stage.spring",
+		"sounds": [
+			"minecraft:mob/breeze/jump1"
+		]
+	},
+	"stage.lightning": {
+		"subtitle": "subtitles.lockout.stage.lightning",
+		"sounds": [
+			"minecraft:item/trident/thunder1"
+		]
+	},
+	"stage.ender": {
+		"subtitle": "subtitles.lockout.stage.ender",
+		"sounds": [
+			"minecraft:mob/endermen/portal"
+		]
+	},
+	"stage.wind": {
+		"subtitle": "subtitles.lockout.stage.wind",
+		"sounds": [
+			"minecraft:entity/wind_charge/wind_burst1"
+		]
+	},
+	"stage.fire": {
+		"subtitle": "subtitles.lockout.stage.fire",
+		"sounds": [
+			"minecraft:fire/ignite"
+		]
+	},
+	"stage.water": {
+		"subtitle": "subtitles.lockout.stage.water",
+		"sounds": [
+			"minecraft:item/trident/riptide2"
+		]
+	},
+	"stage.timber": {
+		"subtitle": "subtitles.lockout.stage.timber",
+		"sounds": [
+			"minecraft:random/break"
+		]
+	},
+	"stage.mine": {
+		"subtitle": "subtitles.lockout.stage.mine",
+		"sounds": [
+			"minecraft:dig/stone1",
+			"minecraft:dig/stone2"
+		]
+	},
+	"stage.pulse": {
+		"subtitle": "subtitles.lockout.stage.pulse",
+		"sounds": [
+			"minecraft:block/beacon/power1",
+			"minecraft:block/beacon/power2"
+		]
+	},
+	"stage.totem": {
+		"subtitle": "subtitles.lockout.stage.totem",
+		"sounds": [
+			"minecraft:item/totem/use_totem"
+		]
+	},
+	"stage.life": {
+		"subtitle": "subtitles.lockout.stage.life",
+		"sounds": [
+			"minecraft:mob/allay/item_given1",
+			"minecraft:mob/allay/item_given3"
+		]
+	},
+	"stage.time": {
+		"subtitle": "subtitles.lockout.stage.time",
+		"sounds": [
+			"minecraft:random/wood_click"
+		]
+	},
+	"stage.build": {
+		"subtitle": "subtitles.lockout.stage.build",
+		"sounds": [
+			"minecraft:block/scaffold/place1"
+		]
+	},
+	"stage.orbit": {
+		"subtitle": "subtitles.lockout.stage.orbit",
+		"sounds": [
+			"minecraft:block/respawn_anchor/charge1"
+		]
+	},
+	"layer.allay_item_given1_or_item_given3": {
+		"sounds": [
+			"minecraft:mob/allay/item_given1",
+			"minecraft:mob/allay/item_given3"
+		]
+	},
+	"layer.armor_equip_chain1_or_equip_chain2_equip_chain4": {
+		"sounds": [
+			"minecraft:item/armor/equip_chain1",
+			"minecraft:item/armor/equip_chain2",
+			"minecraft:item/armor/equip_chain4",
+			"minecraft:item/armor/equip_chain5"
+		]
+	},
+	"layer.armor_equip_generic1_or_equip_generic4": {
+		"sounds": [
+			"minecraft:item/armor/equip_generic1",
+			"minecraft:item/armor/equip_generic4"
+		]
+	},
+	"layer.armor_equip_generic4": {
+		"sounds": [
+			"minecraft:item/armor/equip_generic4"
+		]
+	},
+	"layer.armor_equip_gold1_or_equip_gold2_equip_gold3": {
+		"sounds": [
+			"minecraft:item/armor/equip_gold1",
+			"minecraft:item/armor/equip_gold2",
+			"minecraft:item/armor/equip_gold3",
+			"minecraft:item/armor/equip_gold4",
+			"minecraft:item/armor/equip_gold5",
+			"minecraft:item/armor/equip_gold6"
+		]
+	},
+	"layer.armor_equip_leather1": {
+		"sounds": [
+			"minecraft:item/armor/equip_leather1"
+		]
+	},
+	"layer.armor_equip_netherite1": {
+		"sounds": [
+			"minecraft:item/armor/equip_netherite1"
+		]
+	},
+	"layer.bat_takeoff": {
+		"sounds": [
+			"minecraft:mob/bat/takeoff"
+		]
+	},
+	"layer.beacon_activate": {
+		"sounds": [
+			"minecraft:block/beacon/activate"
+		]
+	},
+	"layer.beacon_deactivate": {
+		"sounds": [
+			"minecraft:block/beacon/deactivate"
+		]
+	},
+	"layer.beacon_power1": {
+		"sounds": [
+			"minecraft:block/beacon/power1"
+		]
+	},
+	"layer.beacon_power1_or_power2": {
+		"sounds": [
+			"minecraft:block/beacon/power1",
+			"minecraft:block/beacon/power2"
+		]
+	},
+	"layer.bell_bell_use01_or_bell_use02": {
+		"sounds": [
+			"minecraft:block/bell/bell_use01",
+			"minecraft:block/bell/bell_use02"
+		]
+	},
+	"layer.bell_resonate": {
+		"sounds": [
+			"minecraft:block/bell/resonate"
+		]
+	},
+	"layer.blaze_breathe1": {
+		"sounds": [
+			"minecraft:mob/blaze/breathe1"
+		]
+	},
+	"layer.book_close_put1": {
+		"sounds": [
+			"minecraft:item/book/close_put1"
+		]
+	},
+	"layer.book_open_flip1": {
+		"sounds": [
+			"minecraft:item/book/open_flip1"
+		]
+	},
+	"layer.bottle_drink_honey1": {
+		"sounds": [
+			"minecraft:item/bottle/drink_honey1"
+		]
+	},
+	"layer.breeze_jump1": {
+		"sounds": [
+			"minecraft:mob/breeze/jump1"
+		]
+	},
+	"layer.breeze_shoot": {
+		"sounds": [
+			"minecraft:mob/breeze/shoot"
+		]
+	},
+	"layer.bundle_insert_fail": {
+		"sounds": [
+			"minecraft:item/bundle/insert_fail"
+		]
+	},
+	"layer.conduit_activate": {
+		"sounds": [
+			"minecraft:block/conduit/activate"
+		]
+	},
+	"layer.damage_fallbig": {
+		"sounds": [
+			"minecraft:damage/fallbig"
+		]
+	},
+	"layer.decorated_pot_insert_fail1_or_insert_fail2": {
+		"sounds": [
+			"minecraft:block/decorated_pot/insert_fail1",
+			"minecraft:block/decorated_pot/insert_fail2"
+		]
+	},
+	"layer.decorated_pot_shatter1_or_shatter3_shatter4": {
+		"sounds": [
+			"minecraft:block/decorated_pot/shatter1",
+			"minecraft:block/decorated_pot/shatter3",
+			"minecraft:block/decorated_pot/shatter4"
+		]
+	},
+	"layer.dig_stone1_or_stone2": {
+		"sounds": [
+			"minecraft:dig/stone1",
+			"minecraft:dig/stone2"
+		]
+	},
+	"layer.dig_stone1_or_stone3": {
+		"sounds": [
+			"minecraft:dig/stone1",
+			"minecraft:dig/stone3"
+		]
+	},
+	"layer.dig_stone3_or_stone4": {
+		"sounds": [
+			"minecraft:dig/stone3",
+			"minecraft:dig/stone4"
+		]
+	},
+	"layer.dig_wood1_or_wood2_wood3": {
+		"sounds": [
+			"minecraft:dig/wood1",
+			"minecraft:dig/wood2",
+			"minecraft:dig/wood3"
+		]
+	},
+	"layer.end_portal_endportal": {
+		"sounds": [
+			"minecraft:block/end_portal/endportal"
+		]
+	},
+	"layer.enderchest_open": {
+		"sounds": [
+			"minecraft:block/enderchest/open"
+		]
+	},
+	"layer.enderdragon_growl3": {
+		"sounds": [
+			"minecraft:mob/enderdragon/growl3"
+		]
+	},
+	"layer.endermen_portal": {
+		"sounds": [
+			"minecraft:mob/endermen/portal"
+		]
+	},
+	"layer.endermen_portal2": {
+		"sounds": [
+			"minecraft:mob/endermen/portal2"
+		]
+	},
+	"layer.evocation_illager_fangs": {
+		"sounds": [
+			"minecraft:mob/evocation_illager/fangs"
+		]
+	},
+	"layer.evocation_illager_prepare_wololo": {
+		"sounds": [
+			"minecraft:mob/evocation_illager/prepare_wololo"
+		]
+	},
+	"layer.fire_ignite": {
+		"sounds": [
+			"minecraft:fire/ignite"
+		]
+	},
+	"layer.fireworks_blast1": {
+		"sounds": [
+			"minecraft:fireworks/blast1"
+		]
+	},
+	"layer.fireworks_largeblast1_or_blast1": {
+		"sounds": [
+			"minecraft:fireworks/largeblast1",
+			"minecraft:fireworks/blast1"
+		]
+	},
+	"layer.fireworks_launch1": {
+		"sounds": [
+			"minecraft:fireworks/launch1"
+		]
+	},
+	"layer.fireworks_twinkle1": {
+		"sounds": [
+			"minecraft:fireworks/twinkle1"
+		]
+	},
+	"layer.goat_horn_call1": {
+		"sounds": [
+			"minecraft:item/goat_horn/call1"
+		]
+	},
+	"layer.grindstone_grindstone3": {
+		"sounds": [
+			"minecraft:block/grindstone/grindstone3"
+		]
+	},
+	"layer.iron_trapdoor_close1": {
+		"sounds": [
+			"minecraft:block/iron_trapdoor/close1"
+		]
+	},
+	"layer.itemframe_rotate_item1_or_rotate_item2_rotate_item3": {
+		"sounds": [
+			"minecraft:entity/itemframe/rotate_item1",
+			"minecraft:entity/itemframe/rotate_item2",
+			"minecraft:entity/itemframe/rotate_item3"
+		]
+	},
+	"layer.liquid_heavy_splash": {
+		"sounds": [
+			"minecraft:liquid/heavy_splash"
+		]
+	},
+	"layer.mace_smash_ground1_or_smash_ground2_smash_ground3": {
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"layer.mace_smash_ground_heavy": {
+		"sounds": [
+			"minecraft:item/mace/smash_ground_heavy"
+		]
+	},
+	"layer.mob_effects_freezing": {
+		"sounds": [
+			"minecraft:event/mob_effects/freezing"
+		]
+	},
+	"layer.mob_effects_raid_omen": {
+		"sounds": [
+			"minecraft:event/mob_effects/raid_omen"
+		]
+	},
+	"layer.note_banjo": {
+		"sounds": [
+			"minecraft:note/banjo"
+		]
+	},
+	"layer.note_bass": {
+		"sounds": [
+			"minecraft:note/bass"
+		]
+	},
+	"layer.note_bd": {
+		"sounds": [
+			"minecraft:note/bd"
+		]
+	},
+	"layer.note_bell": {
+		"sounds": [
+			"minecraft:note/bell"
+		]
+	},
+	"layer.note_cow_bell": {
+		"sounds": [
+			"minecraft:note/cow_bell"
+		]
+	},
+	"layer.note_flute": {
+		"sounds": [
+			"minecraft:note/flute"
+		]
+	},
+	"layer.note_guitar": {
+		"sounds": [
+			"minecraft:note/guitar"
+		]
+	},
+	"layer.note_harp2": {
+		"sounds": [
+			"minecraft:note/harp2"
+		]
+	},
+	"layer.note_hat": {
+		"sounds": [
+			"minecraft:note/hat"
+		]
+	},
+	"layer.note_icechime": {
+		"sounds": [
+			"minecraft:note/icechime"
+		]
+	},
+	"layer.note_iron_xylophone": {
+		"sounds": [
+			"minecraft:note/iron_xylophone"
+		]
+	},
+	"layer.note_pling": {
+		"sounds": [
+			"minecraft:note/pling"
+		]
+	},
+	"layer.note_snare": {
+		"sounds": [
+			"minecraft:note/snare"
+		]
+	},
+	"layer.note_trumpet": {
+		"sounds": [
+			"minecraft:note/trumpet"
+		]
+	},
+	"layer.note_trumpet_oxidized": {
+		"sounds": [
+			"minecraft:note/trumpet_oxidized"
+		]
+	},
+	"layer.note_xylobone": {
+		"sounds": [
+			"minecraft:note/xylobone"
+		]
+	},
+	"layer.pillager_celebrate1_or_celebrate2_celebrate3": {
+		"sounds": [
+			"minecraft:mob/pillager/celebrate1",
+			"minecraft:mob/pillager/celebrate2",
+			"minecraft:mob/pillager/celebrate3",
+			"minecraft:mob/pillager/celebrate4",
+			"minecraft:mob/vindication_illager/celebrate1",
+			"minecraft:mob/vindication_illager/celebrate2",
+			"minecraft:mob/evocation_illager/celebrate",
+			"minecraft:entity/witch/celebrate"
+		]
+	},
+	"layer.piston_in": {
+		"sounds": [
+			"minecraft:tile/piston/in"
+		]
+	},
+	"layer.piston_out": {
+		"sounds": [
+			"minecraft:tile/piston/out"
+		]
+	},
+	"layer.portal_trigger": {
+		"sounds": [
+			"minecraft:portal/trigger"
+		]
+	},
+	"layer.raid_raidhorn_02": {
+		"sounds": [
+			"minecraft:event/raid/raidhorn_02"
+		]
+	},
+	"layer.raid_raidhorn_04": {
+		"sounds": [
+			"minecraft:event/raid/raidhorn_04"
+		]
+	},
+	"layer.random_anvil_land": {
+		"sounds": [
+			"minecraft:random/anvil_land"
+		]
+	},
+	"layer.random_anvil_use": {
+		"sounds": [
+			"minecraft:random/anvil_use"
+		]
+	},
+	"layer.random_bow": {
+		"sounds": [
+			"minecraft:random/bow"
+		]
+	},
+	"layer.random_break": {
+		"sounds": [
+			"minecraft:random/break"
+		]
+	},
+	"layer.random_click": {
+		"sounds": [
+			"minecraft:random/click"
+		]
+	},
+	"layer.random_explode1": {
+		"sounds": [
+			"minecraft:random/explode1"
+		]
+	},
+	"layer.random_explode2": {
+		"sounds": [
+			"minecraft:random/explode2"
+		]
+	},
+	"layer.random_fizz": {
+		"sounds": [
+			"minecraft:random/fizz"
+		]
+	},
+	"layer.random_fuse": {
+		"sounds": [
+			"minecraft:random/fuse"
+		]
+	},
+	"layer.random_glass1_or_glass3": {
+		"sounds": [
+			"minecraft:random/glass1",
+			"minecraft:random/glass3"
+		]
+	},
+	"layer.random_levelup": {
+		"sounds": [
+			"minecraft:random/levelup"
+		]
+	},
+	"layer.random_orb": {
+		"sounds": [
+			"minecraft:random/orb"
+		]
+	},
+	"layer.random_successful_hit": {
+		"sounds": [
+			"minecraft:random/successful_hit"
+		]
+	},
+	"layer.random_wood_click": {
+		"sounds": [
+			"minecraft:random/wood_click"
+		]
+	},
+	"layer.respawn_anchor_charge1": {
+		"sounds": [
+			"minecraft:block/respawn_anchor/charge1"
+		]
+	},
+	"layer.respawn_anchor_deplete2": {
+		"sounds": [
+			"minecraft:block/respawn_anchor/deplete2"
+		]
+	},
+	"layer.respawn_anchor_set_spawn1": {
+		"sounds": [
+			"minecraft:block/respawn_anchor/set_spawn1"
+		]
+	},
+	"layer.scaffold_place1": {
+		"sounds": [
+			"minecraft:block/scaffold/place1"
+		]
+	},
+	"layer.scaffold_place1_or_place3": {
+		"sounds": [
+			"minecraft:block/scaffold/place1",
+			"minecraft:block/scaffold/place3"
+		]
+	},
+	"layer.scaffold_place2": {
+		"sounds": [
+			"minecraft:block/scaffold/place2"
+		]
+	},
+	"layer.scaffold_place3": {
+		"sounds": [
+			"minecraft:block/scaffold/place3"
+		]
+	},
+	"layer.shield_block1_or_block3_block4": {
+		"sounds": [
+			"minecraft:item/shield/block1",
+			"minecraft:item/shield/block3",
+			"minecraft:item/shield/block4",
+			"minecraft:item/shield/block5"
+		]
+	},
+	"layer.smithing_table_smithing_table1": {
+		"sounds": [
+			"minecraft:block/smithing_table/smithing_table1"
+		]
+	},
+	"layer.spyglass_use": {
+		"sounds": [
+			"minecraft:item/spyglass/use"
+		]
+	},
+	"layer.toast_challenge_complete": {
+		"sounds": [
+			"minecraft:ui/toast/challenge_complete"
+		]
+	},
+	"layer.totem_use_totem": {
+		"sounds": [
+			"minecraft:item/totem/use_totem"
+		]
+	},
+	"layer.trial_spawner_eject_item1": {
+		"sounds": [
+			"minecraft:block/trial_spawner/eject_item1"
+		]
+	},
+	"layer.trident_ground_impact1_or_ground_impact3": {
+		"sounds": [
+			"minecraft:item/trident/ground_impact1",
+			"minecraft:item/trident/ground_impact3"
+		]
+	},
+	"layer.trident_return1": {
+		"sounds": [
+			"minecraft:item/trident/return1"
+		]
+	},
+	"layer.trident_riptide1": {
+		"sounds": [
+			"minecraft:item/trident/riptide1"
+		]
+	},
+	"layer.trident_riptide2": {
+		"sounds": [
+			"minecraft:item/trident/riptide2"
+		]
+	},
+	"layer.trident_riptide3": {
+		"sounds": [
+			"minecraft:item/trident/riptide3"
+		]
+	},
+	"layer.trident_throw1": {
+		"sounds": [
+			"minecraft:item/trident/throw1"
+		]
+	},
+	"layer.trident_thunder1": {
+		"sounds": [
+			"minecraft:item/trident/thunder1"
+		]
+	},
+	"layer.vault_eject1_or_eject2_eject3": {
+		"sounds": [
+			"minecraft:block/vault/eject1",
+			"minecraft:block/vault/eject2",
+			"minecraft:block/vault/eject3"
+		]
+	},
+	"layer.vault_insert": {
+		"sounds": [
+			"minecraft:block/vault/insert"
+		]
+	},
+	"layer.vault_open_shutter": {
+		"sounds": [
+			"minecraft:block/vault/open_shutter"
+		]
+	},
+	"layer.villager_haggle1_or_haggle2_haggle1": {
+		"sounds": [
+			"minecraft:mob/villager/haggle1",
+			"minecraft:mob/villager/haggle2",
+			"minecraft:mob/wandering_trader/haggle1",
+			"minecraft:mob/wandering_trader/haggle2"
+		]
+	},
+	"layer.villager_no1_or_no2_no3": {
+		"sounds": [
+			"minecraft:mob/villager/no1",
+			"minecraft:mob/villager/no2",
+			"minecraft:mob/villager/no3"
+		]
+	},
+	"layer.villager_no1_or_no3": {
+		"sounds": [
+			"minecraft:mob/villager/no1",
+			"minecraft:mob/villager/no3"
+		]
+	},
+	"layer.villager_yes1_or_yes2_yes1": {
+		"sounds": [
+			"minecraft:mob/villager/yes1",
+			"minecraft:mob/villager/yes2",
+			"minecraft:mob/wandering_trader/yes1",
+			"minecraft:mob/wandering_trader/yes2",
+			"minecraft:mob/wandering_trader/yes3"
+		]
+	},
+	"layer.villager_yes1_or_yes3_yes1": {
+		"sounds": [
+			"minecraft:mob/villager/yes1",
+			"minecraft:mob/villager/yes3",
+			"minecraft:mob/wandering_trader/yes1"
+		]
+	},
+	"layer.wandering_trader_no1_or_no2": {
+		"sounds": [
+			"minecraft:mob/wandering_trader/no1",
+			"minecraft:mob/villager/no2"
+		]
+	},
+	"layer.warden_attack_impact_2": {
+		"sounds": [
+			"minecraft:mob/warden/attack_impact_2"
+		]
+	},
+	"layer.warden_heartbeat_1": {
+		"sounds": [
+			"minecraft:mob/warden/heartbeat_1"
+		]
+	},
+	"layer.warden_heartbeat_2": {
+		"sounds": [
+			"minecraft:mob/warden/heartbeat_2"
+		]
+	},
+	"layer.warden_heartbeat_3": {
+		"sounds": [
+			"minecraft:mob/warden/heartbeat_3"
+		]
+	},
+	"layer.warden_heartbeat_4": {
+		"sounds": [
+			"minecraft:mob/warden/heartbeat_4"
+		]
+	},
+	"layer.warden_sonic_charge1": {
+		"sounds": [
+			"minecraft:mob/warden/sonic_charge1"
+		]
+	},
+	"layer.weather_thunder1": {
+		"sounds": [
+			"minecraft:ambient/weather/thunder1"
+		]
+	},
+	"layer.weather_thunder3": {
+		"sounds": [
+			"minecraft:ambient/weather/thunder3"
+		]
+	},
+	"layer.wind_charge_wind_burst1": {
+		"sounds": [
+			"minecraft:entity/wind_charge/wind_burst1"
+		]
+	},
+	"layer.wind_charge_wind_burst2": {
+		"sounds": [
+			"minecraft:entity/wind_charge/wind_burst2"
+		]
+	},
+	"layer.wind_charge_wind_burst3": {
+		"sounds": [
+			"minecraft:entity/wind_charge/wind_burst3"
 		]
 	},
 	"music.lobby": {
 		"sounds": [
 			{
-				"name": "lockout:music/lobby",
-				"stream": true
+				"name": "minecraft:records/otherside",
+				"stream": true,
+				"volume": 1.0
+			},
+			{
+				"name": "minecraft:records/relic",
+				"stream": true,
+				"volume": 0.85
+			},
+			{
+				"name": "minecraft:records/creator",
+				"stream": true,
+				"volume": 0.85
 			}
 		]
 	},
 	"music.auction": {
 		"sounds": [
 			{
-				"name": "lockout:music/auction",
-				"stream": true
+				"name": "minecraft:records/pigstep",
+				"stream": true,
+				"volume": 0.75
 			}
 		]
 	},
 	"music.ceremony": {
 		"sounds": [
 			{
-				"name": "lockout:music/ceremony",
-				"stream": true
+				"name": "minecraft:records/lava_chicken",
+				"stream": true,
+				"volume": 1.0
 			}
-		]
-	},
-	"show.reel_tick": {
-		"sounds": [
-			"minecraft:random/click"
-		]
-	},
-	"show.reel_stop": {
-		"sounds": [
-			"minecraft:block/bell/bell_use01"
 		]
 	}
 }

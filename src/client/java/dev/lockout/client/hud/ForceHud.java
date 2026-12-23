@@ -77,15 +77,15 @@ public final class ForceHud {
 		// The point of the last quest gets its moment first.
 		boolean waits = done != null && Util.getMillis() - doneSince < DONE;
 		revealSince = waits ? doneSince + DONE : Util.getMillis();
-		if (!waits) UiSounds.play(Sounds.REVEAL, 1, 0.8F);
+		if (!waits) UiSounds.play(Sounds.FORCE_QUEST, 1, 0.9F);
 	}
 
 	public static void done(CompoundTag tag) {
 		done = tag;
 		doneSince = Util.getMillis();
 		int team = tag.getIntOr("team", -1);
-		if (team < 0) UiSounds.play(Sounds.PASSED, 1, 0.8F);
-		else UiSounds.play(team == ClientMatch.team ? Sounds.CLAIM : Sounds.CLAIM_OTHER, 1, 0.9F);
+		if (team < 0) UiSounds.play(tag.getBooleanOr("skipped", false) ? Sounds.FORCE_SKIPPED : Sounds.PASSED, 1, 0.9F);
+		else UiSounds.play(team == ClientMatch.team ? Sounds.FORCE_POINT : Sounds.FORCE_LOST, 1, 0.9F);
 	}
 
 	public static void decider() {
@@ -119,7 +119,7 @@ public final class ForceHud {
 		if (!ClientMatch.state.isPlaying()) return;
 		if (done != null) {
 			done = null;
-			if (revealSince >= 0) UiSounds.play(Sounds.REVEAL, 1, 0.8F);
+			if (revealSince >= 0) UiSounds.play(Sounds.FORCE_QUEST, 1, 0.9F);
 		}
 		ObjectiveDef quest = quest();
 		if (quest == null) return;

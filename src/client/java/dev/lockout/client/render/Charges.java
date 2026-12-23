@@ -2,9 +2,11 @@ package dev.lockout.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.lockout.Sounds;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
 import dev.lockout.client.ui.Panel;
+import dev.lockout.client.ui.UiSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -108,6 +110,7 @@ public final class Charges {
 			speed = speed.scale(tag.getDoubleOr("drag", 1)).add(0, -tag.getDoubleOr("gravity", 0), 0);
 		}
 		charge.path.add(charge.stuck);
+		UiSounds.playAt(Sounds.MARKET_THROW, charge.path.getFirst(), 1, 1);
 		ALL.add(charge);
 	}
 
@@ -136,8 +139,7 @@ public final class Charges {
 			double far = client.player.getEyePosition().distanceTo(charge.stuck);
 			shake = Math.max(shake, (float) Math.clamp(1.25 - far / 28, 0, 1));
 		}
-		sound(charge.stuck, SoundEvents.GENERIC_EXPLODE.value(), 4, 0.75F);
-		sound(charge.stuck, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 3, 0.6F);
+		UiSounds.playAt(Sounds.MARKET_BLAST, charge.stuck, 1, 5);
 	}
 
 	private static void sound(Vec3 at, SoundEvent sound, float volume, float pitch) {
@@ -245,8 +247,7 @@ public final class Charges {
 		}
 		if (charge.flying()) return;
 		BlockState ground = level.getBlockState(charge.start);
-		sound(charge.stuck, SoundEvents.SLIME_SQUISH, 1.2F, 0.8F);
-		sound(charge.stuck, SoundEvents.TNT_PRIMED, 1.2F, 1.25F);
+		UiSounds.playAt(Sounds.MARKET_STICK, charge.stuck, 1, 1.5F);
 		if (ground.isAir()) return;
 		for (int i = 0; i < 12; i++) {
 			Vec3 v = charge.normal().scale(0.15).add(spread(0.08));
