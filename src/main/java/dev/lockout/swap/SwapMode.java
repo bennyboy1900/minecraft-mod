@@ -54,7 +54,8 @@ public final class SwapMode extends Mode {
 	/** What can be drawn after a swap, besides everything from the "swap" pool. */
 	public static final Set<String> SHARED = Set.of("frost_walker", "double_jump", "thunder_dash", "ender_shift", "wall_climber", "air_glider", "spring_boots",
 			"lava_walker", "aquatic", "magnet", "timber", "vein_miner", "auto_smelt", "ore_pulse", "hunters_vision", "second_life", "recall", "pocket_crafting",
-			"lucky_miner", "featherweight", "vampire", "time_warp", "mob_whisperer", "grappling_hook", "emergency_platform", "spectral_scout", "shockwave", "night_owl");
+			"lucky_miner", "featherweight", "vampire", "time_warp", "mob_whisperer", "grappling_hook", "emergency_platform", "spectral_scout", "shockwave", "night_owl", "boomerang", "rewind",
+			"magic_carpet", "mob_pocket", "decoy", "rubber_body", "telekinesis", "chain_lightning");
 	private static final int CHOICES = 3;
 	/** There are three keys for active abilities. */
 	private static final int MOST_ACTIVE = 3;
@@ -144,6 +145,7 @@ public final class SwapMode extends Mode {
 		int now = match.runningTicks();
 		List<ServerPlayer> standing = standing();
 		standing.forEach(abilities::tick);
+		abilities.tickWorld();
 		if (now % 20 == 0) {
 			missing();
 			if (decided()) return;
@@ -291,7 +293,7 @@ public final class SwapMode extends Mode {
 		List<RewardDef> pool = new ArrayList<>(Lockout.data().rewards.values().stream()
 				.filter(r -> r.pool().equals("swap") || SHARED.contains(r.id()))
 				.filter(r -> !known.contains(r.id()) && (keysFree || !r.active()))
-				.filter(r -> !alone || !Set.of("false_alarm", "spyhole", "foresight", "parting_gift").contains(r.id()))
+				.filter(r -> !alone || !Set.of("false_alarm", "spyhole", "foresight", "parting_gift", "pitfall", "camouflage", "karma").contains(r.id()))
 				.filter(r -> staying.stream().noneMatch(o -> r.conflicts().contains(o) || Lockout.data().rewards.get(o).conflicts().contains(r.id()))).toList());
 		List<String> three = new ArrayList<>();
 		while (three.size() < CHOICES && !pool.isEmpty()) {
@@ -377,6 +379,7 @@ public final class SwapMode extends Mode {
 	public void onDeath(ServerPlayer player, DamageSource source) {
 		PlayerData data = match.data(player);
 		if (out(data)) return;
+		abilities.onDeath(player);
 		int now = match.runningTicks();
 		data.count("deaths", 1);
 		Entity direct = source.getEntity();
@@ -471,6 +474,26 @@ public final class SwapMode extends Mode {
 	@Override
 	public void onStat(ServerPlayer player, Stat<?> stat, int amount) {
 		if (stat.getType() == Stats.BLOCK_MINED) match.data(player).count(Tracker.isOre(((Block) stat.getValue()).defaultBlockState()) ? "ores" : "mined", amount);
+	}
+
+	@Override
+	public float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
+		abilities.onHit(player, victim, source, amount);
+		return amount;
+	}
+
+	/** Karma: whoever left this place behind feels part of what it does. */
+	@Override
+	public void onHurt(ServerPlayer player, DamageSource source, float damage) {
+		Blame trap = blame.get(player.getUUID());
+		if (damage <= 0 || trap == null || match.runningTicks() > trap.until || !abilities.has(player, "karma")) return;
+		ServerPlayer builder = match.server.getPlayerList().getPlayer(trap.builder);
+		if (builder != null && builder != player && builder.isAlive() && !out(match.data(builder))) abilities.karma(player, builder, damage);
+	}
+
+	@Override
+	public void end() {
+		abilities.end();
 	}
 
 	@Override

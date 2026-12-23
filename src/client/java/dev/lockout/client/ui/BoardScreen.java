@@ -151,7 +151,7 @@ public class BoardScreen extends BaseScreen {
 				Component label = Component.empty().append(Texts.reward(def.id())).append(wait > 0 && !spent ? "  " + Style.time(wait) : def.uses() > 0 ? "  ×" + uses : "");
 				button("use_" + def.id(), label, x + 6, by, w - 12, 17, spent || wait > 0 ? Style.LINE : def.id().equals(armed) ? Style.GOOD : Texts.color(def), () -> {
 					if (spent || wait > 0) UiSounds.play(dev.lockout.Sounds.DENY, 1, 0.6F);
-					else if (def.id().equals("insider")) ClientMatch.send("ability", "insider", -1);
+					else if (def.direct()) ClientMatch.send("ability", def.id(), -1);
 					else armed = def.id().equals(armed) ? null : def.id();
 				}, Texts.reward(def.id()), Component.translatable("reward.lockout." + def.id() + ".desc").withColor(Style.WARM));
 			}

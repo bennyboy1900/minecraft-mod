@@ -10,6 +10,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nachschlagewerk, `/lockout stop` und `/lockout end`, Kürzel für die Sprachausgabe
 - Glücksrad: bleibt auf dem Vorteil stehen, der versteigert wird
 - Auktion mit zwei Bietern: bieten, überbieten, Zuschlag, Sonderrunden Mystery und Finale
+- Fähigkeiten: Bumerang, Zurückspulen, Fliegender Teppich, Mob in der Tasche, Doppelgänger, Telekinese, Gummikörper, Kettenblitz
+- Gegenstände: Sturmstab, Blasenstab, Bienenkanone, Windkanone, Glückswürfel (eine Zwei gewürfelt, die anderen Zahlen nicht), Taschenhaus, Wachsende Spitzhacke (erste Stufe)
+- Zu zweit: Störsender und Platztausch
 - Aufgaben: Gegenstände sammeln, herstellen, Rüstung tragen, Mobs besiegen, Tiere scheren, melken und benennen, Höhe, Tiefe, Entfernung, Nether, Effekte, Level, Schadensarten, verlorene und geheilte Herzen, Hunger, Reiten, Schleichen, Stillstehen
 - Punkte, Zeitablauf, Sudden Death, Siegerehrung, Rematch, zurück in die Lobby
 - Welt mitten in der Runde schließen und fortsetzen
@@ -24,7 +27,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Tausch zwischen zwei Spielern, auch zwischen Oberwelt und Nether, Countdown und Auswahl der Fähigkeiten
 - Fallen-Kill mit Gutschrift und Extra-Auswahl, Leben verlieren, Ausscheiden, Sieg, Ergebnisseite
 - Allein gegen Herobrine, fünf seiner sechs Fallen gesehen
-- Von den neuen Fähigkeiten ausprobiert: Phasenschritt, Tunnelschuss, Netzwurf, Guckloch, Fallengespür, Fehlalarm, Ungeduld, Abschiedsgeschenk, Fallenlieferung, Weiche Ankunft
+- Von den neuen Fähigkeiten ausprobiert: Phasenschritt, Tunnelschuss, Netzwurf, Guckloch, Fallengespür, Fehlalarm, Ungeduld, Abschiedsgeschenk, Fallenlieferung, Weiche Ankunft, Tarnung, Falltür, Karma
 - Welt mitten in der Runde schließen und fortsetzen
 
 **Markt**

@@ -35,6 +35,7 @@ public final class WorldEffects {
 		GLOWING.clear();
 		HOOKS.clear();
 		Charges.clear();
+		PowerView.clear();
 	}
 
 	public static void ores(long[] found, int ticks) {
@@ -59,6 +60,7 @@ public final class WorldEffects {
 	public static void tick() {
 		clock++;
 		Charges.tick();
+		PowerView.tick();
 		ORES.values().removeIf(until -> until < clock);
 		HOOKS.values().removeIf(h -> h.until < clock);
 	}
@@ -74,6 +76,7 @@ public final class WorldEffects {
 		});
 		wideTool(pose, out, camera);
 		Charges.render(pose, out, camera);
+		PowerView.render(pose, out, camera);
 		HOOKS.forEach((id, hook) -> {
 			var player = level.getEntity(id);
 			if (player == null) return;

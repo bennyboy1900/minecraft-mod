@@ -94,6 +94,15 @@ public final class Announcements {
 		simple(Component.translatable("lockout.strategic." + tag.getStringOr("what", ""), ClientMatch.teamName(team), ObjectiveText.title(task)), ClientMatch.teamColor(team));
 	}
 
+	/** A strategic reward that has nothing to do with a field. */
+	public static void trick(CompoundTag tag) {
+		int team = tag.getIntOr("team", -1);
+		String what = "lockout.trick." + tag.getStringOr("what", "");
+		boolean own = team == ClientMatch.team;
+		Component title = what.endsWith("jammer") && own ? Component.translatable(what + ".own") : Component.translatable(what, ClientMatch.teamName(team));
+		banner(title, tag.contains("name") ? Component.translatable(what + ".below", tag.getStringOr("name", "")) : Component.translatable(what + ".below", tag.getIntOr("number", 0)), ClientMatch.teamColor(team));
+	}
+
 	public static void simple(Component text, int color) {
 		banner(text, Component.empty(), color);
 	}

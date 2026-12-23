@@ -31,6 +31,16 @@ public record RewardDef(String id, String icon, String kind, String rarity, Stri
 		return "ability".equals(kind);
 	}
 
+	/** Strategic rewards that do not need a field of the board. */
+	public boolean direct() {
+		return params.has("direct");
+	}
+
+	/** Pointless without an opponent. */
+	public boolean versus() {
+		return params.has("versus");
+	}
+
 	public int rarityLevel() {
 		return switch (rarity) {
 			case "legendary" -> 3;
