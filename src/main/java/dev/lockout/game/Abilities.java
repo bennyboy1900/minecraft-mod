@@ -160,12 +160,16 @@ public class Abilities {
 
 	// ------------------------------------------------------------------ active abilities
 
+	/** Whether it may be used right now. Says why not. */
+	boolean available(ServerPlayer player, RewardDef def) {
+		if (ready(player, def)) return true;
+		match.deny(player, usesLeft(match.data(player), def) == 0 ? "lockout.error.no_uses" : "lockout.error.cooldown");
+		return false;
+	}
+
 	/** Everything that does not need a board field. Returns false when the id is not one of those. */
 	public boolean use(ServerPlayer player, RewardDef def) {
-		if (!ready(player, def)) {
-			match.deny(player, usesLeft(match.data(player), def) == 0 ? "lockout.error.no_uses" : "lockout.error.cooldown");
-			return true;
-		}
+		if (!available(player, def)) return true;
 		Boolean power = powers.use(player, def);
 		boolean done = power != null ? power : switch (def.id()) {
 			case "frost_walker" -> toggleFrost(player);

@@ -11,6 +11,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Glücksrad: bleibt auf dem Vorteil stehen, der versteigert wird
 - Auktion mit zwei Bietern: bieten, überbieten, Zuschlag, Sonderrunden Mystery und Finale
 - Fähigkeiten: Bumerang, Zurückspulen, Fliegender Teppich, Mob in der Tasche, Doppelgänger, Telekinese, Gummikörper, Kettenblitz
+- Invsee zu zweit: Spieler auswählen, Inventar live ansehen, Ende nach 20 Sekunden, Gegner verlässt das Spiel. Mit mehr als einem Gegner in der Auswahl nicht getestet.
 - Gegenstände: Sturmstab, Blasenstab, Bienenkanone, Windkanone, Glückswürfel (eine Zwei gewürfelt, die anderen Zahlen nicht), Taschenhaus, Wachsende Spitzhacke (erste Stufe)
 - Zu zweit: Störsender und Platztausch
 - Neu dazugekommen und benutzt: Erdwall, Wolfsrudel, Zeitblase, Grüner Daumen

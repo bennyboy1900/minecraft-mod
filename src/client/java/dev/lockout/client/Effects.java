@@ -50,6 +50,9 @@ final class Effects {
 			case "charge_blast" -> dev.lockout.client.render.Charges.blast(tag);
 			case "power" -> dev.lockout.client.render.PowerView.accept(tag);
 			case "pillars" -> dev.lockout.client.pillars.PillarsView.accept(tag);
+			case "invsee_pick" -> dev.lockout.client.ui.InvseeScreen.pick(tag);
+			case "invsee" -> dev.lockout.client.ui.InvseeScreen.view(tag);
+			case "invsee_end" -> dev.lockout.client.ui.InvseeScreen.end(tag.getBooleanOr("gone", false));
 			case "trick" -> Announcements.trick(tag);
 			case "scout" -> CameraRig.scout(tag.getIntOr("ticks", 0), tag.getDoubleOr("radius", 32));
 			default -> {

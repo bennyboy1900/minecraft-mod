@@ -98,6 +98,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 	private final Abilities abilities;
 	private final Handicaps handicaps;
 	private final Gadgets gadgets;
+	private final Invsee invsee;
 	/** Team to the running tick until which its active abilities are jammed. */
 	private final Map<Integer, Integer> jammed = new HashMap<>();
 	private Map<Integer, List<Tracker.Target>> openCache = new HashMap<>();
@@ -125,6 +126,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		abilities = new Abilities(match, this::loadout);
 		handicaps = new Handicaps(match, this::loadout);
 		gadgets = new Gadgets(match);
+		invsee = new Invsee(match, abilities);
 	}
 
 	Gadgets gadgets() {
@@ -135,6 +137,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 	public void end() {
 		abilities.end();
 		gadgets.clear();
+		invsee.clear();
 	}
 
 	private Loadout loadout(PlayerData data) {
@@ -402,6 +405,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 	private void tickRound() {
 		abilities.tickWorld();
 		gadgets.tick();
+		invsee.tick();
 		List<ServerPlayer> players = new ArrayList<>(match.playing());
 		// Checked in random order, so that nobody is always first when two finish in the same tick.
 		Collections.shuffle(players);
@@ -636,6 +640,11 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 			case "ability" -> {
 				if (match.isPlaying(player) && data.respawnWait == 0 && player.isAlive()) ability(player, data, action.target(), action.value());
 			}
+			case "invsee" -> {
+				if (action.target().isEmpty()) invsee.close(player);
+				else if (match.isPlaying(player) && data.respawnWait == 0 && player.isAlive()) pry(player, data, action.target());
+				return false;
+			}
 			case "moved" -> {
 				if (match.isPlaying(player)) abilities.onMoved(player, action.target());
 				return false;
@@ -683,7 +692,8 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 				match.deny(player, "lockout.error.jammed");
 				return;
 			}
-			abilities.use(player, def);
+			if (id.equals(Invsee.ID)) invsee.ask(player, def);
+			else abilities.use(player, def);
 			return;
 		}
 		Cell cell = index >= 0 && index < board.size() ? board.get(index) : null;
@@ -734,6 +744,16 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 			}
 		}
 		boardChanged();
+	}
+
+	private void pry(ServerPlayer player, PlayerData data, String target) {
+		if (!loadout(data).has(Invsee.ID)) return;
+		if (jammed.getOrDefault(data.team, 0) > match.runningTicks()) {
+			match.deny(player, "lockout.error.jammed");
+			invsee.refuse(player);
+			return;
+		}
+		invsee.open(player, target);
 	}
 
 	/** For a while nobody else can use an active ability. */

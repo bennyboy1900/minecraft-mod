@@ -721,6 +721,22 @@
 			]
 		},
 		{
+			"id": "invsee",
+			"icon": "player_head",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "pulse",
+			"color": "#FFC83D",
+			"weight": 1,
+			"active": true,
+			"cooldown": 60,
+			"params": {
+				"duration": 20,
+				"versus": 1
+			}
+		},
+		{
 			"id": "earth_wall",
 			"icon": "packed_mud",
 			"kind": "ability",

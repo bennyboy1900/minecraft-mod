@@ -52,5 +52,9 @@ trick.jammer.below|No active abilities for %s seconds|%s Sekunden keine aktiven 
 trick.switcheroo|%s pulled the Switcheroo|%s hat den Platztausch gezündet
 trick.switcheroo.below|You traded places with %s|Du hast den Platz getauscht mit %s
 hud.jammed|jammed %s s|gestört %s s
+invsee.choose|Whose inventory?|Wessen Inventar?
+invsee.only_look|Just looking, no touching|Nur gucken, nicht anfassen
+invsee.hand|In hand: %s|In der Hand: %s
+error.invsee_gone|This player is not there anymore.|Dieser Spieler ist nicht mehr da.
 hud.inside|Inside: %s|Drin: %s
 """)
