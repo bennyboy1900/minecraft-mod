@@ -99,6 +99,14 @@ final class Console {
 			case "until" -> {
 				return "after " + context.waitFor(client -> ClientMatch.state == GameState.valueOf(a[1]), a.length > 2 ? Integer.parseInt(a[2]) : 2000);
 			}
+			case "film" -> {
+				int tick = Integer.parseInt(a[2]);
+				context.waitFor(client -> {
+					String[] now = dev.lockout.client.tutorial.TutorialClient.progress().split(" ");
+					return now[0].equals(a[1]) && Integer.parseInt(now[1]) >= tick;
+				}, 2400);
+				context.takeScreenshot(a[1] + "_" + a[2]);
+			}
 			case "state" -> {
 				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running
 						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps());

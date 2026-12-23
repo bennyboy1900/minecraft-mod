@@ -50,6 +50,11 @@ public final class TutorialClient {
 		return voice != null && Minecraft.getInstance().getSoundManager().isActive(voice);
 	}
 
+	/** Which shot is on the screen and since how many ticks, for tests. */
+	public static String progress() {
+		return shot == null ? "none 0" : shot.id + " " + tick;
+	}
+
 	static Shot shot() {
 		return shot;
 	}
