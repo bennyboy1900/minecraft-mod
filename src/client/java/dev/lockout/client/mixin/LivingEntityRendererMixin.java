@@ -2,6 +2,7 @@ package dev.lockout.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.lockout.client.events.EventBends;
 import dev.lockout.client.events.EventWorld;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -24,5 +25,12 @@ abstract class LivingEntityRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
 	private void lockout$shadow(LivingEntity entity, LivingEntityRenderState state, float partial, CallbackInfo ci) {
 		if (EventWorld.isShadow(entity.getId())) state.lightCoords = 0;
+	}
+
+	/** Danger is painted red. */
+	@ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getModelTint(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)I"))
+	private int lockout$red(int tint, @Local(argsOnly = true) LivingEntityRenderState state) {
+		return state.outlineColor == EventBends.DANGER ? 0xFFFF4A38 : tint;
 	}
 }

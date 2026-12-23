@@ -1,7 +1,10 @@
 package dev.lockout.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.lockout.client.events.EventBends;
 import dev.lockout.client.events.EventCamera;
+import dev.lockout.client.render.WorldLoad;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import dev.lockout.client.tutorial.TutorialClient;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -15,7 +18,13 @@ import com.llamalad7.mixinextras.sugar.Local;
 abstract class EntityRenderDispatcherMixin {
 	@ModifyReturnValue(method = "shouldRender", at = @At("RETURN"))
 	private boolean lockout$hide(boolean original, @Local(argsOnly = true) Entity entity) {
-		return original && entity.getId() != EventCamera.hidden() && !dev.lockout.client.events.EventShow.hides(entity.getId())
+		return original && entity.getId() != EventCamera.hidden() && !dev.lockout.client.events.EventShow.hides(entity.getId()) && !WorldLoad.hides(entity)
 				&& !(TutorialClient.active() && entity instanceof Player);
+	}
+
+	@ModifyReturnValue(method = "extractEntity", at = @At("RETURN"))
+	private EntityRenderState lockout$toy(EntityRenderState original, @Local(argsOnly = true) Entity entity) {
+		if (EventBends.danger(entity)) original.outlineColor = EventBends.DANGER;
+		return EventBends.toy(entity, original);
 	}
 }

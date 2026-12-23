@@ -237,6 +237,10 @@ public abstract class Mode {
 	}
 
 	/** @return false when the player may not use this item or block now */
+	public boolean useBlock(ServerPlayer player, BlockPos pos) {
+		return false;
+	}
+
 	public boolean allowUse(ServerPlayer player, ItemStack stack, BlockState block) {
 		return true;
 	}

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.render.World3D;
+import dev.lockout.client.render.WorldLoad;
 import dev.lockout.client.ui.Panel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -80,6 +81,8 @@ public final class EventWorld {
 		EventShow.clear();
 		EventCarnival.clear();
 		EventDanger.clear();
+		EventBends.clear();
+		EventGear.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -92,7 +95,7 @@ public final class EventWorld {
 		float now = EventView.now();
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
-		if (EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
+		if (EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		switch (tag.getStringOr("what", "")) {
 			case "push" -> {
@@ -154,6 +157,7 @@ public final class EventWorld {
 	}
 
 	public static void tick() {
+		EventBends.tick();
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) {
 			if (ufo != null || !METEORS.isEmpty() || !CHUTES.isEmpty() || !SHADOWS.isEmpty()) clear();
 			return;
@@ -182,6 +186,7 @@ public final class EventWorld {
 		EventShow.tick(level);
 		EventCarnival.tick(level);
 		EventDanger.tick();
+		EventGear.tick(level, now);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -203,6 +208,8 @@ public final class EventWorld {
 
 	public static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds) {
 		EventProps.render(pose, out, camera, seconds, EventView.now());
+		WorldLoad.render(pose, out, camera, EventView.now());
+		EventGear.render(pose, out, camera, EventView.now());
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;

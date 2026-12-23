@@ -79,6 +79,7 @@ public final class EventCamera {
 		PICTURES.forEach((event, picture) -> {
 			if (EventView.active(event) && EventView.strength(event, 10, 6) > 0.4F) list.add(Lockout.id(picture));
 		});
+		EventBends.pictures(list);
 		return list;
 	}
 
@@ -88,6 +89,7 @@ public final class EventCamera {
 
 	public static void frame(float seconds) {
 		Minecraft client = Minecraft.getInstance();
+		EventBends.frame();
 		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
@@ -156,6 +158,12 @@ public final class EventCamera {
 			Vec3 side = Vec3.directionFromRotation(0, player.getViewYRot(partial) + 90);
 			return side.scale(Math.sin(walk) * 0.07 * swing).add(0, -0.42 + Math.abs(Math.cos(walk)) * 0.08 * swing + Math.sin(EventView.now() * 0.08) * 0.01, 0).scale(cam);
 		}
+		if (EventView.active("panorama") && ClientOptions.get().cameraEvents) {
+			// From a little higher up less of the own surroundings falls into the gap behind the back.
+			Vec3 head = player.getEyePosition(partial);
+			var hit = player.level().clip(new ClipContext(head, head.add(0, 1.5, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
+			return new Vec3(0, hit.getType() == HitResult.Type.MISS ? 1.2 : Math.max(0, hit.getLocation().y - head.y - 0.3), 0);
+		}
 		double y = flip > 0 ? (player.getBbHeight() - 2 * player.getEyeHeight()) * Style.easeInOut(flip) : 0;
 		float now = EventView.now();
 		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
@@ -178,6 +186,8 @@ public final class EventCamera {
 			return eyes;
 		}
 		if (!ClientOptions.get().cameraEvents) return null;
+		CameraRig.Shot face = EventBends.face(client.player, partial);
+		if (face != null) return face;
 		if (EventView.active("random_pov")) {
 			var friend = client.level.getEntity(EventView.get("random_pov").data().getIntOr("eyes", -1));
 			if (friend != null) {

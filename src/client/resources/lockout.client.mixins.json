@@ -3,6 +3,7 @@
 	"package": "dev.lockout.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"AbstractSoundInstanceMixin",
 		"CameraMixin",
 		"EntityMixin",
 		"EntityRenderDispatcherMixin",
@@ -10,16 +11,19 @@
 		"GameRendererMixin",
 		"KeyboardHandlerMixin",
 		"KeyboardInputMixin",
+		"LevelExtractorMixin",
 		"LightmapRenderStateExtractorMixin",
 		"LivingEntityRendererMixin",
 		"LocalPlayerMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"OptionsMixin",
+		"RenderSectionRegionMixin",
 		"ShaderManagerMixin",
 		"SkyRendererMixin",
 		"ToastManagerMixin",
-		"WorldBorderRendererMixin"
+		"WorldBorderRendererMixin",
+		"sodium.LevelSliceMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

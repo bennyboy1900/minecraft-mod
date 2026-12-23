@@ -35,6 +35,7 @@ public final class QuickStart {
 
 	static void init() {
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+			dev.lockout.client.events.EventGear.watch(screen);
 			if (!(screen instanceof TitleScreen)) return;
 			Screens.getWidgets(screen).add(new LogoButton(client, width / 2 + 105, height / 4 + 53));
 		});

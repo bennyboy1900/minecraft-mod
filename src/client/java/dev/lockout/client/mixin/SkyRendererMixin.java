@@ -16,6 +16,7 @@ abstract class SkyRendererMixin {
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/dimension/DimensionType;skybox()Lnet/minecraft/world/level/dimension/DimensionType$Skybox;"))
 	private DimensionType.Skybox lockout$sky(DimensionType.Skybox skybox) {
 		if (dev.lockout.client.tutorial.TutorialClient.aloft()) return DimensionType.Skybox.OVERWORLD;
+		if (dev.lockout.client.render.WorldLoad.active()) return DimensionType.Skybox.NONE;
 		if (!PillarsView.here()) return skybox;
 		return PillarsHud.map().equals("abyss") ? DimensionType.Skybox.END : DimensionType.Skybox.OVERWORLD;
 	}

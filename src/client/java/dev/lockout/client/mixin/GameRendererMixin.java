@@ -2,7 +2,16 @@ package dev.lockout.client.mixin;
 
 import dev.lockout.client.CameraRig;
 import dev.lockout.client.events.EventCamera;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import dev.lockout.client.render.Warp;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import org.joml.Matrix4f;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -38,6 +47,23 @@ abstract class GameRendererMixin {
 	@Inject(method = "update", at = @At("RETURN"))
 	private void lockout$pictures(DeltaTracker deltaTracker, CallbackInfo ci) {
 		EventCamera.addPictures(requestedPostEffects);
+	}
+
+	/** Before the matrix goes to the graphics card. Sodium takes its copy from the same one. */
+	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ProjectionMatrixBuffer;getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;", ordinal = 0))
+	private void lockout$bend(CallbackInfo ci, @Local(ordinal = 0) Matrix4f projection) {
+		Warp.projection(projection);
+	}
+
+	@WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Z)V"))
+	private void lockout$world(LevelRenderer level, GraphicsResourceAllocator pool, boolean outline, CameraRenderState camera, GpuBufferSlice fog, boolean depth, Operation<Void> original) {
+		Matrix4f before = new Matrix4f(camera.viewRotationMatrix);
+		Warp.view(camera.viewRotationMatrix, camera.pos);
+		try {
+			original.call(level, pool, outline, camera, fog, depth);
+		} finally {
+			camera.viewRotationMatrix.set(before);
+		}
 	}
 
 	@Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)

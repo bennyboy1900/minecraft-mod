@@ -1,0 +1,170 @@
+package dev.lockout.client.events;
+
+import dev.lockout.Lockout;
+import dev.lockout.client.CameraRig;
+import dev.lockout.client.ClientMatch;
+import dev.lockout.client.ClientOptions;
+import dev.lockout.client.Style;
+import dev.lockout.client.render.Warp;
+import dev.lockout.client.render.WorldLoad;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Perspectives that change the shape of the world itself: folded, rolled up, breathing, still loading. */
+public final class EventBends {
+	/** Outline of everything that wants to kill, in the event where only danger has a colour. */
+	public static final int DANGER = 0xFFFF1E12;
+
+	private record Held(EntityRenderState state, float since) {
+	}
+
+	private static final Map<Integer, Held> TOYS = new HashMap<>();
+	private static float heading;
+	private static boolean folded;
+
+	private EventBends() {
+	}
+
+	static void clear() {
+		Warp.set(null);
+		WorldLoad.clear();
+		TOYS.clear();
+		folded = false;
+	}
+
+	private static boolean allowed() {
+		return ClientMatch.present && ClientMatch.isEvents() && ClientMatch.state.isPlaying() && ClientOptions.get().cameraEvents && !CameraRig.onStage();
+	}
+
+	/** Once per picture, before the camera is set up. */
+	static void frame() {
+		Warp.Bend bend = allowed() ? bend(Minecraft.getInstance().player) : null;
+		if ((bend != null) != Warp.active()) sodium(bend == null);
+		Warp.set(bend);
+	}
+
+	private static Warp.Bend bend(LocalPlayer player) {
+		float calm = EventView.calm() ? 0.5F : 1;
+		float t = EventView.strength("inception", 130, 70);
+		boolean fold = t > 0 && EventView.active("inception");
+		float tube = EventView.active("tube_world") ? EventView.strength("tube_world", 130, 70) : 0;
+		if (!fold && tube <= 0) folded = false;
+		else if (!folded) {
+			// Stays where it was when it began, so that looking around works like in a real place.
+			folded = true;
+			heading = Mth.positiveModulo(-player.getYRot() / 360, 1);
+			if (tube > 0) heading = Math.round(heading * 4) % 4 / 4F;
+		}
+		int side = Math.round(heading * 2048) & 2047;
+		if (fold) return new Warp.Bend(Warp.FOLD, Math.round(t * 1023), 64, side, 0);
+		if (tube > 0) return new Warp.Bend(Warp.TUBE, Math.round(tube * 1023), 40, side, 0);
+		if (EventView.active("little_planet")) return new Warp.Bend(Warp.PLANET, Math.round(EventView.strength("little_planet", 110, 60) * 1023), 0, 0, 0);
+		if (EventView.active("panorama")) return new Warp.Bend(Warp.PANORAMA, 1023, 0, 0, 0);
+		float breath = Math.max(EventView.active("breathing_world") ? EventView.strength("breathing_world", 80, 60) : 0, Trip.waves()) * calm;
+		if (breath > 0.01F) return new Warp.Bend(Warp.WAVES, (int) (EventView.now() / 300 % 1 * 1024) & 1023, Math.round(breath * 127), 0, 0);
+		return null;
+	}
+
+	/**
+	 * Sodium leaves out all faces that point away from the camera. In a bent world that is a guess, and it guesses wrong.
+	 * Nothing of this is written to its settings file.
+	 */
+	private static void sodium(boolean normal) {
+		try {
+			Object options = Class.forName("net.caffeinemc.mods.sodium.client.SodiumClientMod").getMethod("options").invoke(null);
+			Object performance = options.getClass().getField("performance").get(options);
+			Field culling = performance.getClass().getField("useBlockFaceCulling");
+			if (normal) culling.setBoolean(performance, faces);
+			else {
+				faces = culling.getBoolean(performance);
+				culling.setBoolean(performance, false);
+			}
+		} catch (ReflectiveOperationException | LinkageError e) {
+			// Sodium is not installed, or it does not cull like that any more.
+		}
+	}
+
+	private static boolean faces = true;
+
+	static void tick() {
+		float now = EventView.now();
+		EventView.Live live = allowed() && EventView.active("loading_world") ? EventView.get("loading_world") : null;
+		if (live == null || live.left() < 6) WorldLoad.clear();
+		else {
+			float age = now - live.begin();
+			// Grows a little all the time, and at the end the rest comes rushing in.
+			float end = Math.max(0, 1 - live.left() / 90F);
+			WorldLoad.land(now);
+			WorldLoad.tick(now, Math.min(6 + age / 90F, 14) + end * end * 26);
+		}
+		if (!EventView.active("toy_world")) TOYS.clear();
+		else if (TOYS.size() > 400) TOYS.clear();
+	}
+
+	/** Creatures in the toy world only move four times a second, like figures that somebody sets down again and again. */
+	public static EntityRenderState toy(Entity entity, EntityRenderState fresh) {
+		if (!allowed() || !EventView.active("toy_world") || entity == Minecraft.getInstance().player || !(entity instanceof LivingEntity)) return fresh;
+		float now = EventView.now();
+		Held held = TOYS.get(entity.getId());
+		if (held != null && held.state.getClass() == fresh.getClass() && now - held.since < 4 && now >= held.since) {
+			held.state.shadowPieces.clear();
+			held.state.shadowPieces.addAll(fresh.shadowPieces);
+			return held.state;
+		}
+		TOYS.put(entity.getId(), new Held(fresh, now));
+		return fresh;
+	}
+
+	public static boolean danger(Entity entity) {
+		return allowed() && EventView.active("only_red") && entity instanceof Enemy && !(entity instanceof Player) && entity.distanceToSqr(Minecraft.getInstance().player) < 64 * 64;
+	}
+
+	/** In the void there is only a dark haze around the island. */
+	public static float haze() {
+		return allowed() && WorldLoad.active() ? EventView.strength("loading_world", 6, 20) : 0;
+	}
+
+	/** Right in front of the own face, fixed to the body. The world sways around the head, not the other way round. */
+	static CameraRig.Shot face(LocalPlayer player, float partial) {
+		if (!EventView.active("face_cam")) return null;
+		float yaw = player.getViewYRot(partial), pitch = player.getViewXRot(partial) * 0.55F;
+		float now = EventView.calm() ? 0 : EventView.now();
+		Vec3 ahead = Vec3.directionFromRotation(pitch, yaw + 1.6F * Mth.sin(now * 0.045F));
+		double step = player.walkAnimation.position(partial) * 0.66, swing = Math.min(1, player.walkAnimation.speed(partial)) * (EventView.calm() ? 0.2 : 1);
+		Vec3 eye = player.getEyePosition(partial).add(0, -0.03 + Math.abs(Math.cos(step)) * 0.012 * swing, 0);
+		Vec3 at = eye.add(ahead.scale((0.86 + 0.03 * Math.sin(now * 0.07)) * player.getScale()));
+		Vec3 back = eye.subtract(at);
+		return new CameraRig.Shot(at, (float) Math.toDegrees(Math.atan2(-back.x, back.z)) + (float) (Math.sin(step) * 1.2 * swing), (float) -Math.toDegrees(Math.atan2(back.y, back.horizontalDistance())), 92);
+	}
+
+	/** Pictures in four strengths. */
+	static void pictures(List<Identifier> list) {
+		level(list, "fisheye", EventView.active("face_cam") ? EventView.strength("face_cam", 16, 12) : 0);
+		level(list, "only_red", EventView.active("only_red") ? EventView.strength("only_red", 24, 20) : 0);
+		level(list, "toy_world", EventView.active("toy_world") ? EventView.strength("toy_world", 24, 20) : 0);
+		level(list, "panorama", EventView.active("panorama") ? 1 : 0);
+		Trip.pictures(list);
+	}
+
+	static void level(List<Identifier> list, String name, float strength) {
+		int level = Math.min(4, Math.round(strength * 4));
+		if (level > 0) list.add(Lockout.id(name + "_" + level));
+	}
+
+	static float ease(float t) {
+		return Style.easeInOut(t);
+	}
+}

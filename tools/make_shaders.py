@@ -404,12 +404,202 @@ S['rewind'] = '''void main() {
     fragColor = vec4(c, 1.0);
 }
 '''
+# Pictures of the perspective events and of the things the dealer sells. Each exists in four strengths, so that it can come and
+# go softly and so that several of them can lie on top of each other.
+V = {}
+V['fisheye'] = '''void main() {
+    vec2 c = (texCoord - 0.5) * vec2(OutSize.x / OutSize.y, 1.0);
+    float r = dot(c, c);
+    vec2 uv = 0.5 + c * (0.74 + 0.42 * r * STRENGTH) / vec2(OutSize.x / OutSize.y, 1.0) / mix(0.74, 0.95, STRENGTH);
+    float d = 0.004 * r * STRENGTH;
+    vec3 col = vec3(look(uv + c * d).r, look(uv).g, look(uv - c * d).b);
+    col = mix(col, col * vec3(1.06, 1.0, 0.9), STRENGTH);
+    fragColor = vec4(col * (1.0 - 0.75 * STRENGTH * smoothstep(0.55, 1.05, edge())), 1.0);
+}
+'''
+V['only_red'] = '''void main() {
+    vec3 c = look(texCoord).rgb;
+    float most = max(c.r, max(c.g, c.b)), least = min(c.r, min(c.g, c.b));
+    /* how red something is: far more red than green and blue, orange counts, skin and wood do not */
+    float red = smoothstep(0.47, 0.62, (c.r - max(c.b, c.g * 0.86)) / max(most, 0.06)) * smoothstep(0.1, 0.3, c.r);
+    float g = luma(c);
+    g = mix(g, smoothstep(0.02, 0.95, g), 0.6);
+    g *= 1.0 - 0.45 * smoothstep(0.45, 1.0, edge());
+    float beat = 0.9 + 0.1 * sin(seconds() * 5.0);
+    vec3 loud = vec3(min(1.0, most * 1.35 + 0.12), c.g * 0.22, c.b * 0.14) * beat;
+    vec3 grey = vec3(g) * vec3(0.93, 0.96, 1.0);
+    fragColor = vec4(mix(c, mix(grey, loud, red), STRENGTH), 1.0);
+}
+'''
+V['toy_world'] = '''void main() {
+    vec2 px = 1.0 / OutSize;
+    float away = abs(texCoord.y - 0.47);
+    float blur = smoothstep(0.09, 0.42, away) * 0.0135 * STRENGTH;
+    vec3 sum = vec3(0.0); float weight = 0.0;
+    for (int i = 0; i < 36; i++) {
+        float f = (float(i) + 0.5) / 36.0, a = float(i) * 2.39996;
+        vec2 o = vec2(cos(a), sin(a) * OutSize.x / OutSize.y) * sqrt(f) * blur;
+        vec3 s = look(texCoord + o).rgb;
+        /* bright spots grow to discs, like through a real lens */
+        float w = 1.0 + 4.0 * smoothstep(0.75, 1.0, luma(s));
+        sum += s * w; weight += w;
+    }
+    vec3 c = sum / weight;
+    float g = luma(c);
+    vec3 paint = mix(vec3(g), c, 1.55);
+    paint = mix(paint, smoothstep(0.0, 0.92, paint), 0.55) * vec3(1.05, 1.02, 0.97) + 0.015;
+    fragColor = vec4(mix(c, paint, STRENGTH) * (1.0 - 0.25 * STRENGTH * smoothstep(0.6, 1.0, edge())), 1.0);
+}
+'''
+V['panorama'] = '''void main() {
+    vec3 c = look(texCoord).rgb;
+    float side = min(texCoord.x, 1.0 - texCoord.x);
+    float rim = smoothstep(0.0, 0.03, side) * smoothstep(0.0, 0.05, min(texCoord.y, 1.0 - texCoord.y));
+    fragColor = vec4(c * mix(1.0, rim, STRENGTH), 1.0);
+}
+'''
+V['joint'] = '''void main() {
+    float t = seconds();
+    vec2 uv = texCoord + vec2(sin(t * 0.5 + texCoord.y * 3.0), cos(t * 0.43 + texCoord.x * 3.0)) * 0.004 * STRENGTH;
+    vec3 c = look(uv).rgb;
+    vec3 soft = vec3(0.0);
+    for (int i = 0; i < 24; i++) {
+        float f = (float(i) + 0.5) / 24.0, a = float(i) * 2.39996;
+        soft += look(uv + vec2(cos(a), sin(a) * OutSize.x / OutSize.y) * sqrt(f) * 0.011).rgb;
+    }
+    soft /= 24.0;
+    /* bright things glow into their surroundings */
+    vec3 dream = mix(c, soft, 0.45) + max(soft - 0.45, 0.0) * 0.55;
+    dream *= vec3(1.07, 1.03, 0.86);
+    dream = mix(dream, vec3(luma(dream)) * vec3(0.95, 1.05, 0.9), 0.12);
+    fragColor = vec4(mix(c, dream, STRENGTH), 1.0);
+}
+'''
+V['lsd'] = '''vec3 turn(vec3 c, float a) {
+    const vec3 k = vec3(0.57735);
+    return c * cos(a) + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - cos(a));
+}
+void main() {
+    float t = seconds();
+    vec2 c = texCoord - 0.5;
+    float r = length(c * vec2(OutSize.x / OutSize.y, 1.0)), a = atan(c.y, c.x);
+    /* the picture flows in slow rings and leaves of a flower */
+    vec2 flow = c / max(r, 0.05) * sin(r * 22.0 - t * 2.1 + sin(a * 6.0 + t * 0.7) * 1.4) * 0.0055;
+    flow += vec2(noise(texCoord * 5.0 + t * 0.35), noise(texCoord * 5.0 + 40.0 - t * 0.3)) * 0.016 - 0.008;
+    vec2 uv = texCoord + flow * STRENGTH;
+    float split = (0.003 + 0.007 * r) * STRENGTH;
+    vec3 col = vec3(look(uv + c * split * 3.0).r, look(uv).g, look(uv - c * split * 3.0).b);
+    /* light leaves trails that run towards the edge */
+    vec3 trail = vec3(0.0);
+    for (int i = 1; i <= 8; i++) {
+        vec3 s = look(uv - c * float(i) * 0.016 * STRENGTH).rgb;
+        trail += turn(max(s - 0.42, 0.0), float(i) * 0.55 + t) * (1.0 - float(i) / 9.0);
+    }
+    float hue = sin(r * 5.0 - t * 1.3) * 1.1 + t * 0.55 + noise(texCoord * 3.0 + t * 0.2) * 2.4;
+    float g = luma(col);
+    vec3 wild = max(turn(mix(vec3(g), col, 1.9), hue * 0.85), 0.0);
+    wild = mix(wild, max(turn(vec3(g * 1.5, g * 0.35, g * 0.6), hue * 1.6 + g * 5.0), 0.0), 0.34);
+    /* contour lines in the dark parts breathe */
+    float lines = smoothstep(0.42, 0.5, abs(fract(g * 7.0 - t * 0.35) - 0.5));
+    wild += turn(vec3(0.5, 0.12, 0.3), hue * 2.0) * lines * 0.16;
+    wild += abs(trail) * 0.28;
+    fragColor = vec4(mix(look(texCoord).rgb, wild, STRENGTH), 1.0);
+}
+'''
+V['shrooms'] = '''vec3 turn(vec3 c, float a) {
+    const vec3 k = vec3(0.57735);
+    return c * cos(a) + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - cos(a));
+}
+void main() {
+    float t = seconds();
+    vec2 c = texCoord - 0.5;
+    float breathe = sin(t * 0.9) * 0.012 * STRENGTH;
+    vec2 uv = texCoord - c * (0.012 * STRENGTH + breathe * dot(c, c) * 4.0);
+    /* surfaces crawl */
+    vec2 q = texCoord * vec2(OutSize.x / OutSize.y, 1.0) * 9.0;
+    vec2 crawl = vec2(noise(q + vec2(t * 0.5, 0.0)) - 0.5, noise(q + vec2(9.0, t * 0.45)) - 0.5);
+    uv += crawl * 0.0095 * STRENGTH;
+    vec3 col = look(uv).rgb;
+    float g = luma(col);
+    /* every colour becomes fuller, the shadows turn violet and the light golden */
+    vec3 rich = mix(vec3(g), col, 1.85);
+    rich = turn(rich, sin(t * 0.45 + g * 3.0 + texCoord.x * 2.0) * 0.42);
+    rich += mix(vec3(0.10, 0.0, 0.16), vec3(0.13, 0.08, -0.03), smoothstep(0.1, 0.75, g)) * (0.8 + 0.2 * sin(t));
+    vec3 glow = vec3(0.0);
+    for (int i = 0; i < 16; i++) {
+        float f = (float(i) + 0.5) / 16.0, a = float(i) * 2.39996;
+        glow += max(look(uv + vec2(cos(a), sin(a) * OutSize.x / OutSize.y) * sqrt(f) * 0.018).rgb - 0.4, 0.0);
+    }
+    rich += glow / 16.0 * vec3(1.0, 0.75, 1.1) * 0.9;
+    fragColor = vec4(mix(look(texCoord).rgb, max(rich, 0.0), STRENGTH), 1.0);
+}
+'''
+V['tipsy'] = S['drunk'].replace('0.011;', '0.011 * STRENGTH;').replace('0.016;', '0.016 * STRENGTH;').replace('(0.004 + 0.006 * edge())', '(0.004 + 0.006 * edge()) * STRENGTH').replace('float d = 0.004 + 0.006 * edge();', 'float d = (0.004 + 0.006 * edge()) * STRENGTH;').replace('fragColor = vec4(warm, 1.0);', 'fragColor = vec4(mix(c, warm, STRENGTH), 1.0);')
+V['energy'] = '''void main() {
+    float t = seconds();
+    vec2 c = texCoord - 0.5;
+    float e = edge();
+    vec3 col = vec3(0.0);
+    for (int i = 0; i < 8; i++) col += look(texCoord - c * float(i) * 0.0055 * e * STRENGTH).rgb;
+    col /= 8.0;
+    vec3 sharp = col * 1.9 - (look(texCoord + vec2(1.5 / OutSize.x, 0.0)).rgb + look(texCoord - vec2(1.5 / OutSize.x, 0.0)).rgb + look(texCoord + vec2(0.0, 1.5 / OutSize.y)).rgb) * 0.3;
+    float pulse = 0.75 + 0.25 * sin(t * 11.0);
+    sharp += vec3(0.02, 0.16, 0.3) * smoothstep(0.55, 1.0, e) * pulse;
+    fragColor = vec4(mix(look(texCoord).rgb, sharp, STRENGTH), 1.0);
+}
+'''
+V['crash'] = '''void main() {
+    float t = seconds();
+    vec3 c = look(texCoord).rgb;
+    vec3 soft = (look(texCoord + vec2(0.005, 0.0)).rgb + look(texCoord - vec2(0.005, 0.0)).rgb + look(texCoord + vec2(0.0, 0.007)).rgb + look(texCoord - vec2(0.0, 0.007)).rgb) * 0.25;
+    vec3 tired = mix(vec3(luma(soft)), soft, 0.4) * vec3(0.8, 0.86, 0.95);
+    float lid = smoothstep(0.62 + 0.12 * sin(t * 0.8), 1.0, abs(texCoord.y - 0.5) * 2.0);
+    fragColor = vec4(mix(c, tired * (1.0 - 0.85 * lid), STRENGTH), 1.0);
+}
+'''
+V['backrooms'] = '''void main() {
+    float t = seconds();
+    vec2 c = (texCoord - 0.5) * vec2(OutSize.x / OutSize.y, 1.0);
+    float r = dot(c, c);
+    vec2 uv = 0.5 + c * (0.72 + 0.4 * r) / vec2(OutSize.x / OutSize.y, 1.0) / 0.92;
+    /* a cheap camcorder: washed out, soft, noisy, with lines that slip */
+    float slip = step(0.985, hash(vec2(floor(uv.y * 90.0), floor(t * 9.0)))) * 0.006;
+    uv.x += slip + (noise(vec2(uv.y * 60.0, t * 8.0)) - 0.5) * 0.0014;
+    float d = 0.0018 + 0.004 * r;
+    vec3 col = vec3(look(uv + vec2(d, 0.0)).r, look(uv).g, look(uv - vec2(d, 0.0)).b);
+    vec3 soft = (look(uv + vec2(0.0022, 0.0)).rgb + look(uv - vec2(0.0022, 0.0)).rgb + look(uv + vec2(0.0, 0.003)).rgb + look(uv - vec2(0.0, 0.003)).rgb) * 0.25;
+    col = mix(col, soft, 0.5);
+    col = mix(vec3(luma(col)), col, 0.82) * vec3(1.08, 1.02, 0.8);
+    col = col * 0.92 + 0.028;
+    float grain = hash(floor(texCoord * OutSize * 0.6) + floor(t * 24.0) * 7.13) - 0.5;
+    col += grain * (0.085 + 0.05 * (1.0 - luma(col)));
+    col *= 0.965 + 0.035 * sin(texCoord.y * OutSize.y * 1.5);
+    vec3 plain = look(texCoord).rgb;
+    fragColor = vec4(mix(plain, col * (1.0 - 0.85 * smoothstep(0.5, 1.08, edge())), STRENGTH), 1.0);
+}
+'''
+V['dizzy'] = '''void main() {
+    float t = seconds();
+    vec2 c = texCoord - 0.5;
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < 20; i++) {
+        float a = (float(i) / 20.0 - 0.5) * 0.28 * STRENGTH;
+        vec2 q = mat2(cos(a), -sin(a), sin(a), cos(a)) * c * (1.0 + a * 0.35);
+        sum += look(0.5 + q + vec2(sin(t * 1.4), cos(t * 1.1)) * 0.02 * STRENGTH).rgb;
+    }
+    vec3 col = sum / 20.0;
+    col = mix(col, vec3(luma(col)), 0.45 * STRENGTH);
+    fragColor = vec4(col * (1.0 - 0.7 * STRENGTH * smoothstep(0.3, 1.0, edge())), 1.0);
+}
+'''
 os.makedirs(ROOT + '/post_effect', exist_ok=True)
 os.makedirs(ROOT + '/shaders/post', exist_ok=True)
 def step(shader, source, target, uniforms):
     p = {'vertex_shader': 'minecraft:core/screentriangle', 'fragment_shader': shader, 'inputs': [{'sampler_name': 'In', 'target': source}], 'output': target}
     if uniforms: p['uniforms'] = uniforms
     return p
+for name, body in V.items():
+    for i in range(1, 5): S[f'{name}_{i}'] = f'#define STRENGTH {i / 4}\n' + body
 for name, body in S.items():
     with open(f'{ROOT}/shaders/post/{name}.fsh', 'w') as f: f.write(HEAD + body)
     blit = {'BlitConfig': [{'name': 'ColorModulate', 'type': 'vec4', 'value': [1.0, 1.0, 1.0, 1.0]}]}

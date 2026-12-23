@@ -208,7 +208,7 @@ flat_world|No Depth|Keine Tiefe|No light, no shadows. Everything looks flat.|Kei
 dynamic_zoom|Zoom by Speed|Tempo-Zoom|The faster you go, the more it zooms out.|Je schneller du bist, desto weiter zoomt es raus.
 portal_gun|Portal Gun|Portalkanone|You get a portal gun.|Du kriegst eine Portal Gun.
 multi_jump|Multi Jump|Mehrfachsprung|Jump in the air as often as you like.|Spring in der Luft, so oft du willst.
-random_enchants|Wild Magic|Wilde Magie|All your gear gets random enchantments.|Deine ganze Ausrüstung wird zufällig verzaubert.
+random_enchants|Wild Magic|Wilde Magie|Every tool you carry gets random enchantments. Even ones that make no sense.|Alles Werkzeug, das du hast, wird zufällig verzaubert. Auch mit völligem Quatsch, und der wirkt.
 inventory_upgrade|Tool Upgrade|Werkzeug-Upgrade|All your tools get one level better. For good.|Alle deine Tools werden eine Stufe besser. Für immer.
 random_durability|Wear Roulette|Verschleiß-Roulette|Your tools get random durability. Good luck.|Deine Tools kriegen zufällige Haltbarkeit. Viel Glück.
 time_stop|Time Stop|Zeitstopp|Everything stops except you.|Alles steht still, nur du nicht.
@@ -605,4 +605,40 @@ double_or_nothing.key|%s to bet your item|%s: Item setzen
 double_or_nothing.bet|%sx %s ...|%sx %s ...
 double_or_nothing.won|DOUBLED!|VERDOPPELT!
 double_or_nothing.lost|Gone.|Weg.
+''')
+e('''
+inception|Inception|Inception|The world folds up and hangs above your head.|Die Welt klappt hoch und hängt über deinem Kopf.
+little_planet|Tiny Planet|Kleiner Planet|You live on a very small planet.|Du wohnst jetzt auf einem sehr kleinen Planeten.
+tube_world|Tube World|Röhrenwelt|The ground rolls up and closes above you.|Der Boden rollt sich auf und schließt sich über dir.
+loading_world|World Still Loading|Die Welt lädt noch|Nothing there yet. Just walk, the blocks will come.|Noch nichts da. Lauf einfach, die Blöcke kommen schon.
+breathing_world|The World Breathes|Die Welt atmet|The ground moves up and down. It only looks that way.|Der Boden hebt und senkt sich. Sieht nur so aus.
+panorama|All-Round View|Rundumblick|You see all the way around, even behind you.|Du siehst einmal rundum, auch hinter dich.
+toy_world|Toy World|Spielzeugwelt|Everything looks like a model railway.|Alles sieht aus wie eine Modelleisenbahn.
+only_red|Only Red|Nur Rot|Everything is grey. Whatever is red wants to kill you.|Alles ist grau. Was rot ist, will dich töten.
+face_cam|Face Cam|Gesichtskamera|The camera hangs right in front of your face.|Die Kamera hängt dir direkt vor dem Gesicht.
+''')
+e('''
+armor_upgrade|Armor Upgrade|Rüstungs-Upgrade|Your armor gets one tier better. For good.|Deine Rüstung wird eine Stufe besser. Für immer.
+material_roulette|Material Roulette|Material-Roulette|Your tools and armor get a random material.|Dein Werkzeug und deine Rüstung bekommen ein zufälliges Material.
+oven_pickaxe|Furnace Pickaxe|Ofen-Spitzhacke|Your pickaxe smelts everything it mines.|Deine Spitzhacke schmilzt alles, was sie abbaut.
+lumberjack|Lumberjack|Holzfäller|One log with the axe and the whole tree falls. Don't stand under it.|Ein Stamm mit der Axt und der ganze Baum fällt. Nicht drunter stehen.
+double_craft|Two for One|Zwei zum Preis von einem|Everything you craft comes out twice.|Alles, was du craftest, kommt doppelt raus.
+heavy_load|Heavy Load|Schweres Gepäck|Everything has a weight now. The more you carry, the slower you are.|Alles wiegt jetzt etwas. Je mehr du schleppst, desto langsamer bist du.
+combo|Combo|Combo|Every hit in a row hits harder. Get hit and it's gone.|Jeder Treffer in Folge haut stärker rein. Wirst du getroffen, ist sie weg.
+all_edible|Everything Is Food|Alles ist essbar|You can eat everything. Really everything.|Du kannst alles essen. Wirklich alles.
+sound_swap|Mixed-Up Sounds|Vertauschte Sounds|Every sound is now a different one.|Jedes Geräusch ist jetzt ein anderes.
+baby_alarm|Baby Alarm|Baby-Alarm|All mobs are babies. Fast babies.|Alle Mobs sind Babys. Schnelle Babys.
+''')
+x('event.lockout.','''
+oven_pickaxe.lore|Smelts everything it mines|Schmilzt alles, was sie abbaut
+oven_pickaxe.done|Your pickaxe is red hot now. For good.|Deine Spitzhacke glüht jetzt. Für immer.
+lumberjack.lore|Fells whole trees|Fällt ganze Bäume
+lumberjack.done|Your axe fells whole trees now. For good.|Deine Axt fällt jetzt ganze Bäume. Für immer.
+heavy_load.more|and %s more|und %s weitere
+all_edible.food|You ate %s|Du hast %s gegessen
+all_edible.boom|That was TNT ...|Das war TNT ...
+all_edible.hot|HOT!|HEISS!
+all_edible.teeth|Your teeth didn't like that|Das fanden deine Zähne nicht gut
+all_edible.prick|Ouch. Spikes.|Aua. Stacheln.
+all_edible.far|Where are you now?|Wo bist du denn jetzt?
 ''')

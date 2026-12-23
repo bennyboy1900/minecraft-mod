@@ -166,6 +166,11 @@ public abstract class Run {
 		return true;
 	}
 
+	/** Right-click on a block. @return true if that was all, false to let the game go on with it */
+	protected boolean useBlock(ServerPlayer player, BlockPos pos) {
+		return false;
+	}
+
 	protected void interact(ServerPlayer player, Entity entity, ItemStack used) {
 	}
 

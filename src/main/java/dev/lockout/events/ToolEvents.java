@@ -111,8 +111,9 @@ final class ToolEvents {
 			List<Holder<Enchantment>> all = new ArrayList<>(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements()
 					.filter(e -> !e.is(EnchantmentTags.CURSE)).toList());
 			boolean any = false;
-			for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-				ItemStack stack = player.getItemBySlot(slot);
+			Inventory inv = player.getInventory();
+			for (int i = 0; i < inv.getContainerSize(); i++) {
+				ItemStack stack = inv.getItem(i);
 				if (!own(stack) || !stack.has(DataComponents.ENCHANTABLE)) continue;
 				Collections.shuffle(all, new Random(random.nextLong()));
 				int amount = 2 + random.nextInt(3);

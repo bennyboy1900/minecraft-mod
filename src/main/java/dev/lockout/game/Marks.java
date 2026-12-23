@@ -21,6 +21,12 @@ public final class Marks {
 	public static final DataComponentType<Boolean> BORROWED = register("borrowed");
 	/** Enchanted without rules: whatever is on it works in the slot where it is worn or held. */
 	public static final DataComponentType<Boolean> WILD_MAGIC = register("wild_magic");
+	/** A pickaxe with an oven in it: ores drop finished ingots. */
+	public static final DataComponentType<Boolean> SMELTING = register("smelting");
+	/** An axe that brings down the whole tree. */
+	public static final DataComponentType<Boolean> FELLING = register("felling");
+	/** Became food for the length of an event and turns back afterwards. */
+	public static final DataComponentType<Boolean> EDIBLE = register("edible");
 	/** Fills an inventory slot that a handicap locks. */
 	public static final Item LOCKED_SLOT = item("locked_slot");
 

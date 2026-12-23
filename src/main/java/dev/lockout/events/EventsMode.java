@@ -62,6 +62,7 @@ public final class EventsMode extends Mode {
 	/** Hearts players have lost for the rest of the run. */
 	private final Map<UUID, Integer> lostHearts = new HashMap<>();
 	private final TimeEvents.History history = new TimeEvents.History();
+	private final Forever forever;
 	private Snail snail;
 	private EventPicker picker;
 	private int next = FIRST;
@@ -72,6 +73,7 @@ public final class EventsMode extends Mode {
 
 	public EventsMode(Match match) {
 		super(match);
+		forever = new Forever(match);
 	}
 
 	public static Collection<String> ids() {
@@ -109,6 +111,8 @@ public final class EventsMode extends Mode {
 		if (!state.isPlaying()) return;
 		int now = match.runningTicks();
 		soft.values().removeIf(until -> until < now);
+		forever.tick();
+		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
 			if (!active.isEmpty()) match.markDirty();
@@ -413,6 +417,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public void onBlockBroken(ServerPlayer player, BlockPos pos, BlockState state) {
 		match.data(player).count("mined", 1);
+		forever.broken(player, pos, state);
 		running((r, a) -> r.broken(player, pos, state));
 	}
 
@@ -425,7 +430,14 @@ public final class EventsMode extends Mode {
 	public List<ItemStack> drops(ServerPlayer player, BlockState state, BlockPos pos, ItemStack tool, List<ItemStack> drops) {
 		List<List<ItemStack>> value = new ArrayList<>(List.of(drops));
 		running((r, a) -> value.set(0, r.drops(player, state, pos, value.getFirst())));
-		return value.getFirst();
+		return Forever.drops(player, state, pos, tool, value.getFirst());
+	}
+
+	@Override
+	public boolean useBlock(ServerPlayer player, BlockPos pos) {
+		boolean[] done = {false};
+		running((r, a) -> done[0] |= r.useBlock(player, pos));
+		return done[0];
 	}
 
 	@Override

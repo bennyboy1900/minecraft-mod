@@ -4,10 +4,14 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.lockout.client.CameraRig;
 import dev.lockout.client.events.EventCamera;
 import dev.lockout.client.render.Charges;
+import dev.lockout.client.render.Warp;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -78,5 +82,19 @@ abstract class CameraMixin {
 	private float lockout$near(float near) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		return player == null || player.getScale() >= 1 ? near : near * Math.max(0.1F, player.getScale());
+	}
+
+	/** In a bent world things show up that lie behind the back or behind a hill. */
+	@Inject(method = "createCullFrustum", at = @At("RETURN"), cancellable = true)
+	private void lockout$everything(CallbackInfoReturnable<Frustum> cir) {
+		if (!Warp.active()) return;
+		Frustum all = new Frustum(new Matrix4f(), new Matrix4f().ortho(-4096, 4096, -4096, 4096, -4096, 4096));
+		all.prepare(position.x, position.y, position.z);
+		cir.setReturnValue(all);
+	}
+
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	private void lockout$nothingHidden(CameraRenderState state, DeltaTracker delta, CallbackInfo ci) {
+		if (Warp.active()) state.smartCull = false;
 	}
 }

@@ -1,6 +1,7 @@
 package dev.lockout.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.lockout.client.events.EventBends;
 import dev.lockout.client.events.EventCamera;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.FogRenderer;
@@ -15,6 +16,14 @@ abstract class FogRendererMixin {
 		if (EventCamera.clear()) {
 			fog.environmentalStart = fog.renderDistanceStart = 1000;
 			fog.environmentalEnd = fog.renderDistanceEnd = 1200;
+			return fog;
+		}
+		float dark = EventBends.haze();
+		if (dark > 0) {
+			fog.environmentalStart = fog.renderDistanceStart = 14;
+			fog.environmentalEnd = fog.renderDistanceEnd = 46;
+			fog.skyEnd = fog.cloudEnd = 1;
+			fog.color.lerp(new org.joml.Vector4f(0.025F, 0.022F, 0.05F, fog.color.w), dark);
 			return fog;
 		}
 		float t = EventCamera.fog();
