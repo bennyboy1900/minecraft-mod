@@ -32,6 +32,11 @@ abstract class LivingEntityMixin {
 		return result;
 	}
 
+	@ModifyVariable(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	private double lockout$knockback(double power, double power2, double x, double z, DamageSource source) {
+		return Hooks.knockback((LivingEntity) (Object) this, source, power);
+	}
+
 	@ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
 	private double lockout$visibility(double original, ServerLevel level, Entity looker) {
 		return (Object) this instanceof ServerPlayer player ? original * Hooks.ask(player, m -> m.visibility(player, looker), 1.0) : original;

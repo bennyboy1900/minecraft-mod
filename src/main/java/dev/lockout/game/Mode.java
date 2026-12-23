@@ -30,6 +30,7 @@ public abstract class Mode {
 			case "swap" -> new dev.lockout.swap.SwapMode(match);
 			case "market" -> new dev.lockout.market.MarketMode(match);
 			case "force" -> new dev.lockout.force.ForceMode(match);
+			case "pillars" -> new dev.lockout.pillars.PillarsMode(match);
 			default -> new LockoutMode(match);
 		};
 	}
@@ -47,6 +48,27 @@ public abstract class Mode {
 	/** Blocks between the world centre and the area of this round. Every round moves further out. */
 	public int distance(int round) {
 		return 2500 + round * 1500;
+	}
+
+	/** True when the mode builds its own place instead of using the survival world. The next four methods are only for those. */
+	public boolean ownsPlace() {
+		return false;
+	}
+
+	/** Starts to build in the background. May be called more than once for a round. */
+	public void prepare(long seed, int round) {
+	}
+
+	public boolean placeReady() {
+		return true;
+	}
+
+	/** Everything is built and everybody is about to arrive: time for rules and borders. */
+	public void setUp() {
+	}
+
+	/** Brings a player to where they start or watch. */
+	public void arrive(ServerPlayer player, PlayerData data) {
 	}
 
 	public boolean locatorBar() {
@@ -168,6 +190,24 @@ public abstract class Mode {
 	/** @param drops may be changed or replaced */
 	public List<ItemStack> drops(ServerPlayer player, BlockState state, BlockPos pos, ItemStack tool, List<ItemStack> drops) {
 		return drops;
+	}
+
+	/** @return false when this must not hurt the player at all */
+	public boolean allowHurt(ServerPlayer player, DamageSource source) {
+		return true;
+	}
+
+	/** How hard a hit throws somebody. */
+	public double knockback(LivingEntity victim, DamageSource source, double power) {
+		return power;
+	}
+
+	public boolean allowBreak(ServerPlayer player, BlockPos pos, BlockState state) {
+		return true;
+	}
+
+	public boolean allowPlace(ServerPlayer player, BlockPos pos) {
+		return true;
 	}
 
 	/** How well mobs see the player, 1 is normal. */

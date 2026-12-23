@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 abstract class BlockItemMixin {
 	@WrapMethod(method = "place")
 	private InteractionResult lockout$place(BlockPlaceContext context, Operation<InteractionResult> original) {
+		if (context.getPlayer() instanceof ServerPlayer p && !Hooks.ask(p, m -> m.allowPlace(p, context.getClickedPos()), true)) return InteractionResult.FAIL;
 		ItemStack before = context.getItemInHand().copy();
 		InteractionResult result = original.call(context);
 		if (result.consumesAction() && context.getPlayer() instanceof ServerPlayer player) Hooks.placed(player, context.getClickedPos(), before);

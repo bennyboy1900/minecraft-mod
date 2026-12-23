@@ -5,7 +5,10 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** All host settings as named option lists. The wall, the network and the save file only deal with option indices. */
 public final class Settings {
@@ -25,10 +28,14 @@ public final class Settings {
 	private static final List<String> SHARES = IntStream.rangeClosed(0, 100).mapToObj(Integer::toString).toList();
 	public static final List<String> EVENT_CATEGORIES = List.of("physics", "body", "mechanics", "challenge", "world", "loot",
 			"camera", "mobs", "multiplayer", "rules", "special");
+	/** Arenas of Lucky Pillars. */
+	public static final List<String> PILLAR_MAPS = List.of("classic", "inferno", "vault", "rising_lava", "frozen_peaks", "sky_ruins", "deep_ocean", "clockwork", "abyss", "collapse", "toybox", "greenhouse");
+	/** Kinds of ordinary items that can fall into the hands of the players on the pillars. */
+	public static final List<String> PILLAR_KINDS = List.of("blocks", "weapons", "armor", "tools", "food", "projectiles", "redstone", "potions", "eggs", "enchanted", "buckets", "decoration", "transport", "rare");
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
 	static {
-		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force");
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
 
 		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
@@ -112,6 +119,8 @@ public final class Settings {
 		String[] forceIcons = {"diamond", "grass_block", "zombie_head", "crafting_table", "cherry_sapling", "bell", "ladder", "skeleton_skull", "experience_bottle", "rabbit_foot"};
 		for (int i = 0; i < FORCE_KINDS.size(); i++) toggle("force_" + FORCE_KINDS.get(i), "force", forceIcons[i], true);
 
+		pillars();
+
 		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
 		preset("standard", "board_size", "5", "time_limit", "35", "auctions", "5", "difficulty", "mixed");
 		preset("competitive", "board_size", "5", "time_limit", "45", "auctions", "6", "difficulty", "mixed", "preview", "full",
@@ -121,7 +130,59 @@ public final class Settings {
 		preset("marathon", "board_size", "7", "time_limit", "90", "auctions", "10", "difficulty", "hard");
 	}
 
+	/** Lucky Pillars. The group names are the tabs on the wall. */
+	private static void pillars() {
+		def("pl_preset", "pillars", "book", "enhanced", "classic", "enhanced", "chaos", "competitive", "overpowered", "party", "custom");
+
+		String[] maps = Stream.concat(Stream.of("random"), PILLAR_MAPS.stream()).toArray(String[]::new);
+		def("pl_map", "pillars_arena", "filled_map", "random", maps);
+		def("pl_height", "pillars_arena", "ladder", "24", "16", "24", "32", "48");
+		def("pl_width", "pillars_arena", "polished_blackstone_wall", "3", "1", "2", "3", "5");
+		def("pl_spacing", "pillars_arena", "spyglass", "14", "10", "14", "18", "24");
+		def("pl_limit", "pillars_arena", "scaffolding", "30", "off", "12", "20", "30", "45");
+		def("pl_border", "pillars_arena", "structure_void", "late", "off", "late", "always");
+		def("pl_border_speed", "pillars_arena", "sugar", "normal", "slow", "normal", "fast");
+		def("pl_pace", "pillars_arena", "comparator", "normal", "calm", "normal", "wild");
+
+		def("pl_interval", "pillars_items", "clock", "7", "2", "3", "5", "7", "10", "15", "20", "30");
+		def("pl_spread", "pillars_items", "lucky_dice", "balanced", "true", "balanced", "progressive", "same", "chaos");
+		toggle("pl_same", "pillars_items", "player_head", false);
+		toggle("pl_amounts", "pillars_items", "bundle", true);
+		toggle("pl_custom", "pillars_items", "nether_star", true);
+		def("pl_custom_rate", "pillars_items", "amethyst_shard", "20", "5", "10", "20", "35", "50", "100");
+		String[] icons = {"bricks", "iron_sword", "iron_chestplate", "iron_pickaxe", "bread", "arrow", "redstone", "potion", "creeper_spawn_egg", "enchanted_book", "water_bucket", "flower_pot", "oak_boat", "enchanted_golden_apple"};
+		for (int i = 0; i < PILLAR_KINDS.size(); i++) toggle("plk_" + PILLAR_KINDS.get(i), "pillars_kinds", icons[i], true);
+
+		toggle("pl_abilities", "pillars_powers", "blaze_powder", true);
+		def("pl_assign", "pillars_powers", "writable_book", "choice", "random", "choice", "free", "same", "rotate");
+		def("pl_rotate", "pillars_powers", "recovery_compass", "60", "30", "60", "90", "120");
+		def("pl_cooldown", "pillars_powers", "clock", "100", "50", "75", "100", "150", "200");
+		toggle("pl_events", "pillars_powers", "firework_rocket", true);
+		def("pl_event_interval", "pillars_powers", "bell", "60", "30", "45", "60", "90", "120");
+		toggle("pl_quests", "pillars_powers", "vault", true);
+
+		def("pl_time", "pillars_rules", "sunflower", "8", "3", "5", "8", "12", "20");
+		toggle("pl_sudden", "pillars_rules", "wither_skeleton_skull", true);
+		def("pl_lives", "pillars_rules", "totem_of_undying", "1", "1", "2", "3", "5");
+		def("pl_kit", "pillars_rules", "chest", "none", "none", "blocks", "basic", "armored");
+		toggle("pl_fall", "pillars_rules", "feather", true);
+		toggle("pl_regen", "pillars_rules", "golden_carrot", true);
+		toggle("pl_hunger", "pillars_rules", "rotten_flesh", false);
+		def("pl_knockback", "pillars_rules", "slime_ball", "100", "50", "100", "150", "200", "300");
+		toggle("pl_friendly", "pillars_rules", "wooden_sword", false);
+
+		preset("pl_classic", "pl_map", "classic", "pl_width", "1", "pl_interval", "5", "pl_spread", "true", "pl_custom", "off", "pl_abilities", "off", "pl_events", "off", "pl_quests", "off");
+		preset("pl_enhanced");
+		preset("pl_chaos", "pl_interval", "3", "pl_spread", "chaos", "pl_custom_rate", "35", "pl_assign", "rotate", "pl_rotate", "60", "pl_cooldown", "50", "pl_event_interval", "30",
+				"pl_lives", "2", "pl_pace", "wild", "pl_knockback", "150");
+		preset("pl_competitive", "pl_interval", "7", "pl_same", "on", "pl_amounts", "off", "pl_custom_rate", "10", "pl_assign", "same", "pl_events", "off", "pl_border", "always", "pl_regen", "off", "pl_time", "5");
+		preset("pl_overpowered", "pl_interval", "5", "pl_spread", "chaos", "pl_custom_rate", "50", "pl_kit", "armored", "pl_assign", "free", "pl_cooldown", "75", "pl_lives", "2", "pl_time", "5");
+		preset("pl_party", "pl_interval", "5", "pl_custom_rate", "50", "pl_assign", "choice", "pl_event_interval", "45", "pl_knockback", "200", "pl_fall", "off", "pl_lives", "3", "pl_width", "5");
+	}
+
 	private final Map<String, Integer> values = new LinkedHashMap<>();
+	/** Single items, own items, abilities and events the host has crossed out on the pillars. */
+	private final Set<String> banned = new TreeSet<>();
 	private long customSeed;
 
 	public Settings() {
@@ -192,6 +253,12 @@ public final class Settings {
 		} else if (List.of("game", "auction").contains(def(id).group())) {
 			values.put("preset", def("preset").options().indexOf("custom"));
 		}
+		if (id.equals("pl_preset")) {
+			applyPillars(option);
+		} else if (def(id).group().startsWith("pillars")) {
+			values.put("pl_preset", def("pl_preset").options().indexOf("custom"));
+		}
+		if (id.startsWith("plk_") && PILLAR_KINDS.stream().noneMatch(k -> on("plk_" + k))) values.put(id, 1);
 		if (id.startsWith("force_") && enabledForceKinds().isEmpty()) values.put(id, 1);
 	}
 
@@ -202,6 +269,36 @@ public final class Settings {
 			if (def.group().equals("game") || def.group().equals("auction")) values.put(def.id(), def.fallbackIndex());
 		}
 		changes.forEach((id, option) -> values.put(id, def(id).options().indexOf(option)));
+	}
+
+	private void applyPillars(String preset) {
+		Map<String, String> changes = PRESETS.get("pl_" + preset);
+		if (changes == null) return;
+		for (Def def : DEFS.values()) if (def.group().startsWith("pillars_")) values.put(def.id(), def.fallbackIndex());
+		changes.forEach((id, option) -> values.put(id, def(id).options().indexOf(option)));
+	}
+
+	/** Settings that do nothing right now stay off the wall. */
+	public boolean relevant(String id) {
+		return switch (id) {
+			case "pl_pace" -> !List.of("classic", "vault", "sky_ruins").contains(get("pl_map"));
+			case "pl_border_speed" -> !get("pl_border").equals("off");
+			case "pl_same" -> !get("pl_spread").equals("same");
+			case "pl_custom_rate" -> on("pl_custom");
+			case "pl_assign", "pl_cooldown" -> on("pl_abilities");
+			case "pl_rotate" -> on("pl_abilities") && get("pl_assign").equals("rotate");
+			case "pl_event_interval" -> on("pl_events");
+			default -> true;
+		};
+	}
+
+	public Set<String> banned() {
+		return banned;
+	}
+
+	public void ban(String id, boolean on) {
+		if (on && banned.size() < 1500) banned.add(id);
+		else banned.remove(id);
 	}
 
 	/** How many percent of the board each kind of task gets. Together always 100. */

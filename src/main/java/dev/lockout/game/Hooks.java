@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -91,6 +93,11 @@ public final class Hooks {
 		}
 		if (match.markedBlocks.remove(GlobalPos.of(level.dimension(), pos.immutable()))) result.forEach(s -> s.set(Marks.AUCTIONED, true));
 		return result;
+	}
+
+	public static double knockback(LivingEntity victim, DamageSource source, double power) {
+		Match match = Match.of(victim);
+		return match == null || match.mode() == null || !match.state().isPlaying() ? power : match.mode().knockback(victim, source, power);
 	}
 
 	/** Remembers where a block from an auction was placed. */

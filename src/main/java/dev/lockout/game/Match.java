@@ -61,6 +61,8 @@ public final class Match {
 	private boolean codexOpen = true;
 	private final Spawns spawns;
 	public final dev.lockout.world.TempBlocks temp;
+	/** The arena of Lucky Pillars. */
+	public final dev.lockout.pillars.Grounds grounds;
 	final Set<net.minecraft.core.GlobalPos> markedBlocks = new java.util.HashSet<>();
 	private GameState state = GameState.LOBBY;
 	/** Ticks left in this state, or -1 when it has no time limit. */
@@ -86,6 +88,7 @@ public final class Match {
 		this.server = server;
 		this.spawns = new Spawns(server.overworld());
 		this.temp = new dev.lockout.world.TempBlocks(server);
+		this.grounds = new dev.lockout.pillars.Grounds(server.getLevel(Lockout.STAGE));
 		for (int i = 0; i < teams.length; i++) teams[i] = new Team(i);
 	}
 
@@ -228,6 +231,7 @@ public final class Match {
 	private void tick() {
 		stateTicks++;
 		temp.tick();
+		grounds.tick();
 		if (interrupted) {
 			if (stateTicks % 20 == 0) sync();
 			return;
@@ -240,8 +244,8 @@ public final class Match {
 		if (state == GameState.TUTORIAL && tutorial.tick()) beginRound();
 		if (mode != null) mode.tick(state);
 		if (timer == 0) timeUp();
-		if (state == GameState.WORLD_PREPARATION && stateTicks > 30 && spawns.ready()) {
-			teamSpawns = spawns.positions(teams.length);
+		if (state == GameState.WORLD_PREPARATION && stateTicks > 30 && (mode.ownsPlace() ? mode.placeReady() : spawns.ready())) {
+			teamSpawns = mode.ownsPlace() ? List.of() : spawns.positions(teams.length);
 			go(GameState.COUNTDOWN, COUNTDOWN);
 		}
 		if (dirty || stateTicks % 100 == 0) sync();
@@ -268,7 +272,7 @@ public final class Match {
 		if (state.isStaged()) {
 			player.getFoodData().setFoodLevel(20);
 			if (player.getHealth() < player.getMaxHealth()) player.setHealth(player.getMaxHealth());
-			if (stateTicks % 20 == 0 && player.level().dimension() == Lockout.STAGE && player.getY() < Stage.LOBBY.getY() - 4) {
+			if (stateTicks % 20 == 0 && player.level() == stage() && !dev.lockout.pillars.Arena.inside(player.position()) && player.getY() < Stage.LOBBY.getY() - 4) {
 				toStage(player);
 			}
 			player.setRemainingFireTicks(0);
@@ -370,12 +374,21 @@ public final class Match {
 
 	/** Starts loading the survival area in the background. Called as early as possible. */
 	public void prepareWorld() {
+		if (mode.ownsPlace()) {
+			mode.prepare(regionSeed(), round);
+			return;
+		}
 		int min = mode.distance(round);
 		spawns.choose(regionSeed(), Math.max(1, (int) activeTeams().stream().filter(t -> !t.bot).count()),
 				mode.versus() ? settings.get("spawn_type") : "same", min, mode.distance(round + 1));
 	}
 
 	private void placeEveryone() {
+		if (mode.ownsPlace()) {
+			mode.setUp();
+			online().forEach(this::place);
+			return;
+		}
 		ServerLevel world = server.overworld();
 		world.clockManager().setTotalTicks(clock(), switch (settings.get("start_time")) {
 			case "noon" -> 6000;
@@ -408,11 +421,8 @@ public final class Match {
 		PlayerData data = data(player);
 		player.stopRiding();
 		clean(player);
-		BlockPos at = teamSpawns.get(teamSpawnIndex(data));
-		int offset = Math.floorMod(player.getId(), 4);
-		Vec3 pos = Vec3.atBottomCenterOf(at).add((offset % 2) * 0.6 - 0.3, 0, (offset / 2) * 0.6 - 0.3);
-		player.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(Level.OVERWORLD, at, 0, 0), true), false);
-		player.teleportTo(server.overworld(), pos.x, pos.y, pos.z, Set.of(), data.team * 45F, 0, true);
+		if (mode.ownsPlace()) mode.arrive(player, data);
+		else toSpawn(player, data);
 		data.placed = true;
 		if (data.team == PlayerData.SPECTATOR) {
 			setMode(player, GameType.SPECTATOR);
@@ -422,6 +432,14 @@ public final class Match {
 		boolean waiting = state == GameState.COUNTDOWN || data.startsAt > runningTicks;
 		setMode(player, waiting ? GameType.ADVENTURE : mode.gameType(data));
 		freeze(player, waiting);
+	}
+
+	private void toSpawn(ServerPlayer player, PlayerData data) {
+		BlockPos at = teamSpawns.get(teamSpawnIndex(data));
+		int offset = Math.floorMod(player.getId(), 4);
+		Vec3 pos = Vec3.atBottomCenterOf(at).add((offset % 2) * 0.6 - 0.3, 0, (offset / 2) * 0.6 - 0.3);
+		player.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(Level.OVERWORLD, at, 0, 0), true), false);
+		player.teleportTo(server.overworld(), pos.x, pos.y, pos.z, Set.of(), data.team * 45F, 0, true);
 	}
 
 	public BlockPos spawnOf(ServerPlayer player) {
@@ -855,6 +873,14 @@ public final class Match {
 				settings.cycle(action.target(), action.value() < 0 ? -1 : 1);
 				sound(Sounds.CHANGE, 0.6F, action.value() < 0 ? 0.9F : 1.1F);
 			}
+			case "ban" -> {
+				if (state != GameState.LOBBY || action.target().length() > 80) return;
+				if (!host) {
+					deny(player, "lockout.error.host_only");
+					return;
+				}
+				settings.ban(action.target(), action.value() > 0);
+			}
 			case "share" -> {
 				if (state != GameState.LOBBY || !Settings.CATEGORIES.contains(action.target())) return;
 				if (!host) {
@@ -987,6 +1013,10 @@ public final class Match {
 		online().forEach(p -> sound(p, sound, volume, pitch));
 	}
 
+	public void sound(Holder<SoundEvent> sound, float volume, float pitch) {
+		sound(sound.value(), volume, pitch);
+	}
+
 	/** Played by the client, which has its own volume setting for the show. */
 	public void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
 		CompoundTag tag = new CompoundTag();
@@ -1045,6 +1075,9 @@ public final class Match {
 			}
 			shared.put("everyone", list);
 			shared.putBoolean("codex", codexOpen);
+			ListTag banned = new ListTag();
+			settings.banned().forEach(id -> banned.add(net.minecraft.nbt.StringTag.valueOf(id)));
+			shared.put("banned", banned);
 		}
 		for (ServerPlayer player : online()) {
 			PlayerData data = data(player);
@@ -1079,6 +1112,9 @@ public final class Match {
 		operators.forEach(id -> trusted.add(net.minecraft.nbt.StringTag.valueOf(id.toString())));
 		tag.put("operators", trusted);
 		tag.putBoolean("codex", codexOpen);
+		ListTag banned = new ListTag();
+		settings.banned().forEach(id -> banned.add(net.minecraft.nbt.StringTag.valueOf(id)));
+		tag.put("banned", banned);
 		if (state != GameState.LOBBY && mode != null) {
 			tag.putString("state", state.name());
 			tag.putInt("timer", timer);
@@ -1109,6 +1145,7 @@ public final class Match {
 		settings.customSeed(tag.getLongOr("customSeed", 0));
 		round = tag.getIntOr("round", 0);
 		codexOpen = tag.getBooleanOr("codex", true);
+		tag.getListOrEmpty("banned").forEach(t -> t.asString().ifPresent(id -> settings.ban(id, true)));
 		tag.getListOrEmpty("operators").forEach(t -> t.asString().ifPresent(id -> operators.add(UUID.fromString(id))));
 		String saved = tag.getStringOr("state", "");
 		// Nothing of the round existed yet during the trailer.

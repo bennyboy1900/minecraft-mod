@@ -1,0 +1,36 @@
+{
+	"attributes": {
+		"minecraft:visual/sky_color": "#9cc4e8",
+		"minecraft:visual/fog_color": "#dcebf7",
+		"minecraft:visual/ambient_light_color": "#dfe8f2",
+		"minecraft:visual/fog_start_distance": 35,
+		"minecraft:visual/fog_end_distance": 190,
+		"minecraft:visual/water_fog_color": "#050533",
+		"minecraft:visual/water_fog_end_distance": 96,
+		"minecraft:visual/star_brightness": 0,
+		"minecraft:visual/sun_angle": 50.0,
+		"minecraft:visual/moon_angle": 180.0,
+		"minecraft:visual/cloud_height": 205,
+		"minecraft:visual/cloud_color": "#99ffffff",
+		"minecraft:visual/sky_fog_end_distance": 228.0,
+		"minecraft:audio/background_music": {},
+		"minecraft:visual/ambient_particles": [
+			{
+				"particle": {
+					"type": "minecraft:snowflake"
+				},
+				"probability": 0.012
+			}
+		]
+	},
+	"carvers": [],
+	"downfall": 0.4,
+	"effects": {
+		"water_color": "#3f76e4",
+		"grass_color": "#7cbd6b",
+		"foliage_color": "#59ae30"
+	},
+	"features": [],
+	"has_precipitation": true,
+	"temperature": -0.5
+}

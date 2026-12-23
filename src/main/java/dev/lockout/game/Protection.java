@@ -3,6 +3,7 @@ package dev.lockout.game;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -18,7 +19,8 @@ final class Protection {
 
 	static void init() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-				!(entity instanceof ServerPlayer player) || !blocked(player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
+				!(entity instanceof ServerPlayer player) || (!blocked(player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) && Hooks.ask(player, m -> m.allowHurt(player, source), true));
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !(player instanceof ServerPlayer p) || Hooks.ask(p, m -> m.allowBreak(p, pos, state), true));
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> result(player));
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> result(player));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> result(player));
