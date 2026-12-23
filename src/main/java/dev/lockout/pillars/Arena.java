@@ -33,6 +33,8 @@ public final class Arena {
 	/** Blocks from the lobby to the arena. The clients tell the two apart by this. */
 	public static final int Z = 6000;
 	public static final int NEAR = 4000;
+	/** Behind this the studio of the quiz begins. */
+	private static final int FAR = 9000;
 	/** Height of the ground the players start on. */
 	public static final int TOP = 120;
 	/** Room between the outer pillars and the border. */
@@ -70,7 +72,7 @@ public final class Arena {
 	}
 
 	public static boolean inside(Vec3 pos) {
-		return pos.z > NEAR;
+		return pos.z > NEAR && pos.z < FAR;
 	}
 
 	/** Lowest block of the pillars. */

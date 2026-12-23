@@ -33,6 +33,7 @@ public final class Hooks {
 	}
 
 	static void init() {
+		dev.lockout.quiz.QuizMode.init();
 		ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((level, killer, victim, source) -> {
 			if (killer instanceof ServerPlayer player) run(player, m -> m.onKill(player, victim, source));
 		});

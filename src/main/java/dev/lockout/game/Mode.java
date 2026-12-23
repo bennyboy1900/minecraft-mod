@@ -31,6 +31,7 @@ public abstract class Mode {
 			case "market" -> new dev.lockout.market.MarketMode(match);
 			case "force" -> new dev.lockout.force.ForceMode(match);
 			case "pillars" -> new dev.lockout.pillars.PillarsMode(match);
+			case "quiz" -> new dev.lockout.quiz.QuizMode(match);
 			default -> new LockoutMode(match);
 		};
 	}
@@ -69,6 +70,26 @@ public abstract class Mode {
 
 	/** Brings a player to where they start or watch. */
 	public void arrive(ServerPlayer player, PlayerData data) {
+	}
+
+	/** Length of the countdown before the round in ticks. */
+	public int countdown() {
+		return 20 * 5;
+	}
+
+	/** True when the mode has its own opening and wants neither ticking nor "Go!". */
+	public boolean quiet() {
+		return false;
+	}
+
+	/** Ticks between the end of the round and the ceremony. */
+	public int farewell() {
+		return 20 * 6;
+	}
+
+	/** Brings a player to their place in a mode that holds its ceremony somewhere else. @return true when that is so */
+	public boolean stage(ServerPlayer player, PlayerData data) {
+		return false;
 	}
 
 	public boolean locatorBar() {

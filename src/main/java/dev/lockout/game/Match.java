@@ -48,7 +48,6 @@ import java.util.UUID;
 
 /** One per server with a LOCKOUT world. Owns the state machine; everything the players may do is decided here. */
 public final class Match {
-	private static final int COUNTDOWN = 20 * 5;
 	private static final int CEREMONY = 20 * 90;
 	private static Match current;
 
@@ -64,6 +63,8 @@ public final class Match {
 	public final dev.lockout.world.TempBlocks temp;
 	/** The arena of Lucky Pillars. */
 	public final dev.lockout.pillars.Grounds grounds;
+	/** The studio of the quiz. */
+	public final dev.lockout.quiz.Hall hall;
 	final Set<net.minecraft.core.GlobalPos> markedBlocks = new java.util.HashSet<>();
 	private GameState state = GameState.LOBBY;
 	/** Ticks left in this state, or -1 when it has no time limit. */
@@ -90,6 +91,7 @@ public final class Match {
 		this.spawns = new Spawns(server.overworld());
 		this.temp = new dev.lockout.world.TempBlocks(server);
 		this.grounds = new dev.lockout.pillars.Grounds(server.getLevel(Lockout.STAGE));
+		this.hall = new dev.lockout.quiz.Hall(server.getLevel(Lockout.STAGE));
 		for (int i = 0; i < teams.length; i++) teams[i] = new Team(i);
 	}
 
@@ -247,7 +249,7 @@ public final class Match {
 		if (timer == 0) timeUp();
 		if (state == GameState.WORLD_PREPARATION && stateTicks > 30 && (mode.ownsPlace() ? mode.placeReady() : spawns.ready())) {
 			teamSpawns = mode.ownsPlace() ? List.of() : spawns.positions(teams.length);
-			go(GameState.COUNTDOWN, COUNTDOWN);
+			go(GameState.COUNTDOWN, mode.countdown());
 		}
 		if (dirty || stateTicks % 100 == 0) sync();
 	}
@@ -255,7 +257,7 @@ public final class Match {
 	/** Heard before the start and in the last ten seconds of a round. */
 	private void countSeconds() {
 		boolean close = state == GameState.COUNTDOWN || state == GameState.RUNNING && timer <= 200;
-		if (close && timer > 0 && timer % 20 == 0) sound(Sounds.TICK, 0.9F, timer <= 60 ? 1.3F : 1);
+		if (close && !mode.quiet() && timer > 0 && timer % 20 == 0) sound(Sounds.TICK, 0.9F, timer <= 60 ? 1.3F : 1);
 	}
 
 	private void timeUp() {
@@ -460,9 +462,10 @@ public final class Match {
 		for (ServerPlayer player : online()) {
 			PlayerData data = data(player);
 			if (data.team == PlayerData.SPECTATOR || data.startsAt > 0) continue;
-			setMode(player, GameType.SURVIVAL);
+			setMode(player, mode.gameType(data));
 			freeze(player, false);
 		}
+		if (mode.quiet()) return;
 		sound(Sounds.GO, 1, 1);
 		effect("go", new CompoundTag());
 	}
@@ -471,8 +474,8 @@ public final class Match {
 	public void finish(Integer winningTeam) {
 		if (!state.isPlaying()) return;
 		winner = winningTeam;
-		go(GameState.FINISHED, 20 * 6);
-		sound(Sounds.VICTORY, 1, 1);
+		go(GameState.FINISHED, mode.farewell());
+		if (!mode.quiet()) sound(Sounds.VICTORY, 1, 1);
 	}
 
 	/** Ends the round early with the current standing. */
@@ -775,6 +778,7 @@ public final class Match {
 			teleport(player, stage(), Stage.LOBBY_SPAWN.add(side, 0, 0), 180, 0);
 			return;
 		}
+		if (mode.stage(player, data)) return;
 		List<Team> active = activeTeams();
 		int index = data.team == PlayerData.SPECTATOR ? -1 : active.indexOf(teams[data.team]);
 		if (index < 0) {

@@ -35,7 +35,7 @@ public final class Settings {
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
 	static {
-		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars");
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "quiz");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
 
 		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
@@ -120,6 +120,7 @@ public final class Settings {
 		for (int i = 0; i < FORCE_KINDS.size(); i++) toggle("force_" + FORCE_KINDS.get(i), "force", forceIcons[i], true);
 
 		pillars();
+		quiz();
 
 		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
 		preset("standard", "board_size", "5", "time_limit", "35", "auctions", "5", "difficulty", "mixed");
@@ -178,6 +179,63 @@ public final class Settings {
 		preset("pl_competitive", "pl_interval", "7", "pl_same", "on", "pl_custom", "off", "pl_assign", "same", "pl_border", "always", "pl_regen", "off", "pl_time", "5");
 		preset("pl_overpowered", "pl_interval", "3", "pl_spread", "chaos", "pl_double", "50", "pl_custom_rate", "35", "pl_custom_max", "unlimited", "pl_kit", "armored", "pl_assign", "free", "pl_cooldown", "75", "pl_lives", "2", "pl_time", "5");
 		preset("pl_party", "pl_double", "10", "pl_custom_rate", "35", "pl_custom_max", "10", "pl_assign", "choice", "pl_knockback", "200", "pl_fall", "off", "pl_lives", "3", "pl_width", "5");
+	}
+
+	/** Formats of the quiz show and the picture on their switch. */
+	public static final Map<String, String> QUIZ_FORMATS = new LinkedHashMap<>();
+	/** Families of formats whose frequency can be set. */
+	public static final List<String> QUIZ_FAMILIES = List.of("knowledge", "stage", "bids", "lab", "arena", "screen", "special");
+
+	private static void quiz() {
+		def("qz_preset", "quiz", "book", "classic", "classic", "evening", "arena", "mouth", "party", "family", "expert", "quick", "custom");
+		def("qz_rounds", "quiz", "clock", "15", "5", "8", "10", "12", "15", "18", "20", "25");
+		def("qz_pace", "quiz", "sugar", "normal", "short", "normal", "long");
+		def("qz_level", "quiz", "enchanted_book", "normal", "easy", "normal", "hard", "expert");
+		def("qz_topics", "quiz", "filled_map", "all", "all", "mobs", "things", "world", "history");
+		def("qz_time", "quiz", "recovery_compass", "100", "60", "80", "100", "130", "170", "250");
+		def("qz_bots", "quiz", "armor_stand", "auto", "auto", "0", "1", "2", "3", "4");
+		toggle("qz_finale", "quiz", "golden_helmet", true);
+		toggle("qz_joker", "quiz", "totem_of_undying", true);
+
+		String[] pictures = {"book", "spyglass", "goat_horn", "tnt", "iron_sword", "painting", "gold_block"};
+		for (int i = 0; i < QUIZ_FAMILIES.size(); i++) def("qz_" + QUIZ_FAMILIES.get(i), "quiz_mix", pictures[i], "normal", "off", "rare", "normal", "often");
+		toggle("qz_mobs", "quiz_mix", "zombie_head", true);
+		toggle("qz_pvp", "quiz_mix", "snowball", true);
+		toggle("qz_skill", "quiz_mix", "water_bucket", true);
+
+		String[] formats = {"wissen", "book", "quatsch", "poisonous_potato", "sortier", "hopper", "ausreisser", "sweet_berries", "craft", "crafting_table", "schaetz", "spyglass", "hoeher", "ladder", "werbinich", "player_head",
+				"wasfehlt", "item_frame", "detektiv", "brush", "sound", "note_block", "zoom", "ender_eye", "schirm", "painting", "klappe", "goat_horn", "experiment", "tnt", "weiter", "lever", "arena", "iron_sword",
+				"risiko", "gold_block", "kiste", "chest", "aussenseiter", "wither_rose", "duell", "golden_sword", "blitz", "lightning_rod"};
+		for (int i = 0; i < formats.length; i += 2) {
+			QUIZ_FORMATS.put(formats[i], formats[i + 1]);
+			toggle("qf_" + formats[i], "quiz_formats", formats[i + 1], true);
+		}
+
+		def("qz_talk", "quiz_show", "writable_book", "normal", "few", "normal", "many");
+		toggle("qz_voice", "quiz_show", "goat_horn", true);
+		def("qz_camera", "quiz_show", "spyglass", "full", "full", "reduced");
+		def("qz_crowd", "quiz_show", "player_head", "100", "0", "30", "60", "100");
+		toggle("qz_eco", "quiz_show", "redstone_torch", false);
+		def("qz_history", "quiz_show", "bookshelf", "keep", "keep", "reset");
+
+		preset("qz_classic");
+		preset("qz_evening", "qz_knowledge", "often", "qz_stage", "often", "qz_arena", "rare", "qz_bids", "rare", "qz_lab", "rare", "qz_skill", "off");
+		preset("qz_arena", "qz_arena", "often", "qz_bids", "often", "qz_knowledge", "rare", "qz_screen", "rare", "qz_stage", "rare");
+		preset("qz_mouth", "qz_bids", "often", "qz_arena", "rare", "qz_screen", "rare", "qz_special", "rare", "qz_talk", "many");
+		preset("qz_party", "qz_arena", "often", "qz_screen", "often", "qz_special", "often", "qz_knowledge", "rare", "qz_level", "easy", "qz_talk", "many");
+		preset("qz_family", "qz_level", "easy", "qz_time", "130", "qz_mobs", "off", "qz_pvp", "off", "qz_skill", "off", "qz_special", "rare");
+		preset("qz_expert", "qz_level", "expert", "qz_time", "80", "qz_joker", "off", "qz_bids", "often", "qz_talk", "few");
+		preset("qz_quick", "qz_rounds", "8", "qz_pace", "short", "qz_time", "80", "qz_talk", "few");
+	}
+
+	/** Sound, picture and history have nothing to do with the kind of evening, so a preset leaves them alone. */
+	private void applyQuiz(String option) {
+		if (option.equals("custom")) return;
+		Map<String, String> preset = PRESETS.get("qz_" + option);
+		for (Def def : DEFS.values()) {
+			if (!def.group().startsWith("quiz") || def.id().equals("qz_preset") || def.group().equals("quiz_show") && !def.id().equals("qz_talk")) continue;
+			values.put(def.id(), def.options().indexOf(preset.getOrDefault(def.id(), def.fallback())));
+		}
 	}
 
 	private final Map<String, Integer> values = new LinkedHashMap<>();
@@ -252,6 +310,11 @@ public final class Settings {
 			applyPreset(option);
 		} else if (List.of("game", "auction").contains(def(id).group())) {
 			values.put("preset", def("preset").options().indexOf("custom"));
+		}
+		if (id.equals("qz_preset")) {
+			applyQuiz(option);
+		} else if (def(id).group().startsWith("quiz") && (!def(id).group().equals("quiz_show") || id.equals("qz_talk"))) {
+			values.put("qz_preset", def("qz_preset").options().indexOf("custom"));
 		}
 		if (id.equals("pl_preset")) {
 			applyPillars(option);
