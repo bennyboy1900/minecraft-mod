@@ -105,7 +105,7 @@ public final class MarketMode extends Mode {
 	private final Map<UUID, Double> change = new HashMap<>();
 	private final Map<UUID, Set<Item>> carried = new HashMap<>();
 	private final Set<UUID> chaining = new HashSet<>();
-	private final Map<BlockPos, Runnable> fuses = new HashMap<>();
+	private final List<BlastCharge> charges = new ArrayList<>();
 	private final Report report = new Report();
 	private final Random random;
 	private String next = "";
@@ -165,7 +165,7 @@ public final class MarketMode extends Mode {
 			if (now % 10 == 0) carried.put(player.getUUID(), pocketsOf(player));
 			if (carries(player, Specials.MAGNET_CHARM)) magnet(player);
 		}
-		if (!fuses.isEmpty()) burn();
+		charges.removeIf(BlastCharge::tick);
 		if (now % 20 != 0) return;
 		market().second(running.stream().map(Running::event).toList(), random);
 		if (now % CHART_STEP == 0) sample();
@@ -595,6 +595,7 @@ public final class MarketMode extends Mode {
 	}
 
 	boolean use(ServerPlayer player, ItemStack stack) {
+		if (stack.is(Specials.BLAST_CHARGE)) return charge(player, stack);
 		if (player.getCooldowns().isOnCooldown(stack)) return false;
 		if (stack.is(Specials.DOWSING_ROD)) {
 			BlockPos center = player.blockPosition();
@@ -629,55 +630,16 @@ public final class MarketMode extends Mode {
 		return false;
 	}
 
-	/** Puts a charge on a surface. It eats seven by seven blocks and five deep and leaves everything that drops. */
-	boolean blast(ServerPlayer player, BlockPos on, Direction face, ItemStack stack) {
-		ServerLevel level = player.level();
-		BlockPos start = on.immutable();
-		if (fuses.containsKey(start)) return false;
+	/** Throws a charge. It sticks where it lands, burns down and leaves everything that drops. */
+	private boolean charge(ServerPlayer player, ItemStack stack) {
+		if (player.getCooldowns().isOnCooldown(stack)) return false;
+		player.getCooldowns().addCooldown(stack, 12);
 		stack.shrink(1);
-		int fire = match.runningTicks() + 40;
-		level.playSound(null, start, SoundEvents.TNT_PRIMED, SoundSource.PLAYERS, 1, 1.3F);
-		Vec3 spot = Vec3.atCenterOf(start).add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.6));
-		fuses.put(start, () -> {
-			level.sendParticles(ParticleTypes.FLAME, spot.x, spot.y, spot.z, 2, 0.1, 0.1, 0.1, 0.01);
-			level.sendParticles(ParticleTypes.SMOKE, spot.x, spot.y, spot.z, 2, 0.1, 0.1, 0.1, 0.01);
-			if (match.runningTicks() < fire) return;
-			fuses.remove(start);
-			explode(player, level, start, face.getOpposite());
-		});
+		charges.add(BlastCharge.throwFrom(match, player));
 		return true;
 	}
 
-	private void burn() {
-		new ArrayList<>(fuses.values()).forEach(Runnable::run);
-	}
-
-	private void explode(ServerPlayer player, ServerLevel level, BlockPos start, Direction into) {
-		ItemStack tool = new ItemStack(Items.NETHERITE_PICKAXE);
-		List<ItemStack> loot = new ArrayList<>();
-		for (int depth = 0; depth < 5; depth++) {
-			for (int a = -3; a <= 3; a++) {
-				for (int b = -3; b <= 3; b++) {
-					BlockPos pos = switch (into.getAxis()) {
-						case X -> start.offset(into.getStepX() * depth, a, b);
-						case Y -> start.offset(a, into.getStepY() * depth, b);
-						case Z -> start.offset(a, b, into.getStepZ() * depth);
-					};
-					BlockState state = level.getBlockState(pos);
-					float hardness = state.getDestroySpeed(level, pos);
-					if (state.isAir() || hardness < 0 || hardness > 30 || state.hasBlockEntity() || !state.getFluidState().isEmpty()) continue;
-					for (ItemStack drop : Block.getDrops(state, level, pos, null, player, tool)) merge(loot, drop);
-					level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-				}
-			}
-		}
-		Vec3 center = Vec3.atCenterOf(start);
-		for (ItemStack drop : loot) level.addFreshEntity(new ItemEntity(level, center.x, center.y, center.z, drop));
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 0);
-		level.playSound(null, start, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.6F, 0.9F);
-	}
-
-	private static void merge(List<ItemStack> all, ItemStack more) {
+	static void merge(List<ItemStack> all, ItemStack more) {
 		for (ItemStack stack : all) {
 			if (more.isEmpty()) return;
 			if (!ItemStack.isSameItemSameComponents(stack, more)) continue;

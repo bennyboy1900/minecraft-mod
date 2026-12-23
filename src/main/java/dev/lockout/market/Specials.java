@@ -67,15 +67,7 @@ public final class Specials {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
-			if (this == BLAST_CHARGE) return InteractionResult.PASS;
 			if (player instanceof ServerPlayer p) return used(p, m -> m.use(p, p.getItemInHand(hand)));
-			return InteractionResult.SUCCESS;
-		}
-
-		@Override
-		public InteractionResult useOn(UseOnContext context) {
-			if (this != BLAST_CHARGE) return InteractionResult.PASS;
-			if (context.getPlayer() instanceof ServerPlayer p) return used(p, m -> m.blast(p, context.getClickedPos(), context.getClickedFace(), context.getItemInHand()));
 			return InteractionResult.SUCCESS;
 		}
 	}

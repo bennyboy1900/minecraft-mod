@@ -1978,7 +1978,7 @@
 	"reward.lockout.xp_engine": "XP-Motor",
 	"reward.lockout.xp_engine.desc": "Du erhältst 50 Prozent mehr Erfahrung.",
 	"shop.lockout.blast_charge": "Sprengladung",
-	"shop.lockout.blast_charge.desc": "Mit Rechtsklick anbringen: sprengt ein Loch von 7×7×5 und lässt alle Drops übrig.",
+	"shop.lockout.blast_charge.desc": "Mit Rechtsklick werfen: bleibt kleben, zündet und sprengt ein Loch von 7×7×5. Alle Drops bleiben übrig.",
 	"shop.lockout.bounty_coin": "Kopfgeldmünze",
 	"shop.lockout.bounty_coin.desc": "Solange du sie trägst, bringt jeder getötete feindliche Mob Münzen.",
 	"shop.lockout.bribe": "Bürgermeister bestechen",
