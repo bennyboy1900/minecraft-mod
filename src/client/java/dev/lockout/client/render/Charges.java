@@ -299,6 +299,10 @@ public final class Charges {
 		return false;
 	}
 
+	public static void rumble(float strength) {
+		shake = Math.max(shake, Math.clamp(strength, 0, 1));
+	}
+
 	/** Movement of the camera, stronger the closer the explosion was. */
 	public static Vec3 shake(float partial) {
 		if (shake <= 0 || ClientOptions.get().reducedMotion) return Vec3.ZERO;

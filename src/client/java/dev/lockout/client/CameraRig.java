@@ -1,6 +1,7 @@
 package dev.lockout.client;
 
 import dev.lockout.Lockout;
+import dev.lockout.client.pillars.PillarsView;
 import dev.lockout.client.tutorial.TutorialClient;
 import dev.lockout.core.GameState;
 import dev.lockout.game.LockoutMode;
@@ -94,7 +95,7 @@ public final class CameraRig {
 			scoutFrame(client, seconds);
 			return;
 		}
-		Goal goal = client.level.dimension() == Lockout.STAGE && client.player.getZ() > 200 ? goal(client) : null;
+		Goal goal = client.level.dimension() == Lockout.STAGE && client.player.getZ() > 200 && !PillarsView.here() ? goal(client) : null;
 		if (goal == null) {
 			shot = dev.lockout.client.events.EventCamera.shot(seconds);
 			position = null;
@@ -207,6 +208,6 @@ public final class CameraRig {
 	/** Hides hand, hotbar and hearts while the show has the screen. */
 	public static boolean onStage() {
 		return TutorialClient.active() || ClientMatch.present && Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Lockout.STAGE
-				&& ClientMatch.state != GameState.RESET;
+				&& ClientMatch.state != GameState.RESET && !PillarsView.here();
 	}
 }

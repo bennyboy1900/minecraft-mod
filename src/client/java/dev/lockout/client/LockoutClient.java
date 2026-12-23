@@ -12,6 +12,9 @@ import dev.lockout.client.hud.Huds;
 import dev.lockout.client.hud.MarketHud;
 import dev.lockout.client.hud.SwapHud;
 import dev.lockout.client.market.MarketClient;
+import dev.lockout.client.pillars.PillarsHud;
+import dev.lockout.client.pillars.PillarsView;
+import dev.lockout.client.pillars.PropRenderer;
 import dev.lockout.client.render.ArenaRenderer;
 import dev.lockout.client.render.LobbyRenderer;
 import dev.lockout.client.render.WorldEffects;
@@ -27,8 +30,10 @@ import dev.lockout.client.ui.ResultScreen;
 import dev.lockout.core.GameState;
 import dev.lockout.core.RewardDef;
 import dev.lockout.net.SyncPayload;
+import dev.lockout.pillars.Prop;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -47,6 +52,7 @@ public class LockoutClient implements ClientModInitializer {
 		QuickStart.init();
 		LobbyHud.init();
 		Huds.init();
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, Prop.TYPE, PropRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(LockoutClient::reset));
 		ClientTickEvents.START_CLIENT_TICK.register(LockoutClient::startTick);
@@ -63,6 +69,7 @@ public class LockoutClient implements ClientModInitializer {
 			EventsHud.tick();
 			SwapHud.tick();
 			ForceHud.tick();
+			PillarsView.tick();
 			MarketClient.tick();
 			if (ClientMatch.present) Movement.tick(client.player);
 			screens(client);
@@ -74,6 +81,7 @@ public class LockoutClient implements ClientModInitializer {
 			var camera = context.levelState().cameraRenderState.pos;
 			if (LobbyRenderer.visible()) LobbyRenderer.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 			if (ArenaRenderer.visible()) ArenaRenderer.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
+			PillarsView.render(context.poseStack(), context.submitNodeCollector(), camera);
 			WorldEffects.render(context.poseStack(), context.submitNodeCollector(), camera);
 			EventWorld.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 		});
@@ -103,6 +111,7 @@ public class LockoutClient implements ClientModInitializer {
 		GameHud.clear();
 		SwapHud.clear();
 		ForceHud.clear();
+		PillarsView.clear();
 		MarketHud.clear();
 		EventView.clear();
 		EventWorld.clear();
@@ -135,6 +144,10 @@ public class LockoutClient implements ClientModInitializer {
 		if (ClientMatch.is("force") && ClientMatch.state.isPlaying()) {
 			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) client.gui.setScreen(new ForceScreen());
 			while (Keys.ABILITY_2.consumeClick()) if (ClientMatch.team >= 0) ClientMatch.send("force_skip", 0);
+		}
+		if (ClientMatch.is("pillars")) {
+			while (Keys.SKILL.consumeClick()) PillarsHud.press(false);
+			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) PillarsHud.press(true);
 		}
 		// During the auction everybody bids without another look at the board.
 		boolean auction = ClientMatch.state.isAuction() || ClientMatch.state == GameState.LOADOUT_RECAP;

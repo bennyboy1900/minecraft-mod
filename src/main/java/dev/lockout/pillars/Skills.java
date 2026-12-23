@@ -589,7 +589,7 @@ public final class Skills {
 			ListTag list = new ListTag();
 			offer.forEach(id -> list.add(StringTag.valueOf(id)));
 			s.put("offer", list);
-			s.putInt("decide", DECIDE);
+			s.putInt("decide", mode.match().runningTicks() + DECIDE * (offers.values().stream().anyMatch(o -> o.size() > 3) ? 2 : 1) - waited);
 		}
 		tag.put("skill", s);
 	}

@@ -6,6 +6,7 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Keys;
 import dev.lockout.client.Style;
 import dev.lockout.client.events.EventsHud;
+import dev.lockout.client.pillars.PillarsHud;
 import dev.lockout.client.tutorial.TutorialHud;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.core.GameState;
@@ -29,6 +30,7 @@ public final class Huds {
 			if (ClientMatch.isEvents()) EventsHud.draw(g);
 			else if (ClientMatch.is("swap")) SwapHud.draw(g);
 			else if (ClientMatch.is("market")) MarketHud.draw(g);
+			else if (ClientMatch.is("pillars")) PillarsHud.draw(g);
 			else if (ClientMatch.is("force")) ForceHud.draw(g);
 			else GameHud.draw(g);
 		}));

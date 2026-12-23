@@ -53,7 +53,7 @@ public final class ArenaRenderer {
 	public static boolean visible() {
 		Minecraft client = Minecraft.getInstance();
 		return ClientMatch.present && client.level != null && client.level.dimension() == Lockout.STAGE && client.player != null && client.player.getZ() > 200
-				&& ClientMatch.state != GameState.LOBBY;
+				&& ClientMatch.state != GameState.LOBBY && !dev.lockout.client.pillars.PillarsView.here();
 	}
 
 	public static void bid(int team) {
