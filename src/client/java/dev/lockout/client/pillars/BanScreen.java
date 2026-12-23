@@ -3,11 +3,9 @@ package dev.lockout.client.pillars;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.ui.BaseScreen;
-import dev.lockout.client.ui.Panel;
 import dev.lockout.client.ui.UiSounds;
 import dev.lockout.core.GameState;
 import dev.lockout.core.Settings;
-import dev.lockout.pillars.Happenings;
 import dev.lockout.pillars.ItemPool;
 import dev.lockout.pillars.Skills;
 import dev.lockout.pillars.Toy;
@@ -22,7 +20,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** Cross out single items, own items, abilities and events of Lucky Pillars. */
+/** Cross out single items, own items and abilities of Lucky Pillars. */
 public final class BanScreen extends BaseScreen {
 	/** @param skill name of the drawing when there is no item to show */
 	private record Entry(String id, ItemStack icon, String skill, Component name, Component text) {
@@ -40,7 +38,6 @@ public final class BanScreen extends BaseScreen {
 		super(Component.translatable("lockout.group.pillars_bans"));
 		sections.put("custom", Toy.ALL.stream().map(t -> new Entry("lockout:" + t.id(), t.stack(), "", Component.translatable("item.lockout." + t.id()).withColor(PillarsHud.color(t.tier())), Component.translatable("item.lockout." + t.id() + ".hint"))).toList());
 		sections.put("skills", Skills.ALL.stream().map(s -> new Entry("skill:" + s.id(), ItemStack.EMPTY, s.id(), Component.translatable("lockout.skill." + s.id()), Component.translatable("lockout.skill." + s.id() + ".desc"))).toList());
-		sections.put("events", Happenings.ALL.stream().map(e -> new Entry("event:" + e.id(), Panel.stack(e.icon()), "", Component.translatable("lockout.pillars.event." + e.id()), Component.translatable("lockout.pillars.event." + e.id() + ".desc"))).toList());
 		for (String kind : Settings.PILLAR_KINDS) sections.put(kind, new ArrayList<>());
 		for (ItemPool.Entry e : ItemPool.all()) {
 			ItemStack stack = new ItemStack(e.item());
@@ -65,7 +62,6 @@ public final class BanScreen extends BaseScreen {
 		return switch (section) {
 			case "custom" -> Component.translatable("lockout.setting.pl_custom");
 			case "skills" -> Component.translatable("lockout.setting.pl_abilities");
-			case "events" -> Component.translatable("lockout.setting.pl_events");
 			default -> Component.translatable("lockout.setting.plk_" + section);
 		};
 	}

@@ -23,8 +23,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -58,6 +56,8 @@ public final class PillarsMode extends Mode {
 	private static final int RESPAWN = 60;
 	private static final int SHIELD = 80;
 	private static final int DECIDER = 20 * 150;
+	/** New things in the chests. */
+	private static final int REFILL = 20 * 90;
 	private static final int DUMMIES = 3;
 	/** Nobody blocks a fast round by being away. */
 	private static final int AWAY = 20 * 45;
@@ -68,8 +68,6 @@ public final class PillarsMode extends Mode {
 	private final Kit kit;
 	private final Toys toys;
 	private final Skills skills;
-	private final Quests quests;
-	private final Happenings happenings;
 	private final ItemPool pool;
 	private final Report report = new Report();
 	private final Random random;
@@ -92,8 +90,6 @@ public final class PillarsMode extends Mode {
 		kit = new Kit(this, match);
 		toys = new Toys(this, kit);
 		skills = new Skills(this, kit);
-		quests = new Quests(this, kit);
-		happenings = new Happenings(this, kit);
 		pool = new ItemPool(match.settings, match.server.registryAccess());
 	}
 
@@ -125,14 +121,6 @@ public final class PillarsMode extends Mode {
 
 	public Skills skills() {
 		return skills;
-	}
-
-	public Quests quests() {
-		return quests;
-	}
-
-	public Happenings happenings() {
-		return happenings;
 	}
 
 	Match match() {
@@ -181,19 +169,9 @@ public final class PillarsMode extends Mode {
 		blame.put(victim.getUUID(), new Blame(by.getUUID(), how, match.runningTicks() + BLAME));
 	}
 
-	/** With a reverse card in play whatever was meant for somebody hits the sender. */
-	LivingEntity reversed(LivingEntity victim, ServerPlayer by) {
-		return by != null && by != victim && toys.reverses(victim, by) ? by : victim;
-	}
-
-	/** One throw may become several while the matching event is on. */
-	void volley(Prop prop) {
-		happenings.volley(prop);
-	}
-
-	/** Blocks that belong to a task cannot be taken away. */
+	/** Some walls of a map cannot be taken away. */
 	boolean guarded(BlockPos pos) {
-		return quests.guarded(pos);
+		return map() != null && map().guarded.contains(pos);
 	}
 
 	/** Highest block that may be placed. */
@@ -251,7 +229,7 @@ public final class PillarsMode extends Mode {
 			all.remove(match.grounds.mapId());
 			map = all.get(Seeds.random(seed ^ 0x3A9).nextInt(all.size()));
 		}
-		match.grounds.prepare(round, seed, map, Math.max(2, players), settings().getInt("pl_spacing"), settings().getInt("pl_height"), settings().getInt("pl_width"));
+		match.grounds.prepare(round, seed, map, Math.max(2, players), settings().getInt("pl_spacing"), settings().getInt("pl_height"), settings().getInt("pl_width"), settings().get("pl_layout"));
 	}
 
 	@Override
@@ -314,16 +292,28 @@ public final class PillarsMode extends Mode {
 		}
 	}
 
-	/** Chests of the map are filled when the round begins, so that nobody can count on them. */
-	private void stock() {
+	/** Fills the chests in the middle. Broken ones come back as long as there is something to stand on. */
+	void stock() {
 		for (ArenaMap.Loot loot : map().loot) {
-			if (!settings().on("pl_quests")) {
+			if (settings().get("pl_loot").equals("off")) {
 				kit.level.setBlockAndUpdate(loot.pos(), Blocks.AIR.defaultBlockState());
 				continue;
 			}
+			if (kit.level.getBlockState(loot.pos()).isAir() && kit.solid(loot.pos().below())) kit.level.setBlockAndUpdate(loot.pos(), loot.block());
 			if (!(kit.level.getBlockEntity(loot.pos()) instanceof net.minecraft.world.Container chest)) continue;
-			for (int i = 0; i < 2 + loot.tier(); i++) chest.setItem(random.nextInt(chest.getContainerSize()), pool.loot(random, i == 0 ? loot.tier() : Math.max(0, loot.tier() - 1)));
+			for (int i = 0; i < 2 + loot.tier() / 2; i++) {
+				int slot = random.nextInt(chest.getContainerSize());
+				if (chest.getItem(slot).isEmpty()) chest.setItem(slot, pool.loot(random, i == 0 ? loot.tier() : Math.max(0, loot.tier() - 1)));
+			}
+			kit.particles(ParticleTypes.WAX_ON, Vec3.atCenterOf(loot.pos()), 10, 0.5, 0.2);
 		}
+	}
+
+	private void refill(int now) {
+		if (!settings().get("pl_loot").equals("refill") || now % REFILL != 0 || map().loot.isEmpty()) return;
+		stock();
+		announce("refill");
+		match.sound(SoundEvents.BARREL_OPEN, 0.8F, 1.1F);
 	}
 
 	private <T> void rule(GameRule<T> rule, T value) {
@@ -376,8 +366,6 @@ public final class PillarsMode extends Mode {
 			case RUNNING -> {
 				nextItem = Math.min(60, interval());
 				standing().forEach(this::kit);
-				quests.begin();
-				happenings.begin();
 			}
 			case SUDDEN_DEATH -> {
 				suddenAt = match.runningTicks();
@@ -410,11 +398,11 @@ public final class PillarsMode extends Mode {
 	private void kit(ServerPlayer player) {
 		List<ItemStack> stacks = new ArrayList<>();
 		String kind = settings().get("pl_kit");
-		if (!kind.equals("none")) stacks.add(new ItemStack(Items.OAK_PLANKS, 24));
+		if (!kind.equals("none")) stacks.add(new ItemStack(Items.OAK_PLANKS, 8));
 		if (kind.equals("basic") || kind.equals("armored")) {
 			stacks.add(new ItemStack(kind.equals("basic") ? Items.STONE_SWORD : Items.IRON_SWORD));
 			stacks.add(new ItemStack(kind.equals("basic") ? Items.STONE_PICKAXE : Items.IRON_PICKAXE));
-			stacks.add(new ItemStack(Items.COOKED_BEEF, 6));
+			stacks.add(new ItemStack(Items.COOKED_BEEF, 2));
 		}
 		if (kind.equals("armored")) {
 			player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
@@ -439,15 +427,14 @@ public final class PillarsMode extends Mode {
 		if (now == 1 && settings().get("pl_border").equals("always")) shrink(Math.max(24, arena().ring * 1.5), roundTicks());
 		if (now >= nextItem) {
 			nextItem = now + interval();
-			for (ServerPlayer p : standing()) if (!happenings.replacesItem(p)) give(p, draw(p), false);
+			for (ServerPlayer p : standing()) give(p, draw(p), false);
 			given++;
 			match.markDirty();
 		}
 		skills.tick(now);
 		toys.tick(now);
-		quests.tick(now);
-		happenings.tick(now);
-		map().tick(now);
+		refill(now);
+		if (!settings().get("pl_pace").equals("off") || map().essential()) map().tick(now);
 		if (sudden()) endgame(now - suddenAt);
 		else if (match.timer() == 20 * 60 && settings().on("pl_sudden")) announce("sudden_soon");
 		for (LivingEntity e : fighters()) {
@@ -510,9 +497,10 @@ public final class PillarsMode extends Mode {
 
 	ItemStack draw(ServerPlayer p) {
 		PlayerData data = match.data(p);
-		ItemStack stack = pool.next(random, given, progress() + (sudden() ? 0.5 : 0), dry.getOrDefault(p.getUUID(), 0));
+		ItemStack stack = pool.next(random, given, progress() + (sudden() ? 0.5 : 0), dry.getOrDefault(p.getUUID(), 0), data.stat("drawn"));
+		if (Toy.of(stack) != null) data.count("drawn", 1);
 		data.count("items", 1);
-		boolean good = Toy.of(stack) != null || stack.getCount() > 10 || stack.has(DataComponents.WEAPON) || stack.has(DataComponents.TOOL);
+		boolean good = Toy.of(stack) != null || stack.getItem() instanceof net.minecraft.world.item.BlockItem || stack.has(DataComponents.WEAPON) || stack.has(DataComponents.TOOL);
 		dry.merge(p.getUUID(), 1, (a, b) -> good ? 0 : a + 1);
 		return stack;
 	}
@@ -559,7 +547,6 @@ public final class PillarsMode extends Mode {
 		report(data.name, data.team, killer, how, source);
 		data.count("deaths", 1);
 		data.count("lives", -1);
-		quests.dropped(player);
 		Vec3 at = player.position();
 		kit.particles(ParticleTypes.POOF, at.add(0, 1, 0), 30, 0.4, 0.08);
 		kit.sound(at, SoundEvents.PLAYER_DEATH, 1, 0.8F);
@@ -678,7 +665,6 @@ public final class PillarsMode extends Mode {
 	public void remove(ServerPlayer player) {
 		toys.forget(player);
 		skills.remove(player);
-		happenings.remove(player);
 	}
 
 	@Override
@@ -750,8 +736,6 @@ public final class PillarsMode extends Mode {
 	@Override
 	public void end() {
 		toys.end();
-		quests.end();
-		happenings.end();
 		restoreRules();
 		match.grounds.clear();
 	}
@@ -785,8 +769,6 @@ public final class PillarsMode extends Mode {
 		p.put("players", people);
 		p.putInt("dummies", dummies.size());
 		skills.write(p, data);
-		quests.write(p);
-		happenings.write(p);
 		tag.put("pillars", p);
 		if (match.state() == GameState.FINISHED || match.state() == GameState.CEREMONY) tag.put("result", result());
 	}
@@ -797,9 +779,8 @@ public final class PillarsMode extends Mode {
 		ListTag awards = new ListTag();
 		Report.award(awards, "pusher", ranking, "knockouts", 1);
 		Report.award(awards, "toymaker", ranking, "toys_used", 1);
-		Report.award(awards, "quester", ranking, "quests", 1);
 		Report.award(awards, "gadgeteer", ranking, "abilities", 1);
-		return report.write(List.of("knockouts:iron_sword", "items:chest", "toys_used:nether_star", "abilities:blaze_powder", "quests:vault", "deaths:bone"), ranking, awards);
+		return report.write(List.of("knockouts:iron_sword", "items:chest", "toys_used:nether_star", "abilities:blaze_powder", "deaths:bone"), ranking, awards);
 	}
 
 	// ------------------------------------------------------------------ storage

@@ -1,7 +1,6 @@
 package dev.lockout.pillars;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -15,10 +14,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /** The other half of the maps. */
@@ -36,6 +33,16 @@ final class Sights {
 				{"smooth_stone", "stone_bricks*3 stone*2 cobblestone", "cobbled_deepslate*2 deepslate_bricks"}};
 
 		@Override
+		public double core() {
+			return 5;
+		}
+
+		@Override
+		public String layout() {
+			return "ring";
+		}
+
+		@Override
 		public void build() {
 			int[] span = a.span();
 			a.pillars((i, x, z, dx, dz) -> {
@@ -48,6 +55,24 @@ final class Sights {
 				// The foot breaks off into nothing.
 				int hang = 3 + (int) (a.hash(x + dx, 5, z + dz) * 6);
 				for (int k = 1; k <= hang; k++) a.mix(x + dx, a.bottom() - k, z + dz, "cobbled_deepslate*2 deepslate tuff");
+			});
+			a.step(() -> {
+				// The island everybody wants to get to.
+				int y = TOP + 1;
+				a.island(0, y, 0, 4.6, 9, "stone_bricks*3 andesite", "stone*3 andesite cobblestone tuff");
+				a.disc(0, 0, 4.2, (x, z) -> {
+					double d = Math.hypot(x, z);
+					a.mix(x, y, z, d > 3.4 ? "polished_andesite" : d < 1.2 ? "chiseled_stone_bricks" : "stone_bricks*4 cracked_stone_bricks mossy_stone_bricks");
+					for (int k = 1; k < 6; k++) a.set(x, y + k, z, "air");
+				});
+				int[][] corners = {{2, 2}, {-2, 2}, {-2, -2}, {2, -2}};
+				for (int i = 0; i < 4; i++) {
+					chest(corners[i][0], y + 1, corners[i][1], i == 0 ? 2 : 1);
+					a.set(corners[i][0] * 3 / 2, y + 1, 0, "stone_brick_wall");
+				}
+				a.set(3, y + 2, 0, "lantern");
+				a.set(-3, y + 2, 0, "lantern");
+				hub(0, y + 1, 0);
 			});
 			// Pillars of rounds long ago, some of them already broken.
 			a.around(22, 0, 46, (x, z) -> {
@@ -83,18 +108,28 @@ final class Sights {
 		}
 	}
 
-	/** A strongroom on chains. Its four gates only open for a finished task, and they close again. */
+	/** A strongroom on chains. Its four gates open once a minute, and they close again. */
 	static final class Vault extends ArenaMap {
 		private static final String WALL = "polished_deepslate*3 deepslate_tiles*3 cracked_deepslate_tiles*0.7";
-		private static final int R = 7;
-		private final Set<BlockPos> shell = new HashSet<>();
+		private static final int R = 5;
 		private final List<BlockPos> gates = new ArrayList<>();
 		private int floor;
 		private int shut = -1;
+		private int next = 20 * 40;
 
 		@Override
-		public int least() {
-			return 19;
+		public boolean essential() {
+			return true;
+		}
+
+		@Override
+		public double core() {
+			return 8;
+		}
+
+		@Override
+		public String layout() {
+			return "ring";
 		}
 
 		private static boolean gate(int x, int z) {
@@ -103,13 +138,13 @@ final class Sights {
 
 		@Override
 		public void build() {
-			floor = TOP - 6;
+			floor = TOP + 2;
 			pillars("polished_deepslate", "gold_block*0.7 chiseled_deepslate*2 polished_blackstone_bricks*2", "deepslate_bricks*4 deepslate_tiles*2 polished_blackstone", "blackstone*2 deepslate*3");
 			a.step(() -> {
-				a.island(0, floor - 1, 0, 13, 20, "deepslate_tiles*2 polished_blackstone_bricks", "deepslate*3 blackstone*2 tuff raw_gold_block*0.25");
-				a.disc(0, 0, 11, (x, z) -> {
+				a.island(0, floor - 1, 0, 7, 16, "deepslate_tiles*2 polished_blackstone_bricks", "deepslate*3 blackstone*2 tuff raw_gold_block*0.25");
+				a.disc(0, 0, 7.6, (x, z) -> {
 					double d = Math.hypot(x, z);
-					a.mix(x, floor - 1, z, d > 10 ? "chiseled_deepslate polished_deepslate" : d > R + 0.6 ? "deepslate_tiles*4 cracked_deepslate_tiles polished_blackstone_bricks" : (x + z & 1) == 0 ? "polished_blackstone" : "smooth_quartz*2 gold_block*0.4");
+					a.mix(x, floor - 1, z, d > 7 ? "chiseled_deepslate polished_deepslate" : d > R + 0.6 ? "deepslate_tiles*4 cracked_deepslate_tiles polished_blackstone_bricks" : (x + z & 1) == 0 ? "polished_blackstone" : "smooth_quartz*2 gold_block*0.4");
 					for (int k = 0; k < 14; k++) a.set(x, floor + k, z, "air");
 				});
 				// An octagon with a gate on four sides and a lamp in every corner.
@@ -123,15 +158,15 @@ final class Sights {
 						} else {
 							a.mix(x, floor + k, z, k == 4 ? "gold_block chiseled_deepslate*2" : k == 0 ? "polished_blackstone_bricks" : WALL);
 						}
-						shell.add(a.at(x, floor + k, z));
+						guarded.add(a.at(x, floor + k, z));
 					}
 					if (d <= R) {
 						a.mix(x, floor + 5, z, d == R ? "chiseled_deepslate" : d < 3 ? "polished_blackstone" : "deepslate_tiles*3 polished_deepslate");
-						shell.add(a.at(x, floor + 5, z));
-						shell.add(a.at(x, floor - 1, z));
+						guarded.add(a.at(x, floor + 5, z));
+						guarded.add(a.at(x, floor - 1, z));
 					}
 				}
-				for (int[] c : new int[][] {{3, 3}, {-3, 3}, {3, -3}, {-3, -3}}) {
+				for (int[] c : new int[][] {{2, 2}, {-2, 2}, {2, -2}, {-2, -2}}) {
 					a.set(c[0], floor, c[1], "chiseled_polished_blackstone");
 					a.set(c[0], floor + 4, c[1], "sea_lantern");
 				}
@@ -143,25 +178,14 @@ final class Sights {
 				a.set(0, floor + 1, 0, "dragon_head");
 				hub(0, floor + 6, 0);
 			});
-			// Heavy chains hold it. They are also the way in for whoever dares.
+			// Heavy chains hold it, from somewhere up there.
 			for (int i = 0; i < 4; i++) {
-				double angle = Math.PI / 4 + Math.PI / 2 * i;
+				int cx = i < 2 ? 3 : -3, cz = i % 2 == 0 ? 3 : -3;
 				a.step(() -> {
-					for (int t = 0; t < 46; t++) {
-						int x = (int) Math.round(Math.sin(angle) * (10 + t * 1.1)), z = (int) Math.round(Math.cos(angle) * (10 + t * 1.1)), y = floor - 1 + (int) (t * 0.55 + Math.pow(t / 46.0, 2) * 14);
-						boolean link = t % 4 < 2;
-						a.add(x, y, z, "polished_blackstone");
-						a.add(link ? x + 1 : x, y, link ? z : z + 1, "blackstone");
-						if (t % 4 == 1) a.add(x, y + 1, z, "polished_blackstone_brick_wall");
+					for (int k = 0; k < 60; k++) {
+						int y = floor + 6 + k, out = k / 9;
+						a.add(cx + (cx > 0 ? out : -out), y, cz + (cz > 0 ? out : -out), k % 4 < 2 ? "polished_blackstone_wall" : "iron_chain[axis=y]");
 					}
-				});
-			}
-			for (int i = 0; i < 5; i++) {
-				double angle = Math.PI * 2 * i / 5 + 0.3;
-				int x = (int) Math.round(Math.sin(angle) * a.ring * 0.78), z = (int) Math.round(Math.cos(angle) * a.ring * 0.78), y = TOP - 4 + i % 2 * 3;
-				a.step(() -> {
-					a.island(x, y, z, 2.4, 6, "deepslate_tiles polished_blackstone_bricks", "deepslate*3 blackstone");
-					spots.add(a.at(x, y + 1, z));
 				});
 			}
 			a.around(12, 0, 34, (x, z) -> {
@@ -174,28 +198,6 @@ final class Sights {
 				}
 				a.set(x, y + 2, z, "sea_lantern");
 			});
-		}
-
-		@Override
-		public void start() {
-			round.quests().guard(shell);
-		}
-
-		@Override
-		public boolean reward(ServerPlayer winner) {
-			for (Loot chest : loot) {
-				if (!(a.level.getBlockState(chest.pos()).is(Blocks.CHEST))) a.level.setBlockAndUpdate(chest.pos(), Blocks.CHEST.defaultBlockState());
-				if (a.level.getBlockEntity(chest.pos()) instanceof net.minecraft.world.Container c) {
-					c.setItem(11, round.pool().prize(round.random()));
-					c.setItem(13, round.pool().loot(round.random(), 1));
-					c.setItem(15, round.pool().loot(round.random(), 1));
-				}
-			}
-			gates(true);
-			shut = round.match().runningTicks() + 20 * 25;
-			round.give(winner, round.pool().prize(round.random()), true);
-			round.announce("vault_open");
-			return true;
 		}
 
 		/** The bars sink into the ground row by row. */
@@ -216,7 +218,17 @@ final class Sights {
 
 		@Override
 		public void tick(int now) {
-			if (shut < 0) return;
+			if (shut < 0) {
+				if (now < next || round.sudden()) return;
+				// It opens for everybody at once. The loot is new every time.
+				if (now > 20 * 60) round.stock();
+				gates(true);
+				shut = now + 20 * 18;
+				next = now + 20 * 60;
+				round.announce("vault_open");
+				round.match().sound(SoundEvents.VAULT_ACTIVATE, 1, 0.8F);
+				return;
+			}
 			if (now == shut - 60) round.announce("vault_closing");
 			if (now < shut) return;
 			shut = -1;
@@ -235,21 +247,26 @@ final class Sights {
 		@Override
 		public void sudden(int since) {
 			if (since == 100) {
-				round.quests().guard(Set.of());
+				guarded.clear();
 				gates(true);
 			}
 			erode(this, since, 12);
 		}
 	}
 
-	/** What is left of a city in the evening light. Bridges with gaps, chests where nobody looks. */
+	/** What is left of a city in the evening light. The best chest is where nobody looks. */
 	static final class SkyRuins extends ArenaMap {
 		private static final String STONE = "sandstone*2 cut_sandstone*3 smooth_sandstone*2 chiseled_sandstone*0.4 mossy_stone_bricks*0.5";
 		private static final String EARTH = "stone*2 andesite dirt*2 coarse_dirt";
 
 		@Override
-		public int least() {
-			return 20;
+		public double core() {
+			return 7;
+		}
+
+		@Override
+		public String layout() {
+			return "star";
 		}
 
 		@Override
@@ -266,29 +283,6 @@ final class Sights {
 				if (dx == 0 && dz == 0) a.island(x, a.bottom(), z, 3.8, 10, "grass_block moss_block", EARTH);
 			});
 			temple();
-			// Bridges lead from the temple to every second pillar, with holes to jump over.
-			for (int i = 0; i < a.pads.size(); i += 2) {
-				BlockPos pad = a.pads.get(i);
-				int px = pad.getX(), pz = pad.getZ() - Arena.Z;
-				a.step(() -> {
-					double length = Math.hypot(px, pz), wx = px / length, wz = pz / length;
-					for (double t = 10; t < length - a.width / 2.0 - 1; t += 0.5) {
-						if (Math.sin(t * 0.8 + px) > 0.35) continue;
-						int y = TOP - 3 + (int) Math.round(Math.sin((t - 10) / (length - 10) * Math.PI) * 1.6);
-						for (int s = -1; s <= 1; s++) {
-							int bx = (int) Math.round(wx * t - wz * s), bz = (int) Math.round(wz * t + wx * s);
-							if (a.hash(bx, 1, bz) < 0.13) continue;
-							a.mix(bx, y, bz, "smooth_sandstone cut_sandstone*2 mossy_stone_bricks*0.5");
-							if (s != 0 && a.hash(bx, 2, bz) > 0.72) a.set(bx, y + 1, bz, "sandstone_wall");
-						}
-					}
-				});
-			}
-			for (int i = 0; i < 8; i++) {
-				double angle = Math.PI * 2 * i / 8 + 0.3, r = a.ring * (i % 2 == 0 ? 0.72 : 1.28);
-				int x = (int) Math.round(Math.sin(angle) * r), z = (int) Math.round(Math.cos(angle) * r), y = TOP - 8 + i * 5 % 11, index = i;
-				a.step(() -> ruin(x, y, z, index));
-			}
 			a.around(15, 0, 38, (x, z) -> {
 				int y = TOP - 32 + a.random.nextInt(50);
 				double r = 5 + a.random.nextDouble() * 7;
@@ -317,47 +311,33 @@ final class Sights {
 		}
 
 		private void temple() {
-			int y = TOP - 3;
+			int y = TOP + 1;
 			a.step(() -> {
-				a.island(0, y, 0, 11, 22, "grass_block*2 moss_block coarse_dirt", EARTH);
-				a.disc(0, 0, 8.4, (x, z) -> {
+				a.island(0, y, 0, 6.4, 18, "grass_block*2 moss_block coarse_dirt", EARTH);
+				a.disc(0, 0, 6.4, (x, z) -> {
 					double d = Math.hypot(x, z);
-					a.mix(x, y, z, d > 7.6 ? "chiseled_sandstone smooth_sandstone" : d < 2.4 ? "waxed_oxidized_cut_copper" : a.hash(x, 0, z) < 0.12 ? "moss_block" : STONE);
+					a.mix(x, y, z, d > 5.7 ? "chiseled_sandstone smooth_sandstone" : d < 2.4 ? "waxed_oxidized_cut_copper" : a.hash(x, 0, z) < 0.12 ? "moss_block" : STONE);
 					for (int k = 1; k < 12; k++) a.set(x, y + k, z, "air");
 				});
 				for (int i = 0; i < 8; i++) {
 					double angle = Math.PI / 4 * i + Math.PI / 8;
-					int x = (int) Math.round(Math.sin(angle) * 6.6), z = (int) Math.round(Math.cos(angle) * 6.6);
+					int x = (int) Math.round(Math.sin(angle) * 5), z = (int) Math.round(Math.cos(angle) * 5);
 					column(x, y + 1, z, i % 3 == 1 ? 3 : 7);
 				}
 				// Half of the roof ring is still up there.
 				for (double t = 0.2; t < Math.PI * 1.25; t += 0.08) {
-					int x = (int) Math.round(Math.sin(t) * 6.6), z = (int) Math.round(Math.cos(t) * 6.6);
+					int x = (int) Math.round(Math.sin(t) * 5), z = (int) Math.round(Math.cos(t) * 5);
 					a.mix(x, y + 9, z, STONE);
 					if (a.hash(x, 9, z) > 0.4) a.mix(x, y + 10, z, "waxed_oxidized_cut_copper smooth_sandstone");
 				}
-				chest(-5, y + 1, 1, 1);
+				chest(-3, y + 1, 1, 1);
+				chest(3, y + 1, -2, 1);
+				chest(1, y + 1, 3, 1);
+				// Below a loose carpet of moss, where nobody looks.
+				chest(-1, y, -3, 2);
+				a.set(-1, y + 1, -3, "moss_carpet");
 				hub(0, y + 1, 0);
 			});
-		}
-
-		private void ruin(int x, int y, int z, int index) {
-			a.island(x, y, z, 3.4, 8, "grass_block*2 moss_block", EARTH);
-			for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-				a.mix(x + dx, y, z + dz, a.hash(x + dx, 4, z + dz) < 0.3 ? "moss_block" : STONE);
-				boolean wall = Math.abs(dx) == 2 || Math.abs(dz) == 2;
-				for (int k = 1; k < 6; k++) a.set(x + dx, y + k, z + dz, "air");
-				int h = wall ? (int) (a.noise((x + dx) * 0.5, 8, (z + dz) * 0.5) * 3 + 2) : 0;
-				for (int k = 1; k <= h; k++) a.mix(x + dx, y + k, z + dz, STONE);
-			}
-			a.set(x, y + 1, z + 2, "air");
-			a.set(x, y + 2, z + 2, "air");
-			if (index % 2 == 0) spots.add(a.at(x, y + 1, z));
-			// Under the floor, below a loose carpet of moss.
-			else {
-				chest(x, y - 1, z, index == 3 ? 2 : 1);
-				a.set(x, y, z, "moss_carpet");
-			}
 		}
 
 		@Override
@@ -377,8 +357,18 @@ final class Sights {
 		private int bed;
 
 		@Override
-		public int least() {
-			return 18;
+		public boolean essential() {
+			return true;
+		}
+
+		@Override
+		public double core() {
+			return 6;
+		}
+
+		@Override
+		public String layout() {
+			return "scattered";
 		}
 
 		@Override
@@ -419,14 +409,6 @@ final class Sights {
 					a.disc(x, z, 2.3, (px, pz) -> a.mix(px, bed + 1, pz, "magma_block dark_prismarine*2 prismarine"));
 					springs.add(a.at(x, sea + 1, z));
 				});
-				if (i % 2 == 0) a.step(() -> {
-					int bx = (int) (x * 1.5), bz = (int) (z * 1.5);
-					a.disc(bx, bz, 1.6, (px, pz) -> a.set(px, sea + 1, pz, "spruce_slab[type=bottom]"));
-					a.set(bx, sea + 1, bz, "red_concrete");
-					a.set(bx, sea + 2, bz, "white_concrete");
-					a.set(bx, sea + 3, bz, "lantern");
-					spots.add(a.at(bx + 1, sea + 2, bz));
-				});
 			}
 			a.around(13, 0, 36, (x, z) -> {
 				int h = 14 + a.random.nextInt(26);
@@ -442,9 +424,9 @@ final class Sights {
 		}
 
 		private void temple() {
-			int y = TOP - 5;
+			int y = TOP + 1;
 			a.step(() -> {
-				a.spike(0, bed, 0, 7, y - bed, 0, 0, "prismarine*3 mossy_cobblestone*2 dark_prismarine*2");
+				a.spike(0, bed, 0, 5, y - bed - 3, 0, 0, "prismarine*3 mossy_cobblestone*2 dark_prismarine*2");
 				a.disc(0, 0, 5.6, (x, z) -> {
 					double d = Math.hypot(x, z);
 					a.mix(x, y, z, d > 4.6 ? "dark_prismarine" : TEMPLE);
@@ -455,6 +437,10 @@ final class Sights {
 					a.box(x, y + 1, z, x, y + 2 + i % 3, z, "prismarine_wall");
 					a.set(x, y + 3 + i % 3, z, "sea_lantern");
 				}
+				chest(2, y + 1, 2, 1);
+				chest(-2, y + 1, 2, 1);
+				chest(2, y + 1, -2, 1);
+				chest(-2, y + 1, -2, 2);
 				hub(0, y + 1, 0);
 			});
 		}
@@ -470,8 +456,6 @@ final class Sights {
 					}
 				}
 				for (int k = 1; k < 12; k++) a.set(cx + 1 + k / 4, y + k, cz, "spruce_log[axis=y]");
-				chest(cx - 4, y + 1, cz, 2);
-				chest(cx + 5, y + 1, cz, 1);
 			});
 			a.step(() -> {
 				int cx = -(int) (a.ring * 0.5), cz = (int) (a.ring * 0.45), y = bed + 1;
@@ -479,7 +463,6 @@ final class Sights {
 					int x = cx + (int) Math.round(Math.sin(Math.PI / 5 * i) * 4), z = cz + (int) Math.round(Math.cos(Math.PI / 5 * i) * 4);
 					a.box(x, y, z, x, y + 2 + a.random.nextInt(4), z, TEMPLE);
 				}
-				chest(cx, y, cz, 2);
 				a.set(cx + 1, y, cz, "sea_lantern");
 			});
 		}
@@ -541,8 +524,13 @@ final class Sights {
 		private final List<BlockPos> boxes = new ArrayList<>();
 
 		@Override
-		public int least() {
-			return 17;
+		public double core() {
+			return 6;
+		}
+
+		@Override
+		public String layout() {
+			return "rows";
 		}
 
 		@Override
@@ -558,40 +546,20 @@ final class Sights {
 				}
 			});
 			a.step(() -> {
-				int y = TOP - 3;
+				int y = TOP + 1;
 				// A drum with a tight skin: whoever falls on it comes back up.
 				a.disc(0, 0, 6, (x, z) -> {
 					double d = Math.hypot(x, z);
 					for (int k = 0; k < 6; k++) if (d > 4.9 || k == 5) a.set(x, y - k, z, k == 0 ? "white_concrete" : k == 5 ? "white_concrete" : (x + z + k & 3) < 2 ? "red_concrete" : "yellow_concrete");
 					if (d <= 4.9) a.set(x, y, z, d < 3 ? "slime_block" : "white_wool");
 				});
+				// Something in the middle wants out.
+				boxes.add(a.at(0, y + 1, 0));
+				chest(4, y + 1, 0, 1);
+				chest(-4, y + 1, 0, 1);
+				chest(0, y + 1, 4, 1);
+				chest(0, y + 1, -4, 2);
 				hub(0, y + 1, 0);
-			});
-			for (int i = 0; i < 8; i++) {
-				double angle = Math.PI * 2 * i / 8 + 0.2, r = a.ring * (i % 2 == 0 ? 0.6 : 1.15);
-				int x = (int) Math.round(Math.sin(angle) * r), z = (int) Math.round(Math.cos(angle) * r), y = TOP - 7 + i * 3 % 8, index = i;
-				a.step(() -> {
-					String color = COLORS[index % COLORS.length], other = COLORS[(index + 3) % COLORS.length];
-					if (index % 2 == 0) {
-						// A letter block with something inside that wants out.
-						a.box(x - 1, y - 2, z - 1, x + 1, y, z + 1, color + "_concrete");
-						a.box(x, y - 1, z - 1, x, y - 1, z + 1, "white_concrete");
-						a.box(x - 1, y - 1, z, x + 1, y - 1, z, "white_concrete");
-						a.set(x, y, z, "slime_block");
-						boxes.add(a.at(x, y + 1, z));
-					} else {
-						// A ball
-						for (int dx = -3; dx <= 3; dx++) for (int dy = -3; dy <= 3; dy++) for (int dz = -3; dz <= 3; dz++) {
-							double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-							if (d < 3.3 && d > 2) a.set(x + dx, y + dy - 2, z + dz, Math.floorMod((int) Math.round(Math.atan2(dx, dz) / Math.PI * 3), 2) == 0 ? color + "_wool" : other + "_wool");
-						}
-						spots.add(a.at(x, y + 2, z));
-					}
-				});
-			}
-			a.step(() -> {
-				chest(3, TOP - 2, 0, 0);
-				chest(-3, TOP - 2, 0, 1);
 			});
 			a.around(12, 2, 32, (x, z) -> {
 				int y = TOP - 24 + a.random.nextInt(34), kind = a.random.nextInt(4);
@@ -639,9 +607,9 @@ final class Sights {
 			int every = (int) (20 * 14 / pace());
 			if (now % every != 0) return;
 			// The lids rattle, then they fly open.
-			for (int i = round.random().nextInt(2); i < boxes.size(); i += 2) {
-				Vec3 at = Vec3.atBottomCenterOf(boxes.get(i));
-				if (!kit().solid(boxes.get(i).below())) continue;
+			for (BlockPos box : boxes) {
+				Vec3 at = Vec3.atBottomCenterOf(box);
+				if (!kit().solid(box.below())) continue;
 				kit().mark(at.add(0, 0.05, 0), 1.7, 0xFFD23D, 40);
 				round.toys().go(null, t -> {
 					if (t % 8 == 0 && t < 40) kit().sound(at, SoundEvents.NOTE_BLOCK_XYLOPHONE, 1.4F, 0.8F + t * 0.02F);
@@ -653,7 +621,6 @@ final class Sights {
 						kit().launch(e, new Vec3(round.random().nextGaussian() * 0.2, 1.5, round.random().nextGaussian() * 0.2));
 						round.toys().soft(e, 80);
 					}
-					if (round.random().nextInt(2) == 0) kit().drop(round.pool().loot(round.random(), 1), at.add(0, 0.6, 0), new Vec3(0, 0.5, 0));
 					return true;
 				});
 			}
@@ -666,30 +633,43 @@ final class Sights {
 		}
 	}
 
-	/** Giant flowers in an old glass house. Vines grow into bridges and wither again, and one plant is hungry. */
+	/** Giant flowers in an old glass house. Whoever falls into the pond can climb back up, and one plant is hungry. */
 	static final class Greenhouse extends ArenaMap {
 		private static final String[] PETALS = {"pink", "yellow", "white", "orange", "magenta", "light_blue"};
 		private final List<BlockPos> traps = new ArrayList<>();
+		private final Map<UUID, Integer> wet = new HashMap<>();
+		private int pond;
 
 		@Override
-		public int least() {
-			return 17;
+		public boolean essential() {
+			return true;
+		}
+
+		@Override
+		public double core() {
+			return 6;
+		}
+
+		@Override
+		public String layout() {
+			return "scattered";
 		}
 
 		@Override
 		public void build() {
-			int pond = a.bottom() - 4;
+			int pond = this.pond = a.bottom() - 4;
 			a.step(() -> a.disc(0, 0, a.border() + 10, (x, z) -> {
 				double d = Math.hypot(x, z);
-				a.mix(x, pond - 2, z, "mud*2 moss_block clay");
-				a.mix(x, pond - 1, z, d > a.border() + 8 ? "mossy_stone_bricks" : "mud moss_block*2");
+				a.mix(x, pond - 4, z, "mud*2 moss_block clay");
+				a.mix(x, pond - 3, z, "mud moss_block*2");
+				for (int k = 1; k < 3; k++) a.set(x, pond - k, z, d > a.border() + 8 ? "mossy_stone_bricks" : "water");
 				a.set(x, pond, z, d > a.border() + 8 ? "mossy_stone_bricks" : "water");
 				if (d < a.border() + 6 && a.hash(x, 3, z) > 0.93) a.set(x, pond + 1, z, "lily_pad");
 			}));
 			int[] span = a.span();
 			a.pillars((i, x, z, dx, dz) -> {
 				boolean shaft = Math.abs(dx) + Math.abs(dz) <= Math.max(1, a.width / 2);
-				for (int y = pond - 1; y < TOP - 1; y++) if (shaft || y > TOP - 5) a.mix(x + dx, y, z + dz, "moss_block*2 green_terracotta*2 lime_terracotta mangrove_roots*0.2");
+				for (int y = pond - 2; y < TOP - 1; y++) if (shaft || y > TOP - 5 || dz == 0 && dx > 0) a.mix(x + dx, y, z + dz, "moss_block*2 green_terracotta*2 lime_terracotta mangrove_roots*0.2");
 				a.set(x + dx, TOP - 1, z + dz, "green_wool");
 				a.set(x + dx, TOP, z + dz, dx == 0 && dz == 0 ? "honeycomb_block" : "yellow_terracotta");
 				if (dx != span[1] || dz != span[1]) return;
@@ -702,37 +682,29 @@ final class Sights {
 						a.add(px, TOP - k, pz, petal);
 					}
 				}
+				// One side is overgrown: the long way back up.
+				for (int y = pond + 1; y <= TOP; y++) a.set(x + span[1] + 1, y, z, "vine[west=true]");
 			});
 			a.step(() -> {
 				// A water lily as large as a house, hanging from the roof by its roots.
-				int y = TOP - 3;
-				a.disc(0, 0, 7, (x, z) -> {
+				int y = TOP + 1;
+				a.disc(0, 0, 5.6, (x, z) -> {
 					double d = Math.hypot(x, z);
 					boolean cut = Math.abs(Math.atan2(x, z)) < 0.22 && d > 2;
 					if (cut) return;
-					a.mix(x, y, z, d > 6 ? "lime_terracotta moss_block" : Math.abs(Math.sin(Math.atan2(x, z) * 5)) < 0.12 ? "lime_concrete_powder" : "moss_block*3 green_terracotta");
+					a.mix(x, y, z, d > 4.8 ? "lime_terracotta moss_block" : Math.abs(Math.sin(Math.atan2(x, z) * 5)) < 0.12 ? "lime_concrete_powder" : "moss_block*3 green_terracotta");
 					if (d < 5) a.mix(x, y - 1, z, "green_terracotta moss_block");
 				});
 				for (int k = 2; k < 22; k++) a.set((int) Math.round(Math.sin(k * 0.4) * 1.4), y - k, (int) Math.round(Math.cos(k * 0.4) * 1.4), "mangrove_roots");
 				hub(0, y + 1, 0);
-				chest(-4, y + 1, -3, 1);
+				chest(-3, y + 1, -3, 1);
+				chest(3, y + 1, -3, 1);
+				chest(-4, y + 1, 1, 1);
+				chest(4, y + 1, 1, 2);
+				// And the flower in the middle is hungry.
+				a.disc(0, 0, 1.4, (x, z) -> a.mix(x, y, z, "red_nether_bricks*0.7 crimson_hyphae netherrack*0.6"));
+				traps.add(a.at(0, y + 1, 0));
 			});
-			for (int i = 0; i < 6; i++) {
-				double angle = Math.PI / 3 * i + 0.4;
-				int x = (int) Math.round(Math.sin(angle) * a.ring * 0.68), z = (int) Math.round(Math.cos(angle) * a.ring * 0.68), y = TOP - 8 + i * 5 % 9, index = i;
-				a.step(() -> {
-					boolean hungry = index % 3 == 1;
-					a.disc(x, z, 2.6, (px, pz) -> a.mix(px, y, pz, hungry ? "red_nether_bricks*0.7 crimson_hyphae netherrack*0.6" : "moss_block*2 azalea_leaves[persistent=true] green_terracotta"));
-					if (hungry) {
-						for (int t = 0; t < 10; t++) a.set(x + (int) Math.round(Math.sin(Math.PI / 5 * t) * 3), y + 1, z + (int) Math.round(Math.cos(Math.PI / 5 * t) * 3), "pointed_dripstone[vertical_direction=up,thickness=tip]");
-						traps.add(a.at(x, y + 1, z));
-					} else {
-						spots.add(a.at(x, y + 1, z));
-						if (index == 0) chest(x + 1, y + 1, z, 1);
-					}
-					for (int k = 1; k < 24 && y - k > pond; k++) a.mix(x + (int) Math.round(Math.sin(k * 0.3) * 0.9), y - k, z, "moss_block green_terracotta");
-				});
-			}
 			house();
 		}
 
@@ -776,8 +748,14 @@ final class Sights {
 
 		@Override
 		public void tick(int now) {
-			int every = (int) (20 * 22 / pace());
-			if (now % every == every / 2) vine();
+			// The pond is no place to wait. Something in there nibbles.
+			if (now % 40 == 0) for (LivingEntity e : round.fighters()) {
+				if (!e.isInWater()) wet.remove(e.getUUID());
+				else if (wet.merge(e.getUUID(), 2, Integer::sum) > 14) {
+					e.hurtServer(a.level, a.level.damageSources().cactus(), 2);
+					kit().sound(e.position(), SoundEvents.PUFFER_FISH_STING, 1, 1);
+				}
+			}
 			for (BlockPos trap : traps) {
 				Vec3 at = Vec3.atBottomCenterOf(trap);
 				List<LivingEntity> prey = kit().living(at.add(0, 0.8, 0), 2);
@@ -792,27 +770,6 @@ final class Sights {
 						e.hurtServer(a.level, a.level.damageSources().cactus(), 5);
 						kit().launch(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.8).add(0, 0.55, 0));
 					}
-				});
-			}
-		}
-
-		/** A bridge of leaves from one flower to another. It stays for a while. */
-		private void vine() {
-			List<BlockPos> pads = new ArrayList<>(a.pads);
-			java.util.Collections.shuffle(pads, round.random());
-			round.announce("vines");
-			for (int i = 0; i + 1 < Math.min(pads.size(), 5); i += 2) {
-				Vec3 from = Vec3.atCenterOf(pads.get(i).below(2)), to = Vec3.atCenterOf(round.random().nextInt(3) == 0 && hub != null ? hub.below() : pads.get(i + 1).below(2));
-				double length = from.distanceTo(to);
-				round.toys().go(null, t -> {
-					double k = Math.min(1, t / length);
-					Vec3 at = from.lerp(to, k).add(0, -Math.sin(k * Math.PI) * 2.5, 0);
-					BlockPos pos = BlockPos.containing(at);
-					kit().lend(pos, Blocks.MOSS_BLOCK.defaultBlockState(), 20 * 16 + t);
-					kit().lend(pos.relative(Direction.from2DDataValue(t & 3)), a.state((t & 1) == 0 ? "flowering_azalea_leaves[persistent=true]" : "azalea_leaves[persistent=true]"), 20 * 15 + t);
-					if (t % 3 == 0) kit().sound(at, Kit.noise("block.azalea_leaves.place"), 1, 0.8F);
-					kit().particles(ParticleTypes.HAPPY_VILLAGER, at, 3, 0.5, 0);
-					return k >= 1;
 				});
 			}
 		}

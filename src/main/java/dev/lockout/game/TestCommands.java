@@ -100,9 +100,7 @@ final class TestCommands {
 					m.mode() instanceof EventsMode events && events.trigger(StringArgument.getString(c, "event"))))));
 			root.then(test("pillars")
 					.then(pillars("toy", () -> dev.lockout.pillars.Toy.ALL.stream().map(dev.lockout.pillars.Toy::id).toList(), (mode, p, id) -> p.getInventory().add(dev.lockout.pillars.Toy.of(id).stack())))
-					.then(pillars("skill", () -> dev.lockout.pillars.Skills.ALL.stream().map(dev.lockout.pillars.Skills.Skill::id).toList(), (mode, p, id) -> mode.skills().set(p, id)))
-					.then(pillars("event", () -> dev.lockout.pillars.Happenings.ALL.stream().map(dev.lockout.pillars.Happenings.Happening::id).toList(), (mode, p, id) -> mode.happenings().start(id)))
-					.then(pillars("quest", () -> dev.lockout.pillars.Quests.KINDS, (mode, p, id) -> mode.quests().start(id))));
+					.then(pillars("skill", () -> dev.lockout.pillars.Skills.ALL.stream().map(dev.lockout.pillars.Skills.Skill::id).toList(), (mode, p, id) -> mode.skills().set(p, id))));
 			// The name from before the mod had more than one game, still known from habit.
 			dispatcher.register(Commands.literal("lockout").redirect(dispatcher.register(root)));
 		});

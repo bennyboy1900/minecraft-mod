@@ -1,9 +1,12 @@
 package dev.lockout.pillars;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * One of the maps. It builds itself into an {@link Arena} step by step and then takes part in the round: whatever makes a
@@ -13,19 +16,24 @@ abstract class ArenaMap {
 	protected Arena a;
 	/** Set once the round is about to begin. */
 	protected PillarsMode round;
-	/** Middle of the arena where tasks take place, or null on maps without one. */
+	/** Middle of the arena, where the loot is: the block to stand on. */
 	public BlockPos hub;
-	/** Places away from the hub that tasks may use: the block to stand on. */
-	public final List<BlockPos> spots = new ArrayList<>();
+	/** Blocks nobody can break. */
+	public final Set<BlockPos> guarded = new HashSet<>();
 	/** Chests of the map: feet of the chest and how good it is, from 0 to 2. */
 	public final List<Loot> loot = new ArrayList<>();
 
-	record Loot(BlockPos pos, int tier) {
+	record Loot(BlockPos pos, int tier, BlockState block) {
 	}
 
-	/** Smallest distance of the pillars from the centre. */
-	public int least() {
-		return 14;
+	/** Radius of whatever stands in the middle. The pillars keep their distance from it. */
+	public double core() {
+		return 5;
+	}
+
+	/** How the pillars stand, unless a setting says otherwise. */
+	public String layout() {
+		return "ring";
 	}
 
 	/** How high the pillars are on this map, whatever the setting asks for at least. */
@@ -45,17 +53,17 @@ abstract class ArenaMap {
 	public void start() {
 	}
 
+	/** Whether the map needs its {@link #tick} even when its dangers are switched off. */
+	public boolean essential() {
+		return false;
+	}
+
 	/** Runs while the round is on. */
 	public void tick(int now) {
 	}
 
 	/** Runs in addition when the end game has begun. @param since ticks since then */
 	public void sudden(int since) {
-	}
-
-	/** Somebody finished a task. @return true when the map hands out the treasure itself */
-	public boolean reward(net.minecraft.server.level.ServerPlayer winner) {
-		return false;
 	}
 
 	/** Height that the end game sinks towards. */
@@ -66,15 +74,16 @@ abstract class ArenaMap {
 	/** Pace of whatever moves on this map: higher is faster. */
 	protected double pace() {
 		return switch (round.settings().get("pl_pace")) {
-			case "calm" -> 0.65;
+			case "off", "calm" -> 0.65;
 			case "wild" -> 1.6;
 			default -> 1;
 		};
 	}
 
 	protected void chest(int x, int y, int z, int tier) {
-		a.set(x, y, z, tier > 1 ? "chest[facing=north]" : "barrel[facing=up]");
-		loot.add(new Loot(a.at(x, y, z), tier));
+		BlockState block = a.state(tier > 1 ? "chest[facing=north]" : "barrel[facing=up]");
+		a.set(x, y, z, block);
+		loot.add(new Loot(a.at(x, y, z), tier, block));
 	}
 
 	protected void hub(int x, int y, int z) {

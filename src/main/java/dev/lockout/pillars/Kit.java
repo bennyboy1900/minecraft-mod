@@ -113,7 +113,7 @@ final class Kit {
 
 	/** Moves somebody. The thrower gets the credit if they do not survive it. */
 	void push(LivingEntity e, Vec3 motion, ServerPlayer by, String how) {
-		LivingEntity real = mode.reversed(e, by);
+		LivingEntity real = e;
 		if (real != e) {
 			push(real, motion.multiply(-1, 1, -1), null, how);
 			return;
@@ -133,7 +133,7 @@ final class Kit {
 	}
 
 	void hurt(LivingEntity e, float amount, ServerPlayer by, String how) {
-		LivingEntity real = mode.reversed(e, by);
+		LivingEntity real = e;
 		ServerPlayer from = real == e ? by : e instanceof ServerPlayer p ? p : null;
 		mode.credit(real, from, how);
 		DamageSource source = from == null ? level.damageSources().magic() : level.damageSources().indirectMagic(from, from);
@@ -235,7 +235,6 @@ final class Kit {
 		prop.velocity = by.getLookAngle().scale(speed);
 		prop.gravity = gravity;
 		prop.seeks = true;
-		mode.volley(prop);
 		return prop;
 	}
 

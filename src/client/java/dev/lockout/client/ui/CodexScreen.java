@@ -5,8 +5,6 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.Texts;
 import dev.lockout.client.pillars.PillarsHud;
-import dev.lockout.pillars.Happenings;
-import dev.lockout.pillars.Quests;
 import dev.lockout.pillars.Skills;
 import dev.lockout.pillars.Toy;
 import dev.lockout.client.events.EventsHud;
@@ -45,7 +43,7 @@ public final class CodexScreen extends BaseScreen {
 			"swap", List.of("abilities"),
 			"market", List.of("shop", "economy"),
 			"force", List.of("force"),
-			"pillars", List.of("pillar_items", "pillar_skills", "pillar_events"));
+			"pillars", List.of("pillar_items", "pillar_skills"));
 	private static final float ROW = 20;
 
 	/** One thing to look up. Text that needs work is only made once the entry is opened. */
@@ -298,7 +296,6 @@ public final class CodexScreen extends BaseScreen {
 			case "pillar_items" -> pillarItems();
 			case "pillar_skills" -> new Page(List.of(), Skills.ALL.stream().map(s -> new Entry(s.id(), ItemStack.EMPTY, "", Component.translatable("lockout.skill." + s.id()), Style.GOLD, () -> List.of(
 					plain("lockout.skill." + s.id() + ".desc"), small("lockout.pillars.cooldown", s.cooldown())), List.of(), 0)).toList());
-			case "pillar_events" -> pillarEvents();
 			default -> quests(data.objectives.values());
 		};
 	}
@@ -364,14 +361,6 @@ public final class CodexScreen extends BaseScreen {
 			if (t.charges() > 1) lines.add(small("lockout.pillars.uses", t.charges()));
 			return lines;
 		}, List.of(), 0)).toList());
-	}
-
-	private static Page pillarEvents() {
-		List<Entry> entries = new ArrayList<>();
-		for (var e : Happenings.ALL) entries.add(new Entry(e.id(), Panel.stack(e.icon()), "event", Component.translatable("lockout.pillars.event." + e.id()), PillarsHud.EVENT, () -> List.of(plain("lockout.pillars.event." + e.id() + ".desc")), List.of(), 0));
-		for (String q : Quests.KINDS) entries.add(new Entry(q, Panel.stack(PillarsHud.questIcon(q)), "quest", Component.translatable("lockout.pillars.quest." + q), PillarsHud.QUEST,
-				() -> List.of(plain("lockout.pillars.quest." + q + ".desc", Component.translatable("lockout.pillars.something"))), List.of(), 0));
-		return new Page(List.of(new Group("event", "firework_rocket", Component.translatable("lockout.setting.pl_events"), PillarsHud.EVENT), new Group("quest", "vault", Component.translatable("lockout.setting.pl_quests"), PillarsHud.QUEST)), entries);
 	}
 
 	private static List<ItemStack> contents(RewardDef reward) {

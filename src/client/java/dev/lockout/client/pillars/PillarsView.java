@@ -68,8 +68,6 @@ public final class PillarsView {
 		String id = key.substring("lockout.pillars.".length());
 		if (id.startsWith("sudden.")) {
 			Announcements.banner(Component.translatable("lockout.pillars.sudden"), Component.translatable(key), Style.BAD);
-		} else if (id.startsWith("event.") || id.startsWith("quest.")) {
-			Announcements.banner(Component.translatable(key), Component.translatable(key + ".desc", args), id.startsWith("event.") ? PillarsHud.EVENT : PillarsHud.QUEST);
 		} else {
 			Announcements.banner(Component.translatable(key, args), Component.empty(), Style.GOLD);
 		}

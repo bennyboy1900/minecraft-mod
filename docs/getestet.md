@@ -55,11 +55,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nicht geprüft: jede einzelne der über 840 Quests und ob die Zeitlimits über eine ganze Runde passen
 
 **Lucky Pillars**
-- Alle zwölf Karten gebaut und angesehen, danach zurück in die Lobby
-- Fast alle Lucky Items und alle 17 Fähigkeiten eingesetzt, alle 18 Ereignisse und alle acht Aufgaben gestartet. „Halt die Mitte“ bis zur Belohnung gespielt, die übrigen Aufgaben nicht
-- Leben, Wiedereinstieg, Endspiel auf zwei Karten, Siegerehrung, Ergebnisseite, Sperrliste
-- Zu zweit auf einem eigenen Server: jemanden runterboxen, Verbindung verlieren und mitten in der Runde zurückkommen, nach 45 Sekunden ohne Verbindung ausscheiden
-- Nicht geprüft: mehr als zwei Spieler, Teams mit mehreren Leuten und ob Items und Abklingzeiten über viele Runden ausgewogen sind
+- Alle zwölf Karten gebaut und angesehen, mit einem Spieler und drei Puppen
+- Alle neuen Lucky Items und alle 17 Fähigkeiten eingesetzt
+- Sturz auf Abyss (Tor wirft zurück nach oben), Deep Ocean und Greenhouse (Wasser fängt auf), Tresor auf und zu, Truhen neu gefüllt, Endspiel auf Classic
+- Einstellungswand und Sperrliste
+- Vor dem Umbau zu zweit auf einem eigenen Server: jemanden runterboxen, Verbindung verlieren und mitten in der Runde zurückkommen, nach 45 Sekunden ohne Verbindung ausscheiden
+- Nicht geprüft: der Umbau zu zweit, mehr als zwei Spieler, Teams mit mehreren Leuten und ob Items und Abklingzeiten über viele Runden ausgewogen sind
 
 **Trailer**
 - Alle Szenen der sechs Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch
@@ -74,7 +75,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 ## Automatische Tests
 
-`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes die Questauswahl von Force und die Voreinstellungen von Lucky Pillars.
+`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars.
 
 ## Nicht getestet
 

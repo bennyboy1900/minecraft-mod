@@ -1,6 +1,5 @@
 package dev.lockout.pillars;
 
-import dev.lockout.game.Match;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -8,7 +7,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,17 +15,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -35,7 +32,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -44,10 +40,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 
@@ -81,14 +75,11 @@ public final class Toys {
 	private final Map<UUID, ArrayDeque<Frame>> past = new HashMap<>();
 	private final Map<BlockPos, Trick> tricks = new HashMap<>();
 	private final Map<UUID, Integer> mirrors = new HashMap<>();
-	private final Map<UUID, Integer> reverse = new HashMap<>();
 	private final Map<UUID, Integer> grown = new HashMap<>();
 	private final Map<UUID, Integer> small = new HashMap<>();
 	private final Map<UUID, Integer> chutes = new HashMap<>();
 	private final Map<UUID, Integer> held = new HashMap<>();
 	private final Map<UUID, Integer> soft = new HashMap<>();
-	private final Map<UUID, Integer> boots = new HashMap<>();
-	private final Set<UUID> crouched = new HashSet<>();
 	private final List<Entity> made = new ArrayList<>();
 
 	Toys(PillarsMode mode, Kit kit) {
@@ -132,46 +123,40 @@ public final class Toys {
 	/** Also used by the lucky block and by abilities that copy an item. */
 	boolean act(ServerPlayer p, String id) {
 		return switch (id) {
-			case "gravity_orb" -> gravityOrb(p);
-			case "swap_pearl" -> swapPearl(p);
 			case "bridge_blaster" -> bridge(p);
 			case "rewind_clock" -> rewind(p);
-			case "pocket_black_hole" -> blackHole(p);
 			case "fake_floor" -> fakeFloor(p);
-			case "magnet_glove" -> magnet(p);
 			case "portable_pillar" -> pillar(p);
-			case "inventory_grenade" -> grenade(p);
 			case "bounce_pad" -> bouncePad(p);
 			case "mirror_shield" -> mirror(p);
-			case "block_eater" -> eater(p);
-			case "dimension_door" -> door(p);
-			case "midas_touch" -> midas(p);
-			case "tnt_delivery" -> drone(p);
-			case "chicken_taxi" -> taxi(p);
 			case "banana_peel" -> banana(p);
-			case "harpoon" -> harpoon(p);
 			case "cloud_bottle" -> cloud(p);
 			case "shrink_ray" -> shrink(p);
 			case "giant_mushroom" -> grow(p);
 			case "glue_gun" -> glue(p);
 			case "snow_globe" -> globe(p);
 			case "boxing_glove" -> box(p);
-			case "long_fingers" -> steal(p);
 			case "lucky_block" -> lucky(p);
-			case "piano_remote" -> piano(p);
-			case "voodoo_doll" -> voodoo(p);
-			case "pillar_saw" -> saw(p);
 			case "hot_potato" -> potato(p);
 			case "boombox" -> boombox(p);
 			case "leaf_blower" -> blow(p);
-			case "lasso" -> lasso(p);
 			case "pinata" -> pinata(p);
-			case "storm_cloud" -> storm(p);
 			case "trap_gift" -> gift(p);
 			case "rubber_band" -> rubber(p);
 			case "magic_beans" -> beans(p);
-			case "vanishing_ink" -> ink(p);
-			case "reverse_card" -> card(p);
+			case "rope_ladder" -> ladder(p);
+			case "soap_bubble" -> bubble(p);
+			case "duplicator" -> duplicate(p);
+			case "rescue_net" -> net(p);
+			case "smoke_bomb" -> smoke(p);
+			case "pumpkin_bomb" -> pumpkin(p);
+			case "lunchbox" -> lunch(p);
+			case "firecracker" -> crackers(p);
+			case "bee_jar" -> bees(p);
+			case "ram_horn" -> ram(p);
+			case "block_printer" -> printer(p);
+			case "snowman" -> snowman(p);
+			case "water_balloon" -> balloon(p);
 			default -> false;
 		};
 	}
@@ -191,143 +176,6 @@ public final class Toys {
 
 	// ------------------------------------------------------------------ thrown
 
-	private boolean gravityOrb(ServerPlayer p) {
-		kit.throwing(p, look("gravity_orb"), 1.1, 0.03, new Prop.Brain() {
-			@Override
-			public void land(Prop orb, BlockHitResult block, LivingEntity victim) {
-				Vec3 at = orb.position().add(0, 1.6, 0);
-				orb.discard();
-				Prop core = kit.prop(look("gravity_orb"), at, 110, new Prop.Brain() {
-				}).motion(Prop.HOVER).size(1.8F);
-				kit.dome(at, 6, 0x9A6BFF, 100);
-				kit.sound(at, SoundEvents.BEACON_ACTIVATE, 1, 1.6F);
-				go(p, t -> {
-					if (t % 3 == 0) kit.particles(ParticleTypes.REVERSE_PORTAL, at, 6, 3, 0.02);
-					for (LivingEntity e : kit.living(at, 6)) {
-						if (mode.shielded(e)) continue;
-						if (e != p && kit.foe(p, e)) mode.credit(e, p, "gravity_orb");
-						double lift = Math.clamp((at.y + 1.5 - e.getY()) * 0.09, -0.1, 0.28);
-						e.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 6, 0, false, false));
-						if (t % 2 == 0) kit.launch(e, e.getDeltaMovement().multiply(0.92, 0, 0.92).add(0, lift, 0));
-						e.fallDistance = 0;
-					}
-					if (t % 8 == 0) {
-						BlockPos loose = BlockPos.containing(at.add(mode.random().nextGaussian() * 2.6, -1 - mode.random().nextInt(4), mode.random().nextGaussian() * 2.6));
-						if (kit.level.getBlockState(loose.above()).isAir()) {
-							FallingBlockEntity up = kit.loosen(loose, new Vec3(0, 0.45, 0));
-							if (up != null) up.setNoGravity(true);
-							if (up != null) later(p, 100 - t, () -> up.setNoGravity(false));
-						}
-					}
-					if (t < 100) return false;
-					// Whatever was up comes down hard.
-					for (LivingEntity e : kit.living(at, 7)) if (!mode.shielded(e)) kit.launch(e, new Vec3(e.getDeltaMovement().x, -1.3, e.getDeltaMovement().z));
-					kit.ring(at.add(0, -2, 0), 6, 0x9A6BFF, 14);
-					kit.sound(at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.7F);
-					core.discard();
-					return true;
-				});
-			}
-		});
-		kit.sound(p.position(), SoundEvents.ENDER_EYE_LAUNCH, 0.8F, 0.7F);
-		return true;
-	}
-
-	private boolean swapPearl(ServerPlayer p) {
-		kit.throwing(p, look("swap_pearl"), 1.7, 0.03, new Prop.Brain() {
-			@Override
-			public void tick(Prop pearl) {
-				kit.particles(ParticleTypes.WITCH, pearl.middle(), 1, 0.05, 0);
-			}
-
-			@Override
-			public void land(Prop pearl, BlockHitResult block, LivingEntity victim) {
-				pearl.discard();
-				LivingEntity other = victim != null ? victim : kit.foes(p, pearl.position(), 2.5).stream().findFirst().orElse(null);
-				if (other == null || !p.isAlive() || p.isSpectator()) {
-					kit.particles(ParticleTypes.PORTAL, pearl.position(), 25, 0.2, 0.4);
-					return;
-				}
-				exchange(p, other);
-				mode.credit(other, p, "swap_pearl");
-			}
-		});
-		kit.sound(p.position(), SoundEvents.ENDER_PEARL_THROW, 0.7F, 0.6F);
-		return true;
-	}
-
-	/** Two trade places, with their speed. */
-	void exchange(LivingEntity a, LivingEntity b) {
-		Vec3 pa = a.position(), pb = b.position(), va = a.getDeltaMovement(), vb = b.getDeltaMovement();
-		a.stopRiding();
-		b.stopRiding();
-		kit.beam(pa.add(0, 1, 0), pb.add(0, 1, 0), 0xE05CFF, 14);
-		for (Vec3 at : List.of(pa, pb)) {
-			kit.particles(ParticleTypes.REVERSE_PORTAL, at.add(0, 1, 0), 40, 0.3, 0.1);
-			kit.sound(at, SoundEvents.PLAYER_TELEPORT, 0.8F, 1.4F);
-		}
-		a.teleportTo(pb.x, pb.y, pb.z);
-		b.teleportTo(pa.x, pa.y, pa.z);
-		double fall = a.fallDistance;
-		a.fallDistance = b.fallDistance;
-		b.fallDistance = fall;
-		kit.launch(a, vb);
-		kit.launch(b, va);
-	}
-
-	private boolean blackHole(ServerPlayer p) {
-		kit.throwing(p, look("pocket_black_hole"), 0.9, 0.02, new Prop.Brain() {
-			@Override
-			public void land(Prop shot, BlockHitResult block, LivingEntity victim) {
-				Vec3 at = shot.position().add(0, 2, 0);
-				shot.discard();
-				Prop hole = kit.prop(look("pocket_black_hole"), at, 105, new Prop.Brain() {
-				}).motion(Prop.SPIN).size(2.6F);
-				List<BlockState> eaten = new ArrayList<>();
-				kit.sound(at, SoundEvents.END_PORTAL_SPAWN, 0.5F, 1.8F);
-				go(p, t -> {
-					double r = 4 + t * 0.05;
-					if (t % 20 == 0) {
-						kit.ring(at, r, 0x7B4DFF, 18);
-						kit.sound(at, SoundEvents.PORTAL_TRIGGER, 0.35F, 1.7F);
-					}
-					kit.particles(ParticleTypes.PORTAL, at, 12, 1.2, 1.4);
-					for (Entity e : kit.level.getEntities((Entity) null, AABB.ofSize(at, r * 2, r * 2, r * 2), e -> e != hole && !(e instanceof LivingEntity l && (l.isSpectator() || mode.shielded(l))))) {
-						if (!(e instanceof LivingEntity || e instanceof ItemEntity || e instanceof Projectile || e instanceof FallingBlockEntity || e instanceof PrimedTnt)) continue;
-						Vec3 way = at.subtract(e.position().add(0, e.getBbHeight() / 2, 0));
-						double d = Math.max(0.6, way.length());
-						if (d > r) continue;
-						if (e instanceof LivingEntity l && kit.foe(p, l)) mode.credit(l, p, "pocket_black_hole");
-						// Who stands on the ground and crouches holds on much better.
-						double grip = e.isCrouching() && e.onGround() ? 0.35 : e == p ? 0.6 : 1;
-						if (t % 2 == 0) kit.launch(e, e.getDeltaMovement().scale(0.86).add(way.scale(grip * 0.24 / d)));
-						if (e instanceof ItemEntity item && d < 1) item.discard();
-						if (e instanceof LivingEntity l && kit.foe(p, l) && d < 1.6 && t % 12 == 0) kit.hurt(l, 2, p, "pocket_black_hole");
-					}
-					if (t % 2 == 0 && eaten.size() < 45) {
-						BlockPos pos = BlockPos.containing(at.add(mode.random().nextGaussian() * r * 0.5, mode.random().nextGaussian() * r * 0.5, mode.random().nextGaussian() * r * 0.5));
-						BlockState state = kit.level.getBlockState(pos);
-						if (kit.soft(pos) && !state.liquid() && !state.hasBlockEntity() && kit.shatter(pos)) eaten.add(state);
-					}
-					if (t < 100) return false;
-					hole.discard();
-					// It cannot keep any of it.
-					kit.sound(at, SoundEvents.GENERIC_EXPLODE, 1, 1.5F);
-					kit.ring(at, 7, 0xC9A6FF, 12);
-					for (LivingEntity e : kit.living(at, 6)) if (!mode.shielded(e)) kit.push(e, e.position().add(0, 1, 0).subtract(at).normalize().scale(1.1).add(0, 0.35, 0), p, "pocket_black_hole");
-					Collections.shuffle(eaten, mode.random());
-					for (int i = 0; i < eaten.size(); i++) {
-						double a = Math.PI * 2 * i / eaten.size();
-						spit(at, eaten.get(i), new Vec3(Math.cos(a) * 0.45, 0.35 + mode.random().nextDouble() * 0.4, Math.sin(a) * 0.45));
-					}
-					return true;
-				});
-			}
-		});
-		kit.sound(p.position(), SoundEvents.ENDER_EYE_LAUNCH, 0.8F, 0.5F);
-		return true;
-	}
-
 	/** Throws a block into the air that is nowhere yet. */
 	private void spit(Vec3 at, BlockState state, Vec3 motion) {
 		BlockPos pos = BlockPos.containing(at);
@@ -337,42 +185,6 @@ public final class Toys {
 		block.disableDrop();
 		block.setHurtsEntities(1, 8);
 		block.setDeltaMovement(motion);
-	}
-
-	private boolean grenade(ServerPlayer p) {
-		kit.throwing(p, look("inventory_grenade"), 1.2, 0.04, new Prop.Brain() {
-			@Override
-			public void land(Prop shot, BlockHitResult block, LivingEntity victim) {
-				Vec3 at = shot.position().add(0, 0.5, 0);
-				shot.discard();
-				kit.sound(at, SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.2F, 1);
-				kit.sound(at, SoundEvents.CHEST_OPEN, 1, 1.6F);
-				kit.ring(at, 4.5, 0xFFB13D, 12);
-				kit.particles(ParticleTypes.POOF, at, 30, 0.6, 0.15);
-				for (LivingEntity e : kit.foes(p, at, 4.5)) {
-					kit.push(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.35).add(0, 0.3, 0), p, "inventory_grenade");
-					if (mode.reversed(e, p) instanceof ServerPlayer other) rummage(other, 3);
-				}
-			}
-		});
-		kit.sound(p.position(), SoundEvents.SNOWBALL_THROW, 0.8F, 0.6F);
-		return true;
-	}
-
-	/** Everything in another place, and a few things on the floor. */
-	void rummage(ServerPlayer p, int lose) {
-		var inventory = p.getInventory();
-		List<ItemStack> all = new ArrayList<>();
-		for (int i = 0; i < 36; i++) all.add(inventory.removeItemNoUpdate(i));
-		Collections.shuffle(all, mode.random());
-		List<ItemStack> real = all.stream().filter(s -> !s.isEmpty()).toList();
-		for (int i = 0; i < Math.min(lose, real.size() - 1); i++) {
-			ItemStack stack = real.get(i);
-			all.set(all.indexOf(stack), ItemStack.EMPTY);
-			kit.drop(stack, p.position().add(0, 1.4, 0), new Vec3(mode.random().nextGaussian() * 0.16, 0.35, mode.random().nextGaussian() * 0.16));
-		}
-		for (int i = 0; i < 36; i++) inventory.setItem(i, all.get(i));
-		kit.sound(p.position(), SoundEvents.ARMOR_EQUIP_LEATHER, 1, 0.7F);
 	}
 
 	private boolean banana(ServerPlayer p) {
@@ -423,7 +235,7 @@ public final class Toys {
 				kit.crumbs(Blocks.HONEY_BLOCK.defaultBlockState(), at, 24, 0.4);
 				kit.sound(at, Kit.noise("block.honey_block.place"), 1, 0.8F);
 				if (victim != null && kit.foe(p, victim)) {
-					LivingEntity real = mode.reversed(victim, p);
+					LivingEntity real = victim;
 					mode.credit(real, p, "glue_gun");
 					stick(real, 60);
 					return;
@@ -519,7 +331,7 @@ public final class Toys {
 				if (kit.place(at, block != null ? block : planks[i % 3])) kit.particles(ParticleTypes.CRIT, Vec3.atCenterOf(at), 5, 0.3, 0.1);
 			}
 			kit.sound(Vec3.atCenterOf(pos), Kit.noise("block.wood.place"), 0.7F, 0.8F + i * 0.05F);
-			return !open || i >= 14;
+			return !open || i >= 5;
 		});
 		return true;
 	}
@@ -663,53 +475,6 @@ public final class Toys {
 		}
 	}
 
-	private boolean ink(ServerPlayer p) {
-		BlockPos middle = kit.block(p, 12);
-		if (middle == null) return nothing(p);
-		for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -2, -2), middle.offset(2, 2, 2))) {
-			if (pos.distSqr(middle) <= 6 && kit.solid(pos)) mode.match().temp.paint(kit.level, pos.immutable(), Blocks.BARRIER.defaultBlockState(), 300 + kit.level.getRandom().nextInt(30));
-		}
-		kit.particles(ParticleTypes.SQUID_INK, Vec3.atCenterOf(middle), 40, 1, 0.03);
-		kit.sound(Vec3.atCenterOf(middle), SoundEvents.INK_SAC_USE, 1.2F, 0.7F);
-		return true;
-	}
-
-	private boolean midas(ServerPlayer p) {
-		LivingEntity e = kit.target(p, 4);
-		if (e != null) {
-			LivingEntity real = mode.reversed(e, p);
-			mode.credit(real, p, "midas_touch");
-			real.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 5));
-			real.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 2));
-			real.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0));
-			for (BlockPos pos : BlockPos.betweenClosed(real.blockPosition().offset(-1, -1, -1), real.blockPosition().offset(1, -1, 1))) gild(p, pos.immutable());
-			kit.crumbs(Blocks.GOLD_BLOCK.defaultBlockState(), real.position().add(0, 1, 0), 40, 0.4);
-			kit.sound(real.position(), SoundEvents.ARMOR_EQUIP_GOLD, 1.2F, 0.7F);
-			return true;
-		}
-		BlockPos middle = kit.block(p, 7);
-		if (middle == null) return nothing(p);
-		int count = 0;
-		for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-1, -1, -1), middle.offset(1, 1, 1))) if (gild(p, pos.immutable())) count++;
-		if (count == 0) return nothing(p);
-		kit.sound(Vec3.atCenterOf(middle), SoundEvents.ARMOR_EQUIP_GOLD, 1, 1.2F);
-		return true;
-	}
-
-	/** Gold is worth something, but nothing holds it up for long. */
-	private boolean gild(ServerPlayer p, BlockPos pos) {
-		if (!kit.soft(pos) || !kit.solid(pos) || kit.level.getBlockState(pos).hasBlockEntity() || kit.level.getBlockState(pos).is(Blocks.GOLD_BLOCK)) return false;
-		kit.level.setBlockAndUpdate(pos, Blocks.GOLD_BLOCK.defaultBlockState());
-		kit.particles(ParticleTypes.WAX_ON, Vec3.atCenterOf(pos), 6, 0.5, 0.3);
-		later(p, 70 + mode.random().nextInt(15), () -> {
-			if (!kit.level.getBlockState(pos).is(Blocks.GOLD_BLOCK) || kit.solid(pos.below()) && !kit.level.getBlockState(pos.below()).is(Blocks.GOLD_BLOCK)) return;
-			for (LivingEntity e : kit.foes(p, Vec3.atCenterOf(pos.above()), 1.5)) mode.credit(e, p, "midas_touch");
-			FallingBlockEntity gold = kit.loosen(pos, Vec3.ZERO);
-			if (gold != null) gold.setHurtsEntities(2.5F, 20);
-		});
-		return true;
-	}
-
 	// ------------------------------------------------------------------ placed
 
 	private boolean bouncePad(ServerPlayer p) {
@@ -746,164 +511,6 @@ public final class Toys {
 			}
 		});
 		pad.width(0.9F).size(1.2F);
-		return true;
-	}
-
-	private boolean door(ServerPlayer p) {
-		BlockHitResult hit = kit.wall(p, 40);
-		Vec3 far = spot(p, 40);
-		if (far == null || far.distanceTo(p.position()) < 4 || !kit.inside(BlockPos.containing(far))) return nothing(p);
-		Vec3 near = p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(1.6));
-		if (hit.getDirection() == Direction.DOWN) far = far.add(0, -1, 0);
-		Prop[] doors = new Prop[2];
-		Map<UUID, Integer> through = new HashMap<>();
-		for (int i = 0; i < 2; i++) {
-			int side = i;
-			Vec3 at = i == 0 ? near : far;
-			doors[i] = kit.prop(look("dimension_door"), at.add(0, 0.3, 0), 20 * 40, new Prop.Brain() {
-				int hits;
-
-				@Override
-				public void tick(Prop door) {
-					if (door.age % 4 == 0) kit.particles(ParticleTypes.PORTAL, door.position().add(0, 1, 0), 4, 0.4, 0.3);
-					Prop other = doors[1 - side];
-					if (other == null || other.isRemoved()) {
-						door.discard();
-						return;
-					}
-					for (LivingEntity e : kit.living(door.position().add(0, 1, 0), 0.95)) {
-						if (through.getOrDefault(e.getUUID(), 0) > now()) continue;
-						through.put(e.getUUID(), now() + 30);
-						Vec3 out = Vec3.directionFromRotation(0, e.getYRot()).scale(0.9);
-						Vec3 to = other.position().add(out);
-						if (kit.solid(BlockPos.containing(to.add(0, 0.5, 0)))) to = other.position();
-						kit.sound(e.position(), SoundEvents.PORTAL_TRAVEL, 0.25F, 1.8F);
-						e.teleportTo(to.x, to.y + 0.05, to.z);
-						if (kit.foe(p, e)) mode.credit(e, p, "dimension_door");
-						kit.sound(to, SoundEvents.WOODEN_DOOR_CLOSE, 1, 0.8F);
-						kit.particles(ParticleTypes.REVERSE_PORTAL, to.add(0, 1, 0), 30, 0.3, 0.1);
-					}
-				}
-
-				@Override
-				public void struck(Prop door, ServerPlayer by) {
-					kit.sound(door.position(), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.6F, 1.2F);
-					kit.crumbs(Blocks.WARPED_DOOR.defaultBlockState(), door.position().add(0, 1, 0), 12, 0.4);
-					if (++hits < 3) return;
-					door.discard();
-				}
-
-				@Override
-				public void over(Prop door) {
-					kit.sound(door.position(), SoundEvents.WOODEN_DOOR_CLOSE, 1, 0.5F);
-				}
-			});
-			doors[i].width(1.1F).size(2.3F).setYRot(p.getYRot());
-			kit.sound(at, SoundEvents.WOODEN_DOOR_OPEN, 1, 0.7F);
-		}
-		return true;
-	}
-
-	private boolean eater(ServerPlayer p) {
-		Direction way = p.getDirection();
-		LivingEntity prey = kit.rivals(p, 60).stream().findFirst().orElse(null);
-		BlockHitResult hit = kit.wall(p, 30);
-		Vec3 at = hit.getType() == HitResult.Type.MISS ? prey == null ? null : prey.position() : hit.getLocation();
-		if (at == null) return nothing(p);
-		List<BlockState> belly = new ArrayList<>();
-		Prop pet = kit.prop(look("block_eater"), at.add(0, 0.4, 0), 20 * 12, new Prop.Brain() {
-			int hits;
-
-			@Override
-			public void tick(Prop pet) {
-				if (pet.age % 5 != 0) return;
-				BlockPos here = pet.blockPosition();
-				BlockPos best = null;
-				double score = Double.MAX_VALUE;
-				for (BlockPos pos : BlockPos.betweenClosed(here.offset(-3, -3, -3), here.offset(3, 2, 3))) {
-					if (!kit.soft(pos) || !kit.solid(pos)) continue;
-					double d = pos.distSqr(here) + kit.level.getRandom().nextDouble() * 3 - (pos.getY() - here.getY());
-					if (d < score) {
-						score = d;
-						best = pos.immutable();
-					}
-				}
-				if (best == null) {
-					pet.life = Math.min(pet.life, pet.age + 10);
-					return;
-				}
-				Vec3 to = Vec3.atCenterOf(best);
-				pet.face(to.subtract(pet.position()));
-				pet.setPos(to.subtract(0, 0.2, 0));
-				for (LivingEntity e : kit.foes(p, to, 2)) mode.credit(e, p, "block_eater");
-				belly.add(kit.level.getBlockState(best));
-				kit.crumbs(kit.level.getBlockState(best), to, 8, 0.3);
-				kit.shatter(best);
-				kit.sound(to, SoundEvents.GENERIC_EAT, 1, 0.6F + kit.level.getRandom().nextFloat() * 0.3F);
-				pet.size(Math.min(2.2F, 1.1F + belly.size() * 0.03F));
-				if (belly.size() >= 40) pet.life = pet.age;
-			}
-
-			@Override
-			public void struck(Prop pet, ServerPlayer by) {
-				kit.sound(pet.position(), SoundEvents.SILVERFISH_HURT, 1, 0.6F);
-				kit.particles(ParticleTypes.CRIT, pet.middle(), 10, 0.3, 0.2);
-				if (++hits >= 3) {
-					over(pet);
-					pet.discard();
-				}
-			}
-
-			@Override
-			public void over(Prop pet) {
-				kit.sound(pet.position(), SoundEvents.PLAYER_BURP, 1.2F, 0.6F);
-				kit.particles(ParticleTypes.POOF, pet.middle(), 20, 0.3, 0.08);
-				for (int i = 0; i < belly.size(); i += 2) {
-					ItemStack stack = new ItemStack(belly.get(i).getBlock());
-					if (!stack.isEmpty()) kit.drop(stack, pet.middle(), new Vec3(mode.random().nextGaussian() * 0.12, 0.3, mode.random().nextGaussian() * 0.12));
-				}
-			}
-		});
-		pet.motion(Prop.WOBBLE).width(0.9F).size(1.1F).setYRot(way.toYRot());
-		kit.sound(at, SoundEvents.HOGLIN_ANGRY, 0.7F, 1.7F);
-		return true;
-	}
-
-	private boolean drone(ServerPlayer p) {
-		LivingEntity prey = kit.target(p, 60);
-		if (prey == null) prey = kit.rivals(p, 60).stream().findFirst().orElse(null);
-		if (prey == null) return nothing(p);
-		LivingEntity goal = mode.reversed(prey, p);
-		if (goal instanceof ServerPlayer other && other != p) kit.tell(other, "drone_coming");
-		Prop drone = kit.prop(look("tnt_delivery"), p.position().add(0, 2.6, 0), 20 * 15, new Prop.Brain() {
-			@Override
-			public void tick(Prop drone) {
-				Vec3 to = goal.position().add(0, 6, 0);
-				Vec3 way = to.subtract(drone.position());
-				if (drone.age % 6 == 0) kit.sound(drone.position(), SoundEvents.BEE_LOOP_AGGRESSIVE, 0.35F, 1.8F);
-				if (drone.age % 3 == 0) kit.particles(ParticleTypes.SMOKE, drone.middle(), 2, 0.1, 0.01);
-				drone.velocity = way.length() < 0.3 ? Vec3.ZERO : drone.velocity.scale(0.8).add(way.normalize().scale(0.075));
-				drone.ghost = true;
-				if (way.length() > 0.5) drone.face(way);
-				if (way.horizontalDistance() < 0.8 && drone.age > 20 || !goal.isAlive()) deliver(drone);
-			}
-
-			private void deliver(Prop drone) {
-				bomb(p, drone.position().add(0, -0.4, 0), "tnt_delivery", 45);
-				kit.sound(drone.position(), SoundEvents.NOTE_BLOCK_BELL, 1, 1.4F);
-				drone.discard();
-			}
-
-			@Override
-			public void struck(Prop drone, ServerPlayer by) {
-				kit.particles(ParticleTypes.LARGE_SMOKE, drone.middle(), 15, 0.2, 0.05);
-				kit.sound(drone.position(), SoundEvents.BEE_DEATH, 1, 0.6F);
-				bomb(by, drone.position(), "tnt_delivery", 25);
-				drone.discard();
-			}
-		});
-		drone.width(1.1F).size(1.5F);
-		kit.sound(p.position(), SoundEvents.BEE_LOOP_AGGRESSIVE, 0.8F, 1.6F);
 		return true;
 	}
 
@@ -951,7 +558,7 @@ public final class Toys {
 	private void luck(ServerPlayer by, Vec3 at) {
 		switch (mode.random().nextInt(9)) {
 			case 0 -> {
-				for (int i = 0; i < 5; i++) kit.drop(mode.pool().loot(mode.random(), 1), at, new Vec3(mode.random().nextGaussian() * 0.15, 0.4, mode.random().nextGaussian() * 0.15));
+				for (int i = 0; i < 3; i++) kit.drop(mode.pool().loot(mode.random(), 1), at, new Vec3(mode.random().nextGaussian() * 0.15, 0.4, mode.random().nextGaussian() * 0.15));
 				kit.sound(at, SoundEvents.PLAYER_LEVELUP, 1, 1);
 			}
 			case 1 -> kit.drop(mode.pool().prize(mode.random()), at, new Vec3(0, 0.4, 0));
@@ -966,20 +573,21 @@ public final class Toys {
 				}
 			}
 			case 4 -> {
-				for (int i = 0; i < 24; i++) spit(at.add(0, 1 + i * 0.05, 0), Blocks.SLIME_BLOCK.defaultBlockState(), new Vec3(mode.random().nextGaussian() * 0.25, 0.5, mode.random().nextGaussian() * 0.25));
+				for (int i = 0; i < 8; i++) spit(at.add(0, 1 + i * 0.05, 0), Blocks.SLIME_BLOCK.defaultBlockState(), new Vec3(mode.random().nextGaussian() * 0.25, 0.5, mode.random().nextGaussian() * 0.25));
 			}
 			case 5 -> {
 				by.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 300, 3));
 				by.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 0));
 				kit.sound(at, SoundEvents.BEACON_POWER_SELECT, 1, 1.4F);
 			}
-			case 6 -> piano(by, by.position(), null);
-			case 7 -> rise(by, BlockPos.containing(at.add(0, -1, 0)), 10);
-			default -> {
-				List<LivingEntity> others = kit.rivals(by, 200);
-				if (others.isEmpty()) kit.drop(mode.pool().prize(mode.random()), at, new Vec3(0, 0.4, 0));
-				else exchange(by, others.get(mode.random().nextInt(others.size())));
+			case 6 -> {
+				FallingBlockEntity anvil = FallingBlockEntity.fall(kit.level, BlockPos.containing(by.position()).above(16), Blocks.DAMAGED_ANVIL.defaultBlockState());
+				anvil.setHurtsEntities(0.6F, 9);
+				anvil.disableDrop();
+				kit.mark(by.position().add(0, 0.1, 0), 1, 0xFF5146, 30);
 			}
+			case 7 -> rise(by, BlockPos.containing(at.add(0, -1, 0)), 10);
+			default -> kit.drop(mode.pool().prize(mode.random()), at, new Vec3(0, 0.4, 0));
 		}
 	}
 
@@ -987,7 +595,7 @@ public final class Toys {
 		Vec3 at = spot(p, 7);
 		if (at == null) return nothing(p);
 		var note = List.of(SoundEvents.NOTE_BLOCK_BASEDRUM, SoundEvents.NOTE_BLOCK_SNARE);
-		Prop box = kit.prop(look("boombox"), at.add(0, 0.3, 0), 20 * 9, new Prop.Brain() {
+		Prop box = kit.prop(look("boombox"), at.add(0, 0.3, 0), 20 * 6, new Prop.Brain() {
 			int hits;
 
 			@Override
@@ -1005,7 +613,7 @@ public final class Toys {
 				for (LivingEntity e : kit.foes(p, box.middle(), 6)) {
 					if (!e.onGround()) continue;
 					Vec3 way = e.position().subtract(box.position()).multiply(1, 0, 1);
-					kit.push(e, way.normalize().scale(0.95 - way.length() * 0.07).add(0, 0.38, 0), p, "boombox");
+					kit.push(e, way.normalize().scale(0.7 - way.length() * 0.05).add(0, 0.34, 0), p, "boombox");
 				}
 			}
 
@@ -1039,12 +647,11 @@ public final class Toys {
 				kit.crumbs(Kit.block("yellow_wool"), toy.middle(), 12, 0.4);
 				kit.sound(toy.position(), Kit.noise("block.wool.hit"), 1.4F, 0.7F);
 				Vec3 way = by.getEyePosition().subtract(toy.middle()).normalize().scale(0.22).add(0, 0.22, 0);
-				kit.drop(hits % 3 == 0 ? mode.pool().toy(mode.random(), 0.5) : mode.pool().loot(mode.random(), 0), toy.middle(), way);
-				toy.bar(1 - hits / 7F);
-				if (hits < 7) return;
+				kit.drop(mode.pool().loot(mode.random(), 0), toy.middle(), way);
+				toy.bar(1 - hits / 5F);
+				if (hits < 5) return;
 				kit.particles(ParticleTypes.FIREWORK, toy.middle(), 60, 0.3, 0.25);
 				kit.sound(toy.position(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.4F, 1.2F);
-				kit.drop(mode.pool().prize(mode.random()), toy.middle(), way);
 				for (LivingEntity e : kit.living(toy.middle(), 4)) kit.push(e, e.position().add(0, 1, 0).subtract(toy.middle()).normalize().scale(0.9), by, "pinata");
 				toy.discard();
 			}
@@ -1078,7 +685,7 @@ public final class Toys {
 				// Poked from a distance it goes off harmlessly and leaves its wrapping.
 				kit.sound(gift.position(), SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1.4F);
 				kit.particles(ParticleTypes.FIREWORK, gift.middle(), 20, 0.2, 0.12);
-				kit.drop(new ItemStack(Items.SLIME_BALL, 3), gift.middle(), new Vec3(0, 0.3, 0));
+				kit.drop(new ItemStack(Items.SLIME_BALL), gift.middle(), new Vec3(0, 0.3, 0));
 				gift.discard();
 			}
 
@@ -1095,64 +702,6 @@ public final class Toys {
 
 	// ------------------------------------------------------------------ on others
 
-	private boolean magnet(ServerPlayer p) {
-		kit.sound(p.position(), SoundEvents.LODESTONE_COMPASS_LOCK, 1, 0.8F);
-		kit.ring(p.position().add(0, 0.8, 0), 12, 0xFF5146, 12);
-		go(p, t -> {
-			Vec3 at = p.position().add(0, 1, 0);
-			for (Entity e : kit.level.getEntities(p, p.getBoundingBox().inflate(14), e -> e instanceof ItemEntity || e instanceof Projectile || e instanceof LivingEntity)) {
-				Vec3 way = at.subtract(e.position());
-				if (e instanceof LivingEntity l) {
-					if (!kit.foe(p, l) || t % 4 != 0) continue;
-					int metal = 0;
-					for (EquipmentSlot slot : EquipmentSlot.values()) if (metal(l.getItemBySlot(slot))) metal++;
-					if (metal == 0) continue;
-					kit.push(l, way.normalize().scale(0.16 + metal * 0.09).add(0, 0.1, 0), p, "magnet_glove");
-				} else {
-					e.setDeltaMovement(way.normalize().scale(Math.min(1.1, 0.35 + way.length() * 0.06)));
-					e.needsSync = true;
-					if (e instanceof ItemEntity item) item.setNoPickUpDelay();
-				}
-				if (t % 3 == 0) kit.particles(new DustParticleOptions(0xFF5146, 0.7F), e.position().add(0, 0.3, 0), 1, 0.1, 0);
-			}
-			return t > 30 || !p.isAlive();
-		});
-		return true;
-	}
-
-	private static boolean metal(ItemStack stack) {
-		String name = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-		return name.contains("iron") || name.contains("gold") || name.contains("netherite") || name.contains("chain") || name.contains("copper") || name.contains("bucket") || name.equals("shears") || name.equals("mace") || name.equals("anvil");
-	}
-
-	private boolean harpoon(ServerPlayer p) {
-		kit.throwing(p, look("harpoon"), 2.4, 0.01, new Prop.Brain() {
-			@Override
-			public void land(Prop shot, BlockHitResult block, LivingEntity victim) {
-				shot.stop();
-				if (victim == null || !kit.foe(p, victim)) {
-					kit.sound(shot.position(), SoundEvents.TRIDENT_HIT_GROUND, 1, 1);
-					shot.life = shot.age + 15;
-					return;
-				}
-				shot.discard();
-				LivingEntity real = mode.reversed(victim, p);
-				LivingEntity puller = real == p ? victim : p;
-				kit.rope(puller, real, 0xD9C08A, 24);
-				kit.hurt(victim, 3, p, "harpoon");
-				kit.sound(real.position(), SoundEvents.TRIDENT_HIT, 1, 0.8F);
-				go(p, t -> {
-					Vec3 way = puller.position().add(0, 0.6, 0).subtract(real.position());
-					if (t % 3 == 0) kit.launch(real, way.normalize().scale(Math.min(1.35, 0.35 + way.length() * 0.09)).add(0, 0.16, 0));
-					mode.credit(real, p, "harpoon");
-					return t > 22 || way.length() < 2.2 || !real.isAlive();
-				});
-			}
-		}).motion(Prop.FORWARD).face(p.getLookAngle());
-		kit.sound(p.position(), SoundEvents.TRIDENT_THROW, 1, 0.7F);
-		return true;
-	}
-
 	private boolean shrink(ServerPlayer p) {
 		LivingEntity e = kit.target(p, 30);
 		Vec3 from = p.getEyePosition().add(0, -0.25, 0);
@@ -1160,7 +709,7 @@ public final class Toys {
 		kit.beam(from, to, 0x59F0FF, 10);
 		kit.sound(p.position(), SoundEvents.BEACON_DEACTIVATE, 0.9F, 1.9F);
 		if (e == null) return true;
-		LivingEntity real = mode.reversed(e, p);
+		LivingEntity real = e;
 		mode.credit(real, p, "shrink_ray");
 		if (grown.remove(real.getUUID()) != null) modify(real, Attributes.SCALE, "grow", 0, Operation.ADD_VALUE);
 		modify(real, Attributes.SCALE, "small", -0.62, Operation.ADD_MULTIPLIED_TOTAL);
@@ -1241,194 +790,19 @@ public final class Toys {
 		later(p, 4, () -> {
 			Vec3 way = p.getLookAngle().multiply(1, 0, 1).normalize();
 			kit.hurt(e, 2, p, "boxing_glove");
-			kit.push(e, way.scale(1.65).add(0, 0.45, 0), p, "boxing_glove");
+			kit.push(e, way.scale(1.15).add(0, 0.4, 0), p, "boxing_glove");
 			kit.sound(e.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.4F, 0.7F);
 			kit.particles(ParticleTypes.CRIT, e.position().add(0, 1, 0), 20, 0.2, 0.4);
 		});
 		return true;
 	}
 
-	private boolean steal(ServerPlayer p) {
-		LivingEntity e = kit.target(p, 14);
-		if (e == null) return nothing(p);
-		kit.rope(p, e, 0xF2B48C, 12);
-		LivingEntity real = mode.reversed(e, p);
-		LivingEntity thief = real == p ? e : p;
-		ItemStack loot = real.getMainHandItem();
-		if (loot.isEmpty() || loot.is(Items.SHIELD) || Toy.of(loot) != null && real == p) {
-			kit.tell(p, "nothing_to_steal");
-			kit.sound(p.position(), SoundEvents.SHIELD_BLOCK, 0.8F, 1.4F);
-			return true;
-		}
-		ItemStack taken = loot.copy();
-		real.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		kit.sound(real.position(), SoundEvents.BUNDLE_REMOVE_ONE, 1.4F, 0.8F);
-		later(p, 6, () -> {
-			if (thief instanceof ServerPlayer t && t.isAlive()) mode.give(t, taken, false);
-			kit.sound(thief.position(), SoundEvents.VILLAGER_CELEBRATE, 0.5F, 1.6F);
-		});
-		if (real instanceof ServerPlayer victim) kit.tell(victim, "stolen", thief.getName());
-		return true;
-	}
-
-	private boolean piano(ServerPlayer p) {
-		LivingEntity e = kit.target(p, 50);
-		Vec3 at = e != null ? e.position() : spot(p, 50);
-		if (at == null) return nothing(p);
-		piano(p, at, e == null ? null : mode.reversed(e, p));
-		return true;
-	}
-
-	/** The shadow follows for a moment, then it is too late to aim and just early enough to run. */
-	private void piano(ServerPlayer p, Vec3 start, LivingEntity follow) {
-		Vec3[] at = {start};
-		kit.sound(start, SoundEvents.NOTE_BLOCK_PLING, 1.5F, 1.8F);
-		go(p, t -> {
-			if (follow != null && follow.isAlive() && t < 22) at[0] = follow.position();
-			if (t == 0 || t == 22) {
-				BlockPos ground = kit.ground(BlockPos.containing(at[0]), 20);
-				if (ground != null) at[0] = new Vec3(at[0].x, ground.getY() + 1, at[0].z);
-				kit.mark(at[0], 1.8, 0xFF3B30, t == 0 ? 22 : 26);
-			}
-			if (t % 5 == 0) kit.sound(at[0], SoundEvents.NOTE_BLOCK_HARP, 1.2F, 2 - t * 0.03F);
-			if (t < 30) return false;
-			Prop piano = kit.prop(look("piano_remote"), at[0].add(0, 24, 0), 100, new Prop.Brain() {
-				@Override
-				public void land(Prop piano, BlockHitResult block, LivingEntity victim) {
-					Vec3 hit = piano.position();
-					piano.discard();
-					for (float f : new float[] {0.5F, 0.53F, 0.75F, 0.79F, 1.06F, 1.41F}) kit.sound(hit, SoundEvents.NOTE_BLOCK_HARP, 2, f);
-					kit.sound(hit, SoundEvents.ANVIL_LAND, 1.2F, 0.6F);
-					kit.sound(hit, Kit.noise("block.chiseled_bookshelf.break"), 1.5F, 0.6F);
-					kit.crumbs(Blocks.DARK_OAK_PLANKS.defaultBlockState(), hit.add(0, 0.5, 0), 80, 0.9);
-					kit.particles(ParticleTypes.NOTE, hit.add(0, 1, 0), 12, 1.4, 1);
-					kit.ring(hit.add(0, 0.2, 0), 4, 0xE8D9B0, 10);
-					kit.shake(hit, 24, 1);
-					for (LivingEntity e : kit.living(hit.add(0, 0.5, 0), 2.7)) {
-						if (e != p && !kit.foe(p, e)) continue;
-						kit.hurt(e, 11, e == p ? null : p, "piano_remote");
-						kit.push(e, e.position().subtract(hit).multiply(1, 0, 1).normalize().scale(0.5).add(0, 0.3, 0), e == p ? null : p, "piano_remote");
-					}
-					BlockPos middle = BlockPos.containing(hit.add(0, -0.5, 0));
-					for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-1, 0, -1), middle.offset(1, 0, 1))) if (mode.random().nextInt(3) > 0) kit.loosen(pos.immutable(), new Vec3(0, -0.2, 0));
-				}
-			});
-			piano.size(3.4F).velocity = new Vec3(0, -0.6, 0);
-			piano.gravity = 0.09;
-			return true;
-		});
-	}
-
-	private boolean voodoo(ServerPlayer p) {
-		LivingEntity e = kit.target(p, 40);
-		if (e == null) return nothing(p);
-		LivingEntity real = mode.reversed(e, p);
-		if (real instanceof ServerPlayer victim) kit.tell(victim, "voodoo", p.getName());
-		kit.sound(real.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 0.8F, 1.3F);
-		mode.credit(real, p, "voodoo_doll");
-		Prop doll = kit.prop(look("voodoo_doll"), p.position().add(p.getLookAngle().multiply(1.4, 0, 1.4)).add(0, 1.3, 0), 20 * 12, new Prop.Brain() {
-			int next;
-
-			@Override
-			public void tick(Prop doll) {
-				if (doll.age % 10 == 0) kit.particles(ParticleTypes.SOUL, doll.middle(), 1, 0.15, 0.01);
-				if (doll.age % 6 == 0 && real.isAlive()) kit.particles(ParticleTypes.WITCH, real.position().add(0, real.getBbHeight() + 0.2, 0), 2, 0.2, 0);
-				if (!real.isAlive() || real.isSpectator()) doll.discard();
-			}
-
-			/** Whoever hits the doll, hits the one it looks like. Even if it is the victim. */
-			@Override
-			public void struck(Prop doll, ServerPlayer by) {
-				if (doll.age < next) return;
-				next = doll.age + 14;
-				Vec3 way = by.getLookAngle();
-				kit.sound(doll.position(), Kit.noise("block.wool.hit"), 1, 1.4F);
-				kit.sound(real.position(), SoundEvents.PLAYER_HURT, 1, 1.2F);
-				kit.hurt(real, 1.5F, by == real ? null : by, "voodoo_doll");
-				kit.push(real, new Vec3(way.x, 0, way.z).normalize().scale(0.8).add(0, 0.38, 0), by == real ? null : by, "voodoo_doll");
-			}
-		});
-		doll.width(0.8F).size(1.2F).motion(Prop.HOVER).setYRot(p.getYRot() + 180);
-		return true;
-	}
-
-	private boolean saw(ServerPlayer p) {
-		BlockHitResult hit = kit.wall(p, 45);
-		if (hit.getType() == HitResult.Type.MISS || !kit.soft(hit.getBlockPos())) return nothing(p);
-		BlockPos cut = hit.getBlockPos();
-		// It cuts the whole trunk: every connected block of this layer.
-		Set<BlockPos> layer = new HashSet<>();
-		ArrayDeque<BlockPos> open = new ArrayDeque<>(List.of(cut));
-		while (!open.isEmpty() && layer.size() < 60) {
-			BlockPos pos = open.poll();
-			if (!kit.solid(pos) || !kit.soft(pos) || !layer.add(pos)) continue;
-			for (Direction d : Direction.Plane.HORIZONTAL) open.add(pos.relative(d));
-		}
-		Vec3 middle = layer.stream().map(Vec3::atCenterOf).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / layer.size());
-		Vec3 way = p.getLookAngle().multiply(1, 0, 1).normalize();
-		List<BlockPos> order = new ArrayList<>(layer);
-		order.sort(java.util.Comparator.comparingDouble(pos -> Vec3.atCenterOf(pos).subtract(middle).dot(way)));
-		int time = 50;
-		Prop blade = kit.prop(look("pillar_saw"), Vec3.atCenterOf(order.getFirst()).subtract(way), time + 5, new Prop.Brain() {
-			int hits;
-
-			@Override
-			public void tick(Prop saw) {
-				double t = Math.min(1, saw.age / (double) time);
-				Vec3 from = Vec3.atCenterOf(order.getFirst()).subtract(way), to = Vec3.atCenterOf(order.getLast()).add(way);
-				saw.setPos(from.lerp(to, t).subtract(0, 0.3, 0));
-				if (saw.age % 3 == 0) {
-					kit.sound(saw.position(), SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1.3F, 0.7F + (float) t * 0.5F);
-					kit.crumbs(kit.level.getBlockState(order.get((int) (t * (order.size() - 1)))), saw.middle(), 14, 0.5);
-					kit.particles(ParticleTypes.ELECTRIC_SPARK, saw.middle(), 6, 0.4, 0.3);
-				}
-				if (saw.age == time) topple(p, layer, cut.getY(), way);
-			}
-
-			@Override
-			public void struck(Prop saw, ServerPlayer by) {
-				kit.sound(saw.position(), SoundEvents.ANVIL_LAND, 0.7F, 1.7F);
-				if (++hits < 2) return;
-				kit.particles(ParticleTypes.LARGE_SMOKE, saw.middle(), 15, 0.3, 0.02);
-				saw.discard();
-			}
-		});
-		blade.width(1.6F).size(2.4F).motion(Prop.SPIN);
-		blade.setYRot(p.getYRot());
-		return true;
-	}
-
-	/** Everything above the cut tips over in one direction, the higher the farther. */
-	private void topple(ServerPlayer p, Set<BlockPos> layer, int y, Vec3 way) {
-		layer.forEach(kit::shatter);
-		List<BlockPos> above = new ArrayList<>();
-		Set<BlockPos> seen = new HashSet<>();
-		ArrayDeque<BlockPos> open = new ArrayDeque<>();
-		layer.forEach(pos -> open.add(pos.above()));
-		while (!open.isEmpty() && above.size() < 260) {
-			BlockPos pos = open.poll();
-			if (pos.getY() <= y || !seen.add(pos) || !kit.solid(pos) || !kit.soft(pos)) continue;
-			above.add(pos);
-			for (Direction d : Direction.values()) open.add(pos.relative(d));
-		}
-		kit.sound(Vec3.atCenterOf(layer.iterator().next()), SoundEvents.GENERIC_EXPLODE, 1, 0.6F);
-		for (LivingEntity e : mode.fighters()) {
-			if (!seen.contains(e.blockPosition().below()) || !kit.foe(p, e)) continue;
-			mode.credit(e, p, "pillar_saw");
-		}
-		for (BlockPos pos : above) {
-			int h = pos.getY() - y;
-			if (kit.level.getBlockState(pos).hasBlockEntity()) kit.shatter(pos);
-			else kit.loosen(pos, way.scale(0.045 * h).add(0, 0.05, 0));
-		}
-	}
-
 	private boolean potato(ServerPlayer p) {
 		LivingEntity e = kit.target(p, 20);
 		if (e == null) return nothing(p);
-		LivingEntity[] holder = {mode.reversed(e, p)};
+		LivingEntity[] holder = {e};
 		int[] passed = {0};
-		Prop potato = kit.prop(look("hot_potato"), holder[0].position().add(0, 2.4, 0), 200, new Prop.Brain() {
+		Prop potato = kit.prop(look("hot_potato"), holder[0].position().add(0, 2.4, 0), 240, new Prop.Brain() {
 		}).size(1.2F).motion(Prop.SPIN);
 		kit.sound(p.position(), SoundEvents.FIRECHARGE_USE, 0.8F, 1.3F);
 		if (holder[0] instanceof ServerPlayer other) kit.tell(other, "potato");
@@ -1439,7 +813,7 @@ public final class Toys {
 				return true;
 			}
 			potato.setPos(h.position().add(0, h.getBbHeight() + 0.35, 0));
-			int left = 160 - t;
+			int left = 200 - t;
 			if (t % Math.max(3, left / 12) == 0) kit.sound(h.position(), SoundEvents.NOTE_BLOCK_HAT, 1, 2 - left / 160F);
 			kit.particles(ParticleTypes.FLAME, potato.middle(), 1, 0.15, 0.01);
 			if (t - passed[0] > 12) {
@@ -1454,8 +828,8 @@ public final class Toys {
 			}
 			if (left > 0) return false;
 			potato.discard();
-			kit.hurt(h, 6, h == p ? null : p, "hot_potato");
-			kit.blast(h.position().add(0, 0.2, 0), 2.4F, p, "hot_potato", true);
+			kit.hurt(h, 3, h == p ? null : p, "hot_potato");
+			kit.blast(h.position().add(0, 0.2, 0), 1.5F, p, "hot_potato", false);
 			return true;
 		});
 		return true;
@@ -1488,82 +862,341 @@ public final class Toys {
 		return true;
 	}
 
-	private boolean lasso(ServerPlayer p) {
-		LivingEntity e = kit.target(p, 14);
-		if (e == null) return nothing(p);
-		LivingEntity real = mode.reversed(e, p);
-		LivingEntity cowboy = real == p ? e : p;
-		kit.rope(cowboy, real, 0xC79A5B, 34);
-		kit.sound(p.position(), SoundEvents.LEAD_TIED, 1.4F, 0.8F);
-		if (real instanceof ServerPlayer s) held.put(s.getUUID(), now() + 30);
+	// ------------------------------------------------------------------ everyday helpers
+
+	/** Unrolls downwards along the wall somebody looks at, or next to them while they fall. */
+	private boolean ladder(ServerPlayer p) {
+		BlockHitResult hit = kit.wall(p, 7);
+		if (hit.getType() == HitResult.Type.MISS || hit.getDirection().getAxis().isVertical()) return nothing(p);
+		Direction face = hit.getDirection();
+		BlockPos top = hit.getBlockPos().relative(face);
+		BlockState rung = Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, face);
+		int length = 0;
+		while (length < 12 && kit.free(top.below(length)) && kit.solid(top.below(length).relative(face.getOpposite()))) length++;
+		if (length == 0) return nothing(p);
+		int end = length;
 		go(p, t -> {
-			if (!real.isAlive() || !cowboy.isAlive() || cowboy.isSpectator()) return true;
-			mode.credit(real, p, "lasso");
-			double a = Math.toRadians(cowboy.getYRot()) + t * 0.42;
-			Vec3 to = cowboy.position().add(-Math.sin(a) * 3.2, 2.4, Math.cos(a) * 3.2);
-			if (t < 30) {
-				if (t % 2 == 0) kit.launch(real, to.subtract(real.position()).scale(0.42));
-				if (t % 6 == 0) kit.sound(cowboy.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F, 0.6F + t * 0.02F);
-				real.fallDistance = 0;
-				return false;
+			BlockPos pos = top.below(t);
+			if (kit.place(pos, rung)) kit.sound(Vec3.atCenterOf(pos), Kit.noise("block.ladder.place"), 0.8F, 0.9F + t * 0.03F);
+			return t >= end - 1;
+		});
+		return true;
+	}
+
+	/** A bubble carries its owner up for a moment and sets them down gently. */
+	private boolean bubble(ServerPlayer p) {
+		p.fallDistance = 0;
+		kit.sound(p.position(), SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1, 1.4F);
+		go(p, t -> {
+			boolean over = t >= 45 || !p.isAlive() || p.isSpectator() || t > 6 && p.isShiftKeyDown();
+			if (over) {
+				kit.particles(ParticleTypes.BUBBLE_POP, p.position().add(0, 1, 0), 40, 0.6, 0.05);
+				kit.sound(p.position(), Kit.noise("block.bubble_column.bubble_pop"), 1.4F, 0.9F);
+				p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, false, false));
+				return true;
 			}
-			Vec3 look = cowboy.getLookAngle().multiply(1, 0, 1).normalize();
-			kit.push(real, look.scale(1.5).add(0, 0.55, 0), cowboy == p ? p : null, "lasso");
-			kit.sound(cowboy.position(), SoundEvents.LEAD_BREAK, 1.2F, 0.8F);
+			p.fallDistance = 0;
+			if (t % 2 == 0) kit.launch(p, new Vec3(p.getDeltaMovement().x * 0.8, Math.min(0.2, 0.04 + t * 0.01), p.getDeltaMovement().z * 0.8));
+			for (int i = 0; i < 6; i++) {
+				double a = i * Math.PI / 3 + t * 0.2, h = Math.sin(t * 0.3 + i);
+				kit.particles(ParticleTypes.BUBBLE_POP, p.position().add(Math.cos(a) * 1.1, 1 + h, Math.sin(a) * 1.1), 1, 0, 0);
+			}
+			return false;
+		});
+		return true;
+	}
+
+	/** One more of whatever is in the other hand. */
+	private boolean duplicate(ServerPlayer p) {
+		InteractionHand other = Toy.of(p.getMainHandItem()) != null && Toy.of(p.getMainHandItem()).id().equals("duplicator") ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+		return twin(p, p.getItemInHand(other));
+	}
+
+	/** Shared with the ability of the same kind. Things of this mode cannot be copied. */
+	boolean twin(ServerPlayer p, ItemStack of) {
+		if (of.isEmpty() || Toy.of(of) != null) {
+			kit.tell(p, "nothing_to_copy");
+			kit.sound(p.position(), SoundEvents.DISPENSER_FAIL, 0.6F, 1.2F);
+			return false;
+		}
+		kit.particles(ParticleTypes.ENCHANT, p.position().add(0, 1.6, 0), 40, 0.4, 0.6);
+		kit.sound(p.position(), SoundEvents.UI_LOOM_TAKE_RESULT, 1.3F, 1.2F);
+		mode.give(p, of.copyWithCount(1), false);
+		return true;
+	}
+
+	/** Hangs below the feet and catches whoever comes down, friend or not. */
+	private boolean net(ServerPlayer p) {
+		int depth = p.onGround() ? 7 : 5;
+		Vec3 ahead = p.onGround() ? p.getLookAngle().multiply(1, 0, 1).normalize().scale(3.5) : p.getDeltaMovement().multiply(5, 0, 5);
+		BlockPos middle = BlockPos.containing(p.position().add(ahead)).below(depth);
+		int count = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, 0, -2), middle.offset(2, 0, 2))) {
+			boolean corner = Math.abs(pos.getX() - middle.getX()) == 2 && Math.abs(pos.getZ() - middle.getZ()) == 2;
+			boolean edge = Math.abs(pos.getX() - middle.getX()) == 2 || Math.abs(pos.getZ() - middle.getZ()) == 2;
+			if (kit.lend(pos.immutable(), (corner || edge ? Blocks.OAK_PLANKS : Blocks.SLIME_BLOCK).defaultBlockState(), 20 * 40)) count++;
+		}
+		if (count == 0) return nothing(p);
+		soft(p, 80);
+		kit.sound(Vec3.atCenterOf(middle), Kit.noise("block.wool.place"), 1.2F, 0.7F);
+		kit.sound(p.position(), SoundEvents.LEAD_TIED, 1, 0.8F);
+		return true;
+	}
+
+	private boolean smoke(ServerPlayer p) {
+		kit.throwing(p, look("smoke_bomb"), 1, 0.05, new Prop.Brain() {
+			@Override
+			public void land(Prop shot, BlockHitResult block, LivingEntity victim) {
+				Vec3 at = shot.position().add(0, 0.8, 0);
+				shot.discard();
+				kit.sound(at, SoundEvents.FIRE_EXTINGUISH, 1.2F, 0.6F);
+				go(p, t -> {
+					if (t % 3 == 0) kit.particles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at, 14, 1.5, 0.004);
+					if (t % 10 == 0) for (LivingEntity e : kit.living(at, 3.6)) {
+						if (e == p || !kit.foe(p, e)) e.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, false, false));
+						else e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false));
+					}
+					return t > 120;
+				});
+			}
+		});
+		kit.sound(p.position(), SoundEvents.SNOWBALL_THROW, 0.8F, 0.6F);
+		return true;
+	}
+
+	/** Harmless, but it is hard to aim with a pumpkin on. */
+	private boolean pumpkin(ServerPlayer p) {
+		kit.throwing(p, look("pumpkin_bomb"), 1.3, 0.04, new Prop.Brain() {
+			@Override
+			public void land(Prop shot, BlockHitResult block, LivingEntity victim) {
+				Vec3 at = shot.position();
+				shot.discard();
+				kit.crumbs(Blocks.PUMPKIN.defaultBlockState(), at, 40, 0.4);
+				kit.sound(at, SoundEvents.PUMPKIN_CARVE, 1.2F, 0.8F);
+				LivingEntity e = victim != null ? victim : kit.foes(p, at, 1.8).stream().findFirst().orElse(null);
+				if (e == null || !kit.foe(p, e)) return;
+				ItemStack hat = e.getItemBySlot(EquipmentSlot.HEAD);
+				if (hat.is(Items.CARVED_PUMPKIN)) return;
+				ItemStack before = hat.copy();
+				e.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CARVED_PUMPKIN));
+				kit.push(e, shot.velocity.multiply(1, 0, 1).normalize().scale(0.3).add(0, 0.2, 0), p, "pumpkin_bomb");
+				later(p, 160, () -> {
+					// Whoever took it off already has put something else there.
+					if (e.isAlive() && e.getItemBySlot(EquipmentSlot.HEAD).is(Items.CARVED_PUMPKIN)) e.setItemSlot(EquipmentSlot.HEAD, before);
+					else if (e.isAlive() && e instanceof ServerPlayer other && !before.isEmpty()) other.getInventory().add(before);
+				});
+			}
+		});
+		kit.sound(p.position(), SoundEvents.EGG_THROW, 0.9F, 0.6F);
+		return true;
+	}
+
+	private boolean lunch(ServerPlayer p) {
+		p.heal(5);
+		p.getFoodData().eat(6, 0.6F);
+		p.clearFire();
+		var bonus = List.of(MobEffects.SPEED, MobEffects.JUMP_BOOST, MobEffects.HASTE, MobEffects.FIRE_RESISTANCE).get(mode.random().nextInt(4));
+		p.addEffect(new MobEffectInstance(bonus, 20 * 12, 0));
+		kit.particles(ParticleTypes.HEART, p.position().add(0, 1.8, 0), 4, 0.3, 0);
+		kit.sound(p.position(), SoundEvents.GENERIC_EAT, 1, 1);
+		later(p, 8, () -> kit.sound(p.position(), SoundEvents.PLAYER_BURP, 0.8F, 1));
+		return true;
+	}
+
+	/** Worn, not used: higher jumps, softer landings. */
+	private void springs(ServerPlayer p, int now) {
+		ItemStack feet = p.getItemBySlot(EquipmentSlot.FEET);
+		boolean on = feet.is(Kit.toy("spring_boots"));
+		modify(p, Attributes.JUMP_STRENGTH, "springs", on ? 0.45 : 0, Operation.ADD_MULTIPLIED_TOTAL);
+		modify(p, Attributes.SAFE_FALL_DISTANCE, "springs", on ? 7 : 0, Operation.ADD_VALUE);
+		if (!on || p.onGround() || p.getDeltaMovement().y < 0.45 || p.fallDistance > 0 || now % 4 != 0) return;
+		feet.hurtAndBreak(1, p, EquipmentSlot.FEET);
+		kit.sound(p.position(), SoundEvents.SLIME_JUMP_SMALL, 0.7F, 1.5F);
+	}
+
+	/** A string of small bangs. None of them hurts, but nobody keeps their feet still. */
+	private boolean crackers(ServerPlayer p) {
+		kit.throwing(p, look("firecracker"), 1, 0.05, new Prop.Brain() {
+			@Override
+			public void land(Prop shot, BlockHitResult block, LivingEntity victim) {
+				Vec3 at = shot.position();
+				shot.discard();
+				go(p, t -> {
+					if (t % 7 != 0) return false;
+					Vec3 pop = at.add(mode.random().nextGaussian() * 0.7, 0.2, mode.random().nextGaussian() * 0.7);
+					kit.particles(ParticleTypes.FIREWORK, pop, 14, 0.1, 0.12);
+					kit.sound(pop, SoundEvents.FIREWORK_ROCKET_BLAST, 1, 1.1F + mode.random().nextFloat() * 0.5F);
+					for (LivingEntity e : kit.living(pop.add(0, 0.6, 0), 2)) {
+						if (e != p && !kit.foe(p, e)) continue;
+						kit.push(e, e.position().subtract(pop).multiply(1, 0, 1).normalize().scale(0.34).add(0, 0.26, 0), e == p ? null : p, "firecracker");
+					}
+					return t >= 35;
+				});
+			}
+		});
+		kit.sound(p.position(), SoundEvents.TNT_PRIMED, 0.8F, 1.6F);
+		return true;
+	}
+
+	/** Three bees with a clear idea of who shook the jar. */
+	private boolean bees(ServerPlayer p) {
+		kit.throwing(p, look("bee_jar"), 1.1, 0.04, new Prop.Brain() {
+			@Override
+			public void land(Prop shot, BlockHitResult block, LivingEntity victim) {
+				Vec3 at = shot.position().add(0, 0.6, 0);
+				shot.discard();
+				kit.sound(at, Kit.noise("block.glass.break"), 1, 1.2F);
+				LivingEntity prey = victim != null && kit.foe(p, victim) ? victim : kit.foes(p, at, 12).stream().min(java.util.Comparator.comparingDouble(e -> e.position().distanceToSqr(at))).orElse(null);
+				for (int i = 0; i < 3; i++) {
+					net.minecraft.world.entity.animal.bee.Bee bee = EntityTypes.BEE.create(kit.level, EntitySpawnReason.EVENT);
+					if (bee == null) continue;
+					bee.snapTo(at.x + i * 0.4 - 0.4, at.y, at.z, i * 120, 0);
+					kit.level.addFreshEntity(bee);
+					made.add(bee);
+					if (prey != null) {
+						bee.setTimeToRemainAngry(20 * 14);
+						bee.setTarget(prey);
+						mode.credit(prey, p, "bee_jar");
+					}
+					later(null, 20 * 14, () -> {
+						kit.particles(ParticleTypes.POOF, bee.position(), 6, 0.1, 0.02);
+						bee.discard();
+					});
+				}
+			}
+		});
+		kit.sound(p.position(), SoundEvents.BEE_LOOP_AGGRESSIVE, 0.8F, 1);
+		return true;
+	}
+
+	/** A goat runs straight ahead, over air if it has to. It does not steer. */
+	private boolean ram(ServerPlayer p) {
+		var goat = EntityTypes.GOAT.create(kit.level, EntitySpawnReason.EVENT);
+		if (goat == null) return false;
+		Vec3 way = p.getLookAngle().multiply(1, 0, 1).normalize();
+		Vec3 from = p.position().add(way.scale(1.4));
+		goat.snapTo(from.x, from.y, from.z, p.getYRot(), 0);
+		goat.setNoAi(true);
+		goat.setNoGravity(true);
+		kit.level.addFreshEntity(goat);
+		made.add(goat);
+		kit.sound(from, SoundEvents.GOAT_PREPARE_RAM, 1.3F, 1);
+		go(p, t -> {
+			if (t < 12) return false;
+			Vec3 to = goat.position().add(way.scale(0.62));
+			boolean blocked = kit.solid(BlockPos.containing(to.add(way.scale(0.5)).add(0, 0.6, 0)));
+			if (!blocked) goat.setPos(to);
+			goat.setYBodyRot(goat.getYRot());
+			goat.setYHeadRot(goat.getYRot());
+			if (t % 4 == 0) {
+				kit.sound(to, SoundEvents.GOAT_STEP, 1, 1);
+				kit.particles(ParticleTypes.CLOUD, to, 3, 0.2, 0.02);
+			}
+			boolean hit = false;
+			for (LivingEntity e : kit.foes(p, to.add(0, 0.7, 0), 1.6)) {
+				if (e == goat) continue;
+				kit.hurt(e, 2, p, "ram_horn");
+				kit.push(e, way.scale(0.95).add(0, 0.38, 0), p, "ram_horn");
+				hit = true;
+			}
+			if (!hit && !blocked && t < 44) return false;
+			kit.sound(to, SoundEvents.GOAT_RAM_IMPACT, 1.4F, 1);
+			kit.particles(ParticleTypes.POOF, to.add(0, 0.7, 0), 20, 0.4, 0.05);
+			goat.discard();
 			return true;
 		});
 		return true;
 	}
 
-	private boolean storm(ServerPlayer p) {
-		LivingEntity e = kit.target(p, 60);
-		if (e == null) e = kit.rivals(p, 60).stream().findFirst().orElse(null);
-		if (e == null) return nothing(p);
-		LivingEntity prey = mode.reversed(e, p);
-		if (prey instanceof ServerPlayer other) kit.tell(other, "storm");
-		kit.sound(prey.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 0.4F, 1.6F);
-		Prop cloud = kit.prop(look("storm_cloud"), prey.position().add(0, 6, 0), 20 * 11, new Prop.Brain() {
+	/** Spits out ten building blocks, one at a time. For whoever stands next to it. */
+	private boolean printer(ServerPlayer p) {
+		Vec3 at = spot(p, 7);
+		if (at == null) return nothing(p);
+		List<Item> paper = List.of(Items.OAK_PLANKS, Items.COBBLESTONE, Items.BRICKS, Items.STONE_BRICKS, Kit.block("white_wool").getBlock().asItem(), Items.SANDSTONE);
+		Prop printer = kit.prop(look("block_printer"), at.add(0, 0.3, 0), 20 * 41, new Prop.Brain() {
+			int hits;
+
 			@Override
-			public void tick(Prop cloud) {
-				if (!prey.isAlive() || prey.isSpectator()) {
-					cloud.discard();
-					return;
-				}
-				Vec3 way = prey.position().add(0, 5.5, 0).subtract(cloud.position());
-				// It is slower than somebody who runs.
-				cloud.setPos(cloud.position().add(way.scale(Math.min(1, 0.19 / Math.max(0.19, way.length())))));
-				kit.particles(ParticleTypes.FALLING_WATER, cloud.position().add(0, 0.1, 0), 3, 0.7, 0);
-				int beat = cloud.age % 60;
-				if (beat == 35) {
-					Vec3 under = cloud.position();
-					BlockPos ground = kit.ground(BlockPos.containing(under).below(), 14);
-					if (ground != null) kit.mark(Vec3.atBottomCenterOf(ground.above()), 1.6, 0x8FD3FF, 24);
-				}
-				if (beat != 59) return;
-				BlockPos ground = kit.ground(BlockPos.containing(cloud.position()).below(), 14);
-				if (ground == null) return;
-				Vec3 at = Vec3.atBottomCenterOf(ground.above());
-				LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(kit.level, EntitySpawnReason.EVENT);
-				if (bolt == null) return;
-				bolt.snapTo(at);
-				bolt.setVisualOnly(true);
-				kit.level.addFreshEntity(bolt);
-				for (LivingEntity l : kit.living(at.add(0, 1, 0), 2)) {
-					if (l == p || !kit.foe(p, l)) continue;
-					kit.hurt(l, 5, p, "storm_cloud");
-					l.igniteForSeconds(2);
-				}
-				if (kit.level.getBlockState(ground).is(Blocks.TNT)) kit.blast(at, 3, p, "storm_cloud", true);
-				else kit.loosen(ground, new Vec3(0, 0.25, 0));
+			public void tick(Prop printer) {
+				if (printer.age % 80 == 60) kit.sound(printer.position(), SoundEvents.PISTON_CONTRACT, 0.6F, 1.6F);
+				if (printer.age % 80 != 79) return;
+				kit.drop(new ItemStack(paper.get(mode.random().nextInt(paper.size()))), printer.middle().add(0, 0.6, 0), new Vec3(0, 0.22, 0));
+				kit.particles(ParticleTypes.CRIT, printer.middle().add(0, 0.6, 0), 8, 0.2, 0.1);
+				kit.sound(printer.position(), SoundEvents.CRAFTER_CRAFT, 1, 1.2F);
+				printer.bar(1 - printer.age / (20 * 40F));
 			}
 
 			@Override
-			public void struck(Prop cloud, ServerPlayer by) {
-				kit.particles(ParticleTypes.CLOUD, cloud.middle(), 30, 0.6, 0.05);
-				cloud.discard();
+			public void struck(Prop printer, ServerPlayer by) {
+				kit.sound(printer.position(), SoundEvents.ANVIL_LAND, 0.5F, 1.8F);
+				if (!kit.foe(p, by) || ++hits < 4) return;
+				kit.particles(ParticleTypes.LARGE_SMOKE, printer.middle(), 20, 0.2, 0.05);
+				printer.discard();
 			}
 		});
-		cloud.size(2.6F).width(1.4F).motion(Prop.HOVER);
+		printer.width(0.9F).size(1.3F).setYRot(p.getYRot() + 180);
+		kit.sound(at, SoundEvents.COPPER_BULB_TURN_ON, 1.2F, 1);
+		return true;
+	}
+
+	/** Stands there and throws snowballs at everybody else. */
+	private boolean snowman(ServerPlayer p) {
+		Vec3 at = spot(p, 7);
+		if (at == null) return nothing(p);
+		Prop man = kit.prop(look("snowman"), at.add(0, 0.3, 0), 20 * 20, new Prop.Brain() {
+			int hits;
+
+			@Override
+			public void tick(Prop man) {
+				LivingEntity e = kit.rivals(p, 60).stream().filter(x -> x.distanceTo(man) < 24).findFirst().orElse(null);
+				if (e == null) return;
+				Vec3 way = e.getEyePosition().subtract(man.middle());
+				man.face(way);
+				if (man.age % 30 != 29) return;
+				var ball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(kit.level, p, new ItemStack(Items.SNOWBALL));
+				ball.setPos(man.middle().add(0, 0.7, 0));
+				ball.shoot(way.x, way.y + way.horizontalDistance() * 0.12, way.z, 1.4F, 3);
+				kit.level.addFreshEntity(ball);
+				kit.sound(man.position(), SoundEvents.SNOW_GOLEM_SHOOT, 1, 1);
+			}
+
+			@Override
+			public void struck(Prop man, ServerPlayer by) {
+				kit.crumbs(Blocks.SNOW_BLOCK.defaultBlockState(), man.middle(), 20, 0.3);
+				kit.sound(man.position(), SoundEvents.SNOW_GOLEM_HURT, 1, 1);
+				if (++hits >= 3) man.discard();
+			}
+
+			@Override
+			public void over(Prop man) {
+				kit.sound(man.position(), SoundEvents.SNOW_GOLEM_DEATH, 1, 1);
+				kit.particles(ParticleTypes.SPLASH, man.middle(), 30, 0.3, 0.1);
+			}
+		});
+		man.width(0.9F).size(1.6F);
+		kit.sound(at, Kit.noise("block.snow.place"), 1.2F, 0.8F);
+		return true;
+	}
+
+	/** Bursts into a puddle. Good against fire and lava, and for landing in it. */
+	private boolean balloon(ServerPlayer p) {
+		kit.throwing(p, look("water_balloon"), p.getXRot() > 50 ? 2.6 : 1.2, 0.04, new Prop.Brain() {
+			@Override
+			public void land(Prop shot, BlockHitResult block, LivingEntity victim) {
+				Vec3 at = shot.position();
+				BlockPos pos = block == null ? BlockPos.containing(at) : block.getBlockPos().relative(block.getDirection());
+				shot.discard();
+				kit.sound(at, SoundEvents.PLAYER_SPLASH, 1.2F, 1.3F);
+				kit.particles(ParticleTypes.SPLASH, at, 60, 0.7, 0.2);
+				for (LivingEntity e : kit.living(at, 2.6)) {
+					e.clearFire();
+					if (e != p && kit.foe(p, e)) kit.push(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.45).add(0, 0.25, 0), p, "water_balloon");
+				}
+				for (BlockPos near : BlockPos.betweenClosed(pos.offset(-2, -2, -2), pos.offset(2, 2, 2))) if (kit.level.getBlockState(near).is(Blocks.LAVA)) kit.level.setBlockAndUpdate(near, Blocks.OBSIDIAN.defaultBlockState());
+				for (BlockPos wet : List.of(pos, pos.north(), pos.south(), pos.east(), pos.west())) kit.lend(wet, Blocks.WATER.defaultBlockState(), 50);
+			}
+		});
+		kit.sound(p.position(), SoundEvents.SLIME_SQUISH_SMALL, 1, 1.4F);
 		return true;
 	}
 
@@ -1644,47 +1277,6 @@ public final class Toys {
 		}
 	}
 
-	private boolean taxi(ServerPlayer p) {
-		Chicken bird = EntityTypes.CHICKEN.create(kit.level, EntitySpawnReason.EVENT);
-		if (bird == null) return false;
-		bird.snapTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0);
-		modify(bird, Attributes.SCALE, "taxi", 1.6, Operation.ADD_MULTIPLIED_TOTAL);
-		modify(bird, Attributes.MAX_HEALTH, "taxi", 10, Operation.ADD_VALUE);
-		bird.setHealth(14);
-		bird.setNoAi(true);
-		kit.level.addFreshEntity(bird);
-		made.add(bird);
-		p.startRiding(bird, true, true);
-		kit.sound(p.position(), Kit.noise("entity.chicken.ambient"), 1.4F, 0.6F);
-		go(p, t -> {
-			boolean over = t > 20 * 10 || !bird.isAlive() || !p.isAlive() || p.getVehicle() != bird;
-			if (over) {
-				if (p.getVehicle() == bird) p.stopRiding();
-				soft(p, 60);
-				kit.particles(ParticleTypes.CLOUD, bird.position().add(0, 1, 0), 25, 0.4, 0.06);
-				kit.sound(bird.position(), Kit.noise("entity.chicken.hurt"), 1.2F, 0.7F);
-				bird.discard();
-				return true;
-			}
-			// It flaps up well at first and gets tired quickly.
-			Vec3 look = p.getLookAngle();
-			double lift = t < 100 ? Math.clamp(look.y * 0.3, -0.3, 0.16) : Math.min(-0.06, look.y * 0.3);
-			Vec3 step = new Vec3(look.x, 0, look.z).normalize().scale(0.36).add(0, lift, 0);
-			bird.move(net.minecraft.world.entity.MoverType.SELF, step);
-			bird.setYRot(p.getYRot());
-			bird.yBodyRot = p.getYRot();
-			bird.yHeadRot = p.getYRot();
-			bird.fallDistance = 0;
-			p.fallDistance = 0;
-			if (t % 9 == 0) {
-				kit.sound(bird.position(), t > 100 ? Kit.noise("entity.chicken.hurt") : SoundEvents.PHANTOM_FLAP, 0.6F, t > 100 ? 1.3F : 1.7F);
-				kit.particles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(new ItemStack(Items.FEATHER))), bird.position().add(0, 0.8, 0), 4, 0.4, 0.05);
-			}
-			return false;
-		});
-		return true;
-	}
-
 	private boolean rubber(ServerPlayer p) {
 		Vec3 home = p.position();
 		Prop peg = kit.prop(look("rubber_band"), home.add(0, 0.5, 0), 95, new Prop.Brain() {
@@ -1712,31 +1304,6 @@ public final class Toys {
 			});
 			return true;
 		});
-		return true;
-	}
-
-	private boolean card(ServerPlayer p) {
-		reverse.put(p.getUUID(), now() + 160);
-		Prop card = kit.prop(look("reverse_card"), p.position().add(0, 2.4, 0), 160, new Prop.Brain() {
-			@Override
-			public void tick(Prop card) {
-				card.setPos(p.position().add(0, p.getBbHeight() + 0.35, 0));
-				if (!reverse.containsKey(p.getUUID())) card.discard();
-			}
-		});
-		card.size(0.9F).motion(Prop.SPIN);
-		kit.sound(p.position(), SoundEvents.BOOK_PAGE_TURN, 1.4F, 0.8F);
-		kit.sound(p.position(), SoundEvents.ENCHANTMENT_TABLE_USE, 0.8F, 1.6F);
-		return true;
-	}
-
-	/** Uses the card up. Anything that asks has already decided to do something bad. */
-	boolean reverses(LivingEntity victim, ServerPlayer by) {
-		Integer until = reverse.get(victim.getUUID());
-		if (until == null || until <= now()) return false;
-		later(null, 8, () -> reverse.remove(victim.getUUID()));
-		kit.sound(victim.position(), SoundEvents.SHIELD_BLOCK, 0.9F, 0.6F);
-		kit.beam(victim.position().add(0, 1.2, 0), by.position().add(0, 1.2, 0), 0xFFD23D, 14);
 		return true;
 	}
 
@@ -1797,35 +1364,6 @@ public final class Toys {
 		}
 	}
 
-	private void rockets(ServerPlayer p, int now) {
-		ItemStack feet = p.getItemBySlot(EquipmentSlot.FEET);
-		boolean down = p.isShiftKeyDown();
-		boolean fresh = down && !crouched.contains(p.getUUID());
-		if (down) crouched.add(p.getUUID());
-		else crouched.remove(p.getUUID());
-		if (!feet.is(Kit.toy("rocket_boots"))) return;
-		int fuel = boots.getOrDefault(p.getUUID(), 3);
-		if (p.onGround() && now % 25 == 0 && fuel < 3) boots.put(p.getUUID(), fuel + 1);
-		if (!fresh || p.onGround() || p.isInWater()) return;
-		if (fuel <= 0) {
-			kit.sound(p.position(), SoundEvents.FIRE_EXTINGUISH, 0.6F, 1.6F);
-			kit.particles(ParticleTypes.SMOKE, p.position(), 6, 0.1, 0.02);
-			return;
-		}
-		boots.put(p.getUUID(), fuel - 1);
-		Vec3 look = Vec3.directionFromRotation(0, p.getYRot());
-		kit.launch(p, new Vec3(look.x * 0.45, 0.78, look.z * 0.45));
-		p.fallDistance = 0;
-		feet.hurtAndBreak(1, p, EquipmentSlot.FEET);
-		kit.particles(ParticleTypes.FLAME, p.position(), 24, 0.12, 0.08);
-		kit.particles(ParticleTypes.LARGE_SMOKE, p.position(), 8, 0.12, 0.03);
-		kit.sound(p.position(), SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.9F, 0.8F);
-		for (LivingEntity e : kit.foes(p, p.position().add(0, -1, 0), 1.6)) {
-			kit.hurt(e, 2, p, "rocket_boots");
-			e.igniteForSeconds(3);
-		}
-	}
-
 	/** Second chance: one fall is forgiven, for half of what somebody carries. */
 	boolean saves(ServerPlayer p) {
 		int slot = find(p, "second_chance");
@@ -1879,13 +1417,12 @@ public final class Toys {
 		for (ServerPlayer p : mode.standing()) {
 			if (!busy(p)) remember(p);
 			parachute(p);
-			rockets(p, now);
+			springs(p, now);
 		}
 		gliding(now);
 		tricks(now);
 		mirrors(now);
 		giants(now);
-		reverse.values().removeIf(until -> until <= now);
 		held.values().removeIf(until -> until <= now);
 	}
 
@@ -1908,7 +1445,7 @@ public final class Toys {
 
 	void forget(ServerPlayer p) {
 		past.remove(p.getUUID());
-		for (Map<UUID, ?> map : List.of(mirrors, reverse, chutes, held, soft, boots)) map.remove(p.getUUID());
+		for (Map<UUID, ?> map : List.of(mirrors, chutes, held, soft)) map.remove(p.getUUID());
 		if (grown.remove(p.getUUID()) != null) ungrow(p);
 		if (small.remove(p.getUUID()) != null) unshrink(p);
 		unstick(p);

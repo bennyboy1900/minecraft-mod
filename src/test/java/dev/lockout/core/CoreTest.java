@@ -249,6 +249,7 @@ class CoreTest {
 		assertTrue(settings.relevant("pl_rotate"));
 		settings.set("pl_custom", "off");
 		assertFalse(settings.relevant("pl_custom_rate"));
+		assertFalse(settings.relevant("pl_custom_max"));
 	}
 
 	@Test

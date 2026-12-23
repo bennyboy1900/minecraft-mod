@@ -15,8 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -27,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 
 /** The small signs around the edge of a Lucky Pillars round. The middle stays free, except for the moment of a special item. */
 public final class PillarsHud {
-	public static final int EVENT = 0xFFFF9A3D, QUEST = 0xFF6FE0FF;
 	private static final int[] TIERS = {Style.WARM, 0xFF7BE07B, 0xFF5CC8FF, 0xFFE58BFF};
 	private static final long FEED = 6500, TITLE = 5200;
 
@@ -174,8 +171,7 @@ public final class PillarsHud {
 			return;
 		}
 		clock(d);
-		float y = quest(d, event(d, 5));
-		feed(d, y);
+		feed(d, 5);
 		if (in()) {
 			skillTile(d);
 			won(d);
@@ -237,70 +233,8 @@ public final class PillarsHud {
 		if (dummies > 0) d.right(Component.translatable("lockout.pillars.dummies", dummies), x + w, y + 2, 0.75F, Style.MUTED);
 	}
 
-	private static float event(Draw d, float y) {
-		CompoundTag event = data().getCompoundOrEmpty("event");
-		String id = event.getStringOr("id", "");
-		if (id.isEmpty()) return y;
-		int start = event.getIntOr("start", 0), until = event.getIntOr("until", 0);
-		boolean coming = start > ClientMatch.running;
-		float part = coming ? 1 : 1 - (ClientMatch.running - start) / (float) Math.max(1, until - start);
-		float blink = coming ? 0.5F + 0.5F * Mth.sin(Util.getMillis() / 110F) : 1;
-		return card(d, y, event.getStringOr("icon", "clock"), Component.translatable("lockout.pillars.event." + id), Component.translatable("lockout.pillars.event." + id + ".desc"),
-				Style.mix(Style.LINE, EVENT, blink), part, 0, coming ? Component.literal(Integer.toString((start - ClientMatch.running + 19) / 20)) : null);
-	}
-
-	private static float quest(Draw d, float y) {
-		CompoundTag quest = data().getCompoundOrEmpty("quest");
-		String id = quest.getStringOr("id", "");
-		if (id.isEmpty()) return y;
-		String icon = questIcon(id);
-		String wanted = quest.getStringOr("wanted", "");
-		Component text = Component.translatable("lockout.pillars.quest." + id + ".desc", wanted.isEmpty() ? Component.empty() : Component.translatable("lockout.setting.plk_" + wanted));
-		int left = Math.max(0, quest.getIntOr("until", 0) - ClientMatch.running);
-		float bottom = card(d, y, icon, Component.translatable("lockout.pillars.quest." + id), text, QUEST, quest.getFloatOr("done", 0), quest.getIntOr("steps", 0),
-				Component.literal(Style.time(left)));
-		String leader = quest.getStringOr("leader", "");
-		if (!leader.isEmpty()) {
-			d.shadowed(Component.translatable("lockout.pillars.leads", leader), 8, bottom - 2, 0.75F, Style.MUTED);
-			bottom += 9;
-		}
-		return bottom;
-	}
-
-	public static String questIcon(String id) {
-		return switch (id) {
-		case "hold" -> "beacon";
-		case "switches" -> "lockout:quest_switch";
-		case "deliver" -> "lockout:quest_altar";
-		case "targets" -> "lockout:quest_target";
-		case "chest" -> "lockout:sealed_chest";
-		case "cells" -> "lockout:energy_cell";
-		case "lamps" -> "lockout:quest_lamp";
-		default -> "lockout:sky_crown";
-	};
-	}
-
 	public static int color(Toy.Tier tier) {
 		return TIERS[tier.ordinal() + 1];
-	}
-
-	private static float card(Draw d, float y, String icon, Component name, Component text, int color, float part, int steps, Component corner) {
-		float w = 128;
-		int lines = Math.min(3, d.font.split(text, (int) ((w - 30) / 0.72F)).size());
-		float h = 17 + lines * 7.4F;
-		d.rect(5, y, w, h, Style.PANEL);
-		d.rect(5, y, 2, h, color);
-		d.item(icon, 18, y + 12, 15);
-		d.fitted(name, 30, y + 4, 0.9F, w - (corner == null ? 30 : 52), color);
-		if (corner != null) d.right(corner, 5 + w - 4, y + 4.4F, 0.75F, Style.MUTED);
-		d.wrapped(text, 30, y + 14, 0.72F, w - 30, Style.WARM, false);
-		if (steps > 1) {
-			float sw = (w - 2) / steps;
-			for (int i = 0; i < steps; i++) d.rect(7 + i * sw, y + h, sw - 1, 2.4F, part * steps > i + 0.01F ? color : 0xFF1B1D22);
-		} else {
-			d.bar(7, y + h, w - 2, 2.4F, part, color);
-		}
-		return y + h + 7;
 	}
 
 	private static void feed(Draw d, float top) {
@@ -323,7 +257,7 @@ public final class PillarsHud {
 
 	public static void icon(Draw d, String skill, float x, float y, float size, int color) {
 		if (Skills.ALL.stream().noneMatch(s -> s.id().equals(skill))) return;
-		d.at(x, y, size / 32, () -> d.g.blit(GuiPipeline.TEXTURED, Skills.icon(skill), -16, -16, 0, 0, 32, 32, 32, 32, color));
+		d.item(Skills.icon(skill), x, y, size);
 	}
 
 	/** Next to the hotbar: picture, key and the shadow that runs off while it recharges. */

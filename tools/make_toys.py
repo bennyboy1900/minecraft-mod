@@ -4,7 +4,7 @@ Usage: python3 tools/make_toys.py [preview.png]
 """
 import json, math, os, random, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.dirname(os.path.abspath(__file__)) + '/../src/main/resources/assets/lockout/'
@@ -348,7 +348,28 @@ def render(m, image, uv, px, view):
     return Image.fromarray(canvas.clip(0, 255).astype(np.uint8)).resize((px, px), Image.BOX)
 
 
+def boots():
+    """How the spring boots look on somebody's feet."""
+    image = Image.new('RGBA', (64, 32))
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 26, 15, 31), rgb('3f9e4d'))
+    d.rectangle((0, 25, 15, 25), rgb('f4f1e6'))
+    d.rectangle((0, 31, 15, 31), rgb('2f3240'))
+    d.rectangle((8, 16, 11, 19), rgb('d23a35'))
+    d.rectangle((9, 17, 10, 18), rgb('c9ced8'))
+    for x in (0, 8): d.rectangle((x + 1, 27, x + 2, 29), rgb('f2b632'))
+    d.rectangle((4, 29, 7, 30), rgb('c9ced8'))
+    d.rectangle((5, 27, 6, 28), rgb('c9ced8'))
+    d.rectangle((12, 26, 15, 30), rgb('6d7583'))
+    d.rectangle((13, 29, 14, 30), rgb('c9ced8'))
+    os.makedirs(ASSETS + 'textures/entity/equipment/humanoid', exist_ok=True)
+    os.makedirs(ASSETS + 'equipment', exist_ok=True)
+    image.save(ASSETS + 'textures/entity/equipment/humanoid/spring.png')
+    with open(ASSETS + 'equipment/spring.json', 'w') as f: f.write('{\n\t"layers": {\n\t\t"humanoid": [{"texture": "lockout:spring"}]\n\t}\n}\n')
+
+
 def main():
+    boots()
     import toy_shapes  # noqa: F401  fills MODELS
     preview = sys.argv[1] if len(sys.argv) > 1 else None
     only = sys.argv[2].split(',') if len(sys.argv) > 2 else list(toy_shapes.MODELS)

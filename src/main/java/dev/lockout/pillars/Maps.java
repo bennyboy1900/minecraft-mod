@@ -1,22 +1,14 @@
 package dev.lockout.pillars;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /** The maps with their own rules. The quieter ones are in {@link Sights}. */
 final class Maps {
@@ -41,11 +33,6 @@ final class Maps {
 	}
 
 	private static final int TOP = Arena.TOP;
-	private static final Block GRATE = block("waxed_exposed_copper_grate"), PLATE = block("waxed_exposed_cut_copper");
-
-	private static Block block(String id) {
-		return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id));
-	}
 
 	/** Below everything a lake of lava, close enough to feel the heat. Rocks swim in it, geysers shoot out of it. */
 	static final class Inferno extends ArenaMap {
@@ -54,8 +41,13 @@ final class Maps {
 		private int level;
 
 		@Override
-		public int least() {
-			return 17;
+		public double core() {
+			return 6;
+		}
+
+		@Override
+		public String layout() {
+			return "scattered";
 		}
 
 		@Override
@@ -79,22 +71,6 @@ final class Maps {
 				if (dx != 0 || dz != 0) return;
 				a.spike(x, sea - 1, z, 3.4, 8, 0, 0, ROCK);
 			});
-			// Safe rocks, just above the surface.
-			for (int i = 0; i < 9; i++) {
-				double angle = Math.PI * 2 * i / 9 + 0.35, r = i % 3 == 0 ? a.ring * 0.45 : a.ring * 0.8 + (i % 2) * 7;
-				int x = (int) (Math.sin(angle) * r), z = (int) (Math.cos(angle) * r);
-				a.step(() -> {
-					a.island(x, sea + 1, z, 2.6 + a.random.nextDouble() * 1.6, 3, "smooth_basalt*2 blackstone*3 magma_block*0.4", ROCK);
-					spots.add(a.at(x, sea + 2, z));
-				});
-			}
-			int[][] chests = {{4, 0}, {-3, 5}};
-			a.step(() -> {
-				for (int[] c : chests) {
-					a.island(c[0] * 3, sea + 1, c[1] * 3, 2.4, 2, "gilded_blackstone blackstone*3", ROCK);
-					chest(c[0] * 3, sea + 2, c[1] * 3, 1);
-				}
-			});
 			forge();
 			// Far away: columns, falls of lava, the arch of something that burned down long ago.
 			a.around(13, 4, 34, (x, z) -> {
@@ -113,11 +89,11 @@ final class Maps {
 
 		/** The old forge in the middle. */
 		private void forge() {
-			int y = TOP - 7;
-			a.step(() -> a.spike(0, sea - 2, 0, 5, y - sea + 2, 0, 0, ROCK));
+			int y = TOP + 1;
+			a.step(() -> a.spike(0, sea - 2, 0, 5, y - sea - 2, 0, 0, ROCK));
 			a.step(() -> {
-				a.island(0, y, 0, 6, 9, "polished_blackstone_bricks*3 cracked_polished_blackstone_bricks polished_basalt", ROCK);
-				a.disc(0, 0, 6.4, (x, z) -> {
+				a.island(0, y, 0, 5, 9, "polished_blackstone_bricks*3 cracked_polished_blackstone_bricks polished_basalt", ROCK);
+				a.disc(0, 0, 5.4, (x, z) -> {
 					double d = Math.hypot(x, z);
 					a.mix(x, y, z, d < 2.2 ? "chiseled_polished_blackstone" : "polished_blackstone_bricks*3 cracked_polished_blackstone_bricks gilded_blackstone*0.4");
 					for (int k = 1; k < 6; k++) a.set(x, y + k, z, "air");
@@ -127,7 +103,11 @@ final class Maps {
 					a.set(c[0], y + 2, c[1], "polished_blackstone_brick_wall");
 					a.set(c[0], y + 3, c[1], "lantern");
 				}
-				for (int[] c : new int[][] {{4, 4}, {-4, 4}, {4, -4}, {-4, -4}}) a.set(c[0], y, c[1], "magma_block");
+				a.set(0, y, 0, "magma_block");
+				chest(3, y + 1, 3, 1);
+				chest(-3, y + 1, 3, 1);
+				chest(3, y + 1, -3, 1);
+				chest(-3, y + 1, -3, 2);
 				hub(0, y + 1, 0);
 			});
 		}
@@ -139,31 +119,38 @@ final class Maps {
 
 		@Override
 		public void tick(int now) {
-			int every = (int) (20 * 16 / pace());
+			int every = (int) (20 * 13 / pace());
 			if (now % every != every - 1) return;
-			// A geyser announces itself with bubbles, then it throws whoever stands there back up. Burning.
-			for (LivingEntity e : round.fighters()) if (e.getY() < TOP - 12) geyser(e.position());
-			BlockPos spot = spots.isEmpty() ? null : spots.get(round.random().nextInt(spots.size()));
-			if (spot != null) geyser(Vec3.atBottomCenterOf(spot));
+			// It likes whoever left their pillar. Otherwise it comes up somewhere in between.
+			List<LivingEntity> away = round.fighters().stream().filter(e -> a.pads.stream().allMatch(p -> Math.hypot(e.getX() - p.getX() - 0.5, e.getZ() - p.getZ() - 0.5) > a.width / 2.0 + 1.5)).toList();
+			double angle = round.random().nextDouble() * Math.PI * 2, r = core() + 2 + round.random().nextDouble() * 6;
+			Vec3 at = away.isEmpty() ? a.centre(sea + 1).add(Math.sin(angle) * r, 0, Math.cos(angle) * r) : away.get(round.random().nextInt(away.size())).position();
+			geyser(at);
 		}
 
+		/** Bubbles below, a ring at the feet, then a column of fire as high as the pillars. */
 		private void geyser(Vec3 at) {
-			kit().mark(at, 2.2, 0xFF7A1E, 45);
+			Vec3 low = new Vec3(at.x, sea + 1, at.z);
+			kit().mark(low, 2.4, 0xFF7A1E, 45);
+			if (at.y > sea + 3) kit().mark(at.add(0, 0.1, 0), 2.4, 0xFF7A1E, 45);
 			kit().sound(at, SoundEvents.LAVA_POP, 2, 0.5F);
 			round.toys().go(null, t -> {
 				if (t < 45) {
-					if (t % 4 == 0) kit().particles(ParticleTypes.LAVA, at, 3, 0.9, 0);
+					if (t % 4 == 0) kit().particles(ParticleTypes.LAVA, low, 3, 0.9, 0);
 					return false;
 				}
 				if (t == 45) {
 					kit().sound(at, SoundEvents.FIRECHARGE_USE, 1.6F, 0.5F);
-					for (LivingEntity e : kit().living(at.add(0, 1, 0), 2.6)) {
-						kit().launch(e, new Vec3(0, 2.1, 0));
-						round.toys().soft(e, 60);
+					for (LivingEntity e : round.fighters()) {
+						if (e.position().subtract(at).horizontalDistance() > 2.6 || e.getY() > TOP + 7) continue;
+						kit().launch(e, new Vec3(e.getDeltaMovement().x, 0.95, e.getDeltaMovement().z));
 						e.igniteForSeconds(3);
 					}
+					// What somebody just built suffers as well.
+					BlockPos middle = BlockPos.containing(at);
+					for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-1, -2, -1), middle.offset(1, 0, 1))) if (round.random().nextInt(3) == 0) kit().loosen(pos.immutable(), new Vec3(0, 0.3, 0));
 				}
-				for (int k = 0; k < 12; k++) kit().particles(ParticleTypes.FLAME, at.add(0, k * 1.4, 0), 3, 0.35, 0.05);
+				for (int k = 0; k <= (TOP + 5 - sea) / 2; k++) kit().particles(ParticleTypes.FLAME, low.add(0, k * 2, 0), 2, 0.4, 0.05);
 				return t > 60;
 			});
 		}
@@ -190,8 +177,13 @@ final class Maps {
 		}
 
 		@Override
-		public int least() {
-			return 15;
+		public double core() {
+			return 5;
+		}
+
+		@Override
+		public String layout() {
+			return "star";
 		}
 
 		@Override
@@ -223,19 +215,9 @@ final class Maps {
 				});
 			}
 			pillars("polished_tuff*3 tuff_bricks*2", "chiseled_tuff_bricks cut_copper*2 polished_tuff", "tuff*3 tuff_bricks*3 andesite*2", "magma_block deepslate*2 cobbled_deepslate*2");
-			// Small ledges on the way up save those who fell early.
-			a.pillars((i, x, z, dx, dz) -> {
-				if (dx != 0 || dz != 0) return;
-				for (int k = 1; k < 4; k++) {
-					int y = a.bottom() + a.height * k / 4 + i % 3;
-					double angle = i * 1.7 + k * 2.2;
-					int lx = x + (int) Math.round(Math.sin(angle) * (a.width / 2.0 + 1.6)), lz = z + (int) Math.round(Math.cos(angle) * (a.width / 2.0 + 1.6));
-					a.island(lx, y, lz, 1.7, 2, "tuff_bricks tuff", "tuff*2 deepslate");
-				}
-			});
 			a.step(() -> {
 				// A drill that broke down exactly in the middle.
-				int y = TOP - 4;
+				int y = TOP + 1;
 				a.disc(0, 0, 5, (x, z) -> a.mix(x, y, z, Math.hypot(x, z) > 4 ? "waxed_oxidized_cut_copper waxed_weathered_cut_copper*2" : "waxed_copper_grate*2 polished_tuff*3"));
 				for (int k = 1; k <= 14; k++) {
 					double r = Math.max(0.6, 3.4 - k * 0.2);
@@ -247,6 +229,9 @@ final class Maps {
 					a.set(c[0], y + 4, c[1], "redstone_lamp[lit=true]");
 				}
 				chest(2, y + 1, 2, 1);
+				chest(-2, y + 1, 2, 1);
+				chest(2, y + 1, -2, 1);
+				chest(-2, y + 1, -2, 2);
 				hub(0, y + 1, 0);
 			});
 			a.around(9, -2, 12, (x, z) -> {
@@ -284,13 +269,21 @@ final class Maps {
 		}
 	}
 
-	/** Peaks of ice with thin ice between them. Every now and then a storm comes through, announced by its howling. */
+	/** Lonely peaks of ice. Every now and then a storm comes through, announced by its howling. */
 	static final class FrozenPeaks extends ArenaMap {
 		private static final String SNOW = "snow_block*4 packed_ice*2 powder_snow*0.3";
-		private final Map<BlockPos, Integer> cracks = new HashMap<>();
-		private final Set<BlockPos> thin = new HashSet<>();
 		private int storm = 20 * 40;
 		private double wind;
+
+		@Override
+		public double core() {
+			return 6;
+		}
+
+		@Override
+		public String layout() {
+			return "scattered";
+		}
 
 		@Override
 		public void build() {
@@ -298,27 +291,9 @@ final class Maps {
 			a.pillars((i, x, z, dx, dz) -> {
 				if (dx == 0 && dz == 0) a.spike(x, a.bottom() - 9, z, 3.6, 16, 0, 0, "calcite*2 diorite*2 packed_ice*2 snow_block");
 			});
-			// Plates of thin ice at two heights. They hold for about a second.
-			for (int i = 0; i < 12; i++) {
-				double angle = Math.PI * 2 * i / 12 + 0.2, r = i % 2 == 0 ? a.ring * 0.62 : a.ring * 1.08;
-				int x = (int) Math.round(Math.sin(angle) * r), z = (int) Math.round(Math.cos(angle) * r), y = TOP - 3 - i % 3 * 2;
-				boolean firm = i % 4 == 1;
-				a.step(() -> {
-					if (firm) {
-						a.island(x, y, z, 2.8, 7, "snow_block*3 packed_ice", "packed_ice*3 blue_ice calcite");
-						spots.add(a.at(x, y + (a.air(x, y + 1, z) ? 1 : 2), z));
-						return;
-					}
-					a.disc(x, z, 2.4 + a.random.nextDouble(), (px, pz) -> {
-						if (!a.air(px, y, pz)) return;
-						a.set(px, y, pz, "ice");
-						thin.add(a.at(px, y, pz));
-					});
-				});
-			}
 			a.step(() -> {
-				int y = TOP - 2;
-				a.island(0, y, 0, 7, 16, "snow_block*4 packed_ice", "packed_ice*3 blue_ice*2 calcite*2");
+				int y = TOP + 1;
+				a.island(0, y, 0, 5.4, 14, "snow_block*4 packed_ice", "packed_ice*3 blue_ice*2 calcite*2");
 				a.disc(0, 0, 4.4, (x, z) -> {
 					a.mix(x, y, z, Math.hypot(x, z) < 2 ? "chiseled_quartz_block" : "polished_diorite*2 packed_ice calcite");
 					for (int k = 1; k < 7; k++) a.set(x, y + k, z, "air");
@@ -326,11 +301,13 @@ final class Maps {
 				// Frozen teeth around the shrine, with something warm in between.
 				for (int i = 0; i < 6; i++) {
 					double b = Math.PI * 2 * i / 6;
-					a.spike((int) Math.round(Math.sin(b) * 5.6), y, (int) Math.round(Math.cos(b) * 5.6), 1.1, 5 + i % 3 * 2, -Math.sin(b) * 2, -Math.cos(b) * 2, "blue_ice packed_ice*2");
+					a.spike((int) Math.round(Math.sin(b) * 4.9), y, (int) Math.round(Math.cos(b) * 4.9), 1.1, 5 + i % 3 * 2, -Math.sin(b) * 2, -Math.cos(b) * 2, "blue_ice packed_ice*2");
 				}
-				a.set(3, y + 1, 0, "campfire[lit=true]");
-				a.set(-3, y + 1, 0, "campfire[lit=true]");
+				a.set(2, y + 1, 0, "campfire[lit=true]");
+				a.set(-2, y + 1, 0, "campfire[lit=true]");
 				chest(0, y + 1, -3, 1);
+				chest(0, y + 1, 3, 2);
+				chest(3, y + 1, 2, 1);
 				hub(0, y + 1, 0);
 			});
 			a.around(15, 0, 36, (x, z) -> {
@@ -350,20 +327,6 @@ final class Maps {
 
 		@Override
 		public void tick(int now) {
-			for (LivingEntity e : round.fighters()) {
-				BlockPos under = BlockPos.containing(e.position().add(0, -0.3, 0));
-				if (e.onGround() && thin.contains(under) && a.level.getBlockState(under).is(Blocks.ICE)) cracks.merge(under, e.isCrouching() ? 1 : 2, Integer::sum);
-			}
-			for (var crack : List.copyOf(cracks.entrySet())) {
-				BlockPos pos = crack.getKey();
-				a.level.destroyBlockProgress(pos.hashCode(), pos, Math.min(9, crack.getValue() / 5));
-				if (crack.getValue() % 10 < 2) kit().sound(Vec3.atCenterOf(pos), Kit.noise("block.glass.hit"), 0.6F, 0.7F);
-				if (crack.getValue() < 46) continue;
-				cracks.remove(pos);
-				a.level.destroyBlockProgress(pos.hashCode(), pos, -1);
-				for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) if (thin.remove(near.immutable())) kit().shatter(near.immutable());
-				kit().sound(Vec3.atCenterOf(pos), Kit.noise("block.glass.break"), 1.2F, 0.7F);
-			}
 			int t = now - storm;
 			if (t == 0) {
 				wind = round.random().nextDouble() * Math.PI * 2;
@@ -405,34 +368,25 @@ final class Maps {
 		}
 	}
 
-	/** A clockwork the size of a house. Lifts, bridges that come and go, and a big hand that says when. */
+	/** A clockwork the size of a house. It stopped long ago. */
 	static final class Clockwork extends ArenaMap {
 		private static final String BRASS = "waxed_cut_copper*3 waxed_copper_block waxed_exposed_cut_copper*2";
 
-		private static final class Lift {
-			int x, z, y, low, high, way = 1;
-			boolean big;
-		}
-
-		private static final class Bridge {
-			Direction way;
-			int out;
-			boolean opening;
-		}
-
-		private final List<Lift> lifts = new ArrayList<>();
-		private final List<Bridge> bridges = new ArrayList<>();
 		private int deck;
-		private int beat;
 
 		@Override
-		public int least() {
-			return 18;
+		public double core() {
+			return 6;
+		}
+
+		@Override
+		public String layout() {
+			return "ring";
 		}
 
 		@Override
 		public void build() {
-			deck = TOP - 3;
+			deck = TOP + 1;
 			pillars("smooth_stone*2 polished_andesite*2", "waxed_cut_copper", "bricks*3 polished_andesite waxed_copper_block*0.6", "bricks*2 deepslate_bricks*2");
 			// Pipes run up two sides of every pillar.
 			a.pillars((i, x, z, dx, dz) -> {
@@ -444,25 +398,6 @@ final class Maps {
 				}
 			});
 			tower();
-			for (int i = 0; i < 6; i++) {
-				double angle = Math.PI * 2 * i / 6 + Math.PI / 6;
-				Lift lift = new Lift();
-				lift.x = (int) Math.round(Math.sin(angle) * a.ring * 0.68);
-				lift.z = (int) Math.round(Math.cos(angle) * a.ring * 0.68);
-				lift.low = TOP - 11;
-				lift.high = TOP + 4;
-				lift.y = lift.low + i * 4 % 15;
-				lift.way = i % 2 == 0 ? 1 : -1;
-				lifts.add(lift);
-				a.step(() -> {
-					for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) a.set(lift.x + dx, lift.y, lift.z + dz, dx == 0 && dz == 0 ? "waxed_copper_bulb[lit=true]" : "waxed_copper_grate");
-				});
-			}
-			for (Direction way : Direction.Plane.HORIZONTAL) {
-				Bridge bridge = new Bridge();
-				bridge.way = way;
-				bridges.add(bridge);
-			}
 			a.around(10, 2, 30, (x, z) -> gear(x, TOP - 26 + a.random.nextInt(46), z, 6 + a.random.nextInt(8)));
 			a.around(7, 6, 32, (x, z) -> {
 				// Chimneys
@@ -485,16 +420,19 @@ final class Maps {
 					a.mix(x, deck, z, d > 4.4 ? "waxed_cut_copper" : (x == 0 || z == 0) ? "polished_deepslate" : "smooth_quartz");
 					for (int k = 1; k < 26; k++) if (d < 4.2 - k * 0.1) a.mix(x, deck - k, z, d > 3 - k * 0.1 ? (k % 6 == 0 ? BRASS : "bricks*3 deepslate_bricks") : "iron_block waxed_copper_block");
 				});
-				// Twelve marks of an hour, the big hand shows which bridge comes next.
+				// Twelve marks of an hour.
 				for (int i = 0; i < 12; i++) a.set((int) Math.round(Math.sin(Math.PI / 6 * i) * 4), deck, (int) Math.round(Math.cos(Math.PI / 6 * i) * 4), i % 3 == 0 ? "gold_block" : "raw_gold_block");
 				hub(0, deck + 1, 0);
 				chest(3, deck + 1, 3, 1);
-				for (int[] c : new int[][] {{-4, -2}, {4, -2}, {-2, 4}}) {
+				chest(-3, deck + 1, 3, 1);
+				chest(3, deck + 1, -3, 1);
+				chest(-3, deck + 1, -3, 2);
+				for (int[] c : new int[][] {{-5, 0}, {5, 0}, {0, 5}}) {
 					a.set(c[0], deck + 1, c[1], "waxed_copper_block");
 					a.set(c[0], deck + 2, c[1], "waxed_copper_bulb[lit=true]");
 				}
 			});
-			a.step(() -> gear(0, deck - 15, 0, 12));
+			a.step(() -> gear(0, deck - 15, 0, 9));
 		}
 
 		/** A wheel with teeth and spokes, flat in the air. */
@@ -509,94 +447,27 @@ final class Maps {
 			});
 		}
 
-		private int step() {
-			return Math.max(5, (int) (9 / pace()));
-		}
-
-		@Override
-		public void tick(int now) {
-			int step = step();
-			if (now % step == 0) for (Lift lift : lifts) {
-				if (now / step % 26 < 5 && lift.y == lift.low) continue;
-				ride(lift);
-			}
-			int turn = (int) (20 * 15 / pace());
-			if (now % turn == turn - 40) {
-				Bridge next = bridges.get((beat + 1) % 4);
-				kit().beam(Vec3.atCenterOf(a.at(0, deck + 1, 0)), Vec3.atCenterOf(a.at(0, deck + 1, 0).relative(next.way, 6)), 0xFFC23D, 40);
-				for (int i = 0; i < 4; i++) round.toys().later(null, i * 10, () -> kit().sound(a.centre(deck), SoundEvents.NOTE_BLOCK_HAT, 3, 0.7F));
-			}
-			if (now % turn == 0) {
-				beat++;
-				for (int i = 0; i < 4; i++) bridges.get(i).opening = i == beat % 4 || i == (beat + 3) % 4;
-				kit().sound(a.centre(deck), SoundEvents.BELL_BLOCK, 3, 0.6F);
-			}
-			if (now % 5 == 0) bridges.forEach(this::slide);
-		}
-
-		private void ride(Lift lift) {
-			if (lift.y >= lift.high) lift.way = -1;
-			if (lift.y <= lift.low) lift.way = 1;
-			List<BlockPos> plate = new ArrayList<>();
-			for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int k = 0; k < 4; k++) {
-				BlockPos pos = a.at(lift.x + dx, lift.y + k, lift.z + dz);
-				if (kit().solid(pos) && kit().soft(pos)) plate.add(pos);
-				else if (k > 0) break;
-			}
-			if (plate.isEmpty()) return;
-			kit().shift(plate, lift.way > 0 ? Direction.UP : Direction.DOWN);
-			lift.y += lift.way;
-		}
-
-		/** The whole bridge slides, and a new piece comes out of the tower behind it. */
-		private void slide(Bridge bridge) {
-			int full = (int) a.ring - 9;
-			if (bridge.opening ? bridge.out >= full : bridge.out <= 0) return;
-			Direction side = bridge.way.getClockWise();
-			BlockPos root = a.at(0, deck, 0).relative(bridge.way, 6);
-			List<BlockPos> plates = new ArrayList<>();
-			for (int i = 0; i < bridge.out; i++) for (int s = -1; s <= 1; s++) {
-				BlockPos pos = root.relative(bridge.way, i).relative(side, s);
-				if (a.level.getBlockState(pos).is(GRATE) || a.level.getBlockState(pos).is(PLATE)) plates.add(pos);
-			}
-			if (bridge.opening) {
-				kit().shift(plates, bridge.way);
-				bridge.out++;
-				round.toys().later(null, 3, () -> {
-					for (int s = -1; s <= 1; s++) kit().place(root.relative(side, s), (s == 0 ? GRATE : PLATE).defaultBlockState());
-				});
-			} else {
-				for (int s = -1; s <= 1; s++) {
-					BlockPos first = root.relative(side, s);
-					if (plates.remove(first)) a.level.setBlock(first, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-				}
-				kit().shift(plates, bridge.way.getOpposite());
-				bridge.out--;
-			}
-			if (bridge.out % 3 == 0) kit().sound(Vec3.atCenterOf(root), SoundEvents.PISTON_EXTEND, 0.8F, 0.6F);
-		}
-
-		/** The springs break: pillars start to pump up and down. */
 		@Override
 		public void sudden(int since) {
-			if (since % 40 != 0) return;
-			int[] span = a.span();
-			for (int i = 0; i < a.pads.size(); i++) if ((since / 40 + i) % 3 != 0) round.happenings().lift(a.pads.get(i), span, round.random().nextInt(5) < 2 ? Direction.UP : Direction.DOWN);
+			Sights.erode(this, since, 10);
 		}
 	}
 
-	/** Somewhere behind the end. Gates of the same color belong together, until they change their minds. */
+	/** Somewhere behind the end. Gates float far below and throw whoever hits them back up. */
 	static final class Abyss extends ArenaMap {
-		private static final String[] COLORS = {"magenta", "cyan", "lime", "orange"};
-		private static final int[] LIGHTS = {0xE05CFF, 0x4FE8E8, 0x8CFF5C, 0xFFA23D};
+		private static final int GATES = 4;
+		/** Height of the gates that catch whoever falls. */
+		private int low;
 		private final List<BlockPos> gates = new ArrayList<>();
-		private final Map<java.util.UUID, Integer> used = new HashMap<>();
-		private int[] links;
-		private int change = 20 * 45;
 
 		@Override
-		public int least() {
-			return 18;
+		public double core() {
+			return 6;
+		}
+
+		@Override
+		public String layout() {
+			return "star";
 		}
 
 		@Override
@@ -606,32 +477,19 @@ final class Maps {
 				if (dx == 0 && dz == 0) a.island(x, a.bottom(), z, 4, 12, "end_stone", "end_stone*3 obsidian");
 			});
 			a.step(() -> {
-				a.island(0, TOP - 2, 0, 8, 20, "end_stone*4 end_stone_bricks", "end_stone*3 obsidian crying_obsidian*0.4");
+				a.island(0, TOP + 1, 0, 5.6, 16, "end_stone*4 end_stone_bricks", "end_stone*3 obsidian crying_obsidian*0.4");
 				a.disc(0, 0, 4.6, (x, z) -> {
 					double d = Math.hypot(x, z);
-					a.mix(x, TOP - 2, z, d > 3.8 ? "purpur_pillar" : d < 1.6 ? "crying_obsidian" : "end_stone_bricks*3 purpur_block");
-					for (int k = 1; k < 5; k++) a.set(x, TOP - 2 + k, z, "air");
+					a.mix(x, TOP + 1, z, d > 3.8 ? "purpur_pillar" : d < 1.6 ? "crying_obsidian" : "end_stone_bricks*3 purpur_block");
+					for (int k = 1; k < 5; k++) a.set(x, TOP + 1 + k, z, "air");
 				});
-				hub(0, TOP - 1, 0);
-				chest(0, TOP - 1, 4, 1);
+				hub(0, TOP + 2, 0);
+				chest(0, TOP + 2, 3, 1);
+				chest(3, TOP + 2, 0, 1);
+				chest(-3, TOP + 2, 0, 1);
+				chest(0, TOP + 2, -3, 2);
 			});
-			// Eight islands on three levels, a gate on every one.
-			for (int i = 0; i < 8; i++) {
-				double angle = Math.PI * 2 * i / 8 + 0.4, r = i % 2 == 0 ? a.ring * 0.58 : a.ring * 1.12;
-				int x = (int) Math.round(Math.sin(angle) * r), z = (int) Math.round(Math.cos(angle) * r), y = TOP + new int[] {-9, 5, -4, 9}[i % 4];
-				int index = i;
-				a.step(() -> {
-					a.island(x, y, z, 3.4, 7, "end_stone", "end_stone*3 obsidian*0.6");
-					a.disc(x, z, 2.5, (px, pz) -> {
-						a.set(px, y, pz, Math.hypot(px - x, pz - z) > 1.5 ? "obsidian" : "end_stone_bricks");
-						for (int k = 1; k < 4; k++) a.set(px, y + k, pz, "air");
-					});
-					gates.add(a.at(x, y, z));
-					if (index % 2 == 1) a.set(x + 2, y + 1, z, "end_rod[facing=up]");
-					spots.add(a.at(x - 2, y + 1, z));
-					if (index % 4 == 3) chest(x, y + 1, z + 2, 2);
-				});
-			}
+			low = a.bottom() - 2;
 			a.around(12, 0, 34, (x, z) -> {
 				int y = TOP - 34 + a.random.nextInt(60);
 				double r = 5 + a.random.nextDouble() * 7;
@@ -674,54 +532,55 @@ final class Maps {
 		}
 
 		@Override
-		public void start() {
-			links = new int[gates.size()];
-			shuffle();
-		}
-
-		private void shuffle() {
-			List<Integer> order = new ArrayList<>();
-			for (int i = 0; i < gates.size(); i++) order.add(i);
-			java.util.Collections.shuffle(order, round.random());
-			for (int i = 0; i + 1 < order.size(); i += 2) {
-				links[order.get(i)] = order.get(i + 1);
-				links[order.get(i + 1)] = order.get(i);
-				for (int k = 0; k < 2; k++) {
-					BlockPos gate = gates.get(order.get(i + k));
-					for (BlockPos pos : BlockPos.betweenClosed(gate.offset(-1, 0, -1), gate.offset(1, 0, 1))) {
-						a.level.setBlock(pos, a.state(pos.equals(gate) ? "sea_lantern" : COLORS[i / 2 % 4] + "_stained_glass"), Block.UPDATE_CLIENTS);
-					}
-				}
-			}
-		}
-
-		private int color(int gate) {
-			String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(a.level.getBlockState(gates.get(gate).north()).getBlock()).getPath();
-			for (int i = 0; i < 4; i++) if (name.startsWith(COLORS[i])) return LIGHTS[i];
-			return 0xFFFFFF;
+		public double floor() {
+			return low - 12;
 		}
 
 		@Override
+		public void start() {
+			open();
+		}
+
+		@Override
+		public boolean essential() {
+			return true;
+		}
+
+		private void open() {
+			double turn = round.random().nextDouble() * 6;
+			for (int i = 0; i < GATES; i++) {
+				double angle = turn + Math.PI * 2 * i / GATES, r = core() + 3 + round.random().nextDouble() * Math.max(1, a.ring - core() - 5);
+				BlockPos gate = a.at((int) Math.round(Math.sin(angle) * r), low, (int) Math.round(Math.cos(angle) * r));
+				gates.add(gate);
+				frame(gate, true);
+			}
+		}
+
+		private void frame(BlockPos gate, boolean there) {
+			int x = gate.getX(), z = gate.getZ() - Arena.Z;
+			a.disc(x, z, 3.4, (px, pz) -> {
+				double d = Math.hypot(px - x, pz - z);
+				String block = d > 2.3 ? (px + pz & 1) == 0 ? "crying_obsidian" : "obsidian" : "purple_stained_glass";
+				if (there) a.add(px, low, pz, block);
+				else if (a.level.getBlockState(a.at(px, low, pz)).is(a.state(block).getBlock())) a.set(px, low, pz, "air");
+			});
+		}
+
+		/** Whoever falls into a gate comes out above a pillar. Aim well. */
+		@Override
 		public void tick(int now) {
-			if (now == change - 60) {
-				round.announce("portals");
-				round.match().sound(SoundEvents.PORTAL_TRIGGER, 0.4F, 1.4F);
-			}
-			if (now >= change) {
-				change = now + (int) (20 * 40 / pace());
-				shuffle();
-				for (int i = 0; i < gates.size(); i++) kit().ring(Vec3.atCenterOf(gates.get(i)).add(0, 0.6, 0), 3, color(i), 14);
-				round.match().sound(SoundEvents.END_PORTAL_FRAME_FILL, 1, 0.7F);
-			}
-			for (int i = 0; i < gates.size(); i++) {
-				Vec3 at = Vec3.atBottomCenterOf(gates.get(i).above());
-				if (now % 5 == 0) kit().particles(ParticleTypes.PORTAL, at.add(0, 0.6, 0), 4, 0.6, 0.5);
-				for (LivingEntity e : kit().living(at.add(0, 0.8, 0), 1.35)) {
-					if (!e.onGround() || used.getOrDefault(e.getUUID(), 0) > now) continue;
-					used.put(e.getUUID(), now + 50);
-					Vec3 to = Vec3.atBottomCenterOf(gates.get(links[i]).above());
-					kit().sound(at, SoundEvents.ENDERMAN_TELEPORT, 0.8F, 1.3F);
+			for (BlockPos gate : gates) {
+				Vec3 at = Vec3.atCenterOf(gate);
+				if (now % 4 == 0) kit().particles(ParticleTypes.PORTAL, at.add(0, 1, 0), 10, 1.4, 0.6);
+				for (LivingEntity e : round.fighters()) {
+					Vec3 off = e.position().subtract(at);
+					if (off.horizontalDistance() > 3.1 || off.y < -1.5 || off.y > 3.2) continue;
+					BlockPos pad = a.pads.get(round.random().nextInt(a.pads.size()));
+					BlockPos ground = kit().ground(pad.above(10), 24);
+					Vec3 to = Vec3.atBottomCenterOf(ground == null ? pad : ground.above()).add(0, 2.5, 0);
+					kit().sound(e.position(), SoundEvents.ENDERMAN_TELEPORT, 0.8F, 1.3F);
 					e.teleportTo(to.x, to.y, to.z);
+					kit().launch(e, Vec3.ZERO);
 					e.fallDistance = 0;
 					kit().sound(to, SoundEvents.ENDERMAN_TELEPORT, 0.8F, 0.8F);
 					kit().particles(ParticleTypes.REVERSE_PORTAL, to.add(0, 1, 0), 40, 0.4, 0.1);
@@ -729,37 +588,41 @@ final class Maps {
 			}
 		}
 
-		/** Island after island is swallowed. */
+		/** One gate after the other goes out, and the pillars crumble. */
 		@Override
 		public void sudden(int since) {
-			change = Math.min(change, round.match().runningTicks() + 200);
-			if (since % 240 != 200 || gates.size() <= 2) return;
-			BlockPos lost = gates.get((since / 240) % gates.size());
-			kit().mark(Vec3.atBottomCenterOf(lost.above()), 4, 0xE05CFF, 50);
-			round.toys().later(null, 50, () -> {
+			if (since % 240 == 200 && !gates.isEmpty()) {
+				BlockPos lost = gates.removeLast();
 				kit().sound(Vec3.atCenterOf(lost), SoundEvents.ENDER_DRAGON_GROWL, 0.8F, 0.6F);
-				for (BlockPos pos : BlockPos.betweenClosed(lost.offset(-5, -8, -5), lost.offset(5, 1, 5))) if (!pos.closerThan(lost, 1.9) && round.random().nextInt(3) > 0) kit().loosen(pos.immutable(), new Vec3(0, -0.1, 0));
-			});
+				frame(lost, false);
+			}
+			Sights.erode(this, since, 12);
 		}
 	}
 
-	/** A square high above the clouds, large enough for everybody. For now. */
+	/** An old town square far below. Whoever survives the fall can walk around there. For now. */
 	static final class Collapse extends ArenaMap {
 		/** Centre of a part of the ground and all blocks that go down with it. */
 		private record Part(Vec3 middle, List<BlockPos> blocks) {
 		}
 
 		private final List<Part> parts = new ArrayList<>();
-		private int next = 20 * 25;
+		private int next = 20 * 40;
+		private int ground;
 
 		@Override
-		public int least() {
-			return 13;
+		public double core() {
+			return 5;
+		}
+
+		@Override
+		public String layout() {
+			return "rows";
 		}
 
 		@Override
 		public void build() {
-			int y = TOP - 3;
+			int y = ground = a.bottom();
 			double wide = a.ring + 5;
 			int count = Math.max(14, (int) (wide * wide / 34));
 			List<double[]> seeds = new ArrayList<>();
@@ -788,17 +651,25 @@ final class Maps {
 				int thick = 1 + (int) (2 + a.noise(x * 0.3, 2, z * 0.3) * 2);
 				for (int k = 0; k <= thick; k++) {
 					a.mix(x, y - k, z, k == 0 ? tile : "stone*2 cobblestone andesite dirt");
-					parts.get(best).blocks.add(a.at(x, y - k, z));
+					if (!foot(x, z)) parts.get(best).blocks.add(a.at(x, y - k, z));
 				}
 			}));
 			pillars("smooth_stone", "polished_andesite*2 chiseled_stone_bricks", "stone_bricks*3 andesite*2 cracked_stone_bricks", "stone*2 cobblestone andesite");
 			a.step(() -> {
-				// Remains of a town: fountain, corners of houses, lamps.
-				a.disc(0, 0, 3, (x, z) -> {
-					double d = Math.hypot(x, z);
-					if (d > 2.1) a.set(x, y + 1, z, "stone_brick_wall");
+				// Remains of a town: the tower of the town hall, corners of houses, lamps.
+				a.disc(0, 0, 2.6, (x, z) -> {
+					for (int k = y + 1; k < TOP - 1; k++) a.mix(x, k, z, (k - y) % 8 == 0 ? "chiseled_stone_bricks" : "bricks*3 mud_bricks stone_bricks*2");
 				});
-				hub(0, y + 1, 0);
+				for (int k = 0; k < 3; k++) {
+					int yy = TOP - 1 + k;
+					a.disc(0, 0, 3.2 + k, (x, z) -> a.mix(x, yy, z, yy == TOP + 1 ? Math.hypot(x, z) > 4.2 ? "polished_andesite" : "stone_bricks*3 cracked_stone_bricks andesite" : "stone_bricks"));
+				}
+				for (int[] c : new int[][] {{4, 0}, {-4, 0}, {0, 4}, {0, -4}}) a.set(c[0], TOP + 2, c[1], c[0] == 0 ? "stone_brick_wall" : "lantern");
+				chest(2, TOP + 2, 2, 1);
+				chest(-2, TOP + 2, 2, 1);
+				chest(2, TOP + 2, -2, 1);
+				chest(-2, TOP + 2, -2, 2);
+				hub(0, TOP + 2, 0);
 				for (int i = 0; i < 7; i++) {
 					double angle = Math.PI * 2 * i / 7 + 0.5, r = a.ring * 0.55;
 					int x = (int) Math.round(Math.sin(angle) * r), z = (int) Math.round(Math.cos(angle) * r);
@@ -807,8 +678,6 @@ final class Maps {
 						a.mix(x + dx * k, y + h, z, "bricks*2 mud_bricks*2 packed_mud");
 						a.mix(x, y + h, z + dz * k, "bricks*2 mud_bricks*2 packed_mud");
 					}
-					if (i % 3 == 0) chest(x + dx, y + 1, z + dz, i == 0 ? 2 : 1);
-					else spots.add(a.at(x + dx, y + 1, z + dz));
 				}
 				for (int i = 0; i < 5; i++) {
 					double angle = Math.PI * 2 * i / 5;
@@ -829,10 +698,21 @@ final class Maps {
 			});
 		}
 
+		/** Below a pillar or the tower, where the ground stays. */
+		private boolean foot(int x, int z) {
+			int[] span = a.span();
+			return Math.hypot(x, z) < 3.2 || a.pads.stream().anyMatch(p -> x - p.getX() >= span[0] && x - p.getX() <= span[1] && z + Arena.Z - p.getZ() >= span[0] && z + Arena.Z - p.getZ() <= span[1]);
+		}
+
+		@Override
+		public void sudden(int since) {
+			Sights.erode(this, since, 12);
+		}
+
 		@Override
 		public void tick(int now) {
 			if (now < next || parts.isEmpty()) return;
-			next = now + (int) ((round.sudden() ? 50 : 20 * 9) / pace());
+			next = now + (int) ((round.sudden() ? 50 : 20 * 14) / pace());
 			// From the outside in, with a bit of chance, so that the middle lasts longest.
 			parts.sort(java.util.Comparator.comparingDouble(p -> -p.middle.distanceTo(a.centre(p.middle.y)) + round.random().nextDouble() * 9));
 			fall(parts.removeFirst());
@@ -844,7 +724,7 @@ final class Maps {
 			round.toys().go(null, t -> {
 				if (t % 10 == 0 && t < 50) {
 					kit().sound(part.middle, Kit.noise("block.stone.break"), 1.6F, 0.5F + t * 0.008F);
-					for (BlockPos pos : part.blocks) if (pos.getY() == TOP - 3) a.level.destroyBlockProgress(pos.hashCode(), pos, t / 6);
+					for (BlockPos pos : part.blocks) if (pos.getY() == ground) a.level.destroyBlockProgress(pos.hashCode(), pos, t / 6);
 				}
 				if (t < 50) return false;
 				kit().sound(part.middle, SoundEvents.GENERIC_EXPLODE, 0.8F, 0.5F);
@@ -852,10 +732,11 @@ final class Maps {
 				for (BlockPos pos : part.blocks) {
 					a.level.destroyBlockProgress(pos.hashCode(), pos, -1);
 					// Everything that stood on it comes along.
-					for (int k = pos.getY() == TOP - 3 ? 4 : 0; k >= 0; k--) {
+					for (int k = pos.getY() == ground ? 4 : 0; k >= 0; k--) {
 						BlockPos up = pos.above(k);
+						if (k > 0 && foot(up.getX(), up.getZ() - Arena.Z)) continue;
 						if (a.level.getBlockState(up).hasBlockEntity()) kit().shatter(up);
-						else if (k == 0 && pos.getY() < TOP - 3 && pos.hashCode() % 3 != 0) kit().shatter(up);
+						else if (k == 0 && pos.getY() < ground && pos.hashCode() % 3 != 0) kit().shatter(up);
 						else kit().loosen(up, new Vec3(0, -0.05 - (pos.hashCode() & 7) * 0.02, 0));
 					}
 				}

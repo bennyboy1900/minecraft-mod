@@ -28,13 +28,13 @@ public final class Grounds {
 	}
 
 	/** Starts to build. Asking twice for the same round does no harm. */
-	public void prepare(int round, long seed, String id, int players, int spacing, int height, int width) {
+	public void prepare(int round, long seed, String id, int players, int spacing, int height, int width, String layout) {
 		if (this.round == round && arena != null && !clearing) return;
 		this.round = round;
 		clearing = false;
 		mapId = id;
 		map = Maps.create(id);
-		arena = new Arena(level, seed, players, spacing, map.height(height), width, map.least());
+		arena = new Arena(level, seed, players, spacing, map.height(height), width, map.core(), layout.equals("map") ? map.layout() : layout);
 		map.a = arena;
 		sweep();
 		// The last arena may have been larger than this one.

@@ -42,7 +42,7 @@ public final class Arena {
 
 	public final ServerLevel level;
 	public final Random random;
-	/** Distance of the outer pillars from the centre. */
+	/** Distance of the outermost pillar from the centre. */
 	public final double ring;
 	public final int height;
 	public final int width;
@@ -53,26 +53,20 @@ public final class Arena {
 	private final int[] perm = new int[512];
 	private int total;
 
-	Arena(ServerLevel level, long seed, int players, int spacing, int height, int width, int least) {
+	Arena(ServerLevel level, long seed, int players, int spacing, int height, int width, double core, String layout) {
 		this.level = level;
 		this.random = new Random(seed);
 		this.height = height;
 		this.width = width;
 		this.painter = new Painter(level, new BlockPos(0, 0, Z));
-		int outer = players <= 14 ? players : (players * 2 + 2) / 3;
-		double needed = outer < 2 ? spacing : spacing / (2 * Math.sin(Math.PI / outer));
-		ring = Math.max(least, Math.max(spacing * 0.6, needed));
-		double turn = random.nextDouble() * Math.PI * 2;
-		for (int i = 0; i < outer; i++) pads.add(pad(turn + Math.PI * 2 * i / outer, ring));
-		for (int i = outer; i < players; i++) pads.add(pad(turn + 0.3 + Math.PI * 2 * (i - outer) / (players - outer), Math.max(least * 0.6, ring - spacing)));
+		for (double[] p : Layouts.place(layout, players, spacing, core + spacing * 0.6 + width / 2.0, random)) {
+			pads.add(new BlockPos((int) Math.round(p[0]), TOP + 1, Z + (int) Math.round(p[1])));
+		}
+		ring = pads.stream().mapToDouble(p -> Math.hypot(p.getX(), p.getZ() - Z)).max().orElse(spacing);
 		List<Integer> numbers = new ArrayList<>();
 		for (int i = 0; i < 256; i++) numbers.add(i);
 		java.util.Collections.shuffle(numbers, random);
 		for (int i = 0; i < 512; i++) perm[i] = numbers.get(i & 255);
-	}
-
-	private static BlockPos pad(double angle, double radius) {
-		return new BlockPos((int) Math.round(Math.sin(angle) * radius), TOP + 1, Z + (int) Math.round(Math.cos(angle) * radius));
 	}
 
 	public static boolean inside(Vec3 pos) {
@@ -288,7 +282,9 @@ public final class Arena {
 	}
 
 	/** Points around the arena where scenery belongs, evenly spread but not regular. */
-	public void around(int count, double from, double to, java.util.function.BiConsumer<Integer, Integer> action) {
+	public void around(int wanted, double from, double to, java.util.function.BiConsumer<Integer, Integer> action) {
+		// Less is more: it should frame the sky, not fill it.
+		int count = Math.max(4, (int) Math.round(wanted * 0.55));
 		double turn = random.nextDouble() * 6;
 		for (int i = 0; i < count; i++) {
 			double angle = turn + Math.PI * 2 * (i + random.nextDouble() * 0.55) / count;

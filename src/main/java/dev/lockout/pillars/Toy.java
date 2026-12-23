@@ -39,58 +39,46 @@ public record Toy(String id, Tier tier, int charges, int cooldown, boolean passi
 	}
 
 	public static final List<Toy> ALL = new ArrayList<>();
-	/** Things that are never held, only drawn: parts of tasks and events. */
-	public static final List<String> SCENERY = List.of("supply_crate", "energy_cell", "sky_crown", "quest_switch", "quest_target", "sealed_chest", "quest_altar", "quest_lamp");
 	private static final Map<Item, Toy> BY_ITEM = new HashMap<>();
 
 	static {
-		add("gravity_orb", Tier.RARE, 1, 0);
-		add("swap_pearl", Tier.COMMON, 2, 20);
-		add("bridge_blaster", Tier.COMMON, 3, 30);
+		add("bridge_blaster", Tier.RARE, 1, 0);
 		add("rewind_clock", Tier.RARE, 1, 0);
-		add("pocket_black_hole", Tier.LEGENDARY, 1, 0);
-		add("fake_floor", Tier.COMMON, 2, 10);
-		add("rocket_boots", Tier.RARE, 0, 0);
-		add("magnet_glove", Tier.COMMON, 4, 50);
-		add("portable_pillar", Tier.COMMON, 2, 20);
-		add("inventory_grenade", Tier.COMMON, 1, 0);
-		add("bounce_pad", Tier.COMMON, 2, 5);
-		add("mirror_shield", Tier.RARE, 2, 100);
-		add("block_eater", Tier.RARE, 1, 0);
+		add("fake_floor", Tier.COMMON, 1, 0);
+		add("portable_pillar", Tier.COMMON, 1, 0);
+		add("bounce_pad", Tier.COMMON, 1, 0);
+		add("mirror_shield", Tier.RARE, 1, 0);
 		passive("emergency_parachute", Tier.COMMON);
-		add("dimension_door", Tier.RARE, 1, 0);
-		add("midas_touch", Tier.LEGENDARY, 6, 12);
-		add("tnt_delivery", Tier.RARE, 1, 0);
 		passive("second_chance", Tier.LEGENDARY);
-		add("chicken_taxi", Tier.RARE, 1, 0);
-		add("banana_peel", Tier.COMMON, 3, 10);
-		add("harpoon", Tier.RARE, 3, 50);
-		add("cloud_bottle", Tier.COMMON, 2, 10);
-		add("shrink_ray", Tier.RARE, 2, 60);
+		add("banana_peel", Tier.COMMON, 1, 0);
+		add("cloud_bottle", Tier.COMMON, 1, 0);
+		add("shrink_ray", Tier.RARE, 1, 0);
 		add("giant_mushroom", Tier.RARE, 1, 0);
-		add("glue_gun", Tier.COMMON, 6, 12);
+		add("glue_gun", Tier.COMMON, 3, 20);
 		add("snow_globe", Tier.RARE, 1, 0);
-		add("boxing_glove", Tier.COMMON, 4, 30);
-		add("long_fingers", Tier.RARE, 2, 60);
+		add("boxing_glove", Tier.RARE, 2, 60);
 		add("lucky_block", Tier.COMMON, 1, 0);
-		add("piano_remote", Tier.LEGENDARY, 1, 0);
-		add("voodoo_doll", Tier.LEGENDARY, 1, 0);
-		add("pillar_saw", Tier.LEGENDARY, 1, 0);
 		add("hot_potato", Tier.COMMON, 1, 0);
 		add("boombox", Tier.RARE, 1, 0);
-		add("leaf_blower", Tier.COMMON, 40, 2);
-		add("lasso", Tier.RARE, 2, 80);
+		add("leaf_blower", Tier.RARE, 40, 2);
 		add("pinata", Tier.COMMON, 1, 0);
-		add("storm_cloud", Tier.RARE, 1, 0);
-		add("trap_gift", Tier.COMMON, 2, 10);
-		add("rubber_band", Tier.COMMON, 2, 100);
-		add("magic_beans", Tier.COMMON, 2, 20);
-		add("vanishing_ink", Tier.RARE, 2, 20);
-		add("reverse_card", Tier.LEGENDARY, 1, 0);
-		for (String id : SCENERY) {
-			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Lockout.id(id));
-			Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)));
-		}
+		add("trap_gift", Tier.COMMON, 1, 0);
+		add("rubber_band", Tier.COMMON, 1, 0);
+		add("magic_beans", Tier.COMMON, 1, 0);
+		add("rope_ladder", Tier.COMMON, 1, 0);
+		add("soap_bubble", Tier.COMMON, 2, 40);
+		add("duplicator", Tier.RARE, 1, 0);
+		add("rescue_net", Tier.COMMON, 1, 0);
+		add("smoke_bomb", Tier.COMMON, 1, 0);
+		add("pumpkin_bomb", Tier.COMMON, 1, 0);
+		add("lunchbox", Tier.COMMON, 3, 60);
+		add("spring_boots", Tier.RARE, 0, 0);
+		add("firecracker", Tier.COMMON, 1, 0);
+		add("bee_jar", Tier.RARE, 1, 0);
+		add("ram_horn", Tier.RARE, 2, 80);
+		add("block_printer", Tier.RARE, 1, 0);
+		add("snowman", Tier.RARE, 1, 0);
+		add("water_balloon", Tier.COMMON, 2, 10);
 	}
 
 	private static void add(String id, Tier tier, int charges, int cooldown) {
@@ -111,14 +99,14 @@ public record Toy(String id, Tier tier, int charges, int cooldown, boolean passi
 		Item.Properties properties = new Item.Properties().setId(key).stacksTo(1).rarity(rarity)
 				.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.lockout." + id + ".hint").withStyle(s -> s.withColor(0xB9BDC6).withItalic(false)))));
 		if (charges > 1) properties.durability(charges);
-		if (id.equals("rocket_boots")) {
-			properties.durability(30).component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET)
-					.setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Lockout.id("rocket"))).build());
+		if (id.equals("spring_boots")) {
+			properties.durability(24).component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET)
+					.setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Lockout.id("spring"))).build());
 		}
 		Item item = Registry.register(BuiltInRegistries.ITEM, key, new Item(properties) {
 			@Override
 			public InteractionResult use(Level level, Player player, InteractionHand hand) {
-				if (id.equals("rocket_boots")) return super.use(level, player, hand);
+				if (id.equals("spring_boots")) return super.use(level, player, hand);
 				if (passive) return InteractionResult.PASS;
 				if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
 				return Hooks.ask(p, m -> m instanceof PillarsMode mode && mode.use(p, p.getItemInHand(hand), hand), false) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;

@@ -138,18 +138,21 @@ public final class Settings {
 		def("pl_map", "pillars_arena", "filled_map", "random", maps);
 		def("pl_height", "pillars_arena", "ladder", "24", "16", "24", "32", "48");
 		def("pl_width", "pillars_arena", "polished_blackstone_wall", "3", "1", "2", "3", "5");
-		def("pl_spacing", "pillars_arena", "spyglass", "14", "10", "14", "18", "24");
+		def("pl_spacing", "pillars_arena", "spyglass", "18", "14", "18", "22", "28");
+		def("pl_layout", "pillars_arena", "compass", "map", "map", "ring", "star", "rows", "scattered");
 		def("pl_limit", "pillars_arena", "scaffolding", "30", "off", "12", "20", "30", "45");
 		def("pl_border", "pillars_arena", "structure_void", "late", "off", "late", "always");
 		def("pl_border_speed", "pillars_arena", "sugar", "normal", "slow", "normal", "fast");
-		def("pl_pace", "pillars_arena", "comparator", "normal", "calm", "normal", "wild");
+		def("pl_pace", "pillars_arena", "comparator", "calm", "off", "calm", "normal", "wild");
 
-		def("pl_interval", "pillars_items", "clock", "7", "2", "3", "5", "7", "10", "15", "20", "30");
+		def("pl_interval", "pillars_items", "clock", "5", "2", "3", "5", "7", "10", "15", "20", "30");
 		def("pl_spread", "pillars_items", "lockout:lucky_dice", "balanced", "true", "balanced", "progressive", "same", "chaos");
 		toggle("pl_same", "pillars_items", "player_head", false);
-		toggle("pl_amounts", "pillars_items", "bundle", true);
+		def("pl_double", "pillars_items", "bundle", "0", "0", "10", "25", "50", "100");
+		def("pl_loot", "pillars_items", "chest", "refill", "off", "once", "refill");
 		toggle("pl_custom", "pillars_items", "nether_star", true);
-		def("pl_custom_rate", "pillars_items", "amethyst_shard", "20", "5", "10", "20", "35", "50", "100");
+		def("pl_custom_rate", "pillars_items", "amethyst_shard", "10", "5", "10", "20", "35", "50", "100");
+		def("pl_custom_max", "pillars_items", "hopper", "3", "1", "2", "3", "5", "10", "unlimited");
 		String[] icons = {"bricks", "iron_sword", "iron_chestplate", "iron_pickaxe", "bread", "arrow", "redstone", "potion", "creeper_spawn_egg", "enchanted_book", "water_bucket", "flower_pot", "oak_boat", "enchanted_golden_apple"};
 		for (int i = 0; i < PILLAR_KINDS.size(); i++) toggle("plk_" + PILLAR_KINDS.get(i), "pillars_kinds", icons[i], true);
 
@@ -157,9 +160,6 @@ public final class Settings {
 		def("pl_assign", "pillars_powers", "writable_book", "choice", "random", "choice", "free", "same", "rotate");
 		def("pl_rotate", "pillars_powers", "recovery_compass", "60", "30", "60", "90", "120");
 		def("pl_cooldown", "pillars_powers", "clock", "100", "50", "75", "100", "150", "200");
-		toggle("pl_events", "pillars_powers", "firework_rocket", true);
-		def("pl_event_interval", "pillars_powers", "bell", "60", "30", "45", "60", "90", "120");
-		toggle("pl_quests", "pillars_powers", "vault", true);
 
 		def("pl_time", "pillars_rules", "sunflower", "8", "3", "5", "8", "12", "20");
 		toggle("pl_sudden", "pillars_rules", "wither_skeleton_skull", true);
@@ -171,13 +171,13 @@ public final class Settings {
 		def("pl_knockback", "pillars_rules", "slime_ball", "100", "50", "100", "150", "200", "300");
 		toggle("pl_friendly", "pillars_rules", "wooden_sword", false);
 
-		preset("pl_classic", "pl_map", "classic", "pl_width", "1", "pl_interval", "5", "pl_spread", "true", "pl_custom", "off", "pl_abilities", "off", "pl_events", "off", "pl_quests", "off");
+		preset("pl_classic", "pl_map", "classic", "pl_width", "1", "pl_spread", "true", "pl_custom", "off", "pl_abilities", "off");
 		preset("pl_enhanced");
-		preset("pl_chaos", "pl_interval", "3", "pl_spread", "chaos", "pl_custom_rate", "35", "pl_assign", "rotate", "pl_rotate", "60", "pl_cooldown", "50", "pl_event_interval", "30",
+		preset("pl_chaos", "pl_interval", "3", "pl_spread", "chaos", "pl_double", "25", "pl_custom_rate", "20", "pl_custom_max", "10", "pl_assign", "rotate", "pl_rotate", "60", "pl_cooldown", "50",
 				"pl_lives", "2", "pl_pace", "wild", "pl_knockback", "150");
-		preset("pl_competitive", "pl_interval", "7", "pl_same", "on", "pl_amounts", "off", "pl_custom_rate", "10", "pl_assign", "same", "pl_events", "off", "pl_border", "always", "pl_regen", "off", "pl_time", "5");
-		preset("pl_overpowered", "pl_interval", "5", "pl_spread", "chaos", "pl_custom_rate", "50", "pl_kit", "armored", "pl_assign", "free", "pl_cooldown", "75", "pl_lives", "2", "pl_time", "5");
-		preset("pl_party", "pl_interval", "5", "pl_custom_rate", "50", "pl_assign", "choice", "pl_event_interval", "45", "pl_knockback", "200", "pl_fall", "off", "pl_lives", "3", "pl_width", "5");
+		preset("pl_competitive", "pl_interval", "7", "pl_same", "on", "pl_custom", "off", "pl_assign", "same", "pl_border", "always", "pl_regen", "off", "pl_time", "5");
+		preset("pl_overpowered", "pl_interval", "3", "pl_spread", "chaos", "pl_double", "50", "pl_custom_rate", "35", "pl_custom_max", "unlimited", "pl_kit", "armored", "pl_assign", "free", "pl_cooldown", "75", "pl_lives", "2", "pl_time", "5");
+		preset("pl_party", "pl_double", "10", "pl_custom_rate", "35", "pl_custom_max", "10", "pl_assign", "choice", "pl_knockback", "200", "pl_fall", "off", "pl_lives", "3", "pl_width", "5");
 	}
 
 	private final Map<String, Integer> values = new LinkedHashMap<>();
@@ -281,13 +281,12 @@ public final class Settings {
 	/** Settings that do nothing right now stay off the wall. */
 	public boolean relevant(String id) {
 		return switch (id) {
-			case "pl_pace" -> !List.of("classic", "vault", "sky_ruins").contains(get("pl_map"));
+			case "pl_pace" -> !List.of("classic", "sky_ruins", "clockwork", "abyss", "deep_ocean", "greenhouse").contains(get("pl_map"));
 			case "pl_border_speed" -> !get("pl_border").equals("off");
 			case "pl_same" -> !get("pl_spread").equals("same");
-			case "pl_custom_rate" -> on("pl_custom");
+			case "pl_custom_rate", "pl_custom_max" -> on("pl_custom");
 			case "pl_assign", "pl_cooldown" -> on("pl_abilities");
 			case "pl_rotate" -> on("pl_abilities") && get("pl_assign").equals("rotate");
-			case "pl_event_interval" -> on("pl_events");
 			default -> true;
 		};
 	}

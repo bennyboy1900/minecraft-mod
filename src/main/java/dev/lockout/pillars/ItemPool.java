@@ -23,7 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MinecartItem;
 import net.minecraft.world.item.PotionItem;
-import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -149,33 +148,36 @@ public final class ItemPool {
 	 * @param number   how many items this player already got
 	 * @param progress of the round, from 0 to 1 and beyond in the end game
 	 * @param dry      items without anything useful in a row
+	 * @param toys     how many toys this player already got
 	 */
-	ItemStack next(Random random, int number, double progress, int dry) {
+	ItemStack next(Random random, int number, double progress, int dry, int toys) {
 		String spread = settings.get("pl_spread");
-		if (!spread.equals("same") && !settings.on("pl_same")) return roll(random, spread, progress, dry);
-		while (shared.size() <= number) shared.add(roll(random, spread, progress, 0));
+		if (!spread.equals("same") && !settings.on("pl_same")) return roll(random, spread, progress, dry, toys);
+		while (shared.size() <= number) shared.add(roll(random, spread, progress, 0, (int) shared.stream().filter(s -> Toy.of(s) != null).count()));
 		return shared.get(number).copy();
 	}
 
-	private ItemStack roll(Random random, String spread, double progress, int dry) {
-		if (!toys.isEmpty() && (allowed.isEmpty() || random.nextInt(100) < settings.getInt("pl_custom_rate"))) return toy(random, spread.equals("chaos") ? 1 : progress);
-		if (allowed.isEmpty()) return new ItemStack(Items.STONE, 16);
+	private ItemStack roll(Random random, String spread, double progress, int dry, int had) {
+		String most = settings.get("pl_custom_max");
+		boolean enough = !most.equals("unlimited") && had >= Integer.parseInt(most);
+		if (!toys.isEmpty() && (allowed.isEmpty() || !enough && random.nextInt(100) < settings.getInt("pl_custom_rate"))) return toy(random, spread.equals("chaos") ? 1 : progress);
+		if (allowed.isEmpty()) return new ItemStack(Items.STONE);
 		return switch (spread) {
-			case "true" -> stack(allowed.get(random.nextInt(allowed.size())), random, 1);
+			case "true" -> stack(allowed.get(random.nextInt(allowed.size())), random);
 			case "progressive" -> {
 				double want = Math.min(3, progress * 3.2);
-				yield stack(weighted(random, e -> Math.max(0.03, 1.3 - Math.abs(e.worth - want))), random, 0.6 + progress);
+				yield stack(weighted(random, e -> Math.max(0.03, 1.3 - Math.abs(e.worth - want))), random);
 			}
 			case "chaos" -> {
 				Entry e = random.nextInt(3) == 0 ? weighted(random, x -> x.worth * x.worth) : allowed.get(random.nextInt(allowed.size()));
-				yield stack(e, random, new double[] {0.1, 1, 2.5, 5}[random.nextInt(4)]);
+				yield stack(e, random);
 			}
 			default -> stack(weighted(random, e -> switch (e.worth) {
 				case 0 -> dry >= 2 ? 0 : 0.45;
 				case 1 -> 1;
 				case 2 -> 0.7 + Math.min(0.4, progress * 0.4) + (dry >= 2 ? 0.8 : 0);
 				default -> 0.1 + Math.min(0.25, progress * 0.25);
-			}), random, 1);
+			}), random);
 		};
 	}
 
@@ -187,9 +189,9 @@ public final class ItemPool {
 			if (list == null) continue;
 			double best = list.stream().mapToDouble(weight).average().orElse(0);
 			mass.put(kind, best * switch (kind) {
-				case "blocks" -> 3.2;
+				case "blocks" -> 6.5;
 				case "weapons", "projectiles" -> 1.5;
-				case "decoration", "transport", "redstone" -> 0.7;
+				case "decoration", "transport", "redstone" -> 0.5;
 				default -> 1;
 			});
 		}
@@ -208,7 +210,7 @@ public final class ItemPool {
 
 	ItemStack toy(Random random, double progress) {
 		List<Toy.Tier> open = new ArrayList<>(tiers.keySet());
-		if (open.isEmpty()) return roll(random, "balanced", progress, 2);
+		if (open.isEmpty()) return roll(random, "balanced", progress, 2, 0);
 		Toy.Tier tier = pick(random, open, t -> switch (t) {
 			case COMMON -> 1.0;
 			case RARE -> 0.6 + progress * 0.4;
@@ -223,54 +225,22 @@ public final class ItemPool {
 		List<Toy> good = toys.stream().filter(t -> t.tier() != Toy.Tier.COMMON).toList();
 		if (!good.isEmpty()) return pick(random, good, t -> t.tier() == Toy.Tier.LEGENDARY ? 1.4 : 1.0).stack();
 		List<Entry> best = allowed.stream().filter(e -> e.worth >= 2).toList();
-		return best.isEmpty() ? roll(random, "balanced", 1, 2) : stack(best.get(random.nextInt(best.size())), random, 1);
+		return best.isEmpty() ? roll(random, "balanced", 1, 2, 0) : stack(best.get(random.nextInt(best.size())), random);
 	}
 
-	/** What lies in a chest of the map. */
+	/** What lies in a chest of the map: mostly good ordinary things, now and then a toy. */
 	ItemStack loot(Random random, int tier) {
-		if (tier >= 2) return prize(random);
-		return stack(weighted(random, e -> e.worth == tier + 1 ? 1 : e.worth == tier ? 0.4 : 0.05), random, 0.7);
+		if (tier >= 2 && random.nextInt(4) == 0) return prize(random);
+		return stack(weighted(random, e -> e.worth == tier + 1 ? 1 : e.worth == tier ? 0.4 : 0.05), random);
 	}
 
-	// ------------------------------------------------------------------ amounts and contents
+	// ------------------------------------------------------------------ contents
 
-	private ItemStack stack(Entry entry, Random random, double more) {
-		RandomSource source = RandomSource.create(random.nextLong());
-		ItemStack stack = contents(entry, source);
-		if (stack.isEmpty()) return new ItemStack(Items.COBBLESTONE, 16);
-		int most = stack.getMaxStackSize();
-		if (most == 1) return stack;
-		int low = 1, high = 1;
-		String name = Identifier.parse(entry.id).getPath();
-		switch (entry.kind) {
-			case "blocks" -> {
-				low = entry.worth > 1 ? 2 : 12;
-				high = entry.worth > 1 ? 6 : 40;
-			}
-			case "food" -> {
-				low = 2;
-				high = 6;
-			}
-			case "projectiles" -> {
-				boolean many = entry.item instanceof ArrowItem || name.equals("snowball") || name.endsWith("egg");
-				low = many ? 6 : 1;
-				high = many ? 16 : 4;
-			}
-			case "redstone", "decoration", "transport" -> {
-				low = 1;
-				high = 6;
-			}
-			case "weapons", "potions" -> high = 3;
-			case "eggs" -> high = entry.worth > 1 ? 1 : 2;
-			default -> {
-			}
-		}
-		if (name.equals("cobweb") || name.equals("scaffolding") || name.equals("ladder")) {
-			low = 4;
-			high = 12;
-		}
-		double amount = settings.on("pl_amounts") ? low + random.nextDouble() * (high - low) : (low + high) / 2.0;
-		stack.setCount(Math.clamp(Math.round((float) (amount * more)), 1, most));
+	/** Always a single piece. Only a setting can make it two. */
+	private ItemStack stack(Entry entry, Random random) {
+		ItemStack stack = contents(entry, RandomSource.create(random.nextLong()));
+		if (stack.isEmpty()) return new ItemStack(Items.COBBLESTONE);
+		stack.setCount(stack.getMaxStackSize() > 1 && random.nextInt(100) < settings.getInt("pl_double") ? 2 : 1);
 		return stack;
 	}
 
@@ -282,7 +252,7 @@ public final class ItemPool {
 		}
 		ItemStack stack = new ItemStack(item);
 		boolean book = item == Items.ENCHANTED_BOOK;
-		boolean gear = stack.isEnchantable() && settings.on("plk_enchanted") && random.nextInt(100) < 22;
+		boolean gear = stack.isEnchantable() && settings.on("plk_enchanted") && random.nextInt(100) < 35;
 		if (!book && !gear) return stack;
 		var lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
 		Stream<Holder<net.minecraft.world.item.enchantment.Enchantment>> source = lookup.get(EnchantmentTags.IN_ENCHANTING_TABLE).map(net.minecraft.core.HolderSet::stream).orElse(Stream.empty());

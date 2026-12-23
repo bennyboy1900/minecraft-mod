@@ -92,9 +92,11 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 
 ## Lucky Pillars
 
-- Zwölf Karten von Classic bis Greenhouse. Jede hat eigene Gefahren und ein eigenes Endspiel. Die Arena wächst mit der Zahl der Spieler und verschwindet nach der Runde.
-- 43 Lucky Items mit eigenem Modell, dazu fast alles aus Minecraft. Was nicht vorkommen soll, kommt an der Wand auf die Sperrliste.
-- 17 Fähigkeiten auf einer Taste, 18 Ereignisse und acht Aufgaben in der Mitte. Alles einzeln abschaltbar.
+- Zwölf Karten von Classic bis Greenhouse. Jede hat eigene Gefahren und ein eigenes Endspiel. Zur Mitte und zu den anderen kommt nur, wer baut. Die Anordnung der Säulen und ihr Abstand sind einstellbar.
+- Immer genau ein Item, auch bei Blöcken. Die Chance auf ein zweites ist eine Einstellung und ab Werk aus.
+- Beute gibt es nur in den Truhen in der Mitte. Sie werden alle 90 Sekunden aufgefüllt.
+- 37 Lucky Items mit eigenem Modell, dazu fast alles aus Minecraft. An der Wand steht, wie oft sie kommen und wie viele jeder höchstens bekommt. Die Sperrliste schaltet einzelne aus.
+- 17 Fähigkeiten auf einer Taste.
 - Sechs Voreinstellungen: Klassisch, Erweitert, Chaos, Wettkampf, Übermächtig und Party.
 - Wer allein startet, bekommt drei Puppen zum Üben.
 
