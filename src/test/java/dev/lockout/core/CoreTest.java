@@ -328,6 +328,28 @@ class CoreTest {
 	}
 
 	@Test
+	void savedSettingsSurviveRemovedOnes() {
+		Settings settings = new Settings();
+		settings.set("swap_slots", "5");
+		settings.set("market_time", "90");
+		Map<String, String> saved = new HashMap<>(settings.toMap());
+		saved.put("long_gone", "on");
+		Settings named = new Settings();
+		named.fromMap(saved);
+		assertEquals(settings, named);
+
+		int at = List.copyOf(settings.toMap().keySet()).indexOf("swap_slots") + 1;
+		int[] now = settings.toArray();
+		int[] old = new int[now.length + 1];
+		System.arraycopy(now, 0, old, 0, at);
+		old[at] = 1;
+		System.arraycopy(now, at, old, at + 1, now.length - at);
+		Settings numbers = new Settings();
+		numbers.fromOldSave(old);
+		assertEquals(settings, numbers);
+	}
+
+	@Test
 	void teamMatesTakeTheOpponentsPlaces() {
 		var random = new java.util.Random(4);
 		for (int round = 0; round < 50; round++) {

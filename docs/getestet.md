@@ -33,7 +33,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Death Swap**
 - Tausch zwischen zwei Spielern, auch zwischen Oberwelt und Nether, Countdown und Auswahl der Fähigkeiten
-- Fallen-Kill mit Gutschrift und Extra-Auswahl, Leben verlieren, Ausscheiden, Sieg, Ergebnisseite
+- Fallen-Kill mit Gutschrift, ohne zusätzliche Fähigkeit, Leben verlieren, Ausscheiden, Sieg, Ergebnisseite
+- Zuschauer und Ausgeschiedene sehen mit B die Auswahl und Fähigkeiten der anderen, zu dritt geprüft; wer noch spielt, bekommt diese Daten nicht
 - Allein gegen Herobrine, fünf seiner sechs Fallen gesehen
 - Von den neuen Fähigkeiten ausprobiert: Phasenschritt, Tunnelschuss, Netzwurf, Guckloch, Fallengespür, Fehlalarm, Ungeduld, Abschiedsgeschenk, Fallenlieferung, Weiche Ankunft, Tarnung, Falltür, Karma, Eiskapsel
 - Welt mitten in der Runde schließen und fortsetzen

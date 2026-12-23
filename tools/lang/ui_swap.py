@@ -20,7 +20,6 @@ swap_lives|Lives|Leben|How often each player may die. With endless lives the mos
 swap_limit|Round length|Rundenlänge|After this time the most lives win, then the most trap kills.|Nach dieser Zeit gewinnen die meisten Leben, danach die meisten Fallen-Kills.
 swap_abilities|Abilities|Fähigkeiten|After every swap each player picks one of three abilities.|Nach jedem Tausch wählt jeder eine von drei Fähigkeiten.
 swap_slots|Ability slots|Fähigkeiten-Plätze|How many abilities one player can hold at the same time.|Wie viele Fähigkeiten man gleichzeitig haben kann.
-swap_bonus|Trap bonus|Fallen-Bonus|A trap that kills earns you an extra choice right away.|Eine tödliche Falle bringt dir sofort eine zusätzliche Auswahl.
 ''')
 m('option.','''
 swap_first.same|Like the others|Wie die anderen
@@ -62,6 +61,12 @@ trapped|%1$s fell into %2$s's trap|%1$s ist in die Falle von %2$s getappt
 died|%s died|%s ist gestorben
 is_out|and is out|und ist raus
 lives_left|Lives left: %s|Übrige Leben: %s
+watch|Abilities of the players|Fähigkeiten der Spieler
+watch_key|%s: see what the others choose|%s: Auswahl der anderen ansehen
+watch_choosing|Still choosing ...|Wählt noch ...
+watch_took|Took %s|Hat %s genommen
+watch_none|No choice yet. It comes with the next swap.|Noch keine Auswahl. Die kommt mit dem nächsten Tausch.
+watch_has|Has now|Hat gerade
 watching|You are out and can watch the others.|Du bist raus und kannst den anderen zusehen.
 false_alarm|False alarm!|Fehlalarm!
 hastened|Somebody is impatient: swap in ten seconds|Jemand ist ungeduldig: Tausch in zehn Sekunden

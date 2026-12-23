@@ -29,6 +29,7 @@ import dev.lockout.client.ui.HostScreen;
 import dev.lockout.client.ui.LoadoutScreen;
 import dev.lockout.client.ui.MarketScreen;
 import dev.lockout.client.ui.ResultScreen;
+import dev.lockout.client.ui.WatchScreen;
 import dev.lockout.core.GameState;
 import dev.lockout.core.RewardDef;
 import dev.lockout.net.SyncPayload;
@@ -140,8 +141,8 @@ public class LockoutClient implements ClientModInitializer {
 			while (client.options.keyAttack.consumeClick()) AuctionHud.click(-1, false);
 		}
 		while (Keys.HOST_MENU.consumeClick()) client.gui.setScreen(new HostScreen());
-		if (ClientMatch.is("swap") && ClientMatch.state.isPlaying() && ClientMatch.team >= 0) {
-			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) client.gui.setScreen(new ChoiceScreen());
+		if (ClientMatch.is("swap") && ClientMatch.state.isPlaying()) {
+			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) client.gui.setScreen(SwapHud.watching() ? new WatchScreen() : new ChoiceScreen());
 		}
 		if (ClientMatch.is("market") && ClientMatch.state.isPlaying() && ClientMatch.team >= 0) {
 			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) client.gui.setScreen(new MarketScreen());

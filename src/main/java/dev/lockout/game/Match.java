@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -1115,7 +1116,9 @@ public final class Match {
 		tag.putInt("stage", Stage.VERSION);
 		long salt = store().get().getLongOr("salt", 0);
 		tag.putLong("salt", salt != 0 ? salt : server.overworld().getRandom().nextLong());
-		tag.putIntArray("settings", settings.toArray());
+		CompoundTag chosen = new CompoundTag();
+		settings.toMap().forEach(chosen::putString);
+		tag.put("chosen", chosen);
 		tag.putLong("customSeed", settings.customSeed());
 		tag.putInt("round", round);
 		if (valley.built()) tag.putInt("valley", Landscape.VERSION);
@@ -1154,7 +1157,11 @@ public final class Match {
 	}
 
 	private void load(CompoundTag tag) {
-		tag.getIntArray("settings").ifPresent(settings::fromArray);
+		tag.getIntArray("settings").ifPresent(settings::fromOldSave);
+		CompoundTag chosen = tag.getCompoundOrEmpty("chosen");
+		Map<String, String> options = new HashMap<>();
+		chosen.keySet().forEach(id -> options.put(id, chosen.getStringOr(id, "")));
+		settings.fromMap(options);
 		settings.customSeed(tag.getLongOr("customSeed", 0));
 		round = tag.getIntOr("round", 0);
 		codexOpen = tag.getBooleanOr("codex", true);

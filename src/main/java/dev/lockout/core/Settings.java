@@ -103,7 +103,6 @@ public final class Settings {
 		def("swap_limit", "swap", "sunflower", "60", "off", "30", "45", "60", "90", "120");
 		toggle("swap_abilities", "swap", "nether_star", true);
 		def("swap_slots", "swap", "bundle", "3", "1", "2", "3", "5");
-		toggle("swap_bonus", "swap", "tnt", true);
 
 		def("market_time", "market", "clock", "45", "20", "30", "45", "60", "90", "120");
 		def("market_start", "market", "gold_nugget", "1000", "500", "1000", "2000", "5000");
@@ -431,6 +430,26 @@ public final class Settings {
 		}
 		for (int i = 0; i < indices.length; i++) values.put(defs.get(i).id(), indices[i]);
 		return true;
+	}
+
+	/** For the save file: by name, so that new or removed settings do not touch the others. */
+	public Map<String, String> toMap() {
+		Map<String, String> map = new LinkedHashMap<>();
+		for (String id : DEFS.keySet()) map.put(id, get(id));
+		return map;
+	}
+
+	public void fromMap(Map<String, String> map) {
+		map.forEach((id, option) -> {
+			int index = DEFS.containsKey(id) ? def(id).options().indexOf(option) : -1;
+			if (index >= 0) values.put(id, index);
+		});
+	}
+
+	/** Worlds saved up to the version that still had the trap bonus of Death Swap hold plain numbers, with that one after "swap_slots". */
+	public void fromOldSave(int[] indices) {
+		int removed = List.copyOf(DEFS.keySet()).indexOf("swap_slots") + 1;
+		if (indices.length == DEFS.size() + 1) fromArray(IntStream.range(0, indices.length).filter(i -> i != removed).map(i -> indices[i]).toArray());
 	}
 
 	@Override
