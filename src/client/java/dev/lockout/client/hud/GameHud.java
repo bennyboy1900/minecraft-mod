@@ -119,7 +119,7 @@ public final class GameHud {
 		d.g.pose().popMatrix();
 	}
 
-	private static void scores(Draw d) {
+	static void scores(Draw d) {
 		List<ClientMatch.TeamView> teams = ClientMatch.teams.stream().filter(t -> ClientMatch.scores.containsKey(t.id()))
 				.sorted((a, b) -> ClientMatch.scores.get(b.id()) - ClientMatch.scores.get(a.id())).toList();
 		int best = ClientMatch.scores.values().stream().mapToInt(Integer::intValue).max().orElse(0);

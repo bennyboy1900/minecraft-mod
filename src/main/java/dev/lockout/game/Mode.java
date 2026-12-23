@@ -29,6 +29,7 @@ public abstract class Mode {
 			case "events" -> new dev.lockout.events.EventsMode(match);
 			case "swap" -> new dev.lockout.swap.SwapMode(match);
 			case "market" -> new dev.lockout.market.MarketMode(match);
+			case "force" -> new dev.lockout.force.ForceMode(match);
 			default -> new LockoutMode(match);
 		};
 	}

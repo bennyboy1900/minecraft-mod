@@ -15,6 +15,8 @@ public final class Settings {
 
 	private static final Map<String, Def> DEFS = new LinkedHashMap<>();
 	private static final List<String> SWITCH = List.of("off", "on");
+	/** Kinds of quests in the mode Force. */
+	public static final List<String> FORCE_KINDS = List.of("item", "block", "mob", "craft", "biome", "structure", "height", "death", "advancement", "challenge");
 	public static final List<String> CATEGORIES = List.of("items", "crafting", "combat", "exploration", "movement",
 			"special", "nether", "animals", "chaos");
 	public static final List<String> EVENT_CATEGORIES = List.of("physics", "body", "mechanics", "challenge", "world", "loot",
@@ -22,7 +24,7 @@ public final class Settings {
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
 	static {
-		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market");
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
 
 		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
@@ -97,6 +99,14 @@ public final class Settings {
 		def("market_death", "market", "skeleton_skull", "10", "0", "5", "10", "25");
 		def("market_wealth", "market", "chest", "coins", "coins", "all");
 
+		def("force_time", "force", "clock", "60", "20", "30", "45", "60", "90", "120");
+		def("force_pace", "force", "sugar", "normal", "quick", "normal", "relaxed");
+		def("force_curve", "force", "blaze_powder", "normal", "gentle", "normal", "steep");
+		toggle("force_skip", "force", "ender_pearl", true);
+		toggle("force_decider", "force", "golden_sword", true);
+		String[] forceIcons = {"diamond", "grass_block", "zombie_head", "crafting_table", "cherry_sapling", "bell", "ladder", "skeleton_skull", "experience_bottle", "rabbit_foot"};
+		for (int i = 0; i < FORCE_KINDS.size(); i++) toggle("force_" + FORCE_KINDS.get(i), "force", forceIcons[i], true);
+
 		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
 		preset("standard", "board_size", "5", "time_limit", "35", "auctions", "5", "difficulty", "mixed");
 		preset("competitive", "board_size", "5", "time_limit", "45", "auctions", "6", "difficulty", "mixed", "preview", "full",
@@ -169,6 +179,7 @@ public final class Settings {
 		} else if (List.of("game", "auction").contains(def(id).group())) {
 			values.put("preset", def("preset").options().indexOf("custom"));
 		}
+		if (id.startsWith("force_") && enabledForceKinds().isEmpty()) values.put(id, 1);
 		if (id.startsWith("cat_") && enabledCategories().isEmpty()) values.put(id, 1);
 	}
 
@@ -183,6 +194,10 @@ public final class Settings {
 
 	public List<String> enabledCategories() {
 		return CATEGORIES.stream().filter(c -> on("cat_" + c)).toList();
+	}
+
+	public List<String> enabledForceKinds() {
+		return FORCE_KINDS.stream().filter(k -> on("force_" + k)).toList();
 	}
 
 	/** Three wins for five auctions, scaled for other counts. */

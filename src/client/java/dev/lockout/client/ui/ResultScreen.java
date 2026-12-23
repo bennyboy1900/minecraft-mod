@@ -41,7 +41,7 @@ public class ResultScreen extends BaseScreen {
 		String[] tabs = ClientMatch.isReport() ? result.contains("chart") ? new String[] {"overview", "chart", "log"} : new String[] {"overview", "log"} : new String[] {"overview", "log", "loadouts"};
 		for (int i = 0; i < tabs.length; i++) {
 			String id = tabs[i];
-			button("tab_" + id, Component.translatable("lockout.result." + id), x + i * (w / tabs.length), 28, w / tabs.length - 3, 16, id.equals(tab) ? Style.GOLD : Style.LINE, () -> {
+			button("tab_" + id, Component.translatable(id.equals("chart") ? result.getStringOr("chartName", "lockout.result.chart") : "lockout.result." + id), x + i * (w / tabs.length), 28, w / tabs.length - 3, 16, id.equals(tab) ? Style.GOLD : Style.LINE, () -> {
 				tab = id;
 				scroll = 0;
 			});

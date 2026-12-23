@@ -25,6 +25,8 @@ public final class GameData {
 	private static final String ROOT = "/data/lockout/lockout/";
 
 	public final Map<String, ObjectiveDef> objectives = new LinkedHashMap<>();
+	/** Quests of the mode Force. Their category is the kind of the quest. */
+	public final Map<String, ObjectiveDef> force = new LinkedHashMap<>();
 	public final Map<String, RewardDef> rewards = new LinkedHashMap<>();
 	public final Map<String, HandicapDef> handicaps = new LinkedHashMap<>();
 	public final Map<String, MarketDef.Price> prices = new LinkedHashMap<>();
@@ -34,6 +36,7 @@ public final class GameData {
 
 	private GameData(Path overrides) throws IOException {
 		read("objectives", overrides, ObjectiveDef.class).forEach(o -> objectives.put(o.id(), o));
+		read("force", overrides, ObjectiveDef.class).forEach(o -> force.put(o.id(), o));
 		read("rewards", overrides, RewardDef.class).forEach(r -> rewards.put(r.id(), r));
 		read("handicaps", overrides, HandicapDef.class).forEach(h -> handicaps.put(h.id(), h));
 		read("market", "goods", overrides, MarketDef.Price.class).forEach(p -> prices.put(p.id(), p));

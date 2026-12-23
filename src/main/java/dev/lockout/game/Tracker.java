@@ -311,6 +311,39 @@ public final class Tracker {
 		for (Target t : targets(player, type)) add(player, t, 1);
 	}
 
+	public void onDeath(ServerPlayer player, DamageSource source) {
+		String type = source.typeHolder().unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+		for (Target t : targets(player, "death")) {
+			boolean done = list(t, "types").contains(type)
+					|| source.getEntity() != null && list(t, "entities").contains(id(source.getEntity()))
+					|| source.getDirectEntity() != null && list(t, "direct").contains(id(source.getDirectEntity()));
+			if (done) add(player, t, 1);
+		}
+	}
+
+	/** Forgets how everybody moved so far, so that a new task starts from zero for all. */
+	public void restart() {
+		motions.clear();
+	}
+
+	/** True when the task would be done the moment it opens, for example because the item is already there. */
+	public static boolean fulfilled(Match match, ServerPlayer player, ObjectiveDef task) {
+		boolean[] done = {false};
+		Tracker probe = new Tracker(match, new Board() {
+			@Override
+			public List<Target> open(int team) {
+				return List.of();
+			}
+
+			@Override
+			public void complete(ServerPlayer by, Target target) {
+				done[0] = true;
+			}
+		});
+		probe.look(player, new Motion(), new Target(0, task));
+		return done[0];
+	}
+
 	public void onRespawn(ServerPlayer player) {
 		motions.remove(player.getUUID());
 	}
@@ -461,6 +494,10 @@ public final class Tracker {
 	private void height(ServerPlayer player, Target t, JsonObject trigger) {
 		String dimension = trigger.has("dimension") ? trigger.get("dimension").getAsString() : "overworld";
 		if (!player.level().dimension().identifier().getPath().equals(dimension)) return;
+		if (trigger.has("exact")) {
+			if (player.onGround() && player.getBlockY() == trigger.get("exact").getAsInt()) set(player, t, t.task().goal());
+			return;
+		}
 		if (trigger.has("max")) best(player, t, player.getY() <= trigger.get("max").getAsInt() ? t.task().goal() : Math.max(0, -player.getY()));
 		else best(player, t, player.getY() >= trigger.get("min").getAsInt() ? t.task().goal() : player.getY());
 	}

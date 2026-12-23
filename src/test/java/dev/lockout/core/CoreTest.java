@@ -334,4 +334,45 @@ class CoreTest {
 		});
 		DATA.economy.values().forEach(e -> e.factors().keySet().forEach(k -> assertTrue(roots.contains(k) || categories.contains(k), e.id() + " names unknown " + k)));
 	}
+
+	@Test
+	void everyForceKindCoversTheWholeRound() {
+		assertTrue(DATA.force.size() >= 500);
+		for (String kind : Settings.FORCE_KINDS) {
+			var levels = DATA.force.values().stream().filter(q -> q.category().equals(kind)).map(ObjectiveDef::difficulty).collect(java.util.stream.Collectors.toSet());
+			assertTrue(levels.size() >= 4, kind + " only has " + levels);
+		}
+		DATA.force.values().forEach(q -> assertTrue(Settings.FORCE_KINDS.contains(q.category()) && q.minutes() > 0, q.id()));
+	}
+
+	@Test
+	void forceQuestsGetHarderAndDoNotRepeat() {
+		for (long seed = 0; seed < 40; seed++) {
+			var random = new java.util.Random(seed);
+			ForcePicker picker = new ForcePicker(DATA.force.values());
+			Set<String> seen = new HashSet<>();
+			double early = 0;
+			double late = 0;
+			String before = "";
+			for (int i = 0; i < 60; i++) {
+				double wanted = ForcePicker.difficulty("normal", i / 59.0);
+				ObjectiveDef quest = picker.next(wanted, q -> true, q -> random.nextInt(4) > 0, random);
+				assertTrue(seen.add(quest.id()), "repeated " + quest.id());
+				assertNotEquals(before, quest.category());
+				assertTrue(Math.abs(quest.difficulty() - wanted) <= 1.3);
+				before = quest.category();
+				if (i < 20) early += quest.difficulty();
+				if (i >= 40) late += quest.difficulty();
+			}
+			assertTrue(late > early + 25, early + " to " + late);
+		}
+	}
+
+	@Test
+	void forceAlwaysFindsAQuestEvenWithOneKind() {
+		var random = new java.util.Random(5);
+		ForcePicker picker = new ForcePicker(DATA.force.values());
+		for (int i = 0; i < 100; i++) assertEquals("height", picker.next(3, q -> q.category().equals("height"), q -> true, random).category());
+		assertNull(picker.next(3, q -> false, q -> true, random));
+	}
 }

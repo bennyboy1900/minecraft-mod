@@ -28,6 +28,7 @@ public final class Huds {
 			if (ClientMatch.isEvents()) EventsHud.draw(g);
 			else if (ClientMatch.is("swap")) SwapHud.draw(g);
 			else if (ClientMatch.is("market")) MarketHud.draw(g);
+			else if (ClientMatch.is("force")) ForceHud.draw(g);
 			else GameHud.draw(g);
 		}));
 		HudElementRegistry.addLast(Lockout.id("announcements"), guarded(Announcements::draw));

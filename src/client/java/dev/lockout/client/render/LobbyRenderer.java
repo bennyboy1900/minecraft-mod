@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.Lockout;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.events.EventsHud;
+import dev.lockout.client.hud.ForceHud;
 import dev.lockout.events.Catalog;
 import dev.lockout.events.EventDef;
 import dev.lockout.client.Style;
@@ -12,8 +13,10 @@ import dev.lockout.client.ui.TextInputScreen;
 import dev.lockout.client.ui.UiSounds;
 import dev.lockout.core.GameState;
 import dev.lockout.core.MarketDef;
+import dev.lockout.core.ObjectiveDef;
 import dev.lockout.core.RewardDef;
 import dev.lockout.core.Settings;
+import dev.lockout.game.ObjectiveText;
 import dev.lockout.world.Stage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -45,7 +48,7 @@ public final class LobbyRenderer {
 	private static final Map<String, String> SHOWN = new HashMap<>();
 	private static final Map<String, Float> FLASH = new HashMap<>();
 	private static float time;
-	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald");
+	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target");
 
 	static {
 		for (int i = 0; i < PODIUMS.length; i++) {
@@ -88,6 +91,7 @@ public final class LobbyRenderer {
 		if (ClientMatch.isEvents()) eventsPreview(BOARD);
 		else if (ClientMatch.is("swap")) swapPreview(BOARD);
 		else if (ClientMatch.is("market")) marketPreview(BOARD);
+		else if (ClientMatch.is("force")) forcePreview(BOARD);
 		else boardPreview(BOARD);
 		BOARD.end();
 		showcase(pose, out, camera);
@@ -105,16 +109,20 @@ public final class LobbyRenderer {
 		presetsAndSeed(p, 372);
 		if (mode.equals("events")) {
 			group(p, "events", 6, 46, 262, 2, 8);
-			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "difficulty", "world_border");
+			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "world_border");
 			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "rejoin_grace", "end");
 		} else if (mode.equals("swap")) {
 			group(p, "swap", 6, 46, 262, 2, 4);
-			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "difficulty", "spawn_type", "world_border");
+			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "spawn_type", "world_border");
 			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "rejoin_grace");
 		} else if (mode.equals("market")) {
 			group(p, "market", 6, 46, 262, 2, 5);
-			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "difficulty", "spawn_type", "world_border");
+			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "spawn_type", "world_border");
 			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "structures");
+		} else if (mode.equals("force")) {
+			group(p, "force", 6, 46, 262, 2, 8);
+			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "spawn_type", "world_border");
+			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "structures", "rejoin_grace");
 		} else {
 			boolean auction = mode.equals("auction");
 			group(p, "game", 6, 46, 118, 1, 8);
@@ -220,7 +228,7 @@ public final class LobbyRenderer {
 		if (def.id().equals("board_size")) return Component.literal(value + " × " + value);
 		if (value.chars().allMatch(Character::isDigit)) {
 			return switch (def.id()) {
-				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time" -> Component.translatable("lockout.option.minutes", value);
+				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time", "force_time" -> Component.translatable("lockout.option.minutes", value);
 				case "market_start" -> Component.translatable("lockout.option.coins", value);
 				case "market_death" -> Component.translatable("lockout.unit.percent", value);
 				case "swap_interval", "market_events" -> Component.literal(Style.time(Integer.parseInt(value) * 20));
@@ -454,6 +462,46 @@ public final class LobbyRenderer {
 		for (int i = 0; i < 3; i++) p.fitted(Component.translatable("lockout.wall.market_step." + (i + 1)), 12, 136 + i * 13, 0.85F, 196, Style.WARM, 2);
 	}
 
+	/** Quests that change every few seconds, the way they do in a round. */
+	private static void forcePreview(Panel p) {
+		p.rect(0, 0, p.width, p.height, Style.INK, 0);
+		p.centered(Component.translatable("lockout.mode.force"), 110, 6, 1.4F, Style.GOLD, 2);
+		float phase = time % 5;
+		ObjectiveDef quest = sampleQuest(0);
+		int color = ForceHud.color(quest.category());
+		float in = Style.easeOut(phase * 3);
+		p.rect(12, 22, 196, 46, 0xFF1B1D22, 1);
+		p.rect(12, 22, 196 * in, 1.5F, color, 2);
+		p.item(quest.icon(), 35, 44, 24 * Math.max(0.01F, Style.easeBack(Math.min(1, phase * 3))), 3);
+		p.text(Component.translatable("lockout.force.kind." + quest.category()), 60, 28, 0.8F, color, 2);
+		p.fitted(ObjectiveText.title(quest), 60, 39, 1.05F, 142, Style.WARM, 2);
+		for (int i = 0; i < 5; i++) p.rect(60 + i * 10, 53, 8, 4, i < quest.difficulty() ? color : 0xFF3A3D45, 2);
+		p.rect(12, 66, 196 * (1 - phase / 5), 2, color, 2);
+		List<String> kinds = Settings.FORCE_KINDS;
+		for (int i = 0; i < kinds.size(); i++) {
+			String kind = kinds.get(i);
+			boolean on = ClientMatch.settings.on("force_" + kind);
+			float x = 12 + (i % 5) * 39.4F;
+			float y = 74 + (i / 5) * 29;
+			float h = p.widget("kind_" + kind, x, y, 38, 27, null, Component.translatable("lockout.setting.force_" + kind), Component.translatable("lockout.setting.force_" + kind + ".desc"));
+			boolean now = kind.equals(quest.category());
+			p.card(x, y, 38, 27, now ? 1 : h, ForceHud.color(kind));
+			p.item(Settings.def("force_" + kind).icon(), x + 19, y + 10, 13 + (now ? 3 : 0) + 2 * h, 3);
+			p.fittedCentered(Component.translatable("lockout.setting.force_" + kind), x + 19, y + 19, 0.6F, 36, on ? Style.WARM : Style.MUTED, 3);
+			if (!on) p.rect(x + 1, y + 1, 36, 25, 0x99101114, 12);
+		}
+		for (int i = 0; i < 3; i++) p.fitted(Component.translatable("lockout.wall.force_step." + (i + 1)), 12, 136 + i * 13, 0.85F, 196, Style.WARM, 2);
+	}
+
+	/** Goes through the kinds that are switched on. */
+	private static ObjectiveDef sampleQuest(int shift) {
+		List<String> kinds = ClientMatch.settings.enabledForceKinds();
+		int turn = (int) (time / 5) + shift;
+		String kind = kinds.get(Math.floorMod(turn, kinds.size()));
+		List<ObjectiveDef> all = Lockout.data().force.values().stream().filter(q -> q.category().equals(kind)).toList();
+		return all.get(Math.floorMod(turn * 31, all.size()));
+	}
+
 	private static List<MarketDef.Offer> specials() {
 		return Lockout.data().shop.values().stream().filter(o -> o.kind().equals("special")).toList();
 	}
@@ -467,6 +515,14 @@ public final class LobbyRenderer {
 			World3D.item(pose, out, camera, Stage.SHOWCASE.add(0, 0.9 + Mth.sin(time * 1.6F) * 0.12, 0), Panel.stack(offer.icon()), size, time * 50);
 			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.5, 0), Component.translatable("shop.lockout." + offer.id()), 0.035F, Style.GOLD);
 			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable("shop.lockout." + offer.id() + ".desc"), 0.013F, Style.MUTED);
+			return;
+		}
+		if (ClientMatch.is("force")) {
+			ObjectiveDef quest = sampleQuest(3);
+			float size = 1.9F * Math.max(0.01F, Style.easeBack(Math.min(time % 5 * 2, (5 - time % 5) * 4)));
+			World3D.item(pose, out, camera, Stage.SHOWCASE.add(0, 0.9 + Mth.sin(time * 1.6F) * 0.12, 0), Panel.stack(quest.icon()), size, time * 50);
+			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.5, 0), ObjectiveText.title(quest), 0.03F, ForceHud.color(quest.category()));
+			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable("lockout.force.kind." + quest.category()), 0.02F, Style.MUTED);
 			return;
 		}
 		boolean events = ClientMatch.settings.get("mode").equals("events");

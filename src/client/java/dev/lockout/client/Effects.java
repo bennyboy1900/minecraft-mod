@@ -1,6 +1,7 @@
 package dev.lockout.client;
 
 import dev.lockout.client.hud.Announcements;
+import dev.lockout.client.hud.ForceHud;
 import dev.lockout.client.hud.GameHud;
 import dev.lockout.client.hud.MarketHud;
 import dev.lockout.client.hud.SwapHud;
@@ -41,6 +42,9 @@ final class Effects {
 			case "market_trade" -> MarketHud.trade(tag);
 			case "market_event" -> MarketHud.event(tag);
 			case "market_tip" -> MarketHud.tip(tag);
+			case "force_quest" -> ForceHud.opened(tag);
+			case "force_done" -> ForceHud.done(tag);
+			case "force_decider" -> ForceHud.decider();
 			case "scout" -> CameraRig.scout(tag.getIntOr("ticks", 0), tag.getDoubleOr("radius", 32));
 			default -> {
 			}

@@ -72,6 +72,8 @@ final class TestCommands {
 				swap.now();
 				return true;
 			})));
+			root.then(Commands.literal("quest").then(word("quest", () -> Lockout.data().force.keySet()).executes(c -> run(c.getSource(), (m, p) ->
+					m.mode() instanceof dev.lockout.force.ForceMode force && force.force(StringArgument.getString(c, "quest"))))));
 			root.then(Commands.literal("ability").then(word("ability", () -> Lockout.data().rewards.keySet()).executes(c -> run(c.getSource(), (m, p) -> {
 				if (!(m.mode() instanceof dev.lockout.swap.SwapMode swap)) return false;
 				swap.give(p, StringArgument.getString(c, "ability"));

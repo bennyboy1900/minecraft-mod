@@ -6,6 +6,7 @@ import dev.lockout.client.events.EventWorld;
 import dev.lockout.client.events.EventsHud;
 import dev.lockout.client.hud.Announcements;
 import dev.lockout.client.hud.AuctionHud;
+import dev.lockout.client.hud.ForceHud;
 import dev.lockout.client.hud.GameHud;
 import dev.lockout.client.hud.Huds;
 import dev.lockout.client.hud.MarketHud;
@@ -17,6 +18,7 @@ import dev.lockout.client.render.WorldEffects;
 import dev.lockout.client.ui.BaseScreen;
 import dev.lockout.client.ui.BoardScreen;
 import dev.lockout.client.ui.ChoiceScreen;
+import dev.lockout.client.ui.ForceScreen;
 import dev.lockout.client.ui.HostScreen;
 import dev.lockout.client.ui.LoadoutScreen;
 import dev.lockout.client.ui.MarketScreen;
@@ -59,6 +61,7 @@ public class LockoutClient implements ClientModInitializer {
 			EventCamera.tick(client.player);
 			EventsHud.tick();
 			SwapHud.tick();
+			ForceHud.tick();
 			MarketClient.tick();
 			if (ClientMatch.present) Movement.tick(client.player);
 			screens(client);
@@ -97,6 +100,7 @@ public class LockoutClient implements ClientModInitializer {
 		Announcements.clear();
 		GameHud.clear();
 		SwapHud.clear();
+		ForceHud.clear();
 		MarketHud.clear();
 		EventView.clear();
 		EventWorld.clear();
@@ -125,6 +129,10 @@ public class LockoutClient implements ClientModInitializer {
 		if (ClientMatch.is("market") && ClientMatch.state.isPlaying() && ClientMatch.team >= 0) {
 			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) client.gui.setScreen(new MarketScreen());
 			while (Keys.ABILITY_2.consumeClick()) MarketHud.quickSell(client.options.keyShift.isDown());
+		}
+		if (ClientMatch.is("force") && ClientMatch.state.isPlaying()) {
+			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) client.gui.setScreen(new ForceScreen());
+			while (Keys.ABILITY_2.consumeClick()) if (ClientMatch.team >= 0) ClientMatch.send("force_skip", 0);
 		}
 		while (Keys.BOARD.consumeClick()) if (!ClientMatch.board.isEmpty()) client.gui.setScreen(new BoardScreen(null));
 		while (Keys.LOADOUT.consumeClick()) if (!ClientMatch.loadouts.isEmpty()) client.gui.setScreen(new LoadoutScreen());

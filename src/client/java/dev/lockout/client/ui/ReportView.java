@@ -1,7 +1,10 @@
 package dev.lockout.client.ui;
 
+import dev.lockout.Lockout;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
+import dev.lockout.core.ObjectiveDef;
+import dev.lockout.game.ObjectiveText;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
@@ -96,20 +99,27 @@ public final class ReportView {
 		return course.size() * 16 + 12;
 	}
 
-	/** Words that are translation keys themselves are marked with @. */
+	/** Translation keys are marked with @, quests of the mode Force with #. */
+	private static Component word(String word) {
+		if (word.startsWith("@")) return Component.translatable(word.substring(1));
+		ObjectiveDef quest = word.startsWith("#") ? Lockout.data().force.get(word.substring(1)) : null;
+		return quest == null ? Component.literal(word) : ObjectiveText.title(quest);
+	}
+
+
 	static Component text(CompoundTag entry) {
 		Object[] args = entry.getListOrEmpty("args").stream().map(t -> t.asString().orElse(""))
-				.map(a -> a.startsWith("@") ? Component.translatable(a.substring(1)) : Component.literal(a)).toArray();
+				.map(ReportView::word).toArray();
 		return Component.translatable(entry.getStringOr("key", ""), args);
 	}
 
-	/** How the purses grew, one line per player. */
+	/** How purses or points grew, one line per player. */
 	static void chart(Draw d, float x, float y, float w, float h) {
 		CompoundTag lines = report().getCompoundOrEmpty("chart");
 		int step = Math.max(1, report().getIntOr("chartStep", 400));
 		List<CompoundTag> players = list("players");
 		int longest = 2;
-		int high = 100;
+		int high = report().getIntOr("chartHigh", 100);
 		for (CompoundTag player : players) {
 			int[] values = lines.getIntArray(player.getStringOr("name", "")).orElse(new int[0]);
 			longest = Math.max(longest, values.length);
@@ -146,7 +156,7 @@ public final class ReportView {
 				end = line;
 			}
 			label = Math.max(end - 4, label + 10);
-			d.fitted(Component.literal(player.getStringOr("name", "?")), right + 5, Math.min(label, low - 4), 0.85F, 72, color);
+			d.fitted(Component.literal(player.getStringOr("name", "?")), right + 5, Math.min(label, low - 4 - (players.size() - 1 - p) * 10), 0.85F, 72, color);
 		}
 	}
 }
