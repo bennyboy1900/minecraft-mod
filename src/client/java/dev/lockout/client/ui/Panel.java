@@ -135,6 +135,10 @@ public final class Panel {
 		return click != null;
 	}
 
+	public float mouseX() {
+		return mouseX;
+	}
+
 	public boolean aimed() {
 		return mouseX >= 0;
 	}

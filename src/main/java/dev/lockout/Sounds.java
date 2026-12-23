@@ -16,6 +16,8 @@ public final class Sounds {
 	public static final SoundEvent TICK = register("show.tick");
 	public static final SoundEvent GO = register("show.go");
 	public static final SoundEvent INTRO = register("show.intro");
+	public static final SoundEvent REEL_TICK = register("show.reel_tick");
+	public static final SoundEvent REEL_STOP = register("show.reel_stop");
 	public static final SoundEvent REVEAL = register("show.reveal");
 	public static final SoundEvent REVEAL_RARE = register("show.reveal_rare");
 	public static final SoundEvent REVEAL_LEGENDARY = register("show.reveal_legendary");

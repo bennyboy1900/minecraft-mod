@@ -3,6 +3,7 @@ package dev.lockout.game;
 import dev.lockout.Lockout;
 import dev.lockout.core.GameState;
 import dev.lockout.events.EventsMode;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -18,80 +19,107 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-/** /lockout: shortcuts for trying things out. Only for operators, and only in worlds with the LOCKOUT lobby. */
+/** /lockout: stop and end for the host, and shortcuts for trying things out that only operators see. */
 final class TestCommands {
 	private TestCommands() {
 	}
 
 	static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
-			var root = Commands.literal("lockout").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
-			root.then(Commands.literal("start").executes(c -> run(c.getSource(), (m, p) -> {
+			var root = Commands.literal("lockout");
+			root.then(Commands.literal("stop").executes(c -> host(c.getSource(), "lockout.command.stopped", m -> {
+				if (m.state() == GameState.LOBBY) return false;
+				m.go(GameState.RESET, -1);
+				return true;
+			})));
+			root.then(Commands.literal("end").executes(c -> host(c.getSource(), "lockout.command.ended", Match::endNow)));
+			root.then(test("start").executes(c -> run(c.getSource(), (m, p) -> {
 				m.onAction(p, new dev.lockout.net.ActionPayload("start", "", 0));
 				return m.state() != GameState.LOBBY;
 			})));
-			root.then(Commands.literal("lobby").executes(c -> run(c.getSource(), (m, p) -> {
+			root.then(test("lobby").executes(c -> run(c.getSource(), (m, p) -> {
 				if (m.state() != GameState.LOBBY) m.go(GameState.RESET, -1);
 				return true;
 			})));
-			root.then(Commands.literal("skip").executes(c -> run(c.getSource(), (m, p) -> {
+			root.then(test("skip").executes(c -> run(c.getSource(), (m, p) -> {
 				if (m.timer() <= 0) return false;
 				m.setTimer(1);
 				return true;
 			})));
-			root.then(Commands.literal("time").then(Commands.argument("seconds", IntegerArgument.integer(1, 7200)).executes(c -> run(c.getSource(), (m, p) -> {
+			root.then(test("time").then(Commands.argument("seconds", IntegerArgument.integer(1, 7200)).executes(c -> run(c.getSource(), (m, p) -> {
 				m.setTimer(IntegerArgument.getInteger(c, "seconds") * 20);
 				return true;
 			}))));
-			root.then(Commands.literal("finish").executes(c -> run(c.getSource(), (m, p) -> {
+			root.then(test("finish").executes(c -> run(c.getSource(), (m, p) -> {
 				if (!m.state().isPlaying()) return false;
 				m.finish(m.data(p).team);
 				return true;
 			})));
-			root.then(Commands.literal("auction")
+			root.then(test("auction")
 					.then(word("reward", () -> Lockout.data().rewards.keySet()).then(word("handicap", () -> Lockout.data().handicaps.keySet())
 							.executes(c -> lockout(c.getSource(), (m, p) -> m.testLot(StringArgument.getString(c, "reward"), StringArgument.getString(c, "handicap")))))));
-			root.then(Commands.literal("format").then(word("format", () -> List.of("mystery", "double", "choice", "sealed", "wildcard", "final"))
+			root.then(test("format").then(word("format", () -> List.of("mystery", "double", "choice", "sealed", "wildcard", "final"))
 					.executes(c -> lockout(c.getSource(), (m, p) -> m.testFormat(StringArgument.getString(c, "format"))))));
-			root.then(Commands.literal("reward").then(word("reward", () -> Lockout.data().rewards.keySet()).executes(c -> lockout(c.getSource(), (m, p) -> {
+			root.then(test("reward").then(word("reward", () -> Lockout.data().rewards.keySet()).executes(c -> lockout(c.getSource(), (m, p) -> {
 				m.testReward(p, StringArgument.getString(c, "reward"));
 				return true;
 			}))));
-			root.then(Commands.literal("economy").then(word("event", () -> Lockout.data().economy.keySet()).executes(c -> run(c.getSource(), (m, p) ->
+			root.then(test("economy").then(word("event", () -> Lockout.data().economy.keySet()).executes(c -> run(c.getSource(), (m, p) ->
 					m.mode() instanceof dev.lockout.market.MarketMode market && m.state().isPlaying() && market.startEvent(StringArgument.getString(c, "event"))))));
-			root.then(Commands.literal("coins").then(Commands.argument("amount", IntegerArgument.integer(0, 1000000)).executes(c -> run(c.getSource(), (m, p) -> {
+			root.then(test("coins").then(Commands.argument("amount", IntegerArgument.integer(0, 1000000)).executes(c -> run(c.getSource(), (m, p) -> {
 				if (!(m.mode() instanceof dev.lockout.market.MarketMode)) return false;
 				m.data(p).stats.put("coins", IntegerArgument.getInteger(c, "amount"));
 				m.markDirty();
 				return true;
 			}))));
-			root.then(Commands.literal("swap").executes(c -> run(c.getSource(), (m, p) -> {
+			root.then(test("swap").executes(c -> run(c.getSource(), (m, p) -> {
 				if (!(m.mode() instanceof dev.lockout.swap.SwapMode swap) || !m.state().isPlaying()) return false;
 				swap.now();
 				return true;
 			})));
-			root.then(Commands.literal("quest").then(word("quest", () -> Lockout.data().force.keySet()).executes(c -> run(c.getSource(), (m, p) ->
+			root.then(test("quest").then(word("quest", () -> Lockout.data().force.keySet()).executes(c -> run(c.getSource(), (m, p) ->
 					m.mode() instanceof dev.lockout.force.ForceMode force && force.force(StringArgument.getString(c, "quest"))))));
-			root.then(Commands.literal("ability").then(word("ability", () -> Lockout.data().rewards.keySet()).executes(c -> run(c.getSource(), (m, p) -> {
+			root.then(test("ability").then(word("ability", () -> Lockout.data().rewards.keySet()).executes(c -> run(c.getSource(), (m, p) -> {
 				if (!(m.mode() instanceof dev.lockout.swap.SwapMode swap)) return false;
 				swap.give(p, StringArgument.getString(c, "ability"));
 				return true;
 			}))));
-			root.then(Commands.literal("handicap").then(word("handicap", () -> Lockout.data().handicaps.keySet())
+			root.then(test("handicap").then(word("handicap", () -> Lockout.data().handicaps.keySet())
 					.then(Commands.argument("value", DoubleArgument.doubleArg(0, 1000)).executes(c -> lockout(c.getSource(), (m, p) -> {
 						m.testHandicap(p, StringArgument.getString(c, "handicap"), DoubleArgument.getDouble(c, "value"));
 						return true;
 					})))));
-			root.then(Commands.literal("claim").then(Commands.argument("field", IntegerArgument.integer(1, 50))
+			root.then(test("claim").then(Commands.argument("field", IntegerArgument.integer(1, 50))
 					.executes(c -> lockout(c.getSource(), (m, p) -> m.testClaim(p, IntegerArgument.getInteger(c, "field") - 1)))));
-			root.then(Commands.literal("task").then(Commands.argument("field", IntegerArgument.integer(1, 50)).then(word("task", () -> Lockout.data().objectives.keySet())
+			root.then(test("task").then(Commands.argument("field", IntegerArgument.integer(1, 50)).then(word("task", () -> Lockout.data().objectives.keySet())
 					.executes(c -> lockout(c.getSource(), (m, p) -> m.testTask(IntegerArgument.getInteger(c, "field") - 1, StringArgument.getString(c, "task")))))));
-			root.then(Commands.literal("event").then(word("event", EventsMode::ids).executes(c -> run(c.getSource(), (m, p) ->
+			root.then(test("event").then(word("event", EventsMode::ids).executes(c -> run(c.getSource(), (m, p) ->
 					m.mode() instanceof EventsMode events && events.trigger(StringArgument.getString(c, "event"))))));
 			dispatcher.register(root);
 		});
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> test(String name) {
+		return Commands.literal(name).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
+	}
+
+	/** For whoever may start a round, which needs no cheats. The console may do it as well. */
+	private static int host(CommandSourceStack source, String done, Predicate<Match> action) {
+		Match match = Match.of(source.getServer());
+		if (match == null) {
+			source.sendFailure(Component.translatable("lockout.command.no_match"));
+		} else if (source.getPlayer() != null && !match.isHost(source.getPlayer())) {
+			source.sendFailure(Component.translatable("lockout.error.host_only"));
+		} else if (!action.test(match)) {
+			source.sendFailure(Component.translatable("lockout.command.not_running"));
+		} else {
+			source.sendSuccess(() -> Component.translatable(done), false);
+			return 1;
+		}
+		return 0;
 	}
 
 	private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> word(String name, Supplier<Collection<String>> options) {

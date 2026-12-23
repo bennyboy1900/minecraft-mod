@@ -52,7 +52,7 @@ import java.util.UUID;
  */
 public final class SwapMode extends Mode {
 	/** What can be drawn after a swap, besides everything from the "swap" pool. */
-	private static final Set<String> SHARED = Set.of("frost_walker", "double_jump", "thunder_dash", "ender_shift", "wall_climber", "air_glider", "spring_boots",
+	public static final Set<String> SHARED = Set.of("frost_walker", "double_jump", "thunder_dash", "ender_shift", "wall_climber", "air_glider", "spring_boots",
 			"lava_walker", "aquatic", "magnet", "timber", "vein_miner", "auto_smelt", "ore_pulse", "hunters_vision", "second_life", "recall", "pocket_crafting",
 			"lucky_miner", "featherweight", "vampire", "time_warp", "mob_whisperer", "grappling_hook", "emergency_platform", "spectral_scout", "shockwave", "night_owl");
 	private static final int CHOICES = 3;

@@ -1575,8 +1575,7 @@
 				"fullinv"
 			],
 			"tags": [
-				"nature",
-				"fullinv"
+				"nature"
 			],
 			"goal": 36,
 			"trigger": {
@@ -5272,8 +5271,7 @@
 				"still"
 			],
 			"tags": [
-				"risk",
-				"still"
+				"risk"
 			],
 			"goal": 60,
 			"trigger": {
@@ -6005,7 +6003,7 @@
 		{
 			"id": "low_health_10s",
 			"icon": "redstone",
-			"category": "special",
+			"category": "survival",
 			"difficulty": 3,
 			"minutes": 8,
 			"weight": 1,
@@ -6067,7 +6065,7 @@
 		{
 			"id": "damage_types_4",
 			"icon": "cactus",
-			"category": "special",
+			"category": "survival",
 			"difficulty": 2,
 			"minutes": 9,
 			"weight": 1,
@@ -6086,7 +6084,7 @@
 		{
 			"id": "damage_types_8",
 			"icon": "lava_bucket",
-			"category": "special",
+			"category": "survival",
 			"difficulty": 4,
 			"minutes": 18,
 			"weight": 1,
@@ -6105,7 +6103,7 @@
 		{
 			"id": "damage_5_hearts",
 			"icon": "pointed_dripstone",
-			"category": "special",
+			"category": "survival",
 			"difficulty": 1,
 			"minutes": 5,
 			"weight": 1,
@@ -7402,7 +7400,7 @@
 		{
 			"id": "pufferfish_survive",
 			"icon": "pufferfish",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 4,
 			"minutes": 18,
 			"weight": 0.5,
@@ -7425,7 +7423,7 @@
 		{
 			"id": "goat_ram",
 			"icon": "goat_horn",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 4,
 			"minutes": 18,
 			"weight": 0.5,
@@ -7515,7 +7513,7 @@
 		{
 			"id": "hurt_by_types_5",
 			"icon": "shield",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 3,
 			"minutes": 15,
 			"weight": 1,
@@ -7539,7 +7537,7 @@
 		{
 			"id": "explode_self",
 			"icon": "gunpowder",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 2,
 			"minutes": 9,
 			"weight": 1,
@@ -7563,7 +7561,7 @@
 		{
 			"id": "drown_damage",
 			"icon": "glass_bottle",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 1,
 			"minutes": 5,
 			"weight": 1,
@@ -7586,7 +7584,7 @@
 		{
 			"id": "lava_survive",
 			"icon": "lava_bucket",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 2,
 			"minutes": 8,
 			"weight": 1,
@@ -7609,7 +7607,7 @@
 		{
 			"id": "bee_sting",
 			"icon": "bee_nest",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 2,
 			"minutes": 10,
 			"weight": 0.8,
@@ -7632,7 +7630,7 @@
 		{
 			"id": "berry_bush_hurt",
 			"icon": "sweet_berries",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 2,
 			"minutes": 10,
 			"weight": 0.7,
@@ -7655,7 +7653,7 @@
 		{
 			"id": "freeze",
 			"icon": "powder_snow_bucket",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 4,
 			"minutes": 18,
 			"weight": 0.4,
@@ -7678,7 +7676,7 @@
 		{
 			"id": "golem_angry",
 			"icon": "poppy",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 3,
 			"minutes": 13,
 			"weight": 0.8,
@@ -7742,7 +7740,7 @@
 		{
 			"id": "totem_use",
 			"icon": "totem_of_undying",
-			"category": "chaos",
+			"category": "survival",
 			"difficulty": 5,
 			"minutes": 45,
 			"weight": 0.05,
@@ -7779,6 +7777,1143 @@
 					"armor_stand"
 				],
 				"item": "#armor"
+			},
+			"named": true
+		},
+		{
+			"id": "lose_hearts_10",
+			"icon": "redstone",
+			"category": "survival",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"heartsum"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "hearts_lost"
+			},
+			"named": true
+		},
+		{
+			"id": "lose_hearts_25",
+			"icon": "redstone_block",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1.2,
+			"groups": [
+				"heartsum"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 25,
+			"trigger": {
+				"type": "hearts_lost"
+			},
+			"named": true
+		},
+		{
+			"id": "lose_hearts_50",
+			"icon": "netherite_scrap",
+			"category": "survival",
+			"difficulty": 3,
+			"minutes": 17,
+			"weight": 1,
+			"groups": [
+				"heartsum"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 50,
+			"trigger": {
+				"type": "hearts_lost"
+			},
+			"named": true
+		},
+		{
+			"id": "lose_hearts_100",
+			"icon": "wither_rose",
+			"category": "survival",
+			"difficulty": 4,
+			"minutes": 26,
+			"weight": 0.7,
+			"groups": [
+				"heartsum"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 100,
+			"trigger": {
+				"type": "hearts_lost"
+			},
+			"named": true
+		},
+		{
+			"id": "lose_hearts_fire",
+			"icon": "campfire",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"lava"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "hearts_lost",
+				"types": [
+					"in_fire",
+					"on_fire",
+					"campfire",
+					"lava",
+					"hot_floor"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "lose_hearts_fall",
+			"icon": "feather",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"fallbig"
+			],
+			"tags": [
+				"fall",
+				"climb"
+			],
+			"goal": 15,
+			"trigger": {
+				"type": "hearts_lost",
+				"types": [
+					"fall",
+					"stalagmite"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "lose_hearts_drown",
+			"icon": "pufferfish_bucket",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"dive"
+			],
+			"tags": [
+				"water",
+				"risk"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "hearts_lost",
+				"types": [
+					"drown"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "lose_hearts_mobs",
+			"icon": "zombie_head",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"hurttypes"
+			],
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"goal": 20,
+			"trigger": {
+				"type": "hearts_lost",
+				"by_mob": true
+			},
+			"named": true
+		},
+		{
+			"id": "lose_hearts_starve",
+			"icon": "rotten_flesh",
+			"category": "survival",
+			"difficulty": 3,
+			"minutes": 17,
+			"weight": 0.4,
+			"groups": [
+				"hunger"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 2,
+			"trigger": {
+				"type": "hearts_lost",
+				"types": [
+					"starve"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "heal_hearts_10",
+			"icon": "apple",
+			"category": "survival",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"healing"
+			],
+			"tags": [
+				"risk",
+				"nature"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "hearts_healed"
+			},
+			"named": true
+		},
+		{
+			"id": "heal_hearts_30",
+			"icon": "glistering_melon_slice",
+			"category": "survival",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 1,
+			"groups": [
+				"healing"
+			],
+			"tags": [
+				"risk",
+				"nature"
+			],
+			"goal": 30,
+			"trigger": {
+				"type": "hearts_healed"
+			},
+			"named": true
+		},
+		{
+			"id": "unhurt_300",
+			"icon": "white_bed",
+			"category": "survival",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"unhurt"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 300,
+			"trigger": {
+				"type": "unhurt"
+			},
+			"named": true
+		},
+		{
+			"id": "unhurt_600",
+			"icon": "diamond_chestplate",
+			"category": "survival",
+			"difficulty": 3,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"unhurt"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 600,
+			"trigger": {
+				"type": "unhurt"
+			},
+			"named": true
+		},
+		{
+			"id": "low_health_60s",
+			"icon": "beetroot_soup",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"lowhp"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 60,
+			"trigger": {
+				"type": "low_health",
+				"max": 6
+			},
+			"named": true
+		},
+		{
+			"id": "hungry_3",
+			"icon": "bowl",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"hunger"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "hungry",
+				"max": 6
+			},
+			"named": true
+		},
+		{
+			"id": "hungry_0",
+			"icon": "dead_bush",
+			"category": "survival",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.6,
+			"groups": [
+				"hunger"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "hungry",
+				"max": 0
+			},
+			"named": true
+		},
+		{
+			"id": "cactus_hurt",
+			"icon": "cactus",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 0.8,
+			"groups": [
+				"desert"
+			],
+			"tags": [
+				"explore",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"cactus"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "campfire_hurt",
+			"icon": "soul_campfire",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"campfire"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"campfire"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "suffocate",
+			"icon": "sand",
+			"category": "survival",
+			"difficulty": 1,
+			"minutes": 4,
+			"weight": 1,
+			"groups": [
+				"suffocate"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"in_wall"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "dripstone_hurt",
+			"icon": "pointed_dripstone",
+			"category": "survival",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.6,
+			"groups": [
+				"dripstone"
+			],
+			"tags": [
+				"deep",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"stalagmite",
+					"falling_stalactite"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "anvil_hurt",
+			"icon": "chipped_anvil",
+			"category": "survival",
+			"difficulty": 4,
+			"minutes": 23,
+			"weight": 0.5,
+			"groups": [
+				"ironblock"
+			],
+			"tags": [
+				"mining",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"falling_anvil"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "pearl_hurt",
+			"icon": "ender_eye",
+			"category": "survival",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.6,
+			"groups": [
+				"enderman"
+			],
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "damage_from",
+				"types": [
+					"ender_pearl"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "arrow_hits_5",
+			"icon": "arrow",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"skeleton"
+			],
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "hurt_by",
+				"entities": [
+					"skeleton",
+					"stray",
+					"bogged"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "zombie_hits_10",
+			"icon": "rotten_flesh",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"zombie"
+			],
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "hurt_by",
+				"entities": [
+					"zombie",
+					"husk",
+					"drowned",
+					"zombie_villager"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "die_fall",
+			"icon": "leather_boots",
+			"category": "survival",
+			"difficulty": 1,
+			"minutes": 4,
+			"weight": 1,
+			"groups": [
+				"deathkind"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "death",
+				"types": [
+					"fall",
+					"stalagmite"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "die_drown",
+			"icon": "water_bucket",
+			"category": "survival",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"deathkind"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "death",
+				"types": [
+					"drown"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "die_lava",
+			"icon": "lava_bucket",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"deathkind"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "death",
+				"types": [
+					"lava"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "die_creeper",
+			"icon": "creeper_head",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"creeper",
+				"deathkind"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "death",
+				"entities": [
+					"creeper"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "die_golem",
+			"icon": "iron_ingot",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 0.8,
+			"groups": [
+				"golem",
+				"deathkind"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "death",
+				"entities": [
+					"iron_golem"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "die_5",
+			"icon": "skeleton_skull",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"deathcount"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "stat",
+				"stat": "deaths",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "shield_block_10",
+			"icon": "shield",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"shield"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "stat",
+				"stat": "damage_blocked_by_shield",
+				"scale": 20
+			},
+			"named": true
+		},
+		{
+			"id": "deal_hearts_50",
+			"icon": "stone_sword",
+			"category": "combat",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"dealt"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 50,
+			"trigger": {
+				"type": "stat",
+				"stat": "damage_dealt",
+				"scale": 20
+			},
+			"named": true
+		},
+		{
+			"id": "deal_hearts_200",
+			"icon": "diamond_sword",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 1,
+			"groups": [
+				"dealt"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 200,
+			"trigger": {
+				"type": "stat",
+				"stat": "damage_dealt",
+				"scale": 20
+			},
+			"named": true
+		},
+		{
+			"id": "kill_iron_axe",
+			"icon": "iron_axe",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"axekill"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"weapon": "iron_axe"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_types_12",
+			"icon": "netherite_sword",
+			"category": "combat",
+			"difficulty": 5,
+			"minutes": 34,
+			"weight": 0.4,
+			"groups": [
+				"killtypes"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 12,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "jump_1000",
+			"icon": "rabbit_hide",
+			"category": "movement",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.6,
+			"groups": [
+				"jump"
+			],
+			"tags": [
+				"climb"
+			],
+			"goal": 1000,
+			"trigger": {
+				"type": "stat",
+				"stat": "jump",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "sprint_5000",
+			"icon": "diamond_boots",
+			"category": "movement",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.7,
+			"groups": [
+				"walk"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 5000,
+			"trigger": {
+				"type": "stat",
+				"stat": "sprint_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "swim_400",
+			"icon": "salmon",
+			"category": "movement",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"swim"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 400,
+			"trigger": {
+				"type": "stat",
+				"stat": "swim_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "boat_1500",
+			"icon": "cherry_boat",
+			"category": "movement",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"boat"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 1500,
+			"trigger": {
+				"type": "stat",
+				"stat": "boat_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "breed_cow",
+			"icon": "wheat",
+			"category": "animals",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"breed",
+				"cow"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "breed",
+				"entities": [
+					"cow"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "breed_sheep",
+			"icon": "white_wool",
+			"category": "animals",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"breed",
+				"wool"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "breed",
+				"entities": [
+					"sheep"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "breed_8",
+			"icon": "golden_carrot",
+			"category": "animals",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 1,
+			"groups": [
+				"breed"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "stat",
+				"stat": "animals_bred",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "open_chests_10",
+			"icon": "chest",
+			"category": "special",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"openchest"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "stat",
+				"stat": "open_chest",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "fish_15",
+			"icon": "cod_bucket",
+			"category": "special",
+			"difficulty": 3,
+			"minutes": 17,
+			"weight": 0.6,
+			"groups": [
+				"fish"
+			],
+			"tags": [
+				"water"
+			],
+			"goal": 15,
+			"trigger": {
+				"type": "stat",
+				"stat": "fish_caught",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "dig_blocks_1500",
+			"icon": "diamond_pickaxe",
+			"category": "special",
+			"difficulty": 4,
+			"minutes": 22,
+			"weight": 0.7,
+			"groups": [
+				"dig"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1500,
+			"trigger": {
+				"type": "mine",
+				"blocks": [
+					"#any"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "llama_spit",
+			"icon": "light_blue_carpet",
+			"category": "chaos",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.4,
+			"groups": [
+				"llama"
+			],
+			"tags": [
+				"animals",
+				"risk"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "hurt_by",
+				"entities": [
+					"llama",
+					"trader_llama"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "sheep_boat",
+			"icon": "acacia_boat",
+			"category": "chaos",
+			"difficulty": 1,
+			"minutes": 6,
+			"weight": 1,
+			"groups": [
+				"farmboat"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "boat_passenger",
+				"entities": [
+					"sheep",
+					"pig",
+					"cow",
+					"chicken"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "tower_80",
+			"icon": "dirt",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"pillar"
+			],
+			"tags": [
+				"climb"
+			],
+			"goal": 80,
+			"trigger": {
+				"type": "pillar"
+			},
+			"named": true
+		},
+		{
+			"id": "snowballs_16",
+			"icon": "snowball",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 0.6,
+			"groups": [
+				"cold"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 16,
+			"trigger": {
+				"type": "use_item",
+				"items": [
+					"snowball"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "eggs_10",
+			"icon": "egg",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 0.8,
+			"groups": [
+				"chicken"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "use_item",
+				"items": [
+					"egg"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "wear_head",
+			"icon": "creeper_head",
+			"category": "chaos",
+			"difficulty": 5,
+			"minutes": 40,
+			"weight": 0.05,
+			"groups": [
+				"mobhead"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "wear",
+				"items": [
+					"zombie_head",
+					"skeleton_skull",
+					"creeper_head",
+					"piglin_head",
+					"wither_skeleton_skull"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "place_types_40",
+			"icon": "mossy_stone_bricks",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 18,
+			"weight": 0.6,
+			"groups": [
+				"place"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 40,
+			"trigger": {
+				"type": "place",
+				"distinct": true
 			},
 			"named": true
 		}

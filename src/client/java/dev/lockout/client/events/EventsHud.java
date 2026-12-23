@@ -126,10 +126,11 @@ public final class EventsHud {
 		float y = 25;
 		for (EventView.Live l : live) {
 			chip(d, l, y);
-			y += 26;
+			y += 26 + (details() ? describe(d, l, y + 24) : 0);
 		}
-		snail(d, y);
-		live.stream().filter(l -> Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
+		if (!live.isEmpty()) hint(d, y);
+		snail(d, y + (live.isEmpty() || details() ? 0 : 9));
+		if (!details()) live.stream().filter(l -> Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
 		slots(d);
 		toast(d);
@@ -168,6 +169,27 @@ public final class EventsHud {
 		d.item("nautilus_shell", LEFT + 13, y + 7.5F, 11);
 		d.fitted(name("snail"), LEFT + 23, y + 4, 0.8F, 56, Style.WARM);
 		d.right(distance < 0 ? Component.translatable("event.lockout.snail.elsewhere") : Component.literal(distance + " m"), LEFT + WIDTH - 5, y + 4, 0.8F, near ? Style.BAD : Style.MUTED);
+	}
+
+	/** The descriptions stay out of the way until somebody holds the key of the player list. */
+	public static boolean details() {
+		return ClientMatch.isEvents() && ClientMatch.state.isPlaying() && Minecraft.getInstance().options.keyPlayerList.isDown();
+	}
+
+	/** Unfolds below the chip of the event and returns its height. */
+	private static float describe(Draw d, EventView.Live l, float y) {
+		float w = Math.max(WIDTH, Math.min(190, d.width() * 0.42F));
+		Component text = Component.translatable("event.lockout." + l.id() + ".desc");
+		float h = d.font.split(text, (int) ((w - 14) / 0.8F)).size() * 8.5F + 7;
+		d.rect(LEFT, y, w, h, 0xF0101217);
+		d.rect(LEFT, y, 2.5F, h, color(l));
+		d.wrapped(text, LEFT + 8, y + 4, 0.8F, w - 14, Style.WARM, false);
+		return h;
+	}
+
+	/** Tells that there is more to read. */
+	private static void hint(Draw d, float y) {
+		if (!details()) d.fitted(Component.translatable("lockout.events.details", Minecraft.getInstance().options.keyPlayerList.getTranslatedKeyMessage()), LEFT + 2, y, 0.65F, WIDTH, Style.MUTED);
 	}
 
 	/** Slides in from the left and shows what is still to come of the event. */

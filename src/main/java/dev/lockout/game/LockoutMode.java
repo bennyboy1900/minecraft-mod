@@ -57,6 +57,8 @@ import java.util.UUID;
 /** Classic and Auction LOCKOUT: the board, who owns which field, the show before the round and the result after it. */
 public final class LockoutMode extends Mode implements Tracker.Board {
 	private static final int NOBODY = -1;
+	/** How long the reels turn on the screen before the reward makes its entrance. */
+	public static final int REEL_TICKS = 46;
 
 	private static final class Cell {
 		ObjectiveDef task;
@@ -135,7 +137,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		Set<String> features = new HashSet<>();
 		for (String feature : List.of("nether", "end", "structures")) if (settings.on(feature)) features.add(feature);
 		return new BoardGenerator.Request(settings.getInt("board_size"), settings.getInt("time_limit"), settings.get("difficulty"),
-				Set.copyOf(settings.enabledCategories()), features, match.activeTeams().size(), seed);
+				settings.shares(), features, match.activeTeams().size(), seed);
 	}
 
 	@Override
@@ -214,9 +216,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		suggestions.clear();
 		botLimits.clear();
 		Format format = current().format();
-		match.go(GameState.AUCTION_REVEAL, 100 + (format == Format.FINAL ? 60 : format == Format.NORMAL ? 0 : 30));
-		int rarity = current().rewards().stream().mapToInt(RewardDef::rarityLevel).max().orElse(0);
-		match.sound(format == Format.MYSTERY || rarity < 1 ? Sounds.REVEAL : rarity < 3 ? Sounds.REVEAL_RARE : Sounds.REVEAL_LEGENDARY, 1, 1);
+		match.go(GameState.AUCTION_REVEAL, REEL_TICKS + 90 + (format == Format.FINAL ? 60 : format == Format.NORMAL ? 0 : 30));
 	}
 
 	/** The highest step this team may offer, or -1 when it has to sit this lot out. */
@@ -599,6 +599,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		PlayerData data = match.data(player);
 		data.count("deaths", 1);
 		data.respawnWait = (int) (loadout(data).handicap("death_penalty") * 20);
+		tracker.onDeath(player, source);
 		tracker.onRespawn(player);
 	}
 
@@ -1195,7 +1196,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		CompoundTag open = tag.getCompoundOrEmpty("bounties");
 		open.keySet().forEach(k -> open.getIntArray(k).ifPresent(b -> bounties.put(Integer.parseInt(k), new Bounty(b[0], b[1]))));
 		// Bids are not worth saving. A lot that was cut off simply starts again, a finished one moves on.
-		if (match.state() == GameState.AUCTION_BIDDING) match.rewind(GameState.AUCTION_REVEAL, 100);
+		if (match.state() == GameState.AUCTION_BIDDING) match.rewind(GameState.AUCTION_REVEAL, REEL_TICKS + 90);
 		if (match.state() == GameState.AUCTION_RESULT) match.setTimer(1);
 	}
 
@@ -1205,7 +1206,8 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 	boolean testLot(String reward, String handicap) {
 		if (match.state() != GameState.AUCTION_REVEAL && match.state() != GameState.AUCTION_INTRO) return false;
 		lots.set(lot, new Lot(Format.NORMAL, List.of(Lockout.data().rewards.get(reward)), List.of(Lockout.data().handicaps.get(handicap))));
-		match.setTimer(100);
+		if (match.state() == GameState.AUCTION_REVEAL) match.rewind(GameState.AUCTION_REVEAL, REEL_TICKS + 90);
+		match.setTimer(REEL_TICKS + 90);
 		return true;
 	}
 

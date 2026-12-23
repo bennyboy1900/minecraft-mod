@@ -2,6 +2,7 @@ package dev.lockout.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.Lockout;
+import dev.lockout.Sounds;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
@@ -9,9 +10,11 @@ import dev.lockout.client.Texts;
 import dev.lockout.client.hud.AuctionHud;
 import dev.lockout.client.ui.Panel;
 import dev.lockout.client.ui.ReportView;
+import dev.lockout.client.ui.UiSounds;
 import dev.lockout.core.GameState;
 import dev.lockout.core.HandicapDef;
 import dev.lockout.core.RewardDef;
+import dev.lockout.game.LockoutMode;
 import dev.lockout.game.ObjectiveText;
 import dev.lockout.game.TeamColors;
 import dev.lockout.world.Stage;
@@ -21,6 +24,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -69,10 +73,15 @@ public final class ArenaRenderer {
 		return ClientMatch.stateTicks + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
 	}
 
-	/** Time since the current reward began its entrance. */
+	/** Time since the current reward began its entrance; negative while the reels still turn. */
 	private static float shown() {
 		// The entrance runs in the reveal; later phases only need to be past it.
-		return ClientMatch.state == GameState.AUCTION_REVEAL ? ticks() : ticks() + 200;
+		return ClientMatch.state == GameState.AUCTION_REVEAL ? ticks() - LockoutMode.REEL_TICKS : ticks() + 200;
+	}
+
+	/** The reels on the screen are still turning, so nothing may give the reward away yet. */
+	private static boolean spinning() {
+		return ClientMatch.state == GameState.AUCTION_REVEAL && shown() < 0;
 	}
 
 	private static List<CompoundTag> rewards() {
@@ -93,7 +102,7 @@ public final class ArenaRenderer {
 
 	private static int stageColor() {
 		if (ClientMatch.state == GameState.CEREMONY) return ClientMatch.winner == null ? Style.GOLD : ClientMatch.teamColor(ClientMatch.winner);
-		if (!rewardOnStage() || rewards().isEmpty()) return Style.GOLD;
+		if (!rewardOnStage() || spinning() || rewards().isEmpty()) return Style.GOLD;
 		RewardDef def = def(rewards().getFirst());
 		return def == null ? 0xFFB45CFF : Texts.color(def);
 	}
@@ -102,7 +111,9 @@ public final class ArenaRenderer {
 
 	public static void tick() {
 		if (!visible()) return;
-		if (rewardOnStage()) {
+		if (spinning()) {
+			reelSounds();
+		} else if (rewardOnStage()) {
 			List<CompoundTag> list = rewards();
 			int t = (int) shown();
 			int soldTo = ClientMatch.auction.getIntOr("soldTo", -1);
@@ -140,14 +151,14 @@ public final class ArenaRenderer {
 		time += seconds;
 		PULSE.replaceAll((k, v) -> Math.max(0, v - seconds * 1.1F));
 		lightColor = Style.mix(lightColor, stageColor(), Math.min(1, seconds * 3));
-		boolean hold = ClientMatch.state == GameState.AUCTION_REVEAL && ticks() < 30;
+		boolean hold = spinning();
 		light = Mth.lerp(Math.min(1, seconds * 3), light, hold ? 0.25F : 1);
 		lights(pose, out, camera);
 		var teams = ClientMatch.activeTeams();
 		if (ClientMatch.state != GameState.CEREMONY) {
 			for (int i = 0; i < teams.size(); i++) desk(teams.get(i), i, teams.size(), pose, out, camera, seconds);
 		}
-		if (rewardOnStage()) reward(pose, out, camera);
+		if (rewardOnStage() && !spinning()) reward(pose, out, camera);
 		screen(pose, out, camera, seconds);
 		if (ClientMatch.state == GameState.CEREMONY) ceremony(pose, out, camera);
 	}
@@ -387,10 +398,70 @@ public final class ArenaRenderer {
 		if (t > 34) p.fittedCentered(Component.translatable("lockout.auction.intro", ClientMatch.auction.getIntOr("total", 0)), 220, 124, 1.8F, 400, Style.alpha(Style.WARM, Style.easeOut((t - 34) / 12F)), 3);
 	}
 
+	/** How many symbols a reel passes before it stops on the reward. */
+	private static final int REEL_STEPS = 24;
+
+	/** The tick a reel stops; with several rewards they stop one after the other. */
+	private static float reelStop(int row, int count) {
+		return LockoutMode.REEL_TICKS - 8 - (count - 1 - row) * 7;
+	}
+
+	/** Position of a reel in symbols. It ends exactly on {@link #REEL_STEPS}, where the reward sits. */
+	private static float reelAt(float ticks, int row, int count) {
+		if (ClientOptions.get().reducedMotion) return REEL_STEPS;
+		float left = 1 - Math.clamp(ticks / reelStop(row, count), 0, 1);
+		return REEL_STEPS * (1 - left * left * left);
+	}
+
+	/** One reel per reward. Everything but the symbol it stops on is random. */
+	private static void reels(Panel p, List<CompoundTag> list, int lot) {
+		List<String> icons = Lockout.data().rewards.values().stream().filter(r -> !r.pool().equals("swap")).map(RewardDef::icon).distinct().toList();
+		int count = list.size();
+		float height = Math.min(76, 124F / Math.max(1, count));
+		float top = 110 - height * count / 2;
+		float spacing = height * 0.84F;
+		for (int row = 0; row < count; row++) {
+			RewardDef def = def(list.get(row));
+			float y = top + (row + 0.5F) * height;
+			float at = reelAt(ticks(), row, count);
+			float since = ticks() - reelStop(row, count);
+			p.rect(14, y - height / 2 + 2, 412, height - 4, Style.CARD, 2);
+			for (int k = Math.max(0, (int) at - 4); k <= at + 4; k++) {
+				float away = Math.abs(k - at) * spacing;
+				if (away > 206 - spacing / 3 || (since >= 0 && k != REEL_STEPS)) continue;
+				String icon = k == REEL_STEPS ? def == null ? "ender_chest" : def.icon() : icons.get(new java.util.Random(lot * 7919L + row * 131L + k).nextInt(icons.size()));
+				float pop = since >= 0 ? 1 + 0.35F * Math.max(0, 1 - since / 6F) : 1;
+				p.item(icon, 220 + (k - at) * spacing, y, height * (0.38F + 0.24F * Math.max(0, 1 - away / spacing)) * pop, 3);
+			}
+			p.frame(220 - height / 2 + 3, y - height / 2 + 3, height - 6, height - 6, 2, since >= 0 ? Style.WARM : Style.GOLD, 4);
+		}
+	}
+
+	private static SoundEvent fanfare() {
+		if (ClientMatch.auction.getStringOr("format", "").equals("mystery")) return Sounds.REVEAL;
+		int rarity = rewards().stream().map(ArenaRenderer::def).filter(java.util.Objects::nonNull).mapToInt(RewardDef::rarityLevel).max().orElse(0);
+		return rarity < 1 ? Sounds.REVEAL : rarity < 3 ? Sounds.REVEAL_RARE : Sounds.REVEAL_LEGENDARY;
+	}
+
+	private static void reelSounds() {
+		int count = Math.max(1, rewards().size());
+		int t = ClientMatch.stateTicks;
+		boolean passed = false;
+		for (int row = 0; row < count; row++) {
+			int stop = Math.round(reelStop(row, count));
+			if (t == stop) {
+				UiSounds.play(Sounds.REEL_STOP, 1 + row * 0.12F, 0.8F);
+				// The fanfare waits for the last reel, or it would give away how rare the reward is.
+				if (row == count - 1) UiSounds.play(fanfare(), 1, 1);
+			}
+			if (t < stop && (int) (reelAt(t, row, count) + 0.5F) != (int) (reelAt(t - 1, row, count) + 0.5F)) passed = true;
+		}
+		if (passed) UiSounds.play(Sounds.REEL_TICK, 0.95F + 0.1F * (t % 2), 0.5F);
+	}
+
 	private static void lot(Panel p) {
 		CompoundTag a = ClientMatch.auction;
 		float t = shown();
-		boolean known = t > Staging.LENGTH - 14;
 		String format = a.getStringOr("format", "normal");
 		p.text(Component.translatable("lockout.auction.number", a.getIntOr("index", 0) + 1, a.getIntOr("total", 0)), 14, 12, 2, Style.GOLD, 3);
 		int total = Math.max(1, a.getIntOr("total", 1));
@@ -403,18 +474,11 @@ public final class ArenaRenderer {
 			p.right(Component.translatable("lockout.format." + format + ".desc"), 424, 34, p.fit(Component.translatable("lockout.format." + format + ".desc"), 0.95F, 240), Style.MUTED, 3);
 		}
 		List<CompoundTag> list = rewards();
-		if (!known) {
-			// Rolling symbols until the entrance is over.
-			var all = List.copyOf(Lockout.data().rewards.values());
-			for (int i = 0; i < 5; i++) {
-				float speed = Math.max(0.06F, 0.5F - t / Staging.LENGTH * 0.45F);
-				int pick = Math.floorMod((int) (t * speed) * 13 + i * 7, all.size());
-				p.item(all.get(pick).icon(), 80 + i * 70, 100, i == 2 ? 46 : 32, 3);
-			}
-			p.frame(190, 70, 60, 60, 2, Style.GOLD, 4);
+		if (t < 0) {
+			reels(p, list, a.getIntOr("index", 0));
 			return;
 		}
-		float in = ClientMatch.state == GameState.AUCTION_REVEAL ? Style.easeOut((t - Staging.LENGTH + 14) / 10F) : 1;
+		float in = ClientMatch.state == GameState.AUCTION_REVEAL ? Style.easeOut(t / 8F) : 1;
 		float cw = 412F / Math.max(1, list.size());
 		for (int i = 0; i < list.size(); i++) {
 			CompoundTag tag = list.get(i);

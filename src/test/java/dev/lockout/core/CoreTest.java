@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CoreTest {
 	private static final GameData DATA = GameData.load(null);
-	private static final Set<String> ALL = Set.copyOf(Settings.CATEGORIES);
+	private static final Map<String, Integer> ALL = new Settings().shares();
 	private static final Set<String> FEATURES = Set.of("nether", "end", "structures");
 
 	private static BoardGenerator.Request request(int size, int minutes, String difficulty, long seed) {
@@ -60,9 +60,9 @@ class CoreTest {
 	void sameSeedGivesTheSameBoardAndCategoriesAreRespected() {
 		BoardGenerator generator = new BoardGenerator(DATA.objectives.values());
 		assertEquals(generator.generate(request(5, 35, "mixed", 9)), generator.generate(request(5, 35, "mixed", 9)));
-		var limited = new BoardGenerator.Request(3, 35, "mixed", Set.of("combat", "movement"), Set.of(), 2, 1);
+		var limited = new BoardGenerator.Request(3, 35, "mixed", Map.of("combat", 50, "movement", 50), Set.of(), 2, 1);
 		for (ObjectiveDef o : generator.generate(limited)) {
-			assertTrue(limited.categories().contains(o.category()));
+			assertTrue(limited.shares().containsKey(o.category()));
 			assertTrue(o.requires().isEmpty());
 		}
 	}
@@ -219,8 +219,39 @@ class CoreTest {
 		assertTrue(copy.fromArray(settings.toArray()));
 		assertEquals(settings, copy);
 		assertFalse(copy.fromArray(new int[] {1, 2}));
-		for (String c : Settings.CATEGORIES) settings.set("cat_" + c, "off");
-		assertEquals(1, settings.enabledCategories().size());
+	}
+
+	@Test
+	void slidersAlwaysMakeAHundredPercent() {
+		Settings settings = new Settings();
+		java.util.Random random = new java.util.Random(4);
+		for (int i = 0; i < 2000; i++) {
+			String category = Settings.CATEGORIES.get(random.nextInt(Settings.CATEGORIES.size()));
+			int percent = random.nextInt(21) * 5;
+			settings.share(category, percent);
+			assertEquals(percent, settings.shares().get(category));
+			assertEquals(100, settings.shares().values().stream().mapToInt(Integer::intValue).sum());
+		}
+		settings.evenShares();
+		assertEquals(new Settings().shares(), settings.shares());
+	}
+
+	@Test
+	void boardsFollowTheSliders() {
+		BoardGenerator generator = new BoardGenerator(DATA.objectives.values());
+		Settings settings = new Settings();
+		for (String c : Settings.CATEGORIES) if (!List.of("survival", "items").contains(c)) settings.share(c, 0);
+		settings.share("survival", 40);
+		assertEquals(60, settings.shares().get("items"));
+		for (long seed = 0; seed < 100; seed++) {
+			var board = generator.generate(new BoardGenerator.Request(5, 35, "mixed", settings.shares(), FEATURES, 2, seed));
+			assertEquals(10, board.stream().filter(o -> o.category().equals("survival")).count(), "seed " + seed);
+			assertEquals(15, board.stream().filter(o -> o.category().equals("items")).count(), "seed " + seed);
+		}
+		for (String only : Settings.CATEGORIES) {
+			settings.share(only, 100);
+			assertEquals(25, generator.generate(new BoardGenerator.Request(5, 35, "mixed", settings.shares(), FEATURES, 2, 1)).size());
+		}
 	}
 
 	@Test

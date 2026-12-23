@@ -5,9 +5,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 ## Im Spiel ausprobiert
 
 **LOCKOUT**
-- Lobby, Einstellungswand, Teams, Start
+- Lobby, Einstellungswand, Slider für die Aufgabenarten, Teams, Start
+- Spielerverwaltung auf einem eigenen Server: Team wechseln, Zuschauer, OP geben
+- Nachschlagewerk, `/lockout stop` und `/lockout end`, Kürzel für die Sprachausgabe
+- Glücksrad: bleibt auf dem Vorteil stehen, der versteigert wird
 - Auktion mit zwei Bietern: bieten, überbieten, Zuschlag, Sonderrunden Mystery und Finale
-- Aufgaben: Gegenstände sammeln, herstellen, Rüstung tragen, Mobs besiegen, Tiere scheren, melken und benennen, Höhe, Tiefe, Entfernung, Nether, Effekte, Level, Schadensarten, Reiten, Schleichen, Stillstehen
+- Aufgaben: Gegenstände sammeln, herstellen, Rüstung tragen, Mobs besiegen, Tiere scheren, melken und benennen, Höhe, Tiefe, Entfernung, Nether, Effekte, Level, Schadensarten, verlorene und geheilte Herzen, Hunger, Reiten, Schleichen, Stillstehen
 - Punkte, Zeitablauf, Sudden Death, Siegerehrung, Rematch, zurück in die Lobby
 - Welt mitten in der Runde schließen und fortsetzen
 
@@ -49,6 +52,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 - **Essential.** Siehe [multiplayer.md](multiplayer.md).
 - Mehr als zwei Spieler gleichzeitig
+- OP-Rechte in einer Welt, die aus dem Einzelspieler geöffnet wurde (LAN oder Essential)
 - Windows und macOS, echte Grafikkarten, andere Mods daneben (zum Beispiel Sodium oder Iris)
 - Wie Musik und Sounds klingen: Sie laden ohne Fehler, angehört hat sie noch niemand
 - Ein kompletter Run bis zum Drachen am Stück und die Balance über eine ganze Runde

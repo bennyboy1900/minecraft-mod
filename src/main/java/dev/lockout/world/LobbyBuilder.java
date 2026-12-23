@@ -36,7 +36,7 @@ final class LobbyBuilder {
 		p.box(-41, -3, -19, 42, 17, 19, WALL);
 		p.box(-15, 1, -15, 15, 13, 15, "air");
 		p.box(-37, 1, -13, -18, 9, 13, "air");
-		p.box(18, 1, -13, 37, 9, 13, "air");
+		p.box(18, 1, -13, 37, 11, 13, "air");
 		// Passages between hall and wings.
 		p.box(-17, 1, -5, -16, 6, 5, "air");
 		p.box(16, 1, -5, 17, 6, 5, "air");
@@ -170,20 +170,21 @@ final class LobbyBuilder {
 
 	private void boardWing() {
 		p.box(18, 0, -13, 37, 0, 13, FLOOR);
-		p.box(18, 10, -13, 37, 10, 13, DARK);
+		p.box(18, 12, -13, 37, 12, 13, DARK);
 		for (int x = 20; x <= 36; x += 4) {
-			p.set(x, 10, -9, LIGHT);
-			p.set(x, 10, 9, LIGHT);
+			p.set(x, 12, -9, LIGHT);
+			p.set(x, 12, 9, LIGHT);
 			p.set(x, 0, -11, LIGHT);
 			p.set(x, 0, 11, LIGHT);
-			p.box(x, 1, -14, x, 9, -14, "quartz_pillar");
-			p.box(x, 1, 14, x, 9, 14, "quartz_pillar");
+			p.box(x, 1, -14, x, 11, -14, "quartz_pillar");
+			p.box(x, 1, 14, x, 11, 14, "quartz_pillar");
 		}
-		p.box(38, 1, -13, 38, 9, 13, "polished_blackstone_bricks");
+		// The board ends one block below the ceiling.
+		p.box(38, 1, -13, 38, 11, 13, "polished_blackstone_bricks");
 		p.box(38, 2, -5, 38, 10, 5, BLACK);
 		p.box(38, 1, -6, 38, 1, 6, QUARTZ);
-		p.box(38, 2, -6, 38, 9, -6, GOLD);
-		p.box(38, 2, 6, 38, 9, 6, GOLD);
+		p.box(38, 2, -6, 38, 10, -6, GOLD);
+		p.box(38, 2, 6, 38, 10, 6, GOLD);
 		// Showcase podium for the rotating auction preview.
 		for (int x = -4; x <= 4; x++) {
 			for (int z = -4; z <= 4; z++) {
@@ -193,7 +194,7 @@ final class LobbyBuilder {
 				if (d < 0.9) p.set(27 + x, 1, z, LIGHT);
 			}
 		}
-		p.box(27, 9, 0, 27, 9, 0, "end_rod[facing=down]");
+		p.box(27, 11, 0, 27, 11, 0, "end_rod[facing=down]");
 	}
 
 	/** Seats and plants behind the spawn point, so that the way back is not a bare wall. */
@@ -209,12 +210,10 @@ final class LobbyBuilder {
 			p.set(side * 14, 2, 14, "potted_flowering_azalea_bush");
 			for (int x = 9; x <= 12; x += 3) p.set(side * x, 6, 14, "wall_torch[facing=north]");
 		}
-		// Shelf wall with show props.
-		p.box(-5, 1, 15, 5, 8, 15, WALL);
-		for (int x = -4; x <= 4; x += 2) {
-			p.box(x, 2, 15, x, 3, 15, "bookshelf");
-			p.set(x, 5, 15, LIGHT);
-			p.set(x, 6, 15, "tinted_glass");
-		}
+		// Frame for the screen with the player management.
+		p.box(-6, 1, 15, 6, 9, 15, WALL);
+		p.box(-6, 1, 15, 6, 1, 15, GOLD);
+		p.box(-6, 10, 15, 6, 10, 15, GOLD);
+		p.box(-6, 2, 15, 6, 9, 15, "black_concrete");
 	}
 }

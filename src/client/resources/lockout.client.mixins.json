@@ -8,6 +8,7 @@
 		"EntityRenderDispatcherMixin",
 		"FogRendererMixin",
 		"GameRendererMixin",
+		"KeyboardHandlerMixin",
 		"KeyboardInputMixin",
 		"LivingEntityRendererMixin",
 		"LocalPlayerMixin",

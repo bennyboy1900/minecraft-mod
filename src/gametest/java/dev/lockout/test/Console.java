@@ -75,6 +75,16 @@ final class Console {
 			case "hold" -> input.holdKey(key(a[1]));
 			case "release" -> input.releaseKey(key(a[1]));
 			case "code" -> input.pressKey(Integer.parseInt(a[1]));
+			case "bind" -> {
+				KeyMapping mapping = key(a[1]);
+				context.runOnClient(client -> {
+					mapping.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(Integer.parseInt(a[2])));
+					KeyMapping.resetMapping();
+				});
+			}
+			case "narrator" -> {
+				return context.computeOnClient(client -> client.getNarrator().isActive() + " " + client.options.narrator().get());
+			}
 			case "scroll" -> input.scroll(Double.parseDouble(a[1]));
 			case "size" -> input.resizeWindow(Integer.parseInt(a[1]), Integer.parseInt(a[2]));
 			case "cursor" -> input.setCursorPos(Double.parseDouble(a[1]), Double.parseDouble(a[2]));

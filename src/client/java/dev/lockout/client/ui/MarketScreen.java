@@ -333,6 +333,14 @@ public class MarketScreen extends BaseScreen {
 		});
 	}
 
+	static Component name(MarketDef.Offer offer) {
+		return switch (offer.kind()) {
+			case "goods" -> Panel.stack(offer.id()).getHoverName();
+			case "book" -> Component.translatable("enchantment.minecraft." + offer.enchantment()).append(offer.level() > 1 || offer.enchantment().equals("fortune") ? " " + offer.level() : "");
+			default -> Component.translatable("shop.lockout." + offer.id());
+		};
+	}
+
 	private void offer(int index, float cx, float cy, float cw, float ch, boolean text, int coins) {
 		MarketDef.Offer offer = MarketClient.shop.get(index);
 		int price = MarketClient.shopPrice(index);
@@ -345,11 +353,7 @@ public class MarketScreen extends BaseScreen {
 		d.card(cx, cy, cw, ch, enough ? over : 0, Style.GOLD, 1);
 		d.rect(cx, cy, 2, ch, !enough ? Style.LINE : cheaper ? Style.GOOD : Style.GOLD);
 		d.item(offer.icon(), cx + 16, cy + ch / 2, (text ? 24 : 18) + 3 * over);
-		Component name = switch (offer.kind()) {
-			case "goods" -> Panel.stack(offer.id()).getHoverName();
-			case "book" -> Component.translatable("enchantment.minecraft." + offer.enchantment()).append(offer.level() > 1 || offer.enchantment().equals("fortune") ? " " + offer.level() : "");
-			default -> Component.translatable("shop.lockout." + offer.id());
-		};
+		Component name = name(offer);
 		Component cost = Component.literal(MarketHud.coins(price));
 		float left = cx + (text ? 32 : 29);
 		if (text) {

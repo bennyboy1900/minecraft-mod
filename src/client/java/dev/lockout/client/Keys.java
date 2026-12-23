@@ -14,6 +14,9 @@ public final class Keys {
 	public static final KeyMapping ABILITY_3 = key("ability_3", InputConstants.KEY_H);
 	public static final KeyMapping HOST_MENU = key("host_menu", InputConstants.KEY_O);
 
+	/** Minecraft's own narrator shortcut is nailed to Ctrl+B. This one replaces it and starts out without a key. */
+	public static final KeyMapping NARRATOR = key("narrator", InputConstants.UNKNOWN.getValue());
+
 	private Keys() {
 	}
 
