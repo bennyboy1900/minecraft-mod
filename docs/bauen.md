@@ -29,6 +29,7 @@ Texte, Shader und Klänge nicht von Hand ändern, sondern das Skript:
 python3 tools/lang/lang.py       # Deutsch und Englisch
 python3 tools/make_shaders.py    # Bildeffekte
 python3 tools/sounds.py          # Klänge und Musik
+python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ein Sprachmodell
 ```
 
 ## Testkonsole

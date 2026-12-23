@@ -1,0 +1,73 @@
+"""Speaks the sentences of tools/lang/ui_tutorial.py and writes one sound file per shot of a trailer.
+
+The narrator does not exist: his voice was designed with a text description (Qwen3-TTS VoiceDesign) and saved as
+tools/voice/narrator.flac. Qwen3-TTS Base then speaks every sentence with it. Both models are licensed under Apache 2.0.
+
+  pip install qwen-tts
+  python3 tools/make_voice.py --model Qwen/Qwen3-TTS-12Hz-1.7B-Base [--take 2] [shot ...]
+
+Without shot names every sentence is recorded that has no file yet. Another --take gives another performance.
+Needs ffmpeg. sounds.json gets its entries at the end; --entries does only that."""
+import argparse, importlib.util, json, pathlib, subprocess, tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "src/main/resources/assets/lockout"
+OUT = ASSETS / "sounds/voice"
+REFERENCE = ROOT / "tools/voice/narrator.flac"
+REFERENCE_TEXT = "Willkommen auf dem Spielfeld! Hier zählt nur eins: Seid schneller als die anderen. Also: Seid ihr bereit?"
+# Silence off both ends, less rumble, a bit more presence, even loudness.
+MASTER = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,"
+          "highpass=f=65,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=3800:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,"
+          "loudnorm=I=-16:TP=-1.5:LRA=9")
+
+
+def sentences():
+    spec = importlib.util.spec_from_file_location("ui_tutorial", ROOT / "tools/lang/ui_tutorial.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.VOICE
+
+
+def entries():
+    path = ASSETS / "sounds.json"
+    sounds = {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("voice.")}
+    voices = {f"voice.{shot}": {"sounds": [{"name": f"lockout:voice/{shot}", "stream": True}]} for shot in sentences() if (OUT / f"{shot}.ogg").exists()}
+    path.write_text(json.dumps(voices | sounds, indent="\t", ensure_ascii=False) + "\n")
+    print(len(voices), "voices in sounds.json")
+
+
+def record(model, shots, take, out):
+    import soundfile
+    import torch
+    from qwen_tts import Qwen3TTSModel
+    speaker = Qwen3TTSModel.from_pretrained(model, device_map="cuda" if torch.cuda.is_available() else "cpu", dtype=torch.bfloat16)
+    prompt = speaker.create_voice_clone_prompt(ref_audio=soundfile.read(REFERENCE), ref_text=REFERENCE_TEXT)
+    texts = sentences()
+    # Sentences of similar length together, so that nobody waits for the longest.
+    shots = sorted(shots, key=lambda s: len(texts[s]))
+    for i in range(0, len(shots), 5):
+        group = shots[i:i + 5]
+        torch.manual_seed(take)
+        waves, rate = speaker.generate_voice_clone(text=[texts[s] for s in group], language=["German"] * len(group), voice_clone_prompt=prompt, max_new_tokens=200)
+        for shot, wave in zip(group, waves):
+            with tempfile.NamedTemporaryFile(suffix=".wav") as raw:
+                soundfile.write(raw.name, wave, rate)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw.name, "-af", MASTER, "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "5", str(out / f"{shot}.ogg")], check=True)
+            print(shot, flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("shots", nargs="*")
+    parser.add_argument("--model", default="Qwen/Qwen3-TTS-12Hz-1.7B-Base")
+    parser.add_argument("--take", type=int, default=1)
+    parser.add_argument("--out", type=pathlib.Path, default=OUT)
+    parser.add_argument("--entries", action="store_true")
+    args = parser.parse_args()
+    if not args.entries:
+        args.out.mkdir(parents=True, exist_ok=True)
+        todo = args.shots or [s for s in sentences() if not (args.out / f"{s}.ogg").exists()]
+        if todo:
+            record(args.model, todo, args.take, args.out)
+    if args.out == OUT:
+        entries()
