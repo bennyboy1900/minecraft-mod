@@ -28,6 +28,7 @@ public abstract class Mode {
 		return switch (id) {
 			case "events" -> new dev.lockout.events.EventsMode(match);
 			case "swap" -> new dev.lockout.swap.SwapMode(match);
+			case "market" -> new dev.lockout.market.MarketMode(match);
 			default -> new LockoutMode(match);
 		};
 	}

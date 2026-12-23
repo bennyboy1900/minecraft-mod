@@ -59,6 +59,14 @@ final class TestCommands {
 				m.testReward(p, StringArgument.getString(c, "reward"));
 				return true;
 			}))));
+			root.then(Commands.literal("economy").then(word("event", () -> Lockout.data().economy.keySet()).executes(c -> run(c.getSource(), (m, p) ->
+					m.mode() instanceof dev.lockout.market.MarketMode market && m.state().isPlaying() && market.startEvent(StringArgument.getString(c, "event"))))));
+			root.then(Commands.literal("coins").then(Commands.argument("amount", IntegerArgument.integer(0, 1000000)).executes(c -> run(c.getSource(), (m, p) -> {
+				if (!(m.mode() instanceof dev.lockout.market.MarketMode)) return false;
+				m.data(p).stats.put("coins", IntegerArgument.getInteger(c, "amount"));
+				m.markDirty();
+				return true;
+			}))));
 			root.then(Commands.literal("swap").executes(c -> run(c.getSource(), (m, p) -> {
 				if (!(m.mode() instanceof dev.lockout.swap.SwapMode swap) || !m.state().isPlaying()) return false;
 				swap.now();

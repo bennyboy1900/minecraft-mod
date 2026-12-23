@@ -27,12 +27,18 @@ public final class GameData {
 	public final Map<String, ObjectiveDef> objectives = new LinkedHashMap<>();
 	public final Map<String, RewardDef> rewards = new LinkedHashMap<>();
 	public final Map<String, HandicapDef> handicaps = new LinkedHashMap<>();
+	public final Map<String, MarketDef.Price> prices = new LinkedHashMap<>();
+	public final Map<String, MarketDef.Economy> economy = new LinkedHashMap<>();
+	public final Map<String, MarketDef.Offer> shop = new LinkedHashMap<>();
 	public final JsonObject balancing;
 
 	private GameData(Path overrides) throws IOException {
 		read("objectives", overrides, ObjectiveDef.class).forEach(o -> objectives.put(o.id(), o));
 		read("rewards", overrides, RewardDef.class).forEach(r -> rewards.put(r.id(), r));
 		read("handicaps", overrides, HandicapDef.class).forEach(h -> handicaps.put(h.id(), h));
+		read("market", "goods", overrides, MarketDef.Price.class).forEach(p -> prices.put(p.id(), p));
+		read("market", "economy", overrides, MarketDef.Economy.class).forEach(e -> economy.put(e.id(), e));
+		read("market", "shop", overrides, MarketDef.Offer.class).forEach(o -> shop.put(o.id(), o));
 		balancing = resource("balancing");
 	}
 
@@ -53,14 +59,19 @@ public final class GameData {
 	}
 
 	private static <T> List<T> read(String kind, Path overrides, Class<T> type) throws IOException {
+		return read(kind, kind, overrides, type);
+	}
+
+	/** @param section array inside the file, for files that hold several */
+	private static <T> List<T> read(String kind, String section, Path overrides, Class<T> type) throws IOException {
 		List<T> list = new ArrayList<>();
-		addAll(resource(kind), kind, type, list);
+		addAll(resource(kind), section, type, list);
 		Path folder = overrides == null ? null : overrides.resolve(kind);
 		if (folder != null && Files.isDirectory(folder)) {
 			try (Stream<Path> files = Files.list(folder)) {
 				for (Path file : files.filter(f -> f.toString().endsWith(".json")).sorted().toList()) {
 					try (Reader reader = Files.newBufferedReader(file)) {
-						addAll(JsonParser.parseReader(reader).getAsJsonObject(), kind, type, list);
+						addAll(JsonParser.parseReader(reader).getAsJsonObject(), section, type, list);
 					}
 				}
 			}
@@ -70,6 +81,8 @@ public final class GameData {
 
 	private static <T> void addAll(JsonObject json, String kind, Class<T> type, List<T> into) {
 		JsonArray array = json.getAsJsonArray(kind);
+		// A file of the player may leave out what it does not change.
+		if (array == null) return;
 		array.forEach(element -> into.add(GSON.fromJson(element, type)));
 	}
 

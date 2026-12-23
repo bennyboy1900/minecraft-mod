@@ -155,7 +155,7 @@ public final class ClientMatch {
 
 	/** Modes that share the plain report instead of an own result page. */
 	public static boolean isReport() {
-		return is("swap");
+		return is("swap") || is("market");
 	}
 
 	public static boolean isLockout() {

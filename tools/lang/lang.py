@@ -2,7 +2,7 @@ import json,glob,importlib.util,os,re,sys
 HERE=os.path.dirname(os.path.abspath(__file__))
 out=HERE+'/../../src/main/resources/assets/lockout/lang'; os.makedirs(out,exist_ok=True)
 en={};de={}
-for f in ('objlang','rewlang'):
+for f in ('objlang','rewlang','marketlang'):
     x=json.load(open(os.path.join(HERE,f+'.json'))); en.update(x[0]); de.update(x[1])
 for f in sorted(glob.glob(os.path.join(HERE,'ui*.py'))):
     ns={}; exec(open(f).read(),ns)

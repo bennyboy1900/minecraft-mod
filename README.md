@@ -8,6 +8,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | **LOCKOUT Klassisch** | Direkt auf die Karte: Wer eine Aufgabe zuerst schafft, sperrt das Feld für alle anderen. |
 | **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 158 Events. |
 | **Death Swap** | Alle paar Minuten steht jeder dort, wo eben noch ein anderer war. Bau Fallen und überleb die der anderen. |
+| **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
 
 ## Schnellstart
 
@@ -21,7 +22,8 @@ Mit Freunden spielen, auch über Essential: [docs/multiplayer.md](docs/multiplay
 
 | Taste | Funktion |
 | --- | --- |
-| B | Karte öffnen, in Death Swap: neue Fähigkeit wählen |
+| B | Karte öffnen, in Death Swap: neue Fähigkeit wählen, im Markt: Marktbildschirm |
+| G | Im Markt: Gegenstand in der Hand verkaufen, mit Schleichen alles davon |
 | V | Ausrüstung aller Teams |
 | R, G, H | Drei aktive Fähigkeiten, in LOCKOUT ist H der strategische Bonus |
 | O | Spielmenü: fortsetzen, überspringen, abbrechen, persönliche Optionen |
@@ -39,6 +41,15 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 - Wer keine Leben mehr hat, schaut zu. Der letzte Spieler oder das letzte Team gewinnt.
 - An der Wand stellst du Abstand, Leben, Rundenlänge, Fähigkeiten-Plätze und die Tausch-Uhr ein. Die Uhr kann auch versteckt laufen.
 - Allein spielst du gegen Herobrine, der bei jedem Tausch eine seiner Fallen bereithält.
+
+## Markt
+
+- Fast jeder Gegenstand hat einen Preis, über 1.500 insgesamt. Gecraftetes richtet sich nach seinem Rezept. Verkauft jemand viel, sinkt der Preis und erholt sich langsam wieder.
+- 28 Wirtschaftsevents aus der Minecraft-Welt bewegen die Preise, zum Beispiel Streik der Eisengolems, Piglins im Goldrausch oder Börsenkrach. 20 Sekunden vorher gibt es ein Gerücht.
+- Im Laden gibt es 13 Special Items: Sternenspitzhacke und Sternenschaufel (3×3), Sternenaxt (ganzer Baum), Sternenhacke (5×5 ernten), Händlerstab, Wünschelrute, Sprengladung, Schmelzamulett, Magnet, Goldene Waage, Kopfgeldmünze, Endertasche und Rückkehrrolle. Dazu Dienste wie Zollschranke und Gerücht, Waren und Bücher.
+- Dorfbewohner suchen große Mengen eines Gegenstands. Wer zuerst liefert, bekommt die Belohnung.
+- An der Wand stellst du Rundenlänge, Startmünzen, Preisreaktion, Events, Laden, Rangliste und Verlust beim Tod ein.
+- Preise, Events und Laden stehen in `data/lockout/lockout/market.json`.
 
 ## Weitere Seiten
 

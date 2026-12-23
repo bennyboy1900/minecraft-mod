@@ -33,6 +33,7 @@ public class Lockout implements ModInitializer {
 		data = GameData.load(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID));
 		Sounds.init();
 		dev.lockout.game.Marks.init();
+		dev.lockout.market.Specials.init();
 		Net.init();
 		Match.init();
 		LOGGER.info("LOCKOUT loaded {} tasks, {} rewards and {} handicaps", data.objectives.size(), data.rewards.size(),

@@ -22,7 +22,7 @@ public final class Settings {
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
 	static {
-		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap");
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
 
 		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
@@ -85,6 +85,17 @@ public final class Settings {
 		toggle("swap_abilities", "swap", "nether_star", true);
 		def("swap_slots", "swap", "bundle", "3", "1", "2", "3", "5");
 		toggle("swap_bonus", "swap", "tnt", true);
+
+		def("market_time", "market", "clock", "45", "20", "30", "45", "60", "90", "120");
+		def("market_start", "market", "gold_nugget", "1000", "500", "1000", "2000", "5000");
+		def("market_swing", "market", "slime_ball", "normal", "calm", "normal", "wild");
+		def("market_events", "market", "bell", "180", "off", "120", "180", "300");
+		toggle("market_orders", "market", "villager_spawn_egg", true);
+		def("market_shop", "market", "emerald", "full", "full", "simple", "off");
+		toggle("market_rivalry", "market", "iron_bars", true);
+		def("market_board", "market", "spyglass", "visible", "visible", "late", "hidden");
+		def("market_death", "market", "skeleton_skull", "10", "0", "5", "10", "25");
+		def("market_wealth", "market", "chest", "coins", "coins", "all");
 
 		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
 		preset("standard", "board_size", "5", "time_limit", "35", "auctions", "5", "difficulty", "mixed");

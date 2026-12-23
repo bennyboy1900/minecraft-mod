@@ -173,6 +173,30 @@
 			"lockout:swap/trap"
 		]
 	},
+	"market.coin": {
+		"subtitle": "subtitles.lockout.market.coin",
+		"sounds": [
+			"lockout:market/coin"
+		]
+	},
+	"market.jackpot": {
+		"subtitle": "subtitles.lockout.market.jackpot",
+		"sounds": [
+			"lockout:market/jackpot"
+		]
+	},
+	"market.buy": {
+		"subtitle": "subtitles.lockout.market.buy",
+		"sounds": [
+			"lockout:market/buy"
+		]
+	},
+	"market.bell": {
+		"subtitle": "subtitles.lockout.market.bell",
+		"sounds": [
+			"lockout:market/bell"
+		]
+	},
 	"event.end": {
 		"subtitle": "subtitles.lockout.event.end",
 		"sounds": [

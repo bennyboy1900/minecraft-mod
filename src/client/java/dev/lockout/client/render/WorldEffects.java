@@ -2,10 +2,13 @@ package dev.lockout.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.client.Style;
+import dev.lockout.market.Specials;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -33,8 +36,8 @@ public final class WorldEffects {
 		HOOKS.clear();
 	}
 
-	public static void ores(long[] found) {
-		for (int i = 0; i < found.length; i++) ORES.put(BlockPos.of(found[i]), clock + 100);
+	public static void ores(long[] found, int ticks) {
+		for (int i = 0; i < found.length; i++) ORES.put(BlockPos.of(found[i]), clock + ticks);
 	}
 
 	public static void glow(int[] entities, int ticks) {
@@ -67,6 +70,7 @@ public final class WorldEffects {
 			float alpha = Math.min(1, (until - clock) / 25F);
 			outline(pose, out, camera, pos, Style.alpha(0xFF000000 | oreColor(level.getBlockState(pos).getBlock().getDescriptionId(), color), alpha));
 		});
+		wideTool(pose, out, camera);
 		HOOKS.forEach((id, hook) -> {
 			var player = level.getEntity(id);
 			if (player == null) return;
@@ -76,6 +80,16 @@ public final class WorldEffects {
 			World3D.quad(pose, out, camera, hand.add(side), hand.subtract(side), hook.at.subtract(side), hook.at.add(side), 0xFF6B4A2B, 0xFF8A6238);
 			World3D.item(pose, out, camera, hook.at, dev.lockout.client.ui.Panel.stack("tripwire_hook"), 0.5F, 0);
 		});
+	}
+
+	/** Shows which blocks a star tool takes along. */
+	private static void wideTool(PoseStack pose, SubmitNodeCollector out, Vec3 camera) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null || client.gui.screen() != null || !(client.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
+		BlockPos pos = hit.getBlockPos();
+		for (BlockPos next : Specials.around(client.player, pos, client.level.getBlockState(pos), client.player.getMainHandItem())) {
+			outline(pose, out, camera, next, 0x907D73DD);
+		}
 	}
 
 	private static int oreColor(String id, int fallback) {

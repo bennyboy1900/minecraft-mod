@@ -1,0 +1,3050 @@
+{
+	"goods": [
+		{
+			"id": "coal",
+			"price": 3.0,
+			"root": "coal",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "charcoal",
+			"price": 2.0,
+			"root": "coal",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "coal_ore",
+			"price": 5.0,
+			"root": "coal",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "deepslate_coal_ore",
+			"price": 5.0,
+			"root": "coal",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "raw_iron",
+			"price": 10.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "iron_ingot",
+			"price": 12.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "iron_ore",
+			"price": 14.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "deepslate_iron_ore",
+			"price": 14.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "chainmail_helmet",
+			"price": 50.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "chainmail_chestplate",
+			"price": 70.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "chainmail_leggings",
+			"price": 60.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "chainmail_boots",
+			"price": 40.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "iron_horse_armor",
+			"price": 60.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "iron_nautilus_armor",
+			"price": 60.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "bell",
+			"price": 40.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "water_bucket",
+			"price": 40.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "lava_bucket",
+			"price": 42.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "powder_snow_bucket",
+			"price": 42.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "chipped_anvil",
+			"price": 270.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "damaged_anvil",
+			"price": 130.0,
+			"root": "raw_iron",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "raw_copper",
+			"price": 3.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "copper_ingot",
+			"price": 4.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "copper_ore",
+			"price": 8.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "deepslate_copper_ore",
+			"price": 8.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "exposed_copper",
+			"price": 36.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "weathered_copper",
+			"price": 38.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "oxidized_copper",
+			"price": 40.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "copper_horse_armor",
+			"price": 30.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "copper_nautilus_armor",
+			"price": 30.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "*copper_golem_statue",
+			"price": 30.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "*_copper_chest",
+			"price": 38.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "*_copper_door",
+			"price": 8.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "*_copper_trapdoor",
+			"price": 12.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "*_copper_lantern",
+			"price": 5.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "*_copper_bars",
+			"price": 2.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "*_copper_chain",
+			"price": 3.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "*_lightning_rod",
+			"price": 12.0,
+			"root": "raw_copper",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "raw_gold",
+			"price": 18.0,
+			"root": "raw_gold",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "gold_ingot",
+			"price": 22.0,
+			"root": "raw_gold",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "gold_ore",
+			"price": 26.0,
+			"root": "raw_gold",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "deepslate_gold_ore",
+			"price": 26.0,
+			"root": "raw_gold",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "nether_gold_ore",
+			"price": 14.0,
+			"root": "raw_gold",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "golden_horse_armor",
+			"price": 80.0,
+			"root": "raw_gold",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "golden_nautilus_armor",
+			"price": 80.0,
+			"root": "raw_gold",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "redstone",
+			"price": 3.0,
+			"root": "redstone",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "redstone_ore",
+			"price": 14.0,
+			"root": "redstone",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "deepslate_redstone_ore",
+			"price": 14.0,
+			"root": "redstone",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "lapis_lazuli",
+			"price": 4.0,
+			"root": "lapis_lazuli",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "lapis_ore",
+			"price": 24.0,
+			"root": "lapis_lazuli",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "deepslate_lapis_ore",
+			"price": 24.0,
+			"root": "lapis_lazuli",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "emerald",
+			"price": 25.0,
+			"root": "emerald",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "emerald_ore",
+			"price": 34.0,
+			"root": "emerald",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "deepslate_emerald_ore",
+			"price": 34.0,
+			"root": "emerald",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "diamond",
+			"price": 120.0,
+			"root": "diamond",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "diamond_ore",
+			"price": 160.0,
+			"root": "diamond",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "deepslate_diamond_ore",
+			"price": 160.0,
+			"root": "diamond",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "diamond_horse_armor",
+			"price": 300.0,
+			"root": "diamond",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "diamond_nautilus_armor",
+			"price": 300.0,
+			"root": "diamond",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "amethyst_shard",
+			"price": 4.0,
+			"root": "amethyst_shard",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "small_amethyst_bud",
+			"price": 4.0,
+			"root": "amethyst_shard",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "medium_amethyst_bud",
+			"price": 5.0,
+			"root": "amethyst_shard",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "large_amethyst_bud",
+			"price": 6.0,
+			"root": "amethyst_shard",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "amethyst_cluster",
+			"price": 16.0,
+			"root": "amethyst_shard",
+			"category": "ores",
+			"buy": false
+		},
+		{
+			"id": "flint",
+			"price": 1.5,
+			"root": "flint",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "sulfur",
+			"price": 1.5,
+			"root": "sulfur",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "potent_sulfur",
+			"price": 6.0,
+			"root": "sulfur",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "sulfur_spike",
+			"price": 3.0,
+			"root": "sulfur",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "cinnabar",
+			"price": 1.5,
+			"root": "cinnabar",
+			"category": "ores",
+			"buy": true
+		},
+		{
+			"id": "cobblestone",
+			"price": 0.3,
+			"root": "cobblestone",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "stone",
+			"price": 0.5,
+			"root": "cobblestone",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "mossy_cobblestone",
+			"price": 0.8,
+			"root": "cobblestone",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "cobbled_deepslate",
+			"price": 0.4,
+			"root": "cobbled_deepslate",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "deepslate",
+			"price": 0.6,
+			"root": "cobbled_deepslate",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "granite",
+			"price": 0.4,
+			"root": "granite",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "diorite",
+			"price": 0.4,
+			"root": "diorite",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "andesite",
+			"price": 0.4,
+			"root": "andesite",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "tuff",
+			"price": 0.5,
+			"root": "tuff",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "calcite",
+			"price": 0.7,
+			"root": "calcite",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "dripstone_block",
+			"price": 0.8,
+			"root": "dripstone_block",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "pointed_dripstone",
+			"price": 0.5,
+			"root": "dripstone_block",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "sand",
+			"price": 0.4,
+			"root": "sand",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "red_sand",
+			"price": 0.5,
+			"root": "sand",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "glass",
+			"price": 0.8,
+			"root": "sand",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "suspicious_sand",
+			"price": 8.0,
+			"root": "sand",
+			"category": "stone",
+			"buy": false
+		},
+		{
+			"id": "gravel",
+			"price": 0.4,
+			"root": "gravel",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "suspicious_gravel",
+			"price": 8.0,
+			"root": "gravel",
+			"category": "stone",
+			"buy": false
+		},
+		{
+			"id": "*_concrete",
+			"price": 0.9,
+			"root": "gravel",
+			"category": "stone",
+			"buy": false
+		},
+		{
+			"id": "*_concrete_stairs",
+			"price": 0.9,
+			"root": "gravel",
+			"category": "stone",
+			"buy": false
+		},
+		{
+			"id": "*_concrete_slab",
+			"price": 0.5,
+			"root": "gravel",
+			"category": "stone",
+			"buy": false
+		},
+		{
+			"id": "dirt",
+			"price": 0.2,
+			"root": "dirt",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "grass_block",
+			"price": 1.0,
+			"root": "dirt",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "coarse_dirt",
+			"price": 0.3,
+			"root": "dirt",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "podzol",
+			"price": 1.0,
+			"root": "dirt",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "rooted_dirt",
+			"price": 0.4,
+			"root": "dirt",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "mycelium",
+			"price": 2.0,
+			"root": "dirt",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "clay_ball",
+			"price": 1.0,
+			"root": "clay_ball",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "mud",
+			"price": 0.4,
+			"root": "clay_ball",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "terracotta",
+			"price": 1.5,
+			"root": "terracotta",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "obsidian",
+			"price": 8.0,
+			"root": "obsidian",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "crying_obsidian",
+			"price": 12.0,
+			"root": "obsidian",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "snowball",
+			"price": 0.2,
+			"root": "snowball",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "ice",
+			"price": 0.8,
+			"root": "snowball",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "packed_ice",
+			"price": 2.0,
+			"root": "snowball",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "ice_ball",
+			"price": 0.3,
+			"root": "snowball",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "ice_crystal",
+			"price": 2.0,
+			"root": "snowball",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "icicle",
+			"price": 1.0,
+			"root": "snowball",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "brittle_ice",
+			"price": 0.6,
+			"root": "snowball",
+			"category": "stone",
+			"buy": true
+		},
+		{
+			"id": "oak_log",
+			"price": 2.0,
+			"root": "oak_log",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "*_log",
+			"price": 2.0,
+			"root": "oak_log",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "*_wood",
+			"price": 2.2,
+			"root": "oak_log",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "stripped_*_log",
+			"price": 2.1,
+			"root": "oak_log",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "stripped_*_wood",
+			"price": 2.3,
+			"root": "oak_log",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "mangrove_roots",
+			"price": 1.0,
+			"root": "oak_log",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "bamboo",
+			"price": 0.3,
+			"root": "bamboo",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "bamboo_block",
+			"price": 2.6,
+			"root": "bamboo",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "stripped_bamboo_block",
+			"price": 2.7,
+			"root": "bamboo",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "oak_sapling",
+			"price": 1.0,
+			"root": "oak_sapling",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "*_sapling",
+			"price": 1.0,
+			"root": "oak_sapling",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "mangrove_propagule",
+			"price": 1.0,
+			"root": "oak_sapling",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "oak_leaves",
+			"price": 0.3,
+			"root": "oak_leaves",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "*_leaves",
+			"price": 0.3,
+			"root": "oak_leaves",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "resin_clump",
+			"price": 2.0,
+			"root": "resin_clump",
+			"category": "wood",
+			"buy": true
+		},
+		{
+			"id": "creaking_heart",
+			"price": 40.0,
+			"root": "creaking_heart",
+			"category": "wood",
+			"buy": false
+		},
+		{
+			"id": "wheat",
+			"price": 2.5,
+			"root": "wheat",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "wheat_seeds",
+			"price": 0.4,
+			"root": "wheat",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "hay_block",
+			"price": 23.0,
+			"root": "wheat",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "sugar_cane",
+			"price": 1.5,
+			"root": "sugar_cane",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "cactus",
+			"price": 1.0,
+			"root": "cactus",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "cactus_flower",
+			"price": 2.0,
+			"root": "cactus",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "bone_meal",
+			"price": 0.8,
+			"root": "bone_meal",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "dandelion",
+			"price": 1.0,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "poppy",
+			"price": 1.0,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "blue_orchid",
+			"price": 1.5,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "allium",
+			"price": 1.5,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "azure_bluet",
+			"price": 1.0,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "*_tulip",
+			"price": 1.2,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "oxeye_daisy",
+			"price": 1.0,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "cornflower",
+			"price": 1.2,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "lily_of_the_valley",
+			"price": 1.5,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "sunflower",
+			"price": 2.0,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "lilac",
+			"price": 2.0,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "rose_bush",
+			"price": 2.0,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "peony",
+			"price": 2.0,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "pink_petals",
+			"price": 0.5,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "wildflowers",
+			"price": 0.5,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "golden_dandelion",
+			"price": 20.0,
+			"root": "dandelion",
+			"category": "nature",
+			"buy": false
+		},
+		{
+			"id": "wither_rose",
+			"price": 60.0,
+			"root": "wither_rose",
+			"category": "nature",
+			"buy": false
+		},
+		{
+			"id": "torchflower",
+			"price": 12.0,
+			"root": "torchflower",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "torchflower_seeds",
+			"price": 10.0,
+			"root": "torchflower",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "pitcher_plant",
+			"price": 14.0,
+			"root": "torchflower",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "pitcher_pod",
+			"price": 12.0,
+			"root": "torchflower",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "*_eyeblossom",
+			"price": 3.0,
+			"root": "torchflower",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "short_grass",
+			"price": 0.2,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "fern",
+			"price": 0.2,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "tall_grass",
+			"price": 0.4,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "large_fern",
+			"price": 0.4,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "bush",
+			"price": 0.3,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "red_shrub",
+			"price": 0.3,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "dead_bush",
+			"price": 0.4,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "firefly_bush",
+			"price": 1.5,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "short_dry_grass",
+			"price": 0.2,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "tall_dry_grass",
+			"price": 0.3,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "leaf_litter",
+			"price": 0.1,
+			"root": "short_grass",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "vine",
+			"price": 0.6,
+			"root": "vine",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "lily_pad",
+			"price": 1.0,
+			"root": "vine",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "glow_lichen",
+			"price": 0.6,
+			"root": "vine",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "moss_block",
+			"price": 0.8,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "moss_carpet",
+			"price": 0.5,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "pale_moss_block",
+			"price": 1.0,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "pale_moss_carpet",
+			"price": 0.6,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "pale_hanging_moss",
+			"price": 0.8,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "azalea",
+			"price": 2.0,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "flowering_azalea",
+			"price": 2.5,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "hanging_roots",
+			"price": 0.4,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "big_dripleaf",
+			"price": 2.0,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "small_dripleaf",
+			"price": 2.0,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "spore_blossom",
+			"price": 8.0,
+			"root": "moss_block",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "brown_mushroom",
+			"price": 1.2,
+			"root": "brown_mushroom",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "red_mushroom",
+			"price": 1.2,
+			"root": "brown_mushroom",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "shelf_mushroom",
+			"price": 1.2,
+			"root": "brown_mushroom",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "brown_mushroom_block",
+			"price": 1.0,
+			"root": "brown_mushroom",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "red_mushroom_block",
+			"price": 1.0,
+			"root": "brown_mushroom",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "mushroom_stem",
+			"price": 1.0,
+			"root": "brown_mushroom",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "honeycomb",
+			"price": 6.0,
+			"root": "honeycomb",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "bee_nest",
+			"price": 40.0,
+			"root": "honeycomb",
+			"category": "nature",
+			"buy": false
+		},
+		{
+			"id": "cobweb",
+			"price": 4.0,
+			"root": "cobweb",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "white_wool",
+			"price": 3.0,
+			"root": "white_wool",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "*_wool",
+			"price": 3.0,
+			"root": "white_wool",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "leather",
+			"price": 6.0,
+			"root": "leather",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "rabbit_hide",
+			"price": 2.0,
+			"root": "leather",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "feather",
+			"price": 1.2,
+			"root": "feather",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "egg",
+			"price": 1.0,
+			"root": "egg",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "blue_egg",
+			"price": 1.0,
+			"root": "egg",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "brown_egg",
+			"price": 1.0,
+			"root": "egg",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "armadillo_scute",
+			"price": 12.0,
+			"root": "armadillo_scute",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "goat_horn",
+			"price": 35.0,
+			"root": "goat_horn",
+			"category": "nature",
+			"buy": false
+		},
+		{
+			"id": "frogspawn",
+			"price": 10.0,
+			"root": "frogspawn",
+			"category": "nature",
+			"buy": false
+		},
+		{
+			"id": "sniffer_egg",
+			"price": 60.0,
+			"root": "frogspawn",
+			"category": "nature",
+			"buy": false
+		},
+		{
+			"id": "*_froglight",
+			"price": 18.0,
+			"root": "frogspawn",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "sculk",
+			"price": 2.0,
+			"root": "sculk",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "sculk_vein",
+			"price": 1.0,
+			"root": "sculk",
+			"category": "nature",
+			"buy": true
+		},
+		{
+			"id": "sculk_catalyst",
+			"price": 40.0,
+			"root": "sculk",
+			"category": "nature",
+			"buy": false
+		},
+		{
+			"id": "sculk_sensor",
+			"price": 25.0,
+			"root": "sculk",
+			"category": "nature",
+			"buy": false
+		},
+		{
+			"id": "sculk_shrieker",
+			"price": 60.0,
+			"root": "sculk",
+			"category": "nature",
+			"buy": false
+		},
+		{
+			"id": "apple",
+			"price": 3.0,
+			"root": "apple",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "carrot",
+			"price": 1.5,
+			"root": "carrot",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "potato",
+			"price": 1.5,
+			"root": "potato",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "poisonous_potato",
+			"price": 0.5,
+			"root": "potato",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "beetroot",
+			"price": 1.5,
+			"root": "beetroot",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "beetroot_seeds",
+			"price": 0.4,
+			"root": "beetroot",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "pumpkin",
+			"price": 3.0,
+			"root": "pumpkin",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "carved_pumpkin",
+			"price": 3.0,
+			"root": "pumpkin",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "pumpkin_seeds",
+			"price": 0.6,
+			"root": "pumpkin",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "melon_slice",
+			"price": 0.8,
+			"root": "melon_slice",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "melon_seeds",
+			"price": 0.6,
+			"root": "melon_slice",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "sweet_berries",
+			"price": 1.0,
+			"root": "sweet_berries",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "glow_berries",
+			"price": 1.5,
+			"root": "glow_berries",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "cocoa_beans",
+			"price": 1.5,
+			"root": "cocoa_beans",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "beef",
+			"price": 3.0,
+			"root": "beef",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "cooked_beef",
+			"price": 4.0,
+			"root": "beef",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "porkchop",
+			"price": 3.0,
+			"root": "porkchop",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "cooked_porkchop",
+			"price": 4.0,
+			"root": "porkchop",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "mutton",
+			"price": 2.5,
+			"root": "mutton",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "cooked_mutton",
+			"price": 3.2,
+			"root": "mutton",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "chicken",
+			"price": 2.0,
+			"root": "chicken",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "cooked_chicken",
+			"price": 2.6,
+			"root": "chicken",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "rabbit",
+			"price": 3.0,
+			"root": "rabbit",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "cooked_rabbit",
+			"price": 4.0,
+			"root": "rabbit",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "rabbit_foot",
+			"price": 20.0,
+			"root": "rabbit",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "milk_bucket",
+			"price": 40.0,
+			"root": "milk_bucket",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "honey_bottle",
+			"price": 8.0,
+			"root": "milk_bucket",
+			"category": "food",
+			"buy": true
+		},
+		{
+			"id": "suspicious_stew",
+			"price": 5.0,
+			"root": "milk_bucket",
+			"category": "food",
+			"buy": false
+		},
+		{
+			"id": "enchanted_golden_apple",
+			"price": 900.0,
+			"root": "enchanted_golden_apple",
+			"category": "food",
+			"buy": false
+		},
+		{
+			"id": "rotten_flesh",
+			"price": 0.8,
+			"root": "rotten_flesh",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "bone",
+			"price": 2.0,
+			"root": "bone",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "skeleton_skull",
+			"price": 60.0,
+			"root": "bone",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "zombie_head",
+			"price": 60.0,
+			"root": "bone",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "string",
+			"price": 2.0,
+			"root": "string",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "spider_eye",
+			"price": 3.0,
+			"root": "spider_eye",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "gunpowder",
+			"price": 6.0,
+			"root": "gunpowder",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "creeper_head",
+			"price": 80.0,
+			"root": "gunpowder",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "firework_star",
+			"price": 7.0,
+			"root": "gunpowder",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "slime_ball",
+			"price": 6.0,
+			"root": "slime_ball",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "ender_pearl",
+			"price": 25.0,
+			"root": "ender_pearl",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "phantom_membrane",
+			"price": 20.0,
+			"root": "phantom_membrane",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "experience_bottle",
+			"price": 14.0,
+			"root": "experience_bottle",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "enchanted_book",
+			"price": 8.0,
+			"root": "experience_bottle",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "potion",
+			"price": 12.0,
+			"root": "potion",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "splash_potion",
+			"price": 14.0,
+			"root": "potion",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "lingering_potion",
+			"price": 30.0,
+			"root": "potion",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "tipped_arrow",
+			"price": 4.0,
+			"root": "potion",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "name_tag",
+			"price": 40.0,
+			"root": "name_tag",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "saddle",
+			"price": 60.0,
+			"root": "saddle",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "totem_of_undying",
+			"price": 350.0,
+			"root": "totem_of_undying",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "echo_shard",
+			"price": 70.0,
+			"root": "echo_shard",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "disc_fragment_5",
+			"price": 30.0,
+			"root": "echo_shard",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "breeze_rod",
+			"price": 22.0,
+			"root": "breeze_rod",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "wind_charge",
+			"price": 6.0,
+			"root": "breeze_rod",
+			"category": "mobs",
+			"buy": true
+		},
+		{
+			"id": "trial_key",
+			"price": 45.0,
+			"root": "trial_key",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "ominous_trial_key",
+			"price": 120.0,
+			"root": "trial_key",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "ominous_bottle",
+			"price": 40.0,
+			"root": "trial_key",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "heavy_core",
+			"price": 900.0,
+			"root": "trial_key",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "*_smithing_template",
+			"price": 130.0,
+			"root": "*_smithing_template",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "netherite_upgrade_smithing_template",
+			"price": 400.0,
+			"root": "*_smithing_template",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "music_disc_*",
+			"price": 90.0,
+			"root": "music_disc_*",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "*_pottery_sherd",
+			"price": 30.0,
+			"root": "*_pottery_sherd",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "*_banner_pattern",
+			"price": 25.0,
+			"root": "*_pottery_sherd",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "player_head",
+			"price": 40.0,
+			"root": "*_pottery_sherd",
+			"category": "mobs",
+			"buy": false
+		},
+		{
+			"id": "netherrack",
+			"price": 0.1,
+			"root": "netherrack",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "crimson_nylium",
+			"price": 0.5,
+			"root": "netherrack",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "warped_nylium",
+			"price": 0.5,
+			"root": "netherrack",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "quartz",
+			"price": 4.0,
+			"root": "quartz",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "nether_quartz_ore",
+			"price": 8.0,
+			"root": "quartz",
+			"category": "nether",
+			"buy": false
+		},
+		{
+			"id": "glowstone_dust",
+			"price": 3.0,
+			"root": "glowstone_dust",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "soul_sand",
+			"price": 1.0,
+			"root": "soul_sand",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "soul_soil",
+			"price": 1.0,
+			"root": "soul_sand",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "chiseled_soulshale",
+			"price": 1.0,
+			"root": "soul_sand",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "basalt",
+			"price": 0.4,
+			"root": "basalt",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "blackstone",
+			"price": 0.5,
+			"root": "blackstone",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "gilded_blackstone",
+			"price": 16.0,
+			"root": "blackstone",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "magma_block",
+			"price": 2.0,
+			"root": "magma_block",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "crimson_stem",
+			"price": 2.5,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "warped_stem",
+			"price": 2.5,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "crimson_hyphae",
+			"price": 2.7,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "warped_hyphae",
+			"price": 2.7,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "crimson_fungus",
+			"price": 2.0,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "warped_fungus",
+			"price": 2.0,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "*_roots",
+			"price": 0.5,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "nether_sprouts",
+			"price": 0.4,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "weeping_vines",
+			"price": 0.8,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "twisting_vines",
+			"price": 0.8,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "nether_wart_block",
+			"price": 3.0,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "warped_wart_block",
+			"price": 3.0,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "shroomlight",
+			"price": 6.0,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "stripped_*_stem",
+			"price": 2.6,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "stripped_*_hyphae",
+			"price": 2.8,
+			"root": "crimson_stem",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "nether_wart",
+			"price": 3.0,
+			"root": "nether_wart",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "blaze_rod",
+			"price": 28.0,
+			"root": "blaze_rod",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "ghast_tear",
+			"price": 45.0,
+			"root": "ghast_tear",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "dried_ghast",
+			"price": 90.0,
+			"root": "ghast_tear",
+			"category": "nether",
+			"buy": false
+		},
+		{
+			"id": "magma_cream",
+			"price": 14.0,
+			"root": "magma_cream",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "netherite_scrap",
+			"price": 420.0,
+			"root": "netherite_scrap",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "netherite_nautilus_armor",
+			"price": 1700.0,
+			"root": "netherite_scrap",
+			"category": "nether",
+			"buy": false
+		},
+		{
+			"id": "ancient_debris",
+			"price": 400.0,
+			"root": "netherite_scrap",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "wither_skeleton_skull",
+			"price": 260.0,
+			"root": "wither_skeleton_skull",
+			"category": "nether",
+			"buy": true
+		},
+		{
+			"id": "nether_star",
+			"price": 2200.0,
+			"root": "wither_skeleton_skull",
+			"category": "nether",
+			"buy": false
+		},
+		{
+			"id": "piglin_head",
+			"price": 90.0,
+			"root": "piglin_head",
+			"category": "nether",
+			"buy": false
+		},
+		{
+			"id": "cod",
+			"price": 2.5,
+			"root": "cod",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "cooked_cod",
+			"price": 3.0,
+			"root": "cod",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "salmon",
+			"price": 3.0,
+			"root": "salmon",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "cooked_salmon",
+			"price": 3.6,
+			"root": "salmon",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "tropical_fish",
+			"price": 5.0,
+			"root": "tropical_fish",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "pufferfish",
+			"price": 6.0,
+			"root": "pufferfish",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "axolotl_bucket",
+			"price": 44.0,
+			"root": "axolotl_bucket",
+			"category": "ocean",
+			"buy": false
+		},
+		{
+			"id": "*_bucket",
+			"price": 42.0,
+			"root": "axolotl_bucket",
+			"category": "ocean",
+			"buy": false
+		},
+		{
+			"id": "kelp",
+			"price": 0.4,
+			"root": "kelp",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "dried_kelp",
+			"price": 0.5,
+			"root": "kelp",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "seagrass",
+			"price": 0.4,
+			"root": "kelp",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "sea_pickle",
+			"price": 2.0,
+			"root": "kelp",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "ink_sac",
+			"price": 2.5,
+			"root": "ink_sac",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "glow_ink_sac",
+			"price": 8.0,
+			"root": "ink_sac",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "prismarine_shard",
+			"price": 4.0,
+			"root": "prismarine_shard",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "prismarine_crystals",
+			"price": 6.0,
+			"root": "prismarine_shard",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "sponge",
+			"price": 45.0,
+			"root": "sponge",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "wet_sponge",
+			"price": 44.0,
+			"root": "sponge",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "nautilus_shell",
+			"price": 60.0,
+			"root": "nautilus_shell",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "heart_of_the_sea",
+			"price": 450.0,
+			"root": "heart_of_the_sea",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "turtle_scute",
+			"price": 20.0,
+			"root": "turtle_scute",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "turtle_egg",
+			"price": 12.0,
+			"root": "turtle_scute",
+			"category": "ocean",
+			"buy": false
+		},
+		{
+			"id": "trident",
+			"price": 600.0,
+			"root": "trident",
+			"category": "ocean",
+			"buy": false
+		},
+		{
+			"id": "*_coral",
+			"price": 3.0,
+			"root": "*_coral",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "*_coral_fan",
+			"price": 3.0,
+			"root": "*_coral",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "*_coral_block",
+			"price": 4.0,
+			"root": "*_coral",
+			"category": "ocean",
+			"buy": true
+		},
+		{
+			"id": "end_stone",
+			"price": 0.8,
+			"root": "end_stone",
+			"category": "end",
+			"buy": true
+		},
+		{
+			"id": "chorus_fruit",
+			"price": 6.0,
+			"root": "chorus_fruit",
+			"category": "end",
+			"buy": true
+		},
+		{
+			"id": "chorus_plant",
+			"price": 2.0,
+			"root": "chorus_fruit",
+			"category": "end",
+			"buy": false
+		},
+		{
+			"id": "chorus_flower",
+			"price": 14.0,
+			"root": "chorus_fruit",
+			"category": "end",
+			"buy": true
+		},
+		{
+			"id": "shulker_shell",
+			"price": 180.0,
+			"root": "shulker_shell",
+			"category": "end",
+			"buy": true
+		},
+		{
+			"id": "elytra",
+			"price": 2600.0,
+			"root": "elytra",
+			"category": "end",
+			"buy": false
+		},
+		{
+			"id": "dragon_breath",
+			"price": 50.0,
+			"root": "dragon_breath",
+			"category": "end",
+			"buy": true
+		},
+		{
+			"id": "dragon_head",
+			"price": 700.0,
+			"root": "dragon_head",
+			"category": "end",
+			"buy": false
+		},
+		{
+			"id": "dragon_egg",
+			"price": 5000.0,
+			"root": "dragon_head",
+			"category": "end",
+			"buy": false
+		}
+	],
+	"economy": [
+		{
+			"id": "piglin_gold",
+			"icon": "gold_ingot",
+			"seconds": 150,
+			"factors": {
+				"raw_gold": 2.4
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "golem_strike",
+			"icon": "iron_ingot",
+			"seconds": 150,
+			"factors": {
+				"raw_iron": 2.1
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "creeper_plague",
+			"icon": "creeper_head",
+			"seconds": 150,
+			"factors": {
+				"gunpowder": 0.35,
+				"stone": 1.9,
+				"wood": 1.8
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "raid",
+			"icon": "crossbow",
+			"seconds": 150,
+			"factors": {
+				"emerald": 2,
+				"raw_iron": 1.5,
+				"food": 1.6
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "trader_caravan",
+			"icon": "lead",
+			"seconds": 150,
+			"factors": {
+				"nature": 0.45,
+				"wood": 0.6,
+				"ocean": 0.6
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "dragon_sighted",
+			"icon": "dragon_head",
+			"seconds": 150,
+			"factors": {
+				"ender_pearl": 2.3,
+				"obsidian": 2,
+				"end": 1.8
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "wither_awakes",
+			"icon": "wither_skeleton_skull",
+			"seconds": 150,
+			"factors": {
+				"soul_sand": 6,
+				"obsidian": 2.2,
+				"wither_skeleton_skull": 1.8,
+				"milk_bucket": 2
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "harvest_festival",
+			"icon": "pumpkin",
+			"seconds": 150,
+			"factors": {
+				"food": 2.1,
+				"wheat": 2.1,
+				"sugar_cane": 1.8
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "blight",
+			"icon": "poisonous_potato",
+			"seconds": 150,
+			"factors": {
+				"potato": 3,
+				"carrot": 3,
+				"wheat": 2.8,
+				"beetroot": 3
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "zombie_siege",
+			"icon": "rotten_flesh",
+			"seconds": 150,
+			"factors": {
+				"rotten_flesh": 0.2,
+				"coal": 2.2,
+				"wood": 1.6,
+				"raw_iron": 1.4
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "mineshaft",
+			"icon": "chest_minecart",
+			"seconds": 150,
+			"factors": {
+				"ores": 0.55
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "diamond_fever",
+			"icon": "diamond",
+			"seconds": 120,
+			"factors": {
+				"diamond": 2.1
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "enchanters",
+			"icon": "enchanted_book",
+			"seconds": 150,
+			"factors": {
+				"lapis_lazuli": 2.7,
+				"experience_bottle": 1.8,
+				"leather": 2,
+				"sugar_cane": 2.2,
+				"amethyst_shard": 1.8
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "redstone_fair",
+			"icon": "comparator",
+			"seconds": 150,
+			"factors": {
+				"redstone": 2.6,
+				"quartz": 2,
+				"slime_ball": 2
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "portal_quake",
+			"icon": "netherrack",
+			"seconds": 150,
+			"factors": {
+				"nether": 2.2
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "great_catch",
+			"icon": "fishing_rod",
+			"seconds": 150,
+			"factors": {
+				"ocean": 0.45
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "guardian_wrath",
+			"icon": "prismarine_shard",
+			"seconds": 150,
+			"factors": {
+				"ocean": 2.3
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "long_winter",
+			"icon": "powder_snow_bucket",
+			"seconds": 150,
+			"factors": {
+				"white_wool": 2.3,
+				"coal": 2.2,
+				"leather": 2.2,
+				"oak_log": 1.6
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "sheep_glut",
+			"icon": "white_wool",
+			"seconds": 150,
+			"factors": {
+				"white_wool": 0.3,
+				"mutton": 0.4
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "witches_market",
+			"icon": "splash_potion",
+			"seconds": 150,
+			"factors": {
+				"nether_wart": 2.6,
+				"spider_eye": 2.6,
+				"glowstone_dust": 2.2,
+				"gunpowder": 1.9,
+				"ghast_tear": 1.8,
+				"blaze_rod": 1.7,
+				"brown_mushroom": 2.2
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "warden",
+			"icon": "echo_shard",
+			"seconds": 150,
+			"factors": {
+				"sculk": 4,
+				"echo_shard": 2,
+				"cobbled_deepslate": 3,
+				"white_wool": 1.6
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "copper_boom",
+			"icon": "copper_ingot",
+			"seconds": 150,
+			"factors": {
+				"raw_copper": 3
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "builders",
+			"icon": "bricks",
+			"seconds": 150,
+			"factors": {
+				"stone": 2.6,
+				"wood": 1.7
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "emerald_glut",
+			"icon": "emerald_block",
+			"seconds": 120,
+			"factors": {
+				"*": 1.5
+			},
+			"weight": 0.7
+		},
+		{
+			"id": "market_crash",
+			"icon": "barrier",
+			"seconds": 120,
+			"factors": {
+				"*": 0.55
+			},
+			"weight": 0.7
+		},
+		{
+			"id": "tax_day",
+			"icon": "paper",
+			"seconds": 60,
+			"factors": {},
+			"weight": 0.6,
+			"special": "tax"
+		},
+		{
+			"id": "black_market",
+			"icon": "ender_chest",
+			"seconds": 120,
+			"factors": {},
+			"weight": 0.8,
+			"special": "discount"
+		},
+		{
+			"id": "free_trade",
+			"icon": "bell",
+			"seconds": 120,
+			"factors": {},
+			"weight": 0.8,
+			"special": "free_trade"
+		}
+	],
+	"shop": [
+		{
+			"id": "star_pickaxe",
+			"icon": "lockout:star_pickaxe",
+			"price": 1100,
+			"kind": "special"
+		},
+		{
+			"id": "star_shovel",
+			"icon": "lockout:star_shovel",
+			"price": 450,
+			"kind": "special"
+		},
+		{
+			"id": "star_axe",
+			"icon": "lockout:star_axe",
+			"price": 600,
+			"kind": "special"
+		},
+		{
+			"id": "star_hoe",
+			"icon": "lockout:star_hoe",
+			"price": 400,
+			"kind": "special"
+		},
+		{
+			"id": "sell_wand",
+			"icon": "lockout:sell_wand",
+			"price": 650,
+			"kind": "special"
+		},
+		{
+			"id": "dowsing_rod",
+			"icon": "lockout:dowsing_rod",
+			"price": 700,
+			"kind": "special"
+		},
+		{
+			"id": "blast_charge",
+			"icon": "lockout:blast_charge",
+			"price": 90,
+			"kind": "special",
+			"count": 2
+		},
+		{
+			"id": "smelt_charm",
+			"icon": "lockout:smelt_charm",
+			"price": 800,
+			"kind": "special"
+		},
+		{
+			"id": "magnet_charm",
+			"icon": "lockout:magnet_charm",
+			"price": 300,
+			"kind": "special"
+		},
+		{
+			"id": "golden_scale",
+			"icon": "lockout:golden_scale",
+			"price": 1500,
+			"kind": "special"
+		},
+		{
+			"id": "bounty_coin",
+			"icon": "lockout:bounty_coin",
+			"price": 500,
+			"kind": "special"
+		},
+		{
+			"id": "ender_bag",
+			"icon": "lockout:ender_bag",
+			"price": 350,
+			"kind": "special"
+		},
+		{
+			"id": "home_scroll",
+			"icon": "lockout:home_scroll",
+			"price": 80,
+			"kind": "special"
+		},
+		{
+			"id": "tip",
+			"icon": "writable_book",
+			"price": 150,
+			"kind": "service"
+		},
+		{
+			"id": "bribe",
+			"icon": "gold_nugget",
+			"price": 700,
+			"kind": "service"
+		},
+		{
+			"id": "toll",
+			"icon": "iron_bars",
+			"price": 600,
+			"kind": "service",
+			"rivalry": true
+		},
+		{
+			"id": "rumour",
+			"icon": "paper",
+			"price": 450,
+			"kind": "service",
+			"rivalry": true
+		},
+		{
+			"id": "bread",
+			"icon": "bread",
+			"price": 20,
+			"kind": "goods",
+			"count": 8
+		},
+		{
+			"id": "cooked_beef",
+			"icon": "cooked_beef",
+			"price": 45,
+			"kind": "goods",
+			"count": 8
+		},
+		{
+			"id": "torch",
+			"icon": "torch",
+			"price": 15,
+			"kind": "goods",
+			"count": 32
+		},
+		{
+			"id": "golden_apple",
+			"icon": "golden_apple",
+			"price": 220,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "totem_of_undying",
+			"icon": "totem_of_undying",
+			"price": 900,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "ender_pearl",
+			"icon": "ender_pearl",
+			"price": 90,
+			"kind": "goods",
+			"count": 2
+		},
+		{
+			"id": "water_bucket",
+			"icon": "water_bucket",
+			"price": 60,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "white_bed",
+			"icon": "white_bed",
+			"price": 25,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "oak_boat",
+			"icon": "oak_boat",
+			"price": 20,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "shield",
+			"icon": "shield",
+			"price": 45,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "saddle",
+			"icon": "saddle",
+			"price": 100,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "spyglass",
+			"icon": "spyglass",
+			"price": 40,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "iron_pickaxe",
+			"icon": "iron_pickaxe",
+			"price": 60,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "diamond_pickaxe",
+			"icon": "diamond_pickaxe",
+			"price": 480,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "iron_chestplate",
+			"icon": "iron_chestplate",
+			"price": 130,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "bow",
+			"icon": "bow",
+			"price": 30,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "arrow",
+			"icon": "arrow",
+			"price": 25,
+			"kind": "goods",
+			"count": 16
+		},
+		{
+			"id": "flint_and_steel",
+			"icon": "flint_and_steel",
+			"price": 25,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "obsidian",
+			"icon": "obsidian",
+			"price": 160,
+			"kind": "goods",
+			"count": 10
+		},
+		{
+			"id": "experience_bottle",
+			"icon": "experience_bottle",
+			"price": 90,
+			"kind": "goods",
+			"count": 5
+		},
+		{
+			"id": "elytra",
+			"icon": "elytra",
+			"price": 5200,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "firework_rocket",
+			"icon": "firework_rocket",
+			"price": 50,
+			"kind": "goods",
+			"count": 16
+		},
+		{
+			"id": "netherite_ingot",
+			"icon": "netherite_ingot",
+			"price": 2700,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "enchanting_table",
+			"icon": "enchanting_table",
+			"price": 420,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "villager_spawn_egg",
+			"icon": "villager_spawn_egg",
+			"price": 500,
+			"kind": "goods",
+			"count": 1
+		},
+		{
+			"id": "fortune_3",
+			"icon": "enchanted_book",
+			"price": 900,
+			"kind": "book",
+			"enchantment": "fortune",
+			"level": 3
+		},
+		{
+			"id": "efficiency_4",
+			"icon": "enchanted_book",
+			"price": 450,
+			"kind": "book",
+			"enchantment": "efficiency",
+			"level": 4
+		},
+		{
+			"id": "looting_3",
+			"icon": "enchanted_book",
+			"price": 700,
+			"kind": "book",
+			"enchantment": "looting",
+			"level": 3
+		},
+		{
+			"id": "silk_touch_1",
+			"icon": "enchanted_book",
+			"price": 350,
+			"kind": "book",
+			"enchantment": "silk_touch",
+			"level": 1
+		},
+		{
+			"id": "unbreaking_3",
+			"icon": "enchanted_book",
+			"price": 400,
+			"kind": "book",
+			"enchantment": "unbreaking",
+			"level": 3
+		},
+		{
+			"id": "mending_1",
+			"icon": "enchanted_book",
+			"price": 900,
+			"kind": "book",
+			"enchantment": "mending",
+			"level": 1
+		},
+		{
+			"id": "protection_3",
+			"icon": "enchanted_book",
+			"price": 400,
+			"kind": "book",
+			"enchantment": "protection",
+			"level": 3
+		},
+		{
+			"id": "sharpness_4",
+			"icon": "enchanted_book",
+			"price": 380,
+			"kind": "book",
+			"enchantment": "sharpness",
+			"level": 4
+		},
+		{
+			"id": "feather_falling_4",
+			"icon": "enchanted_book",
+			"price": 300,
+			"kind": "book",
+			"enchantment": "feather_falling",
+			"level": 4
+		},
+		{
+			"id": "respiration_3",
+			"icon": "enchanted_book",
+			"price": 220,
+			"kind": "book",
+			"enchantment": "respiration",
+			"level": 3
+		}
+	]
+}

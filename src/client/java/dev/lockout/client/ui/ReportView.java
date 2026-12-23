@@ -97,9 +97,56 @@ public final class ReportView {
 	}
 
 	/** Words that are translation keys themselves are marked with @. */
-	private static Component text(CompoundTag entry) {
+	static Component text(CompoundTag entry) {
 		Object[] args = entry.getListOrEmpty("args").stream().map(t -> t.asString().orElse(""))
 				.map(a -> a.startsWith("@") ? Component.translatable(a.substring(1)) : Component.literal(a)).toArray();
 		return Component.translatable(entry.getStringOr("key", ""), args);
+	}
+
+	/** How the purses grew, one line per player. */
+	static void chart(Draw d, float x, float y, float w, float h) {
+		CompoundTag lines = report().getCompoundOrEmpty("chart");
+		int step = Math.max(1, report().getIntOr("chartStep", 400));
+		List<CompoundTag> players = list("players");
+		int longest = 2;
+		int high = 100;
+		for (CompoundTag player : players) {
+			int[] values = lines.getIntArray(player.getStringOr("name", "")).orElse(new int[0]);
+			longest = Math.max(longest, values.length);
+			for (int v : values) high = Math.max(high, v);
+		}
+		float left = x + 38;
+		float right = x + w - 78;
+		float low = y + h - 18;
+		float top = y + 10;
+		for (int i = 0; i <= 4; i++) {
+			float line = low - (low - top) * i / 4;
+			d.rect(left, line, right - left, 1, i == 0 ? Style.LINE : 0x403C404A);
+			d.right(Component.literal(number(high * i / 4)), left - 4, line - 3, 0.75F, Style.MUTED);
+			d.centered(Component.literal(Style.time((longest - 1) * step * i / 4)), left + (right - left) * i / 4, low + 5, 0.75F, Style.MUTED);
+		}
+		float label = -100;
+		for (int p = 0; p < players.size(); p++) {
+			CompoundTag player = players.get(p);
+			int[] values = lines.getIntArray(player.getStringOr("name", "")).orElse(new int[0]);
+			int color = ClientMatch.teamColor(player.getIntOr("team", -1));
+			if (values.length == 0) continue;
+			float before = Float.NaN;
+			float end = low;
+			for (int px = 0; px <= right - left; px++) {
+				float at = px / (right - left) * (longest - 1);
+				if (at > values.length - 1) break;
+				int i = (int) at;
+				float value = values[i] + (values[Math.min(i + 1, values.length - 1)] - values[i]) * (at - i);
+				float line = low - value / high * (low - top);
+				float from = Float.isNaN(before) ? line : Math.min(before, line);
+				float to = Float.isNaN(before) ? line : Math.max(before, line);
+				d.rect(left + px, from - 0.5F, 1, Math.max(1.5F, to - from + 1), color);
+				before = line;
+				end = line;
+			}
+			label = Math.max(end - 4, label + 10);
+			d.fitted(Component.literal(player.getStringOr("name", "?")), right + 5, Math.min(label, low - 4), 0.85F, 72, color);
+		}
 	}
 }

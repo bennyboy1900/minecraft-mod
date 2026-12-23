@@ -11,6 +11,7 @@ import dev.lockout.client.ui.Panel;
 import dev.lockout.client.ui.TextInputScreen;
 import dev.lockout.client.ui.UiSounds;
 import dev.lockout.core.GameState;
+import dev.lockout.core.MarketDef;
 import dev.lockout.core.RewardDef;
 import dev.lockout.core.Settings;
 import dev.lockout.world.Stage;
@@ -44,7 +45,7 @@ public final class LobbyRenderer {
 	private static final Map<String, String> SHOWN = new HashMap<>();
 	private static final Map<String, Float> FLASH = new HashMap<>();
 	private static float time;
-	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl");
+	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald");
 
 	static {
 		for (int i = 0; i < PODIUMS.length; i++) {
@@ -86,6 +87,7 @@ public final class LobbyRenderer {
 		BOARD.begin(pose, out, camera, seconds, REACH);
 		if (ClientMatch.isEvents()) eventsPreview(BOARD);
 		else if (ClientMatch.is("swap")) swapPreview(BOARD);
+		else if (ClientMatch.is("market")) marketPreview(BOARD);
 		else boardPreview(BOARD);
 		BOARD.end();
 		showcase(pose, out, camera);
@@ -109,6 +111,10 @@ public final class LobbyRenderer {
 			group(p, "swap", 6, 46, 262, 2, 4);
 			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "difficulty", "spawn_type", "world_border");
 			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "rejoin_grace");
+		} else if (mode.equals("market")) {
+			group(p, "market", 6, 46, 262, 2, 5);
+			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "difficulty", "spawn_type", "world_border");
+			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "structures");
 		} else {
 			boolean auction = mode.equals("auction");
 			group(p, "game", 6, 46, 118, 1, 8);
@@ -214,8 +220,10 @@ public final class LobbyRenderer {
 		if (def.id().equals("board_size")) return Component.literal(value + " × " + value);
 		if (value.chars().allMatch(Character::isDigit)) {
 			return switch (def.id()) {
-				case "time_limit", "rejoin_grace", "swap_first", "swap_limit" -> Component.translatable("lockout.option.minutes", value);
-				case "swap_interval" -> Component.literal(Style.time(Integer.parseInt(value) * 20));
+				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time" -> Component.translatable("lockout.option.minutes", value);
+				case "market_start" -> Component.translatable("lockout.option.coins", value);
+				case "market_death" -> Component.translatable("lockout.unit.percent", value);
+				case "swap_interval", "market_events" -> Component.literal(Style.time(Integer.parseInt(value) * 20));
 				case "bid_time", "event_interval" -> Component.translatable("lockout.option.seconds", value);
 				default -> Component.literal(value);
 			};
@@ -414,8 +422,53 @@ public final class LobbyRenderer {
 		for (int i = 0; i < 3; i++) p.fitted(Component.translatable("lockout.wall.swap_step." + steps[i]), 16, 134 + i * 13, 0.85F, 190, Style.WARM, 2);
 	}
 
+	/** Special items of the shop above a price that never stands still. */
+	private static void marketPreview(Panel p) {
+		p.rect(0, 0, p.width, p.height, Style.INK, 0);
+		p.centered(Component.translatable("lockout.mode.market"), 110, 6, 1.4F, Style.GOLD, 2);
+		p.rect(12, 22, 196, 36, 0xFF15171B, 1);
+		String[] icons = {"diamond", "iron_ingot", "wheat", "ender_pearl"};
+		int turn = (int) (time / 5) % icons.length;
+		float before = Float.NaN;
+		float line = 40;
+		for (int i = 0; i < 82; i++) {
+			float at = time * 0.35F + i * 0.06F + turn * 40;
+			line = 40 - 11 * (Mth.sin(at) * 0.6F + Mth.sin(at * 2.7F) * 0.3F + Mth.sin(at * 6.1F) * 0.14F);
+			float from = Float.isNaN(before) ? line : Math.min(before, line);
+			p.rect(14 + i * 2, from, 2, Math.max(1.4F, Math.abs((Float.isNaN(before) ? line : before) - line) + 1), line < 40 ? Style.GOOD : Style.BAD, 2);
+			before = line;
+		}
+		p.item(icons[turn], 192, 34 + Mth.sin(time * 2), 20, 3);
+		p.centered(Component.literal((line < 40 ? "▲ +" : "▼ −") + Math.abs(Math.round((40 - line) * 5)) + " %"), 192, 48, 0.7F, line < 40 ? Style.GOOD : Style.BAD, 3);
+		List<MarketDef.Offer> specials = specials();
+		for (int i = 0; i < specials.size(); i++) {
+			MarketDef.Offer offer = specials.get(i);
+			float x = 12 + (i % 7) * 28;
+			float y = 63 + (i / 7) * 34;
+			float h = p.widget("offer_" + offer.id(), x, y, 26, 32, null, Component.translatable("shop.lockout." + offer.id()),
+					Component.translatable("shop.lockout." + offer.id() + ".desc"));
+			p.card(x, y, 26, 32, h, Style.GOLD);
+			p.item(offer.icon(), x + 13, y + 12, 16 + 3 * h, 3);
+			p.centered(Component.literal(Integer.toString(offer.price())), x + 13, y + 23, 0.7F, Style.GOLD, 3);
+		}
+		for (int i = 0; i < 3; i++) p.fitted(Component.translatable("lockout.wall.market_step." + (i + 1)), 12, 136 + i * 13, 0.85F, 196, Style.WARM, 2);
+	}
+
+	private static List<MarketDef.Offer> specials() {
+		return Lockout.data().shop.values().stream().filter(o -> o.kind().equals("special")).toList();
+	}
+
 	private static void showcase(PoseStack pose, SubmitNodeCollector out, Vec3 camera) {
 		if (ClientMatch.settings.get("mode").equals("classic")) return;
+		if (ClientMatch.is("market")) {
+			List<MarketDef.Offer> specials = specials();
+			MarketDef.Offer offer = specials.get((int) (time / 6) % specials.size());
+			float size = 1.9F * Math.max(0.01F, Style.easeBack(Math.min(time % 6 * 2, (6 - time % 6) * 4)));
+			World3D.item(pose, out, camera, Stage.SHOWCASE.add(0, 0.9 + Mth.sin(time * 1.6F) * 0.12, 0), Panel.stack(offer.icon()), size, time * 50);
+			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.5, 0), Component.translatable("shop.lockout." + offer.id()), 0.035F, Style.GOLD);
+			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable("shop.lockout." + offer.id() + ".desc"), 0.013F, Style.MUTED);
+			return;
+		}
 		boolean events = ClientMatch.settings.get("mode").equals("events");
 		boolean swap = ClientMatch.is("swap");
 		List<RewardDef> rewards = Lockout.data().rewards.values().stream().filter(r -> r.pool().equals("swap") == swap).toList();

@@ -121,6 +121,10 @@ SOUNDS = {
     "swap.swap": lambda: room(mix((0, 1, sweep(1400, 90, 0.45, 2)), (0, 0.6, noise(0.5, 200, 4000, 5, 0.05)), (0.3, 1, noise(0.5, 25, 160, 6)), (0.34, 0.6, bell(D * 2, 1.2)), (0.4, 0.5, bell(Ab * 2, 1.2))), 0.3, 1.3),
     "swap.warn": lambda: room(mix((0, 1, tone(D, 0.5, 0.01, 6)), (0, 0.8, tone(Ab, 0.5, 0.01, 6)), (0, 0.5, noise(0.4, 30, 200, 8)))),
     "swap.trap": lambda: room(mix((0, 1, noise(0.7, 30, 500, 6)), (0.1, 0.8, brass(D, 0.3)), (0.35, 0.8, brass(F, 0.3)), (0.6, 0.9, brass(D * 2, 0.8)))),
+    "market.coin": lambda: room(mix((0, 0.8, bell(A * 8, 0.35, 12)), (0.06, 1, bell(D * 16, 0.5, 9)), (0, 0.2, noise(0.05, 3000, 9000, 40))), 0.12, 0.5),
+    "market.jackpot": lambda: room(mix(*[(i * 0.055, 0.8, bell(n, 0.5, 9)) for i, n in enumerate((D * 8, F * 8, A * 8, D * 16, F * 16, A * 16))], (0.32, 0.6, pluck(D * 4, 0.8, 5))), 0.2, 0.9),
+    "market.buy": lambda: room(mix((0, 0.8, pluck(D * 4, 0.3, 14)), (0.07, 0.9, pluck(A * 4, 0.35, 12)), (0.02, 0.25, noise(0.08, 800, 4000, 30))), 0.12, 0.5),
+    "market.bell": lambda: room(mix((0, 1, bell(D * 4, 2.0, 2.5)), (0, 0.5, bell(A * 4, 1.6, 3)), (0.4, 1, bell(D * 4, 2.0, 2.5)), (0.4, 0.5, bell(F * 4, 1.6, 3))), 0.3, 1.5),
     "event.end": lambda: room(melody([A * 2, F * 2, D * 2], 0.08, bell, 0.6)),
 }
 

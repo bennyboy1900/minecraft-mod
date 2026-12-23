@@ -38,7 +38,7 @@ public class ResultScreen extends BaseScreen {
 			buttons(x, height - 46, w);
 			return;
 		}
-		String[] tabs = ClientMatch.isReport() ? new String[] {"overview", "log"} : new String[] {"overview", "log", "loadouts"};
+		String[] tabs = ClientMatch.isReport() ? result.contains("chart") ? new String[] {"overview", "chart", "log"} : new String[] {"overview", "log"} : new String[] {"overview", "log", "loadouts"};
 		for (int i = 0; i < tabs.length; i++) {
 			String id = tabs[i];
 			button("tab_" + id, Component.translatable("lockout.result." + id), x + i * (w / tabs.length), 28, w / tabs.length - 3, 16, id.equals(tab) ? Style.GOLD : Style.LINE, () -> {
@@ -52,6 +52,7 @@ public class ResultScreen extends BaseScreen {
 		d.g.enableScissor((int) x, (int) top, (int) (x + w), (int) (top + h));
 		if (ClientMatch.isReport()) {
 			if (tab.equals("log")) scroll = Math.clamp(scroll, 0, Math.max(0, (int) (ReportView.course(d, x, top, w - 3, h, scroll) - h)));
+			else if (tab.equals("chart")) ReportView.chart(d, x, top, w - 3, h);
 			else ReportView.table(this, d, x, top, w - 3, h, scroll = Math.clamp(scroll, 0, Math.max(0, ReportView.list("players").size() * 18 + (ReportView.list("awards").size() + 1) / 2 * 25 + 50 - (int) h)));
 		} else switch (tab) {
 			case "log" -> log(result, x, top, w - 3, h);

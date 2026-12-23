@@ -22,13 +22,21 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Von den neuen Fähigkeiten ausprobiert: Phasenschritt, Tunnelschuss, Netzwurf, Guckloch, Fallengespür, Fehlalarm, Ungeduld, Abschiedsgeschenk, Fallenlieferung, Weiche Ankunft
 - Welt mitten in der Runde schließen und fortsetzen
 
+**Markt**
+- Verkaufen über Bildschirm, Taste G und Händlerstab, Kaufen, Laden, Zollschranke, Gerücht, Insidertipp, Bestechung, Großauftrag liefern
+- Preisbewegung durch Verkäufe und Events, Münzverlust beim Tod
+- Alle Special Items benutzt außer Sternenschaufel (gleiche Technik wie die Spitzhacke) und Goldener Waage
+- Marktschluss, Siegerehrung, Ergebnisseite mit Vermögenskurve
+- Server mitten in der Runde neu starten und fortsetzen
+- Nicht geprüft: ob die Preise über eine ganze Runde ausgewogen sind
+
 **Allgemein**
 - Eigener Server mit zwei Spielern
 - Deutsche und englische Anzeige
 
 ## Automatische Tests
 
-`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl und die Verteilung beim Tausch.
+`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl die Verteilung beim Tausch und die Preisberechnung des Marktes.
 
 ## Nicht getestet
 

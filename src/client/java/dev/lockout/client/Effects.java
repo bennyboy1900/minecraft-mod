@@ -2,7 +2,9 @@ package dev.lockout.client;
 
 import dev.lockout.client.hud.Announcements;
 import dev.lockout.client.hud.GameHud;
+import dev.lockout.client.hud.MarketHud;
 import dev.lockout.client.hud.SwapHud;
+import dev.lockout.client.market.MarketClient;
 import dev.lockout.client.render.ArenaRenderer;
 import dev.lockout.client.render.WorldEffects;
 import dev.lockout.client.ui.UiSounds;
@@ -28,13 +30,17 @@ final class Effects {
 			case "strategic" -> Announcements.strategic(tag);
 			case "announce" -> Announcements.simple(net.minecraft.network.chat.Component.translatable(tag.getStringOr("key", ""), tag.getIntOr("number", 0)), Style.GOLD);
 			case "compass" -> GameHud.compass(tag);
-			case "ores" -> WorldEffects.ores(tag.getLongArray("ores").orElse(new long[0]));
+			case "ores" -> WorldEffects.ores(tag.getLongArray("ores").orElse(new long[0]), tag.getIntOr("ticks", 100));
 			case "glow" -> WorldEffects.glow(tag.getIntArray("entities").orElse(new int[0]), tag.getIntOr("ticks", 60));
 			case "hook" -> WorldEffects.hook(tag.getIntOr("player", -1), new Vec3(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0)), tag.getIntOr("ticks", 0));
 			case "swap" -> SwapHud.swapped(tag);
 			case "swap_alarm" -> SwapHud.alarm();
 			case "swap_death" -> SwapHud.death(tag);
 			case "swap_spy" -> SwapHud.spy(tag);
+			case "market_catalog" -> MarketClient.catalog(tag);
+			case "market_trade" -> MarketHud.trade(tag);
+			case "market_event" -> MarketHud.event(tag);
+			case "market_tip" -> MarketHud.tip(tag);
 			case "scout" -> CameraRig.scout(tag.getIntOr("ticks", 0), tag.getDoubleOr("radius", 32));
 			default -> {
 			}

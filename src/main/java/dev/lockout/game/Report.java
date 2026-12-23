@@ -18,7 +18,7 @@ public final class Report {
 	 * @param args words for the text; one that starts with @ is a translation key itself
 	 */
 	public record Entry(int time, int team, String icon, String key, List<String> args) {
-		CompoundTag save() {
+		public CompoundTag save() {
 			CompoundTag tag = new CompoundTag();
 			tag.putInt("time", time);
 			tag.putInt("team", team);

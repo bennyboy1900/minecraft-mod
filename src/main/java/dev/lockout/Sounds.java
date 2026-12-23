@@ -38,6 +38,10 @@ public final class Sounds {
 	public static final SoundEvent SWAP = register("swap.swap");
 	public static final SoundEvent SWAP_WARN = register("swap.warn");
 	public static final SoundEvent SWAP_TRAP = register("swap.trap");
+	public static final SoundEvent MARKET_COIN = register("market.coin");
+	public static final SoundEvent MARKET_JACKPOT = register("market.jackpot");
+	public static final SoundEvent MARKET_BUY = register("market.buy");
+	public static final SoundEvent MARKET_BELL = register("market.bell");
 	public static final SoundEvent MUSIC_LOBBY = register("music.lobby");
 	public static final SoundEvent MUSIC_AUCTION = register("music.auction");
 	public static final SoundEvent MUSIC_CEREMONY = register("music.ceremony");

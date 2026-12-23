@@ -272,4 +272,66 @@ class CoreTest {
 			SwapPairs.pair(List.of(0, 1, 2, 3), p -> p / 2, java.util.Map.of(), random).forEach((player, place) -> assertNotEquals(player / 2, place / 2));
 		}
 	}
+
+	private static Market market(double swing) {
+		Market market = new Market(swing);
+		market.add(new Market.Good("iron", 12, market.root("iron", "ores", 12), true));
+		market.add(new Market.Good("iron_block", 116, market.root("iron", "ores", 12), false));
+		market.add(new Market.Good("wheat", 2.5, market.root("wheat", "nature", 2.5), true));
+		return market;
+	}
+
+	@Test
+	void sellingLowersThePriceAndTimeRepairsIt() {
+		Market market = market(1);
+		Market.Good iron = market.good("iron");
+		double before = market.price(iron);
+		assertTrue(market.sell(iron, 64) < 64 * before);
+		assertTrue(market.price(iron) < before * 0.6);
+		assertEquals(market.price(iron) / iron.base(), market.price(market.good("iron_block")) / 116, 1e-9, "blocks share the glut of ingots");
+		assertEquals(2.5, market.price(market.good("wheat")), 1e-9);
+		var random = new java.util.Random(1);
+		for (int i = 0; i < 1500; i++) market.second(List.of(), random);
+		assertEquals(1, market.state(0)[0], 0.02);
+	}
+
+	@Test
+	void manySmallSalesBringAsMuchAsOneBigOne() {
+		Market big = market(1);
+		Market small = market(1);
+		double once = big.sell(big.good("iron"), 640);
+		double often = 0;
+		for (int i = 0; i < 640; i++) often += small.sell(small.good("iron"), 1);
+		assertEquals(once, often, 0.5);
+		assertEquals(big.price(big.good("iron")), small.price(small.good("iron")), 1e-6);
+	}
+
+	@Test
+	void tradingInCirclesNeverPays() {
+		for (double swing : new double[] {0.6, 1, 1.6}) {
+			for (int amount : new int[] {1, 16, 64, 900}) {
+				Market market = market(swing);
+				Market.Good iron = market.good("iron");
+				double paid = market.buy(iron, amount) * (1 + Market.SURCHARGE);
+				assertTrue(market.sell(iron, amount) < paid);
+			}
+		}
+	}
+
+	@Test
+	void economyEventsReachWhatTheyName() {
+		var event = new MarketDef.Economy("x", "x", 60, Map.of("iron", 2.0, "nature", 0.5), 1, null);
+		Market market = market(1);
+		var random = new java.util.Random(1);
+		for (int i = 0; i < 40; i++) market.second(List.of(event), random);
+		assertEquals(2, market.state(0)[1], 0.02);
+		assertEquals(0.5, market.state(1)[1], 0.02);
+		var roots = new HashSet<String>();
+		var categories = new HashSet<String>(Set.of("*"));
+		DATA.prices.values().forEach(p -> {
+			roots.add(p.root());
+			categories.add(p.category());
+		});
+		DATA.economy.values().forEach(e -> e.factors().keySet().forEach(k -> assertTrue(roots.contains(k) || categories.contains(k), e.id() + " names unknown " + k)));
+	}
 }
