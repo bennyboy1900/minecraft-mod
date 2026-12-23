@@ -60,7 +60,7 @@ final class Filmer implements AutoCloseable {
 	public void close() {
 		writer.shutdown();
 		try {
-			writer.awaitTermination(1, TimeUnit.MINUTES);
+			writer.awaitTermination(15, TimeUnit.MINUTES);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		}

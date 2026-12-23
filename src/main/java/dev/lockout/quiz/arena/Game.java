@@ -202,6 +202,9 @@ public abstract class Game {
 		refresh(p);
 		p.getInventory().clearContent();
 		equip(c, p);
+		// The number keys were answers a moment ago, now they are the hotbar again.
+		p.getInventory().setSelectedSlot(0);
+		p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(0));
 	}
 
 	private static void refresh(ServerPlayer p) {
@@ -510,6 +513,11 @@ public abstract class Game {
 			for (Candidate c : alive()) if (near == null || body(c).distanceToSqr(mob) < near.distanceToSqr(mob)) near = body(c);
 			mob.setTarget(near);
 			if (near != null && mob instanceof net.minecraft.world.entity.NeutralMob angry) angry.setTimeToRemainAngry(400);
+			// It neither sees nor cares, somebody has to make it angry.
+			if (near != null && mob instanceof net.minecraft.world.entity.monster.warden.Warden warden) {
+				warden.increaseAngerAt(near, 150, false);
+				warden.setAttackTarget(near);
+			}
 		}
 	}
 

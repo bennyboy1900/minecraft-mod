@@ -172,6 +172,8 @@ public final class Props {
 		mob.snapTo(at.x, at.y, at.z, yaw, 0);
 		mob.setYHeadRot(yaw);
 		mob.setYBodyRot(yaw);
+		// Without this it digs itself in at once and is gone.
+		if (mob instanceof net.minecraft.world.entity.monster.warden.Warden) mob.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.DIG_COOLDOWN, net.minecraft.util.Unit.INSTANCE);
 		level.addFreshEntity(mob);
 		return mob;
 	}

@@ -31,7 +31,8 @@ final class Endure extends Game {
 	private final List<Entity> shots = new ArrayList<>();
 	private final Map<BlockPos, Integer> cracks = new HashMap<>();
 	private final List<double[]> falling = new ArrayList<>();
-	private double edge = 9;
+	private double edge = 14.5;
+	private final int[] rest = new int[2];
 	private int water;
 	private Entity beam, beam2;
 	private Mob hunter;
@@ -128,6 +129,11 @@ final class Endure extends Game {
 
 	@Override
 	protected void begin() {
+		if (danger == Danger.SHRINK) {
+			Vec3 last = circle(random.nextDouble() * 6.28, 5.5, 0);
+			rest[0] = (int) Math.round(last.x);
+			rest[1] = (int) Math.round(last.z);
+		}
 		if (danger == Danger.MAZE) {
 			hunter = mob("ravager", 11, 0, -11);
 			hunter.setNoAi(true);
@@ -190,7 +196,7 @@ final class Endure extends Game {
 				shots.removeIf(e -> {
 					if (e.isRemoved()) return true;
 					if (!touches((Projectile) e, p.getBoundingBox().inflate(0.25))) return false;
-					Vec3 push = e.getDeltaMovement().multiply(1, 0, 1).normalize().scale(0.55 + age / 1600.0);
+					Vec3 push = e.getDeltaMovement().multiply(1, 0, 1).normalize().scale(0.85 + age / 1200.0);
 					dev.lockout.game.Abilities.push(p, p.getDeltaMovement().add(push.x, 0.32, push.z));
 					Props.puff(level, ParticleTypes.SNOWFLAKE, e.position(), 14, 0.2, 0.1);
 					e.discard();
@@ -198,12 +204,13 @@ final class Endure extends Game {
 				});
 			}
 			case SHRINK -> {
+				// What is left at the end does not lie in the middle, so nobody can simply wait there.
 				if (age % 50 == 0 && edge > 1) {
-					edge -= 0.5;
-					site.ring(0, 0, edge, edge + 1.2, (x, z) -> site.set(x, 5, z, "air"));
+					edge -= 0.8;
+					site.ring(rest[0], rest[1], edge, edge + 1.6, (x, z) -> site.set(x, 5, z, "air"));
 					noise(0, 5, 0, "block.stone.break", 1.5, 0.6);
 				}
-				if (age % 50 == 25) site.ring(0, 0, edge - 0.5, edge + 1.2, (x, z) -> {
+				if (age % 50 == 25) site.ring(rest[0], rest[1], edge - 0.8, edge + 1.6, (x, z) -> {
 					if (!site.air(x, 5, z)) site.set(x, 5, z, "magma_block");
 				});
 			}

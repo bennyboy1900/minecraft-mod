@@ -152,10 +152,16 @@ final class QuizScreen {
 
 	// ---- parts that several cards use
 
+	/** True if a single word is wider than a line, which would then be cut somewhere in the middle. */
+	private static boolean cut(Component text, float room) {
+		for (String word : text.getString().split("[ \n]")) if (Panel.font().width(word) > room) return true;
+		return false;
+	}
+
 	/** Text in as many lines as it needs, as large as it fits. Returns the lower edge. */
 	static float text(Panel p, Component text, float x, float y, float max, float width, int lines, int color, int layer) {
 		float size = max;
-		while (size > 0.8F && Panel.font().split(text, (int) (width / size)).size() > lines) size -= 0.1F;
+		while (size > 0.8F && (Panel.font().split(text, (int) (width / size)).size() > lines || cut(text, width / size))) size -= 0.1F;
 		List<net.minecraft.util.FormattedCharSequence> parts = Panel.font().split(text, (int) (width / size));
 		for (var part : parts) {
 			p.line(part, x - Panel.font().width(part) * size / 2, y, size, color, layer);
@@ -204,8 +210,10 @@ final class QuizScreen {
 			float room = left + w - at - 6;
 			float size = Math.min(2, h / 13);
 			int lines = p.fit(label, size, room) < 1.25F ? 2 : 1;
+			// German item names are long, but most have a hyphen where they may break.
+			if (lines == 2 && cut(label, room / 1.25F)) label = Component.literal(label.getString().replaceFirst("-(?=[^-]*$)", "-\n"));
 			int color = over && !good ? 0xFF6A7290 : Style.WARM;
-			while (size > 0.7F && Panel.font().split(label, (int) (room / size)).size() > lines) size -= 0.1F;
+			while (size > 0.7F && (Panel.font().split(label, (int) (room / size)).size() > lines || cut(label, room / size))) size -= 0.1F;
 			var parts = Panel.font().split(label, (int) (room / size));
 			for (int k = 0; k < parts.size(); k++) p.line(parts.get(k), at, top + h / 2 - parts.size() * 5 * size + k * 10 * size + size, size, color, 5);
 			if (over) {
