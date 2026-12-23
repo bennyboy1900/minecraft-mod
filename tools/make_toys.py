@@ -206,13 +206,13 @@ class Model:
 # Where a model sits in the hand, in the inventory and on the ground.
 DISPLAYS = {
     'thing': {'gui': ([26, 218, 0], [0, 0, 0], 0.72), 'fixed': ([0, 180, 0], [0, 0, 0], 0.7), 'ground': ([0, 0, 0], [0, 3, 0], 0.45), 'head': ([0, 0, 0], [0, 12, 0], 1),
-              'thirdperson_righthand': ([70, 45, 0], [0, 2.5, 0], 0.42), 'firstperson_righthand': ([4, 205, 0], [0, 2.5, 0], 0.48)},
+              'thirdperson_righthand': ([70, 45, 0], [0, 2.5, 0], 0.42), 'firstperson_righthand': ([4, 205, 0], [0.5, 2.5, 0], 0.36)},
     'gun': {'gui': ([20, 130, 12], [0, 0, 0], 0.8), 'fixed': ([0, 90, 0], [0, 0, 0], 0.85), 'ground': ([0, 0, 0], [0, 3, 0], 0.5), 'head': ([0, 0, 0], [0, 12, 0], 1),
-            'thirdperson_righthand': ([0, 0, 0], [0, 1.5, -2], 0.7), 'firstperson_righthand': ([0, -4, 0], [1, 3, -1], 0.75)},
+            'thirdperson_righthand': ([0, 0, 0], [0, 1.5, -2], 0.7), 'firstperson_righthand': ([0, -4, 0], [1, 3, -1], 0.6)},
     'fist': {'gui': ([22, 215, -8], [0, 0, 0], 0.8), 'fixed': ([0, 180, 0], [0, 0, 0], 0.8), 'ground': ([0, 0, 0], [0, 3, 0], 0.5), 'head': ([0, 0, 0], [0, 12, 0], 1),
-             'thirdperson_righthand': ([0, 0, 0], [0, 0, 0], 0.62), 'firstperson_righthand': ([-6, -8, 0], [0, 3.5, -1], 0.75)},
+             'thirdperson_righthand': ([0, 0, 0], [0, 0, 0], 0.62), 'firstperson_righthand': ([-6, 12, 0], [0.5, 3, -1.5], 0.48)},
     'flat': {'gui': ([10, 200, 4], [0, 0, 0], 0.85), 'fixed': ([0, 180, 0], [0, 0, 0], 0.85), 'ground': ([0, 0, 0], [0, 3, 0], 0.5), 'head': ([0, 0, 0], [0, 12, 0], 1),
-             'thirdperson_righthand': ([0, 180, 0], [0, 3, 0.5], 0.55), 'firstperson_righthand': ([0, 200, 0], [0, 3.5, 0], 0.6)},
+             'thirdperson_righthand': ([0, 180, 0], [0, 3, 0.5], 0.55), 'firstperson_righthand': ([0, 200, 0], [0.5, 3.5, 0], 0.42)},
 }
 
 MODELS = {}

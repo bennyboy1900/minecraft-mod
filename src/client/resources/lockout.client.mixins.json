@@ -17,7 +17,8 @@
 		"MouseHandlerMixin",
 		"OptionsMixin",
 		"ShaderManagerMixin",
-		"SkyRendererMixin"
+		"SkyRendererMixin",
+		"WorldBorderRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

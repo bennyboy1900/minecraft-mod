@@ -79,6 +79,7 @@ public final class PillarsMode extends Mode {
 	private final Map<UUID, Integer> dry = new HashMap<>();
 	private final Map<GameRule<?>, Object> rules = new HashMap<>();
 	private final List<Mannequin> dummies = new ArrayList<>();
+	private boolean placed;
 	private boolean alone;
 	private int nextItem;
 	private int given;
@@ -292,18 +293,22 @@ public final class PillarsMode extends Mode {
 		border.setSize(arena().border() * 2);
 		border.setSafeZone(0.5);
 		border.setDamagePerBlock(1);
-		if (alone) {
-			for (int i = 0; i < DUMMIES; i++) {
-				Mannequin doll = Mannequin.create(EntityTypes.MANNEQUIN, kit.level);
-				if (doll == null) continue;
-				BlockPos pad = arena().pads.get(pads.size() + i);
-				doll.snapTo(pad.getX() + 0.5, pad.getY(), pad.getZ() + 0.5, yaw(pad), 0);
-				doll.setCustomName(Component.translatable("lockout.pillars.dummy", i + 1));
-				doll.setCustomNameVisible(true);
-				doll.addTag("lockout_dummy");
-				kit.level.addFreshEntity(doll);
-				dummies.add(doll);
-			}
+	}
+
+	/** They come once somebody is there to keep their chunks loaded, otherwise they would be gone again at once. */
+	private void dummies() {
+		if (!alone || placed || match.state() == GameState.COUNTDOWN && match.timer() > 80) return;
+		placed = true;
+		for (int i = 0; i < DUMMIES; i++) {
+			Mannequin doll = Mannequin.create(EntityTypes.MANNEQUIN, kit.level);
+			if (doll == null) continue;
+			BlockPos pad = arena().pads.get(pads.size() + i);
+			doll.snapTo(pad.getX() + 0.5, pad.getY(), pad.getZ() + 0.5, yaw(pad), 0);
+			doll.setCustomName(Component.translatable("lockout.pillars.dummy", i + 1));
+			doll.setCustomNameVisible(true);
+			doll.addTag("lockout_dummy");
+			kit.level.addFreshEntity(doll);
+			dummies.add(doll);
 		}
 	}
 
@@ -422,10 +427,12 @@ public final class PillarsMode extends Mode {
 	public void tick(GameState state) {
 		if (state == GameState.COUNTDOWN) {
 			skills.tickChoices();
+			dummies();
 			return;
 		}
 		if (!state.isPlaying()) return;
 		int now = match.runningTicks();
+		dummies();
 		returning(now);
 		if (now == 1 && settings().get("pl_border").equals("always")) shrink(Math.max(24, arena().ring * 1.5), roundTicks());
 		if (now >= nextItem) {
