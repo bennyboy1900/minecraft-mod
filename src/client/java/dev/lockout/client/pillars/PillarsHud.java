@@ -308,7 +308,7 @@ public final class PillarsHud {
 		for (Death e : DEATHS) {
 			long age = now - e.since;
 			float in = Math.min(Style.easeOut(age / 260F), Math.clamp((FEED - age) / 400F, 0, 1));
-			float text = Math.min(190, d.font.width(e.text) * 0.78F);
+			float text = Math.min(Math.min(190, d.width() / 2F - 66), d.font.width(e.text) * 0.78F);
 			float w = text + 24, x = 5 - (1 - in) * (w + 8);
 			d.rect(x, y, w, 14, e.mine ? 0xF02B2E37 : Style.PANEL);
 			d.rect(x, y, 2, 14, e.color);

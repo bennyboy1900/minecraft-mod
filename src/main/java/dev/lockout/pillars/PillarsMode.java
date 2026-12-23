@@ -306,6 +306,7 @@ public final class PillarsMode extends Mode {
 			doll.snapTo(pad.getX() + 0.5, pad.getY(), pad.getZ() + 0.5, yaw(pad), 0);
 			doll.setCustomName(Component.translatable("lockout.pillars.dummy", i + 1));
 			doll.setCustomNameVisible(true);
+			doll.setHideDescription(true);
 			doll.addTag("lockout_dummy");
 			kit.level.addFreshEntity(doll);
 			dummies.add(doll);
@@ -608,8 +609,8 @@ public final class PillarsMode extends Mode {
 	private void fell(LivingEntity doll) {
 		if (!(doll instanceof Mannequin) || !dummies.remove(doll)) return;
 		Blame because = blame.remove(doll.getUUID());
-		ServerPlayer only = standing().stream().findFirst().orElse(null);
-		report(doll.getName().getString(), -1, because != null ? match.data(because.by) : only == null ? null : match.data(only), because == null ? "" : because.how, null);
+		if (because != null && because.until < match.runningTicks()) because = null;
+		report(doll.getName().getString(), -1, because == null ? null : match.data(because.by), because == null ? "" : because.how, null);
 		kit.particles(ParticleTypes.POOF, doll.position().add(0, 1, 0), 20, 0.3, 0.05);
 		doll.discard();
 		match.markDirty();

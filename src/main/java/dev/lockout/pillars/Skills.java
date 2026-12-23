@@ -368,6 +368,7 @@ public final class Skills {
 		Mannequin doll = Mannequin.create(EntityTypes.MANNEQUIN, kit.level);
 		if (doll == null) return false;
 		doll.snapTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0);
+		doll.setHideDescription(true);
 		doll.setComponent(net.minecraft.core.component.DataComponents.PROFILE, ResolvableProfile.createResolved(p.getGameProfile()));
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) doll.setItemSlot(slot, p.getItemBySlot(slot).copy());
 		doll.setCustomName(p.getDisplayName());
@@ -431,22 +432,27 @@ public final class Skills {
 		return true;
 	}
 
+	/** Prefers a spot with a floor, and only goes into the open if there is none. */
 	private boolean phase(ServerPlayer p) {
-		Vec3 look = p.getLookAngle();
-		for (double d = 7; d >= 2; d -= 0.5) {
-			Vec3 to = p.position().add(look.scale(d));
-			BlockPos feet = BlockPos.containing(to);
-			if (!kit.inside(feet) || !kit.level.noCollision(p, p.getBoundingBox().move(to.subtract(p.position())))) continue;
-			Vec3 from = p.position();
-			for (double k = 0; k < d; k += 0.5) kit.particles(ParticleTypes.WITCH, from.add(look.scale(k)).add(0, 1, 0), 3, 0.15, 0);
-			Vec3 speed = p.getDeltaMovement();
-			p.teleportTo(to.x, to.y, to.z);
-			p.fallDistance = 0;
-			kit.launch(p, new Vec3(speed.x, 0.1, speed.z).add(look.scale(0.2)));
-			kit.sound(to, SoundEvents.CHORUS_FRUIT_TELEPORT, 1, 1.4F);
-			return true;
+		for (boolean floor : new boolean[]{true, false}) {
+			for (double d = 7; d >= 2; d -= 0.5) if (phase(p, d, floor)) return true;
 		}
 		return false;
+	}
+
+	private boolean phase(ServerPlayer p, double d, boolean floor) {
+		Vec3 look = p.getLookAngle();
+		Vec3 from = p.position(), to = from.add(look.scale(d));
+		var body = p.getBoundingBox().move(to.subtract(from));
+		if (!kit.inside(BlockPos.containing(to)) || !kit.level.noCollision(p, body)) return false;
+		if (floor && kit.level.noCollision(p, body.move(0, -1.5, 0))) return false;
+		for (double k = 0; k < d; k += 0.5) kit.particles(ParticleTypes.WITCH, from.add(look.scale(k)).add(0, 1, 0), 3, 0.15, 0);
+		Vec3 speed = p.getDeltaMovement();
+		p.teleportTo(to.x, to.y, to.z);
+		p.fallDistance = 0;
+		kit.launch(p, new Vec3(speed.x, 0.1, speed.z).add(look.scale(0.2)));
+		kit.sound(to, SoundEvents.CHORUS_FRUIT_TELEPORT, 1, 1.4F);
+		return true;
 	}
 
 	private boolean reroll(ServerPlayer p) {

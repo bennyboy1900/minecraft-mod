@@ -74,6 +74,8 @@ public final class LobbyRenderer {
 			Map.entry("frozen_peaks", "blue_ice"), Map.entry("sky_ruins", "mossy_stone_bricks"), Map.entry("deep_ocean", "heart_of_the_sea"), Map.entry("clockwork", "waxed_copper_grate"), Map.entry("abyss", "crying_obsidian"),
 			Map.entry("collapse", "cracked_stone_bricks"), Map.entry("toybox", "red_glazed_terracotta"), Map.entry("greenhouse", "flowering_azalea"), Map.entry("random", "lockout:lucky_dice"));
 	private static String pillarTab = "arena";
+	/** The way LOCKOUT was last played, so that its card leads back there. */
+	private static String variant = "auction";
 
 	static {
 		for (int i = 0; i < PODIUMS.length; i++) {
@@ -178,8 +180,10 @@ public final class LobbyRenderer {
 		p.begin(pose, out, camera, seconds, REACH);
 		p.rect(0, 0, p.width, p.height, Style.INK, 0);
 		String mode = ClientMatch.settings.get("mode");
-		List<String> modes = Settings.def("mode").options();
-		for (int i = 0; i < modes.size(); i++) modeCard(p, modes.get(i), 6 + i % 4 * 91, 4 + i / 4 * 19.5F, MODE_ICONS.get(modes.get(i)), mode);
+		if (ClientMatch.isLockout()) variant = mode;
+		// Auction and classic share one card, which one it is gets chosen below.
+		List<String> modes = Settings.def("mode").options().stream().filter(id -> !id.equals("classic")).toList();
+		for (int i = 0; i < modes.size(); i++) modeCard(p, modes.get(i), 6 + i % 3 * 121, 4 + i / 3 * 19.5F, MODE_ICONS.get(modes.get(i)), mode);
 		presetsAndSeed(p, 372);
 		if (mode.equals("pillars")) {
 			pillars(p);
@@ -201,10 +205,11 @@ public final class LobbyRenderer {
 			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "structures", "rejoin_grace", "tutorial");
 		} else {
 			boolean auction = mode.equals("auction");
-			group(p, "game", 6, 46, auction ? 108 : 124, 1, 8);
-			if (auction) group(p, "auction", 118, 46, 198, 2, 7);
-			group(p, "world", auction ? 320 : 136, 46, auction ? 96 : 124, 1, 8);
-			objectives(p, auction ? 420 : 266, 46, auction ? 114 : 268);
+			variants(p, 44.5F);
+			group(p, "game", 6, 59, auction ? 108 : 124, 1, 8);
+			if (auction) group(p, "auction", 118, 59, 198, 2, 7);
+			group(p, "world", auction ? 320 : 136, 59, auction ? 96 : 124, 1, 8);
+			objectives(p, auction ? 420 : 266, 59, auction ? 114 : 268);
 		}
 		footer(p);
 		p.end();
@@ -254,14 +259,34 @@ public final class LobbyRenderer {
 	}
 
 	private static void modeCard(Panel p, String id, float x, float y, String icon, String current) {
-		boolean active = current.equals(id);
-		float h = p.widget("mode_" + id, x, y, 88, 18, d -> choose("mode", id), Component.translatable("lockout.mode." + id),
-				Component.translatable("lockout.mode." + id + ".desc"));
-		p.rect(x, y, 88, 18, active ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, h), 1);
-		p.frame(x, y, 88, 18, active ? 1.4F : 0.8F, active ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
+		boolean lockout = id.equals("auction");
+		boolean active = lockout ? ClientMatch.isLockout() : current.equals(id);
+		String name = "lockout.mode." + (lockout ? "lockout" : id);
+		float h = p.widget("mode_" + id, x, y, 118, 18, d -> choose("mode", lockout ? variant : id), Component.translatable(name),
+				Component.translatable(name + ".desc"));
+		p.rect(x, y, 118, 18, active ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, h), 1);
+		p.frame(x, y, 118, 18, active ? 1.4F : 0.8F, active ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
 		p.item(icon, x + 11, y + 9, 13 + 3 * h, 3);
-		p.fitted(Component.translatable("lockout.mode." + id), x + 21, y + 3, 0.95F, 65, active ? Style.GOLD : Style.WARM, 3);
-		p.fitted(Component.translatable("lockout.mode." + id + ".short"), x + 21, y + 11.5F, 0.6F, 65, Style.MUTED, 3);
+		p.fitted(Component.translatable(name), x + 22, y + 3, 1, 92, active ? Style.GOLD : Style.WARM, 3);
+		p.fitted(Component.translatable(name + ".short"), x + 22, y + 11.5F, 0.6F, 92, Style.MUTED, 3);
+	}
+
+	/** LOCKOUT is played in two ways, with an auction first or straight to the board. */
+	private static void variants(Panel p, float y) {
+		p.fitted(Component.translatable("lockout.wall.variant"), 8, y + 3, 0.8F, 62, Style.MUTED, 2);
+		String[] ids = {"auction", "classic"};
+		for (int i = 0; i < ids.length; i++) {
+			String id = ids[i];
+			boolean active = variant.equals(id);
+			float x = 74 + i * 232;
+			Component name = Component.translatable("lockout.mode." + id);
+			float h = p.widget("variant_" + id, x, y, 228, 12, d -> choose("mode", id), name, Component.translatable("lockout.mode." + id + ".desc"));
+			p.rect(x, y, 228, 12, active ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, h), 1);
+			p.frame(x, y, 228, 12, active ? 1.4F : 0.8F, active ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
+			p.item(MODE_ICONS.get(id), x + 9, y + 6, 9 + 2 * h, 3);
+			p.fitted(name, x + 18, y + 3, 0.85F, 60, active ? Style.GOLD : Style.WARM, 3);
+			p.right(Component.translatable("lockout.mode." + id + ".short"), x + 223, y + 3.6F, 0.7F, Style.MUTED, 3);
+		}
 	}
 
 	/** Steps to a certain option, because the server only knows forwards and backwards. */
@@ -311,7 +336,7 @@ public final class LobbyRenderer {
 		List<Settings.Def> defs = Settings.group(group).stream().filter(d -> only.length == 0 || List.of(only).contains(d.id())).toList();
 		float cw = (w - (columns - 1) * 4) / columns;
 		int perColumn = Math.max(rows, (defs.size() + columns - 1) / columns);
-		float pitch = Math.min(12.4F, 99.2F / perColumn);
+		float pitch = Math.min(12.4F, (145.2F - y) / perColumn);
 		for (int i = 0; i < defs.size(); i++) setting(p, defs.get(i), x + (i / perColumn) * (cw + 4), y + 13 + (i % perColumn) * pitch, cw, pitch - 1);
 	}
 
@@ -380,7 +405,7 @@ public final class LobbyRenderer {
 		p.fittedCentered(Component.translatable("lockout.group.shares"), x + w / 2, y + 2, 0.8F, w - 6, Style.GOLD, 2);
 		pull(p, x, w);
 		List<Settings.Def> defs = Settings.group("objectives");
-		float pitch = 99.2F / defs.size();
+		float pitch = (145.2F - y) / defs.size();
 		for (int i = 0; i < defs.size(); i++) {
 			Settings.Def def = defs.get(i);
 			String category = def.id().substring(4);
