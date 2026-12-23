@@ -46,6 +46,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Server mitten in der Runde neu starten und fortsetzen
 - Nicht geprüft: jede einzelne der über 770 Quests und ob die Zeitlimits über eine ganze Runde passen
 
+**Trailer**
+- Alle Szenen aller fünf Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch
+- Bis zum Ende und dann in die Runde (Markt, Random Events), überspringen, Abbruch mittendrin, „Beim ersten Mal“ und „Aus“
+- Ton im laufenden Spiel aufgezeichnet und von einer Spracherkennung abgeschrieben: Der Sprecher ist trotz Musik und Explosionen Wort für Wort zu verstehen
+- Nicht geprüft: Abstimmung zum Überspringen mit mehreren Spielern, und wie die Stimme auf Menschen wirkt
+
 **Allgemein**
 - Eigener Server mit zwei Spielern
 - Deutsche und englische Anzeige
