@@ -218,16 +218,16 @@ public final class Props {
 				String[] p = pair.split("=");
 				all.append(all.isEmpty() ? "" : ",").append(p[0]).append(":\"").append(p[1]).append('"');
 			}
-			props = ",Properties:{" + all + "}";
+			props = ",properties:{" + all + "}";
 		}
-		return load(level, "{id:\"minecraft:block_display\",block_state:{Name:\"minecraft:" + name + "\"" + props + "},teleport_duration:2,brightness:{sky:15,block:15},view_range:2f,"
+		return load(level, "{id:\"minecraft:block_display\",block_state:{id:\"minecraft:" + name + "\"" + props + "},teleport_duration:2,brightness:{sky:15,block:15},view_range:2f,"
 				+ transformation(-sx / 2, 0, -sz / 2, sx, sy, sz, false) + "}", at, 0);
 	}
 
 	public static Entity textDisplay(ServerLevel level, String text, Vec3 at, double size, int color) {
 		CompoundTag tag = parse("{id:\"minecraft:text_display\",billboard:\"center\",background:0,shadow:1b,teleport_duration:2,brightness:{sky:15,block:15},view_range:2f,"
 				+ transformation(0, 0, 0, size, size, size, false) + "}");
-		tag.put("text", ComponentSerialization.CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), Component.literal(text).withColor(color)).getOrThrow());
+		tag.put("text", ComponentSerialization.CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), QuizText.of(text).copy().withColor(color)).getOrThrow());
 		return load(level, tag, at, 0);
 	}
 

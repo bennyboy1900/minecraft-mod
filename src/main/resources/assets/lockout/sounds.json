@@ -271,6 +271,1910 @@
 			}
 		]
 	},
+	"voice.quiz.t_open_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/t_open_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.t_studio_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/t_studio_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.t_formats_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/t_formats_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.t_bid_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/t_bid_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.t_tests_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/t_tests_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.t_games_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/t_games_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.t_final_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/t_final_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.t_end_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/t_end_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.welcome_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/welcome_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.welcome_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/welcome_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.welcome_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/welcome_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.candidates_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/candidates_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.candidates_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/candidates_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.candidates_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/candidates_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.begin_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/begin_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.begin_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/begin_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.begin_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/begin_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.final_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/final_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.final_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/final_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.final_1_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/final_1_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.final_2_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/final_2_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.final_3_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/final_3_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.winner_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/winner_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.winner_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/winner_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.winner_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/winner_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.goodbye_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/goodbye_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.goodbye_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/goodbye_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_wissen_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_wissen_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_wissen_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_wissen_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_wissen_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_wissen_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_wissen_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_wissen_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_schaetz_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_schaetz_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_schaetz_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_schaetz_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_schaetz_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_schaetz_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_klappe_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_klappe_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_klappe_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_klappe_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_klappe_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_klappe_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_experiment_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_experiment_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_experiment_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_experiment_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_experiment_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_experiment_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_werbinich_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_werbinich_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_werbinich_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_werbinich_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_wasfehlt_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_wasfehlt_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_wasfehlt_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_wasfehlt_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_sound_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_sound_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_sound_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_sound_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_zoom_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_zoom_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_zoom_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_zoom_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_craft_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_craft_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_craft_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_craft_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_hoeher_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_hoeher_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_hoeher_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_hoeher_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_sortier_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_sortier_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_sortier_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_sortier_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_ausreisser_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_ausreisser_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_ausreisser_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_ausreisser_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_detektiv_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_detektiv_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_detektiv_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_detektiv_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_weiter_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_weiter_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_weiter_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_weiter_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_quatsch_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_quatsch_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_quatsch_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_quatsch_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_risiko_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_risiko_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_risiko_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_risiko_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_kiste_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_kiste_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_kiste_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_kiste_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_aussenseiter_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_aussenseiter_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_aussenseiter_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_aussenseiter_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_duell_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_duell_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_duell_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_duell_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_blitz_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_blitz_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_blitz_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_blitz_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_schirm_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_schirm_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_schirm_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_schirm_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_schirm_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_schirm_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_arena_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_arena_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_arena_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_arena_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_arena_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_arena_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.f_arena_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/f_arena_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.right_all_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/right_all_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.right_all_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/right_all_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.right_all_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/right_all_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.right_some_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/right_some_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.right_some_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/right_some_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.right_some_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/right_some_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.right_some_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/right_some_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.right_some_4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/right_some_4",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.wrong_all_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/wrong_all_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.wrong_all_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/wrong_all_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.wrong_all_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/wrong_all_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.wrong_all_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/wrong_all_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.wrong_all_4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/wrong_all_4",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.nobody_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/nobody_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.nobody_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/nobody_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.nobody_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/nobody_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exact_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exact_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exact_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exact_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exact_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exact_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.close_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/close_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.close_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/close_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.close_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/close_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.far_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/far_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.far_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/far_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.far_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/far_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.suspense_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/suspense_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.suspense_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/suspense_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.suspense_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/suspense_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.suspense_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/suspense_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.suspense_4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/suspense_4",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.locked_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/locked_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.locked_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/locked_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.hurry_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/hurry_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.hurry_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/hurry_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_first_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_first_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_first_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_first_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_first_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_first_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_first_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_first_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_up_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_up_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_up_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_up_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_up_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_up_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_up_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_up_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_up_4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_up_4",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_up_5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_up_5",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_up_6": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_up_6",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_extreme_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_extreme_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_extreme_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_extreme_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_extreme_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_extreme_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_extreme_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_extreme_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_extreme_4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_extreme_4",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_none_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_none_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_none_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_none_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_out_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_out_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bid_out_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bid_out_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.buzz_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/buzz_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.buzz_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/buzz_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.buzz_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/buzz_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.buzz_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/buzz_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.last_chance_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/last_chance_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.last_chance_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/last_chance_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.prove_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/prove_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.prove_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/prove_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.prove_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/prove_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.prove_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/prove_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.prove_4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/prove_4",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_win_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_win_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_win_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_win_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_win_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_win_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_win_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_win_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_lose_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_lose_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_lose_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_lose_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_lose_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_lose_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_lose_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_lose_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_lose_4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_lose_4",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_close_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_close_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.ch_close_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/ch_close_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.counter_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/counter_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.counter_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/counter_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.counter_no_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/counter_no_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.counter_no_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/counter_no_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.counter_yes_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/counter_yes_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.counter_yes_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/counter_yes_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.encore_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/encore_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.encore_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/encore_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.encore_yes_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/encore_yes_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.encore_yes_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/encore_yes_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.encore_no_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/encore_no_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.encore_no_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/encore_no_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_ready_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_ready_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_ready_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_ready_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_ready_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_ready_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_done_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_done_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_done_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_done_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_done_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_done_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_surprise_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_surprise_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_surprise_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_surprise_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_timeout_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_timeout_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.exp_timeout_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/exp_timeout_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.mob_fight_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/mob_fight_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.mob_fight_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/mob_fight_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_go_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_go_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_go_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_go_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_go_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_go_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_mid_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_mid_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_mid_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_mid_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_mid_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_mid_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_mid_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_mid_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_fall_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_fall_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_fall_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_fall_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_fall_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_fall_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_fall_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_fall_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_end_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_end_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_end_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_end_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_end_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_end_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.arena_draw_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/arena_draw_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.transition_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/transition_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.transition_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/transition_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.transition_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/transition_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.transition_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/transition_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.transition_4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/transition_4",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.transition_5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/transition_5",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.lead_change_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/lead_change_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.lead_change_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/lead_change_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.tight_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/tight_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.tight_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/tight_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.runaway_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/runaway_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.halftime_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/halftime_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.halftime_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/halftime_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.joker_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/joker_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.joker_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/joker_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.stake_high_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/stake_high_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.stake_high_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/stake_high_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.stake_low_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/stake_low_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.chest_offer_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/chest_offer_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.chest_good_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/chest_good_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.chest_bad_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/chest_bad_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.leave_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/leave_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.streak_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/streak_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.streak_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/streak_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.streak_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/streak_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.drought_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/drought_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.drought_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/drought_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.sleep_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/sleep_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.sleep_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/sleep_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bots_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bots_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.teams_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/teams_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.teams_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/teams_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.category_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/category_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.category_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/category_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.category_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/category_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.idle_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/idle_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.idle_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/idle_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.idle_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/idle_2",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.idle_3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/idle_3",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bravo_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bravo_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.bravo_1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/bravo_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.last_round_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/last_round_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.rejoin_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/rejoin_0",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.tiebreak_0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/tiebreak_0",
+				"stream": true
+			}
+		]
+	},
 	"ui.hover": {
 		"sounds": [
 			"minecraft:entity/itemframe/rotate_item1",

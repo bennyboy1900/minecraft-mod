@@ -223,6 +223,7 @@ final class BigMouth extends Staged {
 	}
 
 	private void result(Candidate c, Game game, boolean good, String text) {
+		show.log("dare " + dare.id() + ": " + c.name + " " + game.score(c) + " of " + game.target + ", " + (good ? "done" : "failed"));
 		show.card("verdict", "seat", c.seat, "good", good, "value", game.score(c), "target", game.target, "unit", dare.lower() ? "geschafft" : dare.unit(), "text", text);
 		show.cam("screen");
 		show.cue(good ? Sounds.QZ_JACKPOT : Sounds.QZ_WRONG);

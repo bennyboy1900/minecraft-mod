@@ -173,7 +173,7 @@ public final class ClientMatch {
 
 	/** Modes that share the plain report instead of an own result page. */
 	public static boolean isReport() {
-		return is("swap") || is("market") || is("force") || is("pillars");
+		return is("swap") || is("market") || is("force") || is("pillars") || is("quiz");
 	}
 
 	public static boolean isLockout() {

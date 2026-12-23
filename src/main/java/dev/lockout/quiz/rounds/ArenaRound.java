@@ -64,6 +64,7 @@ final class ArenaRound extends Staged {
 			table.add(new int[] {c.seat, next.score(c), show.score(c, points)});
 			next.stat(c);
 		}
+		show.log("arena " + entry.id() + ": " + table.stream().map(r -> show.candidates.get(r[0]).name + " " + r[1] + " (+" + r[2] + ")").toList());
 		show.card("table", "title", entry.title(), "unit", next.unit(), "rows", table);
 		show.cam("screen");
 		show.light("gold", 1);

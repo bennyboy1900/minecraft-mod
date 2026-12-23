@@ -33,6 +33,8 @@ public final class Director {
 	/** A test can ask for a certain round. */
 	private String forced;
 	private String forcedDetail = "";
+	/** Rounds a test wants to see one after the other, as "format detail". */
+	private final java.util.ArrayDeque<String> tour = new java.util.ArrayDeque<>();
 
 	Director(Show show) {
 		this.show = show;
@@ -49,6 +51,7 @@ public final class Director {
 		}
 		Set<String> off = new HashSet<>();
 		for (Planner.Format f : Planner.FORMATS) if (!s.on("qf_" + f.id())) off.add(f.id());
+		if (s.get("qz_history").equals("reset")) show.bank.forget();
 		planner = new Planner(show.random, show.rounds, show.candidates.size(), frequency, off);
 		show.next = this::advance;
 	}
@@ -62,6 +65,13 @@ public final class Director {
 		upcoming = null;
 		if (part != Part.ROUNDS) part = Part.ROUNDS;
 		show.gates(false);
+	}
+
+	/** Plays all of these without stopping, for testing. */
+	public void tour(List<String> rounds) {
+		tour.addAll(rounds);
+		String[] first = tour.poll().split(" ", 2);
+		force(first[0], first.length > 1 ? first[1] : "");
 	}
 
 	/** True while everybody waits for the hall, so building may take more of every tick. */
@@ -107,7 +117,7 @@ public final class Director {
 		}
 		show.then(1, () -> {
 			show.cam("wide");
-			show.card("title", "text", "Q U I Z", "sub", show.rounds + " Runden und ein Finale");
+			show.card("title", "text", "Q U I Z", "sub", show.rounds + (show.settings.on("qz_finale") ? " Runden und ein Finale" : " Runden"));
 		});
 		show.talk("begin");
 		show.then(show.pace(20), () -> show.crowd("clap", 1));
@@ -124,7 +134,17 @@ public final class Director {
 	}
 
 	private void choose() {
-		if (show.number >= show.rounds) {
+		if (!tour.isEmpty()) {
+			String[] next = tour.poll().split(" ", 2);
+			show.number = 1;
+			upcomingFormat = Planner.format(next[0]);
+			upcoming = Rounds.create(next[0], next.length > 1 ? next[1] : "", show, 0.5);
+			show.log("tour: " + String.join(" ", next) + ", " + tour.size() + " left");
+		} else if (show.number >= show.rounds) {
+			if (!show.settings.on("qz_finale")) {
+				upcoming = null;
+				return;
+			}
 			upcoming = new Finale();
 			upcomingFormat = null;
 		} else {
@@ -157,7 +177,7 @@ public final class Director {
 			upcoming.enter(show);
 			forced = null;
 		}
-		if (part == Part.FINALE) {
+		if (part == Part.FINALE || upcoming == null) {
 			awards();
 			return;
 		}
@@ -223,7 +243,7 @@ public final class Director {
 			}
 		});
 		show.pause(10);
-		if (last) show.talk("last_round");
+		if (last && show.settings.on("qz_finale")) show.talk("last_round");
 	}
 
 	private void half() {

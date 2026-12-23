@@ -67,7 +67,7 @@ public final class LobbyRenderer {
 	/** Category whose slider is being pulled. */
 	private static String pulled;
 	private static int pulledTo;
-	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:giant_mushroom");
+	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:giant_mushroom", "quiz", "bell");
 	private static final List<String> PILLAR_TABS = List.of("arena", "items", "kinds", "powers", "rules");
 	private static final Map<String, String> PILLAR_TAB_ICONS = Map.of("arena", "filled_map", "items", "bundle", "kinds", "hopper", "powers", "blaze_powder", "rules", "totem_of_undying");
 	/** One picture per arena; the last one stands for a surprise. */
@@ -75,6 +75,9 @@ public final class LobbyRenderer {
 			Map.entry("frozen_peaks", "blue_ice"), Map.entry("sky_ruins", "mossy_stone_bricks"), Map.entry("deep_ocean", "heart_of_the_sea"), Map.entry("clockwork", "waxed_copper_grate"), Map.entry("abyss", "crying_obsidian"),
 			Map.entry("collapse", "cracked_stone_bricks"), Map.entry("toybox", "red_glazed_terracotta"), Map.entry("greenhouse", "flowering_azalea"), Map.entry("random", "lockout:lucky_dice"));
 	private static String pillarTab = "arena";
+	private static final List<String> QUIZ_TABS = List.of("quiz", "quiz_mix", "quiz_formats", "quiz_show");
+	private static final Map<String, String> QUIZ_TAB_ICONS = Map.of("quiz", "clock", "quiz_mix", "hopper", "quiz_formats", "bookshelf", "quiz_show", "player_head");
+	private static String quizTab = "quiz";
 	/** The way LOCKOUT was last played, so that its card leads back there. */
 	private static String variant = "auction";
 
@@ -167,6 +170,7 @@ public final class LobbyRenderer {
 		BOARD.begin(pose, out, camera, seconds, REACH);
 		if (ClientMatch.isEvents()) eventsPreview(BOARD);
 		else if (ClientMatch.is("pillars")) pillarsPreview(BOARD);
+		else if (ClientMatch.is("quiz")) quizPreview(BOARD);
 		else if (ClientMatch.is("swap")) swapPreview(BOARD);
 		else if (ClientMatch.is("market")) marketPreview(BOARD);
 		else if (ClientMatch.is("force")) forcePreview(BOARD);
@@ -185,10 +189,12 @@ public final class LobbyRenderer {
 		if (ClientMatch.isLockout()) variant = mode;
 		// Auction and classic share one card, which one it is gets chosen below.
 		List<String> modes = Settings.def("mode").options().stream().filter(id -> !id.equals("classic")).toList();
-		for (int i = 0; i < modes.size(); i++) modeCard(p, modes.get(i), 6 + i % 3 * 121, 4 + i / 3 * 19.5F, MODE_ICONS.get(modes.get(i)), mode);
+		for (int i = 0; i < modes.size(); i++) modeCard(p, modes.get(i), 6 + i % 4 * 90.7F, 4 + i / 3 * 19.5F, MODE_ICONS.get(modes.get(i)), mode);
 		presetsAndSeed(p, 372);
 		if (mode.equals("pillars")) {
 			pillars(p);
+		} else if (mode.equals("quiz")) {
+			quiz(p);
 		} else if (mode.equals("events")) {
 			group(p, "events", 6, 46, 262, 2, 8);
 			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "world_border");
@@ -241,6 +247,51 @@ public final class LobbyRenderer {
 		for (int i = 0; i < defs.size(); i++) setting(p, defs.get(i), 6 + i % 3 * (w + 3), 65 + i / 3 * 16F, w, 14);
 	}
 
+	/** The whole evening in four tabs. */
+	private static void quiz(Panel p) {
+		for (int i = 0; i < QUIZ_TABS.size(); i++) {
+			String id = QUIZ_TABS.get(i);
+			boolean on = id.equals(quizTab);
+			float x = 6 + i * 132.5F, w = 130;
+			Component name = Component.translatable("lockout.group." + id);
+			float h = p.widget("tab_" + id, x, 46, w, 13, d -> {
+				UiSounds.click();
+				quizTab = id;
+			}, name, Component.translatable("lockout.group." + id + ".desc"));
+			p.rect(x, 46, w, 13, on ? 0xFF3B3219 : Style.mix(0xFF2B2718, Style.CARD_HOVER, h), 1);
+			p.rect(x, 58, w, 1, on ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
+			p.item(QUIZ_TAB_ICONS.get(id), x + 9, 52, 9 + 2 * h, 3);
+			p.fitted(name, x + 18, 49.2F, 0.8F, w - 24, on ? Style.GOLD : Style.WARM, 3);
+		}
+		List<Settings.Def> defs = new ArrayList<>(Settings.group(quizTab).stream().filter(d -> !d.id().equals("qz_preset")).toList());
+		if (quizTab.equals("quiz")) defs.add(Settings.def("tutorial"));
+		boolean many = defs.size() > 15;
+		float w = 174, pitch = many ? 10.4F : 16;
+		for (int i = 0; i < defs.size(); i++) setting(p, defs.get(i), 6 + i % 3 * (w + 3), 65 + i / 3 * pitch, w, pitch - (many ? 1 : 2));
+	}
+
+	/** What the evening will be made of. The bars can be pulled up and down by clicking. */
+	private static void quizPreview(Panel p) {
+		p.rect(0, 0, p.width, p.height, 0xFF0B1030, 0);
+		p.frame(3, 3, p.width - 6, p.height - 6, 1, Style.GOLD, 1);
+		p.centered(Component.translatable("lockout.quiz.preview"), 110, 9, 0.8F, Style.MUTED, 2);
+		p.centered(Component.literal("Q U I Z"), 110, 19, 2.6F, Style.GOLD, 2);
+		int rounds = ClientMatch.settings.getInt("qz_rounds");
+		double pace = ClientMatch.settings.get("qz_pace").equals("short") ? 0.85 : ClientMatch.settings.get("qz_pace").equals("long") ? 1.15 : 1;
+		int minutes = (int) Math.round((rounds * 1.55 + (ClientMatch.settings.on("qz_finale") ? 6 : 1) + 2) * pace);
+		p.centered(Component.translatable("lockout.quiz.length", rounds, minutes), 110, 42, 0.8F, Style.WARM, 2);
+		for (int i = 0; i < Settings.QUIZ_FAMILIES.size(); i++) {
+			Settings.Def def = Settings.def("qz_" + Settings.QUIZ_FAMILIES.get(i));
+			int level = def.options().indexOf(ClientMatch.settings.get(def.id()));
+			float y = 55 + i * 11.6F;
+			float h = p.widget("preview_" + def.id(), 10, y, 200, 10.6F, d -> clickSetting(def, d), Component.translatable("lockout.setting." + def.id()), Component.translatable("lockout.setting." + def.id() + ".desc"));
+			p.rect(10, y, 200, 10.6F, Style.mix(0xFF141B45, 0xFF26306B, h), 1);
+			p.item(def.icon(), 18, y + 5.3F, 8.5F + 2 * h, 3);
+			p.fitted(Component.translatable("lockout.setting." + def.id()), 27, y + 2.2F, 0.8F, 90, level == 0 ? Style.MUTED : Style.WARM, 3);
+			for (int k = 0; k < 3; k++) p.rect(150 + k * 18, y + 3.3F, 16, 4, k < level ? Style.GOLD : 0xFF2C3468, 2);
+		}
+	}
+
 	/** The arenas to choose from. */
 	private static void pillarsPreview(Panel p) {
 		p.rect(0, 0, p.width, p.height, Style.INK, 0);
@@ -264,13 +315,13 @@ public final class LobbyRenderer {
 		boolean lockout = id.equals("auction");
 		boolean active = lockout ? ClientMatch.isLockout() : current.equals(id);
 		String name = "lockout.mode." + (lockout ? "lockout" : id);
-		float h = p.widget("mode_" + id, x, y, 118, 18, d -> choose("mode", lockout ? variant : id), Component.translatable(name),
+		float h = p.widget("mode_" + id, x, y, 88, 18, d -> choose("mode", lockout ? variant : id), Component.translatable(name),
 				Component.translatable(name + ".desc"));
-		p.rect(x, y, 118, 18, active ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, h), 1);
-		p.frame(x, y, 118, 18, active ? 1.4F : 0.8F, active ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
-		p.item(icon, x + 11, y + 9, 13 + 3 * h, 3);
-		p.fitted(Component.translatable(name), x + 22, y + 3, 1, 92, active ? Style.GOLD : Style.WARM, 3);
-		p.fitted(Component.translatable(name + ".short"), x + 22, y + 11.5F, 0.6F, 92, Style.MUTED, 3);
+		p.rect(x, y, 88, 18, active ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, h), 1);
+		p.frame(x, y, 88, 18, active ? 1.4F : 0.8F, active ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
+		p.item(icon, x + 10, y + 9, 13 + 3 * h, 3);
+		p.fitted(Component.translatable(name), x + 20, y + 3, 1, 64, active ? Style.GOLD : Style.WARM, 3);
+		p.fitted(Component.translatable(name + ".short"), x + 20, y + 11.5F, 0.6F, 64, Style.MUTED, 3);
 	}
 
 	/** LOCKOUT is played in two ways, with an auction first or straight to the board. */
@@ -302,6 +353,10 @@ public final class LobbyRenderer {
 	private static void presetsAndSeed(Panel p, float x) {
 		if (ClientMatch.is("pillars")) {
 			presets(p, x, "pl_preset");
+			return;
+		}
+		if (ClientMatch.is("quiz")) {
+			presets(p, x, "qz_preset");
 			return;
 		}
 		if (!ClientMatch.isLockout()) {

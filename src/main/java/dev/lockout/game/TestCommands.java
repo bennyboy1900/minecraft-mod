@@ -101,8 +101,24 @@ final class TestCommands {
 			root.then(test("pillars")
 					.then(pillars("toy", () -> dev.lockout.pillars.Toy.ALL.stream().map(dev.lockout.pillars.Toy::id).toList(), (mode, p, id) -> p.getInventory().add(dev.lockout.pillars.Toy.of(id).stack())))
 					.then(pillars("skill", () -> dev.lockout.pillars.Skills.ALL.stream().map(dev.lockout.pillars.Skills.Skill::id).toList(), (mode, p, id) -> mode.skills().set(p, id))));
+			root.then(test("quiz")
+					.then(Commands.literal("check").executes(c -> dev.lockout.quiz.Check.run(dev.lockout.quiz.Bank.of(c.getSource().getServer())).size()))
+					.then(Commands.literal("play").then(word("format", dev.lockout.quiz.Tour::formats)
+							.executes(c -> quiz(c.getSource(), d -> d.force(StringArgument.getString(c, "format"), "")))
+							.then(word("detail", dev.lockout.quiz.Tour::details)
+									.executes(c -> quiz(c.getSource(), d -> d.force(StringArgument.getString(c, "format"), StringArgument.getString(c, "detail")))))))
+					.then(Commands.literal("tour").then(word("format", dev.lockout.quiz.Tour::tours)
+							.executes(c -> quiz(c.getSource(), d -> d.tour(dev.lockout.quiz.Tour.of(StringArgument.getString(c, "format"))))))));
 			// The name from before the mod had more than one game, still known from habit.
 			dispatcher.register(Commands.literal("lockout").redirect(dispatcher.register(root)));
+		});
+	}
+
+	private static int quiz(CommandSourceStack source, java.util.function.Consumer<dev.lockout.quiz.Director> action) {
+		return run(source, (m, p) -> {
+			if (!(m.mode() instanceof dev.lockout.quiz.QuizMode quiz) || quiz.director() == null || m.state() != dev.lockout.core.GameState.RUNNING) return false;
+			action.accept(quiz.director());
+			return true;
 		});
 	}
 

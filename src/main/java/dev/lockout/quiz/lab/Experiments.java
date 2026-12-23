@@ -142,7 +142,7 @@ public final class Experiments {
 				m.setTarget(near);
 				if (near == null) continue;
 				if (m instanceof net.minecraft.world.entity.NeutralMob angry) angry.setTimeToRemainAngry(1200);
-				if (m instanceof net.minecraft.world.entity.monster.warden.Warden warden) warden.increaseAngerAt(near, 150, false);
+				if (m instanceof net.minecraft.world.entity.monster.warden.Warden warden) rouse(warden, near);
 				else if (m.getBrain() != null) m.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET, near);
 			}
 		}
@@ -171,6 +171,13 @@ public final class Experiments {
 		public Vec3 focus() {
 			return at(0, 1, 0);
 		}
+	}
+
+	/** Without this it digs itself in after five seconds. */
+	private static void rouse(net.minecraft.world.entity.monster.warden.Warden warden, Mob at) {
+		warden.getBrain().setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.DIG_COOLDOWN, net.minecraft.util.Unit.INSTANCE, 1200);
+		warden.increaseAngerAt(at, 150, false);
+		warden.setAttackTarget(at);
 	}
 
 	/** One against as many as it takes. */
@@ -235,7 +242,10 @@ public final class Experiments {
 			rows.get(1).value = beaten;
 			if (age % 5 == 0) {
 				for (Mob m : foes) m.setTarget(one);
-				if (one.getTarget() == null || !one.getTarget().isAlive()) foes.stream().min(java.util.Comparator.comparingDouble(o -> o.distanceToSqr(one))).ifPresent(one::setTarget);
+				if (one.getTarget() == null || !one.getTarget().isAlive()) foes.stream().min(java.util.Comparator.comparingDouble(o -> o.distanceToSqr(one))).ifPresent(o -> {
+					one.setTarget(o);
+					if (one instanceof net.minecraft.world.entity.monster.warden.Warden warden) rouse(warden, o);
+				});
 			}
 		}
 
@@ -290,7 +300,7 @@ public final class Experiments {
 		}
 
 		private int[] cell(int wall, int i) {
-			int along = i % 5 - 2, y = i / 5, d = 4;
+			int along = i % 5 - 2, y = i / 5, d = power >= 6 ? 6 : 4;
 			return switch (wall) {
 				case 0 -> new int[] {along, y, -d};
 				case 1 -> new int[] {d, y, along};
@@ -305,7 +315,7 @@ public final class Experiments {
 				int[] c = cell(w, i);
 				s.set(c[0], c[1], c[2], blocks[w]);
 			}
-			s.box(-6, -1, -6, 6, -1, 6, "obsidian");
+			s.box(-8, -1, -8, 8, -1, 8, "obsidian");
 		}
 
 		@Override
@@ -356,6 +366,11 @@ public final class Experiments {
 		@Override
 		public int result() {
 			return best(new double[] {standing[0], standing[1], standing[2], standing[3]});
+		}
+
+		@Override
+		public String verdict() {
+			return "Es stehen noch " + standing[0] + ", " + standing[1] + ", " + standing[2] + " und " + standing[3] + " Blöcke.";
 		}
 
 		@Override
@@ -1304,8 +1319,8 @@ public final class Experiments {
 			for (int i = 0; i < arrows; i++) {
 				Arrow a = new Arrow(EntityTypes.ARROW, level);
 				a.setPos(at((random.nextDouble() - 0.5) * 16, 2 + random.nextDouble() * 3, 12 + random.nextDouble() * 4));
-				a.shoot((random.nextDouble() - 0.5) * 0.12, 0.42 + random.nextDouble() * 0.12, -1, 1.25F, 4);
-				a.setBaseDamage(3);
+				a.shoot((random.nextDouble() - 0.5) * 0.12, 0.18 + random.nextDouble() * 0.2, -1, 1.25F, 4);
+				a.setBaseDamage(7);
 				level.addFreshEntity(a);
 				keep(a);
 			}
@@ -1757,6 +1772,8 @@ public final class Experiments {
 		final String item;
 		final int truth;
 		int go = -1;
+		/** What really happened, one bit for every answer. The expected answer only counts when nobody could tell. */
+		int seen;
 
 		private static final List<String> WAYS = List.of("Er schießt es ab", "Er setzt oder benutzt es", "Er wirft es nur aus", "Gar nichts");
 
@@ -1791,13 +1808,22 @@ public final class Experiments {
 		}
 
 		@Override
+		protected void run() {
+			if (go < 0 || seen != 0) return;
+			if (!all(net.minecraft.world.entity.projectile.Projectile.class).isEmpty()) seen = 1;
+			else if (!all(ItemEntity.class).isEmpty()) seen = 4;
+			else if (!all(net.minecraft.world.entity.item.PrimedTnt.class).isEmpty() || !all(net.minecraft.world.entity.vehicle.VehicleEntity.class).isEmpty() || !site.air(0, 1, -3)) seen = 2;
+			else if (finished()) seen = 8;
+		}
+
+		@Override
 		public boolean finished() {
 			return go > 0 && age > go + 90;
 		}
 
 		@Override
 		public int result() {
-			return 1 << truth;
+			return seen == 0 ? 1 << truth : seen;
 		}
 
 		@Override
@@ -1816,6 +1842,8 @@ public final class Experiments {
 		final String from;
 		final int truth;
 		int go = -1;
+		/** What really happened, one bit for every answer. The expected answer only counts when nobody could tell. */
+		int seen;
 
 		Bolt(String from, int truth, String info, String... becomes) {
 			this.from = from;
@@ -1852,6 +1880,12 @@ public final class Experiments {
 
 		@Override
 		protected void run() {
+			if (go > 0 && age == go + 20) for (Mob m : all(Mob.class)) {
+				boolean special = m instanceof net.minecraft.world.entity.monster.Creeper c && c.isPowered()
+						|| m instanceof net.minecraft.world.entity.animal.cow.MushroomCow cow && cow.getVariant() == net.minecraft.world.entity.animal.cow.MushroomCow.Variant.BROWN;
+				int index = options.indexOf(special ? options.get(truth) : "{" + m.getType().getDescriptionId() + "}");
+				if (index >= 0) seen |= 1 << index;
+			}
 			if (go > 0 && age == go + 6) {
 				for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) for (int y = 0; y < 3; y++) if (site.get(x, y, z).is(Blocks.FIRE)) site.set(x, y, z, "air");
 				all(Mob.class).forEach(m -> {
@@ -1868,7 +1902,7 @@ public final class Experiments {
 
 		@Override
 		public int result() {
-			return 1 << truth;
+			return seen == 0 ? 1 << truth : seen;
 		}
 
 		@Override
@@ -1887,6 +1921,8 @@ public final class Experiments {
 		final String first, second;
 		final int truth;
 		int go = -1;
+		/** What really happened, one bit for every answer. The expected answer only counts when nobody could tell. */
+		int seen;
 
 		Meet(String text, String first, String second, int truth, String info, String... becomes) {
 			this.first = first;
@@ -1934,13 +1970,22 @@ public final class Experiments {
 		}
 
 		@Override
+		protected void run() {
+			if (!finished()) return;
+			for (int x = -2; x <= 2; x++) for (int y = 0; y <= 5; y++) for (int z = -1; z <= 1; z++) {
+				int index = icons.indexOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(site.get(x, y, z).getBlock()).getPath());
+				if (index >= 0) seen |= 1 << index;
+			}
+		}
+
+		@Override
 		public boolean finished() {
 			return go > 0 && age > go + 100;
 		}
 
 		@Override
 		public int result() {
-			return 1 << truth;
+			return seen == 0 ? 1 << truth : seen;
 		}
 
 		@Override
@@ -2098,8 +2143,8 @@ public final class Experiments {
 	}
 
 	static {
-		battle("warden", 1, "iron_golem", 4);
-		battle("warden", 1, "iron_golem", 7);
+		battle("warden", 1, "iron_golem", 2);
+		battle("warden", 1, "iron_golem", 5);
 		battle("iron_golem", 1, "zombie", 14);
 		battle("iron_golem", 2, "vindicator", 7);
 		battle("iron_golem", 3, "ravager", 2);

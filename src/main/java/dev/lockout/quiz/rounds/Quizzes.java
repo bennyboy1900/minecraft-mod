@@ -35,7 +35,7 @@ final class Quizzes {
 			if (multi) r.show().show("hint", "Mehrere Antworten stimmen.");
 		}, () -> {
 			Ask ask = new Ask(multi ? Ask.Kind.MULTI : Ask.Kind.CHOICE, r.players()).options(m.labels(), m.icons()).truth(truth);
-			ask.jokers = !multi;
+			ask.jokers = !multi && r.show().settings.on("qz_joker");
 			return ask;
 		}, r.time(seconds + (multi ? 6 : 0)), points, q.info(), q.show());
 	}

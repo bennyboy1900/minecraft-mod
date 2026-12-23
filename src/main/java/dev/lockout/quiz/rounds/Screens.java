@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Everything that happens on the big screen: pictures, sounds and small games for the number keys. */
-final class Screens {
+public final class Screens {
 	private Screens() {
 	}
 
@@ -39,7 +39,7 @@ final class Screens {
 				{"entity.villager.no", "Ein Dorfbewohner lehnt ab", "mob:villager"}, {"entity.villager.yes", "Ein Dorfbewohner ist zufrieden", "mob:villager"}, {"block.smithing_table.use", "Schmiedetisch wird benutzt", "block:smithing_table"},
 				{"entity.sheep.shear", "Ein Schaf wird geschoren", "mob:sheep"}, {"item.bucket.fill_lava", "Lava in den Eimer", "item:lava_bucket"}, {"block.lava.extinguish", "Lava wird zu Stein", "block:obsidian"},
 				{"entity.firework_rocket.launch", "Eine Rakete startet", "item:firework_rocket"}, {"entity.fishing_bobber.splash", "Ein Fisch beißt an", "item:fishing_rod"}, {"block.sculk_shrieker.shriek", "Ein Sculk-Schreier", "block:sculk_shrieker"},
-				{"entity.warden.sonic_boom", "Schallwelle des Wardens", "mob:warden"}, {"entity.goat.ram_impact", "Eine Ziege rammt", "mob:goat"}, {"item.elytra.flying", "Fliegen mit Elytren", "item:elytra"},
+				{"entity.warden.sonic_boom", "Schallwelle des Wärters", "mob:warden"}, {"entity.goat.ram_impact", "Eine Ziege rammt", "mob:goat"}, {"item.elytra.flying", "Fliegen mit Elytren", "item:elytra"},
 				{"block.bell.use", "Die Dorfglocke", "block:bell"}, {"entity.parrot.ambient", "Ein Papagei", "mob:parrot"}, {"entity.dolphin.play", "Ein Delfin spielt", "mob:dolphin"},
 				{"block.end_portal.spawn", "Das Endportal öffnet sich", "item:ender_eye"}, {"entity.wither.spawn", "Der Wither erscheint", "item:wither_skeleton_skull"}, {"entity.ender_dragon.growl", "Der Enderdrache", "item:dragon_head"},
 				{"block.composter.ready", "Kompost ist fertig", "block:composter"}, {"entity.bee.sting", "Eine Biene sticht", "mob:bee"}, {"item.crossbow.loading_end", "Die Armbrust ist geladen", "item:crossbow"}};
@@ -176,7 +176,7 @@ final class Screens {
 
 	// ------------------------------------------------------------------ games
 
-	static final List<String> GAMES = List.of("pixel", "shuffle", "count", "reaction", "difference", "inventory", "sequence", "bar", "shadow", "puzzle", "recipes", "minefield", "streak", "race", "stopwatch", "cards", "crowds", "colors");
+	public static final List<String> GAMES = List.of("pixel", "shuffle", "count", "reaction", "difference", "inventory", "sequence", "bar", "shadow", "puzzle", "recipes", "minefield", "streak", "race", "stopwatch", "cards", "crowds", "colors");
 	private static final List<String> THINGS = List.of("diamond", "emerald", "gold_ingot", "iron_ingot", "golden_apple", "apple", "ender_pearl", "slime_ball", "cookie", "bread", "bone", "feather", "redstone", "lapis_lazuli", "blaze_rod",
 			"egg", "carrot", "cake", "clock", "compass", "saddle", "bucket", "poppy", "totem_of_undying", "ghast_tear", "honey_bottle", "arrow", "book", "string", "snowball");
 

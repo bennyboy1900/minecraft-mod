@@ -294,7 +294,7 @@ final class Film {
 	/** A block model of any size, its middle is at the given point. */
 	Entity block(String id, double x, double y, double z, double size) {
 		double h = -size / 2;
-		return entity("{id:\"minecraft:block_display\",block_state:{Name:\"minecraft:" + id + "\"},teleport_duration:2,brightness:{sky:15,block:15},"
+		return entity("{id:\"minecraft:block_display\",block_state:{id:\"minecraft:" + id + "\"},teleport_duration:2,brightness:{sky:15,block:15},"
 				+ "transformation:{translation:[" + h + "f," + h + "f," + h + "f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[" + size + "f," + size + "f," + size + "f]}}", x, y, z);
 	}
 

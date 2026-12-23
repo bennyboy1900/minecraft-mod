@@ -102,7 +102,7 @@ public final class Bank {
 		Lockout.LOGGER.info("Quiz: {} questions, {} guesses, {} lines", questions.size(), guesses.size(), lines.values().stream().mapToInt(List::size).sum());
 	}
 
-	private static JsonElement read(String name) {
+	static JsonElement read(String name) {
 		try (InputStream in = Bank.class.getResourceAsStream("/data/lockout/quiz/" + name + ".json")) {
 			return new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), JsonElement.class);
 		} catch (IOException | NullPointerException e) {

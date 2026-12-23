@@ -34,6 +34,11 @@ public final class Settings {
 	public static final List<String> PILLAR_KINDS = List.of("blocks", "weapons", "armor", "tools", "food", "projectiles", "redstone", "potions", "eggs", "enchanted", "buckets", "decoration", "transport", "rare");
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
+	/** Formats of the quiz show and the picture on their switch. */
+	public static final Map<String, String> QUIZ_FORMATS = new LinkedHashMap<>();
+	/** Families of formats whose frequency can be set. */
+	public static final List<String> QUIZ_FAMILIES = List.of("knowledge", "stage", "bids", "lab", "arena", "screen", "special");
+
 	static {
 		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "quiz");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
@@ -180,11 +185,6 @@ public final class Settings {
 		preset("pl_overpowered", "pl_interval", "3", "pl_spread", "chaos", "pl_double", "50", "pl_custom_rate", "35", "pl_custom_max", "unlimited", "pl_kit", "armored", "pl_assign", "free", "pl_cooldown", "75", "pl_lives", "2", "pl_time", "5");
 		preset("pl_party", "pl_double", "10", "pl_custom_rate", "35", "pl_custom_max", "10", "pl_assign", "choice", "pl_knockback", "200", "pl_fall", "off", "pl_lives", "3", "pl_width", "5");
 	}
-
-	/** Formats of the quiz show and the picture on their switch. */
-	public static final Map<String, String> QUIZ_FORMATS = new LinkedHashMap<>();
-	/** Families of formats whose frequency can be set. */
-	public static final List<String> QUIZ_FAMILIES = List.of("knowledge", "stage", "bids", "lab", "arena", "screen", "special");
 
 	private static void quiz() {
 		def("qz_preset", "quiz", "book", "classic", "classic", "evening", "arena", "mouth", "party", "family", "expert", "quick", "custom");

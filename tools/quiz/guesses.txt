@@ -1,0 +1,62 @@
+What the editors wrote down for the guessing rounds. tools/quiz/make_quiz.py turns it into data/lockout/quiz/guesses.json.
+
+  level | question | value | unit | lowest | highest | what the host adds | picture | check
+  A value with a comma is counted in that many decimals.
+
+1 | Wie viele Sekunden hat ein ganzer Minecraft-Tag? | 1200 | Sekunden | 60 | 3600 | Also 20 Minuten. | clock
+2 | Wie viele Sekunden dauert es, bis man im Bett einschläft? | 5 | Sekunden | 1 | 30 | Beneidenswert. | red_bed
+1 | Wie viele Schläge mit der Faust hält eine Kuh aus? | 10 | Schläge | 1 | 40 | Ein halbes Herz pro Schlag. | leather | life cow=10
+2 | Wie viele Blöcke tief kann man fallen, ohne sich wehzutun? | 3 | Blöcke | 1 | 10 | Ab vier wird es unangenehm. | leather_boots
+2 | Aus wie vielen Blöcken Höhe stirbt man mit vollen Herzen gerade so? | 23 | Blöcke | 5 | 60 | Fallhöhe minus drei, das sind 20 Punkte. | bone
+2 | Wie viele Fackeln machen zwei Stapel Kohle? | 512 | Fackeln | 64 | 2000 | 128 Kohlen, jede gibt vier. | torch | makes torch=4
+1 | Wie viele Bretter gibt ein Stapel Stämme? | 256 | Bretter | 32 | 1000 | Vier pro Stamm. | oak_planks
+2 | Wie viele Gegenstände passen höchstens in eine Doppeltruhe? | 3456 | | 500 | 10000 | 54 Plätze zu je 64. | chest
+2 | Wie viele Goldbarren stecken in neun Goldblöcken? | 81 | Barren | 9 | 300 | Neun mal neun. Mathe im Spielzimmer. | gold_block
+2 | Wie viele Eisenbarren braucht eine volle Eisenrüstung? | 24 | Barren | 5 | 60 | 5, 8, 7 und 4. | iron_chestplate
+2 | Wie viele Goldklumpen braucht ein goldener Apfel, alles zerlegt? | 72 | Klumpen | 8 | 200 | 8 Barren zu je 9 Klumpen. | golden_apple
+2 | Wie viele Blöcke pro Sekunde rennt man? | 5,6 | Blöcke | 0,5 | 20 | Springend sind es etwas über sieben. | sugar
+2 | Wie viele Blöcke pro Sekunde geht man, ohne zu rennen? | 4,3 | Blöcke | 0,5 | 20 | Gemütlich, aber stetig. | leather_boots
+3 | Wie viele Blöcke pro Sekunde schleicht man? | 1,3 | Blöcke | 0,1 | 6 | Dafür fällt man nirgends runter. | leather_leggings
+2 | Wie lange kann man ohne Hilfe die Luft anhalten? | 15 | Sekunden | 3 | 90 | Danach wird es schnell ungemütlich. | pufferfish
+2 | Wie viele Sekunden brennt die Zündschnur von TNT? | 4 | Sekunden | 1 | 15 | 80 Ticks, wenn man es genau nimmt. | tnt
+2 | Wie viele Zehntelsekunden braucht ein Creeper vom Zischen bis zum Knall? | 15 | Zehntel | 1 | 60 | Anderthalb Sekunden. Rennen! | creeper_head
+2 | Wie viele Plätze hat das ganze Inventar mit Hotbar? | 36 | Plätze | 9 | 100 | Dazu Rüstung und zweite Hand. | bundle
+2 | Wie viele Erfahrungslevel kostet die stärkste Reihe am Zaubertisch am Ende wirklich? | 3 | Level | 1 | 40 | Man braucht 30, bezahlt aber nur drei. | enchanting_table
+2 | Wie viele Bruchsteine braucht man für acht Öfen? | 64 | Steine | 8 | 200 | Genau ein Stapel. | furnace
+2 | Wie viele Gegenstände kocht ein Eimer Lava? | 100 | | 5 | 300 | Tausend Sekunden Hitze. | lava_bucket | fuel lava_bucket=1000
+2 | Wie viele Gegenstände kocht ein Kohleblock? | 80 | | 5 | 300 | Neun einzelne Kohlen schaffen nur 72. | coal_block | fuel coal_block=800
+2 | Wie viele Wollblöcke braucht man für zwanzig Betten? | 60 | Wolle | 10 | 200 | Drei pro Bett. | red_bed
+1 | Wie viele Punkte Rüstung hat volle Diamantrüstung? | 20 | Punkte | 4 | 40 | Das ist die ganze Leiste. | diamond_chestplate
+2 | Wie viele Punkte Rüstung hat volle Lederrüstung? | 7 | Punkte | 1 | 20 | Aber sie steht euch. | leather_chestplate
+2 | Wie viele Punkte Rüstung hat volle Eisenrüstung? | 15 | Punkte | 4 | 20 | Dreiviertel der Leiste. | iron_chestplate
+2 | Wie viele Endkristalle heilen den Drachen? | 10 | Kristalle | 1 | 40 | Zwei davon im Käfig. | end_crystal
+2 | Wie viele Blöcke hoch ist die Welt in der Oberwelt? | 384 | Blöcke | 64 | 1000 | Von -64 bis 319. | scaffolding
+2 | Wie viele Blöcke breit ist ein Chunk? | 16 | Blöcke | 4 | 64 | In beide Richtungen. | grass_block
+2 | Wie viele Blöcke passen in eine Schicht eines Chunks? | 256 | Blöcke | 16 | 1000 | 16 mal 16. | grass_block
+3 | Wie viele Blöcke hat ein ganzer Chunk der Oberwelt, Luft mitgezählt? | 98304 | Blöcke | 1000 | 300000 | 16 mal 16 mal 384. | bedrock
+3 | Wie viele Festungen gibt es in einer Java-Welt? | 128 | Festungen | 1 | 500 | In acht Ringen. | ender_eye
+2 | In welchem Jahr kam die Vollversion von Minecraft? | 2011 | | 2000 | 2020 | Am 18. November. | grass_block
+2 | In welchem Jahr kam das Nether-Update? | 2020 | | 2009 | 2025 | Im Juni. | netherrack
+2 | In welchem Jahr kaufte Microsoft das Studio Mojang? | 2014 | | 2005 | 2022 | Für 2,5 Milliarden Dollar. | emerald_block
+2 | In welchem Jahr wurde Minecraft zum ersten Mal veröffentlicht? | 2009 | | 2000 | 2018 | Damals noch sehr eckig. Na gut, immer noch. | stone
+2 | Wie viele Bücher stecken in 15 Bücherregalen? | 45 | Bücher | 10 | 200 | Genug für Stufe 30. | bookshelf
+2 | Wie viele Obsidian stecken in einem Netherportal mit Ecken? | 14 | Obsidian | 6 | 40 | Zehn reichen auch. | obsidian
+2 | Wie viele Eisenblöcke braucht ein Leuchtfeuer für die volle Pyramide? | 164 | Blöcke | 9 | 500 | 81, 49, 25 und 9. | beacon
+3 | Wie viele Eisenbarren sind das, die volle Pyramide? | 1476 | Barren | 100 | 5000 | 164 Blöcke zu neun Barren. | iron_block
+2 | Wie viele Enderaugen passen in ein Endportal? | 12 | Augen | 1 | 40 | Manchmal stecken schon welche drin. | end_portal_frame
+2 | Wie viele Nautilusschalen braucht man für einen Aquisator? | 8 | Schalen | 1 | 27 | Dazu ein Herz des Meeres. | nautilus_shell
+2 | Wie viele Spieler sitzen zusammen auf drei Kamelen? | 6 | Spieler | 1 | 20 | Zwei pro Kamel. | saddle
+1 | Wie viele Beine haben drei Spinnen und zwei Schafe zusammen? | 32 | Beine | 5 | 100 | 24 plus 8. | spider_eye
+1 | Wie viele Köpfe haben sieben Wither? | 21 | Köpfe | 3 | 70 | Drei pro Stück. Schlechte Laune: sieben Mal. | wither_skeleton_skull
+2 | Wie viele Weizen braucht man für zwanzig Brote? | 60 | Weizen | 10 | 200 | Drei pro Brot. | wheat
+2 | Wie viele Kekse gibt ein ganzer Stapel Kakaobohnen? | 512 | Kekse | 32 | 1500 | Acht pro Bohne. Mahlzeit. | cookie | makes cookie=8
+2 | Wie viele Papier braucht man für 15 Bücherregale? | 135 | Papier | 15 | 500 | 45 Bücher zu je drei Blatt. | paper
+2 | Wie viele Minuten hält ein normaler Trank der Schnelligkeit? | 3 | Minuten | 1 | 20 | Mit Redstone acht. | sugar
+2 | Wie viele Tränke braut eine Portion Lohenstaub, wenn man immer drei Flaschen reinstellt? | 60 | Tränke | 3 | 200 | Zwanzig Durchgänge zu drei Flaschen. | blaze_powder
+2 | Wie viele Sekunden braucht ein Braustand für einen Durchgang? | 20 | Sekunden | 2 | 90 | Kaffee dauert länger. | brewing_stand
+2 | Wie viele Schleimbälle braucht ein Schleimblock? | 9 | Bälle | 1 | 27 | Und zurück geht es auch. | slime_ball
+2 | Wie viele Blöcke weit schleppt ein Redstone-Signal über vier Verstärker hinweg höchstens? | 79 | Blöcke | 15 | 200 | Fünf Mal 15 Staub und die vier Verstärker. | repeater
+3 | Wie viele Ticks hat eine Minute? | 1200 | Ticks | 60 | 6000 | Zwanzig in der Sekunde. | clock
+2 | Wie viele verschiedene Farben Wolle gibt es? | 16 | Farben | 4 | 40 | Mehr hat auch kein Schaf. | white_wool
+2 | Wie viele halbe Herzen macht ein geladener Bogenschuss mindestens, ohne Verzauberung? | 6 | halbe Herzen | 1 | 20 | Meist sind es ein paar mehr. | bow
+3 | Wie viele Sekunden braucht ein Bogen, bis er ganz gespannt ist? | 1 | Sekunden | 1 | 10 | Kürzer als es sich anfühlt. | bow

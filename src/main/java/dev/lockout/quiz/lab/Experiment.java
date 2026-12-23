@@ -91,6 +91,10 @@ public abstract class Experiment {
 		run();
 	}
 
+	public int seconds() {
+		return age / 20;
+	}
+
 	protected void run() {
 	}
 

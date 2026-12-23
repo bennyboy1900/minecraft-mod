@@ -127,6 +127,12 @@ final class Lab extends Base {
 		show.card("lab", "title", test.question, "rules", test.rules, "icon", test.icon, "options", test.options, "icons", test.icons, "unit", test.unit, "max", test.max, "ask", ask, "rows", List.of());
 	}
 
+	private String named(int result) {
+		List<String> list = new ArrayList<>();
+		for (int i = 0; i < test.options.size(); i++) if ((result >> i & 1) == 1) list.add(test.options.get(i));
+		return result == 0 ? "UNDECIDED" : String.join(" + ", list);
+	}
+
 	private void rows() {
 		List<CompoundTag> list = new ArrayList<>();
 		for (Experiment.Row r : test.rows) list.add(Tags.of("label", r.label, "icon", r.icon, "value", r.value, "of", r.of, "text", r.text));
@@ -146,6 +152,7 @@ final class Lab extends Base {
 		show.music("talk");
 		show.light("gold", 1);
 		show.cam("screen");
+		show.log("experiment " + test.id + ": " + (test.number() ? result + " " + test.unit : named(result)) + " after " + test.seconds() + " s, " + test.verdict());
 		boolean undecided = !test.number() && result == 0;
 		show.show("result", result, "solved", show.now(), "picks", picks(show.ask()), "verdict", test.verdict(), "info", test.info);
 		int right = 0;

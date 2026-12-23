@@ -1,0 +1,1190 @@
+{
+	"welcome": [
+		{
+			"text": "Guten Abend, und herzlich willkommen zu Quiz! Ich bin Rainer Zufall, und nein, das ist kein Künstlername.",
+			"ticks": 142
+		},
+		{
+			"text": "Willkommen bei Quiz! Mein Name ist Rainer Zufall, und ich habe die Antworten schon gesehen.",
+			"ticks": 115
+		},
+		{
+			"text": "Schönen guten Abend! Ich bin Rainer Zufall. Lehnen Sie sich zurück, die da vorne müssen arbeiten.",
+			"ticks": 130
+		}
+	],
+	"candidates": [
+		{
+			"text": "Schauen wir uns mal an, wen die Redaktion diesmal gefunden hat.",
+			"ticks": 60
+		},
+		{
+			"text": "Hier sind unsere Kandidaten. Sie kamen freiwillig, das ist mir wichtig.",
+			"ticks": 80
+		},
+		{
+			"text": "Unsere Kandidaten stehen bereit. Einer davon hat sich sogar vorbereitet.",
+			"ticks": 85
+		}
+	],
+	"candidate": [
+		{
+			"text": "%s! Hobbys laut Bewerbungsbogen: Löcher graben."
+		},
+		{
+			"text": "%s! Hat schon mal ein Bett im Nether benutzt. Einmal."
+		},
+		{
+			"text": "%s! Sagt von sich selbst, das Internet sei schuld."
+		},
+		{
+			"text": "%s! Besitzt siebzehn Kisten und findet nichts wieder."
+		},
+		{
+			"text": "%s! Hat seiner Katze versprochen, zu gewinnen."
+		},
+		{
+			"text": "%s! Baut seit Jahren am selben Haus. Es hat eine Wand."
+		},
+		{
+			"text": "%s! Laut Lebenslauf sehr gut mit Hühnern."
+		},
+		{
+			"text": "%s! Wollte eigentlich zur Kochshow nebenan."
+		},
+		{
+			"text": "%s! Gräbt nie gerade nach unten. Behauptet er jedenfalls. Oder sie. Ich lese nur ab."
+		},
+		{
+			"text": "%s! Kennt alle Crafting-Rezepte. Außer die wichtigen."
+		},
+		{
+			"text": "%s! Hat Angst vor Endermen, schaut aber trotzdem hin."
+		},
+		{
+			"text": "%s! Wurde uns von einem Dorfbewohner empfohlen. Er sagte: Hm."
+		}
+	],
+	"begin": [
+		{
+			"text": "Fangen wir an, bevor es sich jemand anders überlegt.",
+			"ticks": 45
+		},
+		{
+			"text": "Genug geredet. Zumindest von euch.",
+			"ticks": 49
+		},
+		{
+			"text": "Dann wollen wir mal. Die Versicherung ist informiert.",
+			"ticks": 65
+		}
+	],
+	"f_wissen": [
+		{
+			"text": "Eine Wissensfrage. Vier Antworten, eine stimmt. Mathematisch gesehen habt ihr gute Chancen.",
+			"ticks": 116
+		},
+		{
+			"text": "Jetzt wird Wissen abgefragt. Wer keins hat, darf raten.",
+			"ticks": 71
+		},
+		{
+			"text": "Wissensrunde! Einfach die richtige Antwort wählen. Klingt leicht, ist es für mich auch.",
+			"ticks": 100
+		},
+		{
+			"text": "Zeit für eine Frage. Ich kenne die Antwort, sie steht auf meiner Karte.",
+			"ticks": 81
+		}
+	],
+	"f_schaetz": [
+		{
+			"text": "Schätz mal! Wer am nächsten dran ist, bekommt die meisten Punkte.",
+			"ticks": 80
+		},
+		{
+			"text": "Jetzt wird geschätzt. Bitte nicht fragen, ob das ungefähr reicht. Doch, genau das reicht.",
+			"ticks": 110
+		},
+		{
+			"text": "Bei der nächsten Frage weiß es keiner genau. Außer uns, wir haben nachgemessen.",
+			"ticks": 92
+		}
+	],
+	"f_klappe": [
+		{
+			"text": "Große Klappe! Ihr sagt mir, was ihr könnt. Und dann müsst ihr es beweisen.",
+			"ticks": 92
+		},
+		{
+			"text": "Es wird geboten! Wer am meisten verspricht, muss es auch halten. Eine Idee, die in der Politik nie funktioniert hat.",
+			"ticks": 136
+		},
+		{
+			"text": "Jetzt sinkt die Bescheidenheit und das Niveau. Große Klappe!",
+			"ticks": 78
+		}
+	],
+	"f_experiment": [
+		{
+			"text": "Was passiert, wenn? Ihr tippt, wir probieren es wirklich aus.",
+			"ticks": 77
+		},
+		{
+			"text": "Zeit für ein Experiment! Der Hausmeister hat uns gebeten, das nicht zu tun.",
+			"ticks": 92
+		},
+		{
+			"text": "Jetzt kommt Wissenschaft. Also wir machen etwas kaputt und schreiben es auf.",
+			"ticks": 78
+		}
+	],
+	"f_werbinich": [
+		{
+			"text": "Wer bin ich? Buzzert, sobald ihr es wisst. Oder glaubt, es zu wissen.",
+			"ticks": 105
+		},
+		{
+			"text": "Hinter dieser Scheibe steckt etwas. Je früher ihr es erratet, desto mehr Punkte gibt es.",
+			"ticks": 112
+		}
+	],
+	"f_wasfehlt": [
+		{
+			"text": "Gut hinschauen! Gleich ist hier etwas anders.",
+			"ticks": 62
+		},
+		{
+			"text": "Merkt euch dieses Bild. Danach räumt unsere Requisite ein bisschen um.",
+			"ticks": 82
+		}
+	],
+	"f_sound": [
+		{
+			"text": "Ohren auf! Welches Geräusch ist das?",
+			"ticks": 54
+		},
+		{
+			"text": "Augen zu, Ohren auf. Beim Autofahren bitte umgekehrt.",
+			"ticks": 88
+		}
+	],
+	"f_zoom": [
+		{
+			"text": "Wir waren etwas zu nah dran. Erkennt ihr, was das ist?",
+			"ticks": 73
+		},
+		{
+			"text": "Ganz nah dran, und langsam weiter weg. Wer erkennt es zuerst?",
+			"ticks": 90
+		}
+	],
+	"f_craft": [
+		{
+			"text": "Crafting Panic! Hier fehlt eine Zutat.",
+			"ticks": 67
+		},
+		{
+			"text": "Ein Rezept mit einer Lücke. Wie bei meiner Oma, die hat auch nie alles verraten.",
+			"ticks": 99
+		}
+	],
+	"f_hoeher": [
+		{
+			"text": "Höher oder niedriger? Zwei Dinge, ein Sieger.",
+			"ticks": 61
+		},
+		{
+			"text": "Zwei Dinge stehen auf der Bühne. Eins davon hat mehr. Welches?",
+			"ticks": 90
+		}
+	],
+	"f_sortier": [
+		{
+			"text": "Sortier das! Bringt alles in die richtige Reihenfolge.",
+			"ticks": 69
+		},
+		{
+			"text": "Jetzt wird aufgeräumt. Bitte in der richtigen Reihenfolge.",
+			"ticks": 70
+		}
+	],
+	"f_ausreisser": [
+		{
+			"text": "Einer gehört hier nicht hin. Und ich meine keinen von euch.",
+			"ticks": 68
+		},
+		{
+			"text": "Findet den Ausreißer!",
+			"ticks": 32
+		}
+	],
+	"f_detektiv": [
+		{
+			"text": "Minecraft-Detektiv! Hier ist etwas passiert. Aber was?",
+			"ticks": 85
+		},
+		{
+			"text": "Ein Tatort, ein paar Spuren, und nur einer von euch passt auf.",
+			"ticks": 82
+		}
+	],
+	"f_weiter": [
+		{
+			"text": "Wie geht es weiter? Gleich lege ich den Hebel um.",
+			"ticks": 62
+		},
+		{
+			"text": "Eine Maschine, ein Hebel, und kein Rückgaberecht. Was passiert gleich?",
+			"ticks": 103
+		}
+	],
+	"f_quatsch": [
+		{
+			"text": "Wahr oder Quatsch? Ich behaupte etwas, ihr glaubt es. Oder eben nicht.",
+			"ticks": 92
+		},
+		{
+			"text": "Ich sage jetzt etwas mit sehr ernstem Gesicht. Stimmt es?",
+			"ticks": 72
+		}
+	],
+	"f_risiko": [
+		{
+			"text": "Alles oder nichts! Erst setzen, dann fragen.",
+			"ticks": 65
+		},
+		{
+			"text": "Jetzt geht es um eure eigenen Punkte. Ich bekomme mein Geld so oder so.",
+			"ticks": 83
+		}
+	],
+	"f_kiste": [
+		{
+			"text": "Die goldene Kiste! Wer richtig antwortet, darf wählen.",
+			"ticks": 70
+		},
+		{
+			"text": "Mehrere Kisten, ein guter Griff und mindestens ein schlechter.",
+			"ticks": 86
+		}
+	],
+	"f_aussenseiter": [
+		{
+			"text": "Der Außenseiter! Gesucht ist eine richtige Antwort, die sonst keiner nimmt.",
+			"ticks": 89
+		},
+		{
+			"text": "Heute dürft ihr mal anders sein als die anderen. Aber bitte trotzdem richtig.",
+			"ticks": 90
+		}
+	],
+	"f_duell": [
+		{
+			"text": "Ein Duell! Zwei spielen, der Rest tippt.",
+			"ticks": 60
+		},
+		{
+			"text": "Zwei von euch klären das jetzt unter sich.",
+			"ticks": 52
+		}
+	],
+	"f_blitz": [
+		{
+			"text": "Blitzrunde! Sechzig Sekunden, so viele Fragen wie möglich.",
+			"ticks": 78
+		},
+		{
+			"text": "Jetzt wird es schnell. Bitte erst denken, dann klicken. Oder umgekehrt, mir egal.",
+			"ticks": 114
+		}
+	],
+	"f_schirm": [
+		{
+			"text": "Alle Augen auf den großen Bildschirm!",
+			"ticks": 43
+		},
+		{
+			"text": "Der Bildschirm war teuer. Also spielen wir jetzt damit.",
+			"ticks": 64
+		},
+		{
+			"text": "Ein kleines Spiel auf einem sehr großen Bildschirm.",
+			"ticks": 60
+		}
+	],
+	"f_arena": [
+		{
+			"text": "Genug gedacht. Jetzt dürft ihr rennen!",
+			"ticks": 52
+		},
+		{
+			"text": "Öffnet die Tore! Es wird Zeit für ein bisschen Bewegung.",
+			"ticks": 72
+		},
+		{
+			"text": "Hinter dieser Wand wartet etwas. Es hat unser halbes Budget gekostet.",
+			"ticks": 80
+		},
+		{
+			"text": "Alle Mann in die Arena! Und natürlich alle Frauen. Und wer sonst noch da ist.",
+			"ticks": 100
+		}
+	],
+	"right_all": [
+		{
+			"text": "Alle richtig! Dann war die Frage wohl zu leicht.",
+			"ticks": 62
+		},
+		{
+			"text": "Alle haben es gewusst. Ich muss mal mit der Redaktion reden.",
+			"ticks": 67
+		},
+		{
+			"text": "Volle Punktzahl für alle. Das wird teuer.",
+			"ticks": 62
+		}
+	],
+	"right_some": [
+		{
+			"text": "Sehr schön! Zumindest für einen Teil von euch.",
+			"ticks": 53
+		},
+		{
+			"text": "Richtig! Die anderen gucken jetzt bitte interessiert.",
+			"ticks": 59
+		},
+		{
+			"text": "Das war richtig. Und offenbar kein Zufall. Der bin ja ich.",
+			"ticks": 71
+		},
+		{
+			"text": "Da saß jemand in der Schule nicht am Fenster.",
+			"ticks": 48
+		},
+		{
+			"text": "Korrekt! Das hätte ich fast auch gewusst.",
+			"ticks": 58
+		}
+	],
+	"wrong_all": [
+		{
+			"text": "Niemand. Wirklich niemand. Schön, dass ihr trotzdem da seid.",
+			"ticks": 82
+		},
+		{
+			"text": "Alle falsch. Aber mit bemerkenswertem Selbstbewusstsein vorgetragen.",
+			"ticks": 89
+		},
+		{
+			"text": "Null von allen. Das ist auch eine Art Einigkeit.",
+			"ticks": 69
+		},
+		{
+			"text": "Das Publikum schämt sich ein bisschen mit euch.",
+			"ticks": 48
+		},
+		{
+			"text": "Die richtige Antwort wäre die andere gewesen. Irgendeine andere.",
+			"ticks": 74
+		}
+	],
+	"nobody": [
+		{
+			"text": "Keine Antwort ist auch eine Antwort. Eine falsche.",
+			"ticks": 68
+		},
+		{
+			"text": "Hallo? Ist das Mikrofon an?",
+			"ticks": 41
+		},
+		{
+			"text": "Ihr könnt auch einfach irgendwas drücken. Machen die meisten.",
+			"ticks": 62
+		}
+	],
+	"exact": [
+		{
+			"text": "Auf den Punkt genau! Hat hier jemand meine Karten gelesen?",
+			"ticks": 76
+		},
+		{
+			"text": "Exakt! Das ist mir jetzt unheimlich.",
+			"ticks": 59
+		},
+		{
+			"text": "Haargenau. Die Regie prüft das gerade.",
+			"ticks": 57
+		}
+	],
+	"close": [
+		{
+			"text": "Verdammt nah dran!",
+			"ticks": 26
+		},
+		{
+			"text": "Das war knapp. So knapp, dass es weh tut.",
+			"ticks": 54
+		},
+		{
+			"text": "Fast! In der Schule hätte es dafür einen Aufkleber gegeben.",
+			"ticks": 74
+		}
+	],
+	"far": [
+		{
+			"text": "Das war geschätzt? Ich dachte, das wäre deine Telefonnummer.",
+			"ticks": 68
+		},
+		{
+			"text": "Daneben ist gar kein Ausdruck. Aber mir fällt kein anderer ein.",
+			"ticks": 76
+		},
+		{
+			"text": "Interessante Zahl. Leider aus einer anderen Frage.",
+			"ticks": 85
+		}
+	],
+	"suspense": [
+		{
+			"text": "Und die Antwort ist ...",
+			"ticks": 20
+		},
+		{
+			"text": "Schauen wir mal nach.",
+			"ticks": 32
+		},
+		{
+			"text": "Gleich wissen wir mehr. Also ich weiß es schon.",
+			"ticks": 53
+		},
+		{
+			"text": "Dann lösen wir mal auf.",
+			"ticks": 27
+		},
+		{
+			"text": "Jetzt wird es ernst.",
+			"ticks": 22
+		}
+	],
+	"locked": [
+		{
+			"text": "Alle haben sich entschieden. Zurück geht nicht mehr.",
+			"ticks": 56
+		},
+		{
+			"text": "Die Antworten sind drin. Das Bereuen beginnt in wenigen Sekunden.",
+			"ticks": 80
+		}
+	],
+	"hurry": [
+		{
+			"text": "Die Uhr läuft übrigens. Nur so als Hinweis.",
+			"ticks": 55
+		},
+		{
+			"text": "Noch jemand? Wir haben nur bis heute Abend.",
+			"ticks": 52
+		}
+	],
+	"bid_first": [
+		{
+			"text": "Ein Anfang. Mehr nicht, aber ein Anfang.",
+			"ticks": 61
+		},
+		{
+			"text": "Vorsichtig, vorsichtig. Wer traut sich mehr zu?",
+			"ticks": 85
+		},
+		{
+			"text": "Das Gebot steht. Kann das jemand überbieten?",
+			"ticks": 56
+		},
+		{
+			"text": "Das hat sogar meine Mutter schon geschafft. Mehr?",
+			"ticks": 57
+		}
+	],
+	"bid_up": [
+		{
+			"text": "Oh, da geht noch was!",
+			"ticks": 30
+		},
+		{
+			"text": "Wir halten fest: Das wurde freiwillig gesagt.",
+			"ticks": 57
+		},
+		{
+			"text": "Mutig! Oder verwirrt. Beides ist willkommen.",
+			"ticks": 72
+		},
+		{
+			"text": "Und es steigt weiter. Im Gegensatz zu meinem Gehalt.",
+			"ticks": 59
+		},
+		{
+			"text": "Das wird ja immer schöner!",
+			"ticks": 26
+		},
+		{
+			"text": "Hat das Publikum das gehört? Ich habe es gehört.",
+			"ticks": 53
+		},
+		{
+			"text": "Du kannst natürlich noch höher gehen. Wir haben den ganzen Abend Zeit.",
+			"ticks": 75
+		}
+	],
+	"bid_extreme": [
+		{
+			"text": "Moment. Sagst du das noch mal? Für das Protokoll.",
+			"ticks": 71
+		},
+		{
+			"text": "Ich wünsche deiner Familie alles Gute.",
+			"ticks": 49
+		},
+		{
+			"text": "Wir haben die Versicherung informiert. Es kann losgehen.",
+			"ticks": 65
+		},
+		{
+			"text": "Das ist entweder genial oder sehr, sehr dumm. Ich tippe auf zweitens.",
+			"ticks": 88
+		},
+		{
+			"text": "Nur zur Sicherheit: Du hast die Aufgabe gelesen, ja?",
+			"ticks": 70
+		}
+	],
+	"bid_none": [
+		{
+			"text": "Keiner traut sich? Dann bestimme ich eben jemanden.",
+			"ticks": 63
+		},
+		{
+			"text": "Niemand bietet. Früher hatten die Leute noch Mut!",
+			"ticks": 63
+		}
+	],
+	"bid_out": [
+		{
+			"text": "Ausgestiegen. Vernunft! In meiner Sendung!",
+			"ticks": 69
+		},
+		{
+			"text": "Eine kluge Entscheidung. Langweilig, aber klug.",
+			"ticks": 68
+		}
+	],
+	"buzz": [
+		{
+			"text": "Buzzer! Da glaubt jemand kein Wort.",
+			"ticks": 51
+		},
+		{
+			"text": "Der Buzzer! Jetzt wird es verbindlich.",
+			"ticks": 57
+		},
+		{
+			"text": "Und schon ist Schluss mit Angeben.",
+			"ticks": 36
+		},
+		{
+			"text": "Da hat jemand genug gehört.",
+			"ticks": 30
+		}
+	],
+	"last_chance": [
+		{
+			"text": "Letzte Chance, das noch zu überbieten.",
+			"ticks": 42
+		},
+		{
+			"text": "Noch jemand? Danach gibt es kein Zurück.",
+			"ticks": 54
+		}
+	],
+	"prove": [
+		{
+			"text": "Dann wollen wir doch mal sehen.",
+			"ticks": 27
+		},
+		{
+			"text": "Große Worte. Jetzt bitte die Taten dazu.",
+			"ticks": 57
+		},
+		{
+			"text": "Öffnet die Tore!",
+			"ticks": 24
+		},
+		{
+			"text": "Das Publikum glaubt an dich. Ich persönlich möchte mich noch nicht festlegen.",
+			"ticks": 83
+		},
+		{
+			"text": "Du wolltest es so. Bitte schön.",
+			"ticks": 40
+		}
+	],
+	"ch_win": [
+		{
+			"text": "Geschafft! Ich nehme alles zurück. Fast alles.",
+			"ticks": 71
+		},
+		{
+			"text": "Unglaublich! Das war gar nicht gelogen!",
+			"ticks": 51
+		},
+		{
+			"text": "Bestanden! Ich habe nie gezweifelt. Schneiden Sie das bitte so.",
+			"ticks": 85
+		},
+		{
+			"text": "Respekt. Dieses Wort sage ich sonst nur zu meinem Friseur.",
+			"ticks": 80
+		}
+	],
+	"ch_lose": [
+		{
+			"text": "Das war vermutlich die teuerste Fehlentscheidung dieser Sendung.",
+			"ticks": 61
+		},
+		{
+			"text": "Leider nein. Aber das Publikum wurde gut unterhalten.",
+			"ticks": 69
+		},
+		{
+			"text": "Große Klappe, kleine Ausbeute.",
+			"ticks": 44
+		},
+		{
+			"text": "Das hatte ich mir irgendwie länger vorgestellt.",
+			"ticks": 49
+		},
+		{
+			"text": "Tja. Hättest du mal weniger gesagt.",
+			"ticks": 47
+		}
+	],
+	"ch_close": [
+		{
+			"text": "So knapp! Ich kann gar nicht hinsehen. Habe aber alles gesehen.",
+			"ticks": 89
+		},
+		{
+			"text": "Ganz kurz davor. Das ist die schlimmste Art zu verlieren.",
+			"ticks": 66
+		}
+	],
+	"counter": [
+		{
+			"text": "Du warst dir ja sehr sicher, dass das nicht klappt. Kannst du es denn selbst?",
+			"ticks": 80
+		},
+		{
+			"text": "Gebuzzert ist schnell. Jetzt zeig du es uns!",
+			"ticks": 60
+		}
+	],
+	"counter_no": [
+		{
+			"text": "Verstehe. Kritik ja, Leistung nein.",
+			"ticks": 63
+		},
+		{
+			"text": "Kein Interesse? Das habe ich mir gedacht.",
+			"ticks": 52
+		}
+	],
+	"counter_yes": [
+		{
+			"text": "Oh! Jetzt wird es persönlich.",
+			"ticks": 38
+		},
+		{
+			"text": "Das gefällt mir. Bitte einmal in die Arena.",
+			"ticks": 57
+		}
+	],
+	"encore": [
+		{
+			"text": "Punkte sichern oder noch einmal alles riskieren? Ich weiß, was ich sehen will.",
+			"ticks": 89
+		},
+		{
+			"text": "Wie wäre es mit einer Zugabe? Für das Publikum. Und für mich.",
+			"ticks": 74
+		}
+	],
+	"encore_yes": [
+		{
+			"text": "Gier ist eine wunderbare Sache. Vor allem für die Quote!",
+			"ticks": 69
+		},
+		{
+			"text": "Das wollte ich hören!",
+			"ticks": 25
+		}
+	],
+	"encore_no": [
+		{
+			"text": "Sicher ist sicher. Und sicher ist langweilig.",
+			"ticks": 57
+		},
+		{
+			"text": "Die Punkte sind im Trockenen. Weise.",
+			"ticks": 55
+		}
+	],
+	"exp_ready": [
+		{
+			"text": "Bitte alle einen Schritt zurück. Wir auch.",
+			"ticks": 52
+		},
+		{
+			"text": "Alles echt, nichts gestellt. Die Beteiligten wurden nicht gefragt.",
+			"ticks": 84
+		},
+		{
+			"text": "Der Versuch läuft. Bitte nicht nachmachen. Oder doch, ist ja Minecraft.",
+			"ticks": 88
+		}
+	],
+	"exp_done": [
+		{
+			"text": "Damit hätten wir das auch geklärt.",
+			"ticks": 31
+		},
+		{
+			"text": "Und das, liebe Kinder, nennt man Wissenschaft.",
+			"ticks": 56
+		},
+		{
+			"text": "Wer räumt das jetzt eigentlich auf?",
+			"ticks": 35
+		}
+	],
+	"exp_surprise": [
+		{
+			"text": "Damit hat hier niemand gerechnet!",
+			"ticks": 35
+		},
+		{
+			"text": "Was war das denn? Können wir das noch mal sehen? Nein? Schade.",
+			"ticks": 94
+		}
+	],
+	"exp_timeout": [
+		{
+			"text": "So wird das nichts mehr. Die Regie bricht ab.",
+			"ticks": 59
+		},
+		{
+			"text": "Wir zählen, was jetzt noch steht.",
+			"ticks": 31
+		}
+	],
+	"mob_fight": [
+		{
+			"text": "Auf der einen Seite Fäuste, auf der anderen Seite Zähne. Los!",
+			"ticks": 84
+		},
+		{
+			"text": "Fairer Kampf! Also fast.",
+			"ticks": 44
+		}
+	],
+	"arena_go": [
+		{
+			"text": "Und los!",
+			"ticks": 19
+		},
+		{
+			"text": "Viel Glück! Ihr werdet es brauchen.",
+			"ticks": 47
+		},
+		{
+			"text": "Möge der Bessere gewinnen. Oder der mit mehr Glück.",
+			"ticks": 65
+		}
+	],
+	"arena_mid": [
+		{
+			"text": "Da unten geht es ja zu wie im Schlussverkauf.",
+			"ticks": 45
+		},
+		{
+			"text": "Ich sehe viel Einsatz und wenig Plan.",
+			"ticks": 45
+		},
+		{
+			"text": "Das Publikum steht schon. Wegen der Sicht, aber immerhin.",
+			"ticks": 69
+		},
+		{
+			"text": "Halbzeit! Es ist noch alles drin.",
+			"ticks": 52
+		}
+	],
+	"arena_fall": [
+		{
+			"text": "Und weg ist er. Oder sie. Weg jedenfalls.",
+			"ticks": 66
+		},
+		{
+			"text": "Der Boden war leider woanders.",
+			"ticks": 42
+		},
+		{
+			"text": "Das sah schmerzhaft aus. Schön!",
+			"ticks": 47
+		},
+		{
+			"text": "Unten ist es auch ganz nett.",
+			"ticks": 30
+		}
+	],
+	"arena_end": [
+		{
+			"text": "Schluss! Aus! Hände weg von den Requisiten!",
+			"ticks": 69
+		},
+		{
+			"text": "Und das war es! Zurück ins Studio, bitte Füße abtreten.",
+			"ticks": 76
+		},
+		{
+			"text": "Feierabend! Das war sehenswert.",
+			"ticks": 46
+		}
+	],
+	"arena_draw": [
+		{
+			"text": "Unentschieden. Das mag niemand, am wenigsten ich.",
+			"ticks": 67
+		}
+	],
+	"transition": [
+		{
+			"text": "Weiter geht es!",
+			"ticks": 22
+		},
+		{
+			"text": "Die nächste Runde. Wir haben noch Budget.",
+			"ticks": 50
+		},
+		{
+			"text": "Einmal durchatmen. Das reicht.",
+			"ticks": 61
+		},
+		{
+			"text": "Und jetzt etwas völlig anderes. Fast völlig.",
+			"ticks": 59
+		},
+		{
+			"text": "Bleiben Sie dran. Sie können ja eh nicht weg.",
+			"ticks": 49
+		},
+		{
+			"text": "Nächste Runde! Der Bühnentechniker hat schon geschwitzt.",
+			"ticks": 71
+		}
+	],
+	"lead_change": [
+		{
+			"text": "Wir haben eine neue Führung! Bitte nicht zu früh freuen.",
+			"ticks": 74
+		},
+		{
+			"text": "Führungswechsel! Das gefällt der Quote.",
+			"ticks": 60
+		}
+	],
+	"tight": [
+		{
+			"text": "Das ist eng da oben. Eine Runde kann alles ändern.",
+			"ticks": 65
+		},
+		{
+			"text": "Zwischen den Plätzen passt gerade kein Blatt Papier.",
+			"ticks": 57
+		}
+	],
+	"runaway": [
+		{
+			"text": "Da zieht jemand davon. Die anderen dürfen gern etwas dagegen tun.",
+			"ticks": 75
+		}
+	],
+	"halftime": [
+		{
+			"text": "Halbzeit! Kurzer Blick auf die Punkte. Bitte nicht weinen.",
+			"ticks": 75
+		},
+		{
+			"text": "Die Hälfte ist geschafft. Manche von euch sehen auch so aus.",
+			"ticks": 66
+		}
+	],
+	"joker": [
+		{
+			"text": "Ein Joker! Endlich denkt mal jemand mit.",
+			"ticks": 62
+		},
+		{
+			"text": "Da wird ein Joker gezogen. Hoffentlich lohnt er sich.",
+			"ticks": 70
+		}
+	],
+	"stake_high": [
+		{
+			"text": "Alles rein? Ich liebe diese Sendung.",
+			"ticks": 53
+		},
+		{
+			"text": "Ein hoher Einsatz. Ich hole schon mal Taschentücher.",
+			"ticks": 63
+		}
+	],
+	"stake_low": [
+		{
+			"text": "Sehr vorsichtig. Man sieht, wer hier Miete zahlt.",
+			"ticks": 65
+		}
+	],
+	"chest_offer": [
+		{
+			"text": "Ich mache dir ein Angebot. Sichere Punkte, und die Kiste bleibt zu.",
+			"ticks": 77
+		}
+	],
+	"chest_good": [
+		{
+			"text": "Volltreffer! Die Kiste war gut gefüllt.",
+			"ticks": 54
+		}
+	],
+	"chest_bad": [
+		{
+			"text": "Oh. Da war wohl jemand schneller. Oder die Redaktion geizig.",
+			"ticks": 83
+		}
+	],
+	"leave": [
+		{
+			"text": "Da ist jemand gegangen. War es etwas, das ich gesagt habe?",
+			"ticks": 75
+		}
+	],
+	"streak": [
+		{
+			"text": "Schon wieder richtig! Ich fange an, mir Sorgen um meine Karten zu machen.",
+			"ticks": 82
+		},
+		{
+			"text": "Das ist eine Serie! Bitte nicht anfassen, sonst reißt sie.",
+			"ticks": 83
+		},
+		{
+			"text": "Läuft bei dir. Mach einfach so weiter und erzähl keinem, warum.",
+			"ticks": 86
+		}
+	],
+	"drought": [
+		{
+			"text": "Auch ein blindes Huhn findet mal ein Korn. Wir warten noch.",
+			"ticks": 72
+		},
+		{
+			"text": "Dabei sein ist alles. Sagt man. Zu den Verlierern.",
+			"ticks": 71
+		}
+	],
+	"sleep": [
+		{
+			"text": "Da vorne schläft jemand. Bitte leise weiterspielen.",
+			"ticks": 74
+		},
+		{
+			"text": "Eine Kandidatin oder ein Kandidat ist innerlich schon zu Hause.",
+			"ticks": 71
+		}
+	],
+	"bots": [
+		{
+			"text": "Weil heute niemand sonst Zeit hatte, spielen zwei Freunde der Redaktion mit.",
+			"ticks": 75
+		}
+	],
+	"teams": [
+		{
+			"text": "Heute wird in Teams gespielt. So kann man die Schuld verteilen.",
+			"ticks": 75
+		},
+		{
+			"text": "Teams! Dann darf ab jetzt auch der Nebenmann falschliegen.",
+			"ticks": 88
+		}
+	],
+	"category": [
+		{
+			"text": "Bei diesem Thema würde ich mich ja auskennen.",
+			"ticks": 43
+		},
+		{
+			"text": "Ein schönes Thema. Meine Beileidsbekundungen.",
+			"ticks": 63
+		},
+		{
+			"text": "Oh, dieses Thema! Da habe ich letzte Woche etwas drüber geträumt.",
+			"ticks": 74
+		}
+	],
+	"idle": [
+		{
+			"text": "Ich hatte mal ein Haustier. Es war ein Kaktus. Er ist weggelaufen.",
+			"ticks": 85
+		},
+		{
+			"text": "Mein Anzug ist übrigens geliehen. Bitte nichts spritzen lassen.",
+			"ticks": 74
+		},
+		{
+			"text": "Falls jemand meinen Autoschlüssel findet: Er liegt vermutlich im Lavabecken.",
+			"ticks": 82
+		},
+		{
+			"text": "Kurzer Gruß an meine Mutter. Sie schaut nicht zu, aber trotzdem.",
+			"ticks": 90
+		}
+	],
+	"bravo": [
+		{
+			"text": "Großer Applaus dafür!",
+			"ticks": 36
+		},
+		{
+			"text": "Das Publikum tobt. Und niemand hat ihm Geld gegeben.",
+			"ticks": 65
+		}
+	],
+	"last_round": [
+		{
+			"text": "Die letzte Runde vor dem Finale. Wer jetzt noch aufholen will, sollte damit anfangen.",
+			"ticks": 96
+		}
+	],
+	"rejoin": [
+		{
+			"text": "Da ist ja wieder jemand! Die Schnittchen sind leider alle.",
+			"ticks": 64
+		}
+	],
+	"final": [
+		{
+			"text": "Meine Damen und Herren, jetzt gilt es. Das Finale!",
+			"ticks": 69
+		},
+		{
+			"text": "Alles, was bisher war, war Aufwärmen. Willkommen im Finale!",
+			"ticks": 78
+		}
+	],
+	"final_1": [
+		{
+			"text": "Erster Teil: schnelles Wissen. Und es wird von Frage zu Frage schwerer.",
+			"ticks": 90
+		}
+	],
+	"final_2": [
+		{
+			"text": "Zweiter Teil: das letzte Experiment. Wir haben noch Sprengstoff übrig.",
+			"ticks": 102
+		}
+	],
+	"final_3": [
+		{
+			"text": "Die letzte Entscheidung. Ihr kennt nur das Thema. Wie viel ist es euch wert?",
+			"ticks": 90
+		}
+	],
+	"tiebreak": [
+		{
+			"text": "Gleichstand! Dann muss eben ein Stichkampf her.",
+			"ticks": 61
+		}
+	],
+	"winner": [
+		{
+			"text": "Wir haben einen Sieger! Applaus bitte!",
+			"ticks": 53
+		},
+		{
+			"text": "Und der Pokal geht an die richtige Adresse. Herzlichen Glückwunsch!",
+			"ticks": 84
+		},
+		{
+			"text": "Was für ein Abend! Und was für ein Pokal. Er ist nur vergoldet, aber psst.",
+			"ticks": 101
+		}
+	],
+	"goodbye": [
+		{
+			"text": "Das war Quiz! Ich war Rainer Zufall. Und ihr wart auch dabei.",
+			"ticks": 89
+		},
+		{
+			"text": "Danke fürs Zuschauen! Nächstes Mal wieder, wenn die Bühne repariert ist.",
+			"ticks": 76
+		}
+	],
+	"t_open": [
+		{
+			"text": "Guten Abend! Mein Name ist Rainer Zufall. Und das hier ist Quiz.",
+			"ticks": 93
+		}
+	],
+	"t_studio": [
+		{
+			"text": "Eine Bühne, ein Buzzer, und Kandidaten, die sich hoffnungslos überschätzen.",
+			"ticks": 104
+		}
+	],
+	"t_formats": [
+		{
+			"text": "Ihr ratet, ihr schätzt, ihr buzzert. Und wir messen gnadenlos nach.",
+			"ticks": 88
+		}
+	],
+	"t_bid": [
+		{
+			"text": "Wer die größte Klappe hat, muss es beweisen.",
+			"ticks": 45
+		}
+	],
+	"t_tests": [
+		{
+			"text": "Was passiert, wenn? Bei uns wird nicht diskutiert. Bei uns wird ausprobiert!",
+			"ticks": 88
+		}
+	],
+	"t_games": [
+		{
+			"text": "Über zwanzig Arenen warten hinter dieser Wand. Und keine davon ist versichert.",
+			"ticks": 90
+		}
+	],
+	"t_final": [
+		{
+			"text": "Am Ende setzt ihr alles auf eine einzige Antwort.",
+			"ticks": 56
+		}
+	],
+	"t_end": [
+		{
+			"text": "Quiz. Die Antworten kenne ich. Und ihr?",
+			"ticks": 61
+		}
+	]
+}
