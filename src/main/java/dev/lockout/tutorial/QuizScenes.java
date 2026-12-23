@@ -142,6 +142,7 @@ final class QuizScenes {
 			show.card("title", "text", "Q U I Z", "sub", "mit Rainer Zufall");
 			show.cue(Sounds.QZ_THEME);
 		}
+		if (t == 76) show.hostAt(-6.5, -7, 0);
 		crowd(120, "clap", 0.9);
 	}
 
@@ -152,7 +153,6 @@ final class QuizScenes {
 					"truth", 29, "solved", show.now(), "ruler", Demo.ruler("ruler:enderman"));
 			show.music("fast");
 			show.props.down(1);
-			show.hostAt(-6.5, -7, 0);
 		}
 		if (t == 2) {
 			Demo.put(show, "ruler:enderman");
@@ -163,14 +163,15 @@ final class QuizScenes {
 		if (t == 58) {
 			show.card("craft", "text", "Rezept: {block.minecraft.piston}. Was fehlt?", "grid",
 					List.of("oak_planks", "oak_planks", "oak_planks", "cobblestone", "iron_ingot", "cobblestone", "cobblestone", "?", "cobblestone"), "result", "piston",
-					"answers", List.of("{item.minecraft.redstone}", "{item.minecraft.slime_ball}", "{item.minecraft.gold_ingot}", "{item.minecraft.lever}"),
+					"answers", List.of("{item.minecraft.redstone}", "{item.minecraft.slime_ball}", "{item.minecraft.gold_ingot}", "{block.minecraft.lever}"),
 					"icons", List.of("redstone", "slime_ball", "gold_ingot", "lever"), "points", 50);
 			show.cue(Sounds.QZ_FORMAT);
 		}
 		if (t == 104) {
-			show.card("zoom", "texture", "block/jack_o_lantern", "x", 0.35, "y", 0.4, "ticks", 44, "start", show.now() + 4, "points", 100, "answers",
+			show.card("zoom", "texture", "block/jack_o_lantern", "x", 0.35, "y", 0.4, "ticks", 36, "start", show.now() + 4, "points", 100, "answers",
 					List.of("{block.minecraft.magma_block}", "{block.minecraft.jack_o_lantern}", "{block.minecraft.shroomlight}", "{block.minecraft.honeycomb_block}"));
 			show.cue(Sounds.QZ_FORMAT);
+			show.hostAt(6.5, -13.2, 0);
 		}
 		if (t == 150) show.cue(Sounds.QZ_QUESTION);
 		int[] seats = {3, 1, 4, 0, 2};
@@ -211,7 +212,6 @@ final class QuizScenes {
 		if (t == 146) {
 			show.gates(true);
 			show.light("red", 0.35);
-			show.hostAt(6.5, -13.2, 0);
 			show.hostLook("gate", "point");
 		}
 		if (t == 170) show.music("arena");
@@ -232,7 +232,6 @@ final class QuizScenes {
 		Actor hero = cast.getFirst();
 		int s = t - from;
 		hero.look(ox + Math.sin(s * 0.08) * 3, 1.4, oz - 4);
-		if (s > 66 && s < 100) hero.z = oz + 8 + (s - 66) * 0.07;
 		if (s > 104 && s % 9 == 0) hero.swing();
 		for (int i = 0; i < mobs.size(); i++) {
 			Mob m = mobs.get(i);
@@ -287,15 +286,16 @@ final class QuizScenes {
 			int k = (t - 172) / 4;
 			things.get(k).discard();
 			f.boom(ox - 6 + k * 6, 0.6, oz + 1.6, 4);
+			noise(-6 + k * 6, 1, 1.6, "entity.generic.explode", 4, 0.8 + k * 0.1);
 			f.particles(ParticleTypes.EXPLOSION_EMITTER, ox - 6 + k * 6, 1.5, oz + 1, 2, 0.6, 0);
 			f.particles(ParticleTypes.FLAME, ox - 6 + k * 6, 1, oz + 1, 40, 0.4, 0.25);
 		}
 		if (t == 200) {
 			show.card("scale", "text", "Wie viele Blöcke fehlen jetzt?", "icon", "tnt", "min", 0, "max", 120, "decimals", 0, "unit", "Blöcke", "points", 100,
-					"tips", List.of(new int[] {0, 35}, new int[] {1, 60}, new int[] {2, 72}, new int[] {3, 18}, new int[] {4, 90}), "tipsAt", show.now(), "truth", 71, "solved", show.now() + 22);
+					"tips", List.of(new int[] {0, 35}, new int[] {1, 60}, new int[] {2, 72}, new int[] {3, 18}, new int[] {4, 90}), "tipsAt", show.now(), "truth", 71, "solved", show.now() + 8);
 			show.light("gold", 1);
 		}
-		cue(222, Sounds.QZ_RIGHT);
+		cue(224, Sounds.QZ_RIGHT);
 		crowd(226, "stand", 1);
 		if (t == 238) show.effect("confetti", "power", 0.6);
 	}
@@ -452,7 +452,7 @@ final class QuizScenes {
 
 	/** Counted from the south, over the finish line and into the bend. The last one overtakes. */
 	private void place(Entity boat, int i, int s) {
-		double a = Math.toRadians(-62 + i * -9 + s * (1.75 + i * 0.2)), r = 16.6 + i * 2.3 + Math.sin(s * 0.12 + i) * 0.5;
+		double a = Math.toRadians(-40 + i * -9 + s * (1.75 + i * 0.2)), r = 16.6 + i * 2.3 + Math.sin(s * 0.12 + i) * 0.5;
 		f.place(boat, ox + Math.sin(a) * r, 0, oz + Math.cos(a) * r, (float) Math.toDegrees(-a) - 90 + (float) Math.sin(s * 0.2 + i) * 9);
 		for (Entity rider : boat.getPassengers()) {
 			rider.setYRot(boat.getYRot());
@@ -541,7 +541,7 @@ final class QuizScenes {
 		}
 		if (s % 6 == 0 && s < 18) noise(0, 1, 0, "block.note_block.bass", 1.4, s % 12 == 0 ? 0.8 : 1.2);
 		if (s == 18) {
-			f.text("GELB!", ox + 1.5, 4.4, oz + 1.5, 3, 0xFFD640);
+			f.text("GELB!", ox + 1.5, 3.3, oz + 1.5, 3, 0xFFD640);
 			noise(0, 2, 0, "block.note_block.bell", 1.6, 1.5);
 		}
 		// Two make it, one with a jump at the very last moment.
@@ -616,6 +616,7 @@ final class QuizScenes {
 			show.crowd("stand", 1);
 			show.effect("confetti", "power", 1.0);
 		}
+		if (t == 214) show.hostAt(0, 6.6, 0);
 		if (t >= 166 && t < 240 && t % 14 == 0) {
 			double a = t * 0.7;
 			f.particles(ParticleTypes.FIREWORK, Math.sin(a) * 9, 2.5, Math.cos(a) * 9, 60, 0.2, 0.35);

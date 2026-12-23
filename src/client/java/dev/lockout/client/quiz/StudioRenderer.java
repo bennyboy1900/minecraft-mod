@@ -468,7 +468,7 @@ public final class StudioRenderer {
 	private static void light(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ca, int cb, int cc, int cd) {
 		pose.pushPose();
 		pose.translate(-camera.x, -camera.y, -camera.z);
-		out.order(30).submitCustomGeometry(pose, net.minecraft.client.renderer.rendertype.RenderTypes.lightning(), (p, buffer) -> {
+		out.order(30).submitCustomGeometry(pose, dev.lockout.client.render.Glow.TYPE, (p, buffer) -> {
 			Vec3[] at = {a, b, c, d, d, c, b, a};
 			int[] tones = {ca, cb, cc, cd, cd, cc, cb, ca};
 			for (int i = 0; i < 8; i++) buffer.addVertex(p, (float) at[i].x, (float) at[i].y, (float) at[i].z).setColor(tones[i]);

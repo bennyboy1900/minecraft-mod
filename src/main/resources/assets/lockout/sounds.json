@@ -271,6 +271,70 @@
 			}
 		]
 	},
+	"voice.quiz_open": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz_open",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz_studio": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz_studio",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz_formats": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz_formats",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz_bid": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz_bid",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz_lab": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz_lab",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz_games": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz_games",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz_finale": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz_finale",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz_end": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz_end",
+				"stream": true
+			}
+		]
+	},
 	"voice.quiz.t_open_0": {
 		"sounds": [
 			{

@@ -33,7 +33,9 @@ public final class TutorialHud {
 		float time = TutorialClient.time();
 		boolean first = TutorialClient.number() == 1;
 		float bar = Math.round(h * 0.1F);
-		d.g.fillGradient(0, (int) bar, (int) w, (int) (bar + h * 0.24F), 0x90000000, 0);
+		// The big screen of the quiz carries text itself, so there the caption keeps to the black.
+		boolean quiz = shot.id.startsWith("quiz");
+		if (!quiz) d.g.fillGradient(0, (int) bar, (int) w, (int) (bar + h * 0.24F), 0x90000000, 0);
 		// Every cut dips into black for a moment.
 		float dark = shot.dark > 0 ? time < shot.dark ? 1 : (time - shot.ticks + 4) / 4F : Math.max(1 - time / (first ? 24F : 5F), (time - shot.ticks + 4) / 4F);
 		if (dark > 0) d.rect(0, 0, w, h, Style.alpha(0xFF000000, Math.min(1, dark)));
@@ -64,6 +66,12 @@ public final class TutorialHud {
 		float alpha = Math.min(in, out);
 		if (alpha <= 0.02F) return;
 		Component text = Component.translatable("lockout.tutorial." + shot.id);
+		if (shot.id.startsWith("quiz")) {
+			float size = d.fit(text, 2, d.width() * 0.86F);
+			size = Math.min(size, bar * 0.55F / 9);
+			d.centered(text, d.width() / 2F, (bar - size * 8) / 2, size, Style.alpha(Style.WARM, alpha));
+			return;
+		}
 		float size = d.fit(text, 2, d.width() * 0.86F);
 		float y = bar + 9 - (1 - in) * 8;
 		d.centeredShadowed(text, d.width() / 2F, y, size, Style.alpha(Style.WARM, alpha));

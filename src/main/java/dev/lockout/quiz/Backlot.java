@@ -30,6 +30,12 @@ public final class Backlot extends FilmSet {
 		this.match = match;
 		hall = match.hall;
 		show = new Show(match, hall, Bank.of(match.server), 28, true);
+		// The first picture is black, and when the light goes on he already stands there.
+		show.hostAt(0, 6.6, 0);
+		show.light("dark", 0);
+		show.spotlight("host");
+		show.card("dark");
+		show.music("silence");
 	}
 
 	@Override

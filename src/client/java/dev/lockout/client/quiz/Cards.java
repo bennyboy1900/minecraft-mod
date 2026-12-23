@@ -321,8 +321,10 @@ final class Cards {
 		}
 		p.rect(30, y, 420, 3, 0xFF5A6AA8, 3);
 		for (int i = 0; i <= 10; i++) p.rect(29.5F + i * 42, y - (i % 5 == 0 ? 6 : 3), 1, i % 5 == 0 ? 15 : 9, 0xFF5A6AA8, 3);
-		p.text(t(amount(low, decimals, unit)), 30, y + 14, 1.1F, Style.MUTED, 4);
-		p.right(t(amount(high, decimals, unit)), 450, y + 14, 1.1F, Style.MUTED, 4);
+		// The ends step aside for the big number of the needle.
+		double needle = solved ? 30 + (Mth.lerp(Style.easeOut(since / 34), low, card.getIntOr("truth", 0)) - low) / (high - low) * 420 : W / 2F;
+		if (needle > 170) p.text(t(amount(low, decimals, unit)), 30, y + 14, 1.1F, Style.MUTED, 4);
+		if (needle < 310) p.right(t(amount(high, decimals, unit)), 450, y + 14, 1.1F, Style.MUTED, 4);
 		if (tips.isEmpty()) {
 			long done = QuizView.seats().stream().filter(QuizView.Seat::done).count(), all = QuizView.seats().stream().filter(s -> s.asked() || s.done()).count();
 			if (all > 0 && !card.contains("tipsAt")) p.centered(tr("answered", done, all), W / 2, 124, 1.7F, Style.MUTED, 4);

@@ -109,7 +109,7 @@ public final class PillarsView {
 		float r = s.radius * Style.easeOut(Math.min(1, age / 8F));
 		pose.pushPose();
 		pose.translate(s.at.x - camera.x, s.at.y - camera.y, s.at.z - camera.z);
-		out.order(30).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
+		out.order(30).submitCustomGeometry(pose, dev.lockout.client.render.Glow.TYPE, (p, buffer) -> {
 			int around = 20, up = 12;
 			for (int i = 0; i < around; i++) {
 				for (int j = 0; j < up; j++) {

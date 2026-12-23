@@ -20,7 +20,13 @@ abstract class LightmapRenderStateExtractorMixin {
 			// The lamps of the studio: darker for a reveal, and a breath of the colour of the moment.
 			float bright = StudioRenderer.bright();
 			int color = StudioRenderer.color();
-			state.blockFactor *= StudioRenderer.lonely() ? 0.05F : 0.42F + 0.58F * bright;
+			state.blockFactor *= 0.42F + 0.58F * bright;
+			if (StudioRenderer.lonely()) {
+				state.blockFactor *= 0.12F;
+				state.ambientColor = new Vector3f(state.ambientColor).mul(0.12F);
+				state.brightness = 0;
+				state.nightVisionEffectIntensity = 0;
+			}
 			Vector3f tint = new Vector3f((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F);
 			state.blockLightTint = new Vector3f(1, 1, 1).lerp(tint, 0.24F + 0.12F * (1 - bright));
 			return;

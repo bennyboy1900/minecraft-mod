@@ -367,7 +367,9 @@ final class Film {
 			return;
 		}
 		Vec3 at = middle.add(x, y, z);
-		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, (float) volume, (float) pitch);
+		// Straight to everybody: the viewers stand somewhere else than the camera, often out of earshot.
+		var packet = new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder.direct(sound), SoundSource.PLAYERS, at.x, at.y, at.z, (float) volume, (float) pitch, level.getRandom().nextLong());
+		level.players().forEach(p -> p.connection.send(packet));
 	}
 
 	void boom(double x, double y, double z, double power) {

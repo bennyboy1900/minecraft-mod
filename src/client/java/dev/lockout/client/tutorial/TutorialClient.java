@@ -27,6 +27,8 @@ public final class TutorialClient {
 	/** Records of the game itself, so that every trailer has its own mood. */
 	private static final Map<String, String> MUSIC = Map.of("lockout", "music_disc.creator", "events", "music_disc.pigstep", "swap", "music_disc.precipice",
 			"market", "music_disc.chirp", "force", "music_disc.otherside", "pillars", "music_disc.blocks");
+	/** Ticks each sentence takes in the trailer of the quiz. */
+	private static final Map<String, Integer> SPOKEN = Map.of("quiz_open", 50, "quiz_studio", 90, "quiz_formats", 104, "quiz_bid", 112, "quiz_lab", 110, "quiz_games", 84, "quiz_finale", 96, "quiz_end", 108);
 	/** Pictures without words, for filming the trailer. */
 	public static boolean bare;
 	private static boolean running;
@@ -54,6 +56,8 @@ public final class TutorialClient {
 	}
 
 	public static boolean speaking() {
+		// A film takes longer than its sound, so there the sound card is no clock.
+		if (bare) return shot != null && tick >= shot.voice && tick < shot.voice + SPOKEN.getOrDefault(shot.id, 0);
 		return voice != null && Minecraft.getInstance().getSoundManager().isActive(voice);
 	}
 

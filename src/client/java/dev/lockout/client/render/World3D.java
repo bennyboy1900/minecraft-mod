@@ -68,7 +68,7 @@ public final class World3D {
 		pose.pushPose();
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
 		pose.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
-		out.order(30).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
+		out.order(30).submitCustomGeometry(pose, Glow.TYPE, (p, buffer) -> {
 			int parts = 24;
 			for (int i = 0; i < parts; i++) {
 				double a = Math.PI * 2 * i / parts;
@@ -91,7 +91,7 @@ public final class World3D {
 		pose.pushPose();
 		pose.translate(-camera.x, -camera.y, -camera.z);
 		// After the walls of text: light in front of a panel would otherwise cut holes into its upper layers.
-		out.order(30).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
+		out.order(30).submitCustomGeometry(pose, Glow.TYPE, (p, buffer) -> {
 			corner(p, buffer, a, ab);
 			corner(p, buffer, b, ab);
 			corner(p, buffer, c, cd);
@@ -109,7 +109,7 @@ public final class World3D {
 		pose.pushPose();
 		pose.translate(center.x - camera.x, center.y - camera.y, center.z - camera.z);
 		// After the walls of text: light in front of a panel would otherwise cut holes into its upper layers.
-		out.order(30).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
+		out.order(30).submitCustomGeometry(pose, Glow.TYPE, (p, buffer) -> {
 			int parts = 48;
 			for (int i = 0; i < parts; i++) {
 				double a = Math.PI * 2 * i / parts;
