@@ -61,7 +61,7 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 
 ## Death Swap
 
-- Nach jedem Tausch wählst du eine von drei Fähigkeiten. Drei passen gleichzeitig, danach ersetzt eine neue eine alte. 16 gibt es nur in diesem Modus, zum Beispiel Phasenschritt, Fehlalarm, Anker und Abschiedsgeschenk.
+- Nach jedem Tausch wählst du eine von drei Fähigkeiten. Drei passen gleichzeitig, danach ersetzt eine neue eine alte. 19 gibt es nur in diesem Modus, zum Beispiel Phasenschritt, Fehlalarm, Falltür, Tarnung und Karma.
 - Stirbt jemand in den 45 Sekunden nach dem Tausch, zählt das als Falle für den, der vorher dort stand. Dafür gibt es eine Extra-Auswahl.
 - Wer keine Leben mehr hat, schaut zu. Der letzte Spieler oder das letzte Team gewinnt.
 - An der Wand stellst du Abstand, Leben, Rundenlänge, Fähigkeiten-Plätze und die Tausch-Uhr ein. Die Uhr kann auch versteckt laufen.

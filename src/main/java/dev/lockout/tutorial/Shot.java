@@ -18,6 +18,8 @@ public final class Shot {
 	public final List<Shake> shakes = new ArrayList<>();
 	/** The big name of the mode appears over this one. */
 	public boolean title;
+	/** When the narrator starts, so that his words meet the pictures. */
+	public int voice = 6;
 
 	Shot(String id, int ticks) {
 		this.id = id;
@@ -36,6 +38,11 @@ public final class Shot {
 
 	Shot title() {
 		title = true;
+		return this;
+	}
+
+	Shot voice(int tick) {
+		voice = tick;
 		return this;
 	}
 

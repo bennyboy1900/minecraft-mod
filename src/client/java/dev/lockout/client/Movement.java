@@ -19,6 +19,8 @@ public final class Movement {
 	private static int stamina = STAMINA;
 	private static int jumps;
 	private static boolean wasOnGround;
+	/** Vertical speed of the last tick in the air, for the bounce. */
+	private static double falling;
 
 	private Movement() {
 	}
@@ -35,6 +37,36 @@ public final class Movement {
 		return stamina / (float) STAMINA;
 	}
 
+	/** Riding time that is left, from the snapshot. */
+	private static boolean riding() {
+		if (!has("magic_carpet")) return false;
+		for (var tag : ClientMatch.raw.getListOrEmpty("abilities")) {
+			if (tag instanceof net.minecraft.nbt.CompoundTag t && t.getStringOr("id", "").equals("magic_carpet")) return t.getIntOr("until", 0) > ClientMatch.running;
+		}
+		return false;
+	}
+
+	/** Flies where the player looks. Letting go of forward means hovering, sneaking sinks and jumping climbs. */
+	private static void carpet(LocalPlayer player, boolean jump) {
+		Vec3 v = player.getDeltaMovement();
+		Vec3 look = player.getLookAngle();
+		Vec3 goal = player.input.hasForwardImpulse() ? look.scale(player.isSprinting() ? 0.62 : 0.5) : Vec3.ZERO;
+		double lift = player.isShiftKeyDown() ? -0.3 : jump ? 0.32 : Math.sin(player.tickCount * 0.18) * 0.012;
+		goal = goal.add(0, lift, 0);
+		player.setDeltaMovement(v.lerp(goal, 0.22));
+		player.fallDistance = 0;
+	}
+
+	/** Rubber gives back most of a fall. With jump held it gives back all of it. */
+	private static void bounce(LocalPlayer player, boolean jump) {
+		if (falling > -0.55 || player.isShiftKeyDown() || player.isInWater() || player.isInLava() || player.isPassenger()) return;
+		Vec3 v = player.getDeltaMovement();
+		player.setDeltaMovement(v.x * 1.1, Math.min(2.2, -falling * (jump ? 0.98 : 0.78)), v.z * 1.1);
+		player.setOnGround(false);
+		player.fallDistance = 0;
+		ClientMatch.send("moved", "bounce", 0);
+	}
+
 	public static void tick(LocalPlayer player) {
 		boolean jump = player.input.keyPresses.jump();
 		boolean pressed = jump && !jumpHeld;
@@ -46,7 +78,11 @@ public final class Movement {
 			climbed = 0;
 			if (stamina < STAMINA) stamina = Math.min(STAMINA, stamina + 2);
 		}
-		if (free && !ground) {
+		if (ground && !wasOnGround && has("rubber_body")) bounce(player, jump);
+		falling = ground ? 0 : player.getDeltaMovement().y;
+		if (!player.isInWater() && !player.isInLava() && !player.isPassenger() && riding()) {
+			carpet(player, jump);
+		} else if (free && !ground) {
 			boolean climbing = has("wall_climber") && player.horizontalCollision && player.input.hasForwardImpulse() && climbed < CLIMB && !player.onClimbable();
 			boolean spider = dev.lockout.client.events.EventView.active("spider") && player.horizontalCollision && !player.onClimbable();
 			if (spider) {

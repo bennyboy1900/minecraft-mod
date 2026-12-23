@@ -584,6 +584,143 @@
 			]
 		},
 		{
+			"id": "boomerang",
+			"icon": "iron_pickaxe",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "mine",
+			"color": "#8FE3FF",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"combat"
+			],
+			"active": true,
+			"cooldown": 20,
+			"params": {
+				"distance": 14
+			}
+		},
+		{
+			"id": "rewind",
+			"icon": "recovery_compass",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "time",
+			"color": "#35D0C8",
+			"weight": 1,
+			"tags": [
+				"risk",
+				"explore"
+			],
+			"active": true,
+			"cooldown": 45
+		},
+		{
+			"id": "magic_carpet",
+			"icon": "red_carpet",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "wind",
+			"color": "#FF5C5C",
+			"weight": 1,
+			"tags": [
+				"climb",
+				"explore"
+			],
+			"active": true,
+			"cooldown": 90,
+			"params": {
+				"duration": 10
+			}
+		},
+		{
+			"id": "mob_pocket",
+			"icon": "bundle",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#B45CFF",
+			"weight": 1,
+			"tags": [
+				"nature",
+				"combat"
+			],
+			"active": true,
+			"cooldown": 15
+		},
+		{
+			"id": "decoy",
+			"icon": "armor_stand",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "ender",
+			"color": "#FFC83D",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"active": true,
+			"cooldown": 50,
+			"params": {
+				"duration": 12
+			}
+		},
+		{
+			"id": "rubber_body",
+			"icon": "slime_ball",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "spring",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"climb",
+				"fall"
+			],
+			"conflicts": [
+				"featherweight",
+				"fragile_bones",
+				"heavy_boots"
+			]
+		},
+		{
+			"id": "telekinesis",
+			"icon": "amethyst_shard",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#B45CFF",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"mining"
+			],
+			"active": true,
+			"cooldown": 6
+		},
+		{
+			"id": "chain_lightning",
+			"icon": "lightning_rod",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "lightning",
+			"color": "#FFE14D",
+			"weight": 1,
+			"tags": [
+				"combat"
+			]
+		},
+		{
 			"id": "trap_sense",
 			"icon": "tripwire_hook",
 			"kind": "ability",
@@ -784,6 +921,48 @@
 			"animation": "fire",
 			"color": "#FF8A3D",
 			"weight": 1
+		},
+		{
+			"id": "camouflage",
+			"icon": "leather",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "swap",
+			"animation": "ender",
+			"color": "#6BD65F",
+			"weight": 1,
+			"active": true,
+			"cooldown": 60,
+			"params": {
+				"radius": 5,
+				"duration": 300
+			}
+		},
+		{
+			"id": "pitfall",
+			"icon": "pointed_dripstone",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "swap",
+			"animation": "mine",
+			"color": "#C9A27A",
+			"weight": 1,
+			"active": true,
+			"cooldown": 1,
+			"uses": 2
+		},
+		{
+			"id": "karma",
+			"icon": "soul_lantern",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "swap",
+			"animation": "pulse",
+			"color": "#35D0C8",
+			"weight": 1,
+			"params": {
+				"share": 0.5
+			}
 		},
 		{
 			"id": "miner_kit",
@@ -1529,6 +1708,168 @@
 			]
 		},
 		{
+			"id": "storm_staff",
+			"icon": "lockout:storm_staff",
+			"kind": "item",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "lightning",
+			"color": "#FFE14D",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"ranged"
+			],
+			"items": [
+				{
+					"id": "lockout:storm_staff",
+					"count": 1
+				}
+			],
+			"grants": [
+				"lockout:storm_staff"
+			]
+		},
+		{
+			"id": "bubble_wand",
+			"icon": "lockout:bubble_wand",
+			"kind": "item",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "water",
+			"color": "#8FE3FF",
+			"weight": 1,
+			"tags": [
+				"climb",
+				"combat"
+			],
+			"items": [
+				{
+					"id": "lockout:bubble_wand",
+					"count": 1
+				}
+			],
+			"grants": [
+				"lockout:bubble_wand"
+			]
+		},
+		{
+			"id": "bee_blaster",
+			"icon": "lockout:bee_blaster",
+			"kind": "item",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#FFC83D",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"ranged"
+			],
+			"items": [
+				{
+					"id": "lockout:bee_blaster",
+					"count": 1
+				}
+			],
+			"grants": [
+				"lockout:bee_blaster"
+			]
+		},
+		{
+			"id": "wind_cannon",
+			"icon": "lockout:wind_cannon",
+			"kind": "item",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "wind",
+			"color": "#E8F6FF",
+			"weight": 1,
+			"tags": [
+				"climb",
+				"explore",
+				"combat"
+			],
+			"items": [
+				{
+					"id": "lockout:wind_cannon",
+					"count": 1
+				}
+			],
+			"grants": [
+				"lockout:wind_cannon"
+			]
+		},
+		{
+			"id": "lucky_dice",
+			"icon": "lockout:lucky_dice",
+			"kind": "item",
+			"rarity": "rare",
+			"pool": "wild",
+			"animation": "orbit",
+			"color": "#FF5C5C",
+			"weight": 1,
+			"tags": [
+				"risk"
+			],
+			"items": [
+				{
+					"id": "lockout:lucky_dice",
+					"count": 3
+				}
+			],
+			"grants": [
+				"lockout:lucky_dice"
+			]
+		},
+		{
+			"id": "pocket_house",
+			"icon": "lockout:pocket_house",
+			"kind": "item",
+			"rarity": "rare",
+			"pool": "universal",
+			"animation": "build",
+			"color": "#C9A27A",
+			"weight": 1,
+			"tags": [
+				"explore",
+				"risk"
+			],
+			"items": [
+				{
+					"id": "lockout:pocket_house",
+					"count": 1
+				}
+			],
+			"grants": [
+				"lockout:pocket_house"
+			]
+		},
+		{
+			"id": "growing_pickaxe",
+			"icon": "stone_pickaxe",
+			"kind": "item",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "mine",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"items": [
+				{
+					"id": "stone_pickaxe",
+					"count": 1,
+					"growing": 1
+				}
+			],
+			"grants": [
+				"stone_pickaxe"
+			]
+		},
+		{
 			"id": "compass",
 			"icon": "compass",
 			"kind": "strategic",
@@ -1590,7 +1931,10 @@
 			],
 			"active": true,
 			"cooldown": 120,
-			"uses": 3
+			"uses": 3,
+			"params": {
+				"direct": 1
+			}
 		},
 		{
 			"id": "scout_map",
@@ -1632,6 +1976,41 @@
 			"uses": 3,
 			"params": {
 				"duration": 180
+			}
+		},
+		{
+			"id": "jammer",
+			"icon": "sculk_sensor",
+			"kind": "strategic",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "pulse",
+			"color": "#FF5C5C",
+			"weight": 1,
+			"active": true,
+			"cooldown": 120,
+			"uses": 2,
+			"params": {
+				"duration": 30,
+				"direct": 1,
+				"versus": 1
+			}
+		},
+		{
+			"id": "switcheroo",
+			"icon": "ender_eye",
+			"kind": "strategic",
+			"rarity": "epic",
+			"pool": "wild",
+			"animation": "ender",
+			"color": "#B45CFF",
+			"weight": 1,
+			"active": true,
+			"cooldown": 1,
+			"uses": 1,
+			"params": {
+				"direct": 1,
+				"versus": 1
 			}
 		}
 	]

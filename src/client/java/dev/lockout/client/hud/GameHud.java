@@ -168,13 +168,20 @@ public final class GameHud {
 				d.rect(6, y + 20 - 19 * part, 19, 19 * part, 0xB0101114);
 			}
 			if (wait > 20) d.centeredShadowed(Component.literal(Integer.toString((wait + 19) / 20)), 15.5F, y + 7, 1, Style.WARM);
-			Component label = Texts.reward(id);
+			String note = tag.getStringOr("note", "");
+			Component label = note.isEmpty() ? Texts.reward(id) : Component.translatable("lockout.hud.inside", Component.translatable(note));
 			d.shadowed(label, 30, y + 2, 0.8F, spent ? Style.MUTED : Style.WARM);
 			Component info = left > 0 ? Component.translatable("lockout.hud.active", (left + 19) / 20)
 					: spent ? Component.translatable("lockout.hud.spent")
 					: def.uses() > 0 ? Component.translatable("lockout.hud.key_uses", key.getTranslatedKeyMessage(), uses)
 					: Component.translatable("lockout.hud.key", key.getTranslatedKeyMessage());
-			d.shadowed(info, 30, y + 12, 0.7F, left > 0 ? Style.GOOD : Style.MUTED);
+			boolean jammed = def.isAbility() && ClientMatch.raw.getIntOr("jammed", 0) > ClientMatch.running;
+			if (jammed) {
+				// Noise like on a dead channel.
+				for (int i = 0; i < 9; i++) d.rect(6, y + 1 + i * 2.1F, 19, 1.2F, (ClientMatch.running * 7 + i * 13) % 5 < 3 ? 0xC0101114 : 0x90B8C0CC);
+				info = Component.translatable("lockout.hud.jammed", (ClientMatch.raw.getIntOr("jammed", 0) - ClientMatch.running + 19) / 20);
+			}
+			d.shadowed(info, 30, y + 12, 0.7F, jammed ? Style.BAD : left > 0 ? Style.GOOD : Style.MUTED);
 			y -= 24;
 		}
 		float x = 5;

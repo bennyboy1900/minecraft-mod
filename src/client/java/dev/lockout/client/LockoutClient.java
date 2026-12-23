@@ -154,7 +154,7 @@ public class LockoutClient implements ClientModInitializer {
 			}
 			List<RewardDef> strategic = BoardScreen.strategic();
 			if (strategic.isEmpty()) continue;
-			if (strategic.size() == 1 && strategic.getFirst().id().equals("insider")) ClientMatch.send("ability", "insider", -1);
+			if (strategic.size() == 1 && strategic.getFirst().direct()) ClientMatch.send("ability", strategic.getFirst().id(), -1);
 			else client.gui.setScreen(new BoardScreen(strategic.size() == 1 ? strategic.getFirst().id() : null));
 		}
 	}

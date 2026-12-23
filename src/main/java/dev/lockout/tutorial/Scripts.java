@@ -77,7 +77,7 @@ public final class Scripts {
 		list.add(new Shot("events_warning", 85)
 				.cut(0, Cam.fly(-4.6, 0.7, 9, -5.2, 0.5, 8.3, -5.8, 2.2, 4, -5.8, 2.9, 4).fov(56, 48).roll(0, 5)).shake(34, 0.9)
 				.cut(48, Cam.fly(1, 3.5, 11, -0.5, 3, 9.5, -7, 3.6, 0).fov(66, 60)).shake(62, 0.9));
-		list.add(new Shot("events_madness", 185)
+		list.add(new Shot("events_madness", 185).voice(20)
 				.cut(0, Cam.fly(12, 1.2, 14, 9, 2.4, 11, -2, 4, 0, -2, 1.5, 0).fov(74, 66)).shake(26, 1).shake(38, 0.8).shake(50, 1)
 				.cut(62, Cam.orbit(4, 0.35, 8, 2.2, 1.5, 20, 65, 0.15, 0.45).fov(48, 40))
 				.cut(112, Cam.glide(v(-6, 2, -6), v(-6, 7, -8), 2, 0.9, 7, 1, 1, 6, -1, 1.3, 5).fov(70, 78)).shake(124, 0.5).shake(138, 0.5).shake(152, 0.5).shake(166, 0.7));
@@ -146,7 +146,7 @@ public final class Scripts {
 				.cut(52, Cam.fly(3.2, 1.2, -25.4, 2.4, 1.9, -26.3, 0, 1.3, -29.5).fov(58, 48))
 				.cut(88, Cam.fly(-0.8, 1.3, -24.8, -0.2, 1.4, -24, 0.4, 1.6, -28.6).fov(60, 50)).shake(90, 0.4)
 				.cut(122, Cam.fly(0, 2.4, 4, 0, 3.4, 6, 0, 4.6, -8).fov(56, 60)).shake(124, 0.4));
-		list.add(new Shot("force_kinds", 165)
+		list.add(new Shot("force_kinds", 165).voice(10)
 				.cut(0, Cam.orbit(-12, 1, 8, 4.6, 3.6, 40, 80, 0.8, 0.6).fov(56, 50))
 				.cut(40, Cam.orbit(12, 1.1, 8, 6, 4.2, -60, -10, 0.6, 0.6).fov(62, 54)).shake(54, 0.25).shake(66, 0.25)
 				.cut(80, Cam.fly(5, 3.6, 2, 5.5, 14.5, 3.5, 0, 2.2, 0, 0, 14.2, 0).fov(60, 66))

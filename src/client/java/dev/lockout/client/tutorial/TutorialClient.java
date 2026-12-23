@@ -82,7 +82,8 @@ public final class TutorialClient {
 				shot = Scripts.find(ClientMatch.settings, tag.getStringOr("shot", ""));
 				tick = 0;
 				number++;
-				if (shot != null) speak(shot.id);
+				if (voice != null) voice.leaving = true;
+				if (shot != null) play();
 			}
 			case "end" -> {
 				if (running) sinceEnd = 0;
@@ -119,9 +120,12 @@ public final class TutorialClient {
 
 	private static void speak(String id) {
 		var sounds = Minecraft.getInstance().getSoundManager();
-		if (voice != null) voice.leaving = true;
 		voice = new Track(Lockout.id("voice." + id), SoundSource.VOICE);
 		sounds.play(voice);
+	}
+
+	private static void play() {
+		var sounds = Minecraft.getInstance().getSoundManager();
 		if (music == null) {
 			music = new Track(Identifier.withDefaultNamespace(MUSIC.get(Scripts.trailer(ClientMatch.settings))), SoundSource.MUSIC);
 			sounds.play(music);
@@ -133,6 +137,7 @@ public final class TutorialClient {
 		sinceEnd++;
 		if (!running) return;
 		client.getMusicManager().stopPlaying();
+		if (shot != null && tick == shot.voice) speak(shot.id);
 		// The server went on without telling us, for example because it was closed.
 		if (ClientMatch.state != GameState.TUTORIAL && ClientMatch.state != GameState.LOBBY) stop();
 	}

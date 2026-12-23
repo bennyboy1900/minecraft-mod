@@ -1,4 +1,220 @@
 {
+	"voice.lockout_board": {
+		"sounds": [
+			{
+				"name": "lockout:voice/lockout_board",
+				"stream": true
+			}
+		]
+	},
+	"voice.lockout_auction": {
+		"sounds": [
+			{
+				"name": "lockout:voice/lockout_auction",
+				"stream": true
+			}
+		]
+	},
+	"voice.lockout_price": {
+		"sounds": [
+			{
+				"name": "lockout:voice/lockout_price",
+				"stream": true
+			}
+		]
+	},
+	"voice.lockout_tasks": {
+		"sounds": [
+			{
+				"name": "lockout:voice/lockout_tasks",
+				"stream": true
+			}
+		]
+	},
+	"voice.lockout_claim": {
+		"sounds": [
+			{
+				"name": "lockout:voice/lockout_claim",
+				"stream": true
+			}
+		]
+	},
+	"voice.lockout_win": {
+		"sounds": [
+			{
+				"name": "lockout:voice/lockout_win",
+				"stream": true
+			}
+		]
+	},
+	"voice.events_calm": {
+		"sounds": [
+			{
+				"name": "lockout:voice/events_calm",
+				"stream": true
+			}
+		]
+	},
+	"voice.events_warning": {
+		"sounds": [
+			{
+				"name": "lockout:voice/events_warning",
+				"stream": true
+			}
+		]
+	},
+	"voice.events_madness": {
+		"sounds": [
+			{
+				"name": "lockout:voice/events_madness",
+				"stream": true
+			}
+		]
+	},
+	"voice.events_luck": {
+		"sounds": [
+			{
+				"name": "lockout:voice/events_luck",
+				"stream": true
+			}
+		]
+	},
+	"voice.events_dragon": {
+		"sounds": [
+			{
+				"name": "lockout:voice/events_dragon",
+				"stream": true
+			}
+		]
+	},
+	"voice.events_endless": {
+		"sounds": [
+			{
+				"name": "lockout:voice/events_endless",
+				"stream": true
+			}
+		]
+	},
+	"voice.swap_gather": {
+		"sounds": [
+			{
+				"name": "lockout:voice/swap_gather",
+				"stream": true
+			}
+		]
+	},
+	"voice.swap_switch": {
+		"sounds": [
+			{
+				"name": "lockout:voice/swap_switch",
+				"stream": true
+			}
+		]
+	},
+	"voice.swap_trap": {
+		"sounds": [
+			{
+				"name": "lockout:voice/swap_trap",
+				"stream": true
+			}
+		]
+	},
+	"voice.swap_choice": {
+		"sounds": [
+			{
+				"name": "lockout:voice/swap_choice",
+				"stream": true
+			}
+		]
+	},
+	"voice.swap_last": {
+		"sounds": [
+			{
+				"name": "lockout:voice/swap_last",
+				"stream": true
+			}
+		]
+	},
+	"voice.market_open": {
+		"sounds": [
+			{
+				"name": "lockout:voice/market_open",
+				"stream": true
+			}
+		]
+	},
+	"voice.market_sell": {
+		"sounds": [
+			{
+				"name": "lockout:voice/market_sell",
+				"stream": true
+			}
+		]
+	},
+	"voice.market_crash": {
+		"sounds": [
+			{
+				"name": "lockout:voice/market_crash",
+				"stream": true
+			}
+		]
+	},
+	"voice.market_tools": {
+		"sounds": [
+			{
+				"name": "lockout:voice/market_tools",
+				"stream": true
+			}
+		]
+	},
+	"voice.market_close": {
+		"sounds": [
+			{
+				"name": "lockout:voice/market_close",
+				"stream": true
+			}
+		]
+	},
+	"voice.force_quest": {
+		"sounds": [
+			{
+				"name": "lockout:voice/force_quest",
+				"stream": true
+			}
+		]
+	},
+	"voice.force_race": {
+		"sounds": [
+			{
+				"name": "lockout:voice/force_race",
+				"stream": true
+			}
+		]
+	},
+	"voice.force_kinds": {
+		"sounds": [
+			{
+				"name": "lockout:voice/force_kinds",
+				"stream": true
+			}
+		]
+	},
+	"voice.force_harder": {
+		"sounds": [
+			{
+				"name": "lockout:voice/force_harder",
+				"stream": true
+			}
+		]
+	},
+	"voice.force_win": {
+		"sounds": [
+			{
+				"name": "lockout:voice/force_win",
+				"stream": true
+			}
+		]
+	},
 	"ui.hover": {
 		"sounds": [
 			"minecraft:entity/itemframe/rotate_item1",
