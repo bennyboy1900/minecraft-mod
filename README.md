@@ -13,6 +13,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
 | **Force** | Alle bekommen gleichzeitig dieselbe zufällige Quest. Wer sie zuerst schafft, holt den Punkt, und sofort kommt die nächste. |
 | **Lucky Pillars** | Jeder steht auf seiner eigenen Säule und bekommt alle paar Sekunden ein zufälliges Item. Wer als Letzter oben ist, gewinnt. |
+| **Quiz** | Eine ganze Gameshow mit Rainer Zufall: Fragen, große Klappe, Experimente, Minispiele und ein Finale. Auch für Leute, die nicht kämpfen wollen. |
 
 ## Schnellstart
 
@@ -99,6 +100,19 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 - 15 Fähigkeiten auf einer Taste.
 - Sechs Voreinstellungen: Klassisch, Erweitert, Chaos, Wettkampf, Übermächtig und Party.
 - Wer allein startet, bekommt drei Puppen zum Üben.
+
+## Quiz
+
+- Eine Show hat ab Werk 15 Runden, ein Finale und eine Siegerehrung mit Pokal. Moderator ist Rainer Zufall, im Publikum sitzen ein paar Hundert Leute.
+- Über 20 Formate: Quizfragen, Schätz mal, Rezepte, Texturen aus der Nähe, Geräusche raten, Wer bin ich und mehr. Dazu 18 Spiele direkt auf der Leinwand und 22 Minispiele in eigenen Arenen.
+- **Große Klappe**: Alle überbieten sich, wie viel sie schaffen. Wer das nicht glaubt, drückt den Buzzer, und dann muss der andere es vormachen. 125 Mutproben.
+- **Was passiert, wenn?**: Erst tippen, dann läuft das Experiment wirklich vor euren Augen ab.
+- Antworten mit 1 bis 4, buzzern mit der Leertaste. Alles Weitere steht im Spiel unten am Bild.
+- Acht Voreinstellungen, vom Quizabend über Party bis Experte. Wer keine Mobs, kein PvP oder keine Geschicklichkeit mag, schaltet sie an der Wand aus.
+- Wer allein startet, spielt gegen zwei Computer-Kandidaten.
+- Kürzere Shows, eine ruhige Kamera und die Lautstärke des Publikums sind einstellbar.
+- Die Fragen gibt es nur auf Deutsch.
+- Der Trailer lässt sich mit `record` als Film aufnehmen, siehe [docs/bauen.md](docs/bauen.md).
 
 ## Weitere Seiten
 

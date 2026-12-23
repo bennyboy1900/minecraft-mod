@@ -40,3 +40,11 @@ python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ei
 ```
 
 Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner gelegt werden. Mit `-Pjoin=localhost:25565` tritt es stattdessen einem Server bei, ein zweiter Client braucht dazu einen eigenen Namen: `-Pname2=Zweiter`. In einer Welt mit Cheats helfen außerdem `/lockout event <name>`, `/lockout claim <feld>` und `/lockout time <sekunden>`.
+
+`record <ordner> <bilder pro sekunde> <erste szene>` nimmt den Trailer der laufenden Runde Bild für Bild auf, egal wie langsam der Rechner ist. Das geht nur in einer eigenen Welt, nicht auf einem Server. `bare on` lässt vorher die Untertitel weg. Die Liste der Klänge landet daneben, `python3 tools/film_sound.py <ordner> ton.wav` mischt daraus die Tonspur. So ist der Trailer vom Quiz entstanden:
+
+```bash
+printf 'set mode quiz\nset tutorial always\nbare on\nact start\nrecord /tmp/film 30 quiz_open\n' > /tmp/konsole/in
+python3 tools/film_sound.py /tmp/film /tmp/film/ton.wav
+ffmpeg -framerate 30 -i /tmp/film/%05d.png -i /tmp/film/ton.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac trailer.mp4
+```

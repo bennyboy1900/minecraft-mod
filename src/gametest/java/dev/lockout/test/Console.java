@@ -6,7 +6,6 @@ import dev.lockout.net.ActionPayload;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 
@@ -113,15 +112,18 @@ final class Console {
 			case "bare" -> dev.lockout.client.tutorial.TutorialClient.bare = a[1].equals("on");
 			// record <folder> <frames per second> <first shot>: every picture of the trailer, however long one takes. Only in a world of its own.
 			case "record" -> {
-				double step = 20.0 / Math.max(1, Integer.parseInt(a[2])), next = 0;
+				// 0 pictures per second writes down the sound only.
+				int rate = Integer.parseInt(a[2]);
+				Path to = Path.of(a[1]);
 				context.waitFor(client -> dev.lockout.client.tutorial.TutorialClient.progress().equals(a[3] + " 0"), 6000);
 				int tick = 0, count = 0;
-				SoundLog sound = new SoundLog(Path.of(a[1]));
+				SoundLog sound = new SoundLog(to);
+				Filmer film = new Filmer(to);
 				context.runOnClient(client -> client.getSoundManager().addListener(sound));
 				while (context.computeOnClient(client -> ClientMatch.state) == GameState.TUTORIAL) {
-					for (; next < tick + 1; next += step) {
-						if (a[2].equals("0")) break;
-						context.takeScreenshot(TestScreenshotOptions.of(String.format("%05d", count++)).disableCounterPrefix().withDeltaTicks((float) (next - tick)).withSize(1280, 720).withDestinationDir(Path.of(a[1])));
+					for (; rate > 0 && count * 20.0 / rate < tick + 1 - 1e-6; count++) {
+						float after = (float) (count * 20.0 / rate - tick);
+						context.runOnClient(client -> film.shoot(client, after));
 					}
 					int now = tick++;
 					context.runOnClient(client -> sound.tick(now));
@@ -129,6 +131,8 @@ final class Console {
 				}
 				context.runOnClient(client -> client.getSoundManager().removeListener(sound));
 				sound.save();
+				context.waitTicks(3);
+				film.close();
 				return count + " pictures of " + tick + " ticks";
 			}
 			case "state" -> {

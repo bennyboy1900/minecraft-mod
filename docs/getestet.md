@@ -64,8 +64,10 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Vor dem Umbau zu zweit auf einem eigenen Server: jemanden runterboxen, Verbindung verlieren und mitten in der Runde zurückkommen, nach 45 Sekunden ohne Verbindung ausscheiden
 - Nicht geprüft: der Umbau zu zweit, mehr als zwei Spieler, Teams mit mehreren Leuten und ob Items und Abklingzeiten über viele Runden ausgewogen sind
 
+**Quiz**
+
 **Trailer**
-- Alle Szenen der sechs Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch
+- Alle Szenen der sieben Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch
 - Bis zum Ende und dann in die Runde (Markt, Random Events, Lucky Pillars), überspringen, Abbruch mittendrin, „Beim ersten Mal“ und „Aus“
 - Ton im laufenden Spiel aufgezeichnet und von einer Spracherkennung abgeschrieben: Der Sprecher ist trotz Musik und Explosionen Wort für Wort zu verstehen
 - Nicht geprüft: Abstimmung zum Überspringen mit mehreren Spielern, und wie die Stimme auf Menschen wirkt
@@ -77,7 +79,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 ## Automatische Tests
 
-`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars.
+`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.
 
 ## Nicht getestet
 
