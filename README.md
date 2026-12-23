@@ -9,6 +9,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 158 Events. |
 | **Death Swap** | Alle paar Minuten steht jeder dort, wo eben noch ein anderer war. Bau Fallen und überleb die der anderen. |
 | **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
+| **Force** | Alle bekommen gleichzeitig dieselbe zufällige Quest. Wer sie zuerst schafft, holt den Punkt, und sofort kommt die nächste. |
 
 ## Schnellstart
 
@@ -22,8 +23,8 @@ Mit Freunden spielen, auch über Essential: [docs/multiplayer.md](docs/multiplay
 
 | Taste | Funktion |
 | --- | --- |
-| B | Karte öffnen, in Death Swap: neue Fähigkeit wählen, im Markt: Marktbildschirm |
-| G | Im Markt: Gegenstand in der Hand verkaufen, mit Schleichen alles davon |
+| B | Karte öffnen, in Death Swap: neue Fähigkeit wählen, im Markt: Marktbildschirm, in Force: alle Quests und Punkte nach Art |
+| G | Im Markt: Gegenstand in der Hand verkaufen, mit Schleichen alles davon. In Force: für das Überspringen stimmen |
 | V | Ausrüstung aller Teams |
 | R, G, H | Drei aktive Fähigkeiten, in LOCKOUT ist H der strategische Bonus |
 | O | Spielmenü: fortsetzen, überspringen, abbrechen, persönliche Optionen |
@@ -50,6 +51,16 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 - Dorfbewohner suchen große Mengen eines Gegenstands. Wer zuerst liefert, bekommt die Belohnung.
 - An der Wand stellst du Rundenlänge, Startmünzen, Preisreaktion, Events, Laden, Rangliste und Verlust beim Tod ein.
 - Preise, Events und Laden stehen in `data/lockout/lockout/market.json`.
+
+## Force
+
+- Über 770 Quests in zehn Arten: Item, Block, Mob, Crafting, Biom, Struktur, Höhe, Tod, Fortschritt und Challenge. Jede Art lässt sich an der Wand abschalten.
+- Jede Quest hat ihr eigenes Zeitlimit. Schafft sie niemand, kommt eine neue ohne Punkt.
+- Die Quests werden im Lauf der Runde schwerer. Laufen zwei hintereinander ab, wird es wieder etwas leichter.
+- Biome und Strukturen werden nur verlangt, wenn sie in Reichweite liegen. Was jemand schon dabei hat, kommt nicht dran.
+- Gegenstände, Erfahrung und Fortschritte bleiben die ganze Runde, auch nach einem Force Tod.
+- Mehr als die Hälfte der Spieler kann eine Quest wegstimmen. Bei Gleichstand entscheidet eine letzte Quest. Beides ist abschaltbar.
+- Die Quests stehen in `data/lockout/lockout/force.json` und werden von `tools/lang/force.py` erzeugt.
 
 ## Weitere Seiten
 

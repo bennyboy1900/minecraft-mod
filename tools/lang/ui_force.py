@@ -38,7 +38,7 @@ force_curve.normal|Rises|Steigt
 force_curve.steep|Rises fast|Steigt schnell
 ''')
 m('wall.','''
-force_hint|Everybody plays for the same quest. Your items and your progress stay for the whole round.|Alle spielen um dieselbe Quest. Items und Fortschritt behältst du die ganze Runde.
+force_hint|Items and progress stay for the whole round.|Items und Fortschritt bleiben die ganze Runde.
 force_hint2|Alone you play for as many points as possible.|Allein spielst du um möglichst viele Punkte.
 force_step.1|1. Everybody gets the same quest.|1. Alle bekommen dieselbe Quest.
 force_step.2|2. The first one to finish it scores.|2. Wer sie zuerst schafft, punktet.

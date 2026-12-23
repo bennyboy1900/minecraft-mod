@@ -1431,7 +1431,7 @@
 	"lockout.wall.click_hint": "Rechtsklick: weiter. Linksklick: zurück.",
 	"lockout.wall.events_hint": "Alle Events und ihre Kategorien",
 	"lockout.wall.events_hint2": "findest du auch im Ostflügel.",
-	"lockout.wall.force_hint": "Alle spielen um dieselbe Quest. Items und Fortschritt behältst du die ganze Runde.",
+	"lockout.wall.force_hint": "Items und Fortschritt bleiben die ganze Runde.",
 	"lockout.wall.force_hint2": "Allein spielst du um möglichst viele Punkte.",
 	"lockout.wall.force_step.1": "1. Alle bekommen dieselbe Quest.",
 	"lockout.wall.force_step.2": "2. Wer sie zuerst schafft, punktet.",

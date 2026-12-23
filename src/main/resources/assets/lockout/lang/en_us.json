@@ -1431,7 +1431,7 @@
 	"lockout.wall.click_hint": "Right click: next. Left click: previous.",
 	"lockout.wall.events_hint": "All events and their categories",
 	"lockout.wall.events_hint2": "are on the wall in the east wing.",
-	"lockout.wall.force_hint": "Everybody plays for the same quest. Your items and your progress stay for the whole round.",
+	"lockout.wall.force_hint": "Items and progress stay for the whole round.",
 	"lockout.wall.force_hint2": "Alone you play for as many points as possible.",
 	"lockout.wall.force_step.1": "1. Everybody gets the same quest.",
 	"lockout.wall.force_step.2": "2. The first one to finish it scores.",

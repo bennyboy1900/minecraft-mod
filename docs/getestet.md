@@ -30,13 +30,20 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Server mitten in der Runde neu starten und fortsetzen
 - Nicht geprüft: ob die Preise über eine ganze Runde ausgewogen sind
 
+**Force**
+- Quests wirklich geschafft: Item, Block, Höhe, Tod (Lava, Creeper, Sturz), Fortschritt, Biom und Struktur. Bei Mob den Fortschritt der Zählung.
+- Zeit läuft ab, gemeinsames Überspringen, Entscheidungsquest nach Gleichstand, Siegerehrung, Ergebnisseite mit Punkteverlauf und Verlauf
+- 36 zufällige Quests hintereinander gezogen, allein gespielt, Quests im Nether
+- Server mitten in der Runde neu starten und fortsetzen
+- Nicht geprüft: jede einzelne der über 770 Quests und ob die Zeitlimits über eine ganze Runde passen
+
 **Allgemein**
 - Eigener Server mit zwei Spielern
 - Deutsche und englische Anzeige
 
 ## Automatische Tests
 
-`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl die Verteilung beim Tausch und die Preisberechnung des Marktes.
+`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes und die Questauswahl von Force.
 
 ## Nicht getestet
 

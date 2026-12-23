@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
-/** What makes LOCKOUT and Random Events different. The match owns lobby, teams, spawns, timers and the ceremony. */
+/** What makes the modes different. The match owns lobby, teams, spawns, timers and the ceremony. */
 public abstract class Mode {
 	protected final Match match;
 
