@@ -48,7 +48,7 @@ public final class Tutorial {
 			if (waited++ % 20 == 0) tell("wait", "");
 			if (!valley.built() || !valley.loaded()) return waited > PATIENCE;
 			valley.remember();
-			film = new Film(match.server.overworld(), match.participants().stream().map(ServerPlayer::getGameProfile).toList());
+			film = new Film(match.server.overworld(), match.participants().stream().map(ServerPlayer::getGameProfile).toList(), match::effect);
 			scenes = new Scenes(film, match.settings);
 			match.online().forEach(this::place);
 			index = -1;

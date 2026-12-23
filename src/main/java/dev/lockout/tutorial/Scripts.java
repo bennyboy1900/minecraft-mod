@@ -57,26 +57,26 @@ public final class Scripts {
 		}
 		list.add(new Shot("lockout_tasks", 135)
 				.cut(0, Cam.fly(3.4, 1.0, -26.2, 2.4, 2.0, -26.6, 0, 1.2, -29.5).fov(60, 48))
-				.cut(45, Cam.orbit(-14, 0.9, 6, 5.5, 4.5, 20, 75, 0.3, 1.2).fov(56, 50))
-				.cut(88, Cam.orbit(12, 1.1, 12, 6.5, 4.2, 160, 215, 0.8, 0.5).fov(64, 54)).shake(102, 0.25).shake(114, 0.25));
+				.cut(45, Cam.orbit(-13.4, 0.9, 6.2, 5, 4, 155, 200, 0.4, 1.1).fov(56, 50))
+				.cut(88, Cam.orbit(12, 1.1, 10.8, 6, 4.2, 55, 100, 0.8, 0.5).fov(64, 54)).shake(102, 0.25).shake(114, 0.25));
 		list.add(new Shot("lockout_claim", 145)
-				.cut(0, Cam.fly(4.5, 1.2, -13.5, 3, 1.5, -15, 0, 2.4, -19, 0, 5, -24).fov(60, 56))
-				.cut(48, Cam.fly(2.5, 9, -16, 1, 12, -19.5, 0, 12, -27).fov(56, 44)).shake(52, 0.5)
+				.cut(0, Cam.fly(3.4, 1.3, -4.5, 2.4, 1.6, -14, 0, 1.6, -11.5, 0, 4, -24).fov(60, 56))
+				.cut(48, Cam.fly(2.5, 9, -16, 1, 12, -19.5, 0, 11.3, -27).fov(58, 46)).shake(52, 0.5)
 				.cut(88, Cam.fly(3.2, 1.7, -17.6, 2.3, 1.7, -17, -1.2, 1.7, -13).fov(56, 48)));
 		list.add(new Shot("lockout_win", 140)
 				.cut(0, Cam.fly(-11, 14, -12, 9, 11, -10, 0, 12, -27).fov(64, 58))
-				.cut(66, Cam.glide(v(0, 2, -12), v(0, 10, -20), 5, 1, -7, 3, 1.6, -4, 0, 6, 4, 0, 12, 14).fov(58, 70)).shake(68, 0.2));
+				.cut(66, Cam.glide(v(0, 2, -12), v(0, 9.5, -22), -3.2, 1.3, -8, 2.2, 1.6, -7, 0, 6, 3, 0, 11, 13).fov(58, 70)).shake(68, 0.2));
 		return list;
 	}
 
 	private static List<Shot> events(Settings settings) {
 		List<Shot> list = new ArrayList<>();
 		list.add(new Shot("events_calm", 165).title()
-				.cut(0, Cam.glide(v(-10, 6, -8), v(-12, 1.5, 2), 20, 12, 26, 8, 7, 18, -3, 2.6, 10).fov(70, 60))
+				.cut(0, Cam.glide(v(-10, 6, -8), v(-12, 1.5, 2), 20, 12, 26, 8, 7, 18, -5.8, 2.3, 7).fov(70, 60))
 				.cut(90, Cam.orbit(-12, 1.3, 2, 4.8, 4, 60, 105, 0.2, 0.8).fov(56, 50)));
 		list.add(new Shot("events_warning", 85)
-				.cut(0, Cam.fly(-8.6, 0.6, 4.6, -9.4, 0.5, 4, -12, 2, 2, -12, 3, 2).fov(56, 48).roll(0, 5)).shake(34, 0.9)
-				.cut(48, Cam.fly(-2, 9, 14, -4, 7, 11, -12, 3, 0).fov(66, 60)).shake(62, 0.9));
+				.cut(0, Cam.fly(-4.6, 0.7, 9, -5.2, 0.5, 8.3, -5.8, 2.2, 4, -5.8, 2.9, 4).fov(56, 48).roll(0, 5)).shake(34, 0.9)
+				.cut(48, Cam.fly(1, 3.5, 11, -0.5, 3, 9.5, -7, 3.6, 0).fov(66, 60)).shake(62, 0.9));
 		list.add(new Shot("events_madness", 185)
 				.cut(0, Cam.fly(12, 1.2, 14, 9, 2.4, 11, -2, 4, 0, -2, 1.5, 0).fov(74, 66)).shake(26, 1).shake(38, 0.8).shake(50, 1)
 				.cut(62, Cam.orbit(4, 0.35, 8, 2.2, 1.5, 20, 65, 0.15, 0.45).fov(48, 40))
@@ -88,7 +88,7 @@ public final class Scripts {
 		list.add(new Shot(goal, 140)
 				.cut(0, Cam.fly(3, 1.3, 13, 0, 1.6, 11, -1, 3, 4, 0, 12, -14).fov(62, 72))
 				.cut(66, Cam.glide(v(0, 9, -6), v(0, 5, 6), -20, 14, -14, -13, 9, -4, -8, 5, 3).fov(74, 64)).shake(84, 0.6)
-				.cut(106, Cam.fly(0, 0.7, 2.2, 0, 0.9, 3.0, 0, 1.7, 7).fov(66, 56)));
+				.cut(106, Cam.fly(0, 0.7, 2.0, 0, 0.9, 2.6, 0, 1.7, 7).fov(66, 56)));
 		return list;
 	}
 
@@ -104,14 +104,14 @@ public final class Scripts {
 				.cut(94, Cam.orbit(-14, 1.3, 0, 5, 3.6, 50, 0, 0.6, 0.8).fov(60, 52)));
 		list.add(new Shot("swap_trap", 200)
 				.cut(0, Cam.orbit(0, 1.0, 4, 9, 6, 40, -25, 5.5, 3).fov(60, 54))
-				.cut(76, Cam.fly(2.6, 2.6, 6.4, 1.6, 2.4, 5.6, 0, 2.2, 1.6).fov(54, 44))
-				.cut(122, Cam.fly(0.2, 5.6, 9.5, 0.1, 4.0, 8.0, 0, 1, 4, 0, -1, 4).fov(58, 50)).shake(148, 0.7)
+				.cut(76, Cam.fly(3.4, 2.4, 7.4, 2.4, 2.1, 6.4, 0, 1.5, 1.6).fov(54, 44))
+				.cut(122, Cam.fly(0.4, 5.6, 10.5, 0.1, 4.0, 8.2, 0, 1, 3, 0, -1, 4).fov(58, 50)).shake(148, 0.7)
 				.cut(170, Cam.fly(-15.4, 1.5, 3.2, -15, 1.6, 2.6, -14, 1.6, 0).fov(48, 40)));
 		if (settings.on("swap_abilities")) list.add(new Shot("swap_choice", 135)
 				.cut(0, Cam.fly(0, 1.9, 13.6, 0, 1.8, 12.2, 0, 1.7, 7).fov(58, 50))
 				.cut(62, Cam.fly(-9, 2.5, 6, -6, 5, 4, -1, 2, 2, 1, 4, -4).fov(64, 58)).shake(92, 0.3));
 		list.add(new Shot("swap_last", 120)
-				.cut(0, Cam.fly(0, 0.9, 15.5, 0, 1.3, 18.5, 0, 2.4, 0, 0, 1.9, 4).fov(48, 44)).shake(44, 1.6).shake(54, 1).shake(62, 1));
+				.cut(0, Cam.fly(0.8, 1.0, 15.5, 0.6, 1.3, 18.5, 0, 2.4, 0, 0, 1.9, 4).fov(48, 44)).shake(44, 1.6).shake(54, 1).shake(62, 1));
 		return list;
 	}
 
@@ -129,7 +129,7 @@ public final class Scripts {
 		if (settings.get("market_shop").equals("full")) list.add(new Shot("market_tools", 175)
 				.cut(0, Cam.fly(4, 2.6, -25.6, 2.4, 1.9, -26, 0, 1.4, -30).fov(62, 52)).shake(16, 0.5).shake(34, 0.5)
 				.cut(52, Cam.fly(-6.5, 1.1, 9.5, -7.5, 3, 11.5, -13, 5, 4, -13, 3, 4).fov(68, 62)).shake(72, 0.4)
-				.cut(110, Cam.fly(9.5, 1.4, 12.5, 11, 2.2, 14, 10, 2.4, 2, 10, 1.6, -4).fov(60, 66)).shake(148, 1.8));
+				.cut(110, Cam.fly(12.4, 1.7, 11.6, 14.5, 2.6, 10.5, 10, 2, 4, 10, 1.8, -2).fov(60, 62)).shake(150, 1.6));
 		list.add(new Shot("market_close", 130)
 				.cut(0, Cam.fly(0, 6, -1.5, 0.6, 5.2, 0.2, 0, 5.6, -7).fov(48, 44)).shake(6, 0.4).shake(26, 0.4)
 				.cut(44, Cam.orbit(0, 3.4, 8, 10, 6.5, -40, 45, 1, 3).fov(58, 52)));
@@ -139,24 +139,24 @@ public final class Scripts {
 	private static List<Shot> force() {
 		List<Shot> list = new ArrayList<>();
 		list.add(new Shot("force_quest", 125).title()
-				.cut(0, Cam.fly(-6, 0.8, 6, 5, 1.2, 6.4, -2, 1.5, 12, 2, 1.5, 12).fov(58, 54))
+				.cut(0, Cam.fly(-6, 0.8, 6, 5, 1.2, 6.4, -2, 2.1, 12, 2, 2.1, 12).fov(60, 56))
 				.cut(66, Cam.fly(0, 2.0, 17.5, 0, 2.6, 19.5, 0, 3.5, 6, 0, 5.4, 2).fov(56, 62)).shake(70, 0.4));
 		list.add(new Shot("force_race", 150)
 				.cut(0, Cam.fly(7, 1.0, 9, 7, 1.2, -9, 0, 1.4, 6, 0, 1.4, -14).fov(66, 60).linear())
 				.cut(52, Cam.fly(3.2, 1.2, -25.4, 2.4, 1.9, -26.3, 0, 1.3, -29.5).fov(58, 48))
-				.cut(88, Cam.fly(-0.8, 1.2, -25.6, -0.2, 1.4, -25, 0.4, 1.9, -28.6).fov(60, 50)).shake(90, 0.4)
+				.cut(88, Cam.fly(-0.8, 1.3, -24.8, -0.2, 1.4, -24, 0.4, 1.6, -28.6).fov(60, 50)).shake(90, 0.4)
 				.cut(122, Cam.fly(0, 2.4, 4, 0, 3.4, 6, 0, 4.6, -8).fov(56, 60)).shake(124, 0.4));
 		list.add(new Shot("force_kinds", 165)
 				.cut(0, Cam.orbit(-12, 1, 8, 4.6, 3.6, 40, 80, 0.8, 0.6).fov(56, 50))
 				.cut(40, Cam.orbit(12, 1.1, 8, 6, 4.2, -60, -10, 0.6, 0.6).fov(62, 54)).shake(54, 0.25).shake(66, 0.25)
-				.cut(80, Cam.fly(5, 3, 0, 6, 15, 2, 0, 5, 0, 0, 15, 0).fov(60, 66))
+				.cut(80, Cam.fly(5, 3.6, 2, 5.5, 14.5, 3.5, 0, 2.2, 0, 0, 14.2, 0).fov(60, 66))
 				.cut(120, Cam.fly(3.5, 2.4, 13.5, 3, 1.9, 13, 0, 1.6, 8, 0, 0, 8).fov(58, 50)).shake(142, 0.5));
 		list.add(new Shot("force_harder", 135)
 				.cut(0, Cam.fly(0, 1.2, 2, 0, 1.5, 15, 0, 1.5, -8, 0, 1.6, 4).fov(56, 60).linear()).shake(20, 0.2).shake(50, 0.3)
-				.cut(74, Cam.fly(-7, 1.2, 14, -4, 1.4, 16, 1, 2, 5, 1, 1.6, 7).fov(66, 56).roll(4, -2)).shake(90, 0.4).shake(110, 0.4));
+				.cut(74, Cam.fly(-4.5, 1.1, 8, -2.6, 1.4, 11.2, 0.9, 1.4, 5.5, 0.9, 1.3, 6.2).fov(66, 58).roll(4, -2)).shake(90, 0.4).shake(110, 0.4));
 		list.add(new Shot("force_win", 125)
 				.cut(0, Cam.fly(-5, 1, 15, 4, 1.6, 14, 0, 2.4, 6).fov(56, 52))
-				.cut(66, Cam.glide(v(0, 3, 6), v(0, 6, 4), 3, 2.4, 11, 2, 4, 16, 0, 9, 25).fov(56, 66)).shake(68, 0.3));
+				.cut(66, Cam.glide(v(0, 3, 6), v(0, 6, 4), 3, 2.4, 11, 2, 4, 14, 0, 7.5, 19).fov(56, 66)).shake(68, 0.3));
 		return list;
 	}
 }

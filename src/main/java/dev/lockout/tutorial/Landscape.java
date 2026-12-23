@@ -125,6 +125,8 @@ public final class Landscape {
 
 	/** Height of the ground relative to the origin: 0 means that feet stand at y 0. The middle is flat on purpose. */
 	public static int feet(int x, int z) {
+		// The place in front of the cliff, where people dig.
+		if (Math.abs(x) < 18 && z < -20 && z > -30) return 0;
 		double r = Math.hypot(x, z);
 		double hills = smooth(25, 50, r) * (10 + 6 * NOISE.get(x / 34.0, z / 34.0) + 2 * NOISE.get(x / 11.0, z / 11.0));
 		double back = Math.exp(-x * x / 700.0) * smooth(-27, -40, z) * (15 + 4 * NOISE.get(x / 9.0, z / 9.0));
@@ -159,7 +161,7 @@ public final class Landscape {
 		boolean shore = !lake && (water(x + 2, z) || water(x - 2, z) || water(x, z + 2) || water(x, z - 2));
 		boolean rock = slope > 2;
 		for (int y = 40; y >= top; y--) set(x, y, z, lake && y < 0 ? Blocks.WATER : Blocks.AIR);
-		int bottom = top - DEPTH - (slope > 8 ? slope : 0);
+		int bottom = Math.min(top, 0) - DEPTH;
 		for (int y = top - 1; y >= bottom; y--) {
 			int deep = top - 1 - y;
 			Block block;
@@ -169,7 +171,7 @@ public final class Landscape {
 			else block = deep == 0 ? Blocks.GRASS_BLOCK : Blocks.DIRT;
 			set(x, y, z, block);
 		}
-		if (lake || shore || rock) return;
+		if (lake || shore || rock || z < -25 && Math.abs(x) < 18) return;
 		double wild = NOISE.get(x / 9.0, z / 9.0);
 		double r = Math.hypot(x, z);
 		int roll = random.nextInt(100);

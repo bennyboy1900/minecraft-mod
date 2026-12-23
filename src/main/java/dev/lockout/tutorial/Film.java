@@ -5,6 +5,10 @@ import com.mojang.authlib.GameProfile;
 import dev.lockout.Lockout;
 import dev.lockout.world.Painter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 /** Everything a scene needs: actors, props, light and noise. All positions are relative to the middle of the valley. */
 final class Film {
@@ -123,7 +128,7 @@ final class Film {
 			if (t < from) return;
 			int phase = (t - from) % 13;
 			double s = phase / 12.0;
-			lift = 4.6 * s * (1 - s);
+			lift = 4.6 * s * (1 - s) * body.getScale();
 			if (phase == 2) swing();
 		}
 
@@ -167,13 +172,18 @@ final class Film {
 	final ServerLevel level;
 	final Painter blocks;
 	private final List<GameProfile> stars;
+	private final BiConsumer<String, CompoundTag> effects;
 	private final List<Actor> actors = new ArrayList<>();
 	int t;
 
-	/** @param stars whose skins the first actors wear */
-	Film(ServerLevel level, List<GameProfile> stars) {
+	/**
+	 * @param stars whose skins the first actors wear
+	 * @param effects sends an effect of the mod to everybody
+	 */
+	Film(ServerLevel level, List<GameProfile> stars, BiConsumer<String, CompoundTag> effects) {
 		this.level = level;
 		this.stars = stars;
+		this.effects = effects;
 		this.blocks = new Painter(level, Landscape.ORIGIN);
 	}
 
@@ -360,6 +370,53 @@ final class Film {
 	void boom(double x, double y, double z, double power) {
 		Vec3 at = MIDDLE.add(x, y, z);
 		level.explode(null, at.x, at.y, at.z, (float) power, Level.ExplosionInteraction.BLOCK);
+	}
+
+	/** The charge from the market, thrown at the south side of a block. It is drawn by the same code as in a round. */
+	void throwCharge(Vec3 from, int x, int y, int z, int flight, int fuse) {
+		double gravity = 0.045;
+		Vec3 start = MIDDLE.add(from);
+		CompoundTag tag = charge(x, y, z);
+		Vec3 speed = MIDDLE.add(x, y + 0.5, z + 0.5).subtract(start).scale(1.0 / flight).add(0, gravity * (flight - 1) / 2, 0);
+		put(tag, "from", start);
+		put(tag, "speed", speed);
+		tag.putDouble("gravity", gravity);
+		tag.putDouble("drag", 1);
+		tag.putInt("lands", flight);
+		tag.putInt("fuse", fuse);
+		effects.accept("charge_throw", tag);
+		sound(from.x, from.y, from.z, "item.trident.throw", 1, 1.3);
+	}
+
+	void blastCharge(int x, int y, int z) {
+		effects.accept("charge_blast", charge(x, y, z));
+	}
+
+	private CompoundTag charge(int x, int y, int z) {
+		CompoundTag tag = new CompoundTag();
+		// Below zero, so that it is never the number of a charge from a round.
+		tag.putInt("id", -1);
+		tag.putString("dimension", level.dimension().identifier().toString());
+		tag.putLong("start", pos(x, y, z).asLong());
+		tag.putInt("face", Direction.SOUTH.get3DDataValue());
+		put(tag, "at", MIDDLE.add(x, y + 0.5, z + 0.5));
+		return tag;
+	}
+
+	private static void put(CompoundTag tag, String name, Vec3 value) {
+		tag.putDouble(name + "x", value.x);
+		tag.putDouble(name + "y", value.y);
+		tag.putDouble(name + "z", value.z);
+	}
+
+	/** Cuts grass and flowers that would stand in the picture. */
+	void mow(int x0, int z0, int x1, int z1) {
+		for (int x = x0; x <= x1; x++) {
+			for (int z = z0; z <= z1; z++) {
+				BlockState plant = level.getBlockState(pos(x, 0, z));
+				if (plant.is(Blocks.SHORT_GRASS) || plant.is(Blocks.FERN) || plant.is(BlockTags.SMALL_FLOWERS)) blocks.set(x, 0, z, "air");
+			}
+		}
 	}
 
 	void lightning(double x, double z) {

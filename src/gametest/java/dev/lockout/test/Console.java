@@ -109,7 +109,7 @@ final class Console {
 			}
 			case "state" -> {
 				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running
-						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps());
+						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps() + " trailer " + dev.lockout.client.tutorial.TutorialClient.progress());
 			}
 			case "board" -> {
 				return context.computeOnClient(client -> ClientMatch.board.stream()

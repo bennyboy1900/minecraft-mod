@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -159,7 +160,7 @@ final class Scenes {
 	}
 
 	private void lockoutBoard() {
-		f.time(23100 + t * 9);
+		f.time(23500 + t * 8);
 		if (t == 0) {
 			board(false);
 			for (int i = 0; i < 4; i++) join(-3.6 + i * 2.4, -8, NORTH).team(TEAMS[i]);
@@ -311,7 +312,7 @@ final class Scenes {
 	}
 
 	private void lockoutWin() {
-		f.time(12300 + t * 3);
+		f.time(11800 + t * 3);
 		if (t == 0) {
 			board(true);
 			for (int cell : new int[]{6, 12, 1, 20}) claim(cell, "red");
@@ -375,8 +376,11 @@ final class Scenes {
 		if (t == 0) {
 			camp();
 			Tutorial.weather(f.level, true);
-			join(-12, 4.2, SOUTH + 60).hold("stone_axe");
-			join(-9.5, 1, 90);
+			f.mow(-10, 2, -2, 10);
+			f.blocks.set(-3, 0, 10, "campfire[lit=false]");
+			f.blocks.box(-6, 0, 9, -6, 0, 10, "air");
+			join(-7, 5, SOUTH + 20).hold("stone_axe");
+			join(-4.4, 4.2, SOUTH - 20);
 		}
 		a(0).pitch = -Math.min(50, t * 4);
 		a(1).pitch = -Math.min(45, Math.max(0, t - 8) * 4);
@@ -385,7 +389,7 @@ final class Scenes {
 		if (t == 60) f.lightning(-6, -11);
 		if (t == 72) f.lightning(-14, -4);
 		if (t > 34) {
-			a(0).yaw = 200;
+			a(0).yaw = 150;
 			a(1).yaw = 170;
 		}
 	}
@@ -415,40 +419,44 @@ final class Scenes {
 	}
 
 	private void eventsMadness() {
-		f.time(12700);
+		f.time(12300);
 		if (t == 0) {
+			f.mow(0, 6, 9, 13);
 			join(-1, 1, SOUTH);
 			join(1, 0, SOUTH);
+		}
+		if (t == 60) {
 			// Tiny people beside a normal flower.
 			f.blocks.set(4, 0, 8, "poppy");
-			f.blocks.set(5, 0, 8, "short_grass");
-			f.blocks.set(3, 0, 7, "short_grass");
+			f.blocks.set(3, 0, 6, "short_grass");
 			f.blocks.set(4, 0, 6, "dandelion");
-			f.blocks.set(5, 0, 9, "air");
-			join(4.15, 8.75, 20).size(0.14);
-			join(3.75, 8.7, -20).size(0.14);
+			join(4.15, 8.8, 20).size(0.16);
+			join(3.7, 8.7, 0).size(0.16);
 			mobs.add(f.mob(EntityTypes.CHICKEN, 6.2, 0, 7.8, 70));
-			Mob giant = f.mob(EntityTypes.CHICKEN, -6, 0, -16, SOUTH);
-			giant.getAttribute(Attributes.SCALE).setBaseValue(9);
-			mobs.add(giant);
-		}
-		meteor(26, -2, -2, 3);
-		meteor(38, 4, -5, 3);
-		meteor(50, -5, 3, 2.6);
-		a(0).run(4, 58, 8, 11);
-		a(1).run(8, 60, 10, 9);
-		a(2).cheer(64);
-		a(3).cheer(70);
-		if (t < 112) f.place(mobs.get(0), 6.2 - Math.max(0, t - 62) * 0.022, 0, 7.8, 80);
-		if (t == 84) f.sound(5, 0.5, 8, "entity.chicken.ambient", 1, 0.6);
-		if (t == 111) {
 			a(0).x = -5;
 			a(0).z = -4;
 			a(1).x = -2.5;
 			a(1).z = -5;
 		}
+		if (t == 111) {
+			Mob giant = f.mob(EntityTypes.CHICKEN, -6, 0, -16, SOUTH);
+			giant.getAttribute(Attributes.SCALE).setBaseValue(9);
+			mobs.add(giant);
+			f.mow(-6, -6, 6, 13);
+		}
+		meteor(26, -2, -2, 3);
+		meteor(38, 4, -5, 3);
+		meteor(50, -5, 3, 2.6);
+		a(0).run(4, 58, 8, 11);
+		a(1).run(8, 59, 10, 9);
+		if (t < 60) return;
+		a(2).cheer(64);
+		a(3).cheer(70);
+		if (t < 112) f.place(mobs.get(0), 6.2 - Math.max(0, t - 62) * 0.022, 0, 7.8, 80);
+		if (t == 84) f.sound(5, 0.5, 8, "entity.chicken.ambient", 1, 0.6);
 		a(0).run(112, 182, 1, 6.5);
 		a(1).run(112, 180, 3, 5);
+		if (t < 112) return;
 		Mob giant = mobs.get(1);
 		if (t >= 112) f.place(giant, -6, Math.abs(Math.sin((t - 112) * Math.PI / 14)) * 0.5, -16 + (t - 112) * 0.17, SOUTH);
 		if (t > 112 && (t - 124) % 14 == 0) {
@@ -506,7 +514,7 @@ final class Scenes {
 	}
 
 	private void eventsDragon() {
-		f.time(13300);
+		f.time(13000);
 		if (t == 0) {
 			String[] weapons = {"diamond_sword", "bow", "netherite_axe", "iron_sword"};
 			String[] armor = {"diamond", "iron", "netherite", "golden"};
@@ -655,6 +663,7 @@ final class Scenes {
 		if (t == 0) {
 			f.time(10800);
 			homes();
+			f.mow(-3, 1, 3, 7);
 			for (int y = -6; y < 0; y++) f.blocks.box(-2, y, 2, 2, y, 6, "deepslate_bricks");
 			join(0, 1.4, SOUTH).hold("iron_shovel").team(RED);
 			join(-14, 0, 30).hold("bread").team(BLUE);
@@ -733,6 +742,7 @@ final class Scenes {
 			f.sound(0, 2, 8, "block.enchantment_table.use", 1.2, 1);
 			// The way across for the second half.
 			f.blocks.box(-1, -2, -2, 2, -2, 2, "stone");
+			f.mow(-2, -3, 3, 3);
 			f.blocks.box(-1, -1, -2, 2, -1, 2, "lava");
 			f.blocks.box(4, 0, -3, 7, 3, 3, "mossy_stone_bricks");
 			f.blocks.box(4, 3, -3, 7, 3, 3, "moss_block");
@@ -775,7 +785,8 @@ final class Scenes {
 
 	private void swapLast() {
 		if (t == 0) {
-			f.time(12750);
+			f.time(12400);
+			f.mow(-3, 3, 3, 19);
 			f.blocks.box(-2, 0, -2, 2, 0, 2, "oak_planks");
 			for (int[] c : new int[][]{{-2, -2}, {2, -2}, {-2, 2}, {2, 2}}) f.blocks.box(c[0], 1, c[1], c[0], 3, c[1], "oak_log");
 			f.blocks.box(-1, 1, -2, 1, 3, -2, "oak_planks");
@@ -870,7 +881,7 @@ final class Scenes {
 				f.sound(0, 1, -4, "lockout:market.coin", 1.6, 1 + i * 0.06);
 				f.drop("gold_nugget", 0, 1.4, -4.6, 0.12);
 			}
-			rising(at, Component.literal("+" + prices[i]), -0.2 + i * 0.25, 2.1, -4.2, GOLD);
+			rising(at, Component.literal("+" + prices[i]), 1.1, 1.35, -3.9 + i * 0.05, GOLD);
 		}
 		rise(0);
 	}
@@ -974,32 +985,25 @@ final class Scenes {
 			f.sound(-13, 2, 5, "block.amethyst_block.break", 1.4, 0.7);
 		}
 		a(2).look(10, 2.5, -4);
+		if (t == 116) a(2).swing();
 		if (t == 118) {
-			a(2).swing();
 			a(2).hold("air");
-			thing(f.item("lockout:blast_charge", 10, 1.7, 8, 0.9));
-			f.sound(10, 1, 8, "entity.snowball.throw", 1.4, 0.7);
+			f.throwCharge(new Vec3(10.3, 1.6, 8.4), 10, 2, -1, 14, 18);
 		}
-		if (t > 118 && t <= 136) {
-			double s = (t - 118) / 18.0;
-			f.place(things.getFirst(), 10, 1.7 + (0.6 - 1.7) * s + 3.2 * 4 * s * (1 - s), 8 - 8.2 * s, t * 40);
+		if (t == 150) f.blastCharge(10, 2, -1);
+		if (t >= 150 && t < 156) {
+			for (int depth = 0; depth < 5; depth++) {
+				for (int x = 7; x <= 13; x++) {
+					for (int y = 0; y <= 5; y++) if (Math.hypot(Math.hypot(x - 10, y - 2), depth) <= 7.2 * (t - 149) / 6) f.blocks.set(x, y, -1 - depth, "air");
+				}
+			}
 		}
-		if (t == 136 || t == 140 || t == 143 || t == 146) {
-			f.sound(10, 1, 3, "block.note_block.hat", 2, 1.4);
-			f.particles(ParticleTypes.FLAME, 10, 0.8, -0.2, 10, 0.2, 0.06);
-		}
-		if (t == 148) {
-			things.getFirst().discard();
-			f.boom(10, 0.8, -1.4, 4.6);
-			f.boom(10, 1, -5, 4);
-			f.particles(ParticleTypes.FLAME, 10, 1.5, -3, 120, 1.5, 0.3);
-			for (int i = 0; i < 14; i++) f.drop("raw_gold", 10, 2, -2, 0.7);
-		}
+		if (t == 156) for (int i = 0; i < 14; i++) f.drop(i % 3 == 0 ? "raw_gold" : "cobblestone", 10, 1.5, 0.5, 0.5);
 		if (t == 138) a(2).sneak(true);
 	}
 
 	private void marketClose() {
-		f.time(12200 + t * 4);
+		f.time(11800 + t * 4);
 		if (t == 0) {
 			f.blocks.box(-2, 0, -7, -2, 7, -7, "dark_oak_log");
 			f.blocks.box(2, 0, -7, 2, 7, -7, "dark_oak_log");
@@ -1050,6 +1054,7 @@ final class Scenes {
 	private void forceQuest() {
 		if (t == 0) {
 			f.time(1800);
+			f.mow(-5, 7, 5, 11);
 			starters(12);
 		}
 		quest(68, "diamond", 0, 5.4, 2);
@@ -1096,10 +1101,10 @@ final class Scenes {
 			f.particles(ParticleTypes.TOTEM_OF_UNDYING, 0, 1.4, -28, 60, 0.4, 0.4);
 			f.sound(0, 1, -26, "entity.player.levelup", 1.2, 1.1);
 		}
-		if (t == 90) thing(f.text("+1", 0.2, 2.2, -27.8, 2.4, GOLD));
+		if (t == 90) thing(f.text("+1", 1.1, 1.4, -27.6, 2.4, GOLD));
 		if (t > 90 && t < 121) rise(0);
-		first.jump(92, 12, 1);
-		first.jump(105, 12, 1);
+		first.jump(92, 10, 0.6);
+		first.jump(104, 10, 0.6);
 		for (int i = 0; i < 4; i++) {
 			if (i == 1) continue;
 			if (t == 119) {
@@ -1115,6 +1120,7 @@ final class Scenes {
 		if (t == 0) {
 			f.time(8000);
 			f.blocks.set(-12, 0, 8, "crafting_table");
+			f.mow(-2, 6, 2, 11);
 			f.blocks.box(-1, -3, 7, 1, -3, 9, "stone");
 			f.blocks.box(-1, -2, 7, 1, -1, 9, "lava");
 			join(-12, 9.6, NORTH).team(RED);
@@ -1164,8 +1170,9 @@ final class Scenes {
 	}
 
 	private void forceHarder() {
-		f.time(13000 + t * 8);
+		f.time(12500 + t * 4);
 		if (t == 0) {
+			f.mow(-5, 2, 4, 14);
 			join(0, -6, SOUTH).team(RED).hold("iron_sword");
 			for (int i = 0; i < 6; i++) {
 				mobs.add(f.mob(i % 3 == 2 ? EntityTypes.SPIDER : EntityTypes.ZOMBIE, (i % 3 - 1) * 1.7, 0, -9.5 - i / 3 * 1.8 - i % 2, SOUTH));
@@ -1200,15 +1207,16 @@ final class Scenes {
 		if (t >= 30 && (t - 30) % 20 == 0 && left > 0) {
 			things.forEach(Entity::discard);
 			things.clear();
-			thing(f.text("0:0" + left, hero.x, 2.6, hero.z, 1.8, left < 3 ? BAD : GOLD));
+			thing(f.text("0:0" + left, hero.x, 2.75, hero.z, 1.8, left < 3 ? BAD : GOLD));
 			f.sound(hero.x, 2, hero.z, "block.note_block.hat", 1.4, 1.2);
 		}
-		if (!things.isEmpty()) f.place(things.getFirst(), hero.x, 2.6, hero.z, 0);
+		if (!things.isEmpty()) f.place(things.getFirst(), hero.x, 2.75, hero.z, 0);
 	}
 
 	private void forceWin() {
 		if (t == 0) {
-			f.time(12600);
+			f.time(12300);
+			f.mow(-5, 8, 5, 13);
 			f.blocks.box(-1, 0, 5, 1, 2, 7, "gold_block");
 			f.blocks.box(-4, 0, 5, -2, 1, 7, "iron_block");
 			f.blocks.box(2, 0, 5, 4, 0, 7, "copper_block");
