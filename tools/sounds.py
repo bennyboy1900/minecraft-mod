@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Sound design of the mod. Nothing is synthesised: every cue is a small arrangement of recordings that ship with
+Minecraft, played by name and in layers. Writes assets/lockout/sounds.json and assets/lockout/cues.json.
+
+Usage: python3 tools/sounds.py                     (run from the repository root)
+       python3 tools/sounds.py --check <assets>    mixes every cue and prints how loud it is (numpy and ffmpeg)
+
+<assets> is a folder with Minecraft's indexes/ and objects/, for example ~/.gradle/caches/fabric-loom/assets.
+"""
+import json
+import pathlib
+import sys
+
+OUT = pathlib.Path("src/main/resources/assets/lockout")
+CUES = {}
+
+
+def L(files, volume=1.0, pitch=1.0, at=0):
+    """One layer: a file or several to choose from, volume up to 1, pitch 0.5 to 2, delay in ticks."""
+    return dict(files=files.split(), volume=round(volume, 3), pitch=round(min(2, max(0.5, pitch)), 4), at=at)
+
+
+def n(step):
+    """Pitch of a note block, 0 to 24."""
+    return 2 ** ((step - 12) / 12)
+
+
+def tune(instrument, notes, volume=1.0):
+    """notes: (tick, step) pairs. Several steps on one tick make a chord."""
+    return [L("note/" + instrument, volume, n(step), at) for at, *steps in notes for step in steps]
+
+
+def roll(ticks, start=0, low=0.15, high=0.7, instrument="snare"):
+    """Drum roll that grows."""
+    return [L("note/" + instrument, low + (high - low) * i / max(1, ticks - 1), 0.92 + 0.08 * (i % 2), start + i) for i in range(ticks)]
+
+
+def cue(name, *layers):
+    flat = []
+    for layer in layers:
+        flat += layer if isinstance(layer, list) else [layer]
+    CUES[name] = sorted(map(dict, flat), key=lambda x: x["at"])
+
+
+CLAPS = "mob/villager/yes1 mob/villager/yes2 mob/wandering_trader/yes1 mob/wandering_trader/yes2 mob/wandering_trader/yes3"
+CHEERS = "mob/pillager/celebrate1 mob/pillager/celebrate2 mob/pillager/celebrate3 mob/pillager/celebrate4 mob/vindication_illager/celebrate1 mob/vindication_illager/celebrate2 mob/evocation_illager/celebrate entity/witch/celebrate"
+COINS = "item/armor/equip_gold1 item/armor/equip_gold2 item/armor/equip_gold3 item/armor/equip_gold4 item/armor/equip_gold5 item/armor/equip_gold6"
+CHAIN = "item/armor/equip_chain1 item/armor/equip_chain2 item/armor/equip_chain4 item/armor/equip_chain5"
+GAVEL = "item/shield/block1 item/shield/block3 item/shield/block4 item/shield/block5"
+ORB = "random/orb"
+SMASH = "item/mace/smash_ground1 item/mace/smash_ground2 item/mace/smash_ground3"
+BLASTS = "fireworks/largeblast1 fireworks/blast1"
+TOLL = "block/bell/bell_use01 block/bell/bell_use02"
+
+
+def crowd(start, count, volume=0.35, spread=3):
+    """The villagers on the ranks."""
+    return [L(CLAPS if i % 3 else CHEERS, volume * (0.7 + 0.3 * (i * 7 % 5) / 4), 0.85 + 0.09 * (i * 5 % 6), start + i * spread // 2) for i in range(count)]
+
+
+def coins(start, count, volume=0.7):
+    return [L(COINS if i % 2 else CHAIN, volume, 1.25 + 0.11 * (i * 3 % 7), start + i) for i in range(count)]
+
+
+# ---------------------------------------------------------------- interface
+cue("ui.hover", L("entity/itemframe/rotate_item1 entity/itemframe/rotate_item2 entity/itemframe/rotate_item3", 0.55, 1.5))
+cue("ui.click", L("random/wood_click", 0.55, 1.35), L("random/click", 0.5, 1.5))
+cue("ui.change", L("random/wood_click", 0.4, 1.6), L("item/armor/equip_generic1 item/armor/equip_generic4", 0.5, 1.5), tune("iron_xylophone", [(1, 19)], 0.25))
+cue("ui.deny", L("block/decorated_pot/insert_fail1 block/decorated_pot/insert_fail2", 0.9, 0.8), tune("bass", [(0, 6), (3, 3)], 0.6))
+cue("ui.join", L("block/scaffold/place1 block/scaffold/place3", 0.6, 1.1), tune("harp2", [(0, 7), (2, 12)], 0.7), L("item/armor/equip_leather1", 0.6, 1.2, 1))
+cue("ui.ready", L(GAVEL, 0.3, 1.5), tune("iron_xylophone", [(0, 12), (2, 16), (4, 19)], 0.55), L(ORB, 0.4, 1.3, 4))
+
+# ---------------------------------------------------------------- show
+cue("show.tick", L("random/wood_click", 0.9, 0.9), L("note/hat", 0.8, 1), L("note/bd", 0.35, 1.2))
+cue("show.go", L(SMASH, 0.8, 1.1), tune("trumpet", [(0, 7, 12, 16, 19), (2, 7, 12, 16, 19), (4, 12, 16, 19, 24)], 0.5), L("item/goat_horn/call1", 0.55, 1.2, 1),
+    L(BLASTS, 0.9, 1, 4), L("fireworks/twinkle1", 0.6, 1, 12), crowd(6, 6, 0.3))
+cue("show.intro", roll(22), L("block/end_portal/endportal", 0.35, 1.25), tune("trumpet", [(22, 12, 7), (26, 12, 7), (28, 12, 7), (30, 16, 12, 7), (36, 14, 11, 7), (40, 16, 12), (44, 19, 16, 12), (46, 19, 16, 12), (48, 24, 19, 16, 12)], 0.5),
+    tune("bd", [(22, 6), (30, 6), (36, 6), (44, 6), (48, 4)], 0.8), tune("bell", [(48, 12, 19, 24)], 0.6), L(BLASTS, 0.9, 0.9, 48), L("fireworks/twinkle1", 0.6, 1, 56), crowd(48, 12, 0.36))
+cue("show.reel_tick", L("random/wood_click", 0.7, 1.45), L("note/xylobone", 0.3, 1.5))
+cue("show.reel_stop", L("tile/piston/in", 0.6, 1.4), L(GAVEL, 0.45, 1.25), tune("cow_bell", [(0, 14)], 0.6), tune("bell", [(0, 19)], 0.5))
+cue("show.reveal", L("block/vault/eject1 block/vault/eject2 block/vault/eject3", 0.9, 1.1), tune("iron_xylophone", [(0, 7), (2, 12), (4, 16), (6, 19)], 0.6), tune("bell", [(6, 19, 24)], 0.45), crowd(8, 3, 0.25))
+cue("show.reveal_rare", L("item/trident/return1", 0.7, 1.2), tune("iron_xylophone", [(0, 7), (1, 12), (2, 16), (3, 19), (5, 24)], 0.6), tune("trumpet", [(5, 12, 16, 19), (9, 14, 17, 21), (13, 16, 19, 24)], 0.42),
+    L("random/levelup", 0.6, 1.1, 5), L("fireworks/twinkle1", 0.7, 1.1, 14), crowd(12, 7, 0.33))
+cue("show.reveal_legendary", roll(12, 0, 0.2, 0.8), L("item/totem/use_totem", 0.55, 1, 12), L(SMASH, 0.9, 0.9, 12), tune("trumpet", [(12, 7, 12, 16), (16, 7, 12, 16), (18, 9, 14, 17), (20, 12, 16, 19), (26, 16, 19, 24), (28, 16, 19, 24)], 0.5),
+    tune("bell", [(28, 12, 16, 19, 24)], 0.6), L("ui/toast/challenge_complete", 0.45, 1, 14), L(BLASTS, 1, 0.9, 28), L("fireworks/twinkle1", 0.8, 1, 34), crowd(28, 14, 0.42, 2))
+cue("show.bid", L(GAVEL, 0.35, 1.45), tune("cow_bell", [(0, 12)], 0.45), tune("bell", [(1, 16), (3, 21)], 0.6), L("mob/villager/haggle1 mob/villager/haggle2 mob/wandering_trader/haggle1 mob/wandering_trader/haggle2", 0.45, 1, 3))
+cue("show.outbid", tune("guitar", [(0, 14), (3, 11), (6, 6)], 0.8), tune("bass", [(6, 6)], 0.8), L("mob/villager/no1 mob/villager/no2 mob/villager/no3", 0.7, 0.95, 4))
+cue("show.final_call", L("mob/warden/heartbeat_1", 0.8, 1.1), tune("bell", [(0, 12), (5, 12)], 0.8), L(TOLL, 1, 1), L(TOLL, 1, 1, 5))
+cue("show.sold", L(GAVEL, 0.7, 0.75), L("random/wood_click", 0.8, 0.6), L(GAVEL, 0.7, 0.75, 5), L("random/wood_click", 0.8, 0.6, 5), L(GAVEL, 1, 0.65, 11), L("damage/fallbig", 0.6, 0.8, 11),
+    tune("trumpet", [(13, 12, 16, 19), (15, 12, 16, 19), (17, 16, 19, 24)], 0.4), coins(13, 8, 0.6), crowd(14, 10, 0.4, 2))
+cue("show.passed", tune("trumpet_oxidized", [(0, 9), (4, 7), (8, 4)], 0.45), L("mob/wandering_trader/no1 mob/villager/no2", 0.35, 0.95, 6))
+
+# ---------------------------------------------------------------- LOCKOUT
+cue("play.claim", L("block/vault/insert", 0.8, 1.2), tune("iron_xylophone", [(0, 7), (2, 12), (4, 16), (6, 19), (8, 24)], 0.6), tune("bell", [(8, 12, 19)], 0.5), L("random/levelup", 0.5, 1.15, 5), L("fireworks/blast1", 0.6, 1.2, 8))
+cue("play.claim_other", L("block/iron_trapdoor/close1", 0.8, 0.8), tune("guitar", [(0, 11), (4, 7)], 0.7), tune("bass", [(0, 11), (4, 7)], 0.6))
+cue("play.lead", tune("flute", [(0, 12), (2, 16), (4, 19), (6, 24)], 0.5), tune("trumpet", [(6, 12, 16, 19), (9, 16, 19, 24)], 0.4), L("item/armor/equip_netherite1", 0.6, 1.2, 6))
+cue("play.match_point", L("mob/warden/heartbeat_1", 1, 1), L("mob/warden/heartbeat_2", 1, 1.05, 12), L("event/raid/raidhorn_02", 0.45, 1.15, 4), tune("bell", [(0, 6), (12, 6), (24, 6)], 0.8), L(TOLL, 1, 0.7), L("mob/warden/heartbeat_3", 1, 1.1, 24))
+cue("play.victory", roll(10, 0, 0.3, 0.8), L(SMASH, 0.9, 1, 10), tune("trumpet", [(10, 7, 12, 16), (13, 7, 12, 16), (16, 7, 12, 16), (19, 12, 16, 19), (26, 9, 14, 17), (32, 14, 17, 21), (38, 16, 19, 24), (41, 16, 19, 24), (44, 16, 19, 24)], 0.5),
+    tune("bd", [(10, 6), (19, 6), (26, 6), (32, 6), (38, 4)], 0.8), tune("bell", [(38, 12, 16, 19, 24)], 0.7), L("ui/toast/challenge_complete", 0.6, 1, 38), L("item/totem/use_totem", 0.4, 1, 38),
+    [L("fireworks/launch1", 0.6, 1, t) for t in (22, 34, 46)], [L(BLASTS, 0.9, 0.85 + 0.1 * i, 40 + i * 9) for i in range(5)], [L("fireworks/twinkle1", 0.7, 1, 46 + i * 14) for i in range(3)], crowd(38, 26, 0.42, 4))
+cue("play.ability", L("entity/wind_charge/wind_burst2", 0.7, 1.25), L("block/beacon/power1", 0.6, 1.6), tune("iron_xylophone", [(0, 19), (1, 24)], 0.35))
+cue("play.ability_ready", tune("bell", [(0, 12), (3, 19)], 0.6), tune("icechime", [(3, 12)], 0.8))
+
+# ---------------------------------------------------------------- Random Events
+cue("event.warn", L("event/mob_effects/raid_omen", 0.55, 1.25), tune("pling", [(0, 12), (3, 6), (6, 12), (9, 6)], 0.6), tune("bd", [(0, 6), (6, 6)], 0.6))
+START = [L(SMASH, 0.7, 1), L("mob/breeze/shoot", 0.7, 0.9)]
+EVENTS = {
+    "physics": [L("block/beacon/activate", 0.9, 1.3), tune("flute", [(2, 6), (4, 12), (6, 18), (8, 24)], 0.45)],
+    "body": [L("mob/evocation_illager/prepare_wololo", 0.6, 1.2), L("item/bottle/drink_honey1", 0.8, 0.8, 2)],
+    "mechanics": [L("tile/piston/out", 1, 0.9, 2), L("tile/piston/in", 1, 1.1, 7), L("random/anvil_use", 0.35, 1.2, 4), L("block/grindstone/grindstone3", 0.7, 1, 9)],
+    "challenge": [tune("trumpet", [(2, 12), (4, 12), (6, 12, 16), (9, 16, 19)], 0.5), roll(6, 0, 0.3, 0.6)],
+    "world": [L("ambient/weather/thunder1", 0.7, 1, 2), L("random/explode2", 0.35, 0.6)],
+    "loot": [L("block/vault/open_shutter", 0.7, 1.1), coins(4, 9, 0.8), tune("bell", [(6, 16), (8, 19), (10, 24)], 0.6)],
+    "camera": [L("block/conduit/activate", 0.8, 1.3), L("item/spyglass/use", 1, 1, 2), L("mob/endermen/portal", 0.5, 1.4, 4)],
+    "mobs": [L("event/raid/raidhorn_04", 0.6, 1.1), L("mob/warden/heartbeat_2", 0.8, 1.2, 6)],
+    "multiplayer": [tune("bell", [(2, 12), (5, 16), (8, 12)], 0.7), crowd(4, 6, 0.4)],
+    "rules": [L(GAVEL, 0.8, 0.7, 3), L(GAVEL, 0.8, 0.7, 7), L("item/book/open_flip1", 1, 0.9, 10)],
+}
+cue("event.start", START, tune("trumpet", [(2, 6, 12), (5, 6, 13)], 0.4))
+for name, layers in EVENTS.items():
+    cue("event.start_" + name, START, *layers)
+cue("event.special", L("block/end_portal/endportal", 0.6, 1.1), L("mob/enderdragon/growl3", 0.3, 1.1, 2), L("item/totem/use_totem", 0.4, 0.9, 8), roll(8, 0, 0.3, 0.8), tune("trumpet", [(8, 6, 12, 15), (12, 6, 12, 15), (14, 8, 14, 17), (18, 12, 18, 21)], 0.5), L(BLASTS, 0.9, 0.8, 18))
+cue("event.end", L("block/beacon/deactivate", 0.5, 1.5), tune("harp2", [(0, 19), (3, 16), (6, 12)], 0.6))
+
+# ---------------------------------------------------------------- Death Swap
+cue("swap.swap", L("mob/endermen/portal", 0.9, 0.8), L("mob/endermen/portal2", 0.6, 1.3, 3), L("item/trident/riptide3", 0.8, 1.2), L("portal/trigger", 0.4, 1.6), L("mob/warden/heartbeat_1", 0.7, 1.2, 12))
+cue("swap.warn", L("mob/warden/heartbeat_4", 1, 1.2), tune("pling", [(0, 18), (3, 18)], 0.5), L("note/hat", 0.8, 1))
+cue("swap.trap", L("mob/evocation_illager/fangs", 1, 0.9), L("random/anvil_land", 0.4, 0.8, 2), L("block/iron_trapdoor/close1", 1, 0.7, 2), tune("trumpet", [(6, 7, 12, 16), (9, 12, 16, 19)], 0.42), crowd(8, 4, 0.35))
+
+# ---------------------------------------------------------------- Market
+cue("market.coin", coins(0, 3, 0.8), L(ORB, 0.3, 1.5, 1), tune("cow_bell", [(0, 19)], 0.2))
+cue("market.jackpot", coins(0, 16, 0.9), tune("bell", [(0, 12), (2, 16), (4, 19), (6, 24)], 0.7), L("random/levelup", 0.6, 1.2, 4), L("block/vault/open_shutter", 0.5, 1.3), crowd(8, 3, 0.35))
+cue("market.buy", L("item/bundle/insert_fail", 0.35, 1.4), coins(1, 2, 0.6), tune("bell", [(3, 19)], 0.6), L("block/trial_spawner/eject_item1", 0.8, 1.2, 2), L("mob/villager/yes1 mob/villager/yes3 mob/wandering_trader/yes1", 0.4, 1, 6))
+cue("market.bell", [L(TOLL, 1, 1, t) for t in (0, 0, 8, 8, 16, 16)], tune("bell", [(0, 7), (8, 7), (16, 7)], 0.8), L("block/bell/resonate", 1, 1, 2))
+cue("market.throw", L("item/trident/throw1", 0.6, 1.3), L("mob/bat/takeoff", 0.35, 0.8), L("fire/ignite", 0.9, 1.2, 2))
+cue("market.stick", L("random/anvil_land", 0.2, 1.7), L("item/trident/ground_impact1 item/trident/ground_impact3", 1, 1.2), L("random/fuse", 1, 1.2, 2))
+cue("market.blast", L("random/explode1", 1, 0.7), L("random/explode2", 0.8, 0.95, 1), L("ambient/weather/thunder1", 0.6, 1.1, 2), L("mob/warden/attack_impact_2", 0.9, 0.7), L("item/mace/smash_ground_heavy", 0.9, 0.9, 2),
+    [L("block/decorated_pot/shatter1 block/decorated_pot/shatter3 block/decorated_pot/shatter4", 0.5, 0.6 + 0.06 * i, 9 + i * 4) for i in range(6)])
+
+# ---------------------------------------------------------------- Force
+cue("force.quest", L("item/book/open_flip1", 1, 1.1), L("item/armor/equip_generic4", 0.7, 0.9), tune("iron_xylophone", [(2, 12), (4, 19)], 0.55), tune("trumpet", [(6, 12, 16), (8, 16, 19)], 0.4), tune("bd", [(6, 6)], 0.6))
+cue("force.point", L("random/successful_hit", 0.8, 1.2), tune("iron_xylophone", [(0, 12), (2, 16), (4, 19), (6, 24)], 0.6), tune("trumpet", [(6, 12, 16, 19), (9, 16, 19, 24)], 0.42), L("fireworks/blast1", 0.6, 1.2, 9), crowd(10, 5, 0.33))
+cue("force.lost", tune("guitar", [(0, 14), (3, 11), (6, 7)], 0.7), L("mob/villager/no1 mob/villager/no3", 0.4, 0.95, 4))
+cue("force.skipped", L("random/bow", 0.8, 0.8), tune("bass", [(1, 9), (4, 4)], 0.7), L("item/book/close_put1", 1, 0.9, 3))
+
+# ---------------------------------------------------------------- entrances of the rewards
+STAGE = {
+    "freeze": [L("event/mob_effects/freezing", 0.45, 1.3), L("random/glass1 random/glass3", 0.5, 1.4, 14), tune("icechime", [(4, 7), (8, 12), (12, 19)], 0.7)],
+    "spring": [L("mob/breeze/jump1", 0.8, 1), L("entity/wind_charge/wind_burst3", 0.6, 1.2, 4), tune("banjo", [(4, 7), (6, 12), (8, 16), (10, 24)], 0.5)],
+    "lightning": [L("item/trident/thunder1", 0.7, 1.1), L("ambient/weather/thunder3", 0.5, 1.1, 2)],
+    "ender": [L("mob/endermen/portal", 0.8, 0.8), L("block/enderchest/open", 0.8, 1, 6), L("portal/trigger", 0.3, 1.4)],
+    "wind": [L("entity/wind_charge/wind_burst1", 0.9, 0.9), L("item/trident/riptide1", 0.6, 1, 4)],
+    "fire": [L("fire/ignite", 1, 0.9), L("mob/blaze/breathe1", 0.6, 0.9, 2), L("random/fizz", 0.4, 0.9, 12)],
+    "water": [L("item/trident/riptide2", 0.7, 0.9), L("liquid/heavy_splash", 0.7, 1.1, 6)],
+    "timber": [L("random/break", 0.8, 0.7), L("dig/wood1 dig/wood2 dig/wood3", 0.9, 0.7, 5), L("damage/fallbig", 1, 0.6, 14)],
+    "mine": [L("dig/stone1 dig/stone2", 0.9, 0.9), L("dig/stone3 dig/stone4", 0.9, 0.8, 5), L("dig/stone1 dig/stone3", 1, 0.7, 10), L("random/anvil_use", 0.35, 1.1, 14)],
+    "pulse": [L("block/beacon/power1 block/beacon/power2", 0.8, 0.9), L("mob/warden/heartbeat_1", 0.8, 1, 6), L("mob/warden/sonic_charge1", 0.3, 1.3, 2)],
+    "totem": [L("item/totem/use_totem", 0.6, 1), L("block/respawn_anchor/set_spawn1", 0.7, 1, 6)],
+    "life": [L("mob/allay/item_given1 mob/allay/item_given3", 0.7, 1), L("block/beacon/activate", 0.7, 1.4), tune("harp2", [(4, 12), (7, 16), (10, 19), (13, 24)], 0.6)],
+    "time": [L("random/wood_click", 0.9, 1, 0), L("random/wood_click", 0.9, 0.8, 5), L("random/wood_click", 0.9, 1, 10), L("random/wood_click", 0.9, 0.8, 15), L("block/respawn_anchor/deplete2", 0.7, 0.8, 4), L(TOLL, 1, 0.8, 16)],
+    "build": [L("block/scaffold/place1", 1, 1), L("block/scaffold/place2", 1, 1.1, 4), L("block/scaffold/place3", 1, 1.2, 8), L("block/smithing_table/smithing_table1", 0.8, 1, 12)],
+    "orbit": [L("block/respawn_anchor/charge1", 0.6, 1.2), L("block/conduit/activate", 0.5, 1.4, 4)],
+}
+for name, layers in STAGE.items():
+    cue("stage." + name, *layers)
+
+# ---------------------------------------------------------------- music: the discs everybody knows, evened out in volume
+MUSIC = {
+    "music.lobby": [("records/otherside", 1.0), ("records/relic", 0.85), ("records/creator", 0.85)],
+    "music.auction": [("records/pigstep", 0.75)],
+    "music.ceremony": [("records/lava_chicken", 1.0)],
+}
+
+
+# How much each arrangement as a whole is turned up or down, found with --check. Loud moments stay loud, clicks stay soft.
+GAIN = {"ui.hover": 1.8, "ui.click": 1.6, "ui.change": 1.4, "ui.deny": 0.45, "show.reel_tick": 1.3, "show.intro": 0.8, "show.go": 0.85,
+        "show.reveal_legendary": 0.62, "show.sold": 0.8, "show.outbid": 0.7, "show.passed": 1.5, "play.claim_other": 0.6, "play.victory": 0.6,
+        "play.ability_ready": 1.4, "event.warn": 0.7, "event.start_rules": 0.6, "event.special": 0.75, "swap.warn": 0.7, "market.coin": 1.2,
+        "market.buy": 1.5, "market.bell": 1.3, "market.blast": 0.6, "force.skipped": 0.5, "force.lost": 1.3, "stage.totem": 0.55, "stage.orbit": 1.4}
+GAIN |= {name: 0.8 for name in CUES if name.startswith("event.start") and name not in GAIN}
+for name, gain in GAIN.items():
+    for part in CUES[name]:
+        part["volume"] = round(min(1, part["volume"] * gain), 3)
+
+
+def write():
+    path = OUT / "sounds.json"
+    old = json.loads(path.read_text()) if path.exists() else {}
+    # Voices belong to the tutorials and are kept as they are.
+    events = {k: v for k, v in old.items() if k.startswith("voice.")}
+    lang = json.loads((OUT / "lang/en_us.json").read_text())
+    cues, layers = {}, {}
+    for name, parts in CUES.items():
+        event = {}
+        subtitle = "subtitles.lockout." + name
+        if subtitle in lang:
+            event["subtitle"] = subtitle
+        event["sounds"] = ["minecraft:" + f for f in parts[0]["files"]]
+        events[name] = event
+        cues[name] = []
+        for part in parts:
+            key = "layer." + "_".join(part["files"][0].split("/")[-2:]) + ("" if len(part["files"]) == 1 else "_or_" + "_".join(f.split("/")[-1] for f in part["files"][1:3]))
+            sounds = ["minecraft:" + f for f in part["files"]]
+            if layers.setdefault(key, sounds) != sounds:
+                raise SystemExit(f"two layers called {key}")
+            cues[name].append(["lockout:" + key, part["at"], part["volume"], part["pitch"]])
+    for key, sounds in sorted(layers.items()):
+        events[key] = {"sounds": sounds}
+    for name, tracks in MUSIC.items():
+        events[name] = {"sounds": [{"name": "minecraft:" + f, "stream": True, "volume": v} for f, v in tracks]}
+    path.write_text(json.dumps(events, indent="\t", ensure_ascii=False) + "\n")
+    (OUT / "cues.json").write_text("{\n" + ",\n".join(f"\t{json.dumps(k)}: {json.dumps(v)}" for k, v in cues.items()) + "\n}\n")
+    print(len(CUES), "cues from", len({f for c in CUES.values() for p in c for f in p["files"]}), "recordings")
+
+
+def check(assets):
+    import subprocess
+    import numpy as np
+    rate = 44100
+    index = json.loads(max(pathlib.Path(assets, "indexes").glob("*.json"), key=lambda p: p.stat().st_mtime).read_text())["objects"]
+    cache = {}
+
+    def load(name):
+        if name not in cache:
+            h = index["minecraft/sounds/" + name + ".ogg"]["hash"]
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(pathlib.Path(assets, "objects", h[:2], h)), "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            cache[name] = np.frombuffer(raw, np.float32)
+        return cache[name]
+
+    for name, parts in CUES.items():
+        mix = np.zeros(rate * 16)
+        for part in parts:
+            wave = load(part["files"][0])
+            wave = np.interp(np.arange(0, len(wave) - 1, part["pitch"]), np.arange(len(wave)), wave)
+            start = part["at"] * rate // 20
+            end = min(len(mix), start + len(wave))
+            mix[start:end] += wave[:end - start] * part["volume"]
+        window = rate * 2 // 5
+        power = np.convolve(mix ** 2, np.ones(window) / window, "valid")[::441]
+        loud = 10 * np.log10(power.max() + 1e-12)
+        length = np.nonzero(np.abs(mix) > 0.01)[0]
+        print(f"{name:26} loudest {loud:6.1f} dB  peak {np.abs(mix).max():5.2f}  {length[-1] / rate if len(length) else 0:5.1f} s  {len(parts):3} layers")
+
+
+if __name__ == "__main__":
+    write()
+    if len(sys.argv) > 2 and sys.argv[1] == "--check":
+        check(sys.argv[2])

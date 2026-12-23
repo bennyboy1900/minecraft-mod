@@ -69,6 +69,9 @@ public final class ArenaRenderer {
 		DIM.clear();
 	}
 
+	/** The reels were turning in the tick before. */
+	private static boolean spun;
+
 	private static float ticks() {
 		return ClientMatch.stateTicks + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
 	}
@@ -113,9 +116,12 @@ public final class ArenaRenderer {
 		if (!visible()) return;
 		if (spinning()) {
 			reelSounds();
+			spun = true;
 		} else if (rewardOnStage()) {
 			List<CompoundTag> list = rewards();
 			int t = (int) shown();
+			if (spun) entrances(list);
+			spun = false;
 			int soldTo = ClientMatch.auction.getIntOr("soldTo", -1);
 			boolean gone = ClientMatch.state == GameState.AUCTION_RESULT && (soldTo < 0 || ClientMatch.auction.getIntOr("picked", -1) >= 0);
 			for (int i = 0; i < list.size() && !gone; i++) {
@@ -441,6 +447,11 @@ public final class ArenaRenderer {
 		if (ClientMatch.auction.getStringOr("format", "").equals("mystery")) return Sounds.REVEAL;
 		int rarity = rewards().stream().map(ArenaRenderer::def).filter(java.util.Objects::nonNull).mapToInt(RewardDef::rarityLevel).max().orElse(0);
 		return rarity < 1 ? Sounds.REVEAL : rarity < 3 ? Sounds.REVEAL_RARE : Sounds.REVEAL_LEGENDARY;
+	}
+
+	/** Every reward arrives with the sound of its own animation, a set only with the first two. */
+	private static void entrances(List<CompoundTag> list) {
+		list.stream().map(ArenaRenderer::def).map(def -> def == null ? "ender" : def.animation()).distinct().limit(2).forEach(type -> UiSounds.play(Sounds.entrance(type), 1, 0.8F));
 	}
 
 	private static void reelSounds() {

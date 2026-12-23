@@ -134,7 +134,7 @@ public final class EventsMode extends Mode {
 				return;
 			}
 			a.started = true;
-			match.sound(a.def.special() ? Sounds.EVENT_SPECIAL : Sounds.EVENT_START, 1, 1);
+			match.sound(a.def.special() ? Sounds.EVENT_SPECIAL : Sounds.eventStart(a.def.category()), 1, 1);
 			a.run.start();
 			a.run.each(a.run::join);
 			match.markDirty();

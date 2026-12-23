@@ -83,4 +83,4 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 - [Selbst bauen](docs/bauen.md)
 - [Was getestet ist und was nicht](docs/getestet.md)
 
-Alle Texturen, Shader, Sounds und Musikstücke sind für diese Mod entstanden. Sounds und Shader werden von Skripten in `tools/` erzeugt.
+Texturen und Shader sind für diese Mod entstanden. Die Klänge sind Arrangements aus den Aufnahmen, die Minecraft mitbringt, und die Musik sind Schallplatten aus dem Spiel: Otherside, Relic und Creator in der Lobby, Pigstep in der Auktion und Lava Chicken bei der Siegerehrung. Die Mod verweist nur darauf und enthält selbst keine Audiodateien.

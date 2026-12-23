@@ -82,6 +82,8 @@ final class Console {
 					KeyMapping.resetMapping();
 				});
 			}
+			// The test framework starts with the music turned off.
+			case "volume" -> context.runOnClient(client -> client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.valueOf(a[1])).set(Double.parseDouble(a[2])));
 			case "narrator" -> {
 				return context.computeOnClient(client -> client.getNarrator().isActive() + " " + client.options.narrator().get());
 			}
