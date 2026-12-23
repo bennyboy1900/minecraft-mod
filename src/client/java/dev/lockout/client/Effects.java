@@ -47,6 +47,8 @@ final class Effects {
 			case "force_decider" -> ForceHud.decider();
 			case "charge_throw" -> dev.lockout.client.render.Charges.thrown(tag);
 			case "charge_blast" -> dev.lockout.client.render.Charges.blast(tag);
+			case "power" -> dev.lockout.client.render.PowerView.accept(tag);
+			case "trick" -> Announcements.trick(tag);
 			case "scout" -> CameraRig.scout(tag.getIntOr("ticks", 0), tag.getDoubleOr("radius", 32));
 			default -> {
 			}

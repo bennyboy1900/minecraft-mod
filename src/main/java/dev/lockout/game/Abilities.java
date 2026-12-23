@@ -76,12 +76,14 @@ public class Abilities {
 	protected final Match match;
 	private final Function<PlayerData, Loadout> loadouts;
 	private final Map<UUID, State> states = new HashMap<>();
+	protected final Powers powers;
 	/** Personal storages outlive logging out. */
 	private final Map<UUID, CompoundTag> saved = new HashMap<>();
 
 	public Abilities(Match match, Function<PlayerData, Loadout> loadouts) {
 		this.match = match;
 		this.loadouts = loadouts;
+		powers = new Powers(match, this);
 	}
 
 	private State state(ServerPlayer player) {
@@ -148,6 +150,7 @@ public class Abilities {
 			} else if (def.uses() > 0) {
 				entry.putInt("uses", usesLeft(data, def));
 			}
+			if (def.id().equals("mob_pocket")) entry.putString("note", powers.pocketed(player));
 			if (def.id().equals("frost_walker")) entry.putBoolean("off", data.stat("frost_off") == 1);
 			list.add(entry);
 		}
@@ -163,7 +166,8 @@ public class Abilities {
 			match.deny(player, usesLeft(match.data(player), def) == 0 ? "lockout.error.no_uses" : "lockout.error.cooldown");
 			return true;
 		}
-		boolean done = switch (def.id()) {
+		Boolean power = powers.use(player, def);
+		boolean done = power != null ? power : switch (def.id()) {
 			case "frost_walker" -> toggleFrost(player);
 			case "thunder_dash" -> dash(player);
 			case "ender_shift" -> shift(player);
@@ -426,7 +430,7 @@ public class Abilities {
 
 	public void apply(ServerPlayer player) {
 		Match.modifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, "ability_feather", has(player, "featherweight") ? -param("featherweight", "reduction", 0.7) : 0, Operation.ADD_MULTIPLIED_TOTAL);
-		boolean jumper = has(player, "spring_boots") || has(player, "double_jump");
+		boolean jumper = has(player, "spring_boots") || has(player, "double_jump") || has(player, "rubber_body");
 		Match.modifier(player, Attributes.SAFE_FALL_DISTANCE, "ability_jumper", jumper ? 3 : 0, Operation.ADD_VALUE);
 	}
 
@@ -436,6 +440,7 @@ public class Abilities {
 		Match.modifier(player, Attributes.MOVEMENT_SPEED, "ability_warp", 0, Operation.ADD_VALUE);
 		Match.modifier(player, Attributes.MOVEMENT_SPEED, "ability_ice", 0, Operation.ADD_VALUE);
 		Match.modifier(player, Attributes.BLOCK_BREAK_SPEED, "ability_warp", 0, Operation.ADD_VALUE);
+		powers.remove(player);
 		states.remove(player.getUUID());
 	}
 
@@ -452,6 +457,7 @@ public class Abilities {
 		ServerLevel level = player.level();
 		int time = match.runningTicks();
 		pull(player, state);
+		powers.tick(player);
 		boolean warp = running(player, "time_warp");
 		Match.modifier(player, Attributes.MOVEMENT_SPEED, "ability_warp", warp ? 0.6 : 0, Operation.ADD_MULTIPLIED_TOTAL);
 		Match.modifier(player, Attributes.BLOCK_BREAK_SPEED, "ability_warp", warp ? 1.2 : 0, Operation.ADD_MULTIPLIED_TOTAL);
@@ -464,6 +470,27 @@ public class Abilities {
 		if (has(player, "magnet") && time % 2 == 0) magnet(player);
 		if (has(player, "mob_whisperer") && time % 20 == 0) calm(player);
 		if (has(player, "shockwave")) shockwave(player, state);
+	}
+
+	/** Once per tick and not per player. */
+	public void tickWorld() {
+		powers.tickWorld();
+	}
+
+	public void end() {
+		powers.clear();
+	}
+
+	public void onDeath(ServerPlayer player) {
+		powers.died(player);
+	}
+
+	public float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+		return powers.damageTaken(player, source, amount);
+	}
+
+	public void onHit(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
+		powers.struck(player, victim, source, amount);
 	}
 
 	private void walkOn(ServerPlayer player, boolean water) {
@@ -572,7 +599,7 @@ public class Abilities {
 	}
 
 	public double visibility(ServerPlayer player) {
-		return has(player, "mob_whisperer") ? 0.45 : 1;
+		return (has(player, "mob_whisperer") ? 0.45 : 1) * powers.visibility(player);
 	}
 
 	public List<ItemStack> drops(ServerPlayer player, BlockState state, BlockPos pos, ItemStack tool, List<ItemStack> drops) {
@@ -644,6 +671,7 @@ public class Abilities {
 			case "climb" -> has(player, "wall_climber");
 			case "glide" -> has(player, "air_glider");
 			case "spring" -> has(player, "spring_boots");
+			case "bounce" -> has(player, "rubber_body");
 			default -> false;
 		};
 		if (!allowed) return;
@@ -654,6 +682,7 @@ public class Abilities {
 				level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 12, 0.25, 0.05, 0.25, 0.03);
 				play(player, SoundEvents.WIND_CHARGE_BURST.value(), 0.4F, 1.5F);
 			}
+			case "bounce" -> powers.bounced(player);
 			case "spring" -> play(player, SoundEvents.SLIME_JUMP, 0.8F, 1.3F);
 			case "climb" -> level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 0.3, player.getZ(), 2, 0.2, 0.1, 0.2, 0);
 			default -> level.sendParticles(ParticleTypes.WHITE_ASH, player.getX(), player.getY() + 1.8, player.getZ(), 4, 0.5, 0.1, 0.5, 0);
@@ -708,8 +737,9 @@ public class Abilities {
 	}
 
 	private static ItemStack stack(ServerPlayer player, com.google.gson.JsonObject json) {
-		var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(json.get("id").getAsString()));
+		var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.parse(json.get("id").getAsString()));
 		ItemStack stack = new ItemStack(item, json.get("count").getAsInt());
+		if (json.has("growing")) return Gadgets.growing(player.registryAccess(), 0);
 		if (json.has("potion")) {
 			var potion = net.minecraft.core.registries.BuiltInRegistries.POTION.get(Identifier.withDefaultNamespace(json.get("potion").getAsString())).orElseThrow();
 			stack = net.minecraft.world.item.alchemy.PotionContents.createItemStack(item, potion);
@@ -731,10 +761,12 @@ public class Abilities {
 	public CompoundTag save() {
 		CompoundTag tag = new CompoundTag();
 		saved.forEach((id, t) -> tag.put(id.toString(), t));
+		tag.put("powers", powers.save());
 		return tag;
 	}
 
 	public void load(CompoundTag tag) {
-		tag.keySet().forEach(k -> saved.put(UUID.fromString(k), tag.getCompoundOrEmpty(k)));
+		powers.load(tag.getCompoundOrEmpty("powers"));
+		tag.keySet().stream().filter(k -> !k.equals("powers")).forEach(k -> saved.put(UUID.fromString(k), tag.getCompoundOrEmpty(k)));
 	}
 }

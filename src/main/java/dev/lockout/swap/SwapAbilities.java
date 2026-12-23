@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -83,6 +84,13 @@ final class SwapAbilities extends Abilities {
 				yield true;
 			}
 			case "spyhole" -> spy(player);
+			case "camouflage" -> camouflage(player, (int) def.param("radius", 5), (int) def.param("duration", 300) * 20);
+			case "pitfall" -> {
+				match.data(player).stats.put("pitfall", 1);
+				say(player, "lockout.swap.pitfall");
+				play(player, SoundEvents.PISTON_CONTRACT, 0.8F, 0.6F);
+				yield true;
+			}
 			default -> false;
 		};
 	}
@@ -192,13 +200,138 @@ final class SwapAbilities extends Abilities {
 		return true;
 	}
 
+	// ------------------------------------------------------------------ traps that look harmless
+
+	/** A block that pretends to be another one. Only what the players see changes. */
+	private record Disguise(ServerLevel level, BlockPos pos, BlockState real, BlockState look, int until) {
+	}
+
+	/** A shaft that opens a moment after the swap. */
+	private record Pit(ServerLevel level, BlockPos top, int at) {
+	}
+
+	private final List<Disguise> disguises = new ArrayList<>();
+	private final List<Pit> pits = new ArrayList<>();
+	private boolean mirroring;
+
+	private boolean camouflage(ServerPlayer player, int radius, int ticks) {
+		ServerLevel level = player.level();
+		BlockPos center = player.blockPosition();
+		int before = disguises.size();
+		for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
+			if (disguises.size() - before >= 120) break;
+			BlockPos pos = p.immutable();
+			BlockState real = level.getBlockState(pos);
+			BlockState look = harmless(level, pos, real);
+			if (look == null || match.temp.contains(level, pos) || disguises.stream().anyMatch(d -> d.level == level && d.pos.equals(pos))) continue;
+			disguises.add(new Disguise(level, pos, real, look, match.runningTicks() + ticks));
+			level.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 3, 0.3, 0.2, 0.3, 0);
+		}
+		if (disguises.size() == before) {
+			match.deny(player, "lockout.error.nothing_to_hide");
+			return false;
+		}
+		player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("lockout.swap.hidden", disguises.size() - before).withColor(0xFFC83D));
+		play(player, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1, 1.2F);
+		paint();
+		return true;
+	}
+
+	/**
+	 * What a nasty block should look like, or null to leave it alone. A solid look on something soft would hold the victim
+	 * on its own screen, so lava turns into water and never into grass.
+	 */
+	private static BlockState harmless(ServerLevel level, BlockPos pos, BlockState real) {
+		if (real.is(Blocks.LAVA)) return Blocks.WATER.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, real.getValue(net.minecraft.world.level.block.LiquidBlock.LEVEL));
+		if (real.getBlock() instanceof BasePressurePlateBlock || real.getBlock() instanceof TripWireBlock || real.is(Blocks.TRIPWIRE_HOOK) || real.is(Blocks.WITHER_ROSE)
+				|| real.is(Blocks.REDSTONE_WIRE)) return Blocks.AIR.defaultBlockState();
+		if (!real.is(Blocks.TNT) && !real.is(Blocks.MAGMA_BLOCK)) return null;
+		// The most common solid neighbour is the best disguise.
+		java.util.Map<BlockState, Integer> around = new java.util.HashMap<>();
+		for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 1, 2))) {
+			BlockState state = level.getBlockState(p);
+			if (state.isCollisionShapeFullBlock(level, p) && !nasty(state) && !state.hasBlockEntity()) around.merge(state, p.getY() == pos.getY() ? 3 : 1, Integer::sum);
+		}
+		return around.entrySet().stream().max(java.util.Map.Entry.comparingByValue()).map(java.util.Map.Entry::getKey).orElse(Blocks.STONE.defaultBlockState());
+	}
+
+	private void paint() {
+		int now = match.runningTicks();
+		disguises.removeIf(d -> {
+			if (!d.level.isLoaded(d.pos)) return d.until <= now;
+			boolean over = d.until <= now || d.level.getBlockState(d.pos) != d.real;
+			if (!over) match.temp.paint(d.level, d.pos, d.look, 40);
+			return over;
+		});
+	}
+
+	private void open(Pit pit) {
+		ServerLevel level = pit.level;
+		int depth = Math.min(24, pit.top.getY() - level.getMinY() - 5);
+		for (int down = 1; down <= depth; down++) {
+			for (int x = -1; x <= 1; x++) {
+				for (int z = -1; z <= 1; z++) {
+					BlockPos pos = pit.top.offset(x, -down, z);
+					BlockState state = level.getBlockState(pos);
+					if (!state.getFluidState().isEmpty() || state.getDestroySpeed(level, pos) < 0) continue;
+					match.temp.put(level, pos, Blocks.AIR.defaultBlockState(), 20 * 40);
+				}
+			}
+		}
+		Vec3 at = Vec3.atBottomCenterOf(pit.top);
+		level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 40, 1, 0.1, 1, 0.02);
+		level.playSound(null, pit.top, SoundEvents.PISTON_EXTEND, net.minecraft.sounds.SoundSource.PLAYERS, 1.5F, 0.5F);
+		level.playSound(null, pit.top, SoundEvents.IRON_TRAPDOOR_OPEN, net.minecraft.sounds.SoundSource.PLAYERS, 1.5F, 0.5F);
+	}
+
+	@Override
+	public void tickWorld() {
+		super.tickWorld();
+		int now = match.runningTicks();
+		if (now % 20 == 0) paint();
+		pits.removeIf(pit -> {
+			if (now < pit.at) {
+				// A short crumbling is all the warning there is.
+				if (now % 5 == 0) {
+					BlockState ground = pit.level.getBlockState(pit.top.below());
+					if (!ground.isAir()) pit.level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground), pit.top.getX() + 0.5, pit.top.getY() + 0.1, pit.top.getZ() + 0.5, 25, 1, 0.05, 1, 0.02);
+					pit.level.playSound(null, pit.top, net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("block.gravel.break")), net.minecraft.sounds.SoundSource.PLAYERS, 1, 0.6F);
+				}
+				return false;
+			}
+			open(pit);
+			return true;
+		});
+	}
+
+	void karma(ServerPlayer victim, ServerPlayer builder, float damage) {
+		// Two players who took each other's place would otherwise hurt each other forever.
+		if (mirroring) return;
+		mirroring = true;
+		try {
+			builder.hurtServer(builder.level(), builder.damageSources().magic(), damage * (float) dev.lockout.Lockout.data().rewards.get("karma").param("share", 0.5));
+		} finally {
+			mirroring = false;
+		}
+		builder.level().sendParticles(ParticleTypes.SOUL, builder.getX(), builder.getY() + 1, builder.getZ(), 10, 0.3, 0.5, 0.3, 0.05);
+		play(builder, SoundEvents.SOUL_ESCAPE.value(), 1.5F, 0.8F);
+		builder.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("lockout.swap.karma", match.data(victim).name).withColor(0x4FD3BF));
+	}
+
 	/** Explosions reach the Demolisher only a little. */
-	float damageTaken(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source, float amount) {
-		return source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) && has(player, "demolisher") ? amount * 0.25F : amount;
+	@Override
+	public float damageTaken(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source, float amount) {
+		float left = super.damageTaken(player, source, amount);
+		return source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) && has(player, "demolisher") ? left * 0.25F : left;
 	}
 
 	/** Everything that belongs to the moment of a swap. */
 	void swapped(ServerPlayer player, ServerLevel leftLevel, Vec3 left) {
+		powers.forget(player);
+		if (match.data(player).stat("pitfall") == 1) {
+			match.data(player).stats.put("pitfall", 0);
+			pits.add(new Pit(leftLevel, BlockPos.containing(left.x, left.y + 0.2, left.z), match.runningTicks() + 25));
+		}
 		if (has(player, "parting_gift")) {
 			PrimedTnt tnt = new PrimedTnt(leftLevel, left.x, left.y + 0.2, left.z, player);
 			tnt.setFuse(50);

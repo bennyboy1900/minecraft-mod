@@ -97,6 +97,9 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 	private final Tracker tracker;
 	private final Abilities abilities;
 	private final Handicaps handicaps;
+	private final Gadgets gadgets;
+	/** Team to the running tick until which its active abilities are jammed. */
+	private final Map<Integer, Integer> jammed = new HashMap<>();
 	private Map<Integer, List<Tracker.Target>> openCache = new HashMap<>();
 	private int lot;
 	private Auction auction;
@@ -121,6 +124,17 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		tracker = new Tracker(match, this);
 		abilities = new Abilities(match, this::loadout);
 		handicaps = new Handicaps(match, this::loadout);
+		gadgets = new Gadgets(match);
+	}
+
+	Gadgets gadgets() {
+		return gadgets;
+	}
+
+	@Override
+	public void end() {
+		abilities.end();
+		gadgets.clear();
 	}
 
 	private Loadout loadout(PlayerData data) {
@@ -386,6 +400,8 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 	// ------------------------------------------------------------------ the round
 
 	private void tickRound() {
+		abilities.tickWorld();
+		gadgets.tick();
 		List<ServerPlayer> players = new ArrayList<>(match.playing());
 		// Checked in random order, so that nobody is always first when two finish in the same tick.
 		Collections.shuffle(players);
@@ -598,6 +614,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 	public void onDeath(ServerPlayer player, DamageSource source) {
 		PlayerData data = match.data(player);
 		data.count("deaths", 1);
+		abilities.onDeath(player);
 		data.respawnWait = (int) (loadout(data).handicap("death_penalty") * 20);
 		tracker.onDeath(player, source);
 		tracker.onRespawn(player);
@@ -663,12 +680,24 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		RewardDef def = Lockout.data().rewards.get(id);
 		if (def == null || !def.active() || !loadout(data).has(id)) return;
 		if (def.isAbility()) {
+			if (jammed.getOrDefault(data.team, 0) > match.runningTicks()) {
+				match.deny(player, "lockout.error.jammed");
+				return;
+			}
 			abilities.use(player, def);
 			return;
 		}
 		Cell cell = index >= 0 && index < board.size() ? board.get(index) : null;
 		if (id.equals("insider")) {
 			insider(player, def);
+			return;
+		}
+		if (id.equals("jammer")) {
+			jam(player, def);
+			return;
+		}
+		if (id.equals("switcheroo")) {
+			trade(player, def);
 			return;
 		}
 		if (cell == null || cell.owner != NOBODY || match.state() == GameState.SUDDEN_DEATH) {
@@ -706,6 +735,66 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 			}
 		}
 		boardChanged();
+	}
+
+	/** For a while nobody else can use an active ability. */
+	private void jam(ServerPlayer player, RewardDef def) {
+		int team = match.data(player).team;
+		List<Team> others = match.activeTeams().stream().filter(t -> t.id != team).toList();
+		if (others.isEmpty()) {
+			match.deny(player, "lockout.error.no_opponent");
+			return;
+		}
+		if (!abilities.spendForTeam(player, def)) return;
+		int seconds = (int) def.param("duration", 30);
+		others.forEach(t -> jammed.put(t.id, match.runningTicks() + seconds * 20));
+		CompoundTag tag = new CompoundTag();
+		tag.putString("what", "jammer");
+		tag.putInt("team", team);
+		tag.putInt("number", seconds);
+		match.effect("trick", tag);
+		match.sound(Sounds.REVEAL, 0.8F, 0.6F);
+		match.markDirty();
+	}
+
+	/** Two players from different teams find themselves in each other's place. */
+	private void trade(ServerPlayer player, RewardDef def) {
+		int team = match.data(player).team;
+		List<ServerPlayer> others = match.playing().stream().filter(p -> match.data(p).team != team && match.data(p).respawnWait == 0).toList();
+		if (others.isEmpty()) {
+			match.deny(player, "lockout.error.no_opponent");
+			return;
+		}
+		if (!abilities.spendForTeam(player, def)) return;
+		ServerPlayer other = others.get(player.getRandom().nextInt(others.size()));
+		ServerLevel here = player.level();
+		ServerLevel there = other.level();
+		var from = player.position();
+		var to = other.position();
+		float[] turn = {player.getYRot(), player.getXRot(), other.getYRot(), other.getXRot()};
+		for (ServerPlayer p : List.of(player, other)) {
+			p.closeContainer();
+			if (p.isSleeping()) p.stopSleepInBed(true, true);
+			p.stopRiding();
+			p.stopFallFlying();
+			p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 80, 0.3, 0.7, 0.3, 0.1);
+		}
+		player.teleportTo(there, to.x, to.y, to.z, Set.of(), turn[2], turn[3], true);
+		other.teleportTo(here, from.x, from.y, from.z, Set.of(), turn[0], turn[1], true);
+		for (ServerPlayer p : List.of(player, other)) {
+			p.fallDistance = 0;
+			// It is a prank and not an execution.
+			p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 120, 2));
+			p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200));
+			p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 120));
+			CompoundTag tag = new CompoundTag();
+			tag.putString("what", "switcheroo");
+			tag.putInt("team", team);
+			tag.putString("name", match.data(p == player ? other : player).name);
+			match.effect(p, "trick", tag);
+			match.sound(p, Sounds.SWAP, 1, 1);
+		}
+		match.markDirty();
 	}
 
 	private ObjectiveDef replacement(int index) {
@@ -851,6 +940,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 	@Override
 	public void onBlockBroken(ServerPlayer player, BlockPos pos, BlockState state) {
 		abilities.onBlockBroken(player, pos, state);
+		gadgets.onBlockBroken(player, state);
 	}
 
 	@Override
@@ -860,11 +950,13 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 
 	@Override
 	public float damageTaken(ServerPlayer player, DamageSource source, float amount) {
-		return match.data(player).respawnWait > 0 ? 0 : handicaps.damageTaken(player, amount);
+		if (match.data(player).respawnWait > 0) return 0;
+		return handicaps.damageTaken(player, gadgets.damageTaken(player, source, abilities.damageTaken(player, source, amount)));
 	}
 
 	@Override
 	public float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
+		abilities.onHit(player, victim, source, amount);
 		return handicaps.damageDealt(player, source.getDirectEntity() == player, amount);
 	}
 
@@ -963,6 +1055,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 			abilities.write(viewer, tag);
 			handicaps.write(viewer, tag);
 			tag.putInt("wait", data.respawnWait);
+			tag.putInt("jammed", jammed.getOrDefault(data.team, 0));
 		}
 		if (match.state().isAuction()) tag.put("auction", writeAuction(data));
 		if (match.state() == GameState.FINISHED || match.state() == GameState.CEREMONY) tag.put("result", writeResult());
