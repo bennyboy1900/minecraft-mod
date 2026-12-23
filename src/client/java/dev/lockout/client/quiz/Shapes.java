@@ -58,7 +58,12 @@ final class Shapes {
 	private static void mob(Panel p, String id, float x, float y, float size, boolean shadow, int layer) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) return;
-		Entity entity = MOBS.computeIfAbsent(id, k -> BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(k)).create(client.level, EntitySpawnReason.EVENT));
+		Entity entity = MOBS.computeIfAbsent(id, k -> {
+			Entity made = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(k)).create(client.level, EntitySpawnReason.EVENT);
+			// Some renderers ask for the number, and only entities in the world get one by themselves.
+			if (made != null) made.setId(-900000 - MOBS.size());
+			return made;
+		});
 		if (entity == null) return;
 		if (entity.level() != client.level) {
 			MOBS.clear();
@@ -80,7 +85,8 @@ final class Shapes {
 		state.lightCoords = LightCoordsUtil.FULL_BRIGHT;
 		state.shadowPieces.clear();
 		if (state instanceof LivingEntityRenderState living) living.nameTag = null;
-		float scale = size / Math.max(entity.getBbHeight() * 1.05F, entity.getBbWidth() * 1.25F);
+		// Small animals stick their heads out of their boxes.
+		float scale = size / Math.max(entity.getBbHeight() * (entity.getBbHeight() < 1.5F ? 1.45F : 1.08F), entity.getBbWidth() * 1.6F);
 		PoseStack pose = p.pose();
 		pose.pushPose();
 		pose.translate(x, y + entity.getBbHeight() * scale / 2, (layer + 2) * p.gap() * 16);

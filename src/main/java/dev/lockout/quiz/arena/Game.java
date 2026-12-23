@@ -109,8 +109,11 @@ public abstract class Game {
 	public void stat(Candidate c) {
 	}
 
+	/** What the bid counts, or empty. */
+	String counted = "";
+
 	public String unit() {
-		return "Punkte";
+		return counted.isEmpty() ? "Punkte" : counted;
 	}
 
 	public GameType type() {

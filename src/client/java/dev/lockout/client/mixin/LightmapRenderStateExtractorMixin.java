@@ -25,6 +25,12 @@ abstract class LightmapRenderStateExtractorMixin {
 			state.blockLightTint = new Vector3f(1, 1, 1).lerp(tint, 0.24F + 0.12F * (1 - bright));
 			return;
 		}
+		if (QuizView.active()) {
+			// Gloomy halls stay gloomy, but whoever fights there sees what bites.
+			state.brightness = Math.max(state.brightness, 0.8F);
+			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.22F);
+			return;
+		}
 		if (!TutorialClient.active()) return;
 		state.brightness = Math.max(state.brightness, 1);
 		state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.3F);

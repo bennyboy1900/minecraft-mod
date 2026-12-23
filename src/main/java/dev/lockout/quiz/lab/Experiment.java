@@ -120,7 +120,7 @@ public abstract class Experiment {
 
 	/** Distance of the camera. */
 	public double wide() {
-		return 15;
+		return machine ? 8 : 15;
 	}
 
 	public void end() {

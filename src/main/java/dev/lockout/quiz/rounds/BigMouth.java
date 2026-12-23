@@ -101,12 +101,12 @@ final class BigMouth extends Staged {
 		show.dirty();
 	}
 
-	/** The computer talks big up to a point, and then it doubts. It never has to go into the arena itself. */
+	/** The computer talks big up to a point, and then it doubts. */
 	private void bots() {
 		List<Candidate> bots = show.here().stream().filter(Candidate::bot).filter(this::eligible).toList();
 		if (bots.isEmpty()) return;
 		Candidate c = show.pick(bots);
-		int limit = dare.middle() + (dare.lower() ? -1 : 1) * dare.step() * (int) Math.round((c.skill - 0.55) * 8);
+		int limit = limit(c);
 		if (high == null) {
 			if (show.now() < until - 20 * 12) return;
 			offer(c, dare.start());
@@ -178,9 +178,9 @@ final class BigMouth extends Staged {
 	public boolean action(Candidate c, String what, String target, int value) {
 		if (phase.isEmpty()) return false;
 		switch (what) {
-			case "quiz_bid" -> offer(c, value);
-			case "quiz_drop" -> drop(c);
-			case "quiz_buzz" -> doubt(c);
+			case "bid" -> offer(c, value);
+			case "drop" -> drop(c);
+			case "buzz" -> doubt(c);
 			default -> {
 				return false;
 			}
@@ -200,13 +200,7 @@ final class BigMouth extends Staged {
 			show.say("bid_none");
 			show.show("high", high.seat, "value", bid, "bidAt", show.now());
 		} else if (high.bot()) {
-			// A computer with a big mouth and nothing behind it.
-			show.tell(high.name + " hat plötzlich einen ganz wichtigen Termin. Das Gebot verfällt.");
-			show.crowd("laugh", 1);
-			show.humans().forEach(c -> {
-				if (bids.containsKey(c)) show.score(c, 25);
-			});
-			show.pause(20);
+			computer(high);
 			return;
 		}
 		Candidate hero = high;
@@ -220,6 +214,43 @@ final class BigMouth extends Staged {
 		show.talk("prove");
 		Game first = dare.game(bid);
 		run(first, List.of(hero), hero.name + ": " + bid + " " + dare.unit(), () -> judged(hero, first));
+	}
+
+	/** A computer has no legs. So its proof happens where no camera is. */
+	private void computer(Candidate c) {
+		int limit = limit(c), over = Math.max(0, (dare.lower() ? limit - bid : bid - limit) / dare.step());
+		boolean good = show.random.nextDouble() < Math.max(0.1, 0.65 - over * 0.15);
+		int missing = 1 + show.random.nextInt(Math.max(1, Math.abs(bid) / 4));
+		int value = good ? bid : dare.lower() ? bid + missing : Math.max(0, bid - missing);
+		show.pause(6);
+		show.then(show.pace(80), () -> {
+			show.cam("desk", "seat", c.seat);
+			show.hostTo(c);
+			show.show("fixed", true, "doubt", doubter == null ? -1 : doubter.seat);
+			show.cue(Sounds.QZ_LOCK);
+			show.tell(c.name + " tritt an. Leider haben wir in dieser Halle keine Kamera.");
+		});
+		show.then(show.pace(60), () -> {
+			show.cam("gates");
+			show.cue(Sounds.QZ_ROLL);
+		});
+		show.then(show.pace(70), () -> {
+			show.card("verdict", "seat", c.seat, "good", good, "value", value, "target", bid, "unit", dare.lower() ? "geschafft" : dare.unit(), "text",
+					good ? "+" + SUCCESS + " Punkte" : "Je 25 Punkte für alle, die mitgeboten haben");
+			show.cam("screen");
+			show.cue(good ? Sounds.QZ_JACKPOT : Sounds.QZ_WRONG);
+			show.crowd(good ? "cheer" : "laugh", 1);
+			if (good) show.score(c, SUCCESS);
+			else show.others(c).forEach(o -> {
+				if (bids.containsKey(o) || o == doubter) show.score(o, 25);
+			});
+			show.say(good ? "ch_win" : "ch_lose");
+		});
+		show.pause(show.pace(24));
+	}
+
+	private int limit(Candidate c) {
+		return dare.middle() + (dare.lower() ? -1 : 1) * dare.step() * (int) Math.round((c.skill - 0.55) * 8);
 	}
 
 	private void result(Candidate c, Game game, boolean good, String text) {

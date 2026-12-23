@@ -313,7 +313,6 @@ cat("arena_mid", """
 Da unten geht es ja zu wie im Schlussverkauf.
 Ich sehe viel Einsatz und wenig Plan.
 Das Publikum steht schon. Wegen der Sicht, aber immerhin.
-Halbzeit! Es ist noch alles drin.
 """)
 cat("arena_fall", """
 Und weg ist er. Oder sie. Weg jedenfalls.
@@ -352,6 +351,7 @@ Da zieht jemand davon. Die anderen dürfen gern etwas dagegen tun.
 cat("halftime", """
 Halbzeit! Kurzer Blick auf die Punkte. Bitte nicht weinen.
 Die Hälfte ist geschafft. Manche von euch sehen auch so aus.
+Halbzeit! Es ist noch alles drin.
 """)
 cat("joker", """
 Ein Joker! Endlich denkt mal jemand mit.

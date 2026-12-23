@@ -197,8 +197,8 @@ final class Cards {
 			if (over && !good) back = 0xFF1A2038;
 			p.rect(x, 132 + (1 - in) * 16, 200, 66, over && good ? 0xFFFFFFFF : 0xFF3A4C8C, 2);
 			p.rect(x + 2, 134 + (1 - in) * 16, 196, 62, back, 3);
-			p.centered(Component.literal(i == 0 ? "1" : "2"), x + 18, 152, 2, 0x90FFFFFF, 4);
-			p.centered(tr(i == 0 ? "true" : "false"), x + 106, 148, 4, over && !good ? 0xFF6A7290 : 0xFFFFFFFF, 4);
+			p.centered(Component.literal(i == 0 ? "1" : "2"), x + 14, 138, 1.5F, 0x90FFFFFF, 4);
+			p.centered(tr(i == 0 ? "true" : "false"), x + 100, 148, 4, over && !good ? 0xFF6A7290 : 0xFFFFFFFF, 4);
 			float px = x + 198;
 			if (over) for (int[] pick : picks(card, "picks")) if (pick[1] == i && QuizView.seat(pick[0]) != null) StudioRenderer.face(p, QuizView.seat(pick[0]), px -= 14, 181, 11, 5);
 		}
@@ -489,11 +489,11 @@ final class Cards {
 			if (winner >= 0 && winner != s.index()) p.rect(x - 2, y - 2, size + 4, size + 4, 0xFF333333, 3);
 			StudioRenderer.face(p, s, x, y, size, 3);
 			if (!asks) p.fittedCentered(s.title(), x + size / 2, y + size + 8, 2, 180, s.color(), 4);
-			else p.fitted(s.title(), i == 0 ? x : x - 60, y + size + 4, 1.1F, 94, s.color(), 4);
+			else p.fitted(s.title(), i == 0 ? x : x + size - p.font().width(s.title()) * p.fit(s.title(), 1.1F, 60), y + size + 4, 1.1F, 60, s.color(), 4);
 		}
 		if (score.length == 2) p.centered(Component.literal(score[0] + " : " + score[1]), W / 2, asks ? 30 : 74, asks ? 2.6F : 5, GOLD, 4);
 		if (asks) {
-			text(p, t(str(card, "text")), W / 2, 56, 1.9F, 340, 3, Style.WARM, 4);
+			text(p, t(str(card, "text")), W / 2, 58, 1.8F, 300, 3, Style.WARM, 4);
 			answers(p, card, 128, 98, age);
 		} else {
 			p.fittedCentered(t(str(card, "text")), W / 2, 176, 3, 440, Style.WARM, 4);

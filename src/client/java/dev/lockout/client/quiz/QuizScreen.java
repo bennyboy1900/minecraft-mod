@@ -29,9 +29,19 @@ final class QuizScreen {
 	private QuizScreen() {
 	}
 
-	/** Goes up under the ceiling while the gates are open. */
+	private static float raised;
+	private static long raisedAt;
+
+	/** Goes up under the ceiling while the gates are open, and comes back down in front of them when there is something to read. */
 	static double lifted() {
-		return 13.4 * StudioRenderer.gates();
+		boolean read = QuizView.data().getCompoundOrEmpty("cam").getStringOr("shot", "").equals("screen");
+		long now = System.nanoTime();
+		float seconds = Math.min(0.1F, (now - raisedAt) / 1e9F);
+		raisedAt = now;
+		if (!read) raised = Math.min(1, raised + seconds / 2);
+		// Behind a cut nobody sees it travel. Who looks with their own eyes does.
+		else raised = QuizCamera.own() ? Math.max(0, raised - seconds / 2) : 0;
+		return 13.4 * StudioRenderer.gates() * raised;
 	}
 
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds) {
@@ -122,7 +132,7 @@ final class QuizScreen {
 		Component left = round > 0 && round <= rounds ? Component.translatable("lockout.quiz.round", round, rounds) : round > rounds ? Component.translatable("lockout.quiz.finale") : Component.literal("QUIZ");
 		p.text(left, 10, 6.5F, 1.2F, Style.MUTED, 3);
 		String cat = card.getStringOr("cat", "");
-		if (cat.isEmpty() && !type.equals("format")) cat = card.getStringOr("title", "");
+		if (cat.isEmpty() && !type.equals("format") && !type.equals("dare") && !type.equals("offer")) cat = card.getStringOr("title", "");
 		if (cat.length() > 0 && !type.equals("award") && !type.equals("offer")) p.fittedCentered(QuizText.of(cat), W / 2, 5.5F, 1.4F, 250, Style.WARM, 3);
 		int points = card.getIntOr("points", 0);
 		if (points > 1 && !List.of("podium", "award", "candidate").contains(type)) p.right(Component.translatable("lockout.quiz.worth", points), W - 10, 6.5F, 1.2F, GOLD, 3);

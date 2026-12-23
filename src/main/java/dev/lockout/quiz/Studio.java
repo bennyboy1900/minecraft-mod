@@ -25,6 +25,8 @@ public final class Studio {
 	public static final BlockPos HALL = new BlockPos(0, 100, Z - 64);
 	/** Blocks from the middle of the hall to its walls. */
 	public static final int HALL_REACH = 32;
+	/** Chunks everybody gets, so that the far end of the hall is there for the cameras. */
+	public static final int VIEW = 9;
 
 	public static final double STAGE_RADIUS = 10.5, LIFT_RADIUS = 4.2, DESK_RADIUS = 14.6, SHELL = 38;
 	public static final int CEILING = 36, WALL = -28;

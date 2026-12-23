@@ -7,6 +7,7 @@
 		"BlockItemMixin",
 		"BlockMixin",
 		"BredAnimalsTriggerMixin",
+		"ChunkMapMixin",
 		"ConsumeItemTriggerMixin",
 		"EnchantmentHelperMixin",
 		"EnchantmentMixin",

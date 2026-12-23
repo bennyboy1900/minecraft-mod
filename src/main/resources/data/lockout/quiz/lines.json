@@ -821,10 +821,6 @@
 		{
 			"text": "Das Publikum steht schon. Wegen der Sicht, aber immerhin.",
 			"ticks": 69
-		},
-		{
-			"text": "Halbzeit! Es ist noch alles drin.",
-			"ticks": 52
 		}
 	],
 	"arena_fall": [
@@ -925,6 +921,10 @@
 		{
 			"text": "Die Hälfte ist geschafft. Manche von euch sehen auch so aus.",
 			"ticks": 66
+		},
+		{
+			"text": "Halbzeit! Es ist noch alles drin.",
+			"ticks": 52
 		}
 	],
 	"joker": [

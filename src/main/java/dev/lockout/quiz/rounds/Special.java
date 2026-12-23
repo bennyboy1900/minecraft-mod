@@ -53,7 +53,7 @@ final class Special {
 			intro("Alles oder nichts", "Erst setzen, dann kommt die Frage.", "gold_block", "f_risiko");
 			Bank.Question q = bank().draw(bank().questions, show.random, 2, x -> x.type().equals("choice") && !x.id().startsWith("stack_"));
 			// One round alone cannot ruin or win the whole evening.
-			stakes = stakes(this, "Thema: " + q.category(), c -> Math.clamp(c.points / 2 / 10 * 10, 50, 150), 14);
+			stakes = stakes(this, q.category(), c -> Math.clamp(c.points / 2 / 10 * 10, 50, 150), 14);
 			Mixed m = mix(q.answers(), q.icons(), 1);
 			show.then(1, () -> {
 				show.card("question", "cat", q.category(), "level", q.level(), "text", q.text(), "answers", m.labels(), "icons", m.icons(), "points", 0, "hint", "Es geht um euren Einsatz.");

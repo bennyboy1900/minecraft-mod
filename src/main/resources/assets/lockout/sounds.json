@@ -1751,10 +1751,10 @@
 			}
 		]
 	},
-	"voice.quiz.arena_mid_3": {
+	"voice.quiz.halftime_2": {
 		"sounds": [
 			{
-				"name": "lockout:voice/quiz/arena_mid_3",
+				"name": "lockout:voice/quiz/halftime_2",
 				"stream": true
 			}
 		]

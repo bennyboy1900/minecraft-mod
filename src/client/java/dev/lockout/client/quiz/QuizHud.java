@@ -87,7 +87,9 @@ public final class QuizHud {
 		if (a < 0.05F) return;
 		float width = Math.min(d.width() - 40, 330), size = 1;
 		var lines = d.font.split(said, (int) (width - 16));
-		float h = 8 + lines.size() * 10 + 9, y = bottom - h - 4, x = d.width() / 2F;
+		// Whoever has to answer needs to see the whole screen, so then the words move to the top.
+		boolean busy = !QuizInput.kind().isEmpty();
+		float h = 8 + lines.size() * 10 + 9, y = QuizView.playing() ? 58 : busy ? 4 : bottom - h - 4, x = d.width() / 2F;
 		float w = 24;
 		for (var line : lines) w = Math.max(w, d.font.width(line) + 20);
 		w = Math.max(w, 90);

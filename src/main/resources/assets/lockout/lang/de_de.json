@@ -1883,6 +1883,8 @@
 	"lockout.quiz.joker.2": "x2",
 	"lockout.quiz.last_word": "Traut sich jemand noch mehr?",
 	"lockout.quiz.length": "%s Runden, ungefähr %s Minuten",
+	"lockout.quiz.log.nobody": "%s: keiner holt was",
+	"lockout.quiz.log.round": "%s: %s holt %s Punkte",
 	"lockout.quiz.made_it": "GESCHAFFT!",
 	"lockout.quiz.more_less": "1 Mehr   2 Weniger",
 	"lockout.quiz.multi_hint": "Mehrere können stimmen",

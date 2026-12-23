@@ -37,6 +37,17 @@ public final class QuizView {
 	private QuizView() {
 	}
 
+	/** The name of the candidate, when nobody else is on this team. */
+	public static String only(int team) {
+		String name = null;
+		for (CompoundTag c : Tags.compounds(data(), "candidates")) {
+			if (c.getIntOr("team", -1) != team) continue;
+			if (name != null) return null;
+			name = c.getStringOr("name", "");
+		}
+		return name;
+	}
+
 	/** A show is running and the player is in the building. */
 	public static boolean here() {
 		Minecraft client = Minecraft.getInstance();

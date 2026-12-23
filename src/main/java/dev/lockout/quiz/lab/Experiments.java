@@ -1792,6 +1792,8 @@ public final class Experiments {
 		protected void build(Site s) {
 			s.box(-2, 0, -4, 2, 3, -4, "smooth_stone");
 			s.set(0, 1, -4, "dispenser[facing=south]");
+			// Fire needs something to stand on.
+			s.box(-1, 0, -3, 1, 0, -3, "smooth_stone_slab[type=double]");
 		}
 
 		@Override
@@ -1823,6 +1825,7 @@ public final class Experiments {
 
 		@Override
 		public int result() {
+			if (seen != 0 && seen != 1 << truth) dev.lockout.Lockout.LOGGER.warn("Quiz: {} did something else than the books say, {} instead of {}", id, seen, 1 << truth);
 			return seen == 0 ? 1 << truth : seen;
 		}
 
@@ -1902,6 +1905,7 @@ public final class Experiments {
 
 		@Override
 		public int result() {
+			if (seen != 0 && seen != 1 << truth) dev.lockout.Lockout.LOGGER.warn("Quiz: {} did something else than the books say, {} instead of {}", id, seen, 1 << truth);
 			return seen == 0 ? 1 << truth : seen;
 		}
 
@@ -1985,6 +1989,7 @@ public final class Experiments {
 
 		@Override
 		public int result() {
+			if (seen != 0 && seen != 1 << truth) dev.lockout.Lockout.LOGGER.warn("Quiz: {} did something else than the books say, {} instead of {}", id, seen, 1 << truth);
 			return seen == 0 ? 1 << truth : seen;
 		}
 

@@ -52,7 +52,7 @@ public final class Finale extends Base {
 				show.cue(Sounds.QZ_NAME);
 			});
 		}
-		part("Teil 1", "Fünf Fragen, jede schwerer als die davor.", "book", "final_1");
+		part("Teil 1", "Jede Frage ist schwerer als die davor.", "book", "final_1");
 		int[] worth = {40, 50, 60, 75, 90};
 		for (int i = 0; i < times(4); i++) {
 			int level = i < 2 ? 1 : i < 4 ? 2 : 3;
@@ -86,9 +86,9 @@ public final class Finale extends Base {
 		String kind = bank().oldest(List.of("height_", "hearts_", "g_"), show.random);
 		Bank.Guess g = bank().draw(bank().guesses, show.random, 2, x -> x.id().startsWith(kind));
 		String topic = switch (kind) {
-			case "height_" -> "Thema: Größe";
-			case "hearts_" -> "Thema: Leben";
-			default -> "Thema: Zahlen";
+			case "height_" -> "Größe";
+			case "hearts_" -> "Leben";
+			default -> "Zahlen";
 		};
 		show.then(1, () -> stakes = Special.stakes(this, topic + ". Wer nah dran ist, gewinnt den Einsatz.", c -> Math.max(100, c.points), 18));
 		show.then(1, () -> question(g));

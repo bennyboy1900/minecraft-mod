@@ -54,6 +54,7 @@ public final class Awards extends Base {
 			show.light("dark", 0.2);
 			show.card("title", "text", "Q U I Z", "sub", "Siegerehrung");
 			show.cam("wide");
+			show.props.up(1);
 			podium(true);
 			show.hostAt(-7.5, 2, 0);
 			show.hostLook("stage", "talk");
@@ -105,7 +106,7 @@ public final class Awards extends Base {
 		show.then(show.pace(90), () -> {
 			Vec3 c = Studio.C;
 			show.card("title", "text", "Q U I Z", "sub", "Danke fürs Mitspielen");
-			show.fly(100, c.add(0, 8, 14), c.add(0, 28, 30), c.add(0, 5, -10), c.add(0, 10, -24), 70);
+			show.fly(100, c.add(0, 8, 14), c.add(0, 17, 25), c.add(0, 5, -10), c.add(0, 8, -20), 70);
 			show.crowd("cheer", 1);
 		});
 	}
@@ -161,9 +162,15 @@ public final class Awards extends Base {
 				found = true;
 			}
 		}
+		List<String[]> spare = new ArrayList<>(List.of(new String[] {"Publikumsliebling", "Einfach so. Das Publikum mag dich.", "poppy"}, new String[] {"Stille Reserve", "War die ganze Zeit da. Ehrlich.", "clock"},
+				new String[] {"Bestes Sitzfleisch", "Saß am schönsten hinter dem Pult.", "oak_stairs"}, new String[] {"Moralischer Sieger", "Dafür gibt es leider keinen Pokal.", "white_banner"},
+				new String[] {"Geheimtipp", "So geheim, dass es keiner gemerkt hat.", "paper"}));
+		java.util.Collections.shuffle(spare, show.random);
+		int next = 0;
 		for (Candidate c : show.candidates) {
 			Title t = chosen.get(c);
-			String name = t == null ? "Publikumsliebling" : t.name, why = t == null ? "Einfach so. Das Publikum mag dich." : String.format(t.why, (int) t.worth.applyAsDouble(c)), icon = t == null ? "poppy" : t.icon;
+			String[] other = spare.get(t == null ? next++ % spare.size() : 0);
+			String name = t == null ? other[0] : t.name, why = t == null ? other[1] : String.format(t.why, (int) t.worth.applyAsDouble(c)), icon = t == null ? other[2] : t.icon;
 			show.then(show.pace(show.candidates.size() > 5 ? 56 : 80), () -> {
 				show.card("award", "seat", c.seat, "title", name, "why", why, "icon", icon, "points", c.points);
 				show.cam("screen");

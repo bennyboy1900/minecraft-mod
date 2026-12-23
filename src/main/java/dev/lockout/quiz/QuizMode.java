@@ -5,6 +5,7 @@ import dev.lockout.game.Match;
 import dev.lockout.game.Mode;
 import dev.lockout.game.PlayerData;
 import dev.lockout.net.ActionPayload;
+import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -88,6 +89,7 @@ public final class QuizMode extends Mode {
 
 	@Override
 	public void arrive(ServerPlayer player, PlayerData data) {
+		view(player, Studio.VIEW);
 		show.seat(player);
 	}
 
@@ -144,6 +146,7 @@ public final class QuizMode extends Mode {
 		}
 		GameType wanted = spectator ? GameType.SPECTATOR : free ? show.round().gameType(c) : GameType.ADVENTURE;
 		if (player.gameMode() != wanted) player.setGameMode(wanted);
+		if (match.stateTicks() % 100 == 0) view(player, Studio.VIEW);
 		if (free) return;
 		player.getFoodData().setFoodLevel(20);
 		if (player.getHealth() < player.getMaxHealth()) player.setHealth(player.getMaxHealth());
@@ -165,10 +168,17 @@ public final class QuizMode extends Mode {
 			player.getInventory().clearContent();
 			show.seat(player);
 		}
+		view(player, Studio.VIEW);
+	}
+
+	/** The game only keeps what lies within the distance the server told it. */
+	private void view(ServerPlayer player, int least) {
+		player.connection.send(new ClientboundSetChunkCacheRadiusPacket(Math.max(least, match.server.getPlayerList().getViewDistance())));
 	}
 
 	@Override
 	public void remove(ServerPlayer player) {
+		view(player, 0);
 		for (var attribute : java.util.List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
 			Match.modifier(player, attribute, "quiz_desk", 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		}

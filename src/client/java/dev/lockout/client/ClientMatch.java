@@ -193,6 +193,9 @@ public final class ClientMatch {
 	}
 
 	public static MutableComponent teamName(int id) {
+		// In the quiz everybody plays for themselves, and the computer candidates have no team anybody knows.
+		String candidate = dev.lockout.client.quiz.QuizView.only(id);
+		if (candidate != null) return Component.literal(candidate);
 		return id < 0 || id >= teams.size() ? Component.literal("?") : teams.get(id).displayName();
 	}
 

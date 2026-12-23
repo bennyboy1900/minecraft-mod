@@ -58,15 +58,17 @@ final class Lab extends Base {
 		});
 		show.then(flight, () -> {
 			Vec3 to = test.focus() == null ? Hall.at(0, 2, 0) : test.focus();
-			double r = Math.max(9, test.wide());
-			show.fly(flight, Hall.at(-r, 8, r + 4), Hall.at(r * 0.7, 4.5, r * 0.8), to, to, 62);
+			double r = Math.max(5, test.wide());
+			show.fly(flight, to.add(-r - 1, 1.5 + r * 0.6, r + 4), to.add(r * 0.6, 1 + r * 0.3, r * 0.75), to, to, 60);
 			// Under the picture of the flight, so everybody knows what they are looking at.
 			board("");
 			show.tell(test.rules);
 		});
 		show.pause(show.pace(20));
 		show.then(20, () -> {
-			show.cam("stay", "from", Hall.at(0, 6, Math.max(9, test.wide()) + 4), "look", Hall.at(0, 2, 0), "fov", 62.0);
+			Vec3 at = test.focus() == null ? Hall.at(0, 2, 0) : test.focus();
+			double r = Math.max(5, test.wide());
+			show.cam("stay", "from", at.add(0, 1 + r * 0.42, r + 1.5), "look", at, "fov", 60.0);
 			board("Was glaubst du?");
 			show.cue(Sounds.QZ_QUESTION);
 		});

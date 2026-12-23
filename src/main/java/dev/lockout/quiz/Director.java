@@ -31,6 +31,7 @@ public final class Director {
 	private Planner.Format upcomingFormat;
 	private boolean waiting, halftime;
 	/** A test can ask for a certain round. */
+	private final Report report = new Report();
 	private String forced;
 	private String forcedDetail = "";
 	/** Rounds a test wants to see one after the other, as "format detail". */
@@ -57,7 +58,11 @@ public final class Director {
 	}
 
 	public void force(String format, String detail) {
-		if (Planner.FORMATS.stream().noneMatch(f -> f.id().equals(format))) return;
+		if (format.equals("awards")) {
+			finish();
+			return;
+		}
+		if (!format.equals("finale") && Planner.FORMATS.stream().noneMatch(f -> f.id().equals(format))) return;
 		forced = format;
 		forcedDetail = detail;
 		show.finishRound();
@@ -159,6 +164,7 @@ public final class Director {
 	private void advance() {
 		if (show.round() != null) {
 			Round done = show.round();
+			note();
 			boolean table = show.gains.values().stream().anyMatch(p -> p != 0);
 			show.finishRound();
 			show.props.clear();
@@ -172,6 +178,11 @@ public final class Director {
 			}
 		}
 		if (part == Part.DONE) return;
+		if ("finale".equals(forced)) {
+			forced = null;
+			show.number = show.rounds;
+			choose();
+		}
 		if (forced != null) {
 			upcomingFormat = Planner.format(forced);
 			upcoming = Rounds.create(forced, forcedDetail, show, 0.5);
@@ -213,6 +224,13 @@ public final class Director {
 			waiting = false;
 			then.run();
 		});
+	}
+
+	private void note() {
+		if (show.title().isEmpty()) return;
+		show.gains.entrySet().stream().filter(e -> e.getValue() > 0).max(Map.Entry.comparingByValue()).ifPresentOrElse(
+				e -> report.log(show.match.runningTicks(), e.getKey().team, show.icon(), "lockout.quiz.log.round", show.title(), e.getKey().name, Integer.toString(e.getValue())),
+				() -> report.log(show.match.runningTicks(), -1, show.icon(), "lockout.quiz.log.nobody", show.title()));
 	}
 
 	private void standings() {
@@ -304,14 +322,22 @@ public final class Director {
 
 	/** The table behind the results key. */
 	CompoundTag result() {
-		List<PlayerData> ranking = new ArrayList<>(show.match.players().stream().filter(d -> d.team != PlayerData.SPECTATOR).toList());
-		ranking.sort(java.util.Comparator.comparingInt(d -> -d.stat("qz_points")));
+		// The computer candidates are part of the table like everybody else.
+		List<PlayerData> ranking = new ArrayList<>();
+		for (Candidate c : show.ranking()) {
+			PlayerData data = new PlayerData(c.id == null ? new java.util.UUID(0, c.seat) : c.id);
+			data.name = c.name;
+			data.team = c.team;
+			c.stats().forEach((stat, value) -> data.stats.put("qz_" + stat, value));
+			data.stats.put("qz_points", c.points);
+			ranking.add(data);
+		}
 		ListTag awards = new ListTag();
 		Report.award(awards, "quiz_wiki", ranking, "qz_correct", 3);
 		Report.award(awards, "quiz_mouth", ranking, "qz_bids", 1);
 		Report.award(awards, "quiz_arena", ranking, "qz_arena", 1);
 		Report.award(awards, "quiz_buzzer", ranking, "qz_buzz", 1);
-		return new Report().write(List.of("qz_points:gold_ingot", "qz_correct:book", "qz_wrong:barrier", "qz_bids:goat_horn", "qz_arena:iron_sword"), ranking, awards);
+		return report.write(List.of("qz_points:gold_ingot", "qz_correct:book", "qz_wrong:barrier", "qz_bids:goat_horn", "qz_arena:iron_sword"), ranking, awards);
 	}
 
 	public Planner planner() {

@@ -16,6 +16,8 @@ quiz.preview|Tonight on air|Heute auf Sendung
 quiz.length|%s rounds, about %s minutes|%s Runden, ungefähr %s Minuten
 quiz.building|The studio is being built|Das Studio wird aufgebaut
 quiz.on_air|ON AIR|LIVE
+quiz.log.round|%s: %s gets %s points|%s: %s holt %s Punkte
+quiz.log.nobody|%s: nobody gets anything|%s: keiner holt was
 stat.qz_points|Points|Punkte
 stat.qz_correct|Right answers|Richtige Antworten
 stat.qz_wrong|Wrong answers|Falsche Antworten

@@ -18,6 +18,7 @@ public record Dare(String id, char group, String question, String rules, String 
 	public Game game(int bid) {
 		Game game = make.apply(bid);
 		if (game.target == 0) game.target = bid;
+		if (!lower) game.counted = unit;
 		return game;
 	}
 

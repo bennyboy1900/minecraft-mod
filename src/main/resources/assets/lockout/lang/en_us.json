@@ -1883,6 +1883,8 @@
 	"lockout.quiz.joker.2": "x2",
 	"lockout.quiz.last_word": "Does anybody dare more?",
 	"lockout.quiz.length": "%s rounds, about %s minutes",
+	"lockout.quiz.log.nobody": "%s: nobody gets anything",
+	"lockout.quiz.log.round": "%s: %s gets %s points",
 	"lockout.quiz.made_it": "DONE!",
 	"lockout.quiz.more_less": "1 More   2 Less",
 	"lockout.quiz.multi_hint": "Several can be right",

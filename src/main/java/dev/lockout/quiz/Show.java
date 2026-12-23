@@ -150,7 +150,7 @@ public final class Show {
 		player.stopRiding();
 		Vec3 at = c == null ? Studio.C.add(Math.floorMod(player.getId(), 7) - 3, 14.2, 31.6) : place(c);
 		Vec3 look = Studio.C.add(0, 6, -20);
-		player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), Studio.yawTo(at, look), c == null ? 20 : -6, true);
+		player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), Studio.yawTo(at, look), c == null ? 20 : -12, true);
 		player.setDeltaMovement(Vec3.ZERO);
 		player.fallDistance = 0;
 	}
@@ -254,6 +254,8 @@ public final class Show {
 	Runnable next = () -> {
 	};
 
+	private String title = "", icon = "gold_block";
+
 	void finishRound() {
 		if (round != null) round.end();
 		round = null;
@@ -263,7 +265,24 @@ public final class Show {
 
 	void setRound(Round round) {
 		this.round = round;
+		title = round instanceof dev.lockout.quiz.rounds.Finale ? "Finale" : "";
+		icon = "gold_block";
 		gains.clear();
+	}
+
+	/** What the format calls itself, for the course of the show in the results. */
+	public void titled(String title, String icon) {
+		if (!this.title.isEmpty()) return;
+		this.title = title;
+		this.icon = icon;
+	}
+
+	String title() {
+		return title;
+	}
+
+	String icon() {
+		return icon;
 	}
 
 	public Round round() {
@@ -693,7 +712,7 @@ public final class Show {
 
 	void write(CompoundTag all, ServerPlayer viewer) {
 		Candidate me = of(viewer);
-		CompoundTag tag = Tags.of("now", now, "round", number, "rounds", rounds, "music", music, "card", card.copy(), "host", host.copy(), "stage", stage.copy(),
+		CompoundTag tag = Tags.of("now", now, "round", round instanceof dev.lockout.quiz.rounds.Awards ? 0 : round instanceof dev.lockout.quiz.rounds.Finale ? rounds + 1 : number, "rounds", rounds, "music", music, "card", card.copy(), "host", host.copy(), "stage", stage.copy(),
 				"gates", gates, "gatesAt", gatesAt, "me", me == null ? -1 : me.seat, "set", hall.title(), "lift", props.lift());
 		CompoundTag view = round == null ? null : round.camFor(me, viewer);
 		tag.put("cam", view == null ? cam.copy() : view);

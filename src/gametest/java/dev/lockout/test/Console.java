@@ -136,6 +136,6 @@ final class Console {
 
 	private KeyMapping key(String name) {
 		return context.computeOnClient(client -> Arrays.stream(client.options.keyMappings)
-				.filter(k -> k.getName().equals(name) || k.getName().equals("key." + name)).findFirst().orElseThrow());
+				.filter(k -> k.getName().equals(name) || k.getName().equals("key." + name) || k.getName().equals("key.hotbar." + name)).findFirst().orElseThrow());
 	}
 }

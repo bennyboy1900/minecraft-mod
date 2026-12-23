@@ -56,6 +56,7 @@ abstract class Base extends Round {
 
 	/** Title on the screen, while the host explains. */
 	void intro(String title, String rule, String icon, String lines) {
+		show.titled(title, icon);
 		show.then(6, () -> {
 			show.music("intro");
 			show.light("violet", 0.8);

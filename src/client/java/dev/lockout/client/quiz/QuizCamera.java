@@ -38,6 +38,11 @@ public final class QuizCamera {
 		return true;
 	}
 
+	/** Whether the studio is seen from behind the own desk only. */
+	static boolean own() {
+		return ClientOptions.get().camera.equals("first_person");
+	}
+
 	static boolean watching() {
 		return QuizView.data().getCompoundOrEmpty("cam").getStringOr("shot", "").equals("arena");
 	}
@@ -47,7 +52,7 @@ public final class QuizCamera {
 		CompoundTag cam = QuizView.data().getCompoundOrEmpty("cam");
 		String shot = cam.getStringOr("shot", "own");
 		boolean desk = !shot.equals("arena") && !shot.equals("track") && !shot.equals("stay") && !shot.equals("follow");
-		if (shot.equals("own") || QuizView.playing() || desk && ClientOptions.get().camera.equals("first_person")) {
+		if (shot.equals("own") || QuizView.playing() || desk && own()) {
 			last = shot;
 			return null;
 		}
