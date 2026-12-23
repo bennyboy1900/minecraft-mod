@@ -44,7 +44,7 @@ public final class Happenings {
 			new Happening("gift_same", "bundle", 40, 1),
 			new Happening("low_gravity", "phantom_membrane", 60, 20 * 20),
 			new Happening("slime_bridges", "slime_block", 40, 20 * 35),
-			new Happening("supply_drop", "chest", 0, 20 * 40),
+			new Happening("supply_drop", "chest", 20, 20 * 40),
 			new Happening("pillars_move", "piston", 60, 20 * 14),
 			new Happening("trail_blocks", "light_blue_stained_glass", 40, 20 * 25),
 			new Happening("swap_all", "ender_pearl", 100, 1),
