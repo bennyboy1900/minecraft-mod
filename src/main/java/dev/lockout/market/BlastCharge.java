@@ -86,7 +86,6 @@ final class BlastCharge {
 		tag.putInt("lands", lands);
 		tag.putInt("fuse", FUSE);
 		match.effect("charge_throw", tag);
-		level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.6F, 1.3F);
 	}
 
 	private CompoundTag place(CompoundTag tag) {

@@ -1,6 +1,5 @@
 package dev.lockout.events;
 
-import dev.lockout.Sounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -38,7 +37,7 @@ public final class Gifts {
 		for (int i = 0; i < (tier == 1 ? 2 : tier); i++) hand(player, roll(Math.max(1, tier - i), random));
 		player.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 24, 0.6, 0.8, 0.6, 0);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), Sounds.CLAIM, SoundSource.PLAYERS, 0.5F, 1);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VAULT_EJECT_ITEM, SoundSource.PLAYERS, 0.8F, 1.1F);
 	}
 
 	public static void hand(ServerPlayer player, ItemStack stack) {

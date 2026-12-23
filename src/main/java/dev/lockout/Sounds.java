@@ -5,7 +5,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
-/** Own sound events. Their files are synthesised for this mod, see tools/make_sounds.py. */
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/** Own sound events. What they are made of is written in tools/sounds.py. */
 public final class Sounds {
 	public static final SoundEvent HOVER = register("ui.hover");
 	public static final SoundEvent CLICK = register("ui.click");
@@ -37,6 +41,10 @@ public final class Sounds {
 	public static final SoundEvent EVENT_START = register("event.start");
 	public static final SoundEvent EVENT_SPECIAL = register("event.special");
 	public static final SoundEvent EVENT_END = register("event.end");
+	/** By category of the event. */
+	private static final Map<String, SoundEvent> EVENT_STARTS = family("event.start_", "physics", "body", "mechanics", "challenge", "world", "loot", "camera", "mobs", "multiplayer", "rules");
+	/** By animation of the reward. */
+	private static final Map<String, SoundEvent> ENTRANCES = family("stage.", "orbit", "ender", "fire", "pulse", "build", "mine", "life", "time", "water", "spring", "lightning", "wind", "freeze", "timber", "totem");
 	public static final SoundEvent SWAP = register("swap.swap");
 	public static final SoundEvent SWAP_WARN = register("swap.warn");
 	public static final SoundEvent SWAP_TRAP = register("swap.trap");
@@ -44,6 +52,13 @@ public final class Sounds {
 	public static final SoundEvent MARKET_JACKPOT = register("market.jackpot");
 	public static final SoundEvent MARKET_BUY = register("market.buy");
 	public static final SoundEvent MARKET_BELL = register("market.bell");
+	public static final SoundEvent MARKET_THROW = register("market.throw");
+	public static final SoundEvent MARKET_STICK = register("market.stick");
+	public static final SoundEvent MARKET_BLAST = register("market.blast");
+	public static final SoundEvent FORCE_QUEST = register("force.quest");
+	public static final SoundEvent FORCE_POINT = register("force.point");
+	public static final SoundEvent FORCE_LOST = register("force.lost");
+	public static final SoundEvent FORCE_SKIPPED = register("force.skipped");
 	public static final SoundEvent MUSIC_LOBBY = register("music.lobby");
 	public static final SoundEvent MUSIC_AUCTION = register("music.auction");
 	public static final SoundEvent MUSIC_CEREMONY = register("music.ceremony");
@@ -54,6 +69,18 @@ public final class Sounds {
 	private static SoundEvent register(String name) {
 		Identifier id = Lockout.id(name);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+	}
+
+	private static Map<String, SoundEvent> family(String prefix, String... names) {
+		return Arrays.stream(names).collect(Collectors.toMap(name -> name, name -> register(prefix + name)));
+	}
+
+	public static SoundEvent eventStart(String category) {
+		return EVENT_STARTS.getOrDefault(category, EVENT_START);
+	}
+
+	public static SoundEvent entrance(String animation) {
+		return ENTRANCES.getOrDefault(animation, ENTRANCES.get("ender"));
 	}
 
 	static void init() {

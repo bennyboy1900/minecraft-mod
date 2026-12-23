@@ -8,7 +8,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
-/** Own music for lobby, auction and ceremony. In the survival world the game plays its own. */
+/** Music for lobby, auction and ceremony, taken from the music discs of the game. In the survival world the game plays its own. */
 final class StageMusic {
 	private static Track current;
 
@@ -17,7 +17,8 @@ final class StageMusic {
 
 	static void tick(Minecraft client) {
 		SoundEvent wanted = client.level != null && ClientMatch.present && ClientOptions.get().musicVolume > 0 ? forState(ClientMatch.state) : null;
-		if (current != null && !client.getSoundManager().isActive(current) && current.age > 40) current = null;
+		// Counted here, because a track that could not start, for example with the music turned off, is never ticked itself.
+		if (current != null && ++current.age > 40 && !client.getSoundManager().isActive(current)) current = null;
 		if (current != null && current.event != wanted) {
 			current.leaving = true;
 			current = null;
@@ -49,7 +50,8 @@ final class StageMusic {
 		Track(SoundEvent event) {
 			super(event, SoundSource.MUSIC, SoundInstance.createUnseededRandom());
 			this.event = event;
-			looping = true;
+			// A new track starts when this one is over, and the lobby has several to choose from.
+			looping = false;
 			delay = 0;
 			relative = true;
 			attenuation = Attenuation.NONE;
@@ -63,7 +65,6 @@ final class StageMusic {
 
 		@Override
 		public void tick() {
-			age++;
 			level = Math.clamp(level + (leaving ? -FADE : FADE), 0, 1);
 			volume = Math.max(0.001F, level * 0.55F * ClientOptions.get().musicVolume / 100F);
 			if (leaving && level == 0) stop();
