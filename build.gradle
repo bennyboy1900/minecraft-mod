@@ -67,4 +67,6 @@ test {
 loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
 	if (project.hasProperty('console')) vmArg "-Dlockout.console=${project.property('console')}"
 	if (project.hasProperty('join')) vmArg "-Dlockout.join=${project.property('join')}"
+	// Two clients on one server need two names.
+	if (project.hasProperty('name2')) programArgs '--username', project.property('name2')
 }

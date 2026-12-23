@@ -38,4 +38,4 @@ python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ei
 ./gradlew runClientGameTest -Pconsole=/tmp/konsole
 ```
 
-Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner gelegt werden. Mit `-Pjoin=localhost:25565` tritt es stattdessen einem Server bei. In einer Welt mit Cheats helfen außerdem `/lockout event <name>`, `/lockout claim <feld>` und `/lockout time <sekunden>`.
+Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner gelegt werden. Mit `-Pjoin=localhost:25565` tritt es stattdessen einem Server bei, ein zweiter Client braucht dazu einen eigenen Namen: `-Pname2=Zweiter`. In einer Welt mit Cheats helfen außerdem `/lockout event <name>`, `/lockout claim <feld>` und `/lockout time <sekunden>`.
