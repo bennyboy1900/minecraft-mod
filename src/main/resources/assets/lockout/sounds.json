@@ -215,6 +215,62 @@
 			}
 		]
 	},
+	"voice.pillars_start": {
+		"sounds": [
+			{
+				"name": "lockout:voice/pillars_start",
+				"stream": true
+			}
+		]
+	},
+	"voice.pillars_items": {
+		"sounds": [
+			{
+				"name": "lockout:voice/pillars_items",
+				"stream": true
+			}
+		]
+	},
+	"voice.pillars_bridge": {
+		"sounds": [
+			{
+				"name": "lockout:voice/pillars_bridge",
+				"stream": true
+			}
+		]
+	},
+	"voice.pillars_fight": {
+		"sounds": [
+			{
+				"name": "lockout:voice/pillars_fight",
+				"stream": true
+			}
+		]
+	},
+	"voice.pillars_clutch": {
+		"sounds": [
+			{
+				"name": "lockout:voice/pillars_clutch",
+				"stream": true
+			}
+		]
+	},
+	"voice.pillars_tricks": {
+		"sounds": [
+			{
+				"name": "lockout:voice/pillars_tricks",
+				"stream": true
+			}
+		]
+	},
+	"voice.pillars_end": {
+		"sounds": [
+			{
+				"name": "lockout:voice/pillars_end",
+				"stream": true
+			}
+		]
+	},
 	"ui.hover": {
 		"sounds": [
 			"minecraft:entity/itemframe/rotate_item1",

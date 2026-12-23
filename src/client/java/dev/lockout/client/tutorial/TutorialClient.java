@@ -6,7 +6,7 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.core.GameState;
 import dev.lockout.tutorial.Cam;
-import dev.lockout.tutorial.Landscape;
+import dev.lockout.tutorial.FilmSet;
 import dev.lockout.tutorial.Scripts;
 import dev.lockout.tutorial.Shot;
 import net.minecraft.client.KeyMapping;
@@ -26,7 +26,7 @@ import java.util.Map;
 public final class TutorialClient {
 	/** Records of the game itself, so that every trailer has its own mood. */
 	private static final Map<String, String> MUSIC = Map.of("lockout", "music_disc.creator", "events", "music_disc.pigstep", "swap", "music_disc.precipice",
-			"market", "music_disc.chirp", "force", "music_disc.otherside");
+			"market", "music_disc.chirp", "force", "music_disc.otherside", "pillars", "music_disc.blocks");
 	private static boolean running;
 	private static Shot shot;
 	private static int tick;
@@ -44,6 +44,11 @@ public final class TutorialClient {
 	/** True from the first black picture until the round takes over. */
 	public static boolean active() {
 		return running && ClientMatch.present;
+	}
+
+	/** True while the pictures come from the set in the sky above nothing. */
+	public static boolean aloft() {
+		return active() && shot != null && Scripts.trailer(ClientMatch.settings).equals("pillars");
 	}
 
 	public static boolean speaking() {
@@ -178,7 +183,7 @@ public final class TutorialClient {
 		float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
 		float pitch = (float) -Math.toDegrees(Math.atan2(way.y, Math.hypot(way.x, way.z)));
 		CameraRig.tilt(calm ? 0 : view.roll(), 1);
-		return new CameraRig.Shot(Landscape.MIDDLE.add(from), yaw, pitch, view.fov());
+		return new CameraRig.Shot(FilmSet.middle(ClientMatch.settings).add(from), yaw, pitch, view.fov());
 	}
 
 	/** For reduced motion: every camera stands still in the middle of its move. */

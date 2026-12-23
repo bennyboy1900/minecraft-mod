@@ -8,11 +8,7 @@ import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -20,7 +16,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -31,33 +26,23 @@ import java.util.List;
  * The film set: a valley with a lake, a forest and a cliff, high above the middle of the overworld where no round is
  * ever played. It is built once per world, a few columns per tick while everybody is still in the lobby.
  */
-public final class Landscape {
+public final class Landscape extends FilmSet {
 	/** Raise this when the valley changes, so that existing worlds build it again. */
 	public static final int VERSION = 1;
 	public static final BlockPos ORIGIN = new BlockPos(0, 212, 0);
 	public static final Vec3 MIDDLE = new Vec3(0.5, 212, 0.5);
 	private static final int RADIUS = 64;
-	private static final int CHUNKS = 5;
 	private static final int DEPTH = 10;
 	private static final int COLUMNS_PER_TICK = 110;
-	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 	private static final SimplexNoise NOISE = new SimplexNoise(RandomSource.create(26));
-	/** The part scenes may change. */
-	private static final int REACH = 42;
-	private static final int LOW = -8;
-	private static final int HIGH = 34;
-
-	private final ServerLevel level;
 	private final List<BlockPos> columns = new ArrayList<>();
 	private final RandomSource random = RandomSource.create(4);
 	private int next;
 	private int trees;
-	private boolean ticket;
 	private boolean built;
-	private BlockState[] clean;
 
 	public Landscape(ServerLevel level, boolean built) {
-		this.level = level;
+		super(level, ORIGIN, -8, 34);
 		this.built = built;
 		if (built) return;
 		for (int x = -RADIUS; x <= RADIUS; x++) {
@@ -71,19 +56,14 @@ public final class Landscape {
 		return built;
 	}
 
-	/** Keeps the chunks of the set loaded. */
-	public void hold(boolean on) {
-		if (ticket == on) return;
-		ticket = on;
-		if (on) level.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(ORIGIN), CHUNKS + 1);
-		else level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(ORIGIN), CHUNKS + 1);
+	@Override
+	public boolean ready() {
+		return built && loaded();
 	}
 
-	public boolean loaded() {
-		for (int x = -CHUNKS; x <= CHUNKS; x++) {
-			for (int z = -CHUNKS; z <= CHUNKS; z++) if (level.getChunkSource().getChunkNow(x, z) == null) return false;
-		}
-		return true;
+	@Override
+	public double ground(int x, int z) {
+		return Math.max(-0.4, feet(x, z));
 	}
 
 	/** @return true once, in the moment the valley is complete */
@@ -208,28 +188,5 @@ public final class Landscape {
 		level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
 		level.registryAccess().lookupOrThrow(Registries.FEATURE).getOrThrow(kind).value()
 				.place(level, level.getChunkSource().getGenerator(), random, pos);
-	}
-
-	/** Remembers how the valley looks, so that every scene can leave it as it was. */
-	public void remember() {
-		int side = REACH * 2 + 1;
-		clean = new BlockState[side * side * (HIGH - LOW + 1)];
-		int i = 0;
-		for (BlockPos p : area()) clean[i++] = level.getBlockState(p);
-	}
-
-	private static Iterable<BlockPos> area() {
-		return BlockPos.betweenClosed(ORIGIN.offset(-REACH, LOW, -REACH), ORIGIN.offset(REACH, HIGH, REACH));
-	}
-
-	/** Puts back every block and removes everything that is not a player. */
-	public void restore() {
-		for (Entity e : level.getEntities((Entity) null, new AABB(ORIGIN).inflate(RADIUS + 20, 60, RADIUS + 20), e -> !(e instanceof Player))) e.discard();
-		if (clean == null) return;
-		int i = 0;
-		for (BlockPos p : area()) {
-			BlockState before = clean[i++];
-			if (level.getBlockState(p) != before) level.setBlock(p, before, FLAGS);
-		}
 	}
 }

@@ -8,6 +8,7 @@ import dev.lockout.net.ActionPayload;
 import dev.lockout.net.Net;
 import dev.lockout.world.Stage;
 import dev.lockout.world.StageBuilder;
+import dev.lockout.tutorial.Heights;
 import dev.lockout.tutorial.Landscape;
 import dev.lockout.tutorial.Scripts;
 import dev.lockout.tutorial.Tutorial;
@@ -307,7 +308,7 @@ public final class Match {
 		players.values().forEach(PlayerData::resetForMatch);
 		modeId = settings.get("mode");
 		if (trailer && wantsTrailer()) {
-			tutorial = new Tutorial(this, valley);
+			tutorial = new Tutorial(this, modeId.equals("pillars") ? new Heights(server.getLevel(Lockout.STAGE)) : valley);
 			go(GameState.TUTORIAL, -1);
 			return;
 		}
@@ -316,8 +317,7 @@ public final class Match {
 
 	private boolean wantsTrailer() {
 		String kind = Scripts.trailer(settings);
-		// Lucky Pillars has no trailer yet.
-		if (kind.equals("pillars") || settings.get("tutorial").equals("off") || settings.get("tutorial").equals("once") && seenTrailers.contains(kind)) return false;
+		if (settings.get("tutorial").equals("off") || settings.get("tutorial").equals("once") && seenTrailers.contains(kind)) return false;
 		if (!seenTrailers.contains(kind)) seenTrailers += kind + " ";
 		return true;
 	}

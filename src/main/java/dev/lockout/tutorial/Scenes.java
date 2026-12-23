@@ -44,11 +44,13 @@ final class Scenes {
 	private final List<Entity> things = new ArrayList<>();
 	private final List<Mob> mobs = new ArrayList<>();
 	private final Random random = new Random();
+	private final PillarScenes pillars;
 	private int t;
 
 	Scenes(Film film, Settings settings) {
 		this.f = film;
 		this.settings = settings;
+		pillars = new PillarScenes(film);
 	}
 
 	void play(String id, int tick) {
@@ -86,7 +88,7 @@ final class Scenes {
 			case "force_kinds" -> forceKinds();
 			case "force_harder" -> forceHarder();
 			case "force_win" -> forceWin();
-			default -> throw new IllegalArgumentException("No scene " + id);
+			default -> pillars.play(id, tick);
 		}
 	}
 

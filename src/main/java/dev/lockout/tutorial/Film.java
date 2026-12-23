@@ -43,7 +43,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** Everything a scene needs: actors, props, light and noise. All positions are relative to the middle of the valley. */
+/** Everything a scene needs: actors, props, light and noise. All positions are relative to the middle of the set. */
 final class Film {
 	private static final String[] FACES = {"steve", "alex", "kai", "zuri", "noor", "ari", "efe", "sunny", "makena"};
 
@@ -159,7 +159,7 @@ final class Film {
 
 		private void apply() {
 			if (body.isRemoved()) return;
-			Vec3 at = MIDDLE.add(x, y + lift, z);
+			Vec3 at = middle.add(x, y + lift, z);
 			body.snapTo(at.x, at.y, at.z, yaw, pitch);
 			body.setYHeadRot(yaw);
 			body.setYBodyRot(yaw);
@@ -168,7 +168,8 @@ final class Film {
 	}
 
 	/** Block 0 0 0 is centred on 0, so that people and blocks use the same numbers. */
-	private static final Vec3 MIDDLE = Landscape.MIDDLE;
+	private final Vec3 middle;
+	final FilmSet set;
 	final ServerLevel level;
 	final Painter blocks;
 	private final List<GameProfile> stars;
@@ -180,11 +181,13 @@ final class Film {
 	 * @param stars whose skins the first actors wear
 	 * @param effects sends an effect of the mod to everybody
 	 */
-	Film(ServerLevel level, List<GameProfile> stars, BiConsumer<String, CompoundTag> effects) {
-		this.level = level;
+	Film(FilmSet set, List<GameProfile> stars, BiConsumer<String, CompoundTag> effects) {
+		this.set = set;
+		this.level = set.level();
+		this.middle = Vec3.atBottomCenterOf(set.origin());
 		this.stars = stars;
 		this.effects = effects;
-		this.blocks = new Painter(level, Landscape.ORIGIN);
+		this.blocks = new Painter(level, set.origin());
 	}
 
 	void begin() {
@@ -229,7 +232,7 @@ final class Film {
 	}
 
 	void place(Entity entity, double x, double y, double z, float yaw) {
-		Vec3 at = MIDDLE.add(x, y, z);
+		Vec3 at = middle.add(x, y, z);
 		entity.snapTo(at.x, at.y, at.z, yaw, entity.getXRot());
 		if (entity instanceof LivingEntity) {
 			entity.setYHeadRot(yaw);
@@ -240,14 +243,14 @@ final class Film {
 	/** Red flash and a small push, without real damage. */
 	void hit(LivingEntity victim, double dx, double dz) {
 		level.broadcastDamageEvent(victim, level.damageSources().generic());
-		Vec3 p = victim.position().subtract(MIDDLE);
+		Vec3 p = victim.position().subtract(middle);
 		place(victim, p.x + dx, p.y, p.z + dz, victim.getYRot());
 		particles(net.minecraft.core.particles.ParticleTypes.CRIT, p.x, p.y + 1.2, p.z, 14, 0.3, 0.4);
 		sound(p.x, p.y, p.z, "entity.player.attack.strong", 1, 1);
 	}
 
 	void vanish(Entity entity) {
-		Vec3 p = entity.position().subtract(MIDDLE);
+		Vec3 p = entity.position().subtract(middle);
 		particles(net.minecraft.core.particles.ParticleTypes.POOF, p.x, p.y + 0.8, p.z, 24, 0.35, 0.05);
 		entity.discard();
 	}
@@ -263,7 +266,7 @@ final class Film {
 	}
 
 	Entity entity(CompoundTag tag, double x, double y, double z, float yaw) {
-		Vec3 at = MIDDLE.add(x, y, z);
+		Vec3 at = middle.add(x, y, z);
 		Entity entity = EntityType.loadEntityRecursive(tag, level, new net.minecraft.world.entity.EntitySpawnRequest(EntitySpawnReason.COMMAND, false), e -> {
 			e.snapTo(at.x, at.y, at.z, yaw, 0);
 			e.setYHeadRot(yaw);
@@ -312,19 +315,19 @@ final class Film {
 
 	/** A real item that falls and lies around. */
 	void drop(String id, double x, double y, double z, double speed) {
-		Vec3 at = MIDDLE.add(x, y, z);
+		Vec3 at = middle.add(x, y, z);
 		var random = level.getRandom();
 		ItemEntity item = new ItemEntity(level, at.x, at.y, at.z, stack(id), (random.nextDouble() - 0.5) * speed, 0.1 + random.nextDouble() * speed, (random.nextDouble() - 0.5) * speed);
 		item.setNeverPickUp();
 		level.addFreshEntity(item);
 	}
 
-	static double ground(double x, double z) {
-		return Math.max(-0.4, Landscape.feet((int) Math.floor(x + 0.5), (int) Math.floor(z + 0.5)));
+	double ground(double x, double z) {
+		return set.ground((int) Math.floor(x + 0.5), (int) Math.floor(z + 0.5));
 	}
 
 	BlockPos pos(int x, int y, int z) {
-		return Landscape.ORIGIN.offset(x, y, z);
+		return set.origin().offset(x, y, z);
 	}
 
 	/** Breaks a block the way players do, with cracks that grow between two moments. */
@@ -352,7 +355,7 @@ final class Film {
 	}
 
 	void particles(ParticleOptions kind, double x, double y, double z, int count, double spread, double speed) {
-		Vec3 at = MIDDLE.add(x, y, z);
+		Vec3 at = middle.add(x, y, z);
 		level.sendParticles(kind, true, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
 	}
 
@@ -363,21 +366,21 @@ final class Film {
 			Lockout.LOGGER.warn("No sound called {}", name);
 			return;
 		}
-		Vec3 at = MIDDLE.add(x, y, z);
+		Vec3 at = middle.add(x, y, z);
 		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, (float) volume, (float) pitch);
 	}
 
 	void boom(double x, double y, double z, double power) {
-		Vec3 at = MIDDLE.add(x, y, z);
+		Vec3 at = middle.add(x, y, z);
 		level.explode(null, at.x, at.y, at.z, (float) power, Level.ExplosionInteraction.BLOCK);
 	}
 
 	/** The charge from the market, thrown at the south side of a block. It is drawn by the same code as in a round. */
 	void throwCharge(Vec3 from, int x, int y, int z, int flight, int fuse) {
 		double gravity = 0.045;
-		Vec3 start = MIDDLE.add(from);
+		Vec3 start = middle.add(from);
 		CompoundTag tag = charge(x, y, z);
-		Vec3 speed = MIDDLE.add(x, y + 0.5, z + 0.5).subtract(start).scale(1.0 / flight).add(0, gravity * (flight - 1) / 2, 0);
+		Vec3 speed = middle.add(x, y + 0.5, z + 0.5).subtract(start).scale(1.0 / flight).add(0, gravity * (flight - 1) / 2, 0);
 		put(tag, "from", start);
 		put(tag, "speed", speed);
 		tag.putDouble("gravity", gravity);
@@ -399,7 +402,7 @@ final class Film {
 		tag.putString("dimension", level.dimension().identifier().toString());
 		tag.putLong("start", pos(x, y, z).asLong());
 		tag.putInt("face", Direction.SOUTH.get3DDataValue());
-		put(tag, "at", MIDDLE.add(x, y + 0.5, z + 0.5));
+		put(tag, "at", middle.add(x, y + 0.5, z + 0.5));
 		return tag;
 	}
 

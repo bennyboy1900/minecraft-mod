@@ -1,7 +1,7 @@
 """Trailers before a round. VOICE is what the narrator says, tools/make_voice.py turns it into sound files."""
 L={}
 def a(k,en,de): L['lockout.'+k]=(en,de)
-for k,en,de in [('lockout','LOCKOUT','LOCKOUT'),('events','RANDOM EVENTS','RANDOM EVENTS'),('swap','DEATH SWAP','DEATH SWAP'),('market','MARKET','MARKT'),('force','FORCE','FORCE')]: a('tutorial.title.'+k,en,de)
+for k,en,de in [('lockout','LOCKOUT','LOCKOUT'),('events','RANDOM EVENTS','RANDOM EVENTS'),('swap','DEATH SWAP','DEATH SWAP'),('market','MARKET','MARKT'),('force','FORCE','FORCE'),('pillars','LUCKY PILLARS','LUCKY PILLARS')]: a('tutorial.title.'+k,en,de)
 a('tutorial.wait','The trailer is about to start','Gleich geht der Trailer los')
 a('tutorial.skip','%s: skip','%s: überspringen')
 a('tutorial.voted','Skip: %s of %s votes','Überspringen: %s von %s Stimmen')
@@ -45,3 +45,11 @@ shot('force_race','First one gets the point','Der Schnellste holt den Punkt','We
 shot('force_kinds','Craft, fight, climb, die','Bauen, kämpfen, klettern, sterben','Mal musst du etwas bauen, mal etwas besiegen. Und manchmal musst du einfach nur sterben.')
 shot('force_harder','Harder and harder','Es wird immer schwerer','Die Quests werden immer schwerer, und die Zeit läuft gnadenlos.')
 shot('force_win','Most points win','Die meisten Punkte gewinnen','Wer am Ende die meisten Punkte hat, gewinnt.')
+
+shot('pillars_start','One pillar for each','Jeder auf seiner Säule','Lucky Pillars! Jeder steht auf seiner eigenen Säule. Und darunter: nichts als Luft.')
+shot('pillars_items','One random item at a time','Immer genau ein Zufallsitem','Alle paar Sekunden bekommt jeder ein Item. Genau eins. Welches? Reine Glückssache!')
+shot('pillars_bridge','The best loot is in the middle','Der beste Loot liegt in der Mitte','Baut euch damit einen Weg in die Mitte. Dort wartet der beste Loot.')
+shot('pillars_fight','Knock the others off','Schubst die anderen runter','Dumm nur: Die anderen wollen da auch hin. Und der Weg nach unten ist sehr, sehr lang.')
+shot('pillars_clutch','Save yourself at the last second','Rettung in letzter Sekunde','Aber wer fällt, ist noch nicht verloren. Mit dem richtigen Item rettest du dich in letzter Sekunde.')
+shot('pillars_tricks','Lucky Items and abilities','Lucky Items und Fähigkeiten','Dazu kommen verrückte Items und eigene Fähigkeiten. Fair geht anders.')
+shot('pillars_end','Last one standing wins','Wer zuletzt oben steht, gewinnt','Wer als Letzter oben steht, gewinnt. Viel Glück! Du wirst es brauchen.')

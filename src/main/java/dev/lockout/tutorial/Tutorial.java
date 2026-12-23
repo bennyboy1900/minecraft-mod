@@ -19,14 +19,14 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The trailer before a round. The server plays the scenes in the valley and tells everybody which shot is running;
+ * The trailer before a round. The server plays the scenes on a film set and tells everybody which shot is running;
  * camera, voice and captions belong to the client.
  */
 public final class Tutorial {
-	/** If the valley is still not there after this time, the round starts without a trailer. */
+	/** If the set is still not there after this time, the round starts without a trailer. */
 	private static final int PATIENCE = 20 * 30;
 	private final Match match;
-	private final Landscape valley;
+	private final FilmSet set;
 	private final Set<UUID> votes = new HashSet<>();
 	private List<Shot> shots;
 	private Film film;
@@ -35,24 +35,24 @@ public final class Tutorial {
 	private int index;
 	private int tick;
 
-	public Tutorial(Match match, Landscape valley) {
+	public Tutorial(Match match, FilmSet set) {
 		this.match = match;
-		this.valley = valley;
+		this.set = set;
 		shots = Scripts.of(match.settings);
-		valley.hold(true);
+		set.hold(true);
 	}
 
 	/** @return true when the trailer is over */
 	public boolean tick() {
 		if (film == null) {
 			if (waited++ % 20 == 0) tell("wait", "");
-			if (!valley.built() || !valley.loaded()) return waited > PATIENCE;
-			valley.remember();
-			film = new Film(match.server.overworld(), match.participants().stream().map(ServerPlayer::getGameProfile).toList(), match::effect);
+			if (!set.ready()) return waited > PATIENCE;
+			set.remember();
+			film = new Film(set, match.participants().stream().map(ServerPlayer::getGameProfile).toList(), match::effect);
 			scenes = new Scenes(film, match.settings);
 			match.online().forEach(this::place);
 			index = -1;
-			// A moment for the clients to receive the valley.
+			// A moment for the clients to receive the place.
 			tick = -30;
 			return false;
 		}
@@ -63,7 +63,7 @@ public final class Tutorial {
 		if (index < 0 || tick >= shots.get(index).ticks) {
 			index++;
 			tick = 0;
-			valley.restore();
+			set.restore();
 			weather(film.level, false);
 			if (index >= shots.size()) return true;
 			film.begin();
@@ -81,19 +81,19 @@ public final class Tutorial {
 	/** Nobody drifts away and no uninvited monster walks into the picture. */
 	private void guard() {
 		for (ServerPlayer player : match.online()) if (player.level() != film.level || player.position().distanceTo(spot()) > 4) place(player);
-		for (Entity e : film.level.getEntities((Entity) null, new AABB(Landscape.ORIGIN).inflate(70, 40, 70),
+		for (Entity e : film.level.getEntities((Entity) null, new AABB(set.origin()).inflate(70, 40, 70),
 				e -> e instanceof Mob mob && !mob.isNoAi() && !(e instanceof EnderDragon))) e.discard();
 	}
 
-	private static Vec3 spot() {
-		return Landscape.MIDDLE.add(0, 16, 0);
+	private Vec3 spot() {
+		return Vec3.atBottomCenterOf(set.origin()).add(0, 16, 0);
 	}
 
-	/** Players watch as spectators from the middle of the valley. Their own camera shows something else. */
+	/** Players watch as spectators from the middle of the set. Their own camera shows something else. */
 	public void place(ServerPlayer player) {
 		match.watch(player);
 		Vec3 at = spot();
-		player.teleportTo(match.server.overworld(), at.x, at.y, at.z, Set.of(), 180, 20, true);
+		player.teleportTo(set.level(), at.x, at.y, at.z, Set.of(), 180, 20, true);
 		player.setDeltaMovement(Vec3.ZERO);
 	}
 
@@ -105,13 +105,13 @@ public final class Tutorial {
 		return host || votes.size() * 2 > match.online().size();
 	}
 
-	/** Leaves the valley clean, no matter in which moment the trailer ends. */
+	/** Leaves the set clean, no matter in which moment the trailer ends. */
 	public void stop() {
 		if (film != null) {
-			valley.restore();
+			set.restore();
 			weather(film.level, false);
 		}
-		valley.hold(false);
+		set.hold(false);
 		tell("end", "");
 	}
 

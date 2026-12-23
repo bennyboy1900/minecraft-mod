@@ -28,6 +28,7 @@ public final class Scripts {
 			case "swap" -> swap(settings);
 			case "market" -> market(settings);
 			case "force" -> force();
+			case "pillars" -> pillars(settings);
 			default -> lockout(settings);
 		};
 	}
@@ -157,6 +158,37 @@ public final class Scripts {
 		list.add(new Shot("force_win", 125)
 				.cut(0, Cam.fly(-5, 1, 15, 4, 1.6, 14, 0, 2.4, 6).fov(56, 52))
 				.cut(66, Cam.glide(v(0, 3, 6), v(0, 6, 4), 3, 2.4, 11, 2, 4, 14, 0, 7.5, 19).fov(56, 66)).shake(68, 0.3));
+		return list;
+	}
+
+	private static List<Shot> pillars(Settings settings) {
+		List<Shot> list = new ArrayList<>();
+		list.add(new Shot("pillars_start", 175).title()
+				.cut(0, Cam.glide(v(0, 0, 0), v(0, 0, 18), 40, 15, 34, 22, 9, 42, 6, 3.4, 30).fov(68, 60))
+				.cut(112, Cam.fly(2.6, 4.2, 25.6, 1.4, 6.8, 24.2, 0, 2.0, 21.6, 0, -5, 21.2).fov(62, 74).roll(0, 4)));
+		list.add(new Shot("pillars_items", 175)
+				.cut(0, Cam.fly(0.9, 1.5, 17.4, 0.6, 1.5, 17.0, 0, 2.6, 22).fov(60, 56))
+				.cut(56, Cam.fly(14.6, 1.7, 9.8, 15.1, 1.6, 9.4, 19, 2.1, 11).fov(62, 54))
+				.cut(112, Cam.orbit(0, -1, 0, 36, 33, 22, 48, 15, 13).fov(62, 58)));
+		list.add(new Shot("pillars_bridge", 175)
+				.cut(0, Cam.fly(7.5, 1.6, 21, 6.5, 2.4, 10, 0, 0.5, 19.5, 0, 0.7, 8).fov(62, 58).linear())
+				.cut(94, Cam.fly(-2.4, 3.1, -2.6, -1.4, 2.7, -2.5, 0, 2.7, 1).fov(68, 62)));
+		list.add(new Shot("pillars_fight", 150)
+				.cut(0, Cam.orbit(0, 1.1, 11.6, 6.2, 4.4, 60, 100, 0.8, 0.3).fov(60, 52)).shake(44, 0.7)
+				.cut(56, Cam.fly(0.8, 2.4, 17.4, 1.2, 1.8, 16.4, 3, 2, 14.4, 5, -20, 16.6).fov(68, 58))
+				.cut(108, Cam.fly(3.2, 0.9, 14.4, 2.5, 1.0, 13.8, 0, 2.3, 10).fov(60, 54)));
+		list.add(new Shot("pillars_clutch", 150).voice(4)
+				.cut(0, Cam.fly(9.5, 7, 25, 9.5, -11, 25, 4, 6.5, 20, 4, -14.5, 20).fov(60, 56).linear().roll(-4, 4))
+				.cut(38, Cam.fly(4.6, 3.2, 26.6, 4, 2.8, 26.2, 2.6, -5, 21, 1.6, -1.5, 21.6).fov(66, 60))
+				.cut(54, Cam.fly(3.8, 1.4, 25.6, 2.8, 1.4, 25, 0, 1.9, 22).fov(58, 52))
+				.cut(92, Cam.fly(0.7, 1.4, 17.6, 0.2, 1.5, 17.9, 0, 2.4, 22).fov(58, 52)));
+		if (settings.on("pl_custom") || settings.on("pl_abilities")) list.add(new Shot("pillars_tricks", 190)
+				.cut(0, Cam.fly(-5.5, 2.2, 6, -4.6, 2.6, 7.4, 0, 1.2, 11, 0, 1.1, 12).fov(66, 60)).shake(16, 0.5)
+				.cut(84, Cam.fly(4.4, 1.0, 9.5, 3.6, 1.2, 10.4, 0, 1.4, 14, 0.4, 0.2, 12.6).fov(66, 60))
+				.cut(146, Cam.fly(1.4, 1.2, 13.4, 1.0, 1.3, 13, 0, 2.2, 9).fov(58, 52)).shake(118, 0.3));
+		list.add(new Shot("pillars_end", 165)
+				.cut(0, Cam.fly(6, 3.5, 25, 8, 2.6, 23, 19, -1, 11, 19, -6, 11).fov(60, 54)).shake(22, 0.7)
+				.cut(66, Cam.glide(v(0, 2.4, 22), v(0, 3, 18), 3, 1.2, 18, -4, 2.4, 17, -12, 7, 30, 6, 11, 44).fov(56, 68)));
 		return list;
 	}
 }

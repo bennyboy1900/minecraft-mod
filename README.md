@@ -53,7 +53,7 @@ Alle Tasten lassen sich in den Minecraft-Einstellungen ändern. Unter „Persön
 
 ## Trailer
 
-Vor der Runde erklärt ein kurzer Film den Modus: mit euren eigenen Figuren, Kamerafahrten und einem deutschen Sprecher. Die Szenen spielt der Server live in einem eigens gebauten Tal.
+Vor der Runde erklärt ein kurzer Film den Modus: mit euren eigenen Figuren, Kamerafahrten und einem deutschen Sprecher. Die Szenen spielt der Server live in einem eigens gebauten Tal, die von Lucky Pillars hoch über der Leere.
 
 - **Leertaste** überspringt. Beim Host endet der Trailer sofort, sonst entscheidet mehr als die Hälfte.
 - An der Einstellungswand unter „Trailer“: immer, nur beim ersten Mal oder aus. Eine Revanche beginnt immer ohne Trailer.
@@ -103,6 +103,6 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 - [Selbst bauen](docs/bauen.md)
 - [Was getestet ist und was nicht](docs/getestet.md)
 
-Texturen und Shader sind für diese Mod entstanden. Die Klänge sind Arrangements aus den Aufnahmen, die Minecraft mitbringt, und die Musik sind Schallplatten aus dem Spiel: Otherside, Relic und Creator in der Lobby, Pigstep in der Auktion und Lava Chicken bei der Siegerehrung. In den Trailern laufen Creator, Pigstep, Precipice, Chirp und Otherside. Die Mod verweist nur darauf und enthält davon keine Audiodateien.
+Texturen und Shader sind für diese Mod entstanden. Die Klänge sind Arrangements aus den Aufnahmen, die Minecraft mitbringt, und die Musik sind Schallplatten aus dem Spiel: Otherside, Relic und Creator in der Lobby, Pigstep in der Auktion und Lava Chicken bei der Siegerehrung. In den Trailern laufen Creator, Pigstep, Precipice, Chirp, Otherside und Blocks. Die Mod verweist nur darauf und enthält davon keine Audiodateien.
 
 Die Stimme der Trailer ist künstlich und gehört keinem echten Menschen: Sie wurde nach einer Beschreibung erzeugt, mit [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-Lizenz 2.0). `tools/make_voice.py` nimmt neue Sätze mit derselben Stimme auf.
