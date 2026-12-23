@@ -1,10 +1,10 @@
 {
 	"attributes": {
-		"minecraft:visual/sky_color": "#0b0616",
-		"minecraft:visual/fog_color": "#1a0c2b",
-		"minecraft:visual/ambient_light_color": "#6f6289",
+		"minecraft:visual/sky_color": "#140a26",
+		"minecraft:visual/fog_color": "#2a1245",
+		"minecraft:visual/ambient_light_color": "#a99bc8",
 		"minecraft:visual/fog_start_distance": 30,
-		"minecraft:visual/fog_end_distance": 180,
+		"minecraft:visual/fog_end_distance": 210,
 		"minecraft:visual/water_fog_color": "#050533",
 		"minecraft:visual/water_fog_end_distance": 96,
 		"minecraft:visual/star_brightness": 1.0,

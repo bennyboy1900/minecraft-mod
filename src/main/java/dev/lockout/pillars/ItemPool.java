@@ -33,7 +33,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,7 +66,6 @@ public final class ItemPool {
 	private final List<Toy> toys;
 	/** The sequence everybody shares when all get the same. */
 	private final List<ItemStack> shared = new ArrayList<>();
-	private final Map<Toy.Tier, List<Toy>> tiers = new EnumMap<>(Toy.Tier.class);
 
 	ItemPool(Settings settings, HolderLookup.Provider registries) {
 		this.settings = settings;
@@ -78,7 +76,6 @@ public final class ItemPool {
 			kinds.computeIfAbsent(e.kind, k -> new ArrayList<>()).add(e);
 		}
 		toys = settings.on("pl_custom") ? Toy.ALL.stream().filter(t -> !settings.banned().contains("lockout:" + t.id())).toList() : List.of();
-		for (Toy t : toys) tiers.computeIfAbsent(t.tier(), k -> new ArrayList<>()).add(t);
 	}
 
 	/** Every ordinary item that may ever appear, whatever the settings say. Also used by the list where single items are crossed out. */
@@ -160,7 +157,7 @@ public final class ItemPool {
 	private ItemStack roll(Random random, String spread, double progress, int dry, int had) {
 		String most = settings.get("pl_custom_max");
 		boolean enough = !most.equals("unlimited") && had >= Integer.parseInt(most);
-		if (!toys.isEmpty() && (allowed.isEmpty() || !enough && random.nextInt(100) < settings.getInt("pl_custom_rate"))) return toy(random, spread.equals("chaos") ? 1 : progress);
+		if (!toys.isEmpty() && (allowed.isEmpty() || !enough && random.nextInt(100) < settings.getInt("pl_custom_rate"))) return toys.get(random.nextInt(toys.size())).stack();
 		if (allowed.isEmpty()) return new ItemStack(Items.STONE);
 		return switch (spread) {
 			case "true" -> stack(allowed.get(random.nextInt(allowed.size())), random);
@@ -208,29 +205,9 @@ public final class ItemPool {
 		return list.getLast();
 	}
 
-	ItemStack toy(Random random, double progress) {
-		List<Toy.Tier> open = new ArrayList<>(tiers.keySet());
-		if (open.isEmpty()) return roll(random, "balanced", progress, 2, 0);
-		Toy.Tier tier = pick(random, open, t -> switch (t) {
-			case COMMON -> 1.0;
-			case RARE -> 0.6 + progress * 0.4;
-			case LEGENDARY -> 0.12 + progress * 0.25;
-		});
-		List<Toy> list = tiers.get(tier);
-		return list.get(random.nextInt(list.size())).stack();
-	}
-
-	/** Prize of a task: always one of the better ones. */
-	ItemStack prize(Random random) {
-		List<Toy> good = toys.stream().filter(t -> t.tier() != Toy.Tier.COMMON).toList();
-		if (!good.isEmpty()) return pick(random, good, t -> t.tier() == Toy.Tier.LEGENDARY ? 1.4 : 1.0).stack();
-		List<Entry> best = allowed.stream().filter(e -> e.worth >= 2).toList();
-		return best.isEmpty() ? roll(random, "balanced", 1, 2, 0) : stack(best.get(random.nextInt(best.size())), random);
-	}
-
 	/** What lies in a chest of the map: mostly good ordinary things, now and then a toy. */
 	ItemStack loot(Random random, int tier) {
-		if (tier >= 2 && random.nextInt(4) == 0) return prize(random);
+		if (tier >= 2 && !toys.isEmpty() && random.nextInt(4) == 0) return toys.get(random.nextInt(toys.size())).stack();
 		return stack(weighted(random, e -> e.worth == tier + 1 ? 1 : e.worth == tier ? 0.4 : 0.05), random);
 	}
 

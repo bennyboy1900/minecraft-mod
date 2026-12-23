@@ -56,7 +56,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Lucky Pillars**
 - Alle zwölf Karten gebaut und angesehen, mit einem Spieler und drei Puppen
-- Alle neuen Lucky Items und alle 17 Fähigkeiten eingesetzt
+- Alle fünf eigenen Items und alle 15 Fähigkeiten eingesetzt: im Fallen, an der Wand und gegen eine Puppe direkt davor
 - Sturz auf Abyss (Tor wirft zurück nach oben), Deep Ocean und Greenhouse (Wasser fängt auf), Tresor auf und zu, Truhen neu gefüllt, Endspiel auf Classic
 - Einstellungswand und Sperrliste
 - Vor dem Umbau zu zweit auf einem eigenen Server: jemanden runterboxen, Verbindung verlieren und mitten in der Runde zurückkommen, nach 45 Sekunden ohne Verbindung ausscheiden

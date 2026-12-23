@@ -478,7 +478,6 @@ public final class PillarsMode extends Mode {
 			shields.put(p.getUUID(), now + SHIELD);
 			p.setHealth(p.getMaxHealth());
 			kit(p);
-			skills.apply(p);
 			kit.particles(ParticleTypes.TOTEM_OF_UNDYING, p.position().add(0, 1, 0), 40, 0.4, 0.3);
 			kit.sound(p.position(), SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, 0.8F, 1.3F);
 			match.markDirty();
@@ -513,7 +512,7 @@ public final class PillarsMode extends Mode {
 		// The whole stack, because potions and enchanted things are named by what is in them.
 		if (!stack.isEmpty()) tag.store("item", ItemStack.CODEC, match.server.registryAccess().createSerializationContext(NbtOps.INSTANCE), stack);
 		tag.putInt("count", stack.getCount());
-		tag.putInt("tier", toy == null ? special ? 2 : 0 : toy.tier().ordinal() + 1);
+		tag.putBoolean("special", toy != null || special);
 		match.effect(p, "pillars", tag);
 		if (toy != null) match.data(p).count("toys", 1);
 		if (!p.getInventory().add(stack) && !stack.isEmpty()) kit.drop(stack, p.position().add(0, 1.2, 0), Vec3.ZERO);
@@ -539,7 +538,6 @@ public final class PillarsMode extends Mode {
 	private void lose(ServerPlayer player, DamageSource source) {
 		PlayerData data = match.data(player);
 		if (out(data) || returns.containsKey(data.id) || player.isSpectator()) return;
-		if (toys.saves(player)) return;
 		Blame because = blame.remove(data.id);
 		PlayerData killer = because != null && because.until >= match.runningTicks() ? match.data(because.by) : null;
 		if (killer == null && source != null && source.getEntity() instanceof ServerPlayer by && by != player) killer = match.data(by);
@@ -658,7 +656,6 @@ public final class PillarsMode extends Mode {
 	public void apply(ServerPlayer player, PlayerData data) {
 		if (out(data)) return;
 		Match.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "pillars", 0, Operation.ADD_VALUE);
-		skills.apply(player);
 	}
 
 	@Override
@@ -676,7 +673,7 @@ public final class PillarsMode extends Mode {
 			skills.use(player);
 			return true;
 		}
-		return action.action().equals("moved") && toys.moved(player, action.target());
+		return false;
 	}
 
 	@Override
@@ -698,7 +695,6 @@ public final class PillarsMode extends Mode {
 		Blame old = blame.get(victim.getUUID());
 		// A named trick keeps its name when a punch follows right after.
 		if (old == null || old.how.isEmpty() || !old.by.equals(player.getUUID()) || old.until < match.runningTicks() + BLAME - 40) credit(victim, player, "");
-		toys.dealt(player, victim, source);
 		return amount;
 	}
 
@@ -714,7 +710,7 @@ public final class PillarsMode extends Mode {
 
 	@Override
 	public boolean allowBreak(ServerPlayer player, BlockPos pos, BlockState state) {
-		return !guarded(pos) && toys.touched(player, pos);
+		return !guarded(pos);
 	}
 
 	@Override

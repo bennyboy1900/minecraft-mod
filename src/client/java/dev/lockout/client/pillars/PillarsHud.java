@@ -25,7 +25,8 @@ import net.minecraft.world.item.ItemStack;
 
 /** The small signs around the edge of a Lucky Pillars round. The middle stays free, except for the moment of a special item. */
 public final class PillarsHud {
-	private static final int[] TIERS = {Style.WARM, 0xFF7BE07B, 0xFF5CC8FF, 0xFFE58BFF};
+	/** Color of the items that only exist here. */
+	public static final int TOY = 0xFF5CC8FF;
 	private static final long FEED = 6500, TITLE = 5200;
 
 	private record Death(Component text, ItemStack icon, String skill, int color, boolean mine, long since) {
@@ -33,7 +34,8 @@ public final class PillarsHud {
 
 	private static final List<Death> DEATHS = new ArrayList<>();
 	private static ItemStack got = ItemStack.EMPTY;
-	private static int gotCount, gotTier;
+	private static int gotCount;
+	private static boolean gotSpecial;
 	private static long gotSince;
 	private static String title = "";
 	private static long titleSince;
@@ -70,6 +72,11 @@ public final class PillarsHud {
 		return data().getCompoundOrEmpty("skill");
 	}
 
+	/** Whether walls hold this player right now. */
+	public static boolean climbs() {
+		return ClientMatch.is("pillars") && skill().getStringOr("id", "").equals("spider") && skill().getIntOr("until", 0) > ClientMatch.running;
+	}
+
 	static List<String> offer() {
 		return skill().getListOrEmpty("offer").stream().map(t -> t.asString().orElse("")).toList();
 	}
@@ -87,10 +94,10 @@ public final class PillarsHud {
 				if (level == null) return;
 				got = tag.read("item", ItemStack.CODEC, level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE)).orElse(ItemStack.EMPTY).copyWithCount(1);
 				gotCount = tag.getIntOr("count", 1);
-				gotTier = Math.clamp(tag.getIntOr("tier", 0), 0, 3);
+				gotSpecial = tag.getBooleanOr("special", false);
 				gotSince = Util.getMillis();
-				if (gotTier == 0) UiSounds.play(SoundEvents.ITEM_PICKUP, 0.9F, 0.5F);
-				else UiSounds.play(gotTier == 3 ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value() : SoundEvents.PLAYER_LEVELUP, gotTier == 3 ? 1.25F : 1.1F + gotTier * 0.15F, 0.5F);
+				if (gotSpecial) UiSounds.play(SoundEvents.PLAYER_LEVELUP, 1.4F, 0.5F);
+				else UiSounds.play(SoundEvents.ITEM_PICKUP, 0.9F, 0.5F);
 			}
 			case "map" -> {
 				title = tag.getStringOr("map", "");
@@ -233,10 +240,6 @@ public final class PillarsHud {
 		if (dummies > 0) d.right(Component.translatable("lockout.pillars.dummies", dummies), x + w, y + 2, 0.75F, Style.MUTED);
 	}
 
-	public static int color(Toy.Tier tier) {
-		return TIERS[tier.ordinal() + 1];
-	}
-
 	private static void feed(Draw d, float top) {
 		long now = Util.getMillis();
 		DEATHS.removeIf(e -> now - e.since > FEED);
@@ -291,6 +294,13 @@ public final class PillarsHud {
 		}
 		d.frame(x + dx, y, size, size, left > 0 ? Style.mix(Style.LINE, Style.BAD, no) : Style.mix(Style.GOLD, 0xFFFFFFFF, flash));
 		if (flash > 0) d.frame(x - 3 * (1 - flash) - 1, y - 3 * (1 - flash) - 1, size + 6 * (1 - flash) + 2, size + 6 * (1 - flash) + 2, Style.alpha(Style.GOLD, flash));
+		int works = s.getIntOr("until", 0) - ClientMatch.running;
+		if (works > 0) {
+			// How long it still works, before the waiting counts.
+			d.rect(x, y + size + 0.5F, size, 1.5F, 0xFF101114);
+			d.rect(x, y + size + 0.5F, size * works / Math.max(1, s.getIntOr("lasts", 1)), 1.5F, Style.GOOD);
+			d.frame(x, y, size, size, Style.GOOD);
+		}
 		Component key = Keys.SKILL.getTranslatedKeyMessage();
 		float kw = Math.min(30, d.font.width(key) * 0.75F) + 5;
 		d.rect(x + size / 2 - kw / 2, y - 6, kw, 9, 0xFF2B2E37);
@@ -302,11 +312,11 @@ public final class PillarsHud {
 	private static void won(Draw d) {
 		if (got.isEmpty()) return;
 		long age = Util.getMillis() - gotSince;
-		int color = TIERS[gotTier];
+		int color = gotSpecial ? TOY : Style.WARM;
 		float x = d.width() / 2F;
 		MutableComponent name = got.getHoverName().copy();
 		if (gotCount > 1) name = Component.literal(gotCount + "× ").append(name);
-		if (gotTier == 0) {
+		if (!gotSpecial) {
 			if (age > 1300) return;
 			float t = age / 1300F, rise = Style.easeOut(Math.min(1, age / 300F)), out = Math.clamp((1300 - age) / 300F, 0, 1);
 			float y = d.height() - 66 - 8 * rise + 26 * (1 - out);
@@ -314,18 +324,18 @@ public final class PillarsHud {
 			d.centeredShadowed(name, x, y + 11, 0.8F, Style.alpha(color, Math.min(rise, out)));
 			return;
 		}
-		long total = 1700 + gotTier * 450L;
+		long total = 2600;
 		if (age > total) return;
 		float in = Style.easeOut(age / 260F), out = Math.clamp((total - age) / 260F, 0, 1), light = Math.min(in, out);
 		float y = d.height() * 0.62F;
 		if (!ClientOptions.get().reducedMotion) {
-			int rays = 8 + gotTier * 2;
+			int rays = 12;
 			for (int i = 0; i < rays; i++) {
 				float angle = (float) (Math.PI * 2 * i / rays + age / 1400F);
 				d.g.pose().pushMatrix();
 				d.g.pose().translate(x, y);
 				d.g.pose().rotate(angle);
-				d.g.fillGradient(-2 - gotTier, 8, 2 + gotTier, (int) (18 + (16 + gotTier * 7) * in), Style.alpha(color, 0.5F * light), Style.alpha(color, 0));
+				d.g.fillGradient(-4, 8, 4, (int) (18 + 30 * in), Style.alpha(color, 0.5F * light), Style.alpha(color, 0));
 				d.g.pose().popMatrix();
 			}
 		}
@@ -333,7 +343,7 @@ public final class PillarsHud {
 		ItemStack shown = got;
 		d.at(x, y, 1, () -> {
 			d.g.pose().rotate(ClientOptions.get().reducedMotion ? 0 : 0.10F * Mth.sin(age / 260F));
-			d.item(shown, 0, 0, (28 + gotTier * 3) * pop * out);
+			d.item(shown, 0, 0, 34 * pop * out);
 		});
 		float half = 78 * in;
 		d.g.fillGradient((int) (x - half), (int) y + 22, (int) (x + half), (int) y + 46, Style.alpha(0xD0101114, light), Style.alpha(0xD0101114, light));

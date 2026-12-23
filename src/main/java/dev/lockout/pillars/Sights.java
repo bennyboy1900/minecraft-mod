@@ -103,7 +103,7 @@ final class Sights {
 			BlockPos pos = pad.offset(map.round.random().nextInt(r * 2 + 1) - r, -1 - map.round.random().nextInt(4), map.round.random().nextInt(r * 2 + 1) - r);
 			if (!map.kit().solid(pos) || !map.kit().soft(pos)) continue;
 			map.kit().particles(ParticleTypes.WHITE_SMOKE, Vec3.atCenterOf(pos), 6, 0.4, 0.02);
-			map.round.toys().later(null, 24, () -> map.kit().loosen(pos, Vec3.ZERO));
+			map.round.toys().later(24, () -> map.kit().loosen(pos, Vec3.ZERO));
 			return;
 		}
 	}
@@ -204,7 +204,7 @@ final class Sights {
 		private void gates(boolean open) {
 			for (int k = 0; k < 3; k++) {
 				int row = open ? k : 2 - k;
-				round.toys().later(null, k * 7, () -> {
+				round.toys().later(k * 7, () -> {
 					for (BlockPos pos : gates) {
 						if (pos.getY() != floor + (open ? 2 - row : row)) continue;
 						boolean along = Math.abs(pos.getZ() - Arena.Z) == R;
@@ -375,19 +375,19 @@ final class Sights {
 		public void build() {
 			sea = TOP - 15;
 			bed = sea - 16;
-			double deep = a.border() + 7, wide = a.outside() + 52;
+			double deep = a.border() + 7, wide = a.outside() + 84;
 			for (int part = 0; part < 20; part++) {
 				int p = part;
 				a.step(() -> a.disc(0, 0, wide, (x, z) -> {
 					if (Math.floorMod(x, 20) != p) return;
 					double d = Math.hypot(x, z);
 					double shore = Math.max(0, d - deep);
-					int ground = Math.min(sea - 3, bed + (int) (shore * 1.6 + a.noise(x * 0.09, 2, z * 0.09) * 3));
+					int ground = Math.min(sea - 5, bed + (int) (shore * 1.6 + a.noise(x * 0.09, 2, z * 0.09) * 3));
 					for (int y = ground - 2; y <= ground; y++) a.mix(x, y, z, shore > 8 ? "sand*3 sandstone" : BED);
 					for (int y = ground + 1; y <= sea; y++) a.set(x, y, z, "water");
 					double plant = a.hash(x, 1, z);
 					if (shore < 12 && plant < 0.05) for (int y = ground + 1, h = 3 + (int) (a.hash(x, 2, z) * 9); y < Math.min(sea - 1, ground + h); y++) a.set(x, y, z, "kelp_plant");
-					else if (plant > 0.9) a.set(x, ground + 1, z, plant > 0.97 ? "tube_coral" : plant > 0.95 ? "brain_coral" : "seagrass");
+					else if (plant > (shore > 8 ? 0.975 : 0.9)) a.set(x, ground + 1, z, plant > 0.97 ? "tube_coral" : plant > 0.95 ? "brain_coral" : "seagrass");
 				}));
 			}
 			int[] span = a.span();
@@ -413,13 +413,6 @@ final class Sights {
 			a.around(13, 0, 36, (x, z) -> {
 				int h = 14 + a.random.nextInt(26);
 				a.spike(x, bed, z, 5 + a.random.nextDouble() * 6, h, a.random.nextGaussian() * 3, a.random.nextGaussian() * 3, "stone*3 andesite*2 mossy_cobblestone tuff");
-				if (a.random.nextInt(3) == 0) {
-					int y = bed + h;
-					a.box(x - 1, y, z - 1, x + 1, y + 9, z + 1, "white_concrete*3 smooth_quartz");
-					a.box(x - 1, y + 4, z - 1, x + 1, y + 5, z + 1, "red_concrete");
-					a.box(x, y + 10, z, x, y + 11, z, "sea_lantern");
-					a.set(x, y + 12, z, "dark_prismarine");
-				}
 			});
 		}
 
@@ -611,7 +604,7 @@ final class Sights {
 				Vec3 at = Vec3.atBottomCenterOf(box);
 				if (!kit().solid(box.below())) continue;
 				kit().mark(at.add(0, 0.05, 0), 1.7, 0xFFD23D, 40);
-				round.toys().go(null, t -> {
+				round.toys().go(t -> {
 					if (t % 8 == 0 && t < 40) kit().sound(at, SoundEvents.NOTE_BLOCK_XYLOPHONE, 1.4F, 0.8F + t * 0.02F);
 					if (t < 40) return false;
 					kit().sound(at, SoundEvents.PISTON_EXTEND, 1.6F, 1.3F);
@@ -666,6 +659,19 @@ final class Sights {
 				a.set(x, pond, z, d > a.border() + 8 ? "mossy_stone_bricks" : "water");
 				if (d < a.border() + 6 && a.hash(x, 3, z) > 0.93) a.set(x, pond + 1, z, "lily_pad");
 			}));
+			for (int part = 0; part < 10; part++) {
+				int p = part;
+				double from = a.border() + 10, to = a.outside() + 35;
+				a.step(() -> a.disc(0, 0, to, (x, z) -> {
+					double d = Math.hypot(x, z);
+					if (Math.floorMod(x, 10) != p || d <= from) return;
+					int y = pond + (int) Math.max(0, a.noise(x * 0.09, 6, z * 0.09) * 4 + 1);
+					for (int k = -3; k < y - pond; k++) a.mix(x, pond + k, z, "dirt*2 mud moss_block");
+					a.mix(x, y, z, "moss_block*4 grass_block*2 podzol*0.5");
+					double plant = a.hash(x, 8, z);
+					if (plant > 0.9) a.set(x, y + 1, z, plant > 0.98 ? "azalea" : plant > 0.96 ? "flowering_azalea" : plant > 0.93 ? "fern" : "short_grass");
+				}));
+			}
 			int[] span = a.span();
 			a.pillars((i, x, z, dx, dz) -> {
 				boolean shaft = Math.abs(dx) + Math.abs(dz) <= Math.max(1, a.width / 2);
@@ -710,7 +716,7 @@ final class Sights {
 
 		/** Ribs and panes, half of them broken. */
 		private void house() {
-			double r = a.outside() + 9;
+			double r = a.outside() + 34;
 			int ground = a.bottom() - 6;
 			for (int part = 0; part < 16; part++) {
 				int p = part;
@@ -764,7 +770,7 @@ final class Sights {
 				// It needs a moment to notice, then it snaps.
 				kit().mark(at.add(0, 0.05, 0), 2.6, 0xFF5146, 24);
 				kit().sound(at, SoundEvents.EVOKER_FANGS_ATTACK, 0.8F, 0.6F);
-				round.toys().later(null, 24, () -> {
+				round.toys().later(24, () -> {
 					kit().sound(at, SoundEvents.RAVAGER_ATTACK, 1.2F, 1.3F);
 					for (LivingEntity e : kit().living(at.add(0, 0.8, 0), 2.6)) {
 						e.hurtServer(a.level, a.level.damageSources().cactus(), 5);

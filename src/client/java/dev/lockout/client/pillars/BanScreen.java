@@ -36,7 +36,7 @@ public final class BanScreen extends BaseScreen {
 
 	public BanScreen() {
 		super(Component.translatable("lockout.group.pillars_bans"));
-		sections.put("custom", Toy.ALL.stream().map(t -> new Entry("lockout:" + t.id(), t.stack(), "", Component.translatable("item.lockout." + t.id()).withColor(PillarsHud.color(t.tier())), Component.translatable("item.lockout." + t.id() + ".hint"))).toList());
+		sections.put("custom", Toy.ALL.stream().map(t -> new Entry("lockout:" + t.id(), t.stack(), "", Component.translatable("item.lockout." + t.id()).withColor(PillarsHud.TOY), Component.translatable("item.lockout." + t.id() + ".hint"))).toList());
 		sections.put("skills", Skills.ALL.stream().map(s -> new Entry("skill:" + s.id(), ItemStack.EMPTY, s.id(), Component.translatable("lockout.skill." + s.id()), Component.translatable("lockout.skill." + s.id() + ".desc"))).toList());
 		for (String kind : Settings.PILLAR_KINDS) sections.put(kind, new ArrayList<>());
 		for (ItemPool.Entry e : ItemPool.all()) {

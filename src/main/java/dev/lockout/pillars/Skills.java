@@ -6,9 +6,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -18,8 +20,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -29,8 +29,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,10 +48,15 @@ public final class Skills {
 	}
 
 	public static final List<Skill> ALL = List.of(new Skill("dash", "rabbit_foot", 8), new Skill("air_jump", "feather", 8), new Skill("lifeline", "lead", 25), new Skill("builder", "scaffolding", 20),
-			new Skill("bulwark", "deepslate_bricks", 16), new Skill("turtle", "turtle_helmet", 18), new Skill("stomp", "mace", 14), new Skill("burst", "wind_charge", 14), new Skill("fireball", "fire_charge", 16),
-			new Skill("tornado", "breeze_rod", 22), new Skill("earthbender", "cobblestone", 16), new Skill("decoy", "armor_stand", 20), new Skill("ghost", "ghast_tear", 20), new Skill("time_freeze", "clock", 30),
+			new Skill("bulwark", "deepslate_bricks", 16), new Skill("stomp", "mace", 14), new Skill("burst", "wind_charge", 14), new Skill("fireball", "fire_charge", 16),
+			new Skill("tornado", "breeze_rod", 22), new Skill("earthbender", "cobblestone", 16), new Skill("decoy", "armor_stand", 20), new Skill("time_freeze", "clock", 30),
 			new Skill("double", "bundle", 40), new Skill("reroll", "emerald", 14), new Skill("spider", "cobweb", 18));
 	private static final int DECIDE = 20 * 15;
+	private static final int CLIMB = 160;
+	/** How long the owner of a decoy cannot be seen. */
+	private static final int HIDDEN = 80;
+	/** Radius in which time stands still. */
+	private static final double FROZEN = 9;
 
 	private final PillarsMode mode;
 	private final Kit kit;
@@ -57,11 +64,12 @@ public final class Skills {
 	private final Map<UUID, List<String>> offers = new HashMap<>();
 	private final Map<UUID, Integer> ready = new HashMap<>();
 	private final Map<UUID, Integer> full = new HashMap<>();
-	private final Map<UUID, Integer> shelled = new HashMap<>();
+	/** Until when an ability works that takes a while, and how long that is in total. */
+	private final Map<UUID, int[]> lasting = new HashMap<>();
 	private final Map<UUID, Integer> climbing = new HashMap<>();
 	private final Map<UUID, Integer> stomping = new HashMap<>();
-	/** Where everybody last had something under their feet. */
-	private final Map<UUID, Vec3> ground = new HashMap<>();
+	/** Blocks everybody stood on, the latest first. */
+	private final Map<UUID, Deque<BlockPos>> ground = new HashMap<>();
 	private final List<Entity> dolls = new ArrayList<>();
 	private int waited;
 	private int nextRotation = -1;
@@ -136,20 +144,11 @@ public final class Skills {
 		mode.match().markDirty();
 	}
 
-	/** A prize: the ability can be used again at once. */
-	void recharge(ServerPlayer p) {
-		ready.remove(p.getUUID());
-	}
-
-	void apply(ServerPlayer p) {
-	}
-
 	void remove(ServerPlayer p) {
-		shelled.remove(p.getUUID());
 		climbing.remove(p.getUUID());
 		stomping.remove(p.getUUID());
-		Toys.modify(p, Attributes.KNOCKBACK_RESISTANCE, "turtle", 0, Operation.ADD_VALUE);
-		Toys.modify(p, Attributes.MOVEMENT_SPEED, "turtle", 0, Operation.ADD_VALUE);
+		lasting.remove(p.getUUID());
+		ground.remove(p.getUUID());
 	}
 
 	private int now() {
@@ -163,16 +162,24 @@ public final class Skills {
 			mode.match().sound(p, SoundEvents.DISPENSER_FAIL, 0.4F, 1.4F);
 			return;
 		}
-		if (!act(p, id)) {
-			kit.tell(p, "no_target");
-			mode.match().sound(p, SoundEvents.DISPENSER_FAIL, 0.6F, 1.1F);
-			return;
-		}
+		if (!act(p, id)) return;
 		int rest = skill(id).cooldown * mode.settings().getInt("pl_cooldown") / 5;
 		ready.put(p.getUUID(), now() + rest);
 		full.put(p.getUUID(), rest);
 		mode.match().data(p).count("abilities", 1);
 		mode.match().markDirty();
+	}
+
+	/** Says why nothing happened. That costs no cooldown. */
+	private boolean refuse(ServerPlayer p, String why) {
+		kit.tell(p, why);
+		mode.match().sound(p, SoundEvents.DISPENSER_FAIL, 0.6F, 1.1F);
+		return false;
+	}
+
+	/** Shown next to the hotbar while it works. */
+	private void lasts(ServerPlayer p, int ticks) {
+		lasting.put(p.getUUID(), new int[] {now() + ticks, ticks});
 	}
 
 	void tick(int now) {
@@ -191,16 +198,21 @@ public final class Skills {
 		}
 		for (ServerPlayer p : mode.standing()) {
 			UUID id = p.getUUID();
-			if (p.onGround() && kit.solid(p.blockPosition().below())) ground.put(id, p.position());
-			if (shelled.getOrDefault(id, Integer.MAX_VALUE) <= now) remove(p);
+			if (p.onGround()) remember(ground.computeIfAbsent(id, k -> new ArrayDeque<>()), p.getOnPos());
 			if (climbing.getOrDefault(id, 0) > now) climb(p, now);
 			if (stomping.containsKey(id)) slam(p);
 		}
 	}
 
+	private void remember(Deque<BlockPos> steps, BlockPos under) {
+		if (under.equals(steps.peekFirst()) || !kit.solid(under)) return;
+		steps.remove(under);
+		steps.addFirst(under.immutable());
+		if (steps.size() > 40) steps.removeLast();
+	}
+
 	float damageTaken(ServerPlayer p, DamageSource source, float amount) {
-		if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && stomping.containsKey(p.getUUID())) return 0;
-		return shelled.containsKey(p.getUUID()) ? amount * 0.25F : amount;
+		return source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) && stomping.containsKey(p.getUUID()) ? 0 : amount;
 	}
 
 	// ------------------------------------------------------------------ what they do
@@ -210,11 +222,9 @@ public final class Skills {
 			case "dash" -> dash(p);
 			case "air_jump" -> jump(p);
 			case "lifeline" -> line(p);
-			case "turtle" -> turtle(p);
 			case "fireball" -> fireball(p);
 			case "tornado" -> tornado(p);
-			case "double" -> mode.toys().twin(p, p.getMainHandItem());
-			case "ghost" -> ghost(p);
+			case "double" -> twin(p);
 			case "builder" -> builder(p);
 			case "time_freeze" -> freeze(p);
 			case "decoy" -> decoy(p);
@@ -228,26 +238,36 @@ public final class Skills {
 		};
 	}
 
+	/** Straight ahead, however far up or down somebody looks. */
+	private static Vec3 ahead(ServerPlayer p) {
+		return Vec3.directionFromRotation(0, p.getYRot());
+	}
+
 	private boolean dash(ServerPlayer p) {
-		Vec3 look = p.getLookAngle();
-		kit.launch(p, new Vec3(look.x, 0, look.z).normalize().scale(0.95).add(0, 0.26, 0));
+		Vec3 way = ahead(p);
+		kit.launch(p, way.scale(0.95).add(0, 0.26, 0));
 		p.fallDistance = 0;
 		kit.particles(ParticleTypes.CLOUD, p.position().add(0, 0.4, 0), 16, 0.2, 0.05);
 		kit.sound(p.position(), SoundEvents.BREEZE_JUMP, 0.9F, 1.3F);
-		mode.toys().go(p, t -> {
+		mode.toys().go(t -> {
+			if (t % 2 == 0) kit.particles(ParticleTypes.CLOUD, p.position().add(0, 0.5, 0), 3, 0.15, 0.01);
 			for (LivingEntity e : kit.foes(p, p.position().add(0, 0.9, 0), 1.5)) {
-				kit.push(e, look.multiply(1, 0, 1).normalize().scale(0.8).add(0, 0.32, 0), p, "dash");
+				kit.push(e, way.scale(0.8).add(0, 0.32, 0), p, "dash");
+				kit.launch(p, way.scale(0.1).add(0, 0.12, 0));
+				kit.particles(ParticleTypes.CRIT, e.position().add(0, 1, 0), 14, 0.3, 0.2);
+				kit.sound(e.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.8F);
 				return true;
 			}
-			return t > 8;
+			return t > 9;
 		});
 		return true;
 	}
 
-	/** Straight up from wherever somebody is, also in the middle of a fall. */
+	/** Straight up from wherever somebody is, also in the middle of a fall. The run-up counts. */
 	private boolean jump(ServerPlayer p) {
-		Vec3 look = p.getLookAngle();
-		kit.launch(p, new Vec3(look.x * 0.28, 0.92, look.z * 0.28));
+		Vec3 run = p.getKnownMovement().multiply(1, 0, 1).add(ahead(p).scale(0.14));
+		if (run.length() > 0.45) run = run.normalize().scale(0.45);
+		kit.launch(p, run.add(0, 1.05, 0));
 		p.fallDistance = 0;
 		mode.toys().soft(p, 30);
 		kit.particles(ParticleTypes.CLOUD, p.position(), 24, 0.35, 0.03);
@@ -256,74 +276,85 @@ public final class Skills {
 		return true;
 	}
 
-	/** Pulls whoever falls back to where they last stood. Only there, and only in the air. */
+	/** Pulls whoever falls back to the last block they stood on that is still there. */
 	private boolean line(ServerPlayer p) {
-		Vec3 home = ground.get(p.getUUID());
-		if (p.onGround() || home == null) return false;
-		Vec3 to = home.add(0, 1.3, 0);
-		Prop peg = kit.prop(new ItemStack(net.minecraft.world.item.Items.TRIPWIRE_HOOK), home.add(0, 0.5, 0), 70, new Prop.Brain() {
+		if (p.onGround()) return refuse(p, "only_falling");
+		BlockPos under = ground.getOrDefault(p.getUUID(), new ArrayDeque<>()).stream()
+				.filter(b -> kit.solid(b) && !kit.solid(b.above()) && !kit.solid(b.above(2))).findFirst().orElse(null);
+		if (under == null) return refuse(p, "no_ground");
+		Vec3 home = Vec3.atBottomCenterOf(under.above()), to = home.add(0, 1.2, 0);
+		Prop peg = kit.prop(new ItemStack(net.minecraft.world.item.Items.TRIPWIRE_HOOK), home.add(0, 0.5, 0), 110, new Prop.Brain() {
 		}).size(0.8F);
-		kit.rope(peg, p, 0x8D5530, 70);
+		kit.rope(peg, p, 0x8D5530, 110);
 		kit.sound(p.position(), SoundEvents.LEAD_TIED, 1.4F, 1);
-		mode.toys().soft(p, 100);
-		mode.toys().go(p, t -> {
+		kit.sound(home, SoundEvents.CROSSBOW_SHOOT, 1, 0.8F);
+		mode.toys().go(t -> {
 			Vec3 way = to.subtract(p.position());
 			p.fallDistance = 0;
-			boolean over = way.length() < 1.2 || t > 65 || !p.isAlive() || p.isSpectator();
-			if (!over) {
-				// First up, then over the edge.
-				Vec3 pull = way.y > 1.5 ? new Vec3(way.x * 0.02, Math.min(1.1, 0.35 + way.y * 0.06), way.z * 0.02) : way.normalize().scale(0.5).add(0, 0.12, 0);
-				if (t % 2 == 0) kit.launch(p, pull);
-				return false;
+			boolean there = way.length() < 1.3;
+			if (there || t > 100 || !p.isAlive() || p.isSpectator() || peg.isRemoved()) {
+				peg.discard();
+				mode.toys().soft(p, 40);
+				if (there) kit.launch(p, new Vec3(way.x * 0.1, 0.05, way.z * 0.1));
+				kit.sound(p.position(), SoundEvents.LEAD_UNTIED, 1, 1.2F);
+				return true;
 			}
-			peg.discard();
-			kit.launch(p, new Vec3(0, 0.1, 0));
-			kit.sound(p.position(), SoundEvents.LEAD_UNTIED, 1, 1.2F);
-			return true;
+			if (t % 2 != 0) return false;
+			// First up, then over the edge. Whatever hangs over it is passed on the outside.
+			Vec3 flat = way.multiply(1, 0, 1);
+			boolean roof = way.y > 0.8 && (kit.solid(p.blockPosition().above(2)) || kit.solid(p.blockPosition().above(3)));
+			Vec3 side = roof ? flat.lengthSqr() < 0.01 ? new Vec3(0.3, 0, 0) : flat.normalize().scale(-0.3) : way.y > 0.8 ? Vec3.ZERO : flat.normalize().scale(Math.min(0.5, 0.12 + flat.length() * 0.2));
+			kit.launch(p, side.add(0, way.y > 0.8 ? Math.min(1.2, 0.35 + way.y * 0.07) : way.y * 0.3 + 0.08, 0));
+			if (t % 4 == 0) kit.sound(p.position(), SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), 0.5F, 1 + t * 0.015F);
+			return false;
 		});
 		return true;
 	}
 
-	/** Three planks straight ahead, no more. */
+	/** Three planks straight ahead, no more. Whoever falls gets them below their feet at once. */
 	private boolean builder(ServerPlayer p) {
 		Direction way = p.getDirection();
-		BlockPos start = p.onGround() ? BlockPos.containing(p.position().add(0, -0.4, 0)).relative(way) : p.blockPosition().below(2);
-		for (int i = 0; p.onGround() && i < 5 && kit.solid(start); i++) start = start.relative(way);
-		int count = 0;
-		for (int i = 0; i < 3; i++) {
-			BlockPos pos = start.relative(way, i);
-			if (!kit.place(pos, Blocks.SPRUCE_PLANKS.defaultBlockState())) continue;
-			count++;
-			kit.particles(ParticleTypes.CRIT, Vec3.atCenterOf(pos), 5, 0.3, 0.05);
+		boolean stands = p.onGround();
+		BlockPos start = stands ? p.getOnPos().atY(BlockPos.containing(p.position().add(0, -0.4, 0)).getY()).relative(way) : p.blockPosition().below(2);
+		for (int i = 0; stands && i < 6 && kit.solid(start); i++) start = start.relative(way);
+		List<BlockPos> planks = new ArrayList<>();
+		for (int i = 0; i < 3; i++) if (kit.free(start.relative(way, i))) planks.add(start.relative(way, i));
+		// Next to a wall the rest goes to the sides, so that there is always room to land.
+		for (Direction side : new Direction[] {way.getClockWise(), way.getCounterClockWise()}) {
+			if (!stands && planks.size() < 3 && kit.free(start.relative(side))) planks.add(start.relative(side));
 		}
-		if (count == 0) return false;
-		kit.sound(Vec3.atCenterOf(start), Kit.noise("block.wood.place"), 1.2F, 0.8F);
-		kit.sound(Vec3.atCenterOf(start), SoundEvents.VILLAGER_WORK_TOOLSMITH, 0.8F, 1.2F);
+		if (planks.isEmpty()) return refuse(p, "no_room");
+		kit.sound(p.position(), SoundEvents.VILLAGER_WORK_TOOLSMITH, 0.8F, 1.2F);
+		for (int i = 0; i < planks.size(); i++) {
+			BlockPos pos = planks.get(i);
+			float pitch = 0.8F + i * 0.12F;
+			Runnable nail = () -> {
+				if (!kit.place(pos, Blocks.SPRUCE_PLANKS.defaultBlockState())) return;
+				kit.particles(ParticleTypes.CRIT, Vec3.atCenterOf(pos), 6, 0.3, 0.05);
+				kit.sound(Vec3.atCenterOf(pos), Kit.noise("block.wood.place"), 1.2F, pitch);
+			};
+			if (stands && i > 0) mode.toys().later(i * 3, nail);
+			else nail.run();
+		}
 		return true;
 	}
 
-	/** Into the shell: nothing moves its owner and hardly anything hurts, but legs do not work in there. */
-	private boolean turtle(ServerPlayer p) {
-		shelled.put(p.getUUID(), now() + 80);
-		Toys.modify(p, Attributes.KNOCKBACK_RESISTANCE, "turtle", 1, Operation.ADD_VALUE);
-		Toys.modify(p, Attributes.MOVEMENT_SPEED, "turtle", -0.95, Operation.ADD_MULTIPLIED_TOTAL);
-		Prop shell = kit.prop(new ItemStack(net.minecraft.world.item.Items.TURTLE_HELMET), p.position().add(0, 1, 0), 80, new Prop.Brain() {
-			@Override
-			public void tick(Prop shell) {
-				shell.setPos(p.position().add(0, p.getBbHeight() + 0.1, 0));
-				if (!shelled.containsKey(p.getUUID())) shell.discard();
-			}
-		});
-		shell.size(1.3F).motion(Prop.SPIN);
-		kit.ring(p.position().add(0, 0.1, 0), 1.4, 0x47BF4A, 16);
-		kit.sound(p.position(), SoundEvents.ARMOR_EQUIP_TURTLE, 1.4F, 0.8F);
+	private boolean twin(ServerPlayer p) {
+		ItemStack of = p.getMainHandItem();
+		if (of.isEmpty()) return refuse(p, "empty_hand");
+		// Things of this mode cannot be copied.
+		if (Toy.of(of) != null) return refuse(p, "nothing_to_copy");
+		kit.particles(ParticleTypes.ENCHANT, p.position().add(0, 1.6, 0), 40, 0.4, 0.6);
+		kit.sound(p.position(), SoundEvents.UI_LOOM_TAKE_RESULT, 1.3F, 1.2F);
+		mode.give(p, of.copyWithCount(Math.min(16, of.getCount())), false);
 		return true;
 	}
 
 	/** One of a ghast, only smaller. It can be hit back. */
 	private boolean fireball(ServerPlayer p) {
 		var ball = new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(kit.level, p, p.getLookAngle(), 1);
-		Vec3 at = p.getEyePosition().add(p.getLookAngle().scale(1.2));
+		// A ball that starts inside somebody would fly right through them.
+		Vec3 at = p.getEyePosition().add(p.getLookAngle().scale(kit.foes(p, p.getEyePosition(), 3).isEmpty() ? 1 : 0));
 		ball.setPos(at.x, at.y - 0.3, at.z);
 		kit.level.addFreshEntity(ball);
 		kit.sound(p.position(), SoundEvents.GHAST_SHOOT, 0.9F, 1.1F);
@@ -332,11 +363,11 @@ public final class Skills {
 
 	/** Wanders forwards and lifts whoever is too slow. */
 	private boolean tornado(ServerPlayer p) {
-		Vec3 way = p.getLookAngle().multiply(1, 0, 1).normalize();
+		Vec3 way = ahead(p);
 		Vec3 from = p.position().add(way.scale(2));
 		kit.sound(from, SoundEvents.BREEZE_WHIRL, 1.6F, 0.8F);
 		Map<UUID, Integer> caught = new HashMap<>();
-		mode.toys().go(p, t -> {
+		mode.toys().go(t -> {
 			Vec3 at = from.add(way.scale(t * 0.28)).add(way.yRot((float) Math.PI / 2).scale(Math.sin(t * 0.12) * 1.5));
 			for (int i = 0; i < 9; i++) {
 				double h = i * 0.5, a = t * 0.7 + i * 0.9, r = 0.35 + h * 0.32;
@@ -353,35 +384,15 @@ public final class Skills {
 		return true;
 	}
 
-	private boolean ghost(ServerPlayer p) {
-		p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 90, 0, false, false));
-		p.addEffect(new MobEffectInstance(MobEffects.SPEED, 90, 1, false, false));
-		kit.particles(ParticleTypes.LARGE_SMOKE, p.position().add(0, 1, 0), 30, 0.3, 0.02);
-		kit.sound(p.position(), SoundEvents.ALLAY_ITEM_TAKEN, 0.8F, 0.6F);
-		mode.toys().go(p, t -> {
-			// Careful eyes see the steps.
-			if (t % 9 == 0 && p.onGround()) kit.particles(ParticleTypes.WHITE_ASH, p.position().add(0, 0.1, 0), 3, 0.1, 0);
-			if (t < 90 && p.isAlive() && !hits(p)) return false;
-			p.removeEffect(MobEffects.INVISIBILITY);
-			kit.particles(ParticleTypes.POOF, p.position().add(0, 1, 0), 15, 0.3, 0.03);
-			return true;
-		});
-		return true;
-	}
-
-	/** Whoever strikes is seen. */
-	private static boolean hits(ServerPlayer p) {
-		return p.getLastHurtMob() != null && p.tickCount - p.getLastHurtMobTimestamp() < 3;
-	}
-
 	private boolean freeze(ServerPlayer p) {
 		Vec3 at = p.position().add(0, 1, 0);
-		kit.dome(at, 6.5, 0x7DF9FF, 80);
+		kit.dome(at, FROZEN, 0x7DF9FF, 80);
+		lasts(p, 80);
 		kit.sound(at, SoundEvents.BELL_RESONATE, 1.4F, 0.6F);
 		Map<Entity, Vec3> shots = new HashMap<>();
-		mode.toys().go(p, t -> {
+		mode.toys().go(t -> {
 			boolean over = t >= 80;
-			for (Entity e : kit.level.getEntities(p, net.minecraft.world.phys.AABB.ofSize(at, 13, 13, 13), e -> e.position().distanceTo(at) < 6.5 && (e instanceof Projectile || e instanceof FallingBlockEntity || e instanceof Prop q && q.velocity != Vec3.ZERO))) {
+			for (Entity e : kit.level.getEntities(p, net.minecraft.world.phys.AABB.ofSize(at, FROZEN * 2, FROZEN * 2, FROZEN * 2), e -> e.position().distanceTo(at) < FROZEN && (e instanceof Projectile || e instanceof FallingBlockEntity || e instanceof Prop q && q.velocity != Vec3.ZERO))) {
 				if (shots.containsKey(e) || e instanceof Projectile q && q.getOwner() == p) continue;
 				shots.put(e, e instanceof Prop prop ? prop.velocity : e.getDeltaMovement());
 				e.setNoGravity(true);
@@ -400,7 +411,7 @@ public final class Skills {
 				kit.sound(at, SoundEvents.BELL_RESONATE, 1, 1.6F);
 				return true;
 			}
-			for (LivingEntity e : kit.foes(p, at, 6.5)) {
+			for (LivingEntity e : kit.foes(p, at, FROZEN)) {
 				e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 8, 5, false, false));
 				e.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 8, 3, false, false));
 				if (!e.onGround() && t % 2 == 0) kit.launch(e, new Vec3(0, 0.02, 0));
@@ -422,10 +433,12 @@ public final class Skills {
 		doll.addTag("lockout_decoy");
 		kit.level.addFreshEntity(doll);
 		dolls.add(doll);
-		p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 60, 0, false, false));
+		p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, HIDDEN, 0, false, false));
+		lasts(p, HIDDEN);
 		kit.sound(p.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1, 1.2F);
-		Vec3 way = Vec3.directionFromRotation(0, p.getYRot());
-		mode.toys().go(p, t -> {
+		Vec3 way = ahead(p);
+		mode.toys().go(t -> {
+			if (t % 5 == 0 && t < HIDDEN || t == HIDDEN) armor(p, t < HIDDEN);
 			// It walks as long as there is ground and then looks around innocently.
 			if (doll.isAlive() && kit.solid(BlockPos.containing(doll.position().add(way.scale(0.8)).add(0, -0.5, 0)))) doll.move(net.minecraft.world.entity.MoverType.SELF, way.scale(0.13));
 			else if (t % 25 == 0) doll.setYRot(doll.getYRot() + 70);
@@ -440,48 +453,61 @@ public final class Skills {
 		return true;
 	}
 
+	/** Others do not see armor and items in the hand either, as long as this goes on. */
+	private void armor(ServerPlayer p, boolean hidden) {
+		List<Pair<EquipmentSlot, ItemStack>> all = new ArrayList<>();
+		for (EquipmentSlot slot : EquipmentSlot.VALUES) all.add(Pair.of(slot, hidden ? ItemStack.EMPTY : p.getItemBySlot(slot).copy()));
+		for (ServerPlayer other : mode.match().online()) if (other != p && other.level() == p.level()) other.connection.send(new ClientboundSetEquipmentPacket(p.getId(), all));
+	}
+
+	/** Three rocks rise next to their owner and fly where they look, one after the other. The ground stays whole. */
 	private boolean bend(ServerPlayer p) {
-		BlockPos under = p.blockPosition().relative(p.getDirection(), 2);
-		List<BlockPos> found = new ArrayList<>();
-		for (BlockPos pos : BlockPos.withinManhattan(under, 3)) {
-			if (found.size() >= 5) break;
-			if (pos.getY() < p.getBlockY() && kit.soft(pos) && kit.solid(pos) && !pos.equals(p.blockPosition().below()) && kit.level.getBlockState(pos.above()).isAir()) found.add(pos.immutable());
-		}
-		if (found.isEmpty()) return false;
-		Vec3 look = p.getLookAngle();
+		BlockState under = kit.level.getBlockState(p.getOnPos());
+		BlockState stone = p.onGround() && under.isSolidRender() && !new ItemStack(under.getBlock()).isEmpty() ? under : Blocks.COBBLESTONE.defaultBlockState();
 		kit.sound(p.position(), Kit.noise("block.rooted_dirt.break"), 1.4F, 0.5F);
-		kit.shake(p.position(), 10, 0.4F);
-		for (int i = 0; i < found.size(); i++) {
-			FallingBlockEntity rock = kit.loosen(found.get(i), new Vec3(0, 0.52, 0));
-			if (rock == null) continue;
-			rock.setHurtsEntities(0, 0);
-			int wait = 9 + i * 3;
-			mode.toys().go(p, t -> {
-				if (rock.isRemoved()) return true;
-				if (t < wait) return false;
-				if (t == wait) {
-					Vec3 aim = p.getEyePosition().add(p.getLookAngle().scale(20)).subtract(rock.position()).normalize();
-					rock.setDeltaMovement(aim.scale(1.35).add(0, 0.14, 0));
-					rock.needsSync = true;
-					kit.sound(rock.position(), SoundEvents.WIND_CHARGE_THROW, 0.9F, 0.7F);
+		kit.crumbs(stone, p.position().add(0, 0.1, 0), 30, 0.8);
+		kit.shake(p.position(), 6, 0.3F);
+		for (int i = 0; i < 3; i++) {
+			int wait = 12 + i * 7;
+			double side = (i - 1) * 1.15;
+			Vec3[] way = {null};
+			kit.prop(new ItemStack(stone.getBlock()), p.position().add(0, -0.6, 0), 70, new Prop.Brain() {
+				@Override
+				public void tick(Prop rock) {
+					if (way[0] == null) {
+						Vec3 right = ahead(p).yRot((float) -Math.PI / 2);
+						Vec3 to = p.position().add(right.scale(side)).add(ahead(p).scale(0.5)).add(0, 1.1 + (side == 0 ? 0.9 : 0), 0);
+						rock.setPos(rock.position().lerp(to, 0.35));
+						if (!p.isAlive() || p.isSpectator()) rock.discard();
+						if (rock.age < wait) return;
+						Vec3 aim = p.getEyePosition().add(p.getLookAngle().scale(24));
+						way[0] = aim.subtract(rock.middle()).normalize();
+						kit.sound(rock.position(), SoundEvents.WIND_CHARGE_THROW, 0.9F, 0.7F);
+					}
+					// Two short steps instead of a long one, so that it goes through nothing.
+					for (int step = 0; step < 2; step++) {
+						rock.setPos(rock.position().add(way[0].scale(0.65)));
+						// The rock hits what it touches, also a head or a shoulder right in front of its owner.
+						LivingEntity e = kit.foes(p, rock.middle(), 3).stream().filter(f -> f.getBoundingBox().inflate(0.9).contains(rock.middle())).findFirst().orElse(null);
+						if (e != null) {
+							kit.hurt(e, 2, p, "earthbender");
+							kit.push(e, way[0].multiply(1, 0, 1).normalize().scale(0.62).add(0, 0.26, 0), p, "earthbender");
+						}
+						if (e == null && !kit.solid(BlockPos.containing(rock.middle()))) continue;
+						kit.crumbs(stone, rock.middle(), 24, 0.3);
+						kit.sound(rock.position(), Kit.noise("block.stone.break"), 1.3F, 0.7F);
+						rock.discard();
+						return;
+					}
 				}
-				kit.particles(new BlockParticleOption(ParticleTypes.BLOCK, rock.getBlockState()), rock.position(), 2, 0.2, 0);
-				LivingEntity e = kit.foes(p, rock.position().add(0, 0.5, 0), 1.3).stream().findFirst().orElse(null);
-				if (e == null) return t > 80;
-				kit.hurt(e, 3, p, "earthbender");
-				kit.push(e, look.multiply(1, 0, 1).normalize().scale(0.72).add(0, 0.26, 0), p, "earthbender");
-				kit.crumbs(rock.getBlockState(), rock.position(), 20, 0.3);
-				kit.sound(rock.position(), Kit.noise("block.stone.break"), 1.2F, 0.7F);
-				rock.discard();
-				return true;
-			});
+			}).size(1.5F).motion(Prop.SPIN);
 		}
 		return true;
 	}
 
 	private boolean reroll(ServerPlayer p) {
 		ItemStack old = p.getMainHandItem();
-		if (old.isEmpty()) return false;
+		if (old.isEmpty()) return refuse(p, "empty_hand");
 		p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		kit.sound(p.position(), SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.2F, 1.3F);
 		kit.particles(ParticleTypes.ENCHANT, p.position().add(0, 1.6, 0), 30, 0.4, 0.6);
@@ -498,15 +524,29 @@ public final class Skills {
 			Vec3 way = e.position().subtract(p.position()).multiply(1, 0, 1);
 			kit.push(e, way.normalize().scale(1.15 - way.length() * 0.1).add(0, 0.42, 0), p, "burst");
 		}
+		// Arrows and whatever else comes flying turn around.
+		for (Projectile shot : kit.level.getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(5.5), e -> e.getOwner() != p)) {
+			shot.setDeltaMovement(shot.position().subtract(at).normalize().scale(Math.max(0.8, shot.getDeltaMovement().length())));
+			shot.setOwner(p);
+			shot.needsSync = true;
+		}
 		return true;
 	}
 
+	/** Needs ground to land on. Over the abyss it would only be a faster way down. */
 	private boolean stomp(ServerPlayer p) {
-		if (p.onGround()) {
-			kit.launch(p, new Vec3(0, 0.95, 0).add(p.getLookAngle().multiply(0.45, 0, 0.45)));
-			mode.toys().later(p, 13, () -> stomping.put(p.getUUID(), now()));
-		} else {
+		if (!p.onGround()) {
+			if (kit.ground(p.blockPosition(), 24) == null) return refuse(p, "no_ground");
 			stomping.put(p.getUUID(), now());
+		} else {
+			// Only a run-up carries somebody away from where they stand.
+			Vec3 run = p.getKnownMovement().multiply(1, 0, 1);
+			kit.launch(p, (run.length() > 0.3 ? run.normalize().scale(0.3) : run).add(0, 0.95, 0));
+			mode.toys().go(t -> {
+				if (t < 12) return false;
+				if (kit.ground(p.blockPosition(), 24) != null) stomping.put(p.getUUID(), now());
+				return true;
+			});
 		}
 		kit.sound(p.position(), SoundEvents.GOAT_LONG_JUMP, 1.2F, 0.7F);
 		return true;
@@ -533,31 +573,28 @@ public final class Skills {
 		for (LivingEntity e : kit.foes(p, at.add(0, 0.5, 0), 5)) {
 			kit.hurt(e, 3, p, "stomp");
 			kit.push(e, e.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.55).add(0, 0.62, 0), p, "stomp");
-		}
-		for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(-2, -1, -2), p.blockPosition().offset(2, -1, 2))) {
-			if (pos.distManhattan(p.blockPosition().below()) > 1 && mode.random().nextInt(3) == 0) kit.loosen(pos.immutable(), new Vec3(0, 0.22, 0));
+			// The ground breaks where others stand, not under the one who stomps.
+			BlockPos under = e.getOnPos();
+			for (BlockPos pos : BlockPos.betweenClosed(under.offset(-1, 0, -1), under.offset(1, 0, 1))) {
+				if (p.position().distanceTo(Vec3.atCenterOf(pos)) > 1.8 && mode.random().nextInt(3) == 0) kit.loosen(pos.immutable(), new Vec3(0, 0.22, 0));
+			}
 		}
 	}
 
+	/** The climbing itself happens on the client, where players move. */
 	private boolean spider(ServerPlayer p) {
-		climbing.put(p.getUUID(), now() + 160);
+		climbing.put(p.getUUID(), now() + CLIMB);
+		lasts(p, CLIMB);
 		kit.sound(p.position(), SoundEvents.SPIDER_AMBIENT, 0.9F, 1.5F);
 		return true;
 	}
 
 	private void climb(ServerPlayer p, int now) {
-		p.fallDistance = Math.min(p.fallDistance, 3);
-		if (now % 2 != 0) return;
-		Vec3 way = Vec3.directionFromRotation(0, p.getYRot());
-		boolean wall = false;
-		for (double h : new double[] {0.1, 1.1}) wall |= kit.solid(BlockPos.containing(p.position().add(way.scale(0.55)).add(0, h, 0)));
-		if (!wall || p.onGround() && !p.getLastClientInput().forward()) return;
-		double speed = p.isShiftKeyDown() ? 0 : p.getLastClientInput().forward() ? 0.27 : -0.12;
-		kit.launch(p, new Vec3(way.x * 0.06, speed + 0.04, way.z * 0.06));
-		if (now % 6 == 0) {
-			kit.particles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBWEB.defaultBlockState()), p.position().add(way.scale(0.4)), 3, 0.1, 0);
-			kit.sound(p.position(), SoundEvents.SPIDER_STEP, 0.5F, 1.4F);
-		}
+		if (p.onGround() || kit.level.noBlockCollision(p, p.getBoundingBox().inflate(0.12, -0.1, 0.12))) return;
+		p.fallDistance = 0;
+		if (now % 6 != 0 || Math.abs(p.getKnownMovement().y) < 0.02) return;
+		kit.particles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBWEB.defaultBlockState()), p.position().add(0, 0.3, 0), 3, 0.3, 0);
+		kit.sound(p.position(), SoundEvents.SPIDER_STEP, 0.5F, 1.4F);
 	}
 
 	private boolean bulwark(ServerPlayer p) {
@@ -573,7 +610,7 @@ public final class Skills {
 				if (kit.lend(pos, state, 220 + mode.random().nextInt(30))) count++;
 			}
 		}
-		if (count == 0) return false;
+		if (count == 0) return refuse(p, "no_room");
 		kit.sound(Vec3.atCenterOf(base), Kit.noise("block.deepslate_bricks.place"), 1.4F, 0.5F);
 		kit.crumbs(Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Vec3.atCenterOf(base), 40, 1.2);
 		return true;
@@ -587,6 +624,11 @@ public final class Skills {
 		s.putString("id", owned.getOrDefault(data.id, ""));
 		s.putInt("ready", ready.getOrDefault(data.id, 0));
 		s.putInt("rest", full.getOrDefault(data.id, 1));
+		int[] last = lasting.get(data.id);
+		if (last != null && last[0] > now()) {
+			s.putInt("until", last[0]);
+			s.putInt("lasts", last[1]);
+		}
 		if (nextRotation > 0) s.putInt("rotation", nextRotation);
 		List<String> offer = offers.get(data.id);
 		if (offer != null && mode.match().state() != GameState.WORLD_PREPARATION) {

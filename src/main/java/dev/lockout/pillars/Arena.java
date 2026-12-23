@@ -37,7 +37,7 @@ public final class Arena {
 	public static final int TOP = 120;
 	/** Room between the outer pillars and the border. */
 	public static final int MARGIN = 24;
-	private static final int SCENERY = 58;
+	private static final int SCENERY = 96;
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_ON_PLACE;
 
 	public final ServerLevel level;
@@ -281,13 +281,12 @@ public final class Arena {
 		void column(int index, int x, int z, int dx, int dz);
 	}
 
-	/** Points around the arena where scenery belongs, evenly spread but not regular. */
+	/** Points in the four corners around the arena. The sides belong to the {@link Backdrop}. */
 	public void around(int wanted, double from, double to, java.util.function.BiConsumer<Integer, Integer> action) {
-		// Less is more: it should frame the sky, not fill it.
-		int count = Math.max(4, (int) Math.round(wanted * 0.55));
-		double turn = random.nextDouble() * 6;
+		// Only what stands between the large things of the backdrop.
+		int count = Math.max(4, (int) Math.round(wanted * 0.5));
 		for (int i = 0; i < count; i++) {
-			double angle = turn + Math.PI * 2 * (i + random.nextDouble() * 0.55) / count;
+			double angle = Math.PI / 4 + Math.PI / 2 * i + (random.nextDouble() - 0.5) * 0.75;
 			double r = outside() + from + random.nextDouble() * (to - from);
 			int x = (int) Math.round(Math.sin(angle) * r), z = (int) Math.round(Math.cos(angle) * r);
 			step(() -> action.accept(x, z));

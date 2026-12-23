@@ -3,7 +3,6 @@ package dev.lockout.tutorial;
 import dev.lockout.tutorial.Film.Actor;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
@@ -24,6 +23,8 @@ final class PillarScenes {
 	private final List<Entity> things = new ArrayList<>();
 	private final Random random = new Random();
 	private int t;
+	/** Where the rope caught somebody in the air. */
+	private double hookX, hookY, hookZ;
 
 	PillarScenes(Film film) {
 		f = film;
@@ -125,7 +126,7 @@ final class PillarScenes {
 		}
 		if (t == 95) f.sound(17, 1, 10, "entity.villager.no", 1, 1);
 		if (t == 112) things.clear();
-		String[] luck = {"cooked_chicken", "tnt", "iron_chestplate", "red_bed", "fishing_rod", "lockout:lucky_block"};
+		String[] luck = {"cooked_chicken", "tnt", "iron_chestplate", "red_bed", "fishing_rod", "lockout:giant_mushroom"};
 		for (int i = 0; i < cast.size(); i++) gift(118 + i * 5, a(i), luck[i], 3);
 		if (t > 118) for (Entity thing : things) turn(thing, 9, 0);
 		for (int i = 0; i < cast.size(); i++) a(i).jump(136 + i * 5, 11, 1);
@@ -174,7 +175,7 @@ final class PillarScenes {
 			f.level.blockEvent(f.pos(0, Heights.ISLAND, 0), Blocks.CHEST, 1, 1);
 			f.sound(0, 1, 0, "block.chest.open", 1.2, 1);
 		}
-		String[] loot = {"diamond_chestplate", "golden_apple", "ender_pearl", "lockout:lucky_block"};
+		String[] loot = {"diamond_chestplate", "golden_apple", "ender_pearl", "lockout:giant_mushroom"};
 		if (t == 108) {
 			for (String item : loot) things.add(f.item(item, 0, 1.7, 0, 0.75));
 			f.particles(ParticleTypes.END_ROD, 0, 1.8, 0, 30, 0.3, 0.12);
@@ -329,39 +330,63 @@ final class PillarScenes {
 			things.forEach(Entity::discard);
 			things.clear();
 			for (int x = -2; x <= 2; x++) for (int y = -1; y < 3; y++) if (y >= 0 || x != 0) f.blocks.set(x, y, 10, "air");
-			hero.z = 9;
-			hero.hold("lockout:banana_peel");
-			other.z = 19.5;
+			hero.z = 14;
+			hero.yaw = SOUTH;
+			hero.hold("lockout:grappling_hook");
+			other.z = 16;
 			other.hold("iron_sword");
 		}
 		if (t >= 84) {
-			hero.look(0, 1, 14);
-			if (t == 88) {
+			if (t == 90) {
+				other.swing();
+				hero.hurt();
+				f.sound(0, 1, 14, "entity.player.attack.knockback", 1.4, 0.9);
+				f.particles(ParticleTypes.CRIT, 0, 1.2, 14, 16, 0.3, 0.4);
+			}
+			if (t > 90 && t < 112) {
+				int since = t - 90;
+				hero.x = Math.min(3.4, since * 0.24);
+				hero.z = 14 - Math.min(2, since * 0.12);
+				hero.y = 0.28 * since - 0.03 * since * since;
+				hero.look(0, 0, 11);
+				other.look(hero.x, hero.y, hero.z);
+			}
+			if (t == 104) {
 				hero.swing();
-				hero.hold("air");
-				things.add(f.entity("{id:\"minecraft:item_display\",item:{id:\"lockout:banana_peel\",count:1},item_display:\"fixed\",teleport_duration:2,transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.1f,1.1f,1.1f]}}", 0, 0.9, 10));
-				f.sound(0, 1, 10, "entity.snowball.throw", 1, 0.8);
+				things.add(f.entity("{id:\"minecraft:item_display\",item:{id:\"lockout:grappling_hook\",count:1,components:{\"minecraft:item_model\":\"lockout:grappling_claw\"}},item_display:\"none\",teleport_duration:2}", hero.x, hero.y + 1.2, hero.z));
+				f.rope(hero.body, things.getFirst(), 0xCFA863, 24);
+				f.sound(3, hero.y, 12, "item.crossbow.shoot", 1.4, 1.3);
 			}
-			if (t > 88 && t <= 98) {
-				double s = (t - 88) / 10.0;
-				f.place(things.getFirst(), 0, 0.9 - 0.55 * s + 0.8 * 4 * s * (1 - s), 10 + 3 * s, t * 20);
+			if (t > 104 && t <= 110) {
+				double s = (t - 104) / 6.0;
+				double from = hero.y + 1.2;
+				f.place(things.getFirst(), hero.x + (0.6 - hero.x) * s, from + (-0.5 - from) * s, hero.z + (10.5 - hero.z) * s, 240);
 			}
-			other.run(90, 118, 0, 13.2);
-			if (t == 119) {
-				other.body.setPose(Pose.SWIMMING);
-				f.sound(0, 0, 13, "entity.slime.squish", 1.5, 1.4);
-				f.sound(0, 0, 13, "entity.player.attack.sweep", 1, 0.7);
-				f.particles(ParticleTypes.WAX_ON, 0, 0.4, 13, 24, 0.4, 0.8);
+			if (t == 110) {
+				f.sound(0, 0, 11, "item.trident.hit_ground", 1.4, 1.4);
+				f.drop("oak_planks", 0.6, -0.4, 10.5, 0.1);
 			}
-			if (t > 119) {
-				int since = t - 119;
-				other.x = since * 0.1;
-				other.z = 13.2 - Math.min(1.6, since * 0.12);
-				other.y = 0.3 * since - 0.026 * since * since;
-				other.yaw += 24;
-				f.move(things.getFirst(), 0.09, Math.max(-0.6, 0.25 - since * 0.03), 0.05);
+			if (t == 112) {
+				hookX = hero.x;
+				hookY = hero.y;
+				hookZ = hero.z;
 			}
-			if (t == 126) f.sound(1, 1, 12, "entity.villager.hurt", 1.2, 0.7);
+			if (t >= 112 && t <= 132) {
+				// Up on the rope, then over the edge.
+				double s = (t - 112) / 20.0;
+				hero.x = hookX * (1 - s);
+				hero.y = hookY * (1 - s) + 4 * s * s * (1 - s) * 2.6;
+				hero.z = hookZ + (9 - hookZ) * s;
+				if (t % 4 == 0) f.sound(hero.x, hero.y, hero.z, "item.crossbow.loading_middle", 0.8, 1 + s * 0.6);
+			}
+			if (t == 126) {
+				things.getFirst().discard();
+				f.sound(0, 0, 11, "block.chain.break", 1, 1.2);
+			}
+			if (t == 133) f.sound(0, 0, 9, "entity.player.small_fall", 1.4, 1);
+			if (t > 132) hero.look(0, 1.6, 16);
+			if (t >= 112) other.look(hero.x, hero.y, hero.z);
+			if (t == 140) f.sound(0, 1, 16, "entity.villager.no", 1, 1);
 			hero.cheer(150);
 		}
 	}

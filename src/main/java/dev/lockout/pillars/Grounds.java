@@ -42,6 +42,7 @@ public final class Grounds {
 		arena.wipe(id, covered);
 		covered = arena.reach();
 		map.build();
+		Backdrop.build(id, arena);
 	}
 
 	public boolean ready() {

@@ -1,5 +1,6 @@
 package dev.lockout.client;
 
+import dev.lockout.client.pillars.PillarsHud;
 import dev.lockout.core.GameState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -82,6 +83,12 @@ public final class Movement {
 		falling = ground ? 0 : player.getDeltaMovement().y;
 		if (!player.isInWater() && !player.isInLava() && !player.isPassenger() && riding()) {
 			carpet(player, jump);
+		} else if (free && PillarsHud.climbs() && (ground ? player.horizontalCollision && player.input.hasForwardImpulse() : touches(player))) {
+			// Up while going forwards, slowly down without, and sneaking hangs on.
+			Vec3 v = player.getDeltaMovement();
+			boolean up = player.input.hasForwardImpulse() || jump;
+			player.setDeltaMovement(v.x * 0.9, player.isShiftKeyDown() ? 0 : up ? 0.3 : -0.1, v.z * 0.9);
+			player.fallDistance = 0;
 		} else if (free && !ground) {
 			boolean climbing = has("wall_climber") && player.horizontalCollision && player.input.hasForwardImpulse() && climbed < CLIMB && !player.onClimbable();
 			boolean spider = dev.lockout.client.events.EventView.active("spider") && player.horizontalCollision && !player.onClimbable();
@@ -137,6 +144,11 @@ public final class Movement {
 		if (ClientMatch.state.isPlaying() && ClientMatch.raw.getBooleanOr("noSprint", false)) player.setSprinting(false);
 		wasOnGround = ground;
 		jumpHeld = jump;
+	}
+
+	/** Whether there is a wall close enough to hold on to. */
+	private static boolean touches(LocalPlayer player) {
+		return player.horizontalCollision || !player.level().noBlockCollision(player, player.getBoundingBox().inflate(0.12, -0.1, 0.12));
 	}
 
 	private static boolean canGlide(LocalPlayer player) {

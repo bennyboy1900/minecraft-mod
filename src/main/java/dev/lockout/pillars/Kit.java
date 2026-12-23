@@ -21,7 +21,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -29,14 +28,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
 
 /** What items, abilities, tasks and events have in common: finding things, pushing them, changing blocks, showing something. */
 final class Kit {
@@ -54,21 +49,6 @@ final class Kit {
 
 	// ------------------------------------------------------------------ finding
 
-	/** The first living thing on a line, no matter what stands in the way. */
-	static LivingEntity along(ServerLevel level, Vec3 from, Vec3 to, double room, Predicate<LivingEntity> wanted) {
-		LivingEntity best = null;
-		double nearest = Double.MAX_VALUE;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.5), e -> e.isAlive() && !e.isSpectator() && wanted.test(e))) {
-			AABB box = e.getBoundingBox().inflate(room);
-			double d = box.contains(from) ? 0 : box.clip(from, to).map(from::distanceToSqr).orElse(Double.MAX_VALUE);
-			if (d < nearest) {
-				nearest = d;
-				best = e;
-			}
-		}
-		return best;
-	}
-
 	BlockHitResult wall(ServerPlayer p, double reach) {
 		Vec3 eye = p.getEyePosition();
 		return level.clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -78,14 +58,6 @@ final class Kit {
 	BlockPos block(ServerPlayer p, double reach) {
 		BlockHitResult hit = wall(p, reach);
 		return hit.getType() == HitResult.Type.MISS ? null : hit.getBlockPos();
-	}
-
-	/** Living thing somebody looks at, or null when there is none or a wall is in between. */
-	LivingEntity target(ServerPlayer p, double reach) {
-		Vec3 eye = p.getEyePosition();
-		Vec3 end = wall(p, reach).getLocation();
-		EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, p, eye, end, new AABB(eye, end).inflate(1), e -> e instanceof LivingEntity l && foe(p, l), 0.45F);
-		return hit == null ? null : (LivingEntity) hit.getEntity();
 	}
 
 	/** Whether something may be harmed by this player. */
@@ -104,20 +76,10 @@ final class Kit {
 				e -> e.isAlive() && !e.isSpectator() && e.position().add(0, e.getBbHeight() / 2, 0).distanceToSqr(at) <= radius * radius);
 	}
 
-	/** Players and dummies only, the closest first. */
-	List<LivingEntity> rivals(ServerPlayer by, double radius) {
-		return mode.fighters().stream().filter(e -> foe(by, e) && e.distanceToSqr(by) < radius * radius).sorted(Comparator.comparingDouble(e -> e.distanceToSqr(by))).toList();
-	}
-
 	// ------------------------------------------------------------------ harming
 
 	/** Moves somebody. The thrower gets the credit if they do not survive it. */
 	void push(LivingEntity e, Vec3 motion, ServerPlayer by, String how) {
-		LivingEntity real = e;
-		if (real != e) {
-			push(real, motion.multiply(-1, 1, -1), null, how);
-			return;
-		}
 		double weight = 1 - Math.min(0.8, e.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE));
 		mode.credit(e, by, how);
 		launch(e, e.getDeltaMovement().scale(0.3).add(motion.scale(weight * (by == null || by == e ? 1 : mode.knockback()))));
@@ -133,12 +95,10 @@ final class Kit {
 	}
 
 	void hurt(LivingEntity e, float amount, ServerPlayer by, String how) {
-		LivingEntity real = e;
-		ServerPlayer from = real == e ? by : e instanceof ServerPlayer p ? p : null;
-		mode.credit(real, from, how);
-		DamageSource source = from == null ? level.damageSources().magic() : level.damageSources().indirectMagic(from, from);
-		real.setInvulnerableTime(0);
-		real.hurtServer(level, source, amount);
+		mode.credit(e, by, how);
+		DamageSource source = by == null ? level.damageSources().magic() : level.damageSources().indirectMagic(by, by);
+		e.setInvulnerableTime(0);
+		e.hurtServer(level, source, amount);
 	}
 
 	// ------------------------------------------------------------------ blocks
@@ -194,28 +154,11 @@ final class Kit {
 		return block;
 	}
 
-	/** Moves blocks by one place for everybody at once. */
-	void shift(Collection<BlockPos> blocks, Direction way) {
-		if (blocks.isEmpty()) return;
-		CompoundTag tag = new CompoundTag();
-		tag.putString("what", "shift");
-		tag.putLongArray("blocks", blocks.stream().mapToLong(BlockPos::asLong).toArray());
-		tag.putInt("way", way.get3DDataValue());
-		match.effect("pillars", tag);
-		Shift.run(level, blocks, way);
-	}
-
 	/** Surface below a place, or null over nothing. */
 	BlockPos ground(BlockPos from, int depth) {
 		BlockPos.MutableBlockPos at = from.mutable();
 		for (int i = 0; i <= depth; i++, at.move(Direction.DOWN)) if (solid(at)) return at.immutable();
 		return null;
-	}
-
-	/** Explosion that belongs to somebody. */
-	void blast(Vec3 at, float power, ServerPlayer by, String how, boolean blocks) {
-		for (LivingEntity e : foes(by, at, power * 2 + 1)) mode.credit(e, by, how);
-		level.explode(by, level.damageSources().explosion(by, by), null, at, power, false, blocks ? net.minecraft.world.level.Level.ExplosionInteraction.TNT : net.minecraft.world.level.Level.ExplosionInteraction.NONE);
 	}
 
 	// ------------------------------------------------------------------ things
@@ -226,15 +169,6 @@ final class Kit {
 		prop.setPos(at.subtract(0, 0.3, 0));
 		prop.brain = brain;
 		level.addFreshEntity(prop);
-		return prop;
-	}
-
-	Prop throwing(ServerPlayer by, ItemStack look, double speed, double gravity, Prop.Brain brain) {
-		Prop prop = prop(look, by.getEyePosition().add(by.getLookAngle().scale(0.5)).add(0, -0.15, 0), 200, brain).motion(Prop.TUMBLE);
-		prop.owner = by;
-		prop.velocity = by.getLookAngle().scale(speed);
-		prop.gravity = gravity;
-		prop.seeks = true;
 		return prop;
 	}
 
@@ -289,10 +223,6 @@ final class Kit {
 
 	void dome(Vec3 at, double radius, int color, int ticks) {
 		draw("dome", at, at, radius, color, ticks);
-	}
-
-	void beam(Vec3 from, Vec3 to, int color, int ticks) {
-		draw("beam", from, to, 0.09, color, ticks);
 	}
 
 	/** A line that stays tied to two entities. */

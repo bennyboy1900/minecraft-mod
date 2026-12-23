@@ -67,7 +67,7 @@ public final class LobbyRenderer {
 	/** Category whose slider is being pulled. */
 	private static String pulled;
 	private static int pulledTo;
-	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:lucky_block");
+	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:giant_mushroom");
 	private static final List<String> PILLAR_TABS = List.of("arena", "items", "kinds", "powers", "rules");
 	private static final Map<String, String> PILLAR_TAB_ICONS = Map.of("arena", "filled_map", "items", "bundle", "kinds", "hopper", "powers", "blaze_powder", "rules", "totem_of_undying");
 	/** One picture per arena; the last one stands for a surprise. */

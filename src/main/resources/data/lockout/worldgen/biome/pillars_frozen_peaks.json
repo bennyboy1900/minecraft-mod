@@ -4,7 +4,7 @@
 		"minecraft:visual/fog_color": "#dcebf7",
 		"minecraft:visual/ambient_light_color": "#dfe8f2",
 		"minecraft:visual/fog_start_distance": 35,
-		"minecraft:visual/fog_end_distance": 190,
+		"minecraft:visual/fog_end_distance": 215,
 		"minecraft:visual/water_fog_color": "#050533",
 		"minecraft:visual/water_fog_end_distance": 96,
 		"minecraft:visual/star_brightness": 0,

@@ -18,33 +18,25 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LinearInterpolationHandler;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Everything of Lucky Pillars that is neither a block nor alive: thrown things, drones, orbs, doors, switches. The entity
- * only knows how to fly, to be drawn and to be hit. What it is good for is its brain, which only exists on the server.
+ * Everything of Lucky Pillars that is neither a block nor alive: hooks, cannons, balloons. The entity
+ * only knows how to be drawn and to be hit. What it is good for is its brain, which only exists on the server.
  */
 public final class Prop extends Entity {
 	/** How the client moves the model. */
-	public static final int STILL = 0, SPIN = 1, TUMBLE = 2, HOVER = 3, FORWARD = 4, WOBBLE = 5;
+	public static final int STILL = 0, SPIN = 1, HOVER = 2, FORWARD = 3;
 
 	public interface Brain {
 		default void tick(Prop prop) {
-		}
-
-		/** Flew into a block or, when it looks for them, into somebody. */
-		default void land(Prop prop, BlockHitResult block, LivingEntity victim) {
 		}
 
 		/** Somebody hit it. */
@@ -61,7 +53,7 @@ public final class Prop extends Entity {
 
 	public static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, Lockout.id("pillar_prop"));
 	public static final EntityType<Prop> TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY, EntityType.Builder.<Prop>of(Prop::new, MobCategory.MISC)
-			.sized(0.6F, 0.6F).noSave().noSummon().noLootTable().fireImmune().clientTrackingRange(10).updateInterval(1).build(KEY));
+			.sized(0.6F, 0.6F).noSummon().noLootTable().fireImmune().clientTrackingRange(10).updateInterval(1).build(KEY));
 
 	private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.ITEM_STACK);
 	private static final EntityDataAccessor<Integer> MOTION = SynchedEntityData.defineId(Prop.class, EntityDataSerializers.INT);
@@ -74,13 +66,7 @@ public final class Prop extends Entity {
 
 	Brain brain = new Brain() {
 	};
-	public ServerPlayer owner;
 	public Vec3 velocity = Vec3.ZERO;
-	public double gravity;
-	/** Flies through blocks. */
-	public boolean ghost;
-	/** Whether it lands on people as well. */
-	public boolean seeks;
 	public int age;
 	public int life = 20 * 60;
 
@@ -195,28 +181,7 @@ public final class Prop extends Entity {
 			return;
 		}
 		brain.tick(this);
-		if (isRemoved() || velocity == Vec3.ZERO && gravity == 0) return;
-		velocity = velocity.add(0, -gravity, 0);
-		Vec3 from = middle();
-		Vec3 to = from.add(velocity);
-		BlockHitResult wall = ghost ? null : level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-		if (wall != null && wall.getType() != HitResult.Type.MISS) to = wall.getLocation();
-		else wall = null;
-		LivingEntity victim = seeks ? Kit.along(level, from, to, 0.35, e -> e != owner || age > 12) : null;
-		if (victim != null) {
-			setPos(victim.position().add(0, victim.getBbHeight() / 2 - getBbHeight() / 2, 0));
-			brain.land(this, null, victim);
-			return;
-		}
-		setPos(to.subtract(0, getBbHeight() / 2, 0));
-		if (getY() < Arena.TOP - 110) discard();
-		else if (wall != null) brain.land(this, wall, null);
-	}
-
-	/** Comes to rest where it is. */
-	void stop() {
-		velocity = Vec3.ZERO;
-		gravity = 0;
+		if (!isRemoved() && velocity != Vec3.ZERO) setPos(position().add(velocity));
 	}
 
 	void face(Vec3 way) {
@@ -240,6 +205,23 @@ public final class Prop extends Entity {
 	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
 		if (player instanceof ServerPlayer p && hand == InteractionHand.MAIN_HAND && !p.isSpectator()) brain.used(this, p);
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Whoever sits in a cannon sticks out of the barrel, which points where they look. */
+	@Override
+	protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+		return passenger.getLookAngle().scale(0.75).add(0, 0.55, 0);
+	}
+
+	@Override
+	public boolean shouldBeSaved() {
+		return false;
+	}
+
+	/** Somebody who leaves the game out of a cannon does not take it along. */
+	@Override
+	public boolean saveAsPassenger(ValueOutput output) {
+		return false;
 	}
 
 	@Override

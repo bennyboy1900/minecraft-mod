@@ -36,7 +36,7 @@ import java.util.function.Supplier;
 /** Reference book of the lobby: every quest, reward, handicap, event and offer, sorted by mode. */
 public final class CodexScreen extends BaseScreen {
 	private static final String[] MODES = {"lockout", "events", "swap", "market", "force", "pillars"};
-	private static final Map<String, String> ICONS = Map.of("lockout", "gold_block", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:lucky_block");
+	private static final Map<String, String> ICONS = Map.of("lockout", "gold_block", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:giant_mushroom");
 	private static final Map<String, List<String>> PAGES = Map.of(
 			"lockout", List.of("quests", "rewards", "handicaps"),
 			"events", List.of("events"),
@@ -354,8 +354,8 @@ public final class CodexScreen extends BaseScreen {
 
 	private static Page pillarItems() {
 		List<Group> groups = new ArrayList<>();
-		for (Toy.Tier tier : Toy.Tier.values()) groups.add(new Group(tier.name(), List.of("copper_ingot", "diamond", "nether_star").get(tier.ordinal()), Component.translatable("lockout.pillars.tier." + tier.ordinal()), PillarsHud.color(tier)));
-		return new Page(groups, Toy.ALL.stream().sorted(Comparator.comparing(Toy::tier)).map(t -> new Entry(t.id(), t.stack(), t.tier().name(), Component.translatable("item.lockout." + t.id()), PillarsHud.color(t.tier()), () -> {
+		groups.add(new Group("toys", "nether_star", Component.translatable("lockout.codex.pillar_items"), PillarsHud.TOY));
+		return new Page(groups, Toy.ALL.stream().map(t -> new Entry(t.id(), t.stack(), "toys", Component.translatable("item.lockout." + t.id()), PillarsHud.TOY, () -> {
 			List<Line> lines = new ArrayList<>();
 			lines.add(plain("item.lockout." + t.id() + ".hint"));
 			if (t.charges() > 1) lines.add(small("lockout.pillars.uses", t.charges()));

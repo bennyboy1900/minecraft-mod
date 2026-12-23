@@ -78,10 +78,6 @@ public final class PropRenderer extends EntityRenderer<Prop, PropRenderer.State>
 		pose.translate(0, state.middle, 0);
 		switch (state.motion) {
 			case Prop.SPIN -> pose.rotate(Axis.YP.rotationDegrees(180 - state.yaw + t * 14));
-			case Prop.TUMBLE -> {
-				pose.rotate(Axis.YP.rotationDegrees(180 - state.yaw + t * 9));
-				pose.rotate(Axis.XP.rotationDegrees(-t * 21));
-			}
 			case Prop.HOVER -> {
 				pose.translate(0, 0.09F * Mth.sin(t / 9F), 0);
 				pose.rotate(Axis.YP.rotationDegrees(180 - state.yaw + t * 2.4F));
@@ -89,12 +85,6 @@ public final class PropRenderer extends EntityRenderer<Prop, PropRenderer.State>
 			case Prop.FORWARD -> {
 				pose.rotate(Axis.YP.rotationDegrees(180 - state.yaw));
 				pose.rotate(Axis.XP.rotationDegrees(-state.pitch));
-			}
-			case Prop.WOBBLE -> {
-				pose.rotate(Axis.YP.rotationDegrees(180 - state.yaw));
-				pose.rotate(Axis.ZP.rotationDegrees(7 * Mth.sin(t / 2.6F)));
-				float squash = 1 + 0.07F * Mth.sin(t / 1.3F);
-				pose.scale(1 / squash, squash, 1 / squash);
 			}
 			default -> pose.rotate(Axis.YP.rotationDegrees(180 - state.yaw));
 		}

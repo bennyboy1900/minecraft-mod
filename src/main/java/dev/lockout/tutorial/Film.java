@@ -391,6 +391,17 @@ final class Film {
 		sound(from.x, from.y, from.z, "item.trident.throw", 1, 1.3);
 	}
 
+	/** The same rope the hook of Lucky Pillars has. */
+	void rope(Entity from, Entity to, int color, int ticks) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("what", "rope");
+		tag.putInt("from", from.getId());
+		tag.putInt("to", to.getId());
+		tag.putInt("color", color);
+		tag.putInt("ticks", ticks);
+		effects.accept("pillars", tag);
+	}
+
 	void blastCharge(int x, int y, int z) {
 		effects.accept("charge_blast", charge(x, y, z));
 	}

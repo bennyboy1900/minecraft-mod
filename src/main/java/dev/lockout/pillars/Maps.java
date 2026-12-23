@@ -54,7 +54,7 @@ final class Maps {
 		public void build() {
 			sea = a.bottom() + 6;
 			level = sea;
-			double wide = a.outside() + 50;
+			double wide = a.outside() + 84;
 			for (int part = 0; part < 12; part++) {
 				int p = part;
 				a.step(() -> a.disc(0, 0, wide, (x, z) -> {
@@ -134,7 +134,7 @@ final class Maps {
 			kit().mark(low, 2.4, 0xFF7A1E, 45);
 			if (at.y > sea + 3) kit().mark(at.add(0, 0.1, 0), 2.4, 0xFF7A1E, 45);
 			kit().sound(at, SoundEvents.LAVA_POP, 2, 0.5F);
-			round.toys().go(null, t -> {
+			round.toys().go(t -> {
 				if (t < 45) {
 					if (t % 4 == 0) kit().particles(ParticleTypes.LAVA, low, 3, 0.9, 0);
 					return false;
@@ -721,7 +721,7 @@ final class Maps {
 
 		private void fall(Part part) {
 			kit().mark(part.middle.add(0, 0.1, 0), 3, 0xFF5146, 50);
-			round.toys().go(null, t -> {
+			round.toys().go(t -> {
 				if (t % 10 == 0 && t < 50) {
 					kit().sound(part.middle, Kit.noise("block.stone.break"), 1.6F, 0.5F + t * 0.008F);
 					for (BlockPos pos : part.blocks) if (pos.getY() == ground) a.level.destroyBlockProgress(pos.hashCode(), pos, t / 6);

@@ -7,21 +7,17 @@ import dev.lockout.client.hud.Announcements;
 import dev.lockout.client.render.Charges;
 import dev.lockout.client.render.World3D;
 import dev.lockout.pillars.Arena;
-import dev.lockout.pillars.Shift;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-/** Light and lines of Lucky Pillars: rings, warnings on the ground, domes, beams and ropes. */
+/** Light and lines of Lucky Pillars: rings, warnings on the ground, domes and ropes. */
 public final class PillarsView {
 	private record Shape(String what, Vec3 at, Vec3 to, float radius, int color, int since, int ticks, int from, int until) {
 	}
@@ -46,11 +42,7 @@ public final class PillarsView {
 	public static void accept(CompoundTag tag) {
 		String what = tag.getStringOr("what", "");
 		switch (what) {
-			case "shift" -> {
-				var level = Minecraft.getInstance().level;
-				if (level != null) Shift.run(level, Arrays.stream(tag.getLongArray("blocks").orElse(new long[0])).mapToObj(BlockPos::of).toList(), Direction.from3DDataValue(tag.getIntOr("way", 0)));
-			}
-			case "ring", "mark", "dome", "beam" -> SHAPES.add(new Shape(what, new Vec3(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0)),
+			case "ring", "mark", "dome" -> SHAPES.add(new Shape(what, new Vec3(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0)),
 					new Vec3(tag.getDoubleOr("tx", 0), tag.getDoubleOr("ty", 0), tag.getDoubleOr("tz", 0)), (float) tag.getDoubleOr("radius", 1),
 					0xFF000000 | tag.getIntOr("color", 0xFFFFFF), clock, Math.max(1, tag.getIntOr("ticks", 20)), 0, 0));
 			case "rope" -> SHAPES.add(new Shape(what, Vec3.ZERO, Vec3.ZERO, 0, 0xFF000000 | tag.getIntOr("color", 0xFFFFFF), clock, Math.max(1, tag.getIntOr("ticks", 20)), tag.getIntOr("from", 0), tag.getIntOr("to", 0)));
@@ -89,7 +81,6 @@ public final class PillarsView {
 				case "ring" -> ring(pose, out, camera, s, t);
 				case "mark" -> mark(pose, out, camera, s, t, age);
 				case "dome" -> dome(pose, out, camera, s, t, age);
-				case "beam" -> beam(pose, out, camera, s.at, s.to, s.radius * (1 - t * 0.7F), Style.alpha(s.color, 1 - t));
 				default -> rope(pose, out, camera, s, t, partial);
 			}
 		}
@@ -137,19 +128,6 @@ public final class PillarsView {
 			}
 		});
 		pose.popPose();
-	}
-
-	private static void beam(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 from, Vec3 to, float wide, int color) {
-		Vec3 way = to.subtract(from);
-		if (way.lengthSqr() < 0.0001) return;
-		Vec3 side = way.cross(camera.subtract(from)).normalize();
-		if (side.lengthSqr() < 0.5) return;
-		Vec3 outer = side.scale(wide * 3), inner = side.scale(wide);
-		int none = Style.alpha(color, 0);
-		World3D.glow(pose, out, camera, from.add(outer), to.add(outer), to, from, none, color);
-		World3D.glow(pose, out, camera, from.subtract(outer), to.subtract(outer), to, from, none, color);
-		int white = Style.alpha(0xFFFFFFFF, (color >>> 24) / 255F);
-		World3D.glow(pose, out, camera, from.add(inner), to.add(inner), to.subtract(inner), from.subtract(inner), white, white);
 	}
 
 	/** Hangs through a little while the two are close to each other. */
