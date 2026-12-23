@@ -218,6 +218,7 @@ public final class Match {
 			return;
 		}
 		online().forEach(this::tickPlayer);
+		countSeconds();
 		if (timer > 0) timer--;
 		if (state == GameState.RUNNING || state == GameState.SUDDEN_DEATH) runningTicks++;
 		if (mode != null) mode.tick(state);
@@ -227,6 +228,12 @@ public final class Match {
 			go(GameState.COUNTDOWN, COUNTDOWN);
 		}
 		if (dirty || stateTicks % 100 == 0) sync();
+	}
+
+	/** Heard before the start and in the last ten seconds of a round. */
+	private void countSeconds() {
+		boolean close = state == GameState.COUNTDOWN || state == GameState.RUNNING && timer <= 200;
+		if (close && timer > 0 && timer % 20 == 0) sound(Sounds.TICK, 0.9F, timer <= 60 ? 1.3F : 1);
 	}
 
 	private void timeUp() {

@@ -174,7 +174,7 @@ MUSIC = {
 
 # How much each arrangement as a whole is turned up or down, found with --check. Loud moments stay loud, clicks stay soft.
 GAIN = {"ui.hover": 1.8, "ui.click": 1.6, "ui.change": 1.4, "ui.deny": 0.45, "show.reel_tick": 1.3, "show.intro": 0.8, "show.go": 0.85,
-        "show.reveal_legendary": 0.62, "show.sold": 0.8, "show.outbid": 0.7, "show.passed": 1.5, "play.claim_other": 0.6, "play.victory": 0.6,
+        "show.reveal_legendary": 0.62, "show.sold": 0.8, "show.outbid": 0.7, "show.passed": 1.5, "play.claim_other": 0.6, "play.victory": 0.5,
         "play.ability_ready": 1.4, "event.warn": 0.7, "event.start_rules": 0.6, "event.special": 0.75, "swap.warn": 0.7, "market.coin": 1.2,
         "market.buy": 1.5, "market.bell": 1.3, "market.blast": 0.6, "force.skipped": 0.5, "force.lost": 1.3, "stage.totem": 0.55, "stage.orbit": 1.4}
 GAIN |= {name: 0.8 for name in CUES if name.startswith("event.start") and name not in GAIN}

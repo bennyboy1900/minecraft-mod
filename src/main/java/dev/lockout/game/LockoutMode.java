@@ -416,7 +416,6 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		if (match.runningTicks() % 20 == 0) missingPlayers();
 		int left = match.timer();
 		if (left == 20 * 60 || left == 20 * 300) announce("lockout.announce.minutes", left / 1200);
-		if (left > 0 && left <= 200 && left % 20 == 0) match.sound(Sounds.TICK, 0.7F, left <= 60 ? 1.4F : 1);
 	}
 
 	private void announce(String key, int number) {

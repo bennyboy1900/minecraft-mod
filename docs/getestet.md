@@ -55,7 +55,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Mehr als zwei Spieler gleichzeitig
 - OP-Rechte in einer Welt, die aus dem Einzelspieler geöffnet wurde (LAN oder Essential)
 - Windows und macOS, echte Grafikkarten, andere Mods daneben (zum Beispiel Sodium oder Iris)
-- Wie Musik und Klänge zusammen wirken: Sie laden ohne Fehler und ihre Lautstärke ist nachgemessen, angehört hat sie noch niemand
+- Wie Musik und Klänge zusammen wirken: Sie laden ohne Fehler und ihre Lautstärke ist im laufenden Spiel nachgemessen, angehört hat sie noch niemand
 - Ein kompletter Run bis zum Drachen am Stück und die Balance über eine ganze Runde
 - Ein Teil der Events im Nether, im End und tief unter der Erde
 
