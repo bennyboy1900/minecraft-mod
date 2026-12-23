@@ -53,6 +53,11 @@ public final class SwapHud {
 		return swap().getListOrEmpty("offer").stream().map(t -> t.asString().orElse("")).filter(Lockout.data().rewards::containsKey).toList();
 	}
 
+	/** Out or never in: allowed to see what the others choose. */
+	public static boolean watching() {
+		return ClientMatch.team < 0 || swap().getBooleanOr("out", false);
+	}
+
 	public static void swapped(CompoundTag tag) {
 		swapSince = Util.getMillis();
 		swapFrom = tag.getStringOr("from", "");
@@ -110,8 +115,9 @@ public final class SwapHud {
 		if (in) {
 			GameHud.abilities(d);
 			offer(d);
-		} else if (ClientMatch.team >= 0) {
-			d.centeredShadowed(Component.translatable("lockout.swap.watching"), d.width() / 2F, d.height() - 60, 1, Style.MUTED);
+		} else {
+			if (ClientMatch.team >= 0) d.centeredShadowed(Component.translatable("lockout.swap.watching"), d.width() / 2F, d.height() - 72, 1, Style.MUTED);
+			if (Minecraft.getInstance().gui.screen() == null) d.centeredShadowed(Component.translatable("lockout.swap.watch_key", Keys.BOARD.getTranslatedKeyMessage()), d.width() / 2F, d.height() - 60, 0.9F, Style.GOLD);
 		}
 		spy(d);
 		moment(d);
@@ -181,8 +187,6 @@ public final class SwapHud {
 			d.rect(cx - 12, y + 38, 24, 1.5F, Texts.rarityColor(def.rarity()));
 			d.item(def.icon(), cx, y + 27, 15 + glow * 2);
 		}
-		int waiting = swap().getIntOr("waiting", 1);
-		if (waiting > 1) d.right(Component.literal("×" + waiting), x + w - 3, y - 9, 0.9F, PURPLE);
 	}
 
 	private static void spy(Draw d) {

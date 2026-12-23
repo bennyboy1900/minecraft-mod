@@ -79,6 +79,8 @@ public final class SwapMode extends Mode {
 	private final Map<UUID, Loadout> loadouts = new HashMap<>();
 	/** Sets of three that are still waiting for a choice. */
 	private final Map<UUID, List<List<String>>> offers = new HashMap<>();
+	/** The last set everybody chose from, what they took comes first. */
+	private final Map<UUID, List<String>> chosen = new HashMap<>();
 	private final Map<UUID, Blame> blame = new HashMap<>();
 	private Map<UUID, UUID> last = new HashMap<>();
 	private Map<UUID, UUID> planned = Map.of();
@@ -332,7 +334,9 @@ public final class SwapMode extends Mode {
 			after.remove(drop);
 			after.add(id);
 		}
-		waiting.removeFirst();
+		List<String> choice = new ArrayList<>(List.of(id));
+		choice.addAll(waiting.removeFirst());
+		chosen.put(data.id, choice);
 		owned.clear();
 		owned.addAll(after);
 		// Old uses and cooldowns do not follow an ability that comes back.
@@ -394,7 +398,6 @@ public final class SwapMode extends Mode {
 			tag.putString("builder", builder.name);
 			tag.putInt("team", builder.team);
 			report.log(now, builder.team, "tnt", "lockout.swap.log.trap", data.name, builder.name);
-			if (match.settings.on("swap_bonus") && match.settings.on("swap_abilities") && !out(builder)) offer(builder);
 		} else {
 			report.log(now, data.team, "bone", byPlayer ? "lockout.swap.log.killed" : "lockout.swap.log.died", data.name, byPlayer ? match.data((ServerPlayer) direct).name : "");
 		}
@@ -572,8 +575,9 @@ public final class SwapMode extends Mode {
 		if (!waiting.isEmpty() && !out(data)) waiting.getFirst().forEach(id -> offer.add(StringTag.valueOf(id)));
 		swap.put("offer", offer);
 		swap.putInt("waiting", waiting.size());
+		if (match.state().isPlaying() && (data.team == PlayerData.SPECTATOR || out(data))) swap.put("watch", watch());
 		tag.put("swap", swap);
-		// Only the own abilities: what the others can do is for them to know.
+		// Only the own abilities: what the others can do is for those who watch.
 		if (data.team != PlayerData.SPECTATOR) {
 			CompoundTag all = new CompoundTag();
 			all.put(Integer.toString(data.team), out(data) ? new Loadout().save() : loadout(data).save());
@@ -581,6 +585,31 @@ public final class SwapMode extends Mode {
 		}
 		if (match.state().isPlaying() && !out(data) && data.team != PlayerData.SPECTATOR) abilities.write(viewer, tag);
 		if (match.state() == GameState.FINISHED || match.state() == GameState.CEREMONY) tag.put("result", result());
+	}
+
+	/** What everybody still in could choose from, took and has. Never goes to somebody who plays. */
+	private ListTag watch() {
+		ListTag list = new ListTag();
+		for (PlayerData p : match.players()) {
+			if (p.team == PlayerData.SPECTATOR || out(p)) continue;
+			List<List<String>> waiting = offers.getOrDefault(p.id, List.of());
+			List<String> choice = chosen.getOrDefault(p.id, List.of());
+			CompoundTag t = new CompoundTag();
+			t.putString("name", p.name);
+			t.putInt("team", p.team);
+			t.putInt("lives", p.stat("lives"));
+			t.put("offer", strings(!waiting.isEmpty() ? waiting.getFirst() : choice.isEmpty() ? choice : choice.subList(1, choice.size())));
+			if (waiting.isEmpty() && !choice.isEmpty()) t.putString("took", choice.getFirst());
+			t.put("has", strings(loadout(p).rewards));
+			list.add(t);
+		}
+		return list;
+	}
+
+	private static ListTag strings(List<String> ids) {
+		ListTag list = new ListTag();
+		ids.forEach(id -> list.add(StringTag.valueOf(id)));
+		return list;
 	}
 
 	private CompoundTag result() {
@@ -613,6 +642,9 @@ public final class SwapMode extends Mode {
 			open.put(id.toString(), sets);
 		});
 		tag.put("offers", open);
+		CompoundTag choices = new CompoundTag();
+		chosen.forEach((id, choice) -> choices.putString(id.toString(), String.join(",", choice)));
+		tag.put("chosen", choices);
 		CompoundTag pairs = new CompoundTag();
 		last.forEach((id, from) -> pairs.putString(id.toString(), from.toString()));
 		tag.put("last", pairs);
@@ -634,6 +666,8 @@ public final class SwapMode extends Mode {
 			open.getListOrEmpty(k).forEach(t -> t.asString().filter(s -> !s.isEmpty()).ifPresent(s -> sets.add(List.of(s.split(",")))));
 			offers.put(UUID.fromString(k), sets);
 		});
+		CompoundTag choices = tag.getCompoundOrEmpty("chosen");
+		choices.keySet().forEach(k -> chosen.put(UUID.fromString(k), List.of(choices.getStringOr(k, "").split(","))));
 		CompoundTag pairs = tag.getCompoundOrEmpty("last");
 		pairs.keySet().forEach(k -> last.put(UUID.fromString(k), UUID.fromString(pairs.getStringOr(k, k))));
 		abilities.load(tag.getCompoundOrEmpty("abilities"));

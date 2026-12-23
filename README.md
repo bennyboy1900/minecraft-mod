@@ -66,8 +66,8 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 ## Death Swap
 
 - Nach jedem Tausch wählst du eine von drei Fähigkeiten. Drei passen gleichzeitig, danach ersetzt eine neue eine alte. 21 gibt es nur in diesem Modus, zum Beispiel Phasenschritt, Fehlalarm, Falltür, Schleudersitz, Eiskapsel, Tarnung und Karma.
-- Stirbt jemand in den 45 Sekunden nach dem Tausch, zählt das als Falle für den, der vorher dort stand. Dafür gibt es eine Extra-Auswahl.
-- Wer keine Leben mehr hat, schaut zu. Der letzte Spieler oder das letzte Team gewinnt.
+- Stirbt jemand in den 45 Sekunden nach dem Tausch, zählt das als Falle für den, der vorher dort stand.
+- Wer keine Leben mehr hat, schaut zu. Zuschauer sehen mit B, welche drei Fähigkeiten jeder zur Wahl hat, was er nimmt und was er schon besitzt. Der letzte Spieler oder das letzte Team gewinnt.
 - An der Wand stellst du Abstand, Leben, Rundenlänge, Fähigkeiten-Plätze und die Tausch-Uhr ein. Die Uhr kann auch versteckt laufen.
 - Allein spielst du gegen Herobrine, der bei jedem Tausch eine seiner Fallen bereithält.
 
