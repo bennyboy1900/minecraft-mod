@@ -107,7 +107,7 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 - Über 20 Formate: Quizfragen, Schätz mal, Rezepte, Texturen aus der Nähe, Geräusche raten, Wer bin ich und mehr. Dazu 18 Spiele direkt auf der Leinwand und 22 Minispiele in eigenen Arenen.
 - **Große Klappe**: Alle überbieten sich, wie viel sie schaffen. Wer das nicht glaubt, drückt den Buzzer, und dann muss der andere es vormachen. 125 Mutproben.
 - **Was passiert, wenn?**: Erst tippen, dann läuft das Experiment wirklich vor euren Augen ab.
-- Antworten mit 1 bis 4, buzzern mit der Leertaste. Alles Weitere steht im Spiel unten am Bild.
+- Antworten mit 1 bis 4, buzzern mit einem Klick oder der Leertaste. Alles Weitere steht im Spiel unten am Bild.
 - Acht Voreinstellungen, vom Quizabend über Party bis Experte. Wer keine Mobs, kein PvP oder keine Geschicklichkeit mag, schaltet sie an der Wand aus.
 - Wer allein startet, spielt gegen zwei Computer-Kandidaten.
 - Kürzere Shows, eine ruhige Kamera und die Lautstärke des Publikums sind einstellbar.

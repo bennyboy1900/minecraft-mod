@@ -189,7 +189,7 @@ public final class LobbyRenderer {
 		if (ClientMatch.isLockout()) variant = mode;
 		// Auction and classic share one card, which one it is gets chosen below.
 		List<String> modes = Settings.def("mode").options().stream().filter(id -> !id.equals("classic")).toList();
-		for (int i = 0; i < modes.size(); i++) modeCard(p, modes.get(i), 6 + i % 4 * 90.7F, 4 + i / 3 * 19.5F, MODE_ICONS.get(modes.get(i)), mode);
+		for (int i = 0; i < modes.size(); i++) modeCard(p, modes.get(i), 6 + i % 4 * 90.7F, 4 + i / 4 * 19.5F, MODE_ICONS.get(modes.get(i)), mode);
 		presetsAndSeed(p, 372);
 		if (mode.equals("pillars")) {
 			pillars(p);
@@ -278,7 +278,7 @@ public final class LobbyRenderer {
 		p.centered(Component.literal("Q U I Z"), 110, 19, 2.6F, Style.GOLD, 2);
 		int rounds = ClientMatch.settings.getInt("qz_rounds");
 		double pace = ClientMatch.settings.get("qz_pace").equals("short") ? 0.85 : ClientMatch.settings.get("qz_pace").equals("long") ? 1.15 : 1;
-		int minutes = (int) Math.round((rounds * 1.55 + (ClientMatch.settings.on("qz_finale") ? 6 : 1) + 2) * pace);
+		int minutes = (int) Math.round((rounds + (ClientMatch.settings.on("qz_finale") ? 3.5 : 1) + 1.5) * pace);
 		p.centered(Component.translatable("lockout.quiz.length", rounds, minutes), 110, 42, 0.8F, Style.WARM, 2);
 		for (int i = 0; i < Settings.QUIZ_FAMILIES.size(); i++) {
 			Settings.Def def = Settings.def("qz_" + Settings.QUIZ_FAMILIES.get(i));

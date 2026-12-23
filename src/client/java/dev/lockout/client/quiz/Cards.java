@@ -245,7 +245,7 @@ final class Cards {
 			float px = x + 196;
 			if (over) for (int[] pick : picks(card, "picks")) if (pick[1] == i && QuizView.seat(pick[0]) != null) StudioRenderer.face(p, QuizView.seat(pick[0]), px -= 14, 90, 11, 5);
 		}
-		p.centered(tr("or"), W / 2, 134, 1.8F, Style.MUTED, 4);
+		p.fittedCentered(tr("or"), W / 2, 134, 1.8F, 22, Style.MUTED, 4);
 		info(p, card, 199);
 	}
 

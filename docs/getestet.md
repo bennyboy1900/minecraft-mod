@@ -65,6 +65,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nicht geprüft: der Umbau zu zweit, mehr als zwei Spieler, Teams mit mehreren Leuten und ob Items und Abklingzeiten über viele Runden ausgewogen sind
 
 **Quiz**
+- Drei ganze Shows von der Eröffnung bis zur Siegerehrung, zwei davon direkt hintereinander ohne Neustart, eine zu zweit. Geantwortet haben Zufallstasten, teils mit schnellerer Uhr
+- Jedes Format, alle 18 Spiele auf der Leinwand, alle 22 Minispiele, alle Mutproben und alle Experimente liefen mindestens einmal durch, vieles davon mit beschleunigter Uhr
+- 16 Mutproben, bei denen man etwas aushalten muss, ohne eine Taste zu drücken: Bis zur Höchstzeit kommt so keiner mehr
+- Zu zweit: später dazukommen und zuschauen, bei einer Frage und mitten in einem Minispiel aussteigen, wiederkommen und auf dem eigenen Platz weiterspielen
+- Trailer ganz angesehen und als Film aufgenommen, im Film versteht eine Spracherkennung jeden Satz von Rainer
+- Nicht geprüft: mehr als zwei Menschen, ob die Punkte über viele Shows ausgewogen sind, und wie Musik und Publikum auf Menschen wirken
 
 **Trailer**
 - Alle Szenen der sieben Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch
