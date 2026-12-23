@@ -8,6 +8,7 @@ import dev.lockout.client.events.EventsHud;
 import dev.lockout.client.hud.ForceHud;
 import dev.lockout.events.Catalog;
 import dev.lockout.events.EventDef;
+import dev.lockout.client.QuickStart;
 import dev.lockout.client.Style;
 import dev.lockout.client.Texts;
 import dev.lockout.client.pillars.BanScreen;
@@ -162,6 +163,7 @@ public final class LobbyRenderer {
 		for (int i = 0; i < PODIUMS.length; i++) podium(i, pose, out, camera, seconds);
 		teamTools(pose, out, camera, seconds);
 		players(pose, out, camera, seconds);
+		name(pose, out, camera);
 		BOARD.begin(pose, out, camera, seconds, REACH);
 		if (ClientMatch.isEvents()) eventsPreview(BOARD);
 		else if (ClientMatch.is("pillars")) pillarsPreview(BOARD);
@@ -470,6 +472,14 @@ public final class LobbyRenderer {
 			p.centered(Component.literal(word.substring(i, i + 1)), x + 12.2F * s, top + 4 * s, 2.4F * s, lit ? Style.INK : Style.WARM, 2);
 		}
 		p.end();
+	}
+
+	/** The logo of the whole mod hangs above the player wall, opposite the name of the selected mode. */
+	private static void name(PoseStack pose, SubmitNodeCollector out, Vec3 camera) {
+		double high = 1.9;
+		double wide = high * QuickStart.LOGO_WIDTH / QuickStart.LOGO_HEIGHT;
+		Vec3 at = Stage.PLAYERS.add(0, 6 + 0.08 * Mth.sin(time * 1.5F), -0.1);
+		World3D.picture(pose, out, camera, QuickStart.LOGO, at.add(wide, high, 0), at.add(-wide, high, 0), at.add(-wide, -high, 0), at.add(wide, -high, 0));
 	}
 
 	private static void footer(Panel p) {

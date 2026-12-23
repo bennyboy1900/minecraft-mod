@@ -22,14 +22,14 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-/** /lockout: stop and end for the host, and shortcuts for trying things out that only operators see. */
+/** /rambazamba: stop and end for the host, and shortcuts for trying things out that only operators see. */
 final class TestCommands {
 	private TestCommands() {
 	}
 
 	static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
-			var root = Commands.literal("lockout");
+			var root = Commands.literal("rambazamba");
 			root.then(Commands.literal("stop").executes(c -> host(c.getSource(), "lockout.command.stopped", m -> {
 				if (m.state() == GameState.LOBBY) return false;
 				m.go(GameState.RESET, -1);
@@ -103,7 +103,8 @@ final class TestCommands {
 					.then(pillars("skill", () -> dev.lockout.pillars.Skills.ALL.stream().map(dev.lockout.pillars.Skills.Skill::id).toList(), (mode, p, id) -> mode.skills().set(p, id)))
 					.then(pillars("event", () -> dev.lockout.pillars.Happenings.ALL.stream().map(dev.lockout.pillars.Happenings.Happening::id).toList(), (mode, p, id) -> mode.happenings().start(id)))
 					.then(pillars("quest", () -> dev.lockout.pillars.Quests.KINDS, (mode, p, id) -> mode.quests().start(id))));
-			dispatcher.register(root);
+			// The name from before the mod had more than one game, still known from habit.
+			dispatcher.register(Commands.literal("lockout").redirect(dispatcher.register(root)));
 		});
 	}
 

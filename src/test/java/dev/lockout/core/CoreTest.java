@@ -222,6 +222,36 @@ class CoreTest {
 	}
 
 	@Test
+	void pillarPresetsLeaveTheMapAndTheOtherModesAlone() {
+		Settings settings = new Settings();
+		settings.set("board_size", "7");
+		settings.set("pl_map", "vault");
+		assertEquals("enhanced", settings.get("pl_preset"));
+		settings.set("pl_preset", "party");
+		assertEquals("3", settings.get("pl_lives"));
+		assertEquals("vault", settings.get("pl_map"));
+		settings.set("pl_preset", "competitive");
+		assertEquals("1", settings.get("pl_lives"));
+		assertEquals("same", settings.get("pl_assign"));
+		assertEquals(7, settings.getInt("board_size"));
+		settings.set("pl_lives", "5");
+		assertEquals("custom", settings.get("pl_preset"));
+	}
+
+	@Test
+	void pillarSettingsWithoutEffectAreHidden() {
+		Settings settings = new Settings();
+		settings.set("pl_abilities", "off");
+		assertFalse(settings.relevant("pl_assign"));
+		assertFalse(settings.relevant("pl_cooldown"));
+		settings.set("pl_abilities", "on");
+		settings.set("pl_assign", "rotate");
+		assertTrue(settings.relevant("pl_rotate"));
+		settings.set("pl_custom", "off");
+		assertFalse(settings.relevant("pl_custom_rate"));
+	}
+
+	@Test
 	void slidersAlwaysMakeAHundredPercent() {
 		Settings settings = new Settings();
 		java.util.Random random = new java.util.Random(4);

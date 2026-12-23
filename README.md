@@ -1,4 +1,6 @@
-# Game Show
+![Rambazamba](src/main/resources/assets/lockout/textures/gui/logo.png)
+
+# Rambazamba
 
 Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren Spielmodi. Alles läuft in einer eigenen Welt. Deine normalen Survival-Welten bleiben unverändert.
 
@@ -10,11 +12,12 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | **Death Swap** | Alle paar Minuten steht jeder dort, wo eben noch ein anderer war. Bau Fallen und überleb die der anderen. |
 | **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
 | **Force** | Alle bekommen gleichzeitig dieselbe zufällige Quest. Wer sie zuerst schafft, holt den Punkt, und sofort kommt die nächste. |
+| **Lucky Pillars** | Jeder steht auf seiner eigenen Säule und bekommt alle paar Sekunden ein zufälliges Item. Wer als Letzter oben ist, gewinnt. |
 
 ## Schnellstart
 
 1. Mod installieren: [docs/installation.md](docs/installation.md)
-2. Im Hauptmenü auf **Game Show** klicken und die Welt erstellen.
+2. Im Hauptmenü auf **Rambazamba** klicken und die Welt erstellen.
 3. In der Lobby an der Wand Modus und Einstellungen wählen, dann **SPIEL STARTEN**.
 
 Mit Freunden spielen, auch über Essential: [docs/multiplayer.md](docs/multiplayer.md)
@@ -25,6 +28,7 @@ Mit Freunden spielen, auch über Essential: [docs/multiplayer.md](docs/multiplay
 | --- | --- |
 | B | Karte öffnen, in Death Swap: neue Fähigkeit wählen, im Markt: Marktbildschirm, in Force: alle Quests und Punkte nach Art |
 | G | Im Markt: Gegenstand in der Hand verkaufen, mit Schleichen alles davon. In Force: für das Überspringen stimmen |
+| Z | In Lucky Pillars: Fähigkeit einsetzen |
 | V | Ausrüstung aller Teams |
 | R, G, H | Drei aktive Fähigkeiten, in LOCKOUT ist H der strategische Bonus |
 | O | Spielmenü: fortsetzen, überspringen, abbrechen, persönliche Optionen |
@@ -33,8 +37,8 @@ Das Kürzel für die Sprachausgabe (Narrator) liegt mit dieser Mod nicht mehr au
 
 | Befehl | Funktion |
 | --- | --- |
-| `/lockout stop` | Spiel sofort beenden, alle zurück in die Lobby |
-| `/lockout end` | Runde jetzt auswerten, danach Siegerehrung |
+| `/rambazamba stop` | Spiel sofort beenden, alle zurück in die Lobby |
+| `/rambazamba end` | Runde jetzt auswerten, danach Siegerehrung |
 
 Beide Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nötig.
 
@@ -85,6 +89,14 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 - Gegenstände, Erfahrung und Fortschritte bleiben die ganze Runde, auch nach einem Force Tod.
 - Mehr als die Hälfte der Spieler kann eine Quest wegstimmen. Bei Gleichstand entscheidet eine letzte Quest. Beides ist abschaltbar.
 - Die Quests stehen in `data/lockout/lockout/force.json` und werden von `tools/lang/force.py` erzeugt.
+
+## Lucky Pillars
+
+- Zwölf Karten von Classic bis Greenhouse. Jede hat eigene Gefahren und ein eigenes Endspiel. Die Arena wächst mit der Zahl der Spieler und verschwindet nach der Runde.
+- 43 Lucky Items mit eigenem Modell, dazu fast alles aus Minecraft. Was nicht vorkommen soll, kommt an der Wand auf die Sperrliste.
+- 17 Fähigkeiten auf einer Taste, 18 Ereignisse und acht Aufgaben in der Mitte. Alles einzeln abschaltbar.
+- Sechs Voreinstellungen: Klassisch, Erweitert, Chaos, Wettkampf, Übermächtig und Party.
+- Wer allein startet, bekommt drei Puppen zum Üben.
 
 ## Weitere Seiten
 

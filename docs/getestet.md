@@ -7,7 +7,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 **LOCKOUT**
 - Lobby, Einstellungswand, Slider für die Aufgabenarten, Teams, Start
 - Spielerverwaltung auf einem eigenen Server: Team wechseln, Zuschauer, OP geben
-- Nachschlagewerk, `/lockout stop` und `/lockout end`, Kürzel für die Sprachausgabe
+- Nachschlagewerk, `/rambazamba stop` und `/rambazamba end`, Kürzel für die Sprachausgabe
 - Glücksrad: bleibt auf dem Vorteil stehen, der versteigert wird
 - Auktion mit zwei Bietern: bieten, überbieten, Zuschlag, Sonderrunden Mystery und Finale
 - Fähigkeiten: Bumerang, Zurückspulen, Fliegender Teppich, Mob in der Tasche, Doppelgänger, Telekinese, Gummikörper, Kettenblitz
