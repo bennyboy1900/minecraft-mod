@@ -783,6 +783,7 @@ public final class LockoutMode extends Mode implements Tracker.Board {
 		other.teleportTo(here, from.x, from.y, from.z, Set.of(), turn[0], turn[1], true);
 		for (ServerPlayer p : List.of(player, other)) {
 			p.fallDistance = 0;
+			tracker.onRespawn(p);
 			// It is a prank and not an execution.
 			p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 120, 2));
 			p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200));

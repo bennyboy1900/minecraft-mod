@@ -430,8 +430,8 @@ public class Abilities {
 
 	public void apply(ServerPlayer player) {
 		Match.modifier(player, Attributes.FALL_DAMAGE_MULTIPLIER, "ability_feather", has(player, "featherweight") ? -param("featherweight", "reduction", 0.7) : 0, Operation.ADD_MULTIPLIED_TOTAL);
-		boolean jumper = has(player, "spring_boots") || has(player, "double_jump") || has(player, "rubber_body");
-		Match.modifier(player, Attributes.SAFE_FALL_DISTANCE, "ability_jumper", jumper ? 3 : 0, Operation.ADD_VALUE);
+		boolean jumper = has(player, "spring_boots") || has(player, "double_jump");
+		Match.modifier(player, Attributes.SAFE_FALL_DISTANCE, "ability_jumper", has(player, "rubber_body") ? 1000 : jumper ? 3 : 0, Operation.ADD_VALUE);
 	}
 
 	public void remove(ServerPlayer player) {

@@ -267,7 +267,7 @@ final class SwapAbilities extends Abilities {
 
 	private void open(Pit pit) {
 		ServerLevel level = pit.level;
-		int depth = Math.min(24, pit.top.getY() - level.getMinY() - 5);
+		int depth = Math.min(18, pit.top.getY() - level.getMinY() - 5);
 		for (int down = 1; down <= depth; down++) {
 			for (int x = -1; x <= 1; x++) {
 				for (int z = -1; z <= 1; z++) {

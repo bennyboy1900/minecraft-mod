@@ -67,8 +67,8 @@ public final class Powers {
 	/** How far back the rewind reaches, and how long it takes to get there. */
 	private static final int MEMORY = 120;
 	private static final int REWIND = 16;
-	private static final int OUT = 13;
-	private static final int BACK = 12;
+	private static final int OUT = 18;
+	private static final int BACK = 14;
 	private static final int HOLD = 20 * 20;
 
 	private record Frame(Vec3 pos, float yaw, float pitch, float health) {
@@ -633,7 +633,7 @@ public final class Powers {
 		State state = state(player);
 		if (state.rewinding != null) return 0;
 		if (!source.is(DamageTypeTags.IS_FALL)) return amount;
-		return abilities.has(player, "rubber_body") && !player.isShiftKeyDown() ? 0 : amount;
+		return abilities.has(player, "rubber_body") ? 0 : amount;
 	}
 
 	void bounced(ServerPlayer player) {

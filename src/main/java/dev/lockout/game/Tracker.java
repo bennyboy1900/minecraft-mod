@@ -373,6 +373,8 @@ public final class Tracker {
 		heal(player);
 		if ((match.runningTicks() + player.getId()) % LOOK != 0) return;
 		Motion m = motion(player);
+		// A teleport is no sprint. This has to be clear before the tasks are looked at.
+		if (m.last != null && Math.hypot(player.getX() - m.last.x, player.getZ() - m.last.z) > 40) m.trail.clear();
 		for (Target t : List.copyOf(board.open(match.data(player).team))) {
 			look(player, m, t);
 			if (!match.isPlaying(player)) return;
@@ -588,8 +590,6 @@ public final class Tracker {
 		if (m.last != null) {
 			double step = Math.hypot(pos.x - m.last.x, pos.z - m.last.z);
 			if (step < 20 && !player.isPassenger()) m.withoutJump += step;
-			// A teleport is no sprint.
-			if (step > 40) m.trail.clear();
 		}
 		m.last = pos;
 		m.trail.addLast(pos);

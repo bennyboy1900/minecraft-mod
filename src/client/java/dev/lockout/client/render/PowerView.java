@@ -189,7 +189,7 @@ public final class PowerView {
 			if (!back) {
 				at = from.add(way.scale(reach * Powers.out(age)));
 			} else {
-				double t = (age - turned) / 12.0;
+				double t = (age - turned) / 14.0;
 				Vec3 home = owner.position().add(0, 1, 0);
 				at = at.lerp(home, Math.min(1, t * t + 0.08));
 				if (t >= 1 || at.distanceTo(home) < 0.8) return true;
@@ -202,13 +202,15 @@ public final class PowerView {
 		@Override
 		void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float time, float partial) {
 			Vec3 now = before.lerp(at, partial);
+			// Right in front of the eyes it would only be in the way.
+			if (firstPerson(player) && now.distanceTo(camera) < 1.8) return;
 			pose.pushPose();
 			pose.translate(now.x - camera.x, now.y - camera.y, now.z - camera.z);
 			pose.rotate(Axis.YP.rotation((float) Math.atan2(way.x, way.z)));
 			pose.rotate(Axis.ZP.rotationDegrees(78));
 			pose.rotate(Axis.YP.rotationDegrees(90));
 			pose.rotate(Axis.ZP.rotationDegrees(time * -52));
-			World3D.item(pose, out, Vec3.ZERO, Vec3.ZERO, tool, 1.5F, 0);
+			World3D.item(pose, out, Vec3.ZERO, Vec3.ZERO, tool, 2, 0);
 			pose.popPose();
 			Vec3 last = now;
 			for (int i = 0; i < trail.size(); i++) {

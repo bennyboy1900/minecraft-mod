@@ -29,7 +29,7 @@ error.no_opponent|There is no opponent to reach right now.|Gerade ist kein Gegne
 error.aim_at_ground|Aim at the ground.|Ziel auf den Boden.
 error.no_building_site|Something is in the way of the house.|Dem Haus steht etwas im Weg.
 ability.carpet_ends|The carpet lands in three seconds.|Der Teppich landet in drei Sekunden.
-ability.pocketed|%s is in your pocket. Press again to throw it out.|%s ist in deiner Tasche. Nochmal drücken wirft es raus.
+ability.pocketed|%s is in your pocket|%s ist in deiner Tasche
 ability.hold_ends|Your grip is slipping.|Dein Griff lässt nach.
 swap.pitfall|The shaft opens at the next swap.|Der Schacht öffnet sich beim nächsten Tausch.
 swap.hidden|%s blocks are hidden.|%s Blöcke sind getarnt.
