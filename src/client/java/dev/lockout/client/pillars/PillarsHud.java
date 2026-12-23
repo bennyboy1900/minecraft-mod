@@ -86,7 +86,9 @@ public final class PillarsHud {
 	static void accept(CompoundTag tag) {
 		switch (tag.getStringOr("what", "")) {
 			case "item" -> {
-				got = Panel.stack(tag.getStringOr("item", "minecraft:air"));
+				var level = Minecraft.getInstance().level;
+				if (level == null) return;
+				got = tag.read("item", ItemStack.CODEC, level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE)).orElse(ItemStack.EMPTY).copyWithCount(1);
 				gotCount = tag.getIntOr("count", 1);
 				gotTier = Math.clamp(tag.getIntOr("tier", 0), 0, 3);
 				gotSince = Util.getMillis();

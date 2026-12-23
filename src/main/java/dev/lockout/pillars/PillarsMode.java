@@ -15,6 +15,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -521,7 +522,8 @@ public final class PillarsMode extends Mode {
 		Toy toy = Toy.of(stack);
 		CompoundTag tag = new CompoundTag();
 		tag.putString("what", "item");
-		tag.putString("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+		// The whole stack, because potions and enchanted things are named by what is in them.
+		if (!stack.isEmpty()) tag.store("item", ItemStack.CODEC, match.server.registryAccess().createSerializationContext(NbtOps.INSTANCE), stack);
 		tag.putInt("count", stack.getCount());
 		tag.putInt("tier", toy == null ? special ? 2 : 0 : toy.tier().ordinal() + 1);
 		match.effect(p, "pillars", tag);
