@@ -721,6 +721,83 @@
 			]
 		},
 		{
+			"id": "earth_wall",
+			"icon": "packed_mud",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "build",
+			"color": "#C9A27A",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"active": true,
+			"cooldown": 20,
+			"params": {
+				"duration": 12
+			}
+		},
+		{
+			"id": "wolf_pack",
+			"icon": "wolf_armor",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "orbit",
+			"color": "#8FE3FF",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"active": true,
+			"cooldown": 90,
+			"params": {
+				"duration": 25
+			}
+		},
+		{
+			"id": "time_bubble",
+			"icon": "clock",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "universal",
+			"animation": "time",
+			"color": "#FFE14D",
+			"weight": 1,
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"active": true,
+			"cooldown": 70,
+			"params": {
+				"duration": 6,
+				"radius": 7
+			}
+		},
+		{
+			"id": "green_thumb",
+			"icon": "bone_meal",
+			"kind": "ability",
+			"rarity": "common",
+			"pool": "universal",
+			"animation": "spring",
+			"color": "#6BD65F",
+			"weight": 1,
+			"tags": [
+				"nature",
+				"animals"
+			],
+			"active": true,
+			"cooldown": 30,
+			"params": {
+				"radius": 6
+			}
+		},
+		{
 			"id": "trap_sense",
 			"icon": "tripwire_hook",
 			"kind": "ability",
@@ -946,6 +1023,34 @@
 			"pool": "swap",
 			"animation": "mine",
 			"color": "#C9A27A",
+			"weight": 1,
+			"active": true,
+			"cooldown": 1,
+			"uses": 2
+		},
+		{
+			"id": "ice_tomb",
+			"icon": "blue_ice",
+			"kind": "ability",
+			"rarity": "rare",
+			"pool": "swap",
+			"animation": "freeze",
+			"color": "#8FE3FF",
+			"weight": 1,
+			"active": true,
+			"cooldown": 90,
+			"params": {
+				"duration": 5
+			}
+		},
+		{
+			"id": "ejector_seat",
+			"icon": "firework_rocket",
+			"kind": "ability",
+			"rarity": "epic",
+			"pool": "swap",
+			"animation": "wind",
+			"color": "#FF5C5C",
 			"weight": 1,
 			"active": true,
 			"cooldown": 1,

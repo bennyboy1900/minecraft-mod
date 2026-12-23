@@ -1201,7 +1201,8 @@
 					"dark_oak_log",
 					"mangrove_log",
 					"cherry_log",
-					"pale_oak_log"
+					"pale_oak_log",
+					"poplar_log"
 				],
 				"distinct": true
 			},
@@ -1233,7 +1234,8 @@
 					"dark_oak_log",
 					"mangrove_log",
 					"cherry_log",
-					"pale_oak_log"
+					"pale_oak_log",
+					"poplar_log"
 				],
 				"distinct": true
 			},
@@ -1575,7 +1577,8 @@
 				"fullinv"
 			],
 			"tags": [
-				"nature"
+				"nature",
+				"fullinv"
 			],
 			"goal": 36,
 			"trigger": {
@@ -5271,7 +5274,8 @@
 				"still"
 			],
 			"tags": [
-				"risk"
+				"risk",
+				"still"
 			],
 			"goal": 60,
 			"trigger": {
@@ -8914,6 +8918,1479 @@
 			"trigger": {
 				"type": "place",
 				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "obtain_sulfur_8",
+			"icon": "sulfur",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"sulfur"
+			],
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"sulfur"
+				]
+			}
+		},
+		{
+			"id": "obtain_cinnabar_8",
+			"icon": "cinnabar",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.6,
+			"groups": [
+				"sulfur"
+			],
+			"tags": [
+				"mining",
+				"deep"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"cinnabar"
+				]
+			}
+		},
+		{
+			"id": "biome_sulfur",
+			"icon": "potent_sulfur",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.8,
+			"groups": [
+				"sulfur"
+			],
+			"tags": [
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"sulfur_caves"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_dappled",
+			"icon": "orange_poplar_leaves",
+			"category": "exploration",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.7,
+			"groups": [
+				"poplar"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"dappled_forest"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "biome_ice_caves",
+			"icon": "packed_ice",
+			"category": "exploration",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.4,
+			"groups": [
+				"cold"
+			],
+			"tags": [
+				"deep",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "biome",
+				"biomes": [
+					"ice_caves"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "sulfur_cube_bucket",
+			"icon": "sulfur_cube_bucket",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 18,
+			"weight": 0.6,
+			"groups": [
+				"sulfur"
+			],
+			"tags": [
+				"animals",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"sulfur_cube_bucket"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "poplar_leaves_3",
+			"icon": "red_poplar_leaves",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 17,
+			"weight": 0.5,
+			"groups": [
+				"poplar"
+			],
+			"tags": [
+				"explore",
+				"nature"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"red_poplar_leaves",
+					"orange_poplar_leaves",
+					"yellow_poplar_leaves"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "straw_sleep",
+			"icon": "straw_bed",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"hay"
+			],
+			"tags": [
+				"nature",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "sleep_in_straw_bed",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "any_cushion",
+			"icon": "red_cushion",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"wool"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"white_cushion",
+					"orange_cushion",
+					"magenta_cushion",
+					"light_blue_cushion",
+					"yellow_cushion",
+					"lime_cushion",
+					"pink_cushion",
+					"gray_cushion",
+					"light_gray_cushion",
+					"cyan_cushion",
+					"purple_cushion",
+					"blue_cushion",
+					"brown_cushion",
+					"green_cushion",
+					"red_cushion",
+					"black_cushion"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "eggs_3",
+			"icon": "blue_egg",
+			"category": "items",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.5,
+			"groups": [
+				"chicken"
+			],
+			"tags": [
+				"animals",
+				"explore"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"egg",
+					"brown_egg",
+					"blue_egg"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "eggs_2",
+			"icon": "brown_egg",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 0.7,
+			"groups": [
+				"chicken"
+			],
+			"tags": [
+				"animals",
+				"explore"
+			],
+			"goal": 2,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"egg",
+					"brown_egg",
+					"blue_egg"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "saplings_4",
+			"icon": "oak_sapling",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"sapling"
+			],
+			"tags": [
+				"nature",
+				"explore"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"oak_sapling",
+					"birch_sapling",
+					"spruce_sapling",
+					"jungle_sapling",
+					"acacia_sapling",
+					"dark_oak_sapling",
+					"cherry_sapling",
+					"pale_oak_sapling",
+					"poplar_sapling",
+					"mangrove_propagule"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "buckets_4",
+			"icon": "lava_bucket",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"bucket"
+			],
+			"tags": [
+				"mining",
+				"water",
+				"animals"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"water_bucket",
+					"lava_bucket",
+					"milk_bucket",
+					"powder_snow_bucket",
+					"cod_bucket",
+					"salmon_bucket",
+					"tropical_fish_bucket",
+					"pufferfish_bucket",
+					"axolotl_bucket",
+					"tadpole_bucket",
+					"sulfur_cube_bucket"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "wool_5",
+			"icon": "lime_wool",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"wool"
+			],
+			"tags": [
+				"animals",
+				"nature"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"white_wool",
+					"orange_wool",
+					"magenta_wool",
+					"light_blue_wool",
+					"yellow_wool",
+					"lime_wool",
+					"pink_wool",
+					"gray_wool",
+					"light_gray_wool",
+					"cyan_wool",
+					"purple_wool",
+					"blue_wool",
+					"brown_wool",
+					"green_wool",
+					"red_wool",
+					"black_wool"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "stained_glass_6",
+			"icon": "cyan_stained_glass",
+			"category": "items",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 1,
+			"groups": [
+				"glass"
+			],
+			"tags": [
+				"nature",
+				"mining"
+			],
+			"goal": 6,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"white_stained_glass",
+					"orange_stained_glass",
+					"magenta_stained_glass",
+					"light_blue_stained_glass",
+					"yellow_stained_glass",
+					"lime_stained_glass",
+					"pink_stained_glass",
+					"gray_stained_glass",
+					"light_gray_stained_glass",
+					"cyan_stained_glass",
+					"purple_stained_glass",
+					"blue_stained_glass",
+					"brown_stained_glass",
+					"green_stained_glass",
+					"red_stained_glass",
+					"black_stained_glass"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "mushrooms_2",
+			"icon": "red_mushroom",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"mushroom"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 2,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"red_mushroom",
+					"brown_mushroom"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "obtain_leaf_litter_8",
+			"icon": "leaf_litter",
+			"category": "items",
+			"difficulty": 1,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"litter"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"leaf_litter"
+				]
+			}
+		},
+		{
+			"id": "obtain_lead",
+			"icon": "lead",
+			"category": "items",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"lead"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"lead"
+				]
+			}
+		},
+		{
+			"id": "obtain_dried_ghast",
+			"icon": "dried_ghast",
+			"category": "nether",
+			"difficulty": 5,
+			"minutes": 32,
+			"weight": 0.25,
+			"groups": [
+				"ghast"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "obtain",
+				"items": [
+					"dried_ghast"
+				]
+			}
+		},
+		{
+			"id": "craft_bundle",
+			"icon": "bundle",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 7,
+			"weight": 1,
+			"groups": [
+				"leather"
+			],
+			"tags": [
+				"animals",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"bundle"
+				]
+			}
+		},
+		{
+			"id": "craft_copper_lantern",
+			"icon": "copper_lantern",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"copper"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"copper_lantern"
+				]
+			}
+		},
+		{
+			"id": "craft_oak_shelf",
+			"icon": "oak_shelf",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 4,
+			"weight": 1,
+			"groups": [
+				"shelf"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"oak_shelf"
+				]
+			}
+		},
+		{
+			"id": "craft_copper_chest",
+			"icon": "copper_chest",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"copper"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"copper_chest"
+				]
+			}
+		},
+		{
+			"id": "craft_iron_spear",
+			"icon": "iron_spear",
+			"category": "crafting",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"spear"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"iron_spear"
+				]
+			}
+		},
+		{
+			"id": "craft_brush",
+			"icon": "brush",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"copper"
+			],
+			"tags": [
+				"mining",
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"brush"
+				]
+			}
+		},
+		{
+			"id": "craft_wolf_armor",
+			"icon": "wolf_armor",
+			"category": "crafting",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.35,
+			"groups": [
+				"savanna"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"wolf_armor"
+				]
+			}
+		},
+		{
+			"id": "craft_copper_chestplate",
+			"icon": "copper_chestplate",
+			"category": "crafting",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"copper"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"copper_chestplate"
+				]
+			}
+		},
+		{
+			"id": "craft_scaffolding",
+			"icon": "scaffolding",
+			"category": "crafting",
+			"difficulty": 3,
+			"minutes": 15,
+			"weight": 0.5,
+			"groups": [
+				"jungle"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "craft",
+				"items": [
+					"scaffolding"
+				]
+			}
+		},
+		{
+			"id": "kill_fish",
+			"icon": "cod",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"weird_weapon"
+			],
+			"tags": [
+				"combat",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"weapon": "#fishes"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_flower",
+			"icon": "poppy",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"weird_weapon"
+			],
+			"tags": [
+				"combat",
+				"nature"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"weapon": "#flowers"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_stick",
+			"icon": "stick",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"weird_weapon"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 2,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"weapon": "stick"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_spear",
+			"icon": "iron_spear",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"spear"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"weapon": "#spears"
+			},
+			"named": true
+		},
+		{
+			"id": "kill_riding",
+			"icon": "saddle",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"mounted"
+			],
+			"tags": [
+				"combat",
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"#hostile"
+				],
+				"riding": true
+			},
+			"named": true
+		},
+		{
+			"id": "kill_baby_zombie",
+			"icon": "zombie_head",
+			"category": "combat",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"zombie"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"zombie",
+					"husk",
+					"drowned",
+					"zombie_villager"
+				],
+				"baby": true
+			},
+			"named": true
+		},
+		{
+			"id": "kill_undead_water",
+			"icon": "trident",
+			"category": "combat",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 0.8,
+			"groups": [
+				"drowned"
+			],
+			"tags": [
+				"combat",
+				"water"
+			],
+			"goal": 2,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"drowned"
+				],
+				"in_water": true
+			},
+			"named": true
+		},
+		{
+			"id": "kill_bogged",
+			"icon": "mossy_cobblestone",
+			"category": "combat",
+			"difficulty": 4,
+			"minutes": 18,
+			"weight": 0.4,
+			"groups": [
+				"swamp"
+			],
+			"tags": [
+				"combat",
+				"explore"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"bogged"
+				]
+			}
+		},
+		{
+			"id": "kill_breeze",
+			"icon": "breeze_rod",
+			"category": "combat",
+			"difficulty": 5,
+			"minutes": 30,
+			"weight": 0.25,
+			"groups": [
+				"trial"
+			],
+			"requires": [
+				"structures"
+			],
+			"tags": [
+				"combat",
+				"deep"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "kill",
+				"entities": [
+					"breeze"
+				]
+			}
+		},
+		{
+			"id": "crowd_sheep",
+			"icon": "white_wool",
+			"category": "animals",
+			"difficulty": 2,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"crowd"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "crowd",
+				"entities": [
+					"sheep"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "crowd_chickens",
+			"icon": "egg",
+			"category": "animals",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"crowd"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 10,
+			"trigger": {
+				"type": "crowd",
+				"entities": [
+					"chicken"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "crowd_hostile",
+			"icon": "zombie_head",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 13,
+			"weight": 1,
+			"groups": [
+				"crowd"
+			],
+			"tags": [
+				"combat",
+				"risk"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "crowd",
+				"entities": [
+					"#hostile"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "crowd_villagers",
+			"icon": "emerald",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 12,
+			"weight": 1,
+			"groups": [
+				"village"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "crowd",
+				"entities": [
+					"villager"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "breed_armadillo",
+			"icon": "spider_eye",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.3,
+			"groups": [
+				"breed",
+				"savanna"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "breed",
+				"entities": [
+					"armadillo"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "breed_frog",
+			"icon": "slime_ball",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.25,
+			"groups": [
+				"breed",
+				"swamp"
+			],
+			"tags": [
+				"animals",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "breed",
+				"entities": [
+					"frog"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "pig_100",
+			"icon": "carrot_on_a_stick",
+			"category": "movement",
+			"difficulty": 3,
+			"minutes": 16,
+			"weight": 0.7,
+			"groups": [
+				"pig"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 100,
+			"trigger": {
+				"type": "stat",
+				"stat": "pig_one_cm",
+				"scale": 100
+			},
+			"named": true
+		},
+		{
+			"id": "ride_nautilus",
+			"icon": "nautilus_shell",
+			"category": "animals",
+			"difficulty": 4,
+			"minutes": 24,
+			"weight": 0.3,
+			"groups": [
+				"nautilus"
+			],
+			"tags": [
+				"animals",
+				"water"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "ride",
+				"entities": [
+					"nautilus"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "ride_happy_ghast",
+			"icon": "white_harness",
+			"category": "nether",
+			"difficulty": 5,
+			"minutes": 45,
+			"weight": 0.12,
+			"groups": [
+				"ghast"
+			],
+			"requires": [
+				"nether"
+			],
+			"tags": [
+				"nether",
+				"animals"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "ride",
+				"entities": [
+					"happy_ghast"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "talk_villagers_5",
+			"icon": "emerald",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"village"
+			],
+			"tags": [
+				"explore",
+				"trade"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "stat",
+				"stat": "talked_to_villager",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "trade_8",
+			"icon": "emerald_block",
+			"category": "special",
+			"difficulty": 4,
+			"minutes": 20,
+			"weight": 0.8,
+			"groups": [
+				"village"
+			],
+			"tags": [
+				"explore",
+				"trade"
+			],
+			"goal": 8,
+			"trigger": {
+				"type": "stat",
+				"stat": "traded_with_villager",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "backwards_200",
+			"icon": "leather_boots",
+			"category": "movement",
+			"difficulty": 1,
+			"minutes": 4,
+			"weight": 1,
+			"groups": [
+				"walk"
+			],
+			"tags": [
+				"explore"
+			],
+			"goal": 200,
+			"trigger": {
+				"type": "backwards"
+			},
+			"named": true
+		},
+		{
+			"id": "spin_20",
+			"icon": "music_disc_cat",
+			"category": "chaos",
+			"difficulty": 1,
+			"minutes": 2,
+			"weight": 1,
+			"groups": [
+				"spin"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 20,
+			"trigger": {
+				"type": "spin"
+			},
+			"named": true
+		},
+		{
+			"id": "stare_sun_20",
+			"icon": "sunflower",
+			"category": "chaos",
+			"difficulty": 1,
+			"minutes": 3,
+			"weight": 1,
+			"groups": [
+				"sun"
+			],
+			"tags": [
+				"risk"
+			],
+			"goal": 20,
+			"trigger": {
+				"type": "stare_sun"
+			},
+			"named": true
+		},
+		{
+			"id": "fence_30s",
+			"icon": "oak_fence",
+			"category": "chaos",
+			"difficulty": 2,
+			"minutes": 5,
+			"weight": 1,
+			"groups": [
+				"fence"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 30,
+			"trigger": {
+				"type": "stand_on",
+				"blocks": [
+					"oak_fence",
+					"birch_fence",
+					"spruce_fence",
+					"jungle_fence",
+					"acacia_fence",
+					"dark_oak_fence",
+					"mangrove_fence",
+					"cherry_fence",
+					"pale_oak_fence",
+					"poplar_fence",
+					"bamboo_fence",
+					"crimson_fence",
+					"warped_fence",
+					"nether_brick_fence"
+				],
+				"seconds": true
+			},
+			"named": true
+		},
+		{
+			"id": "cactus_stand",
+			"icon": "cactus",
+			"category": "chaos",
+			"difficulty": 3,
+			"minutes": 10,
+			"weight": 0.7,
+			"groups": [
+				"desert"
+			],
+			"tags": [
+				"explore",
+				"risk"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "stand_on",
+				"blocks": [
+					"cactus"
+				],
+				"seconds": true
+			},
+			"named": true
+		},
+		{
+			"id": "drop_30",
+			"icon": "dropper",
+			"category": "chaos",
+			"difficulty": 1,
+			"minutes": 2,
+			"weight": 1,
+			"groups": [
+				"drop"
+			],
+			"tags": [
+				"nature"
+			],
+			"goal": 30,
+			"trigger": {
+				"type": "stat",
+				"stat": "drop",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "noteblock_40",
+			"icon": "note_block",
+			"category": "special",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"noteblock"
+			],
+			"tags": [
+				"mining"
+			],
+			"goal": 40,
+			"trigger": {
+				"type": "stat",
+				"stat": "play_noteblock",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "trapped_chest",
+			"icon": "trapped_chest",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 9,
+			"weight": 1,
+			"groups": [
+				"openchest"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "trigger_trapped_chest",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "wash_armor",
+			"icon": "leather_chestplate",
+			"category": "special",
+			"difficulty": 3,
+			"minutes": 14,
+			"weight": 0.7,
+			"groups": [
+				"cauldron"
+			],
+			"tags": [
+				"animals",
+				"mining"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "stat",
+				"stat": "clean_armor",
+				"scale": 1
+			},
+			"named": true
+		},
+		{
+			"id": "fireworks_5",
+			"icon": "firework_rocket",
+			"category": "special",
+			"difficulty": 2,
+			"minutes": 11,
+			"weight": 1,
+			"groups": [
+				"creeper"
+			],
+			"tags": [
+				"combat"
+			],
+			"goal": 5,
+			"trigger": {
+				"type": "use_item",
+				"items": [
+					"firework_rocket"
+				]
+			},
+			"named": true
+		},
+		{
+			"id": "gross_food_3",
+			"icon": "rotten_flesh",
+			"category": "survival",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"food"
+			],
+			"tags": [
+				"risk",
+				"combat"
+			],
+			"goal": 3,
+			"trigger": {
+				"type": "eat",
+				"items": [
+					"rotten_flesh",
+					"spider_eye",
+					"poisonous_potato",
+					"pufferfish",
+					"chicken"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "raw_food_4",
+			"icon": "beef",
+			"category": "survival",
+			"difficulty": 1,
+			"minutes": 8,
+			"weight": 1,
+			"groups": [
+				"food"
+			],
+			"tags": [
+				"animals"
+			],
+			"goal": 4,
+			"trigger": {
+				"type": "eat",
+				"items": [
+					"beef",
+					"porkchop",
+					"mutton",
+					"rabbit",
+					"cod",
+					"salmon",
+					"tropical_fish",
+					"chicken"
+				],
+				"distinct": true
+			},
+			"named": true
+		},
+		{
+			"id": "leash_farm_animal",
+			"icon": "lead",
+			"category": "animals",
+			"difficulty": 2,
+			"minutes": 10,
+			"weight": 1,
+			"groups": [
+				"lead"
+			],
+			"tags": [
+				"animals",
+				"combat"
+			],
+			"goal": 1,
+			"trigger": {
+				"type": "interact",
+				"entities": [
+					"cow",
+					"sheep",
+					"pig",
+					"chicken"
+				],
+				"item": "lead"
 			},
 			"named": true
 		}

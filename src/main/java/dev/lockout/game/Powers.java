@@ -22,6 +22,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityProcessor;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -37,12 +38,16 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BonemealSource;
+import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -106,6 +111,17 @@ public final class Powers {
 	private record Decoy(Mannequin doll, ServerPlayer owner, int until) {
 	}
 
+	/** Rows of a wall come out of the ground one after the other. */
+	private record Rising(ServerLevel level, List<BlockPos> row, BlockState block, Vec3 way, ServerPlayer owner, int at, int until) {
+	}
+
+	private record Pack(List<Wolf> wolves, ServerPlayer owner, int until) {
+	}
+
+	/** A place where time stands still, and everybody it holds. */
+	private record Halt(ServerLevel level, Vec3 center, double radius, ServerPlayer owner, int until, Set<Mob> frozen, Map<Projectile, Vec3> shots) {
+	}
+
 	private final Match match;
 	private final Abilities abilities;
 	private final Map<UUID, State> states = new HashMap<>();
@@ -113,6 +129,9 @@ public final class Powers {
 	private final List<Boomerang> boomerangs = new ArrayList<>();
 	private final List<Thrown> thrown = new ArrayList<>();
 	private final List<Decoy> decoys = new ArrayList<>();
+	private final List<Rising> rising = new ArrayList<>();
+	private final List<Pack> packs = new ArrayList<>();
+	private final List<Halt> halts = new ArrayList<>();
 	private boolean arcing;
 
 	Powers(Match match, Abilities abilities) {
@@ -133,6 +152,10 @@ public final class Powers {
 			case "mob_pocket" -> pocket(player);
 			case "decoy" -> decoy(player, (int) def.param("duration", 12) * 20);
 			case "telekinesis" -> telekinesis(player);
+			case "earth_wall" -> wall(player, (int) def.param("duration", 12) * 20);
+			case "wolf_pack" -> pack(player, (int) def.param("duration", 25) * 20);
+			case "time_bubble" -> stop(player, def.param("radius", 7), (int) def.param("duration", 6) * 20);
+			case "green_thumb" -> grow(player, (int) def.param("radius", 6));
 			default -> null;
 		};
 	}
@@ -586,6 +609,233 @@ public final class Powers {
 		return false;
 	}
 
+	// ------------------------------------------------------------------ earth wall
+
+	private boolean wall(ServerPlayer player, int ticks) {
+		ServerLevel level = player.level();
+		Vec3 look = player.getLookAngle().multiply(1, 0, 1);
+		if (look.length() < 0.01) look = Vec3.directionFromRotation(0, player.getYRot());
+		look = look.normalize();
+		Vec3 side = new Vec3(-look.z, 0, look.x);
+		List<BlockPos> feet = new ArrayList<>();
+		for (double i = -2; i <= 2; i += 0.5) {
+			BlockPos pos = BlockPos.containing(player.position().add(0, 0.1, 0).add(look.scale(2.6 + 0.12 * (4 - i * i))).add(side.scale(i)));
+			// Follows a slope, but does not climb a cliff.
+			for (int k = 0; k < 3 && !level.getBlockState(pos).canBeReplaced(); k++) pos = pos.above();
+			for (int k = 0; k < 4 && level.getBlockState(pos.below()).canBeReplaced(); k++) pos = pos.below();
+			if (level.getBlockState(pos).canBeReplaced() && !level.getBlockState(pos.below()).canBeReplaced() && !feet.contains(pos)) feet.add(pos);
+		}
+		if (feet.isEmpty()) {
+			match.deny(player, "lockout.error.no_ground");
+			return false;
+		}
+		BlockState ground = level.getBlockState(feet.get(feet.size() / 2).below());
+		BlockState block = (ground.is(net.minecraft.tags.BlockTags.SAND) ? Blocks.SANDSTONE : ground.is(net.minecraft.tags.BlockTags.BASE_STONE_NETHER) ? Blocks.NETHER_BRICKS
+				: ground.is(Blocks.DEEPSLATE) ? Blocks.COBBLED_DEEPSLATE : ground.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) ? Blocks.STONE
+				: ground.is(net.minecraft.tags.BlockTags.ICE) || ground.is(net.minecraft.tags.BlockTags.SNOW) ? Blocks.PACKED_ICE : Blocks.PACKED_MUD).defaultBlockState();
+		for (int up = 0; up < 3; up++) {
+			int height = up;
+			rising.add(new Rising(level, feet.stream().map(p -> p.above(height)).toList(), block, look, player, match.runningTicks() + up * 3, match.runningTicks() + ticks));
+		}
+		sound(level, player.position(), named("entity.ravager.step"), 1, 0.5F);
+		return true;
+	}
+
+	private boolean rise(Rising r) {
+		int now = match.runningTicks();
+		if (now < r.at) return false;
+		for (BlockPos pos : r.row) {
+			if (!r.level.getBlockState(pos).canBeReplaced()) continue;
+			for (LivingEntity e : r.level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(0.3), e -> e != r.owner)) {
+				Vec3 push = r.way.scale(0.9).add(0, 0.5, 0);
+				if (e instanceof ServerPlayer p) Abilities.push(p, push);
+				else {
+					e.setDeltaMovement(push);
+					e.needsSync = true;
+				}
+			}
+			match.temp.put(r.level, pos, r.block, r.until - now);
+			particles(r.level, new BlockParticleOption(ParticleTypes.BLOCK, r.block), Vec3.atCenterOf(pos), 10, 0.4, 0.08);
+		}
+		sound(r.level, Vec3.atCenterOf(r.row.get(r.row.size() / 2)), named("block.packed_mud.place"), 1.5F, 0.5F + 0.12F * (r.at % 5));
+		return true;
+	}
+
+	// ------------------------------------------------------------------ wolf pack
+
+	private boolean pack(ServerPlayer player, int ticks) {
+		ServerLevel level = player.level();
+		Vec3 look = Vec3.directionFromRotation(0, player.getYRot());
+		Vec3 side = new Vec3(-look.z, 0, look.x);
+		List<Wolf> wolves = new ArrayList<>();
+		for (int i = -1; i <= 1; i++) {
+			Wolf wolf = EntityTypes.WOLF.create(level, EntitySpawnReason.MOB_SUMMONED);
+			if (wolf == null) continue;
+			Vec3 at = player.position().add(side.scale(i * 1.6)).add(look.scale(i == 0 ? 1.4 : 0.3)).add(0, 0.1, 0);
+			wolf.snapTo(at.x, at.y, at.z, player.getYRot(), 0);
+			if (!level.noCollision(wolf)) wolf.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0);
+			// Not tame(), which would complete the task "Tame a wolf".
+			wolf.setTame(true, true);
+			wolf.setOwner(player);
+			wolf.setItemSlot(EquipmentSlot.BODY, new ItemStack(net.minecraft.world.item.Items.WOLF_ARMOR));
+			wolf.setDropChance(EquipmentSlot.BODY, 0);
+			wolf.setHealth(wolf.getMaxHealth());
+			wolf.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 1, false, false));
+			wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, ticks, 0, false, false));
+			level.addFreshEntity(wolf);
+			// Like the double: whatever comes back with a loaded chunk belongs to nobody and vanishes.
+			wolf.addTag(Run.TAG);
+			wolves.add(wolf);
+			particles(level, ParticleTypes.CLOUD, wolf.position().add(0, 0.5, 0), 25, 0.4, 0.04);
+			particles(level, ParticleTypes.SOUL, wolf.position().add(0, 0.6, 0), 8, 0.3, 0.04);
+		}
+		if (wolves.isEmpty()) return false;
+		packs.add(new Pack(wolves, player, match.runningTicks() + ticks));
+		match.data(player).stats.put("until:wolf_pack", match.runningTicks() + ticks);
+		sound(level, player.position(), named("entity.wolf.growl"), 1.5F, 0.8F);
+		sound(level, player.position(), named("entity.allay.ambient_without_item"), 0.8F, 0.6F);
+		return true;
+	}
+
+	private boolean hunt(Pack pack) {
+		int now = match.runningTicks();
+		boolean over = now >= pack.until || pack.owner.isRemoved();
+		pack.wolves.removeIf(wolf -> {
+			if (!wolf.isAlive() || wolf.isRemoved()) return true;
+			if (!over && wolf.level() == pack.owner.level()) return false;
+			ServerLevel level = (ServerLevel) wolf.level();
+			particles(level, ParticleTypes.CLOUD, wolf.position().add(0, 0.5, 0), 25, 0.4, 0.04);
+			sound(level, wolf.position(), named("entity.wolf.whine"), 0.7F, 1);
+			wolf.discard();
+			return true;
+		});
+		if (pack.wolves.isEmpty()) {
+			match.data(pack.owner).stats.remove("until:wolf_pack");
+			return true;
+		}
+		if (now % 10 != 0) return false;
+		for (Wolf wolf : pack.wolves) {
+			wolf.setOrderedToSit(false);
+			if (wolf.getTarget() != null && wolf.getTarget().isAlive() && wolf.distanceTo(wolf.getTarget()) < 20) continue;
+			// Creepers are left alone, otherwise the pack would blow up its own master.
+			wolf.setTarget(wolf.level().getEntitiesOfClass(Mob.class, wolf.getBoundingBox().inflate(14, 6, 14),
+							m -> m.getType().getCategory() == MobCategory.MONSTER && m.isAlive() && !(m instanceof Creeper) && !m.entityTags().contains(Run.TAG) && wolf.hasLineOfSight(m))
+					.stream().min(Comparator.comparingDouble(wolf::distanceToSqr)).orElse(null));
+		}
+		return false;
+	}
+
+	// ------------------------------------------------------------------ time bubble
+
+	private boolean stop(ServerPlayer player, double radius, int ticks) {
+		ServerLevel level = player.level();
+		Vec3 center = player.position().add(0, 1, 0);
+		halts.add(new Halt(level, center, radius, player, match.runningTicks() + ticks, new HashSet<>(), new HashMap<>()));
+		match.data(player).stats.put("until:time_bubble", match.runningTicks() + ticks);
+		CompoundTag tag = put(tag("time_bubble"), "at", center);
+		tag.putInt("ticks", ticks);
+		tag.putDouble("radius", radius);
+		show(match, level, tag);
+		sound(level, center, SoundEvents.BEACON_DEACTIVATE, 1.2F, 0.6F);
+		sound(level, center, SoundEvents.BELL_RESONATE, 0.8F, 1.6F);
+		return true;
+	}
+
+	private boolean halted(Halt h) {
+		int now = match.runningTicks();
+		if (now >= h.until) {
+			resume(h);
+			sound(h.level, h.center, SoundEvents.BEACON_ACTIVATE, 1, 1.6F);
+			return true;
+		}
+		AABB box = AABB.ofSize(h.center, h.radius * 2, h.radius * 2, h.radius * 2);
+		int team = match.data(h.owner).team;
+		for (Mob mob : h.level.getEntitiesOfClass(Mob.class, box, m -> ordinary(m) && !m.isNoAi() && m.position().add(0, 0.8, 0).distanceTo(h.center) < h.radius && !(m instanceof Wolf w && w.isTame()))) {
+			mob.setNoAi(true);
+			mob.setDeltaMovement(Vec3.ZERO);
+			h.frozen.add(mob);
+			particles(h.level, ParticleTypes.WAX_OFF, mob.position().add(0, 1, 0), 8, 0.4, 0.5);
+		}
+		// Frozen creepers do not go on hissing.
+		for (Mob mob : h.frozen) if (mob instanceof Creeper creeper) creeper.setSwellDir(-1);
+		for (Projectile shot : h.level.getEntitiesOfClass(Projectile.class, box, p -> p.position().distanceTo(h.center) < h.radius && !h.shots.containsKey(p))) {
+			if (shot.getOwner() instanceof ServerPlayer p && match.data(p).team == team || shot.getDeltaMovement().length() < 0.1) continue;
+			h.shots.put(shot, shot.getDeltaMovement());
+			shot.setNoGravity(true);
+		}
+		for (Projectile shot : h.shots.keySet()) {
+			shot.setDeltaMovement(h.shots.get(shot).normalize().scale(0.004));
+			shot.needsSync = true;
+		}
+		for (ServerPlayer p : match.playing()) {
+			if (p.level() != h.level || match.data(p).team == team || p.position().add(0, 1, 0).distanceTo(h.center) > h.radius) continue;
+			p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 4, false, false));
+			p.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 10, 2, false, false));
+		}
+		if (now % 20 == 0) sound(h.level, h.center, SoundEvents.NOTE_BLOCK_HAT.value(), 1, (h.until - now) / 20 % 2 == 0 ? 0.8F : 1);
+		return false;
+	}
+
+	/** Everything goes on where it stopped. */
+	private static void resume(Halt h) {
+		h.frozen.forEach(mob -> mob.setNoAi(false));
+		h.shots.forEach((shot, motion) -> {
+			shot.setNoGravity(false);
+			shot.setDeltaMovement(motion);
+			shot.needsSync = true;
+		});
+	}
+
+	// ------------------------------------------------------------------ green thumb
+
+	private boolean grow(ServerPlayer player, int radius) {
+		ServerLevel level = player.level();
+		var random = player.getRandom();
+		int grown = 0;
+		for (BlockPos p : BlockPos.betweenClosed(player.blockPosition().offset(-radius, -2, -radius), player.blockPosition().offset(radius, 3, radius))) {
+			BlockPos pos = p.immutable();
+			BlockState state = level.getBlockState(pos);
+			if (match.temp.contains(level, pos)) continue;
+			boolean any = false;
+			if (state.is(Blocks.SUGAR_CANE) || state.is(Blocks.CACTUS)) {
+				// These two do not care for bone meal, but they do for a green thumb.
+				if (level.getBlockState(pos.below()).is(state.getBlock())) continue;
+				for (int up = 1; up < 3 && (level.getBlockState(pos.above(up)).isAir() || level.getBlockState(pos.above(up)).is(state.getBlock())); up++) {
+					BlockState more = state.getBlock().defaultBlockState();
+					if (level.getBlockState(pos.above(up)).isAir() && more.canSurvive(level, pos.above(up))) any |= level.setBlockAndUpdate(pos.above(up), more);
+				}
+			} else if (state.is(net.minecraft.tags.BlockTags.CROPS) || state.is(net.minecraft.tags.BlockTags.SAPLINGS) || state.is(Blocks.COCOA) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.CAVE_VINES)
+					|| state.is(Blocks.CAVE_VINES_PLANT)) {
+				// A sapling needs several tries, and when there is no room for a tree it stays what it is.
+				for (int i = 0; i < 12; i++) {
+					BlockState now = level.getBlockState(pos);
+					if (now.getBlock() != state.getBlock() || !(now.getBlock() instanceof BonemealableBlock plant) || !plant.isValidBonemealTarget(level, pos, now, BonemealSource.INTERACTION)) break;
+					plant.performBonemeal(level, random, pos, now, BonemealSource.INTERACTION);
+					any = true;
+				}
+			}
+			if (!any) continue;
+			grown++;
+			particles(level, ParticleTypes.HAPPY_VILLAGER, Vec3.atCenterOf(pos), 6, 0.35, 0);
+		}
+		for (AgeableMob baby : level.getEntitiesOfClass(AgeableMob.class, player.getBoundingBox().inflate(radius, 3, radius), AgeableMob::isBaby)) {
+			baby.setAge(0);
+			grown++;
+			particles(level, ParticleTypes.HAPPY_VILLAGER, baby.position().add(0, 0.6, 0), 14, 0.4, 0);
+		}
+		if (grown == 0) {
+			match.deny(player, "lockout.error.nothing_grows");
+			return false;
+		}
+		CompoundTag tag = put(tag("grow"), "at", player.position());
+		tag.putDouble("radius", radius);
+		show(match, level, tag);
+		sound(level, player.position(), SoundEvents.BONE_MEAL_USE, 1.2F, 0.8F);
+		sound(level, player.position(), named("block.azalea_leaves.place"), 1.2F, 0.7F);
+		player.sendOverlayMessage(Component.translatable("lockout.ability.grown", grown).withColor(0x6BD65F));
+		return true;
+	}
+
 	// ------------------------------------------------------------------ chain lightning
 
 	/** Every third blow jumps on to up to four more monsters. */
@@ -665,6 +915,9 @@ public final class Powers {
 		boomerangs.removeIf(this::fly);
 		thrown.removeIf(this::crash);
 		decoys.removeIf(this::lure);
+		rising.removeIf(this::rise);
+		packs.removeIf(this::hunt);
+		halts.removeIf(this::halted);
 	}
 
 	void died(ServerPlayer player) {
@@ -683,6 +936,11 @@ public final class Powers {
 		decoys.clear();
 		boomerangs.clear();
 		thrown.clear();
+		rising.clear();
+		packs.forEach(p -> p.wolves.forEach(Entity::discard));
+		packs.clear();
+		halts.forEach(Powers::resume);
+		halts.clear();
 	}
 
 	CompoundTag save() {

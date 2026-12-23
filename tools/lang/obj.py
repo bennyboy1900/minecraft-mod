@@ -74,7 +74,7 @@ ob('dead_bush',2,10,g=['desert'],t=['explore'],w=.6)
 ob('cobweb',3,14,g=['cobweb'],t=['deep'],w=.6)
 ob('book',1,8,3,g=['book'],t=['nature'])
 def distinct(id,items,n,d,m,cat,icon,en,de,**k): add(id,icon,cat,d,m,dict(type='obtain',items=items,distinct=True),n,en=en,de=de,**k)
-logs=['oak','birch','spruce','jungle','acacia','dark_oak','mangrove','cherry','pale_oak']
+logs=['oak','birch','spruce','jungle','acacia','dark_oak','mangrove','cherry','pale_oak','poplar']
 distinct('wood_types_5',[x+'_log' for x in logs],5,3,18,'items','oak_log','Hold 5 different wood types','Besitze 5 verschiedene Holzarten',g=['wood'],t=['explore','nature'])
 distinct('wood_types_3',[x+'_log' for x in logs],3,2,9,'items','birch_log','Hold 3 different wood types','Besitze 3 verschiedene Holzarten',g=['wood'],t=['explore','nature'])
 dyes=[x+'_dye' for x in 'white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black'.split()]
@@ -90,7 +90,7 @@ distinct('ores_6','coal raw_iron raw_copper raw_gold redstone lapis_lazuli diamo
 discs=[f'music_disc_{x}' for x in '13 cat blocks chirp far mall mellohi stal strad ward 11 wait otherside creator creator_music_box precipice pigstep relic 5'.split()]
 distinct('music_disc',discs,1,4,22,'items','music_disc_cat','Obtain any music disc','Erhalte eine beliebige Schallplatte',g=['disc'],t=['explore','combat'],w=.5)
 add('armor_materials_4','golden_helmet','items',4,22,dict(type='armor_materials'),4,g=['armor'],t=['mining'],w=.6,en='Wear 4 armor pieces of 4 materials',de='Trage 4 Rüstungsteile aus 4 Materialien')
-add('full_inventory','chest','items',2,10,dict(type='distinct_items'),36,g=['fullinv'],t=['nature'],w=.8,en='Fill your inventory with 36 different items',de='Fülle dein Inventar mit 36 verschiedenen Items')
+add('full_inventory','chest','items',2,10,dict(type='distinct_items'),36,g=['fullinv'],t=['nature','fullinv'],w=.8,en='Fill your inventory with 36 different items',de='Fülle dein Inventar mit 36 verschiedenen Items')
 add('stack_random','cobblestone','items',1,6,dict(type='obtain',items=['cobbled_deepslate']),64,g=['stackstone'],t=['mining','deep'],en='Hold a full stack of cobbled deepslate',de='Besitze einen ganzen Stack Bruchtiefenschiefer')
 ob('iron_block',3,16,g=['ironblock'],t=['mining'])
 ob('gold_block',4,24,g=['goldblock'],t=['mining'],w=.6)
@@ -214,7 +214,7 @@ add('hay_landing','hay_block','movement',2,9,dict(type='fall',into='hay_block'),
 add('underwater_30s','turtle_scute','movement',2,6,dict(type='submerged'),30,g=['dive'],t=['water','breath'],en='Stay under water for 30 seconds',de='Bleibe 30 Sekunden unter Wasser')
 add('dash_100_in_15s','sugar','movement',4,13,dict(type='speed',window=300),100,g=['speed'],t=['speed'],en='Cover 100 blocks within 15 seconds',de='Lege 100 Blöcke in 15 Sekunden zurück')
 add('no_jump_400','iron_boots','movement',2,6,dict(type='no_jump'),400,g=['jump'],t=['explore'],en='Travel 400 blocks without jumping',de='Lege 400 Blöcke zurück, ohne zu springen')
-add('standstill_60','armor_stand','movement',1,2,dict(type='still'),60,g=['still'],t=['risk'],w=.8,en='Do not move for 60 seconds',de='Bewege dich 60 Sekunden lang nicht')
+add('standstill_60','armor_stand','movement',1,2,dict(type='still'),60,g=['still'],t=['risk','still'],w=.8,en='Do not move for 60 seconds',de='Bewege dich 60 Sekunden lang nicht')
 adv('elytra_flight','adventure/very_very_frightening','lightning_rod','chaos',5,50,'Strike a villager with lightning using Channeling','Triff einen Dorfbewohner per Entladung mit einem Blitz',g=['lightning'],t=['combat'],w=.03)
 O.pop();EN.pop('objective.lockout.elytra_flight');DE.pop('objective.lockout.elytra_flight')
 
@@ -406,6 +406,79 @@ use('snowballs_16','snowball','chaos',2,12,16,'Throw 16 snowballs','Wirf 16 Schn
 use('eggs_10','egg','chaos',2,10,10,'Throw 10 eggs','Wirf 10 Eier',g=['chicken'],t=['animals'],w=.8)
 iw('wear_head',dict(type='wear',items=['zombie_head','skeleton_skull','creeper_head','piglin_head','wither_skeleton_skull']),'creeper_head',5,40,'Wear a mob head','Trage einen Mobkopf',cat='chaos',g=['mobhead'],t=['combat'],w=.05)
 iw('place_types_40',dict(type='place',distinct=True),'mossy_stone_bricks',3,18,'Place 40 different blocks','Platziere 40 verschiedene Blöcke',cat='chaos',goal=40,g=['place'],t=['nature'],w=.6)
+
+# ---- 26.x: sulfur caves, dappled forest, ice caves
+ob('sulfur',3,14,8,g=['sulfur'],t=['mining','deep'],w=.7)
+ob('cinnabar',3,14,8,g=['sulfur'],t=['mining','deep'],w=.6)
+bi('biome_sulfur',['sulfur_caves'],'potent_sulfur',3,15,'Enter a sulfur cave','Betritt eine Schwefelhöhle',g=['sulfur'],t=['deep'],w=.8)
+bi('biome_dappled',['dappled_forest'],'orange_poplar_leaves',3,16,'Enter a dappled forest','Betritt einen Rotlaubwald',g=['poplar'],t=['explore'],w=.7)
+bi('biome_ice_caves',['ice_caves'],'packed_ice',4,20,'Enter an ice cave','Betritt eine Eishöhle',g=['cold'],t=['deep','explore'],w=.4)
+iw('sulfur_cube_bucket',dict(type='obtain',items=['sulfur_cube_bucket']),'sulfur_cube_bucket',4,18,'Catch a sulfur cube in a bucket','Fange einen Schwefelwürfel mit einem Eimer',g=['sulfur'],t=['animals','deep'],w=.6)
+distinct('poplar_leaves_3',['red_poplar_leaves','orange_poplar_leaves','yellow_poplar_leaves'],3,3,17,'items','red_poplar_leaves','Hold poplar leaves in all 3 colors','Besitze Pappellaub in allen 3 Farben',g=['poplar'],t=['explore','nature'],w=.5)
+st('straw_sleep','sleep_in_straw_bed','straw_bed','special',2,11,1,'Sleep on a straw bed','Schlafe auf einem Strohbett',g=['hay'],t=['nature','explore'])
+distinct('any_cushion',[c+'_cushion' for c in 'white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black'.split()],1,2,8,'items','red_cushion','Make yourself comfortable: get a cushion','Mach es dir gemütlich: Besorg dir ein Kissen',g=['wool'],t=['animals'])
+
+# ---- collections
+eggs=['egg','brown_egg','blue_egg']
+distinct('eggs_3',eggs,3,4,20,'items','blue_egg','Hold white, brown and blue eggs','Besitze ein weißes, ein braunes und ein blaues Ei',g=['chicken'],t=['animals','explore'],w=.5)
+distinct('eggs_2',eggs,2,2,12,'items','brown_egg','Hold 2 differently colored eggs','Besitze 2 verschiedenfarbige Eier',g=['chicken'],t=['animals','explore'],w=.7)
+distinct('saplings_4','oak_sapling birch_sapling spruce_sapling jungle_sapling acacia_sapling dark_oak_sapling cherry_sapling pale_oak_sapling poplar_sapling mangrove_propagule'.split(),4,2,12,'items','oak_sapling','Hold 4 different saplings','Besitze 4 verschiedene Setzlinge',g=['sapling'],t=['nature','explore'])
+distinct('buckets_4','water_bucket lava_bucket milk_bucket powder_snow_bucket cod_bucket salmon_bucket tropical_fish_bucket pufferfish_bucket axolotl_bucket tadpole_bucket sulfur_cube_bucket'.split(),4,3,13,'items','lava_bucket','Hold 4 differently filled buckets','Besitze 4 verschieden gefüllte Eimer',g=['bucket'],t=['mining','water','animals'])
+colors='white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black'.split()
+distinct('wool_5',[c+'_wool' for c in colors],5,2,10,'items','lime_wool','Hold wool in 5 colors','Besitze Wolle in 5 Farben',g=['wool'],t=['animals','nature'])
+distinct('stained_glass_6',[c+'_stained_glass' for c in colors],6,3,14,'items','cyan_stained_glass','Hold stained glass in 6 colors','Besitze gefärbtes Glas in 6 Farben',g=['glass'],t=['nature','mining'])
+distinct('mushrooms_2',['red_mushroom','brown_mushroom'],2,1,7,'items','red_mushroom','Hold a red and a brown mushroom','Besitze einen roten und einen braunen Pilz',g=['mushroom'],t=['nature'])
+ob('leaf_litter',1,5,8,g=['litter'],t=['nature'])
+ob('lead',2,9,g=['lead'],t=['combat'])
+ob('dried_ghast',5,32,cat='nether',g=['ghast'],t=['nether'],r=['nether'],w=.25)
+
+# ---- crafting
+for i,d,m,g,t,w in [('bundle',1,7,'leather',['animals','combat'],1),('copper_lantern',2,9,'copper',['mining'],1),('oak_shelf',1,4,'shelf',['nature'],1),('copper_chest',2,10,'copper',['mining'],1),
+    ('iron_spear',2,8,'spear',['mining'],1),('brush',1,8,'copper',['mining','animals'],1),('wolf_armor',4,24,'savanna',['animals'],.35),('copper_chestplate',1,8,'copper',['mining'],1),('scaffolding',3,15,'jungle',['explore'],.5)]:
+    cr(i,d,m,g=[g],t=t,w=w)
+
+# ---- odd ways to fight
+kx('kill_fish','cod',2,9,dict(entities=[H],weapon='#fishes'),1,'Kill a hostile mob with a fish','Töte einen feindlichen Mob mit einem Fisch',g=['weird_weapon'],t=['combat','water'])
+kx('kill_flower','poppy',2,8,dict(entities=[H],weapon='#flowers'),1,'Kill a hostile mob with a flower','Töte einen feindlichen Mob mit einer Blume',g=['weird_weapon'],t=['combat','nature'])
+kx('kill_stick','stick',2,8,dict(entities=[H],weapon='stick'),2,'Kill 2 hostile mobs with a stick','Töte 2 feindliche Mobs mit einem Stock',g=['weird_weapon'],t=['combat'])
+kx('kill_spear','iron_spear',2,9,dict(entities=[H],weapon='#spears'),3,'Kill 3 hostile mobs with a spear','Töte 3 feindliche Mobs mit einem Speer',g=['spear'],t=['combat'])
+kx('kill_riding','saddle',3,13,dict(entities=[H],riding=True),1,'Kill a hostile mob while riding or sitting in a boat','Töte einen feindlichen Mob, während du reitest oder im Boot sitzt',g=['mounted'],t=['combat','animals'])
+kx('kill_baby_zombie','zombie_head',3,14,dict(entities=['zombie','husk','drowned','zombie_villager'],baby=True),1,'Kill a baby zombie','Töte einen Babyzombie',g=['zombie'],t=['combat'],w=.7)
+kx('kill_undead_water','trident',2,11,dict(entities=['drowned'],in_water=True),2,'Kill 2 drowned while standing in water','Töte 2 Ertrunkene, während du im Wasser stehst',g=['drowned'],t=['combat','water'],w=.8)
+ki('bogged',4,18,'mossy_cobblestone',g=['swamp'],t=['combat','explore'],w=.4)
+ki('breeze',5,30,'breeze_rod',g=['trial'],t=['combat','deep'],r=['structures'],w=.25)
+
+# ---- animals and people
+def crowd(id,e,n,icon,d,m,en,de,**k): iw(id,dict(type='crowd',entities=e),icon,d,m,en,de,goal=n,**k)
+crowd('crowd_sheep',['sheep'],8,'white_wool',2,8,'Stand among 8 sheep','Stehe inmitten von 8 Schafen',g=['crowd'],t=['animals'])
+crowd('crowd_chickens',['chicken'],10,'egg',2,9,'Stand among 10 chickens','Stehe inmitten von 10 Hühnern',g=['crowd'],t=['animals'])
+crowd('crowd_hostile',[H],8,'zombie_head',3,13,'Have 8 hostile mobs around you at once','Habe 8 feindliche Mobs gleichzeitig um dich',cat='chaos',g=['crowd'],t=['combat','risk'])
+crowd('crowd_villagers',['villager'],5,'emerald',2,12,'Bring 5 villagers together around you','Versammle 5 Dorfbewohner um dich',cat='chaos',g=['village'],t=['explore'])
+br('armadillo','spider_eye',4,20,'Breed two armadillos','Vermehre zwei Gürteltiere',g=['breed','savanna'],t=['animals'],w=.3)
+br('frog','slime_ball',4,20,'Breed two frogs','Vermehre zwei Frösche',g=['breed','swamp'],t=['animals','water'],w=.25)
+st('pig_100','pig_one_cm','carrot_on_a_stick','movement',3,16,100,'Ride a pig for 100 blocks','Reite 100 Blöcke auf einem Schwein',100,g=['pig'],t=['animals'],w=.7)
+iw('ride_nautilus',dict(type='ride',entities=['nautilus']),'nautilus_shell',4,24,'Ride a nautilus','Reite einen Nautilus',g=['nautilus'],t=['animals','water'],w=.3)
+iw('ride_happy_ghast',dict(type='ride',entities=['happy_ghast']),'white_harness',5,45,'Ride a happy ghast','Reite einen glücklichen Ghast',cat='nether',g=['ghast'],t=['nether','animals'],r=N,w=.12)
+st('talk_villagers_5','talked_to_villager','emerald','special',2,11,5,'Talk to villagers 5 times','Sprich 5 Mal mit Dorfbewohnern',g=['village'],t=['explore','trade'])
+st('trade_8','traded_with_villager','emerald_block','special',4,20,8,'Trade 8 times','Handle 8 Mal',g=['village'],t=['explore','trade'],w=.8)
+
+# ---- body and nerves
+iw('backwards_200',dict(type='backwards'),'leather_boots',1,4,'Walk 200 blocks backwards','Gehe 200 Blöcke rückwärts',cat='movement',goal=200,g=['walk'],t=['explore'])
+iw('spin_20',dict(type='spin'),'music_disc_cat',1,2,'Spin around 20 times without changing direction','Dreh dich 20 Mal im Kreis, ohne die Richtung zu wechseln',cat='chaos',goal=20,g=['spin'],t=['risk'])
+iw('stare_sun_20',dict(type='stare_sun'),'sunflower',1,3,'Stare at the sun for 20 seconds','Starre 20 Sekunden lang in die Sonne',cat='chaos',goal=20,g=['sun'],t=['risk'])
+fences=[x+'_fence' for x in 'oak birch spruce jungle acacia dark_oak mangrove cherry pale_oak poplar bamboo crimson warped nether_brick'.split()]
+iw('fence_30s',dict(type='stand_on',blocks=fences,seconds=True),'oak_fence',2,5,'Balance on a fence for 30 seconds','Balanciere 30 Sekunden auf einem Zaun',cat='chaos',goal=30,g=['fence'],t=['nature'])
+iw('cactus_stand',dict(type='stand_on',blocks=['cactus'],seconds=True),'cactus',3,10,'Stand on a cactus for 5 seconds','Stehe 5 Sekunden auf einem Kaktus',cat='chaos',goal=5,g=['desert'],t=['explore','risk'],w=.7)
+
+# ---- small things
+st('drop_30','drop','dropper','chaos',1,2,30,'Throw 30 items away','Wirf 30 Gegenstände weg',g=['drop'],t=['nature'])
+st('noteblock_40','play_noteblock','note_block','special',1,8,40,'Play a note block 40 times','Spiele 40 Mal auf einem Notenblock',g=['noteblock'],t=['mining'])
+st('trapped_chest','trigger_trapped_chest','trapped_chest','special',2,9,1,'Open a trapped chest','Öffne eine Redstone-Truhe',g=['openchest'],t=['combat'])
+st('wash_armor','clean_armor','leather_chestplate','special',3,14,1,'Wash the dye out of leather armor','Wasche die Farbe aus einer Lederrüstung',g=['cauldron'],t=['animals','mining'],w=.7)
+use('fireworks_5','firework_rocket','special',2,11,5,'Launch 5 fireworks','Zünde 5 Feuerwerksraketen',g=['creeper'],t=['combat'])
+iw('gross_food_3',dict(type='eat',items=['rotten_flesh','spider_eye','poisonous_potato','pufferfish','chicken'],distinct=True),'rotten_flesh',2,10,'Eat 3 different kinds of disgusting food','Iss 3 verschiedene eklige Lebensmittel',cat='survival',goal=3,g=['food'],t=['risk','combat'])
+iw('raw_food_4',dict(type='eat',items=['beef','porkchop','mutton','rabbit','cod','salmon','tropical_fish','chicken'],distinct=True),'beef',1,8,'Eat 4 different kinds of raw meat or fish','Iss 4 verschiedene Sorten rohes Fleisch oder Fisch',cat='survival',goal=4,g=['food'],t=['animals'])
+iw('leash_farm_animal',dict(type='interact',entities=['cow','sheep','pig','chicken'],item='lead'),'lead',2,10,'Put a farm animal on a lead','Nimm ein Nutztier an die Leine',g=['lead'],t=['animals','combat'])
 
 ids=[o['id'] for o in O]; assert len(set(ids))==len(ids),[k for k,v in collections.Counter(ids).items() if v>1]
 json.dump({'objectives':O},open(R+'data/lockout/lockout/objectives.json','w'),indent='\t',ensure_ascii=False)

@@ -2683,6 +2683,70 @@
 			"factors": {},
 			"weight": 0.8,
 			"special": "free_trade"
+		},
+		{
+			"id": "steady_prices",
+			"icon": "heavy_core",
+			"seconds": 90,
+			"factors": {},
+			"weight": 0.8,
+			"special": "steady"
+		},
+		{
+			"id": "lottery",
+			"icon": "gold_nugget",
+			"seconds": 20,
+			"factors": {},
+			"weight": 0.7,
+			"special": "lottery"
+		},
+		{
+			"id": "fashion_week",
+			"icon": "pink_dye",
+			"seconds": 150,
+			"factors": {
+				"dandelion": 3,
+				"cactus": 2.6,
+				"ink_sac": 2.6,
+				"lapis_lazuli": 1.9,
+				"white_wool": 1.9
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "sleepless_nights",
+			"icon": "phantom_membrane",
+			"seconds": 150,
+			"factors": {
+				"white_wool": 2.4,
+				"string": 2.4,
+				"honeycomb": 1.7,
+				"phantom_membrane": 0.4
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "sulfur_springs",
+			"icon": "sulfur",
+			"seconds": 150,
+			"factors": {
+				"sulfur": 6,
+				"cinnabar": 6,
+				"gunpowder": 1.6
+			},
+			"weight": 1.0
+		},
+		{
+			"id": "moving_day",
+			"icon": "chest",
+			"seconds": 150,
+			"factors": {
+				"wood": 1.9,
+				"leather": 1.7,
+				"food": 1.4,
+				"stone": 0.55
+			},
+			"weight": 1.0
 		}
 	],
 	"shop": [
@@ -2790,6 +2854,12 @@
 			"price": 450,
 			"kind": "service",
 			"rivalry": true
+		},
+		{
+			"id": "insurance",
+			"icon": "shield",
+			"price": 250,
+			"kind": "service"
 		},
 		{
 			"id": "bread",

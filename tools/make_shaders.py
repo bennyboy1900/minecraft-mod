@@ -229,6 +229,95 @@ S['slow'] = '''void main() {
     fragColor = vec4(c * (1.0 - 0.45 * smoothstep(0.5, 1.0, edge())), 1.0);
 }
 '''
+S['oil'] = '''void main() {
+    /* Kuwahara: of four areas around a point the calmest one gives the colour, which looks like strokes of a brush */
+    vec2 px = max(1.0, OutSize.y / 380.0) / OutSize;
+    float best = 1e9;
+    vec3 c = vec3(0.0);
+    for (int q = 0; q < 4; q++) {
+        vec2 way = vec2(q % 2 == 0 ? -1.0 : 1.0, q < 2 ? -1.0 : 1.0);
+        vec3 sum = vec3(0.0), squares = vec3(0.0);
+        for (int x = 0; x <= 4; x++) for (int y = 0; y <= 4; y++) {
+            vec3 s = look(texCoord + vec2(x, y) * way * px).rgb;
+            sum += s;
+            squares += s * s;
+        }
+        sum /= 25.0;
+        vec3 spread = abs(squares / 25.0 - sum * sum);
+        float v = spread.r + spread.g + spread.b;
+        if (v < best) { best = v; c = sum; }
+    }
+    float g = luma(c);
+    c = mix(vec3(g), c, 1.45) * vec3(1.05, 1.0, 0.92);
+    /* relief of the paint and the canvas below it */
+    float relief = luma(look(texCoord + px * 2.0).rgb) - luma(look(texCoord - px * 2.0).rgb);
+    vec2 cloth = texCoord * OutSize / max(2.0, OutSize.y / 360.0);
+    float canvas = 0.5 + 0.25 * sin(cloth.x * 3.14159) + 0.25 * sin(cloth.y * 3.14159);
+    c += clamp(relief, -0.25, 0.25) * 0.28 + (canvas - 0.5) * 0.05;
+    c *= 1.0 - 0.3 * smoothstep(0.6, 1.0, edge());
+    fragColor = vec4(c, 1.0);
+}
+'''
+S['matrix'] = '''void main() {
+    float t = seconds();
+    float size = max(7.0, floor(OutSize.y / 78.0));
+    vec2 grid = texCoord * OutSize / vec2(size * 0.75, size);
+    vec2 cell = floor(grid), inside = fract(grid);
+    float g = luma(look((cell + 0.5) * vec2(size * 0.75, size) / OutSize).rgb);
+    float soft = luma(look(texCoord).rgb);
+    /* a made up sign per cell on 4 x 5 dots, which changes now and then */
+    float turn = floor(t * (0.6 + 2.4 * hash(cell)) + hash(cell.yx) * 9.0);
+    vec2 dot4 = floor(inside * vec2(5.0, 6.0));
+    float sign = dot4.x < 4.0 && dot4.y < 5.0 ? step(0.45, hash(dot4 * 1.7 + cell * 3.1 + turn)) : 0.0;
+    float speed = 5.0 + 9.0 * hash(vec2(cell.x, 2.0));
+    float fall = fract((cell.y + t * speed) / 46.0 + hash(vec2(cell.x, 7.0)));
+    float tail = pow(fall, 5.0);
+    float head = smoothstep(0.975, 1.0, fall);
+    float light = pow(clamp(g, 0.0, 1.0), 0.8);
+    vec3 c = vec3(0.02, 0.1, 0.04) + vec3(0.12, 0.55, 0.22) * soft * 0.75;
+    c += sign * (vec3(0.1, 0.95, 0.35) * (light * 0.62 + tail * 0.4) + vec3(0.75, 1.0, 0.85) * head * 0.8);
+    fragColor = vec4(c, 1.0);
+}
+'''
+S['synthwave'] = '''void main() {
+    float t = seconds();
+    vec2 px = 1.4 / OutSize;
+    vec3 c = look(texCoord).rgb;
+    float gx = luma(look(texCoord + vec2(px.x, 0)).rgb) - luma(look(texCoord - vec2(px.x, 0)).rgb);
+    float gy = luma(look(texCoord + vec2(0, px.y)).rgb) - luma(look(texCoord - vec2(0, px.y)).rgb);
+    float line = smoothstep(0.03, 0.2, length(vec2(gx, gy)));
+    float g = luma(c);
+    vec3 night = mix(vec3(0.06, 0.01, 0.16), vec3(0.5, 0.08, 0.5), g);
+    night = mix(night, vec3(1.0, 0.45, 0.35), smoothstep(0.6, 1.0, g) * 0.75);
+    night = mix(night, c, 0.22);
+    vec3 neon = mix(vec3(1.0, 0.18, 0.75), vec3(0.1, 0.9, 1.0), 0.5 + 0.5 * sin(texCoord.x * 5.0 + texCoord.y * 3.0 + t * 0.9));
+    night += neon * line * 0.95;
+    night *= 0.93 + 0.07 * sin(texCoord.y * OutSize.y * 1.5708);
+    fragColor = vec4(night * (1.0 - 0.35 * smoothstep(0.55, 1.0, edge())), 1.0);
+}
+'''
+S['thermal'] = '''vec3 heat(float v) {
+    vec3 c = mix(vec3(0.02, 0.0, 0.14), vec3(0.32, 0.03, 0.55), smoothstep(0.0, 0.28, v));
+    c = mix(c, vec3(0.9, 0.18, 0.28), smoothstep(0.25, 0.52, v));
+    c = mix(c, vec3(1.0, 0.64, 0.1), smoothstep(0.5, 0.75, v));
+    return mix(c, vec3(1.0, 0.98, 0.8), smoothstep(0.75, 1.0, v));
+}
+void main() {
+    float t = seconds();
+    vec2 px = 1.5 / OutSize;
+    vec3 a = look(texCoord).rgb;
+    vec3 soft = (a + look(texCoord + vec2(px.x, 0)).rgb + look(texCoord - vec2(px.x, 0)).rgb + look(texCoord + vec2(0, px.y)).rgb + look(texCoord - vec2(0, px.y)).rgb) / 5.0;
+    /* sky and water are cold, everything red is hot */
+    float v = luma(soft) * 0.62 + (soft.r - soft.b) * 0.55 + 0.1;
+    v += (hash(floor(texCoord * OutSize * 0.5) + floor(t * 20.0)) - 0.5) * 0.045;
+    vec3 c = heat(clamp(v, 0.0, 1.0));
+    /* the outline of living things is white and stays white */
+    float white = smoothstep(0.93, 1.0, min(a.r, min(a.g, a.b)));
+    c = mix(c, vec3(1.0), white * 0.8);
+    c *= 0.96 + 0.04 * sin(texCoord.y * OutSize.y * 1.2);
+    fragColor = vec4(c, 1.0);
+}
+'''
 S['bodycam'] = '''void main() {
     float t = seconds();
     float aspect = OutSize.x / OutSize.y;

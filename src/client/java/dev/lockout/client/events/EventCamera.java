@@ -36,7 +36,8 @@ public final class EventCamera {
 	static {
 		for (String pair : List.of("drunk drunk", "old_movie old_movie", "eight_bit eight_bit", "keyhole keyhole", "mirror_world mirror", "comic comic", "eclipse eclipse", "ghost ghost",
 				"frozen_ground frost", "midas gold", "acid_rain acid", "vampire blood", "aurora aurora", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
-				"bodycam bodycam", "google_maps maps", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind")) {
+				"bodycam bodycam", "google_maps maps", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind",
+				"oil_painting oil", "matrix matrix", "synthwave synthwave", "thermal thermal")) {
 			PICTURES.put(pair.split(" ")[0], pair.split(" ")[1]);
 		}
 	}

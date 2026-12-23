@@ -75,6 +75,7 @@ public final class EventWorld {
 		FruitNinjaGame.clear();
 		EventCards.clear();
 		EventShow.clear();
+		EventCarnival.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -87,7 +88,8 @@ public final class EventWorld {
 		float now = EventView.now();
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
-		if (EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)) return;
+		if (EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
+				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		switch (tag.getStringOr("what", "")) {
 			case "push" -> {
 				LocalPlayer player = Minecraft.getInstance().player;
@@ -173,6 +175,7 @@ public final class EventWorld {
 		}
 		weather(level, now);
 		EventShow.tick(level);
+		EventCarnival.tick(level);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -216,7 +219,7 @@ public final class EventWorld {
 				case "master_smith" -> smith(pose, out, camera, client, now, partial);
 				case "disco_floor" -> disco(pose, out, camera, client.player.getPosition(partial), now);
 				default -> {
-					if (EventShow.render(pose, out, camera, live, seconds, now, partial)) continue;
+					if (EventShow.render(pose, out, camera, live, seconds, now, partial) || EventCarnival.render(pose, out, camera, live, now, partial)) continue;
 					if (spot != null) beacon(pose, out, camera, spot, live, now);
 				}
 			}

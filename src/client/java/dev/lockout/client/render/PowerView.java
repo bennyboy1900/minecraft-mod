@@ -77,6 +77,8 @@ public final class PowerView {
 			case "arc" -> new Arc(tag.getListOrEmpty("points").stream().mapToDouble(t -> t.asDouble().orElse(0.0)).toArray());
 			case "storm" -> new Storm(vec(tag, "at"), tag.getIntOr("ticks", 18));
 			case "bubble" -> new Bubble(vec(tag, "from"), tag.getIntOr("entity", -1), tag.getIntOr("ticks", 80));
+			case "time_bubble" -> new Dome(vec(tag, "at"), tag.getDoubleOr("radius", 7), tag.getIntOr("ticks", 120));
+			case "grow" -> new Growth(vec(tag, "at"), tag.getDoubleOr("radius", 6));
 			case "gust" -> new Gust(vec(tag, "from"), vec(tag, "way"));
 			case "dice" -> new Dice(vec(tag, "from"), vec(tag, "to"), tag.getIntOr("number", 1), tag.getIntOr("ticks", 52));
 			case "house" -> new House(tag.getLongArray("at").orElse(new long[0]), tag.getIntArray("blocks").orElse(new int[0]), tag.getIntOr("speed", 5), tag.getIntOr("lead", 9));
@@ -626,6 +628,90 @@ public final class PowerView {
 			Vec3 side = view.cross(new Vec3(0, 1, 0)).normalize();
 			Vec3 shine = at.add(view.scale(radius * 0.75)).add(side.scale(-radius * 0.4)).add(0, radius * 0.45, 0);
 			World3D.flare(pose, out, camera, shine, radius * 0.2F, 0xE0FFFFFF, 0x00FFFFFF);
+		}
+	}
+
+	// ------------------------------------------------------------------ time bubble
+
+	/** A golden dome with the hands of a clock on the ground, which stand still until the end. */
+	private static final class Dome extends Scene {
+		final Vec3 at;
+		final double radius;
+
+		Dome(Vec3 at, double radius, int ticks) {
+			this.at = at;
+			this.radius = radius;
+			life = ticks;
+		}
+
+		@Override
+		void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float time, float partial) {
+			float open = Style.easeOut(Math.min(1, time / 9)), close = Math.min(1, (life - time) / 7);
+			double r = radius * open * (0.3 + 0.7 * Math.max(0, close));
+			float a = Math.max(0, close);
+			boolean within = camera.distanceTo(at) < r;
+			Vec3 floor = at.add(0, -0.9, 0);
+			int slices = 20, rows = 7;
+			for (int i = 0; i < rows; i++) for (int k = 0; k < slices; k++) {
+				double u1 = Math.PI * 0.62 * i / rows, u2 = Math.PI * 0.62 * (i + 1) / rows, f1 = Math.PI * 2 * k / slices, f2 = Math.PI * 2 * (k + 1) / slices;
+				float glow = (i % 2 == 0 ? 0.08F : 0.13F) + (k % 5 == 0 ? 0.08F : 0);
+				int color = Style.alpha(i % 2 == 0 ? 0xFFFFE14D : 0xFFFFF3B8, glow * a * (within ? 0.55F : 1));
+				World3D.quad(pose, out, camera, point(u1, f1, r), point(u2, f1, r), point(u2, f2, r), point(u1, f2, r), color, color);
+			}
+			World3D.ring(pose, out, camera, floor, r - 0.25, r, Style.alpha(0xFFFFC83D, 0.75F * a), Style.alpha(0xFFFFF3B8, 0.9F * a));
+			for (int i = 0; i < 12; i++) {
+				double angle = i * Math.PI / 6;
+				Vec3 way = new Vec3(Math.sin(angle), 0, Math.cos(angle));
+				World3D.strip(pose, out, camera, floor.add(way.scale(r * (i % 3 == 0 ? 0.78 : 0.86))), floor.add(way.scale(r * 0.94)), i % 3 == 0 ? 0.2F : 0.1F, Style.alpha(0xFFFFE14D, 0.9F * a), Style.alpha(0xFFFFF3B8, 0.9F * a));
+			}
+			// The hands spin up, stop and run on in the last second.
+			float run = Math.min(time, 12) * 0.9F - (float) Math.pow(Math.min(time, 12), 2) * 0.0375F + Math.max(0, time - life + 20) * 0.6F;
+			for (int i = 0; i < 2; i++) {
+				double angle = run * (i == 0 ? 1 : 0.083) + i;
+				Vec3 way = new Vec3(Math.sin(angle), 0, Math.cos(angle));
+				World3D.strip(pose, out, camera, floor.add(0, 0.02, 0), floor.add(way.scale(r * (i == 0 ? 0.72 : 0.45))).add(0, 0.02, 0), i == 0 ? 0.12F : 0.22F, Style.alpha(0xFFFFF3B8, 0.9F * a), Style.alpha(0xFFFFC83D, 0.9F * a));
+			}
+		}
+
+		private Vec3 point(double up, double around, double r) {
+			return at.add(Math.sin(up) * Math.cos(around) * r, Math.cos(up) * r, Math.sin(up) * Math.sin(around) * r);
+		}
+	}
+
+	// ------------------------------------------------------------------ green thumb
+
+	/** A green wave rolls over the ground and leaves petals behind. */
+	private static final class Growth extends Scene {
+		final Vec3 at;
+		final double radius;
+
+		Growth(Vec3 at, double radius) {
+			this.at = at;
+			this.radius = radius;
+			life = 26;
+		}
+
+		@Override
+		boolean tick(ClientLevel level) {
+			double r = radius * Style.easeOut(Math.min(1, age / 18F));
+			for (int i = 0; i < 10 && age < 18; i++) {
+				double angle = RANDOM.nextDouble() * Math.PI * 2;
+				level.addParticle(i % 3 == 0 ? ParticleTypes.CHERRY_LEAVES : ParticleTypes.COMPOSTER, at.x + Math.sin(angle) * r, at.y + 0.3 + RANDOM.nextDouble() * 0.8, at.z + Math.cos(angle) * r, 0, 0.05, 0);
+			}
+			return super.tick(level);
+		}
+
+		@Override
+		void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float time, float partial) {
+			float t = Math.min(1, time / 18);
+			double r = radius * Style.easeOut(t);
+			float a = 1 - Math.max(0, (time - 10) / 16);
+			World3D.ring(pose, out, camera, at.add(0, 0.12, 0), r * 0.55, r, Style.alpha(0xFF6BD65F, 0), Style.alpha(0xFF9BEF4C, 0.75F * a));
+			for (int i = 0; i < 14; i++) {
+				double angle = i * Math.PI / 7;
+				Vec3 foot = at.add(Math.sin(angle) * r, 0.05, Math.cos(angle) * r);
+				beam(pose, out, camera, foot, foot.add(0, 1.1 * a, 0), 0.12, 0.02, Style.alpha(0xFF6BD65F, 0.8F * a), Style.alpha(0xFFD9FFB0, 0));
+			}
 		}
 	}
 

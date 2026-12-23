@@ -13,6 +13,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Fähigkeiten: Bumerang, Zurückspulen, Fliegender Teppich, Mob in der Tasche, Doppelgänger, Telekinese, Gummikörper, Kettenblitz
 - Gegenstände: Sturmstab, Blasenstab, Bienenkanone, Windkanone, Glückswürfel (eine Zwei gewürfelt, die anderen Zahlen nicht), Taschenhaus, Wachsende Spitzhacke (erste Stufe)
 - Zu zweit: Störsender und Platztausch
+- Neu dazugekommen und benutzt: Erdwall, Wolfsrudel, Zeitblase, Grüner Daumen
+- Neue Aufgabenarten: rückwärts gehen, im Kreis drehen, in die Sonne starren, auf dem Zaun balancieren, von Tieren umringt sein, Dinge wegwerfen
 - Aufgaben: Gegenstände sammeln, herstellen, Rüstung tragen, Mobs besiegen, Tiere scheren, melken und benennen, Höhe, Tiefe, Entfernung, Nether, Effekte, Level, Schadensarten, verlorene und geheilte Herzen, Hunger, Reiten, Schleichen, Stillstehen
 - Punkte, Zeitablauf, Sudden Death, Siegerehrung, Rematch, zurück in die Lobby
 - Welt mitten in der Runde schließen und fortsetzen
@@ -20,6 +22,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 **Random Events**
 - Von den ersten 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
 - 25 neue Events („?“, Der Mond fällt, Geisterzug, Bombenkommando und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
+- Alle 183 Events nacheinander ausgelöst, keins bricht mit einem Fehler ab
+- 13 weitere neue Events (Tornado, Vulkan, Hamsterkugel, Lebende Kanonenkugel, Maulwurfalarm, Talentshow, Steuerprüfer, Werbepause, Schlechte Verbindung, Ölgemälde, Matrix, Synthwave, Wärmebild) allein im Spiel angesehen
 - Steigender Schaden bei Fehlern, neue Ampel, neue Feuerflügel, Quiz mit gemerkter Antwort, Events ohne Ankündigung
 - Countdown und laufende Events im HUD, „Tod beendet den Run“, Sieg durch den Drachen, neuer Drache in der nächsten Runde
 
@@ -27,11 +31,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Tausch zwischen zwei Spielern, auch zwischen Oberwelt und Nether, Countdown und Auswahl der Fähigkeiten
 - Fallen-Kill mit Gutschrift und Extra-Auswahl, Leben verlieren, Ausscheiden, Sieg, Ergebnisseite
 - Allein gegen Herobrine, fünf seiner sechs Fallen gesehen
-- Von den neuen Fähigkeiten ausprobiert: Phasenschritt, Tunnelschuss, Netzwurf, Guckloch, Fallengespür, Fehlalarm, Ungeduld, Abschiedsgeschenk, Fallenlieferung, Weiche Ankunft, Tarnung, Falltür, Karma
+- Von den neuen Fähigkeiten ausprobiert: Phasenschritt, Tunnelschuss, Netzwurf, Guckloch, Fallengespür, Fehlalarm, Ungeduld, Abschiedsgeschenk, Fallenlieferung, Weiche Ankunft, Tarnung, Falltür, Karma, Eiskapsel
 - Welt mitten in der Runde schließen und fortsetzen
 
 **Markt**
 - Verkaufen über Bildschirm, Taste G und Händlerstab, Kaufen, Laden, Zollschranke, Gerücht, Insidertipp, Bestechung, Großauftrag liefern
+- Lebensversicherung, Dorflotterie und feste Preise (Der König garantiert)
 - Sprengladung: werfen, kleben, zünden, Loch und Drops
 - Preisbewegung durch Verkäufe und Events, Münzverlust beim Tod
 - Alle Special Items benutzt außer Sternenschaufel (gleiche Technik wie die Spitzhacke) und Goldener Waage
@@ -44,7 +49,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Zeit läuft ab, gemeinsames Überspringen, Entscheidungsquest nach Gleichstand, Siegerehrung, Ergebnisseite mit Punkteverlauf und Verlauf
 - 36 zufällige Quests hintereinander gezogen, allein gespielt, Quests im Nether
 - Server mitten in der Runde neu starten und fortsetzen
-- Nicht geprüft: jede einzelne der über 770 Quests und ob die Zeitlimits über eine ganze Runde passen
+- Nicht geprüft: jede einzelne der über 840 Quests und ob die Zeitlimits über eine ganze Runde passen
 
 **Trailer**
 - Alle Szenen aller fünf Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch
@@ -53,6 +58,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nicht geprüft: Abstimmung zum Überspringen mit mehreren Spielern, und wie die Stimme auf Menschen wirkt
 
 **Allgemein**
+- Runde beenden, während jemand tot ist: Er lebt in der nächsten Runde wieder
 - Eigener Server mit zwei Spielern
 - Deutsche und englische Anzeige
 

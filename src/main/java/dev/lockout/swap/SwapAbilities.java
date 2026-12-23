@@ -84,6 +84,13 @@ final class SwapAbilities extends Abilities {
 				yield true;
 			}
 			case "spyhole" -> spy(player);
+			case "ice_tomb" -> freeze(player, def);
+			case "ejector_seat" -> {
+				match.data(player).stats.put("ejector_seat", 1);
+				say(player, "lockout.swap.ejector_seat");
+				play(player, SoundEvents.CROSSBOW_LOADING_END.value(), 1, 0.6F);
+				yield true;
+			}
 			case "camouflage" -> camouflage(player, (int) def.param("radius", 5), (int) def.param("duration", 300) * 20);
 			case "pitfall" -> {
 				match.data(player).stats.put("pitfall", 1);
@@ -98,6 +105,33 @@ final class SwapAbilities extends Abilities {
 	/** Lets the HUD show how long it still works. */
 	private void lasting(ServerPlayer player, RewardDef def) {
 		match.data(player).stats.put("until:" + def.id(), match.runningTicks() + (int) def.param("duration", 5) * 20);
+	}
+
+	/** Ice all around, floor and lid included, so that it also catches somebody who falls. */
+	private boolean freeze(ServerPlayer player, RewardDef def) {
+		ServerLevel level = player.level();
+		int ticks = (int) def.param("duration", 5) * 20;
+		player.stopRiding();
+		BlockPos feet = player.blockPosition();
+		player.teleportTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+		push(player, Vec3.ZERO);
+		player.fallDistance = 0;
+		player.clearFire();
+		for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-1, -1, -1), feet.offset(1, 2, 1))) {
+			boolean inside = pos.getX() == feet.getX() && pos.getZ() == feet.getZ() && (pos.getY() == feet.getY() || pos.getY() == feet.getY() + 1);
+			BlockState state = level.getBlockState(pos);
+			if (inside) {
+				if (!state.getFluidState().isEmpty() || !state.getCollisionShape(level, pos).isEmpty()) match.temp.put(level, pos, Blocks.AIR.defaultBlockState(), ticks);
+			} else if (state.canBeReplaced() || state.getCollisionShape(level, pos).isEmpty()) {
+				boolean corner = pos.getX() != feet.getX() && pos.getZ() != feet.getZ();
+				match.temp.put(level, pos, (corner ? Blocks.PACKED_ICE : Blocks.ICE).defaultBlockState(), ticks);
+			}
+		}
+		lasting(player, def);
+		level.sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY() + 1, player.getZ(), 80, 0.8, 0.9, 0.8, 0.05);
+		play(player, SoundEvents.PLAYER_HURT_FREEZE, 1, 0.8F);
+		play(player, net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("block.glass.place")), 1, 0.6F);
+		return true;
 	}
 
 	private boolean sense(ServerPlayer player, int radius) {
@@ -212,6 +246,8 @@ final class SwapAbilities extends Abilities {
 
 	private final List<Disguise> disguises = new ArrayList<>();
 	private final List<Pit> pits = new ArrayList<>();
+	/** Same record: the place and the moment somebody takes off. */
+	private final List<Pit> seats = new ArrayList<>();
 	private boolean mirroring;
 
 	private boolean camouflage(ServerPlayer player, int radius, int ticks) {
@@ -289,6 +325,23 @@ final class SwapAbilities extends Abilities {
 		super.tickWorld();
 		int now = match.runningTicks();
 		if (now % 20 == 0) paint();
+		seats.removeIf(seat -> {
+			Vec3 at = Vec3.atBottomCenterOf(seat.top);
+			if (now < seat.at) {
+				if (now % 5 == 0) seat.level.playSound(null, seat.top, SoundEvents.NOTE_BLOCK_HAT.value(), net.minecraft.sounds.SoundSource.PLAYERS, 1, 1.6F);
+				seat.level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.1, at.z, 4, 0.3, 0.05, 0.3, 0.02);
+				return false;
+			}
+			for (ServerPlayer p : match.playing()) {
+				if (p.level() != seat.level || p.position().distanceTo(at) > 3) continue;
+				p.stopRiding();
+				push(p, new Vec3(0, 2, 0));
+			}
+			seat.level.sendParticles(ParticleTypes.FIREWORK, at.x, at.y + 0.5, at.z, 60, 0.2, 0.4, 0.2, 0.25);
+			seat.level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.2, at.z, 40, 0.6, 0.1, 0.6, 0.1);
+			seat.level.playSound(null, seat.top, SoundEvents.FIREWORK_ROCKET_LAUNCH, net.minecraft.sounds.SoundSource.PLAYERS, 2, 0.8F);
+			return true;
+		});
 		pits.removeIf(pit -> {
 			if (now < pit.at) {
 				// A short crumbling is all the warning there is.
@@ -321,6 +374,7 @@ final class SwapAbilities extends Abilities {
 	/** Explosions reach the Demolisher only a little. */
 	@Override
 	public float damageTaken(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source, float amount) {
+		if (running(player, "ice_tomb") && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return 0;
 		float left = super.damageTaken(player, source, amount);
 		return source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) && has(player, "demolisher") ? left * 0.25F : left;
 	}
@@ -331,6 +385,10 @@ final class SwapAbilities extends Abilities {
 		if (match.data(player).stat("pitfall") == 1) {
 			match.data(player).stats.put("pitfall", 0);
 			pits.add(new Pit(leftLevel, BlockPos.containing(left.x, left.y + 0.2, left.z), match.runningTicks() + 25));
+		}
+		if (match.data(player).stat("ejector_seat") == 1) {
+			match.data(player).stats.put("ejector_seat", 0);
+			seats.add(new Pit(leftLevel, BlockPos.containing(left.x, left.y + 0.2, left.z), match.runningTicks() + 25));
 		}
 		if (has(player, "parting_gift")) {
 			PrimedTnt tnt = new PrimedTnt(leftLevel, left.x, left.y + 0.2, left.z, player);

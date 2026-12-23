@@ -15,6 +15,7 @@ import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
@@ -82,6 +83,12 @@ public final class Tracker {
 		int unhurt;
 		float health = Float.NaN;
 		double withoutJump;
+		double backwards;
+		/** Turned in the same direction so far, in degrees. */
+		double spun;
+		float yaw = Float.NaN;
+		int sunlit;
+		final Map<String, Integer> standing = new HashMap<>();
 		int waterPlaced = -1000;
 		int pillarBase = Integer.MIN_VALUE;
 		int pillarX;
@@ -266,6 +273,8 @@ public final class Tracker {
 			if (flag(t, "critical") && !(player.fallDistance > 0 && !player.onGround() && source.getDirectEntity() == player)) continue;
 			if (trigger.has("airborne") && (player.onGround() || fallen(player) < number(t, "airborne", 0))) continue;
 			if (flag(t, "burning") && !victim.isOnFire()) continue;
+			if (flag(t, "riding") && !player.isPassenger()) continue;
+			if (flag(t, "baby") && !victim.isBaby()) continue;
 			if (flag(t, "in_water") && !player.isInWater()) continue;
 			if (trigger.has("max_health") && player.getHealth() > number(t, "max_health", 20)) continue;
 			if (trigger.has("min_distance") && player.distanceTo(victim) < number(t, "min_distance", 0)) continue;
@@ -371,6 +380,7 @@ public final class Tracker {
 	public void tick(ServerPlayer player) {
 		fall(player);
 		heal(player);
+		turn(player);
 		if ((match.runningTicks() + player.getId()) % LOOK != 0) return;
 		Motion m = motion(player);
 		// A teleport is no sprint. This has to be clear before the tasks are looked at.
@@ -388,6 +398,15 @@ public final class Tracker {
 		// The first look only remembers, otherwise joining or respawning would count as healing.
 		if (health > m.health) for (Target t : targets(player, "hearts_healed")) add(player, t, (health - m.health) / 2);
 		m.health = health;
+	}
+
+	/** Turning has to be followed every tick, otherwise a full circle would look like no movement. */
+	private void turn(ServerPlayer player) {
+		Motion m = motion(player);
+		float by = Float.isNaN(m.yaw) ? 0 : Mth.wrapDegrees(player.getYRot() - m.yaw);
+		m.yaw = player.getYRot();
+		if (by * m.spun < 0) m.spun = 0;
+		m.spun += by;
 	}
 
 	/** Landing is checked every tick, because it only lasts for one. */
@@ -459,7 +478,14 @@ public final class Tracker {
 			case "height" -> height(player, t, trigger);
 			case "stand_on" -> {
 				String below = BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(player.getOnPos()).getBlock()).getPath();
-				if (player.onGround() && list(t, "blocks").contains(below)) set(player, t, goal);
+				boolean on = player.onGround() && list(t, "blocks").contains(below);
+				if (flag(t, "seconds")) {
+					int ticks = on ? m.standing.getOrDefault(t.task().id(), 0) + LOOK : 0;
+					m.standing.put(t.task().id(), ticks);
+					set(player, t, ticks / 20.0);
+				} else if (on) {
+					set(player, t, goal);
+				}
 			}
 			case "ride" -> {
 				Entity vehicle = player.getVehicle();
@@ -474,6 +500,14 @@ public final class Tracker {
 			}
 			case "near_mobs" -> {
 				for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(7))) distinct(player, t, id(mob));
+			}
+			case "crowd" -> set(player, t, player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(9, 5, 9),
+					mob -> mob.isAlive() && entity(t, mob) && !mob.entityTags().contains("lockout_decor")).size());
+			case "backwards" -> set(player, t, m.backwards);
+			case "spin" -> set(player, t, Math.abs(m.spun) / 360);
+			case "stare_sun" -> {
+				m.sunlit = staresAtSun(player) ? m.sunlit + LOOK : 0;
+				set(player, t, m.sunlit / 20.0);
 			}
 			case "level" -> best(player, t, player.experienceLevel);
 			case "effects" -> {
@@ -506,6 +540,19 @@ public final class Tracker {
 			default -> {
 			}
 		}
+	}
+
+	/** By day, with nothing in between. The sun moves from east to west, a little slower around noon and midnight. */
+	private static boolean staresAtSun(ServerPlayer player) {
+		var level = player.level();
+		if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD || !level.isBrightOutside() || level.isRaining()) return false;
+		double day = Mth.frac(level.getDefaultClockTime() / 24000.0 - 0.25);
+		double angle = (day * 2 + 0.5 - Math.cos(day * Math.PI) / 2) / 3 * Math.PI * 2;
+		Vec3 sun = new Vec3(-Math.sin(angle), Math.cos(angle), 0);
+		if (player.getLookAngle().dot(sun) < 0.985) return false;
+		Vec3 eye = player.getEyePosition();
+		return level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(sun.scale(120)), net.minecraft.world.level.ClipContext.Block.VISUAL,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, player)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
 	}
 
 	/** For tasks where only the furthest point counts. */
@@ -590,6 +637,11 @@ public final class Tracker {
 		if (m.last != null) {
 			double step = Math.hypot(pos.x - m.last.x, pos.z - m.last.z);
 			if (step < 20 && !player.isPassenger()) m.withoutJump += step;
+			if (step > 0.2 && step < 6 && !player.isPassenger()) {
+				double yaw = Math.toRadians(player.getYRot());
+				double along = (-Math.sin(yaw) * (pos.x - m.last.x) + Math.cos(yaw) * (pos.z - m.last.z)) / step;
+				if (along < -0.8) m.backwards += step;
+			}
 		}
 		m.last = pos;
 		m.trail.addLast(pos);

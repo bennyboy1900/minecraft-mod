@@ -14,13 +14,14 @@ public final class Catalog {
 	static final Set<String> QUIET = Set.of("mirror_world", "mirror_controls", "drunk", "upside_down", "old_movie", "eight_bit", "comic", "flat_world", "third_person", "dynamic_zoom",
 			"vertigo", "delayed_vision", "bodycam", "ice_rink", "hiccups", "moon", "bouncy", "tiny", "size_pulse", "slow_motion", "fast_forward", "wrong_drops", "silk_hands", "butter_fingers",
 			"trapped_blocks", "creeper_party", "truce", "parachute", "hotbar_shuffle", "xray_floor", "recoil", "force_fists", "midas", "mob_scale", "long_arms", "opposite_day",
-			"chicken_hat", "talking_mobs", "narrator", "missing_textures");
+			"chicken_hat", "talking_mobs", "narrator", "missing_textures", "oil_painting", "matrix", "thermal", "synthwave", "lag");
 	static final Set<String> DEADLY = Set.of("lava_floor", "bomb", "minefield", "falling_moon", "ghost_train", "snail");
 
 	static {
 		for (List<EventDef> group : List.of(PhysicsEvents.list(), BodyEvents.list(), MechanicsEvents.list(), ChallengeEvents.list(), WorldEvents.list(),
 				LootEvents.list(), CameraEvents.list(), MobEvents.list(), MultiplayerEvents.list(), RuleEvents.list(), SpecialEvents.list(),
-				GameEvents.challenges(), GameEvents.rules(), TrickEvents.body(), TrickEvents.mechanics(), TrickEvents.camera(), CreatureEvents.list(), StageEvents.list(), StageEvents.world())) {
+				GameEvents.challenges(), GameEvents.rules(), TrickEvents.body(), TrickEvents.mechanics(), TrickEvents.camera(), CreatureEvents.list(), StageEvents.list(), StageEvents.world(),
+				CarnivalEvents.world(), CarnivalEvents.body(), CarnivalEvents.challenges(), CarnivalEvents.rules())) {
 			for (EventDef def : group) if (ALL.put(def.id(), def) != null) throw new IllegalStateException("Event " + def.id() + " exists twice");
 		}
 	}

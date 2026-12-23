@@ -186,6 +186,7 @@ public final class Match {
 		timer = ticks;
 		stateTicks = 0;
 		dirty = true;
+		if (next != GameState.FINISHED && !next.isPlaying()) revive();
 		switch (next) {
 			case WORLD_PREPARATION -> effect("fade_out", new CompoundTag());
 			case COUNTDOWN -> placeEveryone();
@@ -464,6 +465,18 @@ public final class Match {
 		if (state == GameState.SUDDEN_DEATH) finish(null);
 		dirty = true;
 		return true;
+	}
+
+	/**
+	 * Whoever lies dead when a round ends has to respawn first. Only healing them would leave somebody behind who looks
+	 * alive, but counts as dead for the whole next round.
+	 */
+	private void revive() {
+		for (ServerPlayer player : List.copyOf(online())) {
+			if (player.isAlive()) continue;
+			player.connection.handleClientCommand(new net.minecraft.network.protocol.game.ServerboundClientCommandPacket(
+					net.minecraft.network.protocol.game.ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+		}
 	}
 
 	private void ceremony() {

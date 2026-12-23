@@ -55,7 +55,8 @@ public final class SwapMode extends Mode {
 	public static final Set<String> SHARED = Set.of("frost_walker", "double_jump", "thunder_dash", "ender_shift", "wall_climber", "air_glider", "spring_boots",
 			"lava_walker", "aquatic", "magnet", "timber", "vein_miner", "auto_smelt", "ore_pulse", "hunters_vision", "second_life", "recall", "pocket_crafting",
 			"lucky_miner", "featherweight", "vampire", "time_warp", "mob_whisperer", "grappling_hook", "emergency_platform", "spectral_scout", "shockwave", "night_owl", "boomerang", "rewind",
-			"magic_carpet", "mob_pocket", "decoy", "rubber_body", "telekinesis", "chain_lightning");
+			"magic_carpet", "mob_pocket", "decoy", "rubber_body", "telekinesis", "chain_lightning",
+			"earth_wall", "wolf_pack", "time_bubble", "green_thumb");
 	private static final int CHOICES = 3;
 	/** There are three keys for active abilities. */
 	private static final int MOST_ACTIVE = 3;
@@ -293,7 +294,7 @@ public final class SwapMode extends Mode {
 		List<RewardDef> pool = new ArrayList<>(Lockout.data().rewards.values().stream()
 				.filter(r -> r.pool().equals("swap") || SHARED.contains(r.id()))
 				.filter(r -> !known.contains(r.id()) && (keysFree || !r.active()))
-				.filter(r -> !alone || !Set.of("false_alarm", "spyhole", "foresight", "parting_gift", "pitfall", "camouflage", "karma").contains(r.id()))
+				.filter(r -> !alone || !Set.of("false_alarm", "spyhole", "foresight", "parting_gift", "pitfall", "ejector_seat", "camouflage", "karma").contains(r.id()))
 				.filter(r -> staying.stream().noneMatch(o -> r.conflicts().contains(o) || Lockout.data().rewards.get(o).conflicts().contains(r.id()))).toList());
 		List<String> three = new ArrayList<>();
 		while (three.size() < CHOICES && !pool.isEmpty()) {

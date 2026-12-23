@@ -6,7 +6,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | --- | --- |
 | **LOCKOUT Auktion** | Teams ersteigern Fähigkeiten und bezahlen mit Handicaps. Danach geht es auf die Karte. |
 | **LOCKOUT Klassisch** | Direkt auf die Karte: Wer eine Aufgabe zuerst schafft, sperrt das Feld für alle anderen. |
-| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 183 Events. |
+| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 196 Events. |
 | **Death Swap** | Alle paar Minuten steht jeder dort, wo eben noch ein anderer war. Bau Fallen und überleb die der anderen. |
 | **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
 | **Force** | Alle bekommen gleichzeitig dieselbe zufällige Quest. Wer sie zuerst schafft, holt den Punkt, und sofort kommt die nächste. |
@@ -61,7 +61,7 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 
 ## Death Swap
 
-- Nach jedem Tausch wählst du eine von drei Fähigkeiten. Drei passen gleichzeitig, danach ersetzt eine neue eine alte. 19 gibt es nur in diesem Modus, zum Beispiel Phasenschritt, Fehlalarm, Falltür, Tarnung und Karma.
+- Nach jedem Tausch wählst du eine von drei Fähigkeiten. Drei passen gleichzeitig, danach ersetzt eine neue eine alte. 21 gibt es nur in diesem Modus, zum Beispiel Phasenschritt, Fehlalarm, Falltür, Schleudersitz, Eiskapsel, Tarnung und Karma.
 - Stirbt jemand in den 45 Sekunden nach dem Tausch, zählt das als Falle für den, der vorher dort stand. Dafür gibt es eine Extra-Auswahl.
 - Wer keine Leben mehr hat, schaut zu. Der letzte Spieler oder das letzte Team gewinnt.
 - An der Wand stellst du Abstand, Leben, Rundenlänge, Fähigkeiten-Plätze und die Tausch-Uhr ein. Die Uhr kann auch versteckt laufen.
@@ -70,15 +70,15 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 ## Markt
 
 - Fast jeder Gegenstand hat einen Preis, über 1.500 insgesamt. Gecraftetes richtet sich nach seinem Rezept. Verkauft jemand viel, sinkt der Preis und erholt sich langsam wieder.
-- 28 Wirtschaftsevents aus der Minecraft-Welt bewegen die Preise, zum Beispiel Streik der Eisengolems, Piglins im Goldrausch oder Börsenkrach. 20 Sekunden vorher gibt es ein Gerücht.
-- Im Laden gibt es 13 Special Items: Sternenspitzhacke und Sternenschaufel (3×3), Sternenaxt (ganzer Baum), Sternenhacke (5×5 ernten), Händlerstab, Wünschelrute, Sprengladung, Schmelzamulett, Magnet, Goldene Waage, Kopfgeldmünze, Endertasche und Rückkehrrolle. Dazu Dienste wie Zollschranke und Gerücht, Waren und Bücher.
+- 34 Wirtschaftsevents aus der Minecraft-Welt bewegen die Preise, zum Beispiel Streik der Eisengolems, Piglins im Goldrausch oder Börsenkrach. 20 Sekunden vorher gibt es ein Gerücht.
+- Im Laden gibt es 13 Special Items: Sternenspitzhacke und Sternenschaufel (3×3), Sternenaxt (ganzer Baum), Sternenhacke (5×5 ernten), Händlerstab, Wünschelrute, Sprengladung, Schmelzamulett, Magnet, Goldene Waage, Kopfgeldmünze, Endertasche und Rückkehrrolle. Dazu Dienste wie Zollschranke, Lebensversicherung und Gerücht, Waren und Bücher.
 - Dorfbewohner suchen große Mengen eines Gegenstands. Wer zuerst liefert, bekommt die Belohnung.
 - An der Wand stellst du Rundenlänge, Startmünzen, Preisreaktion, Events, Laden, Rangliste und Verlust beim Tod ein.
 - Preise, Events und Laden stehen in `data/lockout/lockout/market.json`.
 
 ## Force
 
-- Über 770 Quests in zehn Arten: Item, Block, Mob, Crafting, Biom, Struktur, Höhe, Tod, Fortschritt und Challenge. Jede Art lässt sich an der Wand abschalten.
+- Über 840 Quests in zehn Arten: Item, Block, Mob, Crafting, Biom, Struktur, Höhe, Tod, Fortschritt und Challenge. Jede Art lässt sich an der Wand abschalten.
 - Jede Quest hat ihr eigenes Zeitlimit. Schafft sie niemand, kommt eine neue ohne Punkt.
 - Die Quests werden im Lauf der Runde schwerer. Laufen zwei hintereinander ab, wird es wieder etwas leichter.
 - Biome und Strukturen werden nur verlangt, wenn sie in Reichweite liegen. Was jemand schon dabei hat, kommt nicht dran.

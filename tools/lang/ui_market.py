@@ -97,6 +97,8 @@ news.delivered|%1$s delivers %2$s× %3$s for %4$s coins|%1$s liefert %2$s× %3$s
 news.big_sale|%1$s sells %2$s× %3$s for %4$s|%1$s verkauft %2$s× %3$s für %4$s
 news.chest_sale|%1$s sells a chest with %2$s items for %3$s|%1$s verkauft eine Kiste mit %2$s Gegenständen für %3$s
 news.shop|%1$s buys: %2$s|%1$s kauft: %2$s
+news.lottery|%1$s wins the lottery: %2$s coins|%1$s gewinnt die Lotterie: %2$s Münzen
+news.insured|The insurance pays: %1$s keeps %2$s coins|Die Versicherung zahlt: %1$s behält %2$s Münzen
 news.rumour|People say bad things about: %s|Man erzählt sich Schlechtes über: %s
 news.robbed|%2$s kills %1$s and takes %3$s coins|%2$s tötet %1$s und nimmt %3$s Münzen
 news.death|%1$s dies and loses %2$s coins|%1$s stirbt und verliert %2$s Münzen
@@ -106,6 +108,7 @@ too_expensive|You do not have enough coins.|Dafür hast du nicht genug Münzen.
 not_sellable|Nobody on the market wants that.|Das will auf dem Markt niemand haben.
 nothing_to_sell|There is nothing in it the market buys.|Darin ist nichts, was der Markt kauft.
 not_enough_goods|You do not have enough of it yet.|Davon hast du noch nicht genug.
+insured|You are already insured.|Du bist schon versichert.
 toll_active|There is already a toll gate.|Es steht schon eine Zollschranke.
 no_sales_yet|Your opponents have not sold anything yet.|Deine Gegner haben noch nichts verkauft.
 ''')

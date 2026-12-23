@@ -46,6 +46,10 @@ final class CameraEvents {
 		g.add("tunnel_vision", "hopper", "bad", 4, 35, 1, "picture", s -> !s.end(), Quiet::new);
 		g.add("flat_world", "paper", "mixed", 3, 40, 1, "picture light", s -> !s.nether(), Quiet::new);
 		g.add("dynamic_zoom", "target", "mixed", 3, 45, 1, "camera", s -> true, Quiet::new);
+		g.add("oil_painting", "brush", "mixed", 3, 45, 1, "picture", s -> true, Quiet::new);
+		g.add("matrix", "lime_stained_glass", "mixed", 3, 40, 1, "picture", s -> true, Quiet::new);
+		g.add("synthwave", "purple_stained_glass", "mixed", 3, 45, 1, "picture", s -> true, Quiet::new);
+		g.add("thermal", "spyglass", "good", 3, 45, 1, "picture", s -> true, Thermal::new);
 		return g.list;
 	}
 
@@ -67,6 +71,14 @@ final class CameraEvents {
 		@Override
 		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
 			return amount * 0.6F;
+		}
+	}
+
+	/** Everything warm shows through walls. */
+	private static final class Thermal extends Run {
+		@Override
+		protected void tick(ServerPlayer player) {
+			if (every(20)) for (Mob mob : mobs(player.level(), player.position(), 28)) mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, false, false));
 		}
 	}
 

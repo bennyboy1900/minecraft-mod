@@ -57,6 +57,10 @@ rw('telekinesis','amethyst_shard',A,'epic','orbit',END,'Telekinesis','Telekinese
 rw('chain_lightning','lightning_rod',A,'rare','lightning',ELE,'Chain Lightning','Kettenblitz','Every third full hit jumps on to up to four more mobs.','Jeder dritte volle Treffer springt auf bis zu vier weitere Mobs über.',['combat'])
 # only in Death Swap
 SW='#B45CFF'
+rw('earth_wall','packed_mud',A,'common','build',EARTH,'Earth Wall','Erdwall','A wall five blocks wide rises in front of you and knocks back whatever stands there. It crumbles after twelve seconds.','Vor dir wächst eine fünf Blöcke breite Mauer aus dem Boden und stößt weg, was dort steht. Nach zwölf Sekunden zerfällt sie.',['combat','risk'],active=True,cd=20,duration=12)
+rw('wolf_pack','wolf_armor',A,'epic','orbit',ICE,'Wolf Pack','Wolfsrudel','Three armored wolves come out of the mist and fight at your side for 25 seconds.','Drei gepanzerte Wölfe kommen aus dem Nebel und kämpfen 25 Sekunden an deiner Seite.',['combat','risk'],active=True,cd=90,duration=25)
+rw('time_bubble','clock',A,'epic','time',ELE,'Time Bubble','Zeitblase','Time stops for six seconds in a bubble around you: monsters and arrows hang in the air, only your team moves on.','In einer Blase um dich herum bleibt für sechs Sekunden die Zeit stehen: Monster und Pfeile erstarren, nur dein Team bewegt sich weiter.',['combat','risk'],active=True,cd=70,duration=6,radius=7)
+rw('green_thumb','bone_meal',A,'common','spring',NAT,'Green Thumb','Grüner Daumen','Everything around you grows at once: fields ripen, saplings become trees, baby animals grow up.','Alles um dich herum wächst sofort: Felder reifen, Setzlinge werden Bäume, Jungtiere werden groß.',['nature','animals'],active=True,cd=30,radius=6)
 def sw(*a,**k):rw(*a,pool='swap',**k)
 sw('trap_sense','tripwire_hook',A,'common','pulse',ELE,'Trap Sense','Fallengespür','Shows lava, TNT, pressure plates and other nasty blocks around you for five seconds.','Zeigt fünf Sekunden lang Lava, TNT, Druckplatten und andere böse Blöcke um dich herum.',active=True,cd=25,radius=10)
 sw('fire_ward','blaze_powder',A,'rare','fire','#FF8A3D','Fire Ward','Feuerschutz','Puts you out and makes you fireproof for ten seconds, even in lava.','Löscht dich und macht dich zehn Sekunden feuerfest, sogar in Lava.',active=True,cd=90,duration=10)
@@ -76,6 +80,8 @@ sw('trap_supply','dispenser',A,'common','build',EARTH,'Trap Supply','Fallenliefe
 sw('demolisher','gunpowder',A,'rare','fire','#FF8A3D','Demolisher','Sprengmeister','Explosions hurt you only a quarter as much.','Explosionen tun dir nur ein Viertel so weh.')
 sw('camouflage','leather',A,'epic','ender',NAT,'Camouflage','Tarnung','Everybody sees the traps around you wrong for five minutes: lava looks like water, pressure plates vanish, TNT looks like the ground.','Alle sehen die Fallen um dich herum fünf Minuten lang falsch: Lava sieht aus wie Wasser, Druckplatten verschwinden, TNT sieht aus wie der Boden.',active=True,cd=60,radius=5,duration=300)
 sw('pitfall','pointed_dripstone',A,'epic','mine',EARTH,'Trapdoor','Falltür','At the next swap a deep shaft opens where you stood. Two uses.','Beim nächsten Tausch öffnet sich an deinem alten Platz ein tiefer Schacht. Zwei Einsätze.',active=True,cd=1,uses=2)
+sw('ice_tomb','blue_ice',A,'rare','freeze',ICE,'Ice Capsule','Eiskapsel','Freezes you in for five seconds, even in mid-air or in lava. Nothing can hurt you in there.','Friert dich fünf Sekunden ein, auch mitten im Fall oder in Lava. Darin kann dir nichts etwas anhaben.',active=True,cd=90,duration=5)
+sw('ejector_seat','firework_rocket',A,'epic','wind',LIFE,'Ejector Seat','Schleudersitz','Whoever takes your place at the next swap is shot about twenty blocks up into the air. Two uses.','Wer beim nächsten Tausch deinen Platz bekommt, fliegt etwa zwanzig Blöcke hoch in die Luft. Zwei Einsätze.',active=True,cd=1,uses=2)
 sw('karma','soul_lantern',A,'rare','pulse',WAT,'Karma','Karma','Half of the damage a trap does to you also hits the one who built it.','Die Hälfte des Schadens, den dir eine Falle macht, trifft auch den, der sie gebaut hat.',share=0.5)
 K='kit'
 rw('miner_kit','iron_pickaxe',K,'common','mine',EARTH,'Miner Kit','Bergbau-Kit','Iron pickaxe, 16 torches, water bucket, 6 bread.','Eisenspitzhacke, 16 Fackeln, Wassereimer, 6 Brot.',['mining','deep'],items=[it('iron_pickaxe'),it('torch',16),it('water_bucket'),it('bread',6)])
@@ -167,12 +173,6 @@ hc('torch_tax','torch','percent',r(5,5),45,'Torch Tax','Fackelsteuer','Placing b
 hc('darkness_pulse','ink_sac','level',r(1,1),9,'Darkness Pulse','Dunkelpuls','Your sight fades for a short moment, with a warning.','Deine Sicht schwindet kurz, mit Vorwarnung.',vision=True,**c)
 hc('tiny_leaps','rabbit_hide','level',r(1,1),9,'Moody Legs','Launische Beine','Your jump height keeps changing.','Deine Sprunghöhe ändert sich ständig.',**c)
 hc('golden_touch','gold_block','level',r(1,1),9,'Golden Touch','Goldene Spur','You leave a golden trail others can follow.','Du hinterlässt eine goldene Spur, der andere folgen können.',**c)
-# 'fullinv' and 'still' are matched through objective tags
-P=R+'data/lockout/lockout/objectives.json';o=json.load(open(P))
-for x in o['objectives']:
-    if x['id']=='full_inventory' and 'fullinv' not in x['tags']:x['tags'].append('fullinv')
-    if x['id']=='standstill_60' and 'still' not in x['tags']:x['tags'].append('still')
-json.dump(o,open(P,'w'),indent='\t',ensure_ascii=False)
 json.dump({'handicaps':H},open(R+'data/lockout/lockout/handicaps.json','w'),indent='\t',ensure_ascii=False)
 json.dump({'pools':{'matching':.4,'universal':.4,'wild':.2},
  'formats':{'mystery':1.0,'double':.7,'choice':1.0,'sealed':.9,'wildcard':.8},

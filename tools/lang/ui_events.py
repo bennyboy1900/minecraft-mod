@@ -499,3 +499,81 @@ death.attack.lockout.disaster.player|%1$s did not survive the event|%1$s hat das
 death.attack.lockout.mistake|%1$s made one mistake too many|%1$s hat einen Fehler zu viel gemacht
 death.attack.lockout.mistake.player|%1$s made one mistake too many|%1$s hat einen Fehler zu viel gemacht
 ''')
+e('''
+tornado|Tornado|Tornado|It is looking for you. Hold on by sneaking, or ride it all the way up for a prize.|Er sucht dich. Halte dich mit Schleichen fest oder lass dich bis ganz nach oben tragen, dort gibt es etwas.
+volcano|Volcano|Vulkan|Something is growing out of the ground. It throws rocks, and there is treasure inside them.|Etwas wächst aus dem Boden. Es wirft mit Brocken, und in denen stecken Schätze.
+hamster_ball|Hamster Ball|Hamsterkugel|You sit in a ball. Roll into mobs and bounce off everything. Sneaking brakes the bounce.|Du sitzt in einer Kugel. Roll Mobs um und prall überall ab. Schleichen bremst das Hüpfen.
+cannonball|Human Cannonball|Lebende Kanonenkugel|You are the ball. Aim at the target and sneak to fire. You can steer a little in the air.|Du bist die Kugel. Ziel auf die Scheibe und schleich zum Abfeuern. In der Luft kannst du etwas lenken.
+whack_a_mole|Whack-a-Mole|Maulwurfalarm|Hit the moles before they are gone. The golden one counts three times, the green one is no mole.|Triff die Maulwürfe, bevor sie weg sind. Der goldene zählt dreifach, der grüne ist keiner.
+talent_show|Talent Show|Talentshow|Three judges want to see something. New tricks bring points, repeating them bores them.|Drei Juroren wollen etwas sehen. Neue Tricks bringen Punkte, Wiederholungen langweilen sie.
+tax_inspector|Tax Inspector|Steuerprüfer|He knows what is in your pockets. Sneak next to him to pay. Whoever does not pay gets a fine.|Er weiß, was du in den Taschen hast. Schleich neben ihm, um zu zahlen. Wer nicht zahlt, zahlt Strafe.
+ad_break|Commercial Break|Werbepause|We will be right back. Whoever watches to the end gets a free sample.|Gleich geht es weiter. Wer bis zum Ende zuschaut, bekommt eine Gratisprobe.
+lag|Bad Connection|Schlechte Verbindung|The server has hiccups. Or maybe it is you.|Der Server hat Schluckauf. Oder liegt es an dir?
+oil_painting|Oil Painting|Ölgemälde|Somebody painted the world. By hand.|Jemand hat die Welt gemalt. Von Hand.
+matrix|There Is No Block|Es gibt keinen Block|You see what the world is really made of.|Du siehst, woraus die Welt wirklich besteht.
+synthwave|Synthwave|Synthwave|The eighties called. They brought neon light.|Die Achtziger haben angerufen. Sie bringen Neonlicht mit.
+thermal|Thermal Camera|Wärmebild|Everything warm glows, even behind walls.|Alles Warme leuchtet, auch hinter Wänden.
+''')
+x('event.lockout.','''
+tornado.eye|You rode the tornado!|Du hast den Tornado geritten!
+hamster_ball.strike|Ten knocked over. Strike!|Zehn umgekegelt. Strike!
+cannonball.key|%s to fire|%s zum Abfeuern
+cannonball.bull|Bullseye! Only %s m off|Volltreffer! Nur %s m daneben
+cannonball.off|%s m off|%s m daneben
+whack_a_mole.creeper|That was not a mole!|Das war kein Maulwurf!
+whack_a_mole.result|Moles: %s|Maulwürfe: %s
+talent_show.judge0|Kalle|Kalle
+talent_show.judge1|Gundula|Gundula
+talent_show.judge2|Professor Hmm|Professor Hmm
+talent_show.hint|Jump, spin, dance, pose, eat, swap props|Springen, drehen, tanzen, posieren, essen, Requisiten wechseln
+talent_show.spin|Pirouette!|Pirouette!
+talent_show.air_spin|Spin in the air!|Drehung in der Luft!
+talent_show.jump|A jump. Solid.|Ein Sprung. Solide.
+talent_show.dance|What a dance!|Was für ein Tanz!
+talent_show.wave|Waves at the crowd!|Winkt ins Publikum!
+talent_show.sky|A dramatic look up!|Dramatischer Blick nach oben!
+talent_show.bow|A bow! How polite.|Eine Verbeugung! Wie höflich.
+talent_show.run|What energy!|Was für eine Energie!
+talent_show.pose|Stands still. Is this art?|Steht still. Ist das Kunst?
+talent_show.prop|A new prop!|Eine neue Requisite!
+talent_show.eat|Eats on stage. Bold!|Isst auf der Bühne. Mutig!
+talent_show.star|%s points. A star is born!|%s Punkte. Ein Star ist geboren!
+talent_show.good|%s points. Come back any time!|%s Punkte. Komm gern wieder!
+talent_show.ok|%s points. It was something.|%s Punkte. Es war etwas.
+talent_show.boo|%s points. And a beetroot.|%s Punkte. Und eine Rote Bete.
+tax_inspector.name|Mr Kassel, Tax Office|Herr Kassel, Finanzamt
+tax_inspector.title|TAX NOTICE|STEUERBESCHEID
+tax_inspector.due|Due immediately|Sofort fällig
+tax_inspector.key|Stand next to him and press %s|Neben ihn stellen und %s drücken
+tax_inspector.stamp|PAID|BEZAHLT
+tax_inspector.paid|Thank you. Here is your refund.|Vielen Dank. Hier ist Ihre Rückerstattung.
+tax_inspector.missing|It was in your pocket a moment ago!|Eben war es noch in Ihrer Tasche!
+tax_inspector.fine|Fine: %s pieces. Have a nice day.|Bußgeld: %s Stück. Schönen Tag noch.
+ad_break.label|ADVERTISEMENT %s of 3|WERBUNG %s von 3
+ad_break.wait|Skip in %s|Überspringen in %s
+ad_break.skip|%s to skip|%s zum Überspringen
+ad_break.free|Free sample in %s|Gratisprobe in %s
+ad_break.sample|Here is your free sample!|Hier ist deine Gratisprobe!
+ad_break.t0|Golden Carrots|Goldene Karotten
+ad_break.d0|See in the dark. See your savings disappear.|Sieh im Dunkeln. Sieh, wie dein Erspartes verschwindet.
+ad_break.t1|SlimeFit|SlimeFit
+ad_break.d1|The gym that bounces back. First jump free.|Das Fitnessstudio, das zurückfedert. Der erste Sprung ist gratis.
+ad_break.t2|Creeper Insurance|Creeper-Versicherung
+ad_break.d2|House gone? We pay in steak. No questions asked.|Haus weg? Wir zahlen in Steak. Ohne Fragen.
+ad_break.t3|Torch Plus|Fackel Plus
+ad_break.d3|Now with 14 light. Our competitors have 14 too. But ours are nicer.|Jetzt mit Lichtstufe 14. Die der anderen auch. Aber unsere sind netter.
+ad_break.t4|Ender Airways|Ender Airways
+ad_break.d4|Arrive before you have left. Two and a half hearts of baggage fee.|Ankommen, bevor du losfliegst. Zweieinhalb Herzen Gepäckgebühr.
+ad_break.t5|Villager Bakery|Bäckerei Hmm
+ad_break.d5|Hmm. Hmmm. Hmm! (Two for the price of three.)|Hmm. Hmmm. Hmm! (Zwei zum Preis von drei.)
+ad_break.t6|Golem Dating|Golem-Partnerbörse
+ad_break.d6|He brings flowers. He throws your ex ten blocks high.|Er bringt Blumen. Er wirft deinen Ex zehn Blöcke hoch.
+ad_break.t7|Bee & Breakfast|Bee & Breakfast
+ad_break.d7|Sleep among 40,000 friends. Please do not hit anyone.|Schlaf unter 40.000 Freunden. Bitte niemanden schlagen.
+lag.lost|Connection interrupted|Verbindung unterbrochen
+lag.wait|Trying to reach the server ...|Server wird gesucht ...
+lag.name0|xX_Brot_Xx|xX_Brot_Xx
+lag.name1|DefinitelyNoHerobrine|GanzSicherNichtHerobrine
+lag.name2|CreeperKevin|CreeperKevin
+lag.name3|Player404|Spieler404
+''')

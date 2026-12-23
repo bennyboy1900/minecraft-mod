@@ -78,6 +78,7 @@ public final class MarketMode extends Mode {
 	private static final double TOLL = 0.2;
 	private static final double BLACK_MARKET = 0.65;
 	private static final double SCALE = 1.1;
+	private static final int LOTTERY = 250;
 	private static final int TAX_FREE = 1000;
 	private static final int CHART_STEP = 20 * 20;
 	/** Sales of this size are worth a line in the news. */
@@ -252,6 +253,7 @@ public final class MarketMode extends Mode {
 		if (recent.size() > 9) recent.removeFirst();
 		news(-1, event.icon(), "lockout.market.news.event", "@economy.lockout." + id);
 		if (event.special().equals("tax")) tax();
+		if (event.special().equals("lottery")) lottery();
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", id);
 		tag.putString("icon", event.icon());
@@ -268,6 +270,22 @@ public final class MarketMode extends Mode {
 			data.count("coins", -due);
 			news(data.team, "paper", "lockout.market.news.tax", data.name, Integer.toString(due));
 		}
+	}
+
+	/** One ticket for everybody and two more for each rival who is richer. */
+	private void lottery() {
+		List<ServerPlayer> tickets = new ArrayList<>();
+		for (ServerPlayer player : match.playing()) {
+			int coins = match.data(player).stat("coins");
+			long richer = match.playing().stream().filter(p -> match.data(p).stat("coins") > coins).count();
+			for (int i = 0; i < 1 + richer * 2; i++) tickets.add(player);
+		}
+		if (tickets.isEmpty()) return;
+		ServerPlayer winner = tickets.get(random.nextInt(tickets.size()));
+		int prize = LOTTERY + match.runningTicks() / 1200 * 10;
+		match.data(winner).count("coins", prize);
+		news(-1, "gold_nugget", "lockout.market.news.lottery", match.data(winner).name, Integer.toString(prize));
+		received(winner, "gold_nugget", 1, prize, "bounty");
 	}
 
 	private boolean runs(String special) {
@@ -342,7 +360,8 @@ public final class MarketMode extends Mode {
 
 	/** Turns goods into coins and pays the one who is standing at the toll gate. */
 	private double pay(ServerPlayer player, PlayerData data, Goods.Worth worth) {
-		double gross = market().sell(worth.good(), worth.units());
+		// While prices are fixed nothing moves, no matter how much comes in.
+		double gross = runs("steady") ? market().price(worth.good()) * worth.units() : market().sell(worth.good(), worth.units());
 		Integer collector = tollOn(data.team);
 		double scale = carries(player, Specials.GOLDEN_SCALE) ? SCALE : 1;
 		if (collector != null) {
@@ -457,7 +476,7 @@ public final class MarketMode extends Mode {
 		double surcharge = runs("free_trade") ? 1 : 1 + Market.SURCHARGE;
 		int cost = (int) Math.ceil(market().quotePurchase(good, count) * surcharge);
 		if (!charge(player, data, cost)) return;
-		market().buy(good, count);
+		if (!runs("steady")) market().buy(good, count);
 		data.count("bought", count);
 		give(player, Goods.stack(item, 1), count);
 		received(player, item, count, -cost, "purchase");
@@ -488,6 +507,7 @@ public final class MarketMode extends Mode {
 		if (offer.rivalry() && (alone || !match.settings.on("market_rivalry"))) return -1;
 		String mode = match.settings.get("market_shop");
 		if (mode.equals("off") || mode.equals("simple") && !offer.kind().equals("goods")) return -1;
+		if (offer.id().equals("insurance") && match.settings.getInt("market_death") == 0) return -1;
 		if (offer.id().equals("tip") || offer.id().equals("bribe")) {
 			if (interval() < 0) return -1;
 		}
@@ -546,6 +566,13 @@ public final class MarketMode extends Mode {
 				match.effect(player, "market_tip", tag);
 			}
 			case "bribe" -> startEvent(next);
+			case "insurance" -> {
+				if (data.stat("insured") > 0) {
+					match.deny(player, "lockout.error.insured");
+					return false;
+				}
+				data.stats.put("insured", 1);
+			}
 			case "toll" -> {
 				if (!tolls.isEmpty()) {
 					match.deny(player, "lockout.error.toll_active");
@@ -733,6 +760,12 @@ public final class MarketMode extends Mode {
 		data.count("deaths", 1);
 		int lost = data.stat("coins") * match.settings.getInt("market_death") / 100;
 		if (lost <= 0) return;
+		if (data.stat("insured") > 0) {
+			data.stats.put("insured", 0);
+			news(data.team, "shield", "lockout.market.news.insured", data.name, Integer.toString(lost));
+			match.markDirty();
+			return;
+		}
 		data.count("coins", -lost);
 		if (source.getEntity() instanceof ServerPlayer killer && killer != player && match.isPlaying(killer)) {
 			match.data(killer).count("coins", lost);

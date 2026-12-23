@@ -51,7 +51,7 @@ NEAR = {
     'ice': 'ice_spikes,frozen_peaks,frozen_river,frozen_ocean,snowy_plains', 'savanna': '#is_savanna', 'ocean': '#is_ocean', 'warm': 'warm_ocean,lukewarm_ocean,deep_lukewarm_ocean',
     'lush': 'lush_caves', 'drip': 'dripstone_caves', 'peaks': 'snowy_slopes,jagged_peaks,frozen_peaks', 'cherry': 'cherry_grove', 'sunny': 'sunflower_plains',
     'water': '#is_ocean,#is_river,#is_beach', 'river': '#is_river,#is_ocean', 'forest': '#is_forest', 'flower': 'flower_forest', 'meadow': 'meadow,flower_forest,plains,sunflower_plains',
-    'dark': 'dark_forest', 'pale': 'pale_garden', 'sculk': 'deep_dark', 'beach': 'beach', 'llama': 'savanna_plateau,windswept_hills,windswept_forest,windswept_gravelly_hills',
+    'dark': 'dark_forest', 'poplar': 'dappled_forest', 'sulfur': 'sulfur_caves', 'pale': 'pale_garden', 'sculk': 'deep_dark', 'beach': 'beach', 'llama': 'savanna_plateau,windswept_hills,windswept_forest,windswept_gravelly_hills',
 }
 
 
@@ -65,15 +65,15 @@ def trigger(type, near, **more):
 for tier, text in {
     1: '''cobblestone*16 coal raw_iron raw_copper sand*8 gravel*4 clay_ball@water granite diorite andesite dandelion wheat_seeds leather feather beef porkchop mutton
         chicken white_wool egg oak_sapling cooked_beef cooked_porkchop cooked_mutton cooked_chicken charcoal smooth_stone glass kelp@ocean ink_sac@water sugar_cane@water
-        rotten_flesh cobbled_deepslate stone*8 poppy bread water_bucket''',
+        rotten_flesh cobbled_deepslate stone*8 poppy bread water_bucket leaf_litter*4 stick*32 bowl''',
     2: '''iron_ingot*5 copper_ingot*4 redstone lapis_lazuli raw_gold flint tuff bone string spider_eye gunpowder arrow*8 apple lava_bucket milk_bucket cooked_cod@ocean cooked_salmon@river
         brick terracotta pumpkin sweet_berries@taiga cactus@dry lily_pad@swamp dead_bush@dry sunflower@sunny lilac@forest rose_bush@forest peony@forest lily_of_the_valley@forest
         cornflower@meadow oxeye_daisy@meadow azure_bluet@meadow allium@flower red_mushroom brown_mushroom snowball@cold short_grass vine@jungle honeycomb seagrass@ocean
-        coal_block copper_block paper*3 book leather*5 bone_meal*6 moss_block@lush acacia_log@savanna spruce_log@taiga birch_log@forest dark_oak_log@dark cherry_log@cherry''',
+        coal_block copper_block paper*3 book leather*5 bone_meal*6 moss_block@lush acacia_log@savanna spruce_log@taiga birch_log@forest dark_oak_log@dark cherry_log@cherry poplar_log@poplar lead red_cushion blue_wool brown_egg@taiga''',
     3: '''gold_ingot*3 diamond emerald amethyst_shard obsidian ender_pearl calcite cobweb cocoa_beans@jungle bamboo@bamboo melon_slice@jungle glow_berries@lush azalea@lush pointed_dripstone@drip
         glow_ink_sac blue_orchid@swamp rabbit_hide golden_apple saddle iron_block lapis_block redstone_block bone_block hay_block bookshelf tropical_fish@warm pufferfish@warm
         flowering_azalea@lush mud@swamp mangrove_log@mangrove jungle_log@jungle pale_oak_log@pale sea_pickle@warm honey_bottle honey_block red_sand@badlands crying_obsidian
-        fermented_spider_eye golden_carrot tnt armadillo_scute@savanna netherrack! resin_clump@pale firefly_bush@swamp ice@ice carrot potato beetroot poisonous_potato''',
+        fermented_spider_eye golden_carrot tnt armadillo_scute@savanna netherrack! resin_clump@pale firefly_bush@swamp ice@ice carrot potato beetroot poisonous_potato sulfur@sulfur cinnabar@sulfur blue_egg@cold shelf_mushroom@poplar powder_snow_bucket@peaks''',
     4: '''diamond*4 slime_ball slime_block@swamp gold_block spore_blossom@lush big_dripleaf@lush name_tag quartz! soul_sand! glowstone_dust! magma_cream! blackstone! basalt! crimson_stem! warped_stem!
         nether_brick! enchanted_book emerald*5 packed_ice@ice axolotl_bucket@lush rabbit_foot sculk@sculk turtle_egg@beach shroomlight! crimson_fungus! warped_fungus! weeping_vines!
         twisting_vines! music_disc_cat experience_bottle suspicious_stew cake''',
@@ -91,7 +91,7 @@ for tier, text in {
     2: '''deepslate tuff terracotta stone_bricks smooth_stone note_block white_bed snow_block@cold cactus@dry sandstone@dry pumpkin carved_pumpkin coal_block mossy_cobblestone bricks piston
         gold_ore redstone_ore lapis_ore loom smoker stonecutter blast_furnace smithing_table white_concrete rooted_dirt podzol@taiga chiseled_stone_bricks polished_granite campfire''',
     3: '''obsidian amethyst_block calcite dripstone_block@drip moss_block@lush ice@ice honey_block iron_block lapis_block redstone_block copper_block tnt target hopper dispenser jack_o_lantern bookshelf
-        diamond_ore emerald_ore@peaks mud@swamp netherrack! hay_block cake lectern crafter powder_snow@peaks cauldron melon@jungle bone_block red_sand@badlands''',
+        diamond_ore emerald_ore@peaks mud@swamp netherrack! hay_block cake lectern crafter powder_snow@peaks cauldron melon@jungle bone_block red_sand@badlands sulfur@sulfur cinnabar@sulfur scaffolding@bamboo''',
     4: '''gold_block enchanting_table jukebox anvil slime_block@swamp soul_sand! magma_block! glowstone! nether_bricks! crimson_nylium! warped_nylium! basalt! blackstone! shroomlight! packed_ice@ice
         crying_obsidian observer! nether_quartz_ore! sculk@sculk nether_wart_block! soul_soil! red_sandstone@badlands''',
     5: 'diamond_block emerald_block respawn_anchor! ancient_debris! gilded_blackstone! blue_ice@ice ender_chest! redstone_lamp! mycelium@mushroom_fields',
@@ -114,7 +114,7 @@ for tier, text in {
     3: '''enderman drowned glow_squid wolf fox@taiga husk@desert stray@cold dolphin@ocean tropical_fish@warm pufferfish@warm armadillo@savanna frog@swamp creeper*3 zombie*6 spider*4 skeleton*5
         turtle@beach''',
     4: '''slime@swamp goat@peaks polar_bear@ice llama@llama parrot@jungle bogged@swamp witch panda@bamboo enderman*3 piglin! zombified_piglin! hoglin! magma_cube! strider!
-        silverfish ocelot@jungle creaking@pale''',
+        silverfish ocelot@jungle creaking@pale sulfur_cube@sulfur''',
     5: 'blaze! ghast! wither_skeleton! piglin_brute! slime*5@swamp witch*2 enderman*6 blaze*3!',
 }.items():
     for name, count, near, needs in words(text):
@@ -125,10 +125,10 @@ for tier, text in {
 for tier, text in {
     1: '''torch ladder chest furnace bread white_bed bucket lever glass_pane glass_bottle stone_bricks white_banner white_carpet shears barrel composter campfire flower_pot@water
         cartography_table grindstone smithing_table smoker loom fishing_rod painting item_frame armor_stand lantern stone_axe chiseled_stone_bricks lightning_rod
-        polished_andesite trapped_chest flint_and_steel shield''',
+        polished_andesite trapped_chest flint_and_steel shield oak_shelf copper_torch copper_chestplate stone_spear leaf_litter bundle''',
     2: '''iron_pickaxe iron_sword iron_helmet iron_boots bow arrow hay_block bricks iron_door iron_trapdoor iron_bars redstone_torch repeater rail minecart chest_minecart leather_boots leather_helmet
         leather_chestplate book bone_meal mushroom_stew tripwire_hook heavy_weighted_pressure_plate piston dispenser dropper hopper cauldron crossbow blast_furnace stonecutter note_block bookshelf
-        compass target map decorated_pot@water chiseled_bookshelf copper_door writable_book activator_rail detector_rail suspicious_stew mud_bricks jack_o_lantern leather_leggings''',
+        compass target map decorated_pot@water chiseled_bookshelf copper_door writable_book activator_rail detector_rail suspicious_stew mud_bricks jack_o_lantern leather_leggings copper_lantern copper_chest iron_spear brush straw_bed red_cushion''',
     3: '''iron_chestplate golden_helmet golden_sword golden_boots clock lectern cake pumpkin_pie golden_apple golden_carrot firework_rocket candle beehive powered_rail tnt crafter jukebox spyglass
         enchanting_table rabbit_stew hopper_minecart fire_charge! tinted_glass carrot_on_a_stick beetroot_soup fermented_spider_eye leather_horse_armor anvil diamond_shovel recovery_compass''',
     4: '''diamond_pickaxe diamond_sword diamond_boots diamond_helmet tnt_minecart sticky_piston lead observer! comparator! daylight_detector! soul_lantern! glowstone! spectral_arrow! nether_bricks!
@@ -146,7 +146,7 @@ for name, icon, tier in [x.split(':') for x in '''plains:grass_block:1 forest:oa
         old_growth_pine_taiga:podzol:3 old_growth_spruce_taiga:mossy_cobblestone:3 old_growth_birch_forest:birch_leaves:2 sunflower_plains:sunflower:2 windswept_hills:stone:2 windswept_forest:spruce_leaves:3
         stony_shore:andesite:2 stony_peaks:calcite:3 jagged_peaks:packed_ice:3 frozen_peaks:blue_ice:3 snowy_slopes:powder_snow_bucket:3 grove:spruce_sapling:3 savanna_plateau:acacia_sapling:3
         deep_ocean:prismarine:2 lukewarm_ocean:tropical_fish:2 warm_ocean:brain_coral:3 cold_ocean:salmon:2 frozen_ocean:ice:3 pale_garden:pale_oak_log:4 ice_spikes:packed_ice:4
-        dripstone_caves:pointed_dripstone:3 lush_caves:flowering_azalea:3 deep_dark:sculk:4 mushroom_fields:red_mushroom_block:5'''.split()]:
+        dripstone_caves:pointed_dripstone:3 lush_caves:flowering_azalea:3 deep_dark:sculk:4 mushroom_fields:red_mushroom_block:5 dappled_forest:orange_poplar_leaves:3 sulfur_caves:potent_sulfur:3 ice_caves:packed_ice:4'''.split()]:
     add('biome', name, icon, int(tier), dict(type='biome', biomes=[name], near=[name]), group=name)
 for name, icon, tier in [('nether_wastes', 'netherrack', 3), ('crimson_forest', 'crimson_nylium', 4), ('warped_forest', 'warped_nylium', 4), ('soul_sand_valley', 'soul_sand', 4), ('basalt_deltas', 'basalt', 5)]:
     add('biome', name, icon, tier, dict(type='biome', biomes=[name]), requires=['nether'], minutes=9)
@@ -175,6 +175,8 @@ death('berries', 'sweet_berries', 3, 'Die in a sweet berry bush', 'Stirb in eine
 death('freeze', 'powder_snow_bucket', 4, 'Freeze to death', 'Erfriere', near='peaks', types=['freeze'])
 death('stalagmite', 'pointed_dripstone', 3, 'Get impaled on a stalagmite', 'Werde von einem Stalagmiten aufgespießt', near='drip', types=['stalagmite'])
 death('explosion', 'tnt', 3, 'Get blown up by TNT', 'Werde von TNT gesprengt', direct=['tnt'])
+death('campfire', 'campfire', 2, 'Burn to death on a campfire', 'Verbrenne auf einem Lagerfeuer', types=['campfire'])
+death('stalactite', 'dripstone_block', 5, 'Get killed by a falling stalactite', 'Werde von einem fallenden Stalaktiten erschlagen', near='drip', types=['falling_stalactite'])
 death('anvil', 'anvil', 4, 'Get squashed by a falling anvil', 'Werde von einem fallenden Amboss zerquetscht', types=['falling_anvil'])
 death('pearl', 'ender_pearl', 4, 'Die from throwing an ender pearl', 'Stirb durch das Werfen einer Enderperle', types=['ender_pearl'])
 death('magma', 'magma_block', 3, 'Find out that the floor was lava', 'Finde heraus, dass der Boden Lava war', types=['hot_floor'], nether=True)
@@ -185,6 +187,7 @@ for name, tier, near, nether, en, de in [
         ('wolf', 3, 'taiga', False, 'a wolf', 'einem Wolf'), ('bee', 2, None, False, 'a bee', 'einer Biene'), ('husk', 3, 'desert', False, 'a husk', 'einem Wüstenzombie'),
         ('stray', 3, 'cold', False, 'a stray', 'einem Eiswanderer'), ('polar_bear', 4, 'ice', False, 'a polar bear', 'einem Eisbären'), ('goat', 5, 'peaks', False, 'a goat', 'einer Ziege'),
         ('slime', 4, 'swamp', False, 'a slime', 'einem Schleim'), ('pufferfish', 4, 'warm', False, 'a pufferfish', 'einem Kugelfisch'), ('dolphin', 4, 'ocean', False, 'a dolphin', 'einem Delfin'),
+        ('warden', 5, 'sculk', False, 'a warden', 'einem Wärter'), ('bogged', 4, 'swamp', False, 'a bogged', 'einem Sumpfskelett'),
         ('llama', 4, 'llama', False, 'a llama', 'einem Lama'), ('zombified_piglin', 3, None, True, 'a zombified piglin', 'einem zombifizierten Piglin'), ('piglin', 3, None, True, 'a piglin', 'einem Piglin'),
         ('hoglin', 4, None, True, 'a hoglin', 'einem Hoglin'), ('ghast', 4, None, True, 'a ghast', 'einem Ghast'), ('magma_cube', 4, None, True, 'a magma cube', 'einem Magmawürfel'),
         ('blaze', 5, None, True, 'a blaze', 'einer Lohe'), ('wither_skeleton', 5, None, True, 'a wither skeleton', 'einem Witherskelett')]:
@@ -217,16 +220,18 @@ SHARED = {
                  'find_monument:4 find_mansion:5 find_swamp_hut:4 find_ancient_city:5 find_fortress:5 find_bastion:5',
     'mob': 'shear_sheep:2 dye_sheep:1 milk:2 fish_bucket:2 breed_chicken:1 breed_pig:3 breed_bee:3 tame_wolf:3 tame_horse:2 kill_creeper_bow:3 kill_spider_axe:2 kill_zombie_shovel:2 kill_types_3:3 '
            'kill_crit:2 kill_5_in_30s:3 kill_fist:2 kill_hoe:2 kill_airborne:3 kill_burning:2 kill_in_water:2 kill_skeleton_30m:4 feed_types_4:3 see_types_10:3 creeper_boat:3 snow_golem:4 '
+           'kill_fish:2 kill_flower:2 kill_stick:3 kill_spear:3 kill_riding:3 kill_baby_zombie:4 crowd_sheep:2 crowd_chickens:3 crowd_hostile:4 leash_farm_animal:2 '
            'ride_horse:2 egg_chicken:2 leash_animal:4 bee_sting:2 hurt_by_types_5:4 kill_half_heart:4',
-    'item': 'wood_types_3:2 dyes_4:2 dyes_8:4 flowers_5:3 raw_meat_5:3 stone_types_6:3 ores_6:3 seeds_4:4 fish_3:4 music_disc:5',
+    'item': 'wood_types_3:2 dyes_4:2 dyes_8:4 flowers_5:3 raw_meat_5:3 stone_types_6:3 ores_6:3 seeds_4:4 fish_3:4 music_disc:5 eggs_2:3 saplings_4:3 buckets_4:3 wool_5:2 stained_glass_6:3 mushrooms_2:2 sulfur_cube_bucket:4',
     'craft': 'repair_anvil:4 break_tool:1',
-    'challenge': 'walk_500:1:3 swim_100:1 jump_300:1 sneak_150:1 climb_60:1 underwater_walk_40:1 standstill_60:1 tower_30:1 drown_damage:1 damage_5_hearts:1 place_200:2 ride_minecart:2 pot_flowers:2 '
+    'challenge': 'backwards_200:1 spin_20:1:2 stare_sun_20:1:3 fence_30s:2 cactus_stand:3 drop_30:1:2 noteblock_40:2 trapped_chest:2 wash_armor:4 straw_sleep:3 fireworks_5:3 gross_food_3:3 raw_food_4:2 pig_100:4 '
+                 'walk_500:1:3 swim_100:1 jump_300:1 sneak_150:1 climb_60:1 underwater_walk_40:1 standstill_60:1 tower_30:1 drown_damage:1 damage_5_hearts:1 place_200:2 ride_minecart:2 pot_flowers:2 '
                  'sleep:1 bone_meal_10:2 sneak_flower:1 boat_300:2 underwater_30s:1 no_jump_400:2 fall_30_survive:2 hay_landing:3 water_mlg_20:3 boat_clutch:3 fall_200:2 explode_self:2 lava_survive:2 '
                  'effects_3:5 bad_effects_2:4 low_health_10s:2 dash_100_in_15s:4 foods_5:3 damage_types_4:2 damage_types_8:4 place_types_20:3 wear_full_leather:3 wear_full_iron:3 wear_full_gold:4 '
                  'wear_pumpkin:2 armor_materials_4:4 fill_cauldron:3 tune_noteblock:2 hit_target:3 armor_stand_dress:2 ignite_tnt:3 ender_pearl_throw:3 mine_ores_40:3 dig_blocks_500:3 minecart_100:3 '
                  'horse_300:3 level_10:3 fish_5:3 cake_slices:4 slime_landing:4 clean_banner:4 totem_use:5 nether_bed:4 spyglass_use:4 play_disc:5 forests_3:3 biomes_5:3 berry_bush_hurt:2 freeze:4',
 }
-NEARBY = {'berry_bush_hurt': 'taiga', 'freeze': 'peaks', 'tame_wolf': 'taiga', 'swim_100': 'river', 'underwater_walk_40': 'river', 'underwater_30s': 'river', 'drown_damage': 'river', 'boat_300': 'river',
+NEARBY = {'cactus_stand': 'dry', 'sulfur_cube_bucket': 'sulfur', 'berry_bush_hurt': 'taiga', 'freeze': 'peaks', 'tame_wolf': 'taiga', 'swim_100': 'river', 'underwater_walk_40': 'river', 'underwater_30s': 'river', 'drown_damage': 'river', 'boat_300': 'river',
           'fish_bucket': 'river', 'fish_5': 'river', 'fish_3': 'warm', 'slime_landing': 'swamp', 'snow_golem': 'cold'}
 RADIUS = {'find_mineshaft': 40, 'find_ocean_ruin': 3, 'find_shipwreck': 2, 'find_ancient_city': 2, 'find_mansion': 1, 'find_fortress': 1, 'find_bastion': 1}
 board = {o['id']: o for o in json.load(open(DATA + 'objectives.json'))['objectives']}
