@@ -1,0 +1,39 @@
+# Woher die Klänge kommen
+
+Fast alles, was man hört, sind Aufnahmen, die Minecraft selbst mitbringt. Sie werden nur beim Namen aufgerufen
+(`tools/sounds.py`), im Repo liegt keine davon.
+
+Das Publikum im Quiz sind echte Leute: Aufnahmen aus dem Datensatz [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k),
+alle mit der Lizenz [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Geschnitten und angeglichen werden sie von
+`tools/quiz/make_crowd.py`.
+
+| Aufnahme | Titel | Von |
+|---|---|---|
+| 277021 | Applause 2.WAV | Sandermotions |
+| 277022 | Applause 1.WAV | Sandermotions |
+| 381355 | Applause 1.mp3 | FunWithSound |
+| 333386 | Applause 2.wav | jayfrosting |
+| 354036 | Applause 1.wav | nc3studios08 |
+| 346684 | Crowd applause.wav | Adam_N |
+| 182571 | Short Crowd Cheer.flac | qubodup |
+| 139972 | Crowd.Yay.Applause.25ppl.Short.wav | jessepash |
+| 354037 | Applause 2.wav | nc3studios08 |
+| 381358 | Applause 4.mp3 | FunWithSound |
+| 333397 | Gasp 5 with shock.wav | jayfrosting |
+| 333412 | Gasp 1 with surprise.wav | jayfrosting |
+| 333396 | Gasp 4.wav | jayfrosting |
+| 324890 | Crowd Oooh.wav | Adam_N |
+| 262978 | Audience_Laughing48.wav | Alcappuccino |
+| 262979 | Audience_Laughing41.wav | Alcappuccino |
+| 262980 | Audience_Laughing23.wav | Alcappuccino |
+| 262981 | Audience_Laughing22.wav | Alcappuccino |
+| 262982 | Audience_Laughing51.wav | Alcappuccino |
+| 262983 | Audience_laughing50.wav | Alcappuccino |
+| 262976 | Audience_Laughing_Applause03.wav | Alcappuccino |
+| 124996 | aww.wav | phmiller42 |
+| 424793 | crowd clap rhythmic.wav | johnnyguitar01 |
+| 333404 | Cheer 2.wav | jayfrosting |
+| 333405 | Cheer 1 short.wav | jayfrosting |
+
+Rainer Zufall und der Trailer-Sprecher sind künstliche Stimmen (Qwen3-TTS, Apache 2.0, `tools/make_voice.py`). Kein echter
+Mensch wurde nachgemacht.

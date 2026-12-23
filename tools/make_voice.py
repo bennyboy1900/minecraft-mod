@@ -88,7 +88,10 @@ if __name__ == "__main__":
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "quiz").mkdir(exist_ok=True)
         todo = args.shots or [s for s in (rainer() if args.rainer else narrator()) if not (args.out / f"{s}.ogg").exists()]
-        if todo:
-            record(args.model, todo, args.take, args.out, *((RAINER, RAINER_TEXT) if args.rainer else (REFERENCE, REFERENCE_TEXT)))
+        # The quiz has its own host, also in the trailer.
+        for his in (True, False):
+            part = [s for s in todo if s.startswith("quiz") == his]
+            if part:
+                record(args.model, part, args.take, args.out, *((RAINER, RAINER_TEXT) if his else (REFERENCE, REFERENCE_TEXT)))
     if args.out == OUT:
         entries()

@@ -211,7 +211,7 @@ final class Cards {
 		List<String> labels = Tags.strings(card, "answers"), icons = Tags.strings(card, "icons");
 		int[] order = Tags.ints(card, "order");
 		int n = labels.size();
-		float h = Math.min(30, 134F / Math.max(1, n) - 3), since = QuizView.since(card, "solved");
+		float h = Math.min(30, 122F / Math.max(1, n) - 3), since = QuizView.since(card, "solved");
 		for (int i = 0; i < n; i++) {
 			// First the way they were given, then everything glides to its right place.
 			int place = i;
@@ -224,7 +224,7 @@ final class Cards {
 			if (i < icons.size() && !icons.get(i).isEmpty()) p.item(icons.get(i), 116, y + h / 2, h - 6, 4);
 			p.fitted(t(labels.get(i)), 136, y + h / 2 - 6, 1.6F, 255, Style.WARM, 5);
 		}
-		info(p, card, 212);
+		info(p, card, 199);
 	}
 
 	private static void versus(Panel p, CompoundTag card, float age) {
@@ -246,7 +246,7 @@ final class Cards {
 			if (over) for (int[] pick : picks(card, "picks")) if (pick[1] == i && QuizView.seat(pick[0]) != null) StudioRenderer.face(p, QuizView.seat(pick[0]), px -= 14, 90, 11, 5);
 		}
 		p.centered(tr("or"), W / 2, 134, 1.8F, Style.MUTED, 4);
-		info(p, card, 212);
+		info(p, card, 199);
 	}
 
 	static void grid(Panel p, List<String> cells, int from, float x, float y, float cell) {

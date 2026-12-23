@@ -23,8 +23,6 @@ import java.util.UUID;
  * camera, voice and captions belong to the client.
  */
 public final class Tutorial {
-	/** If the set is still not there after this time, the round starts without a trailer. */
-	private static final int PATIENCE = 20 * 30;
 	private final Match match;
 	private final FilmSet set;
 	private final Set<UUID> votes = new HashSet<>();
@@ -46,10 +44,10 @@ public final class Tutorial {
 	public boolean tick() {
 		if (film == null) {
 			if (waited++ % 20 == 0) tell("wait", "");
-			if (!set.ready()) return waited > PATIENCE;
+			if (!set.ready()) return waited > set.patience();
 			set.remember();
 			film = new Film(set, match.participants().stream().map(ServerPlayer::getGameProfile).toList(), match::effect);
-			scenes = new Scenes(film, match.settings);
+			scenes = new Scenes(film, match.settings, set.show());
 			match.online().forEach(this::place);
 			index = -1;
 			// A moment for the clients to receive the place.
@@ -58,6 +56,7 @@ public final class Tutorial {
 		}
 		if (tick < 0) {
 			tick++;
+			set.tick();
 			return false;
 		}
 		if (index < 0 || tick >= shots.get(index).ticks) {
@@ -73,6 +72,7 @@ public final class Tutorial {
 		film.t = tick;
 		scenes.play(shots.get(index).id, tick);
 		film.end();
+		set.tick();
 		if (tick % 10 == 0) guard();
 		tick++;
 		return false;
@@ -95,6 +95,7 @@ public final class Tutorial {
 		Vec3 at = spot();
 		player.teleportTo(set.level(), at.x, at.y, at.z, Set.of(), 180, 20, true);
 		player.setDeltaMovement(Vec3.ZERO);
+		set.arrived(player);
 	}
 
 	/** The host ends the trailer for everybody, otherwise more than half have to agree. */
@@ -113,6 +114,10 @@ public final class Tutorial {
 		}
 		set.hold(false);
 		tell("end", "");
+	}
+
+	public void write(CompoundTag tag, ServerPlayer viewer) {
+		set.write(tag, viewer);
 	}
 
 	private void tell(String what, String shot) {

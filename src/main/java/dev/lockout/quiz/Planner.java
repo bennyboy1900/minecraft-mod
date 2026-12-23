@@ -113,6 +113,7 @@ public final class Planner {
 		w *= Math.exp(-Math.pow(f.energy - curve(index, rounds), 2) / 2.2);
 		for (int i = 1; i <= Math.min(6, index); i++) {
 			Format before = plan.get(index - i);
+			if (i == 1 && before.id.equals(f.id) && allowed.size() > 1) return 0;
 			if (before.id.equals(f.id)) w *= i <= 2 ? 0.004 : f.weight > 1.3 ? 0.35 : 0.08;
 			else if (i == 1 && before.family.equals(f.family)) w *= 0.25;
 			if (i == 1 && before.kind == f.kind) w *= 0.45;
@@ -126,6 +127,7 @@ public final class Planner {
 			int wanted = f.id.equals("experiment") ? Math.max(1, rounds / 9) : Math.max(1, rounds / 6);
 			int left = rounds - index;
 			if (times < wanted && left <= (wanted - times) * 3) w *= 14;
+			if (times == 0 && left <= 3) w *= 10_000;
 		}
 		// Whoever is far behind needs a chance.
 		if (gap > 0.5 && index > rounds / 2 && f.family.equals("special")) w *= 1.8;

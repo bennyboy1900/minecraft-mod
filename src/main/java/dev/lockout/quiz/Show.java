@@ -70,6 +70,11 @@ public final class Show {
 	private boolean dirty = true;
 
 	public Show(Match match, Hall hall, Bank bank, long seed) {
+		this(match, hall, bank, seed, false);
+	}
+
+	/** @param staged only computer candidates: this is the trailer */
+	Show(Match match, Hall hall, Bank bank, long seed, boolean staged) {
 		this.match = match;
 		this.level = match.stage();
 		this.settings = match.settings;
@@ -77,7 +82,16 @@ public final class Show {
 		this.bank = bank;
 		random = new Random(seed);
 		props = new Props(level);
-		cast();
+		if (staged) {
+			String[] names = {"Gisela", "Bernd", "Uschi", "Herbert", "Frau Knopf"};
+			for (int i = 0; i < names.length; i++) {
+				Candidate c = new Candidate(null, names[i], i, 0xFF000000 | TeamColors.rgb(i), 0.5);
+				c.seat = i;
+				candidates.add(c);
+			}
+		} else {
+			cast();
+		}
 		hostAt(-6.5, -13.2, 0);
 		light("gold", 1);
 	}
@@ -418,6 +432,7 @@ public final class Show {
 		dirty = true;
 	}
 
+	/** "host" leaves nothing but one lamp above him, an empty word is the usual light. */
 	public void spotlight(String on) {
 		stage.putString("spot", on);
 		dirty = true;

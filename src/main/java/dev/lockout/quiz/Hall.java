@@ -1,6 +1,7 @@
 package dev.lockout.quiz;
 
 import dev.lockout.world.Chunks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -8,7 +9,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Builds the studio once and then one set after the other in the hall behind it. Belongs to the server, not to a round. */
 public final class Hall {
@@ -18,6 +21,9 @@ public final class Hall {
 	private Site site;
 	private Stagecraft set;
 	private boolean loaded;
+	/** More sets next to the studio, only there while the trailer is running. */
+	private final List<Site> side = new ArrayList<>();
+	private final Set<ChunkPos> sideChunks = new HashSet<>();
 
 	public Hall(ServerLevel level) {
 		this.level = level;
@@ -33,7 +39,8 @@ public final class Hall {
 
 	/** Keeps everything loaded while a show runs, also when all players stand at one end. */
 	public void open() {
-		if (!loaded) force(true);
+		if (loaded) return;
+		force(true);
 		sweep();
 		if (!Studio.standing(level) && studio.idle()) Studio.build(studio);
 	}
@@ -83,13 +90,47 @@ public final class Hall {
 	void tick(boolean hurry) {
 		if (!studio.idle()) studio.work(BUSY);
 		else if (!site.idle()) site.work(hurry ? BUSY : QUIET);
+		else for (Site s : side) if (!s.idle()) {
+			s.work(hurry ? BUSY : QUIET);
+			return;
+		}
+	}
+
+	/** Builds a set of its own beside the studio, at this distance from its middle. Both have to be whole chunks. */
+	void beside(int x, int z, Stagecraft set) {
+		BlockPos origin = Studio.ORIGIN.offset(x, 0, z);
+		int r = Studio.HALL_REACH;
+		Site s = new Site(level, origin, set.key().hashCode());
+		for (ChunkPos pos : chunks(origin.getX() - r, origin.getZ() - r, origin.getX() + r - 1, origin.getZ() + r - 1)) {
+			if (sideChunks.add(pos)) level.setChunkForced(pos.x(), pos.z(), true);
+			s.step(() -> Chunks.erase(level, pos));
+		}
+		set.build(s);
+		side.add(s);
+	}
+
+	boolean sideReady() {
+		return side.stream().allMatch(Site::idle);
+	}
+
+	/** Takes the sets beside the studio away again, bit by bit while something else is going on. */
+	void strike() {
+		if (sideChunks.isEmpty()) return;
+		side.clear();
+		Site s = new Site(level, Studio.ORIGIN, 1);
+		for (ChunkPos pos : sideChunks) s.step(() -> {
+			Chunks.erase(level, pos);
+			level.setChunkForced(pos.x(), pos.z(), false);
+		});
+		sideChunks.clear();
+		side.add(s);
 	}
 
 	public void sweepHall() {
 		for (Entity entity : all()) if (Studio.hall(entity.position())) entity.discard();
 	}
 
-	private void sweep() {
+	void sweep() {
 		for (Entity entity : all()) if (Studio.inside(entity.position())) entity.discard();
 	}
 
@@ -103,9 +144,13 @@ public final class Hall {
 
 	/** The show is over. */
 	public void close() {
+		if (!loaded) return;
 		sweep();
 		prepare(null);
 		site.finish();
+		strike();
+		side.forEach(Site::finish);
+		side.clear();
 		if (loaded) force(false);
 	}
 

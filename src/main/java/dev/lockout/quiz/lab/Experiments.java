@@ -194,7 +194,7 @@ public final class Experiments {
 			this.max = max;
 			this.start = start;
 			question = "Wie viele Gegner schafft er allein?";
-			rules = "Einmal " + called(hero) + " gegen immer neue " + called(foe) + ". Fünf sind gleichzeitig da, Schluss ist spätestens nach 50 Sekunden.";
+			rules = "Einmal " + called(hero) + ", sehr oft " + called(foe) + ". Fünf sind gleichzeitig da, Schluss ist spätestens nach 50 Sekunden.";
 			icon = egg(hero);
 			unit = "besiegt";
 			rows.add(new Row(called(hero), egg(hero), 1, 1));

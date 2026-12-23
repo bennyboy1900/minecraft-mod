@@ -6,6 +6,7 @@ import dev.lockout.net.ActionPayload;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 
@@ -108,6 +109,21 @@ final class Console {
 					return now[0].equals(a[1]) && Integer.parseInt(now[1]) >= tick;
 				}, 2400);
 				context.takeScreenshot(a[1] + "_" + a[2]);
+			}
+			case "bare" -> dev.lockout.client.tutorial.TutorialClient.bare = a[1].equals("on");
+			// record <folder> <frames per second> <first shot>: every picture of the trailer, however long one takes. Only in a world of its own.
+			case "record" -> {
+				double step = 20.0 / Integer.parseInt(a[2]), next = 0;
+				context.waitFor(client -> dev.lockout.client.tutorial.TutorialClient.progress().equals(a[3] + " 0"), 6000);
+				int tick = 0, count = 0;
+				while (context.computeOnClient(client -> ClientMatch.state) == GameState.TUTORIAL) {
+					for (; next < tick + 1; next += step) {
+						context.takeScreenshot(TestScreenshotOptions.of(String.format("%05d", count++)).disableCounterPrefix().withDeltaTicks((float) (next - tick)).withSize(1280, 720).withDestinationDir(Path.of(a[1])));
+					}
+					context.waitTick();
+					tick++;
+				}
+				return count + " pictures of " + tick + " ticks";
 			}
 			case "state" -> {
 				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running

@@ -1751,14 +1751,6 @@
 			}
 		]
 	},
-	"voice.quiz.halftime_2": {
-		"sounds": [
-			{
-				"name": "lockout:voice/quiz/halftime_2",
-				"stream": true
-			}
-		]
-	},
 	"voice.quiz.arena_fall_0": {
 		"sounds": [
 			{
@@ -1923,6 +1915,14 @@
 		"sounds": [
 			{
 				"name": "lockout:voice/quiz/halftime_1",
+				"stream": true
+			}
+		]
+	},
+	"voice.quiz.halftime_2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/quiz/halftime_2",
 				"stream": true
 			}
 		]
@@ -2632,6 +2632,142 @@
 			"minecraft:block/respawn_anchor/charge1"
 		]
 	},
+	"quiz.theme": {
+		"sounds": [
+			"minecraft:note/snare"
+		]
+	},
+	"quiz.format": {
+		"sounds": [
+			"minecraft:item/trident/riptide1"
+		]
+	},
+	"quiz.question": {
+		"sounds": [
+			"minecraft:note/bell"
+		]
+	},
+	"quiz.lock": {
+		"sounds": [
+			"minecraft:random/wood_click"
+		]
+	},
+	"quiz.right": {
+		"sounds": [
+			"minecraft:note/iron_xylophone"
+		]
+	},
+	"quiz.wrong": {
+		"sounds": [
+			"minecraft:note/trumpet_oxidized"
+		]
+	},
+	"quiz.nope": {
+		"sounds": [
+			"minecraft:note/bass"
+		]
+	},
+	"quiz.pling": {
+		"sounds": [
+			"minecraft:note/bell"
+		]
+	},
+	"quiz.step": {
+		"sounds": [
+			"minecraft:random/wood_click"
+		]
+	},
+	"quiz.tick": {
+		"sounds": [
+			"minecraft:random/wood_click"
+		]
+	},
+	"quiz.count": {
+		"sounds": [
+			"minecraft:random/wood_click"
+		]
+	},
+	"quiz.gong": {
+		"sounds": [
+			"minecraft:block/bell/bell_use01",
+			"minecraft:block/bell/bell_use02"
+		]
+	},
+	"quiz.buzz": {
+		"sounds": [
+			"minecraft:note/trumpet_weathered"
+		]
+	},
+	"quiz.whoosh": {
+		"sounds": [
+			"minecraft:item/trident/throw1"
+		]
+	},
+	"quiz.reveal": {
+		"sounds": [
+			"minecraft:note/bd"
+		]
+	},
+	"quiz.name": {
+		"sounds": [
+			"minecraft:note/trumpet"
+		]
+	},
+	"quiz.points": {
+		"sounds": [
+			"minecraft:item/armor/equip_chain1",
+			"minecraft:item/armor/equip_chain2",
+			"minecraft:item/armor/equip_chain4",
+			"minecraft:item/armor/equip_chain5"
+		]
+	},
+	"quiz.joker": {
+		"sounds": [
+			"minecraft:block/enchantment_table/enchant1"
+		]
+	},
+	"quiz.jackpot": {
+		"sounds": [
+			"minecraft:note/trumpet"
+		]
+	},
+	"quiz.roll": {
+		"sounds": [
+			"minecraft:note/snare"
+		]
+	},
+	"quiz.fanfare": {
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"quiz.finale": {
+		"sounds": [
+			"minecraft:note/snare"
+		]
+	},
+	"quiz.gate_open": {
+		"sounds": [
+			"minecraft:block/iron_door/open1"
+		]
+	},
+	"quiz.gate_close": {
+		"sounds": [
+			"minecraft:tile/piston/in"
+		]
+	},
+	"quiz.lift": {
+		"sounds": [
+			"minecraft:block/beacon/power1"
+		]
+	},
+	"quiz.curtain": {
+		"sounds": [
+			"minecraft:item/armor/equip_leather1"
+		]
+	},
 	"layer.allay_item_given1_or_item_given3": {
 		"sounds": [
 			"minecraft:mob/allay/item_given1",
@@ -2797,6 +2933,11 @@
 			"minecraft:dig/wood3"
 		]
 	},
+	"layer.enchantment_table_enchant1": {
+		"sounds": [
+			"minecraft:block/enchantment_table/enchant1"
+		]
+	},
 	"layer.end_portal_endportal": {
 		"sounds": [
 			"minecraft:block/end_portal/endportal"
@@ -2868,6 +3009,16 @@
 			"minecraft:block/grindstone/grindstone3"
 		]
 	},
+	"layer.iron_door_close1": {
+		"sounds": [
+			"minecraft:block/iron_door/close1"
+		]
+	},
+	"layer.iron_door_open1": {
+		"sounds": [
+			"minecraft:block/iron_door/open1"
+		]
+	},
 	"layer.iron_trapdoor_close1": {
 		"sounds": [
 			"minecraft:block/iron_trapdoor/close1"
@@ -2932,6 +3083,11 @@
 			"minecraft:note/cow_bell"
 		]
 	},
+	"layer.note_didgeridoo": {
+		"sounds": [
+			"minecraft:note/didgeridoo"
+		]
+	},
 	"layer.note_flute": {
 		"sounds": [
 			"minecraft:note/flute"
@@ -2980,6 +3136,11 @@
 	"layer.note_trumpet_oxidized": {
 		"sounds": [
 			"minecraft:note/trumpet_oxidized"
+		]
+	},
+	"layer.note_trumpet_weathered": {
+		"sounds": [
+			"minecraft:note/trumpet_weathered"
 		]
 	},
 	"layer.note_xylobone": {
@@ -3349,6 +3510,438 @@
 				"name": "minecraft:records/lava_chicken",
 				"stream": true,
 				"volume": 1.0
+			}
+		]
+	},
+	"layer.note_harp": {
+		"sounds": [
+			"minecraft:note/harp"
+		]
+	},
+	"layer.bell_bell_use01": {
+		"sounds": [
+			"minecraft:block/bell/bell_use01"
+		]
+	},
+	"quiz.crowd.clap": {
+		"sounds": [
+			{
+				"name": "lockout:quiz/crowd_clap_0",
+				"volume": 0.8,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_0",
+				"volume": 0.8,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_0",
+				"volume": 0.8,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_1",
+				"volume": 0.8,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_1",
+				"volume": 0.8,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_1",
+				"volume": 0.8,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_2",
+				"volume": 0.8,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_2",
+				"volume": 0.8,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_2",
+				"volume": 0.8,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_3",
+				"volume": 0.8,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_3",
+				"volume": 0.8,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_clap_3",
+				"volume": 0.8,
+				"pitch": 1.06
+			}
+		]
+	},
+	"quiz.crowd.cheer": {
+		"sounds": [
+			{
+				"name": "lockout:quiz/crowd_cheer_0",
+				"volume": 1,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_0",
+				"volume": 1,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_0",
+				"volume": 1,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_1",
+				"volume": 1,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_1",
+				"volume": 1,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_1",
+				"volume": 1,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_2",
+				"volume": 1,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_2",
+				"volume": 1,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_2",
+				"volume": 1,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_3",
+				"volume": 1,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_3",
+				"volume": 1,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_cheer_3",
+				"volume": 1,
+				"pitch": 1.06
+			}
+		]
+	},
+	"quiz.crowd.stand": {
+		"sounds": [
+			{
+				"name": "lockout:quiz/crowd_stand_0",
+				"volume": 1,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_stand_0",
+				"volume": 1,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_stand_0",
+				"volume": 1,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_stand_1",
+				"volume": 1,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_stand_1",
+				"volume": 1,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_stand_1",
+				"volume": 1,
+				"pitch": 1.06
+			}
+		]
+	},
+	"quiz.crowd.gasp": {
+		"sounds": [
+			{
+				"name": "lockout:quiz/crowd_gasp_0",
+				"volume": 0.9,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_0",
+				"volume": 0.9,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_0",
+				"volume": 0.9,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_1",
+				"volume": 0.9,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_1",
+				"volume": 0.9,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_1",
+				"volume": 0.9,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_2",
+				"volume": 0.9,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_2",
+				"volume": 0.9,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_2",
+				"volume": 0.9,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_3",
+				"volume": 0.9,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_3",
+				"volume": 0.9,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_3",
+				"volume": 0.9,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_4",
+				"volume": 0.9,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_4",
+				"volume": 0.9,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_gasp_4",
+				"volume": 0.9,
+				"pitch": 1.06
+			}
+		]
+	},
+	"quiz.crowd.laugh": {
+		"sounds": [
+			{
+				"name": "lockout:quiz/crowd_laugh_0",
+				"volume": 0.95,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_0",
+				"volume": 0.95,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_0",
+				"volume": 0.95,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_1",
+				"volume": 0.95,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_1",
+				"volume": 0.95,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_1",
+				"volume": 0.95,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_2",
+				"volume": 0.95,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_2",
+				"volume": 0.95,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_2",
+				"volume": 0.95,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_3",
+				"volume": 0.95,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_3",
+				"volume": 0.95,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_3",
+				"volume": 0.95,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_4",
+				"volume": 0.95,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_4",
+				"volume": 0.95,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_4",
+				"volume": 0.95,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_5",
+				"volume": 0.95,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_5",
+				"volume": 0.95,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_5",
+				"volume": 0.95,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_6",
+				"volume": 0.95,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_6",
+				"volume": 0.95,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_laugh_6",
+				"volume": 0.95,
+				"pitch": 1.06
+			}
+		]
+	},
+	"quiz.crowd.aww": {
+		"sounds": [
+			{
+				"name": "lockout:quiz/crowd_aww_0",
+				"volume": 0.9,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_aww_0",
+				"volume": 0.9,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_aww_0",
+				"volume": 0.9,
+				"pitch": 1.06
+			}
+		]
+	},
+	"quiz.crowd.count": {
+		"sounds": [
+			{
+				"name": "lockout:quiz/crowd_count_0",
+				"volume": 0.6,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_count_0",
+				"volume": 0.6,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_count_0",
+				"volume": 0.6,
+				"pitch": 1.06
+			}
+		]
+	},
+	"quiz.crowd.wave": {
+		"sounds": [
+			{
+				"name": "lockout:quiz/crowd_wave_0",
+				"volume": 0.9,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_wave_0",
+				"volume": 0.9,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_wave_0",
+				"volume": 0.9,
+				"pitch": 1.06
+			},
+			{
+				"name": "lockout:quiz/crowd_wave_1",
+				"volume": 0.9,
+				"pitch": 0.94
+			},
+			{
+				"name": "lockout:quiz/crowd_wave_1",
+				"volume": 0.9,
+				"pitch": 1.0
+			},
+			{
+				"name": "lockout:quiz/crowd_wave_1",
+				"volume": 0.9,
+				"pitch": 1.06
 			}
 		]
 	}

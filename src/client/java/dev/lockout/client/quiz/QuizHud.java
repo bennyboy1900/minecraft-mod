@@ -46,7 +46,7 @@ public final class QuizHud {
 
 	/** Whether the host opens his mouth right now. */
 	static boolean speaking() {
-		return QuizView.now() - saidAt < saidTicks - 4;
+		return QuizView.now() - saidAt < saidTicks - 4 || dev.lockout.client.tutorial.TutorialClient.speaking();
 	}
 
 	static void pop(CompoundTag tag) {

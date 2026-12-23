@@ -1,6 +1,7 @@
 package dev.lockout.tutorial;
 
 import dev.lockout.core.Settings;
+import dev.lockout.quiz.Show;
 import dev.lockout.tutorial.Film.Actor;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -45,12 +46,14 @@ final class Scenes {
 	private final List<Mob> mobs = new ArrayList<>();
 	private final Random random = new Random();
 	private final PillarScenes pillars;
+	private final QuizScenes quiz;
 	private int t;
 
-	Scenes(Film film, Settings settings) {
+	Scenes(Film film, Settings settings, Show show) {
 		this.f = film;
 		this.settings = settings;
 		pillars = new PillarScenes(film);
+		quiz = show == null ? null : new QuizScenes(film, show);
 	}
 
 	void play(String id, int tick) {
@@ -88,7 +91,10 @@ final class Scenes {
 			case "force_kinds" -> forceKinds();
 			case "force_harder" -> forceHarder();
 			case "force_win" -> forceWin();
-			default -> pillars.play(id, tick);
+			default -> {
+				if (quiz != null) quiz.play(id, tick);
+				else pillars.play(id, tick);
+			}
 		}
 	}
 

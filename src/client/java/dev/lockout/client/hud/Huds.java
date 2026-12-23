@@ -46,6 +46,10 @@ public final class Huds {
 				if (!CameraRig.onStage()) before.extractRenderState(graphics);
 			});
 		}
+		// The wither on the quiz stage is a guest, not a boss.
+		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, before -> graphics -> {
+			if (!ClientMatch.present || !ClientMatch.settings.get("mode").equals("quiz")) before.extractRenderState(graphics);
+		});
 		// While events run, the key shows what they do instead.
 		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, before -> graphics -> {
 			if (!ClientMatch.present || !EventsHud.details()) before.extractRenderState(graphics);

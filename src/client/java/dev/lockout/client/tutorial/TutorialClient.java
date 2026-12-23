@@ -27,6 +27,8 @@ public final class TutorialClient {
 	/** Records of the game itself, so that every trailer has its own mood. */
 	private static final Map<String, String> MUSIC = Map.of("lockout", "music_disc.creator", "events", "music_disc.pigstep", "swap", "music_disc.precipice",
 			"market", "music_disc.chirp", "force", "music_disc.otherside", "pillars", "music_disc.blocks");
+	/** Pictures without words, for filming the trailer. */
+	public static boolean bare;
 	private static boolean running;
 	private static Shot shot;
 	private static int tick;
@@ -131,8 +133,10 @@ public final class TutorialClient {
 
 	private static void play() {
 		var sounds = Minecraft.getInstance().getSoundManager();
-		if (music == null) {
-			music = new Track(Identifier.withDefaultNamespace(MUSIC.get(Scripts.trailer(ClientMatch.settings))), SoundSource.MUSIC);
+		String track = MUSIC.get(Scripts.trailer(ClientMatch.settings));
+		// The quiz brings its own band.
+		if (music == null && track != null) {
+			music = new Track(Identifier.withDefaultNamespace(track), SoundSource.MUSIC);
 			sounds.play(music);
 		}
 	}

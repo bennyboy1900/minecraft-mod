@@ -1,6 +1,7 @@
 package dev.lockout.tutorial;
 
 import dev.lockout.core.Settings;
+import dev.lockout.quiz.Backlot;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ public final class Scripts {
 			case "market" -> market(settings);
 			case "force" -> force();
 			case "pillars" -> pillars(settings);
+			case "quiz" -> quiz();
 			default -> lockout(settings);
 		};
 	}
@@ -189,6 +191,52 @@ public final class Scripts {
 		list.add(new Shot("pillars_end", 165)
 				.cut(0, Cam.fly(6, 3.5, 25, 8, 2.6, 23, 19, -1, 11, 19, -6, 11).fov(60, 54)).shake(22, 0.7)
 				.cut(66, Cam.glide(v(0, 2.4, 22), v(0, 3, 18), 3, 1.2, 18, -4, 2.4, 17, -12, 7, 30, 6, 11, 44).fov(56, 68)));
+		return list;
+	}
+
+	/** A camera that stands in one of the arenas around the studio. */
+	private static Cam in(int[] arena, Cam cam) {
+		return cam.moved(arena[0], 0, arena[1]);
+	}
+
+	private static List<Shot> quiz() {
+		List<Shot> list = new ArrayList<>();
+		list.add(new Shot("quiz_open", 120).dark(38).voice(56)
+				.cut(0, Cam.fly(1.4, 2.9, 14.2, 0.7, 2.75, 10.6, 0, 2.5, 6.6).fov(46, 40)));
+		list.add(new Shot("quiz_studio", 170).voice(14)
+				.cut(0, Cam.glide(v(0, 4, 0), v(0, 12.6, -24), 21, 13, 21, 13, 9, 20, 4, 5.4, 18.5, 0, 6.4, 10, 0, 9.5, 2).fov(72, 62)));
+		list.add(new Shot("quiz_formats", 200).voice(8)
+				.cut(0, Cam.fly(-6.6, 2.2, 7.2, -4.6, 3.4, 7.6, 0, 1.6, 0, 0, 2.9, 0).fov(58, 52))
+				.cut(58, Cam.fly(-5, 12, -7.5, -2.4, 13, -9.5, -0.6, 13.4, -24.6, 0, 13.4, -24.6).fov(58, 54))
+				.cut(104, Cam.fly(3, 13.4, -10, 1, 13.4, -8.4, 0.6, 13.4, -24.6, 0, 13.4, -24.6).fov(56, 60))
+				.cut(150, Cam.fly(-8.2, 3.4, 8.2, 7.4, 3.2, 8.8, -9.4, 2.1, 12.4, 9.4, 2.1, 12.4).fov(56, 56)).shake(158, 0.12));
+		list.add(new Shot("quiz_bid", 290).voice(6)
+				.cut(0, Cam.fly(-3, 12.4, -9, 0, 13.4, -10.4, 0, 13.4, -24.6).fov(60, 56))
+				.cut(82, Cam.fly(-6.2, 3.1, 7.3, -5.6, 2.9, 8, -8, 2.2, 13).fov(46, 38))
+				.cut(106, Cam.fly(7.2, 3.3, 10.6, 7.5, 2.8, 11.2, 8.15, 2.14, 12.3).fov(38, 30)).shake(118, 0.5)
+				.cut(132, Cam.fly(0.8, 5.4, 9, 0, 4.4, -6, 0, 7.4, -34, 0, 4, -50).fov(62, 60))
+				.cut(196, in(Backlot.HALL, Cam.fly(-1.7, 2.3, 11.8, -1.1, 1.9, 10.9, 0.4, 1.2, 0, 0.2, 1.3, 2).fov(68, 62)))
+				.cut(246, in(Backlot.HALL, Cam.orbit(0, 1.2, 8, 9.5, 7.5, 60, 105, 4.4, 2.6).fov(62, 56))).shake(254, 0.15));
+		list.add(new Shot("quiz_lab", 262).voice(10)
+				.cut(0, in(Backlot.HALL, Cam.orbit(1.4, 1.5, 0, 11, 6.6, -30, 22, 2.6, 0.6).fov(62, 54))).shake(60, 0.7)
+				.cut(96, Cam.fly(4.4, 1.7, 8.4, -3.4, 2.6, 8.6, 0, 2, 0, 0, 3.4, 0).fov(62, 58))
+				.cut(146, in(Backlot.HALL, Cam.fly(9.5, 3.4, 12.5, 6.5, 2.6, 13.5, 0, 1.8, 0).fov(60, 66))).shake(172, 1.1).shake(176, 1.1).shake(180, 1.3)
+				.cut(200, Cam.fly(-3, 12.6, -9, 1, 13.4, -9.6, 0, 13.4, -24.6).fov(58, 56))
+				.cut(234, Cam.fly(-2, 7, -2, 2, 7.4, 1, -14, 5.6, 22, -4, 6, 26).fov(56, 60)));
+		list.add(new Shot("quiz_games", 292).voice(8)
+				.cut(0, in(Backlot.WINTER, Cam.orbit(0, 1, 0, 12.5, 9.5, 20, 62, 2.6, 1.2).fov(64, 58)))
+				.cut(46, in(Backlot.SPLEEF, Cam.fly(6.6, 3, 7.4, 5.8, 3.8, 5.4, 1.2, 0.6, 2, 3.2, -2.4, 2).fov(62, 66)))
+				.cut(92, in(Backlot.BOATS, Cam.fly(4, 2.2, 29, 8, 1.6, 27.5, -9, 0.6, 17, 12, 0.6, 15).fov(66, 60)))
+				.cut(138, in(Backlot.TNTRUN, Cam.fly(0, 8.4, 9.4, 5, 7.4, 8.8, -6, 5.4, 0, 2.4, 3.8, 0).fov(64, 62)))
+				.cut(184, in(Backlot.RANGE, Cam.fly(-4.2, 2.5, 14.6, 0.4, 2.5, 14.8, -1, 2.6, -10, 0.6, 3.2, -12).fov(66, 60)))
+				.cut(226, in(Backlot.DISCO, Cam.fly(8.2, 4.8, 9.6, 5.4, 3.2, 8.8, 0.5, 0.6, 1, 1.2, 0.5, 1.4).fov(64, 58))).shake(258, 0.3));
+		list.add(new Shot("quiz_finale", 262).voice(136)
+				.cut(0, Cam.glide(v(0, 6, -10), v(0, 11, -20), 14, 16, 16, 5, 11, 15, 0, 7.5, 11).fov(74, 64))
+				.cut(52, Cam.fly(0, 13.4, -5.5, 0, 13.4, -9, 0, 13.3, -24.6).fov(60, 58))
+				.cut(108, Cam.fly(1.6, 3.1, 9, 0.6, 2.7, 10.2, 0, 2.1, 14.6).fov(48, 42))
+				.cut(146, Cam.orbit(0, 4.4, 0, 9.4, 12.5, -46, 34, 0.6, 3).fov(58, 62)));
+		list.add(new Shot("quiz_end", 156).voice(14)
+				.cut(0, Cam.glide(v(0, 2.6, 6.6), v(0, 10.4, -20), 1.2, 2.9, 11.4, 0.6, 3.4, 14, 0, 6.2, 19, 0, 9, 22).fov(46, 66)));
 		return list;
 	}
 }

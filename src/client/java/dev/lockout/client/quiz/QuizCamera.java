@@ -160,7 +160,7 @@ public final class QuizCamera {
 	/** Whether the hall is what the picture shows, not the studio. */
 	static boolean inHall() {
 		var camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
-		return camera.z < Studio.Z + Studio.WALL - 4;
+		return camera.z < Studio.Z + Studio.WALL - 4 || Math.abs(camera.x) > 44 || camera.z > Studio.Z + 44;
 	}
 
 }

@@ -21,6 +21,9 @@ public final class Shot {
 	/** When the narrator starts, so that his words meet the pictures. */
 	public int voice = 6;
 
+	/** Nothing to see until this moment, and then all at once. */
+	public int dark;
+
 	Shot(String id, int ticks) {
 		this.id = id;
 		this.ticks = ticks;
@@ -38,6 +41,11 @@ public final class Shot {
 
 	Shot title() {
 		title = true;
+		return this;
+	}
+
+	Shot dark(int tick) {
+		dark = tick;
 		return this;
 	}
 

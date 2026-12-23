@@ -135,6 +135,11 @@ public final class StudioRenderer {
 		}
 	}
 
+	/** Everything is off but the lamp above the host. */
+	public static boolean lonely() {
+		return QuizView.data().getCompoundOrEmpty("stage").getStringOr("spot", "").equals("host");
+	}
+
 	/** 0 to 1, smooth. */
 	public static float bright() {
 		return Mth.lerp(QuizView.partial(), oldBright, bright);
@@ -165,13 +170,13 @@ public final class StudioRenderer {
 		Vec3 camera = state.pos;
 		float time = QuizView.now();
 		boolean eco = ClientMatch.settings.on("qz_eco");
-		if (camera.z < Studio.Z + Studio.WALL - 6) return;
+		if (camera.z < Studio.Z + Studio.WALL - 6 || Math.abs(camera.x - C.x) > 44 || camera.z > Studio.Z + 44) return;
 		int light = LightCoordsUtil.pack(15, 0);
 		gate(pose, out, camera, light);
 		platform(pose, out, camera, light);
 		for (QuizView.Seat seat : QuizView.seats()) desk(pose, out, camera, seat, light, time, seconds);
 		guests(pose, out, camera, light, time);
-		Host.render(pose, out, camera, light, time);
+		Host.render(pose, out, camera, lonely() ? Mesh.GLOW : light, time);
 		Crowd.render(pose, out, state, LightCoordsUtil.pack(12, 0), time);
 		QuizScreen.render(pose, out, camera, seconds);
 		sides(pose, out, camera, seconds);
@@ -430,6 +435,10 @@ public final class StudioRenderer {
 		float weak = QuizView.data().getCompoundOrEmpty("cam").getStringOr("shot", "").equals("screen") ? 0.4F : 1;
 		int count = eco ? 6 : 12;
 		int c = color();
+		if (lonely()) {
+			beam(pose, out, camera, Host.at().add(0.6, 22, -2), Host.at(), 1.7F, 0xFFFFEBC8, 0.3F);
+			return;
+		}
 		for (int i = 0; i < count; i++) {
 			double a = Math.PI * 2 * (i + 0.5) / count;
 			Vec3 from = C.add(Math.sin(a) * 16.2, 25, 2 + Math.cos(a) * 16.2);

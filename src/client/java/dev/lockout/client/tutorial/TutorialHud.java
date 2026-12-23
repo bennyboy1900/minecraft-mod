@@ -35,12 +35,13 @@ public final class TutorialHud {
 		float bar = Math.round(h * 0.1F);
 		d.g.fillGradient(0, (int) bar, (int) w, (int) (bar + h * 0.24F), 0x90000000, 0);
 		// Every cut dips into black for a moment.
-		float dark = Math.max(1 - time / (first ? 24F : 5F), (time - shot.ticks + 4) / 4F);
+		float dark = shot.dark > 0 ? time < shot.dark ? 1 : (time - shot.ticks + 4) / 4F : Math.max(1 - time / (first ? 24F : 5F), (time - shot.ticks + 4) / 4F);
 		if (dark > 0) d.rect(0, 0, w, h, Style.alpha(0xFF000000, Math.min(1, dark)));
 		d.rect(0, 0, w, bar, 0xFF000000);
 		d.rect(0, h - bar, w, bar + 1, 0xFF000000);
+		if (TutorialClient.bare) return;
 		if (shot.title && time < 62) title(d, time);
-		else caption(d, shot, time - (shot.title ? 62 : 3), bar);
+		else caption(d, shot, time - (shot.title ? 62 : shot.dark + 3), bar);
 		skip(d, bar);
 	}
 

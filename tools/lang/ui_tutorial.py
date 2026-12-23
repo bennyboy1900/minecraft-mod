@@ -1,7 +1,7 @@
 """Trailers before a round. VOICE is what the narrator says, tools/make_voice.py turns it into sound files."""
 L={}
 def a(k,en,de): L['lockout.'+k]=(en,de)
-for k,en,de in [('lockout','LOCKOUT','LOCKOUT'),('events','RANDOM EVENTS','RANDOM EVENTS'),('swap','DEATH SWAP','DEATH SWAP'),('market','MARKET','MARKT'),('force','FORCE','FORCE'),('pillars','LUCKY PILLARS','LUCKY PILLARS')]: a('tutorial.title.'+k,en,de)
+for k,en,de in [('lockout','LOCKOUT','LOCKOUT'),('events','RANDOM EVENTS','RANDOM EVENTS'),('swap','DEATH SWAP','DEATH SWAP'),('market','MARKET','MARKT'),('force','FORCE','FORCE'),('pillars','LUCKY PILLARS','LUCKY PILLARS'),('quiz','QUIZ','QUIZ')]: a('tutorial.title.'+k,en,de)
 a('tutorial.wait','The trailer is about to start','Gleich geht der Trailer los')
 a('tutorial.skip','%s: skip','%s: überspringen')
 a('tutorial.voted','Skip: %s of %s votes','Überspringen: %s von %s Stimmen')
@@ -53,3 +53,13 @@ shot('pillars_fight','Knock the others off','Schubst die anderen runter','Dumm n
 shot('pillars_clutch','Save yourself at the last second','Rettung in letzter Sekunde','Aber wer fällt, ist noch nicht verloren. Mit dem richtigen Item rettest du dich in letzter Sekunde.')
 shot('pillars_tricks','Lucky Items and abilities','Lucky Items und Fähigkeiten','Dazu kommen verrückte Items und eigene Fähigkeiten. Fair geht anders.')
 shot('pillars_end','Last one standing wins','Wer zuletzt oben steht, gewinnt','Wer als Letzter oben steht, gewinnt. Viel Glück! Du wirst es brauchen.')
+
+# Rainer Zufall speaks for his own show, tools/make_voice.py knows that from the name.
+shot('quiz_open','Good evening','Guten Abend','Guten Abend! Ich bin Rainer Zufall.')
+shot('quiz_studio','The Minecraft game show','Die Spielshow für Minecraft','Und das hier ist Quiz! Die Show für alle, die glauben, sie kennen Minecraft.')
+shot('quiz_formats','Over 20 kinds of rounds','Über 20 Arten von Runden','Wie hoch ist ein Enderman? Was fehlt im Rezept? Und was, bitte, soll das hier sein?')
+shot('quiz_bid','Big words, then prove it','Große Klappe, dann beweisen','Wie viele Zombies schaffst du? Zwölf? Vierzehn? Zwanzig? Das glaubt dir hier keiner!')
+shot('quiz_lab','Nobody knows? Try it out.','Keiner weiß es? Ausprobieren.','Und wenn wir etwas nicht wissen, dann probieren wir es aus. Sprengstoff ist genug da.')
+shot('quiz_games','22 games in real arenas','22 Spiele in echten Arenen','Dazu gibt es Spiele. Bei den meisten kann man herunterfallen. Das ist Absicht.')
+shot('quiz_finale','One finale, one cup','Ein Finale, ein Pokal','Am Ende kommt das Finale. Einer bekommt den Pokal, die anderen bekommen Applaus.')
+shot('quiz_end','Bring friends','Bringt Freunde mit','Quiz! Mit mir, Rainer Zufall. Bringt Freunde mit. Oder wen ihr sonst so kennt.')

@@ -310,7 +310,11 @@ public final class Match {
 		players.values().forEach(PlayerData::resetForMatch);
 		modeId = settings.get("mode");
 		if (trailer && wantsTrailer()) {
-			tutorial = new Tutorial(this, modeId.equals("pillars") ? new Heights(server.getLevel(Lockout.STAGE)) : valley);
+			tutorial = new Tutorial(this, switch (modeId) {
+				case "pillars" -> new Heights(server.getLevel(Lockout.STAGE));
+				case "quiz" -> new dev.lockout.quiz.Backlot(this);
+				default -> valley;
+			});
 			go(GameState.TUTORIAL, -1);
 			return;
 		}
@@ -515,6 +519,8 @@ public final class Match {
 
 	private void reset() {
 		endTutorial();
+		// Without a mode the studio was only opened for the trailer.
+		if (mode == null) hall.close();
 		temp.restoreAll();
 		markedBlocks.clear();
 		for (ServerPlayer player : online()) {
@@ -1095,6 +1101,7 @@ public final class Match {
 			tag.putBoolean("isCaptain", isCaptain(player));
 			tag.putInt("startsAt", data.startsAt);
 			if (mode != null) mode.write(tag, player, data);
+			else if (tutorial != null) tutorial.write(tag, player);
 			Net.send(player, "match", tag);
 		}
 	}

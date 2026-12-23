@@ -158,7 +158,7 @@ final class Film {
 		}
 
 		private void apply() {
-			if (body.isRemoved()) return;
+			if (body.isRemoved() || body.isPassenger()) return;
 			Vec3 at = middle.add(x, y + lift, z);
 			body.snapTo(at.x, at.y, at.z, yaw, pitch);
 			body.setYHeadRot(yaw);

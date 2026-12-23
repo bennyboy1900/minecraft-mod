@@ -78,6 +78,13 @@ public final class Cam {
 		return this;
 	}
 
+	/** The same move somewhere else. */
+	public Cam moved(double x, double y, double z) {
+		Vec3 by = new Vec3(x, y, z);
+		Cam cam = new Cam(t -> position.at(t).add(by), t -> target.at(t).add(by));
+		return cam.fov(fovFrom, fovTo).roll(rollFrom, rollTo);
+	}
+
 	/** Constant speed instead of starting and stopping softly. */
 	public Cam linear() {
 		linear = true;

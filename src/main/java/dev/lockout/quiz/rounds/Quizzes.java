@@ -271,7 +271,7 @@ final class Quizzes {
 						attempt.replaceAll(s -> s.equals("?") ? other : s);
 						if (Facts.get().craft(attempt).isEmpty()) answers.add(other);
 					}
-					text = "Was fehlt für " + name(result) + "?";
+					text = "Rezept: " + name(result) + ". Was fehlt?";
 				}
 				case "result" -> {
 					answers.add(result);
@@ -297,7 +297,7 @@ final class Quizzes {
 					answers.add(wrong);
 					answers.addAll(used);
 					while (answers.size() > 4) answers.removeLast();
-					text = "Welche Zutat ist hier falsch? Es soll " + name(result) + " werden.";
+					text = "Rezept: " + name(result) + ". Was ist falsch?";
 				}
 			}
 			Mixed m = mix(answers.stream().map(Base::name).toList(), answers, 1);
