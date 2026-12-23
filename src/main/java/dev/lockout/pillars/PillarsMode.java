@@ -588,7 +588,7 @@ public final class PillarsMode extends Mode {
 				: source.is(DamageTypeTags.IS_FIRE) ? "fire" : source.is(DamageTypeTags.IS_EXPLOSION) ? "blast" : source.is(DamageTypeTags.IS_FALL) ? "ground" : source.is(DamageTypeTags.IS_FREEZING) ? "ice" : source.is(DamageTypeTags.IS_DROWNING) ? "water" : "other";
 		tag.putString("how", kind);
 		if (killer != null) {
-			killer.count("kills", 1);
+			killer.count("knockouts", 1);
 			tag.putString("killer", killer.name);
 			tag.putInt("killerTeam", killer.team);
 			ServerPlayer by = match.server.getPlayerList().getPlayer(killer.id);
@@ -635,7 +635,7 @@ public final class PillarsMode extends Mode {
 			return;
 		}
 		if (!state.isPlaying()) return;
-		Comparator<Team> order = Comparator.comparingInt((Team t) -> sum(t, "lives")).thenComparingInt(t -> sum(t, "kills")).thenComparingDouble(t -> match.members(t.id).stream().mapToDouble(LivingEntity::getHealth).sum());
+		Comparator<Team> order = Comparator.comparingInt((Team t) -> sum(t, "lives")).thenComparingInt(t -> sum(t, "knockouts")).thenComparingDouble(t -> match.members(t.id).stream().mapToDouble(LivingEntity::getHealth).sum());
 		List<Team> ranking = left().stream().sorted(order.reversed()).toList();
 		boolean draw = ranking.isEmpty() || ranking.size() > 1 && order.compare(ranking.get(0), ranking.get(1)) == 0;
 		match.finish(draw ? null : ranking.getFirst().id);
@@ -767,7 +767,7 @@ public final class PillarsMode extends Mode {
 			t.putString("name", d.name);
 			t.putInt("team", d.team);
 			t.putInt("lives", d.stat("lives"));
-			t.putInt("kills", d.stat("kills"));
+			t.putInt("kills", d.stat("knockouts"));
 			t.putBoolean("out", out(d));
 			t.putBoolean("me", d == data);
 			people.add(t);
@@ -783,13 +783,13 @@ public final class PillarsMode extends Mode {
 
 	private CompoundTag result() {
 		List<PlayerData> ranking = match.players().stream().filter(d -> d.team != PlayerData.SPECTATOR)
-				.sorted(Comparator.comparingInt((PlayerData d) -> out(d) ? -d.stat("out") : Integer.MIN_VALUE).thenComparingInt(d -> -d.stat("lives")).thenComparingInt(d -> -d.stat("kills"))).toList();
+				.sorted(Comparator.comparingInt((PlayerData d) -> out(d) ? -d.stat("out") : Integer.MIN_VALUE).thenComparingInt(d -> -d.stat("lives")).thenComparingInt(d -> -d.stat("knockouts"))).toList();
 		ListTag awards = new ListTag();
-		Report.award(awards, "pusher", ranking, "kills", 1);
+		Report.award(awards, "pusher", ranking, "knockouts", 1);
 		Report.award(awards, "toymaker", ranking, "toys_used", 1);
 		Report.award(awards, "quester", ranking, "quests", 1);
 		Report.award(awards, "gadgeteer", ranking, "abilities", 1);
-		return report.write(List.of("kills:iron_sword", "items:chest", "toys_used:nether_star", "abilities:blaze_powder", "quests:vault", "deaths:bone"), ranking, awards);
+		return report.write(List.of("knockouts:iron_sword", "items:chest", "toys_used:nether_star", "abilities:blaze_powder", "quests:vault", "deaths:bone"), ranking, awards);
 	}
 
 	// ------------------------------------------------------------------ storage

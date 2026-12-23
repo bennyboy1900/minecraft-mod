@@ -98,8 +98,27 @@ final class TestCommands {
 					.executes(c -> lockout(c.getSource(), (m, p) -> m.testTask(IntegerArgument.getInteger(c, "field") - 1, StringArgument.getString(c, "task")))))));
 			root.then(test("event").then(word("event", EventsMode::ids).executes(c -> run(c.getSource(), (m, p) ->
 					m.mode() instanceof EventsMode events && events.trigger(StringArgument.getString(c, "event"))))));
+			root.then(test("pillars")
+					.then(pillars("toy", () -> dev.lockout.pillars.Toy.ALL.stream().map(dev.lockout.pillars.Toy::id).toList(), (mode, p, id) -> p.getInventory().add(dev.lockout.pillars.Toy.of(id).stack())))
+					.then(pillars("skill", () -> dev.lockout.pillars.Skills.ALL.stream().map(dev.lockout.pillars.Skills.Skill::id).toList(), (mode, p, id) -> mode.skills().set(p, id)))
+					.then(pillars("event", () -> dev.lockout.pillars.Happenings.ALL.stream().map(dev.lockout.pillars.Happenings.Happening::id).toList(), (mode, p, id) -> mode.happenings().start(id)))
+					.then(pillars("quest", () -> dev.lockout.pillars.Quests.KINDS, (mode, p, id) -> mode.quests().start(id))));
 			dispatcher.register(root);
 		});
+	}
+
+	private interface PillarsAction {
+		void run(dev.lockout.pillars.PillarsMode mode, ServerPlayer player, String id);
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> pillars(String what, Supplier<Collection<String>> ids, PillarsAction action) {
+		return Commands.literal(what).then(word("id", ids).executes(c -> run(c.getSource(), (m, p) -> {
+			String id = StringArgument.getString(c, "id");
+			if (!(m.mode() instanceof dev.lockout.pillars.PillarsMode mode) || !m.state().isPlaying() || !ids.get().contains(id)) return false;
+			action.run(mode, p, id);
+			m.markDirty();
+			return true;
+		})));
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> test(String name) {

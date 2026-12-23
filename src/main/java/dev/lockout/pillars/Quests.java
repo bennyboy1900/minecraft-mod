@@ -312,7 +312,7 @@ public final class Quests {
 			public void struck(Prop target, ServerPlayer by) {
 				if (target.isRemoved()) return;
 				kit.particles(ParticleTypes.FIREWORK, target.middle(), 25, 0.2, 0.15);
-				kit.sound(target.position(), Kit.noise("block.target.hit"), 1.6F, 1.2F);
+				kit.sound(target.position(), Kit.noise("entity.arrow.hit_player"), 1.6F, 1.2F);
 				kit.sound(by.position(), SoundEvents.ARROW_HIT_PLAYER, 0.6F, 1);
 				target.discard();
 				add(by, 1);
