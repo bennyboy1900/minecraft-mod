@@ -64,6 +64,7 @@ final class WaterDrop extends Run {
 			p.stopRiding();
 			p.teleportTo(p.level(), p.getX(), p.getY() + HEIGHT, p.getZ(), Set.of(), p.getYRot(), 60, true);
 			p.fallDistance = 0;
+			hardLanding(p);
 			sound(p, SoundEvents.PLAYER_TELEPORT, 1, 0.7F);
 			show(p, "blink", new CompoundTag());
 			p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("event.lockout.waterdrop.item", clutch.getHoverName()).withColor(0xFFC83D));
@@ -125,8 +126,8 @@ final class WaterDrop extends Run {
 		Fall fall = falls.get(player.getUUID());
 		if (fall == null || !source.is(DamageTypeTags.IS_FALL)) return amount;
 		// Hay only softens a fall from this height, that has to count.
-		if (used(player, fall)) return Math.min(amount, 4);
-		return spare(player, amount);
+		if (fall.landed == null && player.level().getBlockState(under(player)).is(Blocks.HAY_BLOCK)) return Math.min(amount, 4);
+		return fall.landed == null && amount > 6 ? splat(player, amount) : amount;
 	}
 
 	@Override

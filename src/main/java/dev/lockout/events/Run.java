@@ -2,6 +2,7 @@ package dev.lockout.events;
 
 import dev.lockout.Lockout;
 import dev.lockout.game.Abilities;
+import dev.lockout.game.Marks;
 import dev.lockout.game.Match;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -15,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stat;
 import net.minecraft.tags.BlockTags;
@@ -24,6 +26,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -31,6 +34,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -201,15 +205,13 @@ public abstract class Run {
 		attribute(player, attribute, factor - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	}
 
-	/** Damage by the event itself. Never the final blow, unless the host chose wild. */
+	/** Damage by the event itself. It can kill, unless the host chose calm. */
 	protected void hurtBy(ServerPlayer player, DamageSource source, double amount) {
 		mode.gentle(player, source, amount);
 	}
 
 	/** Mistakes of a player in this event. */
 	private final Map<UUID, Integer> mistakes = new HashMap<>();
-	/** From this mistake on it can be over. */
-	private static final int LAST_WARNING = 5;
 
 	protected int mistakes(ServerPlayer player) {
 		return mistakes.getOrDefault(player.getUUID(), 0);
@@ -223,7 +225,7 @@ public abstract class Run {
 	 */
 	protected void punish(ServerPlayer player, double base, double growth) {
 		int before = mistakes.merge(player.getUUID(), 1, Integer::sum) - 1;
-		mode.punish(player, base * power * (1 + growth * before), before + 1 >= LAST_WARNING, EventsMode.MISTAKE);
+		mode.punish(player, base * power * (1 + growth * before), EventsMode.MISTAKE);
 		CompoundTag tag = new CompoundTag();
 		tag.putInt("n", before + 1);
 		tag.putDouble("next", base * power * (1 + growth * (before + 1)));
@@ -232,7 +234,7 @@ public abstract class Run {
 
 	/** Damage of an event that has announced itself as deadly. */
 	protected void deadly(ServerPlayer player, double amount) {
-		mode.punish(player, amount * Math.min(1.2, power), true, EventsMode.DISASTER);
+		mode.punish(player, amount * Math.min(1.2, power), EventsMode.DISASTER);
 	}
 
 	/** Adds to the movement. Only the client knows how fast its player really is, so it does the sum. */
@@ -261,6 +263,25 @@ public abstract class Run {
 		mode.softLanding(player, ticks);
 	}
 
+	/** From here on every fall counts in full, whatever an earlier event has promised. */
+	protected void hardLanding(ServerPlayer player) {
+		mode.hardLanding(player);
+	}
+
+	/** The fall was meant to be survived with skill, and that did not work out. */
+	protected float splat(ServerPlayer player, float amount) {
+		if (match.settings.get("event_intensity").equals("calm")) return spare(player, amount);
+		Inventory inv = player.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) inv.setItem(i, ItemStack.EMPTY);
+		return Math.max(amount, 1000);
+	}
+
+	/** Real TNT that stays real, even when the event is over. */
+	protected void tnt(ServerLevel level, Vec3 at, int fuse) {
+		release(EntityTypes.TNT, level, at, t -> t.setFuse(fuse));
+		sound(level, at, SoundEvents.TNT_PRIMED, 1.5F, 1);
+	}
+
 	protected static void particles(ServerLevel level, ParticleOptions type, Vec3 at, int count, double spread, double speed) {
 		level.sendParticles(type, at.x, at.y, at.z, count, spread, spread, spread, speed);
 	}
@@ -275,6 +296,7 @@ public abstract class Run {
 	}
 
 	protected static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+		if (sound == null) return;
 		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.AMBIENT, volume, pitch);
 	}
 
@@ -493,9 +515,9 @@ public abstract class Run {
 		ALIVE.add(entity.getUUID());
 	}
 
-	/** Hits hard but leaves one heart, unless the host chose wild. */
+	/** Leaves one heart if the host chose calm. */
 	protected float spare(ServerPlayer player, float amount) {
-		return match.settings.get("event_intensity").equals("wild") ? amount : Math.min(amount, Math.max(0, player.getHealth() + player.getAbsorptionAmount() - 2));
+		return !match.settings.get("event_intensity").equals("calm") ? amount : Math.min(amount, Math.max(0, player.getHealth() + player.getAbsorptionAmount() - 2));
 	}
 
 	/** Creates an entity that stays in the world. */

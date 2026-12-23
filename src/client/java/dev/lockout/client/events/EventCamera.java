@@ -28,14 +28,17 @@ public final class EventCamera {
 	private static float shake;
 	private static float kick;
 	private static float flip;
-	private static Vec3 crane;
+	private static Vec3 tripod;
+	private static float filming;
+	private static float blocked;
+	private static float lens;
 	private static float pace;
 	private static float height;
 	private static int hidden = -1;
 
 	static {
-		for (String pair : List.of("drunk drunk", "old_movie old_movie", "eight_bit eight_bit", "keyhole keyhole", "mirror_world mirror", "comic comic", "eclipse eclipse", "ghost ghost",
-				"frozen_ground frost", "midas gold", "acid_rain acid", "vampire blood", "aurora aurora", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
+		for (String pair : List.of("drunk drunk", "old_movie old_movie", "eight_bit eight_bit", "keyhole keyhole", "mirror_world mirror", "comic comic", "ghost ghost",
+				"frozen_ground frost", "midas gold", "acid_rain acid", "vampire blood", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
 				"bodycam bodycam", "google_maps maps", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind",
 				"oil_painting oil", "matrix matrix", "synthwave synthwave", "thermal thermal")) {
 			PICTURES.put(pair.split(" ")[0], pair.split(" ")[1]);
@@ -49,7 +52,7 @@ public final class EventCamera {
 		shake = 0;
 		kick = 0;
 		flip = 0;
-		crane = null;
+		tripod = null;
 		pace = 0;
 		height = 0;
 		hidden = -1;
@@ -185,7 +188,7 @@ public final class EventCamera {
 		boolean map = EventView.active("google_maps");
 		if (map || EventView.active("top_down")) return above(client, seconds, partial, map ? 46 : 13, map ? 52 : 62);
 		height = 0;
-		return director(seconds, 70);
+		return director(seconds, partial);
 	}
 
 	/** Straight from above, as high as the ceiling allows. North turns with the player, so forward is always up. */
@@ -220,35 +223,62 @@ public final class EventCamera {
 		Hands.after();
 	}
 
-	/** Camera crane of the director event: changing angles from outside, always with a free view of the player. */
-	private static CameraRig.Shot director(float seconds, float fov) {
+	/**
+	 * A camera on a tripod somewhere around the player. It never moves with the mouse: it stands still, keeps the player in the
+	 * middle of the picture, and there is a cut to the next one after a while or when the view is blocked.
+	 */
+	private static CameraRig.Shot director(float seconds, float partial) {
 		Minecraft client = Minecraft.getInstance();
-		if (!EventView.active("director") || client.options.getCameraType() != CameraType.FIRST_PERSON || !ClientOptions.get().cameraEvents) {
-			crane = null;
+		if (!EventView.active("director")) {
+			tripod = null;
 			return null;
 		}
-		EventView.Live live = EventView.get("director");
 		LocalPlayer player = client.player;
-		Vec3 head = player.getEyePosition(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
-		float age = EventView.now() - live.begin();
-		int scene = (int) (age / 110) % 5;
-		double yaw = Math.toRadians(player.getViewYRot(1));
-		Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw));
-		Vec3 side = new Vec3(back.z, 0, -back.x);
-		Vec3 goal = switch (scene) {
-			case 0 -> head.add(back.scale(5.5)).add(0, 1.6, 0);
-			case 1 -> head.add(back.scale(4)).add(side.scale(3.5)).add(0, 0.4, 0);
-			case 2 -> head.add(back.scale(1.2)).add(0, 9, 0);
-			case 3 -> head.add(back.scale(3.2)).add(side.scale(-2.2)).add(0, -1.1, 0);
-			default -> head.add(back.scale(7)).add(side.scale(Math.sin(age / 40) * 3)).add(0, 3, 0);
-		};
-		var hit = client.level.clip(new ClipContext(head, goal, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
-		if (hit.getType() != HitResult.Type.MISS) goal = hit.getLocation().lerp(head, 0.12);
-		boolean cut = age % 110 < 1.5F || crane == null;
-		crane = cut || EventView.calm() ? goal : crane.lerp(goal, 1 - Math.exp(-seconds * 7));
-		Vec3 aim = head.add(player.getViewVector(1).scale(scene == 2 ? 1 : 5));
-		Vec3 way = aim.subtract(crane);
-		return new CameraRig.Shot(crane, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), scene == 3 ? 85 : scene == 4 ? 50 : 70);
+		Vec3 body = player.getPosition(partial).add(0, player.getBbHeight() * 0.62, 0);
+		boolean seen = tripod != null && sees(client, tripod, body);
+		blocked = seen ? 0 : blocked + seconds;
+		double distance = tripod == null ? 0 : tripod.distanceTo(body);
+		filming += seconds;
+		if (tripod == null || filming > 7 || blocked > 0.35F || distance > 17 || distance < 1.4) {
+			Vec3 next = tripod(client, body.add(player.getDeltaMovement().multiply(18, 0, 18)), body);
+			// In a tight tunnel there may be no better place. Then the old one has to do.
+			if (next != null) tripod = next;
+			else if (tripod == null || distance > 17) tripod = body.add(0, 0.6, 0.6);
+			filming = 0;
+			blocked = 0;
+			lens = 0;
+		}
+		Vec3 way = body.subtract(tripod);
+		// The lens follows the distance, so the player always has the same size in the picture.
+		float wanted = (float) Math.clamp(2 * Math.toDegrees(Math.atan(2.7 / Math.max(0.5, way.length()))), 24, 85);
+		lens = lens == 0 ? wanted : Mth.lerp(1 - (float) Math.exp(-seconds * 3), lens, wanted);
+		float now = EventView.calm() ? 0 : EventView.now();
+		return new CameraRig.Shot(tripod, (float) Math.toDegrees(Math.atan2(-way.x, way.z)) + 0.35F * Mth.sin(now * 0.05F),
+				(float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())) + 0.25F * Mth.sin(now * 0.037F), lens);
+	}
+
+	private static boolean sees(Minecraft client, Vec3 from, Vec3 to) {
+		return client.level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, client.player)).getType() == HitResult.Type.MISS;
+	}
+
+	/** Looks around the player for the place with the most room, sometimes low, sometimes high up. */
+	private static Vec3 tripod(Minecraft client, Vec3 ahead, Vec3 body) {
+		Vec3 best = null;
+		double most = 0;
+		for (int i = 0; i < 28; i++) {
+			double angle = Math.random() * Math.PI * 2, height = Math.random() < 0.35 ? -0.6 : 0.8 + Math.random() * 4.5, far = 5 + Math.random() * 5;
+			Vec3 goal = body.add(Math.sin(angle) * far, height, Math.cos(angle) * far);
+			var hit = client.level.clip(new ClipContext(body, goal, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, client.player));
+			if (hit.getType() != HitResult.Type.MISS) goal = hit.getLocation().lerp(body, 0.15);
+			double score = goal.distanceTo(body) * (0.7 + Math.random() * 0.6);
+			if (goal.distanceTo(body) < 1.8) continue;
+			if (!sees(client, goal, ahead)) score *= 0.5;
+			if (tripod != null && goal.distanceTo(tripod) < 4) score *= 0.6;
+			if (score <= most) continue;
+			most = score;
+			best = goal;
+		}
+		return best;
 	}
 
 	/** Keys as the event wants them. */

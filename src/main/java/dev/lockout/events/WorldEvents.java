@@ -34,15 +34,12 @@ final class WorldEvents {
 		Group g = new Group("world");
 		g.add("frozen_ground", "packed_ice", "mixed", 3, 40, 1, "ground floor", s -> !s.nether() && s.grounded(), FrozenGround::new);
 		g.add("meteor_shower", "fire_charge", "bad", 7, 26, 1, "sky place", Scene::anyOutside, MeteorShower::new);
-		g.add("flower_steps", "poppy", "good", 2, 45, 1, "floor", s -> s.overworld() && !s.underground(), FlowerSteps::new);
 		g.add("acid_rain", "lime_dye", "bad", 8, 34, 1, "weather sky", s -> s.overworld() && s.anyOutside(), AcidRain::new);
 		g.add("dense_fog", "gray_dye", "bad", 4, 40, 1, "fog", s -> !s.end(), DenseFog::new);
 		g.add("time_lapse", "daylight_detector", "mixed", 3, 24, 0.9, "clock", Scene::overworld, TimeLapse::new);
 		g.add("beanstalk", "wheat_seeds", "good", 3, 60, 1, "blocks place", s -> s.outside() && s.grounded(), Beanstalk::new);
 		g.add("fish_rain", "cod", "good", 3, 25, 1, "sky", Scene::anyOutside, FishRain::new);
 		g.add("earthquake", "cracked_stone_bricks", "bad", 6, 20, 1, "ground push camera", s -> s.grounded() && !s.end(), Earthquake::new);
-		g.add("eclipse", "black_dye", "bad", 6, 50, 0.9, "sky light mobs", s -> s.day() && s.anyOutside(), Eclipse::new);
-		g.add("aurora", "amethyst_shard", "good", 3, 55, 1.2, "sky light", s -> s.night() && s.anyOutside(), Aurora::new);
 		g.add("geysers", "prismarine_crystals", "mixed", 4, 34, 1, "push", s -> s.grounded() && !s.end(), Geysers::new);
 		g.add("xray_floor", "glass", "good", 3, 40, 1, "floor", s -> !s.end(), XrayFloor::new);
 		g.add("ore_bloom", "raw_gold", "good", 4, 20, 1.3, "blocks", s -> s.players().stream().anyMatch(p -> p.getY() < 45 && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD), OreBloom::new);
@@ -157,38 +154,6 @@ final class WorldEvents {
 				else if (e instanceof LivingEntity living) living.hurtServer(i.level, i.level.damageSources().explosion(null, null), (float) damage * 2);
 			}
 			match.online().stream().filter(p -> p.level() == i.level && p.distanceToSqr(at) < 900).forEach(p -> show(p, "shake", new CompoundTag()));
-		}
-	}
-
-	private static final class FlowerSteps extends Run {
-		private static final List<String> FLOWERS = List.of("poppy", "dandelion", "cornflower", "allium", "azure_bluet", "oxeye_daisy", "pink_tulip", "orange_tulip", "red_tulip", "white_tulip", "lily_of_the_valley");
-
-		@Override
-		protected void join(ServerPlayer player) {
-			player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, length, 0, false, false));
-			for (int i = 0; i < 2; i++) spawn(EntityTypes.BEE, player.level(), player.position().add(random.nextGaussian(), 2, random.nextGaussian()), b -> b.setPermanentlyInvulnerable(true));
-		}
-
-		@Override
-		protected void tick(ServerPlayer player) {
-			ServerLevel level = player.level();
-			if (every(2) && player.onGround()) {
-				BlockPos pos = player.blockPosition().offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
-				BlockState flower = state(choose(FLOWERS));
-				if (level.getBlockState(pos).isAir() && flower.canSurvive(level, pos)) {
-					level.setBlockAndUpdate(pos, flower);
-					particles(level, ParticleTypes.HAPPY_VILLAGER, Vec3.atCenterOf(pos), 3, 0.3, 0);
-				}
-			}
-			if (every(10)) for (BlockPos pos : BlockPos.betweenClosed(player.blockPosition().offset(-3, -1, -3), player.blockPosition().offset(3, 2, 3))) {
-				BlockState state = level.getBlockState(pos);
-				if (state.getBlock() instanceof CropBlock crop && !crop.isMaxAge(state) && random.nextInt(4) == 0) crop.performBonemeal(level, random, pos, state, BonemealSource.MOB);
-			}
-		}
-
-		@Override
-		protected void stop() {
-			each(p -> p.removeEffect(MobEffects.REGENERATION));
 		}
 	}
 
@@ -420,65 +385,6 @@ final class WorldEvents {
 				block.needsSync = true;
 			}
 			if (every(20)) mobs(level, player.position(), 16).forEach(m -> push(m, new Vec3(random.nextGaussian() * 0.3, 0.4, random.nextGaussian() * 0.3)));
-		}
-	}
-
-	/** Night in the middle of the day, and the night brings its own. They leave with the shadow. */
-	private static final class Eclipse extends Run {
-		@Override
-		protected void tick() {
-			if (time < 60 || left() < 100 || !every((int) (90 / power))) return;
-			ServerPlayer p = choose(players());
-			BlockPos spot = spot(p, 11, 18);
-			if (spot == null) return;
-			spawn(choose(List.of(EntityTypes.SKELETON, EntityTypes.HUSK, EntityTypes.SPIDER, EntityTypes.STRAY)), p.level(), center(spot), m -> {
-				m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
-				m.setDropChance(EquipmentSlot.HEAD, 0);
-				m.setTarget(p);
-			});
-			particles(p.level(), ParticleTypes.SCULK_SOUL, center(spot).add(0, 1, 0), 20, 0.4, 0.05);
-			sound(p.level(), center(spot), SoundEvents.SOUL_ESCAPE.value(), 2, 0.6F);
-		}
-
-		@Override
-		protected void kill(ServerPlayer player, LivingEntity victim) {
-			if (!victim.entityTags().contains(TAG)) return;
-			drop(player.level(), victim.position().add(0, 0.5, 0), Gifts.roll(random.nextInt(4) == 0 ? 2 : 1, random));
-		}
-	}
-
-	private static final class Aurora extends Run {
-		@Override
-		protected void join(ServerPlayer player) {
-			player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, length, 0, false, false));
-			player.addEffect(new MobEffectInstance(MobEffects.LUCK, length, 2, false, false));
-			player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, length, 0, false, false));
-			sound(player, SoundEvents.AMETHYST_BLOCK_RESONATE, 2, 0.6F);
-		}
-
-		@Override
-		protected void tick(ServerPlayer player) {
-			if (every(50)) sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 0.5F + random.nextFloat() * 0.7F);
-			// Star dust drifts down and turns into experience.
-			if (every(24)) {
-				Vec3 at = player.position().add(random.nextGaussian() * 5, 7, random.nextGaussian() * 5);
-				farParticles(player.level(), ParticleTypes.END_ROD, at, 10, 0.4, 0.02);
-				ExperienceOrb.award(player.level(), at, 5);
-			}
-			if (every(20)) monsters(player.level(), player.position(), 20).forEach(m -> {
-				m.setTarget(null);
-				m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0, false, false));
-			});
-		}
-
-		@Override
-		protected double visibility(ServerPlayer player) {
-			return 0.1;
-		}
-
-		@Override
-		protected void stop() {
-			each(p -> List.of(MobEffects.REGENERATION, MobEffects.LUCK, MobEffects.NIGHT_VISION).forEach(p::removeEffect));
 		}
 	}
 

@@ -369,19 +369,20 @@ final class SpecialEvents {
 					if (p.level() != level || d > 14) continue;
 					show(p, "shake", new CompoundTag());
 					if (p.onGround()) push(p, p.position().subtract(chicken.position()).normalize().scale(0.6).add(0, 0.45, 0));
-					if (d < 5) hurtBy(p, p.damageSources().mobAttack(chicken), 6 * power);
+					if (d < 5) deadly(p, 12);
 				}
 			}
-			if (every(50) && time > 60) {
-				Vec3 at = chicken.position().add(0, 0.2, 0);
-				eggs.add(new Egg(at, time + 60));
-				CompoundTag tag = at(at);
-				tag.putInt("ticks", 60);
-				showAll("egg", tag);
+			if (every(power > 1 ? 24 : 36) && time > 60) {
+				ServerPlayer prey = players().stream().filter(p -> p.level() == level && p.distanceTo(chicken) < 60).min(Comparator.comparingDouble(p -> random.nextDouble())).orElse(null);
+				if (prey != null) lay(prey);
 				sound(chicken, SoundEvents.CHICKEN_EGG, 4, 0.4F);
 			}
 			for (Egg egg : List.copyOf(eggs)) {
-				if (egg.at - time == 20) sound(level, egg.pos, SoundEvents.TNT_PRIMED, 3, 0.8F);
+				if (egg.at - time == REST) {
+					sound(level, egg.pos, named("entity.turtle.egg_crack"), 3, 0.6F);
+					farParticles(level, ParticleTypes.CLOUD, egg.pos, 14, 0.7, 0.04);
+					sound(level, egg.pos, SoundEvents.TNT_PRIMED, 3, 0.8F);
+				}
 				if (egg.at > time) continue;
 				eggs.remove(egg);
 				farParticles(level, ParticleTypes.EXPLOSION_EMITTER, egg.pos, 1, 0, 0);
@@ -394,11 +395,29 @@ final class SpecialEvents {
 				for (ServerPlayer p : players()) {
 					double d = p.position().distanceTo(egg.pos);
 					if (d > 5.5) continue;
-					hurtBy(p, p.damageSources().explosion(null, null), (6 - d) * 1.6 * power);
+					deadly(p, (6 - d) * 3.4);
 					push(p, p.position().subtract(egg.pos).normalize().scale(1.1).add(0, 0.5, 0));
 				}
 			}
 			chicken.setHealth(400);
+		}
+
+		private static final int FLIGHT = 28;
+		private static final int REST = 18;
+
+		/** Throws an egg to where the player will be. Whoever keeps changing direction is fine. */
+		private void lay(ServerPlayer prey) {
+			Vec3 from = chicken.position().add(0, 5, 0);
+			Vec3 goal = prey.position().add(prey.getKnownMovement().multiply(FLIGHT * 0.7, 0, FLIGHT * 0.7)).add(random.nextGaussian(), 0, random.nextGaussian());
+			BlockPos ground = ground(level, (int) Math.floor(goal.x), (int) Math.floor(goal.z), prey.getBlockY(), 6, 12);
+			Vec3 to = ground == null ? prey.position() : new Vec3(goal.x, ground.getY(), goal.z);
+			eggs.add(new Egg(to, time + FLIGHT + REST));
+			CompoundTag tag = at(to);
+			tag.put("from", at(from));
+			tag.putDouble("arc", 5);
+			tag.putInt("ticks", FLIGHT);
+			tag.putInt("rest", REST);
+			showAll("egg", tag);
 		}
 
 		private boolean air = true;

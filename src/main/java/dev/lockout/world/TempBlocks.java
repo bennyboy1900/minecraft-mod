@@ -93,6 +93,11 @@ public final class TempBlocks {
 		}
 	}
 
+	/** Puts the original block back before its time. */
+	public void back(ServerLevel level, BlockPos pos) {
+		restore(GlobalPos.of(level.dimension(), pos.immutable()));
+	}
+
 	private void restore(GlobalPos key) {
 		Entry entry = placed.remove(key);
 		ServerLevel level = server.getLevel(key.dimension());

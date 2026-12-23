@@ -296,13 +296,17 @@ public final class EventsMode extends Mode {
 		}
 	}
 
+	void hardLanding(ServerPlayer player) {
+		soft.remove(player.getUUID());
+	}
+
 	void softLanding(ServerPlayer player, int ticks) {
 		soft.merge(player.getUUID(), match.runningTicks() + ticks, Math::max);
 	}
 
-	/** Damage by an event. Leaves at least one heart, unless the host chose wild. */
+	/** Damage by an event. Leaves at least one heart if the host chose calm. */
 	void gentle(ServerPlayer player, DamageSource source, double amount) {
-		float most = match.settings.get("event_intensity").equals("wild") ? Float.MAX_VALUE : player.getHealth() + player.getAbsorptionAmount() - 2;
+		float most = !match.settings.get("event_intensity").equals("calm") ? Float.MAX_VALUE : player.getHealth() + player.getAbsorptionAmount() - 2;
 		if (most <= 0) return;
 		untouchable.add(player.getUUID());
 		try {
@@ -313,11 +317,9 @@ public final class EventsMode extends Mode {
 		}
 	}
 
-	/** The answer to a mistake. Goes past armour, and with {@code deadly} it may be the last one. */
-	void punish(ServerPlayer player, double amount, boolean deadly, ResourceKey<DamageType> type) {
-		String intensity = match.settings.get("event_intensity");
-		boolean kills = intensity.equals("wild") || deadly && !intensity.equals("calm");
-		float most = kills ? Float.MAX_VALUE : player.getHealth() + player.getAbsorptionAmount() - 1;
+	/** The answer to a mistake. Goes past armour and may be the last one, unless the host chose calm. */
+	void punish(ServerPlayer player, double amount, ResourceKey<DamageType> type) {
+		float most = !match.settings.get("event_intensity").equals("calm") ? Float.MAX_VALUE : player.getHealth() + player.getAbsorptionAmount() - 1;
 		if (most <= 0) return;
 		untouchable.add(player.getUUID());
 		try {

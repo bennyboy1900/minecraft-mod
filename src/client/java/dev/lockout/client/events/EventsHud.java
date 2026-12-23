@@ -116,11 +116,12 @@ public final class EventsHud {
 		lastSecond = second;
 	}
 
-	/** Ticks until the name of an unannounced event shows up. */
-	private static final int SECRET = 170;
+	/** How long the description of an event without announcement stays open in the list. */
+	private static final int UNFOLDED = 9000;
 
-	private static boolean secret(EventView.Live l) {
-		return l.def().quiet() && ClientMatch.running - l.begin() < SECRET;
+	/** Starts right away, so there is no card in the middle. The list on the left says at once what is going on. */
+	private static boolean instant(EventView.Live l) {
+		return l.def().quiet() || l.def().warning() == 0;
 	}
 
 	private static Component name(EventView.Live l) {
@@ -137,17 +138,17 @@ public final class EventsHud {
 		overlays(d);
 		List<EventView.Live> live = EventView.live();
 		SEEN.keySet().removeIf(id -> live.stream().noneMatch(l -> l.id().equals(id)));
-		live.stream().filter(l -> !secret(l)).forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
+		live.forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
 		timer(d);
 		float y = 25;
 		for (EventView.Live l : live) {
-			if (secret(l)) continue;
 			chip(d, l, y);
-			y += 26 + (details() ? describe(d, l, y + 24) : 0);
+			boolean open = details() || instant(l) && Util.getMillis() - SEEN.get(l.id()) < UNFOLDED;
+			y += 26 + (open ? describe(d, l, y + 24) + 2 : 0);
 		}
 		if (!SEEN.isEmpty()) hint(d, y);
 		snail(d, y + (SEEN.isEmpty() || details() ? 0 : 9));
-		if (!details()) live.stream().filter(l -> !l.def().quiet() && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
+		if (!details()) live.stream().filter(l -> !instant(l) && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
 		slots(d);
 		EventCards.drawAlways(d);
@@ -213,7 +214,7 @@ public final class EventsHud {
 	/** Slides in from the left and shows what is still to come of the event. */
 	private static void chip(Draw d, EventView.Live l, float y) {
 		long age = Util.getMillis() - SEEN.getOrDefault(l.id(), 0L);
-		float in = EventView.calm() ? 1 : Style.easeOut((age - 500) / 350F);
+		float in = EventView.calm() ? 1 : Style.easeOut((age + 60) / 220F);
 		if (in <= 0) return;
 		float shown = Mth.lerp(0.2F, PLACE.getOrDefault(l.id(), y), y);
 		PLACE.put(l.id(), shown);

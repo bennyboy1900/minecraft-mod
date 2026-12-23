@@ -33,7 +33,6 @@ final class BodyEvents {
 		g.add("tiny", "brown_mushroom", "mixed", 3, 50, 1.1, "size", s -> true, Tiny::new);
 		g.add("giant", "red_mushroom", "good", 4, 40, 1.1, "size", s -> s.outside() && s.room(6) && s.grounded(), Giant::new);
 		g.add("size_pulse", "pufferfish", "mixed", 3, 36, 0.8, "size", s -> s.room(3), SizePulse::new);
-		g.add("heart_hunger", "golden_carrot", "mixed", 3, 45, 0.9, "health", s -> true, HeartHunger::new);
 		g.add("mirror_controls", "recovery_compass", "bad", 5, 25, 1, "input", s -> !s.end(), Quiet::new);
 		g.add("hiccups", "cookie", "bad", 2, 35, 1, "push", s -> s.grounded(), Hiccups::new);
 		g.add("spider", "spider_eye", "good", 3, 50, 1, "climb", s -> true, Spider::new);
@@ -152,30 +151,6 @@ final class BodyEvents {
 		@Override
 		protected void stop() {
 			each(Tiny::free);
-		}
-	}
-
-	/** Damage costs food as long as there is some, and food heals on the spot. */
-	private static final class HeartHunger extends Run {
-		@Override
-		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
-			int food = player.getFoodData().getFoodLevel();
-			int pay = Math.min(food, (int) Math.ceil(amount));
-			if (pay <= 0) return amount;
-			player.getFoodData().setFoodLevel(food - pay);
-			sound(player, SoundEvents.PLAYER_BURP, 0.7F, 0.6F);
-			return Math.max(0, amount - pay);
-		}
-
-		@Override
-		protected void eat(ServerPlayer player, ItemStack food) {
-			player.heal(6);
-			particles(player.level(), ParticleTypes.HEART, player.position().add(0, 1.6, 0), 6, 0.4, 0);
-		}
-
-		@Override
-		protected float healing(ServerPlayer player, float amount) {
-			return 0;
 		}
 	}
 
