@@ -3,6 +3,7 @@ package dev.lockout.client;
 import dev.lockout.Lockout;
 import dev.lockout.client.tutorial.TutorialClient;
 import dev.lockout.core.GameState;
+import dev.lockout.game.LockoutMode;
 import dev.lockout.world.Stage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -146,7 +147,10 @@ public final class CameraRig {
 			case BOARD_GENERATION, AUCTION_INTRO -> calm ? cut(BIDDING) : intro(time);
 			case AUCTION_REVEAL -> {
 				if (calm) yield cut(BIDDING);
-				if (time > 62) yield BIDDING;
+				if (time > LockoutMode.REEL_TICKS + 62) yield BIDDING;
+				// First the screen with the reels, then down to the reward.
+				if (time < LockoutMode.REEL_TICKS) yield new Goal(C.add(0, 8.6, 6), C.add(0, 10.6, 22), 52, 3);
+				time -= LockoutMode.REEL_TICKS;
 				yield new Goal(C.add(2.2 - time * 0.02, 3.4, -7.5), C.add(0, 3.3, 0), 60, 3);
 			}
 			case AUCTION_BIDDING -> {

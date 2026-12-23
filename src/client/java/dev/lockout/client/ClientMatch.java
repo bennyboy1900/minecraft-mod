@@ -25,6 +25,10 @@ public final class ClientMatch {
 	public record Member(UUID id, String name, boolean ready, boolean online, boolean captain) {
 	}
 
+	/** Someone in the lobby, with or without a team. */
+	public record Person(Member member, int team, boolean operator, boolean creator) {
+	}
+
 	public record TeamView(int id, String name, boolean bot, List<Member> members) {
 		public boolean active() {
 			return bot || !members.isEmpty();
@@ -62,6 +66,9 @@ public final class ClientMatch {
 	public static int team = -1;
 	public static int startsAt;
 	public static boolean host;
+	/** May make others operators. */
+	public static boolean appoints;
+	public static List<Person> everyone = List.of();
 	public static boolean ready;
 	public static boolean captain;
 	public static boolean interrupted;
@@ -91,6 +98,14 @@ public final class ClientMatch {
 		ready = tag.getBooleanOr("ready", false);
 		captain = tag.getBooleanOr("isCaptain", false);
 		startsAt = tag.getIntOr("startsAt", 0);
+		appoints = tag.getBooleanOr("appoints", false);
+		List<Person> people = new ArrayList<>();
+		for (var entry : tag.getListOrEmpty("everyone")) {
+			CompoundTag p = (CompoundTag) entry;
+			people.add(new Person(new Member(UUIDUtil.uuidFromIntArray(p.getIntArray("id").orElse(new int[4])), p.getStringOr("name", "?"), false, true, false),
+					p.getIntOr("team", -1), p.getBooleanOr("op", false), p.getBooleanOr("creator", false)));
+		}
+		everyone = people;
 		List<TeamView> list = new ArrayList<>();
 		for (var entry : tag.getListOrEmpty("teams")) {
 			CompoundTag t = (CompoundTag) entry;

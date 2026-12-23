@@ -55,6 +55,8 @@ public final class Match {
 	public final Settings settings = new Settings();
 	private final Team[] teams = new Team[Stage.TEAMS];
 	private final Map<UUID, PlayerData> players = new LinkedHashMap<>();
+	/** Operators the creator of a singleplayer world has named. Only a dedicated server remembers its operators itself. */
+	private final Set<UUID> operators = new java.util.LinkedHashSet<>();
 	private final Spawns spawns;
 	public final dev.lockout.world.TempBlocks temp;
 	final Set<net.minecraft.core.GlobalPos> markedBlocks = new java.util.HashSet<>();
@@ -444,6 +446,17 @@ public final class Match {
 		sound(Sounds.VICTORY, 1, 1);
 	}
 
+	/** Ends the round early with the current standing. */
+	boolean endNow() {
+		if (!state.isPlaying() || interrupted) return false;
+		if (modeId.equals("events")) mode.endRun();
+		else if (state == GameState.RUNNING) mode.timeUp(state);
+		// Nobody asked for a decider any more.
+		if (state == GameState.SUDDEN_DEATH) finish(null);
+		dirty = true;
+		return true;
+	}
+
 	private void ceremony() {
 		temp.restoreAll();
 		server.overworld().getWorldBorder().setSize(net.minecraft.world.level.border.WorldBorder.MAX_SIZE);
@@ -503,6 +516,7 @@ public final class Match {
 		data.online = true;
 		data.offlineTicks = 0;
 		dirty = true;
+		if (!server.isDedicatedServer() && operators.contains(player.getUUID())) server.getPlayerList().op(player.nameAndId());
 		if (state == GameState.LOBBY) {
 			if (!known || data.team == PlayerData.SPECTATOR) autoAssign(data);
 			clean(player);
@@ -650,10 +664,57 @@ public final class Match {
 
 	public boolean isHost(ServerPlayer player) {
 		if (server.isSingleplayerOwner(player.nameAndId())) return true;
-		if (!server.isDedicatedServer()) return false;
 		if (server.getPlayerList().isOp(player.nameAndId())) return true;
+		if (!server.isDedicatedServer()) return false;
 		// A server without an operator online would otherwise be stuck in the lobby.
 		return online().stream().noneMatch(p -> server.getPlayerList().isOp(p.nameAndId())) && online().getFirst() == player;
+	}
+
+	/** Operators may run the game, but in a world shared from singleplayer only its creator hands out that right. */
+	private boolean mayAppoint(ServerPlayer player) {
+		return server.isDedicatedServer() ? server.getPlayerList().isOp(player.nameAndId()) : server.isSingleplayerOwner(player.nameAndId());
+	}
+
+	private void appoint(ServerPlayer by, ServerPlayer player, boolean operator) {
+		if (!mayAppoint(by)) {
+			deny(by, "lockout.error.creator_only");
+			return;
+		}
+		if (player == by || server.isSingleplayerOwner(player.nameAndId())) {
+			deny(by, "lockout.error.own_rights");
+			return;
+		}
+		if (server.getPlayerList().isOp(player.nameAndId()) == operator) return;
+		if (operator) {
+			server.getPlayerList().op(player.nameAndId());
+			operators.add(player.getUUID());
+		} else {
+			server.getPlayerList().deop(player.nameAndId());
+			operators.remove(player.getUUID());
+		}
+		player.sendSystemMessage(Component.translatable(operator ? "lockout.players.now_op" : "lockout.players.no_op", by.getDisplayName()).withColor(0xFFCF4A));
+		sound(Sounds.READY, 0.7F, operator ? 1.1F : 0.8F);
+	}
+
+	private static ServerPlayer find(List<ServerPlayer> online, String id) {
+		return online.stream().filter(p -> p.getUUID().toString().equals(id)).findFirst().orElse(null);
+	}
+
+	/** Puts a player into a team of the lobby, or among the spectators with -1. */
+	private boolean change(ServerPlayer by, PlayerData data, int team) {
+		if (state != GameState.LOBBY || team < -1 || team >= teams.length || team == data.team) return false;
+		if (team >= 0 && !hasRoom(teams[team])) {
+			deny(by, "lockout.error.team_full");
+			return false;
+		}
+		if (team < 0) leaveTeam(data);
+		else joinTeam(data, team);
+		data.ready = false;
+		sound(Sounds.JOIN, 0.7F, 1);
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("team", data.team);
+		effect("team_joined", tag);
+		return true;
 	}
 
 	private void setMode(ServerPlayer player, GameType type) {
@@ -772,24 +833,42 @@ public final class Match {
 				settings.cycle(action.target(), action.value() < 0 ? -1 : 1);
 				sound(Sounds.CHANGE, 0.6F, action.value() < 0 ? 0.9F : 1.1F);
 			}
+			case "share" -> {
+				if (state != GameState.LOBBY || !Settings.CATEGORIES.contains(action.target())) return;
+				if (!host) {
+					deny(player, "lockout.error.host_only");
+					return;
+				}
+				settings.share(action.target(), action.value());
+			}
+			case "share_even" -> {
+				if (state != GameState.LOBBY || !host) return;
+				settings.evenShares();
+				sound(Sounds.CHANGE, 0.6F, 1);
+			}
 			case "seed" -> {
 				if (state != GameState.LOBBY || !host) return;
 				settings.customSeed(net.minecraft.world.level.levelgen.WorldOptions.parseSeed(action.target()).orElse(0));
 				settings.set("seed", action.target().isBlank() ? "random" : "custom");
 			}
 			case "team" -> {
-				if (state != GameState.LOBBY || action.value() < -1 || action.value() >= teams.length || action.value() == data.team) return;
-				if (action.value() >= 0 && !hasRoom(teams[action.value()])) {
-					deny(player, "lockout.error.team_full");
+				if (!change(player, data, action.value())) return;
+			}
+			case "assign" -> {
+				ServerPlayer other = find(online(), action.target());
+				if (other == null) return;
+				if (!host) {
+					deny(player, "lockout.error.host_only");
 					return;
 				}
-				if (action.value() < 0) leaveTeam(data);
-				else joinTeam(data, action.value());
-				data.ready = false;
-				sound(Sounds.JOIN, 0.7F, 1);
-				CompoundTag tag = new CompoundTag();
-				tag.putInt("team", data.team);
-				effect("team_joined", tag);
+				if (!change(player, data(other), action.value())) return;
+				if (other != player) other.sendOverlayMessage(Component.translatable(action.value() < 0 ? "lockout.players.to_spectator" : "lockout.players.to_team",
+						player.getDisplayName(), action.value() < 0 ? "" : teams[action.value()].displayName()));
+			}
+			case "operator" -> {
+				ServerPlayer other = find(online(), action.target());
+				if (other == null || state != GameState.LOBBY) return;
+				appoint(player, other, action.value() > 0);
 			}
 			case "ready" -> {
 				if (state != GameState.LOBBY || data.team == PlayerData.SPECTATOR) return;
@@ -922,11 +1001,25 @@ public final class Match {
 			teamList.add(t);
 		}
 		shared.put("teams", teamList);
+		if (state == GameState.LOBBY) {
+			ListTag list = new ListTag();
+			for (ServerPlayer player : online()) {
+				CompoundTag p = new CompoundTag();
+				p.putIntArray("id", net.minecraft.core.UUIDUtil.uuidToIntArray(player.getUUID()));
+				p.putString("name", player.getGameProfile().name());
+				p.putInt("team", data(player).team);
+				p.putBoolean("op", server.getPlayerList().isOp(player.nameAndId()));
+				p.putBoolean("creator", server.isSingleplayerOwner(player.nameAndId()));
+				list.add(p);
+			}
+			shared.put("everyone", list);
+		}
 		for (ServerPlayer player : online()) {
 			PlayerData data = data(player);
 			CompoundTag tag = shared.copy();
 			tag.putInt("team", data.team);
 			tag.putBoolean("host", isHost(player));
+			tag.putBoolean("appoints", mayAppoint(player));
 			tag.putBoolean("ready", data.ready);
 			tag.putBoolean("isCaptain", isCaptain(player));
 			tag.putInt("startsAt", data.startsAt);
@@ -950,6 +1043,9 @@ public final class Match {
 		if (valley.built()) tag.putInt("valley", Landscape.VERSION);
 		tag.putString("trailers", seenTrailers);
 		if (state == GameState.TUTORIAL) tag.putString("state", state.name());
+		ListTag trusted = new ListTag();
+		operators.forEach(id -> trusted.add(net.minecraft.nbt.StringTag.valueOf(id.toString())));
+		tag.put("operators", trusted);
 		if (state != GameState.LOBBY && mode != null) {
 			tag.putString("state", state.name());
 			tag.putInt("timer", timer);
@@ -979,6 +1075,7 @@ public final class Match {
 		tag.getIntArray("settings").ifPresent(settings::fromArray);
 		settings.customSeed(tag.getLongOr("customSeed", 0));
 		round = tag.getIntOr("round", 0);
+		tag.getListOrEmpty("operators").forEach(t -> t.asString().ifPresent(id -> operators.add(UUID.fromString(id))));
 		String saved = tag.getStringOr("state", "");
 		// Nothing of the round existed yet during the trailer.
 		if (saved.isEmpty() || saved.equals(GameState.TUTORIAL.name())) return;

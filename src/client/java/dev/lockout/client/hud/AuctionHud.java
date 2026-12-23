@@ -212,7 +212,7 @@ public final class AuctionHud {
 		d.rect(x0 + glide * cw + 1, y + 24, cw - 2, 2, Style.GOLD);
 		var options = Minecraft.getInstance().options;
 		Component hints = Component.translatable("lockout.bid.hints", options.keyUse.getTranslatedKeyMessage(), options.keyAttack.getTranslatedKeyMessage(),
-				options.keyShift.getTranslatedKeyMessage(), Keys.BOARD.getTranslatedKeyMessage(), Keys.LOADOUT.getTranslatedKeyMessage());
+				options.keyShift.getTranslatedKeyMessage(), Keys.LOADOUT.getTranslatedKeyMessage());
 		if (!ClientMatch.captain) hints = Component.translatable("lockout.bid.not_captain", options.keyUse.getTranslatedKeyMessage());
 		d.fittedCentered(hints, d.width() / 2F, d.height() - 13, 0.75F, d.width() - 12, Style.WARM);
 		lot().getString("suggestion").ifPresent(s -> d.centeredShadowed(Component.translatable("lockout.bid.suggestion", s), d.width() / 2F, d.height() - 110, 0.85F, 0xFF6FD3FF));

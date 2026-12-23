@@ -29,6 +29,22 @@ Mit Freunden spielen, auch über Essential: [docs/multiplayer.md](docs/multiplay
 | R, G, H | Drei aktive Fähigkeiten, in LOCKOUT ist H der strategische Bonus |
 | O | Spielmenü: fortsetzen, überspringen, abbrechen, persönliche Optionen |
 
+Das Kürzel für die Sprachausgabe (Narrator) liegt mit dieser Mod nicht mehr auf Strg+B. Unter „Steuerung“ lässt es sich frei belegen, am Anfang ist es leer.
+
+| Befehl | Funktion |
+| --- | --- |
+| `/lockout stop` | Spiel sofort beenden, alle zurück in die Lobby |
+| `/lockout end` | Runde jetzt auswerten, danach Siegerehrung |
+
+Beide Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nötig.
+
+## Lobby
+
+- **Einstellungswand:** Modus, Regeln und bei LOCKOUT per Slider, wie viel Prozent der Aufgaben aus welcher Art kommen.
+- **Teams:** Klick auf den Glasblock eines Podests.
+- **Spieler** (Wand hinter dem Startpunkt): Der Ersteller der Welt und OPs setzen Spieler in Teams oder auf Zuschauer. Der Ersteller vergibt OP-Rechte, damit andere die Einstellungswand bedienen können.
+- **Nachschlagewerk** (Podest vor dem Brett): alle Quests, Vorteile, Handicaps, Fähigkeiten, Events und Waren, nach Modus sortiert.
+
 Alle Tasten lassen sich in den Minecraft-Einstellungen ändern. Unter „Persönliche Optionen“ gibt es Lautstärken und reduzierte Bewegung.
 
 ## Random Events: Einstellungen

@@ -43,6 +43,10 @@ public final class Huds {
 				if (!CameraRig.onStage()) before.extractRenderState(graphics);
 			});
 		}
+		// While events run, the key shows what they do instead.
+		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, before -> graphics -> {
+			if (!ClientMatch.present || !EventsHud.details()) before.extractRenderState(graphics);
+		});
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, before -> graphics -> {
 			if (!CameraRig.onStage() || ClientMatch.state == GameState.LOBBY) before.extractRenderState(graphics);
 		});

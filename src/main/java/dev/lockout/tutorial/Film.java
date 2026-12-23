@@ -329,8 +329,8 @@ final class Film {
 		} else {
 			level.destroyBlockProgress(id, pos, (t - from) * 10 / (to - from));
 			if ((t - from) % 5 == 0) {
-				var type = level.getBlockState(pos).getSoundType();
-				level.playSound(null, pos, type.getHitSound(), SoundSource.BLOCKS, 0.6F, type.getPitch() * 0.6F);
+				var sounds = level.getBlockState(pos).getSounds(level);
+				sounds.hitSound().ifPresent(hit -> level.playSound(null, pos, hit.value(), SoundSource.BLOCKS, 0.6F, sounds.pitch() * 0.6F));
 			}
 		}
 	}

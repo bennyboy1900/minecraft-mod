@@ -87,7 +87,7 @@ cannot|You cannot take part in this auction|Bei dieser Auktion kannst du nicht m
 too_low|Must be higher than the current bid|Muss höher sein als das aktuelle Gebot
 too_much|This would exceed the limit for this handicap|Damit wäre die Grenze für dieses Handicap überschritten
 offer|Your offer: %s|Dein Gebot: %s
-hints|Wheel or 1-9: choose   %s: bid   %s: next step   %s + bid: pass   %s: board   %s: loadouts|Mausrad oder 1-9: wählen   %s: bieten   %s: nächste Stufe   %s + bieten: passen   %s: Karte   %s: Ausrüstung
+hints|Wheel or 1-9: choose   %s: bid   %s: next step   %s + bid: pass   %s: loadouts|Mausrad oder 1-9: wählen   %s: bieten   %s: nächste Stufe   %s + bieten: passen   %s: Ausrüstung
 not_captain|Your captain places the bids. %s suggests the chosen step.|Dein Kapitän bietet. %s schlägt die gewählte Stufe vor.
 suggestion|Suggestion from %s|Vorschlag von %s
 ''')

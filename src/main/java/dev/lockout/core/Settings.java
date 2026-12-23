@@ -1,9 +1,11 @@
 package dev.lockout.core;
 
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 /** All host settings as named option lists. The wall, the network and the save file only deal with option indices. */
 public final class Settings {
@@ -18,7 +20,9 @@ public final class Settings {
 	/** Kinds of quests in the mode Force. */
 	public static final List<String> FORCE_KINDS = List.of("item", "block", "mob", "craft", "biome", "structure", "height", "death", "advancement", "challenge");
 	public static final List<String> CATEGORIES = List.of("items", "crafting", "combat", "exploration", "movement",
-			"special", "nether", "animals", "chaos");
+			"special", "survival", "nether", "animals", "chaos");
+	/** Percent steps of the sliders for the kinds of tasks. */
+	private static final List<String> SHARES = IntStream.rangeClosed(0, 100).mapToObj(Integer::toString).toList();
 	public static final List<String> EVENT_CATEGORIES = List.of("physics", "body", "mechanics", "challenge", "world", "loot",
 			"camera", "mobs", "multiplayer", "rules", "special");
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
@@ -63,8 +67,8 @@ public final class Settings {
 		toggle("structures", "world", "mossy_cobblestone", true);
 		def("rejoin_grace", "world", "name_tag", "5", "1", "3", "5", "10");
 
-		String[] icons = {"diamond", "crafting_table", "bow", "filled_map", "rabbit_foot", "enchanted_book", "blaze_rod", "bone", "tnt"};
-		for (int i = 0; i < CATEGORIES.size(); i++) toggle("cat_" + CATEGORIES.get(i), "objectives", icons[i], true);
+		String[] icons = {"diamond", "crafting_table", "bow", "filled_map", "rabbit_foot", "enchanted_book", "cactus", "blaze_rod", "bone", "tnt"};
+		for (int i = 0; i < CATEGORIES.size(); i++) DEFS.put("cat_" + CATEGORIES.get(i), new Def("cat_" + CATEGORIES.get(i), "objectives", icons[i], SHARES, Integer.toString(100 / CATEGORIES.size())));
 
 		def("event_interval", "events", "clock", "60", "30", "45", "60", "90", "120", "180");
 		def("event_intensity", "events", "blaze_powder", "normal", "calm", "normal", "wild");
@@ -166,6 +170,10 @@ public final class Settings {
 
 	/** Steps through the options in either direction. Changing a preset value turns the preset into "custom". */
 	public void cycle(String id, int direction) {
+		if (id.startsWith("cat_")) {
+			share(id.substring(4), getInt(id) + direction * 5);
+			return;
+		}
 		Def def = def(id);
 		int index = Math.floorMod(values.get(id) + direction, def.options().size());
 		set(id, def.options().get(index));
@@ -174,6 +182,10 @@ public final class Settings {
 	public void set(String id, String option) {
 		int index = def(id).options().indexOf(option);
 		if (index < 0) throw new IllegalArgumentException(option + " is no option of " + id);
+		if (id.startsWith("cat_")) {
+			share(id.substring(4), index);
+			return;
+		}
 		values.put(id, index);
 		if (id.equals("preset")) {
 			applyPreset(option);
@@ -181,7 +193,6 @@ public final class Settings {
 			values.put("preset", def("preset").options().indexOf("custom"));
 		}
 		if (id.startsWith("force_") && enabledForceKinds().isEmpty()) values.put(id, 1);
-		if (id.startsWith("cat_") && enabledCategories().isEmpty()) values.put(id, 1);
 	}
 
 	private void applyPreset(String preset) {
@@ -193,8 +204,38 @@ public final class Settings {
 		changes.forEach((id, option) -> values.put(id, def(id).options().indexOf(option)));
 	}
 
-	public List<String> enabledCategories() {
-		return CATEGORIES.stream().filter(c -> on("cat_" + c)).toList();
+	/** How many percent of the board each kind of task gets. Together always 100. */
+	public Map<String, Integer> shares() {
+		Map<String, Integer> shares = new LinkedHashMap<>();
+		for (String c : CATEGORIES) shares.put(c, getInt("cat_" + c));
+		return shares;
+	}
+
+	/** Moves one slider. The others give or take in proportion, so that the sum stays at 100. */
+	public void share(String category, int percent) {
+		if (!CATEGORIES.contains(category)) throw new IllegalArgumentException("Unknown category " + category);
+		int wanted = Math.clamp(percent, 0, 100);
+		Map<String, Integer> others = shares();
+		others.remove(category);
+		// With everything on one kind there is no proportion left to keep.
+		if (others.values().stream().allMatch(v -> v == 0)) others.replaceAll((c, v) -> 1);
+		values.put("cat_" + category, wanted);
+		distribute(others, 100 - wanted).forEach((c, v) -> values.put("cat_" + c, v));
+	}
+
+	public void evenShares() {
+		CATEGORIES.forEach(c -> values.put("cat_" + c, def("cat_" + c).fallbackIndex()));
+	}
+
+	/** Splits a whole number by weights; the largest remainders get what rounding leaves over. */
+	static Map<String, Integer> distribute(Map<String, Integer> weights, int total) {
+		int sum = weights.values().stream().mapToInt(Integer::intValue).sum();
+		Map<String, Integer> result = new LinkedHashMap<>();
+		if (sum == 0) return result;
+		weights.forEach((c, w) -> result.put(c, total * w / sum));
+		int left = total - result.values().stream().mapToInt(Integer::intValue).sum();
+		weights.keySet().stream().sorted(Comparator.comparingInt((String c) -> -(total * weights.get(c) % sum))).limit(left).forEach(c -> result.merge(c, 1, Integer::sum));
+		return result;
 	}
 
 	public List<String> enabledForceKinds() {

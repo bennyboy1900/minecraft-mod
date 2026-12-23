@@ -79,6 +79,8 @@ public final class Tracker {
 		int underwater;
 		int lowHealth;
 		int sneaking;
+		int unhurt;
+		float health = Float.NaN;
 		double withoutJump;
 		int waterPlaced = -1000;
 		int pillarBase = Integer.MIN_VALUE;
@@ -283,6 +285,13 @@ public final class Tracker {
 		String type = source.typeHolder().unwrapKey().map(k -> k.identifier().getPath()).orElse("");
 		for (Target t : targets(player, "damage_from")) if (list(t, "types").contains(type)) add(player, t, 1);
 		for (Target t : targets(player, "damage_types")) distinct(player, t, type);
+		motion(player).unhurt = 0;
+		for (Target t : targets(player, "hearts_lost")) {
+			List<String> types = list(t, "types");
+			if (!types.isEmpty() && !types.contains(type)) continue;
+			if (flag(t, "by_mob") && !(source.getEntity() instanceof Mob)) continue;
+			add(player, t, damage / 2);
+		}
 		if (type.equals("fall")) for (Target t : targets(player, "fall_damage")) if (damage >= t.task().goal()) set(player, t, damage);
 		if (source.getEntity() != null) {
 			for (Target t : targets(player, "hurt_by")) if (entity(t, source.getEntity())) hit(player, t, id(source.getEntity()));
@@ -361,6 +370,7 @@ public final class Tracker {
 
 	public void tick(ServerPlayer player) {
 		fall(player);
+		heal(player);
 		if ((match.runningTicks() + player.getId()) % LOOK != 0) return;
 		Motion m = motion(player);
 		for (Target t : List.copyOf(board.open(match.data(player).team))) {
@@ -368,6 +378,14 @@ public final class Tracker {
 			if (!match.isPlaying(player)) return;
 		}
 		remember(player, m);
+	}
+
+	private void heal(ServerPlayer player) {
+		Motion m = motion(player);
+		float health = player.getHealth();
+		// The first look only remembers, otherwise joining or respawning would count as healing.
+		if (health > m.health) for (Target t : targets(player, "hearts_healed")) add(player, t, (health - m.health) / 2);
+		m.health = health;
 	}
 
 	/** Landing is checked every tick, because it only lasts for one. */
@@ -468,6 +486,8 @@ public final class Tracker {
 				m.lowHealth = player.getHealth() <= number(t, "max", 1) ? m.lowHealth + LOOK : 0;
 				set(player, t, m.lowHealth / 20.0);
 			}
+			case "unhurt" -> set(player, t, m.unhurt / 20.0);
+			case "hungry" -> set(player, t, player.getFoodData().getFoodLevel() <= number(t, "max", 0) ? goal : 0);
 			case "still" -> set(player, t, m.stillTicks / 20.0);
 			case "no_jump" -> set(player, t, m.withoutJump);
 			case "speed" -> {
@@ -557,6 +577,7 @@ public final class Tracker {
 	}
 
 	private void remember(ServerPlayer player, Motion m) {
+		m.unhurt += LOOK;
 		Vec3 pos = player.position();
 		if (m.stillAt == null || m.stillAt.distanceTo(pos) > 0.3) {
 			m.stillAt = pos;

@@ -23,7 +23,6 @@ import dev.lockout.client.ui.ForceScreen;
 import dev.lockout.client.ui.HostScreen;
 import dev.lockout.client.ui.LoadoutScreen;
 import dev.lockout.client.ui.MarketScreen;
-import dev.lockout.client.ui.Panel;
 import dev.lockout.client.ui.ResultScreen;
 import dev.lockout.core.GameState;
 import dev.lockout.core.RewardDef;
@@ -118,10 +117,9 @@ public class LockoutClient implements ClientModInitializer {
 		if (client.player != null && ClientMatch.present && ClientMatch.isEvents()) dev.lockout.client.events.Hands.before(client.player);
 		if (client.player == null || client.gui.screen() != null || !ClientMatch.present) return;
 		TutorialClient.keys(client);
-		Panel panel = LobbyRenderer.hovered();
-		if (panel != null) {
-			while (client.options.keyUse.consumeClick()) panel.click(1);
-			while (client.options.keyAttack.consumeClick()) panel.click(-1);
+		if (LobbyRenderer.aimed()) {
+			while (client.options.keyUse.consumeClick()) LobbyRenderer.click(1);
+			while (client.options.keyAttack.consumeClick()) LobbyRenderer.click(-1);
 		} else if (ArenaRenderer.visible()) {
 			while (client.options.keyUse.consumeClick()) AuctionHud.click(1, client.options.keyShift.isDown());
 			while (client.options.keyAttack.consumeClick()) AuctionHud.click(-1, false);
@@ -138,7 +136,9 @@ public class LockoutClient implements ClientModInitializer {
 			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) client.gui.setScreen(new ForceScreen());
 			while (Keys.ABILITY_2.consumeClick()) if (ClientMatch.team >= 0) ClientMatch.send("force_skip", 0);
 		}
-		while (Keys.BOARD.consumeClick()) if (!ClientMatch.board.isEmpty()) client.gui.setScreen(new BoardScreen(null));
+		// During the auction everybody bids without another look at the board.
+		boolean auction = ClientMatch.state.isAuction() || ClientMatch.state == GameState.LOADOUT_RECAP;
+		while (Keys.BOARD.consumeClick()) if (!auction && !ClientMatch.board.isEmpty()) client.gui.setScreen(new BoardScreen(null));
 		while (Keys.LOADOUT.consumeClick()) if (!ClientMatch.loadouts.isEmpty()) client.gui.setScreen(new LoadoutScreen());
 		abilities(client);
 	}

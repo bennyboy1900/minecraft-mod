@@ -36,6 +36,7 @@ public class BoardScreen extends BaseScreen {
 	protected void draw() {
 		int size = ClientMatch.boardSize();
 		if (size == 0 || !ClientMatch.present) {
+			back(width - 10, 10);
 			d.centered(Component.translatable("lockout.board.none"), width / 2F, height / 2F - 4, 1, Style.WARM);
 			return;
 		}
@@ -70,6 +71,18 @@ public class BoardScreen extends BaseScreen {
 			d.centered(Component.translatable("lockout.special.sudden_death_begins"), x0 + total / 2, y0 + total + 6, 0.9F, Style.BAD);
 		}
 		sidebar(hover, x0 + total + 14, y0 - 4, side, total + 8, playing);
+		back(x0 + total + 14 + side, y0 - 26);
+	}
+
+	/** Arrow in the corner, for everybody who does not know that the board key closes the board as well. */
+	private void back(float right, float y) {
+		Component label = Component.translatable("gui.back");
+		float w = font.width(label) * 0.9F + 30;
+		button("back", Component.empty(), right - w, y, w, 18, Style.GOLD, this::onClose, Component.translatable("lockout.board.close", Keys.BOARD.getTranslatedKeyMessage()));
+		// Drawn from strips, because the arrows of the font are tiny.
+		for (int i = 0; i < 5; i++) d.rect(right - w + 8 + i, y + 8.5F - i, 1, 1 + 2 * i, Style.GOLD);
+		d.rect(right - w + 13, y + 7.5F, 6, 3, Style.GOLD);
+		d.text(label, right - w + 23, y + 5, 0.9F, Style.WARM);
 	}
 
 	private float hoverOf(int i, float x, float y, float cell, int index, boolean playing) {

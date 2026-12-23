@@ -226,5 +226,15 @@
 				"stream": true
 			}
 		]
+	},
+	"show.reel_tick": {
+		"sounds": [
+			"minecraft:random/click"
+		]
+	},
+	"show.reel_stop": {
+		"sounds": [
+			"minecraft:block/bell/bell_use01"
+		]
 	}
 }
