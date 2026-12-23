@@ -43,7 +43,7 @@ Beide Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nö
 - **Einstellungswand:** Modus, Regeln und bei LOCKOUT per Slider, wie viel Prozent der Aufgaben aus welcher Art kommen.
 - **Teams:** Klick auf den Glasblock eines Podests.
 - **Spieler** (Wand hinter dem Startpunkt): Der Ersteller der Welt und OPs setzen Spieler in Teams oder auf Zuschauer. Der Ersteller vergibt OP-Rechte, damit andere die Einstellungswand bedienen können.
-- **Nachschlagewerk** (Podest vor dem Brett): alle Quests, Vorteile, Handicaps, Fähigkeiten, Events und Waren, nach Modus sortiert.
+- **Nachschlagewerk** (Podest vor dem Brett): alle Quests, Vorteile, Handicaps, Fähigkeiten, Events und Waren, nach Modus sortiert. In der Spielerverwaltung lässt es sich für alle außer OPs sperren.
 
 Alle Tasten lassen sich in den Minecraft-Einstellungen ändern. Unter „Persönliche Optionen“ gibt es Lautstärken und reduzierte Bewegung.
 

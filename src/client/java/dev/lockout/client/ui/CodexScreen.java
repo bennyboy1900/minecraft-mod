@@ -73,6 +73,16 @@ public final class CodexScreen extends BaseScreen {
 		mode = PAGES.containsKey(now) ? now : "lockout";
 	}
 
+	public static boolean allowed() {
+		return ClientMatch.host || ClientMatch.codexOpen;
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (!allowed()) onClose();
+	}
+
 	@Override
 	protected void init() {
 		search = new EditBox(font, 0, 0, 90, 16, Component.translatable("lockout.codex.search"));

@@ -68,6 +68,8 @@ public final class ClientMatch {
 	public static boolean host;
 	/** May make others operators. */
 	public static boolean appoints;
+	/** Everyone may open the reference book, not only those who run the game. */
+	public static boolean codexOpen;
 	public static List<Person> everyone = List.of();
 	public static boolean ready;
 	public static boolean captain;
@@ -99,6 +101,7 @@ public final class ClientMatch {
 		captain = tag.getBooleanOr("isCaptain", false);
 		startsAt = tag.getIntOr("startsAt", 0);
 		appoints = tag.getBooleanOr("appoints", false);
+		codexOpen = tag.getBooleanOr("codex", true);
 		List<Person> people = new ArrayList<>();
 		for (var entry : tag.getListOrEmpty("everyone")) {
 			CompoundTag p = (CompoundTag) entry;
