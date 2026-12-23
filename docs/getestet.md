@@ -62,7 +62,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nicht geprüft: mehr als zwei Spieler, Teams mit mehreren Leuten und ob Items und Abklingzeiten über viele Runden ausgewogen sind
 
 **Trailer**
-- Alle Szenen der ersten fünf Modi im Spiel angesehen, Lucky Pillars hat noch keinen Trailer, bei LOCKOUT Auktion und Klassisch
+- Alle Szenen der ersten fünf Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch. Lucky Pillars hat noch keinen Trailer
 - Bis zum Ende und dann in die Runde (Markt, Random Events), überspringen, Abbruch mittendrin, „Beim ersten Mal“ und „Aus“
 - Ton im laufenden Spiel aufgezeichnet und von einer Spracherkennung abgeschrieben: Der Sprecher ist trotz Musik und Explosionen Wort für Wort zu verstehen
 - Nicht geprüft: Abstimmung zum Überspringen mit mehreren Spielern, und wie die Stimme auf Menschen wirkt

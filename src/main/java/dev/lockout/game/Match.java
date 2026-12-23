@@ -316,7 +316,8 @@ public final class Match {
 
 	private boolean wantsTrailer() {
 		String kind = Scripts.trailer(settings);
-		if (settings.get("tutorial").equals("off") || settings.get("tutorial").equals("once") && seenTrailers.contains(kind)) return false;
+		// Lucky Pillars has no trailer yet.
+		if (kind.equals("pillars") || settings.get("tutorial").equals("off") || settings.get("tutorial").equals("once") && seenTrailers.contains(kind)) return false;
 		if (!seenTrailers.contains(kind)) seenTrailers += kind + " ";
 		return true;
 	}
