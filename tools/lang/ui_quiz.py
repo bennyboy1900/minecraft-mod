@@ -22,6 +22,63 @@ stat.qz_wrong|Wrong answers|Falsche Antworten
 stat.qz_bids|Bids won|Gewonnene Gebote
 stat.qz_arena|Arenas won|Gewonnene Arenen
 ''')
+m('lockout.quiz.','''
+round|Round %s of %s|Runde %s von %s
+finale|Finale|Finale
+worth|%s points|%s Punkte
+points|%s points|%s Punkte
+standings|STANDINGS|PUNKTESTAND
+round_points|This round|In dieser Runde
+place|%s. place|%s. Platz
+answered|%s of %s answered|%s von %s haben geantwortet
+or|or|oder
+true|True|Wahr
+false|Nonsense|Quatsch
+what|What is this?|Was ist das?
+where|Where is it?|Wo ist es?
+watch|Watch closely!|Genau hinsehen!
+who|What am I?|Was bin ich?
+answers_now|%s answers|%s antwortet
+buzz_now|If you know it, hit the buzzer!|Wer es weiß, drückt den Buzzer!
+buzz|BUZZER! (%s)|BUZZER! (%s)
+wrong|Wrong!|Falsch!
+topic|The topic|Das Thema
+stake|How much do you stake?|Wie viel setzt ihr?
+gear|You get|Dafür gibt es
+no_bid|No bid yet|Noch kein Gebot
+bid|Bid|Bieten
+bid_mine|Your bid stands|Dein Gebot steht
+doubt|I don't buy that!|Glaub ich dir nicht!
+doubt_by|%s: I don't buy that!|%s: Das glaub ich dir nicht!
+drop|Pass|Raus
+last_word|Does anybody dare more?|Traut sich jemand noch mehr?
+made_it|DONE!|GESCHAFFT!
+failed|FAILED!|DANEBEN!
+undecided|Nobody won|Niemand hat gewonnen
+now|NOW!|JETZT!
+wait|Wait ...|Warten ...
+not_yet|Not yet!|Noch nicht!
+too_early|too early|zu früh
+stop|Stop it in the green!|Im Grünen anhalten!
+ten|Press after exactly ten seconds|Nach genau zehn Sekunden drücken
+pixel|Rebuild it|Nachbauen
+path|This is the way|Das ist der Weg
+done|Finished!|Im Ziel!
+more_less|1 More   2 Less|1 Mehr   2 Weniger
+color.0|RED|ROT
+color.1|BLUE|BLAU
+color.2|GREEN|GRÜN
+color.3|YELLOW|GELB
+joker.0|50:50|50:50
+joker.1|Crowd|Saal
+joker.2|x2|x2
+sent|Sent. You can still change it.|Drin. Ändern geht noch.
+wheel|Wheel or keys|Mausrad oder Tasten
+order_hint|Press the keys in the right order|Tasten in der richtigen Reihenfolge drücken
+multi_hint|Several can be right|Mehrere können stimmen
+camera|Mouse button: next camera|Maustaste: nächste Kamera
+back_in|Back in %s|Weiter in %s
+''')
 s('lockout.group.','''
 quiz|Evening|Abend|Length, pace and difficulty.|Länge, Tempo und Schwierigkeit.
 quiz_mix|Mix|Mischung|How often each kind of round comes.|Wie oft welche Art von Runde kommt.

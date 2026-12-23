@@ -2,6 +2,8 @@ package dev.lockout.client;
 
 import dev.lockout.Lockout;
 import dev.lockout.client.pillars.PillarsView;
+import dev.lockout.client.quiz.QuizCamera;
+import dev.lockout.client.quiz.QuizView;
 import dev.lockout.client.tutorial.TutorialClient;
 import dev.lockout.core.GameState;
 import dev.lockout.game.LockoutMode;
@@ -21,7 +23,7 @@ public final class CameraRig {
 	}
 
 	/** Where the camera should be and how fast it may go there; 0 means cut. */
-	private record Goal(Vec3 position, Vec3 target, float fov, double pace) {
+	public record Goal(Vec3 position, Vec3 target, float fov, double pace) {
 	}
 
 	private static Vec3 position;
@@ -95,7 +97,15 @@ public final class CameraRig {
 			scoutFrame(client, seconds);
 			return;
 		}
+		if (QuizView.active()) {
+			go(QuizCamera.goal(), seconds);
+			return;
+		}
 		Goal goal = client.level.dimension() == Lockout.STAGE && client.player.getZ() > 200 && !PillarsView.here() ? goal(client) : null;
+		go(goal, seconds);
+	}
+
+	private static void go(Goal goal, float seconds) {
 		if (goal == null) {
 			shot = dev.lockout.client.events.EventCamera.shot(seconds);
 			position = null;
@@ -208,6 +218,6 @@ public final class CameraRig {
 	/** Hides hand, hotbar and hearts while the show has the screen. */
 	public static boolean onStage() {
 		return TutorialClient.active() || ClientMatch.present && Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Lockout.STAGE
-				&& ClientMatch.state != GameState.RESET && !PillarsView.here();
+				&& ClientMatch.state != GameState.RESET && !PillarsView.here() && !QuizView.playing();
 	}
 }

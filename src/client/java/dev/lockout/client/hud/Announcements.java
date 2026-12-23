@@ -257,7 +257,7 @@ public final class Announcements {
 			d.g.fillGradient((int) (i * w), d.height() * 2 / 3, (int) ((i + 1) * w), d.height(), 0, Style.alpha(teams.get(i).color(), alpha * glow * 2.4F));
 		}
 		logo(d, d.width() / 2F, d.height() / 2F - 20, Math.min(4, d.width() * 0.85F / (9 * Texts.wordMark().length())), alpha);
-		float built = dev.lockout.client.pillars.PillarsHud.built();
+		float built = Math.max(dev.lockout.client.pillars.PillarsHud.built(), dev.lockout.client.quiz.QuizView.built());
 		if (built < 0) return;
 		float x = d.width() / 2F - 60, y = d.height() / 2F + 40;
 		d.rect(x, y, 120, 3, Style.alpha(0xFF24262D, alpha));

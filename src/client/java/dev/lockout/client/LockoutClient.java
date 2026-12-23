@@ -15,6 +15,8 @@ import dev.lockout.client.market.MarketClient;
 import dev.lockout.client.pillars.PillarsHud;
 import dev.lockout.client.pillars.PillarsView;
 import dev.lockout.client.pillars.PropRenderer;
+import dev.lockout.client.quiz.QuizInput;
+import dev.lockout.client.quiz.QuizView;
 import dev.lockout.client.render.ArenaRenderer;
 import dev.lockout.client.render.LobbyRenderer;
 import dev.lockout.client.render.WorldEffects;
@@ -70,6 +72,7 @@ public class LockoutClient implements ClientModInitializer {
 			SwapHud.tick();
 			ForceHud.tick();
 			PillarsView.tick();
+			QuizView.tick();
 			MarketClient.tick();
 			if (ClientMatch.present) Movement.tick(client.player);
 			screens(client);
@@ -82,6 +85,7 @@ public class LockoutClient implements ClientModInitializer {
 			if (LobbyRenderer.visible()) LobbyRenderer.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 			if (ArenaRenderer.visible()) ArenaRenderer.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 			PillarsView.render(context.poseStack(), context.submitNodeCollector(), camera);
+			QuizView.render(context.poseStack(), context.submitNodeCollector(), context.levelState().cameraRenderState, seconds);
 			WorldEffects.render(context.poseStack(), context.submitNodeCollector(), camera);
 			EventWorld.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 		});
@@ -112,6 +116,7 @@ public class LockoutClient implements ClientModInitializer {
 		SwapHud.clear();
 		ForceHud.clear();
 		PillarsView.clear();
+		QuizView.clear();
 		MarketHud.clear();
 		EventView.clear();
 		EventWorld.clear();
@@ -126,6 +131,7 @@ public class LockoutClient implements ClientModInitializer {
 		if (client.player != null && ClientMatch.present && ClientMatch.isEvents()) dev.lockout.client.events.Hands.before(client.player);
 		if (client.player == null || client.gui.screen() != null || !ClientMatch.present) return;
 		TutorialClient.keys(client);
+		QuizInput.keys(client);
 		if (LobbyRenderer.aimed()) {
 			while (client.options.keyUse.consumeClick()) LobbyRenderer.click(1);
 			while (client.options.keyAttack.consumeClick()) LobbyRenderer.click(-1);

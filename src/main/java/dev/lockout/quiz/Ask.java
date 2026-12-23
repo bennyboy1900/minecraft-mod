@@ -94,15 +94,24 @@ public final class Ask {
 		return kind == Kind.ORDER ? java.util.Arrays.equals(g.order, order) : g.value == truth;
 	}
 
-	/** The three step widths of the number keys: fine, normal, large. They follow the size of the range. */
+	/** Four sizes of a step, from the smallest to the largest. All of them are round numbers, and on a short scale some are the same. */
 	public int[] steps() {
-		int span = max - min;
-		int large = 1;
-		while (large * 25 <= span) large *= 10;
-		if (large * 8 > span && large >= 10) large = large / 2;
-		int middle = Math.max(1, large >= 10 ? large / 10 : 1);
-		if (large == 5) middle = 1;
-		return new int[] {Math.max(1, middle / 10), middle, Math.max(middle, large)};
+		int span = Math.max(1, max - min), fine = round(span / 1000.0), large = Math.max(fine, round(span / 5.0));
+		double way = large / (double) fine;
+		int small = round(fine * Math.pow(way, 1 / 3.0)), middle = Math.max(round(fine * Math.pow(way, 2 / 3.0)), Math.min(large, small + 1 > 2 ? next(small) : small));
+		return new int[] {fine, small, Math.min(middle, large), large};
+	}
+
+	/** The next number upwards that starts with 1, 2 or 5. */
+	private static int next(int value) {
+		return round(value * 2.6);
+	}
+
+	/** The largest number that starts with 1, 2 or 5 and is not above this one. */
+	private static int round(double value) {
+		int size = 1;
+		while (size * 10L <= value) size *= 10;
+		return value >= size * 5L ? size * 5 : value >= size * 2L ? size * 2 : size;
 	}
 
 	CompoundTag write(Candidate viewer) {

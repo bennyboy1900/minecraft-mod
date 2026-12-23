@@ -196,6 +196,20 @@ public final class Panel {
 		pose.popPose();
 	}
 
+	/** A line that has already been laid out. */
+	public void line(net.minecraft.util.FormattedCharSequence text, float x, float y, float size, int color, int layer) {
+		pose.pushPose();
+		pose.translate(x, y, layer * gap * scale);
+		pose.scale(size, size, 1);
+		out.order(layer).submitText(pose, 0, 0, text, false, Font.DisplayMode.POLYGON_OFFSET, LightCoordsUtil.FULL_BRIGHT, color, 0, 0);
+		pose.popPose();
+	}
+
+	/** Takes the whole surface to another place. */
+	public void move(Vec3 to) {
+		center = to;
+	}
+
 	public void centered(Component text, float x, float y, float size, int color, int layer) {
 		text(text, x - font().width(text) * size / 2, y, size, color, layer);
 	}
@@ -230,6 +244,12 @@ public final class Panel {
 		pose.popPose();
 	}
 
+	/** Like {@link #wrapped}, but smaller letters if the text would become too high. */
+	public void wrappedFit(FormattedText text, float x, float y, float size, float maxWidth, float maxHeight, int color, int layer) {
+		while (size > 0.7F && font().split(text, (int) (maxWidth / size)).size() * 10 * size > maxHeight) size -= 0.05F;
+		wrapped(text, x, y, size, maxWidth, color, layer);
+	}
+
 	/** Draws an item like in an inventory slot, centred on the given pixel. */
 	public void item(ItemStack stack, float x, float y, float size, int layer) {
 		if (stack.isEmpty()) return;
@@ -243,6 +263,19 @@ public final class Panel {
 		pose.popPose();
 	}
 
+	/** A part of any texture. u and v run from 0 to 1. */
+	public void picture(Identifier texture, float x, float y, float w, float h, float u0, float v0, float u1, float v1, int color, int layer) {
+		pose.pushPose();
+		pose.translate(0, 0, layer * gap * scale);
+		out.order(layer).submitCustomGeometry(pose, net.minecraft.client.renderer.rendertype.RenderTypes.text(texture), (p, buffer) -> {
+			buffer.addVertex(p, x, y, 0).setColor(color).setUv(u0, v0).setLight(LightCoordsUtil.FULL_BRIGHT);
+			buffer.addVertex(p, x, y + h, 0).setColor(color).setUv(u0, v1).setLight(LightCoordsUtil.FULL_BRIGHT);
+			buffer.addVertex(p, x + w, y + h, 0).setColor(color).setUv(u1, v1).setLight(LightCoordsUtil.FULL_BRIGHT);
+			buffer.addVertex(p, x + w, y, 0).setColor(color).setUv(u1, v0).setLight(LightCoordsUtil.FULL_BRIGHT);
+		});
+		pose.popPose();
+	}
+
 	public void item(String id, float x, float y, float size, int layer) {
 		item(stack(id), x, y, size, layer);
 	}
@@ -253,6 +286,15 @@ public final class Panel {
 
 	public static Font font() {
 		return Minecraft.getInstance().font;
+	}
+
+	public SubmitNodeCollector out() {
+		return out;
+	}
+
+	/** Blocks between two layers. */
+	public float gap() {
+		return gap;
 	}
 
 	public PoseStack pose() {

@@ -7,11 +7,20 @@ import dev.lockout.client.events.Hands;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.lockout.client.quiz.QuizInput;
 import org.spongepowered.asm.mixin.injection.At;
 
 /** Keeps the mouse natural while the picture is upside down. */
 @Mixin(MouseHandler.class)
 abstract class MouseHandlerMixin {
+	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
+	private void lockout$scroll(CallbackInfo ci, @Local(argsOnly = true, ordinal = 1) double way) {
+		if (QuizInput.scroll(way)) ci.cancel();
+	}
+
 	@WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
 	private void lockout$turn(LocalPlayer player, double x, double y, Operation<Void> original) {
 		if (Hands.mouse(x, y)) return;

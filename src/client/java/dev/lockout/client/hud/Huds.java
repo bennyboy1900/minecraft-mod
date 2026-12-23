@@ -32,6 +32,7 @@ public final class Huds {
 			else if (ClientMatch.is("market")) MarketHud.draw(g);
 			else if (ClientMatch.is("pillars")) PillarsHud.draw(g);
 			else if (ClientMatch.is("force")) ForceHud.draw(g);
+			else if (ClientMatch.is("quiz")) dev.lockout.client.quiz.QuizHud.draw(g);
 			else GameHud.draw(g);
 		}));
 		HudElementRegistry.addLast(Lockout.id("tutorial"), guarded(TutorialHud::draw));

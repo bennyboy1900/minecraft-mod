@@ -1,8 +1,11 @@
 package dev.lockout.client.mixin;
 
+import dev.lockout.client.quiz.QuizView;
+import dev.lockout.client.quiz.StudioRenderer;
 import dev.lockout.client.tutorial.TutorialClient;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -13,6 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class LightmapRenderStateExtractorMixin {
 	@Inject(method = "extract", at = @At("TAIL"))
 	private void lockout$filmLight(LightmapRenderState state, float partialTicks, CallbackInfo info) {
+		if (QuizView.dims()) {
+			// The lamps of the studio: darker for a reveal, and a breath of the colour of the moment.
+			float bright = StudioRenderer.bright();
+			int color = StudioRenderer.color();
+			state.blockFactor *= 0.42F + 0.58F * bright;
+			Vector3f tint = new Vector3f((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F);
+			state.blockLightTint = new Vector3f(1, 1, 1).lerp(tint, 0.24F + 0.12F * (1 - bright));
+			return;
+		}
 		if (!TutorialClient.active()) return;
 		state.brightness = Math.max(state.brightness, 1);
 		state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.3F);

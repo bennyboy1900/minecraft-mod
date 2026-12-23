@@ -57,6 +57,7 @@ public final class Director {
 	}
 
 	public void force(String format, String detail) {
+		if (Planner.FORMATS.stream().noneMatch(f -> f.id().equals(format))) return;
 		forced = format;
 		forcedDetail = detail;
 		show.finishRound();
