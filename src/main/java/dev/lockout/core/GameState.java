@@ -6,6 +6,8 @@ import java.util.Set;
 /** Explicit match state machine. The server never moves between two states that are not linked here. */
 public enum GameState {
 	LOBBY,
+	/** The trailer that explains the mode, before the round itself begins. */
+	TUTORIAL,
 	BOARD_GENERATION,
 	BOARD_PREVIEW,
 	AUCTION_INTRO,
@@ -23,7 +25,8 @@ public enum GameState {
 
 	public Set<GameState> next() {
 		return switch (this) {
-			case LOBBY -> EnumSet.of(BOARD_GENERATION, WORLD_PREPARATION);
+			case LOBBY -> EnumSet.of(TUTORIAL, BOARD_GENERATION, WORLD_PREPARATION);
+			case TUTORIAL -> EnumSet.of(BOARD_GENERATION, WORLD_PREPARATION, RESET);
 			case BOARD_GENERATION -> EnumSet.of(BOARD_PREVIEW, AUCTION_INTRO, RESET);
 			case BOARD_PREVIEW -> EnumSet.of(WORLD_PREPARATION, RESET);
 			case AUCTION_INTRO -> EnumSet.of(AUCTION_REVEAL, RESET);

@@ -21,6 +21,7 @@ final class Effects {
 		switch (tag.getStringOr("effect", "")) {
 			case "sound" -> UiSounds.play(tag);
 			case "fade_out" -> Announcements.fadeOut();
+			case "tutorial" -> dev.lockout.client.tutorial.TutorialClient.accept(tag);
 			case "go" -> Announcements.go();
 			case "reset" -> LockoutClient.resetVisuals();
 			case "event" -> dev.lockout.client.events.EventWorld.accept(tag);

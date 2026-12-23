@@ -6,6 +6,7 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Keys;
 import dev.lockout.client.Style;
 import dev.lockout.client.events.EventsHud;
+import dev.lockout.client.tutorial.TutorialHud;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.core.GameState;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -31,11 +32,13 @@ public final class Huds {
 			else if (ClientMatch.is("force")) ForceHud.draw(g);
 			else GameHud.draw(g);
 		}));
+		HudElementRegistry.addLast(Lockout.id("tutorial"), guarded(TutorialHud::draw));
 		HudElementRegistry.addLast(Lockout.id("announcements"), guarded(Announcements::draw));
 		HudElementRegistry.addLast(Lockout.id("paused"), guarded(Huds::paused));
 		for (Identifier id : List.of(VanillaHudElements.HOTBAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR,
 				VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL,
-				VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS)) {
+				VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS,
+				VanillaHudElements.SPECTATOR_MENU, VanillaHudElements.SPECTATOR_TOOLTIP)) {
 			HudElementRegistry.replaceElement(id, before -> (graphics) -> {
 				if (!CameraRig.onStage()) before.extractRenderState(graphics);
 			});

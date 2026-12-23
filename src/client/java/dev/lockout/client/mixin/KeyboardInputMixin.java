@@ -1,6 +1,7 @@
 package dev.lockout.client.mixin;
 
 import dev.lockout.client.events.EventCamera;
+import dev.lockout.client.tutorial.TutorialClient;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.world.entity.player.Input;
@@ -14,6 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class KeyboardInputMixin extends ClientInput {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void lockout$keys(CallbackInfo ci) {
+		if (TutorialClient.active()) {
+			keyPresses = Input.EMPTY;
+			moveVector = net.minecraft.world.phys.Vec2.ZERO;
+			return;
+		}
 		Input changed = EventCamera.keys(keyPresses);
 		if (changed == keyPresses) return;
 		keyPresses = changed;

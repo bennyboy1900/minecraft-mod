@@ -1,6 +1,7 @@
 package dev.lockout.client;
 
 import dev.lockout.Lockout;
+import dev.lockout.client.tutorial.TutorialClient;
 import dev.lockout.core.GameState;
 import dev.lockout.world.Stage;
 import net.minecraft.client.Minecraft;
@@ -81,6 +82,11 @@ public final class CameraRig {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null || client.level == null || !ClientMatch.present) {
 			reset();
+			return;
+		}
+		if (TutorialClient.active()) {
+			shot = TutorialClient.camera(client);
+			position = null;
 			return;
 		}
 		if (scoutTicks > 0) {
@@ -196,7 +202,7 @@ public final class CameraRig {
 
 	/** Hides hand, hotbar and hearts while the show has the screen. */
 	public static boolean onStage() {
-		return ClientMatch.present && Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Lockout.STAGE
+		return TutorialClient.active() || ClientMatch.present && Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Lockout.STAGE
 				&& ClientMatch.state != GameState.RESET;
 	}
 }

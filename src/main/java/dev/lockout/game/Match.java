@@ -8,6 +8,9 @@ import dev.lockout.net.ActionPayload;
 import dev.lockout.net.Net;
 import dev.lockout.world.Stage;
 import dev.lockout.world.StageBuilder;
+import dev.lockout.tutorial.Landscape;
+import dev.lockout.tutorial.Scripts;
+import dev.lockout.tutorial.Tutorial;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -68,6 +71,10 @@ public final class Match {
 	private List<BlockPos> teamSpawns = List.of();
 	private Integer winner;
 	private boolean dirty = true;
+	private Tutorial tutorial;
+	private Landscape valley;
+	/** Trailers that were shown in this world. */
+	private String seenTrailers = "";
 	/** A match loaded from disk waits for the host instead of running on without players. */
 	private boolean interrupted;
 
@@ -108,7 +115,9 @@ public final class Match {
 			if (match != null) match.onRespawn(player);
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			if (of(server) != null) of(server).temp.restoreAll();
+			if (of(server) == null) return;
+			of(server).temp.restoreAll();
+			of(server).endTutorial();
 		});
 		Protection.init();
 		Hooks.init();
@@ -129,6 +138,9 @@ public final class Match {
 		CompoundTag saved = store().get();
 		if (saved.getIntOr("stage", 0) != Stage.VERSION) StageBuilder.build(stage);
 		server.getGameRules().set(GameRules.SPAWN_WANDERING_TRADERS, true, server);
+		boolean torn = saved.getStringOr("state", "").equals(GameState.TUTORIAL.name());
+		valley = new Landscape(server.overworld(), saved.getIntOr("valley", 0) == Landscape.VERSION && !torn);
+		seenTrailers = saved.getStringOr("trailers", "");
 		load(saved);
 	}
 
@@ -215,9 +227,11 @@ public final class Match {
 			if (stateTicks % 20 == 0) sync();
 			return;
 		}
+		valley.build();
 		online().forEach(this::tickPlayer);
 		if (timer > 0) timer--;
 		if (state == GameState.RUNNING || state == GameState.SUDDEN_DEATH) runningTicks++;
+		if (state == GameState.TUTORIAL && tutorial.tick()) beginRound();
 		if (mode != null) mode.tick(state);
 		if (timer == 0) timeUp();
 		if (state == GameState.WORLD_PREPARATION && stateTicks > 30 && spawns.ready()) {
@@ -257,7 +271,7 @@ public final class Match {
 
 	// ------------------------------------------------------------------ start and end of a round
 
-	private void start(ServerPlayer host) {
+	private void start(ServerPlayer host, boolean trailer) {
 		if (state != GameState.LOBBY) return;
 		if (activeTeams().isEmpty()) {
 			deny(host, "lockout.error.no_players");
@@ -276,15 +290,57 @@ public final class Match {
 		runningTicks = 0;
 		players.values().forEach(PlayerData::resetForMatch);
 		modeId = settings.get("mode");
+		if (trailer && wantsTrailer()) {
+			tutorial = new Tutorial(this, valley);
+			go(GameState.TUTORIAL, -1);
+			return;
+		}
+		beginRound();
+	}
+
+	private boolean wantsTrailer() {
+		String kind = Scripts.trailer(settings);
+		if (settings.get("tutorial").equals("off") || settings.get("tutorial").equals("once") && seenTrailers.contains(kind)) return false;
+		if (!seenTrailers.contains(kind)) seenTrailers += kind + " ";
+		return true;
+	}
+
+	private void endTutorial() {
+		if (tutorial == null) return;
+		tutorial.stop();
+		tutorial = null;
+	}
+
+	/** The world of the round may already load while the last shot is running. */
+	public void prepareEarly() {
 		mode = Mode.create(modeId, this);
+		prepareWorld();
+		mode = null;
+	}
+
+	/** Makes somebody a pure viewer until the round begins. */
+	public void watch(ServerPlayer player) {
+		setMode(player, GameType.SPECTATOR);
+	}
+
+	private void beginRound() {
+		mode = Mode.create(modeId, this);
+		if (tutorial != null) {
+			endTutorial();
+			for (ServerPlayer player : online()) {
+				setMode(player, GameType.ADVENTURE);
+				toStage(player);
+			}
+		}
 		try {
 			mode.begin();
 		} catch (IllegalStateException tooFewTasks) {
 			Lockout.LOGGER.warn("Could not start: {}", tooFewTasks.getMessage());
 			mode = null;
+			if (state == GameState.TUTORIAL) go(GameState.RESET, -1);
 			clearBots();
 			round--;
-			deny(host, "lockout.error.too_few_tasks");
+			online().stream().filter(this::isHost).forEach(p -> deny(p, "lockout.error.too_few_tasks"));
 		}
 	}
 
@@ -401,6 +457,7 @@ public final class Match {
 	}
 
 	private void reset() {
+		endTutorial();
 		temp.restoreAll();
 		markedBlocks.clear();
 		for (ServerPlayer player : online()) {
@@ -605,6 +662,10 @@ public final class Match {
 
 	/** Lobby position, or the player's place in the arena while the show is running. */
 	public void toStage(ServerPlayer player) {
+		if (tutorial != null) {
+			tutorial.place(player);
+			return;
+		}
 		PlayerData data = data(player);
 		player.stopRiding();
 		if (state == GameState.LOBBY || state == GameState.RESET || mode == null) {
@@ -749,8 +810,11 @@ public final class Match {
 				sound(Sounds.JOIN, 0.7F, 0.9F);
 			}
 			case "start" -> {
-				if (host) start(player);
+				if (host) start(player, true);
 				else deny(player, "lockout.error.host_only");
+			}
+			case "tutorial_skip" -> {
+				if (state == GameState.TUTORIAL && tutorial.skip(player, host)) beginRound();
 			}
 			case "resume" -> {
 				if (host && interrupted) {
@@ -777,7 +841,7 @@ public final class Match {
 					long before = roundSeed();
 					go(GameState.RESET, -1);
 					repeatSeed = action.action().equals("rematch") ? before : null;
-					start(player);
+					start(player, false);
 				}
 			}
 			default -> {
@@ -883,6 +947,9 @@ public final class Match {
 		tag.putIntArray("settings", settings.toArray());
 		tag.putLong("customSeed", settings.customSeed());
 		tag.putInt("round", round);
+		if (valley.built()) tag.putInt("valley", Landscape.VERSION);
+		tag.putString("trailers", seenTrailers);
+		if (state == GameState.TUTORIAL) tag.putString("state", state.name());
 		if (state != GameState.LOBBY && mode != null) {
 			tag.putString("state", state.name());
 			tag.putInt("timer", timer);
@@ -913,7 +980,8 @@ public final class Match {
 		settings.customSeed(tag.getLongOr("customSeed", 0));
 		round = tag.getIntOr("round", 0);
 		String saved = tag.getStringOr("state", "");
-		if (saved.isEmpty()) return;
+		// Nothing of the round existed yet during the trailer.
+		if (saved.isEmpty() || saved.equals(GameState.TUTORIAL.name())) return;
 		tag.getListOrEmpty("players").forEach(t -> {
 			PlayerData data = PlayerData.load((CompoundTag) t);
 			players.put(data.id, data);

@@ -57,6 +57,7 @@ public final class Settings {
 		def("seed", "world", "wheat_seeds", "random", "random", "custom");
 		def("start_time", "world", "sunflower", "day", "day", "noon", "night");
 		def("weather", "world", "water_bucket", "clear", "clear", "rain", "natural");
+		def("tutorial", "world", "writable_book", "always", "always", "once", "off");
 		toggle("nether", "world", "netherrack", true);
 		toggle("end", "world", "end_stone", false);
 		toggle("structures", "world", "mossy_cobblestone", true);

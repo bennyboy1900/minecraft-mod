@@ -25,6 +25,8 @@ public final class ClientOptions {
 	public String miniBoardPlace = "bottom_right";
 	public int effectVolume = 80;
 	public int musicVolume = 50;
+	/** The narrator of the trailers. */
+	public int voiceVolume = 100;
 	public boolean cameraEvents = true;
 
 	public static ClientOptions get() {

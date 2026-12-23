@@ -110,19 +110,19 @@ public final class LobbyRenderer {
 		if (mode.equals("events")) {
 			group(p, "events", 6, 46, 262, 2, 8);
 			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "world_border");
-			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "rejoin_grace", "end");
+			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "rejoin_grace", "end", "tutorial");
 		} else if (mode.equals("swap")) {
 			group(p, "swap", 6, 46, 262, 2, 4);
 			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "spawn_type", "world_border");
-			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "rejoin_grace");
+			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "rejoin_grace", "tutorial");
 		} else if (mode.equals("market")) {
 			group(p, "market", 6, 46, 262, 2, 5);
 			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "spawn_type", "world_border");
-			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "structures");
+			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "structures", "tutorial");
 		} else if (mode.equals("force")) {
 			group(p, "force", 6, 46, 262, 2, 8);
 			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "spawn_type", "world_border");
-			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "structures", "rejoin_grace");
+			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "structures", "rejoin_grace", "tutorial");
 		} else {
 			boolean auction = mode.equals("auction");
 			group(p, "game", 6, 46, 118, 1, 8);

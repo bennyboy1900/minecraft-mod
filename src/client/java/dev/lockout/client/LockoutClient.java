@@ -15,6 +15,7 @@ import dev.lockout.client.market.MarketClient;
 import dev.lockout.client.render.ArenaRenderer;
 import dev.lockout.client.render.LobbyRenderer;
 import dev.lockout.client.render.WorldEffects;
+import dev.lockout.client.tutorial.TutorialClient;
 import dev.lockout.client.ui.BaseScreen;
 import dev.lockout.client.ui.BoardScreen;
 import dev.lockout.client.ui.ChoiceScreen;
@@ -55,6 +56,7 @@ public class LockoutClient implements ClientModInitializer {
 			if (client.level == null || client.player == null || client.isPaused()) return;
 			ClientMatch.tick();
 			CameraRig.tick();
+			TutorialClient.tick(client);
 			WorldEffects.tick();
 			ArenaRenderer.tick();
 			EventWorld.tick();
@@ -95,6 +97,7 @@ public class LockoutClient implements ClientModInitializer {
 	/** Back to a plain client: nothing of a round may survive an abort or a disconnect. */
 	public static void resetVisuals() {
 		CameraRig.reset();
+		TutorialClient.clear();
 		WorldEffects.clear();
 		ArenaRenderer.clear();
 		Announcements.clear();
@@ -114,6 +117,7 @@ public class LockoutClient implements ClientModInitializer {
 	private static void startTick(Minecraft client) {
 		if (client.player != null && ClientMatch.present && ClientMatch.isEvents()) dev.lockout.client.events.Hands.before(client.player);
 		if (client.player == null || client.gui.screen() != null || !ClientMatch.present) return;
+		TutorialClient.keys(client);
 		Panel panel = LobbyRenderer.hovered();
 		if (panel != null) {
 			while (client.options.keyUse.consumeClick()) panel.click(1);

@@ -24,8 +24,8 @@ public class OptionsScreen extends BaseScreen {
 		ClientOptions o = ClientOptions.get();
 		row = 0;
 		float w = Math.min(300, width - 20);
-		float y = Math.max(6, height / 2F - 112);
-		d.rect(width / 2F - w / 2 - 8, y, w + 16, 218, Style.PANEL);
+		float y = Math.max(6, height / 2F - 122);
+		d.rect(width / 2F - w / 2 - 8, y, w + 16, 238, Style.PANEL);
 		d.rect(width / 2F - w / 2 - 8, y, w + 16, 2, Style.GOLD);
 		d.centered(title, width / 2F, y + 9, 1.3F, Style.GOLD);
 		choice("camera", o.camera, List.of("cinematic", "static", "first_person"), v -> o.camera = v, y, w);
@@ -36,7 +36,8 @@ public class OptionsScreen extends BaseScreen {
 		choice("mini_board_place", o.miniBoardPlace, List.of("bottom_right", "bottom_left", "top_left"), v -> o.miniBoardPlace = v, y, w);
 		volume("effect_volume", o.effectVolume, v -> o.effectVolume = v, y, w);
 		volume("music_volume", o.musicVolume, v -> o.musicVolume = v, y, w);
-		button("done", CommonComponents.GUI_DONE, width / 2F - 50, y + 194, 100, 18, Style.GOLD, this::onClose);
+		volume("voice_volume", o.voiceVolume, v -> o.voiceVolume = v, y, w);
+		button("done", CommonComponents.GUI_DONE, width / 2F - 50, y + 214, 100, 18, Style.GOLD, this::onClose);
 	}
 
 	private void row(String id, Component value, Panel.Click click, float top, float w) {
