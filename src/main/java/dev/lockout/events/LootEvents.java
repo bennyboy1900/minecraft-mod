@@ -43,7 +43,6 @@ final class LootEvents {
 		g.add("midas", "gold_ingot", "good", 3, 40, 1, "drops floor", s -> true, Midas::new);
 		g.add("enchant_fairy", "enchanting_table", "good", 3, 16, 0.8, "card", s -> s.holding(), EnchantFairy::new);
 		g.add("master_smith", "anvil", "good", 2, 14, 0.8, "card", s -> s.players().stream().anyMatch(MasterSmith::worn), MasterSmith::new);
-		g.add("xp_fountain", "experience_bottle", "good", 3, 18, 1, "place", s -> s.grounded(), XpFountain::new);
 		g.add("devils_pact", "nether_star", "mixed", 3, 16, 0.8, "sneak card health", s -> s.players().stream().allMatch(p -> p.getHealth() > 8), DevilsPact::new);
 		g.add("magnet", "iron_block", "good", 2, 45, 1, "items", s -> true, Magnet::new);
 		g.add("food_drop", "cooked_beef", "good", 2, 18, 1, "sky", s -> true, ClassicEvents.FoodDrop::new);
@@ -179,11 +178,8 @@ final class LootEvents {
 					case 2 -> prize(player, "golden_apple 2");
 					case 4 -> prize(player, "ender_pearl 6");
 					default -> {
-						particles(player.level(), ParticleTypes.EXPLOSION, at, 4, 0.5, 0);
-						sound(player, SoundEvents.GENERIC_EXPLODE.value(), 1, 1);
-						launch(player, player.getLookAngle().multiply(-1, 0, -1).scale(1.2).add(0, 1, 0));
-						softLanding(player, 100);
-						hurtBy(player, player.damageSources().explosion(null, null), 5 * power);
+						tnt(player.level(), player.position().add(player.getLookAngle().multiply(1, 0, 1).scale(0.8)).add(0, 0.2, 0), 40);
+						say(player, "tnt");
 					}
 				}
 			} else if (spin[1] == spin[2] || spin[2] == spin[3] || spin[1] == spin[3]) {
@@ -363,32 +359,6 @@ final class LootEvents {
 		@Override
 		protected void stop() {
 			each(p -> sound(p, SoundEvents.SMITHING_TABLE_USE, 1, 1));
-		}
-	}
-
-	private static final class XpFountain extends Run {
-		private ServerLevel level;
-		private Vec3 spot;
-
-		@Override
-		protected void start() {
-			ServerPlayer p = choose(players());
-			level = p.level();
-			BlockPos found = spot(p, 4, 9);
-			spot = center(found == null ? p.blockPosition() : found);
-			data.put("spot", at(spot));
-			sound(level, spot, SoundEvents.PLAYER_LEVELUP, 2, 0.6F);
-		}
-
-		@Override
-		protected void tick() {
-			farParticles(level, ParticleTypes.HAPPY_VILLAGER, spot.add(0, 0.3 + (time % 12) * 0.25, 0), 3, 0.2, 0);
-			if (every(3)) ExperienceOrb.awardWithDirection(level, spot.add(0, 1, 0), new Vec3(random.nextGaussian() * 0.35, 1.1, random.nextGaussian() * 0.35), 3 + random.nextInt(5));
-			if (every(10)) sound(level, spot, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.5F, 0.6F + (time % 100) / 90F);
-			if (every(45)) release(EntityTypes.ITEM, level, spot.add(0, 1, 0), i -> {
-				i.setItem(new ItemStack(random.nextInt(3) == 0 ? Items.EMERALD : Items.LAPIS_LAZULI, 2));
-				i.setDeltaMovement(random.nextGaussian() * 0.15, 0.5, random.nextGaussian() * 0.15);
-			});
 		}
 	}
 

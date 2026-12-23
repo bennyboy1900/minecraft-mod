@@ -124,15 +124,6 @@ S['comic'] = '''void main() {
     fragColor = vec4(mix(c, vec3(0.05, 0.04, 0.09), ink), 1.0);
 }
 '''
-S['eclipse'] = '''void main() {
-    vec3 c = look(texCoord).rgb;
-    float g = luma(c);
-    vec3 dark = pow(c, vec3(1.35)) * vec3(0.34, 0.3, 0.48);
-    dark += smoothstep(0.75, 1.0, g) * vec3(0.32, 0.12, 0.08);
-    dark *= 1.0 - 0.45 * smoothstep(0.4, 1.0, edge());
-    fragColor = vec4(dark, 1.0);
-}
-'''
 S['ghost'] = '''void main() {
     float t = seconds();
     vec2 uv = texCoord + vec2(noise(texCoord * 6.0 + t * 0.6) - 0.5, noise(texCoord * 6.0 - t * 0.5) - 0.5) * 0.014 * edge();
@@ -179,15 +170,6 @@ S['blood'] = '''void main() {
     vec3 v = mix(vec3(g), vec3(g * 1.2, c.g * 0.55, c.b * 0.6), 0.6);
     v += smoothstep(0.5, 1.1, edge()) * vec3(0.32, 0.0, 0.03) * beat;
     fragColor = vec4(v, 1.0);
-}
-'''
-S['aurora'] = '''void main() {
-    float t = seconds();
-    vec3 c = look(texCoord).rgb;
-    float wave = noise(vec2(texCoord.x * 3.0 + t * 0.2, t * 0.1));
-    vec3 light = mix(vec3(0.15, 0.95, 0.6), vec3(0.6, 0.3, 1.0), wave);
-    c = c * 1.08 + light * luma(c) * 0.22 + light * smoothstep(0.5, 1.1, edge()) * 0.1;
-    fragColor = vec4(c, 1.0);
 }
 '''
 S['ember'] = '''void main() {

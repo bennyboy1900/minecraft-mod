@@ -12,16 +12,20 @@ public final class Catalog {
 	public static final Map<String, EventDef> ALL = new LinkedHashMap<>();
 	/** Not announced at all. Only events that nobody has to prepare for and that never kill by themselves. */
 	static final Set<String> QUIET = Set.of("mirror_world", "mirror_controls", "drunk", "upside_down", "old_movie", "eight_bit", "comic", "flat_world", "third_person", "dynamic_zoom",
-			"vertigo", "delayed_vision", "bodycam", "ice_rink", "hiccups", "moon", "bouncy", "tiny", "size_pulse", "slow_motion", "fast_forward", "wrong_drops", "silk_hands", "butter_fingers",
-			"trapped_blocks", "creeper_party", "truce", "parachute", "hotbar_shuffle", "xray_floor", "recoil", "force_fists", "midas", "mob_scale", "long_arms", "opposite_day",
-			"chicken_hat", "talking_mobs", "narrator", "missing_textures", "oil_painting", "matrix", "thermal", "synthwave", "lag");
-	static final Set<String> DEADLY = Set.of("lava_floor", "bomb", "minefield", "falling_moon", "ghost_train", "snail");
+			"vertigo", "delayed_vision", "bodycam", "ice_rink", "hiccups", "moon", "bouncy", "tiny", "size_pulse", "slow_motion", "fast_forward", "wrong_drops", "butter_fingers",
+			"trapped_blocks", "creeper_party", "parachute", "hotbar_shuffle", "xray_floor", "recoil", "force_fists", "midas", "mob_scale", "long_arms", "opposite_day",
+			"chicken_hat", "talking_mobs", "narrator", "missing_textures", "oil_painting", "matrix", "thermal", "synthwave", "lag",
+			"cow_cannon", "big_dig", "bulldozer", "item_rain", "mob_tower");
+	static final Set<String> DEADLY = Set.of("lava_floor", "bomb", "minefield", "falling_moon", "ghost_train", "snail", "mlg", "waterdrop", "anvil_rain", "tnt_snake",
+			"meteor_shower", "chunk_delete", "statue", "kaiju_chicken", "titan", "volcano", "pig_boss", "boulder", "tsunami", "zone",
+			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "land_shark", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit");
 
 	static {
 		for (List<EventDef> group : List.of(PhysicsEvents.list(), BodyEvents.list(), MechanicsEvents.list(), ChallengeEvents.list(), WorldEvents.list(),
 				LootEvents.list(), CameraEvents.list(), MobEvents.list(), MultiplayerEvents.list(), RuleEvents.list(), SpecialEvents.list(),
 				GameEvents.challenges(), GameEvents.rules(), TrickEvents.body(), TrickEvents.mechanics(), TrickEvents.camera(), CreatureEvents.list(), StageEvents.list(), StageEvents.world(),
-				CarnivalEvents.world(), CarnivalEvents.body(), CarnivalEvents.challenges(), CarnivalEvents.rules())) {
+				CarnivalEvents.world(), CarnivalEvents.body(), CarnivalEvents.challenges(), CarnivalEvents.rules(),
+				DangerEvents.world(), DangerEvents.challenges(), PowerEvents.mechanics(), PowerEvents.loot(), PowerEvents.mobs(), PowerEvents.rules())) {
 			for (EventDef def : group) if (ALL.put(def.id(), def) != null) throw new IllegalStateException("Event " + def.id() + " exists twice");
 		}
 	}

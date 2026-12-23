@@ -7,125 +7,117 @@ def x(p,rows):
     for r in rows.strip().split('\n'):
         k,en,de=[y.strip() for y in r.split('|')]; L[p+k]=(en,de)
 e('''
-gravity_flip|Upside Down World|Kopfüber|Gravity turns around. You fall upwards and walk on ceilings, or on the sky itself.|Die Schwerkraft dreht sich um. Du fällst nach oben und läufst an der Decke oder auf dem Himmel.
-moon|Moon Walk|Mondspaziergang|One small jump for you. A very high one.|Ein kleiner Sprung für dich. Ein sehr hoher.
-jupiter|Greetings from Jupiter|Grüße vom Jupiter|You weigh a ton. Landing after a fall shakes the ground around you.|Du wiegst eine Tonne. Wenn du nach einem Fall landest, bebt der Boden.
-bouncy|Rubber Soles|Gummisohlen|Everything bounces. The deeper the fall, the higher the way back.|Alles federt. Je tiefer der Fall, desto höher geht es zurück.
-ice_rink|No Grip|Keine Haftung|The whole world is a rink. Run into mobs to send them flying.|Die ganze Welt ist eine Eisbahn. Rutsch in Mobs hinein und sie fliegen davon.
-wind_storm|Storm Warning|Sturmwarnung|Gusts from changing directions. Listen for the whistle and hide behind something.|Böen aus wechselnder Richtung. Achte auf das Pfeifen und such dir Deckung.
-gravity_pulse|Heartbeat of the Earth|Herzschlag der Erde|Three beats, then everything nearby takes off for a moment.|Drei Schläge, dann hebt alles in der Nähe kurz ab.
-tilted_world|Slanted|Schieflage|The world is tipped to one side. Sneaking holds you in place.|Die Welt ist zur Seite gekippt. Schleichen hält dich fest.
-recoil|Recoil|Rückstoß|Every punch throws you back. Punch the ground and it becomes a rocket jump.|Jeder Schlag schleudert dich zurück. Schlag auf den Boden und es wird ein Raketensprung.
-balloon|Up and Away|Auf und davon|A balloon for everyone. Hold jump to rise, sneak to let go.|Ein Ballon für jeden. Springen halten zum Steigen, Schleichen zum Loslassen.
-slow_motion|Slow Motion|Zeitlupe|The world runs at half speed. Time to think.|Die Welt läuft mit halber Geschwindigkeit. Zeit zum Nachdenken.
-fast_forward|Fast Forward|Schnellvorlauf|Everything runs almost twice as fast. Everything.|Alles läuft fast doppelt so schnell. Wirklich alles.
-tiny|Pocket Size|Taschenformat|You are as small as a mushroom. One block gaps are gates now.|Du bist so klein wie ein Pilz. Lücken von einem Block sind jetzt Tore.
-giant|Giant Steps|Riesenschritte|Walk over walls and through trees. Your steps hurt monsters.|Lauf über Mauern und durch Bäume. Deine Schritte tun Monstern weh.
-size_pulse|Breathing Body|Ziehharmonika|You grow and shrink without a break.|Du wächst und schrumpfst ohne Pause.
-heart_hunger|Heart and Stomach|Herz und Magen|Damage eats your hunger bar first. Eating heals at once.|Schaden frisst zuerst deinen Hungerbalken. Essen heilt sofort.
-mirror_controls|Crossed Wires|Verdrahtungsfehler|Forward is back, left is right.|Vorwärts ist rückwärts, links ist rechts.
-hiccups|Hiccups|Schluckauf|You jump whether you want to or not. Sometimes something comes up.|Du hüpfst, ob du willst oder nicht. Manchmal kommt etwas mit hoch.
-spider|Spider Blood|Spinnenblut|Walk up any wall. Whoever hits you is poisoned.|Lauf jede Wand hinauf. Wer dich trifft, wird vergiftet.
-frog|Frog Legs|Froschschenkel|Hold sneak to load up, let go to leap.|Schleichen halten zum Aufladen, loslassen zum Springen.
-ghost|Ghost Hour|Geisterstunde|Nobody sees you, nothing hits you. You cannot hit anyone either.|Niemand sieht dich, nichts trifft dich. Du triffst aber auch niemanden.
-phoenix|Wings of Fire|Feuerflügel|Jump in the air to beat your wings, hold to glide. Monsters below catch fire, and one deadly hit lets you rise again.|Spring in der Luft für einen Flügelschlag, halte gedrückt zum Gleiten. Monster unter dir brennen, und ein tödlicher Treffer lässt dich auferstehen.
-long_arms|Long Arms|Lange Arme|You reach 14 blocks further. What you mine flies to you.|Du greifst 14 Blöcke weiter. Was du abbaust, fliegt zu dir.
-glass_bones|Glass Bones|Glasknochen|You deal four times the damage and take twice as much.|Du teilst vierfachen Schaden aus und steckst doppelten ein.
-hotbar_shuffle|Pickpocket Shuffle|Slot-Salat|Your hotbar is shuffled every few seconds.|Deine Schnellleiste wird alle paar Sekunden gemischt.
-silk_hands|Silk Hands|Seidenhände|Every block drops itself, and mining is twice as fast.|Jeder Block fällt als er selbst, und du baust doppelt so schnell ab.
-jackpot_drops|Combo Mining|Combo-Abbau|Drops multiply. Keep mining quickly and the factor climbs.|Alles gibt mehr. Bau schnell weiter ab und der Faktor steigt.
-wrong_drops|Wrong Delivery|Falsch geliefert|Every block drops something completely different.|Jeder Block gibt etwas völlig anderes.
-butter_fingers|Butter World|Butterwelt|Almost everything breaks at a touch.|Fast alles zerfällt bei Berührung.
-chain_reaction|Chain Reaction|Kettenreaktion|One block takes all connected ones of its kind along. Good for ores and trees.|Ein Block reißt alle verbundenen seiner Art mit. Gut für Erze und Bäume.
-falling_world|Bad Structural Engineer|Pfusch am Bau|Whatever stands above a broken block comes down.|Was über einem abgebauten Block steht, kommt herunter.
-rainbow_bridge|Rainbow Road|Regenbogenbrücke|A bridge grows under your feet. Sneak to drop through.|Unter deinen Füßen wächst eine Brücke. Schleichen lässt dich hindurch.
-hot_hand|Hot Goods|Heiße Ware|What you hold heats up. Change the slot before you burn your fingers.|Was du hältst, wird heiß. Wechsle den Slot, bevor du dich verbrennst.
-trapped_blocks|Surprise Inside|Mit Überraschung|Every block may hide something. Not everything is friendly.|In jedem Block kann etwas stecken. Nicht alles ist freundlich.
-force_fists|Force Fists|Windfäuste|Your punches send out waves of air.|Deine Schläge schleudern Luftwellen.
-blink|Blink|Blinzeln|Sneak to appear where you are looking.|Schleiche, um dort aufzutauchen, wo du hinschaust.
-mlg|Water Bucket!|Wassereimer!|You are about to be thrown into the sky. Land in your own water.|Gleich fliegst du in den Himmel. Lande in deinem eigenen Wasser.
-lava_floor|The Floor Is Lava|Der Boden ist Lava|Natural ground burns. Stand on wood, leaves or anything built.|Natürlicher Boden brennt. Stell dich auf Holz, Blätter oder Gebautes.
-red_light|Red Light, Green Light|Rotes Licht, grünes Licht|On red nobody moves, not even the mouse. Every mistake hurts more than the last.|Bei Rot bewegt sich niemand, auch nicht die Maus. Jeder Fehler tut mehr weh als der letzte.
-treasure_dash|Treasure Dash|Schatzsprint|A chest appeared nearby. Run before it is gone. Faster means better loot.|In der Nähe steht eine Truhe. Lauf, bevor sie verschwindet. Schneller heißt bessere Beute.
-sky_parkour|Sky Stairs|Himmelstreppe|Jump to the golden platform at the top. Falling hurts little.|Spring bis zur goldenen Plattform ganz oben. Stürze tun kaum weh.
-quiz|Quiz Master|Quizmaster|Choose your answer with hotbar slots 1 to 3.|Wähle deine Antwort mit den Slots 1 bis 3.
-bounty|Wanted|Gesucht|A crowned enemy glows nearby. Defeat it and collect the reward.|In der Nähe leuchtet ein gekrönter Gegner. Besiege ihn und kassiere.
-scavenger|Bring Me That|Bring mir das|Hold the item shown before the time is up. The first one gets more.|Halte den gezeigten Gegenstand in der Hand, bevor die Zeit abläuft. Wer zuerst kommt, kriegt mehr.
-silence|Shhh|Pssst|Something is listening. Sneak, and do not mine or jump.|Etwas lauscht. Schleiche, bau nicht ab und spring nicht.
-laser_rope|Laser Rope|Laserseil|Stay in the circle and jump over the beam. It gets faster.|Bleib im Kreis und spring über den Strahl. Er wird schneller.
-frozen_ground|Cold Feet|Kalte Füße|Ice spreads from under your feet. Water freezes, mobs go stiff.|Unter deinen Füßen breitet sich Eis aus. Wasser gefriert, Mobs erstarren.
-meteor_shower|Meteor Shower|Meteoritenschauer|Watch the red circles. What lands there is hot and valuable.|Achte auf die roten Kreise. Was dort einschlägt, ist heiß und wertvoll.
-flower_steps|Spring in Your Step|Frühlingsgefühle|Flowers grow behind you, and you heal while you walk.|Hinter dir wachsen Blumen, und du heilst beim Laufen.
-acid_rain|Acid Rain|Saurer Regen|Get under a roof. A helmet helps, but not for long.|Stell dich unter. Ein Helm hilft, aber nicht lange.
-dense_fog|Dense Fog|Dichter Nebel|You can hardly see your hand. Not every sound is real.|Du siehst kaum die Hand vor Augen. Nicht jedes Geräusch ist echt.
-time_lapse|Time Lapse|Zeitraffer|Days fly past, plants and animals grow in seconds.|Tage rasen vorbei, Pflanzen und Tiere wachsen in Sekunden.
-beanstalk|Beanstalk|Bohnenranke|A beanstalk shoots up next to you. Something waits at the top.|Neben dir schießt eine Ranke empor. Oben wartet etwas.
-fish_rain|Fish of the Day|Fang des Tages|It is raining fish.|Es regnet Fische.
-earthquake|Earthquake|Erdbeben|The ground heaves. Blocks jump out of it.|Der Boden bäumt sich auf. Blöcke springen heraus.
-eclipse|Solar Eclipse|Sonnenfinsternis|Night falls in broad daylight. What comes out of it carries gifts.|Am helllichten Tag wird es Nacht. Was daraus kriecht, trägt Geschenke.
-aurora|Northern Lights|Polarlichter|The sky dances. You heal, monsters forget you, stardust falls.|Der Himmel tanzt. Du heilst, Monster vergessen dich, Sternenstaub fällt.
-geysers|Geysers|Geysire|Where it bubbles, it will burst. A free lift, if you like.|Wo es blubbert, bricht es gleich aus. Wer will, fährt mit.
-xray_floor|Glass Floor|Gläserner Boden|The ground turns transparent. See caves and ores below.|Der Boden wird durchsichtig. Sieh Höhlen und Erze unter dir.
-ore_bloom|Ore Bloom|Erzblüte|Ores sprout from the walls around you.|Aus den Wänden um dich herum sprießen Erze.
-disco_floor|Disco Fever|Disco-Fieber|When the beat stops, stand on the colour shown.|Wenn der Beat stoppt, steh auf der gezeigten Farbe.
-airdrop|Airdrop|Luftfracht|A supply crate is coming down. You are not the only ones who see it.|Eine Vorratskiste schwebt herab. Ihr seid nicht die Einzigen, die sie sehen.
-black_market|Black Market|Schwarzmarkt|A masked trader with odd prices. Gone in a minute.|Ein maskierter Händler mit seltsamen Preisen. In einer Minute ist er weg.
-slot_machine|One-Armed Bandit|Einarmiger Bandit|Three free spins. Three TNT are not a prize.|Drei Freispiele. Dreimal TNT ist kein Gewinn.
-presents|Unwrapping|Bescherung|Presents all around. Most of them mean well.|Ringsum liegen Geschenke. Die meisten meinen es gut.
-midas|Midas Touch|Midas|Everything you mine or kill turns to gold. So does your food.|Alles, was du abbaust oder besiegst, wird zu Gold. Dein Essen auch.
-enchant_fairy|Fairy Dust|Feenstaub|Hold the item you want enchanted. The fairy decides on the spell.|Halte, was verzaubert werden soll. Den Zauber sucht die Fee aus.
-master_smith|Master Smith|Meisterschmied|Blow by blow, all your gear is repaired.|Schlag für Schlag wird deine ganze Ausrüstung repariert.
-xp_fountain|Fountain of Knowledge|Quell des Wissens|Experience is bubbling out of the ground nearby.|In der Nähe sprudelt Erfahrung aus dem Boden.
-devils_pact|A Tempting Offer|Teufelspakt|Great loot for almost all your health. Nobody forces you.|Große Beute für fast dein ganzes Leben. Niemand zwingt dich.
-magnet|Magnetic|Magnetisch|Items and experience fly to you. So does anyone in armour.|Gegenstände und Erfahrung fliegen zu dir. Alles in Rüstung auch.
-drunk|Sweet Dizziness|Süßer Schwindel|Everything sways, your legs too. At least it hurts less.|Alles schwankt, deine Beine auch. Dafür tut es weniger weh.
-upside_down|Handstand|Handstand|Only the picture is upside down. Your feet are where they always were.|Nur das Bild steht kopf. Deine Füße sind, wo sie immer waren.
-director|Director's Cut|Regieanweisung|You are being filmed. The hero takes half the damage.|Du wirst gefilmt. Der Held nimmt nur halben Schaden.
-old_movie|Silent Film|Stummfilm|The year is 1921.|Wir schreiben das Jahr 1921.
-eight_bit|8 Bit|8 Bit|As if there were not enough blocks already.|Als gäbe es hier nicht schon genug Klötze.
-vertigo|Vertigo|Höhenangst|The world stretches and comes closer again.|Die Welt dehnt sich und rückt wieder näher.
-keyhole|Through the Keyhole|Durchs Schlüsselloch|You only see what fits through.|Du siehst nur, was hindurchpasst.
-mirror_world|Mirror World|Spiegelwelt|You are looking into a mirror. Left is right.|Du blickst in einen Spiegel. Links ist rechts.
-comic|Comic Strip|Comicheft|Ink, dots and bold colours.|Tusche, Rasterpunkte und satte Farben.
-chicken_army|Chicken Army|Hühnerarmee|A dozen chickens with helmets fight for you.|Ein Dutzend Hühner mit Helm kämpft für dich.
-mob_scale|Wrong Measurements|Maßstabsfehler|Mobs are tiny or huge. The big ones carry more.|Mobs sind winzig oder riesig. Die großen haben mehr dabei.
-cavalry|Cavalry|Kavallerie|The fastest horse you have ever ridden. Ride down monsters.|Das schnellste Pferd, das du je geritten hast. Reite Monster einfach um.
-truce|Flower Power|Flower-Power|Monsters dance with flowers. The first one to strike ends it.|Monster tanzen mit Blumen. Wer zuerst zuschlägt, beendet es.
-creeper_party|Surprise Party|Überraschungsparty|These creepers bring confetti. Let them come close.|Diese Creeper bringen Konfetti. Lass sie ruhig heran.
-statue|Do Not Blink|Nicht blinzeln|It only moves when nobody is looking.|Sie bewegt sich nur, wenn niemand hinsieht.
-bodyguard|Bodyguard|Leibwächter|A golem follows you and takes the hits.|Ein Golem folgt dir und fängt Treffer ab.
-parachute|Farm Delivery|Bauernhof frei Haus|Animals are coming down on parachutes. You may keep them.|Tiere schweben an Fallschirmen herab. Ihr dürft sie behalten.
-hunters|Bounty Hunters|Kopfgeldjäger|Someone put a price on your head. Defeat them all and it is yours.|Jemand hat ein Kopfgeld auf dich ausgesetzt. Besiege alle und es gehört dir.
-chameleon|Chameleons|Chamäleons|Monsters are invisible. Watch for footprints and red eyes.|Monster sind unsichtbar. Achte auf Fußspuren und rote Augen.
-thief|Stop the Thief|Haltet den Dieb|A fox has taken something of yours. Catch it for a bonus.|Ein Fuchs hat dir etwas geklaut. Fang ihn und du bekommst mehr zurück.
-swap|Musical Chairs|Bäumchen wechsle dich|Every few seconds everyone changes places.|Alle paar Sekunden tauscht ihr die Plätze.
-tether|Roped Together|Seilschaft|One rope connects you all. Close together you are faster.|Ein Seil verbindet euch alle. Dicht beieinander seid ihr schneller.
-hot_potato|Hot Potato|Heiße Kartoffel|Touch someone to pass it on before it goes off.|Berühre jemanden, um sie weiterzugeben, bevor sie hochgeht.
-shared_health|One Heart|Ein Herz|You share all damage. Food heals everyone.|Ihr teilt jeden Schaden. Essen heilt alle.
-crown|Protect the Crown|Schützt die Krone|One of you wears it and every monster wants it. Keep them alive.|Eine Person trägt sie, und jedes Monster will sie haben. Haltet sie am Leben.
-together|Body Heat|Körperwärme|Together you heal. Alone you freeze.|Zusammen heilt ihr. Allein friert ihr.
-race|Race|Wettrennen|First to the light wins. The others still get something.|Wer zuerst am Licht ist, gewinnt. Die anderen gehen nicht leer aus.
-assemble|Gathering|Versammlung|Everyone to the bell before the time is up.|Alle zur Glocke, bevor die Zeit abläuft.
-jump_tax|Jump Tax|Sprungsteuer|Every jump costs experience, later health. Not jumping pays off.|Jeder Sprung kostet Erfahrung, später Leben. Wer nicht springt, wird belohnt.
-keep_moving|Keep Moving|Immer in Bewegung|Standing still heats up your soles. Do not let them explode.|Stillstehen macht die Sohlen heiß. Lass sie nicht hochgehen.
-karma|Karma|Karma|Hurt the peaceful and it comes back. Fight monsters or feed animals to heal.|Wer Friedliche verletzt, spürt es selbst. Monster besiegen und Tiere füttern heilt.
-only_forward|Only Forward|Nur vorwärts|There is no way back, and none to the side.|Es gibt kein Zurück und kein Zur-Seite.
-vampire|Night Creature|Nachtgestalt|Hits give you life, sunlight takes it. A hat helps.|Treffer schenken dir Leben, Sonnenlicht nimmt es. Ein Hut hilft.
-cursed_slot|Cursed Slot|Verfluchter Slot|One hotbar slot bites. The curse keeps moving.|Ein Slot der Schnellleiste beißt. Der Fluch wandert weiter.
-opposite_day|Opposite Day|Verkehrte Welt|Damage heals you. Food hurts. Peaceful mobs grow stronger when hit.|Schaden heilt dich. Essen tut weh. Schläge heilen friedliche Mobs.
-ufo|First Contact|Erster Kontakt|They are only here for the cows. Mostly.|Sie sind nur wegen der Kühe hier. Meistens.
-black_hole|Black Hole|Schwarzes Loch|Get under a roof or hold on by sneaking. It gives everything back in the end.|Such ein Dach oder halte dich schleichend fest. Am Ende gibt es alles zurück.
-titan|Footsteps of the Titan|Schritte des Titanen|Something enormous is passing by. Do not stand where it steps.|Etwas Gewaltiges geht vorüber. Steh nicht dort, wo es hintritt.
-kaiju_chicken|Chickzilla|Huhnzilla|It is hungry, clumsy and lays exploding eggs. Hit it to drive it off.|Es ist hungrig, tollpatschig und legt explosive Eier. Schlag zu, um es zu vertreiben.
-sky_island|Island in the Sky|Insel im Himmel|A short holiday above the clouds. Take what is in the chests.|Ein kurzer Urlaub über den Wolken. Nehmt mit, was in den Truhen liegt.
-shadow|Your Shadow|Dein Schatten|It walks where you walked three seconds ago. Do not let it touch you.|Er geht, wo du vor drei Sekunden warst. Lass dich nicht berühren.
+gravity_flip|Upside Down World|Kopfüber|Gravity flips. You fall up.|Die Schwerkraft dreht sich um. Du fällst nach oben.
+moon|Moon Walk|Mondspaziergang|You jump really high.|Du springst richtig hoch.
+jupiter|Greetings from Jupiter|Grüße vom Jupiter|You are super heavy and barely get off the ground.|Du bist megaschwer und kommst kaum vom Boden weg.
+bouncy|Rubber Soles|Gummisohlen|You bounce off the ground.|Du prallst vom Boden ab.
+ice_rink|No Grip|Keine Haftung|Everything is slippery. Ram mobs to send them flying.|Alles ist rutschig. Ramm Mobs weg.
+wind_storm|Storm Warning|Sturmwarnung|Strong wind pushes you around. Get behind something.|Starker Wind schiebt dich weg. Stell dich hinter etwas.
+gravity_pulse|Heartbeat of the Earth|Herzschlag der Erde|After three beats everything flies up.|Nach drei Schlägen fliegt alles hoch.
+tilted_world|Slanted|Schieflage|The world is tilted. Sneak to hold on.|Die Welt ist schief. Schleichen hält dich fest.
+recoil|Recoil|Rückstoß|Every punch throws you back.|Jeder Schlag wirft dich zurück.
+balloon|Up and Away|Auf und davon|You hang on a balloon. Jump: up. Sneak: down.|Du hängst an einem Ballon. Springen: hoch. Schleichen: runter.
+slow_motion|Slow Motion|Zeitlupe|Everything is slow.|Alles läuft langsam.
+fast_forward|Fast Forward|Schnellvorlauf|Everything runs twice as fast.|Alles läuft doppelt so schnell.
+tiny|Pocket Size|Taschenformat|You are tiny.|Du bist winzig.
+giant|Giant Steps|Riesenschritte|You are huge. Trample monsters.|Du bist riesig. Zertrampel Monster.
+size_pulse|Breathing Body|Ziehharmonika|You keep growing and shrinking.|Du wirst ständig größer und kleiner.
+mirror_controls|Crossed Wires|Verdrahtungsfehler|Your controls are reversed.|Deine Steuerung ist vertauscht.
+hiccups|Hiccups|Schluckauf|You have hiccups and jump randomly.|Du hast Schluckauf und hüpfst einfach los.
+spider|Spider Blood|Spinnenblut|You can climb walls. Attackers get poisoned.|Du kannst Wände hochklettern. Wer dich haut, wird vergiftet.
+frog|Frog Legs|Froschschenkel|Hold sneak, let go, big jump.|Schleichen halten, loslassen, Riesensprung.
+ghost|Ghost Hour|Geisterstunde|You are invisible and nothing can hurt you.|Du bist unsichtbar und nichts kann dich verletzen.
+phoenix|Wings of Fire|Feuerflügel|Jump in the air to fly. If you die, you come back once.|Spring in der Luft, um zu fliegen. Wenn du stirbst, kommst du einmal zurück.
+long_arms|Long Arms|Lange Arme|You can reach 14 blocks further.|Du kommst 14 Blöcke weiter ran.
+glass_bones|Glass Bones|Glasknochen|You deal 4x damage but take double.|Du machst 4x Schaden, kriegst aber doppelt.
+hotbar_shuffle|Pickpocket Shuffle|Slot-Salat|Your hotbar gets shuffled all the time.|Deine Hotbar wird ständig gemischt.
+jackpot_drops|Combo Mining|Combo-Abbau|Mine fast to get more and more drops.|Bau schnell ab und du kriegst immer mehr.
+wrong_drops|Wrong Delivery|Falsch geliefert|Blocks drop the wrong stuff.|Blöcke droppen das falsche Zeug.
+butter_fingers|Butter World|Butterwelt|Almost everything breaks instantly.|Fast alles geht sofort kaputt.
+chain_reaction|Chain Reaction|Kettenreaktion|Mine one and all connected ones break too.|Bau einen ab und alle verbundenen gehen mit kaputt.
+falling_world|Bad Structural Engineer|Pfusch am Bau|Mine a block and everything above it falls.|Baust du einen Block ab, fällt alles darüber runter.
+rainbow_bridge|Rainbow Road|Regenbogenbrücke|A bridge appears under your feet. Sneak to drop.|Unter dir entsteht eine Brücke. Schleichen: runterfallen.
+hot_hand|Hot Goods|Heiße Ware|Your item gets hot. Switch slots or it burns.|Dein Item wird heiß. Wechsel den Slot, sonst brennt's.
+trapped_blocks|Surprise Inside|Mit Überraschung|Every block can hide a surprise.|In jedem Block kann eine Überraschung stecken.
+force_fists|Force Fists|Windfäuste|Your punches blow everything away.|Deine Schläge pusten alles weg.
+blink|Blink|Blinzeln|Sneak to teleport where you look.|Schleichen teleportiert dich dahin, wo du hinguckst.
+mlg|Water Bucket!|Wassereimer!|You get launched. Water bucket or dead.|Du fliegst hoch. Wassereimer oder tot.
+lava_floor|The Floor Is Lava|Der Boden ist Lava|Don't touch the ground. Stand on wood or something built.|Nicht den Boden berühren. Stell dich auf Holz oder was Gebautes.
+red_light|Red Light, Green Light|Rotes Licht, grünes Licht|Red: don't move. Not even the mouse.|Bei Rot nicht bewegen. Auch nicht die Maus.
+treasure_dash|Treasure Dash|Schatzsprint|There's a chest nearby. Get there fast.|In der Nähe steht eine Truhe. Schnell hin.
+sky_parkour|Sky Stairs|Himmelstreppe|Jump to the golden platform.|Spring bis zur goldenen Plattform.
+quiz|Quiz Master|Quizmaster|Pick an answer with 1 to 3.|Wähl deine Antwort mit 1 bis 3.
+bounty|Wanted|Gesucht|Kill the glowing boss and get the reward.|Töte den leuchtenden Boss und hol dir die Belohnung.
+scavenger|Bring Me That|Bring mir das|Get the item shown and hold it.|Besorg das gezeigte Item und halt es in der Hand.
+silence|Shhh|Pssst|Be quiet. Sneak, don't jump, don't mine.|Sei leise. Schleichen, nicht springen, nichts abbauen.
+laser_rope|Laser Rope|Laserseil|Jump over the laser. It gets faster.|Spring über den Laser. Er wird schneller.
+frozen_ground|Cold Feet|Kalte Füße|Everything around you freezes.|Um dich herum friert alles ein.
+meteor_shower|Meteor Shower|Meteoritenschauer|Meteors! Get out of the red circles.|Meteoriten! Raus aus den roten Kreisen.
+acid_rain|Acid Rain|Saurer Regen|The rain burns. Get under a roof.|Der Regen tut weh. Ab unters Dach.
+dense_fog|Dense Fog|Dichter Nebel|You can barely see anything.|Du siehst fast nichts mehr.
+time_lapse|Time Lapse|Zeitraffer|Time flies. Plants and animals grow instantly.|Die Zeit rast. Pflanzen und Tiere wachsen sofort.
+beanstalk|Beanstalk|Bohnenranke|A beanstalk grows. There's loot on top.|Eine Ranke wächst hoch. Oben gibt's Loot.
+fish_rain|Fish of the Day|Fang des Tages|It's raining fish.|Es regnet Fische.
+earthquake|Earthquake|Erdbeben|The ground shakes and blocks fly out.|Der Boden bebt und Blöcke fliegen raus.
+geysers|Geysers|Geysire|Where it bubbles, you get shot up.|Wo es blubbert, wirst du hochgeschossen.
+xray_floor|Glass Floor|Gläserner Boden|The ground is see-through. Look for ores.|Der Boden ist durchsichtig. Such Erze.
+ore_bloom|Ore Bloom|Erzblüte|Ores grow out of the walls.|Aus den Wänden wachsen Erze.
+disco_floor|Disco Fever|Disco-Fieber|Music stops: stand on the right colour.|Musik aus: Stell dich auf die richtige Farbe.
+airdrop|Airdrop|Luftfracht|A supply crate is dropping. Monsters want it too.|Eine Lootkiste kommt runter. Monster wollen sie auch.
+black_market|Black Market|Schwarzmarkt|A weird trader is here for one minute.|Ein komischer Händler ist für eine Minute da.
+slot_machine|One-Armed Bandit|Einarmiger Bandit|Three free spins. Three TNT means real TNT.|Drei Freispiele. Dreimal TNT heißt echtes TNT.
+presents|Unwrapping|Bescherung|Presents everywhere. Not all of them are nice.|Überall Geschenke. Nicht alle sind nett.
+midas|Midas Touch|Midas|Everything you mine turns to gold. Your food too.|Alles, was du abbaust, wird Gold. Dein Essen auch.
+enchant_fairy|Fairy Dust|Feenstaub|The item in your hand gets enchanted.|Das Item in deiner Hand wird verzaubert.
+master_smith|Master Smith|Meisterschmied|Your gear gets repaired.|Deine Ausrüstung wird repariert.
+devils_pact|A Tempting Offer|Teufelspakt|Great loot, but you're left with one heart. Deal?|Krasser Loot, aber du hast danach nur noch ein Herz. Deal?
+magnet|Magnetic|Magnetisch|Items fly to you. So does everything in armour.|Items fliegen zu dir. Alles mit Rüstung auch.
+drunk|Sweet Dizziness|Süßer Schwindel|You're drunk. Good luck walking.|Du bist besoffen. Viel Spaß beim Laufen.
+upside_down|Handstand|Handstand|Your screen is upside down.|Dein Bild steht auf dem Kopf.
+director|Director's Cut|Regieanweisung|Someone is filming you.|Jemand filmt dich.
+old_movie|Silent Film|Stummfilm|Black and white like 1921.|Schwarz-weiß wie 1921.
+eight_bit|8 Bit|8 Bit|Even more pixels.|Noch mehr Pixel.
+vertigo|Vertigo|Höhenangst|Your view keeps stretching.|Deine Sicht zieht sich ständig lang.
+keyhole|Through the Keyhole|Durchs Schlüsselloch|You look through a keyhole.|Du guckst durch ein Schlüsselloch.
+mirror_world|Mirror World|Spiegelwelt|Left is right and right is left.|Links ist rechts und rechts ist links.
+comic|Comic Strip|Comicheft|Everything looks like a comic.|Alles sieht aus wie ein Comic.
+chicken_army|Chicken Army|Hühnerarmee|Chickens with helmets fight for you.|Hühner mit Helm kämpfen für dich.
+mob_scale|Wrong Measurements|Maßstabsfehler|Mobs are tiny or huge. Big ones drop more.|Mobs sind winzig oder riesig. Große droppen mehr.
+cavalry|Cavalry|Kavallerie|You get a super fast horse. Run monsters over.|Du kriegst ein richtig schnelles Pferd. Reite Monster um.
+creeper_party|Surprise Party|Überraschungsparty|These creepers only explode into confetti. Probably.|Diese Creeper platzen nur mit Konfetti. Wahrscheinlich.
+statue|Do Not Blink|Nicht blinzeln|It only moves when you look away.|Sie bewegt sich nur, wenn du wegguckst.
+bodyguard|Bodyguard|Leibwächter|A golem protects you.|Ein Golem beschützt dich.
+parachute|Farm Delivery|Bauernhof frei Haus|Animals drop in by parachute. You can keep them.|Tiere landen mit Fallschirm. Du darfst sie behalten.
+hunters|Bounty Hunters|Kopfgeldjäger|Three killers are after you. Kill them for loot.|Drei Killer sind hinter dir her. Besiege sie für Loot.
+chameleon|Chameleons|Chamäleons|All monsters are invisible.|Alle Monster sind unsichtbar.
+thief|Stop the Thief|Haltet den Dieb|A fox stole your stuff. Get it!|Ein Fuchs hat dich beklaut. Hol ihn dir!
+swap|Musical Chairs|Bäumchen wechsle dich|You all keep swapping places.|Ihr tauscht ständig die Plätze.
+tether|Roped Together|Seilschaft|You are all tied together.|Ihr seid alle aneinandergebunden.
+hot_potato|Hot Potato|Heiße Kartoffel|You've got a bomb. Touch someone to pass it on.|Du hast eine Bombe. Berühr jemanden, dann hat er sie.
+shared_health|One Heart|Ein Herz|You share all damage.|Ihr teilt euch den Schaden.
+crown|Protect the Crown|Schützt die Krone|All monsters attack the one with the crown.|Alle Monster gehen auf den mit der Krone.
+together|Body Heat|Körperwärme|Stay together or you freeze.|Bleibt zusammen, sonst friert ihr.
+race|Race|Wettrennen|Run to the light. First one wins.|Lauft zum Licht. Wer zuerst da ist, gewinnt.
+assemble|Gathering|Versammlung|Everyone to the bell!|Alle zur Glocke!
+jump_tax|Jump Tax|Sprungsteuer|Every jump costs XP. No XP left? Then hearts.|Jeder Sprung kostet XP. Keine mehr da? Dann Herzen.
+keep_moving|Keep Moving|Immer in Bewegung|Don't stop or your shoes blow up.|Nicht stehen bleiben, sonst explodieren deine Schuhe.
+karma|Karma|Karma|Hit animals and it hurts you. Kill monsters to heal.|Haust du Tiere, tut's dir weh. Monster töten heilt dich.
+only_forward|Only Forward|Nur vorwärts|You can only walk forward.|Du kannst nur noch vorwärts laufen.
+vampire|Night Creature|Nachtgestalt|Hitting heals you, sunlight burns you.|Schlagen heilt dich, Sonne verbrennt dich.
+cursed_slot|Cursed Slot|Verfluchter Slot|One slot is cursed. Don't stay on it.|Ein Slot ist verflucht. Bleib nicht drauf.
+opposite_day|Opposite Day|Verkehrte Welt|Damage heals, food hurts.|Schaden heilt, Essen tut weh.
+ufo|First Contact|Erster Kontakt|Aliens want your cows. And maybe you.|Aliens wollen deine Kühe. Und vielleicht dich.
+black_hole|Black Hole|Schwarzes Loch|A black hole sucks everything in. Sneak or get inside.|Ein schwarzes Loch saugt alles ein. Schleichen oder ab ins Haus.
+titan|Footsteps of the Titan|Schritte des Titanen|A giant is walking around. Don't stand under its foot.|Ein Riese läuft rum. Steh nicht unter seinem Fuß.
+kaiju_chicken|Chickzilla|Huhnzilla|A giant chicken throws exploding eggs at you. Hit it!|Ein Riesenhuhn bewirft dich mit explosiven Eiern. Hau drauf!
+sky_island|Island in the Sky|Insel im Himmel|You're on a sky island. Grab the loot.|Du bist auf einer Insel im Himmel. Nimm den Loot mit.
+shadow|Your Shadow|Dein Schatten|Your shadow follows you. Don't let it touch you.|Dein Schatten verfolgt dich. Lass dich nicht berühren.
 ''')
 x('event.lockout.','''
 phoenix.risen|Risen from the ashes!|Aus der Asche auferstanden!
 jackpot_drops.factor|x%s|x%s
 midas.food|Gold is hard to chew.|Gold kaut sich schlecht.
 enchant_fairy.nothing|Nothing to enchant in your hand. Here is something else.|Nichts Verzauberbares in der Hand. Hier ist etwas anderes.
-truce.broken|The truce is over!|Der Frieden ist vorbei!
 thief.back|The fox had second thoughts. Your items are back.|Der Fuchs hat es sich überlegt. Deine Sachen sind zurück.
 thief.name|Sticky Paws|Langpfote
 hot_potato.yours|You have it! Touch someone!|Du hast sie! Berühre jemanden!
@@ -206,52 +198,52 @@ L['lockout.host.end_run']=('End the run','Durchlauf beenden')
 L['lockout.host.end_run.desc']=('Finishes the run for everyone and shows the result.','Beendet den Durchlauf für alle und zeigt das Ergebnis.')
 
 e('''
-bodycam|Bodycam|Bodycam|You see the world through a camera on your chest. Everything is on record.|Du siehst die Welt durch eine Kamera an deiner Brust. Alles wird aufgezeichnet.
-google_maps|Map Service|Kartendienst|You are a dot on a map now. Forward is always up.|Du bist jetzt ein Punkt auf der Karte. Vorwärts ist immer oben.
-top_down|Bird's Eye|Vogelperspektive|You see yourself from straight above.|Du siehst dich senkrecht von oben.
-third_person|Third Person Only|Nur dritte Person|First person is out of order.|Die Ich-Perspektive ist außer Betrieb.
-delayed_vision|Delayed Vision|Verzögerte Sicht|Your eyes are one second behind. Your body is not.|Deine Augen hängen eine Sekunde hinterher. Dein Körper nicht.
-tunnel_vision|Tunnel Vision|Tunnelblick|Only a small circle in the middle stays visible.|Nur ein kleiner Kreis in der Mitte bleibt sichtbar.
-flat_world|No Depth|Keine Tiefe|Light, shadow and haze are gone. Good luck judging distances.|Licht, Schatten und Dunst sind weg. Viel Glück beim Abschätzen.
-dynamic_zoom|Zoom by Speed|Tempo-Zoom|Stand still and you see far. Run and the view tears open.|Im Stehen siehst du weit, beim Rennen reißt der Blick auf.
-portal_gun|Portal Gun|Portalkanone|Two portals, one way through. Speed is kept, only the direction changes.|Zwei Portale, ein Weg. Dein Tempo bleibt, nur die Richtung ändert sich.
-multi_jump|Multi Jump|Mehrfachsprung|Jump in the air, as often as you like. Falling does not hurt.|Spring in der Luft, so oft du willst. Fallen tut nicht weh.
-random_enchants|Wild Magic|Wilde Magie|Everything you wear and hold gets random enchantments. The usual rules do not count.|Alles, was du trägst und hältst, wird zufällig verzaubert. Die üblichen Regeln gelten nicht.
-inventory_upgrade|Tool Upgrade|Werkzeug-Upgrade|All your tools get one material better. Forever.|Alle deine Werkzeuge werden ein Material besser. Für immer.
-random_durability|Wear Roulette|Verschleiß-Roulette|Good as new or one last hit? Every tool gets a random durability.|Wie neu oder ein letzter Schlag? Jedes Werkzeug bekommt eine zufällige Haltbarkeit.
-time_stop|Time Stop|Zeitstopp|Mobs, arrows, water: everything stands still. Except you.|Mobs, Pfeile, Wasser: alles steht still. Nur du nicht.
-time_rewind|Rewind|Zurückspulen|The last 15 seconds run backwards, with you in them.|Die letzten 15 Sekunden laufen rückwärts, mit dir mittendrin.
-waterdrop|Waterdrop|Waterdrop|150 blocks up. One random item in your hand can save you.|150 Blöcke nach oben. Ein zufälliges Item in deiner Hand kann dich retten.
-fruit_ninja|Fruit Ninja|Fruit Ninja|Slice what flies past with the mouse. Every TNT costs you a heart for the rest of the run.|Zerschneide mit der Maus, was vorbeifliegt. Jedes TNT kostet dich ein Herz für den Rest des Runs.
-chunk_shuffle|Chunk Shuffle|Chunk-Mischer|The chunks around you change places, with everything in them.|Die Chunks um dich herum tauschen ihre Plätze, mit allem, was darin ist.
-chunk_delete|Chunk Delete|Chunk-Löschung|This chunk will be gone in 15 seconds, bedrock included. Get out!|Dieser Chunk ist in 15 Sekunden weg, samt Bedrock. Raus hier!
-anvil_rain|Anvil Rain|Ambossregen|Look up, watch for the dark marks and keep moving.|Schau nach oben, achte auf dunkle Flecken und bleib in Bewegung.
-tnt_snake|TNT Snake|TNT-Schlange|You leave a trail of lit TNT. Do not stop, do not turn back.|Du ziehst eine Spur aus gezündetem TNT hinter dir her. Nicht stehen bleiben, nicht umkehren.
-healing_rain|Healing Rain|Heilender Regen|Full health for everyone, and a warm rain that keeps it that way.|Volle Herzen für alle und ein warmer Regen, der es dabei belässt.
-fireworks|Fireworks Party|Feuerwerksparty|A colourful show lights up the sky. A few rockets are for you.|Eine bunte Show erhellt den Himmel. Ein paar Raketen sind für dich.
-total_darkness|Total Darkness|Totale Finsternis|You see nothing. Something breathes, and it is coming closer.|Du siehst nichts. Etwas atmet, und es kommt näher.
-web_trap|Web Trap|Netzfalle|Cobwebs all around you. Cut your way out or wait.|Spinnennetze rund um dich. Schneide dich frei oder warte.
-chicken_rain|Chickenpocalypse|Hühnerapokalypse|Chickens are falling from the sky. Nobody knows why.|Hühner fallen vom Himmel. Niemand weiß, warum.
-food_drop|Food Drop|Essenslieferung|Hot meals from above. Catch them.|Warme Mahlzeiten von oben. Fang sie auf.
-xp_rain|XP Rain|XP-Regen|Experience is raining down. Run through it.|Es regnet Erfahrung. Lauf hindurch.
-lucky_minute|Lucky Minute|Glücksminute|Luck II. Blocks may drop double, and monsters may carry gifts.|Glück II. Blöcke droppen manchmal doppelt, und Monster tragen manchmal Geschenke.
-speed_boost|Speed Boost|Tempo-Schub|Speed II for 30 seconds.|Schnelligkeit II für 30 Sekunden.
-sonic|Sonic Speed|Überschall|Ridiculously fast. Run monsters over, mind the trees.|Lächerlich schnell. Renn Monster um und pass auf Bäume auf.
-super_jump|Feather Leap|Federsprung|Jump Boost V up, slow falling down.|Sprungkraft V nach oben, sanfter Fall nach unten.
-mystery_potion|Mystery Potion|Geheimnisvoller Trank|Nobody read the label, but it is something good.|Niemand hat das Etikett gelesen, aber es ist etwas Gutes.
-sudden_hunger|Sudden Hunger|Plötzlicher Hunger|Your stomach is almost empty. Eat something.|Dein Magen ist fast leer. Iss etwas.
-levitation|Drifting Off|Schwerelos|Your body forgets its weight, in waves.|Dein Körper vergisst in Wellen, dass er etwas wiegt.
-frozen|Frozen!|Eingefroren!|You are stuck in a block of ice. Break it or wait until it melts.|Du steckst in einem Eisblock. Zerschlag ihn oder warte, bis er schmilzt.
-zombie_swarm|Zombie Swarm|Zombieschwarm|Five zombies for each of you, straight out of the ground. Beat them all for a reward.|Fünf Zombies für jeden, direkt aus dem Boden. Besiege alle für eine Belohnung.
-inventory_swap|Inventory Swap|Inventartausch|Your complete inventory now belongs to someone else, and theirs to you.|Dein komplettes Inventar gehört jetzt jemand anderem, und du bekommst ein fremdes.
-body_swap|Body Swap|Körpertausch|You steer someone else. Someone else steers you.|Du steuerst jemand anderen. Jemand anderes steuert dich.
-mouse_swap|Mouse Swap|Maustausch|Your mouse turns another player's head.|Deine Maus dreht den Kopf eines anderen Spielers.
-shared_damage|Shared Pain|Geteiltes Leid|Whatever hurts one of you hurts all of you, in full.|Was einem von euch wehtut, tut allen weh, und zwar voll.
-player_magnet|Player Magnet|Spielermagnet|You are pulled towards each other without a break.|Ihr werdet ununterbrochen zueinander gezogen.
-player_repulsion|Player Repulsion|Abstoßung|Keep your distance. Whoever comes close is flung away.|Haltet Abstand. Wer sich nähert, wird weggeschleudert.
-random_pov|Friend Cam|Freundeskamera|You see through the eyes of a friend, but you still walk yourself.|Du siehst durch die Augen eines Freundes, läufst aber selbst.
-teleport_chaos|Teleport Chaos|Teleport-Chaos|All of you land on the same spot, somewhere nearby.|Ihr landet alle an derselben Stelle, irgendwo in der Nähe.
-snail|The Snail|Die Schnecke|It is slow. It always knows where you are. If it touches you, you die. It never leaves.|Sie ist langsam. Sie weiß immer, wo du bist. Berührt sie dich, stirbst du. Sie geht nie wieder.
+bodycam|Bodycam|Bodycam|You see through a bodycam.|Du guckst durch eine Bodycam.
+google_maps|Map Service|Kartendienst|You see yourself like on Google Maps.|Du siehst dich wie auf Google Maps.
+top_down|Bird's Eye|Vogelperspektive|You see yourself from above.|Du siehst dich von oben.
+third_person|Third Person Only|Nur dritte Person|Only third person works.|Es geht nur noch Third Person.
+delayed_vision|Delayed Vision|Verzögerte Sicht|You see everything one second too late.|Du siehst alles eine Sekunde zu spät.
+tunnel_vision|Tunnel Vision|Tunnelblick|You only see the middle.|Du siehst nur noch die Mitte.
+flat_world|No Depth|Keine Tiefe|No light, no shadows. Everything looks flat.|Kein Licht, keine Schatten. Alles sieht flach aus.
+dynamic_zoom|Zoom by Speed|Tempo-Zoom|The faster you go, the more it zooms out.|Je schneller du bist, desto weiter zoomt es raus.
+portal_gun|Portal Gun|Portalkanone|You get a portal gun.|Du kriegst eine Portal Gun.
+multi_jump|Multi Jump|Mehrfachsprung|Jump in the air as often as you like.|Spring in der Luft, so oft du willst.
+random_enchants|Wild Magic|Wilde Magie|All your gear gets random enchantments.|Deine ganze Ausrüstung wird zufällig verzaubert.
+inventory_upgrade|Tool Upgrade|Werkzeug-Upgrade|All your tools get one level better. For good.|Alle deine Tools werden eine Stufe besser. Für immer.
+random_durability|Wear Roulette|Verschleiß-Roulette|Your tools get random durability. Good luck.|Deine Tools kriegen zufällige Haltbarkeit. Viel Glück.
+time_stop|Time Stop|Zeitstopp|Everything stops except you.|Alles steht still, nur du nicht.
+time_rewind|Rewind|Zurückspulen|The last 15 seconds get rewound.|Die letzten 15 Sekunden werden zurückgespult.
+waterdrop|Waterdrop|Waterdrop|You fall from 150 blocks. Land with your item or you're dead.|Du fällst aus 150 Blöcken. Lande mit deinem Item oder du bist tot.
+fruit_ninja|Fruit Ninja|Fruit Ninja|Slice fruit with the mouse. Every TNT costs a heart for good.|Zerschneide Obst mit der Maus. Jedes TNT kostet dauerhaft ein Herz.
+chunk_shuffle|Chunk Shuffle|Chunk-Mischer|The chunks around you swap places.|Die Chunks um dich herum tauschen die Plätze.
+chunk_delete|Chunk Delete|Chunk-Löschung|This chunk gets deleted in 15 seconds. RUN!|Dieser Chunk wird in 15 Sekunden gelöscht. LAUF!
+anvil_rain|Anvil Rain|Ambossregen|It's raining anvils. Look up.|Es regnet Ambosse. Guck nach oben.
+tnt_snake|TNT Snake|TNT-Schlange|TNT spawns behind you. Don't stop.|Hinter dir spawnt TNT. Nicht stehen bleiben.
+healing_rain|Healing Rain|Heilender Regen|The rain heals you.|Der Regen heilt dich.
+fireworks|Fireworks Party|Feuerwerksparty|Fireworks! You get some rockets too.|Feuerwerk! Du kriegst auch ein paar Raketen.
+total_darkness|Total Darkness|Totale Finsternis|It's completely dark. And you're not alone.|Es ist stockdunkel. Und du bist nicht allein.
+web_trap|Web Trap|Netzfalle|You're stuck in cobwebs.|Du steckst in Spinnennetzen fest.
+chicken_rain|Chickenpocalypse|Hühnerapokalypse|It's raining chickens.|Es regnet Hühner.
+food_drop|Food Drop|Essenslieferung|It's raining food.|Es regnet Essen.
+xp_rain|XP Rain|XP-Regen|It's raining XP.|Es regnet XP.
+lucky_minute|Lucky Minute|Glücksminute|Blocks and monsters drop extra stuff.|Blöcke und Monster droppen mehr.
+speed_boost|Speed Boost|Tempo-Schub|You're faster.|Du bist schneller.
+sonic|Sonic Speed|Überschall|You're insanely fast. Watch out for trees.|Du bist brutal schnell. Pass auf Bäume auf.
+super_jump|Feather Leap|Federsprung|High jumps, soft landing.|Hoch springen, sanft landen.
+mystery_potion|Mystery Potion|Geheimnisvoller Trank|You drink a random potion.|Du trinkst einen zufälligen Trank.
+sudden_hunger|Sudden Hunger|Plötzlicher Hunger|You're starving. Eat something.|Du hast plötzlich Hunger. Iss was.
+levitation|Drifting Off|Schwerelos|You keep floating up.|Du schwebst immer wieder hoch.
+frozen|Frozen!|Eingefroren!|You're frozen. Break the ice.|Du bist eingefroren. Schlag das Eis kaputt.
+zombie_swarm|Zombie Swarm|Zombieschwarm|Zombies crawl out of the ground. Kill them all for loot.|Zombies kommen aus dem Boden. Töte alle für Loot.
+inventory_swap|Inventory Swap|Inventartausch|You swap inventories.|Ihr tauscht eure Inventare.
+body_swap|Body Swap|Körpertausch|You control someone else.|Du steuerst jemand anderen.
+mouse_swap|Mouse Swap|Maustausch|Someone else controls your camera.|Jemand anderes steuert deine Kamera.
+shared_damage|Shared Pain|Geteiltes Leid|If one gets hurt, everyone gets hurt.|Kriegt einer Schaden, kriegen ihn alle.
+player_magnet|Player Magnet|Spielermagnet|You get pulled together.|Ihr zieht euch gegenseitig an.
+player_repulsion|Player Repulsion|Abstoßung|You push each other away.|Ihr stoßt euch gegenseitig ab.
+random_pov|Friend Cam|Freundeskamera|You see through someone else's eyes.|Du guckst durch die Augen von jemand anderem.
+teleport_chaos|Teleport Chaos|Teleport-Chaos|Everyone gets teleported somewhere.|Alle werden irgendwohin teleportiert.
+snail|The Snail|Die Schnecke|A snail is after you. If it touches you, you're dead. It never stops.|Eine Schnecke verfolgt dich. Berührt sie dich, bist du tot. Sie hört nie auf.
 ''')
 x('event.lockout.','''
 snail.followed|The snail has followed you.|Die Schnecke ist dir gefolgt.
@@ -286,31 +278,31 @@ L['lockout.hud.paused.host']=('Everybody back? %s continues the round.','Alle wi
 L['lockout.hud.paused.wait']=('The host continues it as soon as everybody is back.','Der Host setzt sie fort, sobald alle wieder da sind.')
 
 e('''
-simon|Simon Says|Simon sagt|Do what Simon says, but only if Simon really says so.|Tu, was Simon sagt. Aber nur, wenn Simon es wirklich sagt.
-speed_limit|Speed Trap|Blitzermarathon|Watch the signs and your speed. Every photo costs hearts and a point.|Achte auf die Schilder und dein Tempo. Jedes Foto kostet Herzen und einen Punkt.
-piano|Floor Piano|Bodenklavier|Step or jump on the glowing key. Play the whole tune for a big reward.|Tritt oder spring auf die leuchtende Taste. Für das ganze Lied gibt es viel.
-shell_game|Shell Game|Hütchenspiel|Keep your eyes on the pearl, then choose with slots 1 to 3.|Lass die Perle nicht aus den Augen und wähle mit den Slots 1 bis 3.
-bomb|Bomb Squad|Bombenkommando|Read the hint, choose a wire with slots 1 to 3 and cut it by sneaking.|Lies den Hinweis, wähle ein Kabel mit den Slots 1 bis 3 und schneide es mit Schleichen durch.
-minefield|Minefield|Minenfeld|Mines are hidden around you. The beeping tells how close. Sneak next to one to defuse it.|Um dich herum liegen Minen. Das Piepen verrät, wie nah. Schleiche neben einer, um sie zu entschärfen.
-red_button|Do Not Press|Nicht drücken|There is a big red button. Please leave it alone.|Hier steht ein großer roter Knopf. Lass ihn bitte in Ruhe.
-fake_news|Breaking News|Eilmeldung|Something terrible is about to happen. Or is it?|Gleich passiert etwas Schreckliches. Oder doch nicht?
-snowball|Snowball Effect|Schneeballeffekt|Roll your ball and watch it grow. Sneak to let it go.|Roll deine Kugel und sieh zu, wie sie wächst. Schleichen lässt sie los.
-disguise|I Am a Block|Ich bin ein Block|Stand still and nobody knows you exist. The first hit from hiding does four times the damage.|Steh still und niemand weiß, dass es dich gibt. Schläge aus dem Versteck machen vierfachen Schaden.
-chicken_hat|Chicken on Board|Huhn an Bord|A chicken sits on your head. It breaks your falls, warns you and lays things.|Auf deinem Kopf sitzt ein Huhn. Es bremst deinen Fall, warnt dich und legt Dinge.
-telekinesis|Telekinesis|Telekinese|Hold sneak to lift what you are looking at. Punch to throw it.|Halte Schleichen, um zu heben, was du ansiehst. Schlag zu, um es zu werfen.
-web_swing|Web Swinger|Netzschwinger|Punch towards something far away and a line pulls you there. Animals are pulled to you.|Schlag in Richtung von etwas Entferntem und ein Faden zieht dich hin. Tiere zieht er zu dir.
-thunder_hands|Thunder Hands|Donnerhände|Every punch calls down lightning. Do not let your hands overheat.|Jeder Schlag ruft einen Blitz. Lass deine Hände nicht überhitzen.
-home_run|Home Run|Homerun|Whoever you hit flies. Far. Over 25 metres there is a prize.|Wen du triffst, der fliegt. Weit. Ab 25 Metern gibt es einen Preis.
-narrator|The Narrator|Der Erzähler|Somebody comments on everything you do.|Jemand kommentiert alles, was du tust.
-missing_textures|Texture Not Found|Textur nicht gefunden|The world seems to have lost some files.|Der Welt fehlen offenbar ein paar Dateien.
-pig_boss|Final Boss|Endgegner|A creature of legend awakens. It oinks.|Ein Wesen aus alten Legenden erwacht. Es grunzt.
-pet_creeper|Bernd|Bernd|This is Bernd. He explodes for you, not at you. You can pet him.|Das ist Bernd. Er explodiert für dich, nicht an dir. Du kannst ihn streicheln.
-talking_mobs|They Can Talk|Sie können sprechen|The animals have opinions. Some even know where the ores are.|Die Tiere haben Meinungen. Manche wissen sogar, wo Erze liegen.
-hydra|Hydra|Hydra|Defeat one monster and two smaller ones rise. The smallest carry loot.|Besiegst du ein Monster, stehen zwei kleinere auf. Die kleinsten tragen Beute.
-pinata|Piñata|Piñata|Hit it until it bursts. It will not hold still.|Schlag zu, bis sie platzt. Stillhalten wird sie nicht.
-falling_moon|The Moon Is Falling|Der Mond fällt|Stand in the pillars of light to charge them. Three of four must shine before the moon is here.|Stell dich in die Lichtsäulen, um sie aufzuladen. Drei von vier müssen leuchten, bevor der Mond da ist.
+simon|Simon Says|Simon sagt|Do it only if Simon says so.|Mach es nur, wenn Simon es sagt.
+speed_limit|Speed Trap|Blitzermarathon|Speed trap! Don't run too fast.|Blitzer! Lauf nicht zu schnell.
+piano|Floor Piano|Bodenklavier|Step on the glowing keys.|Tritt auf die leuchtenden Tasten.
+shell_game|Shell Game|Hütchenspiel|Where's the pearl? Pick with 1 to 3.|Wo ist die Perle? Wähl mit 1 bis 3.
+bomb|Bomb Squad|Bombenkommando|Cut the right wire or you blow up. 1 to 3, then sneak.|Schneid das richtige Kabel durch oder du fliegst in die Luft. 1 bis 3, dann schleichen.
+minefield|Minefield|Minenfeld|Mines everywhere. The faster it beeps, the closer. Sneak to defuse.|Überall Minen. Je schneller es piept, desto näher. Schleichen entschärft.
+red_button|Do Not Press|Nicht drücken|Do NOT press the button.|Drück NICHT auf den Knopf.
+fake_news|Breaking News|Eilmeldung|Something bad is about to happen. Maybe.|Gleich passiert was Schlimmes. Vielleicht.
+snowball|Snowball Effect|Schneeballeffekt|Roll a snowball. Sneak to launch it.|Roll eine Schneekugel. Schleichen schießt sie los.
+disguise|I Am a Block|Ich bin ein Block|Stand still and you're a block. First hit does 4x damage.|Steh still und du bist ein Block. Dein erster Schlag macht 4x Schaden.
+chicken_hat|Chicken on Board|Huhn an Bord|You have a chicken on your head.|Du hast ein Huhn auf dem Kopf.
+telekinesis|Telekinesis|Telekinese|Hold sneak to lift things, punch to throw.|Schleichen hebt Sachen hoch, Schlagen wirft sie.
+web_swing|Web Swinger|Netzschwinger|Punch to shoot a web and swing like Spider-Man.|Schlag zu und schwing dich wie Spider-Man.
+thunder_hands|Thunder Hands|Donnerhände|Every punch is a lightning bolt.|Jeder Schlag ist ein Blitz.
+home_run|Home Run|Homerun|Hit mobs as far as you can.|Schlag Mobs so weit weg, wie du kannst.
+narrator|The Narrator|Der Erzähler|Someone comments on everything you do.|Jemand kommentiert alles, was du machst.
+missing_textures|Texture Not Found|Textur nicht gefunden|Some textures are gone. Oops.|Ein paar Texturen fehlen. Ups.
+pig_boss|Final Boss|Endgegner|A pig. But as a boss.|Ein Schwein. Aber als Boss.
+pet_creeper|Bernd|Bernd|This is Bernd. Bernd blows up your enemies.|Das ist Bernd. Bernd sprengt deine Gegner.
+talking_mobs|They Can Talk|Sie können sprechen|The mobs can talk.|Die Mobs können reden.
+hydra|Hydra|Hydra|Kill one monster and two smaller ones appear.|Tötest du ein Monster, kommen zwei kleinere.
+pinata|Piñata|Piñata|Hit the piñata until it bursts.|Hau auf die Piñata, bis sie platzt.
+falling_moon|The Moon Is Falling|Der Mond fällt|The moon is falling! Stand in the light pillars to stop it.|Der Mond fällt runter! Stell dich in die Lichtsäulen, um ihn zu stoppen.
 orbital|?|?|?|?
-ghost_train|Ghost Train|Geisterzug|When rails of light appear, get off them. The last train brings presents.|Wenn Schienen aus Licht erscheinen, geh runter davon. Der letzte Zug bringt Geschenke.
+ghost_train|Ghost Train|Geisterzug|A train is coming. Get off the rails!|Ein Zug kommt. Runter von den Schienen!
 ''')
 x('event.lockout.','''
 red_light.wait|CAREFUL ...|ACHTUNG ...
@@ -500,19 +492,19 @@ death.attack.lockout.mistake|%1$s made one mistake too many|%1$s hat einen Fehle
 death.attack.lockout.mistake.player|%1$s made one mistake too many|%1$s hat einen Fehler zu viel gemacht
 ''')
 e('''
-tornado|Tornado|Tornado|It is looking for you. Hold on by sneaking, or ride it all the way up for a prize.|Er sucht dich. Halte dich mit Schleichen fest oder lass dich bis ganz nach oben tragen, dort gibt es etwas.
-volcano|Volcano|Vulkan|Something is growing out of the ground. It throws rocks, and there is treasure inside them.|Etwas wächst aus dem Boden. Es wirft mit Brocken, und in denen stecken Schätze.
-hamster_ball|Hamster Ball|Hamsterkugel|You sit in a ball. Roll into mobs and bounce off everything. Sneaking brakes the bounce.|Du sitzt in einer Kugel. Roll Mobs um und prall überall ab. Schleichen bremst das Hüpfen.
-cannonball|Human Cannonball|Lebende Kanonenkugel|You are the ball. Aim at the target and sneak to fire. You can steer a little in the air.|Du bist die Kugel. Ziel auf die Scheibe und schleich zum Abfeuern. In der Luft kannst du etwas lenken.
-whack_a_mole|Whack-a-Mole|Maulwurfalarm|Hit the moles before they are gone. The golden one counts three times, the green one is no mole.|Triff die Maulwürfe, bevor sie weg sind. Der goldene zählt dreifach, der grüne ist keiner.
-talent_show|Talent Show|Talentshow|Three judges want to see something. New tricks bring points, repeating them bores them.|Drei Juroren wollen etwas sehen. Neue Tricks bringen Punkte, Wiederholungen langweilen sie.
-tax_inspector|Tax Inspector|Steuerprüfer|He knows what is in your pockets. Sneak next to him to pay. Whoever does not pay gets a fine.|Er weiß, was du in den Taschen hast. Schleich neben ihm, um zu zahlen. Wer nicht zahlt, zahlt Strafe.
-ad_break|Commercial Break|Werbepause|We will be right back. Whoever watches to the end gets a free sample.|Gleich geht es weiter. Wer bis zum Ende zuschaut, bekommt eine Gratisprobe.
-lag|Bad Connection|Schlechte Verbindung|The server has hiccups. Or maybe it is you.|Der Server hat Schluckauf. Oder liegt es an dir?
-oil_painting|Oil Painting|Ölgemälde|Somebody painted the world. By hand.|Jemand hat die Welt gemalt. Von Hand.
-matrix|There Is No Block|Es gibt keinen Block|You see what the world is really made of.|Du siehst, woraus die Welt wirklich besteht.
-synthwave|Synthwave|Synthwave|The eighties called. They brought neon light.|Die Achtziger haben angerufen. Sie bringen Neonlicht mit.
-thermal|Thermal Camera|Wärmebild|Everything warm glows, even behind walls.|Alles Warme leuchtet, auch hinter Wänden.
+tornado|Tornado|Tornado|A tornado is chasing you. Ride it to the top for loot.|Ein Tornado verfolgt dich. Ganz oben gibt's Loot.
+volcano|Volcano|Vulkan|A volcano grows and throws rocks. There's loot in them.|Ein Vulkan wächst und wirft mit Steinen. Da ist Loot drin.
+hamster_ball|Hamster Ball|Hamsterkugel|You're in a hamster ball. Roll everyone over.|Du bist in einer Hamsterkugel. Roll alles um.
+cannonball|Human Cannonball|Lebende Kanonenkugel|You're in a cannon. Aim at the target and sneak.|Du steckst in einer Kanone. Ziel auf die Scheibe und schleich.
+whack_a_mole|Whack-a-Mole|Maulwurfalarm|Hit the moles. Not the green one.|Hau die Maulwürfe. Nicht den grünen.
+talent_show|Talent Show|Talentshow|Do tricks for the judges. Not the same one twice.|Mach Tricks für die Jury. Nicht zweimal denselben.
+tax_inspector|Tax Inspector|Steuerprüfer|Taxes! Stand next to him and sneak to pay.|Steuern! Stell dich neben ihn und schleich, um zu zahlen.
+ad_break|Commercial Break|Werbepause|Ads. Watch them all and you get something.|Werbung. Guck bis zum Ende, dann kriegst du was.
+lag|Bad Connection|Schlechte Verbindung|Your internet is bad. Or so it seems.|Dein Internet ist schlecht. Angeblich.
+oil_painting|Oil Painting|Ölgemälde|Everything looks painted.|Alles sieht aus wie gemalt.
+matrix|There Is No Block|Es gibt keinen Block|You're in the Matrix.|Du bist in der Matrix.
+synthwave|Synthwave|Synthwave|Neon like in the eighties.|Neon wie in den Achtzigern.
+thermal|Thermal Camera|Wärmebild|You see heat, even through walls.|Du siehst Wärme, auch durch Wände.
 ''')
 x('event.lockout.','''
 tornado.eye|You rode the tornado!|Du hast den Tornado geritten!
@@ -576,4 +568,41 @@ lag.name0|xX_Brot_Xx|xX_Brot_Xx
 lag.name1|DefinitelyNoHerobrine|GanzSicherNichtHerobrine
 lag.name2|CreeperKevin|CreeperKevin
 lag.name3|Player404|Spieler404
+''')
+e('''
+boulder|Rolling Stone|Felsbrocken|A giant rock is rolling at you. It's bad at turning.|Ein riesiger Felsen rollt auf dich zu. Kurven kann er nicht so gut.
+tsunami|Tsunami|Tsunami|A giant wave is coming. Get 7 blocks up or hide behind a wall.|Eine Riesenwelle kommt. Geh 7 Blöcke hoch oder hinter eine Mauer.
+zone|The Zone|Die Zone|The zone is closing. Stay inside.|Die Zone wird kleiner. Bleib drin.
+crumbling_floor|Crumbling Floor|Boden weg|The floor breaks under your feet. Keep running.|Der Boden bricht unter dir weg. Immer weiterlaufen.
+spikes|Spikes|Stacheln|Spikes shoot out of the ground. Get out of the red circles.|Stacheln schießen aus dem Boden. Raus aus den roten Kreisen.
+arrow_rain|Arrow Rain|Pfeilhagel|Three waves of arrows from above. Get under a roof.|Drei Wellen Pfeile von oben. Ab unters Dach.
+thunderstorm|Lightning Storm|Blitzgewitter|Lightning strikes where the red circles are.|Blitze schlagen in die roten Kreise ein.
+hole_wall|Hole in the Wall|Loch in der Wand|Walls are coming. Get through the hole: walk, sneak or jump.|Wände kommen auf dich zu. Ab durchs Loch: laufen, schleichen oder springen.
+sniper|Sniper|Scharfschütze|If the laser stops on you, move! Or hide.|Bleibt der Laser auf dir stehen: weg da! Oder versteck dich.
+land_shark|Land Shark|Landhai|A shark swims through the ground. You're safe on planks.|Ein Hai schwimmt durch den Boden. Auf Brettern bist du sicher.
+tnt_throw|TNT Hands|TNT-Hände|Every punch throws TNT. Don't blow yourself up.|Jeder Schlag wirft TNT. Spreng dich nicht selbst.
+cow_cannon|Cow Cannon|Kuhkanone|You shoot cows. They explode.|Du schießt Kühe. Die explodieren.
+be_creeper|You're a Creeper|Du bist ein Creeper|Hold sneak to explode. It doesn't hurt you.|Schleichen halten und du explodierst. Dir passiert nichts.
+bulldozer|Bulldozer|Bulldozer|Sprint through anything.|Sprinte einfach durch alles durch.
+big_dig|XXL Mining|XXL-Abbau|You mine 3x3x3. Sneak for single blocks.|Du baust 3x3x3 ab. Schleichen für einzelne Blöcke.
+item_rain|Item Rain|Itemregen|It's raining random items.|Es regnet zufällige Items.
+double_or_nothing|Double or Nothing|Alles oder nichts|Sneak to bet the item in your hand. Doubled or gone.|Schleichen setzt dein Item in der Hand. Verdoppelt oder weg.
+loot_llama|Loot Llama|Loot-Lama|Catch the llama and hit it 6 times.|Fang das Lama und hau es 6 Mal.
+creeper_rain|Creeper Rain|Creeper-Regen|It's raining creepers. Run!|Es regnet Creeper. Lauf!
+tnt_chickens|Kamikaze Chickens|Kamikaze-Hühner|Chickens with TNT on their heads. Punch them away!|Hühner mit TNT auf dem Kopf. Hau sie weg!
+killer_bunnies|Killer Bunnies|Killerkaninchen|They look cute. They're not.|Sie sehen süß aus. Sind sie nicht.
+bee_swarm|Bee Attack|Bienenalarm|The bees are angry. Jump into water.|Die Bienen sind sauer. Spring ins Wasser.
+ghast_tennis|Ghast Tennis|Ghast-Tennis|Hit the fireball back at the ghast.|Schlag dem Ghast seinen Feuerball zurück.
+mini_wither|Mini Wither|Mini-Wither|A wither, but small. Still angry.|Ein Wither, nur klein. Trotzdem sauer.
+mob_tower|Mob Tower|Mob-Turm|All mobs stack on top of each other.|Alle Mobs stapeln sich übereinander.
+one_hit|One Hit|Ein Treffer|One hit kills. You too.|Ein Treffer und tot. Du auch.
+''')
+x('event.lockout.','''
+slot_machine.tnt|TNT! RUN!|TNT! LAUF!
+arrow_rain.cover|Arrows in %s|Pfeile in %s
+arrow_rain.now|TAKE COVER!|IN DECKUNG!
+double_or_nothing.key|%s to bet your item|%s: Item setzen
+double_or_nothing.bet|%sx %s ...|%sx %s ...
+double_or_nothing.won|DOUBLED!|VERDOPPELT!
+double_or_nothing.lost|Gone.|Weg.
 ''')

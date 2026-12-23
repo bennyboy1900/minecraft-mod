@@ -37,7 +37,6 @@ final class MobEvents {
 		g.add("chicken_army", "egg", "good", 3, 45, 1, "mobs", s -> s.grounded(), ChickenArmy::new);
 		g.add("mob_scale", "turtle_scute", "mixed", 3, 50, 1, "mobs", s -> s.players().stream().anyMatch(p -> Run.mobs(p.level(), p.position(), 24).size() > 2), MobScale::new);
 		g.add("cavalry", "saddle", "good", 3, 45, 1, "ride", s -> s.anyOutside() && s.grounded(), Cavalry::new);
-		g.add("truce", "white_wool", "good", 3, 45, 1, "mobs", s -> s.night() || s.nether() || s.underground(), Truce::new);
 		g.add("creeper_party", "creeper_head", "good", 4, 30, 1, "mobs", s -> s.grounded(), CreeperParty::new);
 		g.add("statue", "armor_stand", "bad", 6, 34, 1, "mobs", s -> s.grounded(), Statue::new);
 		g.add("bodyguard", "iron_chestplate", "good", 3, 60, 1, "mobs", s -> s.grounded() && s.room(2), Bodyguard::new);
@@ -167,68 +166,6 @@ final class MobEvents {
 					push(mob, player.getLookAngle().multiply(1, 0, 1).scale(1.2).add(0, 0.6, 0));
 				}
 			}
-		}
-	}
-
-	/** Monsters hold flowers and dance. The peace is as good as you are. */
-	private static final class Truce extends Run {
-		private boolean broken;
-		private final Map<Mob, ItemStack> hands = new HashMap<>();
-
-		@Override
-		protected void tick() {
-			if (broken) return;
-			if (every(10)) each(p -> monsters(p.level(), p.position(), 32).forEach(m -> {
-				m.setTarget(null);
-				if (!hands.containsKey(m)) {
-					hands.put(m, m.getMainHandItem().copy());
-					m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(choose(List.of(Items.POPPY, Items.DANDELION, Items.CORNFLOWER))));
-				}
-				particles(p.level(), random.nextInt(3) == 0 ? ParticleTypes.HEART : ParticleTypes.NOTE, m.position().add(0, m.getBbHeight() + 0.3, 0), 1, 0.2, 1);
-				if (m.onGround()) push(m, new Vec3(0, 0.3, 0));
-				m.setYRot(m.getYRot() + 45);
-			}));
-			if (every(20)) each(p -> sound(p, time % 40 == 0 ? SoundEvents.NOTE_BLOCK_FLUTE.value() : SoundEvents.NOTE_BLOCK_HARP.value(), 0.5F, 0.8F + random.nextFloat() * 0.6F));
-		}
-
-		@Override
-		protected double visibility(ServerPlayer player) {
-			return broken ? 1.5 : 0;
-		}
-
-		@Override
-		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
-			return !broken && source.getEntity() instanceof Enemy ? 0 : amount;
-		}
-
-		@Override
-		protected float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
-			if (broken || !(victim instanceof Enemy)) return amount;
-			broken = true;
-			each(p -> {
-				say(p, "broken");
-				sound(p, SoundEvents.WITHER_SPAWN, 0.5F, 1.6F);
-				monsters(p.level(), p.position(), 32).forEach(m -> {
-					m.setTarget(player);
-					m.addEffect(new MobEffectInstance(MobEffects.SPEED, 300, 0));
-					particles(p.level(), ParticleTypes.ANGRY_VILLAGER, m.position().add(0, m.getBbHeight(), 0), 6, 0.3, 0);
-				});
-			});
-			returnHands();
-			return amount;
-		}
-
-		private void returnHands() {
-			hands.forEach((m, stack) -> {
-				if (m.isAlive()) m.setItemSlot(EquipmentSlot.MAINHAND, stack);
-			});
-			hands.clear();
-		}
-
-		@Override
-		protected void stop() {
-			returnHands();
-			if (!broken && time >= length) each(p -> Gifts.give(p, 1, random));
 		}
 	}
 

@@ -94,6 +94,7 @@ final class ChallengeEvents {
 			each(p -> {
 				if (!p.level().canSeeSky(p.blockPosition().above())) return;
 				launch(p, new Vec3(0, 2.9, 0));
+				hardLanding(p);
 				flying.put(p.getUUID(), false);
 				particles(p.level(), ParticleTypes.GUST_EMITTER_LARGE, p.position(), 1, 0, 0);
 				particles(p.level(), ParticleTypes.CAMPFIRE_COSY_SMOKE, p.position(), 30, 0.4, 0.08);
@@ -126,9 +127,8 @@ final class ChallengeEvents {
 		@Override
 		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
 			if (!source.is(DamageTypeTags.IS_FALL)) return amount;
-			if (match.settings.get("event_intensity").equals("wild")) return amount;
-			// Painful, but nobody loses a run to a missed bucket.
-			return Math.min(amount, Math.max(0, player.getHealth() + player.getAbsorptionAmount() - (float) (power < 1 ? 8 : 3)));
+			// A missed bucket is a missed bucket.
+			return flying.getOrDefault(player.getUUID(), false) && amount > 5 ? splat(player, amount) : amount;
 		}
 
 		@Override

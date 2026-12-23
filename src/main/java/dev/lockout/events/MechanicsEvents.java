@@ -30,7 +30,6 @@ final class MechanicsEvents {
 	static List<EventDef> list() {
 		Group g = new Group("mechanics");
 		g.add("hotbar_shuffle", "chest", "bad", 3, 32, 0.9, "hotbar", s -> true, HotbarShuffle::new);
-		g.add("silk_hands", "feather", "good", 2, 50, 1, "drops", s -> true, SilkHands::new);
 		g.add("jackpot_drops", "diamond", "good", 2, 40, 1, "drops", s -> true, JackpotDrops::new);
 		g.add("wrong_drops", "ender_chest", "mixed", 2, 45, 1, "drops", s -> true, WrongDrops::new);
 		g.add("butter_fingers", "golden_pickaxe", "good", 2, 35, 1, "mining", s -> true, InstantMining::new);
@@ -64,22 +63,6 @@ final class MechanicsEvents {
 			for (int i = 0; i < 9; i++) inv.setItem(i, bar.get(i));
 			sound(player, SoundEvents.BUNDLE_DROP_CONTENTS, 1, 1.2F);
 			show(player, "shuffle", new CompoundTag());
-		}
-	}
-
-	/** Every block comes along as itself. */
-	private static final class SilkHands extends Run {
-		@Override
-		protected List<ItemStack> drops(ServerPlayer player, BlockState state, BlockPos pos, List<ItemStack> drops) {
-			Item item = state.getBlock().asItem();
-			if (item == Items.AIR || state.getDestroySpeed(player.level(), pos) < 0 || state.hasBlockEntity()) return drops;
-			particles(player.level(), ParticleTypes.CHERRY_LEAVES, Vec3.atCenterOf(pos), 8, 0.4, 0.02);
-			return List.of(new ItemStack(item));
-		}
-
-		@Override
-		protected void join(ServerPlayer player) {
-			multiply(player, Attributes.BLOCK_BREAK_SPEED, 2);
 		}
 	}
 

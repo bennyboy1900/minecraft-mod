@@ -38,11 +38,14 @@ public final class EventWorld {
 	private record Timed(Vec3 pos, float at, int ticks, double yaw, String block) {
 	}
 
+	private record Egg(Vec3 from, Vec3 to, double arc, float at, int flight, int rest) {
+	}
+
 	private static final int GOLD = 0xFFFFC83D;
 	private static final int[] PARTY = {0xFF4D5E, 0xFFC83D, 0x5CE08A, 0x4DB8FF, 0xC77DFF, 0xFF8AD0};
 	private static final List<Meteor> METEORS = new ArrayList<>();
 	private static final List<Timed> FEET = new ArrayList<>();
-	private static final List<Timed> EGGS = new ArrayList<>();
+	private static final List<Egg> EGGS = new ArrayList<>();
 	private static final List<Timed> DEBRIS = new ArrayList<>();
 	private static final List<Timed> PULSES = new ArrayList<>();
 	private static final Map<Integer, Integer> CHUTES = new HashMap<>();
@@ -76,6 +79,7 @@ public final class EventWorld {
 		EventCards.clear();
 		EventShow.clear();
 		EventCarnival.clear();
+		EventDanger.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -89,7 +93,7 @@ public final class EventWorld {
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
 		if (EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
-				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now)) return;
+				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		switch (tag.getStringOr("what", "")) {
 			case "push" -> {
 				LocalPlayer player = Minecraft.getInstance().player;
@@ -127,7 +131,7 @@ public final class EventWorld {
 			}
 			case "meteor" -> METEORS.add(new Meteor(at, at.add(RANDOM.nextInt(40) - 20, 60, RANDOM.nextInt(40) - 20), now, ticks));
 			case "foot" -> FEET.add(new Timed(at, now, ticks, tag.getDoubleOr("yaw", 0), ""));
-			case "egg" -> EGGS.add(new Timed(at, now, ticks, 0, ""));
+			case "egg" -> EGGS.add(new Egg(EventView.point(tag.getCompoundOrEmpty("from")), at, tag.getDoubleOr("arc", 4), now, ticks, tag.getIntOr("rest", 20)));
 			case "debris" -> DEBRIS.add(new Timed(at, now, 70, RANDOM.nextFloat() * 6, BuiltInRegistries.BLOCK.getKey(Block.stateById(tag.getIntOr("block", 1)).getBlock()).toString()));
 			case "chute" -> CHUTES.put(tag.getIntOr("entity", -1), 0);
 			case "shadow" -> SHADOWS.add(tag.getIntOr("entity", -1));
@@ -156,7 +160,8 @@ public final class EventWorld {
 		}
 		float now = EventView.now();
 		METEORS.removeIf(m -> now > m.at + m.ticks);
-		for (List<Timed> list : List.of(FEET, EGGS, DEBRIS, PULSES)) list.removeIf(t -> now > t.at + t.ticks + (list == FEET ? 14 : 0));
+		EGGS.removeIf(e -> now > e.at + e.flight + e.rest);
+		for (List<Timed> list : List.of(FEET, DEBRIS, PULSES)) list.removeIf(t -> now > t.at + t.ticks + (list == FEET ? 14 : 0));
 		ClientLevel level = Minecraft.getInstance().level;
 		CHUTES.entrySet().removeIf(c -> {
 			Entity e = level.getEntity(c.getKey());
@@ -176,6 +181,7 @@ public final class EventWorld {
 		weather(level, now);
 		EventShow.tick(level);
 		EventCarnival.tick(level);
+		EventDanger.tick();
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -214,12 +220,11 @@ public final class EventWorld {
 				case "balloon" -> {
 					if (live.started()) level.players().forEach(p -> balloon(pose, out, camera, p, now, partial));
 				}
-				case "aurora" -> aurora(pose, out, camera, now);
-				case "eclipse" -> eclipse(pose, out, camera, level, partial);
 				case "master_smith" -> smith(pose, out, camera, client, now, partial);
 				case "disco_floor" -> disco(pose, out, camera, client.player.getPosition(partial), now);
 				default -> {
-					if (EventShow.render(pose, out, camera, live, seconds, now, partial) || EventCarnival.render(pose, out, camera, live, now, partial)) continue;
+					if (EventShow.render(pose, out, camera, live, seconds, now, partial) || EventCarnival.render(pose, out, camera, live, now, partial)
+							|| EventDanger.render(pose, out, camera, live, seconds, now)) continue;
 					if (spot != null) beacon(pose, out, camera, spot, live, now);
 				}
 			}
@@ -227,7 +232,7 @@ public final class EventWorld {
 		EventShow.renderLoose(pose, out, camera, seconds, now, partial);
 		for (Meteor m : METEORS) meteor(pose, out, camera, m, now);
 		for (Timed foot : FEET) foot(pose, out, camera, foot, now);
-		for (Timed egg : EGGS) egg(pose, out, camera, egg, now);
+		for (Egg egg : EGGS) egg(pose, out, camera, egg, now);
 		for (Timed d : DEBRIS) debris(pose, out, camera, d, now);
 		for (Timed p : PULSES) {
 			float t = (now - p.at) / p.ticks;
@@ -297,15 +302,41 @@ public final class EventWorld {
 		for (int i = 0; i < 4; i++) World3D.block(pose, out, camera, at.add(ahead.scale(-2.2)).add(0, 7 + i * 9, 0), "moss_block", 3.9F, 1.2F, 3.9F, yaw + i * 4, 0);
 	}
 
-	private static void egg(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Timed egg, float now) {
-		float t = (now - egg.at) / egg.ticks;
-		float wobble = Mth.sin(now * (0.5F + t * 1.4F)) * 9 * t;
-		boolean lit = t > 0.6F && (int) now / 3 % 2 == 0;
-		String shell = lit ? "red_concrete" : "white_concrete";
-		World3D.block(pose, out, camera, egg.pos.add(0, 0.55, 0), shell, 1.5F, 1.1F, 1.5F, wobble, wobble);
-		World3D.block(pose, out, camera, egg.pos.add(0, 1.2, 0), shell, 1.15F, 0.7F, 1.15F, wobble, wobble);
-		World3D.block(pose, out, camera, egg.pos.add(0, 1.65, 0), shell, 0.65F, 0.3F, 0.65F, wobble, wobble);
-		World3D.ring(pose, out, camera, egg.pos.add(0, 0.1, 0), 5.2, 5.5, Style.alpha(0xFFFF4020, 0.3F + 0.5F * t), 0);
+	/** Comes down in a high arc, lies there for a moment and cracks open. */
+	private static void egg(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Egg egg, float now) {
+		float fly = (now - egg.at) / egg.flight;
+		float rest = Math.clamp((now - egg.at - egg.flight) / egg.rest, 0, 1);
+		if (rest >= 1) return;
+		float t = Math.min(1, fly);
+		Vec3 at = egg.from.lerp(egg.to, t).add(0, 4 * egg.arc * t * (1 - t) + 0.95, 0);
+		World3D.ring(pose, out, camera, egg.to.add(0, 0.1, 0), 5.1, 5.5, Style.alpha(0xFFFF4020, 0.45F + 0.5F * rest), 0x30FF4020);
+		World3D.ring(pose, out, camera, egg.to.add(0, 0.09, 0), 0, 5.3 * t, 0x00FF4020, Style.alpha(0xFFFF4020, 0.18F + 0.3F * rest));
+		// Tumbles in the air, rocks on the ground.
+		double tilt = t < 1 ? t * Math.PI * 4 : Math.sin(now * (0.7 + rest)) * 0.3 * (0.3 + rest);
+		double swell = 1 + 0.14 * rest * (0.5 + 0.5 * Math.sin(now * 1.6));
+		Vec3 way = egg.to.subtract(egg.from).multiply(1, 0, 1);
+		Vec3 ahead = way.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : way.normalize();
+		Vec3 side = new Vec3(ahead.z, 0, -ahead.x);
+		Vec3 up = new Vec3(0, Math.cos(tilt), 0).add(ahead.scale(Math.sin(tilt)));
+		Vec3 front = side.cross(up);
+		int rows = 18, columns = 20;
+		Vec3[][] grid = new Vec3[rows + 1][columns + 1];
+		for (int i = 0; i <= rows; i++) for (int k = 0; k <= columns; k++) {
+			double a = Math.PI * i / rows, b = 2 * Math.PI * k / columns;
+			// Pointed at the top, round at the bottom.
+			double y = Math.cos(a), r = Math.sin(a) * (1 - 0.2 * y) * 0.82 * swell;
+			grid[i][k] = at.add(up.scale(y * 1.12 * swell)).add(side.scale(Math.cos(b) * r)).add(front.scale(Math.sin(b) * r));
+		}
+		for (int i = 0; i < rows; i++) for (int k = 0; k < columns; k++) {
+			Vec3 middle = grid[i][k].add(grid[i + 1][k + 1]).scale(0.5).subtract(at).normalize();
+			float light = (float) Math.clamp(0.72 + 0.26 * middle.y + 0.12 * middle.x, 0.5, 1);
+			int hash = (i * 73 ^ k * 151 ^ i * k * 31) & 15;
+			int shell = hash == 3 || hash == 9 && i > 5 ? 0xFFB98A5C : hash < 7 ? 0xFFF7E8CC : 0xFFFBF0DA;
+			// A zigzag line around the belly opens and glows.
+			boolean crack = rest > 0.15F && i == 8 + (k % 4 < 2 ? k % 2 : 1 - k % 2) && k < columns * (0.2 + rest);
+			int color = crack ? 0xFFFFA020 : Style.mix(Style.mix(0xFF4A3524, shell, light), 0xFFFF3A20, rest * 0.45F * (0.5F + 0.5F * Mth.sin(now * 1.6F)));
+			World3D.quad(pose, out, camera, grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k], color, color);
+		}
 	}
 
 	private static void debris(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Timed d, float now) {
@@ -485,47 +516,6 @@ public final class EventWorld {
 		World3D.block(pose, out, camera, at, color, 0.9F, 1.1F, 1.5F, now, 0);
 		World3D.block(pose, out, camera, at.add(0, -0.85, 0), color, 0.3F, 0.25F, 0.3F, now + 45, 0);
 		line(pose, out, camera, hand, at.add(0, -0.95, 0), feet.distanceToSqr(camera) < 4 ? 0.003 : 0.015, 0xFFF4EFE3);
-	}
-
-	/** Curtains of light, far away and high up. */
-	private static void aurora(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now) {
-		float a = EventView.strength("aurora", 80, 60);
-		if (a <= 0) return;
-		for (int curtain = 0; curtain < 3; curtain++) {
-			int low = curtain == 1 ? 0xFF38F0A0 : curtain == 0 ? 0xFF30E0D0 : 0xFF70FF70;
-			int high = curtain == 1 ? 0xFF9A50FF : curtain == 0 ? 0xFF5070FF : 0xFFFF60C0;
-			Vec3 last = null;
-			for (int i = 0; i <= 46; i++) {
-				double x = (i - 23) * 7;
-				double z = -46 + curtain * 42 + Math.sin(i * 0.33 + now * 0.012 + curtain * 2) * 14 + Math.sin(i * 0.11 - now * 0.007) * 20;
-				Vec3 at = camera.add(x, 52 + curtain * 9 + Math.sin(i * 0.5 + now * 0.02) * 2, z);
-				if (last != null) {
-					float light = a * (0.32F + 0.24F * Mth.sin(i * 0.8F + now * 0.05F + curtain)) * Mth.sin((float) Math.PI * i / 46F);
-					double height = 24 + 8 * Math.sin(i * 0.7 + now * 0.03);
-					World3D.glow(pose, out, camera, last, at, at.add(0, height, 0), last.add(0, height, 0), Style.alpha(low, light), Style.alpha(high, 0));
-				}
-				last = at;
-			}
-		}
-	}
-
-	/** A black disc in front of the sun, with a burning edge. */
-	private static void eclipse(PoseStack pose, SubmitNodeCollector out, Vec3 camera, ClientLevel level, float partial) {
-		float t = EventView.strength("eclipse", 90, 60);
-		if (t <= 0) return;
-		double angle = Math.toRadians(level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, camera));
-		Vec3 dir = new Vec3(-Math.sin(angle), Math.cos(angle), 0);
-		Vec3 side = new Vec3(0, 0, 1);
-		Vec3 up = dir.cross(side);
-		Vec3 sun = camera.add(dir.scale(90));
-		Vec3 moon = sun.add(side.scale((1 - t) * 60));
-		for (int i = 0; i < 40; i++) {
-			double a = i * Math.PI / 20, b = (i + 1) * Math.PI / 20;
-			Vec3 da = side.scale(Math.cos(a)).add(up.scale(Math.sin(a))), db = side.scale(Math.cos(b)).add(up.scale(Math.sin(b)));
-			World3D.quad(pose, out, camera, moon, moon.add(da.scale(15)), moon.add(db.scale(15)), moon, 0xFF050308, 0xFF050308);
-			double flare = 21 + 5 * Math.sin(i * 1.7 + EventView.now() * 0.06) + 3 * Math.sin(i * 4.1 - EventView.now() * 0.09);
-			World3D.glow(pose, out, camera, moon.add(da.scale(14.8)), moon.add(db.scale(14.8)), moon.add(db.scale(flare)), moon.add(da.scale(flare)), Style.alpha(0xFFFFE6C0, t), Style.alpha(0xFFFF5A20, 0));
-		}
 	}
 
 	private static void smith(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Minecraft client, float now, float partial) {
