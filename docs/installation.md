@@ -10,10 +10,10 @@ Du brauchst Minecraft **26.4.1** (Java Edition).
    - Linux: `~/.minecraft/mods`
 4. Im Launcher das Profil **fabric-loader-26.4.1** starten.
 
-Im Hauptmenü steht jetzt neben den üblichen Knöpfen **LOCKOUT**. Er öffnet die Welterstellung mit dem passenden Welttyp. Von Hand geht es auch: Neue Welt, Reiter „Welt“, Welttyp **LOCKOUT**.
+Im Hauptmenü steht jetzt neben den üblichen Knöpfen **Game Show**. Er öffnet die Welterstellung mit dem passenden Welttyp. Von Hand geht es auch: Neue Welt, Reiter „Welt“, Welttyp **Game Show**.
 
 ## Wenn etwas nicht geht
 
 - **Das Spiel startet nicht:** Meist fehlt die Fabric API oder sie passt nicht zur Minecraft-Version.
-- **Die Welt sieht aus wie immer:** Der Welttyp war nicht LOCKOUT. In anderen Welten macht die Mod absichtlich nichts.
+- **Die Welt sieht aus wie immer:** Der Welttyp war nicht Game Show. In anderen Welten macht die Mod absichtlich nichts.
 - **„Runde pausiert“:** Die Welt wurde mitten in einer Runde geschlossen. Der Host drückt **O** und setzt fort.

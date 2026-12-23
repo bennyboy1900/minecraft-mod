@@ -4,6 +4,7 @@ import dev.lockout.Lockout;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
+import dev.lockout.client.Texts;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.core.GameState;
 import dev.lockout.core.ObjectiveDef;
@@ -205,7 +206,7 @@ public final class Announcements {
 			float t = age / 1300F;
 			int flash = Style.alpha(0xFFFFFFFF, Math.max(0, 0.35F - t * 1.6F));
 			if (!ClientOptions.get().reducedMotion) d.rect(0, 0, d.width(), d.height(), flash);
-			Component text = ClientMatch.isEvents() || ClientMatch.isReport() ? Component.translatable("lockout.countdown." + ClientMatch.settings.get("mode")) : Component.literal("LOCKOUT!");
+			Component text = ClientMatch.isLockout() ? Component.literal("LOCKOUT!") : Component.translatable("lockout.countdown." + ClientMatch.settings.get("mode"));
 			float size = Math.min(5, d.width() * 0.7F / d.font.width(text)) * (0.8F + 0.3F * Style.easeOut(t * 2));
 			d.centeredShadowed(text, d.width() / 2F, d.height() * 0.4F - 4 * size, size, Style.alpha(Style.GOLD, 1 - Math.max(0, t - 0.6F) * 2.5F));
 			return;
@@ -255,16 +256,17 @@ public final class Announcements {
 			if (ClientOptions.get().reducedMotion) glow = 0.12F;
 			d.g.fillGradient((int) (i * w), d.height() * 2 / 3, (int) ((i + 1) * w), d.height(), 0, Style.alpha(teams.get(i).color(), alpha * glow * 2.4F));
 		}
-		logo(d, d.width() / 2F, d.height() / 2F - 20, 4, alpha);
+		logo(d, d.width() / 2F, d.height() / 2F - 20, Math.min(4, d.width() * 0.85F / (9 * Texts.wordMark().length())), alpha);
 	}
 
-	/** The word mark: seven letters on tiles, the O is a lit field. */
+	/** The name of the mode, one tile per letter. */
 	public static void logo(Draw d, float x, float y, float size, float alpha) {
-		String word = "LOCKOUT";
+		String word = Texts.wordMark();
 		float step = 9 * size;
 		d.at(x - step * word.length() / 2, y, 1, () -> {
 			for (int i = 0; i < word.length(); i++) {
-				boolean lit = word.charAt(i) == 'O';
+				if (word.charAt(i) == ' ') continue;
+				boolean lit = Texts.lit(word, i);
 				float left = i * step;
 				d.rect(left, 0, step - size * 0.8F, 11 * size, Style.alpha(lit ? Style.GOLD : 0xFF24262D, alpha));
 				Component letter = Component.literal(word.substring(i, i + 1));

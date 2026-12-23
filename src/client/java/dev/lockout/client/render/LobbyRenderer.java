@@ -9,6 +9,7 @@ import dev.lockout.client.hud.ForceHud;
 import dev.lockout.events.Catalog;
 import dev.lockout.events.EventDef;
 import dev.lockout.client.Style;
+import dev.lockout.client.Texts;
 import dev.lockout.client.ui.CodexScreen;
 import dev.lockout.client.ui.Panel;
 import dev.lockout.client.ui.TextInputScreen;
@@ -365,14 +366,19 @@ public final class LobbyRenderer {
 	private static void logo(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds) {
 		Panel p = LOGO;
 		p.begin(pose, out, camera, seconds, 0);
-		String word = "LOCKOUT";
+		String word = Texts.wordMark();
+		// Long names get smaller tiles, so that they stay above the settings.
+		float s = Math.min(1, 260F / (24 * word.length()));
+		float start = (p.width - 24 * s * word.length()) / 2 + s;
+		float top = 27 * (1 - s) / 2;
 		for (int i = 0; i < word.length(); i++) {
-			boolean lit = word.charAt(i) == 'O';
+			if (word.charAt(i) == ' ') continue;
+			boolean lit = Texts.lit(word, i);
 			float glow = lit ? 0.85F + 0.15F * Mth.sin(time * 2 + i) : 1;
-			float x = 1 + i * 24;
-			p.rect(x, 0, 22, 27, lit ? Style.mix(0xFF9A7314, Style.GOLD, glow) : Style.CARD, 0);
-			p.rect(x, 25, 22, 2, lit ? 0xFF9A7314 : Style.LINE, 1);
-			p.centered(Component.literal(word.substring(i, i + 1)), x + 12.2F, 4, 2.4F, lit ? Style.INK : Style.WARM, 2);
+			float x = start + i * 24 * s;
+			p.rect(x, top, 22 * s, 27 * s, lit ? Style.mix(0xFF9A7314, Style.GOLD, glow) : Style.CARD, 0);
+			p.rect(x, top + 25 * s, 22 * s, 2 * s, lit ? 0xFF9A7314 : Style.LINE, 1);
+			p.centered(Component.literal(word.substring(i, i + 1)), x + 12.2F * s, top + 4 * s, 2.4F * s, lit ? Style.INK : Style.WARM, 2);
 		}
 		p.end();
 	}

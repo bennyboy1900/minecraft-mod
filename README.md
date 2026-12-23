@@ -1,4 +1,4 @@
-# LOCKOUT
+# Game Show
 
 Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren Spielmodi. Alles läuft in einer eigenen Welt. Deine normalen Survival-Welten bleiben unverändert.
 
@@ -14,7 +14,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 ## Schnellstart
 
 1. Mod installieren: [docs/installation.md](docs/installation.md)
-2. Im Hauptmenü auf **LOCKOUT** klicken und die Welt erstellen.
+2. Im Hauptmenü auf **Game Show** klicken und die Welt erstellen.
 3. In der Lobby an der Wand Modus und Einstellungen wählen, dann **SPIEL STARTEN**.
 
 Mit Freunden spielen, auch über Essential: [docs/multiplayer.md](docs/multiplayer.md)
