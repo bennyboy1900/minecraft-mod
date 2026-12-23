@@ -3,9 +3,9 @@ def a(k,en,de): L[k]=(en,de)
 def s(k,en,de,den,dde): a('lockout.setting.'+k,en,de); a('lockout.setting.'+k+'.desc',den,dde)
 def o(k,**kw):
     for kk,v in kw.items(): a('lockout.option.%s.%s'%(k,kk.strip('_')),*v)
-a('generator.lockout.lockout','Game Show','Game Show')
-a('lockout.quick_start','Game Show','Game Show'); a('lockout.quick_start.desc','Create a world with the lobby for all modes. Your other worlds stay untouched.','Erstellt eine Welt mit der Lobby für alle Spielmodi. Deine anderen Welten bleiben unverändert.')
-for k,en,de in [('lockout','Game Show','Game Show')]: a('key.category.lockout.'+k,en,de)
+a('generator.lockout.lockout','Rambazamba','Rambazamba')
+a('lockout.quick_start','Rambazamba','Rambazamba'); a('lockout.quick_start.desc','Create a world with the lobby for all modes. Your other worlds stay untouched.','Erstellt eine Welt mit der Lobby für alle Spielmodi. Deine anderen Welten bleiben unverändert.')
+for k,en,de in [('lockout','Rambazamba','Rambazamba')]: a('key.category.lockout.'+k,en,de)
 for k,en,de in [('board','Open board','Karte öffnen'),('loadout','Show loadout','Ausrüstung anzeigen'),('ability_1','Ability 1','Fähigkeit 1'),('ability_2','Ability 2','Fähigkeit 2'),('ability_3','Ability 3 or strategic bonus','Fähigkeit 3 oder strategischer Bonus'),('host_menu','Match menu','Spielmenü'),('narrator','Narrator on/off','Sprachausgabe (Narrator) an/aus')]: a('key.lockout.'+k,en,de)
 for k,en,de in [('mode','Mode','Modus'),('teams','Teams','Teams'),('game','Game','Spiel'),('auction','Auction','Auktion'),('world','World','Welt'),('objectives','Tasks','Aufgaben'),('events','Random Events','Random Events')]: a('lockout.group.'+k,en,de)
 M='lockout.mode.'

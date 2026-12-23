@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "lockout",
 	"version": "${version}",
-	"name": "Game Show",
+	"name": "Rambazamba",
 	"description": "A Minecraft game show: several modes to play with friends, all from one lobby.",
 	"authors": [
 		"bennyboy1900"

@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -152,6 +153,23 @@ public final class World3D {
 			corner(p, buffer, d, cd);
 		});
 		pose.popPose();
+	}
+
+	/** A picture on a wall, always lit. The corners run from top left to bottom left. */
+	public static void picture(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Identifier texture, Vec3 topLeft, Vec3 topRight, Vec3 bottomRight, Vec3 bottomLeft) {
+		pose.pushPose();
+		pose.translate(-camera.x, -camera.y, -camera.z);
+		out.submitCustomGeometry(pose, RenderTypes.text(texture), (p, buffer) -> {
+			corner(p, buffer, topLeft, 0, 0);
+			corner(p, buffer, bottomLeft, 0, 1);
+			corner(p, buffer, bottomRight, 1, 1);
+			corner(p, buffer, topRight, 1, 0);
+		});
+		pose.popPose();
+	}
+
+	private static void corner(PoseStack.Pose pose, VertexConsumer buffer, Vec3 at, float u, float v) {
+		buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(0xFFFFFFFF).setUv(u, v).setLight(LightCoordsUtil.FULL_BRIGHT);
 	}
 
 	private static void corner(PoseStack.Pose pose, VertexConsumer buffer, Vec3 at, int color) {

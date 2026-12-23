@@ -22,14 +22,14 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-/** /lockout: stop and end for the host, and shortcuts for trying things out that only operators see. */
+/** /rambazamba: stop and end for the host, and shortcuts for trying things out that only operators see. */
 final class TestCommands {
 	private TestCommands() {
 	}
 
 	static void init() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
-			var root = Commands.literal("lockout");
+			var root = Commands.literal("rambazamba");
 			root.then(Commands.literal("stop").executes(c -> host(c.getSource(), "lockout.command.stopped", m -> {
 				if (m.state() == GameState.LOBBY) return false;
 				m.go(GameState.RESET, -1);
@@ -98,7 +98,8 @@ final class TestCommands {
 					.executes(c -> lockout(c.getSource(), (m, p) -> m.testTask(IntegerArgument.getInteger(c, "field") - 1, StringArgument.getString(c, "task")))))));
 			root.then(test("event").then(word("event", EventsMode::ids).executes(c -> run(c.getSource(), (m, p) ->
 					m.mode() instanceof EventsMode events && events.trigger(StringArgument.getString(c, "event"))))));
-			dispatcher.register(root);
+			// The name from before the mod had more than one game, still known from habit.
+			dispatcher.register(Commands.literal("lockout").redirect(dispatcher.register(root)));
 		});
 	}
 
