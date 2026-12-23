@@ -251,16 +251,7 @@ public final class PillarsHud {
 		CompoundTag quest = data().getCompoundOrEmpty("quest");
 		String id = quest.getStringOr("id", "");
 		if (id.isEmpty()) return y;
-		String icon = switch (id) {
-			case "hold" -> "beacon";
-			case "switches" -> "lockout:quest_switch";
-			case "deliver" -> "lockout:quest_altar";
-			case "targets" -> "lockout:quest_target";
-			case "chest" -> "lockout:sealed_chest";
-			case "cells" -> "lockout:energy_cell";
-			case "lamps" -> "lockout:quest_lamp";
-			default -> "lockout:sky_crown";
-		};
+		String icon = questIcon(id);
 		String wanted = quest.getStringOr("wanted", "");
 		Component text = Component.translatable("lockout.pillars.quest." + id + ".desc", wanted.isEmpty() ? Component.empty() : Component.translatable("lockout.setting.plk_" + wanted));
 		int left = Math.max(0, quest.getIntOr("until", 0) - ClientMatch.running);
@@ -272,6 +263,23 @@ public final class PillarsHud {
 			bottom += 9;
 		}
 		return bottom;
+	}
+
+	public static String questIcon(String id) {
+		return switch (id) {
+		case "hold" -> "beacon";
+		case "switches" -> "lockout:quest_switch";
+		case "deliver" -> "lockout:quest_altar";
+		case "targets" -> "lockout:quest_target";
+		case "chest" -> "lockout:sealed_chest";
+		case "cells" -> "lockout:energy_cell";
+		case "lamps" -> "lockout:quest_lamp";
+		default -> "lockout:sky_crown";
+	};
+	}
+
+	public static int color(Toy.Tier tier) {
+		return TIERS[tier.ordinal() + 1];
 	}
 
 	private static float card(Draw d, float y, String icon, Component name, Component text, int color, float part, int steps, Component corner) {
@@ -311,7 +319,7 @@ public final class PillarsHud {
 		}
 	}
 
-	static void icon(Draw d, String skill, float x, float y, float size, int color) {
+	public static void icon(Draw d, String skill, float x, float y, float size, int color) {
 		if (Skills.ALL.stream().noneMatch(s -> s.id().equals(skill))) return;
 		d.at(x, y, size / 32, () -> d.g.blit(GuiPipeline.TEXTURED, Skills.icon(skill), -16, -16, 0, 0, 32, 32, 32, 32, color));
 	}

@@ -210,7 +210,11 @@ public final class PillarsMode extends Mode {
 	}
 
 	void log(int team, String icon, String key, String... args) {
-		report.log(match.runningTicks(), team, icon, "lockout.pillars.log." + key, args);
+		note(team, icon, "log." + key, args);
+	}
+
+	private void note(int team, String icon, String key, String... args) {
+		report.log(match.runningTicks(), team, icon, "lockout.pillars." + key, args);
 	}
 
 	void announce(String key, String... args) {
@@ -591,7 +595,7 @@ public final class PillarsMode extends Mode {
 			if (by != null) match.sound(by, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.6F);
 		}
 		match.effect("pillars", tag);
-		log(killer == null ? team : killer.team, how.isEmpty() || !Toy.ALL.stream().anyMatch(t -> t.id().equals(how)) ? killer == null ? "bone" : "iron_sword" : "lockout:" + how, "@" + kind, victim, killer == null ? "" : killer.name);
+		note(killer == null ? team : killer.team, how.isEmpty() || !Toy.ALL.stream().anyMatch(t -> t.id().equals(how)) ? killer == null ? "bone" : "iron_sword" : "lockout:" + how, "death." + kind, victim, killer == null ? "" : killer.name);
 	}
 
 	private void fell(LivingEntity doll) {

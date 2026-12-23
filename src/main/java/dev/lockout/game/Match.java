@@ -879,7 +879,8 @@ public final class Match {
 					deny(player, "lockout.error.host_only");
 					return;
 				}
-				settings.ban(action.target(), action.value() > 0);
+				if (action.target().equals("*")) settings.allowAll();
+				else settings.ban(action.target(), action.value() > 0);
 			}
 			case "share" -> {
 				if (state != GameState.LOBBY || !Settings.CATEGORIES.contains(action.target())) return;

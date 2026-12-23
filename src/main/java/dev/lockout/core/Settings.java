@@ -145,7 +145,7 @@ public final class Settings {
 		def("pl_pace", "pillars_arena", "comparator", "normal", "calm", "normal", "wild");
 
 		def("pl_interval", "pillars_items", "clock", "7", "2", "3", "5", "7", "10", "15", "20", "30");
-		def("pl_spread", "pillars_items", "lucky_dice", "balanced", "true", "balanced", "progressive", "same", "chaos");
+		def("pl_spread", "pillars_items", "lockout:lucky_dice", "balanced", "true", "balanced", "progressive", "same", "chaos");
 		toggle("pl_same", "pillars_items", "player_head", false);
 		toggle("pl_amounts", "pillars_items", "bundle", true);
 		toggle("pl_custom", "pillars_items", "nether_star", true);
@@ -255,7 +255,7 @@ public final class Settings {
 		}
 		if (id.equals("pl_preset")) {
 			applyPillars(option);
-		} else if (def(id).group().startsWith("pillars")) {
+		} else if (def(id).group().startsWith("pillars") && !id.equals("pl_map")) {
 			values.put("pl_preset", def("pl_preset").options().indexOf("custom"));
 		}
 		if (id.startsWith("plk_") && PILLAR_KINDS.stream().noneMatch(k -> on("plk_" + k))) values.put(id, 1);
@@ -274,7 +274,7 @@ public final class Settings {
 	private void applyPillars(String preset) {
 		Map<String, String> changes = PRESETS.get("pl_" + preset);
 		if (changes == null) return;
-		for (Def def : DEFS.values()) if (def.group().startsWith("pillars_")) values.put(def.id(), def.fallbackIndex());
+		for (Def def : DEFS.values()) if (def.group().startsWith("pillars_") && !def.id().equals("pl_map")) values.put(def.id(), def.fallbackIndex());
 		changes.forEach((id, option) -> values.put(id, def(id).options().indexOf(option)));
 	}
 
@@ -299,6 +299,10 @@ public final class Settings {
 	public void ban(String id, boolean on) {
 		if (on && banned.size() < 1500) banned.add(id);
 		else banned.remove(id);
+	}
+
+	public void allowAll() {
+		banned.clear();
 	}
 
 	/** How many percent of the board each kind of task gets. Together always 100. */

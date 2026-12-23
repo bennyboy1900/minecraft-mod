@@ -4,6 +4,11 @@ import dev.lockout.Lockout;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.Texts;
+import dev.lockout.client.pillars.PillarsHud;
+import dev.lockout.pillars.Happenings;
+import dev.lockout.pillars.Quests;
+import dev.lockout.pillars.Skills;
+import dev.lockout.pillars.Toy;
 import dev.lockout.client.events.EventsHud;
 import dev.lockout.client.hud.ForceHud;
 import dev.lockout.client.hud.MarketHud;
@@ -32,14 +37,15 @@ import java.util.function.Supplier;
 
 /** Reference book of the lobby: every quest, reward, handicap, event and offer, sorted by mode. */
 public final class CodexScreen extends BaseScreen {
-	private static final String[] MODES = {"lockout", "events", "swap", "market", "force"};
-	private static final Map<String, String> ICONS = Map.of("lockout", "gold_block", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target");
+	private static final String[] MODES = {"lockout", "events", "swap", "market", "force", "pillars"};
+	private static final Map<String, String> ICONS = Map.of("lockout", "gold_block", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:lucky_block");
 	private static final Map<String, List<String>> PAGES = Map.of(
 			"lockout", List.of("quests", "rewards", "handicaps"),
 			"events", List.of("events"),
 			"swap", List.of("abilities"),
 			"market", List.of("shop", "economy"),
-			"force", List.of("force"));
+			"force", List.of("force"),
+			"pillars", List.of("pillar_items", "pillar_skills", "pillar_events"));
 	private static final float ROW = 20;
 
 	/** One thing to look up. Text that needs work is only made once the entry is opened. */
@@ -217,7 +223,7 @@ public final class CodexScreen extends BaseScreen {
 			});
 			d.rect(ex, ey, cw - 2, ROW - 2, on ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, over));
 			d.rect(ex, ey, 1.5F, ROW - 2, entry.color);
-			d.item(entry.icon, ex + 12, ey + ROW / 2 - 1, 13 + 2 * over);
+			picture(entry, ex + 12, ey + ROW / 2 - 1, 13 + 2 * over);
 			d.fitted(entry.name, ex + 23, ey + 5.5F, 0.85F, cw - 29, on ? Style.GOLD : Style.WARM);
 		}
 		d.g.disableScissor();
@@ -227,9 +233,15 @@ public final class CodexScreen extends BaseScreen {
 		}
 	}
 
+	/** Abilities of Lucky Pillars have a drawing instead of an item. */
+	private void picture(Entry entry, float x, float y, float size) {
+		if (entry.icon.isEmpty()) PillarsHud.icon(d, entry.id, x, y, size, -1);
+		else d.item(entry.icon, x, y, size);
+	}
+
 	private void detail(Entry entry, Page content, float x, float y, float w) {
 		d.rect(x, y, w, 1.5F, entry.color);
-		d.item(entry.icon, x + w / 2, y + 26, 32);
+		picture(entry, x + w / 2, y + 26, 32);
 		float ty = y + 48;
 		ty += d.wrapped(entry.name, x + w / 2, ty, 1, w - 14, Style.WARM, true) + 2;
 		Component group = content.groups.stream().filter(g -> g.id.equals(entry.group)).findFirst().map(Group::name).orElse(null);
@@ -283,6 +295,10 @@ public final class CodexScreen extends BaseScreen {
 			case "shop" -> shop(data.shop.values());
 			case "economy" -> new Page(List.of(), data.economy.values().stream().map(CodexScreen::economy).toList());
 			case "force" -> force(data.force.values());
+			case "pillar_items" -> pillarItems();
+			case "pillar_skills" -> new Page(List.of(), Skills.ALL.stream().map(s -> new Entry(s.id(), ItemStack.EMPTY, "", Component.translatable("lockout.skill." + s.id()), Style.GOLD, () -> List.of(
+					plain("lockout.skill." + s.id() + ".desc"), small("lockout.pillars.cooldown", s.cooldown())), List.of(), 0)).toList());
+			case "pillar_events" -> pillarEvents();
 			default -> quests(data.objectives.values());
 		};
 	}
@@ -337,6 +353,25 @@ public final class CodexScreen extends BaseScreen {
 			}
 			return lines;
 		}, contents(r), 0)).toList());
+	}
+
+	private static Page pillarItems() {
+		List<Group> groups = new ArrayList<>();
+		for (Toy.Tier tier : Toy.Tier.values()) groups.add(new Group(tier.name(), List.of("copper_ingot", "diamond", "nether_star").get(tier.ordinal()), Component.translatable("lockout.pillars.tier." + tier.ordinal()), PillarsHud.color(tier)));
+		return new Page(groups, Toy.ALL.stream().sorted(Comparator.comparing(Toy::tier)).map(t -> new Entry(t.id(), t.stack(), t.tier().name(), Component.translatable("item.lockout." + t.id()), PillarsHud.color(t.tier()), () -> {
+			List<Line> lines = new ArrayList<>();
+			lines.add(plain("item.lockout." + t.id() + ".hint"));
+			if (t.charges() > 1) lines.add(small("lockout.pillars.uses", t.charges()));
+			return lines;
+		}, List.of(), 0)).toList());
+	}
+
+	private static Page pillarEvents() {
+		List<Entry> entries = new ArrayList<>();
+		for (var e : Happenings.ALL) entries.add(new Entry(e.id(), Panel.stack(e.icon()), "event", Component.translatable("lockout.pillars.event." + e.id()), PillarsHud.EVENT, () -> List.of(plain("lockout.pillars.event." + e.id() + ".desc")), List.of(), 0));
+		for (String q : Quests.KINDS) entries.add(new Entry(q, Panel.stack(PillarsHud.questIcon(q)), "quest", Component.translatable("lockout.pillars.quest." + q), PillarsHud.QUEST,
+				() -> List.of(plain("lockout.pillars.quest." + q + ".desc", Component.translatable("lockout.pillars.something"))), List.of(), 0));
+		return new Page(List.of(new Group("event", "firework_rocket", Component.translatable("lockout.setting.pl_events"), PillarsHud.EVENT), new Group("quest", "vault", Component.translatable("lockout.setting.pl_quests"), PillarsHud.QUEST)), entries);
 	}
 
 	private static List<ItemStack> contents(RewardDef reward) {
