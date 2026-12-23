@@ -3,6 +3,7 @@ package dev.lockout.client.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.lockout.client.CameraRig;
 import dev.lockout.client.events.EventCamera;
+import dev.lockout.client.render.Charges;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -54,8 +55,8 @@ abstract class CameraMixin {
 			setPosition(shot.position());
 			detached = true;
 		}
-		Vec3 offset = EventCamera.offset(partialTicks);
-		if (shot == null && offset != Vec3.ZERO) setPosition(position.add(offset));
+		Vec3 offset = EventCamera.offset(partialTicks).add(Charges.shake(partialTicks));
+		if (shot == null && offset.lengthSqr() > 0) setPosition(position.add(offset));
 		float roll = CameraRig.roll();
 		if (roll != 0) {
 			rotation.rotateZ((float) Math.toRadians(roll));

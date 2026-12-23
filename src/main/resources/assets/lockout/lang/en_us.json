@@ -2020,7 +2020,7 @@
 	"reward.lockout.xp_engine": "XP Engine",
 	"reward.lockout.xp_engine.desc": "You gain 50 percent more experience.",
 	"shop.lockout.blast_charge": "Blast Charge",
-	"shop.lockout.blast_charge.desc": "Place it with a right-click: blows a 7×7×5 hole and leaves all the drops.",
+	"shop.lockout.blast_charge.desc": "Throw it with a right-click: sticks, burns down and blows a 7×7×5 hole. All the drops stay.",
 	"shop.lockout.bounty_coin": "Bounty Coin",
 	"shop.lockout.bounty_coin.desc": "While you carry it, every hostile mob you kill pays coins.",
 	"shop.lockout.bribe": "Bribe the Mayor",

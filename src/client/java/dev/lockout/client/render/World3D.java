@@ -49,6 +49,42 @@ public final class World3D {
 		pose.popPose();
 	}
 
+	/** Block model inside a pose that is already in place, with the light of its surroundings. */
+	public static void part(PoseStack pose, SubmitNodeCollector out, ItemStack block, float x, float y, float z, float sx, float sy, float sz, int light) {
+		Minecraft client = Minecraft.getInstance();
+		ItemStackRenderState state = new ItemStackRenderState();
+		client.getItemModelResolver().updateForTopItem(state, block, ItemDisplayContext.NONE, client.level, null, 0);
+		pose.pushPose();
+		pose.translate(x, y, z);
+		pose.scale(sx, sy, sz);
+		state.submit(pose, out, light, OverlayTexture.NO_OVERLAY, 0);
+		pose.popPose();
+	}
+
+	/** Round flash that always faces the camera. */
+	public static void flare(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, float radius, int inner, int outer) {
+		if (radius <= 0) return;
+		pose.pushPose();
+		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+		pose.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+		out.order(30).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> {
+			int parts = 24;
+			for (int i = 0; i < parts; i++) {
+				double a = Math.PI * 2 * i / parts;
+				double b = Math.PI * 2 * (i + 1) / parts;
+				for (int side = 0; side < 2; side++) {
+					double one = side == 0 ? a : b;
+					double two = side == 0 ? b : a;
+					buffer.addVertex(p, 0, 0, 0).setColor(inner);
+					buffer.addVertex(p, (float) Math.cos(one) * radius, (float) Math.sin(one) * radius, 0).setColor(outer);
+					buffer.addVertex(p, (float) Math.cos(two) * radius, (float) Math.sin(two) * radius, 0).setColor(outer);
+					buffer.addVertex(p, 0, 0, 0).setColor(inner);
+				}
+			}
+		});
+		pose.popPose();
+	}
+
 	/** Additive light, for beams, rings and flashes. */
 	public static void glow(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ab, int cd) {
 		pose.pushPose();

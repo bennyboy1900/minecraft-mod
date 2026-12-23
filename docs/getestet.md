@@ -27,6 +27,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Markt**
 - Verkaufen über Bildschirm, Taste G und Händlerstab, Kaufen, Laden, Zollschranke, Gerücht, Insidertipp, Bestechung, Großauftrag liefern
+- Sprengladung: werfen, kleben, zünden, Loch und Drops
 - Preisbewegung durch Verkäufe und Events, Münzverlust beim Tod
 - Alle Special Items benutzt außer Sternenschaufel (gleiche Technik wie die Spitzhacke) und Goldener Waage
 - Marktschluss, Siegerehrung, Ergebnisseite mit Vermögenskurve
