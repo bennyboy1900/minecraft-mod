@@ -66,6 +66,18 @@ public final class Movement {
 				player.setDeltaMovement(v.x + look.x, 0.52, v.z + look.z);
 				player.fallDistance = 0;
 				ClientMatch.send("event", "air", 0);
+			} else if (pressed && !wasOnGround && dev.lockout.client.events.EventShow.canFlap()) {
+				Vec3 v = player.getDeltaMovement();
+				Vec3 look = player.getViewVector(1).multiply(1, 0, 1).normalize().scale(player.input.hasForwardImpulse() ? 0.24 : 0);
+				player.setDeltaMovement(v.x + look.x, 0.6, v.z + look.z);
+				player.fallDistance = 0;
+				dev.lockout.client.events.EventShow.flap(player.getId());
+				ClientMatch.send("event", "flap", 0);
+			} else if (jump && dev.lockout.client.events.EventView.active("phoenix") && player.getDeltaMovement().y < -0.1) {
+				Vec3 v = player.getDeltaMovement();
+				Vec3 look = player.getViewVector(1).multiply(1, 0, 1).normalize().scale(0.035);
+				player.setDeltaMovement(v.x * 0.98 + look.x, -0.1, v.z * 0.98 + look.z);
+				player.fallDistance = 0;
 			} else if (pressed && !wasOnGround && !usedJump && has("double_jump") && !canGlide(player)) {
 				usedJump = true;
 				Vec3 v = player.getDeltaMovement();

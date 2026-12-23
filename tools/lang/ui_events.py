@@ -28,10 +28,10 @@ hiccups|Hiccups|Schluckauf|You jump whether you want to or not. Sometimes someth
 spider|Spider Blood|Spinnenblut|Walk up any wall. Whoever hits you is poisoned.|Lauf jede Wand hinauf. Wer dich trifft, wird vergiftet.
 frog|Frog Legs|Froschschenkel|Hold sneak to load up, let go to leap.|Schleichen halten zum Aufladen, loslassen zum Springen.
 ghost|Ghost Hour|Geisterstunde|Nobody sees you, nothing hits you. You cannot hit anyone either.|Niemand sieht dich, nichts trifft dich. Du triffst aber auch niemanden.
-phoenix|Phoenix|Phönix|You burn without pain. One deadly hit only makes you rise again.|Du brennst ohne Schmerz. Ein tödlicher Treffer lässt dich einmal auferstehen.
+phoenix|Wings of Fire|Feuerflügel|Jump in the air to beat your wings, hold to glide. Monsters below catch fire, and one deadly hit lets you rise again.|Spring in der Luft für einen Flügelschlag, halte gedrückt zum Gleiten. Monster unter dir brennen, und ein tödlicher Treffer lässt dich auferstehen.
 long_arms|Long Arms|Lange Arme|You reach 14 blocks further. What you mine flies to you.|Du greifst 14 Blöcke weiter. Was du abbaust, fliegt zu dir.
 glass_bones|Glass Bones|Glasknochen|You deal four times the damage and take twice as much.|Du teilst vierfachen Schaden aus und steckst doppelten ein.
-hotbar_shuffle|Pickpocket Shuffle|Hütchenspiel|Your hotbar is shuffled every few seconds.|Deine Schnellleiste wird alle paar Sekunden gemischt.
+hotbar_shuffle|Pickpocket Shuffle|Slot-Salat|Your hotbar is shuffled every few seconds.|Deine Schnellleiste wird alle paar Sekunden gemischt.
 silk_hands|Silk Hands|Seidenhände|Every block drops itself, and mining is twice as fast.|Jeder Block fällt als er selbst, und du baust doppelt so schnell ab.
 jackpot_drops|Combo Mining|Combo-Abbau|Drops multiply. Keep mining quickly and the factor climbs.|Alles gibt mehr. Bau schnell weiter ab und der Faktor steigt.
 wrong_drops|Wrong Delivery|Falsch geliefert|Every block drops something completely different.|Jeder Block gibt etwas völlig anderes.
@@ -45,7 +45,7 @@ force_fists|Force Fists|Windfäuste|Your punches send out waves of air.|Deine Sc
 blink|Blink|Blinzeln|Sneak to appear where you are looking.|Schleiche, um dort aufzutauchen, wo du hinschaust.
 mlg|Water Bucket!|Wassereimer!|You are about to be thrown into the sky. Land in your own water.|Gleich fliegst du in den Himmel. Lande in deinem eigenen Wasser.
 lava_floor|The Floor Is Lava|Der Boden ist Lava|Natural ground burns. Stand on wood, leaves or anything built.|Natürlicher Boden brennt. Stell dich auf Holz, Blätter oder Gebautes.
-red_light|Red Light, Green Light|Rotes Licht, grünes Licht|On red nobody moves, not even the mouse.|Bei Rot bewegt sich niemand, auch nicht die Maus.
+red_light|Red Light, Green Light|Rotes Licht, grünes Licht|On red nobody moves, not even the mouse. Every mistake hurts more than the last.|Bei Rot bewegt sich niemand, auch nicht die Maus. Jeder Fehler tut mehr weh als der letzte.
 treasure_dash|Treasure Dash|Schatzsprint|A chest appeared nearby. Run before it is gone. Faster means better loot.|In der Nähe steht eine Truhe. Lauf, bevor sie verschwindet. Schneller heißt bessere Beute.
 sky_parkour|Sky Stairs|Himmelstreppe|Jump to the golden platform at the top. Falling hurts little.|Spring bis zur goldenen Plattform ganz oben. Stürze tun kaum weh.
 quiz|Quiz Master|Quizmaster|Choose your answer with hotbar slots 1 to 3.|Wähle deine Antwort mit den Slots 1 bis 3.
@@ -284,3 +284,218 @@ death.attack.lockout.snail.player|%1$s was caught by the snail|%1$s wurde von de
 L['lockout.hud.paused']=('ROUND PAUSED','RUNDE PAUSIERT')
 L['lockout.hud.paused.host']=('Everybody back? %s continues the round.','Alle wieder da? %s setzt die Runde fort.')
 L['lockout.hud.paused.wait']=('The host continues it as soon as everybody is back.','Der Host setzt sie fort, sobald alle wieder da sind.')
+
+e('''
+simon|Simon Says|Simon sagt|Do what Simon says, but only if Simon really says so.|Tu, was Simon sagt. Aber nur, wenn Simon es wirklich sagt.
+speed_limit|Speed Trap|Blitzermarathon|Watch the signs and your speed. Every photo costs hearts and a point.|Achte auf die Schilder und dein Tempo. Jedes Foto kostet Herzen und einen Punkt.
+piano|Floor Piano|Bodenklavier|Step or jump on the glowing key. Play the whole tune for a big reward.|Tritt oder spring auf die leuchtende Taste. Für das ganze Lied gibt es viel.
+shell_game|Shell Game|Hütchenspiel|Keep your eyes on the pearl, then choose with slots 1 to 3.|Lass die Perle nicht aus den Augen und wähle mit den Slots 1 bis 3.
+bomb|Bomb Squad|Bombenkommando|Read the hint, choose a wire with slots 1 to 3 and cut it by sneaking.|Lies den Hinweis, wähle ein Kabel mit den Slots 1 bis 3 und schneide es mit Schleichen durch.
+minefield|Minefield|Minenfeld|Mines are hidden around you. The beeping tells how close. Sneak next to one to defuse it.|Um dich herum liegen Minen. Das Piepen verrät, wie nah. Schleiche neben einer, um sie zu entschärfen.
+red_button|Do Not Press|Nicht drücken|There is a big red button. Please leave it alone.|Hier steht ein großer roter Knopf. Lass ihn bitte in Ruhe.
+fake_news|Breaking News|Eilmeldung|Something terrible is about to happen. Or is it?|Gleich passiert etwas Schreckliches. Oder doch nicht?
+snowball|Snowball Effect|Schneeballeffekt|Roll your ball and watch it grow. Sneak to let it go.|Roll deine Kugel und sieh zu, wie sie wächst. Schleichen lässt sie los.
+disguise|I Am a Block|Ich bin ein Block|Stand still and nobody knows you exist. The first hit from hiding does four times the damage.|Steh still und niemand weiß, dass es dich gibt. Schläge aus dem Versteck machen vierfachen Schaden.
+chicken_hat|Chicken on Board|Huhn an Bord|A chicken sits on your head. It breaks your falls, warns you and lays things.|Auf deinem Kopf sitzt ein Huhn. Es bremst deinen Fall, warnt dich und legt Dinge.
+telekinesis|Telekinesis|Telekinese|Hold sneak to lift what you are looking at. Punch to throw it.|Halte Schleichen, um zu heben, was du ansiehst. Schlag zu, um es zu werfen.
+web_swing|Web Swinger|Netzschwinger|Punch towards something far away and a line pulls you there. Animals are pulled to you.|Schlag in Richtung von etwas Entferntem und ein Faden zieht dich hin. Tiere zieht er zu dir.
+thunder_hands|Thunder Hands|Donnerhände|Every punch calls down lightning. Do not let your hands overheat.|Jeder Schlag ruft einen Blitz. Lass deine Hände nicht überhitzen.
+home_run|Home Run|Homerun|Whoever you hit flies. Far. Over 25 metres there is a prize.|Wen du triffst, der fliegt. Weit. Ab 25 Metern gibt es einen Preis.
+narrator|The Narrator|Der Erzähler|Somebody comments on everything you do.|Jemand kommentiert alles, was du tust.
+missing_textures|Texture Not Found|Textur nicht gefunden|The world seems to have lost some files.|Der Welt fehlen offenbar ein paar Dateien.
+pig_boss|Final Boss|Endgegner|A creature of legend awakens. It oinks.|Ein Wesen aus alten Legenden erwacht. Es grunzt.
+pet_creeper|Bernd|Bernd|This is Bernd. He explodes for you, not at you. You can pet him.|Das ist Bernd. Er explodiert für dich, nicht an dir. Du kannst ihn streicheln.
+talking_mobs|They Can Talk|Sie können sprechen|The animals have opinions. Some even know where the ores are.|Die Tiere haben Meinungen. Manche wissen sogar, wo Erze liegen.
+hydra|Hydra|Hydra|Defeat one monster and two smaller ones rise. The smallest carry loot.|Besiegst du ein Monster, stehen zwei kleinere auf. Die kleinsten tragen Beute.
+pinata|Piñata|Piñata|Hit it until it bursts. It will not hold still.|Schlag zu, bis sie platzt. Stillhalten wird sie nicht.
+falling_moon|The Moon Is Falling|Der Mond fällt|Stand in the pillars of light to charge them. Three of four must shine before the moon is here.|Stell dich in die Lichtsäulen, um sie aufzuladen. Drei von vier müssen leuchten, bevor der Mond da ist.
+orbital|?|?|?|?
+ghost_train|Ghost Train|Geisterzug|When rails of light appear, get off them. The last train brings presents.|Wenn Schienen aus Licht erscheinen, geh runter davon. Der letzte Zug bringt Geschenke.
+''')
+x('event.lockout.','''
+red_light.wait|CAREFUL ...|ACHTUNG ...
+phoenix.key|Press %s in the air to beat your wings|%s in der Luft drücken: Flügelschlag
+snowball.key|Walk to grow it, %s to let go|Laufen macht sie größer, %s lässt sie los
+telekinesis.key|Hold %1$s to lift, %2$s to throw|%1$s halten zum Heben, %2$s zum Werfen
+web_swing.key|%s to shoot a line|%s schießt einen Faden
+simon.says|Simon says:|Simon sagt:
+simon.jump|Jump!|Spring!
+simon.sneak|Sneak!|Schleich!
+simon.punch|Punch!|Schlag zu!
+simon.up|Look up!|Schau nach oben!
+simon.down|Look down!|Schau nach unten!
+simon.spin|Turn around once!|Dreh dich einmal!
+simon.freeze|Do not move!|Nicht bewegen!
+simon.good|Good!|Gut gemacht!
+simon.bad|Caught!|Erwischt!
+simon.slow|Too slow!|Zu langsam!
+simon.trick|Simon did not say that!|Das hat Simon nicht gesagt!
+speed_limit.fine|%s km/h too fast|%s km/h zu schnell
+speed_limit.points|Points in Flensburg: %s|Punkte in Flensburg: %s
+piano.hint|Step on the glowing key|Tritt auf die leuchtende Taste
+shell_game.watch|Watch the pearl!|Merk dir die Perle!
+shell_game.choose|Where is it?|Wo ist sie?
+shell_game.right|Correct!|Richtig!
+shell_game.wrong|Wrong!|Falsch!
+shell_game.guest|Wrong shell|Falsches Hütchen
+bomb.keys|1 to 3 to choose, %s to cut|1 bis 3 zum Wählen, %s zum Schneiden
+bomb.safe|Defused!|Entschärft!
+bomb.boom|Boom.|Bumm.
+bomb.color.red|red|Rot
+bomb.color.blue|blue|Blau
+bomb.color.green|green|Grün
+bomb.color.yellow|yellow|Gelb
+bomb.color.white|white|Weiß
+bomb.clue.not|Whatever you do: not %1$s. And certainly not %2$s.|Was auch immer du tust: nicht %1$s. Und schon gar nicht %2$s.
+bomb.clue.liar|Exactly ONE label tells the truth. Which wire is the right one?|Genau EIN Schild sagt die Wahrheit. Welches Kabel ist das richtige?
+bomb.clue.labels|ALL labels are lying. Which wire is the right one?|ALLE Schilder lügen. Welches Kabel ist das richtige?
+bomb.clue.beside.left|The right wire is directly above %1$s.|Das richtige Kabel liegt direkt über %1$s.
+bomb.clue.beside.right|The right wire is directly below %1$s.|Das richtige Kabel liegt direkt unter %1$s.
+bomb.clue.riddle.red|The right wire has the colour of a poppy.|Das richtige Kabel hat die Farbe einer Mohnblume.
+bomb.clue.riddle.blue|The right wire has the colour of lapis lazuli.|Das richtige Kabel hat die Farbe von Lapislazuli.
+bomb.clue.riddle.green|The right wire has the colour of a creeper.|Das richtige Kabel hat die Farbe eines Creepers.
+bomb.clue.riddle.yellow|The right wire has the colour of a dandelion.|Das richtige Kabel hat die Farbe eines Löwenzahns.
+bomb.clue.riddle.white|The right wire has the colour of a skeleton.|Das richtige Kabel hat die Farbe eines Skeletts.
+bomb.label.me|It is me|Ich bin es
+bomb.label.not_me|It is not me|Ich bin es nicht
+bomb.label.not|It is not %s|%s ist es nicht
+bomb.label.that|It is %s|Es ist %s
+minefield.far|All quiet|Alles ruhig
+minefield.near|Something is there|Da ist etwas
+minefield.close|STOP! Sneak!|HALT! Schleichen!
+minefield.working|Defusing ...|Wird entschärft ...
+minefield.defused|Defused: %s of %s|Entschärft: %s von %s
+red_button.sign|DO NOT PRESS|NICHT DRÜCKEN
+red_button.line0|Psst. Hey, you.|Pssst. Hey, du.
+red_button.line1|Just once. Nobody will know.|Nur einmal. Merkt doch keiner.
+red_button.line2|I am soft and warm.|Ich bin ganz weich und warm.
+red_button.line3|What could possibly happen?|Was soll schon passieren?
+red_button.line4|Diamonds. Maybe. Probably.|Diamanten. Vielleicht. Bestimmt.
+red_button.line5|Everybody else would do it.|Alle anderen würden es tun.
+red_button.line6|Fine. I did not want it anyway.|Na gut. Wollte ich sowieso nicht.
+red_button.line7|PLEASE!|BITTE!
+red_button.result0|%s pressed it. Elevator going up!|%s hat gedrückt. Der Aufzug fährt nach oben!
+red_button.result1|%s pressed it. You ordered chickens?|%s hat gedrückt. Hier sind die bestellten Hühner!
+red_button.result2|%s pressed it. Jackpot!|%s hat gedrückt. Jackpot!
+red_button.result3|%s pressed it. That was the light switch.|%s hat gedrückt. Das war der Lichtschalter.
+red_button.result4|%s pressed it. We did say so.|%s hat gedrückt. Wir hatten es ja gesagt.
+red_button.result5|%s pressed it. Nothing happens. How embarrassing.|%s hat gedrückt. Nichts passiert. Wie peinlich.
+red_button.respect|Nobody pressed it. Respect!|Niemand hat gedrückt. Respekt!
+fake_news.t0|The End Is Near|Das Ende ist nah
+fake_news.d0|In a few seconds everything explodes. Really everything.|In wenigen Sekunden explodiert alles. Wirklich alles.
+fake_news.t1|100 Creepers|100 Creeper
+fake_news.d1|A hundred creepers have been spotted. All of them are looking at you.|Hundert Creeper wurden gesichtet. Alle schauen dich an.
+fake_news.t2|Inventory Tax|Inventarsteuer
+fake_news.d2|Your whole inventory will be deleted now. Thank you for your understanding.|Dein gesamtes Inventar wird jetzt gelöscht. Danke für dein Verständnis.
+fake_news.t3|Double Wither|Doppelter Wither
+fake_news.d3|Two withers are on their way. They are in a bad mood.|Zwei Wither sind unterwegs. Sie haben schlechte Laune.
+fake_news.fooled|Fooled You!|Reingefallen!
+fake_news.fooled.desc|Nothing happens. There is cake.|Es passiert nichts. Es gibt Kuchen.
+disguise.ambush|Nobody expected the block!|Damit hat niemand gerechnet!
+thunder_hands.hot|Hot, hot, hot!|Heiß, heiß, heiß!
+home_run.best|Best shot: %s m|Bester Schlag: %s m
+home_run.meters|%s m|%s m
+home_run.record|%s m, record!|%s m, Rekord!
+narrator.who|NARRATOR|ERZÄHLER
+narrator.start0|And so began a minute that nobody would ever talk about again.|Und so begann eine Minute, über die nie wieder jemand sprechen sollte.
+narrator.start1|This is our hero. We had no other one.|Das ist unser Held. Wir hatten keinen anderen.
+narrator.start2|Once upon a time there was somebody with a plan. This is not about that person.|Es war einmal jemand mit einem Plan. Um diese Person geht es hier nicht.
+narrator.end0|That was it. You may stop pretending to be busy now.|Das war es. Du kannst jetzt aufhören, beschäftigt zu tun.
+narrator.end1|I have seen enough. To be honest, more than enough.|Ich habe genug gesehen. Ehrlich gesagt mehr als genug.
+narrator.end2|To be continued. Unfortunately.|Fortsetzung folgt. Leider.
+narrator.punch0|A blow into empty air. The air did not see it coming.|Ein Schlag ins Leere. Die Luft war nicht darauf vorbereitet.
+narrator.punch1|Violence is not a solution. But it makes a nice sound.|Gewalt ist keine Lösung. Klingt aber gut.
+narrator.punch2|The arm works. We will tick that off.|Der Arm funktioniert. Das haken wir ab.
+narrator.idle0|Somebody is standing there. Deep in thought. Or frozen.|Da steht jemand. Tief in Gedanken. Oder abgestürzt.
+narrator.idle1|We interrupt this silence for more silence.|Wir unterbrechen diese Stille für noch mehr Stille.
+narrator.idle2|At this very moment a snail overtakes our hero.|In diesem Moment wird unser Held von einer Schnecke überholt.
+narrator.sneak0|Very stealthy. Everybody can see it.|Sehr unauffällig. Alle können es sehen.
+narrator.sneak1|Knees bent, back straight. Physiotherapists are delighted.|Knie gebeugt, Rücken gerade. Die Physiotherapie ist begeistert.
+narrator.sneak2|Sneaking. As if that had ever helped.|Schleichen. Als hätte das jemals geholfen.
+narrator.fall0|Down is also a direction.|Unten ist auch eine Richtung.
+narrator.fall1|A short but beautiful flight.|Ein kurzer, aber schöner Flug.
+narrator.fall2|Gravity sends its regards.|Die Schwerkraft lässt grüßen.
+narrator.sky0|Looking for help from above. Nobody answers.|Ein Blick nach oben, auf der Suche nach Hilfe. Niemand antwortet.
+narrator.sky1|Yes, that is the sky. It has been there all along.|Ja, das ist der Himmel. Der war die ganze Zeit da.
+narrator.sky2|Even I do not know what is supposed to be up there.|Nicht einmal ich weiß, was da oben sein soll.
+narrator.run0|Running. Where to? Nobody knows.|Es wird gerannt. Wohin? Das weiß niemand.
+narrator.run1|Look at that speed. Almost as fast as a pig.|Was für ein Tempo. Fast so schnell wie ein Schwein.
+narrator.run2|Running away from problems is a kind of sport too.|Vor Problemen wegzulaufen ist auch Sport.
+narrator.swim0|Wet. Our hero is now officially wet.|Nass. Unser Held ist jetzt offiziell nass.
+narrator.swim1|A dolphin would weep.|Ein Delfin würde weinen.
+narrator.swim2|Swimming badges can be handed in at the counter.|Das Seepferdchen gibt es vorne an der Kasse.
+narrator.hurt0|Ouch. I felt that all the way up here.|Aua. Das habe ich bis hier oben gespürt.
+narrator.hurt1|That was avoidable. I only mention it.|Das wäre vermeidbar gewesen. Ich sage es nur.
+narrator.hurt2|Hearts are overrated anyway.|Herzen werden sowieso überbewertet.
+narrator.kill0|It had a family. A small one, but still.|Es hatte eine Familie. Eine kleine, aber immerhin.
+narrator.kill1|Another name that will not be in the credits.|Noch ein Name, der nicht im Abspann steht.
+narrator.kill2|And silence returned. A rather guilty silence.|Und es kehrte Ruhe ein. Eine ziemlich schuldige Ruhe.
+narrator.eat0|Five star kitchen. Out of the pocket.|Sterneküche. Direkt aus der Hosentasche.
+narrator.eat1|Chew, please. We are being watched.|Kauen, bitte. Wir werden beobachtet.
+narrator.eat2|Food. The highlight of this story so far.|Essen. Der bisherige Höhepunkt dieser Geschichte.
+narrator.mine0|That block stood there for a thousand years. Well.|Tausend Jahre stand dieser Block dort. Nun ja.
+narrator.mine1|With great care a hole is made where there was none.|Mit viel Liebe entsteht ein Loch, wo vorher keines war.
+narrator.mine2|Property damage. I am writing everything down.|Sachbeschädigung. Ich schreibe alles mit.
+pig_boss.boss|Schnitzel, Lord of the Pasture|Schnitzel, Herrscher der Weide
+pig_boss.angry|Schnitzel, Seriously Offended|Schnitzel, ernsthaft beleidigt
+pig_boss.phase|Now it is personal!|Jetzt wird es persönlich!
+pig_boss.won|Schnitzel has been served!|Schnitzel ist angerichtet!
+pig_boss.bored|Schnitzel lost interest and went home.|Schnitzel hat das Interesse verloren und geht nach Hause.
+pet_creeper.name|Bernd|Bernd
+pet_creeper.boom0|Bernd did that for you.|Das hat Bernd für dich getan.
+pet_creeper.boom1|Good Bernd!|Braver Bernd!
+pet_creeper.boom2|Bernd needed that.|Das hat Bernd gebraucht.
+pet_creeper.pet|Bernd is happy.|Bernd freut sich.
+falling_moon.lit|Pillar shines: %s of %s|Säule leuchtet: %s von %s
+falling_moon.saved|The moon breaks apart. The world is safe!|Der Mond zerbricht. Die Welt ist gerettet!
+talking_mobs.ore|There is %1$s right below me. %2$s blocks down. You did not hear that from me.|Direkt unter mir liegt %1$s. %2$s Blöcke tief. Von mir hast du das nicht.
+talking_mobs.any0|Do you live around here?|Wohnst du hier in der Gegend?
+talking_mobs.any1|Please do not look at me like that.|Schau mich bitte nicht so an.
+talking_mobs.any2|I have been standing here since the world was generated.|Ich stehe hier, seit die Welt generiert wurde.
+talking_mobs.any3|You have got something on your face. A cube.|Du hast da was im Gesicht. Einen Würfel.
+talking_mobs.any4|Is it Friday yet?|Ist schon Freitag?
+talking_mobs.any5|I would help you, but I do not want to.|Ich würde dir helfen, aber ich will nicht.
+talking_mobs.any6|Somebody is commenting on us, I can feel it.|Ich glaube, wir sind in einem Video.
+talking_mobs.any7|The dragon owes me money.|Der Drache schuldet mir noch Geld.
+talking_mobs.any8|I dreamed I was round.|Ich habe geträumt, ich wäre rund.
+talking_mobs.any9|Act natural.|Tu ganz normal.
+talking_mobs.any10|Those are nice pockets. What is in there?|Schöne Taschen. Was ist da drin?
+talking_mobs.any11|I saw what you did to that tree.|Ich habe gesehen, was du mit dem Baum gemacht hast.
+talking_mobs.cow0|Moo. That was a joke, I speak three languages.|Muh. Kleiner Scherz, ich spreche drei Sprachen.
+talking_mobs.cow1|If you have a bucket on you, keep walking.|Wenn du einen Eimer dabeihast, geh weiter.
+talking_mobs.cow2|Leather boots? Really? In front of me?|Lederstiefel? Echt jetzt? Vor mir?
+talking_mobs.pig0|You also think of bacon when you look at me, do you not?|Du denkst auch an Speck, wenn du mich siehst, oder?
+talking_mobs.pig1|I once had a rider. We do not talk about it.|Ich hatte mal einen Reiter. Wir reden nicht darüber.
+talking_mobs.pig2|One day I will be the final boss.|Eines Tages bin ich der Endgegner.
+talking_mobs.chicken0|I was here first. And the egg knows it.|Ich war zuerst da. Und das Ei weiß es.
+talking_mobs.chicken1|I am not falling. I am gliding with style.|Ich falle nicht. Ich gleite mit Stil.
+talking_mobs.chicken2|Cluck is a legally binding answer.|Gack ist eine rechtsgültige Antwort.
+talking_mobs.sheep0|The scissors stay in your pocket.|Die Schere bleibt schön stecken.
+talking_mobs.sheep1|I count people to fall asleep.|Ich zähle Menschen zum Einschlafen.
+talking_mobs.sheep2|Winter is coming and you want my wool?|Der Winter kommt und du willst meine Wolle?
+talking_mobs.villager0|Hmm.|Hmm.
+talking_mobs.villager1|For you my friend: 40 emeralds. For one bread.|Für dich, mein Freund: 40 Smaragde. Für ein Brot.
+talking_mobs.villager2|Get out of my house.|Raus aus meinem Haus.
+talking_mobs.zombie0|Braaains. Or a salad, I am trying to change.|Hiiirn. Oder Salat, ich versuche mich umzustellen.
+talking_mobs.zombie1|I only want a hug. With teeth.|Ich will nur umarmen. Mit Zähnen.
+talking_mobs.zombie2|Is that sunscreen?|Hast du Sonnencreme?
+talking_mobs.skeleton0|I practise every night. For your knee.|Ich übe jede Nacht. Für dein Knie.
+talking_mobs.skeleton1|I have not eaten for years. You can tell.|Ich habe seit Jahren nichts gegessen. Sieht man, oder?
+talking_mobs.skeleton2|Dogs make me nervous.|Hunde machen mich nervös.
+talking_mobs.creeper0|I only want to talk. Come closer.|Ich will nur reden. Komm ruhig näher.
+talking_mobs.creeper1|Nice house you have there.|Schönes Haus hast du da.
+talking_mobs.creeper2|My therapist says I should let things out.|Meine Therapeutin sagt, ich soll mal alles rauslassen.
+talking_mobs.spider0|During the day I am actually quite nice.|Tagsüber bin ich eigentlich ganz nett.
+talking_mobs.spider1|Eight legs and still no driving licence.|Acht Beine und trotzdem keinen Führerschein.
+talking_mobs.spider2|The ceiling is lovely. You should try it.|Die Decke ist herrlich. Solltest du mal probieren.
+''')
+x('lockout.events.','''
+deadly|DEADLY|TÖDLICH
+next_mistake|Next mistake:|Nächster Fehler:
+''')
+x('','''
+death.attack.lockout.disaster|%1$s did not survive the event|%1$s hat das Event nicht überlebt
+death.attack.lockout.disaster.player|%1$s did not survive the event|%1$s hat das Event nicht überlebt
+death.attack.lockout.mistake|%1$s made one mistake too many|%1$s hat einen Fehler zu viel gemacht
+death.attack.lockout.mistake.player|%1$s made one mistake too many|%1$s hat einen Fehler zu viel gemacht
+''')

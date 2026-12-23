@@ -39,7 +39,7 @@ final class BodyEvents {
 		g.add("spider", "spider_eye", "good", 3, 50, 1, "climb", s -> true, Spider::new);
 		g.add("frog", "slime_ball", "good", 3, 45, 1, "gravity sneak", s -> s.grounded(), Frog::new);
 		g.add("ghost", "white_stained_glass", "good", 3, 30, 0.9, "body", s -> true, Ghost::new);
-		g.add("phoenix", "blaze_powder", "good", 3, 60, 0.7, "body fire", s -> true, Phoenix::new);
+		g.add("phoenix", "blaze_powder", "good", 3, 45, 1, "body fire gravity", s -> s.room(4), Phoenix::new);
 		g.add("long_arms", "bamboo", "good", 2, 45, 1, "reach", s -> true, LongArms::new);
 		g.add("glass_bones", "bone", "mixed", 4, 35, 0.9, "health", s -> true, GlassBones::new);
 		g.add("speed_boost", "leather_boots", "good", 2, 30, 0.9, "speed", s -> true, ClassicEvents.SpeedBoost::new);
@@ -303,14 +303,32 @@ final class BodyEvents {
 		}
 	}
 
-	/** Burning from head to toe, warm and dangerous for others. A deadly hit only makes the phoenix rise again. */
+	/** Wings of fire: every jump in the air is a beat, holding jump glides. Monsters below catch fire, and a deadly hit is only a new beginning. */
 	private static final class Phoenix extends Run {
+		private static final int BEATS = 6;
 		private final Set<UUID> risen = new HashSet<>();
 
 		@Override
 		protected void join(ServerPlayer player) {
-			player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, length + 60, 0, false, false));
+			player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, left() + 60, 0, false, false));
+			add(player, Attributes.FALL_DAMAGE_MULTIPLIER, -1);
+			number(player, BEATS);
+			gauge(player, BEATS, BEATS);
 			sound(player, SoundEvents.BLAZE_SHOOT.value(), 1, 0.6F);
+			particles(player.level(), ParticleTypes.FLAME, player.position().add(0, 1, 0), 60, 0.3, 0.15);
+		}
+
+		@Override
+		protected void action(ServerPlayer player, String what, int value) {
+			if (!what.equals("flap") || number(player) <= 0) return;
+			gauge(player, count(player, -1), BEATS);
+			player.fallDistance = 0;
+			sound(player, SoundEvents.ENDER_DRAGON_FLAP, 0.5F, 1.5F);
+			particles(player.level(), ParticleTypes.FLAME, player.position(), 14, 0.5, 0.04);
+			for (Mob mob : monsters(player.level(), player.position().add(0, -4, 0), 6)) {
+				mob.igniteForSeconds(5);
+				push(mob, mob.position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(0.7).add(0, 0.25, 0));
+			}
 		}
 
 		@Override
@@ -327,23 +345,25 @@ final class BodyEvents {
 				push(mob, mob.position().subtract(player.position()).normalize().scale(1.3).add(0, 0.5, 0));
 			}
 			launch(player, new Vec3(0, 1.1, 0));
-			player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0, false, false));
+			number(player, BEATS);
+			gauge(player, BEATS, BEATS);
 			say(player, "risen");
 			return 0;
 		}
 
 		@Override
 		protected void tick(ServerPlayer player) {
-			if (every(2)) {
-				double a = time * 0.35;
-				for (int side = -1; side <= 1; side += 2) {
-					double yaw = Math.toRadians(player.getYRot());
-					double spread = 0.5 + 0.35 * Math.abs(Math.sin(a));
-					Vec3 at = player.position().add(Math.cos(yaw) * side * spread + Math.sin(yaw) * 0.3, 1.2 + 0.25 * Math.sin(a), Math.sin(yaw) * side * spread - Math.cos(yaw) * 0.3);
-					particles(player.level(), ParticleTypes.FLAME, at, 2, 0.06, 0.01);
-				}
+			player.fallDistance = 0;
+			if (player.onGround()) {
+				if (number(player) < BEATS && every(6)) gauge(player, count(player, 1), BEATS);
+				return;
 			}
-			if (every(10)) monsters(player.level(), player.position(), 2.6).forEach(m -> m.igniteForSeconds(3));
+			if (every(3)) particles(player.level(), ParticleTypes.SMALL_FLAME, player.position().add(0, 0.4, 0), 2, 0.25, 0.01);
+		}
+
+		@Override
+		protected void stop() {
+			each(p -> softLanding(p, 200));
 		}
 	}
 

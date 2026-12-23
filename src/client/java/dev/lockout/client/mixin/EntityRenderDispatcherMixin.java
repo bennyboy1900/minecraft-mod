@@ -13,6 +13,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 abstract class EntityRenderDispatcherMixin {
 	@ModifyReturnValue(method = "shouldRender", at = @At("RETURN"))
 	private boolean lockout$hide(boolean original, @Local(argsOnly = true) Entity entity) {
-		return original && entity.getId() != EventCamera.hidden();
+		return original && entity.getId() != EventCamera.hidden() && !dev.lockout.client.events.EventShow.hides(entity.getId());
 	}
 }

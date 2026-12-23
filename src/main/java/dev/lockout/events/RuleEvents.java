@@ -51,7 +51,7 @@ final class RuleEvents {
 			sound(player, named("block.chain.hit"), 1, 1.6F);
 			particles(player.level(), ParticleTypes.WAX_OFF, player.position(), 6, 0.3, 0.1);
 			if (player.experienceLevel >= 1 || player.totalExperience >= bill * 3) player.giveExperiencePoints(-bill * 3);
-			else hurtBy(player, player.damageSources().magic(), Math.min(4, bill) * power);
+			else punish(player, 1, 0.5);
 		}
 
 		@Override
@@ -76,7 +76,7 @@ final class RuleEvents {
 			particles(player.level(), ParticleTypes.EXPLOSION, player.position(), 2, 0.3, 0);
 			particles(player.level(), ParticleTypes.FLAME, player.position(), 30, 0.4, 0.1);
 			sound(player, SoundEvents.GENERIC_EXPLODE.value(), 0.7F, 1.4F);
-			hurtBy(player, player.damageSources().onFire(), 3 * power);
+			punish(player, 3, 0.6);
 			launch(player, player.getLookAngle().multiply(1, 0, 1).normalize().scale(0.9).add(0, 0.6, 0));
 			softLanding(player, 60);
 			number(player, 20);
@@ -157,7 +157,7 @@ final class RuleEvents {
 			if (sun && every(6)) particles(level, ParticleTypes.SMOKE, player.position().add(0, 1.4, 0), 5, 0.25, 0.02);
 			if (number(player) < 60 || number(player) % 40 != 0) return;
 			if (!player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) return;
-			hurtBy(player, player.damageSources().onFire(), 2 * power);
+			punish(player, 2, 0.35);
 			sound(player, SoundEvents.FIRE_EXTINGUISH, 0.6F, 1.4F);
 		}
 
@@ -184,7 +184,7 @@ final class RuleEvents {
 		@Override
 		protected void tick(ServerPlayer player) {
 			if (time % 160 < 40 || player.getInventory().getSelectedSlot() != slot || time % 10 != 0) return;
-			hurtBy(player, player.damageSources().wither(), 1.5 * power);
+			punish(player, 1.5, 0.5);
 			particles(player.level(), ParticleTypes.SCULK_SOUL, player.position().add(0, 1, 0), 10, 0.3, 0.04);
 			sound(player, SoundEvents.WITHER_HURT, 0.4F, 1.5F);
 			int next = (slot + 1 + random.nextInt(8)) % 9;

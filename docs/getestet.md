@@ -15,7 +15,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Welt mitten in der Runde schließen und fortsetzen
 
 **Random Events**
-- Von 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
+- Von den ersten 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
+- 25 neue Events („?“, Der Mond fällt, Geisterzug, Bombenkommando und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
+- Steigender Schaden bei Fehlern, neue Ampel, neue Feuerflügel, Quiz mit gemerkter Antwort, Events ohne Ankündigung
 - Countdown und laufende Events im HUD, „Tod beendet den Run“, Sieg durch den Drachen, neuer Drache in der nächsten Runde
 
 **Death Swap**

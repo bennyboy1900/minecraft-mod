@@ -262,7 +262,7 @@ final class MechanicsEvents {
 			ItemStack stack = player.getMainHandItem();
 			particles(player.level(), ParticleTypes.LAVA, player.position().add(0, 1, 0), 12, 0.3, 0.1);
 			sound(player, SoundEvents.LAVA_EXTINGUISH, 1, 1);
-			hurtBy(player, player.damageSources().onFire(), 3 * power);
+			punish(player, 2, 0.6);
 			player.getInventory().setItem(slot, ItemStack.EMPTY);
 			player.drop(stack, true, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
