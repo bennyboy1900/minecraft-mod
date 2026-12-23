@@ -106,6 +106,7 @@ public final class EventsHud {
 	/** Ticks of the last seconds before the next event, and of the start of an announced one. */
 	public static void tick() {
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) return;
+		EventCards.tick();
 		int left = ClientMatch.raw.getCompoundOrEmpty("events").getIntOr("next", 0) - ClientMatch.running;
 		for (EventView.Live live : EventView.live()) {
 			if (!live.started()) left = Math.min(left, live.begin() - ClientMatch.running);
@@ -115,24 +116,41 @@ public final class EventsHud {
 		lastSecond = second;
 	}
 
+	/** Ticks until the name of an unannounced event shows up. */
+	private static final int SECRET = 170;
+
+	private static boolean secret(EventView.Live l) {
+		return l.def().quiet() && ClientMatch.running - l.begin() < SECRET;
+	}
+
+	private static Component name(EventView.Live l) {
+		return l.data().contains("variant") ? Component.translatable("event.lockout." + l.id() + (l.data().getBooleanOr("fooled", false) ? ".fooled" : ".t" + l.data().getIntOr("variant", 0))) : name(l.id());
+	}
+
+	private static Component text(EventView.Live l) {
+		return Component.translatable("event.lockout." + l.id() + (l.data().contains("variant") ? l.data().getBooleanOr("fooled", false) ? ".fooled.desc" : ".d" + l.data().getIntOr("variant", 0) : ".desc"));
+	}
+
 	public static void draw(GuiGraphicsExtractor g) {
 		if (!ClientMatch.state.isPlaying()) return;
 		Draw d = new Draw(g);
 		overlays(d);
 		List<EventView.Live> live = EventView.live();
 		SEEN.keySet().removeIf(id -> live.stream().noneMatch(l -> l.id().equals(id)));
-		live.forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
+		live.stream().filter(l -> !secret(l)).forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
 		timer(d);
 		float y = 25;
 		for (EventView.Live l : live) {
+			if (secret(l)) continue;
 			chip(d, l, y);
 			y += 26 + (details() ? describe(d, l, y + 24) : 0);
 		}
-		if (!live.isEmpty()) hint(d, y);
-		snail(d, y + (live.isEmpty() || details() ? 0 : 9));
-		if (!details()) live.stream().filter(l -> Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
+		if (!SEEN.isEmpty()) hint(d, y);
+		snail(d, y + (SEEN.isEmpty() || details() ? 0 : 9));
+		if (!details()) live.stream().filter(l -> !l.def().quiet() && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
 		slots(d);
+		EventCards.drawAlways(d);
 		toast(d);
 	}
 
@@ -179,7 +197,7 @@ public final class EventsHud {
 	/** Unfolds below the chip of the event and returns its height. */
 	private static float describe(Draw d, EventView.Live l, float y) {
 		float w = Math.max(WIDTH, Math.min(190, d.width() * 0.42F));
-		Component text = Component.translatable("event.lockout." + l.id() + ".desc");
+		Component text = text(l);
 		float h = d.font.split(text, (int) ((w - 14) / 0.8F)).size() * 8.5F + 7;
 		d.rect(LEFT, y, w, h, 0xF0101217);
 		d.rect(LEFT, y, 2.5F, h, color(l));
@@ -194,7 +212,7 @@ public final class EventsHud {
 
 	/** Slides in from the left and shows what is still to come of the event. */
 	private static void chip(Draw d, EventView.Live l, float y) {
-		long age = Util.getMillis() - SEEN.get(l.id());
+		long age = Util.getMillis() - SEEN.getOrDefault(l.id(), 0L);
 		float in = EventView.calm() ? 1 : Style.easeOut((age - 500) / 350F);
 		if (in <= 0) return;
 		float shown = Mth.lerp(0.2F, PLACE.getOrDefault(l.id(), y), y);
@@ -206,7 +224,7 @@ public final class EventsHud {
 		d.rect(x, shown, w, 24, Style.PANEL);
 		d.rect(x, shown, 2.5F, 24, color);
 		d.item(l.def().icon(), x + 14, shown + 11, 15);
-		d.fitted(name(l.id()), x + 26, shown + 4, 0.9F, w - 54, Style.WARM);
+		d.fitted(name(l), x + 26, shown + 4, 0.9F, w - 54, Style.WARM);
 		int seconds = started ? (l.left() + 19) / 20 : (l.begin() - ClientMatch.running + 19) / 20;
 		int[] gauge = EventView.gauge(l.id());
 		if (!started) {
@@ -232,8 +250,8 @@ public final class EventsHud {
 		float out = Style.easeInOut((age - SHOW + 450) / 450F);
 		boolean special = l.def().special();
 		int color = color(l);
-		Component name = name(l.id());
-		Component text = Component.translatable("event.lockout." + l.id() + ".desc");
+		Component name = name(l);
+		Component text = text(l);
 		float w = Math.min(d.width() - 40, 250);
 		int lines = d.font.split(text, (int) ((w - 58) / 0.85F)).size();
 		float h = Math.max(40, 27 + lines * 8.5F);
@@ -274,6 +292,13 @@ public final class EventsHud {
 		float pop = calm ? 1 : 1 + 0.35F * Math.max(0, 1 - age / 600F) + 0.04F * Mth.sin(age / 180F);
 		d.item(l.def().icon(), -w / 2 + 20, 0, 27 * pop);
 		d.fitted(name, -w / 2 + 49, -h / 2 + 7, 1.4F, w - 58, l.def().mood().equals("bad") ? 0xFFFF7A66 : l.def().mood().equals("good") ? 0xFF8CF0A0 : Style.GOLD);
+		if (l.def().deadly()) {
+			Component deadly = Component.translatable("lockout.events.deadly");
+			float tw = d.font.width(deadly) * 0.8F + 18;
+			d.rect(w / 2 - tw, -h / 2 - 12, tw, 12, 0xFFB01E1E);
+			d.item("skeleton_skull", w / 2 - tw + 8, -h / 2 - 6, 10);
+			d.text(deadly, w / 2 - tw + 15, -h / 2 - 9, 0.8F, 0xFFFFFFFF);
+		}
 		// Text appears line by line.
 		float shown = calm ? 1 : Style.easeOut((age - 250) / 350F);
 		if (shown > 0) d.wrapped(text, -w / 2 + 49, -h / 2 + 22, 0.85F, w - 58, Style.alpha(Style.WARM, Math.max(0.05F, shown)), false);
@@ -289,8 +314,10 @@ public final class EventsHud {
 		// The picture changes behind a short blink.
 		List<Identifier> wanted = EventCamera.pictures();
 		if (!wanted.equals(pictures)) {
+			// Unannounced events change it without any sign.
+			boolean loud = EventView.live().stream().noneMatch(l -> l.def().quiet() && l.started() && ClientMatch.running - l.begin() < 40);
 			pictures = wanted;
-			pictureSince = now;
+			if (loud) pictureSince = now;
 		}
 		float blink = 1 - (now - pictureSince) / 380F;
 		if (blink > 0 && !CameraRig.onStage()) d.rect(0, 0, d.width(), d.height(), Style.alpha(ClientOptions.get().reducedMotion ? 0xFF000000 : 0xFFF4EFE3, blink * (ClientOptions.get().reducedMotion ? 0.3F : 0.75F)));
@@ -300,7 +327,6 @@ public final class EventsHud {
 
 	private static void extras(Draw d, EventView.Live l) {
 		switch (l.id()) {
-			case "red_light" -> redLight(d, l);
 			case "quiz" -> quiz(d, l);
 			case "disco_floor" -> {
 				String color = l.data().getStringOr("color", "");
@@ -349,24 +375,8 @@ public final class EventsHud {
 				float t = (Util.getMillis() - shuffleSince) / 450F;
 				if (t < 1) for (int i = 0; i < 9; i++) d.rect(d.width() / 2F - 90 + i * 20, d.height() - 21 - 10 * Mth.sin((float) Math.PI * Math.clamp(t * 1.6F - i * 0.07F, 0, 1)), 20, 20, Style.alpha(Style.GOLD, 0.5F * (1 - t)));
 			}
-			default -> {
-			}
+			default -> EventCards.draw(d, l);
 		}
-	}
-
-	private static void redLight(Draw d, EventView.Live l) {
-		boolean red = l.data().getBooleanOr("red", false);
-		int color = red ? 0xFFE8303A : 0xFF3CD070;
-		int w = d.width(), h = d.height();
-		float pulse = red ? 0.4F + 0.12F * Mth.sin(Util.getMillis() / 90F) : 0.22F;
-		int strong = Style.alpha(color, pulse);
-		d.g.fillGradient(0, 0, w, h / 4, strong, 0);
-		d.g.fillGradient(0, h * 3 / 4, w, h, 0, strong);
-		float x = w / 2F;
-		d.rect(x - 13, 26, 26, 46, 0xF0101217);
-		d.rect(x - 8, 30, 16, 16, red ? color : 0xFF3A1518);
-		d.rect(x - 8, 51, 16, 16, red ? 0xFF153A20 : color);
-		d.centeredShadowed(Component.translatable(red ? "event.lockout.red_light.stop" : "event.lockout.red_light.go"), x, 77, 1.6F, color);
 	}
 
 	private static void quiz(Draw d, EventView.Live l) {
@@ -374,7 +384,9 @@ public final class EventsHud {
 		int question = l.data().getIntOr("question", 0);
 		String order = l.data().getStringOr("order", "012");
 		int right = l.data().getIntOr("right", -1);
-		int selected = Minecraft.getInstance().player.getInventory().getSelectedSlot();
+		// What the server has noted counts, not what the hand holds at the moment.
+		int selected = EventCards.answer("quiz");
+		boolean correct = l.data().getBooleanOr("correct", false);
 		float w = Math.min(d.width() - 30, 320);
 		float x = d.width() / 2F - w / 2;
 		float y = d.height() * 0.42F;
@@ -394,7 +406,7 @@ public final class EventsHud {
 		}
 		int left = l.left() - 50;
 		if (right < 0) d.bar(x, y + 53, w, 3, left / 270F, left < 100 ? Style.BAD : Style.GOLD);
-		else d.centeredShadowed(Component.translatable(selected == right ? "event.lockout.quiz.right" : "event.lockout.quiz.wrong"), d.width() / 2F, y + 56, 1.2F, selected == right ? Style.GOOD : Style.BAD);
+		else d.centeredShadowed(Component.translatable(correct ? "event.lockout.quiz.right" : "event.lockout.quiz.wrong"), d.width() / 2F, y + 56, 1.6F, correct ? Style.GOOD : Style.BAD);
 	}
 
 	private static void slots(Draw d) {
@@ -432,7 +444,8 @@ public final class EventsHud {
 
 	private static void toast(Draw d) {
 		long age = Util.getMillis() - toastSince;
-		if (age > 1900) return;
+		// These cards tell the result themselves.
+		if (age > 1900 || EventView.live().stream().anyMatch(l -> l.id().equals("shell_game") || l.id().equals("bomb") || l.id().equals("quiz"))) return;
 		float in = Math.min(Style.easeBack(age / 260F), Style.easeOut((1900 - age) / 260F));
 		int color = toastGood ? 0xFF8CF0A0 : 0xFFFF7A66;
 		Component text = Component.translatable(toastGood ? "lockout.events.success" : "lockout.events.failed");

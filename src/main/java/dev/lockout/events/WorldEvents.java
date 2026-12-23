@@ -218,7 +218,7 @@ final class WorldEvents {
 			ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
 			sound(player, SoundEvents.FIRE_EXTINGUISH, 0.4F, 1.6F);
 			if (!helmet.isEmpty() && helmet.isDamageableItem()) helmet.hurtAndBreak(4, player, EquipmentSlot.HEAD);
-			else hurtBy(player, player.damageSources().magic(), 1.5 * power);
+			else punish(player, 1.5, 0.2);
 		}
 
 		@Override
@@ -617,7 +617,7 @@ final class WorldEvents {
 					particles(p.level(), ParticleTypes.HAPPY_VILLAGER, p.position().add(0, 1, 0), 12, 0.4, 0);
 					sound(p, SoundEvents.EXPERIENCE_ORB_PICKUP, 1, 1.4F);
 				} else {
-					hurtBy(p, p.damageSources().magic(), 2 * power);
+					punish(p, 3, 0.8);
 					launch(p, new Vec3(0, 0.6, 0));
 				}
 				gauge(p, number(p), (length + 30) / ROUND);

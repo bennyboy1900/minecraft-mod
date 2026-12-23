@@ -155,6 +155,8 @@ final class ChallengeEvents {
 		protected void warn(int left) {
 			if (left % 10 == 0) paint(3 + (160 - left) / 26, 20, Blocks.BLACKSTONE.defaultBlockState());
 			if (left % 40 == 0) each(p -> sound(p, SoundEvents.LAVA_AMBIENT, 1, 0.6F));
+			// Out in the open there is nothing to climb on. These are enough for the first idea.
+			if (left == 120) each(p -> Gifts.hand(p, new ItemStack(Items.OAK_PLANKS, 6)));
 		}
 
 		@Override
@@ -189,7 +191,7 @@ final class ChallengeEvents {
 				return;
 			}
 			if (count(player, 1) % 14 != 3) return;
-			hurtBy(player, player.damageSources().lava(), 2 * power);
+			punish(player, 2, 0.25);
 			player.igniteForTicks(10);
 			push(player, new Vec3(0, 0.42, 0));
 			sound(player, SoundEvents.LAVA_POP, 1, 1);
@@ -206,11 +208,28 @@ final class ChallengeEvents {
 		}
 	}
 
+	/** A huge watchman turns his head. Amber warns, but sometimes it is only a feint. */
 	private static final class RedLight extends Run {
-		private int change = 80;
+		private static final int GREEN = 0, AMBER = 1, RED = 2;
+		private int phase = GREEN;
+		private int change = 70;
 		private int since;
-		private boolean red;
+		private int rounds;
 		private final Map<UUID, float[]> look = new HashMap<>();
+		private final Map<UUID, Integer> caught = new HashMap<>();
+
+		@Override
+		protected void warn(int left) {
+			if (left != 60) return;
+			// Only where there is room for somebody of his size. Elsewhere the lights have to do.
+			ServerPlayer p = players().getFirst();
+			Vec3 ahead = p.position().add(Vec3.directionFromRotation(0, p.getYRot() + 32).scale(17));
+			int x = (int) Math.floor(ahead.x), z = (int) Math.floor(ahead.z), y = surface(p.level(), x, z);
+			if (p.level().dimension() == Level.NETHER || Math.abs(y - p.getY()) > 14 || !p.level().canSeeSky(p.blockPosition().above())) return;
+			data.put("watch", at(new Vec3(x + 0.5, y, z + 0.5)));
+			match.markDirty();
+			each(o -> sound(o, SoundEvents.IRON_GOLEM_STEP, 1.5F, 0.5F));
+		}
 
 		@Override
 		protected void start() {
@@ -218,18 +237,32 @@ final class ChallengeEvents {
 		}
 
 		private void signal() {
-			data.putBoolean("red", red);
+			data.putInt("phase", phase);
+			data.putInt("since", match.runningTicks());
 			data.putInt("change", match.runningTicks() + change - time);
 			match.markDirty();
-			each(p -> sound(p, red ? SoundEvents.NOTE_BLOCK_BASS.value() : SoundEvents.NOTE_BLOCK_PLING.value(), 1, red ? 0.5F : 1.4F));
+			each(p -> {
+				if (phase == AMBER) sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 1, 1);
+				else sound(p, phase == RED ? SoundEvents.NOTE_BLOCK_BASS.value() : SoundEvents.NOTE_BLOCK_PLING.value(), 1, phase == RED ? 0.5F : 1.4F);
+				if (phase == RED) sound(p, SoundEvents.GRINDSTONE_USE, 0.7F, 0.5F);
+			});
 		}
 
 		@Override
 		protected void tick() {
+			if (phase == AMBER && every(5)) each(p -> sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8F, 1.5F));
 			if (time < change) return;
-			red = !red;
 			since = time;
-			change = time + (red ? 50 + random.nextInt(40) : 40 + random.nextInt(60));
+			switch (phase) {
+				case GREEN -> phase = AMBER;
+				case AMBER -> phase = rounds++ > 0 && random.nextInt(4) == 0 ? GREEN : RED;
+				default -> phase = GREEN;
+			}
+			change = time + switch (phase) {
+				case GREEN -> 30 + random.nextInt(50);
+				case AMBER -> 18;
+				default -> 45 + random.nextInt(40);
+			};
 			look.clear();
 			signal();
 		}
@@ -237,17 +270,21 @@ final class ChallengeEvents {
 		@Override
 		protected void tick(ServerPlayer player) {
 			// Reaction time and the way to the ground are free.
-			if (!red || time - since < 14 || !player.onGround() && !player.isInWater()) return;
+			if (phase != RED || time - since < 8 || !player.onGround() && !player.isInWater()) return;
 			float[] now = {(float) player.getX(), (float) player.getZ(), player.getYRot(), player.getXRot()};
 			float[] before = look.putIfAbsent(player.getUUID(), now);
 			if (before == null) return;
 			boolean moved = Math.hypot(now[0] - before[0], now[1] - before[1]) > 0.12 || Math.abs(now[2] - before[2]) > 9 || Math.abs(now[3] - before[3]) > 9;
 			if (!moved) return;
 			look.put(player.getUUID(), now);
-			if (count(player, 1) % 12 != 1) return;
-			hurtBy(player, player.damageSources().lightningBolt(), 2 * power);
+			if (time - caught.getOrDefault(player.getUUID(), -100) < 20) return;
+			caught.put(player.getUUID(), time);
+			number(player, 1);
+			punish(player, 2, 0.75);
 			particles(player.level(), ParticleTypes.ELECTRIC_SPARK, player.position().add(0, 1, 0), 40, 0.4, 0.4);
 			sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.6F, 1.5F);
+			CompoundTag tag = at(player.position().add(0, 1, 0));
+			showAll("beam", tag);
 			show(player, "zap", new CompoundTag());
 		}
 
@@ -381,15 +418,40 @@ final class ChallengeEvents {
 			each(p -> p.getInventory().setSelectedSlot(3));
 		}
 
+		/** What somebody has chosen last. Going back to the sword afterwards does not take the answer back. */
+		private final Map<UUID, Integer> answers = new HashMap<>();
+		private final Map<UUID, Boolean> verdicts = new HashMap<>();
+
+		@Override
+		protected void tick(ServerPlayer player) {
+			int slot = player.getInventory().getSelectedSlot();
+			if (left() < 50 || slot > 2) return;
+			Integer before = answers.put(player.getUUID(), slot);
+			if (before == null || before != slot) {
+				sound(player, SoundEvents.UI_BUTTON_CLICK.value(), 0.5F, 1.4F);
+				CompoundTag tag = new CompoundTag();
+				tag.putInt("slot", slot);
+				show(player, "answer", tag);
+			}
+		}
+
+		@Override
+		protected void write(ServerPlayer viewer, CompoundTag tag) {
+			Boolean verdict = verdicts.get(viewer.getUUID());
+			if (verdict != null) tag.putBoolean("correct", verdict);
+		}
+
 		@Override
 		protected void tick() {
 			if (left() <= 100 && left() > 50 && every(10)) each(p -> sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 1, 1));
-			if (left() != 50) return;
+			if (left() != 49) return;
 			data.putInt("right", right);
-			match.markDirty();
 			each(p -> {
-				if (p.getInventory().getSelectedSlot() == right) {
+				boolean correct = answers.getOrDefault(p.getUUID(), -1) == right;
+				verdicts.put(p.getUUID(), correct);
+				if (correct) {
 					particles(p.level(), ParticleTypes.HAPPY_VILLAGER, p.position().add(0, 2, 0), 30, 0.5, 0);
+					sound(p, SoundEvents.NOTE_BLOCK_BELL.value(), 1, 1.5F);
 					reward(p, 2);
 				} else {
 					sound(p, SoundEvents.VILLAGER_NO, 1, 0.8F);
@@ -398,6 +460,7 @@ final class ChallengeEvents {
 					failed(p);
 				}
 			});
+			match.markDirty();
 		}
 	}
 
@@ -522,7 +585,7 @@ final class ChallengeEvents {
 			for (int i = 0; i < 12; i++) particles(level, ParticleTypes.SONIC_BOOM, back.lerp(player.getEyePosition(), i / 12.0), 1, 0, 0);
 			sound(player, SoundEvents.WARDEN_SONIC_BOOM, 1.5F, 1);
 			sound(player, SoundEvents.WARDEN_ROAR, 1, 1);
-			hurtBy(player, level.damageSources().magic(), 6 * power);
+			punish(player, 5, 0.6);
 			launch(player, player.getLookAngle().multiply(1, 0, 1).normalize().scale(1.4).add(0, 0.45, 0));
 			player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false));
 			show(player, "shake", new CompoundTag());
@@ -537,7 +600,7 @@ final class ChallengeEvents {
 	}
 
 	/** A turning beam at ankle height. Whoever stays in the circle and jumps in time is paid. */
-	private static final class LaserRope extends Run {
+	static final class LaserRope extends Run {
 		static final double RADIUS = 9;
 		private Vec3 middle;
 		private ServerLevel level;
@@ -582,7 +645,7 @@ final class ChallengeEvents {
 					if (step > 0 ? off < 0 || off > step : off > 0 || off < step) continue;
 					count(p, 1);
 					gauge(p, Math.max(0, 3 - number(p)), 3);
-					hurtBy(p, level.damageSources().magic(), 3 * power);
+					punish(p, 3, 0.7);
 					particles(level, ParticleTypes.ELECTRIC_SPARK, p.position().add(0, 0.4, 0), 30, 0.3, 0.3);
 					sound(p, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.5F, 1.8F);
 				}

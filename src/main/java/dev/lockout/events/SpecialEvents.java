@@ -553,7 +553,7 @@ final class SpecialEvents {
 				if (p.level() != own.level() || !p.getBoundingBox().inflate(0.1).intersects(own.getBoundingBox()) || number(p) > time) continue;
 				number(p, time + 30);
 				touched.add(p.getUUID());
-				hurtBy(p, p.damageSources().magic(), 4 * power);
+				punish(p, 3, 0.7);
 				push(p, p.getLookAngle().multiply(1, 0, 1).normalize().scale(0.9).add(0, 0.4, 0));
 				p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 50, 0, false, false));
 				sound(p, SoundEvents.WARDEN_ATTACK_IMPACT, 1, 0.8F);

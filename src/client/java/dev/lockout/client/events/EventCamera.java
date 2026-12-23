@@ -35,7 +35,7 @@ public final class EventCamera {
 
 	static {
 		for (String pair : List.of("drunk drunk", "old_movie old_movie", "eight_bit eight_bit", "keyhole keyhole", "mirror_world mirror", "comic comic", "eclipse eclipse", "ghost ghost",
-				"frozen_ground frost", "midas gold", "acid_rain acid", "vampire blood", "aurora aurora", "phoenix ember", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
+				"frozen_ground frost", "midas gold", "acid_rain acid", "vampire blood", "aurora aurora", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
 				"bodycam bodycam", "google_maps maps", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind")) {
 			PICTURES.put(pair.split(" ")[0], pair.split(" ")[1]);
 		}
@@ -200,7 +200,7 @@ public final class EventCamera {
 
 	/** Answer to the question which perspective is set. */
 	public static CameraType perspective(CameraType type) {
-		return type == CameraType.FIRST_PERSON && ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && EventView.active("third_person") ? CameraType.THIRD_PERSON_BACK : type;
+		return type == CameraType.FIRST_PERSON && ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && (EventView.active("third_person") || EventView.active("disguise")) ? CameraType.THIRD_PERSON_BACK : type;
 	}
 
 	/** Entity whose eyes are borrowed at the moment. */

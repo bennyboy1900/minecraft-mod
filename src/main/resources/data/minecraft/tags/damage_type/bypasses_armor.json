@@ -1,5 +1,7 @@
 {
 	"values": [
-		"lockout:snail"
+		"lockout:snail",
+		"lockout:mistake",
+		"lockout:disaster"
 	]
 }

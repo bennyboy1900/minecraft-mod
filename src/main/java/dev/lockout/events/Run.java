@@ -206,6 +206,35 @@ public abstract class Run {
 		mode.gentle(player, source, amount);
 	}
 
+	/** Mistakes of a player in this event. */
+	private final Map<UUID, Integer> mistakes = new HashMap<>();
+	/** From this mistake on it can be over. */
+	private static final int LAST_WARNING = 5;
+
+	protected int mistakes(ServerPlayer player) {
+		return mistakes.getOrDefault(player.getUUID(), 0);
+	}
+
+	/**
+	 * Punishes a mistake, every time harder than the time before. The screen of the player says what the next one costs.
+	 *
+	 * @param base   damage of the first mistake
+	 * @param growth share of the base that is added with every further one
+	 */
+	protected void punish(ServerPlayer player, double base, double growth) {
+		int before = mistakes.merge(player.getUUID(), 1, Integer::sum) - 1;
+		mode.punish(player, base * power * (1 + growth * before), before + 1 >= LAST_WARNING, EventsMode.MISTAKE);
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("n", before + 1);
+		tag.putDouble("next", base * power * (1 + growth * (before + 1)));
+		show(player, "mistake", tag);
+	}
+
+	/** Damage of an event that has announced itself as deadly. */
+	protected void deadly(ServerPlayer player, double amount) {
+		mode.punish(player, amount * Math.min(1.2, power), true, EventsMode.DISASTER);
+	}
+
 	/** Adds to the movement. Only the client knows how fast its player really is, so it does the sum. */
 	protected void push(ServerPlayer player, Vec3 motion) {
 		CompoundTag tag = new CompoundTag();
@@ -247,6 +276,14 @@ public abstract class Run {
 
 	protected static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
 		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.AMBIENT, volume, pitch);
+	}
+
+	protected static void sound(ServerLevel level, Vec3 at, Holder<SoundEvent> sound, float volume, float pitch) {
+		sound(level, at, sound.value(), volume, pitch);
+	}
+
+	protected static void sound(Entity at, Holder<SoundEvent> sound, float volume, float pitch) {
+		sound(at, sound.value(), volume, pitch);
 	}
 
 	/** Sounds of blocks, which have no constants of their own. */

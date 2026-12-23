@@ -21,6 +21,16 @@ public record EventDef(String id, String category, String icon, String mood, int
 		return new EventPicker.Entry(id, category, weight, channels, mood);
 	}
 
+	/** Starts without a word. The name only shows up in the list once everybody has noticed. */
+	public boolean quiet() {
+		return Catalog.QUIET.contains(id);
+	}
+
+	/** Can really kill, and says so beforehand. */
+	public boolean deadly() {
+		return Catalog.DEADLY.contains(id);
+	}
+
 	public boolean special() {
 		return category.equals("special");
 	}

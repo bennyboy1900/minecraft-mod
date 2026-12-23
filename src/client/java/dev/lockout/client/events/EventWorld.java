@@ -73,6 +73,8 @@ public final class EventWorld {
 		Hands.clear();
 		Echo.clear();
 		FruitNinjaGame.clear();
+		EventCards.clear();
+		EventShow.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -85,6 +87,7 @@ public final class EventWorld {
 		float now = EventView.now();
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
+		if (EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)) return;
 		switch (tag.getStringOr("what", "")) {
 			case "push" -> {
 				LocalPlayer player = Minecraft.getInstance().player;
@@ -169,6 +172,7 @@ public final class EventWorld {
 			for (int i = 0; i < 4; i++) level.addAlwaysVisibleParticle(i % 2 == 0 ? ParticleTypes.FLAME : ParticleTypes.CAMPFIRE_COSY_SMOKE, true, at.x + RANDOM.nextGaussian() * 0.5, at.y + RANDOM.nextGaussian() * 0.5, at.z + RANDOM.nextGaussian() * 0.5, 0, 0.02, 0);
 		}
 		weather(level, now);
+		EventShow.tick(level);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -212,10 +216,12 @@ public final class EventWorld {
 				case "master_smith" -> smith(pose, out, camera, client, now, partial);
 				case "disco_floor" -> disco(pose, out, camera, client.player.getPosition(partial), now);
 				default -> {
+					if (EventShow.render(pose, out, camera, live, seconds, now, partial)) continue;
 					if (spot != null) beacon(pose, out, camera, spot, live, now);
 				}
 			}
 		}
+		EventShow.renderLoose(pose, out, camera, seconds, now, partial);
 		for (Meteor m : METEORS) meteor(pose, out, camera, m, now);
 		for (Timed foot : FEET) foot(pose, out, camera, foot, now);
 		for (Timed egg : EGGS) egg(pose, out, camera, egg, now);
@@ -243,7 +249,7 @@ public final class EventWorld {
 		}
 	}
 
-	private static void column(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, double bottom, double top, double height, int color, float alpha) {
+	static void column(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, double bottom, double top, double height, int color, float alpha) {
 		for (int i = 0; i < 4; i++) {
 			double angle = i * Math.PI / 4;
 			Vec3 side = new Vec3(Math.sin(angle), 0, Math.cos(angle));
@@ -404,7 +410,7 @@ public final class EventWorld {
 		}
 	}
 
-	private static void line(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 a, Vec3 b, double width, int color) {
+	static void line(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 a, Vec3 b, double width, int color) {
 		Vec3 side = b.subtract(a).cross(camera.subtract(a)).normalize().scale(width);
 		World3D.quad(pose, out, camera, a.add(side), a.subtract(side), b.subtract(side), b.add(side), color, color);
 	}

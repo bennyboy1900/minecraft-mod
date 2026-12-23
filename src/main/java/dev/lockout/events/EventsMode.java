@@ -9,12 +9,15 @@ import dev.lockout.game.Mode;
 import dev.lockout.game.PlayerData;
 import dev.lockout.net.ActionPayload;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -36,6 +39,8 @@ import java.util.function.BiConsumer;
 public final class EventsMode extends Mode {
 	private static final int FIRST = 20 * 15;
 	private static final int MOST_AT_ONCE = 3;
+	static final ResourceKey<DamageType> MISTAKE = ResourceKey.create(Registries.DAMAGE_TYPE, Lockout.id("mistake"));
+	static final ResourceKey<DamageType> DISASTER = ResourceKey.create(Registries.DAMAGE_TYPE, Lockout.id("disaster"));
 
 	private static final class Active {
 		final EventDef def;
@@ -134,7 +139,7 @@ public final class EventsMode extends Mode {
 				return;
 			}
 			a.started = true;
-			match.sound(a.def.special() ? Sounds.EVENT_SPECIAL : Sounds.eventStart(a.def.category()), 1, 1);
+			if (!a.def.quiet()) match.sound(a.def.special() ? Sounds.EVENT_SPECIAL : Sounds.eventStart(a.def.category()), 1, 1);
 			a.run.start();
 			a.run.each(a.run::join);
 			match.markDirty();
@@ -200,9 +205,9 @@ public final class EventsMode extends Mode {
 		};
 		Run run = def.factory().get();
 		run.init(this, match, def, power);
-		active.add(new Active(def, run, match.runningTicks() + def.warning() * 20));
+		active.add(new Active(def, run, match.runningTicks() + (def.quiet() ? 0 : def.warning() * 20)));
 		happened++;
-		if (def.warning() > 0) match.sound(def.special() ? Sounds.EVENT_SPECIAL : Sounds.EVENT_WARN, 0.9F, 1);
+		if (def.warning() > 0 && !def.quiet()) match.sound(def.special() ? Sounds.EVENT_SPECIAL : Sounds.EVENT_WARN, 0.9F, 1);
 		match.markDirty();
 	}
 
@@ -303,6 +308,21 @@ public final class EventsMode extends Mode {
 		try {
 			player.setInvulnerableTime(0);
 			player.hurtServer(player.level(), source, (float) Math.min(amount, most));
+		} finally {
+			untouchable.remove(player.getUUID());
+		}
+	}
+
+	/** The answer to a mistake. Goes past armour, and with {@code deadly} it may be the last one. */
+	void punish(ServerPlayer player, double amount, boolean deadly, ResourceKey<DamageType> type) {
+		String intensity = match.settings.get("event_intensity");
+		boolean kills = intensity.equals("wild") || deadly && !intensity.equals("calm");
+		float most = kills ? Float.MAX_VALUE : player.getHealth() + player.getAbsorptionAmount() - 1;
+		if (most <= 0) return;
+		untouchable.add(player.getUUID());
+		try {
+			player.setInvulnerableTime(0);
+			player.hurtServer(player.level(), new DamageSource(match.server.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type)), (float) Math.min(amount, most));
 		} finally {
 			untouchable.remove(player.getUUID());
 		}
