@@ -4,6 +4,7 @@ import dev.lockout.Lockout;
 import dev.lockout.Sounds;
 import dev.lockout.core.EventPicker;
 import dev.lockout.core.GameState;
+import dev.lockout.game.Marks;
 import dev.lockout.game.Match;
 import dev.lockout.game.Mode;
 import dev.lockout.game.PlayerData;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -141,6 +143,8 @@ public final class EventsMode extends Mode {
 		boolean alone = alone();
 		if (now % 20 == 0) rooms.sweep(alone);
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);
+		// Somebody who left in the middle brings the tool of an event back that is long over.
+		if (now % 40 == 0 && active.stream().noneMatch(a -> LENDERS.contains(a.def.id()))) match.playing().forEach(EventsMode::returnTools);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
 			if (active.stream().anyMatch(a -> !a.waits)) match.markDirty();
@@ -173,6 +177,15 @@ public final class EventsMode extends Mode {
 			fire();
 			match.markDirty();
 		}
+	}
+
+	/** Events that put something of theirs into a hand. */
+	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum");
+
+	private static void returnTools(ServerPlayer player) {
+		Inventory inv = player.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) inv.setItem(i, ItemStack.EMPTY);
+		if (Marks.borrowed(player.containerMenu.getCarried())) player.containerMenu.setCarried(ItemStack.EMPTY);
 	}
 
 	private void advance(Active a, int now) {

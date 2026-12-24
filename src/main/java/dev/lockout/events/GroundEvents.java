@@ -528,11 +528,12 @@ public final class GroundEvents {
 					Vec3 at = p.position().add(look.scale(before - d)).add(c.side.scale(bend));
 					int bx = (int) Math.floor(at.x), bz = (int) Math.floor(at.z);
 					if (!c.level.hasChunk(bx >> 4, bz >> 4)) continue;
-					if (Chunks.precious(c.level.getChunk(bx >> 4, bz >> 4))) break;
+					// It stops before chests and spawners and goes on behind them.
+					if (Chunks.precious(c.level.getChunk(bx >> 4, bz >> 4))) continue;
 					double ends = Math.min(1, Math.min(d + 2, before + after - d + 2) / 16);
 					c.steps.add(new Step(new BlockPos(bx, GroundEvents.ground(c.level, bx, bz), bz), (1.2 + 2.3 * ends) * (0.85 + random.nextDouble() * 0.3), (int) (5 + (DEEP - 5) * ends)));
 				}
-				cracks.add(c);
+				if (!c.steps.isEmpty()) cracks.add(c);
 			}
 		}
 

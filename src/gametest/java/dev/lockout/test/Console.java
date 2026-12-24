@@ -7,6 +7,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.KeyMapping;
 
 import java.io.IOException;
@@ -137,6 +141,13 @@ final class Console {
 				context.waitTicks(3);
 				film.close();
 				return count + " pictures of " + tick + " ticks";
+			}
+			case "rejoin" -> {
+				String join = System.getProperty("lockout.join");
+				context.runOnClient(client -> client.disconnect(new TitleScreen(), false));
+				context.waitTicks(20);
+				context.runOnClient(client -> ConnectScreen.startConnecting(new TitleScreen(), client, ServerAddress.parseString(join), new ServerData("test", join, ServerData.Type.OTHER), false, null));
+				context.waitFor(client -> ClientMatch.present && client.player != null && client.gui.screen() == null, 1200);
 			}
 			case "boxes" -> context.runOnClient(client -> client.debugEntries.toggleStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES));
 			case "state" -> {

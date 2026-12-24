@@ -91,6 +91,11 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Würfelplanet, Atlantis, Noppenwelt (mit Sodium), Bumerang-Schwert, Kaugummi, Schrumpfstrahler, Echo
 - Verwandlungen: Illusionist (vier Kopien, tauschen, eine Kopie zerplatzt), Skelett ohne Kopf, Schwefelwürfel mit Obsidian, Holz und TNT, Hexe samt Rückgabe der Nebenhand
 - Zu zweit auf eigenem Server: Zwei in einem Körper, Einer für alle, Splitscreen, Nicht angucken, Herzklau samt Rückgabe nach dem Tod, Wer ist wer
+- Schwierige Lagen: Nether (Noppenwelt, Kopfloser, Atlantis, Würfelplanet, Erdbändiger), kleine Höhle tief unter der Erde (Kopfloser, Höllenläufer, Durch den Berg, Würfelplanet, Schwefelwürfel), Nacht, Tod als Hexe, Illusionist und Schwefelwürfel
+- Höllen-, End-, Pilz- und Schneeläufer im Wald: Stämme und Laub verwandeln sich mit, Wasser gefriert
+- Mitten im Event vom Server gehen und wiederkommen: Die Nebenhand der Hexe kommt zurück, geliehenes Werkzeug verschwindet
+- Große Körper (Wither, Schleim, Schwefelwürfel) vor Wänden und Türen: Vor der Wand bleiben sie breit, durch die Tür quetschen sie sich
+- Alle Mobarten auf einmal mit „Riesenkopf“ und „Doppelt so breit“
 
 **Modpack**
 - Alle Mods aus dem Modpack außer Essential zusammen, mit OpenGL und mit Vulkan (beides auf der CPU gerechnet): Welt laden, Runde starten, Events, bei denen sich die Welt verbiegt. Vor dem Landen immer so starten: Sodium Extra erweitert Sodiums Shader an einer festen Zeile, fehlt sie, stürzt das Spiel ab

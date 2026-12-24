@@ -77,11 +77,19 @@ public final class Shape {
 		for (double ahead = 0.35; ahead < 1.2; ahead += 0.4) {
 			Vec3 step = look.scale(ahead);
 			// With a bit of room for a step up.
-			for (double up = 0; up < 0.7; up += 0.6) if (!p.level().noBlockCollision(p, big.move(step.add(0, up, 0))) && p.level().noBlockCollision(p, small.move(step.add(0, up, 0)))) {
+			for (double up = 0; up < 0.7; up += 0.6) if (!p.level().noBlockCollision(p, big.move(step.add(0, up, 0))) && through(p, small.move(0, up, 0), look, ahead, (big.getXsize() - small.getXsize()) / 2 + 0.35)) {
 				return p.level().noBlockCollision(p, small);
 			}
 		}
 		return false;
+	}
+
+	/** A big body meets a plain wall earlier than a small one. It is only a gap if the small one also gets past the place where the big one stops. */
+	private static boolean through(net.minecraft.world.entity.player.Player p, AABB small, Vec3 look, double from, double further) {
+		for (double more = 0; ; more = Math.min(further, more + 0.3)) {
+			if (!p.level().noBlockCollision(p, small.move(look.scale(from + more)))) return false;
+			if (more >= further) return true;
+		}
 	}
 
 	/** How high somebody is who had to duck. */
