@@ -40,7 +40,9 @@ public final class Gifts {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VAULT_EJECT_ITEM, SoundSource.PLAYERS, 0.8F, 1.1F);
 	}
 
-	public static void hand(ServerPlayer player, ItemStack stack) {
+	public static void hand(ServerPlayer player, ItemStack given) {
+		// Pockets empty the stack they take, and the caller may still want to show it.
+		ItemStack stack = given.copy();
 		if (!player.getInventory().add(stack) || !stack.isEmpty()) player.drop(stack, false, Prediction.SERVER_ONLY);
 	}
 }

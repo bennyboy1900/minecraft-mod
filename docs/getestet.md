@@ -26,6 +26,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Alle 183 Events nacheinander ausgelöst, keins bricht mit einem Fehler ab
 - 13 weitere neue Events (Tornado, Vulkan, Hamsterkugel, Lebende Kanonenkugel, Maulwurfalarm, Talentshow, Steuerprüfer, Werbepause, Schlechte Verbindung, Ölgemälde, Matrix, Synthwave, Wärmebild) allein im Spiel angesehen
 - 26 weitere neue Events (Felsbrocken, Tsunami, Zone, Landhai, Scharfschütze, Loch in der Wand, Kuhkanone und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
+- 31 weitere neue Events: Backrooms (Sturz, Truhen, Frosch, Herobrine, Ausgang und Rückweg), Achterbahn, Tung Tung Tung Sahur, Duell, Doppelgänger, Superangel, Dealer mit Handel und allen sechs Sachen sowie die neuen Perspektiven und Spielregeln allein angesehen
+- Mit zwei Spielern auf einem eigenen Server: Split or Steal (auch Extrem), WASD-Tausch, Hotbar Control, Reise nach Jerusalem bis zur Siegerehrung, Backrooms, Achterbahn, Doppelgänger
 - Verpatzter Wassereimer, TNT aus dem Einarmigen Banditen und weggebrochener Boden töten wirklich
 - Director's Cut mit fester Kamera, Eier von Huhnzilla, Beschreibung sofort links bei Events ohne Ankündigung
 - Steigender Schaden bei Fehlern, neue Ampel, neue Feuerflügel, Quiz mit gemerkter Antwort, Events ohne Ankündigung
