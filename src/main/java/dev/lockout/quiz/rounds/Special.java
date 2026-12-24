@@ -50,7 +50,7 @@ final class Special {
 
 		@Override
 		public void play() {
-			intro("Alles oder nichts", "Erst setzen, dann kommt die Frage.", "gold_block", "f_risiko");
+			intro("Alles oder nichts", "Ihr kennt nur das Thema und setzt Punkte. Richtig: Einsatz gewonnen. Falsch: Einsatz weg.", "gold_block", "f_risiko");
 			Bank.Question q = bank().draw(bank().questions, show.random, 2, x -> x.type().equals("choice") && !x.id().startsWith("stack_"));
 			// One round alone cannot ruin or win the whole evening.
 			stakes = stakes(this, q.category(), c -> Math.clamp(c.points / 2 / 10 * 10, 50, 150), 14);
@@ -63,7 +63,7 @@ final class Special {
 			});
 			show.question(() -> choice(players(), m), time(15));
 			hush(50);
-			show.then(show.pace(130), () -> {
+			show.then(show.pace(90), () -> {
 				solve(m.truth());
 				show.show("info", q.info());
 				int right = 0;
@@ -80,6 +80,7 @@ final class Special {
 				react(right, show.ask().who.size(), show.ask().given.size());
 				if (!q.show().isEmpty()) demo(q.show());
 			});
+			recap(q.info().length());
 			show.pause(0);
 		}
 
@@ -99,7 +100,7 @@ final class Special {
 
 		@Override
 		public void play() {
-			intro("Die goldene Kiste", "Die schnellste richtige Antwort darf wählen.", "chest", "f_kiste");
+			intro("Die goldene Kiste", "Wer die Frage am schnellsten richtig hat, darf eine Kiste öffnen.", "chest", "f_kiste");
 			prizes.addAll(List.of(150, 100, 75, 25, -50));
 			Collections.shuffle(prizes, show.random);
 			show.then(40, () -> {
@@ -133,6 +134,9 @@ final class Special {
 				judge(show.ask(), 25);
 				winner = show.ask().who.stream().filter(c -> show.ask().right(c)).min(java.util.Comparator.comparingInt(when::get)).orElse(null);
 				show.show("info", q.info());
+			});
+			recap(q.info().length());
+			show.then(1, () -> {
 				if (winner != null) pick();
 			});
 			show.pause(0);
@@ -202,7 +206,7 @@ final class Special {
 
 		@Override
 		public void play() {
-			intro("Das Duell", "Zwei gegen einander. Wer zuerst drei Punkte hat, gewinnt.", "iron_sword", "f_duell");
+			intro("Das Duell", "Zwei spielen gegeneinander, bis einer drei Fragen hat. Alle anderen tippen, wer gewinnt.", "iron_sword", "f_duell");
 			// Those who had the fewest moments of their own so far.
 			List<Candidate> all = new ArrayList<>(players());
 			Collections.shuffle(all, show.random);
@@ -213,7 +217,7 @@ final class Special {
 			b.count("solo", 1);
 			List<Candidate> rest = players().stream().filter(c -> c != a && c != b).toList();
 			show.then(show.pace(60), () -> {
-				show.card("duel", "a", a.seat, "b", b.seat, "score", new int[] {0, 0}, "text", "Wer gewinnt?");
+				show.card("duel", "a", a.seat, "b", b.seat, "score", new int[] {0, 0}, "text", "Tippt: Wer gewinnt das Duell?");
 				show.cue(Sounds.QZ_NAME);
 				show.cam("desk", "seat", a.seat);
 				show.light("red", 0.8);
@@ -256,7 +260,7 @@ final class Special {
 		private void turn() {
 			show.then(1, () -> {
 				if (over()) return;
-				q = bank().draw(bank().questions, show.random, 1, x -> x.type().equals("choice") && x.text().length() < 100);
+				q = bank().draw(bank().questions, show.random, level(), x -> x.type().equals("choice") && x.text().length() < 100);
 				m = mix(q.answers(), q.icons(), 1);
 				show.card("duel", "a", a.seat, "b", b.seat, "score", new int[] {pointsA, pointsB}, "text", q.text(), "answers", m.labels(), "icons", m.icons());
 				show.cue(Sounds.QZ_QUESTION);
@@ -271,7 +275,7 @@ final class Special {
 			}, () -> {
 				if (!over() && (show.now() >= show.ask().until || show.ask().given.size() == 2)) show.closeAsk();
 			});
-			show.then(show.pace(44), () -> {
+			show.then(show.pace(80), () -> {
 				if (!open) return;
 				open = false;
 				show.show("truth", m.truth(), "solved", show.now(), "picks", picks(show.ask()), "score", new int[] {pointsA, pointsB});

@@ -2,6 +2,7 @@ package dev.lockout.quiz.rounds;
 
 import dev.lockout.Sounds;
 import dev.lockout.quiz.Ask;
+import dev.lockout.quiz.Bank;
 import dev.lockout.quiz.Candidate;
 import dev.lockout.quiz.Hall;
 import dev.lockout.quiz.Show;
@@ -35,7 +36,7 @@ final class Lab extends Base {
 
 	@Override
 	public void play() {
-		intro(test.machine ? "Wie geht es weiter?" : "Was passiert, wenn?", test.machine ? "Gleich legt Rainer den Hebel um." : "Erst tippen, dann ausprobieren.", test.machine ? "lever" : "redstone_torch", test.machine ? "f_weiter" : "f_experiment");
+		intro(test.machine ? "Wie geht es weiter?" : "Was passiert, wenn?", test.machine ? "Schaut euch die Maschine an und tippt, was sie macht. Dann legt Rainer den Hebel um." : "Tippt, was gleich passiert. Dann probieren wir es wirklich aus.", test.machine ? "lever" : "redstone_torch", test.machine ? "f_weiter" : "f_experiment");
 		run();
 	}
 
@@ -69,7 +70,7 @@ final class Lab extends Base {
 			Vec3 at = test.focus() == null ? Hall.at(0, 2, 0) : test.focus();
 			double r = Math.max(5, test.wide());
 			show.cam("stay", "from", at.add(0, 1 + r * 0.42, r + 1.5), "look", at, "fov", 60.0);
-			board("Was glaubst du?");
+			board(test.question);
 			show.cue(Sounds.QZ_QUESTION);
 		});
 		show.question(() -> {
@@ -120,7 +121,12 @@ final class Lab extends Base {
 			show.cue(Sounds.QZ_REVEAL);
 			show.crowd("cheer", 0.9);
 		});
-		show.then(show.pace(140), this::solve);
+		show.then(show.pace(100), this::solve);
+		show.then(show.pace(110 + Math.min(70, test.info.length() / 2) + 6 * players().size()), () -> {
+			int result = test.result();
+			show.show("text", test.question);
+			show.recap(test.number() ? Bank.number(result, 0) + " " + test.unit : result == 0 ? "Unentschieden" : named(result));
+		});
 		show.pause(0);
 		show.then(1, this::end);
 	}
@@ -157,6 +163,7 @@ final class Lab extends Base {
 		show.log("experiment " + test.id + ": " + (test.number() ? result + " " + test.unit : named(result)) + " after " + test.seconds() + " s, " + test.verdict());
 		boolean undecided = !test.number() && result == 0;
 		show.show("result", result, "solved", show.now(), "picks", picks(show.ask()), "verdict", test.verdict(), "info", test.info);
+		if (!test.number()) show.ask().outcome = result;
 		int right = 0;
 		if (undecided) {
 			show.say("exp_timeout");
@@ -165,7 +172,7 @@ final class Lab extends Base {
 			show.cue(right > 0 ? Sounds.QZ_RIGHT : Sounds.QZ_WRONG);
 		} else {
 			for (Candidate c : show.ask().who) {
-				boolean good = show.ask().given.containsKey(c) && (result >> show.ask().value(c) & 1) == 1;
+				boolean good = show.ask().right(c);
 				mark(c, good, show.ask().given.containsKey(c));
 				if (good) {
 					show.score(c, base);

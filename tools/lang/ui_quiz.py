@@ -30,7 +30,7 @@ finale|Finale|Finale
 worth|%s points|%s Punkte
 points|%s points|%s Punkte
 standings|STANDINGS|PUNKTESTAND
-round_points|This round|In dieser Runde
+round_points|This round, and the total|Diese Runde und Gesamtstand
 place|%s. place|%s. Platz
 answered|%s of %s answered|%s von %s haben geantwortet
 or|or|oder
@@ -76,7 +76,8 @@ joker.1|Crowd|Saal
 joker.2|x2|x2
 sent|Sent. You can still change it.|Drin. Ändern geht noch.
 wheel|Wheel or keys|Mausrad oder Tasten
-order_hint|Press the keys in the right order|Tasten in der richtigen Reihenfolge drücken
+order_hint|Press first what belongs in first place, then the second, and so on|Drückt zuerst, was auf Platz 1 gehört, dann Platz 2 und so weiter
+solution|THE ANSWER|RICHTIG IST
 multi_hint|Several can be right|Mehrere können stimmen
 camera|Mouse button: next camera|Maustaste: nächste Kamera
 back_in|Back in %s|Weiter in %s

@@ -62,6 +62,8 @@ public final class Facts {
 			+ "guardian elder_guardian shulker silverfish endermite phantom drowned husk stray slime magma_cube iron_golem snow_golem warden breeze bogged creaking cow pig sheep chicken wolf cat fox panda "
 			+ "polar_bear turtle bee goat axolotl frog allay sniffer armadillo camel strider dolphin squid bat rabbit parrot villager wandering_trader mooshroom ocelot llama wither ender_dragon horse donkey";
 	private static final Set<String> RANDOM_LIFE = Set.of("slime", "magma_cube", "horse", "donkey", "llama");
+	/** Those whose life is worth a question. Everything else would be a guess. */
+	private static final Set<String> KNOWN_LIFE = Set.of("warden", "wither", "ender_dragon", "enderman", "witch", "ravager", "iron_golem", "ghast", "shulker", "blaze", "vindicator", "sniffer", "strider", "goat", "breeze", "elder_guardian");
 	private static final Set<String> RANDOM_SIZE = Set.of("slime", "magma_cube", "ender_dragon", "phantom");
 	private static final String TOOLS = "wooden_pickaxe stone_pickaxe iron_pickaxe golden_pickaxe diamond_pickaxe netherite_pickaxe copper_pickaxe shears flint_and_steel fishing_rod bow crossbow trident shield elytra "
 			+ "mace brush carrot_on_a_stick warped_fungus_on_a_stick iron_chestplate diamond_chestplate golden_helmet leather_boots netherite_leggings turtle_helmet wolf_armor chainmail_boots copper_helmet";
@@ -186,14 +188,14 @@ public final class Facts {
 
 	private void scales() {
 		List<String> mobs = ids(MOBS, true);
-		scale("life", "Wer hat mehr Herzen?", "Wer hat die meisten Herzen?", "Von wenig zu viel Leben", "Herzen", 1, true, mobs.stream().filter(m -> !RANDOM_LIFE.contains(m)).toList(), m -> life(m) / 2);
-		scale("height", "Wer ist größer?", "Wer ist der Größte?", "Vom kleinsten zum größten", "Blöcke", 2, true, mobs.stream().filter(m -> !RANDOM_SIZE.contains(m)).toList(), m -> Props.type(m).getHeight());
-		scale("durability", "Was hält länger?", "Was hält am längsten?", "Von zerbrechlich zu haltbar", "Haltbarkeit", 0, false, ids(TOOLS, false), Facts::durability);
-		scale("damage", "Was macht mehr Schaden?", "Was macht mit einem Schlag den meisten Schaden?", "Von harmlos zu schmerzhaft", "Schaden", 1, false, ids(WEAPONS, false), Facts::damage);
-		scale("food", "Was macht satter?", "Was macht am sattesten?", "Von Häppchen zu Festmahl", "Hungerpunkte", 0, false, ids(FOOD, false), Facts::food);
-		scale("fuel", "Was brennt länger?", "Was brennt im Ofen am längsten?", "Vom Strohfeuer zum Dauerbrenner", "Sekunden", 0, false, ids(FUEL, false), i -> fuel(i) / 20.0);
-		scale("blast", "Was hält mehr Explosion aus?", "Was hält einer Explosion am besten stand?", "Von Papier zu Panzer", "Widerstand", 1, false, ids(BLOCKS, false), b -> block(b).getExplosionResistance());
-		scale("hard", "Was ist schwerer abzubauen?", "Was ist am schwersten abzubauen?", "Von weich zu hart", "Härte", 1, false, ids(BLOCKS, false), b -> block(b).defaultDestroyTime());
+		scale("life", "Wer hat mehr Herzen?", "Wer hat die meisten Herzen?", "Sortiert die Mobs nach Herzen. Der mit den wenigsten zuerst.", "Herzen", 1, true, mobs.stream().filter(m -> !RANDOM_LIFE.contains(m)).toList(), m -> life(m) / 2);
+		scale("height", "Wer ist größer?", "Wer ist der Größte?", "Sortiert die Mobs nach Größe. Der kleinste zuerst.", "Blöcke", 2, true, mobs.stream().filter(m -> !RANDOM_SIZE.contains(m)).toList(), m -> Props.type(m).getHeight());
+		scale("durability", "Was hat mehr Haltbarkeit?", "Was hat die meiste Haltbarkeit?", "Was geht am schnellsten kaputt? Sortiert nach Haltbarkeit, die kleinste zuerst.", "Haltbarkeit", 0, false, ids(TOOLS, false), Facts::durability);
+		scale("damage", "Was macht mehr Schaden?", "Was macht mit einem Schlag den meisten Schaden?", "Wie viel Schaden macht ein Schlag damit? Das Schwächste zuerst.", "Schaden", 1, false, ids(WEAPONS, false), Facts::damage);
+		scale("food", "Was macht satter?", "Was macht am sattesten?", "Wie satt macht das? Was am wenigsten satt macht, zuerst.", "Hungerpunkte", 0, false, ids(FOOD, false), Facts::food);
+		scale("fuel", "Was brennt länger?", "Was brennt im Ofen am längsten?", "Wie lange brennt das im Ofen? Das Kürzeste zuerst.", "Sekunden", 0, false, ids(FUEL, false), i -> fuel(i) / 20.0);
+		scale("blast", "Welcher Block übersteht stärkere Explosionen?", "Welcher Block übersteht die stärksten Explosionen?", "Welche Blöcke gehen bei einer Explosion am leichtesten kaputt? Der schwächste zuerst.", "Widerstand", 1, false, ids(BLOCKS, false), b -> block(b).getExplosionResistance());
+		scale("hard", "Welcher Block ist härter, dauert also länger beim Abbauen?", "Welcher Block ist am härtesten, dauert also am längsten beim Abbauen?", "Wie hart sind diese Blöcke beim Abbauen? Der weichste zuerst.", "Härte", 1, false, ids(BLOCKS, false), b -> block(b).defaultDestroyTime());
 	}
 
 	private void cooking() {
@@ -251,16 +253,17 @@ public final class Facts {
 
 	private void questions(Bank bank, Random random) {
 		for (Scale s : scales.values()) {
-			for (int i = 0; i < 14; i++) {
-				List<Thing> four = distinct(s, 4, random, 0.12);
+			for (int i = 0; i < 8; i++) {
+				List<Thing> four = distinct(s, 4, random, i < 4 ? 0.3 : 0.08);
 				if (four == null) continue;
 				four.sort(java.util.Comparator.comparingInt(t -> -t.value));
 				String numbers = String.join(", ", four.stream().map(t -> t.name + " " + Bank.number(t.value, s.decimals)).toList());
-				bank.questions.add(choice("most_" + s.id + "_" + i, s.id.equals("life") || s.id.equals("height") ? "Mobs" : s.id.equals("food") ? "Essen" : "Werte", 2, s.most,
+				bank.questions.add(choice("most_" + s.id + "_" + i, s.id.equals("life") || s.id.equals("height") ? "Mobs" : s.id.equals("food") ? "Essen" : "Werte", i < 4 ? 2 : 3, s.most,
 						four.stream().map(Thing::name).toList(), s.unit + ": " + numbers, four.stream().map(Thing::icon).toList(), four.getFirst().show));
 			}
 		}
 		for (Thing t : scales.get("life").things) {
+			if (!KNOWN_LIFE.contains(t.show.substring(4))) continue;
 			Set<String> values = new LinkedHashSet<>();
 			values.add(Bank.number(t.value, 1).replace(",0", ""));
 			for (int f : new int[] {t.value * 2, t.value / 2, t.value + 50, t.value * 3 / 2, t.value + 100, t.value * 5}) {
@@ -275,7 +278,7 @@ public final class Facts {
 			List<String> answers = new ArrayList<>(List.of("1", "16", "64", "8"));
 			answers.remove(Integer.toString(size));
 			answers.addFirst(Integer.toString(size));
-			bank.questions.add(choice("stack_" + id, "Gegenstände", size == 64 ? 1 : 2, "Wie viele davon passen in einen Slot: " + name(id) + "?", answers, "", List.of(id), "item:" + id));
+			bank.questions.add(choice("stack_" + id, "Gegenstände", size == 16 ? 2 : 1, "Wie viele davon passen in einen Slot: " + name(id) + "?", answers, "", List.of(id), "item:" + id));
 		}
 		List<String> outs = smelting.values().stream().distinct().toList();
 		for (var entry : smelting.entrySet()) {

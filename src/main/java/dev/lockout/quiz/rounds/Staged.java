@@ -35,7 +35,7 @@ abstract class Staged extends Base {
 	}
 
 	/** Gates open, a flight over the set, the players step in, three, two, one, and the game runs. */
-	void run(Game next, List<Candidate> who, String title, Runnable after) {
+	void run(Game next, List<Candidate> who, String title, String rule, Runnable after) {
 		hall(next);
 		int flight = show.pace(92);
 		show.then(flight, () -> {
@@ -54,7 +54,7 @@ abstract class Staged extends Base {
 			endsAt = startsAt + next.length();
 			for (Candidate c : who) c.count("arena_games", 1);
 			next.enter();
-			show.card("live", "title", title, "unit", next.unit(), "target", next.target, "starts", startsAt, "ends", endsAt, "scores", List.of());
+			show.card("live", "title", title, "rule", rule, "unit", next.unit(), "target", next.target, "starts", startsAt, "ends", endsAt, "scores", List.of());
 			show.crowd("count", 1);
 			show.dirty();
 		});

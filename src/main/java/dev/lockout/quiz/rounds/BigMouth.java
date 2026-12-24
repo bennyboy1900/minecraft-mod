@@ -213,7 +213,7 @@ final class BigMouth extends Staged {
 		});
 		show.talk("prove");
 		Game first = dare.game(bid);
-		run(first, List.of(hero), hero.name + ": " + bid + " " + dare.unit(), () -> judged(hero, first));
+		run(first, List.of(hero), hero.name + ": " + bid + " " + dare.unit(), dare.rules(), () -> judged(hero, first));
 	}
 
 	/** A computer has no legs. So its proof happens where no camera is. */
@@ -305,7 +305,7 @@ final class BigMouth extends Staged {
 			show.say("encore_yes");
 			show.crowd("cheer", 1);
 			Game next = dare.game(more);
-			run(next, List.of(c), "Zugabe: " + more + " " + dare.unit(), () -> {
+			run(next, List.of(c), "Zugabe: " + more + " " + dare.unit(), dare.rules(), () -> {
 				boolean good = next.success();
 				result(c, next, good, good ? "+" + ENCORE + " Punkte" : "−" + ENCORE_LOST + " Punkte");
 				show.score(c, good ? ENCORE : -ENCORE_LOST);
@@ -321,7 +321,7 @@ final class BigMouth extends Staged {
 			show.say("counter_yes");
 			show.crowd("cheer", 1);
 			Game next = dare.game(same);
-			run(next, List.of(c), "Gegenprobe: " + same + " " + dare.unit(), () -> {
+			run(next, List.of(c), "Gegenprobe: " + same + " " + dare.unit(), dare.rules(), () -> {
 				boolean good = next.success();
 				c.count("arena", good ? 1 : 0);
 				result(c, next, good, good ? "+" + AGAIN + " Punkte" : "−" + AGAIN_LOST + " Punkte");

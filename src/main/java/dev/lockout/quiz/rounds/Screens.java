@@ -46,7 +46,7 @@ public final class Screens {
 
 		@Override
 		public void play() {
-			intro("Welcher Sound?", "Ohren auf.", "note_block", "f_sound");
+			intro("Welcher Sound?", "Ihr hört ein Geräusch. Drückt, was es war.", "note_block", "f_sound");
 			for (int i = 0; i < times(2); i++) {
 				if (i == 1) sequence();
 				else one();
@@ -83,7 +83,7 @@ public final class Screens {
 				String[] n = noise();
 				if (!three.contains(n)) three.add(n);
 			}
-			Bank.Question q = new Bank.Question("heard", "Geräusche", 2, "order", "In welcher Reihenfolge kamen sie?", three.stream().map(n -> n[1]).toList(), 1, "", List.of(), "");
+			Bank.Question q = new Bank.Question("heard", "Geräusche", 2, "order", "Drei Geräusche: Welches kam zuerst, welches danach, welches zuletzt?", three.stream().map(n -> n[1]).toList(), 1, "", List.of(), "");
 			show.then(30, () -> dark(3));
 			for (String[] n : three) show.then(48, () -> play(n[0], 1));
 			Quizzes.order(this, q, 16, 70);
@@ -92,7 +92,7 @@ public final class Screens {
 		private void dark(int bars) {
 			show.light("dark", 0.1);
 			show.music("silence");
-			show.card("listen", "text", bars == 1 ? "Pssst." : "Drei Geräusche hintereinander", "bars", bars);
+			show.card("listen", "text", bars == 1 ? "Pssst." : "Merkt euch die Reihenfolge der drei Geräusche", "bars", bars);
 			show.cam("screen");
 		}
 
@@ -117,7 +117,7 @@ public final class Screens {
 
 		@Override
 		public void play() {
-			intro("Zoom Out", "Je früher, desto mehr Punkte. Nur eine Antwort!", "spyglass", "f_zoom");
+			intro("Zoom Out", "Was ist auf dem Bild? Je früher ihr es wisst, desto mehr Punkte. Nur ein Versuch!", "spyglass", "f_zoom");
 			for (int i = 0; i < times(2); i++) one(i % 2 == 0);
 		}
 
@@ -165,6 +165,7 @@ public final class Screens {
 				}
 				react(right, show.ask().who.size(), show.ask().given.size());
 			});
+			recap(0);
 			show.pause(0);
 		}
 
@@ -241,13 +242,14 @@ public final class Screens {
 				solve.run();
 				judge(show.ask(), points);
 			});
+			recap(null, 0, 60);
 			show.pause(0);
 		}
 
 		// ---- remember a pattern
 
 		private void pixel() {
-			title("Pixel Memory", "Muster merken und nachbauen.", "painting");
+			title("Pixel Memory", "Merkt euch die leuchtenden Felder. Danach drückt ihr genau diese Felder.", "painting");
 			for (int i = 0; i < 3; i++) {
 				int bits = 0, wanted = 3 + i;
 				while (Integer.bitCount(bits) < wanted) bits |= 1 << show.random.nextInt(9);
@@ -271,6 +273,7 @@ public final class Screens {
 					}
 					react(good, show.ask().who.size(), show.ask().given.size());
 				});
+				recap(null, 0, 60);
 			}
 		}
 
@@ -283,7 +286,7 @@ public final class Screens {
 		// ---- under which chest
 
 		private void shuffle() {
-			title("Hütchenspiel", "Nicht aus den Augen lassen.", "chest");
+			title("Hütchenspiel", "Unter einer Truhe liegt etwas. Drückt am Ende die Truhe, unter der es liegt.", "chest");
 			for (int i = 0; i < 2; i++) {
 				int boxes = 4 + i, start = show.random.nextInt(boxes), moves = 7 + 4 * i, each = 13 - 3 * i;
 				List<int[]> swaps = new ArrayList<>();
@@ -309,7 +312,7 @@ public final class Screens {
 		// ---- count them
 
 		private void count() {
-			title("Zähl mit", "Gleich fliegt einiges vorbei.", "golden_apple");
+			title("Zähl mit", "Gleich fliegen viele Sachen vorbei. Zählt nur die eine Sorte, die wir nennen.", "golden_apple");
 			String wanted = show.pick(THINGS);
 			int seed = show.random.nextInt(10000), number = 9 + show.random.nextInt(12), all = 46;
 			List<String> flying = new ArrayList<>(Collections.nCopies(number, wanted));
@@ -317,7 +320,7 @@ public final class Screens {
 			rest.remove(wanted);
 			while (flying.size() < all) flying.add(show.pick(rest));
 			Collections.shuffle(flying, show.random);
-			show.then(60, () -> watch("text", "Wie viele davon: " + name(wanted), "item", wanted));
+			show.then(60, () -> watch("text", "Zählt nur das: " + name(wanted), "item", wanted));
 			show.then(20 * 11, () -> {
 				show.show("flying", flying, "seed", seed, "flyAt", show.now(), "flyTicks", 200);
 				show.music("fast");
@@ -333,6 +336,7 @@ public final class Screens {
 				show.show("truth", number, "solved", show.now(), "tips", picks(show.ask()));
 				numbersJudge(number);
 			});
+			recap(0);
 			show.pause(0);
 		}
 
@@ -424,7 +428,7 @@ public final class Screens {
 		}
 
 		private void bar() {
-			title("Stopp!", "Den Balken im grünen Bereich anhalten.", "lever");
+			title("Stopp!", "Ein Strich läuft hin und her. Drückt, wenn er im grünen Bereich ist.", "lever");
 			for (int i = 0; i < 3; i++) {
 				int period = 70 - 18 * i, middle = 25 + show.random.nextInt(50);
 				show.then(30, () -> watch("period", period, "middle", middle, "text", "Bereit?"));
@@ -464,7 +468,7 @@ public final class Screens {
 		}
 
 		private void stopwatch() {
-			title("Zeitgefühl", "Nach genau zehn Sekunden drücken. Die Uhr geht vorher aus.", "clock");
+			title("Zeitgefühl", "Drückt genau zehn Sekunden nach dem Start. Die Uhr geht vorher aus, also zählt im Kopf.", "clock");
 			show.then(40, () -> watch("text", "Zehn Sekunden. Genau."));
 			show.until(20 * 17, () -> own.values().stream().allMatch(s -> s[0] != 0), () -> {
 				single(show.now());
@@ -488,7 +492,7 @@ public final class Screens {
 		// ---- spot it
 
 		private void difference() {
-			title("Finde den Unterschied", "Zwei Bilder. Welche Felder sind anders?", "spyglass");
+			title("Finde den Unterschied", "Zwei fast gleiche Bilder. Drückt alle Felder, die anders sind.", "spyglass");
 			for (int i = 0; i < 2; i++) {
 				List<String> left = new ArrayList<>(), right;
 				for (int k = 0; k < 9; k++) left.add(show.pick(THINGS));
@@ -503,14 +507,14 @@ public final class Screens {
 					bits |= 1 << k;
 				}
 				int truth = bits;
-				show.then(20, () -> watch("left", left, "right", right, "text", wanted + " Unterschiede"));
+				show.then(20, () -> watch("left", left, "right", right, "text", "Findet " + wanted + " Unterschiede"));
 				show.question(() -> new Ask(Ask.Kind.MULTI, players()).options(numbers(9), List.of()).truth(truth), time(14));
 				result(50, 3, () -> show.show("truth", truth, "solved", show.now()));
 			}
 		}
 
 		private void inventory() {
-			title("Inventur", "Fünf Sekunden schauen, dann Fragen beantworten.", "bundle");
+			title("Inventur", "Ihr seht fünf Sekunden lang eine Truhe. Danach fragen wir, was drin war.", "bundle");
 			for (int i = 0; i < 2; i++) {
 				List<String> slots = new ArrayList<>();
 				int[] counts = new int[27];
@@ -556,7 +560,7 @@ public final class Screens {
 		}
 
 		private void shadow() {
-			title("Schattenquiz", "Nur der Umriss. Was ist das?", "black_dye");
+			title("Schattenquiz", "Ihr seht nur den Umriss. Drückt, was es ist.", "black_dye");
 			List<String> things = List.of("mob:cow", "mob:enderman", "mob:creeper", "mob:ghast", "mob:chicken", "mob:iron_golem", "mob:rabbit", "mob:llama", "mob:spider", "mob:turtle", "mob:fox", "mob:goat", "mob:frog", "mob:camel", "mob:strider", "mob:ravager", "mob:wolf", "mob:bee", "mob:sniffer", "mob:armadillo", "mob:witch", "mob:parrot",
 					"item:anvil", "item:lantern", "item:trident", "item:elytra", "item:shears", "item:fishing_rod", "item:bell", "item:brewing_stand", "item:saddle", "item:goat_horn", "item:lead", "item:mace");
 			for (int i = 0; i < 3; i++) {
@@ -574,7 +578,7 @@ public final class Screens {
 		}
 
 		private void puzzle() {
-			title("Puzzle", "Stück für Stück. Nur eine Antwort, früher ist besser.", "item_frame");
+			title("Puzzle", "Ein Bild erscheint Stück für Stück. Welcher Block ist das? Nur ein Versuch, früher gibt mehr Punkte.", "item_frame");
 			List<String> pictures = List.of("crafting_table_front", "bookshelf", "pumpkin_side", "furnace_front", "beehive_front", "melon_side", "tnt_side", "jukebox_side", "loom_front", "smoker_front", "diamond_ore", "observer_front", "dispenser_front", "hay_block_side", "barrel_top", "sea_lantern", "target_top", "lodestone_top", "cartography_table_top", "carved_pumpkin");
 			for (int i = 0; i < 2; i++) {
 				String texture = bank().oldest(pictures.stream().map(p -> "p_" + p).toList(), show.random).substring(2);
@@ -608,12 +612,13 @@ public final class Screens {
 					}
 					react(good, show.ask().who.size(), show.ask().given.size());
 				});
+				recap(null, 0, 70);
 				show.pause(0);
 			}
 		}
 
 		private void recipes() {
-			title("Falsches Rezept", "Drei Rezepte. Eins davon ist Quatsch.", "crafting_table");
+			title("Falsches Rezept", "Drei Rezepte. In einem steckt eine falsche Zutat. Drückt dieses Rezept.", "crafting_table");
 			List<Facts.Recipe> all = Facts.get().recipes.stream().filter(r -> r.grid().stream().filter(s -> !s.isEmpty()).distinct().count() >= 2).toList();
 			for (int i = 0; i < 2; i++) {
 				List<Facts.Recipe> three = new ArrayList<>();
@@ -644,7 +649,7 @@ public final class Screens {
 		}
 
 		private void cards() {
-			title("Merkkarten", "Acht Karten, dann werden sie umgedreht.", "filled_map");
+			title("Merkkarten", "Merkt euch, wo welche Karte liegt. Danach fragen wir nach drei davon.", "filled_map");
 			List<String> eight = new ArrayList<>(THINGS);
 			Collections.shuffle(eight, show.random);
 			List<String> cards = List.copyOf(eight.subList(0, 8));
@@ -664,7 +669,7 @@ public final class Screens {
 		}
 
 		private void crowds() {
-			title("Überblick", "Auf welcher Seite sind mehr?", "scaffolding");
+			title("Überblick", "Ganz kurz seht ihr zwei Haufen. Drückt die Seite mit mehr Sachen.", "scaffolding");
 			for (int i = 0; i < 4; i++) {
 				int few = 11 + show.random.nextInt(10) + 4 * i, more = few + Math.max(2, 6 - i);
 				int truth = show.random.nextInt(2), seed = show.random.nextInt(10000);
@@ -679,6 +684,7 @@ public final class Screens {
 					solve(truth);
 					judge(show.ask(), 25);
 				});
+				recap(null, 0, 40);
 			}
 		}
 
@@ -730,7 +736,7 @@ public final class Screens {
 
 		/** State: length reached, out, position in the row. The row gets longer for everybody at the same time. */
 		private void sequence() {
-			title("Kettenreaktion", "Farben merken und nachdrücken. Es wird länger.", "red_glazed_terracotta");
+			title("Kettenreaktion", "Merkt euch die Farben und drückt sie in derselben Reihenfolge. Es werden immer mehr.", "red_glazed_terracotta");
 			list = new int[12];
 			for (int i = 0; i < list.length; i++) list[i] = show.random.nextInt(4);
 			for (int n = 3; n <= 7; n += 1) {
@@ -766,13 +772,13 @@ public final class Screens {
 
 		/** Row reached, finished, falls, blocked until. */
 		private void minefield() {
-			title("Minenfeld", "Weg merken, dann Reihe für Reihe darüber.", "tnt");
+			title("Minenfeld", "Merkt euch den sicheren Weg. Danach drückt ihr in jeder Reihe das sichere Feld.", "tnt");
 			int[] path = new int[7];
 			path[0] = show.random.nextInt(5);
 			for (int i = 1; i < 7; i++) path[i] = Math.clamp(path[i - 1] + show.random.nextInt(3) - 1, 0, 4);
 			list = path;
 			show.then(20 * 4, () -> watch("path", path, "until", show.now() + 80));
-			free(28, "Welches Feld ist sicher?", 4, (c, s) -> s[1] == 1 ? List.of() : numbers(5), (c, s) -> {
+			free(28, "Welches Feld in dieser Reihe ist sicher?", 4, (c, s) -> s[1] == 1 ? List.of() : numbers(5), (c, s) -> {
 				if (s[1] == 0 && show.now() % 22 == c.seat * 3 % 22) picked(c, s, show.random.nextDouble() < 0.45 + c.skill / 2 ? path[s[0]] : show.random.nextInt(5));
 			});
 			show.then(1, () -> {
@@ -795,7 +801,7 @@ public final class Screens {
 
 		/** Right in a row, finished, best, blocked until, position. */
 		private void streak() {
-			title("Mehr oder weniger?", "Hat das nächste mehr oder weniger? So viele wie möglich.", "comparator");
+			title("Mehr oder weniger?", "Links und rechts steht je eine Sache. Hat die rechte mehr oder weniger als die linke?", "comparator");
 			scale = show.pick(List.of(Facts.get().scales.get("life"), Facts.get().scales.get("height"), Facts.get().scales.get("durability"), Facts.get().scales.get("food")));
 			List<Facts.Thing> all = new ArrayList<>();
 			for (int k = 0; k < 40; k++) {
@@ -803,7 +809,12 @@ public final class Screens {
 				if (all.isEmpty() || Math.abs(all.getLast().value() - t.value()) > Math.max(1, all.getLast().value() / 10)) all.add(t);
 			}
 			row = all;
-			free(35, scale.unit(), 5, (c, s) -> List.of("Mehr", "Weniger"), (c, s) -> {
+			free(35, switch (scale.id()) {
+				case "life" -> "Hat der rechte Mob mehr oder weniger Herzen?";
+				case "height" -> "Ist der rechte Mob größer (mehr) oder kleiner (weniger)?";
+				case "food" -> "Füllt das rechte Essen den Hunger mehr oder weniger auf?";
+				default -> "Hat das rechte Item mehr oder weniger Haltbarkeit?";
+			}, 5, (c, s) -> List.of("Mehr", "Weniger"), (c, s) -> {
 				if (show.now() % 40 == c.seat * 7 % 40) picked(c, s, show.random.nextDouble() < c.skill + 0.25 ? truth(s) : 1 - truth(s));
 			});
 			show.then(1, () -> byProgress(own, 14, 90));

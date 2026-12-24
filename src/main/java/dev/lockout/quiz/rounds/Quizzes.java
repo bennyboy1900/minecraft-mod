@@ -67,7 +67,7 @@ final class Quizzes {
 			return ask;
 		}, r.time(seconds));
 		r.hush(28);
-		r.show().then(r.show().pace(120), () -> {
+		r.show().then(r.show().pace(90), () -> {
 			Ask ask = r.show().ask();
 			r.show().light("gold", 1);
 			r.show().show("order", right, "solved", r.show().now(), "info", q.info());
@@ -83,6 +83,7 @@ final class Quizzes {
 			}
 			r.react(good, ask.who.size(), ask.given.size());
 		});
+		r.recap(q.info().length());
 		r.show().pause(0);
 	}
 
@@ -106,7 +107,7 @@ final class Quizzes {
 	static final class Knowledge extends Base {
 		@Override
 		public void play() {
-			intro("Wissen", "Richtig ist, was richtig ist.", "book", "f_wissen");
+			intro("Wissen", "Vier Antworten, eine stimmt.", "book", "f_wissen");
 			int count = times(2);
 			List<String> had = new ArrayList<>();
 			for (int i = 0; i < count; i++) {
@@ -122,7 +123,7 @@ final class Quizzes {
 	static final class TrueOrNot extends Base {
 		@Override
 		public void play() {
-			intro("Wahr oder Quatsch?", "Glaubt ihr Rainer?", "oak_sign", "f_quatsch");
+			intro("Wahr oder Quatsch?", "Rainer behauptet etwas. Stimmt das, oder ist es Quatsch?", "oak_sign", "f_quatsch");
 			int count = times(3);
 			for (int i = 0; i < count; i++) {
 				Bank.Question q = bank().draw(bank().questions, show.random, level(), x -> x.type().equals("true"));
@@ -135,7 +136,7 @@ final class Quizzes {
 	static final class Outsider extends Base {
 		@Override
 		public void play() {
-			intro("Der Außenseiter", "Richtig, aber anders als die anderen.", "poppy", "f_aussenseiter");
+			intro("Der Außenseiter", "Mehrere Antworten stimmen. Nehmt eine richtige, die sonst keiner nimmt.", "poppy", "f_aussenseiter");
 			for (int i = 0; i < 2; i++) {
 				Bank.Question q = bank().draw(bank().questions, show.random, level(), x -> x.type().equals("multi") && x.right() >= 3);
 				if (q == null) return;
@@ -147,7 +148,7 @@ final class Quizzes {
 				});
 				show.question(() -> new Ask(Ask.Kind.CHOICE, players()).options(m.labels(), m.icons()).truth(m.truth()), time(16));
 				hush(28);
-				show.then(show.pace(130), () -> {
+				show.then(show.pace(84), () -> {
 					Ask ask = show.ask();
 					show.light("gold", 1);
 					show.show("bits", m.bits(), "solved", show.now(), "picks", picks(ask), "info", q.info());
@@ -164,6 +165,7 @@ final class Quizzes {
 					}
 					react(good, ask.who.size(), ask.given.size());
 				});
+				recap(String.join(", ", q.answers().subList(0, q.right())), q.info().length(), 110);
 				show.pause(0);
 			}
 		}
@@ -176,7 +178,7 @@ final class Quizzes {
 
 		@Override
 		public void play() {
-			intro("Höher oder niedriger?", "Zwei Dinge, eins hat mehr.", "comparator", "f_hoeher");
+			intro("Höher oder niedriger?", "Zwei Dinge auf der Bühne. Drückt das, was mehr hat.", "comparator", "f_hoeher");
 			int count = times(3);
 			List<Facts.Scale> scales = new ArrayList<>(Facts.get().scales.values());
 			java.util.Collections.shuffle(scales, show.random);
@@ -206,7 +208,7 @@ final class Quizzes {
 	static final class Sorting extends Base {
 		@Override
 		public void play() {
-			intro("Sortier das!", "In die richtige Reihenfolge, eins nach dem anderen.", "hopper", "f_sortier");
+			intro("Sortier das!", "Drückt die Tasten der Reihe nach. Womit ihr anfangt, steht in der Frage.", "hopper", "f_sortier");
 			boolean written = show.random.nextDouble() < 0.4;
 			Bank.Question q = written ? bank().draw(bank().questions, show.random, level(), x -> x.type().equals("order")) : null;
 			if (q == null) {
@@ -223,12 +225,12 @@ final class Quizzes {
 	static final class OddOne extends Base {
 		@Override
 		public void play() {
-			intro("Was gehört hier nicht hin?", "Einer passt nicht dazu.", "barrier", "f_ausreisser");
+			intro("Was gehört hier nicht hin?", "Drei haben etwas gemeinsam. Findet den, der nicht dazugehört.", "barrier", "f_ausreisser");
 			int count = times(2);
 			for (int i = 0; i < count; i++) {
 				Bank.Question q = bank().draw(bank().questions, show.random, level(), x -> x.type().equals("odd"));
 				Mixed m = mix(q.answers(), q.icons(), 1);
-				ask(() -> show.card("odd", "text", "Wer passt hier nicht dazu?", "answers", m.labels(), "icons", m.icons(), "points", 60),
+				ask(() -> show.card("odd", "text", "Drei haben etwas gemeinsam. Was passt nicht dazu?", "answers", m.labels(), "icons", m.icons(), "points", 60),
 						() -> choice(players(), m), time(18), 60, q.info(), "");
 			}
 		}
@@ -237,7 +239,7 @@ final class Quizzes {
 	static final class Crafting extends Base {
 		@Override
 		public void play() {
-			intro("Crafting Panic", "Rezepte lesen, bevor die Zeit um ist.", "crafting_table", "f_craft");
+			intro("Crafting Panic", "Schaut euch das Rezept an: Was fehlt, was ist falsch oder was kommt raus?", "crafting_table", "f_craft");
 			List<String> kinds = new ArrayList<>(List.of("missing", "result", "wrong"));
 			java.util.Collections.shuffle(kinds, show.random);
 			int count = times(3);
@@ -271,7 +273,7 @@ final class Quizzes {
 						attempt.replaceAll(s -> s.equals("?") ? other : s);
 						if (Facts.get().craft(attempt).isEmpty()) answers.add(other);
 					}
-					text = "Rezept: " + name(result) + ". Was fehlt?";
+					text = name(result) + ": Welche Zutat fehlt?";
 				}
 				case "result" -> {
 					answers.add(result);
@@ -297,7 +299,7 @@ final class Quizzes {
 					answers.add(wrong);
 					answers.addAll(used);
 					while (answers.size() > 4) answers.removeLast();
-					text = "Rezept: " + name(result) + ". Was ist falsch?";
+					text = name(result) + ": Welche Zutat ist falsch?";
 				}
 			}
 			Mixed m = mix(answers.stream().map(Base::name).toList(), answers, 1);
@@ -320,9 +322,9 @@ final class Quizzes {
 
 		@Override
 		public void play() {
-			intro("Blitzrunde", "60 Sekunden, jeder in seinem Tempo. Falsch kostet Zeit.", "firework_rocket", "f_blitz");
+			intro("Blitzrunde", "60 Sekunden, so viele Fragen wie möglich. Bei falsch müsst ihr kurz warten.", "firework_rocket", "f_blitz");
 			for (int i = 0; i < 34; i++) {
-				Bank.Question q = bank().draw(bank().questions, show.random, 1, x -> x.type().equals("choice") && x.answers().size() == 4 && x.text().length() < 90);
+				Bank.Question q = bank().draw(bank().questions, show.random, show.settings.get("qz_level").equals("easy") || i % 2 == 0 ? 1 : 2, x -> x.type().equals("choice") && x.answers().size() == 4 && x.text().length() < 90);
 				stack.add(new Quick(q, mix(q.answers(), q.icons(), 1)));
 			}
 			show.then(60, () -> {

@@ -135,7 +135,7 @@ final class QuizScreen {
 		if (cat.isEmpty() && !type.equals("format") && !type.equals("dare") && !type.equals("offer")) cat = card.getStringOr("title", "");
 		if (cat.length() > 0 && !type.equals("award") && !type.equals("offer")) p.fittedCentered(QuizText.of(cat), W / 2, 5.5F, 1.4F, 250, Style.WARM, 3);
 		int points = card.getIntOr("points", 0);
-		if (points > 1 && !List.of("podium", "award", "candidate").contains(type)) p.right(Component.translatable("lockout.quiz.worth", points), W - 10, 6.5F, 1.2F, GOLD, 3);
+		if (points > 1 && !List.of("podium", "award", "candidate", "result").contains(type)) p.right(Component.translatable("lockout.quiz.worth", points), W - 10, 6.5F, 1.2F, GOLD, 3);
 	}
 
 	/** The bar at the lower edge: how much time is left. */

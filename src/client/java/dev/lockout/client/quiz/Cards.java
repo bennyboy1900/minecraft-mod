@@ -49,6 +49,7 @@ final class Cards {
 			case "question", "odd" -> question(p, card, age);
 			case "truth" -> truth(p, card, age);
 			case "order" -> order(p, card, age);
+			case "result" -> result(p, card, age);
 			case "versus" -> versus(p, card, age);
 			case "craft" -> craft(p, card, age);
 			case "blitz" -> blitz(p, card, time, age);
@@ -146,9 +147,10 @@ final class Cards {
 			p.rect(x, y, w, h, TILE_DARK, 2);
 			p.rect(x, y, w * Math.abs(s.gain()) / most * grow, h, Style.mix(0xFF16204A, s.color(), 0.45F), 3);
 			StudioRenderer.face(p, s, x + 5, y + 4, h - 8, 4);
-			p.fitted(s.title(), x + h + 6, y + h / 2 - 4 * size, size, w * 0.5F - h, Style.WARM, 5);
+			p.fitted(s.title(), x + h + 6, y + h / 2 - 4 * size, size, w * (columns == 1 ? 0.5F : 0.42F) - h, Style.WARM, 5);
 			int shown = Math.round(s.gain() * grow);
-			p.right(Component.literal((s.gain() > 0 ? "+" : "") + shown), x + w - 8, y + h / 2 - 4 * size, size, s.gain() > 0 ? Style.GOOD : s.gain() < 0 ? Style.BAD : Style.MUTED, 5);
+			p.right(Component.literal(Integer.toString(s.points())), x + w - 8, y + h / 2 - 4 * size, size, GOLD, 5);
+			p.right(Component.literal((s.gain() > 0 ? "+" : "") + shown), x + w - (columns == 1 ? 74 : 44), y + h / 2 - 4 * size, size, s.gain() > 0 ? Style.GOOD : s.gain() < 0 ? Style.BAD : Style.MUTED, 5);
 		}
 	}
 
@@ -184,6 +186,42 @@ final class Cards {
 		if (!hint.isEmpty() && !solved) p.fittedCentered(t(hint), W / 2, 112, 1.2F, 440, Style.MUTED, 4);
 		answers(p, card, 126, solved ? 80 : 98, age);
 		info(p, card, 210);
+	}
+
+	/** The answer in large letters, and below it who said what and got how much for it. */
+	private static void result(Panel p, CompoundTag card, float age) {
+		text(p, t(str(card, "text")), W / 2, 28, 1.4F, 450, 2, Style.MUTED, 4);
+		p.rect(14, 58, W - 28, 42, 0xFFB8FFC4, 2);
+		p.rect(15.5F, 59.5F, W - 31, 39, 0xFF216B3A, 3);
+		p.centered(tr("solution"), W / 2, 62, 1, 0xFFB8FFC4, 5);
+		Component truth = t(str(card, "truth"));
+		boolean one = p.fit(truth, 2.4F, 430) >= 1.4F;
+		text(p, truth, W / 2, one ? 75 : 73, one ? 2 : 1.2F, 436, one ? 1 : 2, 0xFFFFFFFF, 5);
+		String info = str(card, "info");
+		if (!info.isEmpty()) text(p, t(info), W / 2, 104, 1.2F, 450, 2, 0xFFFFE2A0, 4);
+		List<CompoundTag> rows = Tags.compounds(card, "rows");
+		int n = rows.size(), columns = n > 5 ? 2 : 1, lines = (n + columns - 1) / columns;
+		float top = info.isEmpty() ? 108 : 130, h = Math.min(22, (234 - top) / Math.max(1, lines) - 2), w = columns == 1 ? W - 28 : 223;
+		for (int i = 0; i < n; i++) {
+			CompoundTag row = rows.get(i);
+			QuizView.Seat seat = QuizView.seat(row.getIntOr("seat", -1));
+			float in = Style.easeOut((age - 6 - i * 2) / 8);
+			if (seat == null || in <= 0) continue;
+			boolean good = row.getBooleanOr("good", false);
+			int won = row.getIntOr("won", 0);
+			float x = 14 + (i / lines) * (w + 6) - (1 - in) * 30, y = top + (i % lines) * (h + 2), size = Math.min(1.5F, h / 11), middle = y + h / 2 - 4 * size;
+			p.rect(x, y, w, h, good ? 0xFF17402A : TILE, 2);
+			p.rect(x, y, 3, h, seat.color(), 3);
+			StudioRenderer.face(p, seat, x + 6, y + 2, h - 4, 3);
+			float left = x + h + 6, name = columns == 1 ? 100 : 62;
+			p.fitted(seat.title(), left, middle, size, name, Style.WARM, 4);
+			float points = columns == 1 ? 168 : 84, room = x + w - points - left - name - 10;
+			String said = str(row, "said");
+			p.fitted(said.isEmpty() ? Component.literal("\u2013") : t(said), left + name + 6, middle, size, room, good ? Style.GOOD : 0xFFB9A3A3, 4);
+			p.right(Component.literal((won > 0 ? "+" : "") + won), x + w - (columns == 1 ? 108 : 46), middle, size, won > 0 ? Style.GOOD : won < 0 ? Style.BAD : Style.MUTED, 5);
+			Component total = columns == 1 ? tr("points", row.getIntOr("total", 0)) : Component.literal(Integer.toString(row.getIntOr("total", 0)));
+			p.right(total, x + w - 6, middle, size * (columns == 1 ? 0.8F : 1), GOLD, 5);
+		}
 	}
 
 	private static void truth(Panel p, CompoundTag card, float age) {

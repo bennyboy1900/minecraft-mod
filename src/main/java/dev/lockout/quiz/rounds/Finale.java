@@ -55,9 +55,9 @@ public final class Finale extends Base {
 		part("Teil 1", "Jede Frage ist schwerer als die davor.", "book", "final_1");
 		int[] worth = {40, 50, 60, 75, 90};
 		for (int i = 0; i < times(4); i++) {
-			int level = i < 2 ? 1 : i < 4 ? 2 : 3;
+			int level = show.settings.get("qz_level").equals("easy") ? i < 3 ? 1 : 2 : i < 2 ? 2 : 3;
 			Bank.Question q = bank().draw(bank().questions, show.random, level, x -> x.type().equals("choice"));
-			Quizzes.question(this, new Bank.Question(q.id(), q.category(), q.level(), q.type(), q.text(), q.answers(), q.right(), "", q.icons(), ""), 11, worth[i]);
+			Quizzes.question(this, new Bank.Question(q.id(), q.category(), q.level(), q.type(), q.text(), q.answers(), q.right(), q.info(), q.icons(), ""), 11, worth[i]);
 		}
 		if (lab != null) {
 			part("Teil 2", "Das letzte Experiment. Es zählt mehr als sonst.", "tnt", "final_2");
@@ -134,6 +134,7 @@ public final class Finale extends Base {
 			show.crowd("cheer", 1);
 			show.cam("screen");
 		});
+		recap(null, 100, 120);
 		show.pause(0);
 	}
 
@@ -159,6 +160,7 @@ public final class Finale extends Base {
 					.ifPresent(c -> show.score(c, 1));
 			show.crowd("cheer", 1);
 		});
+		recap(0);
 	}
 
 	@Override

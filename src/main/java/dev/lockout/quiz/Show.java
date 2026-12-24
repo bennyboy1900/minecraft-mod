@@ -44,6 +44,8 @@ public final class Show {
 	public final List<Candidate> candidates = new ArrayList<>();
 	/** Points of the running round, for the table afterwards. */
 	public final Map<Candidate, Integer> gains = new LinkedHashMap<>();
+	/** Points for the last question alone. */
+	private final Map<Candidate, Integer> won = new HashMap<>();
 	private final ArrayDeque<Step> line = new ArrayDeque<>();
 	/** Steps that were added while another one runs. They come right after it, before everything planned earlier. */
 	private final List<Step> fresh = new ArrayList<>();
@@ -178,6 +180,7 @@ public final class Show {
 		if (c.points + points < 0) points = -c.points;
 		c.points += points;
 		gains.merge(c, points, Integer::sum);
+		won.merge(c, points, Integer::sum);
 		if (points > 0) c.count("won", points);
 		dirty = true;
 		return points;
@@ -489,6 +492,7 @@ public final class Show {
 
 	public Ask ask(Ask next, int ticks) {
 		ask = next;
+		won.clear();
 		ask.opened = now;
 		ask.until = now + ticks;
 		dirty = true;
@@ -516,6 +520,21 @@ public final class Show {
 			if (left <= 0) closeAsk();
 		});
 		then(1, this::closeAsk);
+	}
+
+	/** The answer in words, and for everybody what they said, what it brought and what they have now. */
+	public void recap(String truth) {
+		String text = card.getStringOr("text", ""), info = card.getStringOr("info", ""), cat = card.getStringOr("cat", card.getStringOr("title", ""));
+		List<CompoundTag> rows = new ArrayList<>();
+		for (Candidate c : here()) {
+			int points = won.getOrDefault(c, 0);
+			boolean answered = ask != null && ask.given.containsKey(c), good = points > 0 || answered && ask.kind != Ask.Kind.NUMBER && ask.right(c);
+			rows.add(Tags.of("seat", c.seat, "said", answered ? ask.said(c) : "", "good", good, "won", points, "total", c.points));
+		}
+		card("result", "text", text, "truth", truth, "info", info, "cat", cat, "rows", rows);
+		cam("screen");
+		light("gold", 1);
+		cue(Sounds.QZ_POINTS, 0.7F, 1);
 	}
 
 	private int lastAnswer;
