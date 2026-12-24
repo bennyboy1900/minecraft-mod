@@ -15,6 +15,8 @@ final class Host {
 	private static final float P = 1 / 16F;
 	private static double x = Double.NaN, z, oldX, oldZ;
 	private static float yaw, oldYaw, head, oldHead, steps, oldSteps, pace, oldPace;
+	/** 1 while the microphone is at his mouth. */
+	private static float raised, oldRaised;
 
 	private Host() {
 	}
@@ -50,6 +52,8 @@ final class Host {
 		oldHead = head;
 		oldSteps = steps;
 		oldPace = pace;
+		oldRaised = raised;
+		raised = Mth.approach(raised, QuizHud.speaking() ? 1 : 0, 0.2F);
 		double dx = goalX - x, dz = goalZ - z, way = Math.hypot(dx, dz);
 		float wanted;
 		if (way > 0.06) {
@@ -107,17 +111,17 @@ final class Host {
 		p.leftTurn = 0.45F;
 		float gesture = talks ? 0.5F + 0.5F * Mth.sin(time * 0.16F) * Mth.sin(time * 0.043F + 1) : 0;
 		if (talks) {
-			p.rightArm = -2.0F;
-			p.rightTurn = -0.55F;
 			p.leftArm = -0.9F - 0.75F * gesture;
 			p.leftOut = 0.1F + 0.45F * gesture;
 			p.headPitch = 0.09F * Mth.sin(time * 0.31F) * Mth.sin(time * 0.11F) - 0.04F;
 			p.lean = 0.02F * Mth.sin(time * 0.05F);
 		} else {
-			p.rightArm = -0.75F + step * 0.35F * walk;
-			p.rightTurn = -0.3F;
 			p.headPitch = 0.45F * glance;
 		}
+		float up = Mth.lerp(t, oldRaised, raised);
+		up = up * up * (3 - 2 * up);
+		p.rightArm = Mth.lerp(up, -0.75F + step * 0.35F * walk, -1.42F);
+		p.rightIn = Mth.lerp(up, 0.2F, 0.6F);
 		float pointing = host.getStringOr("pose", "").equals("point") && walk < 0.4F ? Math.clamp(QuizView.since(host, "poseAt") / 8, 0, 1) * Math.clamp((70 - QuizView.since(host, "poseAt")) / 10, 0, 1) : 0;
 		if (pointing > 0) {
 			p.leftArm = Mth.lerp(pointing, p.leftArm, -1.9F);
@@ -127,10 +131,11 @@ final class Host {
 		Figures.draw(pose, out, Figures.HOST, camera, List.of(p));
 		Mesh.draw(pose, out, camera, p.at, p.yaw, light, m -> {
 			float s = 0.9375F * p.size;
-			m.at().scale(s).translate(0, 12 * P, 0).rotateX(p.bodyPitch).translate(-5 * P, 10 * P, 0).rotateZ(-p.rightOut).rotateX(p.rightArm).rotateY(p.rightTurn).translate(-P, -10.5F * P, 2.2F * P);
-			m.column(0, 0, -1.5F * P, 5 * P, 0.6F * P, 0.75F * P, 8, 0xFF16181D, light);
-			m.column(0, 0, 4.7F * P, 5.4F * P, 1.1F * P, 1.1F * P, 8, 0xFFE8B93C, light);
-			m.dome(0, 0, 5.4F * P, 1.15F * P, 1.8F * P, 8, 3, 0xFF9AA0AC, light);
+			m.at().scale(s).translate(0, 12 * P, 0).rotateX(p.bodyPitch).translate(-5 * P, 10 * P, 0).rotateZ(-p.rightOut).rotateY(p.rightIn).rotateX(p.rightArm).rotateY(p.rightTurn).translate(-P, -8.4F * P, 0).rotateX(1.3F);
+			// The handle goes through the fist and comes out below it, the head leans towards the mouth.
+			m.column(0, 0, -3.4F * P, 3.4F * P, 0.6F * P, 0.75F * P, 8, 0xFF16181D, light);
+			m.column(0, 0, 3.3F * P, 4 * P, 1.1F * P, 1.1F * P, 8, 0xFFE8B93C, light);
+			m.dome(0, 0, 4 * P, 1.15F * P, 1.8F * P, 8, 3, 0xFF9AA0AC, light);
 			m.at().scale(s).translate(0, 12 * P, 0).rotateX(p.bodyPitch).translate(5 * P, 10 * P, 0).rotateZ(p.leftOut).rotateX(p.leftArm).rotateY(p.leftTurn).translate(P, -11 * P, 2.4F * P);
 			for (int i = 0; i < 3; i++) m.box(-2.4F * P, (-1 + i * 0.35F) * P, (-0.4F + i * 0.3F) * P, 2.4F * P, (2.6F + i * 0.35F) * P, (-0.2F + i * 0.3F) * P, i == 1 ? 0xFFE8B93C : 0xFFF4EFE3);
 			m.box(-1.6F * P, 0, 0.55F * P, 1.6F * P, 2.4F * P, 0.6F * P, 0xFF1C2A5E);
