@@ -47,9 +47,11 @@ public final class EventsMode extends Mode {
 	private static final class Active {
 		final EventDef def;
 		final Run run;
-		final int begin;
+		int begin;
 		boolean started;
 		boolean over;
+		/** Stands still while an event has everybody for itself, and goes on afterwards. */
+		boolean waits;
 
 		Active(EventDef def, Run run, int begin) {
 			this.def = def;
@@ -70,6 +72,10 @@ public final class EventsMode extends Mode {
 	private final Friends friends;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
 	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster");
+	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
+	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak");
+	/** Last ticks of an event that nobody misses. */
+	private static final int NEARLY = 160;
 	private Snail snail;
 	private EventPicker picker;
 	private int next = FIRST;
@@ -78,6 +84,8 @@ public final class EventsMode extends Mode {
 	private int sinceSpecial;
 	private boolean won;
 	private boolean ended;
+	/** Nobody is on their feet. */
+	private boolean down;
 	/** When each queued event last suited the situation. */
 	private final Map<String, Integer> suited = new HashMap<>();
 
@@ -127,26 +135,37 @@ public final class EventsMode extends Mode {
 		forever.tick();
 		drugs.tick();
 		friends.tick();
-		if (now % 20 == 0) rooms.sweep(active.stream().anyMatch(a -> a.started && ALONE.contains(a.def.id())));
+		boolean alone = alone();
+		if (now % 20 == 0) rooms.sweep(alone);
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
-			if (!active.isEmpty()) match.markDirty();
-			active.forEach(this::close);
-			active.clear();
+			if (active.stream().anyMatch(a -> !a.waits)) match.markDirty();
+			clearFor(null);
+			active.forEach(a -> a.begin++);
 			if (snail != null) snail.tick();
-			if (next < now + 40) {
-				next = now + 100;
-				match.markDirty();
-			}
+			next = Math.max(next + 1, now + 40);
+			if (!down) match.markDirty();
+			down = true;
 			return;
 		}
+		if (down) match.markDirty();
+		down = false;
 		if (active.stream().noneMatch(a -> a.started && a.def.id().equals("time_rewind"))) history.record(match.playing());
-		for (Active a : List.copyOf(active)) guard(a, () -> advance(a, now));
+		if (alone) next++;
+		for (Active a : List.copyOf(active)) {
+			if (a.waits && !alone) {
+				a.waits = false;
+				match.markDirty();
+				if (a.started) guard(a, () -> a.run.each(a.run::join));
+			}
+			if (a.waits) a.begin++;
+			else guard(a, () -> advance(a, now));
+		}
 		if (snail != null && match.state().isPlaying()) snail.tick();
 		if (active.removeIf(a -> a.over)) match.markDirty();
 		if (next - now <= PATIENCE && now % 2 == 0) for (String id : match.eventQueue.ids()) if (possible(Catalog.ALL.get(id))) suited.put(id, now);
-		if (now >= next) {
+		if (now >= next && !alone()) {
 			next = now + match.settings.getInt("event_interval") * 20;
 			fire();
 			match.markDirty();
@@ -175,6 +194,45 @@ public final class EventsMode extends Mode {
 		a.run.time++;
 	}
 
+	/** Somebody has all players for himself, and the countdown to the next event stands still. */
+	private boolean alone() {
+		return active.stream().anyMatch(a -> !a.over && ALONE.contains(a.def.id()));
+	}
+
+	private static boolean patient(Active a) {
+		return a.started && !ALONE.contains(a.def.id()) && PATIENT.containsAll(a.def.channels());
+	}
+
+	/** Makes room: what can wait waits, the rest ends. */
+	private void clearFor(EventDef def) {
+		for (Active a : List.copyOf(active)) {
+			if (patient(a) && (def == null || !a.def.id().equals(def.id()))) a.waits = true;
+			else {
+				close(a);
+				active.remove(a);
+			}
+		}
+	}
+
+	/** Whether nothing that is still worth something would have to end for it. */
+	private boolean fits(EventDef def) {
+		return !ALONE.contains(def.id()) || active.stream().allMatch(a -> patient(a) || a.started && a.run.left() < NEARLY);
+	}
+
+	/**
+	 * Events end together with the countdown to the next one, or a whole number of rounds later. Only what is clearly
+	 * shorter or needs its own time keeps it.
+	 */
+	private int length(EventDef def, int begin) {
+		int usual = def.seconds() * 20, step = Math.max(1, match.settings.getInt("event_interval") * 20);
+		if (usual == 0 || ALONE.contains(def.id())) return usual;
+		int rounds = Math.max(0, Math.round((begin + usual - next) / (float) step)), fitting = next + rounds * step - begin - LAST;
+		return fitting >= usual * 0.6 && fitting <= usual * 1.6 ? fitting : usual;
+	}
+
+	/** An event is over this many ticks before the next one comes, so that its place is free again. */
+	private static final int LAST = 2;
+
 	private void close(Active a) {
 		if (a.over) return;
 		a.over = true;
@@ -202,6 +260,8 @@ public final class EventsMode extends Mode {
 		for (String id : match.eventQueue.ids()) {
 			EventDef def = Catalog.ALL.get(id);
 			if (match.runningTicks() - suited.getOrDefault(id, -PATIENCE - 1) > PATIENCE) continue;
+			// It wants everybody for itself and waits until the others are through. Nothing new starts until then.
+			if (!fits(def)) return;
 			if (def.channels().stream().anyMatch(busy::contains)) {
 				// A random event must not take the place this one is waiting for.
 				busy.addAll(def.channels());
@@ -234,7 +294,7 @@ public final class EventsMode extends Mode {
 		for (EventDef def : Catalog.ALL.values()) {
 			if (def.special() != special || snail != null && def.id().equals("snail")) continue;
 			if (def.category().equals("camera") ? !match.settings.on("event_camera") : !special && !match.settings.on("ev_" + def.category())) continue;
-			if (def.when().test(scene)) list.add(def.entry());
+			if (fits(def) && def.when().test(scene)) list.add(def.entry());
 		}
 		return list;
 	}
@@ -245,13 +305,12 @@ public final class EventsMode extends Mode {
 			case "wild" -> 1.5;
 			default -> 1;
 		};
-		if (ALONE.contains(def.id())) {
-			active.forEach(this::close);
-			active.clear();
-		}
+		if (ALONE.contains(def.id())) clearFor(def);
 		Run run = def.factory().get();
 		run.init(this, match, def, power);
-		active.add(new Active(def, run, match.runningTicks() + (def.quiet() ? 0 : def.warning() * 20)));
+		int begin = match.runningTicks() + (def.quiet() ? 0 : def.warning() * 20);
+		run.length = length(def, begin);
+		active.add(new Active(def, run, begin));
 		happened++;
 		if (def.warning() > 0 && !def.quiet()) match.sound(def.special() ? Sounds.EVENT_SPECIAL : Sounds.EVENT_WARN, 0.9F, 1);
 		match.markDirty();
@@ -321,7 +380,7 @@ public final class EventsMode extends Mode {
 	public void apply(ServerPlayer player, PlayerData data) {
 		if (!match.isPlaying(player)) return;
 		hearts(player);
-		for (Active a : List.copyOf(active)) if (a.started && !a.over) guard(a, () -> a.run.join(player));
+		for (Active a : List.copyOf(active)) if (a.started && !a.over && !a.waits) guard(a, () -> a.run.join(player));
 	}
 
 	@Override
@@ -436,7 +495,7 @@ public final class EventsMode extends Mode {
 	}
 
 	private void running(BiConsumer<Run, Active> action) {
-		for (Active a : List.copyOf(active)) if (a.started && !a.over) guard(a, () -> action.accept(a.run, a));
+		for (Active a : List.copyOf(active)) if (a.started && !a.over && !a.waits) guard(a, () -> action.accept(a.run, a));
 	}
 
 	@Override
@@ -542,6 +601,8 @@ public final class EventsMode extends Mode {
 	public void write(CompoundTag tag, ServerPlayer viewer, PlayerData data) {
 		CompoundTag events = new CompoundTag();
 		events.putInt("next", next);
+		// The countdown stands still.
+		if (alone() || down) events.putInt("paused", next - match.runningTicks());
 		events.putInt("interval", match.settings.getInt("event_interval") * 20);
 		events.putInt("lives", lives);
 		events.putInt("happened", happened);
@@ -550,11 +611,11 @@ public final class EventsMode extends Mode {
 		drugs.write(events, viewer);
 		ListTag list = new ListTag();
 		for (Active a : active) {
-			if (a.over) continue;
+			if (a.over || a.waits) continue;
 			CompoundTag t = new CompoundTag();
 			t.putString("id", a.def.id());
 			t.putInt("begin", a.begin);
-			t.putInt("end", a.begin + (a.started ? a.run.length : a.def.seconds() * 20));
+			t.putInt("end", a.begin + a.run.length + (a.def.seconds() > 0 ? LAST : 0));
 			CompoundTag extra = a.run.data.copy();
 			a.run.write(viewer, extra);
 			t.put("data", extra);

@@ -26,7 +26,7 @@ float noise(vec2 p) {
 float edge() { vec2 c = texCoord - 0.5; return clamp(length(c) * 1.414, 0.0, 1.0); }
 vec4 look(vec2 uv) { return texture(InSampler, clamp(uv, 0.0, 1.0)); }
 
-#define STRENGTH 0.5
+#define STRENGTH 0.167
 void main() {
     float t = seconds();
     vec2 uv = texCoord + vec2(sin(t * 0.5 + texCoord.y * 3.0), cos(t * 0.43 + texCoord.x * 3.0)) * 0.004 * STRENGTH;

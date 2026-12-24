@@ -9,7 +9,6 @@ import dev.lockout.client.ui.Draw;
 import dev.lockout.client.ui.UiSounds;
 import dev.lockout.events.Backrooms;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -33,8 +32,6 @@ import java.util.Random;
 
 /** Through the floor, along the corridors and back, all of it on an old tape. */
 public final class BackroomsView {
-	private static final Identifier FACE = Lockout.id("textures/entity/herobrine.png");
-
 	/** The tubes. Never quiet, only sometimes louder. */
 	private static final class Hum extends AbstractTickableSoundInstance {
 		private final float loud;
@@ -65,11 +62,13 @@ public final class BackroomsView {
 	private static float roseAt = -1;
 	private static float fallYaw;
 	private static Vec3 fallFrom = Vec3.ZERO;
-	private static long scaredAt;
+	private static float scaredAt = -1000;
+	private static int scarer = -1;
 	private static ItemStack found = ItemStack.EMPTY;
 	private static String foundKey = "";
 	private static long foundAt;
 	private static boolean humming;
+	private static float eatAt = -1000;
 	private static float steps;
 
 	private BackroomsView() {
@@ -77,7 +76,8 @@ public final class BackroomsView {
 
 	static void clear() {
 		fellAt = roseAt = -1;
-		scaredAt = 0;
+		scaredAt = -1000;
+		scarer = -1;
 		found = ItemStack.EMPTY;
 		foundAt = 0;
 		humming = false;
@@ -118,6 +118,28 @@ public final class BackroomsView {
 		return busy() || EventView.room();
 	}
 
+	/** The shrooms are on their way to the mouth, for once there is a hand in the picture. */
+	public static boolean eating() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && player.isUsingItem() && player.getUseItem().is(dev.lockout.events.Stuff.SHROOMS);
+	}
+
+	/** Ticks since he has somebody by the collar, or -1. */
+	private static float scared() {
+		float t = EventView.now() - scaredAt;
+		return t >= 0 && t < Backrooms.GRAB + 16 ? t : -1;
+	}
+
+	static boolean frozen() {
+		return busy() || scared() >= 0 && scared() < Backrooms.GRAB + 4;
+	}
+
+	/** Even where no lamp works any more he can be seen. */
+	public static boolean pale(int entity) {
+		EventView.Live l = live();
+		return l != null && l.data().getIntOr("he", -1) == entity;
+	}
+
 	static boolean accept(String what, CompoundTag tag) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		switch (what) {
@@ -142,10 +164,10 @@ public final class BackroomsView {
 				UiSounds.play(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1, 0.5F);
 			}
 			case "scare" -> {
-				scaredAt = Util.getMillis();
-				EventCamera.shake(1);
-				EventCamera.kick(18);
+				scaredAt = EventView.now();
+				scarer = tag.getIntOr("he", -1);
 			}
+			case "eat" -> eatAt = EventView.now();
 			case "found" -> {
 				found = tag.read("item", ItemStack.CODEC, Minecraft.getInstance().level.registryAccess().createSerializationContext(NbtOps.INSTANCE)).orElse(ItemStack.EMPTY);
 				foundKey = tag.getStringOr("key", "");
@@ -169,6 +191,12 @@ public final class BackroomsView {
 			client.getSoundManager().play(new Hum(SoundEvents.BEACON_AMBIENT, 1.75F, 0.32F));
 			client.getSoundManager().play(new Hum(SoundEvents.CONDUIT_AMBIENT, 0.5F, 0.25F));
 		}
+		// The server has put them into the hand a moment ago.
+		float eat = EventView.now() - eatAt;
+		if (eat >= 0 && eat < 14 && !client.player.isUsingItem() && client.player.getMainHandItem().is(dev.lockout.events.Stuff.SHROOMS)) {
+			client.player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+			eatAt = -1000;
+		}
 		// Wet carpet under the own shoes.
 		LocalPlayer player = client.player;
 		float walked = (float) player.getDeltaMovement().horizontalDistance();
@@ -182,7 +210,7 @@ public final class BackroomsView {
 
 	static void pictures(List<Identifier> list) {
 		if (rising() >= 0) list.add(Lockout.id("rewind"));
-		else if (inside()) EventBends.level(list, "backrooms", scaredAt > Util.getMillis() - 900 ? 1 : 0.75F);
+		else if (inside()) EventBends.level(list, "backrooms", scared() >= 0 ? 1 : 0.75F);
 		else if (falling() >= 0) EventBends.level(list, "backrooms", Math.min(1, falling() / 20));
 	}
 
@@ -194,6 +222,15 @@ public final class BackroomsView {
 		if (t >= 0) {
 			if (t < Backrooms.FALL && !EventView.room()) return through(fallFrom, fallYaw, t, fov);
 			return land(player.getEyePosition(partial), player.getViewYRot(partial), Math.max(0, t - Backrooms.FALL), fov);
+		}
+		t = scared();
+		if (t >= 0 && t < Backrooms.GRAB && Minecraft.getInstance().level.getEntity(scarer) instanceof LivingEntity he) {
+			// The head is torn around to him, and he comes closer and closer.
+			Vec3 eye = player.getEyePosition(partial), face = he.getPosition(partial).add(0, 1.66, 0), d = face.subtract(eye);
+			float in = Style.easeOut(Math.min(1, t / 5)), calm = EventView.calm() ? 0.15F : 1, wild = calm * (0.35F + t / Backrooms.GRAB);
+			float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+			roll(wild * 9 * Mth.sin(t * 2.7F));
+			return new CameraRig.Shot(eye.add(wild * 0.035 * Math.sin(t * 5.1), wild * 0.035 * Math.sin(t * 6.3), wild * 0.035 * Math.cos(t * 4.7)), yaw + wild * 2 * Mth.sin(t * 4.1F), pitch + wild * 2 * Mth.cos(t * 3.7F), Mth.lerp(in, fov, 74 - 34 * t / Backrooms.GRAB));
 		}
 		t = rising();
 		if (t < 0) return null;
@@ -260,7 +297,7 @@ public final class BackroomsView {
 		LocalPlayer player = client.player;
 		if (l.data().contains("he") && client.level.getEntity(l.data().getIntOr("he", -1)) instanceof LivingEntity he) {
 			float near = Math.clamp(1 - (he.distanceTo(player) - 2) / 16, 0, 1);
-			Figures.edge(d, 0xFF000000, near * 1.1F);
+			Figures.edge(d, 0xFF000000, near * 0.75F);
 			if (near > 0.2F) noise(d, near * 0.3F, now);
 		}
 		if (l.data().getBooleanOr("dark", false)) Figures.edge(d, 0xFF000000, 0.9F);
@@ -273,21 +310,32 @@ public final class BackroomsView {
 			d.centeredShadowed(Component.translatable("event.lockout.backrooms.found_" + foundKey), mid, h * 0.6F + 24, 1.1F, Style.alpha(Style.WARM, out));
 		}
 		if (t < 0 && now - l.begin() < Backrooms.FALL + Backrooms.LAND + 90) d.centeredShadowed(Component.translatable("event.lockout.backrooms.find"), mid, h * 0.28F, 1.5F, Style.GOLD);
+		int shrooms = l.data().getIntOr("shrooms", 0);
+		if (shrooms > 0) {
+			// Above the date of the tape.
+			float x = w - 22, y = h - 62;
+			d.item(new ItemStack(dev.lockout.events.Stuff.SHROOMS), x - 9, y + 3, 20);
+			d.right(Component.literal("×" + shrooms), x - 22, y, 1.2F, 0xFFFFFFFF);
+			d.right(Component.translatable("event.lockout.backrooms.eat", client.options.keyShift.getTranslatedKeyMessage()), x, y + 17, 0.75F, 0xB0FFFFFF);
+		}
 		scare(d);
 	}
 
-	/** His face, for the blink of an eye. */
+	/** Darkness closes in on his face, the tape tears, then nothing at all. */
 	private static void scare(Draw d) {
-		float age = (Util.getMillis() - scaredAt) / 1000F;
-		if (age > 0.75F) return;
-		float w = d.width(), h = d.height(), size = h * (0.75F + age * 1.3F), shake = EventView.calm() ? 0 : 9 * Mth.sin(age * 90);
-		d.rect(0, 0, w, h, Style.alpha(0xFF000000, Math.min(1, (0.75F - age) * 5)));
-		if (age < 0.6F) {
-			int s = (int) size, x = (int) (w / 2 - size / 2 + shake), y = (int) (h / 2 - size / 2);
-			d.g.blit(GuiPipeline.TEXTURED, FACE, x, y, 8, 8, s, s, 8, 8, 64, 64);
-			float cell = size / 8;
-			for (int eye : new int[]{1, 5}) for (int ring = 5; ring >= 0; ring--) d.rect(x + eye * cell - ring * 4, y + 4 * cell - ring * 4, cell * 2 + ring * 8, cell + ring * 8, Style.alpha(0xFFFFFFFF, ring == 0 ? 1 : 0.13F));
+		float t = scared();
+		if (t < 0) return;
+		float w = d.width(), h = d.height(), now = EventView.now();
+		if (t < Backrooms.GRAB) {
+			Figures.edge(d, 0xFF000000, 0.7F + 0.6F * t / Backrooms.GRAB);
+			noise(d, 0.25F + 0.75F * t / Backrooms.GRAB, now);
+			if (t < 2.5F) d.rect(0, 0, w, h, Style.alpha(0xFFFFFFFF, 0.7F * (1 - t / 2.5F)));
+			else if (!EventView.calm() && (int) (t * 1.7F) % 7 == 3) d.rect(0, 0, w, h, 0x66B00000);
+			return;
 		}
+		float dark = 1 - Math.max(0, t - Backrooms.GRAB - 7) / 9;
+		d.rect(0, 0, w, h, Style.alpha(0xFF000000, dark));
+		noise(d, dark, now);
 	}
 
 	/** Somebody films this, and nobody knows who. */
@@ -410,7 +458,7 @@ public final class BackroomsView {
 			// Nothing in them, and still they shine.
 			Vec3 look = Vec3.directionFromRotation(he.getViewXRot(partial), he.getYHeadRot()), flat = new Vec3(-look.z, 0, look.x).normalize();
 			Vec3 head = he.getPosition(partial).add(0, 1.62, 0).add(look.scale(0.27));
-			for (int s = -1; s <= 1; s += 2) World3D.flare(pose, out, camera, head.add(flat.scale(0.12 * s)), 0.17F, 0xD0FFFFFF, 0x00FFFFFF);
+			for (int s = -1; s <= 1; s += 2) World3D.flare(pose, out, camera, head.add(flat.scale(0.12 * s)), 0.24F + 0.05F * Mth.sin(now * 0.9F), 0xFFFFFFFF, 0x00FFFFFF);
 		}
 		return true;
 	}

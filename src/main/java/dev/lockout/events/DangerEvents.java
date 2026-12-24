@@ -42,7 +42,6 @@ public final class DangerEvents {
 		Group g = new Group("world");
 		g.add("boulder", "cobblestone", "bad", 5, 26, 1.1, "place push", s -> s.outside() && s.sameLevel() && s.grounded(), Boulder::new);
 		g.add("tsunami", "tube_coral", "bad", 8, 12, 1, "sky place push", s -> s.outside() && s.sameLevel() && s.grounded(), Tsunami::new);
-		g.add("zone", "purple_stained_glass_pane", "bad", 5, 44, 1, "place", s -> s.outside() && s.sameLevel() && s.grounded() && (!s.group() || s.close(60)), Zone::new);
 		g.add("crumbling_floor", "suspicious_gravel", "bad", 5, 32, 1.1, "blocks ground floor", s -> s.grounded() && !s.end() && !s.nether(), CrumblingFloor::new);
 		g.add("spikes", "pointed_dripstone", "bad", 5, 30, 1, "place", s -> s.grounded(), Spikes::new);
 		g.add("arrow_rain", "arrow", "bad", 5, 27, 1, "sky", Scene::anyOutside, ArrowRain::new);
@@ -74,14 +73,51 @@ public final class DangerEvents {
 		private Vec3 at;
 		private double way;
 
+		private record Lane(ServerLevel level, Vec3 from, double angle) {
+		}
+
+		/** A direction in which it can come rolling: wide, without cliffs and walls, and going on behind the player. */
+		static Lane lane(List<ServerPlayer> players) {
+			for (ServerPlayer p : players) {
+				ServerLevel level = p.level();
+				if (Math.abs(surface(level, p.getBlockX(), p.getBlockZ()) - p.getY()) > 3) continue;
+				int turn = Math.floorMod(p.getBlockX() * 7 + p.getBlockZ() * 13, 16);
+				for (int i = 0; i < 16; i++) {
+					double angle = (i + turn) * Math.PI / 8;
+					if (free(level, p, angle)) return new Lane(level, p.position().add(Math.sin(angle) * 28, 0, Math.cos(angle) * 28), angle);
+				}
+			}
+			return null;
+		}
+
+		private static boolean free(ServerLevel level, ServerPlayer p, double angle) {
+			double last = Double.NaN;
+			for (int d = 28; d >= -18; d -= 2) {
+				double low = 1e9, high = -1e9;
+				for (int side = -3; side <= 3; side += 3) {
+					int x = (int) Math.floor(p.getX() + Math.sin(angle) * d + Math.cos(angle) * side), z = (int) Math.floor(p.getZ() + Math.cos(angle) * d - Math.sin(angle) * side);
+					if (!level.isLoaded(new BlockPos(x, p.getBlockY(), z))) return false;
+					double y = surface(level, x, z);
+					if (!level.getFluidState(new BlockPos(x, (int) y - 1, z)).isEmpty()) return false;
+					low = Math.min(low, y);
+					high = Math.max(high, y);
+				}
+				if (high - low > 3 || !Double.isNaN(last) && Math.abs(high - last) > 2.5) return false;
+				last = high;
+			}
+			return true;
+		}
+
 		@Override
 		protected void start() {
-			ServerPlayer p = choose(players());
-			level = p.level();
-			double angle = random.nextDouble() * Math.PI * 2;
-			Vec3 far = p.position().add(Math.sin(angle) * 28, 0, Math.cos(angle) * 28);
-			at = new Vec3(far.x, surface(level, (int) Math.floor(far.x), (int) Math.floor(far.z)), far.z);
-			way = angle + Math.PI;
+			Lane lane = lane(players());
+			if (lane == null) {
+				endNow();
+				return;
+			}
+			level = lane.level;
+			way = lane.angle + Math.PI;
+			at = new Vec3(lane.from.x, surface(level, (int) Math.floor(lane.from.x), (int) Math.floor(lane.from.z)), lane.from.z);
 			each(o -> sound(o, SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(1).value(), 0.8F, 0.7F));
 		}
 
@@ -209,122 +245,98 @@ public final class DangerEvents {
 		}
 	}
 
-	// ------------------------------------------------------------------ zone
-
-	private static final class Zone extends Run {
-		private Vec3 middle;
-		private ServerLevel level;
-
-		/** The client draws the wall with the same formula. */
-		static double radius(double part) {
-			double t = Math.clamp((part - 0.12) / 0.78, 0, 1);
-			return 44 + (4 - 44) * t;
-		}
-
-		@Override
-		protected void warn(int left) {
-			if (middle != null) return;
-			ServerPlayer p = choose(players());
-			level = p.level();
-			BlockPos spot = spot(p, 14, 26);
-			middle = spot == null ? p.position() : center(spot);
-			data.put("spot", at(middle));
-			match.markDirty();
-		}
-
-		@Override
-		protected void tick(ServerPlayer p) {
-			if (middle == null || p.level() != level || !every(20)) return;
-			double over = p.position().subtract(middle).horizontalDistance() - radius(time / (double) length);
-			if (over < 0) return;
-			count(p, 1);
-			sound(p, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.6F, 1.6F);
-			particles(p.level(), ParticleTypes.ELECTRIC_SPARK, p.position().add(0, 1, 0), 24, 0.4, 0.3);
-			show(p, "zap", new CompoundTag());
-			deadly(p, 2 + time / 160.0);
-		}
-
-		@Override
-		protected void stop() {
-			if (middle != null && time >= length) each(p -> {
-				if (p.level() == level && p.position().subtract(middle).horizontalDistance() < 6) reward(p, 3);
-			});
-		}
-	}
-
 	// ------------------------------------------------------------------ crumbling floor
 
-	/** Whatever you stand on is gone a moment later. Everything comes back in the end. */
+	/** Block after block breaks away right under the feet and takes whoever is slow deeper and deeper. Everything comes back in the end. */
 	private static final class CrumblingFloor extends Run {
-		private static final int DEEP = 7;
+		private static final int DEEP = 22;
 
-		private record Loose(ServerLevel level, BlockPos pos, int at) {
+		private static final class Digger {
+			BlockPos pos;
+			double progress;
+			/** Height of the ground outside. */
+			double rim;
+			int out;
+			boolean lost;
 		}
 
-		private final Map<BlockPos, Loose> loose = new LinkedHashMap<>();
-		private final Map<UUID, Vec3> top = new HashMap<>();
+		private final Map<UUID, Digger> diggers = new HashMap<>();
+		private final Map<BlockPos, ServerLevel> holes = new LinkedHashMap<>();
 
 		@Override
 		protected void tick(ServerPlayer p) {
-			Vec3 best = top.get(p.getUUID());
-			if (best != null && p.getY() < best.y - 3.5 && inHole(p)) {
-				lift(p, best);
-				sound(p, SoundEvents.PLAYER_BIG_FALL, 1, 0.7F);
-				deadly(p, 9 + 4 * count(p, 1));
-				return;
+			Digger d = diggers.computeIfAbsent(p.getUUID(), id -> new Digger());
+			if (!p.isAlive() || p.isPassenger()) return;
+			if (d.pos == null && !inHole(p) && p.onGround()) d.rim = p.getY();
+			boolean inside = inHole(p);
+			if (p.onGround() && !inside) {
+				if (d.out++ > 4) {
+					d.rim = p.getY();
+					d.lost = false;
+				}
+			} else d.out = 0;
+			if (inside && !d.lost && d.rim - p.getY() > 2.5) {
+				d.lost = true;
+				number(p, 1);
+				say(p, "deep");
+				sound(p, SoundEvents.WARDEN_HEARTBEAT, 1, 0.8F);
 			}
-			if (!p.onGround()) return;
-			if (!inHole(p)) top.put(p.getUUID(), p.position());
-			if (time < 10 || left() < 25) return;
-			for (double x : new double[]{-0.3, 0.3}) for (double z : new double[]{-0.3, 0.3}) {
-				BlockPos pos = BlockPos.containing(p.getX() + x, p.getY() - 0.2, p.getZ() + z);
-				if (loose.containsKey(pos) || !natural(p.level().getBlockState(pos))) continue;
-				loose.put(pos, new Loose(p.level(), pos, time + (power > 1 ? 7 : power < 1 ? 16 : 11)));
-				particles(p.level(), dust(p.level().getBlockState(pos)), Vec3.atCenterOf(pos).add(0, 0.55, 0), 6, 0.25, 0.02);
+			if (time < 20 || left() < 25 || !p.onGround()) return;
+			BlockPos under = under(p);
+			BlockState state = p.level().getBlockState(under);
+			if (state.isAir() || state.hasBlockEntity() || state.getDestroySpeed(p.level(), under) < 0 || d.rim - under.getY() > DEEP) return;
+			if (!under.equals(d.pos)) {
+				if (d.pos != null) p.level().destroyBlockProgress(-7000 - p.getId(), d.pos, -1);
+				// Walking on does not help for long: the next one is already a bit cracked.
+				d.progress = d.pos == null ? 0 : Math.min(0.35, d.progress * 0.5);
+				d.pos = under;
 			}
+			// Slow at the beginning, one can still get out with a jump. In the hole it goes faster and faster.
+			double deep = Math.max(0, d.rim - p.getY());
+			d.progress += (0.034 + 0.02 * time / length + 0.012 * Math.min(4, deep)) * (0.7 + 0.3 * power);
+			if (every(4)) state.getSounds(p.level()).hitSound().ifPresent(s -> sound(p.level(), Vec3.atCenterOf(under), s, 0.6F, 0.6F));
+			if (every(2)) particles(p.level(), dust(state), Vec3.atCenterOf(under).add(0, 0.55, 0), 3, 0.3, 0.02);
+			p.level().destroyBlockProgress(-7000 - p.getId(), under, Math.min(9, (int) (d.progress * 10)));
+			if (d.progress < 1) return;
+			p.level().destroyBlockProgress(-7000 - p.getId(), under, -1);
+			d.pos = null;
+			d.progress = 0;
+			crumble(p.level(), under);
+			// Whoever stands on the edge falls as well, and every now and then a neighbour goes along.
+			for (double x : new double[]{-0.29, 0.29}) for (double z : new double[]{-0.29, 0.29}) crumble(p.level(), BlockPos.containing(p.getX() + x, under.getY(), p.getZ() + z));
+			if (random.nextInt(3) == 0) crumble(p.level(), under.relative(net.minecraft.core.Direction.Plane.HORIZONTAL.getRandomDirection(random)));
+		}
+
+		private void crumble(ServerLevel level, BlockPos pos) {
+			BlockState state = level.getBlockState(pos);
+			if (state.isAir() || state.hasBlockEntity() || state.getDestroySpeed(level, pos) < 0 || !state.getFluidState().isEmpty()) return;
+			level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));
+			match.temp.put(level, pos.immutable(), Blocks.AIR.defaultBlockState(), left() + 12);
+			holes.put(pos.immutable(), level);
 		}
 
 		private boolean inHole(ServerPlayer p) {
-			for (int y = 0; y <= DEEP; y++) if (loose.containsKey(p.blockPosition().above(y))) return true;
-			return false;
-		}
-
-		/** Back to the last safe place, or to the next one that still stands. */
-		private void lift(ServerPlayer p, Vec3 best) {
-			BlockPos spot = standable(p.level(), BlockPos.containing(best)) ? BlockPos.containing(best) : spot(p.level(), BlockPos.containing(best), 2, 12);
-			Vec3 to = spot == null ? best.add(0, 1, 0) : center(spot);
-			p.teleportTo(p.level(), to.x, to.y, to.z, Set.of(), p.getYRot(), p.getXRot(), true);
-			p.fallDistance = 0;
-			softLanding(p, 60);
-		}
-
-		@Override
-		protected void tick() {
-			for (Loose l : loose.values()) {
-				if (l.at != time) continue;
-				BlockState state = l.level.getBlockState(l.pos);
-				particles(l.level, dust(state), Vec3.atCenterOf(l.pos), 14, 0.35, 0.05);
-				sound(l.level, Vec3.atCenterOf(l.pos), named("block.gravel.break"), 0.7F, 0.7F);
-				for (int y = 0; y < DEEP; y++) {
-					BlockPos pos = l.pos.below(y);
-					BlockState below = l.level.getBlockState(pos);
-					if (!natural(below)) break;
-					match.temp.put(l.level, pos, Blocks.AIR.defaultBlockState(), left() + 12);
-				}
-			}
+			return holes.containsKey(p.blockPosition()) || holes.containsKey(p.blockPosition().above());
 		}
 
 		@Override
 		protected void stop() {
 			for (ServerPlayer p : match.online()) {
-				Vec3 best = top.get(p.getUUID());
-				if (best != null && p.isAlive() && p.getY() < best.y - 0.5 && inHole(p)) {
-					p.teleportTo(p.level(), best.x, best.y + 1, best.z, Set.of(), p.getYRot(), p.getXRot(), true);
-					p.fallDistance = 0;
+				Digger d = diggers.get(p.getUUID());
+				if (d == null) continue;
+				if (d.pos != null) p.level().destroyBlockProgress(-7000 - p.getId(), d.pos, -1);
+				if (!p.isAlive() || !inHole(p)) continue;
+				// The ground comes back where he stands. That hurts, but nobody is walled in.
+				if (d.rim - p.getY() > 2.5) {
+					failed(p);
+					deadly(p, Math.min(18, 5 + (d.rim - p.getY()) * 0.8));
 				}
+				if (!p.isAlive()) continue;
+				p.teleportTo(p.level(), p.getX(), d.rim, p.getZ(), Set.of(), p.getYRot(), p.getXRot(), true);
+				p.fallDistance = 0;
 				softLanding(p, 60);
 			}
-			for (Loose l : loose.values()) for (int y = 0; y < DEEP; y++) match.temp.back(l.level, l.pos.below(y));
+			holes.forEach((pos, level) -> match.temp.back(level, pos));
 			if (time >= length) each(p -> {
 				if (number(p) == 0) reward(p, 2);
 			});
@@ -677,8 +689,4 @@ public final class DangerEvents {
 		}
 	}
 
-	/** Radius of the zone for a part of its time, used by both sides. */
-	public static double zone(double part) {
-		return Zone.radius(part);
-	}
 }

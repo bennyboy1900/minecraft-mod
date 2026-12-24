@@ -293,7 +293,7 @@ telekinesis|Telekinesis|Telekinese|Hold sneak to lift things, punch to throw.|Sc
 web_swing|Web Swinger|Netzschwinger|Punch to shoot a web and swing like Spider-Man.|Schlag zu und schwing dich wie Spider-Man.
 thunder_hands|Thunder Hands|Donnerhände|Every punch is a lightning bolt.|Jeder Schlag ist ein Blitz.
 home_run|Home Run|Homerun|Hit mobs as far as you can.|Schlag Mobs so weit weg, wie du kannst.
-narrator|The Narrator|Der Erzähler|Someone comments on everything you do.|Jemand kommentiert alles, was du machst.
+narrator|The Narrator|Der Erzähler|He watches you play. He is not impressed.|Er schaut dir beim Spielen zu. Er ist nicht beeindruckt.
 missing_textures|Texture Not Found|Textur nicht gefunden|Some textures are gone. Oops.|Ein paar Texturen fehlen. Ups.
 pig_boss|Final Boss|Endgegner|A pig. But as a boss.|Ein Schwein. Aber als Boss.
 pet_creeper|Bernd|Bernd|This is Bernd. Bernd blows up your enemies.|Das ist Bernd. Bernd sprengt deine Gegner.
@@ -389,45 +389,6 @@ home_run.best|Best shot: %s m|Bester Schlag: %s m
 home_run.meters|%s m|%s m
 home_run.record|%s m, record!|%s m, Rekord!
 narrator.who|NARRATOR|ERZÄHLER
-narrator.start0|And so began a minute that nobody would ever talk about again.|Und so begann eine Minute, über die nie wieder jemand sprechen sollte.
-narrator.start1|This is our hero. We had no other one.|Das ist unser Held. Wir hatten keinen anderen.
-narrator.start2|Once upon a time there was somebody with a plan. This is not about that person.|Es war einmal jemand mit einem Plan. Um diese Person geht es hier nicht.
-narrator.end0|That was it. You may stop pretending to be busy now.|Das war es. Du kannst jetzt aufhören, beschäftigt zu tun.
-narrator.end1|I have seen enough. To be honest, more than enough.|Ich habe genug gesehen. Ehrlich gesagt mehr als genug.
-narrator.end2|To be continued. Unfortunately.|Fortsetzung folgt. Leider.
-narrator.punch0|A blow into empty air. The air did not see it coming.|Ein Schlag ins Leere. Die Luft war nicht darauf vorbereitet.
-narrator.punch1|Violence is not a solution. But it makes a nice sound.|Gewalt ist keine Lösung. Klingt aber gut.
-narrator.punch2|The arm works. We will tick that off.|Der Arm funktioniert. Das haken wir ab.
-narrator.idle0|Somebody is standing there. Deep in thought. Or frozen.|Da steht jemand. Tief in Gedanken. Oder abgestürzt.
-narrator.idle1|We interrupt this silence for more silence.|Wir unterbrechen diese Stille für noch mehr Stille.
-narrator.idle2|At this very moment a snail overtakes our hero.|In diesem Moment wird unser Held von einer Schnecke überholt.
-narrator.sneak0|Very stealthy. Everybody can see it.|Sehr unauffällig. Alle können es sehen.
-narrator.sneak1|Knees bent, back straight. Physiotherapists are delighted.|Knie gebeugt, Rücken gerade. Die Physiotherapie ist begeistert.
-narrator.sneak2|Sneaking. As if that had ever helped.|Schleichen. Als hätte das jemals geholfen.
-narrator.fall0|Down is also a direction.|Unten ist auch eine Richtung.
-narrator.fall1|A short but beautiful flight.|Ein kurzer, aber schöner Flug.
-narrator.fall2|Gravity sends its regards.|Die Schwerkraft lässt grüßen.
-narrator.sky0|Looking for help from above. Nobody answers.|Ein Blick nach oben, auf der Suche nach Hilfe. Niemand antwortet.
-narrator.sky1|Yes, that is the sky. It has been there all along.|Ja, das ist der Himmel. Der war die ganze Zeit da.
-narrator.sky2|Even I do not know what is supposed to be up there.|Nicht einmal ich weiß, was da oben sein soll.
-narrator.run0|Running. Where to? Nobody knows.|Es wird gerannt. Wohin? Das weiß niemand.
-narrator.run1|Look at that speed. Almost as fast as a pig.|Was für ein Tempo. Fast so schnell wie ein Schwein.
-narrator.run2|Running away from problems is a kind of sport too.|Vor Problemen wegzulaufen ist auch Sport.
-narrator.swim0|Wet. Our hero is now officially wet.|Nass. Unser Held ist jetzt offiziell nass.
-narrator.swim1|A dolphin would weep.|Ein Delfin würde weinen.
-narrator.swim2|Swimming badges can be handed in at the counter.|Das Seepferdchen gibt es vorne an der Kasse.
-narrator.hurt0|Ouch. I felt that all the way up here.|Aua. Das habe ich bis hier oben gespürt.
-narrator.hurt1|That was avoidable. I only mention it.|Das wäre vermeidbar gewesen. Ich sage es nur.
-narrator.hurt2|Hearts are overrated anyway.|Herzen werden sowieso überbewertet.
-narrator.kill0|It had a family. A small one, but still.|Es hatte eine Familie. Eine kleine, aber immerhin.
-narrator.kill1|Another name that will not be in the credits.|Noch ein Name, der nicht im Abspann steht.
-narrator.kill2|And silence returned. A rather guilty silence.|Und es kehrte Ruhe ein. Eine ziemlich schuldige Ruhe.
-narrator.eat0|Five star kitchen. Out of the pocket.|Sterneküche. Direkt aus der Hosentasche.
-narrator.eat1|Chew, please. We are being watched.|Kauen, bitte. Wir werden beobachtet.
-narrator.eat2|Food. The highlight of this story so far.|Essen. Der bisherige Höhepunkt dieser Geschichte.
-narrator.mine0|That block stood there for a thousand years. Well.|Tausend Jahre stand dieser Block dort. Nun ja.
-narrator.mine1|With great care a hole is made where there was none.|Mit viel Liebe entsteht ein Loch, wo vorher keines war.
-narrator.mine2|Property damage. I am writing everything down.|Sachbeschädigung. Ich schreibe alles mit.
 pig_boss.boss|Schnitzel, Lord of the Pasture|Schnitzel, Herrscher der Weide
 pig_boss.angry|Schnitzel, Seriously Offended|Schnitzel, ernsthaft beleidigt
 pig_boss.phase|Now it is personal!|Jetzt wird es persönlich!
@@ -572,8 +533,7 @@ lag.name3|Player404|Spieler404
 e('''
 boulder|Rolling Stone|Felsbrocken|A giant rock is rolling at you. It's bad at turning.|Ein riesiger Felsen rollt auf dich zu. Kurven kann er nicht so gut.
 tsunami|Tsunami|Tsunami|A giant wave is coming. Get 7 blocks up or hide behind a wall.|Eine Riesenwelle kommt. Geh 7 Blöcke hoch oder hinter eine Mauer.
-zone|The Zone|Die Zone|The zone is closing. Stay inside.|Die Zone wird kleiner. Bleib drin.
-crumbling_floor|Crumbling Floor|Boden weg|The floor breaks under your feet. Keep running.|Der Boden bricht unter dir weg. Immer weiterlaufen.
+crumbling_floor|The Floor Is Crumbling|Der Boden bröckelt|The ground under your feet breaks away. Jump out in time or you end up at the bottom.|Der Boden bricht unter deinen Füßen weg. Spring rechtzeitig raus, sonst bist du ganz unten.
 spikes|Spikes|Stacheln|Spikes shoot out of the ground. Get out of the red circles.|Stacheln schießen aus dem Boden. Raus aus den roten Kreisen.
 arrow_rain|Arrow Rain|Pfeilhagel|Three waves of arrows from above. Get under a roof.|Drei Wellen Pfeile von oben. Ab unters Dach.
 thunderstorm|Lightning Storm|Blitzgewitter|Lightning strikes where the red circles are.|Blitze schlagen in die roten Kreise ein.
@@ -705,7 +665,7 @@ split_or_steal.news.one|%s robbed %s|%s hat %s beklaut
 split_or_steal.news.both|%s and %s robbed each other. All gone.|%s und %s haben sich gegenseitig beklaut. Alles weg.
 ''')
 e('''
-musical_chairs|Musical Chairs|Reise nach Jerusalem|Music on: dance around the chairs. Music off: sit down, fast! The winner picks an item from everyone.|Musik an: um die Stühle tanzen. Musik aus: schnell hinsetzen! Der Sieger darf sich von jedem ein Item nehmen.
+musical_chairs|Reise nach Jerusalem|Reise nach Jerusalem|Music on: dance around the chairs. Music off: sit down, fast! The winner picks an item from everyone.|Musik an: um die Stühle tanzen. Musik aus: schnell hinsetzen! Der Sieger darf sich von jedem ein Item nehmen.
 ''')
 x('event.lockout.','''
 musical_chairs.count|Players: %s   Chairs: %s|Spieler: %s   Stühle: %s
@@ -757,26 +717,24 @@ super_rod.tnt|TNT. Run!|TNT. Lauf!
 super_rod.mole|Mole|Maulwurf
 ''')
 e('''
-rollercoaster|Roller Coaster|Achterbahn|Rails are building themselves in front of you. Get in, hold on and catch the golden rings!|Vor dir bauen sich Schienen. Einsteigen, festhalten und die goldenen Ringe mitnehmen!
+rollercoaster|Roller Coaster|Achterbahn|A track builds itself in front of you. You sit in the minecart. Items on the way are yours.|Vor dir baut sich eine Bahn in die Luft. Du sitzt in der Lore. Items unterwegs gehören dir.
 ''')
 x('event.lockout.','''
 rollercoaster.wait|Your roller coaster is being built|Deine Achterbahn wird gebaut
 rollercoaster.speed|%s km/h|%s km/h
-rollercoaster.rings|Rings: %s|Ringe: %s
-rollercoaster.steer|%s and %s to steer|Mit %s und %s lenken
-rollercoaster.streak|%s in a row!|%s in Folge!
 ''')
 e('''
 backrooms|The Backrooms|Backrooms|You fall through the floor. Find the way out before somebody finds you. The chests help.|Du fällst durch den Boden. Finde den Ausgang, bevor dich jemand findet. Die Truhen helfen.
 ''')
 x('event.lockout.','''
 backrooms.find|Find the way out!|Finde den Ausgang!
+backrooms.eat|%s: eat|%s: essen
 backrooms.sign|EXIT|AUSGANG
 backrooms.exit|Way out: %s m|Ausgang: %s m
 backrooms.rewind|REWIND|ZURÜCK
 backrooms.out|You're out!|Du bist raus!
 backrooms.dark|The lights are going out. Hurry!|Das Licht geht aus. Beeil dich!
-backrooms.found_shrooms|Shrooms! Follow the frog.|Shrooms! Folg dem Frosch.
+backrooms.found_shrooms|Shrooms! Eat them and follow the frog.|Shrooms! Iss sie und folg dem Frosch.
 backrooms.found_water|Almond milk! You're fast and patched up.|Mandelmilch! Du bist schnell und wieder fit.
 backrooms.found_compass|A compass! It points to the way out.|Ein Kompass! Er zeigt zum Ausgang.
 ''')
@@ -831,3 +789,8 @@ be_anything.mage|You're an Evoker! Sneak: fangs|Du bist ein Magier! Schleichen: 
 be_anything.wither|You're a Wither! Hit: skulls, hold sneak: explosion|Du bist ein Wither! Zuschlagen: Schädel, Schleichen halten: Explosion
 be_anything.creeper|You're a Creeper! Hold sneak: boom|Du bist ein Creeper! Schleichen halten: Bumm
 ''')
+
+import importlib.util as _u
+_s=_u.spec_from_file_location('roasts','tools/lang/roasts.py'); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m)
+for _k,_rows in _m.lines().items():
+    for _i,(_en,_de) in enumerate(_rows): L[f'event.lockout.narrator.{_k}{_i}']=(_en,_de)

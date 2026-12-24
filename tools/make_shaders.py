@@ -599,7 +599,9 @@ def step(shader, source, target, uniforms):
     if uniforms: p['uniforms'] = uniforms
     return p
 for name, body in V.items():
-    for i in range(1, 5): S[f'{name}_{i}'] = f'#define STRENGTH {i / 4}\n' + body
+    # What builds up slowly has finer steps.
+    steps = 12 if name in ('joint', 'tipsy', 'lsd', 'shrooms', 'energy', 'crash') else 4
+    for i in range(1, steps + 1): S[f'{name}_{i}'] = f'#define STRENGTH {round(i / steps, 3)}\n' + body
 for name, body in S.items():
     with open(f'{ROOT}/shaders/post/{name}.fsh', 'w') as f: f.write(HEAD + body)
     blit = {'BlitConfig': [{'name': 'ColorModulate', 'type': 'vec4', 'value': [1.0, 1.0, 1.0, 1.0]}]}

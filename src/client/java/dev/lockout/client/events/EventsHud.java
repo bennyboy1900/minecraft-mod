@@ -129,6 +129,7 @@ public final class EventsHud {
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) return;
 		EventCards.tick();
 		int left = ClientMatch.raw.getCompoundOrEmpty("events").getIntOr("next", 0) - ClientMatch.running;
+		if (ClientMatch.raw.getCompoundOrEmpty("events").contains("paused")) left = 1000;
 		for (EventView.Live live : EventView.live()) {
 			if (!live.started()) left = Math.min(left, live.begin() - ClientMatch.running);
 		}
@@ -186,14 +187,21 @@ public final class EventsHud {
 	/** Top left: when the next event comes. Everything that still runs hangs below it. */
 	private static void timer(Draw d) {
 		CompoundTag events = ClientMatch.raw.getCompoundOrEmpty("events");
-		int left = Math.max(0, events.getIntOr("next", 0) - ClientMatch.running);
+		boolean paused = events.contains("paused");
+		int left = Math.max(0, paused ? events.getIntOr("paused", 0) : events.getIntOr("next", 0) - ClientMatch.running);
 		int total = Math.max(1, events.getIntOr("interval", 1200));
-		boolean soon = left <= 100;
+		boolean soon = left <= 100 && !paused;
 		float pulse = soon && !EventView.calm() ? 1 + 0.12F * (left % 20) / 20F : 1;
 		d.rect(LEFT, 5, WIDTH, 17, Style.PANEL);
 		d.item("clock", LEFT + 11, 13, 12);
 		d.fitted(Component.translatable("lockout.events.next"), LEFT + 22, 10, 0.8F, WIDTH - 62, Style.MUTED);
-		Component time = Component.literal(Style.time(left));
+		// Two bars, like on a player.
+		boolean shown = !paused || Util.getMillis() / 600 % 2 == 0;
+		if (paused && !shown) {
+			d.rect(LEFT + WIDTH - 23, 9, 3, 9, Style.WARM);
+			d.rect(LEFT + WIDTH - 17, 9, 3, 9, Style.WARM);
+		}
+		Component time = shown ? Component.literal(Style.time(left)) : Component.empty();
 		d.at(LEFT + WIDTH - 19, 13.5F, 1.1F * pulse, () -> d.g.text(d.font, time, -d.font.width(time) / 2, -4, soon ? Style.GOLD : Style.WARM, false));
 		d.bar(LEFT, 21, WIDTH, 1.5F, 1 - left / (float) total, soon ? Style.GOLD : 0xFF7A8090);
 		int lives = events.getIntOr("lives", -1);
@@ -256,12 +264,12 @@ public final class EventsHud {
 			d.right(Component.literal(Integer.toString(Math.max(0, seconds))), x + w - 6, shown + 3, 1.2F, blink ? Style.BAD : Style.GOLD);
 			d.fitted(Component.translatable("lockout.events.warning"), x + 26, shown + 14, 0.7F, w - 32, Style.BAD);
 		} else {
-			if (l.def().seconds() > 0) d.right(Component.literal(Integer.toString(Math.max(0, seconds))), x + w - 6, shown + 4, 0.9F, seconds <= 5 ? Style.GOLD : Style.MUTED);
+			if (l.def().seconds() > 0 && !l.data().getBooleanOr("open", false)) d.right(Component.literal(Integer.toString(Math.max(0, seconds))), x + w - 6, shown + 4, 0.9F, seconds <= 5 ? Style.GOLD : Style.MUTED);
 			if (gauge != null && gauge[1] > 0) d.bar(x + 26, shown + 15, w - 32, 3.5F, gauge[0] / (float) gauge[1], color);
 			else if (gauge != null) d.text(Component.translatable("lockout.events.distance", gauge[0]), x + 26, shown + 14, 0.75F, color);
 			else if (l.data().contains("holder")) d.fitted(Component.literal(l.data().getStringOr("holder", "")), x + 26, shown + 14, 0.8F, w - 32, color);
 		}
-		if (l.def().seconds() > 0) d.rect(x, shown + 23, w * (started ? Math.clamp(l.left() / (l.def().seconds() * 20F), 0, 1) : 1), 1, Style.alpha(color, 0.8F));
+		if (l.def().seconds() > 0) d.rect(x, shown + 23, w * (started ? Math.clamp(l.left() / (float) Math.max(1, l.end() - l.begin()), 0, 1) : 1), 1, Style.alpha(color, 0.8F));
 	}
 
 	// ------------------------------------------------------------------ announcement

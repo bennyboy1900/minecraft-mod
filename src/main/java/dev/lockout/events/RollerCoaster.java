@@ -1,398 +1,367 @@
 package dev.lockout.events;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PoweredRailBlock;
+import net.minecraft.world.level.block.RailBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
-/** Rails that lay themselves around the landscape in one big circle, and everybody sits in the train. */
+/** A roller coaster like everybody has built one before: rails, planks, fences and minecarts. It grows in front of the train. */
 public final class RollerCoaster extends Run {
 	/** Blocks between two carts. */
-	public static final double GAP = 4;
-	private static final double RADIUS = 88;
+	private static final double GAP = 1.6;
+	/** How many rails lie in front of the train. */
+	private static final int AHEAD = 30;
+	private static final double RAIL = 0.0625;
 
-	private static final class Rider {
-		final ServerPlayer player;
-		final Vec3 home;
-		final int place;
-		Display.BlockDisplay seat;
-		double off;
-		int rings;
-		int next;
-		int streak;
-
-		Rider(ServerPlayer player, int place) {
-			this.player = player;
-			this.place = place;
-			home = player.position();
+	/** One rail, and the way a cart takes across it. */
+	private record Cell(BlockPos rail, Vec3 in, Vec3 out, double begin) {
+		double length() {
+			return in.distanceTo(out);
 		}
 	}
 
-	/** A point of the track before it becomes one: along the circle, to its side, and how high. */
-	private record Plan(double along, double side, double y) {
+	private static final class Cart {
+		final ServerPlayer player;
+		final Vec3 home;
+		final int place;
+		Minecart cart;
+		Vec3 flight;
+
+		Cart(ServerPlayer player, int place) {
+			this.player = player;
+			this.place = place;
+			home = player == null ? null : player.position();
+		}
 	}
 
-	private final Track track = new Track();
-	private final List<Rider> riders = new ArrayList<>();
-	private final Deque<Plan> plans = new ArrayDeque<>();
-	private final Set<BlockPos> carved = new HashSet<>();
+	private final List<Cell> track = new ArrayList<>();
+	private final Deque<Character> plan = new ArrayDeque<>();
+	private final List<Cart> carts = new ArrayList<>();
 	private ServerLevel level;
-	private Vec3 begin;
-	private Vec3 heart;
-	private double angle;
-	private int turn;
-	private long seed;
-	private double along;
-	private double height;
-	private double side;
-	private int part;
-	private int cleared;
+	private BlockPos cursor;
+	private Direction dir;
+	private Direction first;
+	/** -1 left of the first direction, 1 right of it. Never further, so the rails can not run into themselves. */
+	private int turned;
+	private double laid;
 	private double s;
 	private double v = 0.05;
-	private boolean arriving;
+	private boolean closed;
+	private int flying;
+	private int gifts;
 
 	@Override
 	protected void warn(int left) {
-		if (begin == null) prepare();
-		if (begin != null) lay();
+		if (cursor == null) prepare();
+		if (cursor != null && every(4)) lay(1);
 	}
 
 	private void prepare() {
 		List<ServerPlayer> all = players();
 		if (all.isEmpty()) return;
-		ServerPlayer first = all.getFirst();
-		level = first.level();
-		seed = random.nextInt(100000);
-		turn = random.nextBoolean() ? 1 : -1;
-		begin = first.position().add(0, 0.6, 0);
-		double yaw = Math.toRadians(-first.getYRot());
-		Vec3 ahead = new Vec3(Math.sin(yaw), 0, Math.cos(yaw)), right = new Vec3(-ahead.z, 0, ahead.x);
-		heart = begin.add(right.scale(RADIUS * turn));
-		Vec3 out = begin.subtract(heart);
-		angle = Math.atan2(out.x, out.z);
-		height = begin.y;
-		// Behind the start, then straight on until the chain takes over.
-		plan(-8, 0, height);
-		plan(0, 0, height);
-		plan(8, 0, height);
-		plan(15, 0, height + 1);
-		along = 15;
-		data.putLong("seed", seed);
+		ServerPlayer p = all.getFirst();
+		level = p.level();
+		dir = first = Direction.fromYRot(p.getYRot());
+		cursor = p.blockPosition().relative(dir, 2);
+		plan("fffff");
+		// The one hill everybody is afraid of.
+		int up = Math.clamp(land(cursor, 40) + 22 - cursor.getY(), 22, Math.max(22, Math.min(40, level.getMaxY() - 20 - cursor.getY())));
+		plan("u".repeat(up) + "fff" + "d".repeat(up - 7) + "ff");
 	}
 
-	private void plan(double along, double side, double y) {
-		plans.add(new Plan(along, side, y));
+	private void plan(String what) {
+		for (char c : what.toCharArray()) plan.add(c);
 	}
 
-	private Vec3 at(double along, double side) {
-		double a = angle + turn * -along / RADIUS;
-		// Side is positive towards the outside of the circle.
-		return new Vec3(heart.x + Math.sin(a) * (RADIUS + side), 0, heart.z + Math.cos(a) * (RADIUS + side));
-	}
-
-	/** Highest ground around a point, or what it was before if nobody has been there yet. */
-	private double ground(double along) {
-		Vec3 p = at(along, 0);
-		double best = -999;
-		for (int d = -1; d <= 1; d++) {
-			Vec3 q = at(along + d * 4, d * 2);
-			BlockPos pos = BlockPos.containing(q.x, 0, q.z);
+	/** Highest ground on the next blocks. */
+	private int land(BlockPos from, int far) {
+		int best = level.getMinY() + 8;
+		for (int i = 0; i <= far; i += 3) {
+			BlockPos pos = from.relative(dir, i);
 			if (level.isLoaded(pos)) best = Math.max(best, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()));
 		}
-		return best < -900 ? height - 6 : Math.max(best, level.getMinY() + 10);
-	}
-
-	private boolean known(double along) {
-		Vec3 p = at(along, 0);
-		return level.isLoaded(BlockPos.containing(p.x, 0, p.z));
-	}
-
-	/** Thinks of the next piece, and lays rails as far as the train will see. */
-	private void lay() {
-		boolean added = false;
-		for (int i = 0; i < 3 && !track.closed() && track.length() < s + 150; i++) {
-			if (plans.isEmpty()) {
-				// Waits for the land in front, unless the train is already close.
-				if (!known(along + 30) && track.length() > s + 60) break;
-				imagine();
-			}
-			if (plans.isEmpty()) {
-				track.close();
-				added = true;
-				break;
-			}
-			Plan p = plans.poll();
-			Vec3 where = at(p.along, p.side);
-			track.add(new Vec3(where.x, p.y, where.z));
-			added = true;
-		}
-		if (!added) return;
-		carve();
-		match.markDirty();
+		return best;
 	}
 
 	private void imagine() {
-		double full = Math.PI * 2 * RADIUS;
-		if (part == 0) {
-			// Up on the chain, and then the one thing everybody is afraid of.
-			double land = height;
-			for (int d = 0; d < 70; d += 10) if (known(along + d)) land = Math.max(land, ground(along + d));
-			double top = Math.min(level.getMaxY() - 12, Math.max(height + 32, land + 26));
-			int steps = (int) Math.ceil((top - height) / 6.5);
-			for (int i = 1; i <= steps; i++) plan(along + i * 6.2, 0, height + 1 + (top - height) * i / steps);
-			along += steps * 6.2;
-			track.lift = 0;
-			plan(along + 5, 0, top + 2.4);
-			plan(along + 9.5, 0, top + 1.6);
-			double floor = ground(along + 13) + 7;
-			for (double y = top - 5; y > floor + 9; y -= 7) plan(along + 12, 0, y);
-			plan(along + 12.4, 0, floor + 7);
-			plan(along + 16, 0, floor + 1.4);
-			plan(along + 24, 0, floor);
-			along += 24;
-			height = floor;
-			part++;
+		int high = cursor.getY() - land(cursor, 26);
+		if (high < 5) {
+			plan("u".repeat(Math.min(24, 14 - high)) + "ff");
 			return;
 		}
-		double left = full - along;
-		if (left < 74) {
-			if (arriving) return;
-			arriving = true;
-			// Home again, from behind to where it all began.
-			double from = height, to = begin.y;
-			for (int i = 1; i <= 7; i++) {
-				double t = i / 8.0;
-				plan(along + (left - 1) * t, side * (1 - t), Math.max(from + (to - from) * t * t * (3 - 2 * t), Math.min(from, ground(along + left * t) + 4) * (1 - t) + to * t));
-			}
-			plan(full - 1, 0, to);
-			plan(full + 5, 0, to);
+		if (high > 26) {
+			plan("d".repeat(high - 9) + "ff");
 			return;
 		}
-		int what = part++ == 2 ? 1 : random.nextInt(6);
-		switch (what) {
-			case 0 -> hill();
-			case 1 -> loop();
-			case 2, 3 -> swerve();
-			default -> run(3 + random.nextInt(3));
-		}
-	}
-
-	/** Follows the land. What is too steep to climb is a tunnel, and what falls away is a dive. */
-	private void run(int pieces) {
-		for (int i = 0; i < pieces; i++) {
-			along += 8;
-			double want = ground(along) + 5 + 4 * Math.sin(part * 1.7 + i);
-			height = Math.clamp(want, height - 9, height + 2.6);
-			side *= 0.6;
-			plan(along, side, height);
-		}
-	}
-
-	private void hill() {
-		double low = Math.max(height, Math.min(height + 4, ground(along + 14) + 5));
-		plan(along + 8, side, low + 6);
-		plan(along + 15, side, low + 10);
-		plan(along + 22, side, low + 6);
-		along += 30;
-		height = Math.max(low - 3, Math.min(low, ground(along) + 5));
-		plan(along, side, height);
-	}
-
-	private void swerve() {
-		double way = random.nextBoolean() ? 1 : -1;
-		for (int i = 0; i < 4; i++) {
-			along += 9.5;
-			height = Math.clamp(ground(along) + 6, height - 4, height + 2);
-			side = i == 3 ? 0 : way * (i % 2 == 0 ? 7.5 : -7.5);
-			plan(along, side, height);
-		}
-	}
-
-	private void loop() {
-		double land = Math.max(ground(along + 12), ground(along + 20)) + 5;
-		height = Math.clamp(land, height - 3, height + 3);
-		plan(along + 9, side, height);
-		double r = 8.5, middle = along + 18;
-		// Moves aside while it turns, otherwise it would run into itself.
-		for (int i = 0; i <= 8; i++) {
-			double a = Math.PI * 2 * i / 8;
-			plan(middle + Math.sin(a) * r * (i < 4 ? 1 : 0.95), side + i * 0.8 - 0.8, height + r * 1.12 * (1 - Math.cos(a)));
-		}
-		side += 5.6;
-		along = middle + 10;
-		plan(along, side, height);
-		along += 9;
-		side *= 0.4;
-		plan(along, side, height);
-	}
-
-	/** Makes room. Everything comes back when the train is long gone. */
-	private void carve() {
-		int until = (int) (track.length() / Track.GRID);
-		for (; cleared < until; cleared++) {
-			double at = cleared * Track.GRID;
-			Vec3 up = track.up(at), right = track.right(at), p = track.spot(at);
-			for (double x = -4; x <= 4; x += 0.6) for (double y = -1; y <= 4.2; y += 0.6) {
-				if (y > 3 && Math.abs(x) > 3) continue;
-				BlockPos pos = BlockPos.containing(p.add(right.scale(x)).add(up.scale(y)));
-				if (!carved.add(pos)) continue;
-				BlockState state = level.getBlockState(pos);
-				if (state.isAir() || state.hasBlockEntity() || state.getDestroySpeed(level, pos) < 0) continue;
-				place(level, pos, Blocks.AIR.defaultBlockState(), 2400);
+		switch (random.nextInt(5)) {
+			// Hops that lift one out of the seat.
+			case 0 -> plan("uuuufddddfuuufdddf");
+			case 1 -> turn();
+			case 2 -> plan(random.nextBoolean() ? "lrlrlrlrff" : "rlrlrlrlff");
+			case 3 -> plan("u".repeat(10) + "f" + "d".repeat(Math.min(high + 6, 16)) + "f");
+			default -> {
+				plan("ff");
+				turn();
+				plan("uuufddd");
 			}
 		}
-		if (track.lift == 0 && part > 0) {
-			// Highest point that is finished: that is where the chain lets go.
-			double best = 0, high = -999;
-			for (double d = 10; d < track.length(); d++) if (track.spot(d).y > high + 0.01) {
-				high = track.spot(d).y;
-				best = d;
-			}
-			if (best < track.length() - 6) track.lift = best + 1;
+	}
+
+	/** Around the corner in small steps, that is what a wide curve looks like with rails. */
+	private void turn() {
+		int way = turned != 0 ? -turned : random.nextBoolean() ? 1 : -1;
+		turned += way;
+		plan(way > 0 ? "rlrlrlrf" : "lrlrlrlf");
+	}
+
+	private static RailShape straight(Direction d) {
+		return d.getAxis() == Direction.Axis.X ? RailShape.EAST_WEST : RailShape.NORTH_SOUTH;
+	}
+
+	private static RailShape ascending(Direction d) {
+		return switch (d) {
+			case EAST -> RailShape.ASCENDING_EAST;
+			case WEST -> RailShape.ASCENDING_WEST;
+			case NORTH -> RailShape.ASCENDING_NORTH;
+			default -> RailShape.ASCENDING_SOUTH;
+		};
+	}
+
+	private static RailShape curve(Direction a, Direction b) {
+		boolean south = a == Direction.SOUTH || b == Direction.SOUTH, east = a == Direction.EAST || b == Direction.EAST;
+		return south ? east ? RailShape.SOUTH_EAST : RailShape.SOUTH_WEST : east ? RailShape.NORTH_EAST : RailShape.NORTH_WEST;
+	}
+
+	private void lay(int count) {
+		for (int i = 0; i < count && !(closed && plan.isEmpty()); i++) {
+			if (plan.isEmpty()) imagine();
+			rail(plan.poll());
 		}
 	}
+
+	private void rail(char what) {
+		BlockPos pos = what == 'd' ? cursor.below() : cursor;
+		Direction out = what == 'r' ? dir.getClockWise() : what == 'l' ? dir.getCounterClockWise() : dir;
+		RailShape shape = what == 'u' ? ascending(dir) : what == 'd' ? ascending(dir.getOpposite()) : out != dir ? curve(dir.getOpposite(), out) : straight(dir);
+		// Rooms for heads, also through a mountain.
+		for (int up = 0; up <= 3; up++) for (int side = -1; side <= 1; side++) clear(pos.above(up).relative(out.getClockWise(), side));
+		boolean powered = what == 'u';
+		BlockState under = powered ? Blocks.REDSTONE_BLOCK.defaultBlockState() : what == 'd' || out != dir ? Blocks.SPRUCE_PLANKS.defaultBlockState() : Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+		put(pos.below(), under);
+		put(pos, powered ? Blocks.POWERED_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE, shape).setValue(PoweredRailBlock.POWERED, true) : Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape));
+		if (track.size() % 6 == 0) support(pos.below(2));
+		Vec3 middle = Vec3.atBottomCenterOf(pos).add(0, RAIL, 0);
+		Vec3 in = middle.subtract(dir.getStepX() * 0.5, 0, dir.getStepZ() * 0.5).add(0, what == 'd' ? 1 : 0, 0);
+		Vec3 end = middle.add(out.getStepX() * 0.5, what == 'u' ? 1 : 0, out.getStepZ() * 0.5);
+		Cell cell = new Cell(pos, in, end, laid);
+		track.add(cell);
+		laid += cell.length();
+		cursor = pos.relative(out).above(what == 'u' ? 1 : 0);
+		dir = out;
+		sound(level, middle, named("block.metal.place"), 1.2F, 0.8F + random.nextFloat() * 0.5F);
+		sound(level, middle, named("block.wood.place"), 0.8F, 1.1F);
+		farParticles(level, ParticleTypes.CLOUD, middle, 3, 0.25, 0.02);
+		// Things hang over the rails now and then. Whoever drives through takes them along.
+		if (track.size() > 40 && track.size() % 17 == 0) {
+			var gift = Gifts.roll(++gifts % 5 == 0 ? 3 : 1 + random.nextInt(2), random);
+			release(EntityTypes.ITEM, level, middle.add(0, 0.9, 0), item -> {
+				item.setItem(gift);
+				item.setNoGravity(true);
+				item.setDeltaMovement(Vec3.ZERO);
+				item.setGlowingTag(true);
+			});
+		}
+	}
+
+	private void clear(BlockPos pos) {
+		BlockState there = level.getBlockState(pos);
+		if (there.isAir() || there.hasBlockEntity() || there.getDestroySpeed(level, pos) < 0 || match.temp.contains(level, pos)) return;
+		place(level, pos, Blocks.AIR.defaultBlockState(), 4000);
+	}
+
+	private void put(BlockPos pos, BlockState state) {
+		if (level.getBlockState(pos).hasBlockEntity()) return;
+		place(level, pos, state, 4000);
+	}
+
+	private void support(BlockPos top) {
+		for (int i = 0; i < 48; i++) {
+			BlockPos pos = top.below(i);
+			BlockState there = level.getBlockState(pos);
+			if (!level.isInWorldBounds(pos) || !there.canBeReplaced() || match.temp.contains(level, pos)) return;
+			put(pos, Blocks.SPRUCE_FENCE.defaultBlockState());
+		}
+	}
+
+	// ------------------------------------------------------------------ the ride
 
 	@Override
 	protected void start() {
-		if (begin == null) prepare();
-		if (begin == null) {
+		if (cursor == null) prepare();
+		if (cursor == null) {
 			endNow();
 			return;
 		}
-		for (int i = 0; i < 14; i++) lay();
-		int i = 0;
-		for (ServerPlayer p : players()) {
-			if (p.level() != level) continue;
-			Rider r = new Rider(p, i++);
-			riders.add(r);
-			board(r);
+		while (track.size() < AHEAD) lay(1);
+		List<ServerPlayer> riders = players().stream().filter(p -> p.level() == level).toList();
+		for (ServerPlayer p : riders) {
+			carts.add(new Cart(p, carts.size()));
 			sound(p, SoundEvents.IRON_DOOR_CLOSE, 1, 0.8F);
 		}
-		s = 1 + (riders.size() - 1) * GAP;
+		// The last cart is taken by somebody who did not ask for it.
+		carts.add(new Cart(null, carts.size()));
+		s = Math.min(4, 0.5 + (carts.size() - 1) * GAP);
+		carts.forEach(this::board);
 		match.markDirty();
 	}
 
-	private void board(Rider r) {
-		Vec3 at = place(r);
-		if (r.seat == null || r.seat.isRemoved()) {
-			r.seat = spawn(EntityTypes.BLOCK_DISPLAY, level, at, d -> d.setPosRotInterpolationDuration(2));
-			if (r.seat == null) return;
+	private Vec3 spot(double at) {
+		if (at <= 0) {
+			Cell c = track.getFirst();
+			return c.in.add(c.out.subtract(c.in).normalize().scale(at));
 		}
-		if (r.player.level() != level || r.player.distanceToSqr(at) > 64) r.player.teleportTo(level, at.x, at.y, at.z, Set.of(), r.player.getYRot(), 0, true);
-		r.player.stopRiding();
-		r.player.startRiding(r.seat, true, false);
+		for (int i = cell(at); i < track.size(); i++) {
+			Cell c = track.get(i);
+			if (at <= c.begin + c.length()) return c.in.lerp(c.out, (at - c.begin) / c.length());
+		}
+		return track.getLast().out;
 	}
 
-	private double pos(Rider r) {
-		return Math.max(0, s - r.place * GAP);
+	private int cell(double at) {
+		int low = 0, high = track.size() - 1;
+		while (low < high) {
+			int mid = (low + high + 1) / 2;
+			if (track.get(mid).begin <= at) low = mid;
+			else high = mid - 1;
+		}
+		return low;
 	}
 
-	private Vec3 place(Rider r) {
-		double d = pos(r);
-		return track.spot(d).add(track.right(d).scale(r.off)).add(track.up(d).scale(0.55));
+	private double pos(Cart c) {
+		return s - c.place * GAP;
+	}
+
+	private void board(Cart c) {
+		Vec3 at = spot(pos(c));
+		if (c.cart == null || c.cart.isRemoved()) {
+			c.cart = spawn(EntityTypes.MINECART, level, at, m -> {
+				m.setPermanentlyInvulnerable(true);
+				m.setYRot(first.toYRot() + 90);
+			});
+			if (c.cart == null) return;
+			if (c.player == null) {
+				List<EntityType<? extends Entity>> guests = List.of(EntityTypes.PIG, EntityTypes.VILLAGER, EntityTypes.CHICKEN, EntityTypes.GOAT);
+				Entity guest = spawn(choose(guests), level, at, e -> e.setPermanentlyInvulnerable(true));
+				if (guest != null) guest.startRiding(c.cart, true, false);
+			}
+		}
+		if (c.player == null) return;
+		ServerPlayer p = c.player;
+		if (p.level() != level || p.distanceToSqr(at) > 36) p.teleportTo(level, at.x, at.y, at.z, Set.of(), first.toYRot(), 5, true);
+		p.stopRiding();
+		p.startRiding(c.cart, true, false);
 	}
 
 	@Override
 	protected void tick() {
-		if (riders.isEmpty()) return;
-		lay();
-		v = track.roll(s, v);
-		s = Math.min(s + v, track.length());
-		for (Rider r : riders) {
-			ServerPlayer p = r.player;
-			if (!p.isAlive() || p.hasDisconnected()) continue;
-			if (r.seat == null || r.seat.isRemoved() || p.getVehicle() != r.seat) board(r);
-			Vec3 at = place(r);
-			r.seat.setPos(at.x, at.y, at.z);
-			p.fallDistance = 0;
-			// The game would explain how to get off. There is no getting off.
-			if (time < 12) p.sendOverlayMessage(net.minecraft.network.chat.Component.empty());
-			rings(r);
+		if (carts.isEmpty()) return;
+		if (!closed && time > length - 190) {
+			// The last ramp ends in the air.
+			closed = true;
+			plan.clear();
+			plan("ff" + "d".repeat(Math.clamp(cursor.getY() - land(cursor, 26) - 4, 0, 14)) + "ff" + "uuuuuuuu");
 		}
-		if (track.closed() && s >= track.length() - 1.5) endNow();
+		if (cell(s) + AHEAD > track.size()) lay(3);
+		roll();
+		for (Cart c : carts) {
+			if (c.player != null && (!c.player.isAlive() || c.player.hasDisconnected())) continue;
+			if (c.cart == null || c.cart.isRemoved() || c.player != null && c.player.getVehicle() != c.cart) board(c);
+			if (c.cart == null) continue;
+			Vec3 at = spot(pos(c)), before = c.cart.position();
+			if (closed && pos(c) >= laid - 0.05) {
+				if (c.flight == null) {
+					c.flight = Vec3.atLowerCornerOf(dir.getUnitVec3i()).scale(Math.max(0.9, v)).add(0, 0.95, 0);
+					sound(c.cart, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.5F, 0.8F);
+				}
+				at = before.add(c.flight);
+				c.flight = c.flight.multiply(0.99, 1, 0.99).add(0, -0.05, 0);
+				farParticles(level, ParticleTypes.FIREWORK, before, 6, 0.2, 0.05);
+			}
+			c.cart.setDeltaMovement(Vec3.ZERO);
+			c.cart.setPos(at);
+			if (c.player != null) {
+				c.player.fallDistance = 0;
+				// The game would explain how to get off. There is no getting off.
+				if (time < 12) c.player.sendOverlayMessage(net.minecraft.network.chat.Component.empty());
+				for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, c.cart.getBoundingBox().inflate(1.3, 1.5, 1.3), ItemEntity::isNoGravity)) {
+					Gifts.hand(c.player, item.getItem().copy());
+					item.discard();
+					sound(c.player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9F, 1.2F);
+					particles(level, ParticleTypes.WAX_ON, item.position(), 10, 0.3, 0.6);
+				}
+			}
+		}
+		if (v > 0.9 && every(3)) for (int i = 0; i < 2; i++) farParticles(level, ParticleTypes.ELECTRIC_SPARK, spot(s - 0.4), 4, 0.35, 0.3);
+		if (closed && s >= laid - 0.05 && ++flying > 46) endNow();
 	}
 
-	private void rings(Rider r) {
-		double d = pos(r);
-		while (true) {
-			Track.Ring ring = track.ring(r.next, seed);
-			if (ring.s() > d || ring.s() > track.length() - 40) return;
-			boolean hit = Math.abs(ring.off() - r.off) < 1.05;
-			CompoundTag tag = new CompoundTag();
-			tag.putInt("ring", r.next++);
-			tag.putBoolean("hit", hit);
-			if (hit) {
-				r.rings++;
-				r.streak++;
-				// Every fourth one in a row is worth more.
-				ItemStack gift = Gifts.roll(r.streak % 8 == 0 ? 3 : r.streak % 4 == 0 ? 2 : 1, random);
-				tag.store("item", ItemStack.CODEC, match.server.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), gift);
-				Gifts.hand(r.player, gift.copy());
-				sound(r.player, SoundEvents.NOTE_BLOCK_CHIME.value(), 1, (float) Math.pow(2, Math.min(12, r.streak - 1) / 12.0));
-				sound(r.player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F, 1.2F);
-			} else r.streak = 0;
-			tag.putInt("streak", r.streak);
-			tag.putInt("count", r.rings);
-			show(r.player, "ring", tag);
-		}
-	}
-
-	@Override
-	protected void action(ServerPlayer player, String what, int value) {
-		if (!what.equals("steer")) return;
-		for (Rider r : riders) if (r.player == player) r.off = Math.clamp(value / 100.0, -Track.WIDE, Track.WIDE);
+	/** Rolls down faster than up, and powered rails pull it over the top. */
+	private void roll() {
+		Cell c = track.get(cell(s));
+		double slope = (c.out.y - c.in.y) / c.length();
+		v += -slope * 0.045 - (v - 0.78) * 0.014;
+		boolean chain = s < 40 && slope > 0;
+		v = Math.clamp(v, chain ? 0.42 : 0.55, 1.6);
+		if (time < 20) v = 0.06;
+		s = Math.min(s + v, laid);
 	}
 
 	@Override
 	protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
-		return riders.stream().anyMatch(r -> r.player == player) ? 0 : amount;
+		return carts.stream().anyMatch(c -> c.player == player) ? 0 : amount;
 	}
 
 	@Override
 	protected void write(ServerPlayer viewer, CompoundTag tag) {
-		int[] points = new int[track.knots().size() * 3];
-		for (int i = 0; i < track.knots().size(); i++) {
-			Vec3 k = track.knots().get(i);
-			points[i * 3] = (int) Math.round(k.x * 16);
-			points[i * 3 + 1] = (int) Math.round(k.y * 16);
-			points[i * 3 + 2] = (int) Math.round(k.z * 16);
-		}
-		tag.put("points", new IntArrayTag(points));
-		tag.putBoolean("closed", track.closed());
-		tag.putDouble("lift", track.lift);
-		tag.putIntArray("riders", riders.stream().mapToInt(r -> r.player.getId()).toArray());
+		for (Cart c : carts) if (c.player == viewer && c.cart != null) tag.putInt("cart", c.cart.getId());
 	}
 
 	@Override
 	protected void stop() {
-		for (Rider r : riders) {
-			ServerPlayer p = r.player;
-			if (p.hasDisconnected() || !p.isAlive()) continue;
+		if (level != null && cursor != null) for (Cell c : track)
+			for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(c.rail).inflate(1), ItemEntity::isNoGravity)) item.discard();
+		for (Cart c : carts) {
+			ServerPlayer p = c.player;
+			if (p == null || p.hasDisconnected() || !p.isAlive()) continue;
 			p.stopRiding();
-			p.teleportTo(level, r.home.x, r.home.y, r.home.z, Set.of(), p.getYRot(), 0, true);
+			p.teleportTo(level, c.home.x, c.home.y, c.home.z, Set.of(), p.getYRot(), 0, true);
 			softLanding(p, 100);
-			particles(level, ParticleTypes.POOF, r.home.add(0, 0.5, 0), 12, 0.3, 0.05);
+			particles(level, ParticleTypes.POOF, c.home.add(0, 0.5, 0), 12, 0.3, 0.05);
+			sound(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.2F);
 		}
 	}
 }

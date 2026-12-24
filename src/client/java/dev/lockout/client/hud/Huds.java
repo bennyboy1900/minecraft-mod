@@ -60,7 +60,8 @@ public final class Huds {
 	}
 
 	/** What is of no use without hands. */
-	private static final java.util.Set<Identifier> HANDS = java.util.Set.of(VanillaHudElements.HOTBAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP);
+	private static final java.util.Set<Identifier> HANDS = java.util.Set.of(VanillaHudElements.HOTBAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP,
+			VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOB_EFFECTS);
 
 	/** After loading a world in the middle of a round everything stands still until the host continues. */
 	private static void paused(GuiGraphicsExtractor g) {

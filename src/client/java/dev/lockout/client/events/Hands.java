@@ -250,6 +250,9 @@ public final class Hands {
 		else ownUse = down;
 		if (swapped()) return (keys & (attack ? ATTACK : USE)) != 0;
 		if (busy() || gun()) return false;
+		// One click is enough for anything from the dealer, nobody has to hold the key until it is empty.
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (!attack && player != null && player.isUsingItem() && player.getUseItem().getItem() instanceof dev.lockout.events.Stuff.Treat) return true;
 		return down;
 	}
 }

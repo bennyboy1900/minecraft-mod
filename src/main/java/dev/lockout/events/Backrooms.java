@@ -18,6 +18,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.InteractionHand;
+import dev.lockout.game.Marks;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.Blocks;
@@ -52,7 +55,7 @@ public final class Backrooms extends Run {
 	private static final int X = -45;
 	private static final int Y = 100;
 	private static final int Z = 3000;
-	private static final int DARK = 1900;
+	private static final int DARK = 3600;
 	private static final int[] DX = {0, 1, 0, -1};
 	private static final int[] DZ = {-1, 0, 1, 0};
 
@@ -75,7 +78,19 @@ public final class Backrooms extends Run {
 	private Bot bot;
 	private int away = 300;
 	private int stare;
+	/** Ticks since he began to run, -1 as long as he only stands there. */
+	private int hunt = -1;
+	private int unseen;
+	private ServerPlayer held;
+	private int grabbed;
 	private int shrooms;
+	/** Shrooms somebody has with them. They are eaten with the sneak key. */
+	private final Map<UUID, Integer> pockets = new HashMap<>();
+	private final Map<UUID, Meal> meals = new HashMap<>();
+
+	/** For the moment of eating the shrooms lie in the hand, what was there before comes back right after. */
+	private record Meal(int slot, ItemStack before, int since) {
+	}
 
 	private ServerLevel room() {
 		return mode.rooms().level();
@@ -134,9 +149,9 @@ public final class Backrooms extends Run {
 			boolean n = solid[x][z - 1], s = solid[x][z + 1], w = solid[x - 1][z], e = solid[x + 1][z];
 			if ((n || s) && (w || e) && !(n && s) && !(w && e)) corners.add(new int[]{x, z});
 		}
-		for (int i = 0; i < 13 && !corners.isEmpty(); i++) {
+		for (int i = 0; i < 6 && !corners.isEmpty(); i++) {
 			int[] c = corners.remove(random.nextInt(corners.size()));
-			corners.removeIf(o -> Math.abs(o[0] - c[0]) + Math.abs(o[1] - c[1]) < 9);
+			corners.removeIf(o -> Math.abs(o[0] - c[0]) + Math.abs(o[1] - c[1]) < 16);
 			solid[c[0]][c[1]] = true;
 			chests.put(new BlockPos(X + c[0], Y + 1, Z + c[1]), true);
 		}
@@ -254,6 +269,9 @@ public final class Backrooms extends Run {
 
 	@Override
 	protected void start() {
+		// There is no way out but the door, so nobody has to hurry because of a clock.
+		length = 20 * 60 * 30;
+		data.putBoolean("open", true);
 		if (!drawn) draw();
 		while (built < SIZE) build(built++);
 		door();
@@ -316,13 +334,16 @@ public final class Backrooms extends Run {
 		if (time < FALL) return;
 		if (!Rooms.inside(p)) {
 			// Died or was taken away by something else.
+			uneat(p);
 			inside.remove(id);
 			match.markDirty();
 			return;
 		}
 		p.fallDistance = 0;
+		meal(p);
 		if (p.position().distanceTo(center(exit)) < 1.3) {
 			leaving.put(id, time);
+			uneat(p);
 			show(p, "escape", new CompoundTag());
 			sound(p, SoundEvents.PORTAL_TRIGGER, 0.35F, 1.7F);
 			match.markDirty();
@@ -367,7 +388,7 @@ public final class Backrooms extends Run {
 			return;
 		}
 		if (every(9)) flick(random.nextInt(CELLS), random.nextInt(CELLS), 3 + random.nextInt(8));
-		if (he != null && every(3)) flick(((int) he.getX() - X) / CELL + random.nextInt(3) - 1, ((int) he.getZ() - Z) / CELL + random.nextInt(3) - 1, 6 + random.nextInt(24));
+		if (he != null && every(6)) flick(((int) he.getX() - X) / CELL + random.nextInt(3) - 1, ((int) he.getZ() - Z) / CELL + random.nextInt(3) - 1, 2 + random.nextInt(6));
 	}
 
 	private void flick(int cx, int cz, int ticks) {
@@ -393,6 +414,10 @@ public final class Backrooms extends Run {
 	}
 
 	private void haunt() {
+		if (held != null) {
+			hold();
+			return;
+		}
 		List<ServerPlayer> prey = prey();
 		if (prey.isEmpty()) return;
 		if (he == null || he.isRemoved()) {
@@ -403,40 +428,120 @@ public final class Backrooms extends Run {
 		ServerPlayer target = null;
 		for (ServerPlayer p : prey) if (target == null || p.distanceTo(he) < target.distanceTo(he)) target = p;
 		double far = target.distanceTo(he);
-		boolean sees = bot.sees(target);
-		if (far > 46) {
-			vanish(40);
-			return;
-		}
-		// First he only stands there at the end of the corridor.
-		if (sees && stare < 34 && far > 7) {
-			if (stare++ == 0) sound(target, SoundEvents.AMBIENT_CAVE.value(), 1, 0.5F);
+		boolean sees = bot.sees(target), late = time > DARK;
+		// First he only stands there at the end of the corridor, and everybody can see him.
+		if (hunt < 0) {
 			bot.stay();
 			bot.look(target.getEyePosition());
 			bot.tick();
+			if (stare++ == 0) sound(target, SoundEvents.AMBIENT_CAVE.value(), 1, 0.5F);
+			if (stare < 40 && far > 6 || !sees && stare < 90) return;
+			hunt = 0;
+			for (ServerPlayer p : prey) if (p.distanceTo(he) < 34) {
+				sound(p, SoundEvents.ENDERMAN_SCREAM, 1, 0.55F);
+				sound(p, SoundEvents.WARDEN_ROAR, 0.8F, 1.4F);
+			}
+			match.markDirty();
+		}
+		hunt++;
+		unseen = sees ? 0 : unseen + 1;
+		// Whoever shakes him off has some peace, but not for long.
+		if (far > 44 || unseen > (late ? 400 : 200) || hunt > (late ? 1200 : 640)) {
+			vanish(late ? 60 : 200);
 			return;
 		}
-		boolean late = time > DARK;
-		bot.speed = late ? 0.128 : sees ? 0.112 : 0.09;
-		if (every(4) || bot.idle()) {
+		// Just as fast as somebody who sprints, and faster around the corners. He runs out of breath in the end.
+		bot.speed = (late ? 0.138 : hunt < 200 ? 0.13 : 0.122) + (far > 16 ? 0.02 : 0);
+		if (far < 4 && sees) bot.go(target.position(), 0.4);
+		else if (every(3) || bot.idle()) {
 			int[] map = flood(Math.clamp((int) Math.floor(target.getX()) - X, 1, SIZE - 2), Math.clamp((int) Math.floor(target.getZ()) - Z, 1, SIZE - 2));
-			bot.go(far < 3 ? target.position() : center(along(map, he.position(), 3)), 0.4);
+			// Straight across the room to the furthest point of the way he can already see.
+			BlockPos to = along(map, he.position(), 2);
+			for (int i = 9; i > 2; i--) {
+				BlockPos later = along(map, he.position(), i);
+				if (walkable(he.position(), center(later))) {
+					to = later;
+					break;
+				}
+			}
+			bot.go(center(to), 0.3);
 		}
 		bot.look(target.getEyePosition());
 		bot.tick();
-		if (every(sees ? 9 : 13)) sound(he, named("block.wet_grass.step"), sees ? 1.3F : 0.8F, 0.5F);
-		if (far < 1.7) catches(target);
+		if (every(5)) sound(he, named("block.wet_grass.step"), 1.6F, 0.55F);
+		if (every(46)) sound(he, SoundEvents.WARDEN_ANGRY, 1.4F, 0.6F);
+		if (far < 10 && every(far < 5 ? 9 : 15)) sound(target, SoundEvents.WARDEN_HEARTBEAT, 1, 1.1F);
+		if (far < 1.8 && sees) grab(target);
+	}
+
+	/** No wall between two points, with room for the shoulders. */
+	private boolean walkable(Vec3 from, Vec3 to) {
+		Vec3 way = to.subtract(from).multiply(1, 0, 1);
+		int n = (int) Math.ceil(way.length() * 3);
+		Vec3 side = n == 0 ? Vec3.ZERO : new Vec3(-way.z, 0, way.x).normalize().scale(0.34);
+		for (int i = 0; i <= n; i++) for (int k = -1; k <= 1; k += 2) {
+			Vec3 at = from.add(way.scale(i / (double) Math.max(1, n))).add(side.scale(k));
+			int x = (int) Math.floor(at.x) - X, z = (int) Math.floor(at.z) - Z;
+			if (x < 0 || z < 0 || x >= SIZE || z >= SIZE || solid[x][z]) return false;
+		}
+		return true;
+	}
+
+	/** Same on the client: how long he has somebody by the collar. */
+	public static final int GRAB = 26;
+
+	private void grab(ServerPlayer p) {
+		held = p;
+		grabbed = time;
+		uneat(p);
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("he", he.getId());
+		show(p, "scare", tag);
+		sound(p, SoundEvents.GHAST_SCREAM, 1.6F, 0.5F);
+		sound(p, SoundEvents.ENDERMAN_SCREAM, 1.4F, 0.5F);
+		sound(p, SoundEvents.WARDEN_ROAR, 1, 1.5F);
+	}
+
+	/** His face right in front of the other one, then the lights go out. */
+	private void hold() {
+		ServerPlayer p = held;
+		if (he == null || he.isRemoved() || !p.isAlive() || p.hasDisconnected() || !Rooms.inside(p)) {
+			held = null;
+			vanish(180);
+			return;
+		}
+		Vec3 look = Vec3.directionFromRotation(0, p.getYRot());
+		int t = time - grabbed;
+		double near = Math.max(0.62, 1.5 - t * 0.16);
+		Vec3 at = p.position().add(look.scale(near));
+		he.setDeltaMovement(Vec3.ZERO);
+		he.setPos(at.x, p.getY(), at.z);
+		float yaw = p.getYRot() + 180;
+		he.setYRot(yaw);
+		he.setYHeadRot(yaw);
+		he.setYBodyRot(yaw);
+		p.setDeltaMovement(Vec3.ZERO);
+		if (t < GRAB) return;
+		held = null;
+		catches(p);
 	}
 
 	private void appear(List<ServerPlayer> prey) {
 		ServerPlayer p = choose(prey);
 		BlockPos best = null;
-		for (int i = 0; i < 60; i++) {
-			BlockPos cell = choose(cells);
-			int x = cell.getX() * CELL + 3, z = cell.getZ() * CELL + 3;
+		double most = -1e9;
+		Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+		for (int i = 0; i < 220; i++) {
+			int x = 1 + random.nextInt(SIZE - 2), z = 1 + random.nextInt(SIZE - 2);
 			Vec3 at = new Vec3(X + x + 0.5, Y + 1, Z + z + 0.5);
-			if (solid[x][z] || prey.stream().anyMatch(o -> o.position().distanceTo(at) < 17)) continue;
-			if (best == null || at.distanceTo(p.position()) < center(best).distanceTo(p.position())) best = new BlockPos(X + x, Y + 1, Z + z);
+			double far = at.distanceTo(p.position());
+			if (solid[x][z] || far > 40 || prey.stream().anyMatch(o -> o.position().distanceTo(at) < 11)) continue;
+			// At the end of the corridor somebody is looking down, that is where he belongs.
+			boolean seen = walkable(at, p.position());
+			double score = (seen ? 60 + 30 * at.subtract(p.position()).normalize().dot(look) : 0) - Math.abs(far - 16);
+			if (score <= most) continue;
+			most = score;
+			best = new BlockPos(X + x, Y + 1, Z + z);
 		}
 		if (best == null) {
 			away = 40;
@@ -453,7 +558,15 @@ public final class Backrooms extends Run {
 		});
 		if (he == null) return;
 		bot = new Bot(this, he);
+		bot.dig = false;
 		stare = 0;
+		hunt = -1;
+		unseen = 0;
+		Vec3 d = p.position().subtract(center(best));
+		float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+		he.setYRot(yaw);
+		he.setYHeadRot(yaw);
+		he.setYBodyRot(yaw);
 		match.markDirty();
 	}
 
@@ -469,8 +582,6 @@ public final class Backrooms extends Run {
 	}
 
 	private void catches(ServerPlayer p) {
-		show(p, "scare", new CompoundTag());
-		sound(p, SoundEvents.WARDEN_ROAR, 1, 1.5F);
 		sound(p, SoundEvents.ELDER_GUARDIAN_CURSE, 0.9F, 0.6F);
 		double hurt = (time > DARK ? 13 : 9) * Math.min(1.2, power);
 		boolean dies = !match.settings.get("event_intensity").equals("calm") && p.getHealth() + p.getAbsorptionAmount() <= hurt;
@@ -497,12 +608,11 @@ public final class Backrooms extends Run {
 		Vec3 at = Vec3.atCenterOf(pos).add(0, 0.5, 0);
 		sound(level, at, SoundEvents.CHEST_OPEN, 1, 0.8F);
 		int kind = shrooms == 0 && chests.values().stream().filter(b -> !b).count() >= 2 ? 0 : random.nextInt(10);
-		if (kind < 4) {
-			// Eaten right away, there is no hand free for it.
+		if (kind < 5) {
 			shrooms++;
 			pop(player, new ItemStack(Stuff.SHROOMS), "shrooms");
-			sound(player, SoundEvents.GENERIC_EAT.value(), 1, 1);
-			mode.drugs().take(player, "shrooms", 0);
+			sound(player, SoundEvents.ITEM_PICKUP, 1, 0.8F);
+			pockets.merge(player.getUUID(), 1 + random.nextInt(2), Integer::sum);
 		} else if (kind < 7) {
 			pop(player, new ItemStack(net.minecraft.world.item.Items.MILK_BUCKET), "water");
 			sound(player, SoundEvents.GENERIC_DRINK.value(), 1, 1);
@@ -521,6 +631,40 @@ public final class Backrooms extends Run {
 		particles(level, ParticleTypes.WAX_ON, at, 12, 0.3, 0.5);
 		match.markDirty();
 		return true;
+	}
+
+	/** Lifts them to the mouth like any other time, only that the sneak key does it. */
+	private void meal(ServerPlayer p) {
+		UUID id = p.getUUID();
+		Meal meal = meals.get(id);
+		boolean key = sneaked(p);
+		if (meal == null) {
+			if (!key || held == p || pockets.getOrDefault(id, 0) <= 0) return;
+			Inventory inv = p.getInventory();
+			int slot = inv.getSelectedSlot();
+			meals.put(id, new Meal(slot, inv.getItem(slot), time));
+			ItemStack shrooms = new ItemStack(Stuff.SHROOMS);
+			shrooms.set(Marks.BORROWED, true);
+			inv.setItem(slot, shrooms);
+			p.inventoryMenu.broadcastChanges();
+			p.startUsingItem(InteractionHand.MAIN_HAND);
+			show(p, "eat", new CompoundTag());
+			return;
+		}
+		if (p.isUsingItem() && p.getInventory().getSelectedSlot() == meal.slot && time - meal.since < Stuff.SHROOMS.ticks + 10) return;
+		// Eaten means that the hand is empty now.
+		boolean eaten = !p.getInventory().getItem(meal.slot).is(Stuff.SHROOMS);
+		uneat(p);
+		if (eaten) pockets.merge(id, -1, Integer::sum);
+		match.markDirty();
+	}
+
+	/** Back to what was in the hand. */
+	private void uneat(ServerPlayer p) {
+		Meal meal = meals.remove(p.getUUID());
+		if (meal == null) return;
+		p.stopUsingItem();
+		p.getInventory().setItem(meal.slot, meal.before);
 	}
 
 	private void pop(ServerPlayer player, ItemStack stack, String key) {
@@ -551,6 +695,8 @@ public final class Backrooms extends Run {
 		tag.put("exit", at(center(exit)));
 		tag.putInt("side", exitSide.get2DDataValue());
 		if (he != null) tag.putInt("he", he.getId());
+		tag.putBoolean("hunt", he != null && hunt >= 0);
+		tag.putInt("shrooms", pockets.getOrDefault(viewer.getUUID(), 0));
 		tag.putBoolean("dark", time > DARK);
 		int until = compass.getOrDefault(viewer.getUUID(), 0);
 		if (until > time) tag.putInt("compass", match.runningTicks() - time + until);
@@ -566,6 +712,7 @@ public final class Backrooms extends Run {
 	@Override
 	protected void stop() {
 		mode.drugs().guide = null;
+		match.online().forEach(this::uneat);
 		if (he != null) he.discard();
 		for (ServerPlayer p : match.online()) {
 			if (!Rooms.inside(p) || !inside.contains(p.getUUID())) continue;

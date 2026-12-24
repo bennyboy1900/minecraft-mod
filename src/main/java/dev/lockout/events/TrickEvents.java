@@ -1,6 +1,7 @@
 package dev.lockout.events;
 
 import dev.lockout.events.Catalog.Group;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
@@ -438,66 +439,203 @@ final class TrickEvents {
 	}
 
 	/** Somebody comments everything. He is not impressed. */
+	/** Watches somebody play and says what he thinks about it. What went wrong a moment ago always comes first. */
 	private static final class Narrator extends Run {
-		private final Map<UUID, Integer> spoken = new HashMap<>();
-		private final Map<UUID, Integer> idle = new HashMap<>();
-		private final Map<UUID, Vec3> last = new HashMap<>();
+		/** How many sentences there are for every occasion, see tools/lang/roasts.py. */
+		private static final Map<String, Integer> LINES = new HashMap<>();
+
+		static {
+			for (String s : "start=4 end=4 wall=7 jump=6 drop=4 fall=5 beaten=7 hit=4 zombie=3 skeleton=3 creeper=3 burn=3 drown=2 low=4 dead=4 miss=5 punch=3 idle=5 sneak=3 sky=2 down=2 run=3 swim=2 kill=3 animal=3 eat=3 hungry=2 tool=3 mine=3 ore=2 diamond=2".split(" ")) LINES.put(s.substring(0, s.indexOf('=')), Integer.parseInt(s.substring(s.indexOf('=') + 1)));
+		}
+
+		/** What he has seen of one player. */
+		private static final class Seen {
+			Vec3 before;
+			int spoken = -200;
+			int weight;
+			int still;
+			int down;
+			/** Where and when somebody jumped off, and whether something was in the way. */
+			Vec3 jump;
+			boolean bumped;
+			double top;
+			boolean air;
+			double fast;
+			int wall = -200;
+			int fails;
+			int swing = -1;
+			int hit = -100;
+			float pain;
+			boolean dead;
+		}
+
+		private final Map<UUID, Seen> seen = new HashMap<>();
 		private final Set<String> used = new HashSet<>();
 
-		/** Three lines per occasion, none twice. */
-		private void tell(ServerPlayer p, String about, int pause) {
-			if (time - spoken.getOrDefault(p.getUUID(), -200) < pause) return;
+		private Seen seen(ServerPlayer p) {
+			return seen.computeIfAbsent(p.getUUID(), id -> new Seen());
+		}
+
+		/** @param weight 0 small talk, 1 something happened, 2 that was really bad. More important things may interrupt the others. */
+		private void tell(ServerPlayer p, String about, int weight) {
+			Seen s = seen(p);
+			int quiet = time - s.spoken;
+			if (quiet < (weight > s.weight ? weight == 2 ? 22 : 45 : weight == 0 ? 170 : 85)) return;
 			List<String> lines = new ArrayList<>();
-			for (int i = 0; i < 3; i++) if (!used.contains(about + i)) lines.add(about + i);
-			if (lines.isEmpty()) return;
+			for (int i = 0; i < LINES.get(about); i++) if (!used.contains(about + i)) lines.add(about + i);
+			if (lines.isEmpty()) {
+				// Everything has been said about that. Only the big moments are worth saying it twice.
+				if (weight < 2) return;
+				for (int i = 0; i < LINES.get(about); i++) lines.add(about + i);
+				used.removeAll(lines);
+			}
 			String line = choose(lines);
 			used.add(line);
-			spoken.put(p.getUUID(), time);
+			s.spoken = time;
+			s.weight = weight;
 			CompoundTag tag = new CompoundTag();
 			tag.putString("line", line);
 			show(p, "line", tag);
-			sound(p, SoundEvents.BOOK_PAGE_TURN, 0.8F, 0.8F);
 		}
 
 		@Override
 		protected void tick(ServerPlayer p) {
-			if (time == 30) tell(p, "start", 0);
-			if (left() == 110) {
-				used.removeIf(l -> l.startsWith("end"));
-				tell(p, "end", 0);
+			Seen s = seen(p);
+			if (!p.isAlive()) {
+				if (!s.dead) tell(p, "dead", 2);
+				s.dead = true;
+				return;
 			}
-			if (left() < 110) return;
-			Vec3 before = last.put(p.getUUID(), p.position());
-			boolean still = before != null && before.distanceTo(p.position()) < 0.02;
-			int calm = still ? idle.merge(p.getUUID(), 1, Integer::sum) : 0;
-			if (!still) idle.put(p.getUUID(), 0);
-			if (swung(p)) tell(p, "punch", 130);
-			if (calm > 80) tell(p, "idle", 130);
-			else if (sneaked(p)) tell(p, "sneak", 120);
-			else if (!p.onGround() && p.fallDistance > 3) tell(p, "fall", 80);
-			else if (p.getXRot() < -65) tell(p, "sky", 130);
-			else if (p.isSprinting()) tell(p, "run", 170);
-			else if (p.isInWater()) tell(p, "swim", 120);
+			s.dead = false;
+			if (time == 20) tell(p, "start", 2);
+			if (left() == 110) tell(p, "end", 2);
+			if (time < 90 || left() < 110) {
+				s.before = p.position();
+				return;
+			}
+			Vec3 before = s.before == null ? p.position() : s.before, step = p.position().subtract(before);
+			s.before = p.position();
+			if (step.lengthSqr() > 16) {
+				s.air = false;
+				s.jump = null;
+				return;
+			}
+			double pace = step.horizontalDistance();
+			s.pain = Math.max(0, s.pain - 0.06F);
+			// With full speed against something that does not give way.
+			if (p.horizontalCollision && p.onGround() && s.fast > 0.2 && pace < 0.06 && time - s.wall > 60) {
+				s.wall = time;
+				tell(p, "wall", 1);
+			}
+			s.fast = Math.max(pace, s.fast * 0.7);
+			flight(p, s, step);
+			if (swung(p)) s.swing = time;
+			// The blow has had its time to land.
+			if (s.swing >= 0 && time - s.swing == 4) {
+				if (time - s.hit > 6) {
+					boolean enemy = p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(6), m -> m instanceof net.minecraft.world.entity.monster.Enemy && m.isAlive()).stream().anyMatch(p::hasLineOfSight);
+					if (enemy) tell(p, "miss", 1);
+					else if (p.level().getBlockState(BlockPos.containing(p.getEyePosition().add(p.getLookAngle().scale(2)))).isAir() && p.pick(4.5, 1, false).getType() == net.minecraft.world.phys.HitResult.Type.MISS) tell(p, "punch", 0);
+				}
+				s.swing = -1;
+			}
+			s.still = pace < 0.01 && Math.abs(step.y) < 0.01 ? s.still + 1 : 0;
+			s.down = p.getXRot() > 75 && s.still > 0 ? s.down + 1 : 0;
+			if (p.isOnFire() && every(10)) tell(p, "burn", 2);
+			else if (p.getAirSupply() < 60) tell(p, "drown", 1);
+			else if (p.getHealth() <= 5 && every(20)) tell(p, "low", 1);
+			else if (sneaked(p)) tell(p, "sneak", 0);
+			else if (s.down > 50) tell(p, "down", 0);
+			else if (s.still > 90) tell(p, "idle", 0);
+			else if (p.getXRot() < -65 && s.still > 15) tell(p, "sky", 0);
+			else if (p.getFoodData().getFoodLevel() < 8) tell(p, "hungry", 0);
+			else if (p.isInWater()) tell(p, "swim", 0);
+			else if (p.isSprinting() && time % 40 == 0) tell(p, "run", 0);
+		}
+
+		/** Jumps that end where they began, or further down than somebody wanted. */
+		private void flight(ServerPlayer p, Seen s, Vec3 step) {
+			if (!p.onGround()) {
+				if (!s.air) {
+					s.air = true;
+					s.jump = step.y > 0.1 ? p.position() : null;
+					s.top = p.getY();
+					s.bumped = false;
+				}
+				s.top = Math.max(s.top, p.getY());
+				s.bumped |= p.horizontalCollision;
+				return;
+			}
+			if (!s.air) return;
+			s.air = false;
+			double deep = s.top - p.getY();
+			if (p.isInWater() || p.isPassenger()) return;
+			if (s.jump != null && s.bumped && Math.abs(p.getY() - s.jump.y) < 0.6 && deep > 0.9) {
+				// Up against something and back down. Once can happen.
+				if (++s.fails >= 2) {
+					s.fails = 0;
+					tell(p, "jump", 1);
+				}
+			} else if (deep > 0.4 && deep < 1.4) s.fails = 0;
+			if (deep > 2.4 && deep < 4) tell(p, s.jump != null ? "jump" : "drop", 1);
+			else if (deep >= 4) tell(p, "fall", 2);
+		}
+
+		@Override
+		protected float damageDealt(ServerPlayer p, LivingEntity victim, DamageSource source, float amount) {
+			seen(p).hit = time;
+			return amount;
 		}
 
 		@Override
 		protected void hurt(ServerPlayer p, DamageSource source, float amount) {
-			tell(p, "hurt", 50);
+			Seen s = seen(p);
+			if (p.isDeadOrDying()) {
+				s.dead = true;
+				tell(p, "dead", 2);
+				return;
+			}
+			if (time < 90 || left() < 110) return;
+			if (source.is(DamageTypeTags.IS_FALL)) {
+				tell(p, "fall", 2);
+				return;
+			}
+			if (source.is(DamageTypeTags.IS_FIRE)) {
+				tell(p, "burn", 2);
+				return;
+			}
+			if (source.is(DamageTypeTags.IS_DROWNING)) {
+				tell(p, "drown", 2);
+				return;
+			}
+			if (!(source.getEntity() instanceof LivingEntity by)) return;
+			s.pain += amount;
+			if (s.pain > 8) {
+				s.pain = 0;
+				tell(p, "beaten", 2);
+				return;
+			}
+			tell(p, random.nextInt(3) == 0 ? "hit" : by instanceof net.minecraft.world.entity.monster.Creeper ? "creeper" : by instanceof net.minecraft.world.entity.monster.zombie.Zombie ? "zombie"
+					: by instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton ? "skeleton" : "hit", 1);
 		}
 
 		@Override
 		protected void kill(ServerPlayer p, LivingEntity victim) {
-			tell(p, "kill", 50);
+			tell(p, victim instanceof net.minecraft.world.entity.animal.Animal ? "animal" : "kill", 1);
 		}
 
 		@Override
 		protected void eat(ServerPlayer p, ItemStack food) {
-			tell(p, "eat", 50);
+			tell(p, "eat", 0);
 		}
 
 		@Override
 		protected void broken(ServerPlayer p, BlockPos pos, BlockState state) {
-			tell(p, "mine", 100);
+			String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+			if (id.endsWith("diamond_ore")) tell(p, "diamond", 1);
+			else if (state.requiresCorrectToolForDrops() && !p.getMainHandItem().isCorrectToolForDrops(state)) tell(p, "tool", 1);
+			else if (id.endsWith("_ore")) tell(p, "ore", 0);
+			else tell(p, "mine", 0);
 		}
 	}
 

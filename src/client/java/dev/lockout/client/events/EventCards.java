@@ -71,6 +71,7 @@ final class EventCards {
 			case "line" -> {
 				line = tag.getStringOr("line", "");
 				lineSince = now;
+				dev.lockout.client.quiz.QuizSound.roast(line);
 			}
 			case "work" -> {
 				work = tag.getFloatOr("work", 0);
@@ -443,10 +444,10 @@ final class EventCards {
 		long age = Util.getMillis() - lineSince;
 		Component text = Component.translatable("event.lockout.narrator." + line);
 		int length = text.getString().length();
-		long stay = 1800 + length * 55L;
+		long stay = 1600 + length * 62L;
 		if (age > stay || !ClientOptions.get().cameraEvents || CameraRig.onStage()) return;
 		// The words appear as if somebody was reading them out.
-		String shown = text.getString().substring(0, (int) Math.min(length, age / 28));
+		String shown = text.getString().substring(0, (int) Math.min(length, age / 24));
 		float out = Style.easeOut((stay - age) / 250F);
 		float w = Math.min(d.width() - 30, 300);
 		float x = d.width() / 2F - w / 2, y = d.height() - 100;

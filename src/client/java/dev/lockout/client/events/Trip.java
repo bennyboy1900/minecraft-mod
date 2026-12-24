@@ -115,9 +115,13 @@ public final class Trip {
 	/** 0 to 1, comes slowly and goes slowly. */
 	static float strength(String kind) {
 		int[] t = tag().getCompoundOrEmpty("high").getIntArray(kind).orElse(null);
-		if (t == null || t.length < 2) return 0;
-		float now = EventView.now(), rise = kind.equals("white_monster") || kind.equals("crash") ? 14 : 70;
-		return Math.min(Style.easeInOut((now - t[0]) / rise), Style.easeInOut((t[1] - now) / 60));
+		return t == null || t.length < 6 ? 0 : dev.lockout.events.Drugs.strength(t, EventView.now());
+	}
+
+	/** One of twelve steps, so that nobody sees how it gets stronger. */
+	private static void picture(List<Identifier> list, String name, float strength) {
+		int step = Math.min(12, Math.round(strength * 12));
+		if (step > 0) list.add(Lockout.id(name + "_" + step));
 	}
 
 	private static float fall(float t) {
@@ -157,13 +161,16 @@ public final class Trip {
 
 	static void pictures(List<Identifier> list) {
 		if (!any()) return;
-		EventBends.level(list, "joint", strength("joint"));
-		EventBends.level(list, "tipsy", strength("beer"));
-		EventBends.level(list, "lsd", strength("blotter"));
-		EventBends.level(list, "shrooms", strength("shrooms"));
-		EventBends.level(list, "energy", strength("white_monster"));
-		EventBends.level(list, "crash", strength("crash"));
 		float t = out();
+		// What was too much hits with full force once more.
+		String last = tag().getStringOr("last", "");
+		float wave = t < 0 || t > WAKE ? 0 : Math.min(1, t / DROP);
+		picture(list, "joint", Math.max(strength("joint"), last.equals("joint") || last.equals("vape") ? wave : 0));
+		picture(list, "tipsy", Math.max(strength("beer"), last.equals("beer") ? wave : 0));
+		picture(list, "lsd", Math.max(strength("blotter"), last.equals("blotter") ? wave : 0));
+		picture(list, "shrooms", Math.max(strength("shrooms"), last.equals("shrooms") ? wave : 0));
+		picture(list, "energy", Math.max(strength("white_monster"), last.equals("white_monster") ? wave : 0));
+		picture(list, "crash", strength("crash"));
 		if (t >= 0) EventBends.level(list, "dizzy", t < DROP ? 0.25F + t / DROP : t < WAKE ? 1 : 1 - (t - WAKE) / (CLEAR - WAKE));
 	}
 
@@ -198,12 +205,12 @@ public final class Trip {
 	static Input stagger(Input in) {
 		if (lying()) return Input.EMPTY;
 		float beer = strength("beer");
-		if (beer < 0.3F || !(in.forward() || in.backward() || in.left() || in.right())) return in;
+		if (beer < 0.15F || !(in.forward() || in.backward() || in.left() || in.right())) return in;
 		// A new idea every one and a half seconds.
 		long step = ClientMatch.running / 26;
 		double idea = Mth.frac(Math.sin(step * 12.9898) * 43758.5453), within = ClientMatch.running % 26 / 26.0;
-		if (idea > 0.62 || within > 0.65) return in;
-		boolean left = idea < 0.31;
+		if (idea > 0.3 + beer * 0.4 || within > 0.3 + beer * 0.4) return in;
+		boolean left = idea < 0.15 + beer * 0.2;
 		return new Input(in.forward(), in.backward(), in.left() || left, in.right() || !left, in.jump(), in.shift(), in.sprint());
 	}
 
@@ -238,12 +245,13 @@ public final class Trip {
 		float x = d.width() - 14;
 		for (Stuff.Treat treat : Stuff.ALL) {
 			int[] time = high.getIntArray(treat.kind).orElse(null);
-			if (time == null || time.length < 2) continue;
-			float left = Math.clamp((time[1] - EventView.now()) / (time[1] - time[0]), 0, 1);
-			float pop = 1 + 0.5F * Math.max(0, 1 - (EventView.now() - time[0]) / 8);
+			if (time == null || time.length < 6) continue;
+			float left = Math.clamp((time[1] - EventView.now()) / (time[1] - time[4]), 0, 1);
+			float pop = 1 + 0.5F * Math.max(0, 1 - (EventView.now() - time[4]) / 8);
 			d.rect(x - 10, d.height() - 27, 20, 24, 0xB0101217);
 			d.item("lockout:" + treat.kind, x, d.height() - 16, 16 * pop);
 			d.rect(x - 9, d.height() - 5, 18 * left, 1.5F, left < 0.2F ? Style.BAD : Style.GOLD);
+			if (time[5] > 1) d.right(net.minecraft.network.chat.Component.literal("×" + time[5]), x + 9, d.height() - 26, 0.7F, Style.WARM);
 			x -= 22;
 		}
 	}
@@ -309,23 +317,67 @@ public final class Trip {
 			if (frog != null || !GHOSTS.isEmpty()) clear();
 			return;
 		}
-		if (strength("blotter") > 0.3F && clock % 15 == 0) ores(level, me);
+		if (strength("blotter") > 0.12F && clock % 15 == 0) ores(level, me);
 		float shrooms = strength("shrooms");
 		ghosts(level, me, shrooms);
-		if (shrooms > 0.2F && tag().contains("chest")) frog(level, me, BlockPos.of(tag().getLongOr("chest", 0)));
+		if (shrooms > 0.1F && tag().contains("chest")) frog(level, me, BlockPos.of(tag().getLongOr("chest", 0)));
 		else frog = null;
 		if (shrooms > 0.4F) footsteps(level, me);
 	}
 
+	/** Ticks since somebody lit a joint that now burns by itself, or below 0. */
+	private static float burning(int entity) {
+		if (!ClientMatch.present || !ClientMatch.isEvents()) return -1;
+		int since = ClientMatch.raw.getCompoundOrEmpty("events").getCompoundOrEmpty("smoke").getIntOr(Integer.toString(entity), -1);
+		return since < 0 ? -1 : EventView.now() - since;
+	}
+
+	private static Vec3 aside(LivingEntity p) {
+		return Vec3.directionFromRotation(0, p.getYRot() + 90);
+	}
+
+	/** Where it glows. In first person it hangs in the corner of the mouth, at the lower edge of the picture. */
+	private static Vec3 tip(LivingEntity p, boolean own, float partial) {
+		return mouth(p, own, partial).add(p.getViewVector(partial).scale(own ? 0.12 : 0.2));
+	}
+
+	private static Vec3 mouth(LivingEntity p, boolean own, float partial) {
+		Vec3 look = p.getViewVector(partial), up = Vec3.directionFromRotation(p.getViewXRot(partial) - 90, p.getViewYRot(partial)), right = look.cross(up);
+		return p.getEyePosition(partial).add(look.scale(own ? 0.42 : 0.36)).add(up.scale(own ? -0.25 : -0.13)).add(right.scale(own ? 0.1 : 0.05));
+	}
+
+	/** Nobody holds it any more, it is just there and gets shorter. */
+	private static void joints(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
+		Minecraft client = Minecraft.getInstance();
+		for (AbstractClientPlayer p : client.level.players()) {
+			float t = burning(p.getId());
+			if (t < 0) continue;
+			boolean own = p == client.player && client.options.getCameraType().isFirstPerson();
+			if (own && CameraRig.shot() != null) continue;
+			// Every few seconds a pull, then the end glows.
+			float pull = Math.max(0, Mth.sin(t * 0.143F));
+			Vec3 at = mouth(p, own, partial);
+			pose.pushPose();
+			pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+			pose.rotate(com.mojang.math.Axis.YP.rotationDegrees(-p.getViewYRot(partial)));
+			pose.rotate(com.mojang.math.Axis.XP.rotationDegrees(p.getViewXRot(partial) + 78 + 3 * Mth.sin(t * 0.3F)));
+			float size = (own ? 0.24F : 0.45F) * (1 - 0.35F * Math.min(1, t / dev.lockout.events.Drugs.BURNS));
+			pose.scale(size, size, size);
+			World3D.part(pose, out, new net.minecraft.world.item.ItemStack(Stuff.JOINT), 0, 0, 0, 1, 1, 1, LightCoordsUtil.getLightCoords(client.level, BlockPos.containing(at)));
+			pose.popPose();
+			World3D.flare(pose, out, camera, tip(p, own, partial), 0.03F + 0.05F * pull, Style.alpha(0xFFFF8A30, 0.5F + 0.5F * pull), 0x00FF5010);
+		}
+	}
+
 	/** The glowing end of what somebody has in the mouth. */
 	private static void smoke(ClientLevel level, LivingEntity p) {
-		if (!p.isUsingItem() || !p.getUseItem().is(Stuff.JOINT) || p.getTicksUsingItem() < 12) return;
+		if (burning(p.getId()) < 0 && (!p.isUsingItem() || !p.getUseItem().is(Stuff.JOINT) || p.getTicksUsingItem() < 12)) return;
 		boolean own = p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-		Vec3 look = p.getViewVector(1), tip = p.getEyePosition().add(look.scale(own ? 0.95 : 0.8)).add(0, own ? -0.3 : -0.2, 0);
-		if (clock % 2 == 0) {
+		Vec3 look = p.getViewVector(1), tip = burning(p.getId()) >= 0 ? tip(p, own, 1) : p.getEyePosition().add(look.scale(own ? 0.95 : 0.8)).add(0, own ? -0.3 : -0.2, 0);
+		if (clock % (own ? 5 : 2) == 0) {
 			Particle s = particle(ParticleTypes.CAMPFIRE_COSY_SMOKE, tip, new Vec3(RANDOM.nextGaussian() * 0.004, 0.025, RANDOM.nextGaussian() * 0.004));
 			if (s != null) {
-				s.scale(0.13F);
+				s.scale(own ? 0.07F : 0.13F);
 				s.setLifetime(24 + RANDOM.nextInt(14));
 			}
 		}
@@ -340,7 +392,7 @@ public final class Trip {
 
 	/** Outline colour of a creature while everything glows, 0 for none. */
 	public static int aura(Entity entity) {
-		if (!(entity instanceof LivingEntity) || entity == Minecraft.getInstance().player || strength("blotter") < 0.3F) return 0;
+		if (!(entity instanceof LivingEntity) || entity == Minecraft.getInstance().player || strength("blotter") < 0.12F) return 0;
 		return 0xFF000000 | Mth.hsvToRgb(Mth.frac(EventView.now() * 0.008F + entity.getId() * 0.137F), 0.75F, 1);
 	}
 
@@ -451,6 +503,7 @@ public final class Trip {
 	}
 
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
+		joints(pose, out, camera, now, partial);
 		puffs(pose, out, camera, partial);
 		for (Ghost g : GHOSTS) {
 			float swell = g.age >= 1000 ? 1 + (g.age - 1000 + partial) / 26F * 0.22F * (1 + 0.3F * Mth.sin(now * 2)) : 1;

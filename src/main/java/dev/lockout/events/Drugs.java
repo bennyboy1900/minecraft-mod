@@ -26,9 +26,17 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Who has taken what, how long it lasts, and what happens when it was too much. Goes on when the event is long over. */
-final class Drugs {
-	/** Three different things in this time knock everybody out. */
+public final class Drugs {
 	private static final int MINUTE = 1200;
+	/** What it does to somebody. Whoever has this much of it within a minute falls over: seven puffs, or a blotter, two puffs and a beer. */
+	private static final int ENOUGH = 7;
+	private static final Map<String, Integer> WEIGHT = Map.of("vape", 1, "joint", 3, "beer", 2, "blotter", 3, "shrooms", 3, "white_monster", 2);
+	/** How strong the first, second, third and every further one is, in thousandths. */
+	private static final int[] DOSES = {220, 440, 700, 1000};
+	/** Same on the client: ticks from one strength to the next. */
+	public static final int GROWS = 140;
+	/** Same on the client: how long a joint burns by itself. */
+	public static final int BURNS = 130;
 	/** Staggers, falls over, wakes up somewhere else, gets clear again. In ticks since it was too much. */
 	static final int DROP = 45;
 	static final int MOVE = 115;
@@ -40,6 +48,9 @@ final class Drugs {
 		final Map<String, int[]> high = new HashMap<>();
 		final List<Map.Entry<String, Integer>> taken = new ArrayList<>();
 		int out = -1;
+		/** What was one too many. */
+		String last = "";
+		int smoke = -1;
 		BlockPos chest;
 	}
 
@@ -74,28 +85,89 @@ final class Drugs {
 			}
 		}
 		if (kind.equals("vape") || kind.equals("joint")) {
-			CompoundTag tag = new CompoundTag();
-			tag.putString("id", "");
-			tag.putString("what", "puff");
-			tag.putInt("who", player.getId());
-			tag.putInt("colour", colour);
-			tag.putBoolean("big", kind.equals("vape"));
-			match.effect("event", tag);
+			puff(player, colour, kind.equals("vape"));
 		}
-		// Twenty puffs are still one vape.
-		p.taken.removeIf(e -> now - e.getValue() > MINUTE || kind.equals("vape") && e.getKey().equals("vape"));
+		p.taken.removeIf(e -> now - e.getValue() > MINUTE);
 		p.taken.add(Map.entry(kind, now));
-		if (p.taken.size() >= 3 && p.out < 0) {
+		if (p.out < 0 && p.taken.stream().mapToInt(e -> WEIGHT.getOrDefault(e.getKey(), 1)).sum() >= ENOUGH) {
 			p.taken.clear();
 			p.out = now;
+			p.last = kind;
+			tooMuch(player, kind);
 		}
 		match.markDirty();
 	}
 
-	/** Also for events that make somebody high without asking. */
+	/**
+	 * Another one of the same does not start anew. What is there stays as it is, slowly gets stronger and lasts as long as
+	 * a fresh one. Values: begin, end, strength before, strength it grows to, when it began to grow, how many.
+	 */
 	private void start(Person p, String kind, int now) {
-		p.high.put(kind, new int[]{now, now + LASTS.get(kind)});
+		int[] before = p.high.get(kind);
+		int end = now + LASTS.get(kind);
+		if (before == null) p.high.put(kind, new int[]{now, end, 0, kind.equals("crash") ? 700 : DOSES[0], now, 1});
+		else {
+			int many = before[5] + 1;
+			p.high.put(kind, new int[]{before[0], Math.max(end, before[1]), Math.round(1000 * strength(before, now)), DOSES[Math.min(many, DOSES.length) - 1], now, many});
+		}
 		if (kind.equals("white_monster")) p.high.remove("crash");
+	}
+
+	/** 0 to 1, comes slowly, grows slowly and goes slowly. */
+	public static float strength(int[] t, float now) {
+		float grown = Math.clamp((now - t[4]) / GROWS, 0, 1), left = Math.clamp((t[1] - now) / 60F, 0, 1);
+		return net.minecraft.util.Mth.lerp(grown * grown * (3 - 2 * grown), t[2], t[3]) / 1000F * left * left * (3 - 2 * left);
+	}
+
+	/** Lit, and from now on it burns without any help. */
+	void smoke(ServerPlayer player) {
+		Person p = people.computeIfAbsent(player.getUUID(), id -> new Person());
+		// A second one is taken in at once.
+		if (p.smoke >= 0) take(player, "joint", 0xFFFFFF);
+		p.smoke = now();
+		match.markDirty();
+	}
+
+	private void burn(ServerPlayer player, Person p) {
+		int t = now() - p.smoke;
+		if (t == 14 || t == 58 || t == 100) Run.sound(player, Run.named("block.campfire.crackle"), 0.9F, 1.4F);
+		if (t == 34 || t == 78) {
+			Run.sound(player, Run.named("entity.player.breath"), 0.6F, 0.7F);
+			puff(player, 0xFFFFFF, false);
+		}
+		if (t < BURNS) return;
+		p.smoke = -1;
+		Run.sound(player, Run.named("entity.player.breath"), 0.8F, 0.5F);
+		take(player, "joint", 0xFFFFFF);
+	}
+
+	private void puff(ServerPlayer player, int colour, boolean big) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("id", "");
+		tag.putString("what", "puff");
+		tag.putInt("who", player.getId());
+		tag.putInt("colour", colour);
+		tag.putBoolean("big", big);
+		match.effect("event", tag);
+	}
+
+	/** Everything has its own way of being too much. */
+	private void tooMuch(ServerPlayer player, String kind) {
+		switch (kind) {
+			case "vape", "joint" -> {
+				for (int i = 0; i < 4; i++) puff(player, i % 2 == 0 ? 0xFFFFFF : 0xB8FFC0, true);
+				Run.sound(player, Run.named("entity.panda.sneeze"), 1, 0.6F);
+			}
+			case "beer" -> {
+				Run.sound(player, Run.named("entity.player.burp"), 1, 0.6F);
+				player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 90, 0, false, false, false));
+			}
+			case "white_monster" -> Run.sound(player, Run.named("entity.warden.heartbeat"), 1.5F, 1.6F);
+			default -> {
+				Run.sound(player, Run.named("entity.illusioner.prepare_mirror"), 1, 0.7F);
+				Run.particles(player.level(), ParticleTypes.WITCH, player.position().add(0, 1.2, 0), 60, 0.6, 0.1);
+			}
+		}
 	}
 
 	void tick() {
@@ -125,6 +197,7 @@ final class Drugs {
 					changed = true;
 				}
 			}
+			if (p.smoke >= 0) burn(player, p);
 			if (p.out >= 0) changed |= out(player, p, now - p.out);
 			if (changed) match.markDirty();
 		}
@@ -149,7 +222,7 @@ final class Drugs {
 	private boolean out(ServerPlayer player, Person p, int t) {
 		if (t == DROP) Run.sound(player, Run.named("entity.player.big_fall"), 1, 0.8F);
 		if (t > DROP && t < WAKE && t % 40 == 0) Run.sound(player, Run.named("entity.fox.sleep"), 0.7F, 0.7F);
-		if (t == MOVE) move(player);
+		if (t == MOVE && !Rooms.inside(player)) move(player);
 		if (t >= CLEAR) {
 			p.out = -1;
 			return true;
@@ -222,12 +295,21 @@ final class Drugs {
 			CompoundTag high = new CompoundTag();
 			p.high.forEach((kind, t) -> high.put(kind, new IntArrayTag(t.clone())));
 			tag.put("high", high);
-			if (p.out >= 0) tag.putInt("out", p.out);
+			if (p.out >= 0) {
+				tag.putInt("out", p.out);
+				tag.putString("last", p.last);
+			}
 			if (p.chest != null && p.high.containsKey("shrooms")) tag.putLong("chest", p.chest.asLong());
 			events.put("trip", tag);
 		}
 		int[] lying = match.playing().stream().filter(this::lying).mapToInt(Entity::getId).toArray();
 		if (lying.length > 0) events.putIntArray("lying", lying);
+		CompoundTag smoke = new CompoundTag();
+		for (ServerPlayer player : match.playing()) {
+			Person s = people.get(player.getUUID());
+			if (s != null && s.smoke >= 0) smoke.putInt(Integer.toString(player.getId()), s.smoke);
+		}
+		if (!smoke.isEmpty()) events.put("smoke", smoke);
 	}
 
 	void forget(ServerPlayer player) {

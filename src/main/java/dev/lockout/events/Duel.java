@@ -55,7 +55,17 @@ final class Duel extends Run {
 		int shots;
 		int eating = -1;
 		ItemStack meal = ItemStack.EMPTY;
-		int walls = 2;
+		int walls = 1;
+		/** What is still missing of the box he builds around himself, one block after the other. */
+		final java.util.Deque<BlockPos> todo = new java.util.ArrayDeque<>();
+		int pause;
+		/** Moments in which he thinks, backs off or simply stands wrong. */
+		int think;
+		int retreat;
+		int combo;
+		/** Where his hand really points, next to where it should. */
+		Vec3 slip = Vec3.ZERO;
+		float before = 20;
 		int inside;
 		int side = 1;
 		int cheer = -1;
@@ -65,7 +75,8 @@ final class Duel extends Run {
 			this.owner = owner;
 			this.body = body;
 			bot = new Bot(Duel.this, body);
-			bot.speed = 0.125;
+			bot.speed = 0.118;
+			bot.turn = 17;
 			bot.blocks = 0;
 			pack();
 		}
@@ -149,6 +160,19 @@ final class Duel extends Run {
 			double far = body.distanceTo(owner);
 			boolean sees = bot.sees(owner);
 			if (swing > 0) swing--;
+			if (every(8)) slip = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.6, random.nextGaussian()).scale(0.2 + 0.05 * far + 0.5 * owner.getKnownMovement().horizontalDistance());
+			boolean hurt = body.getHealth() < before - 0.1F;
+			before = body.getHealth();
+			if (!todo.isEmpty()) {
+				wall(level, hurt);
+				return;
+			}
+			if (hurt) {
+				combo = 0;
+				// Nobody stays calm when it hurts.
+				if (random.nextInt(3) == 0) retreat = 12 + random.nextInt(16);
+				else if (random.nextInt(4) == 0) think = 5 + random.nextInt(7);
+			}
 			if (body.isInLava()) {
 				bot.quench(body.blockPosition());
 				body.clearFire();
@@ -160,12 +184,11 @@ final class Duel extends Run {
 			if (inside > 0) inside--;
 			boolean hungry = body.getHealth() < body.getMaxHealth() * 0.45 && !pockets.isEmpty();
 			if (hungry && walls > 0 && bot.blocks >= 9 && body.onGround() && far < 12) {
-				wallIn(level);
+				wallIn();
 				walls--;
-				startEating();
 				return;
 			}
-			if (hungry && (far > 5 || !sees) || body.getHealth() < 7 && !pockets.isEmpty() && random.nextInt(40) == 0) {
+			if (hungry && (far > 5 || !sees) || body.getHealth() < 7 && !pockets.isEmpty() && random.nextInt(70) == 0) {
 				startEating();
 				return;
 			}
@@ -180,11 +203,11 @@ final class Duel extends Run {
 
 		private void fight(ServerLevel level, double far, boolean sees) {
 			hold(weapon);
-			bot.look(owner.getEyePosition());
+			bot.look(owner.getEyePosition().add(slip));
 			// The shield goes up when the other one is about to hit.
 			if (block > 0) {
 				if (--block == 0) body.stopUsingItem();
-			} else if (shielded() && far < 4.5 && swing > 4 && random.nextInt(owner.isSwinging() ? 4 : 28) == 0) {
+			} else if (shielded() && far < 4.5 && swing > 4 && random.nextInt(owner.isSwinging() ? 9 : 50) == 0) {
 				body.startUsingItem(InteractionHand.OFF_HAND);
 				block = 14 + random.nextInt(18);
 			}
@@ -194,18 +217,35 @@ final class Duel extends Run {
 				sound(owner, SoundEvents.BUCKET_EMPTY_LAVA, 1, 1);
 				bot.swing();
 			}
-			bot.speed = block > 0 ? 0.05 : 0.125;
+			if (think > 0) {
+				// Stops for a moment, like somebody who looks for the right key.
+				think--;
+				bot.stay();
+				bot.tick();
+				return;
+			}
+			if (random.nextInt(170) == 0) think = 6 + random.nextInt(12);
+			// Lets go of the sprint key now and then.
+			bot.speed = block > 0 ? 0.05 : (time / 24 + body.getId()) % 5 == 0 ? 0.095 : 0.118;
+			if (retreat > 0) {
+				retreat--;
+				Vec3 away = body.position().subtract(owner.position()).multiply(1, 0, 1).normalize();
+				bot.go(body.position().add(away.scale(4)).add(new Vec3(-away.z, 0, away.x).scale(side * 2.5)), 0.5);
+				bot.tick();
+				return;
+			}
 			if (far < 3.4 && sees) {
 				// Close: circles around instead of standing there like a zombie.
-				if (random.nextInt(30) == 0) side = -side;
+				if (random.nextInt(26) == 0) side = -side;
 				Vec3 d = body.position().subtract(owner.position()).multiply(1, 0, 1).normalize();
 				Vec3 around = new Vec3(-d.z * side, 0, d.x * side);
-				double keep = swing > 5 ? 3.3 : 2.2;
+				double keep = swing > 7 ? 3.4 : 2.3;
+				if (random.nextInt(70) == 0 && body.onGround()) body.setDeltaMovement(body.getDeltaMovement().add(0, 0.42, 0));
 				bot.go(owner.position().add(d.scale(keep)).add(around.scale(1.1)), 0.3);
 			} else bot.go(owner.position(), 2.2);
 			bot.tick();
 			if (far < 3 && sees && swing == 0 && block == 0) {
-				boolean crit = random.nextInt(3) == 0 && body.onGround();
+				boolean crit = random.nextInt(6) == 0 && body.onGround();
 				if (crit) body.setDeltaMovement(body.getDeltaMovement().add(0, 0.42, 0));
 				hit(level, crit);
 			}
@@ -213,12 +253,25 @@ final class Duel extends Run {
 
 		private void hit(ServerLevel level, boolean crit) {
 			bot.swing();
+			swing = weapon.is(net.minecraft.tags.ItemTags.AXES) ? 30 : 17 + random.nextInt(11);
+			// Only hits what he points at, and that is not always the other one.
+			Vec3 aim = owner.getBoundingBox().getCenter().subtract(body.getEyePosition()).normalize();
+			double miss = 0.16 + 0.9 * owner.getKnownMovement().horizontalDistance() + (body.onGround() ? 0 : 0.08);
+			if (aim.dot(body.getLookAngle().multiply(1, 0, 1).add(0, aim.y, 0).normalize()) < 0.9 || random.nextDouble() < miss) {
+				sound(body, SoundEvents.PLAYER_ATTACK_NODAMAGE, 0.8F, 1);
+				combo = 0;
+				return;
+			}
+			if (++combo >= 3) {
+				// Three in a row, then he gets careless.
+				combo = 0;
+				retreat = 14 + random.nextInt(14);
+			}
 			DamageSource source = body.damageSources().mobAttack(body);
 			double amount = 1 + damage(weapon);
-			amount = EnchantmentHelper.modifyDamage(level, weapon, owner, source, (float) amount) * (crit ? 1.4 : 1) * 0.85;
-			swing = weapon.is(net.minecraft.tags.ItemTags.AXES) ? 24 : 14 + random.nextInt(6);
+			amount = EnchantmentHelper.modifyDamage(level, weapon, owner, source, (float) amount) * (crit ? 1.35 : 1) * 0.65;
 			if (owner.hurtServer(level, source, spare(owner, (float) amount))) {
-				launch(owner, owner.position().subtract(body.position()).multiply(1, 0, 1).normalize().scale(0.42).add(0, 0.34, 0));
+				launch(owner, owner.position().subtract(body.position()).multiply(1, 0, 1).normalize().scale(0.36).add(0, 0.32, 0));
 				EnchantmentHelper.doPostAttackEffectsWithItemSource(level, owner, source, weapon);
 				sound(owner, crit ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, 1, 1);
 				if (crit) particles(level, ParticleTypes.CRIT, owner.position().add(0, 1.2, 0), 12, 0.3, 0.3);
@@ -237,17 +290,17 @@ final class Duel extends Run {
 			bot.speed = 0.04;
 			bot.go(owner.position(), 6);
 			bot.tick();
-			if (++draw < 24) return true;
+			if (++draw < 30) return true;
 			body.stopUsingItem();
 			Vec3 aim = owner.getEyePosition().add(0, -0.3 + far * far * 0.0024, 0).subtract(body.getEyePosition());
 			ItemStack ammo = new ItemStack(Items.ARROW);
 			var arrow = ((net.minecraft.world.item.ArrowItem) Items.ARROW).createArrow(level, ammo, body, bow);
 			arrow.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED;
-			Projectile.spawnProjectileUsingShoot(arrow, level, ammo, aim.x, aim.y, aim.z, 2.8F, 2);
+			Projectile.spawnProjectileUsingShoot(arrow, level, ammo, aim.x, aim.y, aim.z, 2.6F, 5);
 			sound(body, SoundEvents.ARROW_SHOOT, 1, 1);
 			arrows--;
 			draw = -1;
-			shots = time + 40 + random.nextInt(80);
+			shots = time + 70 + random.nextInt(100);
 			return true;
 		}
 
@@ -264,19 +317,45 @@ final class Duel extends Run {
 			sound(body, SoundEvents.PLAYER_TELEPORT, 1, 1);
 		}
 
-		/** Two high all around and a lid, like everybody does it. */
-		private void wallIn(ServerLevel level) {
+		/** Two high all around and a lid, like everybody does it: first the side the other one comes from. */
+		private void wallIn() {
 			BlockPos feet = body.blockPosition();
-			Vec3 c = center(feet);
-			body.teleportTo(c.x, body.getY(), c.z);
-			for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) for (int y = 0; y < 2; y++) {
-				BlockPos p = feet.relative(side).above(y);
-				if (owner.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(p))) launch(owner, owner.position().subtract(c).multiply(1, 0, 1).normalize().scale(0.6).add(0, 0.25, 0));
-				bot.build(p);
+			Vec3 to = owner.position().subtract(body.position());
+			List<net.minecraft.core.Direction> sides = new ArrayList<>(List.of(net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST));
+			sides.sort((a, b) -> Double.compare(b.getStepX() * to.x + b.getStepZ() * to.z, a.getStepX() * to.x + a.getStepZ() * to.z));
+			for (var side : sides) for (int y = 0; y < 2; y++) todo.add(feet.relative(side).above(y));
+			todo.add(feet.above(2));
+			pause = 6;
+		}
+
+		/** Looks at the place, puts the block there, turns to the next one. A good hit makes him give up. */
+		private void wall(ServerLevel level, boolean hurt) {
+			BlockPos next = todo.getFirst();
+			Vec3 middle = new Vec3(Math.floor(body.getX()) + 0.5, body.getY(), Math.floor(body.getZ()) + 0.5);
+			if (hurt && random.nextInt(5) < 2 || body.distanceToSqr(center(next)) > 9) {
+				todo.clear();
+				body.setPose(Pose.STANDING);
+				retreat = 10;
+				return;
 			}
-			bot.build(feet.above(2));
+			hold(new ItemStack(bot.material.getBlock()));
+			bot.speed = 0.04;
+			bot.go(middle, 0.12);
+			bot.look(Vec3.atCenterOf(next).add(0, -0.3, 0));
+			bot.tick();
+			if (--pause > 0) return;
+			// Somebody stands there. He waits, or leaves the gap.
+			boolean blocked = owner.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(next));
+			if (blocked && pause > -25) return;
+			todo.removeFirst();
+			if (!blocked) bot.build(next);
+			// The next one on the same side is quick, for another side he has to turn around.
+			pause = todo.isEmpty() ? 0 : todo.getFirst().getX() == next.getX() && todo.getFirst().getZ() == next.getZ() ? 4 + random.nextInt(3) : 7 + random.nextInt(6);
+			if (random.nextInt(9) == 0) pause += 8;
+			if (!todo.isEmpty()) return;
 			inside = 200;
 			if (!bot.dig) bot.digging = 10;
+			startEating();
 		}
 
 		private void startEating() {
@@ -287,7 +366,7 @@ final class Duel extends Run {
 			block = 0;
 			hold(meal);
 			body.startUsingItem(InteractionHand.MAIN_HAND);
-			eating = 32;
+			eating = 36;
 		}
 
 		private void eat(ServerLevel level, double far) {
@@ -302,7 +381,7 @@ final class Duel extends Run {
 			if (--eating > 0) return;
 			eating = -1;
 			// What a full stomach does for a player, it does for the twin right away.
-			body.heal(meal.get(DataComponents.FOOD) == null ? 2 : Math.min(8, meal.get(DataComponents.FOOD).nutrition() * 0.8F));
+			body.heal(meal.get(DataComponents.FOOD) == null ? 2 : Math.min(8, meal.get(DataComponents.FOOD).nutrition() * 0.55F));
 			sound(body, SoundEvents.PLAYER_BURP, 0.6F, 1);
 			body.stopUsingItem();
 			hold(weapon);

@@ -136,7 +136,7 @@ final class WaterDrop extends Run {
 			Fall fall = falls.get(p.getUUID());
 			if (fall != null && fall.landed != null && time - fall.at < 50) sweep(p, fall);
 			Inventory inv = p.getInventory();
-			for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) inv.setItem(i, ItemStack.EMPTY);
+			for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i)) && !inv.getItem(i).is(Items.FISHING_ROD) && !inv.getItem(i).is(Marks.PORTAL_GUN)) inv.setItem(i, ItemStack.EMPTY);
 			softLanding(p, 200);
 		}
 	}

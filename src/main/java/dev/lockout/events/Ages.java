@@ -29,7 +29,7 @@ public final class Ages {
 					armor_upgrade material_roulette oven_pickaxe lumberjack double_craft heavy_load combo all_edible sound_swap baby_alarm inception
 					little_planet tube_world loading_world breathing_world panorama toy_world only_red face_cam"""),
 			new Batch("2026-12-23", """
-					boulder tsunami zone crumbling_floor spikes arrow_rain thunderstorm hole_wall sniper land_shark tnt_throw cow_cannon be_creeper bulldozer
+					boulder tsunami crumbling_floor spikes arrow_rain thunderstorm hole_wall sniper land_shark tnt_throw cow_cannon be_creeper bulldozer
 					big_dig item_rain double_or_nothing loot_llama creeper_rain tnt_chickens killer_bunnies bee_swarm ghast_tennis mini_wither mob_tower one_hit"""),
 			new Batch("2026-12-23", """
 					oil_painting matrix synthwave thermal tornado volcano hamster_ball cannonball whack_a_mole talent_show tax_inspector ad_break lag"""),

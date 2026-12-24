@@ -170,7 +170,7 @@ public final class Sahur extends Avatar {
 			Vec3 to = target.position();
 			double far = to.distanceTo(sahur.position());
 			// A little slower than somebody who sprints. He gets impatient over time.
-			bot.speed = 0.116 + 0.012 * time / length + (far > 26 ? 0.03 : 0);
+			bot.speed = 0.121 + 0.012 * time / length + (far > 26 ? 0.03 : 0);
 			if (sahur.isOnFire() || sahur.isInLava()) {
 				sahur.clearFire();
 				bot.quench(sahur.blockPosition());

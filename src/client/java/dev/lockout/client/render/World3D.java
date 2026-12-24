@@ -62,6 +62,22 @@ public final class World3D {
 		pose.popPose();
 	}
 
+	/** For big things out of coloured faces. They hide what is behind them, clouds and water too, like any block does. */
+	public static net.minecraft.client.renderer.rendertype.RenderType solid() {
+		return net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(WHITE);
+	}
+
+	private static final net.minecraft.resources.Identifier WHITE = dev.lockout.Lockout.id("textures/event/white.png");
+
+	/** One face for {@link #solid()}, visible from both sides. */
+	public static void face(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer buffer, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {
+		Vec3[] v = {a, b, c, d};
+		for (int side = 0; side < 2; side++) for (int i = 0; i < 4; i++) {
+			Vec3 at = v[side == 0 ? i : 3 - i];
+			buffer.addVertex(p, (float) at.x, (float) at.y, (float) at.z).setColor(color | 0xFF000000).setUv(0.5F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(p, 0, 1, 0);
+		}
+	}
+
 	/** Round flash that always faces the camera. */
 	public static void flare(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, float radius, int inner, int outer) {
 		if (radius <= 0) return;

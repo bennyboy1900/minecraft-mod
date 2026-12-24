@@ -509,7 +509,7 @@ public final class EventShow {
 		double turn = Math.toRadians(roll), way = Math.toRadians(yaw);
 		pose.pushPose();
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-		out.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> {
+		out.submitCustomGeometry(pose, World3D.solid(), (p, buffer) -> {
 			for (int i = 0; i < rows; i++) for (int k = 0; k < columns; k++) {
 				Vec3 a = globe(i, k, rows, columns).xRot((float) -turn).yRot((float) way), b = globe(i, k + 1, rows, columns).xRot((float) -turn).yRot((float) way);
 				Vec3 c = globe(i + 1, k + 1, rows, columns).xRot((float) -turn).yRot((float) way), d = globe(i + 1, k, rows, columns).xRot((float) -turn).yRot((float) way);
@@ -517,7 +517,7 @@ public final class EventShow {
 				float light = (float) Math.clamp(0.66 + 0.3 * middle.y + 0.1 * middle.x, 0, 1);
 				int shade = Style.mix(0xFFFFFFFF, 0xFFDCE8F2, Math.floorMod(i * 7919 + k * 104729, 13) / 12F);
 				int color = Style.mix(0xFF7F9DBD, shade, light);
-				for (Vec3 v : new Vec3[]{a, b, c, d}) buffer.addVertex(p, (float) v.x * r, (float) v.y * r, (float) v.z * r).setColor(color);
+				World3D.face(p, buffer, a.scale(r), b.scale(r), c.scale(r), d.scale(r), color);
 			}
 		});
 		pose.popPose();
@@ -701,7 +701,7 @@ public final class EventShow {
 		float shudder = t > 0.7F ? (t - 0.7F) * 0.03F * Mth.sin(now * 2.7F) : 0;
 		pose.pushPose();
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-		out.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> {
+		out.submitCustomGeometry(pose, World3D.solid(), (p, buffer) -> {
 			// Only the half that can be seen, so that the face gets all of the detail.
 			for (int i = 0; i < rows; i++) for (int k = 0; k < columns; k++) {
 				double v0 = i * 2.0 / rows - 1, v1 = (i + 1) * 2.0 / rows - 1;
@@ -723,12 +723,15 @@ public final class EventShow {
 					shrink = 1 - broken;
 				}
 				double[][] corners = {{h0 * w0, v0}, {h1 * w0, v0}, {h1 * w1, v1}, {h0 * w1, v1}};
-				for (double[] c : corners) {
+				Vec3[] q = new Vec3[4];
+				for (int j = 0; j < 4; j++) {
+					double[] c = corners[j];
 					double z = Math.sqrt(Math.max(0, 1 - c[0] * c[0] - c[1] * c[1]));
 					double cu = u + (c[0] - u) * shrink, cv = v + (c[1] - v) * shrink;
 					Vec3 pos = right.scale(cu * r).add(up.scale(cv * r)).add(look.scale(z * r)).add(push);
-					buffer.addVertex(p, (float) pos.x, (float) pos.y, (float) pos.z).setColor(color);
+					q[j] = pos;
 				}
+				World3D.face(p, buffer, q[0], q[1], q[2], q[3], color);
 			}
 		});
 		pose.popPose();
@@ -763,7 +766,7 @@ public final class EventShow {
 		pose.pushPose();
 		pose.translate(middle.x - camera.x, middle.y - camera.y, middle.z - camera.z);
 		Vec3 eye = camera.subtract(middle);
-		out.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> {
+		out.submitCustomGeometry(pose, World3D.solid(), (p, buffer) -> {
 			for (Vec3 c : CHARGES) {
 				double r = Math.hypot(c.x, c.z);
 				float shown = Style.easeBack((age + 100 - (float) r * 1.35F) / 6);
@@ -800,10 +803,7 @@ public final class EventShow {
 	}
 
 	private static void face(PoseStack.Pose p, VertexConsumer buffer, float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz, int color) {
-		corner(p, buffer, ax, ay, az, color);
-		corner(p, buffer, bx, by, bz, color);
-		corner(p, buffer, cx, cy, cz, color);
-		corner(p, buffer, dx, dy, dz, color);
+		World3D.face(p, buffer, new Vec3(ax, ay, az), new Vec3(bx, by, bz), new Vec3(cx, cy, cz), new Vec3(dx, dy, dz), color);
 	}
 
 	// ------------------------------------------------------------------ train

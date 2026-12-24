@@ -77,6 +77,8 @@ final class Bot {
 	private int progress;
 	private int time;
 	private Vec3 look;
+	/** Degrees the head turns per tick at most. */
+	float turn = 28;
 
 	Bot(Run run, LivingEntity body) {
 		this.run = run;
@@ -133,9 +135,9 @@ final class Bot {
 	private void face(Vec3 at, boolean walking) {
 		Vec3 d = at.subtract(body.getEyePosition());
 		float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), pitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
-		float turn = Math.clamp(Mth.wrapDegrees(yaw - body.getYHeadRot()), -28, 28);
+		float turn = Math.clamp(Mth.wrapDegrees(yaw - body.getYHeadRot()), -this.turn, this.turn);
 		body.setYHeadRot(body.getYHeadRot() + turn);
-		body.setXRot(body.getXRot() + Math.clamp((walking ? 5 : pitch) - body.getXRot(), -12, 12));
+		body.setXRot(body.getXRot() + Math.clamp((walking ? 5 : pitch) - body.getXRot(), -this.turn * 0.45F, this.turn * 0.45F));
 		if (goal == null || walking) {
 			body.setYRot(body.getYHeadRot());
 			body.setYBodyRot(body.getYHeadRot());
@@ -147,6 +149,15 @@ final class Bot {
 		if (pos.distanceTo(goal) <= near) {
 			body.zza = 0;
 			body.setJumping(body.isInWater() && goal.y >= pos.y - 0.3);
+			return;
+		}
+		// Nothing in between: simply run there, like anybody would.
+		if (Math.abs(goal.y - pos.y) < 0.6 && !body.isInWater() && straight(pos, goal)) {
+			path = List.of();
+			step = 0;
+			breaking = null;
+			stuck = 0;
+			move(goal, false);
 			return;
 		}
 		boolean over = step >= path.size();
@@ -163,15 +174,48 @@ final class Bot {
 		}
 	}
 
+	/** Can one run in a straight line on this height? */
+	private boolean straight(Vec3 from, Vec3 to) {
+		Vec3 way = to.subtract(from).multiply(1, 0, 1);
+		double far = way.length();
+		if (far > 24) return false;
+		if (far < 0.01) return true;
+		Vec3 dir = way.scale(1 / far), side = new Vec3(-dir.z, 0, dir.x).scale(0.32);
+		int y = Mth.floor(from.y + 0.2);
+		for (double d = 0.3; d <= far; d += 0.45) for (int s = -1; s <= 1; s += 2) {
+			Vec3 at = from.add(dir.scale(d)).add(side.scale(s));
+			BlockPos feet = BlockPos.containing(at.x, y, at.z);
+			if (!open(feet) || !open(feet.above()) || !floor(feet.below()) || !level().getFluidState(feet).isEmpty()) return false;
+		}
+		return true;
+	}
+
+	private boolean open(BlockPos pos) {
+		BlockState state = level().getBlockState(pos);
+		return !state.is(Blocks.FIRE) && !state.is(Blocks.COBWEB) && top(level(), pos, state) == 0;
+	}
+
 	private void follow(BlockPos next) {
-		Vec3 pos = body.position(), center = Vec3.atBottomCenterOf(next);
+		Vec3 pos = body.position();
+		// Cuts corners and never goes back for a spot it has already run past.
+		if (!body.isInWater()) for (int i = Math.min(path.size() - 1, step + 9); i > step; i--) {
+			BlockPos later = path.get(i);
+			Vec3 there = Vec3.atBottomCenterOf(later);
+			double flat = pos.subtract(there).horizontalDistance();
+			if (Math.abs(pos.y - later.getY()) < 0.3 && flat > 0.3 && straight(pos, there) || i == step + 1 && flat < 0.8 && Math.abs(pos.y - later.getY()) < 0.6 && later.getX() * 31 + later.getZ() != next.getX() * 31 + next.getZ()) {
+				step = i;
+				next = later;
+				break;
+			}
+		}
+		Vec3 center = Vec3.atBottomCenterOf(next);
 		BlockPos feet = body.blockPosition();
 		double flat = pos.subtract(center).horizontalDistance();
 		if (flat < 0.42 && Math.abs(pos.y - next.getY()) < 0.95 && (pos.y >= next.getY() - 0.1 || body.isInWater())) {
 			step++;
 			return;
 		}
-		if (flat > 4 || Math.abs(pos.y - next.getY()) > 5 && drop < 6) {
+		if (flat > 12 || Math.abs(pos.y - next.getY()) > 5 && drop < 6) {
 			path = List.of();
 			return;
 		}
@@ -193,7 +237,11 @@ final class Bot {
 		if (up && !body.isInWater()) {
 			move(center, true);
 			if (flat < 0.3) body.zza = 0;
-			if (pos.y > from.getY() + 0.95 && !floor(from)) build(from);
+			if (pos.y > from.getY() + 0.95 && !floor(from)) {
+				build(from);
+				// Lands at once instead of falling the rest, so that a tower grows quickly.
+				body.setDeltaMovement(body.getDeltaMovement().multiply(1, 0, 1).add(0, -0.2, 0));
+			}
 			return;
 		}
 		BlockPos below = next.below();
@@ -308,9 +356,9 @@ final class Bot {
 		return cost(pos, level().getBlockState(pos));
 	}
 
-	private static double guess(BlockPos a, BlockPos b) {
+	private double guess(BlockPos a, BlockPos b) {
 		int dx = Math.abs(a.getX() - b.getX()), dy = Math.abs(a.getY() - b.getY()), dz = Math.abs(a.getZ() - b.getZ());
-		return Math.max(dx, dz) + 0.41 * Math.min(dx, dz) + dy * 1.2;
+		return Math.max(dx, dz) + 0.41 * Math.min(dx, dz) + dy * (material != null && blocks > 0 && b.getY() > a.getY() ? 2.4 : 1.2);
 	}
 
 	private void plan() {
@@ -328,7 +376,7 @@ final class Bot {
 		first.guess = guess(start, end);
 		known.put(start.asLong(), first);
 		open.add(new Open(first, first.guess));
-		for (int i = 0; i < 1100 && !open.isEmpty(); i++) {
+		for (int i = 0; i < 1600 && !open.isEmpty(); i++) {
 			Node n = open.poll().node;
 			if (n.done) {
 				i--;

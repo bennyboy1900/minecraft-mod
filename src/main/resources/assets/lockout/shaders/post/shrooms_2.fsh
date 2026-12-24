@@ -26,7 +26,7 @@ float noise(vec2 p) {
 float edge() { vec2 c = texCoord - 0.5; return clamp(length(c) * 1.414, 0.0, 1.0); }
 vec4 look(vec2 uv) { return texture(InSampler, clamp(uv, 0.0, 1.0)); }
 
-#define STRENGTH 0.5
+#define STRENGTH 0.167
 vec3 turn(vec3 c, float a) {
     const vec3 k = vec3(0.57735);
     return c * cos(a) + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - cos(a));

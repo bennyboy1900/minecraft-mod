@@ -29,8 +29,8 @@ public final class Stuff {
 	/** Colours of the clouds. Every vape has its own, the ring on it shows which one. */
 	private static final int[] FLAVOURS = {0x2F6BFF, 0xFF4FA3, 0x3EDC74, 0xFFB02E, 0xA45CFF, 0x27D9E5, 0xFF5A3C, 0xF4F4F4};
 
-	public static final Treat VAPE = register("vape", 36, new Item.Properties().durability(20));
-	public static final Treat JOINT = register("joint", 66, new Item.Properties().stacksTo(1));
+	public static final Treat VAPE = register("vape", 18, new Item.Properties().durability(20));
+	public static final Treat JOINT = register("joint", 20, new Item.Properties().stacksTo(1));
 	public static final Treat BEER = register("beer", 48, new Item.Properties().stacksTo(1));
 	public static final Treat BLOTTER = register("blotter", 34, new Item.Properties().stacksTo(1));
 	public static final Treat SHROOMS = register("shrooms", 54, new Item.Properties().stacksTo(1));
@@ -100,14 +100,13 @@ public final class Stuff {
 			int t = ticks - left;
 			switch (kind) {
 				case "vape" -> {
-					if (t == 7) sound(user, "block.stone_button.click_on", 0.4F, 1.9F);
-					if (t == 9) sound(user, "entity.breeze.inhale", 0.35F, 1.5F);
+					if (t == 3) sound(user, "block.stone_button.click_on", 0.4F, 1.9F);
+					if (t == 4) sound(user, "entity.breeze.inhale", 0.35F, 1.7F);
 				}
 				case "joint" -> {
 					if (t == 9) sound(user, "item.flintandsteel.use", 0.7F, 1.1F);
 					if (t == 12) sound(user, "item.firecharge.use", 0.2F, 1.8F);
-					if (t == 22 || t == 40) sound(user, "block.campfire.crackle", 1, 1.4F);
-					if (t == 32 || t == 52) sound(user, "entity.player.breath", 0.6F, 0.7F);
+					if (t == 17) sound(user, "block.campfire.crackle", 1, 1.4F);
 				}
 				case "beer" -> {
 					if (t == 9) {
@@ -138,7 +137,6 @@ public final class Stuff {
 			if (!(user instanceof ServerPlayer player)) return stack;
 			switch (kind) {
 				case "vape" -> sound(user, "entity.player.breath", 0.8F, 0.6F);
-				case "joint" -> sound(user, "entity.player.breath", 0.8F, 0.5F);
 				case "beer" -> sound(user, "entity.player.burp", 0.7F, 0.85F);
 				case "white_monster" -> sound(user, "entity.player.burp", 0.6F, 1.35F);
 				default -> {
@@ -146,7 +144,10 @@ public final class Stuff {
 			}
 			int colour = this == VAPE ? flavour(stack) : 0xFFFFFF;
 			Hooks.run(player, m -> {
-				if (m instanceof EventsMode events) events.drugs().take(player, kind, colour);
+				if (!(m instanceof EventsMode events)) return;
+				// It stays in the mouth and burns down by itself.
+				if (this == JOINT) events.drugs().smoke(player);
+				else events.drugs().take(player, kind, colour);
 			});
 			if (this == VAPE) stack.hurtAndBreak(1, player, user.getUsedItemHand());
 			else stack.consume(1, player);

@@ -3,7 +3,6 @@ package dev.lockout.client.events;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.client.Style;
 import dev.lockout.client.render.World3D;
-import dev.lockout.events.DangerEvents;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Looks of the deadly ones: boulder, wave, zone, shark, moving walls and the red line of the sniper. */
+/** Looks of the deadly ones: boulder, wave, shark, moving walls and the red line of the sniper. */
 final class EventDanger {
 	private record Wall(Vec3 middle, Vec3 dir, double lane, int kind, float at, int ticks) {
 	}
@@ -70,9 +69,6 @@ final class EventDanger {
 				Vec3 at = EventView.point(live.data().getCompoundOrEmpty("wave"));
 				if (at != null) wave(pose, out, camera, live, at, now);
 			}
-			case "zone" -> {
-				if (live.spot() != null) zone(pose, out, camera, live, live.spot(), now);
-			}
 			case "hole_wall" -> {
 				Vec3 at = live.spot();
 				if (at != null) arena(pose, out, camera, at, now);
@@ -115,20 +111,30 @@ final class EventDanger {
 		}
 		pose.pushPose();
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-		out.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> {
-			for (int i = 0; i < rows; i++) for (int k = 0; k < columns; k++) {
-				Vec3[] v = {grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k]};
-				Vec3 m = v[0].add(v[2]).normalize();
-				float light = (float) Math.clamp(0.52 + 0.36 * m.y + 0.14 * m.x, 0.16, 1);
-				int hash = Math.floorMod(i * 7919 ^ k * 104729 ^ i * k * 31, 17);
-				// Moss grows in patches, not in single spots.
-				boolean moss = Math.sin(i * 0.55 + 1) * Math.sin(k * 0.42) + hash * 0.03 > 0.88;
-				int stone = moss ? hash % 2 == 0 ? 0xFF66784C : 0xFF718458 : hash < 5 ? 0xFF77777A : hash < 9 ? 0xFF8C8C8F : hash < 14 ? 0xFF98979A : 0xFFA9A8A9;
-				boolean crack = (i * 5 + k * 3) % 61 == 0 || (k + i / 3) % 20 == 0 && i % 6 != 0;
-				int color = Style.mix(0xFF1E1C22, crack ? 0xFF4A494E : stone, light);
-				for (Vec3 c : v) buffer.addVertex(p, (float) c.x, (float) c.y, (float) c.z).setColor(color);
-			}
-		});
+		// Real stone out of the game, with moss and cracks in patches. Three skins, one pass for each.
+		String[] skins = {"cobblestone", "mossy_cobblestone", "stone"};
+		for (int skin = 0; skin < skins.length; skin++) {
+			int mine = skin;
+			out.submitCustomGeometry(pose, RenderTypes.entityCutout(net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/" + skins[skin] + ".png")), (p, buffer) -> {
+				for (int i = 0; i < rows; i++) for (int k = 0; k < columns; k++) {
+					double patch = Math.sin(i * 0.31 + 1) * Math.sin(k * 0.42) + 0.5 * Math.sin(i * 0.73 + k * 0.21);
+					if ((patch > 0.62 ? 1 : patch < -0.7 ? 2 : 0) != mine) continue;
+					Vec3[] v = {grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k]};
+					Vec3 m = v[0].add(v[2]).normalize();
+					float light = (float) Math.clamp(0.56 + 0.36 * m.y + 0.14 * m.x, 0.24, 1);
+					int color = Style.mix(0xFF1A181C, 0xFFFFFFFF, light);
+					// One block of texture is one block of stone, as everywhere else.
+					float u0 = (k % 3) / 3F, v0 = (i % 4) / 4F;
+					float[][] uv = {{u0, v0}, {u0 + 1 / 3F, v0}, {u0 + 1 / 3F, v0 + 0.25F}, {u0, v0 + 0.25F}};
+					// Both sides, whichever of them the game thinks is the front.
+					for (int side = 0; side < 2; side++) for (int c = 0; c < 4; c++) {
+						int n = side == 0 ? c : 3 - c;
+						buffer.addVertex(p, (float) v[n].x, (float) v[n].y, (float) v[n].z).setColor(color).setUv(uv[n][0], uv[n][1])
+								.setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(net.minecraft.util.LightCoordsUtil.FULL_BRIGHT).setNormal(p, 0, 1, 0);
+					}
+				}
+			});
+		}
 		pose.popPose();
 		World3D.ring(pose, out, camera, boulder.add(0, 0.06, 0), 0, 3, 0x90000000, 0x00000000);
 	}
@@ -169,29 +175,6 @@ final class EventDanger {
 			Vec3 at = middle.add(dir.scale(front + 2)).add(side.scale((Math.random() * 2 - 1) * 30)).add(0, 7.5 * grown, 0);
 			level.addAlwaysVisibleParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, true, at.x, at.y, at.z, dir.x * 0.3, 0.05, dir.z * 0.3);
 		}
-	}
-
-	// ------------------------------------------------------------------ zone
-
-	private static void zone(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, Vec3 middle, float now) {
-		double r = DangerEvents.zone(Math.clamp((now - live.begin()) / Math.max(1F, live.end() - live.begin()), 0, 1));
-		float a = Style.easeOut((now - live.begin() + 60) / 60F);
-		int parts = 64;
-		double low = Math.min(middle.y, camera.y) - 24, high = Math.max(middle.y, camera.y) + 46;
-		int color = 0xFFB040FF;
-		for (int i = 0; i < parts; i++) {
-			double p = i * 2 * Math.PI / parts, q = (i + 1) * 2 * Math.PI / parts;
-			Vec3 u = new Vec3(middle.x + Math.sin(p) * r, 0, middle.z + Math.cos(p) * r), v = new Vec3(middle.x + Math.sin(q) * r, 0, middle.z + Math.cos(q) * r);
-			float beat = 0.24F + 0.08F * Mth.sin(now * 0.12F + i * 0.8F);
-			World3D.quad(pose, out, camera, u.add(0, low, 0), v.add(0, low, 0), v.add(0, high, 0), u.add(0, high, 0), Style.alpha(0xFF6A18C8, a * (beat + 0.22F)), Style.alpha(0xFF6A18C8, a * 0.12F));
-			World3D.glow(pose, out, camera, u.add(0, low, 0), v.add(0, low, 0), v.add(0, high, 0), u.add(0, high, 0), Style.alpha(color, a * beat), Style.alpha(color, a * 0.06F));
-			for (int k = 0; k < 4; k++) {
-				double y = middle.y - 4 + ((now * 0.06 + k * 5) % 20);
-				World3D.glow(pose, out, camera, u.add(0, y, 0), v.add(0, y, 0), v.add(0, y + 0.12, 0), u.add(0, y + 0.12, 0), Style.alpha(0xFFE8B0FF, a * 0.7F), Style.alpha(0xFFE8B0FF, a * 0.7F));
-			}
-		}
-		EventWorld.column(pose, out, camera, middle, 0.4, 0.15, 50, 0xFFFFFFFF, a * 0.45F);
-		World3D.ring(pose, out, camera, middle.add(0, 0.1, 0), 3.8, 4, Style.alpha(0xFFFFFFFF, a * 0.8F), Style.alpha(0xFFFFFFFF, a * 0.3F));
 	}
 
 	// ------------------------------------------------------------------ walls

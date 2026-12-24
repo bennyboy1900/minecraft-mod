@@ -1,4 +1,5 @@
 """Speaks the sentences of tools/lang/ui_tutorial.py and writes one sound file per shot of a trailer.
+With --roasts it speaks what the narrator of the random event says (tools/lang/roasts.py, sounds voice/roast/<language>/<occasion><number>).
 With --rainer it speaks the lines of the quiz host instead (tools/quiz/lines.py, sounds voice/quiz/<situation>_<number>).
 
 The narrator does not exist: his voice was designed with a text description (Qwen3-TTS VoiceDesign) and saved as
@@ -42,8 +43,14 @@ def rainer():
     return {f"quiz/{c}_{i}": text for c in order for i, text in enumerate(module.LINES[c]) if "%s" not in text}
 
 
+def roasts():
+    """What the narrator of the random event says, in both languages, English first."""
+    lines = load("roasts", "tools/lang/roasts.py").lines()
+    return {f"roast/{language}/{about}{i}": row[k] for k, language in enumerate(("en", "de")) for about, rows in lines.items() for i, row in enumerate(rows)}
+
+
 def sentences():
-    return narrator() | rainer()
+    return narrator() | rainer() | roasts()
 
 
 def entries():
@@ -67,7 +74,7 @@ def record(model, shots, take, out, voice, words):
     for i in range(0, len(shots), 5):
         group = shots[i:i + 5]
         torch.manual_seed(take)
-        waves, rate = speaker.generate_voice_clone(text=[texts[s] for s in group], language=["German"] * len(group), voice_clone_prompt=prompt, max_new_tokens=200)
+        waves, rate = speaker.generate_voice_clone(text=[texts[s] for s in group], language=["English" if s.startswith("roast/en") else "German" for s in group], voice_clone_prompt=prompt, max_new_tokens=200)
         for shot, wave in zip(group, waves):
             with tempfile.NamedTemporaryFile(suffix=".wav") as raw:
                 soundfile.write(raw.name, wave, rate)
@@ -83,11 +90,13 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=pathlib.Path, default=OUT)
     parser.add_argument("--entries", action="store_true")
     parser.add_argument("--rainer", action="store_true")
+    parser.add_argument("--roasts", action="store_true")
     args = parser.parse_args()
     if not args.entries:
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "quiz").mkdir(exist_ok=True)
-        todo = args.shots or [s for s in (rainer() if args.rainer else narrator()) if not (args.out / f"{s}.ogg").exists()]
+        for folder in ("quiz", "roast/en", "roast/de"):
+            (args.out / folder).mkdir(parents=True, exist_ok=True)
+        todo = args.shots or [s for s in (rainer() if args.rainer else roasts() if args.roasts else narrator()) if not (args.out / f"{s}.ogg").exists()]
         # The quiz has its own host, also in the trailer.
         for his in (True, False):
             part = [s for s in todo if s.startswith("quiz") == his]

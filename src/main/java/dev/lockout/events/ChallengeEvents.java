@@ -136,7 +136,7 @@ final class ChallengeEvents {
 			for (ServerPlayer p : match.online()) {
 				Inventory inv = p.getInventory();
 				BlockPos wet = landed.get(p.getUUID());
-				for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) {
+				for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i)) && (inv.getItem(i).is(Items.WATER_BUCKET) || inv.getItem(i).is(Items.BUCKET))) {
 					// The bucket is the trophy of everyone who made it.
 					if (wet != null) inv.getItem(i).remove(Marks.BORROWED);
 					else inv.setItem(i, ItemStack.EMPTY);

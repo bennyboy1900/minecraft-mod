@@ -121,6 +121,15 @@ public final class QuizSound {
 		return track;
 	}
 
+	/** The narrator of the random event, in the language of the text on the screen. Without a recording nothing is played. */
+	public static void roast(String line) {
+		stop(voice);
+		voice = null;
+		String language = Minecraft.getInstance().getLanguageManager().getSelected().startsWith("de") ? "de" : "en";
+		Identifier id = Lockout.id("voice.roast." + language + "." + line);
+		if (Minecraft.getInstance().getSoundManager().getSoundEvent(id) != null) voice = start(id, SoundSource.VOICE, 1);
+	}
+
 	private static final class Track extends AbstractTickableSoundInstance {
 		private final float power;
 		private boolean leaving;

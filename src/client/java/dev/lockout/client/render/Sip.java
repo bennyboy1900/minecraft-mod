@@ -31,6 +31,8 @@ public final class Sip {
 	/** @param side 1 for the right hand, -1 for the left one */
 	public static void pose(PoseStack pose, Stuff.Treat treat, float used, int side) {
 		Key[] keys = POSES.get(treat.kind);
+		// One pull is quick, the movement stays the same.
+		if (treat == Stuff.VAPE) used *= 36F / treat.ticks;
 		int i = 1;
 		while (i < keys.length - 1 && keys[i].t < used) i++;
 		Key a = keys[i - 1], b = keys[i];
