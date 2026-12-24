@@ -27,11 +27,11 @@ final class Figures {
 		for (int i = 0; i < GUESTS; i++) SKINS[i] = Lockout.id("textures/quiz/guest_" + i + ".png");
 	}
 
-	/** Turns of the joints in radians. Arms and legs swing around x (positive to the back), arms also away from the body. */
+	/** Turns of the joints in radians. Arms and legs swing around x (positive to the back), arms also away from the body. The right one reaches across the chest as well. */
 	static final class Posture {
 		Vec3 at = Vec3.ZERO;
 		float yaw, headYaw, headPitch, bodyPitch, lean, size = 1;
-		float rightArm, rightOut, rightTurn, leftArm, leftOut, leftTurn, rightLeg, leftLeg;
+		float rightArm, rightOut, rightIn, rightTurn, leftArm, leftOut, leftTurn, rightLeg, leftLeg;
 		/** 0 is far away: the second layer of the skin is left out. */
 		boolean detailed = true;
 		int light;
@@ -40,7 +40,7 @@ final class Figures {
 			this.at = at;
 			this.yaw = yaw;
 			this.light = light;
-			headYaw = headPitch = bodyPitch = lean = rightArm = rightOut = rightTurn = leftArm = leftOut = leftTurn = rightLeg = leftLeg = 0;
+			headYaw = headPitch = bodyPitch = lean = rightArm = rightOut = rightIn = rightTurn = leftArm = leftOut = leftTurn = rightLeg = leftLeg = 0;
 			size = 1;
 			detailed = true;
 			return this;
@@ -88,7 +88,7 @@ final class Figures {
 			body.translate(0, 12 * P, 0).rotateX(o.bodyPitch);
 			part.set(body);
 			limb(-4, 0, -2, 8, 12, 4, 16, 16, 16, 32, o.detailed);
-			part.set(body).translate(-5 * P, 10 * P, 0).rotateZ(-o.rightOut).rotateX(o.rightArm).rotateY(o.rightTurn);
+			part.set(body).translate(-5 * P, 10 * P, 0).rotateZ(-o.rightOut).rotateY(o.rightIn).rotateX(o.rightArm).rotateY(o.rightTurn);
 			limb(-3, -10, -2, 4, 12, 4, 40, 16, 40, 32, o.detailed);
 			part.set(body).translate(5 * P, 10 * P, 0).rotateZ(o.leftOut).rotateX(o.leftArm).rotateY(o.leftTurn);
 			limb(-1, -10, -2, 4, 12, 4, 32, 48, 48, 48, o.detailed);
