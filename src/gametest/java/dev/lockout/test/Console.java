@@ -94,6 +94,11 @@ final class Console {
 			case "narrator" -> {
 				return context.computeOnClient(client -> client.getNarrator().isActive() + " " + client.options.narrator().get());
 			}
+			case "text" -> input.typeChars(rest);
+			// Whether the system hands over letters at all. The test framework writes them past it.
+			case "typing" -> {
+				return Boolean.toString(context.computeOnClient(client -> org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(client.getWindow().handle())));
+			}
 			case "scroll" -> input.scroll(Double.parseDouble(a[1]));
 			case "size" -> input.resizeWindow(Integer.parseInt(a[1]), Integer.parseInt(a[2]));
 			case "cursor" -> input.setCursorPos(Double.parseDouble(a[1]), Double.parseDouble(a[2]));

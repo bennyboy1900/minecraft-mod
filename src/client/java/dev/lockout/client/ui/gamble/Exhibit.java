@@ -38,6 +38,8 @@ public final class Exhibit extends PictureInPictureRenderer<Exhibit.State> {
 		}
 	}
 
+	private static final float ROOM = 1.8F;
+
 	private final ModelPart body = bake(root -> {
 		part(root, "body", 0, 0, -9, -10, -7, 18, 10, 14);
 		for (int i = 0; i < 4; i++) part(root, "post_" + i, 64, 0, i % 2 == 0 ? -10 : 7, -10.5F, i < 2 ? -8 : 5, 3, 11, 3);
@@ -93,9 +95,14 @@ public final class Exhibit extends PictureInPictureRenderer<Exhibit.State> {
 		g.guiRenderState.addPicturesInPictureState(new State(crate, item, yaw, pitch, roll, open, x0, y0, x1, y1, (x1 - x0) * scale, new ScreenRectangle(x0, y0, x1 - x0, y1 - y0)));
 	}
 
-	/** @param open 0 to 1 */
+	/**
+	 * The picture is wider than the crate needs, otherwise its edge would cut off an open lid, crystals and horns.
+	 *
+	 * @param size edge of the place for the closed crate
+	 * @param open 0 to 1
+	 */
 	public static void crate(GuiGraphicsExtractor g, String crate, float x, float y, float size, float yaw, float pitch, float open) {
-		add(g, crate, ItemStack.EMPTY, x, y, size, 0.47F, yaw, pitch, 0, open);
+		add(g, crate, ItemStack.EMPTY, x, y, size * ROOM, 0.47F / ROOM, yaw, pitch, 0, open);
 	}
 
 	/** @param roll in the plane of the screen, clockwise */

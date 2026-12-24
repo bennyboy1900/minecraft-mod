@@ -46,10 +46,10 @@ public abstract class Gamble extends Run {
 	static List<EventDef> list() {
 		Catalog.Group g = new Catalog.Group("loot");
 		// The last channel is no patient one: when an event wants everybody for itself, all debts are settled first.
-		g.add("gamble_upgrade", "netherite_ingot", "mixed", 3, 100, 1.5, "sneak card gamble", s -> true, Upgrade::new);
-		g.add("gamble_cases", "chest", "mixed", 3, 100, 1.5, "sneak card gamble", s -> true, Crates::new);
-		g.add("gamble_crash", "firework_rocket", "mixed", 3, 110, 1.5, "sneak card gamble", s -> true, Crash::new);
-		g.add("gamble_tradeup", "diamond", "mixed", 3, 100, 1.5, "sneak card gamble", s -> true, TradeUp::new);
+		g.add("gamble_upgrade", "netherite_ingot", "mixed", 3, 90, 1.5, "sneak card gamble", s -> true, Upgrade::new);
+		g.add("gamble_cases", "chest", "mixed", 3, 90, 1.5, "sneak card gamble", s -> true, Crates::new);
+		g.add("gamble_crash", "firework_rocket", "mixed", 3, 90, 1.5, "sneak card gamble", s -> true, Crash::new);
+		g.add("gamble_tradeup", "diamond", "mixed", 3, 90, 1.5, "sneak card gamble", s -> true, TradeUp::new);
 		return g.list;
 	}
 

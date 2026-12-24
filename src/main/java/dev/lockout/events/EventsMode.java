@@ -83,6 +83,8 @@ public final class EventsMode extends Mode {
 	private Snail snail;
 	private EventPicker picker;
 	private int next = FIRST;
+	/** From one event to the next, 0 while that is just the setting. */
+	private int gap;
 	private int happened;
 	private int lives = -1;
 	private int sinceSpecial;
@@ -174,6 +176,7 @@ public final class EventsMode extends Mode {
 		if (active.removeIf(a -> a.over)) match.markDirty();
 		if (next - now <= PATIENCE && now % 2 == 0) for (String id : match.eventQueue.ids()) if (possible(Catalog.ALL.get(id))) suited.put(id, now);
 		if (now >= next && !alone()) {
+			gap = 0;
 			next = now + match.settings.getInt("event_interval") * 20;
 			fire();
 			match.markDirty();
@@ -242,9 +245,16 @@ public final class EventsMode extends Mode {
 	 */
 	private int length(EventDef def, int begin) {
 		int usual = def.seconds() * 20, step = Math.max(1, match.settings.getInt("event_interval") * 20);
-		if (usual == 0 || ALONE.contains(def.id())) return usual;
+		if (usual == 0 || ALONE.contains(def.id()) || gambling(def)) return usual;
 		int rounds = Math.max(0, Math.round((begin + usual - next) / (float) step)), fitting = next + rounds * step - begin - LAST;
 		return fitting >= usual * 0.6 && fitting <= usual * 1.6 ? fitting : usual;
+	}
+
+	/** Nothing else happens for this long, so that there is time to play in peace. */
+	private static final int GAMBLING = 120 * 20;
+
+	private static boolean gambling(EventDef def) {
+		return def.channels().contains("gamble");
 	}
 
 	/** An event is over this many ticks before the next one comes, so that its place is free again. */
@@ -328,6 +338,10 @@ public final class EventsMode extends Mode {
 		int begin = match.runningTicks() + (def.quiet() ? 0 : def.warning() * 20);
 		run.length = length(def, begin);
 		active.add(new Active(def, run, begin));
+		if (gambling(def) && next < begin + GAMBLING) {
+			next = begin + GAMBLING;
+			gap = next - match.runningTicks();
+		}
 		happened++;
 		if (def.warning() > 0 && !def.quiet()) match.sound(def.special() ? Sounds.EVENT_SPECIAL : Sounds.EVENT_WARN, 0.9F, 1);
 		match.markDirty();
@@ -661,7 +675,7 @@ public final class EventsMode extends Mode {
 		events.putInt("next", next);
 		// The countdown stands still.
 		if (alone() || down) events.putInt("paused", next - match.runningTicks());
-		events.putInt("interval", match.settings.getInt("event_interval") * 20);
+		events.putInt("interval", Math.max(gap, match.settings.getInt("event_interval") * 20));
 		events.putInt("lives", lives);
 		events.putInt("happened", happened);
 		events.putBoolean("won", won);
