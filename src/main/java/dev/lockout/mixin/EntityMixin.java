@@ -6,7 +6,7 @@ import dev.lockout.game.Hooks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import dev.lockout.events.Upside;
-import dev.lockout.events.Wide;
+import dev.lockout.events.Shape;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,7 +23,7 @@ abstract class EntityMixin {
 	/** Being wide must not mean suffocating in every narrow tunnel. */
 	@ModifyExpressionValue(method = "isInWall", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityDimensions;width()F"))
 	private float lockout$breathe(float width) {
-		return Wide.is((Entity) (Object) this) ? width / Wide.FACTOR : width;
+		return width / Math.max(1, Shape.width((Entity) (Object) this));
 	}
 
 	/** With gravity turned around, the ceiling is the ground. */

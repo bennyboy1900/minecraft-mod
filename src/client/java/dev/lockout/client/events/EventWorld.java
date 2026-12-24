@@ -88,6 +88,8 @@ public final class EventWorld {
 		Figures.clear();
 		Coaster.clear();
 		BackroomsView.clear();
+		Bodies.clear();
+		Rush.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -100,7 +102,7 @@ public final class EventWorld {
 		float now = EventView.now();
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
-		if (BackroomsView.accept(tag.getStringOr("what", ""), tag) || Coaster.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
+		if (Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Coaster.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		switch (tag.getStringOr("what", "")) {
 			case "push" -> {
@@ -124,6 +126,13 @@ public final class EventWorld {
 				else Hands.accept(tag.getStringOr("what", ""), tag);
 			}
 			case "snail" -> EventProps.moved(tag);
+			case "bag_shake" -> {
+				EventCamera.kick(RANDOM.nextBoolean() ? 5 : -5);
+				EventCamera.shake(0.7F);
+				EventsHud.shuffled();
+			}
+			case "bag_next" -> EventsHud.changed(tag.getIntOr("slot", 0));
+			case "headshot" -> EventsHud.headshot(at);
 			case "blink" -> EventsHud.flash(0xFFB98CFF, 260);
 			case "success" -> EventsHud.success();
 			case "failed" -> EventsHud.failed();
@@ -163,6 +172,7 @@ public final class EventWorld {
 
 	public static void tick() {
 		EventBends.tick();
+		Bodies.tick();
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) {
 			if (ufo != null || !METEORS.isEmpty() || !CHUTES.isEmpty() || !SHADOWS.isEmpty()) clear();
 			return;
@@ -196,6 +206,7 @@ public final class EventWorld {
 		ChairsView.tick();
 		Coaster.tick();
 		BackroomsView.tick();
+		Rush.tick(level, now);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -221,6 +232,7 @@ public final class EventWorld {
 		EventGear.render(pose, out, camera, EventView.now());
 		Figures.render(pose, out, camera, EventView.now());
 		Trip.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		Rush.render(pose, out, camera, EventView.now());
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;

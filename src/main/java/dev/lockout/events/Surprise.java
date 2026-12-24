@@ -54,7 +54,7 @@ final class Surprise extends Run {
 			case 0 -> fountain(level, at, 8);
 			case 1, 2 -> drop(level, at, Gifts.parse(choose(PILE)));
 			case 3 -> {
-				ItemStack any = new ItemStack(choose(everything()));
+				ItemStack any = new ItemStack(choose(everything(match.server)));
 				drop(level, at, any);
 				particles(level, ParticleTypes.PORTAL, at, 40, 0.3, 0.5);
 				sound(level, at, SoundEvents.ILLUSIONER_CAST_SPELL, 0.7F, 1.4F);
@@ -219,10 +219,10 @@ final class Surprise extends Run {
 	}
 
 	/** Every item there is, except those of commands and creative mode. */
-	private List<Item> everything() {
+	static List<Item> everything(net.minecraft.server.MinecraftServer server) {
 		if (everything == null) everything = BuiltInRegistries.ITEM.stream().filter(i -> {
 			var id = BuiltInRegistries.ITEM.getKey(i);
-			return id.getNamespace().equals("minecraft") && !(i instanceof GameMasterBlockItem) && !(i instanceof SpawnEggItem) && !FORBIDDEN.contains(id.getPath()) && !id.getPath().startsWith("infested_") && i.isEnabled(match.server.getWorldData().enabledFeatures());
+			return id.getNamespace().equals("minecraft") && !(i instanceof GameMasterBlockItem) && !(i instanceof SpawnEggItem) && !FORBIDDEN.contains(id.getPath()) && !id.getPath().startsWith("infested_") && i.isEnabled(server.getWorldData().enabledFeatures());
 		}).toList();
 		return everything;
 	}
