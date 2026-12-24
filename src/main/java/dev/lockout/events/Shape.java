@@ -3,7 +3,11 @@ package dev.lockout.events;
 import dev.lockout.mixin.EntityAccessor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,8 +17,71 @@ public final class Shape {
 	private static final Map<Integer, Float> SERVER = new ConcurrentHashMap<>();
 	private static final Map<Integer, Float> CLIENT = new ConcurrentHashMap<>();
 
+	/** Another body altogether, in blocks and before any scaling. */
+	public record Body(float width, float height, float eyes) {
+	}
+
+	/** The bodies as they are drawn, measured on the picture. Whoever is missing here is as big as a player. */
+	private static final Map<String, Body> KINDS = Map.of(
+			"enderman", new Body(0.6F, 2.4F, 2.1F),
+			"ghast", new Body(1.7F, 2.4F, 1.55F),
+			"warden", new Body(0.95F, 2.35F, 1.95F),
+			"ball", new Body(2.4F, 2.5F, 1.35F),
+			"slime", new Body(1.6F, 1.65F, 1.15F),
+			"silverfish", new Body(0.95F, 0.75F, 0.55F),
+			"blaze", new Body(0.85F, 1.8F, 1.5F),
+			"wither", new Body(1.7F, 2.2F, 1.75F));
+	private static final Map<Integer, Body> SERVER_BODIES = new ConcurrentHashMap<>();
+	private static final Map<Integer, Body> CLIENT_BODIES = new ConcurrentHashMap<>();
+
 	private Shape() {
 	}
+
+	public static Body body(Entity entity) {
+		if (entity.level() == null || !(entity instanceof net.minecraft.world.entity.player.Player)) return null;
+		Map<Integer, Body> map = entity.level().isClientSide() ? CLIENT_BODIES : SERVER_BODIES;
+		return map.isEmpty() ? null : map.get(((EntityAccessor) entity).lockout$rawId());
+	}
+
+	/** Gives somebody the measurements of a monster, or their own ones back. */
+	public static void become(Entity entity, String kind) {
+		Map<Integer, Body> map = entity.level().isClientSide() ? CLIENT_BODIES : SERVER_BODIES;
+		Body body = kind == null ? null : KINDS.get(kind);
+		Body before = body == null ? map.remove(entity.getId()) : map.put(entity.getId(), body);
+		if (before != body) entity.refreshDimensions();
+	}
+
+	/** What the game should count with. Where a big body does not fit, it squeezes itself as small as a player instead of getting stuck. */
+	public static EntityDimensions measure(LivingEntity entity, Pose pose, EntityDimensions original) {
+		Body body = body(entity);
+		if (body != null && pose != Pose.SLEEPING && pose != Pose.DYING) {
+			boolean squeezed = pose == Pose.SWIMMING || pose == Pose.FALL_FLYING || pose == Pose.SPIN_ATTACK;
+			float width = squeezed ? Math.min(0.6F, body.width) : body.width, height = squeezed ? Math.min(SQUEEZED, body.height) : body.height;
+			original = EntityDimensions.scalable(width, height).withEyeHeight(body.eyes * height / body.height).scale(entity.getScale());
+		}
+		float wide = width(entity);
+		return wide == 1 ? original : original.scale(wide, 1);
+	}
+
+	/** Somebody big in front of a gap that only a player fits through. Then it is time to duck. */
+	public static boolean gap(net.minecraft.world.entity.player.Player p) {
+		Body body = body(p);
+		if (body == null || body.height <= SQUEEZED && body.width <= 0.6F) return false;
+		AABB big = p.getDimensions(Pose.STANDING).makeBoundingBox(p.position()).deflate(1e-3), small = p.getDimensions(Pose.SWIMMING).makeBoundingBox(p.position()).deflate(1e-3);
+		Vec3 look = Vec3.directionFromRotation(0, p.getYRot()), way = p.getKnownMovement().multiply(1, 0, 1);
+		if (way.lengthSqr() > 1e-4) look = way.normalize();
+		for (double ahead = 0.35; ahead < 1.2; ahead += 0.4) {
+			Vec3 step = look.scale(ahead);
+			// With a bit of room for a step up.
+			for (double up = 0; up < 0.7; up += 0.6) if (!p.level().noBlockCollision(p, big.move(step.add(0, up, 0))) && p.level().noBlockCollision(p, small.move(step.add(0, up, 0)))) {
+				return p.level().noBlockCollision(p, small);
+			}
+		}
+		return false;
+	}
+
+	/** How high somebody is who had to duck. */
+	public static final float SQUEEZED = 1.8F;
 
 	/** How much wider than usual, 1 for almost everybody. */
 	public static float width(Entity entity) {
@@ -34,6 +101,8 @@ public final class Shape {
 
 	public static void forget(boolean client) {
 		(client ? CLIENT : SERVER).clear();
+		(client ? CLIENT_BODIES : SERVER_BODIES).clear();
+		Heads.set(client, false);
 	}
 
 	/** For the clients: which body, and what it should look like from now on. */

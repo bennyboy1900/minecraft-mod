@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
+import dev.lockout.events.Heads;
 import dev.lockout.events.Shape;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
@@ -33,7 +34,6 @@ public final class Bodies {
 
 	private static final RenderStateDataKey<Look> LOOK = RenderStateDataKey.create(() -> "lockout:look");
 	private static final Map<Integer, Body> BODIES = new HashMap<>();
-	private static final float BIG = 2.7F;
 	/** Who has been jumped on, and when. */
 	private static final Map<Integer, Float> FLAT = new HashMap<>();
 
@@ -64,6 +64,7 @@ public final class Bodies {
 	}
 
 	static void tick() {
+		Heads.set(true, ClientMatch.present && ClientMatch.isEvents() && EventView.active("big_heads"));
 		if (BODIES.isEmpty()) return;
 		boolean fat = EventView.active("diet"), wall = EventView.active("wall_run");
 		var level = Minecraft.getInstance().level;
@@ -84,13 +85,13 @@ public final class Bodies {
 	/** Notes down what belongs to this creature, as long as it is still known who it is. */
 	public static void extract(Entity entity, EntityRenderState state) {
 		Body body = BODIES.get(entity.getId());
-		float big = ClientMatch.present && ClientMatch.isEvents() && entity instanceof LivingEntity ? EventView.strength("big_heads", 14, 10) : 0;
+		float big = ClientMatch.present && ClientMatch.isEvents() && Heads.has(entity) ? EventView.strength("big_heads", 14, 10) : 0;
 		float flat = FLAT.containsKey(entity.getId()) ? Math.min(1, (EventView.now() - FLAT.get(entity.getId())) / 4) : 0;
 		if (body == null && big <= 0 && flat <= 0) {
 			state.setData(LOOK, null);
 			return;
 		}
-		float head = big <= 0 ? 1 : 1 + (BIG - 1) * Style.easeBack(Math.min(1, big));
+		float head = big <= 0 ? 1 : 1 + (Heads.SIZE - 1) * Style.easeBack(Math.min(1, big));
 		state.setData(LOOK, new Look(body == null ? 1 : body.width, head, body == null ? 0 : body.roll, big, flat));
 		// It does not fall over, it is already as low as it gets.
 		if (flat > 0 && state instanceof LivingEntityRenderState living) living.deathTime = 0;

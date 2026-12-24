@@ -91,6 +91,11 @@ final class BodyEvents {
 				return;
 			}
 		}
+		// Deep inside a mountain: up to where there is light, or at least to the next cave.
+		for (BlockPos pos = p.blockPosition(); pos.getY() < p.level().getMaxY(); pos = pos.above()) if (Run.standable(p.level(), pos)) {
+			p.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+			return;
+		}
 	}
 
 	/** Four blocks tall: walks over walls, tramples trees and shakes the ground. */

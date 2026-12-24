@@ -15,4 +15,10 @@ abstract class ServerGamePacketListenerImplMixin {
 	private int lockout$airtime(int original, Entity entity) {
 		return entity instanceof ServerPlayer player && Hooks.ask(player, m -> true, false) ? Integer.MAX_VALUE : original;
 	}
+
+	/** Some events make players faster than a server believes. */
+	@ModifyReturnValue(method = "shouldCheckPlayerMovement", at = @At("RETURN"))
+	private boolean lockout$fast(boolean original) {
+		return original && !Hooks.ask(((ServerGamePacketListenerImpl) (Object) this).player, m -> m instanceof dev.lockout.events.EventsMode, false);
+	}
 }

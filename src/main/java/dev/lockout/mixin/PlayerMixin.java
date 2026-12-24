@@ -33,4 +33,9 @@ abstract class PlayerMixin {
 	private float lockout$exhaustion(float amount) {
 		return (Object) this instanceof ServerPlayer player ? Hooks.ask(player, m -> m.exhaustion(player, amount), amount) : amount;
 	}
+
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getDesiredPose", at = @At("RETURN"))
+	private net.minecraft.world.entity.Pose lockout$squeeze(net.minecraft.world.entity.Pose pose) {
+		return dev.lockout.events.Shape.gap((Player) (Object) this) ? net.minecraft.world.entity.Pose.SWIMMING : pose;
+	}
 }

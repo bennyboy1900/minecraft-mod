@@ -105,6 +105,11 @@ final class MobForms {
 		boolean flies() {
 			return false;
 		}
+
+		/** Which measurements count at the moment. */
+		String body() {
+			return kind;
+		}
 	}
 
 	private static final class Be extends Run {
@@ -140,6 +145,7 @@ final class MobForms {
 			bodies.putString(Integer.toString(p.getId()), form.kind);
 			data.put("bodies", bodies);
 			match.markDirty();
+			Shape.become(p, form.body());
 			form.join(p);
 			particles(p.level(), ParticleTypes.POOF, p.position().add(0, 1, 0), 40, 0.5, 0.06);
 			if (all == null) p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("event.lockout.be_anything." + form.kind).withColor(0xFFC83D));
@@ -160,6 +166,7 @@ final class MobForms {
 				Form form = forms.get(p.getUUID());
 				if (form == null) continue;
 				form.stop(p);
+				Shape.become(p, null);
 				softLanding(p, 120);
 				particles(p.level(), ParticleTypes.POOF, p.position().add(0, 1, 0), 40, 0.5, 0.06);
 				BodyEvents.free(p);
@@ -168,6 +175,8 @@ final class MobForms {
 
 		@Override
 		protected float damageTaken(ServerPlayer p, DamageSource source, float amount) {
+			// A body that has just grown may stand halfway in a wall.
+			if (source.is(DamageTypes.IN_WALL)) return 0;
 			return form(p).taken(p, source, amount);
 		}
 
@@ -423,6 +432,11 @@ final class MobForms {
 		private boolean burst;
 
 		@Override
+		String body() {
+			return air >= 5 ? "ball" : null;
+		}
+
+		@Override
 		void tick(ServerPlayer p, boolean pressed) {
 			ServerLevel level = p.level();
 			boolean blow = p.isShiftKeyDown();
@@ -434,6 +448,7 @@ final class MobForms {
 			air = Math.clamp(air + (blow ? 1 : -2), 0, FULL);
 			run.multiply(p, Attributes.GRAVITY, 1 - 0.75 * air / FULL);
 			run.gauge(p, air, FULL);
+			Shape.become(p, body());
 			if (air < 5) return;
 			Vec3 middle = p.position().add(0, 1, 0);
 			if (air == FULL && !burst) {

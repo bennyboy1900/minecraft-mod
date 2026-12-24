@@ -23,7 +23,14 @@ abstract class EntityMixin {
 	/** Being wide must not mean suffocating in every narrow tunnel. */
 	@ModifyExpressionValue(method = "isInWall", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityDimensions;width()F"))
 	private float lockout$breathe(float width) {
-		return width / Math.max(1, Shape.width((Entity) (Object) this));
+		Entity self = (Entity) (Object) this;
+		return Shape.body(self) != null ? Math.min(0.6F, width) : width / Math.max(1, Shape.width(self));
+	}
+
+	/** Monsters that squeeze through a gap do not crawl. */
+	@ModifyReturnValue(method = "isVisuallySwimming", at = @At("RETURN"))
+	private boolean lockout$squeeze(boolean original) {
+		return original && Shape.body((Entity) (Object) this) == null;
 	}
 
 	/** With gravity turned around, the ceiling is the ground. */

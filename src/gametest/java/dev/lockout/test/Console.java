@@ -137,6 +137,7 @@ final class Console {
 				film.close();
 				return count + " pictures of " + tick + " ticks";
 			}
+			case "boxes" -> context.runOnClient(client -> client.debugEntries.toggleStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES));
 			case "state" -> {
 				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running
 						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps() + " trailer " + dev.lockout.client.tutorial.TutorialClient.progress());

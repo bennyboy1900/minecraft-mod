@@ -47,6 +47,6 @@ public final class Phase {
 	/** What a silverfish can dig through: the ground itself, never chests, doors or planks. */
 	public static boolean soft(BlockState state) {
 		return Run.natural(state) || state.is(BlockTags.MINEABLE_WITH_SHOVEL) && !state.hasBlockEntity() || state.is(BlockTags.LEAVES) || state.is(BlockTags.STONE_BRICKS)
-				|| state.is(Blocks.COBBLESTONE) || state.is(BlockTags.TERRACOTTA) || BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().endsWith("_ore");
+				|| state.is(Blocks.COBBLESTONE) || state.is(Blocks.SMOOTH_STONE) || state.is(Blocks.MOSSY_COBBLESTONE) || state.is(Blocks.COBBLED_DEEPSLATE) || state.is(BlockTags.TERRACOTTA) || BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().endsWith("_ore");
 	}
 }

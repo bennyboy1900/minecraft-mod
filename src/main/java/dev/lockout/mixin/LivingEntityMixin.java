@@ -45,9 +45,8 @@ abstract class LivingEntityMixin {
 	}
 
 	@ModifyReturnValue(method = "getDimensions", at = @At("RETURN"))
-	private EntityDimensions lockout$wide(EntityDimensions original) {
-		float width = Shape.width((LivingEntity) (Object) this);
-		return width == 1 ? original : original.scale(width, 1);
+	private EntityDimensions lockout$wide(EntityDimensions original, net.minecraft.world.entity.Pose pose) {
+		return Shape.measure((LivingEntity) (Object) this, pose, original);
 	}
 
 	/** Jumping always leads away from the ground, wherever that is. */

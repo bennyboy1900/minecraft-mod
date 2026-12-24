@@ -6,6 +6,7 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.render.World3D;
 import dev.lockout.events.Phase;
+import dev.lockout.events.Shape;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -47,13 +48,14 @@ import java.util.function.Consumer;
 /** Players in the body of a monster: the monster from the game, with the face of the player. */
 public final class Morphs {
 	/** Everything the picture needs, taken down while the player is still at hand. */
-	private record Look(String kind, int id, float puff, float squash, float charge, ItemStack load, boolean digging) {
+	private record Look(String kind, int id, float puff, float squash, float charge, ItemStack load, boolean digging, float duck) {
 	}
 
 	private static final class Motion {
 		private float puff, puffBefore, puffSpeed;
 		private float squash, squashBefore, squashSpeed;
 		private float charge, chargeBefore;
+		private float duck, duckBefore;
 		private final Map<String, Float> played = new HashMap<>();
 	}
 
@@ -148,7 +150,7 @@ public final class Morphs {
 		for (AbstractClientPlayer p : level.players()) {
 			String kind = kind(p);
 			if (kind == null) {
-				MOTIONS.remove(p.getId());
+				if (MOTIONS.remove(p.getId()) != null) Shape.become(p, null);
 				continue;
 			}
 			Motion m = MOTIONS.computeIfAbsent(p.getId(), i -> new Motion());
@@ -160,6 +162,10 @@ public final class Morphs {
 			float goal = p.onGround() ? 0 : (float) Math.clamp((p.getY() - p.yo) * 0.55, -0.25, 0.35);
 			m.squashSpeed = (m.squashSpeed + (goal - m.squash) * 0.35F) * 0.72F;
 			m.squash += m.squashSpeed;
+			// The body gets the measurements of what is drawn, exactly like on the server.
+			Shape.become(p, kind.equals("puffer") ? m.puff > 0.55F ? "ball" : null : kind);
+			m.duckBefore = m.duck;
+			m.duck += ((p.hasPose(net.minecraft.world.entity.Pose.SWIMMING) ? 1 : 0) - m.duck) * 0.4F;
 			m.chargeBefore = m.charge;
 			m.charge = down ? Math.min(1, m.charge + 1 / 24F) : Math.max(0, m.charge - 0.12F);
 		}
@@ -177,7 +183,7 @@ public final class Morphs {
 		BlockState load = kind.equals("enderman") ? load(entity) : null;
 		boolean dig = kind.equals("silverfish") && entity.level().getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 0.4, entity.getZ())).isSolidRender();
 		state.setData(LOOK, new Look(kind, entity.getId(), Math.max(0, Mth.lerp(partial, m.puffBefore, m.puff)), Mth.lerp(partial, m.squashBefore, m.squash), Mth.lerp(partial, m.chargeBefore, m.charge),
-				load == null ? ItemStack.EMPTY : new ItemStack(load.getBlock()), dig));
+				load == null ? ItemStack.EMPTY : new ItemStack(load.getBlock()), dig, Mth.lerp(partial, m.duckBefore, m.duck)));
 		if (kind.equals("ghast") || kind.equals("blaze") || kind.equals("wither")) {
 			// Whoever flies does not run.
 			if (state instanceof LivingEntityRenderState living) living.walkAnimationSpeed = 0;
@@ -251,6 +257,16 @@ public final class Morphs {
 		if (look == null || !(state instanceof AvatarRenderState s)) return;
 		Brush b = new Brush(pose, out, state.lightCoords, overlay, s.skin.body().texturePath());
 		pose.pushPose();
+		if (look.duck > 0.01F) {
+			// Too big for this gap: thinner and lower, until it fits.
+			switch (look.kind) {
+				case "ghast", "wither" -> scale(pose, 1 - 0.55F * look.duck, 1 - 0.25F * look.duck);
+				case "enderman", "warden" -> scale(pose, 1 - 0.15F * look.duck, 1 - 0.24F * look.duck);
+				case "slime", "puffer" -> scale(pose, 1 - 0.6F * look.duck, 1);
+				default -> {
+				}
+			}
+		}
 		switch (look.kind) {
 			case "enderman" -> enderman(b, s, look);
 			case "ghast" -> ghast(b, s, look);
@@ -346,7 +362,7 @@ public final class Morphs {
 	}
 
 	/** Height of the middle of the ghast in the pose of the player. */
-	private static final float CENTER = 0.5F;
+	private static final float CENTER = -0.12F;
 
 	private static void face(PoseStack.Pose p, VertexConsumer v, float x0, float y0, float x1, float y1, float z, float u0, float v0, float u1, float v1, int light, int overlay) {
 		vertex(p, v, x0, y1, z, u0, v1, light, overlay);
@@ -470,7 +486,7 @@ public final class Morphs {
 		// Two blocks high like a player, so the crown of the head stays inside.
 		float k = 3.5F;
 		float jelly = Mth.sin(s.ageInTicks * 0.35F) * 0.04F;
-		b.head(0, 24 - 14 + jelly * 10, 0, 2.05F * (1 + jelly), s.yRot * 0.6F, s.xRot * 0.5F, Mth.sin(s.ageInTicks * 0.2F) * 4, 0xFFC8FFC0, b.light);
+		b.head(0, 24 - 14 + jelly * 10, 0, 2.05F * (1 + jelly), s.yRot * 0.6F, s.xRot * 0.5F, Mth.sin(s.ageInTicks * 0.2F) * 4, 0xFFE0FFD8, FULL);
 		b.pose.pushPose();
 		b.pose.translate(0, 1.5F * (1 - k), 0);
 		b.pose.scale(k, k, k);
@@ -480,7 +496,7 @@ public final class Morphs {
 			stack.last().set(p);
 			ModelPart cube = model(ModelLayers.SLIME_OUTER);
 			cube.getAllParts().forEach(ModelPart::resetPose);
-			cube.render(stack, buffer, b.light, b.overlay, 0xD8FFFFFF);
+			cube.render(stack, buffer, b.light, b.overlay, 0xB0FFFFFF);
 		});
 		b.pose.popPose();
 	}

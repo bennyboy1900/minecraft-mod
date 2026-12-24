@@ -29,7 +29,7 @@ final class SizeEvents {
 		Group g = new Group("body");
 		g.add("diet", "cake", "mixed", 3, 180, 1.2, "body size food health speed", s -> true, Diet::new);
 		g.add("size_theft", "ghast_tear", "mixed", 3, 60, 1.1, "size scale", s -> true, Theft::new);
-		g.add("big_heads", "carved_pumpkin", "mixed", 3, 60, 1.1, "head", s -> true, Heads::new);
+		g.add("big_heads", "carved_pumpkin", "mixed", 3, 60, 1.1, "head", s -> true, BigHeads::new);
 		return g.list;
 	}
 
@@ -194,58 +194,42 @@ final class SizeEvents {
 	// ------------------------------------------------------------------ heads
 
 	/** Heads as big as barrels, and every hit on one counts three times. */
-	private static final class Heads extends Run {
-		static final double SIZE = 2.7;
-		private final java.util.Set<UUID> marked = new java.util.HashSet<>();
+	private static final class BigHeads extends Run {
+		@Override
+		protected void start() {
+			Heads.set(false, true);
+		}
+
+		@Override
+		protected void stop() {
+			Heads.set(false, false);
+		}
 
 		@Override
 		protected void join(ServerPlayer p) {
 			sound(p, SoundEvents.PUFFER_FISH_BLOW_UP, 1, 0.6F);
 		}
 
-		/** The game only knows the small heads, so shots that fly through a big one get pulled into the body. */
-		@Override
-		protected void tick() {
-			each(p -> {
-				for (Projectile shot : p.level().getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(48))) {
-					Vec3 v = shot.getDeltaMovement(), from = shot.position();
-					if (v.lengthSqr() < 0.05 || marked.contains(shot.getUUID())) continue;
-					for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, from.add(v)).inflate(2.5))) {
-						if (e == shot.getOwner() || !e.isAlive() || !head(e).contains(from) && head(e).clip(from, from.add(v)).isEmpty()) continue;
-						marked.add(shot.getUUID());
-						Vec3 middle = new Vec3(e.getX(), e.getY() + e.getBbHeight() * 0.8, e.getZ());
-						Vec3 way = v.normalize();
-						shot.setPos(middle.subtract(way.scale(e.getBbWidth() * 0.5 + 0.4)));
-						shot.setDeltaMovement(way.scale(Math.max(1, v.length())));
-						break;
-					}
-				}
-			});
-		}
-
-		/** Where the head is that everybody sees. */
-		private static AABB head(LivingEntity e) {
-			double r = Math.clamp(e.getBbWidth() * 0.4, 0.2, 1) * SIZE * 0.85;
-			Vec3 neck = new Vec3(e.getX(), e.getEyeY() - 0.2 * e.getScale(), e.getZ());
-			if (e.getBbHeight() < e.getBbWidth() * 1.7) neck = neck.add(Vec3.directionFromRotation(0, e.getYHeadRot()).scale(e.getBbWidth() * 0.7));
-			return new AABB(neck.x - r, neck.y - r * 0.15, neck.z - r, neck.x + r, neck.y + r * 1.9, neck.z + r);
-		}
-
 		private boolean hit(DamageSource source, LivingEntity victim) {
-			AABB head = head(victim);
-			if (source.getDirectEntity() instanceof Projectile shot) return marked.contains(shot.getUUID()) || head.inflate(0.15).clip(shot.position().subtract(shot.getDeltaMovement()), shot.position().add(shot.getDeltaMovement())).isPresent() || head.contains(shot.position());
+			AABB head = Heads.of(victim);
+			if (head == null) return false;
+			if (source.getDirectEntity() instanceof Projectile shot) {
+				Vec3 at = shot.position(), v = shot.getDeltaMovement();
+				return head.inflate(0.3).contains(at) || head.inflate(0.1).clip(at.subtract(v), at.add(v)).isPresent();
+			}
 			if (!(source.getDirectEntity() instanceof ServerPlayer p)) return false;
-			Vec3 eye = p.getEyePosition();
-			var up = head.clip(eye, eye.add(p.getLookAngle().scale(p.entityInteractionRange() + 2)));
-			if (up.isEmpty() && !head.contains(eye)) return false;
-			// The body in front of it counts first.
-			var body = victim.getBoundingBox().setMaxY(head.minY).clip(eye, eye.add(p.getLookAngle().scale(p.entityInteractionRange() + 2)));
-			return body.isEmpty() || up.isEmpty() || body.get().distanceToSqr(eye) >= up.get().distanceToSqr(eye);
+			Vec3 eye = p.getEyePosition(), to = eye.add(p.getLookAngle().scale(p.entityInteractionRange() + 2));
+			if (head.contains(eye)) return true;
+			var up = head.clip(eye, to);
+			if (up.isEmpty()) return false;
+			// What is hit first counts.
+			var body = victim.getBoundingBox().clip(eye, to);
+			return body.isEmpty() || body.get().distanceToSqr(eye) >= up.get().distanceToSqr(eye) - 0.01;
 		}
 
 		private void bonk(LivingEntity victim, ServerPlayer shooter) {
 			var level = (net.minecraft.server.level.ServerLevel) victim.level();
-			Vec3 at = head(victim).getCenter();
+			Vec3 at = Heads.of(victim).getCenter();
 			particles(level, ParticleTypes.CRIT, at, 30, 0.4, 0.5);
 			particles(level, ParticleTypes.ENCHANTED_HIT, at, 20, 0.4, 0.4);
 			sound(level, at, SoundEvents.ANVIL_LAND, 0.35F, 1.8F);
