@@ -79,6 +79,9 @@ public abstract class GambleScreen extends BaseScreen {
 	protected float scroll;
 	private float listHeight;
 	private float listView = 1;
+	/** Where the scroll bar is, nowhere if there is none. */
+	private float slideX = Float.NaN, slideY, slideHeight, thumbY, thumbHeight, slideGrip;
+	private boolean sliding;
 
 	private int carried = -1;
 	private int carriedCount;
@@ -216,6 +219,7 @@ public abstract class GambleScreen extends BaseScreen {
 		float close = widget("close", W - 26, 5, 20, 20, b -> onClose());
 		round(W - 26, 5, 20, 20, 2, Style.mix(BACK, 0xFF7A2430, close));
 		d.centered(Component.literal("✕"), W - 16, 11, 1, Style.mix(GREY, 0xFFFFFFFF, close));
+		slideX = Float.NaN;
 		table();
 		pockets();
 		sparks();
@@ -291,16 +295,24 @@ public abstract class GambleScreen extends BaseScreen {
 		float row = 18;
 		listHeight = rows.size() * row;
 		listView = h;
-		scroll = Math.clamp(scroll, 0, Math.max(0, listHeight - h));
-		String over = null;
 		boolean bar = listHeight > h;
+		float thumb = Math.max(8, h * h / listHeight), way = h - thumb, most = Math.max(0, listHeight - h);
+		// The bar follows the mouse as long as the button is held, wherever the mouse goes.
+		if (bar && sliding) slide(my());
+		scroll = Math.clamp(scroll, 0, most);
+		slideX = bar ? x + w - 4 : Float.NaN;
+		slideY = y;
+		slideHeight = h;
+		thumbY = bar ? y + scroll / most * way : y;
+		thumbHeight = thumb;
+		String over = null;
 		float rw = w - (bar ? 6 : 0);
 		d.g.enableScissor((int) x, (int) y, (int) (x + w), (int) (y + h));
 		for (int i = 0; i < rows.size(); i++) {
 			float ry = y + i * row - scroll;
 			if (ry < y - row || ry > y + h) continue;
 			Row r = rows.get(i);
-			boolean inside = mx() >= x && mx() < x + rw && my() >= Math.max(y, ry) && my() < Math.min(y + h, ry + row - 1), on = r.id.equals(chosen);
+			boolean inside = !sliding && mx() >= x && mx() < x + rw && my() >= Math.max(y, ry) && my() < Math.min(y + h, ry + row - 1), on = r.id.equals(chosen);
 			if (inside) over = r.id;
 			float hot = inside && choose != null ? widget("row_" + r.id, x, ry, rw, row - 1, b -> {
 				UiSounds.click();
@@ -314,9 +326,18 @@ public abstract class GambleScreen extends BaseScreen {
 		d.g.disableScissor();
 		if (bar) {
 			round(x + w - 4, y, 3, h, 1, HOLE);
-			round(x + w - 4, y + scroll / listHeight * h, 3, Math.max(8, h * h / listHeight), 1, 0xFF4B6373);
+			round(x + w - 4, thumbY, 3, thumb, 1, sliding || onSlider(mx(), my()) ? 0xFF8FB0C4 : 0xFF4B6373);
 		}
 		return over;
+	}
+
+	private void slide(float y) {
+		scroll = Math.clamp((y - slideGrip - slideY) / Math.max(1, slideHeight - thumbHeight), 0, 1) * Math.max(0, listHeight - listView);
+	}
+
+	/** A bit wider than it looks, a bar of three pixels is hard to hit. */
+	private boolean onSlider(float x, float y) {
+		return x >= slideX - 3 && x < slideX + 7 && y >= slideY && y < slideY + slideHeight;
 	}
 
 	protected String cut(Component name, float room) {
@@ -475,6 +496,13 @@ public abstract class GambleScreen extends BaseScreen {
 		int slot = slotAt(x, y);
 		pressX = x;
 		pressY = y;
+		if (event.button() == 0 && onSlider(x, y)) {
+			// Next to the thumb: it jumps there and is held in the middle.
+			slideGrip = y >= thumbY && y < thumbY + thumbHeight ? y - thumbY : thumbHeight / 2;
+			sliding = true;
+			slide(y);
+			return true;
+		}
 		if (slot >= 0) {
 			if (!pocket(slot).isEmpty() && free(slot) > 0) {
 				carried = slot;
@@ -496,6 +524,10 @@ public abstract class GambleScreen extends BaseScreen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		if (sliding) {
+			sliding = false;
+			return true;
+		}
 		if (carried < 0) return super.mouseReleased(event);
 		float x = (float) (event.x() - left) / scale, y = (float) (event.y() - top) / scale;
 		boolean click = Math.hypot(x - pressX, y - pressY) < 5, onTable = y >= TOP && y < LOW - 4 && x >= 0 && x < W;

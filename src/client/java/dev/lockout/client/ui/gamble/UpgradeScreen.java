@@ -50,6 +50,19 @@ final class UpgradeScreen extends GambleScreen {
 		return true;
 	}
 
+	/** The game only hands over letters while somebody has asked for them. Asking again does no harm. */
+	@Override
+	public void tick() {
+		super.tick();
+		minecraft.textInputManager().startTextInput(this);
+	}
+
+	@Override
+	public void removed() {
+		minecraft.textInputManager().stopTextInput(this);
+		super.removed();
+	}
+
 	private float seconds() {
 		return (Util.getMillis() - since) / 1000F;
 	}

@@ -198,7 +198,7 @@ final class CasesScreen extends GambleScreen {
 		// The strip: slows down for a long time and stops anywhere on the field, not always in the middle.
 		float eased = 1 - (float) Math.pow(1 - t, 4), at = prize < 0 ? 4.5F : Mth.lerp(eased, 4.5F, stopAt);
 		if (told && prize < 0) at += 0;
-		float y = TOP + 26, h = 42;
+		float y = TOP + 23, h = 40;
 		round(LEFT + 6, y, LW - 12, h, 2, HOLE);
 		d.g.enableScissor((int) LEFT + 7, (int) y, (int) (LEFT + LW - 7), (int) (y + h));
 		int first = Math.max(0, (int) at - 4), middle = (int) at;
@@ -248,7 +248,7 @@ final class CasesScreen extends GambleScreen {
 			d.g.fillGradient(-4, -26, 4, 0, Style.alpha(crate.color(), 0), Style.alpha(crate.color(), 0.5F * Math.min(1, open)));
 			d.g.pose().popMatrix();
 		}
-		Exhibit.crate(d.g, crate.id(), LEFT + LW - 34, ky + 13, 52, 26 + shiver + 6 * Mth.sin(age * 1.4F), 22, Math.max(0, open));
+		Exhibit.crate(d.g, crate.id(), LEFT + LW - 34, ky + 15, 43, 26 + shiver + 6 * Mth.sin(age * 1.4F), 22, Math.max(0, open));
 
 		board(RIGHT, TOP, RW, 112);
 		label("contents", RIGHT + 9, TOP + 8, 100);
