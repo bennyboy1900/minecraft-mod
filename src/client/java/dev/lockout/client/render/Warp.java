@@ -105,7 +105,9 @@ public final class Warp {
 			}
 
 			void main() {""";
-	private static final Pattern PLAIN = Pattern.compile("(ProjMat|u_ProjectionMatrix) \\* (ModelViewMat|u_ModelViewMatrix) \\* vec4\\((\\w+), 1\\.0\\)");
+	private static final String MAIN = "\nvoid main() {";
+	private static final Pattern POSITION = Pattern.compile("gl_Position = (ProjMat|u_ProjectionMatrix) \\* (ModelViewMat|u_ModelViewMatrix) \\* vec4\\((\\w+), 1\\.0\\);");
+	private static final Pattern PLAIN = Pattern.compile("(?<!gl_Position = )(ProjMat|u_ProjectionMatrix) \\* (ModelViewMat|u_ModelViewMatrix) \\* vec4\\((\\w+), 1\\.0\\)");
 	private static final Pattern LINES = Pattern.compile("ProjMat \\* VIEW_SCALE \\* ModelViewMat \\* vec4\\((Position(?: \\+ Normal)?), 1\\.0\\)");
 
 	private Warp() {
@@ -130,10 +132,13 @@ public final class Warp {
 			case "sky", "stars", "position", "position_tex", "panorama", "gui", "clouds", "animate_sprite" -> true;
 			default -> false;
 		}) return source;
-		Matcher plain = PLAIN.matcher(source);
-		String changed = plain.replaceAll("lockout_project($1, $2, $3)");
+		if (!source.contains(MAIN)) return source;
+		// The usual line stays and a second one follows it. Sodium Extra looks for exactly this line in Sodium's shader and
+		// adds its own outputs there; without it the shader no longer compiles and the game crashes on entering a world.
+		String changed = POSITION.matcher(source).replaceAll("$0\n    gl_Position = lockout_project($1, $2, $3);");
+		changed = PLAIN.matcher(changed).replaceAll("lockout_project($1, $2, $3)");
 		changed = LINES.matcher(changed).replaceAll("lockout_project(ProjMat, VIEW_SCALE * ModelViewMat, $1)");
-		return changed.equals(source) ? source : changed.replaceFirst("\\nvoid main\\(\\) \\{", Matcher.quoteReplacement(FUNCTION.stripTrailing()));
+		return changed.equals(source) ? source : changed.replaceFirst(Pattern.quote(MAIN), Matcher.quoteReplacement(FUNCTION.stripTrailing()));
 	}
 
 	/** The distance to things is calculated from the plain matrix. */
