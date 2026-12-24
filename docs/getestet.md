@@ -79,7 +79,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Alle Szenen der sieben Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch
 - Bis zum Ende und dann in die Runde (Markt, Random Events, Lucky Pillars), überspringen, Abbruch mittendrin, „Beim ersten Mal“ und „Aus“
 - Ton im laufenden Spiel aufgezeichnet und von einer Spracherkennung abgeschrieben: Der Sprecher ist trotz Musik und Explosionen Wort für Wort zu verstehen
-- Nicht geprüft: Abstimmung zum Überspringen mit mehreren Spielern, und wie die Stimme auf Menschen wirkt
+- Überspringen zu zweit: Der Host allein beendet den Trailer nicht, erst beide zusammen. Wer die Runde verlässt oder zuschaut, zählt nicht mit
+- Nicht geprüft: Überspringen mit mehr als zwei Spielern, und wie die Stimme auf Menschen wirkt
 
 **Modpack**
 - Alle Mods aus dem Modpack außer Essential zusammen, mit OpenGL und mit Vulkan (beides auf der CPU gerechnet): Welt laden, Runde starten, Events, bei denen sich die Welt verbiegt. Vor dem Landen immer so starten: Sodium Extra erweitert Sodiums Shader an einer festen Zeile, fehlt sie, stürzt das Spiel ab

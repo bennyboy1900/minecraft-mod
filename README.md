@@ -56,7 +56,7 @@ Alle Tasten lassen sich in den Minecraft-Einstellungen ändern. Unter „Persön
 
 Vor der Runde erklärt ein kurzer Film den Modus: mit euren eigenen Figuren, Kamerafahrten und einem deutschen Sprecher. Die Szenen spielt der Server live in einem eigens gebauten Tal, die von Lucky Pillars hoch über der Leere.
 
-- **Leertaste** überspringt. Beim Host endet der Trailer sofort, sonst entscheidet mehr als die Hälfte.
+- **Leertaste** stimmt fürs Überspringen. Der Trailer endet erst, wenn alle Mitspieler dafür sind, auch der Host kann das nicht allein. Zuschauer zählen nicht mit.
 - An der Einstellungswand unter „Trailer“: immer, nur beim ersten Mal oder aus. Eine Revanche beginnt immer ohne Trailer.
 - Die Lautstärke des Sprechers steht unter „Persönliche Optionen“.
 
