@@ -143,9 +143,10 @@ public final class VapeKid extends Avatar {
 				said = time;
 				CompoundTag tag = new CompoundTag();
 				tag.putInt("entity", body.getId());
-				tag.putString("key", "vape_kid." + occasion + next(occasion));
+				String line = occasion + next(occasion);
+				tag.putString("key", "vape_kid." + line);
+				tag.putString("voice", "kid." + line);
 				showAll("bubble", tag);
-				sound(body, SoundEvents.VILLAGER_AMBIENT, 0.35F, 1.75F);
 			}
 
 			/** Whoever is closest, that is who he runs away from. */
@@ -226,9 +227,10 @@ public final class VapeKid extends Avatar {
 				if (since == 5) speak("hello", true);
 				// Talks with his hands, too.
 				if (since == 14 || since == 24 || since == 33) body.swing(since == 24 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-				if (since == 36) pull = 1;
-				if (since >= 62 && since < 78) body.setPose((since - 62) / 4 % 2 == 0 ? Pose.CROUCHING : Pose.STANDING);
-				if (since < 82) return;
+				if (since == 70) pull = 1;
+				if (since >= 44 && since < 60) body.setPose((since - 44) / 4 % 2 == 0 ? Pose.CROUCHING : Pose.STANDING);
+				// The longest line takes four and a half seconds.
+				if (since < 98) return;
 				speak("run", true);
 				feel(Mood.RUN);
 			}

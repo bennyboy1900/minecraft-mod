@@ -19,6 +19,8 @@ REFERENCE = ROOT / "tools/voice/narrator.flac"
 REFERENCE_TEXT = "Willkommen auf dem Spielfeld! Hier zählt nur eins: Seid schneller als die anderen. Also: Seid ihr bereit?"
 RAINER = ROOT / "tools/voice/rainer.flac"
 RAINER_TEXT = "Guten Abend, und herzlich willkommen zu Quiz! Ich bin Rainer Zufall, und nein, das ist kein Künstlername."
+KID = ROOT / "tools/voice/kid.flac"
+KID_TEXT = "Ey Bruder, was guckst du so? Ich schwör, du bist so lost, Digga! Komm doch, wenn du dich traust. Kriegst mich eh nicht!"
 # Silence off both ends, less rumble, a bit more presence, even loudness.
 MASTER = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,"
           "highpass=f=65,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=3800:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,"
@@ -49,14 +51,23 @@ def roasts():
     return {f"roast/{language}/{about}{i}": row[k] for k, language in enumerate(("en", "de")) for about, rows in lines.items() for i, row in enumerate(rows)}
 
 
+def kid():
+    """The little vaper only speaks German. His lines are the ones in the speech bubbles."""
+    texts = json.loads((ROOT / "src/main/resources/assets/lockout/lang/de_de.json").read_text())
+    start = "event.lockout.vape_kid."
+    # Written like it is said on the playground, spoken like the letters are read out loud.
+    said = lambda t: t.replace("AFK", "ah eff kah").replace("NPC", "Enn Peh Ceh").replace("GG", "Geh Geh").replace("IQ", "Ih Kuh").replace("W,", "Weh,")
+    return {f"kid/{k[len(start):]}": said(t) for k, t in texts.items() if k.startswith(start) and k[-1].isdigit()}
+
+
 def sentences():
-    return narrator() | rainer() | roasts()
+    return narrator() | rainer() | roasts() | kid()
 
 
 def entries():
     path = ASSETS / "sounds.json"
     sounds = {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("voice.")}
-    voices = {f"voice.{shot.replace('/', '.')}": {"sounds": [{"name": f"lockout:voice/{shot}", "stream": True}]} for shot in sentences() if (OUT / f"{shot}.ogg").exists()}
+    voices = {f"voice.{shot.replace('/', '.')}": {"sounds": [{"name": f"lockout:voice/{shot}", "stream": True} | ({"attenuation_distance": 28} if shot.startswith("kid") else {})]} for shot in sentences() if (OUT / f"{shot}.ogg").exists()}
     path.write_text(json.dumps(voices | sounds, indent="\t", ensure_ascii=False) + "\n")
     print(len(voices), "voices in sounds.json")
 
@@ -78,7 +89,7 @@ def record(model, shots, take, out, voice, words):
         for shot, wave in zip(group, waves):
             with tempfile.NamedTemporaryFile(suffix=".wav") as raw:
                 soundfile.write(raw.name, wave, rate)
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw.name, "-af", MASTER, "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "1" if shot.startswith("roast") else "5", str(out / f"{shot}.ogg")], check=True)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw.name, "-af", MASTER, "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "1" if shot.startswith(("roast", "kid")) else "5", str(out / f"{shot}.ogg")], check=True)
             print(shot, flush=True)
 
 
@@ -91,16 +102,18 @@ if __name__ == "__main__":
     parser.add_argument("--entries", action="store_true")
     parser.add_argument("--rainer", action="store_true")
     parser.add_argument("--roasts", action="store_true")
+    parser.add_argument("--kid", action="store_true")
     args = parser.parse_args()
     if not args.entries:
         args.out.mkdir(parents=True, exist_ok=True)
-        for folder in ("quiz", "roast/en", "roast/de"):
+        for folder in ("quiz", "roast/en", "roast/de", "kid"):
             (args.out / folder).mkdir(parents=True, exist_ok=True)
-        todo = args.shots or [s for s in (rainer() if args.rainer else roasts() if args.roasts else narrator()) if not (args.out / f"{s}.ogg").exists()]
+        todo = args.shots or [s for s in (rainer() if args.rainer else roasts() if args.roasts else kid() if args.kid else narrator()) if not (args.out / f"{s}.ogg").exists()]
         # The quiz has its own host, also in the trailer.
-        for his in (True, False):
-            part = [s for s in todo if s.startswith("quiz") == his]
+        voices = {"quiz": (RAINER, RAINER_TEXT), "kid": (KID, KID_TEXT)}
+        for who in ("quiz", "kid", None):
+            part = [s for s in todo if (s.split("/")[0] if s.split("/")[0] in voices else None) == who]
             if part:
-                record(args.model, part, args.take, args.out, *((RAINER, RAINER_TEXT) if his else (REFERENCE, REFERENCE_TEXT)))
+                record(args.model, part, args.take, args.out, *voices.get(who, (REFERENCE, REFERENCE_TEXT)))
     if args.out == OUT:
         entries()

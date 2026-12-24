@@ -127,6 +127,7 @@ public final class EventShow {
 				float width = 0;
 				for (FormattedCharSequence line : lines) width = Math.max(width, font.width(line));
 				BUBBLES.put(entity, new Bubble(entity, lines, width, now));
+				if (tag.contains("voice")) Speech.say(Minecraft.getInstance().level.getEntity(entity), "voice." + tag.getStringOr("voice", ""));
 			}
 			case "distance" -> DISTANCES.add(new Distance(at, tag.getIntOr("distance", 0), tag.getBooleanOr("record", false), now));
 			case "wave" -> {

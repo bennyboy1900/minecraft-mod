@@ -3983,6 +3983,465 @@
 			}
 		]
 	},
+	"voice.kid.bye0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/bye0",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.bye1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/bye1",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.bye2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/bye2",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.dead0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/dead0",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.dead1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/dead1",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.dead2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/dead2",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.dead3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/dead3",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello0",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello1",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello10": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello10",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello11": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello11",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello12": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello12",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello13": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello13",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello14": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello14",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello15": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello15",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello16": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello16",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello17": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello17",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello18": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello18",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello19": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello19",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello2",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello3",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello4",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello5",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello6": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello6",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello7": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello7",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello8": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello8",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hello9": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hello9",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hurt0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hurt0",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hurt1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hurt1",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hurt2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hurt2",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hurt3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hurt3",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hurt4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hurt4",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.hurt5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/hurt5",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.run0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/run0",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.run1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/run1",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.run2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/run2",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.run3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/run3",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.run4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/run4",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.run5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/run5",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.run6": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/run6",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.run7": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/run7",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt0",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt1",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt2",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt3",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt4",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt5",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt6": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt6",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt7": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt7",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt8": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt8",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
+	"voice.kid.taunt9": {
+		"sounds": [
+			{
+				"name": "lockout:voice/kid/taunt9",
+				"stream": true,
+				"attenuation_distance": 28
+			}
+		]
+	},
 	"ui.hover": {
 		"sounds": [
 			"minecraft:entity/itemframe/rotate_item1",
