@@ -90,7 +90,7 @@ public final class EventCamera {
 	public static void frame(float seconds) {
 		Minecraft client = Minecraft.getInstance();
 		EventBends.frame();
-		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
+		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
 		}
@@ -121,6 +121,10 @@ public final class EventCamera {
 			float vertigo = EventView.strength("vertigo", 40, 30);
 			zoom *= 1 + vertigo * (calm ? 0.12F : 0.42F) * Mth.sin(t * 1.15F);
 			roll += tilted(client.player) * EventView.strength("tilted_world", 30, 20);
+		}
+		if (Trip.any() && (wild || Trip.lying())) {
+			roll += Trip.roll();
+			zoom *= Trip.zoom();
 		}
 		zoom *= 1 - 0.1F * EventView.strength("slow_motion", 6, 4);
 		zoom *= 1 + 0.16F * EventView.strength("fast_forward", 12, 8);
@@ -175,11 +179,13 @@ public final class EventCamera {
 	public static CameraRig.Shot shot(float seconds) {
 		Minecraft client = Minecraft.getInstance();
 		hidden = -1;
-		if (!ClientMatch.isEvents() || EventView.live().isEmpty()) {
+		if (!ClientMatch.isEvents() || EventView.live().isEmpty() && !Trip.lying()) {
 			height = 0;
 			return null;
 		}
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		CameraRig.Shot floor = Trip.floor(client.player, partial);
+		if (floor != null) return floor;
 		CameraRig.Shot eyes = Hands.eyes(partial);
 		if (eyes != null) {
 			hidden = Hands.driving();
@@ -294,7 +300,7 @@ public final class EventCamera {
 	/** Keys as the event wants them. */
 	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
-		var in = Hands.walk(raw);
+		var in = Trip.stagger(Hands.walk(raw));
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());
 		if (EventView.active("only_forward")) return new net.minecraft.world.entity.player.Input(f, false, false, false, in.jump(), in.shift(), in.sprint());

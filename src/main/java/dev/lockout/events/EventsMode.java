@@ -63,6 +63,10 @@ public final class EventsMode extends Mode {
 	private final Map<UUID, Integer> lostHearts = new HashMap<>();
 	private final TimeEvents.History history = new TimeEvents.History();
 	private final Forever forever;
+	private final Drugs drugs;
+	private final Rooms rooms;
+	/** Events that need all players for themselves. Nothing else runs meanwhile. */
+	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster");
 	private Snail snail;
 	private EventPicker picker;
 	private int next = FIRST;
@@ -74,6 +78,8 @@ public final class EventsMode extends Mode {
 	public EventsMode(Match match) {
 		super(match);
 		forever = new Forever(match);
+		drugs = new Drugs(match);
+		rooms = new Rooms(match);
 	}
 
 	public static Collection<String> ids() {
@@ -112,6 +118,8 @@ public final class EventsMode extends Mode {
 		int now = match.runningTicks();
 		soft.values().removeIf(until -> until < now);
 		forever.tick();
+		drugs.tick();
+		if (now % 20 == 0) rooms.sweep(active.stream().anyMatch(a -> a.started && ALONE.contains(a.def.id())));
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
@@ -178,7 +186,7 @@ public final class EventsMode extends Mode {
 
 	private void fire() {
 		Scene scene = new Scene(match.playing().stream().filter(LivingEntity::isAlive).toList(), match.settings);
-		if (scene.players().isEmpty() || active.size() >= MOST_AT_ONCE) return;
+		if (scene.players().isEmpty() || active.size() >= MOST_AT_ONCE || active.stream().anyMatch(a -> ALONE.contains(a.def.id()))) return;
 		Set<String> busy = new HashSet<>();
 		active.forEach(a -> busy.addAll(a.def.channels()));
 		String specials = match.settings.get("event_specials");
@@ -207,6 +215,10 @@ public final class EventsMode extends Mode {
 			case "wild" -> 1.5;
 			default -> 1;
 		};
+		if (ALONE.contains(def.id())) {
+			active.forEach(this::close);
+			active.clear();
+		}
 		Run run = def.factory().get();
 		run.init(this, match, def, power);
 		active.add(new Active(def, run, match.runningTicks() + (def.quiet() ? 0 : def.warning() * 20)));
@@ -234,7 +246,16 @@ public final class EventsMode extends Mode {
 		return true;
 	}
 
+	Rooms rooms() {
+		return rooms;
+	}
+
+	Drugs drugs() {
+		return drugs;
+	}
+
 	private void endAll() {
+		drugs.clear();
 		active.forEach(this::close);
 		active.clear();
 		soft.clear();
@@ -345,6 +366,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public void onDeath(ServerPlayer player, DamageSource source) {
 		match.data(player).count("deaths", 1);
+		drugs.forget(player);
 		active.forEach(a -> a.run.forget(player));
 		boolean out = lives > 0 && --lives == 0;
 		if (out || match.settings.on("event_death_ends")) match.finish(null);
@@ -378,6 +400,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public float damageTaken(ServerPlayer player, DamageSource source, float amount) {
 		if (untouchable.contains(player.getUUID())) return amount;
+		if (drugs.lying(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return 0;
 		float[] value = {amount};
 		running((r, a) -> value[0] = r.damageTaken(player, source, value[0]));
 		if (source.is(DamageTypeTags.IS_FALL) && soft.containsKey(player.getUUID())) {
@@ -442,6 +465,7 @@ public final class EventsMode extends Mode {
 
 	@Override
 	public double visibility(ServerPlayer player, Entity looker) {
+		if (drugs.lying(player)) return 0;
 		double[] value = {1};
 		running((r, a) -> value[0] *= r.visibility(player));
 		return value[0];
@@ -456,7 +480,7 @@ public final class EventsMode extends Mode {
 
 	@Override
 	public boolean allowUse(ServerPlayer player, ItemStack stack, BlockState block) {
-		boolean[] value = {true};
+		boolean[] value = {!drugs.lying(player)};
 		running((r, a) -> value[0] &= r.allowUse(player, stack));
 		return value[0];
 	}
@@ -479,6 +503,7 @@ public final class EventsMode extends Mode {
 		events.putInt("happened", happened);
 		events.putBoolean("won", won);
 		if (snail != null) events.put("snail", snail.view());
+		drugs.write(events, viewer);
 		ListTag list = new ListTag();
 		for (Active a : active) {
 			if (a.over) continue;
@@ -524,6 +549,7 @@ public final class EventsMode extends Mode {
 		CompoundTag hearts = new CompoundTag();
 		lostHearts.forEach((id, n) -> hearts.putInt(id.toString(), n));
 		tag.put("hearts", hearts);
+		tag.put("rooms", rooms.save());
 		return tag;
 	}
 
@@ -535,6 +561,7 @@ public final class EventsMode extends Mode {
 		tag.getCompound("snail").ifPresent(t -> snail = Snail.load(this, match, t));
 		CompoundTag hearts = tag.getCompoundOrEmpty("hearts");
 		hearts.keySet().forEach(k -> lostHearts.put(UUID.fromString(k), hearts.getIntOr(k, 0)));
+		rooms.load(tag.getCompoundOrEmpty("rooms"));
 		picker = new EventPicker(match.roundSeed() + tag.getIntOr("happened", 0));
 		next = tag.getIntOr("next", FIRST);
 		happened = tag.getIntOr("happened", 0);

@@ -4008,5 +4008,45 @@
 				"pitch": 1.06
 			}
 		]
+	},
+	"event.jerusalem_1": {
+		"sounds": [
+			{
+				"name": "lockout:event/jerusalem_1",
+				"stream": true
+			}
+		]
+	},
+	"event.jerusalem_2": {
+		"sounds": [
+			{
+				"name": "lockout:event/jerusalem_2",
+				"stream": true
+			}
+		]
+	},
+	"event.jerusalem_3": {
+		"sounds": [
+			{
+				"name": "lockout:event/jerusalem_3",
+				"stream": true
+			}
+		]
+	},
+	"event.jerusalem_4": {
+		"sounds": [
+			{
+				"name": "lockout:event/jerusalem_4",
+				"stream": true
+			}
+		]
+	},
+	"event.jerusalem_5": {
+		"sounds": [
+			{
+				"name": "lockout:event/jerusalem_5",
+				"stream": true
+			}
+		]
 	}
 }

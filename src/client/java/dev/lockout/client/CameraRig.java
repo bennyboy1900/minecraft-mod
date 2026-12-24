@@ -101,7 +101,7 @@ public final class CameraRig {
 			go(QuizCamera.goal(), seconds);
 			return;
 		}
-		Goal goal = client.level.dimension() == Lockout.STAGE && client.player.getZ() > 200 && !PillarsView.here() ? goal(client) : null;
+		Goal goal = client.level.dimension() == Lockout.STAGE && client.player.getZ() > 200 && !PillarsView.here() && !dev.lockout.client.events.EventView.room() ? goal(client) : null;
 		go(goal, seconds);
 	}
 
@@ -218,6 +218,6 @@ public final class CameraRig {
 	/** Hides hand, hotbar and hearts while the show has the screen. */
 	public static boolean onStage() {
 		return TutorialClient.active() || ClientMatch.present && Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Lockout.STAGE
-				&& ClientMatch.state != GameState.RESET && !PillarsView.here() && !QuizView.playing();
+				&& ClientMatch.state != GameState.RESET && !PillarsView.here() && !QuizView.playing() && !dev.lockout.client.events.EventView.room();
 	}
 }

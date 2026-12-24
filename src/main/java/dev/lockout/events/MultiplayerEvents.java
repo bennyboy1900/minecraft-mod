@@ -40,8 +40,13 @@ final class MultiplayerEvents {
 		g.add("race", "white_banner", "good", 5, 45, 1, "place", s -> s.close(24) && s.outside(), Race::new);
 		g.add("assemble", "bell", "good", 3, 34, 1, "place", s -> s.group() && s.sameLevel() && !s.close(6), Assemble::new);
 		g.add("inventory_swap", "hopper_minecart", "mixed", 4, 3, 0.6, "hotbar card", Scene::group, ToolEvents.InventorySwap::new);
-		g.add("body_swap", "carved_pumpkin", "bad", 8, 30, 1, "camera picture input hotbar push", s -> s.group() && s.sameLevel() && s.grounded() && !s.end(), () -> new Remote(true));
-		g.add("mouse_swap", "lever", "bad", 6, 28, 1, "input camera", s -> s.group() && !s.end(), () -> new Remote(false));
+		g.add("body_swap", "carved_pumpkin", "bad", 8, 30, 1, "camera picture input hotbar push", s -> s.group() && s.sameLevel() && s.grounded() && !s.end(), () -> new Remote(Remote.Part.BODY));
+		g.add("mouse_swap", "lever", "bad", 6, 28, 1, "input camera", s -> s.group() && !s.end(), () -> new Remote(Remote.Part.MOUSE));
+		g.add("legs_swap", "leather_boots", "bad", 6, 35, 1.2, "input push", s -> s.group() && !s.end(), () -> new Remote(Remote.Part.LEGS));
+		g.add("hotbar_control", "tripwire_hook", "bad", 6, 40, 1.2, "hotbar", Scene::group, () -> new Remote(Remote.Part.HOTBAR));
+		g.add("split_or_steal", "gold_ingot", "mixed", 5, 90, 1.2, "hotbar card input camera", Scene::group, () -> new SplitOrSteal(false));
+		g.add("split_or_steal_extreme", "gold_block", "bad", 6, 90, 0.5, "hotbar card input camera", Scene::group, () -> new SplitOrSteal(true));
+		g.add("musical_chairs", "jukebox", "mixed", 6, 600, 1.1, "place input camera hotbar card", Scene::group, MusicalChairs::new);
 		g.add("shared_damage", "bone_meal", "bad", 4, 45, 0.9, "health", Scene::group, GroupEvents.SharedDamage::new);
 		g.add("player_magnet", "iron_ingot", "mixed", 4, 35, 1, "push", s -> s.close(80), () -> new GroupEvents.Poles(true));
 		g.add("player_repulsion", "slime_ball", "mixed", 4, 35, 1, "push", s -> s.close(40) && !s.end(), () -> new GroupEvents.Poles(false));

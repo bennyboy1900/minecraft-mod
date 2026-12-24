@@ -37,6 +37,10 @@ public final class Hands {
 	private static double sentY;
 	private static double gotX;
 	private static double gotY;
+	private static int sentKeys;
+	private static int legsSince;
+	/** Slot the boss of this hotbar wants. */
+	private static int slot = -1;
 
 	private Hands() {
 	}
@@ -47,9 +51,44 @@ public final class Hands {
 		silent = 100;
 		sentX = sentY = gotX = gotY = 0;
 		attackEdge = useEdge = false;
+		sentKeys = 0;
+		slot = -1;
+	}
+
+	/** Somebody else walks. */
+	private static boolean legs() {
+		return EventView.active("legs_swap") && EventView.get("legs_swap").data().contains("drive");
+	}
+
+	private static boolean hotbar() {
+		return EventView.active("hotbar_control") && EventView.get("hotbar_control").data().contains("drive");
+	}
+
+	/** Every change of the own selection is meant for the hotbar of somebody else. */
+	private static void hotbar(LocalPlayer player) {
+		int now = player.getInventory().getSelectedSlot();
+		if (slot < 0) slot = now;
+		if (now == slot) return;
+		boolean number = false;
+		for (KeyMapping key : Minecraft.getInstance().options.keyHotbarSlots) number |= key.isDown();
+		int theirs = EventView.get("hotbar_control").data().getIntOr("slot", 0);
+		int step = Math.floorMod(now - slot + 4, 9) - 4;
+		ClientMatch.send("event", "slot", number ? now : Math.floorMod(theirs + step, 9));
+		player.getInventory().setSelectedSlot(slot);
 	}
 
 	static void accept(String what, CompoundTag tag) {
+		if (what.equals("legs")) {
+			keys = tag.getIntOr("keys", 0);
+			silent = 0;
+			return;
+		}
+		if (what.equals("slot")) {
+			slot = tag.getIntOr("slot", 0);
+			LocalPlayer player = Minecraft.getInstance().player;
+			if (player != null) player.getInventory().setSelectedSlot(slot);
+			return;
+		}
 		float x = tag.getFloatOr("yaw", 0);
 		float y = tag.getFloatOr("pitch", 0);
 		if (what.equals("turn")) {
@@ -72,7 +111,7 @@ public final class Hands {
 
 	/** Attack and use belong to somebody or something else at the moment. */
 	private static boolean busy() {
-		return swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind");
+		return swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying();
 	}
 
 	/** Before the body moves. */
@@ -80,6 +119,7 @@ public final class Hands {
 		Minecraft client = Minecraft.getInstance();
 		if (!swapped()) {
 			if (driving >= 0) clear();
+			if (legs() && ++silent > 25) keys = 0;
 			return;
 		}
 		int target = EventView.get("body_swap").data().getIntOr("drive", -1);
@@ -99,6 +139,18 @@ public final class Hands {
 
 	/** After the body moved: tells the server what these hands do. */
 	public static void after() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (hotbar() && player != null) hotbar(player);
+		else slot = -1;
+		if (legs()) {
+			boolean free = Minecraft.getInstance().gui.screen() == null;
+			int bits = !free ? 0 : (own.forward() ? 1 : 0) | (own.backward() ? 2 : 0) | (own.left() ? 4 : 0) | (own.right() ? 8 : 0);
+			if (bits != sentKeys || ++legsSince >= 8) {
+				ClientMatch.send("event", "legs", bits);
+				sentKeys = bits;
+				legsSince = 0;
+			}
+		}
 		if (swapped()) {
 			boolean free = Minecraft.getInstance().gui.screen() == null;
 			int bits = !free ? 0 : (own.forward() ? 1 : 0) | (own.backward() ? 2 : 0) | (own.left() ? 4 : 0) | (own.right() ? 8 : 0) | (own.jump() ? 16 : 0) | (own.shift() ? 32 : 0) | (own.sprint() ? 64 : 0)
@@ -127,7 +179,7 @@ public final class Hands {
 	/** @return true if this movement of the mouse is not for the own head */
 	public static boolean mouse(double x, double y) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return false;
-		if (EventView.active("time_rewind")) return true;
+		if (EventView.active("time_rewind") || Trip.lying()) return true;
 		if (EventView.active("fruit_ninja")) {
 			FruitNinjaGame.move(x, y);
 			return true;
@@ -149,6 +201,7 @@ public final class Hands {
 	static Input walk(Input in) {
 		own = in;
 		if (EventView.active("time_rewind") || EventView.active("fruit_ninja")) return Input.EMPTY;
+		if (legs()) return new Input((keys & 1) != 0, (keys & 2) != 0, (keys & 4) != 0, (keys & 8) != 0, in.jump(), in.shift(), in.sprint());
 		if (!swapped()) return in;
 		return new Input((keys & 1) != 0, (keys & 2) != 0, (keys & 4) != 0, (keys & 8) != 0, (keys & 16) != 0, (keys & 32) != 0, (keys & 64) != 0);
 	}

@@ -45,6 +45,8 @@ public final class Sounds {
 	private static final Map<String, SoundEvent> EVENT_STARTS = family("event.start_", "physics", "body", "mechanics", "challenge", "world", "loot", "camera", "mobs", "multiplayer", "rules");
 	/** By animation of the reward. */
 	private static final Map<String, SoundEvent> ENTRANCES = family("stage.", "orbit", "ender", "fire", "pulse", "build", "mine", "life", "time", "water", "spring", "lightning", "wind", "freeze", "timber", "totem");
+	/** Pieces of the song for the game with the chairs. */
+	public static final java.util.List<SoundEvent> JERUSALEM = java.util.stream.IntStream.rangeClosed(1, 5).mapToObj(i -> register("event.jerusalem_" + i)).toList();
 	public static final SoundEvent SWAP = register("swap.swap");
 	public static final SoundEvent SWAP_WARN = register("swap.warn");
 	public static final SoundEvent SWAP_TRAP = register("swap.trap");

@@ -1,0 +1,35 @@
+package dev.lockout.client.mixin;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.lockout.client.render.Sip;
+import dev.lockout.events.Stuff;
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** What the dealer sells has its own way to the mouth. */
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
+abstract class FirstPersonHandsAndItemsRendererMixin {
+	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+	private void lockout$sip(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
+			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
+		var avatar = playerState.avatarRenderState;
+		if (!(stack.getItem() instanceof Stuff.Treat treat) || avatar == null || !avatar.isUsingItem || state.useItemRemainingTicks <= 0 || avatar.useItemHand != hand) return;
+		boolean main = hand == InteractionHand.MAIN_HAND;
+		HumanoidArm arm = main ? avatar.mainArm : avatar.mainArm.getOpposite();
+		pose.pushPose();
+		Sip.pose(pose, treat, treat.ticks - (state.useItemRemainingTicks - partial + 1), arm == HumanoidArm.RIGHT ? 1 : -1);
+		(main ? state.mainHandRenderState : state.offHandRenderState).submit(pose, out, light, OverlayTexture.NO_OVERLAY, 0);
+		pose.popPose();
+		ci.cancel();
+	}
+}

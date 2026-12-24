@@ -254,6 +254,9 @@ def write():
     for mood, (count, volume) in CROWD.items():
         # The same people sound like others when they are a little bigger or smaller.
         events["quiz.crowd." + mood] = {"sounds": [{"name": f"lockout:quiz/crowd_{mood}_{i}", "volume": volume, "pitch": p} for i in range(count) for p in (0.94, 1.0, 1.06)]}
+    # Five pieces of the song Ben has chosen for the game with the chairs.
+    for i in range(1, 6):
+        events[f"event.jerusalem_{i}"] = {"sounds": [{"name": f"lockout:event/jerusalem_{i}", "stream": True}]}
     path.write_text(json.dumps(events, indent="\t", ensure_ascii=False) + "\n")
     (OUT / "cues.json").write_text("{\n" + ",\n".join(f"\t{json.dumps(k)}: {json.dumps(v)}" for k, v in cues.items()) + "\n}\n")
     print(len(CUES), "cues from", len({f for c in CUES.values() for p in c for f in p["files"]}), "recordings")

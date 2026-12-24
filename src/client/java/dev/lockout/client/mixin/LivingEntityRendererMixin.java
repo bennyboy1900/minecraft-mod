@@ -25,6 +25,11 @@ abstract class LivingEntityRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
 	private void lockout$shadow(LivingEntity entity, LivingEntityRenderState state, float partial, CallbackInfo ci) {
 		if (EventWorld.isShadow(entity.getId())) state.lightCoords = 0;
+		if (state instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState human && dev.lockout.client.events.ChairsView.seated(entity)) human.isPassenger = true;
+		if (entity instanceof net.minecraft.world.entity.player.Player && dev.lockout.client.events.Trip.lies(entity.getId())) {
+			state.pose = net.minecraft.world.entity.Pose.SLEEPING;
+			state.bedOrientation = null;
+		}
 	}
 
 	/** Danger is painted red. */

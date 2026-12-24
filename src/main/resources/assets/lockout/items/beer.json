@@ -1,0 +1,28 @@
+{
+	"model": {
+		"type": "minecraft:condition",
+		"property": "minecraft:using_item",
+		"on_true": {
+			"type": "minecraft:range_dispatch",
+			"property": "minecraft:use_duration",
+			"remaining": false,
+			"fallback": {
+				"type": "minecraft:model",
+				"model": "lockout:item/stuff/beer"
+			},
+			"entries": [
+				{
+					"threshold": 9,
+					"model": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/beer_open"
+					}
+				}
+			]
+		},
+		"on_false": {
+			"type": "minecraft:model",
+			"model": "lockout:item/stuff/beer"
+		}
+	}
+}

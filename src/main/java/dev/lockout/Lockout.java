@@ -37,6 +37,8 @@ public class Lockout implements ModInitializer {
 		dev.lockout.market.Specials.init();
 		dev.lockout.pillars.Toy.init();
 		dev.lockout.pillars.Prop.init();
+		dev.lockout.events.Stuff.init();
+		dev.lockout.events.Dealer.init();
 		Net.init();
 		Match.init();
 		LOGGER.info("LOCKOUT loaded {} tasks, {} rewards and {} handicaps", data.objectives.size(), data.rewards.size(),

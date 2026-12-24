@@ -66,6 +66,12 @@ public final class EventView {
 		return null;
 	}
 
+	/** True while this player is in one of the rooms outside of the world. */
+	public static boolean room() {
+		var client = Minecraft.getInstance();
+		return client.level != null && client.player != null && client.level.dimension() == dev.lockout.Lockout.STAGE && dev.lockout.events.Rooms.inside(client.player.position());
+	}
+
 	/** True while the event runs for a player who takes part. */
 	public static boolean active(String id) {
 		Live l = get(id);

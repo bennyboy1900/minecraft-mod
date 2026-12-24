@@ -83,6 +83,8 @@ public final class EventWorld {
 		EventDanger.clear();
 		EventBends.clear();
 		EventGear.clear();
+		Trip.clear();
+		ChairsView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -95,7 +97,7 @@ public final class EventWorld {
 		float now = EventView.now();
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
-		if (EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
+		if (ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		switch (tag.getStringOr("what", "")) {
 			case "push" -> {
@@ -114,7 +116,7 @@ public final class EventWorld {
 				EventCamera.kick(6);
 				EventsHud.flash(0xFFFF4040, 260);
 			}
-			case "drive", "turn", "released" -> {
+			case "drive", "turn", "legs", "slot", "released" -> {
 				if (tag.getStringOr("what", "").equals("released")) Hands.clear();
 				else Hands.accept(tag.getStringOr("what", ""), tag);
 			}
@@ -187,6 +189,8 @@ public final class EventWorld {
 		EventCarnival.tick(level);
 		EventDanger.tick();
 		EventGear.tick(level, now);
+		Trip.tick(level);
+		ChairsView.tick();
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -210,6 +214,7 @@ public final class EventWorld {
 		EventProps.render(pose, out, camera, seconds, EventView.now());
 		WorldLoad.render(pose, out, camera, EventView.now());
 		EventGear.render(pose, out, camera, EventView.now());
+		Trip.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;
@@ -231,7 +236,7 @@ public final class EventWorld {
 				case "disco_floor" -> disco(pose, out, camera, client.player.getPosition(partial), now);
 				default -> {
 					if (EventShow.render(pose, out, camera, live, seconds, now, partial) || EventCarnival.render(pose, out, camera, live, now, partial)
-							|| EventDanger.render(pose, out, camera, live, seconds, now)) continue;
+							|| EventDanger.render(pose, out, camera, live, seconds, now) || ChairsView.render(pose, out, camera, live, now)) continue;
 					if (spot != null) beacon(pose, out, camera, spot, live, now);
 				}
 			}

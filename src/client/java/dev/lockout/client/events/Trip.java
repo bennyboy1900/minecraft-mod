@@ -1,14 +1,436 @@
 package dev.lockout.client.events;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.lockout.client.CameraRig;
+import dev.lockout.client.ClientMatch;
+import dev.lockout.client.Style;
+import dev.lockout.client.render.Puppets;
+import dev.lockout.client.render.World3D;
+import dev.lockout.client.render.WorldEffects;
+import dev.lockout.client.ui.Draw;
+import dev.lockout.client.ui.UiSounds;
+import dev.lockout.events.Stuff;
+import dev.lockout.game.Tracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.frog.Frog;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
+/** How the world looks after a visit to the dealer: pictures, things that are not there, and the floor from close up. */
 public final class Trip {
+	/** Same clock as on the server, in ticks since it was too much. */
+	private static final int DROP = 45;
+	private static final int MOVE = 115;
+	private static final int WAKE = 215;
+	private static final int CLEAR = 330;
+
+	private static final class Ghost {
+		final Creeper body;
+		Vec3 at;
+		int age;
+
+		Ghost(Creeper body, Vec3 at) {
+			this.body = body;
+			this.at = at;
+		}
+	}
+
+	private static final RandomSource RANDOM = RandomSource.create();
+	private static final List<Ghost> GHOSTS = new ArrayList<>();
+	private static Frog frog;
+	private static Vec3 frogAt;
+	private static Vec3 frogFrom;
+	private static Vec3 frogTo;
+	private static int hop;
+	private static int steps;
+	private static int nextStep;
+	private static int nextGhost;
+	private static int clock;
+
+	private Trip() {
+	}
+
+	static void clear() {
+		GHOSTS.clear();
+		frog = null;
+		frogAt = null;
+		steps = 0;
+	}
+
+	private static CompoundTag tag() {
+		return ClientMatch.present && ClientMatch.isEvents() && ClientMatch.state.isPlaying() ? ClientMatch.raw.getCompoundOrEmpty("events").getCompoundOrEmpty("trip") : new CompoundTag();
+	}
+
+	/** 0 to 1, comes slowly and goes slowly. */
+	static float strength(String kind) {
+		int[] t = tag().getCompoundOrEmpty("high").getIntArray(kind).orElse(null);
+		if (t == null || t.length < 2) return 0;
+		float now = EventView.now(), rise = kind.equals("white_monster") || kind.equals("crash") ? 14 : 70;
+		return Math.min(Style.easeInOut((now - t[0]) / rise), Style.easeInOut((t[1] - now) / 60));
+	}
+
+	private static float fall(float t) {
+		float in = Math.clamp(t, 0, 1);
+		return in * in;
+	}
+
+	static boolean any() {
+		return !tag().isEmpty();
+	}
+
+	/** Ticks since it was too much, or below 0. */
+	private static float out() {
+		int since = tag().getIntOr("out", -1);
+		return since < 0 ? -1 : EventView.now() - since;
+	}
+
+	/** Flat on the back. No walking, no looking around, no hitting. */
+	public static boolean lying() {
+		float t = out();
+		return t >= DROP && t < WAKE;
+	}
+
+	/** Also other players: whoever sleeps it off lies on the floor. */
+	public static boolean lies(int entity) {
+		if (!ClientMatch.present || !ClientMatch.isEvents()) return false;
+		for (int id : ClientMatch.raw.getCompoundOrEmpty("events").getIntArray("lying").orElse(new int[0])) if (id == entity) return true;
+		return false;
+	}
+
+	// ------------------------------------------------------------------ picture
+
 	static float waves() {
-		return 0;
+		float now = EventView.now();
+		return Math.max(strength("blotter") * (0.75F + 0.25F * Mth.sin(now * 0.05F)), strength("shrooms") * 0.6F);
 	}
 
 	static void pictures(List<Identifier> list) {
+		if (!any()) return;
+		EventBends.level(list, "joint", strength("joint"));
+		EventBends.level(list, "tipsy", strength("beer"));
+		EventBends.level(list, "lsd", strength("blotter"));
+		EventBends.level(list, "shrooms", strength("shrooms"));
+		EventBends.level(list, "energy", strength("white_monster"));
+		EventBends.level(list, "crash", strength("crash"));
+		float t = out();
+		if (t >= 0) EventBends.level(list, "dizzy", t < DROP ? 0.25F + t / DROP : t < WAKE ? 1 : 1 - (t - WAKE) / (CLEAR - WAKE));
+	}
+
+	/** Swaying of the head: roll in degrees and a factor for the field of view. */
+	static float roll() {
+		float now = EventView.now(), calm = EventView.calm() ? 0.25F : 1;
+		float roll = strength("beer") * 7 * Mth.sin(now * 0.045F) + strength("blotter") * 4 * Mth.sin(now * 0.03F) + strength("joint") * 2 * Mth.sin(now * 0.025F);
+		float t = out();
+		if (t >= 0 && t < DROP) roll += 16 * (t / DROP) * Mth.sin(now * 0.16F);
+		if (t >= WAKE) roll += 11 * (1 - (t - WAKE) / (CLEAR - WAKE)) * Mth.sin(now * 0.12F);
+		if (lying()) return 74 - 60 * Style.easeInOut((t - WAKE + 22) / 22);
+		return roll * calm;
+	}
+
+	static float zoom() {
+		float now = EventView.now(), calm = EventView.calm() ? 0.3F : 1;
+		return 1 + calm * (strength("beer") * 0.07F * Mth.sin(now * 0.035F) + strength("blotter") * 0.12F * Mth.sin(now * 0.04F) + strength("shrooms") * 0.05F * Mth.sin(now * 0.045F)) + 0.12F * strength("white_monster");
+	}
+
+	/** One eye on the grass, looking up at the sky. */
+	static CameraRig.Shot floor(LocalPlayer player, float partial) {
+		if (!lying()) return null;
+		float t = out(), up = Style.easeInOut((t - WAKE + 22) / 22), down = fall((t - DROP) / 7);
+		Vec3 feet = player.getPosition(partial);
+		float yaw = player.getViewYRot(partial);
+		Vec3 head = feet.add(Vec3.directionFromRotation(0, yaw + 180).scale(1.1 * (1 - up) * down));
+		double height = t < DROP + 7 ? Mth.lerp(down, 1.6F, 0.24F) : 0.24 + 1.36 * up;
+		return new CameraRig.Shot(head.add(0, height, 0), yaw, Mth.lerp(up, -24 + 3 * Mth.sin(t * 0.05F), 10), 78);
+	}
+
+	/** Whoever is drunk does not walk where they want to. */
+	static Input stagger(Input in) {
+		if (lying()) return Input.EMPTY;
+		float beer = strength("beer");
+		if (beer < 0.3F || !(in.forward() || in.backward() || in.left() || in.right())) return in;
+		// A new idea every one and a half seconds.
+		long step = ClientMatch.running / 26;
+		double idea = Mth.frac(Math.sin(step * 12.9898) * 43758.5453), within = ClientMatch.running % 26 / 26.0;
+		if (idea > 0.62 || within > 0.65) return in;
+		boolean left = idea < 0.31;
+		return new Input(in.forward(), in.backward(), in.left() || left, in.right() || !left, in.jump(), in.shift(), in.sprint());
+	}
+
+	/** Eyelids, and what is still in the blood. */
+	static void draw(Draw d) {
+		if (!any()) return;
+		float t = out();
+		if (t >= 0 && t < WAKE + 30) {
+			// They open and close now and then, and it is dark while the body is carried away.
+			float open;
+			if (t < DROP - 6) open = 1;
+			else if (t < DROP) open = 1 - fall((t - DROP + 6) / 6);
+			else if (t < DROP + 14) open = 0;
+			else if (t < MOVE - 8) open = peek(t, DROP + 18, 34);
+			else if (t < MOVE + 14) open = 0;
+			else if (t < WAKE - 22) open = Math.max(peek(t, MOVE + 16, 26), peek(t, MOVE + 48, 26));
+			else open = Style.easeInOut((t - WAKE + 22) / 26) * (0.85F + 0.15F * Mth.sin(t * 0.6F));
+			if (open < 0.99F) {
+				float h = d.height() / 2F * (1 - open);
+				int bands = 12;
+				d.rect(0, 0, d.width(), h, 0xFF000000);
+				d.rect(0, d.height() - h, d.width(), h, 0xFF000000);
+				for (int i = 0; i < bands; i++) {
+					int soft = Style.alpha(0xFF000000, 0.8F * (1 - i / (float) bands));
+					d.rect(0, h + i * 4, d.width(), 4, soft);
+					d.rect(0, d.height() - h - (i + 1) * 4, d.width(), 4, soft);
+				}
+			}
+			if (lying()) return;
+		}
+		CompoundTag high = tag().getCompoundOrEmpty("high");
+		float x = d.width() - 14;
+		for (Stuff.Treat treat : Stuff.ALL) {
+			int[] time = high.getIntArray(treat.kind).orElse(null);
+			if (time == null || time.length < 2) continue;
+			float left = Math.clamp((time[1] - EventView.now()) / (time[1] - time[0]), 0, 1);
+			float pop = 1 + 0.5F * Math.max(0, 1 - (EventView.now() - time[0]) / 8);
+			d.rect(x - 10, d.height() - 27, 20, 24, 0xB0101217);
+			d.item("lockout:" + treat.kind, x, d.height() - 16, 16 * pop);
+			d.rect(x - 9, d.height() - 5, 18 * left, 1.5F, left < 0.2F ? Style.BAD : Style.GOLD);
+			x -= 22;
+		}
+	}
+
+	private static float peek(float t, float from, float length) {
+		float p = (t - from) / length;
+		return p <= 0 || p >= 1 ? 0 : 0.42F * Mth.sin((float) Math.PI * p) * (0.9F + 0.1F * Mth.sin(t * 1.3F));
+	}
+
+	// ------------------------------------------------------------------ world
+
+	static boolean accept(String what, CompoundTag tag) {
+		if (!what.equals("puff")) return false;
+		Entity who = Minecraft.getInstance().level.getEntity(tag.getIntOr("who", -1));
+		if (who != null) cloud(who, tag.getIntOr("colour", 0xFFFFFF), tag.getBooleanOr("big", false));
+		return true;
+	}
+
+	/** Comes out of the mouth, slows down and hangs in the air. */
+	private static void cloud(Entity who, int colour, boolean big) {
+		Vec3 look = who.getViewVector(1), mouth = who.getEyePosition().add(0, -0.16, 0).add(look.scale(0.35));
+		float r = (colour >> 16 & 255) / 255F, g = (colour >> 8 & 255) / 255F, b = (colour & 255) / 255F;
+		int amount = big ? 46 : 18;
+		for (int i = 0; i < amount; i++) {
+			double fast = (0.05 + RANDOM.nextDouble() * (big ? 0.3 : 0.16)), wide = big ? 0.045 : 0.025;
+			Particle p = particle(ParticleTypes.CLOUD, mouth.add(look.scale(RANDOM.nextDouble() * 0.3)), look.scale(fast).add(RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide + 0.008, RANDOM.nextGaussian() * wide));
+			if (p instanceof SingleQuadParticle quad) {
+				float light = 0.25F + RANDOM.nextFloat() * 0.45F;
+				quad.setColor(Mth.lerp(light, r, 1), Mth.lerp(light, g, 1), Mth.lerp(light, b, 1));
+				quad.scale(big ? 1.2F + RANDOM.nextFloat() * 1.1F : 0.8F + RANDOM.nextFloat() * 0.6F);
+				quad.setLifetime((big ? 42 : 26) + RANDOM.nextInt(30));
+			}
+		}
+	}
+
+	private static Particle particle(ParticleOptions type, Vec3 at, Vec3 speed) {
+		Particle p = Minecraft.getInstance().particleEngine.createParticle(type, at.x, at.y, at.z, speed.x, speed.y, speed.z);
+		if (p != null) p.setParticleSpeed(speed.x, speed.y, speed.z);
+		return p;
+	}
+
+	static void tick(ClientLevel level) {
+		clock++;
+		LocalPlayer me = Minecraft.getInstance().player;
+		for (AbstractClientPlayer p : level.players()) smoke(level, p);
+		if (!any()) {
+			if (frog != null || !GHOSTS.isEmpty()) clear();
+			return;
+		}
+		if (strength("blotter") > 0.3F && clock % 15 == 0) ores(level, me);
+		float shrooms = strength("shrooms");
+		ghosts(level, me, shrooms);
+		if (shrooms > 0.2F && tag().contains("chest")) frog(level, me, BlockPos.of(tag().getLongOr("chest", 0)));
+		else frog = null;
+		if (shrooms > 0.4F) footsteps(level, me);
+	}
+
+	/** The glowing end of what somebody has in the mouth. */
+	private static void smoke(ClientLevel level, LivingEntity p) {
+		if (!p.isUsingItem() || !p.getUseItem().is(Stuff.JOINT) || p.getTicksUsingItem() < 12) return;
+		boolean own = p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+		Vec3 look = p.getViewVector(1), tip = p.getEyePosition().add(look.scale(own ? 0.95 : 0.8)).add(0, own ? -0.27 : -0.2, 0);
+		if (clock % 2 == 0) {
+			Particle s = particle(ParticleTypes.CAMPFIRE_COSY_SMOKE, tip, new Vec3(RANDOM.nextGaussian() * 0.004, 0.025, RANDOM.nextGaussian() * 0.004));
+			if (s != null) {
+				s.scale(0.13F);
+				s.setLifetime(24 + RANDOM.nextInt(14));
+			}
+		}
+		if (clock % 7 == 0) level.addParticle(ParticleTypes.SMALL_FLAME, tip.x, tip.y, tip.z, 0, 0.01, 0);
+	}
+
+	private static void ores(ClientLevel level, LocalPlayer me) {
+		List<BlockPos> found = new ArrayList<>();
+		BlockPos.betweenClosedStream(me.blockPosition().offset(-15, -13, -15), me.blockPosition().offset(15, 13, 15))
+				.filter(p -> Tracker.isOre(level.getBlockState(p))).limit(260).forEach(p -> found.add(p.immutable()));
+		WorldEffects.ores(found.stream().mapToLong(BlockPos::asLong).toArray(), 24);
+	}
+
+	/** Outline colour of a creature while everything glows, 0 for none. */
+	public static int aura(Entity entity) {
+		if (!(entity instanceof LivingEntity) || entity == Minecraft.getInstance().player || strength("blotter") < 0.3F) return 0;
+		return 0xFF000000 | Mth.hsvToRgb(Mth.frac(EventView.now() * 0.008F + entity.getId() * 0.137F), 0.75F, 1);
+	}
+
+	/** Creepers that nobody else can see. They come closer, hiss, and are gone. */
+	private static void ghosts(ClientLevel level, LocalPlayer me, float shrooms) {
+		if (shrooms > 0.6F && clock >= nextGhost && GHOSTS.size() < 2) {
+			nextGhost = clock + 90 + RANDOM.nextInt(110);
+			double angle = Math.toRadians(-me.getYRot()) + (RANDOM.nextDouble() - 0.5) * 1.5, far = 7 + RANDOM.nextDouble() * 4;
+			Vec3 at = floor(level, me.position().add(Math.sin(angle) * far, 0, Math.cos(angle) * far));
+			Creeper body = at == null ? null : Puppets.make(EntityTypes.CREEPER);
+			if (body != null) {
+				GHOSTS.add(new Ghost(body, at));
+				Puppets.place(body, at, 0, 0);
+				Puppets.place(body, at, 0, 0);
+			}
+		}
+		GHOSTS.removeIf(g -> {
+			g.age++;
+			Vec3 way = me.position().subtract(g.at).multiply(1, 0, 1);
+			double far = way.length();
+			boolean hiss = far < 3;
+			if (!hiss) {
+				Vec3 next = floor(level, g.at.add(way.normalize().scale(0.16)));
+				if (next == null) return true;
+				g.at = new Vec3(next.x, Mth.lerp(0.35, g.at.y, next.y), next.z);
+			}
+			Puppets.place(g.body, g.at, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), 0);
+			g.body.walkAnimation.update(hiss ? 0 : 0.8F, 0.4F, 1);
+			g.body.tickCount++;
+			if (hiss && g.age < 1000) {
+				UiSounds.playAt(SoundEvents.CREEPER_PRIMED, g.at.add(0, 1, 0), 0.7F, 0.9F);
+				g.age = 1000;
+			}
+			boolean gone = g.age > 1000 ? g.age > 1026 : g.age > 240;
+			if (gone) for (int i = 0; i < 26; i++) level.addParticle(ParticleTypes.WITCH, g.at.x + RANDOM.nextGaussian() * 0.35, g.at.y + RANDOM.nextDouble() * 1.7, g.at.z + RANDOM.nextGaussian() * 0.35, 0, 0.05, 0);
+			return gone || shrooms < 0.1F;
+		});
+	}
+
+	private static Vec3 floor(ClientLevel level, Vec3 at) {
+		for (int y = 3; y >= -4; y--) {
+			BlockPos pos = BlockPos.containing(at.x, at.y + y, at.z);
+			if (level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) return new Vec3(at.x, pos.getY(), at.z);
+		}
+		return null;
+	}
+
+	/** Always two blocks behind, always as many steps as the own feet make. */
+	private static void footsteps(ClientLevel level, LocalPlayer me) {
+		if (steps == 0 && RANDOM.nextInt(110) == 0) steps = 4 + RANDOM.nextInt(4);
+		if (steps == 0 || clock < nextStep) return;
+		nextStep = clock + 6;
+		steps--;
+		Vec3 back = me.position().subtract(Vec3.directionFromRotation(0, me.getYRot()).scale(1.2 + steps * 0.55));
+		BlockPos under = BlockPos.containing(back.x, me.getY() - 0.3, back.z);
+		var state = level.getBlockState(under);
+		if (!state.isAir()) state.getSounds(level).stepSound().ifPresent(s -> UiSounds.playAt(s.value(), back, 0.9F, 0.55F));
+	}
+
+	/** Hops ahead, waits, looks back. In the end it sits on the chest. */
+	private static void frog(ClientLevel level, LocalPlayer me, BlockPos chest) {
+		Vec3 goal = Vec3.atBottomCenterOf(chest).add(0, 0.9, 0);
+		if (frog == null) {
+			frog = Puppets.make(EntityTypes.FROG);
+			if (frog == null) return;
+			Vec3 way = goal.subtract(me.position()).multiply(1, 0, 1);
+			Vec3 start = floor(level, me.position().add(way.normalize().scale(Math.min(2.5, way.length()))));
+			frogAt = frogFrom = frogTo = start == null ? me.position() : start;
+			hop = 100;
+			Puppets.place(frog, frogAt, 0, 0);
+			for (int i = 0; i < 30; i++) level.addParticle(ParticleTypes.HAPPY_VILLAGER, frogAt.x + RANDOM.nextGaussian() * 0.4, frogAt.y + RANDOM.nextDouble() * 0.8, frogAt.z + RANDOM.nextGaussian() * 0.4, 0, 0.05, 0);
+			UiSounds.playAt(SoundEvents.FROG_AMBIENT, frogAt, 1.2F, 1);
+		}
+		hop++;
+		frog.tickCount++;
+		float yaw = frog.getYRot();
+		if (hop < 9) {
+			float t = hop / 8F;
+			frogAt = frogFrom.lerp(frogTo, t).add(0, Math.sin(Math.PI * t) * 0.75, 0);
+		} else {
+			frogAt = frogTo;
+			double mine = me.position().distanceTo(goal), its = frogAt.distanceTo(goal);
+			if (me.distanceToSqr(frogAt) > 20 * 20) {
+				frog = null;
+				return;
+			}
+			boolean arrived = its < 0.6;
+			if (!arrived && hop > 12 && its > mine - 5.5) {
+				Vec3 way = goal.subtract(frogAt);
+				Vec3 flat = way.multiply(1, 0, 1);
+				Vec3 next = way.length() < 2.4 ? goal : frogAt.add(flat.length() < 1.5 ? new Vec3(0, Math.signum(way.y) * 2, 0) : flat.normalize().scale(2).add(0, 0, 0));
+				Vec3 ground = next == goal || flat.length() < 1.5 ? next : floor(level, next);
+				frogFrom = frogAt;
+				// Walls do not stop something that is not there.
+				frogTo = ground == null ? next.add(0, Math.clamp(way.y, -1.5, 1.5), 0) : ground;
+				hop = 0;
+				yaw = (float) Math.toDegrees(Math.atan2(-(frogTo.x - frogAt.x), frogTo.z - frogAt.z));
+				UiSounds.playAt(SoundEvents.FROG_STEP, frogAt, 1, 0.9F);
+			} else if (hop > 16) {
+				// Looks back at whoever follows.
+				Vec3 back = me.position().subtract(frogAt);
+				yaw = (float) Math.toDegrees(Math.atan2(-back.x, back.z));
+				if (hop % 45 == 0) UiSounds.playAt(SoundEvents.FROG_AMBIENT, frogAt, 1.1F, 1);
+			}
+		}
+		Puppets.place(frog, frogAt, yaw, 0);
+		if (clock % 2 == 0) level.addParticle(ParticleTypes.GLOW, frogAt.x + RANDOM.nextGaussian() * 0.25, frogAt.y + 0.3, frogAt.z + RANDOM.nextGaussian() * 0.25, 0, 0.02, 0);
+	}
+
+	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
+		for (Ghost g : GHOSTS) {
+			float swell = g.age >= 1000 ? 1 + (g.age - 1000 + partial) / 26F * 0.22F * (1 + 0.3F * Mth.sin(now * 2)) : 1;
+			float in = Math.min(1, (g.age + partial) / 8);
+			Puppets.draw(pose, out, camera, g.body, new Vec3(Mth.lerp(partial, g.body.xo, g.body.getX()), Mth.lerp(partial, g.body.yo, g.body.getY()), Mth.lerp(partial, g.body.zo, g.body.getZ())), swell * in, partial, 0);
+		}
+		if (frog != null) {
+			Vec3 at = new Vec3(Mth.lerp(partial, frog.xo, frog.getX()), Mth.lerp(partial, frog.yo, frog.getY()), Mth.lerp(partial, frog.zo, frog.getZ()));
+			Puppets.draw(pose, out, camera, frog, at, 1.15F, partial, 0xFF5CFF9A);
+			World3D.flare(pose, out, camera, at.add(0, 0.3, 0), 0.9F + 0.1F * Mth.sin(now * 0.2F), 0x5078FFB0, 0);
+		}
+		if (strength("shrooms") > 0.35F) for (AbstractClientPlayer p : Minecraft.getInstance().level.players()) {
+			if (p == Minecraft.getInstance().player || p.isSpectator() || p.isInvisible()) continue;
+			chicken(pose, out, camera, p, partial, now);
+		}
+	}
+
+	/** The head of a chicken, big enough to cover the one of a player. */
+	private static void chicken(PoseStack pose, SubmitNodeCollector out, Vec3 camera, AbstractClientPlayer p, float partial, float now) {
+		float yaw = -p.getViewYRot(partial), s = p.getScale();
+		Vec3 ahead = Vec3.directionFromRotation(0, -yaw), side = new Vec3(ahead.z, 0, -ahead.x);
+		Vec3 head = p.getPosition(partial).add(0, p.getBbHeight() * 0.92 + 0.02 * Mth.sin(now * 0.3F), 0).add(ahead.scale(0.06 * Math.max(0, Mth.sin(now * 0.45F))));
+		World3D.block(pose, out, camera, head, "white_wool", 0.62F * s, 0.86F * s, 0.56F * s, yaw, 0);
+		World3D.block(pose, out, camera, head.add(ahead.scale(0.42 * s)).add(0, 0.06 * s, 0), "orange_concrete", 0.52F * s, 0.24F * s, 0.32F * s, yaw, 0);
+		World3D.block(pose, out, camera, head.add(ahead.scale(0.34 * s)).add(0, -0.18 * s, 0), "red_concrete", 0.24F * s, 0.26F * s, 0.2F * s, yaw, 0);
+		World3D.block(pose, out, camera, head.add(0, 0.5 * s, 0), "red_concrete", 0.12F * s, 0.24F * s, 0.42F * s, yaw, 0);
+		for (int i = -1; i <= 1; i += 2) World3D.block(pose, out, camera, head.add(side.scale(i * 0.31 * s)).add(ahead.scale(0.1 * s)).add(0, 0.16 * s, 0), "black_concrete", 0.04F * s, 0.13F * s, 0.13F * s, yaw, 0);
 	}
 }

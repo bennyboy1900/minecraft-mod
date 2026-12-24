@@ -642,3 +642,76 @@ all_edible.teeth|Your teeth didn't like that|Das fanden deine Zähne nicht gut
 all_edible.prick|Ouch. Spikes.|Aua. Stacheln.
 all_edible.far|Where are you now?|Wo bist du denn jetzt?
 ''')
+e('''
+dealer|The Dealer|Der Dealer|Some guy is selling weird stuff.|Ein Typ verkauft komisches Zeug.
+''')
+x('event.lockout.','''
+dealer.hello|Psst. You. Come here.|Psst. Du. Komm mal her.
+dealer.waiting|You buying or just looking?|Kaufst du was oder guckst du nur?
+dealer.leaving|I gotta go. Ten seconds.|Ich muss weg. Zehn Sekunden.
+dealer.other|Not you. You've got your own.|Du nicht. Du hast deinen eigenen.
+dealer.sold1|Good stuff. You don't know me.|Gute Ware. Du kennst mich nicht.
+dealer.sold2|You'll be back.|Du kommst wieder.
+dealer.sold3|Not all at once, okay?|Nicht alles auf einmal, ja?
+dealer.sold4|My best customer.|Mein bester Kunde.
+dealer.sold5|Are you okay?|Geht's dir gut?
+dealer.sold6|Sold out. I was never here.|Ausverkauft. Ich war nie hier.
+''')
+x('','''
+entity.lockout.dealer|Dealer|Dealer
+item.lockout.vape|Vape|Vape
+item.lockout.joint|Joint|Joint
+item.lockout.beer|Beer|Bier
+item.lockout.blotter|LSD|LSD
+item.lockout.shrooms|Shrooms|Shrooms
+item.lockout.white_monster|white Monster|white Monster
+item.lockout.bat|Baseball Bat|Baseballschläger
+''')
+e('''
+legs_swap|WASD Swap|WASD-Tausch|Someone else walks for you. Looking, jumping and hitting is up to you.|Jemand anderes läuft für dich. Gucken, springen und schlagen musst du selbst.
+hotbar_control|Hotbar Control|Hotbar Control|Someone else picks what you hold.|Jemand anderes bestimmt, was du in der Hand hast.
+split_or_steal|Split or Steal|Split or Steal|Share or steal? If both steal, both lose their item.|Teilen oder klauen? Klaut ihr beide, sind beide Items weg.
+split_or_steal_extreme|Split or Steal Extreme|Split or Steal Extrem|Share or steal? This time it's about your whole inventory.|Teilen oder klauen? Diesmal geht's ums ganze Inventar.
+''')
+x('event.lockout.','''
+legs_swap.boss|%s walks for you|%s läuft für dich
+legs_swap.you|Your WASD moves %s|Dein WASD bewegt %s
+hotbar_control.theirs|Hotbar of %s: you decide|Hotbar von %s: du bestimmst
+hotbar_control.yours|%s picks your items|%s sucht deine Items aus
+split_or_steal.mine|%s can steal this from you|Das kann %s dir klauen
+split_or_steal.theirs|You can steal this from %s|Das kannst du %s klauen
+split_or_steal.rules|Pick an item to steal, or share. Both steal: both items gone.|Such dir was zum Klauen aus oder teile. Klauen beide, ist beides weg.
+split_or_steal.rules_all|One steals: gets everything. Both steal: everything is gone.|Einer klaut: kriegt alles. Beide klauen: alles ist weg.
+split_or_steal.share|SPLIT|TEILEN
+split_or_steal.steal|STEAL|KLAUEN
+split_or_steal.steal_all|STEAL EVERYTHING|ALLES KLAUEN
+split_or_steal.pick|Pick an item first|Erst ein Item anklicken
+split_or_steal.ready|%s has decided|%s hat sich entschieden
+split_or_steal.waiting|%s is still thinking ...|%s überlegt noch ...
+split_or_steal.both|Let's see ...|Mal sehen ...
+split_or_steal.empty|Nothing at all|Gar nichts
+split_or_steal.you|You|Du
+split_or_steal.card.share|SPLIT|GETEILT
+split_or_steal.card.steal|STOLE|GEKLAUT
+split_or_steal.end.gone|Both stole. Both gone.|Beide geklaut. Beides weg.
+split_or_steal.end.win|You robbed %s!|Du hast %s beklaut!
+split_or_steal.end.robbed|%s robbed you!|%s hat dich beklaut!
+split_or_steal.end.fair|How nice! A present for both.|Wie nett! Ein Geschenk für beide.
+split_or_steal.news.one|%s robbed %s|%s hat %s beklaut
+split_or_steal.news.both|%s and %s robbed each other. All gone.|%s und %s haben sich gegenseitig beklaut. Alles weg.
+''')
+e('''
+musical_chairs|Musical Chairs|Reise nach Jerusalem|Music on: dance around the chairs. Music off: sit down, fast! The winner gets an item from everyone.|Musik an: um die Stühle tanzen. Musik aus: schnell hinsetzen! Der Sieger kriegt von jedem ein Item.
+''')
+x('event.lockout.','''
+musical_chairs.count|%s players, %s chairs|%s Spieler, %s Stühle
+musical_chairs.music|Dance around the chairs!|Tanz um die Stühle!
+musical_chairs.sit|SIT DOWN!|HINSETZEN!
+musical_chairs.seated|You're sitting!|Du sitzt!
+musical_chairs.away|Keep your distance from the chairs!|Abstand zu den Stühlen!
+musical_chairs.dance|Keep moving!|Nicht stehen bleiben!
+musical_chairs.again|Nobody sat down. Once more!|Keiner hat sich gesetzt. Noch mal!
+musical_chairs.out|%s is out!|%s ist raus!
+musical_chairs.winner|%s wins!|%s gewinnt!
+musical_chairs.lost|%s got %s from you|%s hat %s von dir bekommen
+''')

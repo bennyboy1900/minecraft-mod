@@ -56,6 +56,7 @@ public class LockoutClient implements ClientModInitializer {
 		LobbyHud.init();
 		Huds.init();
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, Prop.TYPE, PropRenderer::new);
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Dealer.TYPE, dev.lockout.client.render.DealerRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(LockoutClient::reset));
 		ClientTickEvents.START_CLIENT_TICK.register(LockoutClient::startTick);
@@ -181,6 +182,7 @@ public class LockoutClient implements ClientModInitializer {
 
 	/** The statistics open once by themselves, after the winners had their moment. */
 	private static void screens(Minecraft client) {
+		dev.lockout.client.ui.SplitScreen.tick(client);
 		if (ClientMatch.state == GameState.AUCTION_INTRO && ClientMatch.stateTicks == 10 && ClientMatch.host && ClientOptions.get().skipIntro) ClientMatch.send("skip", 0);
 		if (ClientMatch.state != GameState.CEREMONY) {
 			resultShown = false;

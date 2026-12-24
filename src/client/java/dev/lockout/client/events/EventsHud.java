@@ -136,6 +136,7 @@ public final class EventsHud {
 		if (!ClientMatch.state.isPlaying()) return;
 		Draw d = new Draw(g);
 		overlays(d);
+		Trip.draw(d);
 		List<EventView.Live> live = EventView.live();
 		SEEN.keySet().removeIf(id -> live.stream().noneMatch(l -> l.id().equals(id)));
 		live.forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
@@ -314,6 +315,8 @@ public final class EventsHud {
 		long now = Util.getMillis();
 		// The picture changes behind a short blink.
 		List<Identifier> wanted = EventCamera.pictures();
+		// Pictures in several strengths come and go softly by themselves.
+		wanted.removeIf(p -> p.getPath().matches(".*_[1-4]"));
 		if (!wanted.equals(pictures)) {
 			// Unannounced events change it without any sign.
 			boolean loud = EventView.live().stream().noneMatch(l -> l.def().quiet() && l.started() && ClientMatch.running - l.begin() < 40);
@@ -371,6 +374,13 @@ public final class EventsHud {
 			case "body_swap", "random_pov" -> {
 				if (l.data().contains("holder")) d.centeredShadowed(Component.translatable("event.lockout." + l.id() + ".whose", l.data().getStringOr("holder", "")), d.width() / 2F, 30, 1.1F, Style.GOLD);
 			}
+			case "legs_swap" -> {
+				if (!l.data().contains("boss")) return;
+				d.centeredShadowed(Component.translatable("event.lockout.legs_swap.boss", l.data().getStringOr("boss", "")), d.width() / 2F, 28, 1.1F, Style.GOLD);
+				d.centeredShadowed(Component.translatable("event.lockout.legs_swap.you", l.data().getStringOr("holder", "")), d.width() / 2F, 41, 0.9F, Style.WARM);
+			}
+			case "hotbar_control" -> remoteBar(d, l);
+			case "musical_chairs" -> ChairsView.draw(d, l);
 			case "old_movie" -> movie(d, l);
 			case "hotbar_shuffle" -> {
 				float t = (Util.getMillis() - shuffleSince) / 450F;
@@ -380,6 +390,26 @@ public final class EventsHud {
 				if (!EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
 			}
 		}
+	}
+
+	/** The hotbar of somebody else, which this mouse wheel turns now. */
+	private static void remoteBar(Draw d, EventView.Live l) {
+		if (!l.data().contains("bar")) return;
+		var ops = Minecraft.getInstance().level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+		float x = d.width() / 2F - 90, y = 40;
+		d.centeredShadowed(Component.translatable("event.lockout.hotbar_control.theirs", l.data().getStringOr("holder", "")), d.width() / 2F, 28, 1, Style.GOLD);
+		d.rect(x - 2, y - 2, 184, 24, 0xE0101217);
+		var bar = l.data().getListOrEmpty("bar");
+		int slot = l.data().getIntOr("slot", 0);
+		for (int i = 0; i < bar.size(); i++) {
+			d.rect(x + i * 20 + 1, y + 1, 18, 18, i == slot ? 0xFF4A4020 : 0xFF23262D);
+			net.minecraft.world.item.ItemStack stack = ((CompoundTag) bar.get(i)).read("item", net.minecraft.world.item.ItemStack.CODEC, ops).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+			if (stack.isEmpty()) continue;
+			d.g.item(stack, (int) x + i * 20 + 2, (int) y + 2);
+			d.g.itemDecorations(d.font, stack, (int) x + i * 20 + 2, (int) y + 2);
+		}
+		d.frame(x + slot * 20, y, 20, 20, Style.GOLD);
+		d.centeredShadowed(Component.translatable("event.lockout.hotbar_control.yours", l.data().getStringOr("boss", "")), d.width() / 2F, d.height() - 74, 0.85F, Style.MUTED);
 	}
 
 	private static void quiz(Draw d, EventView.Live l) {

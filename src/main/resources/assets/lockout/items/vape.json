@@ -1,0 +1,28 @@
+{
+	"model": {
+		"type": "minecraft:condition",
+		"property": "minecraft:using_item",
+		"on_true": {
+			"type": "minecraft:model",
+			"model": "lockout:item/stuff/vape_on",
+			"tints": [
+				{
+					"type": "minecraft:custom_model_data",
+					"index": 0,
+					"default": 3107839
+				}
+			]
+		},
+		"on_false": {
+			"type": "minecraft:model",
+			"model": "lockout:item/stuff/vape",
+			"tints": [
+				{
+					"type": "minecraft:custom_model_data",
+					"index": 0,
+					"default": 3107839
+				}
+			]
+		}
+	}
+}
