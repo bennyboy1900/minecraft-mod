@@ -82,7 +82,8 @@ public final class TutorialHud {
 	private static void skip(Draw d, float bar) {
 		Component key = Minecraft.getInstance().options.keyJump.getTranslatedKeyMessage();
 		Component text = TutorialClient.voted ? Component.translatable("lockout.tutorial.voted", TutorialClient.votes, TutorialClient.needed)
+				: TutorialClient.needed > 1 ? Component.translatable("lockout.tutorial.skip_together", key, TutorialClient.votes, TutorialClient.needed)
 				: Component.translatable("lockout.tutorial.skip", key);
-		d.right(text, d.width() - 8, d.height() - bar / 2 - 3, 0.9F, Style.MUTED);
+		d.right(text, d.width() - 8, d.height() - bar / 2 - 3, 0.9F, TutorialClient.votes > 0 ? Style.GOLD : Style.MUTED);
 	}
 }

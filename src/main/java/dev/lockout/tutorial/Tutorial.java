@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * The trailer before a round. The server plays the scenes on a film set and tells everybody which shot is running;
@@ -32,6 +33,7 @@ public final class Tutorial {
 	private int waited;
 	private int index;
 	private int tick;
+	private int needed;
 
 	public Tutorial(Match match, FilmSet set) {
 		this.match = match;
@@ -42,6 +44,7 @@ public final class Tutorial {
 
 	/** @return true when the trailer is over */
 	public boolean tick() {
+		if (agreed()) return true;
 		if (film == null) {
 			if (waited++ % 20 == 0) tell("wait", "");
 			if (!set.ready()) return waited > set.patience();
@@ -98,12 +101,19 @@ public final class Tutorial {
 		set.arrived(player);
 	}
 
-	/** The host ends the trailer for everybody, otherwise more than half have to agree. */
-	public boolean skip(ServerPlayer player, boolean host) {
-		votes.add(player.getUUID());
-		votes.removeIf(id -> match.online().stream().noneMatch(p -> p.getUUID().equals(id)));
-		tell("votes", "");
-		return host || votes.size() * 2 > match.online().size();
+	/** One vote to skip. Nobody can end the trailer alone, not even the host. */
+	public void vote(ServerPlayer player) {
+		if (match.participants().contains(player) && votes.add(player.getUUID())) tell("votes", "");
+	}
+
+	/** Everybody who takes part has to agree. Whoever leaves is not waited for. */
+	private boolean agreed() {
+		Set<UUID> players = match.participants().stream().map(ServerPlayer::getUUID).collect(Collectors.toSet());
+		if (votes.retainAll(players) | needed != players.size()) {
+			needed = players.size();
+			tell("votes", "");
+		}
+		return needed > 0 && votes.size() >= needed;
 	}
 
 	/** Leaves the set clean, no matter in which moment the trailer ends. */
@@ -125,7 +135,7 @@ public final class Tutorial {
 		tag.putString("what", what);
 		tag.putString("shot", shot);
 		tag.putInt("votes", votes.size());
-		tag.putInt("needed", match.online().size() / 2 + 1);
+		tag.putInt("needed", needed);
 		match.effect("tutorial", tag);
 	}
 

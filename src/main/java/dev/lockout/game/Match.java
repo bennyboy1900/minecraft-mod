@@ -963,7 +963,7 @@ public final class Match {
 				else deny(player, "lockout.error.host_only");
 			}
 			case "tutorial_skip" -> {
-				if (state == GameState.TUTORIAL && tutorial.skip(player, host)) beginRound();
+				if (state == GameState.TUTORIAL) tutorial.vote(player);
 			}
 			case "resume" -> {
 				if (host && interrupted) {
