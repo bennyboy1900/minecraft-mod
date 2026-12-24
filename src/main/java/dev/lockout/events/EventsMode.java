@@ -513,6 +513,11 @@ public final class EventsMode extends Mode {
 	}
 
 	@Override
+	public void onLeave(ServerPlayer player) {
+		running((r, a) -> r.leave(player));
+	}
+
+	@Override
 	public void onDeath(ServerPlayer player, DamageSource source) {
 		match.data(player).count("deaths", 1);
 		drugs.forget(player);

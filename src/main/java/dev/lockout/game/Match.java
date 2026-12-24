@@ -600,6 +600,7 @@ public final class Match {
 		data.online = false;
 		data.ready = false;
 		dirty = true;
+		if (mode != null) mode.onLeave(player);
 		if (state == GameState.LOBBY) {
 			leaveTeam(data);
 			players.remove(player.getUUID());

@@ -4742,6 +4742,89 @@
 			"minecraft:item/armor/equip_chain5"
 		]
 	},
+	"gamble.pling": {
+		"subtitle": "subtitles.lockout.gamble.pling",
+		"sounds": [
+			"minecraft:note/iron_xylophone"
+		]
+	},
+	"gamble.tick": {
+		"subtitle": "subtitles.lockout.gamble.tick",
+		"sounds": [
+			"minecraft:random/wood_click"
+		]
+	},
+	"gamble.insert": {
+		"sounds": [
+			"minecraft:block/vault/insert"
+		]
+	},
+	"gamble.unlock": {
+		"subtitle": "subtitles.lockout.gamble.unlock",
+		"sounds": [
+			"minecraft:block/iron_trapdoor/open1"
+		]
+	},
+	"gamble.win": {
+		"subtitle": "subtitles.lockout.gamble.win",
+		"sounds": [
+			"minecraft:block/vault/eject1",
+			"minecraft:block/vault/eject2",
+			"minecraft:block/vault/eject3"
+		]
+	},
+	"gamble.jackpot": {
+		"subtitle": "subtitles.lockout.gamble.jackpot",
+		"sounds": [
+			"minecraft:item/totem/use_totem"
+		]
+	},
+	"gamble.meh": {
+		"sounds": [
+			"minecraft:block/vault/eject1",
+			"minecraft:block/vault/eject2"
+		]
+	},
+	"gamble.lose": {
+		"subtitle": "subtitles.lockout.gamble.lose",
+		"sounds": [
+			"minecraft:note/trumpet_oxidized"
+		]
+	},
+	"gamble.launch": {
+		"subtitle": "subtitles.lockout.gamble.launch",
+		"sounds": [
+			"minecraft:fireworks/launch1"
+		]
+	},
+	"gamble.climb": {
+		"sounds": [
+			"minecraft:note/pling"
+		]
+	},
+	"gamble.boom": {
+		"subtitle": "subtitles.lockout.gamble.boom",
+		"sounds": [
+			"minecraft:random/explode1",
+			"minecraft:random/explode2"
+		]
+	},
+	"gamble.cash": {
+		"subtitle": "subtitles.lockout.gamble.cash",
+		"sounds": [
+			"minecraft:item/armor/equip_chain1",
+			"minecraft:item/armor/equip_chain2",
+			"minecraft:item/armor/equip_chain4",
+			"minecraft:item/armor/equip_chain5"
+		]
+	},
+	"gamble.mix": {
+		"sounds": [
+			"minecraft:block/smithing_table/smithing_table1",
+			"minecraft:block/smithing_table/smithing_table2",
+			"minecraft:block/smithing_table/smithing_table3"
+		]
+	},
 	"market.jackpot": {
 		"subtitle": "subtitles.lockout.market.jackpot",
 		"sounds": [
@@ -5041,6 +5124,12 @@
 			"minecraft:mob/allay/item_given3"
 		]
 	},
+	"layer.armor_equip_chain1_or_equip_chain2": {
+		"sounds": [
+			"minecraft:item/armor/equip_chain1",
+			"minecraft:item/armor/equip_chain2"
+		]
+	},
 	"layer.armor_equip_chain1_or_equip_chain2_equip_chain4": {
 		"sounds": [
 			"minecraft:item/armor/equip_chain1",
@@ -5152,6 +5241,11 @@
 			"minecraft:item/bundle/insert_fail"
 		]
 	},
+	"layer.chest_open": {
+		"sounds": [
+			"minecraft:block/chest/open"
+		]
+	},
 	"layer.conduit_activate": {
 		"sounds": [
 			"minecraft:block/conduit/activate"
@@ -5250,6 +5344,11 @@
 			"minecraft:fireworks/blast1"
 		]
 	},
+	"layer.fireworks_largeblast1": {
+		"sounds": [
+			"minecraft:fireworks/largeblast1"
+		]
+	},
 	"layer.fireworks_largeblast1_or_blast1": {
 		"sounds": [
 			"minecraft:fireworks/largeblast1",
@@ -5264,6 +5363,11 @@
 	"layer.fireworks_twinkle1": {
 		"sounds": [
 			"minecraft:fireworks/twinkle1"
+		]
+	},
+	"layer.ghast_fireball4": {
+		"sounds": [
+			"minecraft:mob/ghast/fireball4"
 		]
 	},
 	"layer.goat_horn_call1": {
@@ -5289,6 +5393,11 @@
 	"layer.iron_trapdoor_close1": {
 		"sounds": [
 			"minecraft:block/iron_trapdoor/close1"
+		]
+	},
+	"layer.iron_trapdoor_open1": {
+		"sounds": [
+			"minecraft:block/iron_trapdoor/open1"
 		]
 	},
 	"layer.itemframe_rotate_item1_or_rotate_item2_rotate_item3": {
@@ -5482,6 +5591,12 @@
 			"minecraft:random/explode1"
 		]
 	},
+	"layer.random_explode1_or_explode2": {
+		"sounds": [
+			"minecraft:random/explode1",
+			"minecraft:random/explode2"
+		]
+	},
 	"layer.random_explode2": {
 		"sounds": [
 			"minecraft:random/explode2"
@@ -5495,6 +5610,12 @@
 	"layer.random_fuse": {
 		"sounds": [
 			"minecraft:random/fuse"
+		]
+	},
+	"layer.random_glass1_or_glass2": {
+		"sounds": [
+			"minecraft:random/glass1",
+			"minecraft:random/glass2"
 		]
 	},
 	"layer.random_glass1_or_glass3": {
@@ -5572,6 +5693,13 @@
 			"minecraft:block/smithing_table/smithing_table1"
 		]
 	},
+	"layer.smithing_table_smithing_table1_or_smithing_table2_smithing_table3": {
+		"sounds": [
+			"minecraft:block/smithing_table/smithing_table1",
+			"minecraft:block/smithing_table/smithing_table2",
+			"minecraft:block/smithing_table/smithing_table3"
+		]
+	},
 	"layer.spyglass_use": {
 		"sounds": [
 			"minecraft:item/spyglass/use"
@@ -5626,6 +5754,12 @@
 	"layer.trident_thunder1": {
 		"sounds": [
 			"minecraft:item/trident/thunder1"
+		]
+	},
+	"layer.vault_eject1_or_eject2": {
+		"sounds": [
+			"minecraft:block/vault/eject1",
+			"minecraft:block/vault/eject2"
 		]
 	},
 	"layer.vault_eject1_or_eject2_eject3": {

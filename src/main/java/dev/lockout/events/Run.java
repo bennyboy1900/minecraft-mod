@@ -125,6 +125,10 @@ public abstract class Run {
 	protected void join(ServerPlayer player) {
 	}
 
+	/** A player leaves the game. Whatever still belongs to them has to go into their pockets now. */
+	protected void leave(ServerPlayer player) {
+	}
+
 	/** Regular or early end. Players are still there, attributes are already back to normal. */
 	protected void stop() {
 	}

@@ -938,6 +938,74 @@ be_anything.mage|You're an Evoker! Sneak: fangs|Du bist ein Magier! Schleichen: 
 be_anything.wither|You're a Wither! Hit: skulls, hold sneak: explosion|Du bist ein Wither! Zuschlagen: Schädel, Schleichen halten: Explosion
 be_anything.creeper|You're a Creeper! Hold sneak: boom|Du bist ein Creeper! Schleichen halten: Bumm
 ''')
+e('''
+gamble_upgrade|Upgrade|Upgrade|Sneak, put something in and turn it into something better. Or into nothing.|Schleichen, was reinlegen und was Besseres draus machen. Oder nichts.
+gamble_cases|Cases|Cases|Sneak and open crates. Every ore is a key.|Schleichen und Kisten öffnen. Jedes Erz ist ein Schlüssel.
+gamble_crash|Crash|Crash|Sneak, put items on the rocket and get out before it blows up.|Schleichen, Items auf die Rakete setzen und raus, bevor sie hochgeht.
+gamble_tradeup|Trade-Up|Trade-Up|Sneak and trade five items for a random one.|Schleichen und fünf Items gegen ein zufälliges tauschen.
+''')
+x('event.lockout.gamble.','''
+news|%1$s just won %2$s× %3$s|%1$s hat gerade %2$s× %3$s gewonnen
+stake|STAKE|EINSATZ
+target|TARGET|ZIEL
+chance|CHANCE|CHANCE
+payout|PAYOUT|GEWINN
+ready|Ready|Bereit
+drop|Put an item in|Leg ein Item rein
+pick|Pick a target|Such dir ein Ziel aus
+hopeless|Your stake is worth more than that|Dein Einsatz ist mehr wert als das
+search|Search...|Suchen...
+nothing|Nothing found|Nichts gefunden
+upgrade|Upgrade|Upgrade
+spinning|Good luck...|Viel Glück...
+won|WON!|GEWONNEN!
+lost|Gone.|Weg.
+close|Damn, that was close!|Boah, war das knapp!
+changed|Your pockets have changed|In deinen Taschen hat sich was geändert
+over|The table is closing|Der Tisch macht zu
+value|Value: %s|Wert: %s
+refused|Can't be put in|Geht hier nicht
+shelf|Every ore opens its own case. The rarer the ore, the better the loot.|Jedes Erz öffnet seine eigene Kiste. Je seltener das Erz, desto besser der Inhalt.
+choose|CHOOSE A CASE|WÄHL EINE KISTE
+crate.copper|Copper Case|Kupferkiste
+crate.iron|Iron Case|Eisenkiste
+crate.gold|Gold Case|Goldkiste
+crate.emerald|Emerald Case|Smaragdkiste
+crate.diamond|Diamond Case|Diamantkiste
+crate.netherite|Netherite Case|Netheritkiste
+contents|CONTENTS|INHALT
+key|Put in 1× %s|Leg 1× %s rein
+no_key|You need: %s|Dir fehlt: %s
+price|PRICE|PREIS
+average|ON AVERAGE|IM SCHNITT
+open|Open the case|Kiste öffnen
+opening|Opening...|Geht auf...
+back|All cases|Alle Kisten
+owned|You have %s|Du hast %s
+best|Best: %s|Bestes: %s
+bet|BET|EINSATZ
+engaged|ON BOARD|AN BORD
+now|YOU'D GET|DU KRIEGST
+table|TABLE|TISCH
+players|%s on board|%s an Bord
+wait|Waiting for the first bet|Wartet auf den ersten Einsatz
+start_in|Launch in %s|Start in %s
+place|Bet|Setzen
+place_later|Bet on the next flight|Auf den nächsten Flug setzen
+withdraw|Take it back|Zurücknehmen
+out|GET OUT  ×%s|AUSSTEIGEN  ×%s
+out_at|You got out at ×%s|Ausgestiegen bei ×%s
+crashed|CRASHED|EXPLODIERT
+gone|It would have made it to ×%s|Sie wäre bis ×%s gekommen
+away|It made it!|Sie hat's geschafft!
+next_flight|You're on the next flight|Du bist beim nächsten Flug dabei
+contract|CONTRACT ITEMS|DEINE ITEMS
+rewards|POSSIBLE REWARDS|MÖGLICHE GEWINNE
+fill|Any five items. The better they are, the better the reward.|Egal welche fünf Items. Je besser sie sind, desto besser der Gewinn.
+missing|%s more|Noch %s
+exchange|Exchange 5 items|5 Items tauschen
+exchanging|Exchanging...|Wird getauscht...
+''')
 
 import importlib.util as _u
 _s=_u.spec_from_file_location('roasts','tools/lang/roasts.py'); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m)

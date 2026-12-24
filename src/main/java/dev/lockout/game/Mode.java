@@ -179,6 +179,10 @@ public abstract class Mode {
 		return true;
 	}
 
+	/** Somebody leaves the game. Pockets are saved right after this. */
+	public void onLeave(ServerPlayer player) {
+	}
+
 	public void onDeath(ServerPlayer player, DamageSource source) {
 	}
 

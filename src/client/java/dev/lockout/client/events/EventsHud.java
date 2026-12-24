@@ -175,6 +175,7 @@ public final class EventsHud {
 		if (!details()) live.stream().filter(l -> !instant(l) && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
 		EventKeys.draw(d);
+		dev.lockout.client.ui.gamble.GambleScreen.hud(d);
 		slots(d);
 		marks(d);
 		EventCards.drawAlways(d);

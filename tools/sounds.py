@@ -131,6 +131,20 @@ cue("swap.trap", L("mob/evocation_illager/fangs", 1, 0.9), L("random/anvil_land"
 
 # ---------------------------------------------------------------- Market
 cue("market.coin", coins(0, 3, 0.8), L(ORB, 0.3, 1.5, 1), tune("cow_bell", [(0, 19)], 0.2))
+# The gambling events. The pling comes up to twenty times a second, so it is short, thin and quiet.
+cue("gamble.pling", tune("iron_xylophone", [(0, 19)], 0.3), L("note/hat", 0.12, 1.6))
+cue("gamble.tick", L("random/wood_click", 0.4, 1.7), L("note/xylobone", 0.16, 1.7))
+cue("gamble.insert", L("block/vault/insert", 0.7, 1.3), L("item/armor/equip_chain1 item/armor/equip_chain2", 0.5, 1.5, 1))
+cue("gamble.unlock", L("block/iron_trapdoor/open1", 0.6, 1.3), L("block/chest/open", 0.7, 0.9, 2), tune("bell", [(3, 12), (5, 19)], 0.35))
+cue("gamble.win", L("block/vault/eject1 block/vault/eject2 block/vault/eject3", 0.8, 1.1), tune("iron_xylophone", [(0, 12), (2, 16), (4, 19), (6, 24)], 0.6), tune("bell", [(6, 12, 19, 24)], 0.45), L("random/levelup", 0.45, 1.25, 5), coins(4, 6, 0.5))
+cue("gamble.jackpot", L("item/totem/use_totem", 0.35, 1.1), tune("trumpet", [(0, 7, 12, 16), (3, 7, 12, 16), (6, 12, 16, 19), (10, 16, 19, 24), (12, 16, 19, 24)], 0.32), tune("bell", [(12, 12, 16, 19, 24)], 0.6), L("ui/toast/challenge_complete", 0.5, 1, 4), L(BLASTS, 0.6, 1, 12), L("fireworks/twinkle1", 0.6, 1.1, 18), coins(6, 14, 0.5))
+cue("gamble.meh", L("block/vault/eject1 block/vault/eject2", 0.6, 0.9), tune("iron_xylophone", [(0, 12), (3, 11)], 0.45))
+cue("gamble.lose", tune("trumpet_oxidized", [(0, 11), (4, 10), (8, 9), (12, 4)], 0.4), L("block/decorated_pot/insert_fail1 block/decorated_pot/insert_fail2", 0.8, 0.7), L("damage/fallbig", 0.4, 0.7, 12))
+cue("gamble.launch", L("fireworks/launch1", 1, 0.8), L("mob/ghast/fireball4", 0.5, 0.7), L("note/bd", 0.8, 0.7), tune("pling", [(0, 7), (2, 12), (4, 19)], 0.35))
+cue("gamble.climb", tune("pling", [(0, 12)], 0.22), L("note/hat", 0.15, 1.3))
+cue("gamble.boom", L("random/explode1 random/explode2", 0.6, 1), L("fireworks/largeblast1", 0.7, 0.8), L("random/glass1 random/glass2", 0.6, 0.8, 1), L("fireworks/twinkle1", 0.5, 0.8, 8), tune("trumpet_oxidized", [(6, 9), (10, 4)], 0.4))
+cue("gamble.cash", coins(0, 7, 0.75), L(ORB, 0.4, 1.3, 1), tune("bell", [(0, 16), (2, 19), (4, 24)], 0.55), L("random/levelup", 0.35, 1.4, 3))
+cue("gamble.mix", L("block/smithing_table/smithing_table1 block/smithing_table/smithing_table2 block/smithing_table/smithing_table3", 0.4, 1.3), L("item/trident/return1", 0.35, 0.8), tune("pling", [(i * 4, 4 + i * 2) for i in range(9)], 0.25))
 cue("market.jackpot", coins(0, 16, 0.9), tune("bell", [(0, 12), (2, 16), (4, 19), (6, 24)], 0.7), L("random/levelup", 0.6, 1.2, 4), L("block/vault/open_shutter", 0.5, 1.3), crowd(8, 3, 0.35))
 cue("market.buy", L("item/bundle/insert_fail", 0.35, 1.4), coins(1, 2, 0.6), tune("bell", [(3, 19)], 0.6), L("block/trial_spawner/eject_item1", 0.8, 1.2, 2), L("mob/villager/yes1 mob/villager/yes3 mob/wandering_trader/yes1", 0.4, 1, 6))
 cue("market.bell", [L(TOLL, 1, 1, t) for t in (0, 0, 8, 8, 16, 16)], tune("bell", [(0, 7), (8, 7), (16, 7)], 0.8), L("block/bell/resonate", 1, 1, 2))

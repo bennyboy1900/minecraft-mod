@@ -98,6 +98,8 @@ final class Console {
 			case "size" -> input.resizeWindow(Integer.parseInt(a[1]), Integer.parseInt(a[2]));
 			case "cursor" -> input.setCursorPos(Double.parseDouble(a[1]), Double.parseDouble(a[2]));
 			case "mouse" -> input.pressMouse(Integer.parseInt(a[1]));
+			case "grab" -> input.holdMouse(Integer.parseInt(a[1]));
+			case "drop" -> input.releaseMouse(Integer.parseInt(a[1]));
 			case "act" -> context.runOnClient(client -> ClientPlayNetworking.send(new ActionPayload(a[1], a.length > 2 && !a[2].equals("-") ? a[2] : "",
 					a.length > 3 ? Integer.parseInt(a[3]) : 0)));
 			case "set" -> context.runOnClient(client -> {
@@ -146,6 +148,16 @@ final class Console {
 			case "listen" -> context.runOnClient(client -> client.getSoundManager().addListener((sound, events, range, loaded) -> {
 				if (sound.getIdentifier().toString().startsWith(a[1])) System.out.println("HEARD " + sound.getIdentifier() + " at " + sound.getVolume());
 			}));
+			// What every item is worth at the gambling events, one line each.
+			case "values" -> context.runOnClient(client -> {
+				StringBuilder text = new StringBuilder();
+				dev.lockout.events.Values.client.all.forEach((id, value) -> text.append(id).append('\t').append(value).append('\t').append(dev.lockout.events.Values.client.prize(id)).append('\n'));
+				try {
+					Files.writeString(Path.of(a[1]), text);
+				} catch (IOException e) {
+					throw new UncheckedIOException(e);
+				}
+			});
 			case "rejoin" -> {
 				String join = System.getProperty("lockout.join");
 				context.runOnClient(client -> client.disconnect(new TitleScreen(), false));

@@ -46,6 +46,7 @@ final class EventKeys {
 			list.add(new Power("lift", "grass_block", options.keyShift));
 		}
 		if (EventView.active("ice_slide")) list.add(new Power("slide", "packed_ice", options.keyShift));
+		for (EventView.Live l : EventView.live()) if (l.id().startsWith("gamble_") && EventView.active(l.id())) list.add(new Power("gamble", l.def().icon(), options.keyShift));
 		Bending.powers(list);
 		return list;
 	}

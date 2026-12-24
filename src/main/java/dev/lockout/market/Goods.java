@@ -44,7 +44,8 @@ public final class Goods {
 	private record Known(double price, String root, String category) {
 	}
 
-	private record Work(String result, int count, List<List<String>> ingredients, List<String> left, double extra) {
+	/** One recipe. @param left what is still there afterwards, like the bucket of the milk */
+	public record Work(String result, int count, List<List<String>> ingredients, List<String> left, double extra) {
 	}
 
 	/** @param units how many whole pieces the stack counts as */
@@ -54,7 +55,7 @@ public final class Goods {
 	private Goods() {
 	}
 
-	private static String id(Item item) {
+	public static String id(Item item) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(item);
 		return id.getNamespace().equals("minecraft") ? id.getPath() : id.toString();
 	}
@@ -62,14 +63,11 @@ public final class Goods {
 	static Market build(ServerLevel level, double swing) {
 		Market market = new Market(swing);
 		Map<String, Known> known = new HashMap<>();
-		Map<String, MarketDef.Price> table = new LinkedHashMap<>(Lockout.data().prices);
-		Map<String, Pattern> patterns = new LinkedHashMap<>();
-		table.values().stream().filter(p -> p.id().contains("*")).forEach(p -> patterns.put(p.id(), Pattern.compile(p.id().replace("*", ".*"))));
+		Map<String, MarketDef.Price> table = Lockout.data().prices;
 		List<String> all = BuiltInRegistries.ITEM.stream().map(Goods::id).toList();
-		for (String id : all) {
-			MarketDef.Price price = table.get(id);
-			if (price == null) price = patterns.entrySet().stream().filter(e -> e.getValue().matcher(id).matches()).map(e -> table.get(e.getKey())).findFirst().orElse(null);
-			if (price == null) continue;
+		for (Map.Entry<String, MarketDef.Price> entry : listed(all).entrySet()) {
+			String id = entry.getKey();
+			MarketDef.Price price = entry.getValue();
 			MarketDef.Price base = table.getOrDefault(price.root(), price);
 			market.add(new Market.Good(id, price.price(), market.root(price.root(), price.category(), base.price()), price.buy()));
 			known.put(id, new Known(price.price(), price.root(), price.category()));
@@ -99,7 +97,21 @@ public final class Goods {
 		return market;
 	}
 
-	private static List<Work> works(ServerLevel level) {
+	/** Everything that has a price in the table, also by a pattern like *_log. */
+	public static Map<String, MarketDef.Price> listed(List<String> ids) {
+		Map<String, MarketDef.Price> table = Lockout.data().prices, result = new LinkedHashMap<>();
+		Map<String, Pattern> patterns = new LinkedHashMap<>();
+		table.values().stream().filter(p -> p.id().contains("*")).forEach(p -> patterns.put(p.id(), Pattern.compile(p.id().replace("*", ".*"))));
+		for (String id : ids) {
+			MarketDef.Price price = table.get(id);
+			if (price == null) price = patterns.entrySet().stream().filter(e -> e.getValue().matcher(id).matches()).map(e -> table.get(e.getKey())).findFirst().orElse(null);
+			if (price != null) result.put(id, price);
+		}
+		return result;
+	}
+
+	/** Every recipe of the game that turns plain items into a plain item. */
+	public static List<Work> works(ServerLevel level) {
 		var context = SlotDisplayContext.fromLevel(level);
 		List<Work> works = new ArrayList<>();
 		for (RecipeHolder<?> holder : level.getServer().getRecipeManager().getRecipes()) {

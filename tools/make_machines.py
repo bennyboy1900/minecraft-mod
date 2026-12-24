@@ -196,7 +196,8 @@ def cube():
     s.save('machine_cube')
 
 
-vending()
-press()
-wheel()
-cube()
+if __name__ == '__main__':
+    vending()
+    press()
+    wheel()
+    cube()

@@ -55,6 +55,7 @@ public class LockoutClient implements ClientModInitializer {
 		QuickStart.init();
 		LobbyHud.init();
 		Huds.init();
+		dev.lockout.client.ui.gamble.Exhibit.init();
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, Prop.TYPE, PropRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Dealer.TYPE, dev.lockout.client.render.DealerRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Machine.TYPE, dev.lockout.client.render.MachineRenderer::new);
@@ -192,6 +193,7 @@ public class LockoutClient implements ClientModInitializer {
 	private static void screens(Minecraft client) {
 		dev.lockout.client.ui.SplitScreen.tick(client);
 		dev.lockout.client.ui.PocketScreen.tick(client);
+		dev.lockout.client.ui.gamble.GambleScreen.tick(client);
 		if (ClientMatch.state == GameState.AUCTION_INTRO && ClientMatch.stateTicks == 10 && ClientMatch.host && ClientOptions.get().skipIntro) ClientMatch.send("skip", 0);
 		if (ClientMatch.state != GameState.CEREMONY) {
 			resultShown = false;
