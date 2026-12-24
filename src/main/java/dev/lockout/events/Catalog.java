@@ -13,13 +13,13 @@ public final class Catalog {
 	/** Not announced at all. Only events that nobody has to prepare for and that never kill by themselves. */
 	static final Set<String> QUIET = Set.of("mirror_world", "mirror_controls", "drunk", "upside_down", "old_movie", "eight_bit", "comic", "flat_world", "third_person", "dynamic_zoom",
 			"vertigo", "delayed_vision", "bodycam", "ice_rink", "hiccups", "moon", "bouncy", "tiny", "size_pulse", "slow_motion", "fast_forward", "wrong_drops", "butter_fingers",
-			"trapped_blocks", "creeper_party", "parachute", "hotbar_shuffle", "xray_floor", "recoil", "force_fists", "midas", "mob_scale", "long_arms", "opposite_day",
+			"creeper_party", "parachute", "hotbar_shuffle", "xray_floor", "recoil", "force_fists", "midas", "mob_scale", "long_arms", "opposite_day",
 			"chicken_hat", "talking_mobs", "narrator", "missing_textures", "oil_painting", "matrix", "thermal", "synthwave", "lag",
 			"little_planet", "breathing_world", "toy_world", "face_cam", "sound_swap",
 			"doppelganger", "cow_cannon", "big_dig", "bulldozer", "item_rain", "mob_tower");
 	static final Set<String> DEADLY = Set.of("lava_floor", "bomb", "minefield", "falling_moon", "ghost_train", "snail", "mlg", "waterdrop", "anvil_rain", "tnt_snake",
 			"meteor_shower", "chunk_delete", "statue", "kaiju_chicken", "titan", "volcano", "pig_boss", "boulder", "tsunami", "zone",
-			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "land_shark", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit", "sahur", "self_duel", "backrooms");
+			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "land_shark", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit", "trapped_blocks", "sahur", "self_duel", "backrooms");
 
 	static {
 		for (List<EventDef> group : List.of(PhysicsEvents.list(), BodyEvents.list(), MechanicsEvents.list(), ChallengeEvents.list(), WorldEvents.list(),

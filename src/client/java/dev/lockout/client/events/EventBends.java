@@ -100,6 +100,7 @@ public final class EventBends {
 	private static boolean faces = true;
 
 	static void tick() {
+		WideView.tick();
 		float now = EventView.now();
 		EventView.Live live = allowed() && EventView.active("loading_world") ? EventView.get("loading_world") : null;
 		if (live == null || live.left() < 6) WorldLoad.clear();

@@ -24,6 +24,7 @@
 		"ShaderManagerMixin",
 		"SkyRendererMixin",
 		"ToastManagerMixin",
+		"WideRendererMixin",
 		"WorldBorderRendererMixin",
 		"sodium.LevelSliceMixin"
 	],

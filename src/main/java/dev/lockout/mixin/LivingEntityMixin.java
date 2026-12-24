@@ -8,6 +8,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import dev.lockout.events.Upside;
+import dev.lockout.events.Wide;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,6 +42,11 @@ abstract class LivingEntityMixin {
 	@ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
 	private double lockout$visibility(double original, ServerLevel level, Entity looker) {
 		return (Object) this instanceof ServerPlayer player ? original * Hooks.ask(player, m -> m.visibility(player, looker), 1.0) : original;
+	}
+
+	@ModifyReturnValue(method = "getDimensions", at = @At("RETURN"))
+	private EntityDimensions lockout$wide(EntityDimensions original) {
+		return Wide.is((LivingEntity) (Object) this) ? original.scale(Wide.FACTOR, 1) : original;
 	}
 
 	/** Jumping always leads away from the ground, wherever that is. */

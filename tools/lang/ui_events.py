@@ -38,7 +38,7 @@ chain_reaction|Chain Reaction|Kettenreaktion|Mine one and all connected ones bre
 falling_world|Bad Structural Engineer|Pfusch am Bau|Mine a block and everything above it falls.|Baust du einen Block ab, fällt alles darüber runter.
 rainbow_bridge|Rainbow Road|Regenbogenbrücke|A bridge appears under your feet. Sneak to drop.|Unter dir entsteht eine Brücke. Schleichen: runterfallen.
 hot_hand|Hot Goods|Heiße Ware|Your item gets hot. Switch slots or it burns.|Dein Item wird heiß. Wechsel den Slot, sonst brennt's.
-trapped_blocks|Surprise Inside|Mit Überraschung|Every block can hide a surprise.|In jedem Block kann eine Überraschung stecken.
+trapped_blocks|Surprise Inside|Mit Überraschung|There is something in every block. Could be diamonds, could be a warden.|In jedem Block steckt was. Vielleicht Diamanten, vielleicht ein Warden.
 force_fists|Force Fists|Windfäuste|Your punches blow everything away.|Deine Schläge pusten alles weg.
 blink|Blink|Blinzeln|Sneak to teleport where you look.|Schleichen teleportiert dich dahin, wo du hinguckst.
 mlg|Water Bucket!|Wassereimer!|You get launched. Water bucket or dead.|Du fliegst hoch. Wassereimer oder tot.
@@ -628,8 +628,12 @@ combo|Combo|Combo|Every hit in a row hits harder. Get hit and it's gone.|Jeder T
 all_edible|Everything Is Food|Alles ist essbar|You can eat everything. Really everything.|Du kannst alles essen. Wirklich alles.
 sound_swap|Mixed-Up Sounds|Vertauschte Sounds|Every sound is now a different one.|Jedes Geräusch ist jetzt ein anderes.
 baby_alarm|Baby Alarm|Baby-Alarm|All mobs are babies. Fast babies.|Alle Mobs sind Babys. Schnelle Babys.
+wide|Twice as Wide|Doppelt so breit|Everyone and everything is twice as wide. Doors are now a problem.|Alles und jeder ist doppelt so breit. Türen sind jetzt ein Problem.
 ''')
 x('event.lockout.','''
+trapped_blocks.any|Random find: %s|Zufallsfund: %s
+trapped_blocks.jackpot|Jackpot!|Jackpot!
+trapped_blocks.doom|You should not have mined that.|Den hättest du nicht abbauen sollen.
 oven_pickaxe.lore|Smelts everything it mines|Schmilzt alles, was sie abbaut
 oven_pickaxe.done|Your pickaxe is red hot now. For good.|Deine Spitzhacke glüht jetzt. Für immer.
 lumberjack.lore|Fells whole trees|Fällt ganze Bäume

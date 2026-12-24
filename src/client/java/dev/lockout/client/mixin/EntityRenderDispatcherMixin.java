@@ -1,7 +1,14 @@
 package dev.lockout.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.client.events.EventBends;
+import dev.lockout.client.events.WideView;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import dev.lockout.client.events.EventCamera;
 import dev.lockout.client.render.WorldLoad;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -20,6 +27,14 @@ abstract class EntityRenderDispatcherMixin {
 	private boolean lockout$hide(boolean original, @Local(argsOnly = true) Entity entity) {
 		return original && entity.getId() != EventCamera.hidden() && !dev.lockout.client.events.EventShow.hides(entity.getId()) && !WorldLoad.hides(entity)
 				&& !(TutorialClient.active() && entity instanceof Player);
+	}
+
+	@WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))
+	private void lockout$wide(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, Operation<Void> original) {
+		pose.pushPose();
+		WideView.thing(state, pose);
+		original.call(renderer, state, pose, collector, camera);
+		pose.popPose();
 	}
 
 	@ModifyReturnValue(method = "extractEntity", at = @At("RETURN"))

@@ -6,6 +6,7 @@ import dev.lockout.game.Hooks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import dev.lockout.events.Upside;
+import dev.lockout.events.Wide;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,6 +18,12 @@ abstract class EntityMixin {
 		// Also asked while the player object is still being created, before it has a level or a connection.
 		if (!((Object) this instanceof ServerPlayer player) || player.connection == null) return original;
 		return (int) (original * Hooks.ask(player, m -> m.lungs(player), 1F));
+	}
+
+	/** Being wide must not mean suffocating in every narrow tunnel. */
+	@ModifyExpressionValue(method = "isInWall", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityDimensions;width()F"))
+	private float lockout$breathe(float width) {
+		return Wide.is((Entity) (Object) this) ? width / Wide.FACTOR : width;
 	}
 
 	/** With gravity turned around, the ceiling is the ground. */

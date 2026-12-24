@@ -37,7 +37,7 @@ final class MechanicsEvents {
 		g.add("falling_world", "sand", "mixed", 4, 40, 0.8, "blocks", s -> !s.end(), FallingWorld::new);
 		g.add("rainbow_bridge", "pink_dye", "good", 2, 45, 1, "blocks", s -> true, RainbowBridge::new);
 		g.add("hot_hand", "magma_cream", "bad", 4, 40, 1, "hotbar", s -> s.holding(), HotHand::new);
-		g.add("trapped_blocks", "tripwire_hook", "mixed", 3, 45, 1, "drops", s -> true, TrappedBlocks::new);
+		g.add("trapped_blocks", "tripwire_hook", "mixed", 3, 45, 1, "drops", s -> true, Surprise::new);
 		g.add("force_fists", "breeze_rod", "good", 2, 40, 1, "swing", s -> true, ForceFists::new);
 		g.add("blink", "ender_pearl", "good", 2, 45, 1, "sneak", s -> true, Blink::new);
 		g.add("portal_gun", "end_portal_frame", "good", 3, 60, 1.2, "hotbar place", s -> !s.end(), PortalGun::new);
@@ -248,42 +248,6 @@ final class MechanicsEvents {
 			punish(player, 2, 0.6);
 			player.getInventory().setItem(slot, ItemStack.EMPTY);
 			player.drop(stack, true, net.minecraft.util.Prediction.SERVER_ONLY);
-		}
-	}
-
-	/** Behind every block waits a surprise. */
-	private static final class TrappedBlocks extends Run {
-		@Override
-		protected void broken(ServerPlayer player, BlockPos pos, BlockState state) {
-			ServerLevel level = player.level();
-			Vec3 at = Vec3.atCenterOf(pos);
-			switch (random.nextInt(14)) {
-				case 0 -> {
-					drop(level, at, Gifts.roll(2, random));
-					particles(level, ParticleTypes.HAPPY_VILLAGER, at, 12, 0.4, 0);
-				}
-				case 1, 2 -> {
-					drop(level, at, Gifts.roll(1, random));
-					ExperienceOrb.award(level, at, 6);
-				}
-				case 3 -> {
-					for (int i = 0; i < 3; i++) spawn(EntityTypes.SILVERFISH, level, at, m -> m.setTarget(player));
-				}
-				case 4 -> {
-					launch(player, player.position().subtract(at).normalize().scale(0.8).add(0, 0.7, 0));
-					particles(level, ParticleTypes.EXPLOSION, at, 2, 0.2, 0);
-					sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.7F, 1.4F);
-					softLanding(player, 80);
-				}
-				case 5 -> spawn(EntityTypes.BAT, level, at, b -> {
-				});
-				case 6 -> player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 2));
-				case 7 -> {
-					for (int i = 0; i < 8; i++) release(EntityTypes.EXPERIENCE_BOTTLE, level, at.add(0, 0.4, 0), b -> b.setDeltaMovement(random.nextGaussian() * 0.2, 0.5, random.nextGaussian() * 0.2));
-				}
-				case 8 -> release(EntityTypes.CHICKEN, level, at, c -> c.setDeltaMovement(0, 0.5, 0));
-				default -> particles(level, ParticleTypes.SMOKE, at, 3, 0.2, 0.01);
-			}
 		}
 	}
 
