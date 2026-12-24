@@ -80,6 +80,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Ton im laufenden Spiel aufgezeichnet und von einer Spracherkennung abgeschrieben: Der Sprecher ist trotz Musik und Explosionen Wort für Wort zu verstehen
 - Nicht geprüft: Abstimmung zum Überspringen mit mehreren Spielern, und wie die Stimme auf Menschen wirkt
 
+**Modpack**
+- Alle Mods aus dem Modpack außer Essential zusammen, mit OpenGL und mit Vulkan (beides auf der CPU gerechnet): Welt laden, Runde starten, Events, bei denen sich die Welt verbiegt. Vor dem Landen immer so starten: Sodium Extra erweitert Sodiums Shader an einer festen Zeile, fehlt sie, stürzt das Spiel ab
+
 **Allgemein**
 - Runde beenden, während jemand tot ist: Er lebt in der nächsten Runde wieder
 - Eigener Server mit zwei Spielern
@@ -94,7 +97,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - **Essential.** Siehe [multiplayer.md](multiplayer.md).
 - Mehr als zwei Spieler gleichzeitig
 - OP-Rechte in einer Welt, die aus dem Einzelspieler geöffnet wurde (LAN oder Essential)
-- Windows und macOS, echte Grafikkarten, andere Mods daneben (zum Beispiel Sodium oder Iris)
+- Windows und macOS, echte Grafikkarten, Iris mit eingeschaltetem Shaderpack
 - Wie Musik und Klänge zusammen wirken: Sie laden ohne Fehler und ihre Lautstärke ist im laufenden Spiel nachgemessen, angehört hat sie noch niemand
 - Ein kompletter Run bis zum Drachen am Stück und die Balance über eine ganze Runde
 - Ein Teil der Events im Nether, im End und tief unter der Erde
