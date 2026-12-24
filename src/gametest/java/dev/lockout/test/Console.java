@@ -68,6 +68,8 @@ final class Console {
 				if (world != null) world.getServer().runCommand(rest);
 				else context.runOnClient(client -> client.player.connection.sendCommand(rest));
 			}
+			// Typed by the player, unlike cmd, which comes from the server's console in a world of one's own.
+			case "type" -> context.runOnClient(client -> client.player.connection.sendCommand(rest));
 			case "respawn" -> context.runOnClient(client -> client.player.respawn());
 			case "shot" -> context.takeScreenshot(a[1]);
 			case "look" -> input.lookAt(Float.parseFloat(a[1]), Float.parseFloat(a[2]));

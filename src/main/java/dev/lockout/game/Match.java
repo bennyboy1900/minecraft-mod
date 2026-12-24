@@ -66,6 +66,8 @@ public final class Match {
 	public final dev.lockout.pillars.Grounds grounds;
 	/** The studio of the quiz. */
 	public final dev.lockout.quiz.Hall hall;
+	/** What the host has lined up for Random Events. */
+	public final dev.lockout.events.EventQueue eventQueue = new dev.lockout.events.EventQueue(this);
 	final Set<net.minecraft.core.GlobalPos> markedBlocks = new java.util.HashSet<>();
 	private GameState state = GameState.LOBBY;
 	/** Ticks left in this state, or -1 when it has no time limit. */
@@ -718,7 +720,7 @@ public final class Match {
 		if (server.getPlayerList().isOp(player.nameAndId())) return true;
 		if (!server.isDedicatedServer()) return false;
 		// A server without an operator online would otherwise be stuck in the lobby.
-		return online().stream().noneMatch(p -> server.getPlayerList().isOp(p.nameAndId())) && online().getFirst() == player;
+		return online().stream().noneMatch(p -> server.getPlayerList().isOp(p.nameAndId())) && online().stream().findFirst().orElse(null) == player;
 	}
 
 	/** Operators may run the game, but in a world shared from singleplayer only its creator hands out that right. */
@@ -875,6 +877,11 @@ public final class Match {
 	public void onAction(ServerPlayer player, ActionPayload action) {
 		PlayerData data = data(player);
 		boolean host = isHost(player);
+		if (action.action().startsWith("queue_")) {
+			// Leaves no trace for anybody else, not even a new snapshot.
+			if (host && eventQueue.usable()) eventQueue.onAction(player, action);
+			return;
+		}
 		switch (action.action()) {
 			case "setting" -> {
 				if (state != GameState.LOBBY || Settings.defs().stream().noneMatch(d -> d.id().equals(action.target()))) return;
@@ -1128,6 +1135,7 @@ public final class Match {
 		operators.forEach(id -> trusted.add(net.minecraft.nbt.StringTag.valueOf(id.toString())));
 		tag.put("operators", trusted);
 		tag.putBoolean("codex", codexOpen);
+		tag.put("eventQueue", eventQueue.save());
 		ListTag banned = new ListTag();
 		settings.banned().forEach(id -> banned.add(net.minecraft.nbt.StringTag.valueOf(id)));
 		tag.put("banned", banned);
@@ -1165,6 +1173,7 @@ public final class Match {
 		settings.customSeed(tag.getLongOr("customSeed", 0));
 		round = tag.getIntOr("round", 0);
 		codexOpen = tag.getBooleanOr("codex", true);
+		eventQueue.load(tag.getListOrEmpty("eventQueue"));
 		tag.getListOrEmpty("banned").forEach(t -> t.asString().ifPresent(id -> settings.ban(id, true)));
 		tag.getListOrEmpty("operators").forEach(t -> t.asString().ifPresent(id -> operators.add(UUID.fromString(id))));
 		String saved = tag.getStringOr("state", "");

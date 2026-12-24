@@ -119,6 +119,13 @@ a(X+'open','Click: all quests, auctions, abilities and events','Klick: alle Ques
 a(X+'search','Search','Suchen'); a(X+'all','All','Alle'); a(X+'count','Entries: %s','Einträge: %s'); a(X+'nothing','Nothing found','Nichts gefunden')
 for k,en,de in [('quests','Quests','Quests'),('rewards','Auction rewards','Auktion: Vorteile'),('handicaps','Handicaps','Handicaps'),('events','Events','Events'),('abilities','Abilities','Fähigkeiten'),('shop','Shop','Laden'),('economy','Economy events','Wirtschaftsevents'),('force','Quests','Quests')]: a(X+k,en,de)
 for k,en,de in [('physics','Physics','Physik'),('body','Body','Körper'),('mechanics','Mechanics','Spielmechanik'),('challenge','Challenges','Herausforderungen'),('world','World','Welt'),('loot','Loot','Beute'),('camera','Camera and view','Kamera und Sicht'),('mobs','Mobs','Mobs'),('multiplayer','Players together','Mitspieler'),('rules','Rules','Regeln'),('special','Special','Spezial')]: a(X+'event.'+k,en,de)
+Q='lockout.queue.'
+a(Q+'title','Event queue','Event-Warteschlange'); a(Q+'sort.newest','Newest first','Neueste zuerst'); a(Q+'sort.name','A to Z','A bis Z'); a(Q+'sort.kind','By type','Nach Art')
+a(Q+'new','NEW','NEU'); a(Q+'deadly','DEADLY','TÖDLICH'); a(Q+'up_next','Coming up','Als Nächstes'); a(Q+'empty','Click an event to line it up.','Klick auf ein Event, um es einzureihen.')
+a(Q+'random','After that it is random again.','Danach geht es zufällig weiter.'); a(Q+'secret','The others notice nothing. The events come at the usual time.','Die anderen merken nichts. Die Events kommen zur normalen Zeit.')
+a(Q+'waiting','Not possible right now. It stays in the queue until it is.','Geht gerade nicht. Es bleibt drin, bis es passt.')
+a(Q+'next_round','For the next round','Für die nächste Runde'); a(Q+'clear','Clear','Leeren'); a(Q+'up','Move up','Weiter nach vorne'); a(Q+'remove','Click: remove','Klick: entfernen')
+a(Q+'wrong_mode','This only works with Random Events.','Das geht nur bei Random Events.')
 a(X+'minutes','Takes about %s min','Dauert etwa %s Min.'); a(X+'lasts','Lasts %s','Dauert %s')
 a(X+'bid','Bids from %s to %s','Gebote von %s bis %s'); a(X+'cap','At most %s in total','Zusammen höchstens %s')
 a(X+'price','%s coins','%s Münzen'); a(X+'amount','Amount: %s','Menge: %s')

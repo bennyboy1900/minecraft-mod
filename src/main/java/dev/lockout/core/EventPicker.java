@@ -51,7 +51,8 @@ public final class EventPicker {
 		return weight;
 	}
 
-	private void remember(Entry entry) {
+	/** Counts an event as seen, also one that was not picked here. */
+	public void remember(Entry entry) {
 		seen.merge(entry.id(), 1, Integer::sum);
 		recent.addFirst(entry);
 		while (recent.size() > 5) recent.removeLast();

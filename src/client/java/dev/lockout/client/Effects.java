@@ -54,6 +54,7 @@ final class Effects {
 			case "invsee_pick" -> dev.lockout.client.ui.InvseeScreen.pick(tag);
 			case "invsee" -> dev.lockout.client.ui.InvseeScreen.view(tag);
 			case "invsee_end" -> dev.lockout.client.ui.InvseeScreen.end(tag.getBooleanOr("gone", false));
+			case "event_queue" -> dev.lockout.client.ui.QueueScreen.accept(tag);
 			case "trick" -> Announcements.trick(tag);
 			case "scout" -> CameraRig.scout(tag.getIntOr("ticks", 0), tag.getDoubleOr("radius", 32));
 			default -> {
