@@ -658,8 +658,21 @@ public final class Morphs {
 	/** How far an arm is raised: swinging, walking, and a bit forward when it carries something. */
 	private static float arm(AvatarRenderState s, boolean left, boolean full) {
 		boolean main = (s.mainArm == net.minecraft.world.entity.HumanoidArm.LEFT) == left;
+		if (draws(s)) return -Mth.HALF_PI + s.xRot * Mth.DEG_TO_RAD;
 		float walk = Mth.cos(s.walkAnimationPos * 0.6662F + (left ? 0 : Mth.PI)) * s.walkAnimationSpeed;
 		return walk * (full ? 0.4F : 0.9F) - (full ? 0.31F : 0) - (main ? Mth.sin(s.swingAnimation * Mth.PI) * 1.5F : 0);
+	}
+
+	/** Both arms up at a drawn bow. */
+	private static boolean draws(AvatarRenderState s) {
+		var bow = net.minecraft.client.model.HumanoidModel.ArmPose.BOW_AND_ARROW;
+		return s.rightArmPose == bow || s.leftArmPose == bow;
+	}
+
+	/** The arm without the bow reaches across to the string. */
+	private static float across(AvatarRenderState s, boolean left) {
+		if (!draws(s) || (s.leftArmPose == net.minecraft.client.model.HumanoidModel.ArmPose.BOW_AND_ARROW) == left) return 0;
+		return left ? 0.6F : -0.6F;
 	}
 
 	private static void illusionist(Brush b, AvatarRenderState s, Look look) {
@@ -676,8 +689,8 @@ public final class Morphs {
 			head.y = 1.4F;
 			r.getChild("arms").visible = false;
 			legs(r, s, 0.6F, "right_leg", "left_leg");
-			r.getChild("right_arm").setRotation(right, 0, breath);
-			r.getChild("left_arm").setRotation(left, 0, -breath);
+			r.getChild("right_arm").setRotation(right, across(s, false), breath);
+			r.getChild("left_arm").setRotation(left, across(s, true), -breath);
 		});
 		b.head(0, -4, 0, 1.02F, s.yRot, s.xRot, 0, -1, b.light);
 		held(b, s.rightHandItemState, -5, 2, right, 0, breath, false);
@@ -701,8 +714,8 @@ public final class Morphs {
 				r.visible = true;
 				r.getChild(bone).visible = true;
 				if (bone.endsWith("leg")) legs(r, s, 1, "right_leg", "left_leg");
-				r.getChild("right_arm").xRot = right;
-				r.getChild("left_arm").xRot = left;
+				r.getChild("right_arm").setRotation(right, across(s, false), 0);
+				r.getChild("left_arm").setRotation(left, across(s, true), 0);
 			});
 		}
 		// The head climbs with every piece that arrives.

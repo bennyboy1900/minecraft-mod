@@ -58,9 +58,11 @@ final class MoreForms {
 
 	// ------------------------------------------------------------------ illusionist
 
-	/** Four copies that do everything along. They break after a few hits and never come back. */
+	/** Four copies that do everything along and go for every monster around. They break after a few hits and never come back. */
 	static final class Illusionist extends Form {
-		private static final int COPIES = 4, HITS = 3;
+		private static final int COPIES = 4, HITS = 5;
+		/** How far from the player they look for a fight, and how far one may lead them away. */
+		private static final double WATCH = 16, LEASH = 24;
 
 		private static final class Copy {
 			Mannequin body;
@@ -69,6 +71,11 @@ final class MoreForms {
 			int hits, late;
 			double fall;
 			boolean dead;
+			Bot bot;
+			LivingEntity prey;
+			/** On the way back to the place next to the player. */
+			boolean back;
+			int wait, side = 1, draw = -1;
 		}
 
 		private final List<Copy> copies = new ArrayList<>();
@@ -107,7 +114,13 @@ final class MoreForms {
 				m.setYRot(p.getYRot());
 				m.setYHeadRot(p.getYHeadRot());
 			});
+			c.prey = null;
+			c.back = false;
+			c.draw = -1;
 			if (c.body == null) return;
+			c.bot = new Bot(run, c.body);
+			c.bot.turn = 24;
+			c.bot.drop = 5;
 			CompoundTag bodies = run.data.getCompoundOrEmpty("bodies");
 			bodies.putString(Integer.toString(c.body.getId()), kind);
 			run.data.put("bodies", bodies);
@@ -136,6 +149,14 @@ final class MoreForms {
 					}
 					Run.sound(c.body, SoundEvents.ILLUSIONER_HURT, 0.8F, 1);
 				}
+				dress(p, c.body);
+				if (c.wait > 0) c.wait--;
+				if (run.every(6) && c.draw < 0 || c.prey != null && !worth(p, c.prey)) hunt(p, c);
+				if (c.prey != null) {
+					fight(p, c);
+					continue;
+				}
+				if (c.back && home(p, c)) continue;
 				walk(p, c, jumped);
 				copy(p, c.body);
 				if (struck) strike(p, c.body);
@@ -176,13 +197,158 @@ final class MoreForms {
 			m.setXRot(p.getXRot());
 			if (m.getPose() != p.getPose()) m.setPose(p.getPose());
 			m.setSprinting(p.isSprinting());
+			if (p.isUsingItem() && !m.isUsingItem()) m.startUsingItem(p.getUsedItemHand());
+			if (!p.isUsingItem() && m.isUsingItem()) m.stopUsingItem();
+		}
+
+		private static void dress(ServerPlayer p, Mannequin m) {
 			for (EquipmentSlot slot : EquipmentSlot.values()) {
 				if (slot == EquipmentSlot.BODY || slot == EquipmentSlot.SADDLE) continue;
 				ItemStack worn = p.getItemBySlot(slot);
 				if (!ItemStack.matches(m.getItemBySlot(slot), worn)) m.setItemSlot(slot, worn.copy());
 			}
-			if (p.isUsingItem() && !m.isUsingItem()) m.startUsingItem(p.getUsedItemHand());
-			if (!p.isUsingItem() && m.isUsingItem()) m.stopUsingItem();
+		}
+
+		// -------------------------------------------------------------- fighting
+
+		/** Monsters, whoever is after the player or a copy, and whoever the player has just hit. */
+		private boolean worth(ServerPlayer p, LivingEntity e) {
+			if (!e.isAlive() || e.isRemoved() || e == p || own(e) || e.level() != p.level() || e.isInvulnerable() || e.isSpectator()) return false;
+			if (e.distanceTo(p) > LEASH) return false;
+			if (e == p.getLastHurtMob() && p.tickCount - p.getLastHurtMobTimestamp() < 120) return !(e instanceof Mannequin);
+			if (!(e instanceof Mob mob)) return false;
+			LivingEntity target = mob.getTarget();
+			if (target != null && (target == p || own(target))) return true;
+			return e instanceof net.minecraft.world.entity.monster.Enemy && !(e instanceof net.minecraft.world.entity.NeutralMob) && e.distanceTo(p) < WATCH;
+		}
+
+		private void hunt(ServerPlayer p, Copy c) {
+			LivingEntity best = null;
+			double least = Double.MAX_VALUE;
+			for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(LEASH), e -> worth(p, e))) {
+				if (e != c.prey && !c.bot.sees(e) && !p.hasLineOfSight(e)) continue;
+				// Not all of them on the same one, as long as there are others.
+				double cost = c.body.distanceTo(e) + e.distanceTo(p) * 0.6 + (e == c.prey ? -6 : 0) + 5 * copies.stream().filter(o -> o != c && !o.dead && o.prey == e).count();
+				if (cost >= least) continue;
+				least = cost;
+				best = e;
+			}
+			if (best == c.prey) return;
+			if (best == null) c.back = true;
+			c.prey = best;
+			c.draw = -1;
+			c.body.stopUsingItem();
+			c.body.setPose(net.minecraft.world.entity.Pose.STANDING);
+			c.body.setNoGravity(false);
+		}
+
+		private void fight(ServerPlayer p, Copy c) {
+			Mannequin m = c.body;
+			LivingEntity e = c.prey;
+			ServerLevel level = p.level();
+			m.resetFallDistance();
+			double far = m.distanceTo(e), reach = 2.6 + e.getBbWidth() / 2;
+			boolean sees = c.bot.sees(e);
+			c.bot.look(e.getEyePosition());
+			if (shoot(p, c, far, sees)) return;
+			c.bot.speed = 0.13;
+			if (far < reach + 0.6 && sees) {
+				// Around the enemy instead of in front of it, a bit back after every hit.
+				if (run.random.nextInt(24) == 0) c.side = -c.side;
+				Vec3 d = m.position().subtract(e.position()).multiply(1, 0, 1);
+				d = d.lengthSqr() < 1e-3 ? new Vec3(1, 0, 0) : d.normalize();
+				c.bot.go(e.position().add(d.scale(c.wait > 8 ? reach + 0.5 : reach - 0.8)).add(new Vec3(-d.z, 0, d.x).scale(c.side)), 0.3);
+			} else c.bot.go(e.position(), reach - 0.8);
+			c.bot.tick();
+			if (c.wait > 0 || far > reach || !sees) return;
+			boolean crit = m.onGround() && run.random.nextInt(4) == 0;
+			if (crit) m.setDeltaMovement(m.getDeltaMovement().add(0, 0.42, 0));
+			c.bot.swing();
+			c.wait = 14 + run.random.nextInt(9);
+			float amount = e instanceof ServerPlayer ? 1 : (float) Math.max(3, p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6) * (crit ? 1.4F : 1);
+			hit(p, m, e, amount, level);
+			Run.sound(e, crit ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, 0.7F, 1.1F);
+			if (crit) Run.particles(level, ParticleTypes.CRIT, e.getBoundingBox().getCenter(), 10, 0.3, 0.3);
+		}
+
+		/** The copy gets the anger, the player gets the loot. */
+		private void hit(ServerPlayer p, Mannequin m, LivingEntity e, float amount, ServerLevel level) {
+			if (!(e instanceof ServerPlayer)) e.setLastHurtByPlayer(p, 100);
+			if (!e.hurtServer(level, p.damageSources().mobAttack(m), amount)) return;
+			// Nobody else, above all not the player, should hit in vain because of it.
+			e.setInvulnerableTime(0);
+		}
+
+		/** With a bow in the hand all of them are archers. */
+		private boolean shoot(ServerPlayer p, Copy c, double far, boolean sees) {
+			Mannequin m = c.body;
+			ItemStack bow = m.getMainHandItem();
+			if (c.draw < 0) {
+				if (!bow.is(Items.BOW) || !sees || far < 4 || c.wait > 0) {
+					if (!bow.is(Items.BOW) || far < 4 || !sees) return false;
+					c.bot.stay();
+					c.bot.tick();
+					return true;
+				}
+				if (behind(p, c)) {
+					// Steps aside until nobody is in the way.
+					Vec3 d = c.prey.position().subtract(m.position()).multiply(1, 0, 1).normalize();
+					c.bot.speed = 0.13;
+					c.bot.go(m.position().add(new Vec3(-d.z, 0, d.x).scale(c.side * 2)).add(d.scale(0.8)), 0.3);
+					c.bot.tick();
+					return true;
+				}
+				m.startUsingItem(InteractionHand.MAIN_HAND);
+				c.draw = 0;
+			}
+			if (!bow.is(Items.BOW)) {
+				c.draw = -1;
+				m.stopUsingItem();
+				return false;
+			}
+			c.bot.stay();
+			c.bot.tick();
+			if (++c.draw < 22) return true;
+			m.stopUsingItem();
+			c.draw = -1;
+			c.wait = 10 + run.random.nextInt(14);
+			if (behind(p, c)) return true;
+			Vec3 from = m.getEyePosition(), to = c.prey.getBoundingBox().getCenter().add(c.prey.getDeltaMovement().multiply(1, 0, 1).scale(far * 0.3));
+			Vec3 aim = to.add(0, far * far * 0.0028, 0).subtract(from);
+			ItemStack ammo = new ItemStack(Items.ARROW);
+			var arrow = ((net.minecraft.world.item.ArrowItem) Items.ARROW).createArrow(p.level(), ammo, m, bow);
+			arrow.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED;
+			if (!(c.prey instanceof ServerPlayer)) c.prey.setLastHurtByPlayer(p, 100);
+			net.minecraft.world.entity.projectile.Projectile.spawnProjectileUsingShoot(arrow, p.level(), ammo, aim.x, aim.y, aim.z, 2.6F, 3);
+			Run.sound(m, SoundEvents.ARROW_SHOOT, 1, 1);
+			return true;
+		}
+
+		/** Whether an arrow would end in the back of a friend. */
+		private boolean behind(ServerPlayer p, Copy c) {
+			Vec3 from = c.body.getEyePosition(), to = c.prey.getBoundingBox().getCenter();
+			if (p.getBoundingBox().inflate(0.5).clip(from, to).isPresent()) return true;
+			return copies.stream().anyMatch(o -> o != c && !o.dead && o.body != null && o.body.getBoundingBox().inflate(0.5).clip(from, to).isPresent());
+		}
+
+		/** Runs back to its place. False once it is there. */
+		private boolean home(ServerPlayer p, Copy c) {
+			Mannequin m = c.body;
+			Vec3 to = spot(p, c.beside);
+			m.resetFallDistance();
+			if (m.position().distanceTo(to) < 1.4 || m.distanceTo(p) > LEASH || ++c.late > 100) {
+				c.back = false;
+				c.late = 0;
+				c.fall = 0;
+				c.bot.stay();
+				m.setNoGravity(true);
+				m.setDeltaMovement(Vec3.ZERO);
+				return false;
+			}
+			c.bot.speed = 0.14;
+			c.bot.go(to, 1);
+			c.bot.tick();
+			return true;
 		}
 
 		/** What stands in front of a copy feels it, but only a little. */
@@ -192,7 +358,7 @@ final class MoreForms {
 			Vec3 eye = m.getEyePosition(), end = eye.add(p.getLookAngle().scale(3));
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(0.5), e -> e != p && e.isAlive() && !e.isSpectator() && !own(e))) {
 				if (e.getBoundingBox().inflate(0.3).clip(eye, end).isEmpty()) continue;
-				e.hurtServer(level, p.damageSources().mobAttack(m), e instanceof ServerPlayer ? 1 : 3);
+				hit(p, m, e, e instanceof ServerPlayer ? 1 : 3, level);
 				return;
 			}
 		}
@@ -267,6 +433,8 @@ final class MoreForms {
 		static final int WHOLE = 0, FLYING = 1, SKULL = 2, HALF = 3;
 		/** Ticks from the landing until half and until all of the bones are there. */
 		static final int LEGS = 14, ALL = 28;
+		/** A skull to the face kills a zombie. The bony fists hit like a good sword. */
+		private static final int THROW = 26, FISTS = 7;
 		private int phase, since;
 		private final List<UUID> hit = new ArrayList<>();
 
@@ -291,6 +459,7 @@ final class MoreForms {
 			Shape.become(p, body());
 			run.multiply(p, Attributes.MOVEMENT_SPEED, to == WHOLE ? 1 : to == SKULL ? 0.35 : 0);
 			run.multiply(p, Attributes.JUMP_STRENGTH, to == WHOLE ? 1 : 0);
+			run.add(p, Attributes.ATTACK_DAMAGE, FISTS);
 		}
 
 		private void send(ServerPlayer p, String anim) {
@@ -324,9 +493,10 @@ final class MoreForms {
 					Vec3 v = p.getKnownMovement();
 					if (since > 1) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().expandTowards(v).inflate(0.35), e -> e != p && e.isAlive() && !hit.contains(e.getUUID()))) {
 						hit.add(e.getUUID());
-						e.hurtServer(level, p.damageSources().playerAttack(p), e instanceof ServerPlayer ? 3 : 8);
-						run.push(e, v.multiply(1, 0, 1).normalize().scale(0.8).add(0, 0.3, 0));
-						run.launch(p, new Vec3(-v.x * 0.25, 0.4, -v.z * 0.25));
+						e.hurtServer(level, p.damageSources().playerAttack(p), e instanceof ServerPlayer ? 6 : THROW);
+						run.push(e, v.multiply(1, 0, 1).normalize().scale(1.1).add(0, 0.4, 0));
+						// Straight through whoever does not survive it, back from everybody else.
+						if (e.isAlive()) run.launch(p, new Vec3(-v.x * 0.25, 0.4, -v.z * 0.25));
 						Run.sound(e, Run.named("block.bone_block.break"), 1.4F, 0.8F);
 						Run.particles(level, ParticleTypes.CRIT, p.position(), 20, 0.3, 0.3);
 					}

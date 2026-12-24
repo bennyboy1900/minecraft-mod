@@ -93,6 +93,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Automat, Müllpresse, Glücksrad
 - Würfelplanet, Atlantis, Noppenwelt (mit Sodium), Bumerang-Schwert, Kaugummi, Schrumpfstrahler, Echo
 - Verwandlungen: Illusionist (vier Kopien, tauschen, eine Kopie zerplatzt), Skelett ohne Kopf, Schwefelwürfel mit Obsidian, Holz und TNT, Hexe samt Rückgabe der Nebenhand
+- Illusionist: Kopien greifen selbst an (sechs Wüstenzombies, Diener und Verwüster hinter einer Mauer), schießen mit Bogen, Tauschen mitten im Kampf, Dorfbewohner und Kühe bleiben heil. Skelett ohne Kopf: Kopfwurf tötet Wüstenzombie und Diener im selben Flug, Eisengolem verliert 26
 - Zu zweit auf eigenem Server: Zwei in einem Körper, Einer für alle, Splitscreen, Nicht angucken, Herzklau samt Rückgabe nach dem Tod, Wer ist wer
 - Schwierige Lagen: Nether (Noppenwelt, Kopfloser, Atlantis, Würfelplanet, Erdbändiger), kleine Höhle tief unter der Erde (Kopfloser, Höllenläufer, Durch den Berg, Würfelplanet, Schwefelwürfel), Nacht, Tod als Hexe, Illusionist und Schwefelwürfel
 - Höllen-, End-, Pilz- und Schneeläufer im Wald: Stämme und Laub verwandeln sich mit, Wasser gefriert
