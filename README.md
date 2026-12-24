@@ -104,6 +104,7 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 ## Quiz
 
 - Eine Show hat ab Werk 15 Runden, ein Finale und eine Siegerehrung mit Pokal. Moderator ist Rainer Zufall, im Publikum sitzen ein paar Hundert Leute.
+- Geantwortet wird immer mit den Zahlentasten 1 bis 9, egal wie die Hotbar belegt ist. In den Minispielen gelten wieder deine eigenen Tasten.
 - Über 20 Formate: Quizfragen, Schätz mal, Rezepte, Texturen aus der Nähe, Geräusche raten, Wer bin ich und mehr. Dazu 18 Spiele direkt auf der Leinwand und 22 Minispiele in eigenen Arenen.
 - **Große Klappe**: Alle überbieten sich, wie viel sie schaffen. Wer das nicht glaubt, drückt den Buzzer, und dann muss der andere es vormachen. 125 Mutproben.
 - **Was passiert, wenn?**: Erst tippen, dann läuft das Experiment wirklich vor euren Augen ab.

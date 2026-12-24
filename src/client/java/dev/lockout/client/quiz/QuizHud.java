@@ -148,8 +148,7 @@ public final class QuizHud {
 
 	private static void chip(Draw d, int key, float x, float y, float h, int color) {
 		d.rect(x, y, 12, h, color);
-		Component name = Minecraft.getInstance().options.keyHotbarSlots[key].getTranslatedKeyMessage();
-		d.fittedCentered(name, x + 6.5F, y + h / 2 - 4, 1, 11, 0xFF10152A);
+		d.fittedCentered(Component.literal(Integer.toString(key + 1)), x + 6.5F, y + h / 2 - 4, 1, 11, 0xFF10152A);
 	}
 
 	private static float options(Draw d, float bottom, String kind, CompoundTag ask) {
@@ -187,7 +186,7 @@ public final class QuizHud {
 			d.rect(x, y, 26, h, active ? 0xFF6A4FC0 : left ? BACK : 0x80101630);
 			d.frame(x, y, 26, h, active ? 0xFFFFFFFF : left ? 0xFFB07CFF : EDGE);
 			d.centered(tr("joker." + i), x + 13, y + 3, 0.9F, left || active ? Style.WARM : 0xFF555D7C);
-			d.centered(Minecraft.getInstance().options.keyHotbarSlots[6 + i].getTranslatedKeyMessage(), x + 13, y + 13, 0.75F, left ? 0xFFB07CFF : 0xFF555D7C);
+			d.centered(Component.literal(Integer.toString(7 + i)), x + 13, y + 13, 0.75F, left ? 0xFFB07CFF : 0xFF555D7C);
 		}
 		String hint = kind.equals("ORDER") ? "order_hint" : kind.equals("MULTI") ? "multi_hint" : "";
 		if (hint.isEmpty()) return y - 3 - (poll.length == n && QuizView.now() - pollAt < 240 ? 38 : 0);
@@ -218,7 +217,7 @@ public final class QuizHud {
 			d.frame(x, y, w, h, EDGE);
 			String text = i == 8 ? "OK" : (steps[i] > 0 ? "+" : "\u2212") + QuizScreen.number(Math.abs(steps[i]), decimals);
 			d.fittedCentered(Component.literal(text), x + w / 2, y + 4, 1, w - 4, Style.WARM);
-			d.centered(Minecraft.getInstance().options.keyHotbarSlots[i].getTranslatedKeyMessage(), x + w / 2, y + 14, 0.75F, Style.GOLD);
+			d.centered(Component.literal(Integer.toString(i + 1)), x + w / 2, y + 14, 0.75F, Style.GOLD);
 			x += w + 2;
 		}
 		return y - 10;
