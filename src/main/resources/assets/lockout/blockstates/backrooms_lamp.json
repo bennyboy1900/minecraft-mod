@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"lit=true": {
+			"model": "lockout:block/backrooms_lamp"
+		},
+		"lit=false": {
+			"model": "lockout:block/backrooms_lamp_off"
+		}
+	}
+}

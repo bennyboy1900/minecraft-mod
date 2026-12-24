@@ -715,3 +715,67 @@ musical_chairs.out|%s is out!|%s ist raus!
 musical_chairs.winner|%s wins!|%s gewinnt!
 musical_chairs.lost|%s got %s from you|%s hat %s von dir bekommen
 ''')
+e('''
+sahur|Tung Tung Tung Sahur|Tung Tung Tung Sahur|He has a bat and he gets everywhere. Run! He's gone once he has got everyone, or after a minute.|Er hat einen Schläger und kommt überall hin. Lauf! Er geht erst, wenn er jeden einmal hatte oder die Minute um ist.
+self_duel|Duel with Yourself|Duell mit dir selbst|You with your own gear, against you. The winner keeps some of the loot.|Du gegen dich, mit deiner eigenen Ausrüstung. Wer gewinnt, kriegt einen Teil der Beute.
+doppelganger|The Doppelganger|Der Doppelgänger|One of your mates isn't real and steals from you. Hit him 5 times and you get it all back.|Einer deiner Mitspieler ist nicht echt und klaut. Schlag ihn 5-mal, dann kriegst du alles zurück.
+''')
+x('event.lockout.','''
+sahur.tung|TUNG|TUNG
+sahur.sahur|SAHUR!|SAHUR!
+sahur.you|He's after you! %s m|Er ist hinter dir her! %s m
+sahur.other|He's after %s|Er ist hinter %s her
+sahur.done|He's done with you|Mit dir ist er fertig
+self_duel.you|You|Du
+self_duel.twin|Also you|Auch du
+self_duel.fight|FIGHT!|KAMPF!
+doppelganger.busted|Busted! That wasn't a friend.|Erwischt! Das war kein Freund.
+doppelganger.gone|The fake has left with some of your things|Der Falsche ist mit deinen Sachen abgehauen
+''')
+x('','''
+entity.lockout.sahur|Tung Tung Tung Sahur|Tung Tung Tung Sahur
+''')
+e('''
+super_rod|Super Rod|Superangel|Fish anywhere, even in the ground. Sheep in the grass, diamonds in the stone, helmets on your mates.|Angel überall, auch im Boden. Im Gras hängen Schafe, im Stein Diamanten, am Mitspieler sein Helm.
+''')
+x('event.lockout.','''
+super_rod.pull|Something's biting! Pull!|Da beißt was! Zieh!
+super_rod.early|Too early! Wait until something bites.|Zu früh! Warte, bis was anbeißt.
+super_rod.count|Catch no. %s|Fang Nr. %s
+super_rod.robbed|%s has fished %s off you|%s hat dir %s weggeangelt
+super_rod.drugs|%s has found %s on you. Sure, it's not yours.|%s hat %s bei dir gefunden. Ist klar, gehört dir nicht.
+super_rod.empty|%s has nothing left|%s hat nichts mehr
+super_rod.tnt|TNT. Run!|TNT. Lauf!
+super_rod.mole|Mole|Maulwurf
+''')
+e('''
+rollercoaster|Roller Coaster|Achterbahn|Rails are building themselves in front of you. Get in, hold on and catch the golden rings!|Vor dir bauen sich Schienen. Einsteigen, festhalten und die goldenen Ringe mitnehmen!
+''')
+x('event.lockout.','''
+rollercoaster.wait|Your roller coaster is being built|Deine Achterbahn wird gebaut
+rollercoaster.speed|%s km/h|%s km/h
+rollercoaster.rings|Rings: %s|Ringe: %s
+rollercoaster.steer|%s and %s to steer|Mit %s und %s lenken
+rollercoaster.streak|%s in a row!|%s in Folge!
+''')
+e('''
+backrooms|The Backrooms|Backrooms|You fall through the floor. Find the way out before somebody finds you. The chests help.|Du fällst durch den Boden. Finde den Ausgang, bevor dich jemand findet. Die Truhen helfen.
+''')
+x('event.lockout.','''
+backrooms.find|Find the way out!|Finde den Ausgang!
+backrooms.sign|EXIT|AUSGANG
+backrooms.exit|Way out: %s m|Ausgang: %s m
+backrooms.rewind|REWIND|ZURÜCK
+backrooms.out|You're out!|Du bist raus!
+backrooms.dark|The lights are going out. Hurry!|Das Licht geht aus. Beeil dich!
+backrooms.found_shrooms|Shrooms! Follow the frog.|Shrooms! Folg dem Frosch.
+backrooms.found_water|Almond milk! You're fast and patched up.|Mandelmilch! Du bist schnell und wieder fit.
+backrooms.found_compass|A compass! It points to the way out.|Ein Kompass! Er zeigt zum Ausgang.
+''')
+x('','''
+block.lockout.backrooms_wall|Wallpaper|Tapete
+block.lockout.backrooms_wall_base|Wallpaper|Tapete
+block.lockout.backrooms_carpet|Damp Carpet|Feuchter Teppich
+block.lockout.backrooms_ceiling|Ceiling Tile|Deckenplatte
+block.lockout.backrooms_lamp|Humming Lamp|Summende Lampe
+''')

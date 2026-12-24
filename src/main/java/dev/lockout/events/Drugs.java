@@ -45,6 +45,8 @@ final class Drugs {
 
 	private final Match match;
 	private final Map<UUID, Person> people = new HashMap<>();
+	/** An event that knows a better place for the frog to go to. */
+	java.util.function.Function<ServerPlayer, BlockPos> guide;
 
 	Drugs(Match match) {
 		this.match = match;
@@ -66,7 +68,7 @@ final class Drugs {
 			case "joint" -> player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 200, 0, false, false, true));
 			case "shrooms" -> {
 				player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 600, 0, false, false, true));
-				p.chest = chest(player);
+				p.chest = goal(player);
 			}
 			default -> {
 			}
@@ -116,8 +118,8 @@ final class Drugs {
 			changed |= p.high.values().removeIf(t -> t[1] <= now);
 			attributes(player, p);
 			int[] shrooms = p.high.get("shrooms");
-			if (shrooms != null && now % 40 == 0) {
-				BlockPos next = chest(player);
+			if (shrooms != null && now % (guide == null ? 40 : 6) == 0) {
+				BlockPos next = goal(player);
 				if (next != null && !next.equals(p.chest)) {
 					p.chest = next;
 					changed = true;
@@ -176,6 +178,11 @@ final class Drugs {
 	boolean lying(ServerPlayer player) {
 		Person p = people.get(player.getUUID());
 		return p != null && lying(p, player);
+	}
+
+	private BlockPos goal(ServerPlayer player) {
+		BlockPos better = guide == null ? null : guide.apply(player);
+		return better != null ? better : chest(player);
 	}
 
 	/** The nearest real chest in the chunks around, those nobody has opened yet first. */

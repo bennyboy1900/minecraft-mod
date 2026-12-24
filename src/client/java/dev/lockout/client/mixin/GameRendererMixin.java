@@ -68,6 +68,6 @@ abstract class GameRendererMixin {
 
 	@Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
 	private void lockout$hideHand(CallbackInfo ci) {
-		if (CameraRig.shot() != null || CameraRig.onStage()) ci.cancel();
+		if (CameraRig.shot() != null || CameraRig.onStage() || dev.lockout.client.events.BackroomsView.inside()) ci.cancel();
 	}
 }

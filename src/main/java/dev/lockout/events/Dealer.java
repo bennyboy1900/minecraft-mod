@@ -187,7 +187,19 @@ public final class Dealer extends WanderingTrader {
 
 	static List<EventDef> list() {
 		Catalog.Group g = new Catalog.Group("loot");
+		g.add("rollercoaster", "powered_rail", "good", 8, 110, 1.3, "place input camera", s -> s.outside() && s.grounded() && s.sameLevel(), RollerCoaster::new);
+		g.add("super_rod", "fishing_rod", "good", 3, 75, 1.4, "", s -> true, SuperRod::new);
 		g.add("dealer", "campfire", "mixed", 3, 90, 1.6, "", s -> s.grounded(), Visit::new);
+		return g.list;
+	}
+
+	/** Everybody who looks like a person and is none. */
+	static List<EventDef> figures() {
+		Catalog.Group g = new Catalog.Group("mobs");
+		g.add("sahur", "spruce_log", "bad", 4, 64, 1.2, "", s -> s.grounded(), Sahur.Hunt::new);
+		g.add("backrooms", "yellow_wool", "bad", 5, 125, 1.2, "place input camera hotbar", s -> s.grounded(), Backrooms::new);
+		g.add("self_duel", "iron_sword", "bad", 5, 120, 1.2, "", s -> s.grounded(), Duel::new);
+		g.add("doppelganger", "player_head", "mixed", 0, 150, 1.4, "", s -> s.group() && s.grounded(), Doubles::new);
 		return g.list;
 	}
 }

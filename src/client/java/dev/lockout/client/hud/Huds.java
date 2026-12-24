@@ -43,7 +43,7 @@ public final class Huds {
 				VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS,
 				VanillaHudElements.SPECTATOR_MENU, VanillaHudElements.SPECTATOR_TOOLTIP)) {
 			HudElementRegistry.replaceElement(id, before -> (graphics) -> {
-				if (!CameraRig.onStage()) before.extractRenderState(graphics);
+				if (!CameraRig.onStage() && !(dev.lockout.client.events.BackroomsView.inside() && HANDS.contains(id))) before.extractRenderState(graphics);
 			});
 		}
 		// The wither on the quiz stage is a guest, not a boss.
@@ -58,6 +58,9 @@ public final class Huds {
 			if (!CameraRig.onStage() || ClientMatch.state == GameState.LOBBY) before.extractRenderState(graphics);
 		});
 	}
+
+	/** What is of no use without hands. */
+	private static final java.util.Set<Identifier> HANDS = java.util.Set.of(VanillaHudElements.HOTBAR, VanillaHudElements.INFO_BAR, VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP);
 
 	/** After loading a world in the middle of a round everything stands still until the host continues. */
 	private static void paused(GuiGraphicsExtractor g) {

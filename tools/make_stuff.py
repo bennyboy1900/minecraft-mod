@@ -387,8 +387,8 @@ def bat():
 class Skin:
     """64 x 64, painted box by box in the layout every model of the game uses."""
 
-    def __init__(self, seed):
-        self.px = [[(0, 0, 0, 0)] * 64 for _ in range(64)]
+    def __init__(self, seed, width=64):
+        self.px = [[(0, 0, 0, 0)] * width for _ in range(64)]
         self.r = random.Random(seed)
 
     def box(self, u, v, w, h, d, paint):
@@ -479,6 +479,128 @@ bbbbbbbb''', {'s': 'b98766', 'b': '6a5f55', 'w': 'e9e2d6', 'g': '4f6b52', 'e': '
     s.save('dealer')
 
 
-for make in (dealer, vape, joint, beer, blotter, shrooms, monster, bat):
+def sahur():
+    """A split log on two legs. The front of the inner box carries the face."""
+    s = Skin(9, 128)
+    bark = ('8a5a30', '7f512a', '946339', '754a26')
+    pale = ('c08a4e', 'b98247', 'c99557', 'ad7840')
+    def grain(side, x, y, w, h):
+        if side in ('top', 'bottom'):
+            ring = max(abs(2 * x - w + 1), abs(2 * y - h + 1)) // 2
+            return s.pick('d9ab6c', 'd2a262') if ring % 2 else s.pick('b98549', 'b17d42')
+        line = (x * 7 + (y // 5) * 3 + (0 if side in ('left', 'back') else 2)) % 5
+        if line == 0:
+            return s.pick('9c6a38', '946333')
+        if (x * 3 + y * 5) % 37 == 0:
+            return rgb('7a4f29')
+        return s.pick(*pale)
+    def rim(paint):
+        return lambda side, x, y, w, h: s.pick(*bark) if side not in ('top', 'bottom') and (y == 0 or y == h - 1) else paint(side, x, y, w, h)
+    face = art('''
+........
+.dd..dd.
+d......d
+........
+........
+........
+...dd...
+........
+........
+........
+r......r
+rmmmmmmr
+.mwwwwm.
+.mmmmmm.
+..mttm..
+...rr...''', {'d': '6b4422', 'm': '2a120c', 'w': 'f3ead8', 't': 'b04a45', 'r': '94602f'})
+    def front(side, x, y, w, h):
+        if side == 'front' and y < 16:
+            c = face(x, y, w, h, s.r)
+            if c is not None:
+                return c
+        return grain(side, x, y, w, h)
+    s.box(0, 0, 10, 23, 8, rim(grain))
+    s.box(40, 0, 8, 23, 10, rim(front))
+    limb = lambda side, x, y, w, h: s.pick(*bark) if y % 4 == 0 else s.pick('a87241', 'a06a3a', 'b27b48')
+    s.box(80, 0, 2, 11, 2, limb)
+    s.box(80, 16, 2, 10, 2, limb)
+    s.box(92, 16, 3, 2, 6, lambda side, x, y, w, h: s.pick('9a6636', '8f5d30', 'a5703d'))
+    s.box(92, 0, 3, 3, 3, lambda side, x, y, w, h: s.pick('9a6636', '8f5d30', 'a5703d'))
+    # Eyes, brow and nose stand out of the wood.
+    pupil = lambda side, x, y, w, h: rgb('14100e') if side == 'front' and 1 <= x <= 2 and 1 <= y <= 3 and (x, y) != (1, 1) else s.pick('f6f1e4', 'efe8d8')
+    s.box(80, 32, 4, 5, 1, pupil)
+    s.box(80, 40, 4, 1, 2, lambda side, x, y, w, h: s.pick('5a381c', '4f3018'))
+    s.box(94, 40, 2, 4, 3, lambda side, x, y, w, h: s.pick('b57c43', 'aa733c', 'bf864b'))
+    s.save('sahur')
+    glow = Skin(9, 128)
+    glow.box(80, 32, 4, 5, 1, lambda side, x, y, w, h: (rgb('2a0500') if 1 <= x <= 2 and 1 <= y <= 3 else rgb('fff0cc')) if side == 'front' else None)
+    glow.save('sahur_eyes')
+
+
+def herobrine():
+    """The old blue shirt, and nothing in the eyes."""
+    s = Skin(66)
+    hair, skin = ('2f200d', '2a1c0b', '342410'), ('b4846d', 'ab7b64', 'bb8b73')
+    face = art('''
+hhhhhhhh
+hhhhhhhh
+hsssssss
+ssssssss
+swwsswws
+sssnnsss
+ssbbbbss
+ssbssbss''', {'h': '2f200d', 's': 'b4846d', 'w': 'ffffff', 'n': '8a5a45', 'b': '5d3b28'})
+    def head(side, x, y, w, h):
+        if side == 'front':
+            return rgb('ffffff') if y == 4 and x in (1, 2, 5, 6) else face(x, y, w, h, s.r)
+        if side == 'top' or side != 'bottom' and y < 4:
+            return s.pick(*hair)
+        return s.pick(*hair) if side == 'back' and y < 6 else s.pick(*skin)
+    s.box(0, 0, 8, 8, 8, head)
+    shirt = ('0a7f7f', '087474', '0c8a8a')
+    s.box(16, 16, 8, 12, 4, lambda side, x, y, w, h: s.pick(*skin) if side == 'front' and y < 2 and 2 < x < 5 else s.pick(*shirt))
+    for u, v in ((40, 16), (32, 48)):
+        s.box(u, v, 4, 12, 4, lambda side, x, y, w, h: s.pick(*shirt) if side == 'top' or side != 'bottom' and y < 5 else s.pick(*skin))
+    for u, v in ((0, 16), (16, 48)):
+        s.box(u, v, 4, 12, 4, lambda side, x, y, w, h: s.pick('3a3189', '332b7a', '413896') if side == 'top' or side != 'bottom' and y < 10 else s.pick('5a5a5a', '505050'))
+    s.save('herobrine')
+
+
+# ------------------------------------------------------------------ the yellow rooms
+
+def rooms():
+    r = random.Random(1996)
+    def tile(name, paint):
+        png(ROOT + f'textures/block/{name}.png', [[tuple(paint(x, y)[:3]) + (255,) for x in range(16)] for y in range(16)])
+    def noise(c, f=0.02):
+        return shade(rgb(c), 1 + r.uniform(-f, f))
+    # Old wallpaper: pale stripes with little arrows in between
+    def paper(x, y):
+        if x % 8 == 0:
+            return noise('b9a556')
+        if x % 8 == 4:
+            return noise('c9b769') if (y + 1) % 4 else noise('b09a49')
+        return noise('b5a04e') if (x % 8 in (3, 5) and y % 4 == 2) or (x % 8 in (2, 6) and y % 4 == 1) else noise('c6b262')
+    tile('backrooms_wall', paper)
+    def base(x, y):
+        if y < 12:
+            return shade(paper(x, y), 1 - max(0, y - 7) * 0.02)
+        return noise('d8cda0') if y == 12 else noise('8d7b3e') if y == 15 else noise('c2b47e')
+    tile('backrooms_wall_base', base)
+    tile('backrooms_carpet', lambda x, y: noise(r.choice(['9c8a52', '94824b', 'a3915a', '8b7a45']), 0.05))
+    tile('backrooms_ceiling', lambda x, y: noise('a39c7c') if x == 0 or y == 0 else noise('b5ae8e') if x == 15 or y == 15 else noise(r.choice(['d6cfae', 'd0c9a7', 'dbd5b5'] + ['b9b291'] * (r.random() < 0.3)), 0.01))
+    tile('backrooms_lamp', lambda x, y: noise('a39c7c') if x in (0, 15) else noise('fffbe0', 0.005) if 3 <= x <= 5 or 10 <= x <= 12 else noise('f7efc4', 0.01))
+    tile('backrooms_lamp_off', lambda x, y: noise('8b8468') if x in (0, 15) else noise('8f8b78') if 3 <= x <= 5 or 10 <= x <= 12 else noise('77725e'))
+    def out(path, data):
+        os.makedirs(os.path.dirname(ROOT + path), exist_ok=True)
+        open(ROOT + path, 'w').write(json.dumps(data, indent='\t') + '\n')
+    for name in ('backrooms_wall', 'backrooms_wall_base', 'backrooms_carpet', 'backrooms_ceiling', 'backrooms_lamp', 'backrooms_lamp_off'):
+        out(f'models/block/{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'lockout:block/{name}'}})
+    for name in ('backrooms_wall', 'backrooms_wall_base', 'backrooms_carpet', 'backrooms_ceiling'):
+        out(f'blockstates/{name}.json', {'variants': {'': {'model': f'lockout:block/{name}'}}})
+    out('blockstates/backrooms_lamp.json', {'variants': {'lit=true': {'model': 'lockout:block/backrooms_lamp'}, 'lit=false': {'model': 'lockout:block/backrooms_lamp_off'}}})
+
+
+for make in (rooms, sahur, herobrine, dealer, vape, joint, beer, blotter, shrooms, monster, bat):
     make()
 print('stuff done')

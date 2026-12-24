@@ -380,6 +380,9 @@ public final class EventsHud {
 				d.centeredShadowed(Component.translatable("event.lockout.legs_swap.you", l.data().getStringOr("holder", "")), d.width() / 2F, 41, 0.9F, Style.WARM);
 			}
 			case "hotbar_control" -> remoteBar(d, l);
+			case "sahur", "self_duel", "super_rod" -> Figures.draw(d, l);
+			case "backrooms" -> BackroomsView.draw(d, l);
+			case "rollercoaster" -> Coaster.draw(d, l);
 			case "musical_chairs" -> ChairsView.draw(d, l);
 			case "old_movie" -> movie(d, l);
 			case "hotbar_shuffle" -> {

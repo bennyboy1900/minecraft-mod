@@ -57,6 +57,7 @@ public class LockoutClient implements ClientModInitializer {
 		Huds.init();
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, Prop.TYPE, PropRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Dealer.TYPE, dev.lockout.client.render.DealerRenderer::new);
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Sahur.TYPE, dev.lockout.client.render.SahurRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(LockoutClient::reset));
 		ClientTickEvents.START_CLIENT_TICK.register(LockoutClient::startTick);

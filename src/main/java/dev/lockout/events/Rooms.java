@@ -9,6 +9,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -56,6 +58,7 @@ public final class Rooms {
 	void enter(ServerPlayer player, Vec3 to, float yaw, float pitch) {
 		if (!inside(player)) ways.put(player.getUUID(), new Way(player.level().dimension(), player.position(), player.getYRot(), player.getXRot()));
 		player.closeContainer();
+		Match.modifier(player, Attributes.BLOCK_BREAK_SPEED, "event_room", -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		player.stopRiding();
 		player.fallDistance = 0;
 		player.teleportTo(level(), to.x, to.y, to.z, Set.of(), yaw, pitch, true);
@@ -63,6 +66,7 @@ public final class Rooms {
 
 	void back(ServerPlayer player) {
 		Way way = ways.remove(player.getUUID());
+		Match.modifier(player, Attributes.BLOCK_BREAK_SPEED, "event_room", 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		if (!inside(player)) return;
 		player.stopRiding();
 		player.fallDistance = 0;

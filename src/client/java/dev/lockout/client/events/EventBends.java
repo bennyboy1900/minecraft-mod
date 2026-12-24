@@ -156,6 +156,7 @@ public final class EventBends {
 		level(list, "only_red", EventView.active("only_red") ? EventView.strength("only_red", 24, 20) : 0);
 		level(list, "toy_world", EventView.active("toy_world") ? EventView.strength("toy_world", 24, 20) : 0);
 		level(list, "panorama", EventView.active("panorama") ? 1 : 0);
+		BackroomsView.pictures(list);
 		Trip.pictures(list);
 	}
 

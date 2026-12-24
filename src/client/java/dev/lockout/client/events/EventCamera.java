@@ -108,6 +108,9 @@ public final class EventCamera {
 		float zoom = 1 - 0.16F * Mth.sin((float) Math.PI * flip);
 
 		Hands.frame(seconds);
+		Figures.frame(seconds);
+		zoom *= Figures.zoom();
+		roll += Figures.roll();
 		// Slow walking looks through a telescope, running opens the view.
 		Vec3 v = client.player.getDeltaMovement();
 		pace = Mth.lerp(1 - (float) Math.exp(-seconds * 3.5F), pace, (float) Math.min(1.2, (v.horizontalDistance() + Math.max(0, Math.abs(v.y) - 0.1) * 0.6) / 0.28));
@@ -186,6 +189,16 @@ public final class EventCamera {
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		CameraRig.Shot floor = Trip.floor(client.player, partial);
 		if (floor != null) return floor;
+		CameraRig.Shot tape = BackroomsView.shot(partial);
+		if (tape != null) {
+			hidden = client.player.getId();
+			return tape;
+		}
+		CameraRig.Shot ride = Coaster.shot(seconds, partial);
+		if (ride != null) {
+			hidden = client.player.getId();
+			return ride;
+		}
 		CameraRig.Shot eyes = Hands.eyes(partial);
 		if (eyes != null) {
 			hidden = Hands.driving();
@@ -301,6 +314,7 @@ public final class EventCamera {
 	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
 		var in = Trip.stagger(Hands.walk(raw));
+		if (Figures.stare() >= 0 || Coaster.riding() || BackroomsView.busy()) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());
 		if (EventView.active("only_forward")) return new net.minecraft.world.entity.player.Input(f, false, false, false, in.jump(), in.shift(), in.sprint());
