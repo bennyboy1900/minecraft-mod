@@ -78,7 +78,7 @@ def record(model, shots, take, out, voice, words):
         for shot, wave in zip(group, waves):
             with tempfile.NamedTemporaryFile(suffix=".wav") as raw:
                 soundfile.write(raw.name, wave, rate)
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw.name, "-af", MASTER, "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "5", str(out / f"{shot}.ogg")], check=True)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw.name, "-af", MASTER, "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "1" if shot.startswith("roast") else "5", str(out / f"{shot}.ogg")], check=True)
             print(shot, flush=True)
 
 
