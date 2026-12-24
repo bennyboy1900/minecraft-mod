@@ -37,6 +37,8 @@ public final class Ask {
 	public int opened, until;
 	/** What is right: the option, the number, or the bits of all right options. -1 when nothing is. */
 	public int truth = -1;
+	/** Experiments decide only later, and more than one option can win: one bit for each. Below 0 the truth counts. */
+	public int outcome = -1;
 	public int[] order = {};
 	/** Jokers make sense here. */
 	public boolean jokers;
@@ -75,6 +77,28 @@ public final class Ask {
 		return this;
 	}
 
+	/** What somebody answered, in words. */
+	public String said(Candidate c) {
+		Given g = given.get(c);
+		if (g == null || kind == Kind.BUZZ) return "";
+		if (kind != Kind.ORDER) return words(g.value);
+		int places = 0;
+		for (int i = 0; i < order.length; i++) if (g.order[i] == order[i]) places++;
+		return places + " von " + order.length + " am richtigen Platz";
+	}
+
+	/** The right answer in words. */
+	public String truth() {
+		if (kind != Kind.ORDER) return words(truth);
+		return String.join(" \u2192 ", java.util.Arrays.stream(order).mapToObj(labels::get).toList());
+	}
+
+	private String words(int value) {
+		if (kind == Kind.NUMBER) return Bank.number(value, decimals) + (unit.isEmpty() ? "" : " " + unit);
+		if (kind == Kind.CHOICE) return value >= 0 && value < labels.size() ? labels.get(value) : "";
+		return String.join(", ", java.util.stream.IntStream.range(0, labels.size()).filter(i -> (value >> i & 1) == 1).mapToObj(labels::get).toList());
+	}
+
 	public int size() {
 		return Math.max(labels.size(), icons.size());
 	}
@@ -91,6 +115,7 @@ public final class Ask {
 	public boolean right(Candidate candidate) {
 		Given g = given.get(candidate);
 		if (g == null) return false;
+		if (outcome >= 0) return (outcome >> g.value & 1) == 1;
 		return kind == Kind.ORDER ? java.util.Arrays.equals(g.order, order) : g.value == truth;
 	}
 

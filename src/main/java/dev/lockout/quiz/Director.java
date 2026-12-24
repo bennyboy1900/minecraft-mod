@@ -235,7 +235,7 @@ public final class Director {
 
 	private void standings() {
 		boolean last = show.number >= show.rounds;
-		show.then(show.pace(90), () -> {
+		show.then(show.pace(110 + 6 * show.here().size()), () -> {
 			show.music("talk");
 			show.light("gold", 1);
 			show.hostHome();

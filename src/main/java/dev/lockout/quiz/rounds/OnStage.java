@@ -25,7 +25,7 @@ final class OnStage {
 	static final class Guessing extends Base {
 		@Override
 		public void play() {
-			intro("Schätz mal", "Je näher dran, desto mehr Punkte.", "spyglass", "f_schaetz");
+			intro("Schätz mal", "Stellt eine Zahl ein. Je näher dran, desto mehr Punkte.", "spyglass", "f_schaetz");
 			int count = times(2);
 			for (int i = 0; i < count; i++) guess(this, show.random.nextDouble() < 0.45 ? counted() : written(), 20, 100);
 		}
@@ -113,7 +113,7 @@ final class OnStage {
 			show.cam("screen");
 			show.cue(Sounds.QZ_WHOOSH);
 		});
-		show.then(show.pace(110), () -> {
+		show.then(show.pace(100), () -> {
 			Ask ask = show.ask();
 			show.light("gold", 1);
 			show.show("truth", g.value(), "solved", show.now(), "info", g.info());
@@ -136,9 +136,9 @@ final class OnStage {
 			}
 			show.cue(most > 0 ? Sounds.QZ_RIGHT : Sounds.QZ_WRONG);
 			show.crowd(most >= top ? "cheer" : most > 40 ? "clap" : "laugh", 0.8);
-			if (best != null && height == 0) show.cam("desk", "seat", best.seat);
 			show.remark(most >= top ? "exact" : most > 55 ? "close" : "far", 0.8);
 		});
+		r.recap(g.info().length());
 		show.pause(0);
 	}
 
@@ -163,7 +163,7 @@ final class OnStage {
 
 		@Override
 		public void play() {
-			intro("Wer bin ich?", "Buzzern und antworten. Falsch heißt aussetzen bis zum nächsten Hinweis.", "player_head", "f_werbinich");
+			intro("Wer bin ich?", "Es gibt fünf Hinweise. Wer es weiß, drückt den Buzzer und antwortet. Falsch heißt: warten bis zum nächsten Hinweis.", "player_head", "f_werbinich");
 			for (int i = 0; i < times(1); i++) one();
 		}
 
@@ -198,7 +198,7 @@ final class OnStage {
 			show.then(show.pace(110), () -> {
 				show.music("talk");
 				show.light("gold", 1);
-				show.show("truth", riddle.answers().getFirst(), "solved", show.now(), "info", riddle.info());
+				show.show("text", "Wer bin ich?", "truth", riddle.answers().getFirst(), "solved", show.now(), "info", riddle.info());
 				show.props.clear();
 				Demo.put(show, riddle.show());
 				show.cue(Sounds.QZ_REVEAL);
@@ -209,6 +209,7 @@ final class OnStage {
 					show.remark("wrong_all", 1);
 				}
 			});
+			show.then(show.pace(130), () -> show.recap(riddle.answers().getFirst()));
 			show.pause(0);
 		}
 
@@ -307,7 +308,7 @@ final class OnStage {
 
 		@Override
 		public void play() {
-			intro("Was fehlt?", "Merken, was da steht. Danach räumen wir um.", "ender_eye", "f_wasfehlt");
+			intro("Was fehlt?", "Merkt euch alles auf der Bühne. Dann nehmen wir etwas weg oder tauschen es aus.", "ender_eye", "f_wasfehlt");
 			Riddles.Scene scene = Riddles.scene(bank().oldest(Riddles.SCENES.stream().map(Riddles.Scene::name).toList(), show.random));
 			for (int i = 0; i < times(2); i++) one(scene, i > 0);
 		}
@@ -361,7 +362,7 @@ final class OnStage {
 				show.crowd("gasp", 0.3);
 			});
 			ask(() -> {
-				show.card("question", "cat", scene.name(), "level", 2, "text", swap ? "Was stand vorher an der Stelle, die jetzt anders ist?" : "Was fehlt?", "answers", m.labels(), "icons", m.icons(), "points", 70);
+				show.card("question", "cat", scene.name(), "level", 2, "text", swap ? "Was stand vorher an der Stelle, die jetzt anders ist?" : "Was fehlt jetzt auf der Bühne?", "answers", m.labels(), "icons", m.icons(), "points", 70);
 				lift(() -> arrange(after));
 			}, () -> {
 				show.cam("stage", "close", true);
@@ -397,7 +398,7 @@ final class OnStage {
 	static final class Detective extends Base {
 		@Override
 		public void play() {
-			intro("Minecraft-Detektiv", "Spuren lesen und den Fall lösen.", "spyglass", "f_detektiv");
+			intro("Minecraft-Detektiv", "Schaut euch den Tatort an und beantwortet die Frage dazu.", "spyglass", "f_detektiv");
 			for (int i = 0; i < times(1); i++) {
 				String due = bank().oldest(Riddles.CASES.stream().map(Riddles.Case::id).toList(), show.random);
 				Riddles.Case c = Riddles.CASES.stream().filter(x -> x.id().equals(due)).findFirst().orElseThrow();

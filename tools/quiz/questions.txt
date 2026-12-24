@@ -15,103 +15,103 @@ The check is worked out by the running game with /rambazamba quiz check, see Fac
 1 | Womit zähmt man einen Wolf? | Knochen; Rindfleisch; Weizen; Karotte | Jeder Knochen klappt mit einer Chance von einem Drittel. | bone
 1 | Womit zähmt man eine Katze? | Roher Fisch; Milch; Knochen; Hühnchen | Kabeljau oder Lachs. Und bitte langsam. | cod
 1 | Womit lockt man Schweine an? | Karotten; Weizen; Samen; Äpfel | Kartoffeln und Rote Bete gehen auch. | carrot
-2 | Was macht ein Schaf, um neue Wolle zu bekommen? | Es frisst Gras; Es schläft; Es badet; Es wartet 5 Minuten | Aus dem Grasblock wird dabei Erde. | short_grass
-2 | Wie viele Arme hat ein Tintenfisch in Minecraft? | 8; 6; 10; 4 | Und er schwimmt trotzdem nirgendwo hin. | ink_sac
-2 | Was wird aus einem Zombie, der lange unter Wasser ist? | Ertrunkener; Eiswanderer; Wüstenzombie; Fisch | Aus einem Wüstenzombie wird erst ein normaler Zombie. | trident
-2 | Was wird aus einem Skelett, das lange in Pulverschnee steckt? | Eiswanderer; Witherskelett; Sumpfskelett; Schneegolem | Danach schießt es mit Pfeilen der Langsamkeit. | powder_snow_bucket
-2 | Was wird aus einem Schwein, das vom Blitz getroffen wird? | Zombifizierter Piglin; Hoglin; Schinken; Ein geladenes Schwein | Das Wetter kann auch nichts dafür. | lightning_rod
-2 | Was wird aus einem Dorfbewohner, der vom Blitz getroffen wird? | Hexe; Plünderer; Zombie; Fahrender Händler | Berufsrisiko. | lightning_rod
-2 | Was macht ein Blitz mit einem Creeper? | Er wird geladen; Er stirbt; Er wird blau und lieb; Er teilt sich | Die Explosion wird doppelt so stark. | creeper_head
+1 | Was macht ein Schaf, um neue Wolle zu bekommen? | Es frisst Gras; Es schläft; Es badet; Es wartet 5 Minuten | Aus dem Grasblock wird dabei Erde. | short_grass
+1 | Wie viele Arme hat ein Tintenfisch in Minecraft? | 8; 6; 10; 4 | Und er schwimmt trotzdem nirgendwo hin. | ink_sac
+1 | Was wird aus einem Zombie, der lange unter Wasser ist? | Ertrunkener; Eiswanderer; Wüstenzombie; Fisch | Aus einem Wüstenzombie wird erst ein normaler Zombie. | trident
+1 | Was wird aus einem Skelett, das lange in Pulverschnee steckt? | Eiswanderer; Witherskelett; Sumpfskelett; Schneegolem | Danach schießt es mit Pfeilen der Langsamkeit. | powder_snow_bucket
+1 | Was wird aus einem Schwein, das vom Blitz getroffen wird? | Zombifizierter Piglin; Hoglin; Schinken; Ein geladenes Schwein | Das Wetter kann auch nichts dafür. | lightning_rod
+1 | Was wird aus einem Dorfbewohner, der vom Blitz getroffen wird? | Hexe; Plünderer; Zombie; Fahrender Händler | Berufsrisiko. | lightning_rod
+1 | Was macht ein Blitz mit einem Creeper? | Er wird geladen; Er stirbt; Er wird blau und lieb; Er teilt sich | Die Explosion wird doppelt so stark. | creeper_head
 3 | Was macht ein Blitz mit einer roten Mooshroom-Kuh? | Sie wird braun; Sie wird geladen; Sie verliert die Pilze; Sie wird zur normalen Kuh | Und bei Braun wieder Rot. | brown_mushroom
 2 | Woraus macht man eine Wolfsrüstung? | Aus Gürteltier-Hornschilden; Aus Eisen; Aus Leder; Aus Schildkrötenpanzer | Sechs Hornschilde vom Gürteltier. | wolf_armor
-2 | Welcher Mob greift Eisengolems nie an? | Creeper; Zombie; Skelett; Plünderer | Umgekehrt lässt der Golem auch die Creeper in Ruhe. | iron_block
-2 | Woraus baut man einen Eisengolem? | 4 Eisenblöcke und ein Kürbis; 6 Eisenblöcke; 3 Eisenblöcke und ein Kopf; 9 Eisenbarren und ein Kürbis | Der Kürbis kommt zum Schluss drauf, geschnitzt. | carved_pumpkin
+1 | Welcher Mob greift Eisengolems nie an? | Creeper; Zombie; Skelett; Plünderer | Umgekehrt lässt der Golem auch die Creeper in Ruhe. | iron_block
+1 | Woraus baut man einen Eisengolem? | 4 Eisenblöcke und ein Kürbis; 6 Eisenblöcke; 3 Eisenblöcke und ein Kopf; 9 Eisenbarren und ein Kürbis | Der Kürbis kommt zum Schluss drauf, geschnitzt. | carved_pumpkin
 1 | Woraus baut man einen Schneegolem? | 2 Schneeblöcke und ein Kürbis; 3 Schneeblöcke; 2 Eisblöcke und eine Karotte; 4 Schneebälle | Im Nether hält er nicht lange. | snow_block
-2 | Wie viele Köpfe hat der Wither? | 3; 1; 2; 4 | Und gute Laune in keinem davon. | wither_skeleton_skull
+1 | Wie viele Köpfe hat der Wither? | 3; 1; 2; 4 | Und gute Laune in keinem davon. | wither_skeleton_skull
 1 | Was lässt der Wither fallen? | Netherstern; Drachenei; Witherkopf; Netherit | Daraus wird ein Leuchtfeuer. | nether_star
-2 | Womit heilt man einen Zombie-Dorfbewohner? | Schwächetrank und goldener Apfel; Milch; Heiltrank und Brot; Totem der Unsterblichkeit | Danach macht er bessere Preise. | golden_apple
-2 | Woran erkennt man das Zuhause einer Hexe? | Hütte im Sumpf; Turm im Wald; Höhle im Berg; Haus im Dorf | Mit Kessel und schwarzer Katze. | cauldron
-2 | Welcher Mob schießt Feuerbälle, die man zurückschlagen kann? | Ghast; Lohe; Wither; Enderdrache | Dafür gibt es sogar einen Fortschritt. | fire_charge
+1 | Womit heilt man einen Zombie-Dorfbewohner? | Schwächetrank und goldener Apfel; Milch; Heiltrank und Brot; Totem der Unsterblichkeit | Danach macht er bessere Preise. | golden_apple
+1 | Woran erkennt man das Zuhause einer Hexe? | Hütte im Sumpf; Turm im Wald; Höhle im Berg; Haus im Dorf | Mit Kessel und schwarzer Katze. | cauldron
+1 | Welcher Mob schießt Feuerbälle, die man zurückschlagen kann? | Ghast; Lohe; Wither; Enderdrache | Dafür gibt es sogar einen Fortschritt. | fire_charge
 2 | Womit erweckt man einen ausgetrockneten Ghast? | Mit Wasser; Mit Feuer; Mit Schneebällen; Mit Leder | Er wird im Wasser zum kleinen Ghastling. | dried_ghast
 2 | Wie viele Spieler können auf einem glücklichen Ghast sitzen? | 4; 1; 2; 6 | Mit Geschirr, versteht sich. | white_harness
-2 | Was lieben Phantome an Spielern? | Dass sie nicht geschlafen haben; Dass sie Gold tragen; Dass sie viel gegessen haben; Dass sie hoch fliegen | Drei Nächte ohne Bett reichen. | phantom_membrane
-2 | Was hält Phantome fern? | Katzen; Fackeln; Hunde; Regen | Katzen sind einfach praktisch. | phantom_membrane
-2 | Wie viele Augen hat eine Spinne in Minecraft? | 8; 2; 4; 6 | Und alle leuchten im Dunkeln. | spider_eye
+1 | Was lieben Phantome an Spielern? | Dass sie nicht geschlafen haben; Dass sie Gold tragen; Dass sie viel gegessen haben; Dass sie hoch fliegen | Drei Nächte ohne Bett reichen. | phantom_membrane
+1 | Was hält Phantome fern? | Katzen; Fackeln; Hunde; Regen | Katzen sind einfach praktisch. | phantom_membrane
+1 | Wie viele Augen hat eine Spinne in Minecraft? | 8; 2; 4; 6 | Und alle leuchten im Dunkeln. | spider_eye
 1 | Was machen Spinnen bei Tag? | Sie sind friedlich; Sie verbrennen; Sie schlafen; Sie verschwinden sofort | Solange man sie nicht haut. | spider_eye
-2 | Mit wem kann man Gold gegen Kram tauschen? | Piglin; Hilfsgeist; Fuchs; Dorfbewohner | Gold rein, irgendwas raus. | gold_ingot
-2 | Was muss man tragen, damit Piglins friedlich bleiben? | Etwas aus Gold; Etwas aus Leder; Einen Kürbis; Nichts | Ein einziges Teil Rüstung reicht. | golden_helmet
-2 | Wovor haben Piglins Angst? | Seelenfeuer; Wasser; Katzen; Ghasts | Seelenfackeln und Seelenlaternen helfen auch. | soul_torch
-2 | Wovor laufen Hoglins weg? | Wirrpilze; Karmesinpilze; Gold; Seelensand | Ein Pilz in Blaugrün, und der Schinken rennt. | warped_fungus
-2 | Was frisst ein Schreiter gern? | Wirrpilze; Karmesinpilze; Lava; Netherwarzen | Mit einer Wirrpilzrute lenkt man ihn. | warped_fungus_on_a_stick
-2 | Was passiert mit einem Schreiter außerhalb der Lava? | Er zittert vor Kälte; Er stirbt; Er wird schneller; Er schläft | Und läuft langsamer. | strider_spawn_egg
-2 | Wie hört der Wärter dich? | Über Erschütterungen; Mit großen Ohren; Über Fackellicht; Gar nicht | Sehen kann er nämlich nichts. | sculk_sensor
-2 | Was macht der Wärter, wenn er dich nicht erreichen kann? | Er schießt einen Schallstoß; Er ruft Hilfe; Er buddelt sich ein und schmollt; Er wirft Blöcke | Der geht sogar durch Wände. | echo_shard
-2 | Welcher Mob sammelt für dich Gegenstände auf? | Hilfsgeist; Fuchs; Papagei; Fledermaus | Man gibt ihm eins, er bringt mehr davon. | amethyst_shard
-2 | Womit verdoppelt man einen Hilfsgeist? | Amethystscherbe beim Tanzen; Keks; Zwei Hilfsgeister und Weizen; Diamant | Vorher braucht er Musik aus einem Plattenspieler. | jukebox
-2 | Was gibt man einem Papagei auf keinen Fall? | Kekse; Weizenkörner; Melonenkerne; Kürbiskerne | Kekse sind für ihn tödlich. | cookie
+1 | Mit wem kann man Gold gegen Kram tauschen? | Piglin; Hilfsgeist; Fuchs; Dorfbewohner | Gold rein, irgendwas raus. | gold_ingot
+1 | Was muss man tragen, damit Piglins friedlich bleiben? | Etwas aus Gold; Etwas aus Leder; Einen Kürbis; Nichts | Ein einziges Teil Rüstung reicht. | golden_helmet
+1 | Wovor haben Piglins Angst? | Seelenfeuer; Wasser; Katzen; Ghasts | Seelenfackeln und Seelenlaternen helfen auch. | soul_torch
+1 | Wovor laufen Hoglins weg? | Wirrpilze; Karmesinpilze; Gold; Seelensand | Ein Pilz in Blaugrün, und der Schinken rennt. | warped_fungus
+1 | Was frisst ein Schreiter gern? | Wirrpilze; Karmesinpilze; Lava; Netherwarzen | Mit einer Wirrpilzrute lenkt man ihn. | warped_fungus_on_a_stick
+1 | Was passiert mit einem Schreiter außerhalb der Lava? | Er zittert vor Kälte; Er stirbt; Er wird schneller; Er schläft | Und läuft langsamer. | strider_spawn_egg
+1 | Wie hört der Wärter dich? | Über Erschütterungen; Mit großen Ohren; Über Fackellicht; Gar nicht | Sehen kann er nämlich nichts. | sculk_sensor
+1 | Was macht der Wärter, wenn er dich nicht erreichen kann? | Er schießt einen Schallstoß; Er ruft Hilfe; Er buddelt sich ein und schmollt; Er wirft Blöcke | Der geht sogar durch Wände. | echo_shard
+1 | Welcher Mob sammelt für dich Gegenstände auf? | Hilfsgeist; Fuchs; Papagei; Fledermaus | Man gibt ihm eins, er bringt mehr davon. | amethyst_shard
+1 | Womit verdoppelt man einen Hilfsgeist? | Amethystscherbe beim Tanzen; Keks; Zwei Hilfsgeister und Weizen; Diamant | Vorher braucht er Musik aus einem Plattenspieler. | jukebox
+1 | Was gibt man einem Papagei auf keinen Fall? | Kekse; Weizenkörner; Melonenkerne; Kürbiskerne | Kekse sind für ihn tödlich. | cookie
 2 | Was schnüffelt der Schnüffler aus? | Uralte Samen; Diamanten; Trüffel; Knochen | Fackelliliensamen und Kannenpflanzenkapseln. | torchflower_seeds
-2 | Was fressen Axolotl, wenn man sie züchten will? | Eimer mit Tropenfisch; Seegras; Kabeljau; Algen | Den Eimer bekommt man leer zurück. | tropical_fish_bucket
-2 | Wie viele Farben gibt es bei Axolotln? | 5; 3; 4; 8 | Die blauen sind sehr selten. | axolotl_bucket
+1 | Was fressen Axolotl, wenn man sie züchten will? | Eimer mit Tropenfisch; Seegras; Kabeljau; Algen | Den Eimer bekommt man leer zurück. | tropical_fish_bucket
+1 | Wie viele Farben gibt es bei Axolotln? | 5; 3; 4; 8 | Die blauen sind sehr selten. | axolotl_bucket
 3 | Wie groß ist die Chance auf einen blauen Axolotl beim Züchten? | 1 zu 1200; 1 zu 100; 1 zu 500; 1 zu 10000 | Viel Spaß mit den Eimern. | axolotl_bucket
-2 | Was machen Füchse nachts gern im Dorf? | Hühner jagen; Kisten öffnen; Türen klopfen; Betten klauen | Tagsüber schlafen sie lieber. | sweet_berries
-2 | Womit züchtet man Füchse? | Süßbeeren; Hühnchen; Kaninchen; Äpfel | Leuchtbeeren gehen auch. | sweet_berries
-2 | Womit züchtet man Pandas? | Bambus; Weizen; Honig; Karotten | Acht Bambuspflanzen müssen auch in der Nähe stehen. | bamboo
-2 | Womit züchtet man Bienen? | Blumen; Honig; Zucker; Weizen | Irgendeine Blume reicht. | poppy
-2 | Was passiert mit einer Biene, nachdem sie gestochen hat? | Sie stirbt; Sie fliegt heim; Sie sticht noch mal; Sie schläft | Nach etwa einer Minute. | bee_nest
-2 | Womit züchtet man Schildkröten? | Seegras; Kabeljau; Algen; Weizen | Danach legt eine ihre Eier an ihrem Heimatstrand. | seagrass
-2 | Was hinterlassen Schildkröten, wenn sie erwachsen werden? | Ein Hornschild; Ein Ei; Seegras; Leder | Aus fünf davon wird ein Helm. | turtle_scute
-2 | Womit züchtet man Frösche? | Schleimbälle; Fliegen; Seegras; Spinnenaugen | Daraus werden Kaulquappen. | slime_ball
-2 | Was entsteht, wenn ein Frosch einen kleinen Magmawürfel frisst? | Froschlicht; Magmacreme; Schleimball; Glowstone | Die Farbe hängt vom Frosch ab. | ochre_froglight
+1 | Was machen Füchse nachts gern im Dorf? | Hühner jagen; Kisten öffnen; Türen klopfen; Betten klauen | Tagsüber schlafen sie lieber. | sweet_berries
+1 | Womit züchtet man Füchse? | Süßbeeren; Hühnchen; Kaninchen; Äpfel | Leuchtbeeren gehen auch. | sweet_berries
+1 | Womit züchtet man Pandas? | Bambus; Weizen; Honig; Karotten | Acht Bambuspflanzen müssen auch in der Nähe stehen. | bamboo
+1 | Womit züchtet man Bienen? | Blumen; Honig; Zucker; Weizen | Irgendeine Blume reicht. | poppy
+1 | Was passiert mit einer Biene, nachdem sie gestochen hat? | Sie stirbt; Sie fliegt heim; Sie sticht noch mal; Sie schläft | Nach etwa einer Minute. | bee_nest
+1 | Womit züchtet man Schildkröten? | Seegras; Kabeljau; Algen; Weizen | Danach legt eine ihre Eier an ihrem Heimatstrand. | seagrass
+1 | Was hinterlassen Schildkröten, wenn sie erwachsen werden? | Ein Hornschild; Ein Ei; Seegras; Leder | Aus fünf davon wird ein Helm. | turtle_scute
+1 | Womit züchtet man Frösche? | Schleimbälle; Fliegen; Seegras; Spinnenaugen | Daraus werden Kaulquappen. | slime_ball
+1 | Was entsteht, wenn ein Frosch einen kleinen Magmawürfel frisst? | Froschlicht; Magmacreme; Schleimball; Glowstone | Die Farbe hängt vom Frosch ab. | ochre_froglight
 2 | Wie viele Arten von Froschlicht gibt es? | 3; 2; 4; 5 | Gelblich, grünlich und violett. | pearlescent_froglight
-2 | Wie viele Truhen kann ein Esel tragen? | 1; 2; 4; Keine | Mit 15 Plätzen. | chest
-2 | Was braucht man, um ein Kamel zu züchten? | Kaktus; Weizen; Zucker; Wasser | Es stört sich nicht an den Stacheln. | cactus
-2 | Wie viele Spieler passen auf ein Kamel? | 2; 1; 3; 4 | Der Hintere darf nur meckern. | saddle
+1 | Wie viele Truhen kann ein Esel tragen? | 1; 2; 4; Keine | Mit 15 Plätzen. | chest
+1 | Was braucht man, um ein Kamel zu züchten? | Kaktus; Weizen; Zucker; Wasser | Es stört sich nicht an den Stacheln. | cactus
+1 | Wie viele Spieler passen auf ein Kamel? | 2; 1; 3; 4 | Der Hintere darf nur meckern. | saddle
 1 | Welche Mobs reiten manchmal auf Hühnern? | Babyzombies; Hexen; Skelette; Kleine Creeper | Der sogenannte Hühnerreiter. | chicken_spawn_egg
-2 | Was reitet auf einer Spinne, wenn man Pech hat? | Ein Skelett; Ein Creeper; Eine Hexe; Ein Zombie | Chance: eins zu hundert. | bow
+1 | Was reitet auf einer Spinne, wenn man Pech hat? | Ein Skelett; Ein Creeper; Eine Hexe; Ein Zombie | Chance: eins zu hundert. | bow
 2 | Was lässt ein Großwächter immer fallen? | Nassen Schwamm; Dreizack; Herz des Meeres; Nautilusschale | Jedenfalls wenn ein Spieler ihn besiegt. | wet_sponge
 2 | Welchen Effekt verpasst dir ein Großwächter? | Abbaulähmung; Vergiftung; Blindheit; Übelkeit | Und dazu erschreckt er dich mit seinem Gesicht. | prismarine_shard
-2 | Was hat ein Shulker als Zuhause? | Eine Schale; Eine Höhle; Ein Nest; Ein Ei | Zwei Schalen und eine Truhe ergeben eine Shulkerkiste. | shulker_shell
-2 | Was macht das Geschoss eines Shulkers mit dir? | Du schwebst; Du brennst; Du wirst blind; Du schrumpfst | Runterfallen ist danach im Preis enthalten. | shulker_shell
-2 | Was kommt manchmal aus einer Enderperle? | Endermite; Enderman; Shulker; Silberfischchen | Mit einer Chance von 5 Prozent. | ender_pearl
-2 | Wo verstecken sich Silberfischchen? | In Steinblöcken; Im Sand; In Truhen; In Betten | In befallenen, um genau zu sein. | infested_stone
-2 | Welcher Mob wohnt in Prüfungskammern und hüpft? | Böe; Lohe; Schleim; Verwüster | Mit Windkugeln. | wind_charge
-2 | Was lässt die Böe fallen? | Böenrute; Lohenrute; Feder; Schwerer Kern | Vier Windkugeln stecken drin. | breeze_rod
-2 | Wer bewegt sich nur, wenn man ihn nicht ansieht? | Knarz; Enderman; Wärter; Hexe | Tagsüber steht er sowieso still. | creaking_heart
+1 | Was hat ein Shulker als Zuhause? | Eine Schale; Eine Höhle; Ein Nest; Ein Ei | Zwei Schalen und eine Truhe ergeben eine Shulkerkiste. | shulker_shell
+1 | Was macht das Geschoss eines Shulkers mit dir? | Du schwebst; Du brennst; Du wirst blind; Du schrumpfst | Runterfallen ist danach im Preis enthalten. | shulker_shell
+1 | Was kommt manchmal aus einer Enderperle? | Endermite; Enderman; Shulker; Silberfischchen | Mit einer Chance von 5 Prozent. | ender_pearl
+1 | Wo verstecken sich Silberfischchen? | In Steinblöcken; Im Sand; In Truhen; In Betten | In befallenen, um genau zu sein. | infested_stone
+1 | Welcher Mob wohnt in Prüfungskammern und hüpft? | Böe; Lohe; Schleim; Verwüster | Mit Windkugeln. | wind_charge
+1 | Was lässt die Böe fallen? | Böenrute; Lohenrute; Feder; Schwerer Kern | Vier Windkugeln stecken drin. | breeze_rod
+1 | Wer bewegt sich nur, wenn man ihn nicht ansieht? | Knarz; Enderman; Wärter; Hexe | Tagsüber steht er sowieso still. | creaking_heart
 2 | Wie wird man den Knarz los? | Sein Herz abbauen; Mit Feuer; Mit Wasser; Gar nicht | Das Herz steckt in einer Blasseiche. | creaking_heart
-2 | Wie heißt das Skelett aus dem Sumpf? | Sumpfskelett; Moorgerippe; Moosknochen; Eiswanderer | Es schießt vergiftete Pfeile. | brown_mushroom
+1 | Wie heißt das Skelett aus dem Sumpf? | Sumpfskelett; Moorgerippe; Moosknochen; Eiswanderer | Es schießt vergiftete Pfeile. | brown_mushroom
 2 | Welche Mobs machen bei Überfällen mit? | Plünderer; Zombies; Skelette; Piglins | Zusammen mit Dienern, Magiern, Hexen und Verwüstern. | crossbow
-2 | Was ruft ein Magier herbei? | Plagegeister; Zombies; Wölfe; Blitze | Dazu Reißzähne aus dem Boden. | totem_of_undying
+1 | Was ruft ein Magier herbei? | Plagegeister; Zombies; Wölfe; Blitze | Dazu Reißzähne aus dem Boden. | totem_of_undying
 1 | Wer trägt immer ein Totem der Unsterblichkeit bei sich? | Magier; Hexe; Plünderer; Wärter | Genutzt hat es ihm noch nie. | totem_of_undying
-2 | Welches Tier schenkt dir morgens manchmal etwas? | Katze; Wolf; Papagei; Fuchs | Zum Beispiel eine Hasenpfote. | rabbit_foot
-2 | Was machen Delfine, wenn man sie mit Fisch füttert? | Sie führen dich zu Schätzen; Sie lassen sich reiten; Sie machen Tricks; Sie geben Perlen | Zu Schiffswracks oder Ruinen. | cod
-2 | Wie viele Dinge kann ein Enderman gleichzeitig tragen? | 1 Block; 2 Blöcke; Einen Stapel; Keins | Am liebsten den, den ihr noch braucht. | grass_block
+1 | Welches Tier schenkt dir morgens manchmal etwas? | Katze; Wolf; Papagei; Fuchs | Zum Beispiel eine Hasenpfote. | rabbit_foot
+1 | Was machen Delfine, wenn man sie mit Fisch füttert? | Sie führen dich zu Schätzen; Sie lassen sich reiten; Sie machen Tricks; Sie geben Perlen | Zu Schiffswracks oder Ruinen. | cod
+1 | Wie viele Dinge kann ein Enderman gleichzeitig tragen? | 1 Block; 2 Blöcke; Einen Stapel; Keins | Am liebsten den, den ihr noch braucht. | grass_block
 3 | Welche Schafsfarbe ist von Natur aus am seltensten? | Rosa; Schwarz; Braun; Hellgrau | Weniger als zwei von tausend. | pink_wool
 1 | Was geben Kühe in einen Eimer? | Milch; Honig; Wasser; Suppe | Die hilft gegen alle Effekte. | milk_bucket
-2 | Was bekommt man, wenn man eine Mooshroom mit einer Schüssel melkt? | Pilzsuppe; Milch; Kaninchenragout; Rote-Bete-Suppe | Unendlich viel davon. | mushroom_stew
-2 | Was passiert, wenn man eine Mooshroom schert? | Sie wird zur Kuh; Sie gibt Leder; Nichts; Sie greift an | Die Pilze fallen ab, und zwar für immer. | red_mushroom
-2 | Womit fängt man eine Kaulquappe? | Wassereimer; Glasflasche; Angel; Netz | Geht auch mit Fischen und Axolotln. | tadpole_bucket
-2 | Warum macht man ein Lama besser nicht wütend? | Es spuckt; Es explodiert; Es beißt; Es flucht | Ein Volltreffer kostet ein halbes Herz. | lead
+1 | Was bekommt man, wenn man eine Mooshroom mit einer Schüssel melkt? | Pilzsuppe; Milch; Kaninchenragout; Rote-Bete-Suppe | Unendlich viel davon. | mushroom_stew
+1 | Was passiert, wenn man eine Mooshroom schert? | Sie wird zur Kuh; Sie gibt Leder; Nichts; Sie greift an | Die Pilze fallen ab, und zwar für immer. | red_mushroom
+1 | Womit fängt man eine Kaulquappe? | Wassereimer; Glasflasche; Angel; Netz | Geht auch mit Fischen und Axolotln. | tadpole_bucket
+1 | Warum macht man ein Lama besser nicht wütend? | Es spuckt; Es explodiert; Es beißt; Es flucht | Ein Volltreffer kostet ein halbes Herz. | lead
 
 == Dorfbewohner choice
 1 | Womit bezahlt man bei Dorfbewohnern? | Smaragde; Gold; Diamanten; Eisen | Verhandeln ist zwecklos. | emerald
 1 | Was braucht ein Dorfbewohner, um Bibliothekar zu werden? | Lesepult; Bücherregal; Buch; Brille | Die Brille kommt danach von allein. | lectern
-2 | Welcher Arbeitsplatz macht einen Bauern? | Komposter; Weizenblock; Schmiedetisch; Webstuhl | Aus Grünzeug wird Knochenmehl. | composter
-2 | Welcher Arbeitsplatz macht einen Geistlichen? | Braustand; Zaubertisch; Kessel; Lesepult | Trinken tut er angeblich nie. | brewing_stand
+1 | Welcher Arbeitsplatz macht einen Bauern? | Komposter; Weizenblock; Schmiedetisch; Webstuhl | Aus Grünzeug wird Knochenmehl. | composter
+1 | Welcher Arbeitsplatz macht einen Geistlichen? | Braustand; Zaubertisch; Kessel; Lesepult | Trinken tut er angeblich nie. | brewing_stand
 2 | Welcher Arbeitsplatz macht einen Fischer? | Fass; Angel; Kessel; Komposter | Ein Boot kauft er euch später sogar ab. | barrel
-2 | Welcher Arbeitsplatz macht einen Metzger? | Räucherofen; Ofen; Lagerfeuer; Steinsäge | Frisch ist da nichts. | smoker
-2 | Welcher Arbeitsplatz macht einen Panzermacher? | Schmelzofen; Amboss; Schmiedetisch; Schleifstein | Der Schleifstein gehört dem Waffenschmied. | blast_furnace
+1 | Welcher Arbeitsplatz macht einen Metzger? | Räucherofen; Ofen; Lagerfeuer; Steinsäge | Frisch ist da nichts. | smoker
+1 | Welcher Arbeitsplatz macht einen Panzermacher? | Schmelzofen; Amboss; Schmiedetisch; Schleifstein | Der Schleifstein gehört dem Waffenschmied. | blast_furnace
 2 | Welcher Arbeitsplatz macht einen Pfeilmacher? | Bognertisch; Werkbank; Steinsäge; Zielblock | Er kauft euch sogar Stöcke ab. | fletching_table
 2 | Welcher Arbeitsplatz macht einen Gerber? | Kessel; Webstuhl; Fass; Werkbank | Leder mag er auch. | cauldron
-2 | Welcher Arbeitsplatz macht einen Schäfer? | Webstuhl; Komposter; Kartentisch; Heuballen | Schafe hat er selten dabei. | loom
-2 | Welcher Dorfbewohner hat nie einen Beruf? | Der Grüne; Der Rote; Der mit Bart; Der mit Hut | Der Nichtsnutz. So heißt er wirklich. | green_wool
-2 | Wie viele Handelsstufen hat ein Dorfbewohner? | 5; 3; 4; 10 | Vom Neuling bis zum Meister. | emerald
+1 | Welcher Arbeitsplatz macht einen Schäfer? | Webstuhl; Komposter; Kartentisch; Heuballen | Schafe hat er selten dabei. | loom
+1 | Welcher Dorfbewohner hat nie einen Beruf? | Der Grüne; Der Rote; Der mit Bart; Der mit Hut | Der Nichtsnutz. So heißt er wirklich. | green_wool
+1 | Wie viele Handelsstufen hat ein Dorfbewohner? | 5; 3; 4; 10 | Vom Neuling bis zum Meister. | emerald
 1 | Welche Farbe hat das Abzeichen eines Meisters? | Diamant; Gold; Smaragd; Netherit | Davor kommen Stein, Eisen, Gold und Smaragd. | diamond
-2 | Wer begleitet den fahrenden Händler? | Zwei Lamas; Ein Esel; Zwei Wölfe; Niemand | Am Ende sind oft nur noch die Lamas da. | llama_spawn_egg
-2 | Was trinkt der fahrende Händler bei Nacht? | Unsichtbarkeitstrank; Milch; Heiltrank; Feuerschutztrank | Morgens nimmt er dann Milch dagegen. | milk_bucket
-2 | Was löst einen Überfall aus? | Drohendes Unheil im Dorf; Vollmond; Ein leeres Bett; Glocke läuten | Es steckt in einer Flasche der Plündererhauptleute. | ominous_bottle
-2 | Wozu läutet man die Glocke im Dorf? | Dorfbewohner rennen in ihre Häuser; Es wird Tag; Der Händler kommt; Zombies haben Angst | Und Plünderer in der Nähe leuchten kurz. | bell
-2 | Was werfen dir Dorfbewohner nach einem gewonnenen Überfall zu? | Geschenke; Eier; Kartoffeln; Nichts | Held des Dorfes nennt sich das. | firework_rocket
-2 | Was braucht ein Dorf, damit es Nachwuchs gibt? | Freie Betten; Eine Glocke; Einen Golem; Eine Kirche | Und genug zu essen. | red_bed
+1 | Wer begleitet den fahrenden Händler? | Zwei Lamas; Ein Esel; Zwei Wölfe; Niemand | Am Ende sind oft nur noch die Lamas da. | llama_spawn_egg
+1 | Was trinkt der fahrende Händler bei Nacht? | Unsichtbarkeitstrank; Milch; Heiltrank; Feuerschutztrank | Morgens nimmt er dann Milch dagegen. | milk_bucket
+1 | Was löst einen Überfall aus? | Drohendes Unheil im Dorf; Vollmond; Ein leeres Bett; Glocke läuten | Es steckt in einer Flasche der Plündererhauptleute. | ominous_bottle
+1 | Wozu läutet man die Glocke im Dorf? | Dorfbewohner rennen in ihre Häuser; Es wird Tag; Der Händler kommt; Zombies haben Angst | Und Plünderer in der Nähe leuchten kurz. | bell
+1 | Was werfen dir Dorfbewohner nach einem gewonnenen Überfall zu? | Geschenke; Eier; Kartoffeln; Nichts | Held des Dorfes nennt sich das. | firework_rocket
+1 | Was braucht ein Dorf, damit es Nachwuchs gibt? | Freie Betten; Eine Glocke; Einen Golem; Eine Kirche | Und genug zu essen. | red_bed
 
 == Crafting choice
 1 | Was baut man aus vier Brettern? | Werkbank; Truhe; Tür; Ofen | Damit fängt alles an. | crafting_table | makes crafting_table=1
@@ -120,329 +120,328 @@ The check is worked out by the running game with /rambazamba quiz check, see Fac
 1 | Woraus macht man Papier? | Zuckerrohr; Holz; Wolle; Weizen | Drei nebeneinander geben drei Blatt. | sugar_cane | makes paper=3
 1 | Woraus macht man ein Bett? | Wolle und Bretter; Heu und Bretter; Leder und Stöcke; Federn und Wolle | Drei Wolle in einer Farbe, drei Bretter. | white_bed
 1 | Wie viele Fackeln gibt ein Rezept? | 4; 1; 2; 8 | Aus einem Stock und einer Kohle. | torch | makes torch=4
-2 | Wie viele Leitern gibt ein Rezept? | 3; 1; 4; 7 | Aus sieben Stöcken. | ladder | makes ladder=3
-2 | Wie viele Kekse gibt ein Rezept? | 8; 1; 4; 16 | Zwei Weizen und eine Kakaobohne. | cookie | makes cookie=8
-2 | Wie viele Schienen gibt ein Rezept? | 16; 4; 8; 6 | Aus sechs Eisen und einem Stock. | rail | makes rail=16
-2 | Was braucht man außer Sand für TNT? | Schwarzpulver; Kohle; Redstone; Feuerkugel | Fünf Pulver, vier Sand. | tnt
-2 | Was steckt in der Mitte einer Uhr? | Redstone; Diamant; Lapislazuli; Glas | Drumherum vier Goldbarren. | clock
-2 | Und in der Mitte eines Kompasses? | Redstone; Eisen; Magnetit; Kupfer | Drumherum vier Eisenbarren. | compass
-2 | Was braucht ein Bücherregal? | 6 Bretter, 3 Bücher; 3 Bretter, 6 Bücher; 8 Bretter, 1 Buch; 4 Bretter, 5 Bücher | Beim Abbauen kommen nur die Bücher zurück. | bookshelf
-2 | Was gehört in einen Zaubertisch? | Obsidian, Diamanten, Buch; Obsidian, Smaragde, Buch; Obsidian, Gold, Feder; Netherziegel, Diamanten, Buch | Vier Obsidian, zwei Diamanten, ein Buch. | enchanting_table
+1 | Wie viele Leitern gibt ein Rezept? | 3; 1; 4; 7 | Aus sieben Stöcken. | ladder | makes ladder=3
+1 | Wie viele Kekse gibt ein Rezept? | 8; 1; 4; 16 | Zwei Weizen und eine Kakaobohne. | cookie | makes cookie=8
+1 | Wie viele Schienen gibt ein Rezept? | 16; 4; 8; 6 | Aus sechs Eisen und einem Stock. | rail | makes rail=16
+1 | Was braucht man außer Sand für TNT? | Schwarzpulver; Kohle; Redstone; Feuerkugel | Fünf Pulver, vier Sand. | tnt
+1 | Was steckt in der Mitte einer Uhr? | Redstone; Diamant; Lapislazuli; Glas | Drumherum vier Goldbarren. | clock
+1 | Und in der Mitte eines Kompasses? | Redstone; Eisen; Magnetit; Kupfer | Drumherum vier Eisenbarren. | compass
+1 | Was braucht ein Bücherregal? | 6 Bretter, 3 Bücher; 3 Bretter, 6 Bücher; 8 Bretter, 1 Buch; 4 Bretter, 5 Bücher | Beim Abbauen kommen nur die Bücher zurück. | bookshelf
+1 | Was gehört in einen Zaubertisch? | Obsidian, Diamanten, Buch; Obsidian, Smaragde, Buch; Obsidian, Gold, Feder; Netherziegel, Diamanten, Buch | Vier Obsidian, zwei Diamanten, ein Buch. | enchanting_table
 2 | Wie viele Eisenbarren braucht ein Amboss insgesamt? | 31; 13; 27; 36 | Drei Blöcke und vier Barren. | anvil
-2 | Wie viele Eisenbarren braucht ein Eimer? | 3; 2; 4; 5 | Der beste Tausch im ganzen Spiel. | bucket
-2 | Was braucht man für eine Endertruhe? | Obsidian und Enderauge; Obsidian und Enderperle; Truhe und Enderauge; Endstein und Truhe | Acht Obsidian außen herum. | ender_chest
-2 | Woraus besteht ein Enderauge? | Enderperle und Lohenstaub; Enderperle und Redstone; Spinnenauge und Lohenstaub; Enderperle und Gold | Ganz ohne Werkbank möglich. | ender_eye
-2 | Was braucht man für einen goldenen Apfel? | Apfel und 8 Goldbarren; Apfel und 8 Goldklumpen; Apfel und Goldblock; Apfel und 4 Goldbarren | Die verzauberte Version gibt es nur in Truhen. | golden_apple
-2 | Was macht aus einer Karotte eine goldene? | 8 Goldklumpen; 8 Goldbarren; 1 Goldbarren; 4 Goldklumpen | Damit ist sie viel billiger als der Apfel. | golden_carrot
-2 | Welche Suppe braucht zwei verschiedene Pilze? | Pilzsuppe; Rote-Bete-Suppe; Kaninchenragout; Seltsame Suppe mit Fisch | Braun, rot, Schüssel, fertig. | mushroom_stew
-2 | Wie viele Milcheimer braucht ein Kuchen? | 3; 1; 2; 4 | Die Eimer bekommt man leer zurück. | cake
-2 | Wie viele Stücke hat ein Kuchen? | 7; 6; 8; 4 | Nachgezählt. Mehrfach. | cake
-2 | Womit baut man ein Leuchtfeuer? | Netherstern, Glas, Obsidian; Netherstern, Eisen, Glas; Glowstone, Glas, Obsidian; Netherstern, Diamanten, Obsidian | Fünf Glas, drei Obsidian, ein Stern. | beacon
-2 | Woraus macht man einen Netheritbarren? | 4 Netheritplatten und 4 Goldbarren; 9 Netheritplatten; 4 Netheritplatten und 4 Diamanten; 8 Antiker Schrott | Das Gold sieht man danach nicht mehr. | netherite_ingot
-2 | Wo macht man aus Diamantrüstung Netheritrüstung? | Am Schmiedetisch; An der Werkbank; Am Amboss; Im Schmelzofen | Mit Vorlage und einem Barren. | smithing_table
-2 | Was macht man aus Bambus und Fäden? | Gerüst; Leiter; Angel; Zaun | Sechs Bambus, ein Faden. | scaffolding | makes scaffolding=6
-2 | Welches Teil braucht jeder Streitkolben? | Schwerer Kern; Netheritbarren; Windkugel; Eisenblock | Und eine Böenrute als Stiel. | mace
-2 | Was macht aus Wasser und Zementpulver? | Beton; Ton; Schlamm; Stein | Pulver nass machen, fertig ist der Beton. | white_concrete
-2 | Womit verlängert man die Flugzeit einer Feuerwerksrakete? | Mehr Schwarzpulver; Mehr Papier; Redstone; Lohenstaub | Bis zu drei Portionen. | firework_rocket
+1 | Wie viele Eisenbarren braucht ein Eimer? | 3; 2; 4; 5 | Der beste Tausch im ganzen Spiel. | bucket
+1 | Was braucht man für eine Endertruhe? | Obsidian und Enderauge; Obsidian und Enderperle; Truhe und Enderauge; Endstein und Truhe | Acht Obsidian außen herum. | ender_chest
+1 | Woraus besteht ein Enderauge? | Enderperle und Lohenstaub; Enderperle und Redstone; Spinnenauge und Lohenstaub; Enderperle und Gold | Ganz ohne Werkbank möglich. | ender_eye
+1 | Was braucht man für einen goldenen Apfel? | Apfel und 8 Goldbarren; Apfel und 8 Goldklumpen; Apfel und Goldblock; Apfel und 4 Goldbarren | Die verzauberte Version gibt es nur in Truhen. | golden_apple
+1 | Was macht aus einer Karotte eine goldene? | 8 Goldklumpen; 8 Goldbarren; 1 Goldbarren; 4 Goldklumpen | Damit ist sie viel billiger als der Apfel. | golden_carrot
+1 | Welche Suppe braucht zwei verschiedene Pilze? | Pilzsuppe; Rote-Bete-Suppe; Kaninchenragout; Seltsame Suppe mit Fisch | Braun, rot, Schüssel, fertig. | mushroom_stew
+1 | Wie viele Milcheimer braucht ein Kuchen? | 3; 1; 2; 4 | Die Eimer bekommt man leer zurück. | cake
+1 | Wie viele Stücke hat ein Kuchen? | 7; 6; 8; 4 | Nachgezählt. Mehrfach. | cake
+1 | Womit baut man ein Leuchtfeuer? | Netherstern, Glas, Obsidian; Netherstern, Eisen, Glas; Glowstone, Glas, Obsidian; Netherstern, Diamanten, Obsidian | Fünf Glas, drei Obsidian, ein Stern. | beacon
+1 | Woraus macht man einen Netheritbarren? | 4 Netheritplatten und 4 Goldbarren; 9 Netheritplatten; 4 Netheritplatten und 4 Diamanten; 8 Antiker Schrott | Das Gold sieht man danach nicht mehr. | netherite_ingot
+1 | Wo macht man aus Diamantrüstung Netheritrüstung? | Am Schmiedetisch; An der Werkbank; Am Amboss; Im Schmelzofen | Mit Vorlage und einem Barren. | smithing_table
+1 | Was macht man aus Bambus und Fäden? | Gerüst; Leiter; Angel; Zaun | Sechs Bambus, ein Faden. | scaffolding | makes scaffolding=6
+1 | Welches Teil braucht jeder Streitkolben? | Schwerer Kern; Netheritbarren; Windkugel; Eisenblock | Und eine Böenrute als Stiel. | mace
+1 | Was macht aus Wasser und Zementpulver? | Beton; Ton; Schlamm; Stein | Pulver nass machen, fertig ist der Beton. | white_concrete
+1 | Womit verlängert man die Flugzeit einer Feuerwerksrakete? | Mehr Schwarzpulver; Mehr Papier; Redstone; Lohenstaub | Bis zu drei Portionen. | firework_rocket
 2 | Was macht eine Karte größer? | Papier außen herum; Noch eine Karte; Leder; Kompass | Acht Blatt pro Stufe, oder eins am Kartentisch. | map
-2 | Was braucht man für einen Bilderrahmen? | Leder und Stöcke; Glas und Stöcke; Papier und Stöcke; Wolle und Stöcke | Mit Wolle wird es ein Gemälde. | item_frame
-2 | Woraus macht man Fermentiertes Spinnenauge? | Spinnenauge, Zucker, Pilz; Spinnenauge, Hefe, Wasser; Spinnenauge und Knochenmehl; Spinnenauge und Netherwarze | Es verdreht fast jeden Trank ins Gegenteil. | fermented_spider_eye
-2 | Was braucht man für einen Schild? | 6 Bretter und 1 Eisen; 7 Bretter; 5 Eisen und 1 Leder; 6 Eisen und 1 Brett | Das billigste Leben, das ihr je gekauft habt. | shield
-2 | Wie viele Diamanten stecken in voller Diamantrüstung? | 24; 20; 22; 27 | 5 plus 8 plus 7 plus 4. | diamond_chestplate
-2 | Wie viele Diamanten braucht eine Brustplatte? | 8; 7; 6; 9 | Mehr als jedes andere Rüstungsteil. | diamond_chestplate
+1 | Was braucht man für einen Bilderrahmen? | Leder und Stöcke; Glas und Stöcke; Papier und Stöcke; Wolle und Stöcke | Mit Wolle wird es ein Gemälde. | item_frame
+1 | Woraus macht man Fermentiertes Spinnenauge? | Spinnenauge, Zucker, Pilz; Spinnenauge, Hefe, Wasser; Spinnenauge und Knochenmehl; Spinnenauge und Netherwarze | Es verdreht fast jeden Trank ins Gegenteil. | fermented_spider_eye
+1 | Was braucht man für einen Schild? | 6 Bretter und 1 Eisen; 7 Bretter; 5 Eisen und 1 Leder; 6 Eisen und 1 Brett | Das billigste Leben, das ihr je gekauft habt. | shield
+1 | Wie viele Diamanten stecken in voller Diamantrüstung? | 24; 20; 22; 27 | 5 plus 8 plus 7 plus 4. | diamond_chestplate
+1 | Wie viele Diamanten braucht eine Brustplatte? | 8; 7; 6; 9 | Mehr als jedes andere Rüstungsteil. | diamond_chestplate
 1 | Was entsteht, wenn man Sand in den Ofen legt? | Glas; Sandstein; Ziegel; Ton | Durchsichtig wird es von allein. | glass | smelts sand glass=1
-2 | Was macht der Ofen aus einem Kaktus? | Grüner Farbstoff; Hellgrüner Farbstoff; Kohle; Trockener Busch | Hellgrün gibt es aus Meeresgurken. | green_dye | smelts cactus green_dye=1
-2 | Was entsteht aus Holz im Ofen? | Holzkohle; Asche; Kohle; Bretter | Brennt genauso lang wie Kohle. | charcoal
+1 | Was macht der Ofen aus einem Kaktus? | Grüner Farbstoff; Hellgrüner Farbstoff; Kohle; Trockener Busch | Hellgrün gibt es aus Meeresgurken. | green_dye | smelts cactus green_dye=1
+1 | Was entsteht aus Holz im Ofen? | Holzkohle; Asche; Kohle; Bretter | Brennt genauso lang wie Kohle. | charcoal
 1 | Woraus macht man Knochenmehl? | Knochen; Weizen; Eier; Kalk | Drei Portionen aus jedem Knochen. | bone_meal
 
 == Blöcke choice
 1 | Welcher Block fällt, wenn man ihn in die Luft setzt? | Kies; Erde; Stein; Holz | Sand und Betonpulver auch. | gravel
 1 | Welche Spitzhacke braucht man mindestens für Obsidian? | Diamant; Eisen; Stein; Gold | Mit Eisen dauert es ewig, und dann gibt es nichts. | obsidian
 1 | Welche Spitzhacke braucht man mindestens für Diamanten? | Eisen; Stein; Gold; Diamant | Mit Stein ist der Diamant weg. Und eure Laune. | diamond_ore
-2 | Was entsteht, wenn Wasser auf eine Lavaquelle fließt? | Obsidian; Bruchstein; Stein; Basalt | Auf fließende Lava gibt es Bruchstein. | obsidian
-2 | Was entsteht, wenn Lava von oben auf Wasser fließt? | Stein; Obsidian; Bruchstein; Basalt | Glatter Stein, ganz ohne Ofen. | stone
-2 | Wie weit fließt Wasser auf einer flachen Ebene? | 7 Blöcke; 5 Blöcke; 8 Blöcke; 10 Blöcke | Die Quelle selbst nicht mitgezählt. | water_bucket
-2 | Welcher Block bremst einen Sturz komplett? | Schleimblock; Glas; Sand; Blätter | Wer nicht schleicht, hüpft allerdings. | slime_block
-2 | Um wie viel mindert ein Heuballen Fallschaden? | 80 Prozent; 50 Prozent; 100 Prozent; 20 Prozent | Honigblöcke auch. | hay_block
+1 | Was entsteht, wenn Wasser auf eine Lavaquelle fließt? | Obsidian; Bruchstein; Stein; Basalt | Auf fließende Lava gibt es Bruchstein. | obsidian
+1 | Was entsteht, wenn Lava von oben auf Wasser fließt? | Stein; Obsidian; Bruchstein; Basalt | Glatter Stein, ganz ohne Ofen. | stone
+1 | Wie weit fließt Wasser auf einer flachen Ebene? | 7 Blöcke; 5 Blöcke; 8 Blöcke; 10 Blöcke | Die Quelle selbst nicht mitgezählt. | water_bucket
+1 | Welcher Block bremst einen Sturz komplett? | Schleimblock; Glas; Sand; Blätter | Wer nicht schleicht, hüpft allerdings. | slime_block
+1 | Um wie viel mindert ein Heuballen Fallschaden? | 80 Prozent; 50 Prozent; 100 Prozent; 20 Prozent | Honigblöcke auch. | hay_block
 1 | Welches Licht hat eine Fackel? | 14; 15; 12; 10 | Glowstone schafft 15. | torch | light torch=14
-2 | Wie hell leuchtet eine Seelenfackel? | 10; 14; 7; 15 | Dafür bleiben die Piglins weg. | soul_torch | light soul_torch=10
-2 | Wie hell leuchtet eine Redstone-Fackel? | 7; 10; 14; 4 | Für Stimmung reicht es. | redstone_torch | light redstone_torch=7
+1 | Wie hell leuchtet eine Seelenfackel? | 10; 14; 7; 15 | Dafür bleiben die Piglins weg. | soul_torch | light soul_torch=10
+1 | Wie hell leuchtet eine Redstone-Fackel? | 7; 10; 14; 4 | Für Stimmung reicht es. | redstone_torch | light redstone_torch=7
 2 | Bei welchem Licht erscheinen Monster in der Oberwelt? | Nur bei 0; Bis 7; Bis 4; Bis 10 | Gemeint ist Blocklicht. Seit Version 1.18. | torch
-2 | Wie viele Bücherregale braucht ein Zaubertisch für Stufe 30? | 15; 10; 20; 30 | Mit einem Block Abstand. | enchanting_table
-2 | Welche Pflanze wächst auf Seelensand? | Netherwarze; Kaktus; Zuckerrohr; Kürbis | Sonst eher nichts. | nether_wart
+1 | Wie viele Bücherregale braucht ein Zaubertisch für Stufe 30? | 15; 10; 20; 30 | Mit einem Block Abstand. | enchanting_table
+1 | Welche Pflanze wächst auf Seelensand? | Netherwarze; Kaktus; Zuckerrohr; Kürbis | Sonst eher nichts. | nether_wart
 1 | Woran wächst Kakao? | An Tropenbaumstämmen; An Eichen; Auf Ackerboden; Auf Sand | Beim Abbauen gibt es bis zu drei Bohnen. | cocoa_beans
 2 | Was macht ein Schwamm im Nether, wenn er nass ist? | Er trocknet sofort; Er brennt; Er platzt; Nichts | Mit Dampfwölkchen. | wet_sponge
-2 | Welcher Block dämpft Schritte? | Wolle; Heu; Moos; Schnee | Wer auf Wolle läuft, weckt keinen Wärter. | white_wool
-2 | Welches Tier trampelt Ackerboden kaputt? | Fast jedes, wenn es darauf springt; Nur Kühe; Nur Hühner; Gar keins | Ihr übrigens auch. | farmland
-2 | Womit wird aus Kupfer wieder glänzendes Kupfer? | Mit einer Axt; Mit Wasser; Mit Honig; Mit Seife | Honigwaben halten es danach frisch. | copper_block
-2 | Was verhindert, dass Kupfer grün wird? | Honigwabe; Schleimball; Farbe; Glas | Heißt gewachst und sieht genauso aus. | honeycomb
-2 | Welcher Block zieht Blitze an? | Blitzableiter; Eisenblock; Goldblock; Amboss | Aus drei Kupferbarren. | lightning_rod
+1 | Welcher Block dämpft Schritte? | Wolle; Heu; Moos; Schnee | Wer auf Wolle läuft, weckt keinen Wärter. | white_wool
+1 | Welches Tier trampelt Ackerboden kaputt? | Fast jedes, wenn es darauf springt; Nur Kühe; Nur Hühner; Gar keins | Ihr übrigens auch. | farmland
+1 | Womit wird aus Kupfer wieder glänzendes Kupfer? | Mit einer Axt; Mit Wasser; Mit Honig; Mit Seife | Honigwaben halten es danach frisch. | copper_block
+1 | Was verhindert, dass Kupfer grün wird? | Honigwabe; Schleimball; Farbe; Glas | Heißt gewachst und sieht genauso aus. | honeycomb
+1 | Welcher Block zieht Blitze an? | Blitzableiter; Eisenblock; Goldblock; Amboss | Aus drei Kupferbarren. | lightning_rod
 2 | Was bekommt man aus einem Amethysthain, wenn man den Knospenblock abbaut? | Nichts; Den Knospenblock; Vier Scherben; Einen Amethystblock | Auch Behutsamkeit hilft nicht. | budding_amethyst
-2 | Wie viele Schichten Schnee passen in einen Block? | 8; 4; 7; 10 | Dann ist er voll. | snow
-2 | Welcher Block macht Fußgänger auf Eis neidisch? | Blaueis; Packeis; Eis; Schnee | Mit dem Boot über 70 Blöcke pro Sekunde. | blue_ice
+1 | Wie viele Schichten Schnee passen in einen Block? | 8; 4; 7; 10 | Dann ist er voll. | snow
+1 | Welcher Block macht Fußgänger auf Eis neidisch? | Blaueis; Packeis; Eis; Schnee | Mit dem Boot über 70 Blöcke pro Sekunde. | blue_ice
 2 | Aus wie vielen Packeisblöcken macht man einen Blaueisblock? | 9; 4; 8; 6 | Und aus neun Eis ein Packeis. | blue_ice
-2 | Welcher Block lässt Blasen nach oben steigen? | Seelensand; Magmablock; Schwamm; Kies | Der Magmablock zieht nach unten. | soul_sand
-2 | Wie weit kommt ein Redstone-Signal ohne Verstärker? | 15 Blöcke; 10 Blöcke; 16 Blöcke; 20 Blöcke | Dann ist Schluss, oder ein Verstärker muss her. | redstone
+1 | Welcher Block lässt Blasen nach oben steigen? | Seelensand; Magmablock; Schwamm; Kies | Der Magmablock zieht nach unten. | soul_sand
+1 | Wie weit kommt ein Redstone-Signal ohne Verstärker? | 15 Blöcke; 10 Blöcke; 16 Blöcke; 20 Blöcke | Dann ist Schluss, oder ein Verstärker muss her. | redstone
 2 | Wie viele Blöcke schiebt ein Kolben höchstens? | 12; 10; 8; 16 | Beim dreizehnten streikt er. | piston
-2 | Welchen Block kann ein Kolben nicht schieben? | Obsidian; Diamantblock; TNT; Schwamm | Truhen bewegt er auch nicht. | piston
-2 | Welcher Block klebt nicht an Schleimblöcken? | Honigblock; Stein; Holz; Glas | Deswegen gehen mit beiden so schöne Maschinen. | honey_block
-2 | Welche Steinart liegt tief unten statt Stein? | Tiefenschiefer; Basalt; Schwarzstein; Granit | Ab etwa Höhe null. | deepslate
-2 | Was passiert, wenn man im Nether einen Eimer Wasser ausleert? | Es verdampft; Es wird Obsidian; Es fließt; Es wird Eis | Mit Behutsamkeit und Eis kommt man auch nicht weiter. | water_bucket
+1 | Welchen Block kann ein Kolben nicht schieben? | Obsidian; Diamantblock; TNT; Schwamm | Truhen bewegt er auch nicht. | piston
+1 | Welcher Block klebt nicht an Schleimblöcken? | Honigblock; Stein; Holz; Glas | Deswegen gehen mit beiden so schöne Maschinen. | honey_block
+1 | Welche Steinart liegt tief unten statt Stein? | Tiefenschiefer; Basalt; Schwarzstein; Granit | Ab etwa Höhe null. | deepslate
+1 | Was passiert, wenn man im Nether einen Eimer Wasser ausleert? | Es verdampft; Es wird Obsidian; Es fließt; Es wird Eis | Mit Behutsamkeit und Eis kommt man auch nicht weiter. | water_bucket
 1 | Was passiert, wenn man im Nether schlafen will? | Das Bett explodiert; Man schläft; Man träumt schlecht; Das Bett brennt langsam ab | Stärker als TNT. | red_bed
-2 | Was passiert mit einem Seelenanker in der Oberwelt, wenn man ihn geladen benutzt? | Er explodiert; Er setzt den Startpunkt; Nichts; Er teleportiert | Er gehört in den Nether. | respawn_anchor
+1 | Was passiert mit einem Seelenanker in der Oberwelt, wenn man ihn geladen benutzt? | Er explodiert; Er setzt den Startpunkt; Nichts; Er teleportiert | Er gehört in den Nether. | respawn_anchor
 2 | Wie oft kann man einen Seelenanker höchstens aufladen? | 4 Mal; 1 Mal; 8 Mal; 9 Mal | Mit Glowstone. | respawn_anchor
-2 | Was braucht ein Enderportal, um aufzugehen? | 12 Enderaugen; 8 Enderaugen; 10 Enderperlen; 16 Enderaugen | Einige stecken manchmal schon drin. | end_portal_frame
+1 | Was braucht ein Enderportal, um aufzugehen? | 12 Enderaugen; 8 Enderaugen; 10 Enderperlen; 16 Enderaugen | Einige stecken manchmal schon drin. | end_portal_frame
 
 == Welt choice
 1 | Wie heißen die drei Dimensionen? | Oberwelt, Nether, Ende; Oberwelt, Hölle, Himmel; Erde, Nether, Mond; Oberwelt, Unterwelt, Aether | Der Aether ist eine Mod. | grass_block
 1 | Woraus baut man ein Netherportal? | Obsidian; Netherziegel; Bruchstein; Lava | Mindestens zehn Stück, wenn man an den Ecken spart. | obsidian
-2 | Wie viel Obsidian braucht man mindestens für ein Netherportal? | 10; 8; 12; 14 | Mit Ecken wären es 14. | obsidian
-2 | Ein Block im Nether sind wie viele in der Oberwelt? | 8; 4; 10; 16 | Deswegen reist man gern durch die Hölle. | netherrack
-2 | Wie lang dauert ein Minecraft-Tag? | 20 Minuten; 10 Minuten; 24 Minuten; 60 Minuten | Die Nacht ist nur ein Teil davon. | clock
-2 | Wie viele Mondphasen gibt es? | 8; 4; 7; 12 | Bei Vollmond gibt es mehr Schleime im Sumpf. | clock
-2 | Auf welcher Höhe liegt der Meeresspiegel? | 62; 0; 50; 100 | Oder 63, wenn man oben drauf steht. | water_bucket
-2 | Wie tief ist der tiefste Block der Oberwelt? | -64; 0; -32; -128 | Seit Version 1.18. | bedrock
-2 | Wie hoch darf man in der Oberwelt bauen? | Bis 319; Bis 255; Bis 512; Bis 128 | Vor 1.18 war bei 255 Schluss. | scaffolding
-2 | Wo gibt es am meisten Diamanten? | Ganz unten bei -59; Bei 11; Bei 0; Auf Bergen | Nur ein paar Blöcke über dem Grundgestein. | diamond_ore
-2 | Wo findet man Smaragderz? | In Bergen; In Wüsten; Im Meer; In Sümpfen | Je höher, desto mehr. | emerald_ore
-2 | In welchem Biom steht ein Iglu? | Verschneite Ebene; Wüste; Savanne; Taiga ohne Schnee | Unter dem Teppich geht es manchmal weiter. | snow_block
-2 | Was ist unter dem Teppich im Iglu? | Eine Falltür zum Labor; Ein Schatz; Ein Portal; TNT | Aber nur bei jedem zweiten Iglu. | white_carpet
-2 | Was liegt unter dem Boden eines Wüstentempels? | Truhen und TNT; Ein Dorf; Eine Mumie; Wasser | Neun TNT und eine Druckplatte. | tnt
-2 | Wie viele Truhen stehen im Schatzraum eines Wüstentempels? | 4; 1; 2; 8 | Und mittendrin eine Druckplatte. | chest
-2 | Was verteidigt den Schatz im Dschungeltempel? | Pfeile aus Werfern; Lava; TNT; Zombies | Mit Stolperdraht. | dispenser
-2 | Wo wohnt der Wärter? | Im Tiefen Dunkel; Im Nether; In der Wüste; Im Meer | Zum Beispiel in der Antiken Stadt. | sculk
-2 | Welchen Bau findet man nur im Meer? | Ozeanmonument; Festung; Waldanwesen; Außenposten | Voller Wächter. | prismarine
-2 | Wo leben Mooshrooms? | Auf Pilzinseln; In Höhlen; Im Nether; Im Sumpf | Monster erscheinen dort keine. | mycelium
-2 | In welchem Biom erscheinen nachts keine Monster? | Pilzland; Ebene; Blumenwald; Kirschberghain | Ein guter Ort zum Umziehen. | mycelium
+1 | Wie viel Obsidian braucht man mindestens für ein Netherportal? | 10; 8; 12; 14 | Mit Ecken wären es 14. | obsidian
+1 | Ein Block im Nether sind wie viele in der Oberwelt? | 8; 4; 10; 16 | Deswegen reist man gern durch die Hölle. | netherrack
+1 | Wie lang dauert ein Minecraft-Tag? | 20 Minuten; 10 Minuten; 24 Minuten; 60 Minuten | Die Nacht ist nur ein Teil davon. | clock
+1 | Wie viele Mondphasen gibt es? | 8; 4; 7; 12 | Bei Vollmond gibt es mehr Schleime im Sumpf. | clock
+1 | Auf welcher Höhe liegt der Meeresspiegel? | 62; 0; 50; 100 | Oder 63, wenn man oben drauf steht. | water_bucket
+1 | Wie tief ist der tiefste Block der Oberwelt? | -64; 0; -32; -128 | Seit Version 1.18. | bedrock
+1 | Wie hoch darf man in der Oberwelt bauen? | Bis 319; Bis 255; Bis 512; Bis 128 | Vor 1.18 war bei 255 Schluss. | scaffolding
+1 | Wo gibt es am meisten Diamanten? | Ganz unten bei -59; Bei 11; Bei 0; Auf Bergen | Nur ein paar Blöcke über dem Grundgestein. | diamond_ore
+1 | Wo findet man Smaragderz? | In Bergen; In Wüsten; Im Meer; In Sümpfen | Je höher, desto mehr. | emerald_ore
+1 | In welchem Biom steht ein Iglu? | Verschneite Ebene; Wüste; Savanne; Taiga ohne Schnee | Unter dem Teppich geht es manchmal weiter. | snow_block
+1 | Was ist unter dem Teppich im Iglu? | Eine Falltür zum Labor; Ein Schatz; Ein Portal; TNT | Aber nur bei jedem zweiten Iglu. | white_carpet
+1 | Was liegt unter dem Boden eines Wüstentempels? | Truhen und TNT; Ein Dorf; Eine Mumie; Wasser | Neun TNT und eine Druckplatte. | tnt
+1 | Wie viele Truhen stehen im Schatzraum eines Wüstentempels? | 4; 1; 2; 8 | Und mittendrin eine Druckplatte. | chest
+1 | Was verteidigt den Schatz im Dschungeltempel? | Pfeile aus Werfern; Lava; TNT; Zombies | Mit Stolperdraht. | dispenser
+1 | Wo wohnt der Wärter? | Im Tiefen Dunkel; Im Nether; In der Wüste; Im Meer | Zum Beispiel in der Antiken Stadt. | sculk
+1 | Welchen Bau findet man nur im Meer? | Ozeanmonument; Festung; Waldanwesen; Außenposten | Voller Wächter. | prismarine
+1 | Wo leben Mooshrooms? | Auf Pilzinseln; In Höhlen; Im Nether; Im Sumpf | Monster erscheinen dort keine. | mycelium
+1 | In welchem Biom erscheinen nachts keine Monster? | Pilzland; Ebene; Blumenwald; Kirschberghain | Ein guter Ort zum Umziehen. | mycelium
 1 | Welche Farbe haben Blätter im Kirschberghain? | Rosa; Rot; Weiß; Gelb | Und sie rieseln. | cherry_leaves
-2 | Welches Holz ist fast weiß? | Blasseiche; Birke; Kirsche; Akazie | Wächst im Blassen Garten. | pale_oak_planks
-2 | Welches Netherbiom ist blaugrün? | Wirrwald; Karmesinwald; Seelensandtal; Basaltdeltas | Hier wohnen vor allem Endermen. | warped_nylium
-2 | Wo findet man Lohen? | In Netherfestungen; In Bastionen; Im Seelensandtal; Im Ende | In Bastionen wohnen Piglins. | blaze_rod
-2 | Wo findet man Elytren? | In Endschiffen; In Netherfestungen; In Bastionen; In Schiffswracks | Sie hängen dort im Rahmen. | elytra
-2 | Was lässt der Enderdrache beim ersten Sieg zurück? | Ein Drachenei; Elytren; Einen Netherstern; Drachenschuppen | Genau eins pro Welt. | dragon_egg
-2 | Was heilt den Enderdrachen? | Endkristalle; Endermen; Drachenatem; Das Portal | Sie stehen auf den Obsidiantürmen. | end_crystal
-2 | Wie viele Türme mit Endkristallen gibt es? | 10; 8; 12; 6 | Zwei davon stecken in Käfigen. | end_crystal
-2 | Womit findet man eine Festung? | Enderauge; Kompass; Erkundungskarte; Glocke | Werfen und hinterherlaufen. | ender_eye
+1 | Welches Holz ist fast weiß? | Blasseiche; Birke; Kirsche; Akazie | Wächst im Blassen Garten. | pale_oak_planks
+1 | Welches Netherbiom ist blaugrün? | Wirrwald; Karmesinwald; Seelensandtal; Basaltdeltas | Hier wohnen vor allem Endermen. | warped_nylium
+1 | Wo findet man Lohen? | In Netherfestungen; In Bastionen; Im Seelensandtal; Im Ende | In Bastionen wohnen Piglins. | blaze_rod
+1 | Wo findet man Elytren? | In Endschiffen; In Netherfestungen; In Bastionen; In Schiffswracks | Sie hängen dort im Rahmen. | elytra
+1 | Was lässt der Enderdrache beim ersten Sieg zurück? | Ein Drachenei; Elytren; Einen Netherstern; Drachenschuppen | Genau eins pro Welt. | dragon_egg
+1 | Was heilt den Enderdrachen? | Endkristalle; Endermen; Drachenatem; Das Portal | Sie stehen auf den Obsidiantürmen. | end_crystal
+1 | Wie viele Türme mit Endkristallen gibt es? | 10; 8; 12; 6 | Zwei davon stecken in Käfigen. | end_crystal
+1 | Womit findet man eine Festung? | Enderauge; Kompass; Erkundungskarte; Glocke | Werfen und hinterherlaufen. | ender_eye
 2 | Wie viele Festungen gibt es in einer Welt der Java-Version? | 128; 3; 64; Unendlich | Früher waren es drei. | end_portal_frame
-2 | Was findet man manchmal in vergrabenen Schätzen? | Herz des Meeres; Netherstern; Elytren; Drachenatem | Damit baut man einen Aquisator. | heart_of_the_sea
-2 | Was macht ein Aquisator? | Unter Wasser atmen und sehen; Fische fangen; Wasser wegsaugen; Wasser heizen | Mit Prismarin drumherum. | conduit
-2 | Was passiert mit Eis in der Nähe von Fackeln? | Es schmilzt; Es bricht; Nichts; Es wird Packeis | Packeis ist das egal. | ice
-2 | Wo regnet es nie? | In der Wüste; Im Sumpf; Im Wald; Am Strand | Savanne und Tafelberge bleiben auch trocken. | cactus
-2 | Welche Blume wächst nur im Sumpf? | Blaue Orchidee; Mohn; Maiglöckchen; Kornblume | Gibt hellblaue Farbe. | blue_orchid
-2 | Woraus bestehen Fossilien? | Knochenblöcken; Kalk; Quarz; Glattem Stein | Man findet sie beim Buddeln unter Wüste und Sumpf. | bone_block
-2 | Was markiert einen Außenposten der Plünderer? | Ein hoher Wachturm; Eine Burg; Ein Zelt aus Gold; Eine Mine | Manchmal ist nebenan ein Golem eingesperrt. | dark_oak_log
-2 | Womit bürstet man alte Dinge aus verdächtigem Sand? | Pinsel; Schaufel; Schere; Feder | Scherben, Rüstungsbesätze und manchmal ein Schnüfflerei. | brush
-2 | Was öffnet einen Tresor in der Prüfungskammer? | Prüfungsschlüssel; Eisenspitzhacke; Hebel; Windkugel | Pro Spieler nur einmal. | trial_key
-2 | Was trennt die Hauptinsel im Ende von den äußeren Inseln? | Tausend Blöcke Leere; Ein Meer; Eine Mauer; Lava | Eine Enderperle durchs kleine Portal spart den Weg. | end_stone
-2 | Was passiert, wenn man in der Oberwelt unter Höhe -128 fällt? | Man stirbt in der Leere; Man landet im Nether; Man landet im Himmel; Nichts | Wie seid ihr da überhaupt hingekommen? | bedrock
+1 | Was findet man manchmal in vergrabenen Schätzen? | Herz des Meeres; Netherstern; Elytren; Drachenatem | Damit baut man einen Aquisator. | heart_of_the_sea
+1 | Was macht ein Aquisator? | Unter Wasser atmen und sehen; Fische fangen; Wasser wegsaugen; Wasser heizen | Mit Prismarin drumherum. | conduit
+1 | Was passiert mit Eis in der Nähe von Fackeln? | Es schmilzt; Es bricht; Nichts; Es wird Packeis | Packeis ist das egal. | ice
+1 | Wo regnet es nie? | In der Wüste; Im Sumpf; Im Wald; Am Strand | Savanne und Tafelberge bleiben auch trocken. | cactus
+1 | Welche Blume wächst nur im Sumpf? | Blaue Orchidee; Mohn; Maiglöckchen; Kornblume | Gibt hellblaue Farbe. | blue_orchid
+1 | Woraus bestehen Fossilien? | Knochenblöcken; Kalk; Quarz; Glattem Stein | Man findet sie beim Buddeln unter Wüste und Sumpf. | bone_block
+1 | Was markiert einen Außenposten der Plünderer? | Ein hoher Wachturm; Eine Burg; Ein Zelt aus Gold; Eine Mine | Manchmal ist nebenan ein Golem eingesperrt. | dark_oak_log
+1 | Womit bürstet man alte Dinge aus verdächtigem Sand? | Pinsel; Schaufel; Schere; Feder | Scherben, Rüstungsbesätze und manchmal ein Schnüfflerei. | brush
+1 | Was öffnet einen Tresor in der Prüfungskammer? | Prüfungsschlüssel; Eisenspitzhacke; Hebel; Windkugel | Pro Spieler nur einmal. | trial_key
+1 | Was trennt die Hauptinsel im Ende von den äußeren Inseln? | Tausend Blöcke Leere; Ein Meer; Eine Mauer; Lava | Eine Enderperle durchs kleine Portal spart den Weg. | end_stone
+1 | Was passiert, wenn man in der Oberwelt unter Höhe -128 fällt? | Man stirbt in der Leere; Man landet im Nether; Man landet im Himmel; Nichts | Wie seid ihr da überhaupt hingekommen? | bedrock
 
 == Werkzeuge choice
-2 | Welches Material hält als Werkzeug am kürzesten? | Gold; Holz; Stein; Kupfer | Dafür arbeitet es am schnellsten. | golden_pickaxe | durability golden_pickaxe=32
-2 | Welches Werkzeug baut Blätter so ab, dass man sie behält? | Schere; Axt; Hacke; Schwert | Behutsamkeit geht auch. | shears
-2 | Womit macht man aus einem Stamm einen entrindeten? | Mit der Axt; Mit der Schere; Mit dem Messer; Mit der Hacke | Rechtsklick genügt. | stripped_oak_log
-2 | Womit macht man einen Trampelpfad? | Schaufel; Hacke; Axt; Schuhe | Auf einem Grasblock. | dirt_path
-2 | Was löscht ein Lagerfeuer? | Eine Schaufel; Eine Axt; Eine Feder; Pusten | Ein Wassereimer geht natürlich auch. | campfire
+1 | Welches Material hält als Werkzeug am kürzesten? | Gold; Holz; Stein; Kupfer | Dafür arbeitet es am schnellsten. | golden_pickaxe | durability golden_pickaxe=32
+1 | Welches Werkzeug baut Blätter so ab, dass man sie behält? | Schere; Axt; Hacke; Schwert | Behutsamkeit geht auch. | shears
+1 | Womit macht man aus einem Stamm einen entrindeten? | Mit der Axt; Mit der Schere; Mit dem Messer; Mit der Hacke | Rechtsklick genügt. | stripped_oak_log
+1 | Womit macht man einen Trampelpfad? | Schaufel; Hacke; Axt; Schuhe | Auf einem Grasblock. | dirt_path
+1 | Was löscht ein Lagerfeuer? | Eine Schaufel; Eine Axt; Eine Feder; Pusten | Ein Wassereimer geht natürlich auch. | campfire
 2 | Welches Werkzeug ist für Sculk am schnellsten? | Hacke; Schaufel; Axt; Schere | Blätter und Heu gehören ihr auch. | diamond_hoe
-2 | Wie stark vergrößert ein Fernrohr? | Zehnfach; Doppelt; Vierfach; Hundertfach | Zwei Kupferbarren und eine Amethystscherbe. | spyglass
-2 | Was fängt man mit einer Angel nicht? | Diamanten; Namensschilder; Sättel; Bögen | Aber Lederstiefel. Immer Lederstiefel. | fishing_rod
-2 | Womit repariert man Elytren? | Phantomhaut; Leder; Federn; Papier | Oder man ist die Nacht wach geblieben und hat genug davon. | elytra
-2 | Womit repariert man einen Schildkrötenpanzer? | Hornschild; Leder; Seegras; Schleimball | Mit dem Hornschild der Schildkröte. | turtle_helmet
+1 | Wie stark vergrößert ein Fernrohr? | Zehnfach; Doppelt; Vierfach; Hundertfach | Zwei Kupferbarren und eine Amethystscherbe. | spyglass
+1 | Was fängt man mit einer Angel nicht? | Diamanten; Namensschilder; Sättel; Bögen | Aber Lederstiefel. Immer Lederstiefel. | fishing_rod
+1 | Womit repariert man Elytren? | Phantomhaut; Leder; Federn; Papier | Oder man ist die Nacht wach geblieben und hat genug davon. | elytra
+1 | Womit repariert man einen Schildkrötenpanzer? | Hornschild; Leder; Seegras; Schleimball | Mit dem Hornschild der Schildkröte. | turtle_helmet
 
 == Waffen choice
-2 | Welche Waffe wird stärker, je tiefer man fällt? | Streitkolben; Dreizack; Axt; Armbrust | Und der Fallschaden ist bei einem Treffer weg. | mace
-2 | Was macht ein geworfener Dreizack mit der Verzauberung Treue? | Er kommt zurück; Er trifft immer; Er bringt Blitze; Er bleibt stecken | Außer er fällt in die Leere. Meistens. | trident
-2 | Womit kann man eine Armbrust statt mit Pfeilen laden? | Feuerwerk; Schneebälle; Windkugeln; Eier | Auf Feiern sehr beliebt. | crossbow
-2 | Was setzt einen Schild kurz außer Gefecht? | Ein Schlag mit der Axt; Ein Pfeil; Ein Schneeball; Regen | Für fünf Sekunden. | shield
-2 | Wie viele Schläge braucht eine Kuh mit der Faust? | 10; 5; 8; 20 | Fünf Herzen, ein halbes pro Schlag. | leather | life cow=10
-2 | Was macht ein Pfeil, der durch Lava fliegt? | Er brennt; Er schmilzt; Er explodiert; Er prallt ab | Und zündet an, was er trifft. | arrow
-2 | Welcher Mob wirft mit Dreizacken? | Ertrunkener; Wächter; Zombie; Plünderer | Aber nur, wenn er einen hat. | trident
+1 | Welche Waffe wird stärker, je tiefer man fällt? | Streitkolben; Dreizack; Axt; Armbrust | Und der Fallschaden ist bei einem Treffer weg. | mace
+1 | Was macht ein geworfener Dreizack mit der Verzauberung Treue? | Er kommt zurück; Er trifft immer; Er bringt Blitze; Er bleibt stecken | Außer er fällt in die Leere. Meistens. | trident
+1 | Womit kann man eine Armbrust statt mit Pfeilen laden? | Feuerwerk; Schneebälle; Windkugeln; Eier | Auf Feiern sehr beliebt. | crossbow
+1 | Was setzt einen Schild kurz außer Gefecht? | Ein Schlag mit der Axt; Ein Pfeil; Ein Schneeball; Regen | Für fünf Sekunden. | shield
+1 | Wie viele Schläge braucht eine Kuh mit der Faust? | 10; 5; 8; 20 | Fünf Herzen, ein halbes pro Schlag. | leather | life cow=10
+1 | Was macht ein Pfeil, der durch Lava fliegt? | Er brennt; Er schmilzt; Er explodiert; Er prallt ab | Und zündet an, was er trifft. | arrow
+1 | Welcher Mob wirft mit Dreizacken? | Ertrunkener; Wächter; Zombie; Plünderer | Aber nur, wenn er einen hat. | trident
 2 | Wie viel Schaden macht ein Schneeball an einer Lohe? | 1,5 Herzen; Keinen; 1 halbes Herz; 5 Herzen | Bei allen anderen macht er nichts. | snowball
 2 | Womit macht man Spektralpfeile? | Glowstonestaub; Redstone; Leuchttinte; Lohenstaub | Wer getroffen wird, leuchtet durch Wände. | spectral_arrow
 
 == Essen choice
-2 | Welche Suppe kann fast jeden Effekt haben? | Seltsame Suppe; Pilzsuppe; Rote-Bete-Suppe; Kaninchenragout | Es kommt auf die Blume an. | suspicious_stew
-2 | Was macht eine Chorusfrucht? | Sie teleportiert; Sie heilt; Sie vergiftet; Sie lässt schweben | Bis zu acht Blöcke weit, irgendwohin. | chorus_fruit
-2 | Was passiert, wenn man einen Kugelfisch isst? | Gift, Hunger und Übelkeit; Nichts; Man atmet unter Wasser; Man bläht sich auf | Lecker geht anders. | pufferfish
+1 | Welche Suppe kann fast jeden Effekt haben? | Seltsame Suppe; Pilzsuppe; Rote-Bete-Suppe; Kaninchenragout | Es kommt auf die Blume an. | suspicious_stew
+1 | Was macht eine Chorusfrucht? | Sie teleportiert; Sie heilt; Sie vergiftet; Sie lässt schweben | Bis zu acht Blöcke weit, irgendwohin. | chorus_fruit
+1 | Was passiert, wenn man einen Kugelfisch isst? | Gift, Hunger und Übelkeit; Nichts; Man atmet unter Wasser; Man bläht sich auf | Lecker geht anders. | pufferfish
 1 | Was kann rohes Hühnchen auslösen? | Hunger; Gift; Übelkeit; Blindheit | In drei von zehn Fällen. | chicken
-2 | Was hilft gegen Gift, ohne andere Effekte zu löschen? | Honig; Milch; Brot; Wasser | Milch löscht einfach alles. | honey_bottle
-2 | Was bekommt man, wenn man getrockneten Seetang isst? | Eine halbe Keule; Fünf Keulen; Nichts; Gift | Dafür ist er doppelt so schnell gegessen. | dried_kelp | food dried_kelp=1
-2 | Welche Beere pikst, wenn man durch den Strauch läuft? | Süßbeere; Leuchtbeere; Kakaobohne; Melone | Füchse stört das nicht. | sweet_berries
-2 | Wo wachsen Leuchtbeeren? | An Höhlenranken; An Büschen; Im Nether; Unter Wasser | In den üppigen Höhlen. | glow_berries
-2 | Wie viele Melonenscheiben braucht ein Melonenblock? | 9; 4; 6; 8 | Beim Abbauen bekommt man nur 3 bis 7. | melon
+1 | Was hilft gegen Gift, ohne andere Effekte zu löschen? | Honig; Milch; Brot; Wasser | Milch löscht einfach alles. | honey_bottle
+1 | Was bekommt man, wenn man getrockneten Seetang isst? | Eine halbe Keule; Fünf Keulen; Nichts; Gift | Dafür ist er doppelt so schnell gegessen. | dried_kelp | food dried_kelp=1
+1 | Welche Beere pikst, wenn man durch den Strauch läuft? | Süßbeere; Leuchtbeere; Kakaobohne; Melone | Füchse stört das nicht. | sweet_berries
+1 | Wo wachsen Leuchtbeeren? | An Höhlenranken; An Büschen; Im Nether; Unter Wasser | In den üppigen Höhlen. | glow_berries
+1 | Wie viele Melonenscheiben braucht ein Melonenblock? | 9; 4; 6; 8 | Beim Abbauen bekommt man nur 3 bis 7. | melon
 2 | Ab wie vielen vollen Keulen heilt man von allein? | 9; 5; 7; 10 | Also bei 18 von 20 Punkten. | cooked_beef
-2 | Ab wann kann man nicht mehr rennen? | Bei 3 Keulen oder weniger; Bei 5 Keulen; Bei 1 Keule; Man kann immer rennen | Dann wird es gemütlich. | bread
+1 | Ab wann kann man nicht mehr rennen? | Bei 3 Keulen oder weniger; Bei 5 Keulen; Bei 1 Keule; Man kann immer rennen | Dann wird es gemütlich. | bread
 
 == Tränke choice
 1 | Was braucht fast jeder Trank als Grundlage? | Netherwarze; Zucker; Lohenstaub; Glowstone | Daraus wird der seltsame Trank. | nether_wart
-2 | Womit heizt man einen Braustand? | Lohenstaub; Kohle; Lava; Holz | Eine Portion reicht für 20 Mal. | brewing_stand
-2 | Was macht einen Trank länger haltbar? | Redstone; Glowstone; Zucker; Schwarzpulver | Glowstone macht ihn dafür stärker. | redstone
-2 | Was macht einen Trank zum Wurftrank? | Schwarzpulver; Redstone; Drachenatem; Feuerkugel | Mit Drachenatem bleibt eine Wolke liegen. | gunpowder
-2 | Woraus braut man den Heiltrank? | Glitzernde Melonenscheibe; Goldener Apfel; Goldene Karotte; Ghastträne | Die Ghastträne gibt Regeneration. | glistering_melon_slice
-2 | Woraus braut man Nachtsicht? | Goldene Karotte; Spinnenauge; Leuchttinte; Enderauge | Daraus wird dann mit einem Spinnenauge Unsichtbarkeit. | golden_carrot
-2 | Woraus braut man Feuerschutz? | Magmacreme; Lohenstaub; Lavaeimer; Schneeball | Drei Minuten Baden in Lava. | magma_cream
-2 | Woraus braut man Schnelligkeit? | Zucker; Hasenpfote; Feder; Redstone | Kinder kennen das. | sugar
-2 | Woraus braut man Sprungkraft? | Hasenpfote; Zucker; Schleimball; Feder | Dem Hasen half sie nicht. | rabbit_foot
-2 | Woraus braut man Unterwasseratmung? | Kugelfisch; Kabeljau; Seegras; Nautilusschale | Endlich mal ein Nutzen für ihn. | pufferfish
-2 | Woraus braut man Stärke? | Lohenstaub; Eisen; Knochen; Diamant | Drei Punkte mehr Schaden. | blaze_powder
+1 | Womit heizt man einen Braustand? | Lohenstaub; Kohle; Lava; Holz | Eine Portion reicht für 20 Mal. | brewing_stand
+1 | Was macht einen Trank länger haltbar? | Redstone; Glowstone; Zucker; Schwarzpulver | Glowstone macht ihn dafür stärker. | redstone
+1 | Was macht einen Trank zum Wurftrank? | Schwarzpulver; Redstone; Drachenatem; Feuerkugel | Mit Drachenatem bleibt eine Wolke liegen. | gunpowder
+1 | Woraus braut man den Heiltrank? | Glitzernde Melonenscheibe; Goldener Apfel; Goldene Karotte; Ghastträne | Die Ghastträne gibt Regeneration. | glistering_melon_slice
+1 | Woraus braut man Nachtsicht? | Goldene Karotte; Spinnenauge; Leuchttinte; Enderauge | Daraus wird dann mit einem Spinnenauge Unsichtbarkeit. | golden_carrot
+1 | Woraus braut man Feuerschutz? | Magmacreme; Lohenstaub; Lavaeimer; Schneeball | Drei Minuten Baden in Lava. | magma_cream
+1 | Woraus braut man Schnelligkeit? | Zucker; Hasenpfote; Feder; Redstone | Kinder kennen das. | sugar
+1 | Woraus braut man Sprungkraft? | Hasenpfote; Zucker; Schleimball; Feder | Dem Hasen half sie nicht. | rabbit_foot
+1 | Woraus braut man Unterwasseratmung? | Kugelfisch; Kabeljau; Seegras; Nautilusschale | Endlich mal ein Nutzen für ihn. | pufferfish
+1 | Woraus braut man Stärke? | Lohenstaub; Eisen; Knochen; Diamant | Drei Punkte mehr Schaden. | blaze_powder
 2 | Woraus braut man sanften Fall? | Phantomhaut; Feder; Schleimball; Wolle | Schlafmangel zahlt sich aus. | phantom_membrane
 2 | Welcher Trank braucht keine Netherwarze? | Schwäche; Stärke; Gift; Heilung | Fermentiertes Spinnenauge ins Wasser, fertig. | fermented_spider_eye
 1 | Was macht ein Eimer Milch? | Alle Effekte weg; Volle Herzen; Volle Keulen; Schneller laufen | Auch die guten. | milk_bucket
 
 == Verzauberungen choice
-2 | Welche Verzauberung repariert mit Erfahrung? | Reparatur; Haltbarkeit; Glück; Bindung | Gibt es nie am Zaubertisch. | enchanted_book
+1 | Welche Verzauberung repariert mit Erfahrung? | Reparatur; Haltbarkeit; Glück; Bindung | Gibt es nie am Zaubertisch. | enchanted_book
 2 | Welche Verzauberung geht nicht zusammen mit Unendlichkeit? | Reparatur; Stärke; Flamme; Schlag | Man kann nicht alles haben. | bow
-2 | Was verträgt sich nicht mit Behutsamkeit? | Glück; Effizienz; Haltbarkeit; Reparatur | Entweder viel oder heil. | diamond_pickaxe
-2 | Welche Verzauberung macht aus Wasser unter den Füßen Eis? | Eisläufer; Wasserläufer; Tiefenläufer; Atmung | Nach ein paar Sekunden taut es. | diamond_boots
-2 | Bis zu welcher Stufe geht Schärfe normalerweise? | 5; 3; 4; 10 | Am Zaubertisch mit Diamant nur bis 4. | diamond_sword
-2 | Bis zu welcher Stufe geht Glück? | 3; 1; 2; 5 | Bis zu vier Diamanten aus einem Erz. | diamond_pickaxe
-2 | Welche Verzauberung lässt Blitze einschlagen? | Entladung; Sog; Treue; Harpune | Nur bei Gewitter. | trident
-2 | Womit fliegt man bei Regen mit dem Dreizack? | Sog; Treue; Entladung; Windstoß | Ohne Regen braucht man wenigstens Wasser. | trident
-2 | Was entfernt ein Schleifstein nicht? | Flüche; Schärfe; Glück; Haltbarkeit | Den Rest gibt es als Erfahrung zurück. | grindstone
-2 | Welche Verzauberung hilft gegen Creeper am besten? | Explosionsschutz; Schutz vor Pfeilen; Federfall; Dornen | Weglaufen hilft auch. | diamond_chestplate
+1 | Was verträgt sich nicht mit Behutsamkeit? | Glück; Effizienz; Haltbarkeit; Reparatur | Entweder viel oder heil. | diamond_pickaxe
+1 | Welche Verzauberung macht aus Wasser unter den Füßen Eis? | Eisläufer; Wasserläufer; Tiefenläufer; Atmung | Nach ein paar Sekunden taut es. | diamond_boots
+1 | Bis zu welcher Stufe geht Schärfe normalerweise? | 5; 3; 4; 10 | Am Zaubertisch mit Diamant nur bis 4. | diamond_sword
+1 | Bis zu welcher Stufe geht Glück? | 3; 1; 2; 5 | Bis zu vier Diamanten aus einem Erz. | diamond_pickaxe
+1 | Welche Verzauberung lässt Blitze einschlagen? | Entladung; Sog; Treue; Harpune | Nur bei Gewitter. | trident
+1 | Womit fliegt man bei Regen mit dem Dreizack? | Sog; Treue; Entladung; Windstoß | Ohne Regen braucht man wenigstens Wasser. | trident
+1 | Was entfernt ein Schleifstein nicht? | Flüche; Schärfe; Glück; Haltbarkeit | Den Rest gibt es als Erfahrung zurück. | grindstone
+1 | Welche Verzauberung hilft gegen Creeper am besten? | Explosionsschutz; Schutz vor Pfeilen; Federfall; Dornen | Weglaufen hilft auch. | diamond_chestplate
 2 | Welche Verzauberung gibt es nur in Antiken Städten? | Huschen; Dornen; Glück; Schärfe | Damit schleicht man fast so schnell, wie andere laufen. | enchanted_book
 2 | Welches Material lässt sich am besten verzaubern? | Gold; Diamant; Netherit; Eisen | Lohnt sich nur nicht. | golden_sword
 
 == Gegenstände choice
 1 | Was macht man mit einem Namensschild zuerst? | Am Amboss beschriften; Ankleben; Essen; Färben | Ohne Namen klebt es nirgends. | name_tag
-2 | Was passiert mit einem Mob namens Dinnerbone? | Er steht auf dem Kopf; Er wird unsichtbar; Er wird bunt; Er tanzt | Mit Grumm klappt das auch. | name_tag
-2 | Was passiert mit einem Schaf namens jeb_? | Es wechselt die Farben; Es fliegt; Es steht kopf; Es explodiert | Seine Wolle bleibt trotzdem normal. | name_tag
+1 | Was passiert mit einem Mob namens Dinnerbone? | Er steht auf dem Kopf; Er wird unsichtbar; Er wird bunt; Er tanzt | Mit Grumm klappt das auch. | name_tag
+1 | Was passiert mit einem Schaf namens jeb_? | Es wechselt die Farben; Es fliegt; Es steht kopf; Es explodiert | Seine Wolle bleibt trotzdem normal. | name_tag
 2 | Welcher Name macht aus einem Kaninchen etwas Besonderes? | Toast; Hase; Brot; Butter | Eine Erinnerung an ein verschwundenes Haustier. | name_tag
 2 | Wie muss ein Diener heißen, damit er fast alles angreift? | Johnny; Jack; Herobrine; Steve | Eine Verbeugung vor einem alten Gruselfilm. | iron_axe
-2 | Was macht ein Totem der Unsterblichkeit? | Rettet einmal vor dem Tod; Macht unverwundbar; Heilt Mobs; Gibt neue Leben für alle | Man muss es in der Hand halten. | totem_of_undying
-2 | Wie viele Plätze hat eine Shulkerkiste? | 27; 9; 18; 54 | Genau wie eine Truhe, nur zum Mitnehmen. | shulker_box
-2 | Wie viele Plätze hat ein Trichter? | 5; 3; 9; 1 | Und er arbeitet ohne Pause. | hopper
-2 | Wie viele Plätze hat ein Werfer? | 9; 5; 3; 27 | Drei mal drei. | dispenser
+1 | Was macht ein Totem der Unsterblichkeit? | Rettet einmal vor dem Tod; Macht unverwundbar; Heilt Mobs; Gibt neue Leben für alle | Man muss es in der Hand halten. | totem_of_undying
+1 | Wie viele Plätze hat eine Shulkerkiste? | 27; 9; 18; 54 | Genau wie eine Truhe, nur zum Mitnehmen. | shulker_box
+1 | Wie viele Plätze hat ein Trichter? | 5; 3; 9; 1 | Und er arbeitet ohne Pause. | hopper
+1 | Wie viele Plätze hat ein Werfer? | 9; 5; 3; 27 | Drei mal drei. | dispenser
 2 | Wie voll muss eine Truhe sein, damit ein Komparator Stufe 15 ausgibt? | Ganz voll; Halb voll; Ein Stapel; Ein Gegenstand | Schon ein einziger gibt Stufe 1. | comparator
-2 | Wie viele Fleischstücke passen auf ein Lagerfeuer? | 4; 1; 2; 8 | Dreißig Sekunden pro Runde. | campfire
-2 | Wie bekommt man ein Bockshorn? | Ziege gegen Block laufen lassen; Ziege scheren; Ziege füttern; Aus Leder basteln | Jede Ziege hat zwei. | goat_horn
-2 | Was lässt sich in einem Bündel verstauen? | Ein Stapel, bunt gemischt; Alles ohne Limit; Nur Werkzeug; 27 Stapel | Macht 64, egal wie gemischt. | bundle
-2 | Womit bekommt man Erfahrung aus einer Flasche? | Werfen; Trinken; Kochen; Vergraben | Jede gibt 3 bis 11 Punkte. | experience_bottle
-2 | Wie heißt die Schallplatte, die kaputt klingt? | 11; 13; Cat; Pigstep | Jemand rennt, hustet, dann ist Schluss. | music_disc_11
-2 | Wie bekommt man normalerweise Schallplatten von Mobs? | Skelett tötet Creeper; Creeper tötet Skelett; Zombie hört Musik; Man scherzt mit einer Hexe | Mit einem Pfeil. Geduld hilft. | music_disc_cat
+1 | Wie viele Fleischstücke passen auf ein Lagerfeuer? | 4; 1; 2; 8 | Dreißig Sekunden pro Runde. | campfire
+1 | Wie bekommt man ein Bockshorn? | Ziege gegen Block laufen lassen; Ziege scheren; Ziege füttern; Aus Leder basteln | Jede Ziege hat zwei. | goat_horn
+1 | Was lässt sich in einem Bündel verstauen? | Ein Stapel, bunt gemischt; Alles ohne Limit; Nur Werkzeug; 27 Stapel | Macht 64, egal wie gemischt. | bundle
+1 | Womit bekommt man Erfahrung aus einer Flasche? | Werfen; Trinken; Kochen; Vergraben | Jede gibt 3 bis 11 Punkte. | experience_bottle
+1 | Wie heißt die Schallplatte, die kaputt klingt? | 11; 13; Cat; Pigstep | Jemand rennt, hustet, dann ist Schluss. | music_disc_11
+1 | Wie bekommt man normalerweise Schallplatten von Mobs? | Skelett tötet Creeper; Creeper tötet Skelett; Zombie hört Musik; Man scherzt mit einer Hexe | Mit einem Pfeil. Geduld hilft. | music_disc_cat
 3 | Aus wie vielen Teilen besteht die Schallplatte 5? | 9; 4; 5; 8 | Fragmente aus der Antiken Stadt. | disc_fragment_5
-2 | Wie viele Farbstoffe gibt es? | 16; 12; 10; 15 | Von Weiß bis Schwarz. | magenta_dye
-2 | Woraus macht man blauen Farbstoff? | Lapislazuli; Diamant; Tintenbeutel; Blaueis | Oder aus Kornblumen. | blue_dye
-2 | Welche Farbe entsteht aus Rot und Gelb? | Orange; Braun; Rosa; Magenta | Der Kunstlehrer wäre stolz. | orange_dye
-2 | Welche Farbe entsteht aus Blau und Grün? | Türkis; Hellgrün; Hellblau; Lila | Lila wäre Blau und Rot. | cyan_dye
+1 | Wie viele Farbstoffe gibt es? | 16; 12; 10; 15 | Von Weiß bis Schwarz. | magenta_dye
+1 | Woraus macht man blauen Farbstoff? | Lapislazuli; Diamant; Tintenbeutel; Blaueis | Oder aus Kornblumen. | blue_dye
+1 | Welche Farbe entsteht aus Rot und Gelb? | Orange; Braun; Rosa; Magenta | Der Kunstlehrer wäre stolz. | orange_dye
+1 | Welche Farbe entsteht aus Blau und Grün? | Türkis; Hellgrün; Hellblau; Lila | Lila wäre Blau und Rot. | cyan_dye
 
 == Geschichte choice
 1 | Wie heißt der Erfinder von Minecraft mit Spitznamen? | Notch; Jeb; Dinnerbone; Herobrine | Markus Persson aus Schweden. | grass_block
-2 | Aus welchem Land kommt Minecraft? | Schweden; Finnland; USA; Deutschland | Mojang sitzt in Stockholm. | filled_map
-2 | Wann kam die Vollversion 1.0? | 2011; 2009; 2012; 2014 | Am 18. November, auf der MineCon in Las Vegas. | clock
-2 | Wann konnte man Minecraft zum ersten Mal öffentlich spielen? | 2009; 2005; 2007; 2011 | Am 17. Mai. | clock
-2 | Wie hieß Minecraft ganz am Anfang? | Cave Game; Block Game; Dig World; Mine World | Der Name hielt nur ein paar Tage. | stone
-2 | Wer kaufte Mojang im Jahr 2014? | Microsoft; Sony; Google; Nintendo | Für 2,5 Milliarden Dollar. | emerald_block
+1 | Aus welchem Land kommt Minecraft? | Schweden; Finnland; USA; Deutschland | Mojang sitzt in Stockholm. | filled_map
+1 | Wann kam die Vollversion 1.0? | 2011; 2009; 2012; 2014 | Am 18. November, auf der MineCon in Las Vegas. | clock
+1 | Wann konnte man Minecraft zum ersten Mal öffentlich spielen? | 2009; 2005; 2007; 2011 | Am 17. Mai. | clock
+1 | Wie hieß Minecraft ganz am Anfang? | Cave Game; Block Game; Dig World; Mine World | Der Name hielt nur ein paar Tage. | stone
+1 | Wer kaufte Mojang im Jahr 2014? | Microsoft; Sony; Google; Nintendo | Für 2,5 Milliarden Dollar. | emerald_block
 2 | Aus welchem Fehler entstand der Creeper? | Ein missglücktes Schwein; Eine kaputte Kuh; Ein Baum; Ein Kaktus | Höhe und Länge waren vertauscht. | creeper_head
-2 | Wer schrieb die ruhige Klaviermusik? | C418; Jeb; Hans Zimmer; Lena Raine | Lena Raine kam später dazu, etwa mit Pigstep. | music_disc_cat
-2 | Von wem stammt die Schallplatte Pigstep? | Lena Raine; C418; Notch; Aaron Cherof | Aus dem Nether-Update. | music_disc_pigstep
-2 | Welches Update brachte den Nether zum Leben? | 1.16; 1.13; 1.14; 1.18 | Mit Piglins, Netherit und Wirrwald. | netherite_ingot
-2 | Welches Update brachte neue Höhlen und Berge? | 1.18; 1.16; 1.12; 1.20 | Seitdem geht es bis -64. | deepslate
-2 | Mit welchem Update kamen Meere voller Leben? | 1.13; 1.9; 1.11; 1.16 | Dreizack, Delfine, Korallen. | trident
-2 | Mit welchem Update kamen die Elytren? | 1.9; 1.6; 1.12; 1.14 | Im selben Update lernten wir, langsamer zu schlagen. | elytra
-2 | Mit welchem Update kam der Wärter? | 1.19; 1.17; 1.18; 1.20 | Angekündigt war er schon lange vorher. | sculk_shrieker
-2 | Mit welchem Update kamen Pferde? | 1.6; 1.2; 1.4; 1.8 | Im Sommer 2013. | saddle
-2 | Mit welchem Update kamen Bienen? | 1.15; 1.13; 1.14; 1.16 | Und jede Menge Honig. | honeycomb
-2 | Welcher Gruselname taucht in vielen Updatelisten auf? | Herobrine; Slenderman; Entity 303; Null | Er wurde entfernt. Immer wieder. | player_head
-2 | Welche zwei Standardfiguren gab es zuerst? | Steve und Alex; Steve und Sunny; Alex und Noor; Ari und Zuri | Heute sind es neun. | player_head
+1 | Wer schrieb die ruhige Klaviermusik? | C418; Jeb; Hans Zimmer; Lena Raine | Lena Raine kam später dazu, etwa mit Pigstep. | music_disc_cat
+1 | Von wem stammt die Schallplatte Pigstep? | Lena Raine; C418; Notch; Aaron Cherof | Aus dem Nether-Update. | music_disc_pigstep
+1 | Welches Update brachte den Nether zum Leben? | 1.16; 1.13; 1.14; 1.18 | Mit Piglins, Netherit und Wirrwald. | netherite_ingot
+1 | Welches Update brachte neue Höhlen und Berge? | 1.18; 1.16; 1.12; 1.20 | Seitdem geht es bis -64. | deepslate
+1 | Mit welchem Update kamen Meere voller Leben? | 1.13; 1.9; 1.11; 1.16 | Dreizack, Delfine, Korallen. | trident
+1 | Mit welchem Update kamen die Elytren? | 1.9; 1.6; 1.12; 1.14 | Im selben Update lernten wir, langsamer zu schlagen. | elytra
+1 | Mit welchem Update kam der Wärter? | 1.19; 1.17; 1.18; 1.20 | Angekündigt war er schon lange vorher. | sculk_shrieker
+1 | Mit welchem Update kamen Pferde? | 1.6; 1.2; 1.4; 1.8 | Im Sommer 2013. | saddle
+1 | Mit welchem Update kamen Bienen? | 1.15; 1.13; 1.14; 1.16 | Und jede Menge Honig. | honeycomb
+1 | Welcher Gruselname taucht in vielen Updatelisten auf? | Herobrine; Slenderman; Entity 303; Null | Er wurde entfernt. Immer wieder. | player_head
+1 | Welche zwei Standardfiguren gab es zuerst? | Steve und Alex; Steve und Sunny; Alex und Noor; Ari und Zuri | Heute sind es neun. | player_head
 2 | Wie viele Standardfiguren gibt es heute? | 9; 2; 5; 12 | Von Steve bis Zuri. | player_head
 2 | In welcher Sprache reden Endermen? | Rückwärts gesprochenes Englisch; Latein; Schwedisch; Gar nicht | Hallo und Was ist los, nur verdreht. | ender_pearl
-2 | In welcher Schrift steht der Text am Zaubertisch? | Galaktisches Standardalphabet; Runen; Griechisch; Erfundene Kritzelei | Aus dem alten Spiel Commander Keen. | enchanting_table
+1 | In welcher Schrift steht der Text am Zaubertisch? | Galaktisches Standardalphabet; Runen; Griechisch; Erfundene Kritzelei | Aus dem alten Spiel Commander Keen. | enchanting_table
 3 | Wie heißt das Gedicht nach dem Enderdrachen? | End Poem; Dragon Song; Final Words; Last Block | Geschrieben von Julian Gough. | dragon_egg
-2 | Welches Datum bringt Skelette mit Kürbis auf dem Kopf? | 31. Oktober; 24. Dezember; 1. April; 1. Januar | Auch Zombies machen mit. | carved_pumpkin
-2 | Was passiert an Weihnachten mit Truhen? | Sie sehen aus wie Geschenke; Sie sind leer; Sie singen; Sie leuchten | Vom 24. bis 26. Dezember. | chest
+1 | Welches Datum bringt Skelette mit Kürbis auf dem Kopf? | 31. Oktober; 24. Dezember; 1. April; 1. Januar | Auch Zombies machen mit. | carved_pumpkin
+1 | Was passiert an Weihnachten mit Truhen? | Sie sehen aus wie Geschenke; Sie sind leer; Sie singen; Sie leuchten | Vom 24. bis 26. Dezember. | chest
 2 | Wie kam man ganz früher in der Alpha sicher an einen Apfel? | Notch besiegen; Mit Dorfbewohnern handeln; Züchten; Angeln | Er ließ beim Sterben einen Apfel fallen. | apple
 2 | Welcher seltene Schreibfehler steht manchmal im Titelbild? | Minceraft; Minecarft; Mincecraft; Mineraft | Es wurde nie behoben, denn es ist Absicht. | grass_block
 
 == Gemischtes true
 1 | Kürbisse schützen vor dem Blick der Endermen. | ja | Man sieht dann halt nichts mehr. | carved_pumpkin
 1 | Hühner können sich beim Fallen verletzen. | nein | Sie flattern einfach. | chicken_spawn_egg
-2 | Katzen bekommen keinen Fallschaden. | ja | Ozelots auch nicht. | string
-2 | Gold rostet wie Kupfer. | nein | Nur Kupfer wird grün. | gold_block
-2 | Man kann auf einem Schwein reiten. | ja | Mit Sattel und Karottenrute. | carrot_on_a_stick
-2 | Diamanten brennen in Lava nicht. | nein | Weg ist weg. Nur Netherit überlebt. | diamond
+1 | Katzen bekommen keinen Fallschaden. | ja | Ozelots auch nicht. | string
+1 | Gold rostet wie Kupfer. | nein | Nur Kupfer wird grün. | gold_block
+1 | Man kann auf einem Schwein reiten. | ja | Mit Sattel und Karottenrute. | carrot_on_a_stick
+1 | Diamanten brennen in Lava nicht. | nein | Weg ist weg. Nur Netherit überlebt. | diamond
 1 | Netherit schwimmt auf Lava. | ja | Als weggeworfener Gegenstand. | netherite_ingot
-2 | Zombies können Türen einschlagen. | ja | Auf Schwer, wenn sie aus Holz sind. | oak_door
-2 | Eisentüren kann man mit der Hand öffnen. | nein | Knopf, Hebel oder Druckplatte. | iron_door
-2 | Hexen heilen sich mit Tränken. | ja | Und löschen sich mit Feuerschutz. | witch_spawn_egg
-2 | Kakteen löschen Gegenstände. | ja | Die billigste Mülltonne. | cactus
-2 | Skelette treffen ihre Kollegen nie. | nein | Und dann gibt es Ärger. | skeleton_skull
-2 | Dorfbewohner öffnen Zauntore. | nein | Türen ja, Zauntore nein. | oak_fence_gate
-2 | Ein Creeper kann ein Boot fahren. | nein | Drinsitzen schon. Lenken nicht. | oak_boat
+1 | Zombies können Türen einschlagen. | ja | Auf Schwer, wenn sie aus Holz sind. | oak_door
+1 | Eisentüren kann man mit der Hand öffnen. | nein | Knopf, Hebel oder Druckplatte. | iron_door
+1 | Hexen heilen sich mit Tränken. | ja | Und löschen sich mit Feuerschutz. | witch_spawn_egg
+1 | Kakteen löschen Gegenstände. | ja | Die billigste Mülltonne. | cactus
+1 | Skelette treffen ihre Kollegen nie. | nein | Und dann gibt es Ärger. | skeleton_skull
+1 | Dorfbewohner öffnen Zauntore. | nein | Türen ja, Zauntore nein. | oak_fence_gate
+1 | Ein Creeper kann ein Boot fahren. | nein | Drinsitzen schon. Lenken nicht. | oak_boat
 2 | Boote bremsen einen Sturz komplett ab. | ja | Wenn man richtig landet. | oak_boat
-2 | Wasser fließt durch Schilder. | nein | Schilder halten es auf. Fragt nicht. | oak_sign
+1 | Wasser fließt durch Schilder. | nein | Schilder halten es auf. Fragt nicht. | oak_sign
 2 | Papageien ahmen Monster in der Nähe nach. | ja | Sehr witzig, Papagei. | parrot_spawn_egg
-2 | Regen füllt einen Kessel. | ja | Langsam, aber gratis. | cauldron
+1 | Regen füllt einen Kessel. | ja | Langsam, aber gratis. | cauldron
 2 | Tropfstein füllt einen Kessel mit Lava. | ja | Wenn über dem Stein Lava steht. | pointed_dripstone
-2 | Fackeln brennen in Minecraft irgendwann ab. | nein | Es war mal geplant. | torch
-2 | Schafe kann man mit Farbstoff färben. | ja | Und die Kinder mischen die Farben. | sheep_spawn_egg
-2 | Schweine geben mit Schere Leder. | nein | Leder gibt es von Kühen und anderen. | shears
-2 | Delfine müssen Luft holen. | ja | Sind ja auch keine Fische. | dolphin_spawn_egg
-2 | Hunde zeigen am Schwanz, wie es ihnen geht. | ja | Hängt er tief, wird es Zeit für Fleisch. | bone
-2 | Der Enderdrache greift Endermen nie an. | ja | Trotzdem wirft er sie gern durch die Gegend. | dragon_head
-2 | Mit einer Schere kann man Kürbisse schnitzen. | ja | Kerne gibt es dazu. | carved_pumpkin
-2 | Unter Wasser kann man TNT nicht zünden. | nein | Es zündet, macht aber keine Löcher. | tnt
-2 | Ein Pferd kann schwimmen, während man darauf sitzt. | nein | In tiefem Wasser wirft es euch ab. | saddle
-2 | Endermen können Truhen tragen. | nein | Erde, Sand, Blumen, Kürbisse: ja. | chest
-2 | Amethyst klingt, wenn man darüber läuft. | ja | Wie ein kleines Glockenspiel. | amethyst_block
-2 | Glas bekommt man mit Behutsamkeit heil zurück. | ja | Sonst nur Scherben. Nicht mal die. | glass
-2 | Bienen mögen keinen Regen. | ja | Dann bleiben sie im Nest. | beehive
-2 | Kaninchen fressen Karottenfelder leer. | ja | Süß und nutzlos. | carrot
-2 | Ein Schneegolem schmilzt im Regen. | ja | Wasser verträgt er gar nicht. | carved_pumpkin
-2 | Zombies verfolgen auch Schildkröteneier. | ja | Und trampeln sie kaputt. | turtle_egg
-2 | Im Ende funktionieren Kompasse normal. | nein | Die Nadel dreht durch. | compass
-2 | Drei Phantome bilden ein großes. | nein | Aber schöne Idee. | phantom_membrane
-2 | Eine Ziege kann dich von einem Berg stoßen. | ja | Und das tut sie gern. | goat_horn
-2 | Kühe fallen um, wenn man sie nachts anstupst. | nein | Das ist ein Gerücht. Auch auf dem Land. | leather
-2 | Lohen nehmen Schaden durch Wasser. | ja | Regen reicht schon. | blaze_rod
-2 | In einer Wüste kann es schneien. | nein | Es regnet dort nicht einmal. | sand
-2 | Bruchstein gibt im Ofen Stein. | ja | Und der Stein wird dann glatter Stein. | stone | smelts cobblestone stone=1
-2 | Man kann Wolken anfassen. | nein | Man fliegt mitten durch. | white_wool
+1 | Fackeln brennen in Minecraft irgendwann ab. | nein | Es war mal geplant. | torch
+1 | Schafe kann man mit Farbstoff färben. | ja | Und die Kinder mischen die Farben. | sheep_spawn_egg
+1 | Schweine geben mit Schere Leder. | nein | Leder gibt es von Kühen und anderen. | shears
+1 | Delfine müssen Luft holen. | ja | Sind ja auch keine Fische. | dolphin_spawn_egg
+1 | Hunde zeigen am Schwanz, wie es ihnen geht. | ja | Hängt er tief, wird es Zeit für Fleisch. | bone
+1 | Mit einer Schere kann man Kürbisse schnitzen. | ja | Kerne gibt es dazu. | carved_pumpkin
+1 | Unter Wasser kann man TNT nicht zünden. | nein | Es zündet, macht aber keine Löcher. | tnt
+1 | Ein Pferd kann schwimmen, während man darauf sitzt. | nein | In tiefem Wasser wirft es euch ab. | saddle
+1 | Endermen können Truhen tragen. | nein | Erde, Sand, Blumen, Kürbisse: ja. | chest
+1 | Amethyst klingt, wenn man darüber läuft. | ja | Wie ein kleines Glockenspiel. | amethyst_block
+1 | Glas bekommt man mit Behutsamkeit heil zurück. | ja | Sonst nur Scherben. Nicht mal die. | glass
+1 | Bienen mögen keinen Regen. | ja | Dann bleiben sie im Nest. | beehive
+1 | Kaninchen fressen Karottenfelder leer. | ja | Süß und nutzlos. | carrot
+1 | Ein Schneegolem schmilzt im Regen. | ja | Wasser verträgt er gar nicht. | carved_pumpkin
+1 | Zombies verfolgen auch Schildkröteneier. | ja | Und trampeln sie kaputt. | turtle_egg
+1 | Im Ende funktionieren Kompasse normal. | nein | Die Nadel dreht durch. | compass
+1 | Drei Phantome bilden ein großes. | nein | Aber schöne Idee. | phantom_membrane
+1 | Eine Ziege kann dich von einem Berg stoßen. | ja | Und das tut sie gern. | goat_horn
+1 | Kühe fallen um, wenn man sie nachts anstupst. | nein | Das ist ein Gerücht. Auch auf dem Land. | leather
+1 | Lohen nehmen Schaden durch Wasser. | ja | Regen reicht schon. | blaze_rod
+1 | In einer Wüste kann es schneien. | nein | Es regnet dort nicht einmal. | sand
+1 | Bruchstein gibt im Ofen Stein. | ja | Und der Stein wird dann glatter Stein. | stone | smelts cobblestone stone=1
+1 | Man kann Wolken anfassen. | nein | Man fliegt mitten durch. | white_wool
 2 | Der Wither kann Obsidian zerstören. | ja | Seine blauen Schädel können es. | obsidian
-2 | Bambus ist ein Brennstoff. | ja | Aber was für einer. Vier Stück für ein Steak. | bamboo
+1 | Bambus ist ein Brennstoff. | ja | Aber was für einer. Vier Stück für ein Steak. | bamboo
 
 == Gemischtes multi
-2 | Welche Tiere kann man zähmen? | Wolf; Katze; Papagei; Pferd // Fuchs; Schaf | Der Fuchs vertraut höchstens. | bone
-2 | Was brennt im Ofen? | Kohle; Bretter; Lohenrute; Bambus // Schwarzpulver; Papier | Schwarzpulver im Ofen. Bitte nicht nachmachen. | furnace
-2 | Welche Monster gibt es im Nether? | Ghast; Lohe; Magmawürfel; Hoglin // Hexe; Plagegeist | Hexen gibt es überall sonst. | netherrack
-2 | Was ist gegen Lava immun? | Schreiter; Lohe; Ghast; Netherit // Diamant; Creeper | Der Creeper ist das Gegenteil von immun. | lava_bucket
-2 | Was wächst auf Ackerboden? | Weizen; Karotten; Kartoffeln; Rote Bete // Zuckerrohr; Netherwarzen | Zuckerrohr will Sand oder Erde am Wasser. | wheat
-2 | Welche Mobs explodieren? | Creeper; Witherschädel; Ghastkugel // Schleim; Zombie; Biene | Nur die ersten drei machen Bumm. | tnt
-2 | Welche Mobs verbrennen am Tag? | Zombie; Skelett; Phantom; Ertrunkener // Creeper; Wüstenzombie | Der Wüstenzombie ist Sonne gewohnt. | clock
-2 | Welche Spieler-Rüstungsteile gibt es aus Eisen? | Helm; Brustplatte; Beinlinge; Stiefel // Handschuhe; Umhang | Handschuhe fehlen bis heute. | iron_chestplate
-2 | Wer lebt im Meer? | Delfin; Wächter; Ertrunkener; Schildkröte // Axolotl; Frosch | Axolotl wohnen in den üppigen Höhlen. | water_bucket
-2 | Was kann man auf dem Kopf tragen? | Kürbis; Creeperkopf; Schildkrötenpanzer; Zombiekopf // Eimer; Kuchen | Der Eimer passt. Nur nicht hier. | carved_pumpkin
-2 | Welche Bäume gibt es? | Akazie; Kirsche; Mangrove; Blasseiche // Buche; Kiefer | Buche fehlt. Das Spiel ist auch erst fünfzehn. | oak_sapling
-2 | Womit kann man Tiere führen oder locken? | Leine; Weizen; Karottenrute // Stock; Glocke; Trillerpfeife | Mit Stock laufen sie eher weg. | lead
-2 | Welche Berufe gibt es im Dorf? | Bibliothekar; Kartograf; Maurer; Fischer // Bäcker; Bürgermeister | Ein Dorf ohne Bürgermeister. Es läuft trotzdem. | bell
-2 | Welche Erze gibt es? | Kupfer; Lapislazuli; Redstone; Smaragd // Amethyst; Netherit | Netherit kommt aus antikem Schrott. | raw_copper
+1 | Welche Tiere kann man zähmen? | Wolf; Katze; Papagei; Pferd // Fuchs; Schaf | Der Fuchs vertraut höchstens. | bone
+1 | Was brennt im Ofen? | Kohle; Bretter; Lohenrute; Bambus // Schwarzpulver; Papier | Schwarzpulver im Ofen. Bitte nicht nachmachen. | furnace
+1 | Welche Monster gibt es im Nether? | Ghast; Lohe; Magmawürfel; Hoglin // Hexe; Plagegeist | Hexen gibt es überall sonst. | netherrack
+1 | Was ist gegen Lava immun? | Schreiter; Lohe; Ghast; Netherit // Diamant; Creeper | Der Creeper ist das Gegenteil von immun. | lava_bucket
+1 | Was wächst auf Ackerboden? | Weizen; Karotten; Kartoffeln; Rote Bete // Zuckerrohr; Netherwarzen | Zuckerrohr will Sand oder Erde am Wasser. | wheat
+1 | Welche Mobs explodieren? | Creeper; Witherschädel; Ghastkugel // Schleim; Zombie; Biene | Nur die ersten drei machen Bumm. | tnt
+1 | Welche Mobs verbrennen am Tag? | Zombie; Skelett; Phantom; Ertrunkener // Creeper; Wüstenzombie | Der Wüstenzombie ist Sonne gewohnt. | clock
+1 | Welche Spieler-Rüstungsteile gibt es aus Eisen? | Helm; Brustplatte; Beinlinge; Stiefel // Handschuhe; Umhang | Handschuhe fehlen bis heute. | iron_chestplate
+1 | Wer lebt im Meer? | Delfin; Wächter; Ertrunkener; Schildkröte // Axolotl; Frosch | Axolotl wohnen in den üppigen Höhlen. | water_bucket
+1 | Was kann man auf dem Kopf tragen? | Kürbis; Creeperkopf; Schildkrötenpanzer; Zombiekopf // Eimer; Kuchen | Der Eimer passt. Nur nicht hier. | carved_pumpkin
+1 | Welche Bäume gibt es? | Akazie; Kirsche; Mangrove; Blasseiche // Buche; Kiefer | Buche fehlt. Das Spiel ist auch erst fünfzehn. | oak_sapling
+1 | Womit kann man Tiere führen oder locken? | Leine; Weizen; Karottenrute // Stock; Glocke; Trillerpfeife | Mit Stock laufen sie eher weg. | lead
+1 | Welche Berufe gibt es im Dorf? | Bibliothekar; Kartograf; Maurer; Fischer // Bäcker; Bürgermeister | Ein Dorf ohne Bürgermeister. Es läuft trotzdem. | bell
+1 | Welche Erze gibt es? | Kupfer; Lapislazuli; Redstone; Smaragd // Amethyst; Netherit | Netherit kommt aus antikem Schrott. | raw_copper
 2 | Was findet man beim Angeln? | Sattel; Namensschild; Bogen; Schüssel // Diamant; Elytren | Und Stiefel. Viele Stiefel. | fishing_rod
-2 | Welche Dinge fallen von allein runter? | Sand; Kies; Amboss; Drachenei // Erde; Schnee | Das Ei ist sogar noch sturer. | sand
-2 | Wer greift dich an, ohne dass du etwas getan hast? | Creeper; Skelett; Plünderer // Eisengolem; Wolf; Biene | Die anderen drei brauchen erst einen Grund. | iron_sword
+1 | Welche Dinge fallen von allein runter? | Sand; Kies; Amboss; Drachenei // Erde; Schnee | Das Ei ist sogar noch sturer. | sand
+1 | Wer greift dich an, ohne dass du etwas getan hast? | Creeper; Skelett; Plünderer // Eisengolem; Wolf; Biene | Die anderen drei brauchen erst einen Grund. | iron_sword
 2 | Was gibt es in Rosa? | Kirschblätter; Schwein; Axolotl; Bett // Glowstone; Lapislazuli | Rosa ist unterschätzt. | pink_dye
-2 | Was macht Licht? | Glowstone; Seelaterne; Lava; Leuchtflechte // Diamantblock; Quarz | Der Diamant glänzt nur. | glowstone
-2 | Welche Mobs legen Eier? | Huhn; Schildkröte; Schnüffler // Papagei; Schleim; Delfin | Beim Papagei hat man es vergessen. | egg
+1 | Was macht Licht? | Glowstone; Seelaterne; Lava; Leuchtflechte // Diamantblock; Quarz | Der Diamant glänzt nur. | glowstone
+1 | Welche Mobs legen Eier? | Huhn; Schildkröte; Schnüffler // Papagei; Schleim; Delfin | Beim Papagei hat man es vergessen. | egg
 
 == Sortieren order
-2 | Von früh nach spät: Wann kam was ins Spiel? | Creeper; Enderdrache; Pferd; Biene | 2009, 2011, 2013, 2019. | creeper_head; dragon_head; saddle; honeycomb
-2 | Updates von alt nach neu | Aquatic; Nether; Höhlen und Klippen; Trails and Tales | 1.13, 1.16, 1.17 und 1.18, 1.20. | trident; netherite_ingot; deepslate; brush
-1 | Vom schwächsten zum stärksten Material | Holz; Stein; Eisen; Diamant | Gold wollte nicht mitmachen. | wooden_pickaxe; stone_pickaxe; iron_pickaxe; diamond_pickaxe
-1 | Vom Weizenkorn bis zum Brot | Boden hacken; Körner säen; Weizen ernten; Brot backen | Backen ohne Ofen. Typisch Minecraft. | iron_hoe; wheat_seeds; wheat; bread
-1 | Der Weg zur Diamantspitzhacke | Holz; Werkbank; Eisenspitzhacke; Diamanten | Der Umweg über Stein war gemeint. | oak_log; crafting_table; iron_pickaxe; diamond
-2 | Der Weg zum Enderdrachen | Nether; Lohenruten; Festung; Ende | Zwölf Augen, ein Portal. | obsidian; blaze_rod; end_portal_frame; end_stone
-2 | Kupfer: von frisch zu uralt | Glänzend; Angelaufen; Verwittert; Oxidiert | Am Ende sieht es aus wie ein Kirchdach. | copper_block; exposed_copper; weathered_copper; oxidized_copper
-2 | Von oben nach unten in der Welt | Wolken; Meeresspiegel; Tiefenschiefer; Grundgestein | Bei 192, 62, 0 und -64. | white_wool; water_bucket; deepslate; bedrock
-2 | Handelsstufen: vom Anfänger zum Meister | Stein; Eisen; Gold; Diamant | Dazwischen liegt noch Smaragd. | stone; iron_ingot; gold_ingot; diamond
-2 | Von dunkel zu hell | Redstone-Fackel; Seelenfackel; Fackel; Glowstone | 7, 10, 14 und 15. | redstone_torch; soul_torch; torch; glowstone
-2 | Kuchen backen in vier Schritten | Kuh melken; Weizen ernten; Zutaten legen; Essen | Genau so. Oder ihr kauft einen. | milk_bucket; wheat; crafting_table; cake
-2 | Von wenig zu vielen Plätzen | Trichter; Werfer; Truhe; Doppeltruhe | 5, 9, 27 und 54. | hopper; dispenser; chest; chest
-2 | Von eins nach viel: So viele Punkte Rüstung | Lederhelm; Eisenhelm; Eisenbrustplatte; Diamantbrustplatte | 1, 2, 6 und 8. | leather_helmet; iron_helmet; iron_chestplate; diamond_chestplate
-2 | Vom langsamsten zum schnellsten Weg | Schleichen; Gehen; Rennen; Elytren mit Rakete | Mit Boot auf Blaueis wäre noch Platz. | leather_boots; iron_boots; sugar; elytra
-2 | So entsteht ein Trank der Heilung | Wasser in die Flasche; Netherwarze; Glitzermelone; Trinken | Trinken wird gern vergessen. | glass_bottle; nether_wart; glistering_melon_slice; potion
-2 | Eis: von einfach zu edel | Schnee; Eis; Packeis; Blaueis | Neun zu eins, und noch mal neun zu eins. | snow_block; ice; packed_ice; blue_ice
-2 | Von Stein bis Mauer | Bruchstein; Stein; Steinziegel; Gemeißelte Steinziegel | Zweimal kochen? Nein, einmal. | cobblestone; stone; stone_bricks; chiseled_stone_bricks
-2 | Ein Minecraft-Tag beginnt am Morgen. Wie geht es weiter? | Morgen; Mittag; Abend; Mitternacht | 0, 6000, 12000 und 18000. | clock; clock; clock; clock
-2 | Ein Komparator misst Truhen: von schwach zu stark | Ein Gegenstand; Halb volle Truhe; Fast volle Truhe; Volle Truhe | Von 1 bis 15. | diamond; chest; chest; redstone_block
-1 | Vom Ei zum Grillhähnchen | Ei; Küken; Huhn; Brathähnchen | Entschuldigung an alle Hühner. | egg; wheat_seeds; feather; cooked_chicken
+1 | Wann kam was ins Spiel? Das Älteste zuerst. | Creeper; Enderdrache; Pferd; Biene | 2009, 2011, 2013, 2019. | creeper_head; dragon_head; saddle; honeycomb
+1 | Welches Update kam zuerst? Das älteste zuerst. | Aquatic; Nether; Höhlen und Klippen; Trails and Tales | 1.13, 1.16, 1.17 und 1.18, 1.20. | trident; netherite_ingot; deepslate; brush
+1 | Welches Material ist am schwächsten? Das schwächste zuerst. | Holz; Stein; Eisen; Diamant | Gold wollte nicht mitmachen. | wooden_pickaxe; stone_pickaxe; iron_pickaxe; diamond_pickaxe
+1 | Wie macht man Brot? Der erste Schritt zuerst. | Boden hacken; Körner säen; Weizen ernten; Brot backen | Backen ohne Ofen. Typisch Minecraft. | iron_hoe; wheat_seeds; wheat; bread
+1 | Was braucht man nacheinander für eine Diamantspitzhacke? Das Erste zuerst. | Holz; Werkbank; Eisenspitzhacke; Diamanten | Der Umweg über Stein war gemeint. | oak_log; crafting_table; iron_pickaxe; diamond
+1 | Wie kommt man zum Enderdrachen? Die erste Station zuerst. | Nether; Lohenruten; Festung; Ende | Zwölf Augen, ein Portal. | obsidian; blaze_rod; end_portal_frame; end_stone
+1 | Wie altert Kupfer? Der frische Zustand zuerst. | Glänzend; Angelaufen; Verwittert; Oxidiert | Am Ende sieht es aus wie ein Kirchdach. | copper_block; exposed_copper; weathered_copper; oxidized_copper
+1 | Was liegt in der Welt am höchsten? Das Oberste zuerst. | Wolken; Meeresspiegel; Tiefenschiefer; Grundgestein | Bei 192, 62, 0 und -64. | white_wool; water_bucket; deepslate; bedrock
+1 | Abzeichen der Dorfbewohner: Das vom Anfänger zuerst. | Stein; Eisen; Gold; Diamant | Dazwischen liegt noch Smaragd. | stone; iron_ingot; gold_ingot; diamond
+1 | Wie hell leuchtet das? Das Dunkelste zuerst. | Redstone-Fackel; Seelenfackel; Fackel; Glowstone | 7, 10, 14 und 15. | redstone_torch; soul_torch; torch; glowstone
+1 | Wie kommt man an ein Stück Kuchen? Der erste Schritt zuerst. | Kuh melken; Weizen ernten; Zutaten legen; Essen | Genau so. Oder ihr kauft einen. | milk_bucket; wheat; crafting_table; cake
+1 | Wie viele Plätze hat das? Das mit den wenigsten zuerst. | Trichter; Werfer; Truhe; Doppeltruhe | 5, 9, 27 und 54. | hopper; dispenser; chest; chest
+1 | Wie viele Rüstungspunkte gibt das? Das mit den wenigsten zuerst. | Lederhelm; Eisenhelm; Eisenbrustplatte; Diamantbrustplatte | 1, 2, 6 und 8. | leather_helmet; iron_helmet; iron_chestplate; diamond_chestplate
+1 | Wie schnell kommt man voran? Das Langsamste zuerst. | Schleichen; Gehen; Rennen; Elytren mit Rakete | Mit Boot auf Blaueis wäre noch Platz. | leather_boots; iron_boots; sugar; elytra
+1 | Wie braut man einen Trank der Heilung? Der erste Schritt zuerst. | Wasser in die Flasche; Netherwarze; Glitzermelone; Trinken | Trinken wird gern vergessen. | glass_bottle; nether_wart; glistering_melon_slice; potion
+1 | Was ist wie viel verdichtetes Eis? Das Lockerste zuerst. | Schnee; Eis; Packeis; Blaueis | Neun zu eins, und noch mal neun zu eins. | snow_block; ice; packed_ice; blue_ice
+1 | Wie wird aus Bruchstein ein gemeißelter Steinziegel? Der Anfang zuerst. | Bruchstein; Stein; Steinziegel; Gemeißelte Steinziegel | Zweimal kochen? Nein, einmal. | cobblestone; stone; stone_bricks; chiseled_stone_bricks
+1 | Wie läuft ein Minecraft-Tag ab? Der Morgen zuerst. | Morgen; Mittag; Abend; Mitternacht | 0, 6000, 12000 und 18000. | clock; clock; clock; clock
+1 | Wie stark ist das Signal vom Komparator an der Truhe? Das schwächste zuerst. | Ein Gegenstand; Halb volle Truhe; Fast volle Truhe; Volle Truhe | Von 1 bis 15. | diamond; chest; chest; redstone_block
+1 | Wie wird aus einem Ei ein Brathähnchen? Das Ei zuerst. | Ei; Küken; Huhn; Brathähnchen | Entschuldigung an alle Hühner. | egg; wheat_seeds; feather; cooked_chicken
 
 == Außenseiter odd
 1 | - | Kuh; Zombie; Skelett; Creeper | Die Kuh ist als Einzige nett. | leather; zombie_head; skeleton_skull; creeper_head
@@ -450,26 +449,260 @@ The check is worked out by the running game with /rambazamba quiz check, see Fac
 1 | - | Karotte; Apfel; Melone; Beere | Die Karotte wächst unter der Erde. | carrot; apple; melon_slice; sweet_berries
 1 | - | Lohe; Kabeljau; Lachs; Kugelfisch | Die Lohe hasst Wasser. | blaze_rod; cod; salmon; pufferfish
 1 | - | Schwert; Schaufel; Axt; Spitzhacke | Mit dem Schwert baut man nichts Vernünftiges ab. | iron_sword; iron_shovel; iron_axe; iron_pickaxe
-2 | - | Kaktus; Eiche; Birke; Akazie | Aus Kaktus macht man keine Bretter. | cactus; oak_sapling; birch_sapling; acacia_sapling
-2 | - | Kies; Bruchstein; Granit; Diorit | Kies fällt runter, die anderen bleiben hängen. | gravel; cobblestone; granite; diorite
-2 | - | Netherziegel; Ziegel; Terrakotta; Keramik | Nur Netherziegel kommen nicht aus Ton. | nether_bricks; bricks; terracotta; white_glazed_terracotta
-2 | - | Ghast; Enderman; Endermite; Shulker | Der Ghast wohnt im Nether, die anderen findet man im Ende. | ghast_tear; ender_pearl; end_stone; shulker_shell
-2 | - | Honig; Schleim; Spinnennetz; Eis | Auf Eis wird man schneller. | honey_block; slime_block; cobweb; ice
-2 | - | Milch; Wasser; Lava; Pulverschnee | Milch kann man nicht ausschütten. | milk_bucket; water_bucket; lava_bucket; powder_snow_bucket
-2 | - | Schere; Bogen; Armbrust; Dreizack | Mit der Schere schießt man nicht. | shears; bow; crossbow; trident
-2 | - | Redstone-Fackel; Hebel; Knopf; Druckplatte | Die Fackel ist an, ohne dass jemand drückt. | redstone_torch; lever; stone_button; stone_pressure_plate
-2 | - | Kolben; Verstärker; Komparator; Beobachter | Der Kolben tut etwas, die anderen geben nur Signale weiter. | piston; repeater; comparator; observer
-2 | - | Goldener Apfel; Steak; Brot; Keks | Nur der goldene Apfel gibt Regeneration. | golden_apple; cooked_beef; bread; cookie
-2 | - | Kugelfisch; Kabeljau; Lachs; Tropenfisch | Der Kugelfisch ist giftig. | pufferfish; cod; salmon; tropical_fish
-2 | - | Mohn; Farn; Gras; Ranke | Der Mohn ist als Einziger eine Blume. | poppy; fern; short_grass; vine
-2 | - | Witherrose; Tulpe; Löwenzahn; Kornblume | An der Witherrose stirbt man. | wither_rose; red_tulip; dandelion; cornflower
-2 | - | Quarz; Kohle; Kupfer; Eisen | Quarz gibt es nur im Nether. | quartz; coal; raw_copper; raw_iron
-2 | - | Endstein; Netherrack; Seelensand; Basalt | Endstein kommt aus dem Ende, der Rest aus dem Nether. | end_stone; netherrack; soul_sand; basalt
-2 | - | Zucker; Schwarzpulver; Redstone; Glowstone | Zucker macht einen eigenen Trank, die anderen verändern nur einen. | sugar; gunpowder; redstone; glowstone_dust
-2 | - | Wolf; Zombie; Creeper; Skelett | Der Wolf wird dein Freund. | bone; zombie_head; creeper_head; skeleton_skull
-2 | - | Elytren; Umhang; Helm; Stiefel | Nur mit Elytren kann man fliegen. | elytra; white_banner; iron_helmet; iron_boots
-2 | - | Bett; Teppich; Banner; Buch | Das Buch ist als Einziges nicht aus Wolle. | red_bed; red_carpet; red_banner; book
-2 | - | Fallschirm; Boot; Lore; Pferd | Einen Fallschirm gibt es in Minecraft nicht. | feather; oak_boat; minecart; saddle
-2 | - | Enderauge; Schneeball; Ei; Enderperle | Das Auge fliegt von allein davon, die anderen fliegen dahin, wo man hinwirft. | ender_eye; snowball; egg; ender_pearl
-2 | - | Netheritbarren; Diamant; Smaragd; Quarz | Netherit muss man zusammenbauen, die anderen findet man fertig im Stein. | netherite_ingot; diamond; emerald; quartz
-2 | - | Tintenfisch; Delfin; Schildkröte; Axolotl | Den Tintenfisch bekommt man mit nichts zum Freund. | ink_sac; cod; turtle_egg; axolotl_bucket
+1 | - | Kaktus; Eiche; Birke; Akazie | Aus Kaktus macht man keine Bretter. | cactus; oak_sapling; birch_sapling; acacia_sapling
+1 | - | Kies; Bruchstein; Granit; Diorit | Kies fällt runter, die anderen bleiben hängen. | gravel; cobblestone; granite; diorite
+1 | - | Netherziegel; Ziegel; Terrakotta; Keramik | Nur Netherziegel kommen nicht aus Ton. | nether_bricks; bricks; terracotta; white_glazed_terracotta
+1 | - | Ghast; Enderman; Endermite; Shulker | Der Ghast wohnt im Nether, die anderen findet man im Ende. | ghast_tear; ender_pearl; end_stone; shulker_shell
+1 | - | Honig; Schleim; Spinnennetz; Eis | Auf Eis wird man schneller. | honey_block; slime_block; cobweb; ice
+1 | - | Milch; Wasser; Lava; Pulverschnee | Milch kann man nicht ausschütten. | milk_bucket; water_bucket; lava_bucket; powder_snow_bucket
+1 | - | Schere; Bogen; Armbrust; Dreizack | Mit der Schere schießt man nicht. | shears; bow; crossbow; trident
+1 | - | Redstone-Fackel; Hebel; Knopf; Druckplatte | Die Fackel ist an, ohne dass jemand drückt. | redstone_torch; lever; stone_button; stone_pressure_plate
+1 | - | Kolben; Verstärker; Komparator; Beobachter | Der Kolben tut etwas, die anderen geben nur Signale weiter. | piston; repeater; comparator; observer
+1 | - | Goldener Apfel; Steak; Brot; Keks | Nur der goldene Apfel gibt Regeneration. | golden_apple; cooked_beef; bread; cookie
+1 | - | Kugelfisch; Kabeljau; Lachs; Tropenfisch | Der Kugelfisch ist giftig. | pufferfish; cod; salmon; tropical_fish
+1 | - | Mohn; Farn; Gras; Ranke | Der Mohn ist als Einziger eine Blume. | poppy; fern; short_grass; vine
+1 | - | Witherrose; Tulpe; Löwenzahn; Kornblume | An der Witherrose stirbt man. | wither_rose; red_tulip; dandelion; cornflower
+1 | - | Quarz; Kohle; Kupfer; Eisen | Quarz gibt es nur im Nether. | quartz; coal; raw_copper; raw_iron
+1 | - | Endstein; Netherrack; Seelensand; Basalt | Endstein kommt aus dem Ende, der Rest aus dem Nether. | end_stone; netherrack; soul_sand; basalt
+1 | - | Zucker; Schwarzpulver; Redstone; Glowstone | Zucker macht einen eigenen Trank, die anderen verändern nur einen. | sugar; gunpowder; redstone; glowstone_dust
+1 | - | Wolf; Zombie; Creeper; Skelett | Der Wolf wird dein Freund. | bone; zombie_head; creeper_head; skeleton_skull
+1 | - | Elytren; Umhang; Helm; Stiefel | Nur mit Elytren kann man fliegen. | elytra; white_banner; iron_helmet; iron_boots
+1 | - | Bett; Teppich; Banner; Buch | Das Buch ist als Einziges nicht aus Wolle. | red_bed; red_carpet; red_banner; book
+1 | - | Enderauge; Schneeball; Ei; Enderperle | Das Auge fliegt von allein davon, die anderen fliegen dahin, wo man hinwirft. | ender_eye; snowball; egg; ender_pearl
+1 | - | Netheritbarren; Diamant; Smaragd; Quarz | Netherit muss man zusammenbauen, die anderen findet man fertig im Stein. | netherite_ingot; diamond; emerald; quartz
+1 | - | Tintenfisch; Delfin; Schildkröte; Axolotl | Den Tintenfisch bekommt man mit nichts zum Freund. | ink_sac; cod; turtle_egg; axolotl_bucket
+
+== Mobs choice
+3 | Wie viele Ticks vergehen beim Creeper vom Zischen bis zum Knall? | 30; 20; 40; 60 | Anderthalb Sekunden. Genug Zeit für einen kurzen Schrei. | creeper_head
+2 | Wie hoch ist die Chance, dass ein Witherskelett ohne Plünderung seinen Schädel fallen lässt? | 2,5 Prozent; 1 Prozent; 5 Prozent; 10 Prozent | Im Schnitt also jeder vierzigste. | wither_skeleton_skull
+3 | Wie viele Persönlichkeiten können Pandas haben? | 7; 3; 5; 10 | Von faul über ängstlich bis aggressiv. | bamboo
+3 | Wie viele Fellarten gibt es bei Wölfen? | 9; 5; 7; 12 | Welche man trifft, hängt vom Biom ab. | wolf_spawn_egg
+3 | Wie viele Fellarten gibt es bei Katzen? | 11; 7; 9; 14 | Eine davon trifft man nur bei Hexenhütten. | cat_spawn_egg
+2 | Welche Katze ist nach dem echten Haustier eines YouTubers benannt? | Jellie; Mittens; Toast; Biscuit | Sie gehörte GoodTimesWithScar. | cat_spawn_egg
+3 | Woran erinnert das Kaninchen namens Toast? | An ein verschwundenes Haustier; An ein Frühstück; An den ersten Bug; An Notchs Hund | Ein Spieler hatte sich das für seine Freundin gewünscht. | rabbit_foot
+2 | Wie lange dauert es, bis ein Zombie-Dorfbewohner geheilt ist? | 3 bis 5 Minuten; 30 Sekunden; 10 bis 15 Minuten; Eine ganze Nacht | Er zittert dabei die ganze Zeit. | golden_apple
+3 | Was beschleunigt die Heilung eines Zombie-Dorfbewohners? | Betten und Eisengitter daneben; Fackeln; Musik; Mehrere goldene Äpfel | Ein Krankenzimmer mit Gittern. Sehr gemütlich. | iron_bars
+3 | Welcher Frosch macht aus einem kleinen Magmawürfel das violette Froschlicht? | Der weiße; Der orange; Der grüne; Der graue | Weiße Frösche kommen aus warmen Biomen. | pearlescent_froglight
+2 | Wie viele verschiedene Töne haben Bockshörner? | 8; 4; 6; 12 | Vier davon gibt es nur von schreienden Ziegen. | goat_horn
+3 | Wie hoch ist die Chance, dass eine Ziege eine schreiende Ziege ist? | 2 Prozent; 10 Prozent; 5 Prozent; 0,1 Prozent | Man erkennt sie sofort. Leider. | goat_horn
+2 | Auf welchem Block schlüpft ein Schnüffler-Ei doppelt so schnell? | Moosblock; Grasblock; Schlamm; Heuballen | Etwa zehn statt zwanzig Minuten. | sniffer_egg
+2 | Wie viele Eier legt eine Schildkröte höchstens auf einmal? | 4; 1; 2; 8 | Alle auf einen Block. | turtle_egg
+3 | Was macht ein Magier mit einem blauen Schaf? | Er färbt es rot; Er schert es; Er lässt es schweben; Er macht es unsichtbar | Er sagt dabei Wololo. Das kommt aus Age of Empires. | blue_wool
+2 | Unter welcher Höhe erscheinen Schleime in ihren Chunks? | Unter 40; Unter 0; Unter 62; Unter 16 | In Sümpfen gelten andere Regeln. | slime_ball
+2 | Jeder wievielte Chunk ist ungefähr ein Schleimchunk? | Jeder zehnte; Jeder zweite; Jeder fünfzigste; Jeder hundertste | Welche das sind, legt der Seed fest. | slime_block
+3 | Wie viele Herzen heilt ein Eisenbarren bei einem Eisengolem? | 12,5; 5; 10; 25 | Also ein Viertel seines Lebens. | iron_ingot
+2 | Womit zähmt man einen Ozelot? | Gar nicht; Mit rohem Kabeljau; Mit rohem Hühnchen; Mit Knochen | Mit Fisch fasst er nur Vertrauen. Zahm wird er seit 1.14 nicht mehr. | cod
+3 | Welches Kaninchen gibt es nur mit einem Befehl? | Das Killerkaninchen; Das weiße mit Flecken; Das goldene; Das schwarze | Weißes Fell, rote Augen, sehr schlechte Laune. | rabbit_foot
+3 | Nach wie vielen Sekunden in der Oberwelt verwandelt sich ein Piglin? | 15; 5; 30; 60 | Danach ist er zombifiziert und nicht mehr am Handeln interessiert. | gold_ingot
+2 | Welcher Piglin lässt sich auch von Goldrüstung nicht beruhigen? | Der Piglin-Barbar; Der mit der Armbrust; Der mit dem Goldschwert; Das Piglinkind | Er bewacht Bastionen und nimmt seinen Job ernst. | golden_axe
+3 | Wie lange überlebt ein Axolotl an Land? | 5 Minuten; 30 Sekunden; 1 Minute; 20 Minuten | Bei Regen hält er länger durch. | axolotl_bucket
+2 | Was lässt der Wärter fallen, wenn man ihn besiegt? | Einen Sculk-Katalysator; Eine Echoscherbe; Einen Netherstern; Drei Diamanten | Lohnt sich also überhaupt nicht. | sculk_catalyst
+2 | Welchen Effekt verteilt der Wärter, wenn er in der Nähe ist? | Dunkelheit; Blindheit; Übelkeit; Schwäche | Den Effekt gibt es seit 1.19. | sculk_shrieker
+2 | Welcher Mob ist gegen Pfeile praktisch immun, weil er wegteleportiert? | Enderman; Shulker; Endermite; Phantom | Auch Schneebälle und Dreizacke gehen daneben. | arrow
+3 | Wie viele Lamas laufen höchstens in einer Karawane? | 10; 4; 6; 20 | Eins an die Leine, der Rest kommt hinterher. | lead
+2 | Welcher riesige Zombie steckt im Spiel, erscheint aber nie von allein? | Der Riese; Der Verwüster; Der Koloss; Der Brutalo | Ihn gibt es nur per Befehl. | zombie_head
+2 | Welchen Mob gibt es im Spiel, aber nur per Befehl? | Illusionist; Plagegeist; Endermite; Höhlenspinne | Er macht Doppelgänger von sich und verteilt Blindheit. | bow
+3 | Was bekommt ein Creeper, der von einem geladenen Creeper gesprengt wird? | Er lässt seinen Kopf fallen; Er wird auch geladen; Er lässt eine Schallplatte fallen; Nichts Besonderes | Klappt auch mit Zombies und Skeletten. | creeper_head
+
+== Dorfbewohner choice
+3 | Wie viele Berufe gibt es im Dorf? | 13; 9; 11; 16 | Nichtsnutz zählt nicht als Beruf. | emerald
+2 | Welcher Arbeitsplatz macht einen Werkzeugschmied? | Schmiedetisch; Schleifstein; Schmelzofen; Amboss | Der Schleifstein macht einen Waffenschmied. | smithing_table
+2 | Welcher Arbeitsplatz macht einen Waffenschmied? | Schleifstein; Schmiedetisch; Schmelzofen; Amboss | Der Schmiedetisch gehört dem Werkzeugschmied. | grindstone
+2 | Welcher Arbeitsplatz macht einen Maurer? | Steinsäge; Ofen; Töpferscheibe; Werkbank | Er kauft gern Ton. | stonecutter
+3 | Wie viele Brote braucht ein Dorfbewohner, damit er Nachwuchs haben möchte? | 3; 1; 6; 12 | Oder zwölf Karotten, Kartoffeln oder Rote Bete. | bread
+3 | Wie oft am Tag füllt ein Dorfbewohner seine Angebote höchstens auf? | 2 Mal; 1 Mal; 4 Mal; Unbegrenzt | Dafür muss er an seinen Arbeitsplatz kommen. | barrel
+2 | Was kauft ein Geistlicher als Neuling? | Verrottetes Fleisch; Knochen; Spinnenaugen; Federn | Fragt lieber nicht, wofür. | rotten_flesh
+3 | Wie viele Minuten bleibt der fahrende Händler, bevor er verschwindet? | 40; 10; 20; 60 | Genau zwei Minecraft-Tage. | lead
+2 | Wie viele Wellen hat ein Überfall auf der Stufe Schwer? | 7; 3; 5; 10 | Leicht sind es drei, Normal fünf. | crossbow
+3 | Wie heißt die zweite Handelsstufe eines Dorfbewohners? | Lehrling; Geselle; Neuling; Experte | Neuling, Lehrling, Geselle, Experte, Meister. | iron_ingot
+
+== Crafting choice
+2 | Wie viele Glasscheiben gibt ein Rezept? | 16; 6; 8; 12 | Aus sechs Glasblöcken. | glass_pane | makes glass_pane=16
+2 | Wie viele Eisengitter gibt ein Rezept? | 16; 6; 8; 12 | Aus sechs Eisenbarren. | iron_bars | makes iron_bars=16
+3 | Wie viele Antriebsschienen gibt ein Rezept? | 6; 16; 8; 1 | Sechs Gold, ein Stock, ein Redstone. | powered_rail | makes powered_rail=6
+3 | Wie viele Zäune aus Eichenholz gibt ein Rezept? | 3; 2; 4; 6 | Vier Bretter und zwei Stöcke. | oak_fence | makes oak_fence=3
+2 | Wie viele Treppen gibt ein Rezept an der Werkbank? | 4; 6; 8; 3 | An der Steinsäge spart man bei Steintreppen. | oak_stairs | makes oak_stairs=4
+3 | Woraus macht man Endstäbe? | Lohenrute und geplatzte Chorusfrucht; Lohenrute und Endstein; Enderperle und Glowstone; Stock und Enderauge | Zusammen vier Stück. | end_rod | makes end_rod=4
+3 | Welcher Stein steckt in einem Leitstein? | Gemeißelte Steinziegel; Tiefenschiefer; Glatter Stein; Schwarzstein | Acht davon, und in die Mitte kommt ein Eisenbarren. | lodestone
+2 | Was braucht man für einen Seelenanker? | Weinenden Obsidian und Glowstone; Obsidian und Glowstone; Weinenden Obsidian und Seelensand; Obsidian und Ghasttränen | Sechs weinende, drei leuchtende. | respawn_anchor
+3 | Was gehört außer Stöcken in einen Rüstungsständer? | Glatte Steinstufe; Bruchsteinstufe; Eisenbarren; Glatter Stein | Und sechs Stöcke. | armor_stand
+2 | Was braucht man für einen Zielblock? | Heuballen und Redstone; Heuballen und Eisen; Wolle und roten Farbstoff; Weizen und Papier | Vier Redstone um einen Heuballen. | target
+2 | Was braucht man für ein Fernrohr? | Kupfer und eine Amethystscherbe; Kupfer und Glas; Gold und eine Amethystscherbe; Eisen und Glas | Zwei Kupferbarren als Rohr. | spyglass
+2 | Wie viele Echoscherben braucht ein Bergungskompass? | 8; 4; 6; 1 | Und einen normalen Kompass in der Mitte. | recovery_compass
+2 | Was steckt außer Glas in einem Endkristall? | Enderauge und Ghastträne; Enderperle und Netherstern; Enderauge und Lohenstaub; Diamant und Ghastträne | Dazu sieben Glas. | end_crystal
+2 | Was braucht ein Komparator, das ein Verstärker nicht braucht? | Netherquarz; Redstone-Fackel; Stein; Eisen | Und drei Fackeln statt zwei. | comparator
+3 | Was gehört in einen Beobachter? | Bruchstein, Redstone, Quarz; Stein, Redstone, Enderauge; Bruchstein, Eisen, Redstone; Stein, Redstone, Glas | Sechs Bruchstein, zwei Redstone, ein Quarz. | observer
+3 | Woraus besteht ein Tageslichtsensor? | Glas, Quarz, Holzstufen; Glas, Redstone, Holzstufen; Glas, Gold, Steinstufen; Glas, Glowstone, Bretter | Von jedem drei. | daylight_detector
+2 | Wie viele Eisenbarren braucht ein Trichter? | 5; 3; 4; 7 | Und eine Truhe. | hopper
+2 | Wie viele Wollblöcke stecken in einem leeren Banner? | 6; 3; 4; 8 | Plus ein Stock. | white_banner
+3 | Was braucht man, um die Schmiedevorlage für Netherit zu verdoppeln? | 7 Diamanten und Netherrack; 7 Goldbarren und Netherrack; 4 Diamanten und Schwarzstein; 8 Netheritplatten | Teurer Kopierladen. | netherite_upgrade_smithing_template
+2 | Wie viel Netheritplatten braucht man für eine volle Netheritrüstung? | 16; 4; 8; 24 | Vier Barren zu je vier Platten. | netherite_scrap
+3 | Man trocknet einen nassen Schwamm im Ofen. Wie bekommt man dabei einen Eimer Wasser? | Leerer Eimer beim Brennstoff; Eimer unter den Ofen; Trichter mit Eimer; Gar nicht | Das Wasser muss ja irgendwohin. | sponge
+3 | Was steckt in der Mitte eines Crafters? | Werkbank; Spender; Redstone; Beobachter | Darunter noch ein Spender mit Redstone daneben. | crafter
+
+== Blöcke choice
+3 | Wie viele verschiedene Tonhöhen hat ein Notenblock? | 25; 12; 16; 24 | Zwei Oktaven und einer obendrauf. | note_block
+3 | Was klingt, wenn unter dem Notenblock ein Kürbis steht? | Didgeridoo; Banjo; Flöte; Glocke | Ein Kürbis hätte auch schlimmer klingen können. | pumpkin
+3 | Was klingt, wenn unter dem Notenblock ein Heuballen steht? | Banjo; Gitarre; Bass; Trommel | Ländlich. | hay_block
+3 | Was klingt, wenn unter dem Notenblock Wolle liegt? | Gitarre; Harfe; Flöte; Xylofon | Weich gepolstert. | white_wool
+3 | Was klingt, wenn unter dem Notenblock ein Goldblock steht? | Glocke; Xylofon; Triangel; Bass | Teures Instrument. | gold_block
+3 | Was füllt den Komposter auf jeden Fall um eine Stufe? | Kürbiskuchen; Weizenkörner; Apfel; Setzling | Ein ganzer Kuchen übrigens auch. | composter
+2 | Wie weit bewässert ein Wasserblock den Ackerboden? | 4 Blöcke; 1 Block; 2 Blöcke; 8 Blöcke | In alle Richtungen, auch schräg. | farmland
+2 | Wie hoch wächst Zuckerrohr von allein? | 3 Blöcke; 2 Blöcke; 4 Blöcke; 5 Blöcke | Kakteen machen es genauso. | sugar_cane
+3 | Wie hoch wird Bambus höchstens? | 16 Blöcke; 8 Blöcke; 12 Blöcke; 24 Blöcke | Und das erschreckend schnell. | bamboo
+2 | Was wird aus Schlamm, unter dem ein Tropfstein hängt? | Ton; Erde; Lehmziegel; Sand | Zwischen beiden muss ein Block sein. | mud
+2 | Wie macht man aus Erde Schlamm? | Mit einer Wasserflasche; Mit einem Wassereimer; Mit Knochenmehl; Mit einem Schwamm | Rechtsklick, und schon matscht es. | mud
+3 | Wie baut man einen Basaltgenerator? | Lava über Seelenerde neben Blaueis; Lava auf Wasser; Lava neben Packeis; Wasser auf Magmablock | Ganz ohne Wasser. | basalt
+3 | Wie hell leuchten vier Kerzen auf einem Block? | 12; 4; 8; 15 | Drei pro Kerze. | candle
+3 | Wie hell leuchtet ein Magmablock? | 3; 0; 7; 10 | Er sieht heller aus, als er ist. | magma_block | light magma_block=3
+3 | Wie hell leuchtet weinender Obsidian? | 10; 4; 7; 14 | Normaler Obsidian macht gar kein Licht. | crying_obsidian | light crying_obsidian=10
+3 | Wie hell leuchtet eine Endertruhe? | 7; 0; 3; 12 | Genauso hell wie eine Redstone-Fackel. | ender_chest | light ender_chest=7
+2 | Wie viele Stufen hat die Verzögerung eines Verstärkers? | 4; 2; 3; 8 | Von 0,1 bis 0,4 Sekunden. | repeater
+2 | Welcher Knopf bleibt länger gedrückt? | Der aus Holz; Der aus Stein; Beide gleich lang; Der, den man fester drückt | Holz anderthalb Sekunden, Stein eine. | oak_button
+2 | Wie viele Wasserflaschen füllen einen leeren Kessel? | 3; 1; 2; 4 | Oder ein einziger Eimer. | cauldron
+3 | Auf welcher Höhe gibt es am meisten Kupfer? | Bei 48; Bei 0; Bei 16; Bei 96 | In Tropfsteinhöhlen sind die Adern noch dicker. | copper_ore
+3 | Auf welcher Höhe gibt es am meisten Lapislazuli? | Bei 0; Bei 32; Bei -59; Bei 64 | Darüber und darunter wird es gleichmäßig weniger. | lapis_ore
+2 | Welchen dieser Blöcke tragen Endermen gern durch die Gegend? | TNT; Obsidian; Eichenstamm; Glas | Danke für nichts. | tnt
+2 | Was passiert, wenn man auf ein Drachenei klickt? | Es teleportiert sich; Es schlüpft; Es zerbricht; Man bekommt es | Mit einem Kolben bekommt man es. | dragon_egg
+
+== Welt choice
+2 | Wo ist in der Java-Version bei jeder neuen Welt Schluss? | Bei knapp 30 Millionen Blöcken; Bei 1 Million Blöcken; Bei 65536 Blöcken; Nirgends | Zu Fuß braucht man dafür viele Wochen. | filled_map
+2 | Wie hießen die kaputten Klippen am Rand früherer Welten? | Far Lands; Dead Ends; Lost Hills; Broken Shores | Schuld war ein Rechenfehler im Weltgenerator. | stone
+3 | Ab welcher Entfernung begannen die Far Lands? | Gut 12,5 Millionen Blöcke; Gut 1 Million Blöcke; Gut 30 Millionen Blöcke; 65536 Blöcke | Kurt J. Mac läuft seit 2011 zu Fuß dorthin. | grass_block
+3 | Mit welcher Version verschwanden die Far Lands? | Beta 1.8; Alpha 1.2; 1.0; 1.7 | Da kam ein neuer Weltgenerator. | grass_block
+3 | Wie weit vom Mittelpunkt liegt der erste Ring aus Festungen? | 1280 bis 2816 Blöcke; 100 bis 500 Blöcke; 5000 bis 8000 Blöcke; Genau 1000 Blöcke | Drei Stück liegen in diesem Ring. | ender_eye
+3 | Wie viele Arten von Bastionen gibt es? | 4; 1; 2; 7 | Brücke, Hoglin-Stall, Wohneinheiten und Schatzkammer. | gilded_blackstone
+2 | Wo findet man die Schmiedevorlage für Netherit? | In Bastionen; In Netherfestungen; In Antiken Städten; In Endsiedlungen | In der Schatzkammer liegt immer eine. | netherite_upgrade_smithing_template
+3 | Wie wahrscheinlich steckt in einem Rahmen des Endportals schon ein Auge? | 10 Prozent; 1 Prozent; 25 Prozent; 50 Prozent | Alle zwölf auf einmal wäre eins zu einer Billion. | end_portal_frame
+2 | Wie viele Biome hat der Nether? | 5; 3; 4; 7 | Ödland, zwei Wälder, Seelensandtal, Basaltdeltas. | netherrack
+3 | Welche Mondphase hat eine neue Welt in der ersten Nacht? | Vollmond; Neumond; Halbmond; Zufällig | Willkommen im Spiel. | clock
+2 | Auf welcher Höhe endet das Grundgestein an der Decke des Nethers? | 127; 64; 255; 319 | Darüber ist nur noch Leere, und Leute mit Abkürzungen. | bedrock
+3 | Wie viel Erfahrung gibt der Enderdrache beim ersten Mal? | 12000 Punkte; 500 Punkte; 1000 Punkte; 50000 Punkte | Beim zweiten Mal sind es nur noch 500. | experience_bottle
+3 | Wie viele Tore zu den äußeren Endinseln können höchstens entstehen? | 20; 1; 10; Unbegrenzt | Eins pro besiegtem Drachen. | ender_pearl
+
+== Werkzeuge choice
+3 | Wie viel Haltbarkeit hat eine Diamantspitzhacke? | 1561; 1000; 1361; 2031 | Netherit hat 2031. | diamond_pickaxe | durability diamond_pickaxe=1561
+3 | Wie viel Haltbarkeit hat eine Netheritspitzhacke? | 2031; 1561; 2500; 3000 | Diamant hat 1561. | netherite_pickaxe | durability netherite_pickaxe=2031
+2 | Wie viel Haltbarkeit hat eine Eisenspitzhacke? | 250; 131; 500; 1000 | Stein schafft 131. | iron_pickaxe | durability iron_pickaxe=250
+3 | Wie viele Sekunden fliegen neue Elytren ohne Verzauberung? | Gut 7 Minuten; Gut 1 Minute; Gut 20 Minuten; Unbegrenzt | 432 Punkte, einer pro Sekunde. | elytra | durability elytra=432
+2 | Welches Werkzeug baut Eisenerz zwar ab, gibt aber nichts dafür? | Goldspitzhacke; Steinspitzhacke; Kupferspitzhacke; Eisenspitzhacke | Schön, schnell, nutzlos. | golden_pickaxe
+
+== Waffen choice
+2 | Um wie viel stärker ist ein kritischer Treffer? | 50 Prozent; 25 Prozent; 100 Prozent; 10 Prozent | Dafür muss man beim Schlag fallen. | diamond_sword
+3 | Wie viele Schläge pro Sekunde schafft ein Schwert mit voller Kraft? | 1,6; 1; 2,5; 4 | Seit dem Kampfupdate 1.9. | iron_sword
+2 | Wie viele Pfeile verbraucht eine Armbrust mit Mehrfachschuss? | 1; 2; 3; Keinen | Sie schießt trotzdem drei. | crossbow
+2 | Wie lange fällt ein Schild nach einem Axthieb aus? | 5 Sekunden; 1 Sekunde; 3 Sekunden; 10 Sekunden | Der Wärter kann das übrigens auch. | shield
+3 | Wie viele Pfeile bekommt man aus einem Verweiltrank? | 8; 1; 4; 16 | Acht Pfeile außen herum, der Trank in die Mitte. | tipped_arrow
+
+== Verzauberungen choice
+2 | Was verträgt sich nicht mit Sog? | Treue; Harpune; Haltbarkeit; Reparatur | Entladung geht auch nicht dazu. | trident
+3 | Was verträgt sich an der Armbrust nicht mit Mehrfachschuss? | Durchschuss; Schnellladen; Haltbarkeit; Reparatur | Man muss sich entscheiden. | crossbow
+2 | Was verträgt sich nicht mit Eisläufer? | Wasserläufer; Federfall; Seelenläufer; Dornen | Beides sind Schuhe fürs Wasser. | diamond_boots
+2 | Wie viele Flüche gibt es bei den Verzauberungen? | 2; 1; 3; 5 | Fluch der Bindung und Fluch des Verschwindens. | enchanted_book
+3 | Wie viele Herzen Schaden bringt Schärfe V zusätzlich? | 1,5; 2,5; 1; 5 | Weniger, als die meisten denken. | diamond_sword
+2 | Wie viel länger hält ein Werkzeug im Schnitt mit Haltbarkeit III? | Viermal so lang; Dreimal so lang; Doppelt so lang; Zehnmal so lang | Stufe plus eins. | diamond_pickaxe
+2 | Ab wie vielen Leveln sagt der Amboss, dass es zu teuer ist? | 40; 30; 50; 100 | 39 nimmt er noch. | anvil
+2 | Welche Verzauberung für den Streitkolben umgeht Rüstung? | Durchbruch; Dichte; Windstoß; Bann | Bis Stufe vier. | mace
+2 | Bis zu welcher Stufe geht Durchschuss? | 4; 1; 3; 5 | Der Pfeil geht dann durch vier Gegner und trifft den fünften. | crossbow
+3 | Welche Verzauberung macht einen auf Seelensand schneller, nutzt aber die Schuhe ab? | Seelenläufer; Wasserläufer; Huschen; Federfall | Gibt es bei Piglins und in Bastionen. | soul_sand
+
+== Tränke choice
+2 | Woraus braut man Unsichtbarkeit? | Nachtsicht und fermentiertes Spinnenauge; Nachtsicht und Tintenbeutel; Schnelligkeit und Glas; Schwäche und Phantomhaut | Rüstung sieht man trotzdem. | fermented_spider_eye
+2 | Was wird aus einem Heiltrank mit fermentiertem Spinnenauge? | Schaden; Gift; Schwäche; Langsamkeit | Aus Gift wird übrigens auch Schaden. | fermented_spider_eye
+2 | Welche zwei Effekte hat der Trank des Schildkrötenmeisters? | Langsamkeit und Resistenz; Langsamkeit und Regeneration; Resistenz und Atmung; Stärke und Langsamkeit | Man wird zur Festung. Einer sehr langsamen. | turtle_helmet
+2 | Was macht Drachenatem aus einem Wurftrank? | Einen Verweiltrank; Einen Trank für Drachen; Einen Feuertrank; Einen längeren Trank | Eine Wolke bleibt am Boden liegen. | dragon_breath
+3 | Welche Zutat macht aus einem seltsamen Trank den Trank des Befalls? | Stein; Silberfischchen; Spinnenauge; Schimmel | Wer Schaden nimmt, lässt Silberfischchen frei. | stone
+3 | Welche Zutat gehört in den Trank des Webens? | Spinnennetz; Faden; Wolle; Spinnenauge | Beim Tod entstehen Spinnennetze. | cobweb
+2 | Wie lange hält ein verlängerter Trank der Nachtsicht? | 8 Minuten; 3 Minuten; 5 Minuten; 15 Minuten | Ohne Redstone sind es drei. | golden_carrot
+
+== Essen choice
+2 | Welches Essen hält am längsten satt? | Goldene Karotte; Steak; Brot; Kürbiskuchen | Beim versteckten Sättigungswert schlägt sie sogar das Steak. | golden_carrot
+3 | Wie viele Extraherzen gibt ein verzauberter goldener Apfel? | 8; 2; 4; 10 | Der normale gibt zwei. | enchanted_golden_apple
+2 | Welche Blume macht eine Seltsame Suppe gefährlich? | Witherrose; Mohn; Kornblume; Löwenzahn | Acht Sekunden Wither. Mahlzeit. | wither_rose
+3 | Welchen Effekt gibt eine Seltsame Suppe aus Kornblume? | Sprungkraft; Nachtsicht; Schwäche; Feuerschutz | Nachtsicht kommt vom Mohn. | cornflower
+3 | Welchen Effekt gibt eine Seltsame Suppe aus Mohn? | Nachtsicht; Sättigung; Regeneration; Blindheit | Sättigung kommt vom Löwenzahn. | poppy
+3 | Welche Blume bringt mit einer Seltsamen Suppe Regeneration? | Margerite; Tulpe; Sternlauch; Porzellansternchen | Die Tulpe macht dagegen schwach. | oxeye_daisy
+
+== Gegenstände choice
+2 | Nach welcher Zeit verschwindet ein Item auf dem Boden? | 5 Minuten; 1 Minute; 10 Minuten; 20 Minuten | Die Uhr läuft nur, wenn der Chunk geladen ist. | clock
+2 | Wie viele Enderperlen passen in ein leeres Bündel? | 16; 1; 27; 64 | Sie stapeln sich ja auch sonst nur bis 16. | bundle | stack ender_pearl=16
+3 | Wie viele Gegenstände schiebt ein Trichter pro Sekunde? | 2,5; 1; 5; 8 | Einen alle acht Ticks. | hopper
+2 | Welcher Name stellt Mobs genauso auf den Kopf wie Dinnerbone? | Grumm; Jeb; Notch; Steve | Beide arbeiteten bei Mojang. | name_tag
+2 | Wie viele Muster passen im Webstuhl auf ein Banner? | 6; 3; 8; 16 | Mit Befehlen gehen mehr. | loom
+3 | Wie viele Schmiedevorlagen für Rüstungsbesatz gibt es? | 18; 9; 12; 24 | Die für Netherit ist da nicht dabei. | silence_armor_trim_smithing_template
+3 | Wie viele verschiedene Töpferscherben gibt es? | 23; 12; 16; 30 | Vom Bogenschützen bis zum Schädel. | archer_pottery_sherd
+3 | Wie viele Blöcke breit ist das Gebiet auf einer ganz großen Karte? | 2048; 512; 1024; 4096 | Viermal vergrößert. | filled_map
+2 | In welchem Bauwerk findet man die Schallplatte Pigstep? | Bastion; Netherfestung; Antike Stadt; Waldanwesen | Die Piglins haben Geschmack. | music_disc_pigstep
+3 | Welche Schallplatte bekommt man, wenn man einen Ghast mit seinem eigenen Feuerball besiegt? | Tears; Lava Chicken; Creator; Otherside | Passend. Der Ghast weint ja auch. | music_disc_tears
+3 | Wer lässt die Schallplatte Lava Chicken fallen? | Ein Babyzombie auf einem Huhn; Ein Ghast; Ein Huhn in Lava; Ein Piglin | Aus dem Minecraft-Film. | music_disc_lava_chicken
+
+== Geschichte choice
+2 | Wie heißt Notch mit bürgerlichem Namen? | Markus Persson; Jens Bergensten; Nathan Adams; Daniel Rosenfeld | Er verkaufte Mojang 2014. | grass_block
+2 | Wie heißt Jeb mit bürgerlichem Namen? | Jens Bergensten; Markus Persson; Nathan Adams; Jon Kagstrom | Er übernahm die Leitung Ende 2011. | redstone
+3 | Welcher Mojang-Entwickler nennt sich Dinnerbone? | Nathan Adams; Erik Broes; Ryan Holtz; Jens Bergensten | Und seinetwegen stehen Mobs auf dem Kopf. | bone
+2 | Welches Spiel war das direkte Vorbild für Minecraft? | Infiniminer; Terraria; Roblox; Doom | Ein Spiel von Zachary Barth. | iron_pickaxe
+2 | Aus welchem Land kommt der Musiker C418? | Deutschland; Schweden; USA; England | Er heißt Daniel Rosenfeld. | music_disc_cat
+3 | Wie heißt das erste Album mit Musik aus Minecraft? | Volume Alpha; Volume One; Beta Sounds; Sweden | Es erschien im März 2011. | jukebox
+2 | Welches Update brachte den Wither? | 1.4; 1.2; 1.7; 1.9 | Das Pretty Scary Update, passend im Oktober. | nether_star
+3 | Welches Update hieß The Update that Changed the World? | 1.7; 1.4; 1.13; 1.18 | Viele neue Biome auf einen Schlag. | acacia_sapling
+2 | Wie hieß das Update 1.14? | Village & Pillage; Buzzy Bees; World of Color; Combat Update | Neue Dörfer und neue Leute, die sie überfallen. | bell
+2 | Wie hieß das Update 1.21? | Tricky Trials; Trails & Tales; The Wild Update; Caves & Cliffs | Mit Prüfungskammern und Böen. | trial_key
+3 | Wie hieß der Aprilscherz von 2013? | Minecraft 2.0; Minecraft 3D; Infinity Snapshot; Love and Hugs | Mit rosa Withern und explodierenden Kohleblöcken. | pink_wool
+3 | Mit welcher Alpha-Version kam der Nether? | Alpha 1.2; Alpha 1.0; Alpha 1.1; Beta 1.0 | Zu Halloween 2010. | netherrack
+3 | Wer schrieb das Gedicht am Ende des Spiels? | Julian Gough; Notch; C418; Stephen King | Er stellte es später frei zur Verfügung. | dragon_head
+3 | In welcher Stadt war die erste große Minecon im November 2011? | Las Vegas; Stockholm; London; Paris | Dort erschien auch die Vollversion. | gold_block
+2 | Welcher Mob gewann die Mob-Wahl 2022? | Schnüffler; Rascal; Tuffgolem; Kupfergolem | Er schnüffelt seit 1.20. | torchflower
+2 | Welcher Mob gewann die Mob-Wahl 2023? | Gürteltier; Krabbe; Pinguin; Schnüffler | Endlich Rüstung für Wölfe. | armadillo_scute
+3 | Welcher Mob gewann die Mob-Wahl 2020? | Leuchttintenfisch; Moobloom; Iceologer; Hilfsgeist | Bis heute gibt es Leute, die das nicht verzeihen. | glow_ink_sac
+2 | Welcher Verlierer einer Mob-Wahl kam später trotzdem ins Spiel? | Kupfergolem; Krabbe; Glare; Moobloom | Er sortiert jetzt Sachen in Truhen. | copper_block
+
+== Gemischtes true
+2 | Ein Drachenei kann man einfach mit der Hand abbauen. | nein | Es teleportiert sich weg. | dragon_egg
+3 | Endermen können Melonen tragen. | ja | Und Kürbisse, Kakteen und TNT. | melon
+2 | Wölfe greifen von allein Skelette an. | ja | Wegen der Knochen, nimmt man an. | bone
+2 | Eine Katze, die auf einer Truhe sitzt, blockiert die Truhe. | ja | Das ist kein Fehler, das ist Katze. | chest
+2 | Eine Truhe lässt sich nicht öffnen, wenn Glas darauf steht. | nein | Durchsichtige Blöcke stören nicht. | glass
+3 | Selbst gebaute Eisengolems greifen ihren Spieler nie an. | ja | Der aus dem Dorf schon. | iron_block
+2 | Spinnen können an Glas hochklettern. | ja | An allem anderen auch. | glass
+2 | Maultiere kann man miteinander züchten. | nein | Man braucht immer ein Pferd und einen Esel. | saddle
+2 | Wer auf einem Magmablock schleicht, verbrennt sich nicht. | ja | Einfach auf Zehenspitzen. | magma_block
+3 | Phantome erscheinen auch im Nether. | nein | Nur in der Oberwelt. | phantom_membrane
+3 | Etwa jedes fünfte geworfene Enderauge zerbricht. | ja | Darum immer ein paar mehr mitnehmen. | ender_eye
+3 | Ein Blitz macht angelaufenes Kupfer wieder sauber. | ja | Zumindest an der Einschlagstelle. | lightning_rod
+2 | Wer vor Piglins einen Goldblock abbaut, macht sie wütend. | ja | Goldrüstung hilft dann auch nicht. | gold_block
+3 | Den Wither kann man auch im Ende beschwören. | ja | In allen drei Dimensionen. | wither_skeleton_skull
+2 | Ein Totem der Unsterblichkeit rettet einen vor der Leere. | nein | Wer ins Nichts fällt, fällt. | totem_of_undying
+3 | Der Wither kann Endportalrahmen zerstören. | nein | Obsidian aber schon. | end_portal_frame
+3 | Der Enderdrache fliegt einfach durch Obsidian hindurch und zerstört ihn. | nein | Obsidian, Endstein und Eisengitter hält er nicht kaputt. | obsidian
+2 | Kakteen kann man direkt nebeneinander pflanzen. | nein | Seitlich muss alles frei sein. | cactus
+3 | Eine Leine reißt, wenn man zu weit wegläuft. | ja | Boote kann man übrigens auch anleinen. | lead
+3 | Ein Reparaturbuch gibt es am Zaubertisch. | nein | Nur aus Truhen, vom Händler oder beim Angeln. | enchanted_book
+
+== Gemischtes multi
+2 | Welche Mobs können Schwarzpulver fallen lassen? | Creeper; Ghast; Hexe // Skelett; Lohe; Wither | Die Hexe hat immer etwas dabei. | gunpowder
+3 | Welche Blöcke kann ein Enderman tragen? | TNT; Kaktus; Melone; Kies // Stein; Eichenstamm | Er mag alles, was locker herumsteht. | ender_pearl
+3 | Welche Verzauberungen passen auf eine Axt? | Schärfe; Effizienz; Glück; Behutsamkeit // Plünderung; Harpune | Plünderung bleibt dem Schwert. | diamond_axe
+3 | Welche Blöcke überstehen eine TNT-Explosion? | Obsidian; Amboss; Zaubertisch; Endertruhe // Eisenblock; Tiefenschiefer | Eisen hält viel aus, aber nicht so viel. | tnt
+3 | Was gehört in ein Kaninchenragout? | Kaninchen; Karotte; Ofenkartoffel; Pilz // Rote Bete; Zucker | Und eine Schüssel. | rabbit_stew
+2 | Womit kann man ein Leuchtfeuer bezahlen? | Eisenbarren; Smaragd; Diamant; Netheritbarren // Kupferbarren; Lapislazuli | Gold geht auch. | beacon
+3 | Welche Effekte kann ein Leuchtfeuer geben? | Eile; Sprungkraft; Stärke; Resistenz // Unsichtbarkeit; Sanfter Fall | Dazu Schnelligkeit und Regeneration. | beacon
+3 | Welche Mobs haben eine Mob-Wahl gewonnen? | Schnüffler; Gürteltier; Hilfsgeist; Phantom // Frosch; Ziege | Das Phantom gewann 2017. | paper
+2 | In welchen Biomen regnet es nie? | Wüste; Savanne; Tafelberge // Taiga; Sumpf | Dort bleibt es nur bewölkt. | dead_bush
+3 | Welche Blöcke färben Leuchtfeuerstrahlen? | Rotes Glas; Blaue Glasscheibe; Gelbes Glas // Rotes Eis; Blaue Wolle | Auch mehrere übereinander, dann mischt es sich. | red_stained_glass
+
+== Sortieren order
+3 | Welche dieser Neuerungen kam zuerst ins Spiel? Die älteste zuerst. | Wither; Pferd; Elytren; Netherit | 1.4, 1.6, 1.9 und 1.16. | nether_star; saddle; elytra; netherite_ingot
+2 | Welche Spitzhacke geht am schnellsten kaputt? Sortiert nach Haltbarkeit, die kleinste zuerst. | Gold; Holz; Stein; Eisen | 32, 59, 131 und 250. | golden_pickaxe; wooden_pickaxe; stone_pickaxe; iron_pickaxe
+3 | Was macht den kleinsten Knall? Die schwächste Explosion zuerst. | Ghastkugel; Creeper; TNT; Endkristall | Stärke 1, 3, 4 und 6. | fire_charge; creeper_head; tnt; end_crystal
+3 | Auf welcher Höhe gibt es am meisten davon? Das höchste Erz zuerst. | Smaragd; Kupfer; Lapislazuli; Diamant | Ganz oben, 48, 0 und ganz unten. | emerald_ore; copper_ore; lapis_ore; deepslate_diamond_ore
+2 | Handelsstufen der Dorfbewohner: Die niedrigste zuerst. | Neuling; Lehrling; Geselle; Meister | Vor dem Meister kommt noch der Experte. | stone; iron_ingot; gold_ingot; diamond
+3 | Welche Mob-Wahl war früher? Der älteste Gewinner zuerst. | Phantom; Leuchttintenfisch; Hilfsgeist; Schnüffler | 2017, 2020, 2021 und 2022. | phantom_membrane; glow_ink_sac; amethyst_shard; torchflower
+3 | Wie hell leuchtet das? Das dunkelste zuerst. | Magmablock; Endertruhe; Weinender Obsidian; Glowstone | 3, 7, 10 und 15. | magma_block; ender_chest; crying_obsidian; glowstone
+
+== Außenseiter odd
+2 | - | Lapislazuli; Eisen; Kupfer; Gold | Die anderen drei fallen als rohe Brocken aus dem Erz. | lapis_lazuli; raw_iron; raw_copper; raw_gold
+2 | - | Wüstenzombie; Zombie; Ertrunkener; Skelett | Der Wüstenzombie verbrennt nicht in der Sonne. | husk_spawn_egg; zombie_spawn_egg; drowned_spawn_egg; skeleton_spawn_egg
+3 | - | Pigstep; Cat; Blocks; Chirp | Pigstep ist von Lena Raine, der Rest von C418. | music_disc_pigstep; music_disc_cat; music_disc_blocks; music_disc_chirp
+2 | - | Honigflasche; Enderperle; Schneeball; Ei | Honig kann man trinken, aber nicht werfen. | honey_bottle; ender_pearl; snowball; egg
+3 | - | Tiefenschiefer; Obsidian; Amboss; Zaubertisch | Tiefenschiefer hält kein TNT aus. | deepslate; obsidian; anvil; enchanting_table
+2 | - | Kakaobohnen; Weizen; Karotte; Kartoffel | Kakao wächst am Baumstamm, der Rest auf Ackerboden. | cocoa_beans; wheat; carrot; potato

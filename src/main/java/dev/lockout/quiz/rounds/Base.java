@@ -25,9 +25,9 @@ abstract class Base extends Round {
 		double r = show.random.nextDouble();
 		return switch (show.settings.get("qz_level")) {
 			case "easy" -> r < 0.75 ? 1 : 2;
-			case "hard" -> r < 0.2 ? 1 : r < 0.6 ? 2 : 3;
-			case "expert" -> r < 0.3 ? 2 : 3;
-			default -> r < 0.55 - progress * 0.35 ? 1 : r < 0.95 - progress * 0.3 ? 2 : 3;
+			case "hard" -> r < 0.35 ? 2 : 3;
+			case "expert" -> 3;
+			default -> r < 0.12 - progress * 0.12 ? 1 : r < 0.7 - progress * 0.3 ? 2 : 3;
 		};
 	}
 
@@ -115,6 +115,16 @@ abstract class Base extends Round {
 	void solve(int truth) {
 		show.light("gold", 1);
 		show.show("truth", truth, "solved", show.now(), "picks", picks(show.ask()));
+	}
+
+	/** After the answer has lit up on the screen: a table that stays long enough to be read. */
+	void recap(int info) {
+		recap(null, info, 100);
+	}
+
+	/** @param truth the answer in words, or null for what the question itself says */
+	void recap(String truth, int info, int ticks) {
+		show.then(show.pace(ticks + Math.min(70, info / 2) + 6 * show.here().size()), () -> show.recap(truth == null ? show.ask().truth() : truth));
 	}
 
 	/** Seats and what they chose, for the small heads next to the answers. */
@@ -215,17 +225,16 @@ abstract class Base extends Round {
 		});
 		show.question(ask, ticks);
 		hush(28);
-		show.then(show.pace(info.isEmpty() ? 60 : 60 + Math.min(110, info.length() * 9 / 10)), () -> {
+		show.then(show.pace(info.isEmpty() ? 64 : 84), () -> {
 			solve(show.ask().truth);
 			if (!info.isEmpty()) show.show("info", info);
 			judge(show.ask(), points);
 			solved.run();
-			if (!demo.isEmpty()) {
-				demo(demo);
-				show.cam("stage");
-			}
-			show.hostLook(demo.isEmpty() ? "desks" : "stage", "point");
+			// The picture stays with the answer, the thing on the stage is only decoration.
+			if (!demo.isEmpty()) demo(demo);
+			show.hostLook("screen", "point");
 		});
+		recap(info.length());
 		show.pause(0);
 	}
 

@@ -163,7 +163,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht ein Schaf, um neue Wolle zu bekommen?",
 		"info": "Aus dem Grasblock wird dabei Erde.",
@@ -181,7 +181,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Arme hat ein Tintenfisch in Minecraft?",
 		"info": "Und er schwimmt trotzdem nirgendwo hin.",
@@ -199,7 +199,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was wird aus einem Zombie, der lange unter Wasser ist?",
 		"info": "Aus einem Wüstenzombie wird erst ein normaler Zombie.",
@@ -217,7 +217,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was wird aus einem Skelett, das lange in Pulverschnee steckt?",
 		"info": "Danach schießt es mit Pfeilen der Langsamkeit.",
@@ -235,7 +235,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was wird aus einem Schwein, das vom Blitz getroffen wird?",
 		"info": "Das Wetter kann auch nichts dafür.",
@@ -253,7 +253,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was wird aus einem Dorfbewohner, der vom Blitz getroffen wird?",
 		"info": "Berufsrisiko.",
@@ -271,7 +271,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht ein Blitz mit einem Creeper?",
 		"info": "Die Explosion wird doppelt so stark.",
@@ -325,7 +325,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Mob greift Eisengolems nie an?",
 		"info": "Umgekehrt lässt der Golem auch die Creeper in Ruhe.",
@@ -343,7 +343,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus baut man einen Eisengolem?",
 		"info": "Der Kürbis kommt zum Schluss drauf, geschnitzt.",
@@ -379,7 +379,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Köpfe hat der Wither?",
 		"info": "Und gute Laune in keinem davon.",
@@ -415,7 +415,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit heilt man einen Zombie-Dorfbewohner?",
 		"info": "Danach macht er bessere Preise.",
@@ -433,7 +433,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woran erkennt man das Zuhause einer Hexe?",
 		"info": "Mit Kessel und schwarzer Katze.",
@@ -451,7 +451,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Mob schießt Feuerbälle, die man zurückschlagen kann?",
 		"info": "Dafür gibt es sogar einen Fortschritt.",
@@ -505,7 +505,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was lieben Phantome an Spielern?",
 		"info": "Drei Nächte ohne Bett reichen.",
@@ -523,7 +523,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was hält Phantome fern?",
 		"info": "Katzen sind einfach praktisch.",
@@ -541,7 +541,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Augen hat eine Spinne in Minecraft?",
 		"info": "Und alle leuchten im Dunkeln.",
@@ -577,7 +577,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Mit wem kann man Gold gegen Kram tauschen?",
 		"info": "Gold rein, irgendwas raus.",
@@ -595,7 +595,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was muss man tragen, damit Piglins friedlich bleiben?",
 		"info": "Ein einziges Teil Rüstung reicht.",
@@ -613,7 +613,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wovor haben Piglins Angst?",
 		"info": "Seelenfackeln und Seelenlaternen helfen auch.",
@@ -631,7 +631,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wovor laufen Hoglins weg?",
 		"info": "Ein Pilz in Blaugrün, und der Schinken rennt.",
@@ -649,7 +649,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was frisst ein Schreiter gern?",
 		"info": "Mit einer Wirrpilzrute lenkt man ihn.",
@@ -667,7 +667,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert mit einem Schreiter außerhalb der Lava?",
 		"info": "Und läuft langsamer.",
@@ -685,7 +685,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie hört der Wärter dich?",
 		"info": "Sehen kann er nämlich nichts.",
@@ -703,7 +703,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht der Wärter, wenn er dich nicht erreichen kann?",
 		"info": "Der geht sogar durch Wände.",
@@ -721,7 +721,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Mob sammelt für dich Gegenstände auf?",
 		"info": "Man gibt ihm eins, er bringt mehr davon.",
@@ -739,7 +739,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit verdoppelt man einen Hilfsgeist?",
 		"info": "Vorher braucht er Musik aus einem Plattenspieler.",
@@ -757,7 +757,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was gibt man einem Papagei auf keinen Fall?",
 		"info": "Kekse sind für ihn tödlich.",
@@ -793,7 +793,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was fressen Axolotl, wenn man sie züchten will?",
 		"info": "Den Eimer bekommt man leer zurück.",
@@ -811,7 +811,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Farben gibt es bei Axolotln?",
 		"info": "Die blauen sind sehr selten.",
@@ -847,7 +847,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was machen Füchse nachts gern im Dorf?",
 		"info": "Tagsüber schlafen sie lieber.",
@@ -865,7 +865,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit züchtet man Füchse?",
 		"info": "Leuchtbeeren gehen auch.",
@@ -883,7 +883,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit züchtet man Pandas?",
 		"info": "Acht Bambuspflanzen müssen auch in der Nähe stehen.",
@@ -901,7 +901,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit züchtet man Bienen?",
 		"info": "Irgendeine Blume reicht.",
@@ -919,7 +919,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert mit einer Biene, nachdem sie gestochen hat?",
 		"info": "Nach etwa einer Minute.",
@@ -937,7 +937,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit züchtet man Schildkröten?",
 		"info": "Danach legt eine ihre Eier an ihrem Heimatstrand.",
@@ -955,7 +955,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was hinterlassen Schildkröten, wenn sie erwachsen werden?",
 		"info": "Aus fünf davon wird ein Helm.",
@@ -973,7 +973,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit züchtet man Frösche?",
 		"info": "Daraus werden Kaulquappen.",
@@ -991,7 +991,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was entsteht, wenn ein Frosch einen kleinen Magmawürfel frisst?",
 		"info": "Die Farbe hängt vom Frosch ab.",
@@ -1027,7 +1027,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Truhen kann ein Esel tragen?",
 		"info": "Mit 15 Plätzen.",
@@ -1045,7 +1045,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was braucht man, um ein Kamel zu züchten?",
 		"info": "Es stört sich nicht an den Stacheln.",
@@ -1063,7 +1063,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Spieler passen auf ein Kamel?",
 		"info": "Der Hintere darf nur meckern.",
@@ -1099,7 +1099,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was reitet auf einer Spinne, wenn man Pech hat?",
 		"info": "Chance: eins zu hundert.",
@@ -1153,7 +1153,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was hat ein Shulker als Zuhause?",
 		"info": "Zwei Schalen und eine Truhe ergeben eine Shulkerkiste.",
@@ -1171,7 +1171,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht das Geschoss eines Shulkers mit dir?",
 		"info": "Runterfallen ist danach im Preis enthalten.",
@@ -1189,7 +1189,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was kommt manchmal aus einer Enderperle?",
 		"info": "Mit einer Chance von 5 Prozent.",
@@ -1207,7 +1207,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo verstecken sich Silberfischchen?",
 		"info": "In befallenen, um genau zu sein.",
@@ -1225,7 +1225,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Mob wohnt in Prüfungskammern und hüpft?",
 		"info": "Mit Windkugeln.",
@@ -1243,7 +1243,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was lässt die Böe fallen?",
 		"info": "Vier Windkugeln stecken drin.",
@@ -1261,7 +1261,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wer bewegt sich nur, wenn man ihn nicht ansieht?",
 		"info": "Tagsüber steht er sowieso still.",
@@ -1297,7 +1297,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie heißt das Skelett aus dem Sumpf?",
 		"info": "Es schießt vergiftete Pfeile.",
@@ -1333,7 +1333,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was ruft ein Magier herbei?",
 		"info": "Dazu Reißzähne aus dem Boden.",
@@ -1369,7 +1369,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Tier schenkt dir morgens manchmal etwas?",
 		"info": "Zum Beispiel eine Hasenpfote.",
@@ -1387,7 +1387,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was machen Delfine, wenn man sie mit Fisch füttert?",
 		"info": "Zu Schiffswracks oder Ruinen.",
@@ -1405,7 +1405,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Dinge kann ein Enderman gleichzeitig tragen?",
 		"info": "Am liebsten den, den ihr noch braucht.",
@@ -1459,7 +1459,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was bekommt man, wenn man eine Mooshroom mit einer Schüssel melkt?",
 		"info": "Unendlich viel davon.",
@@ -1477,7 +1477,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert, wenn man eine Mooshroom schert?",
 		"info": "Die Pilze fallen ab, und zwar für immer.",
@@ -1495,7 +1495,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit fängt man eine Kaulquappe?",
 		"info": "Geht auch mit Fischen und Axolotln.",
@@ -1513,7 +1513,7 @@
 	},
 	{
 		"cat": "Mobs",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Warum macht man ein Lama besser nicht wütend?",
 		"info": "Ein Volltreffer kostet ein halbes Herz.",
@@ -1567,7 +1567,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Arbeitsplatz macht einen Bauern?",
 		"info": "Aus Grünzeug wird Knochenmehl.",
@@ -1585,7 +1585,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Arbeitsplatz macht einen Geistlichen?",
 		"info": "Trinken tut er angeblich nie.",
@@ -1621,7 +1621,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Arbeitsplatz macht einen Metzger?",
 		"info": "Frisch ist da nichts.",
@@ -1639,7 +1639,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Arbeitsplatz macht einen Panzermacher?",
 		"info": "Der Schleifstein gehört dem Waffenschmied.",
@@ -1693,7 +1693,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Arbeitsplatz macht einen Schäfer?",
 		"info": "Schafe hat er selten dabei.",
@@ -1711,7 +1711,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Dorfbewohner hat nie einen Beruf?",
 		"info": "Der Nichtsnutz. So heißt er wirklich.",
@@ -1729,7 +1729,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Handelsstufen hat ein Dorfbewohner?",
 		"info": "Vom Neuling bis zum Meister.",
@@ -1765,7 +1765,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wer begleitet den fahrenden Händler?",
 		"info": "Am Ende sind oft nur noch die Lamas da.",
@@ -1783,7 +1783,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was trinkt der fahrende Händler bei Nacht?",
 		"info": "Morgens nimmt er dann Milch dagegen.",
@@ -1801,7 +1801,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was löst einen Überfall aus?",
 		"info": "Es steckt in einer Flasche der Plündererhauptleute.",
@@ -1819,7 +1819,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wozu läutet man die Glocke im Dorf?",
 		"info": "Und Plünderer in der Nähe leuchten kurz.",
@@ -1837,7 +1837,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was werfen dir Dorfbewohner nach einem gewonnenen Überfall zu?",
 		"info": "Held des Dorfes nennt sich das.",
@@ -1855,7 +1855,7 @@
 	},
 	{
 		"cat": "Dorfbewohner",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was braucht ein Dorf, damit es Nachwuchs gibt?",
 		"info": "Und genug zu essen.",
@@ -1984,7 +1984,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Leitern gibt ein Rezept?",
 		"info": "Aus sieben Stöcken.",
@@ -2003,7 +2003,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Kekse gibt ein Rezept?",
 		"info": "Zwei Weizen und eine Kakaobohne.",
@@ -2022,7 +2022,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Schienen gibt ein Rezept?",
 		"info": "Aus sechs Eisen und einem Stock.",
@@ -2041,7 +2041,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was braucht man außer Sand für TNT?",
 		"info": "Fünf Pulver, vier Sand.",
@@ -2059,7 +2059,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was steckt in der Mitte einer Uhr?",
 		"info": "Drumherum vier Goldbarren.",
@@ -2077,7 +2077,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Und in der Mitte eines Kompasses?",
 		"info": "Drumherum vier Eisenbarren.",
@@ -2095,7 +2095,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was braucht ein Bücherregal?",
 		"info": "Beim Abbauen kommen nur die Bücher zurück.",
@@ -2113,7 +2113,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was gehört in einen Zaubertisch?",
 		"info": "Vier Obsidian, zwei Diamanten, ein Buch.",
@@ -2149,7 +2149,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Eisenbarren braucht ein Eimer?",
 		"info": "Der beste Tausch im ganzen Spiel.",
@@ -2167,7 +2167,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was braucht man für eine Endertruhe?",
 		"info": "Acht Obsidian außen herum.",
@@ -2185,7 +2185,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus besteht ein Enderauge?",
 		"info": "Ganz ohne Werkbank möglich.",
@@ -2203,7 +2203,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was braucht man für einen goldenen Apfel?",
 		"info": "Die verzauberte Version gibt es nur in Truhen.",
@@ -2221,7 +2221,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht aus einer Karotte eine goldene?",
 		"info": "Damit ist sie viel billiger als der Apfel.",
@@ -2239,7 +2239,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Suppe braucht zwei verschiedene Pilze?",
 		"info": "Braun, rot, Schüssel, fertig.",
@@ -2257,7 +2257,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Milcheimer braucht ein Kuchen?",
 		"info": "Die Eimer bekommt man leer zurück.",
@@ -2275,7 +2275,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Stücke hat ein Kuchen?",
 		"info": "Nachgezählt. Mehrfach.",
@@ -2293,7 +2293,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit baut man ein Leuchtfeuer?",
 		"info": "Fünf Glas, drei Obsidian, ein Stern.",
@@ -2311,7 +2311,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus macht man einen Netheritbarren?",
 		"info": "Das Gold sieht man danach nicht mehr.",
@@ -2329,7 +2329,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo macht man aus Diamantrüstung Netheritrüstung?",
 		"info": "Mit Vorlage und einem Barren.",
@@ -2347,7 +2347,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht man aus Bambus und Fäden?",
 		"info": "Sechs Bambus, ein Faden.",
@@ -2366,7 +2366,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Teil braucht jeder Streitkolben?",
 		"info": "Und eine Böenrute als Stiel.",
@@ -2384,7 +2384,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht aus Wasser und Zementpulver?",
 		"info": "Pulver nass machen, fertig ist der Beton.",
@@ -2402,7 +2402,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit verlängert man die Flugzeit einer Feuerwerksrakete?",
 		"info": "Bis zu drei Portionen.",
@@ -2438,7 +2438,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was braucht man für einen Bilderrahmen?",
 		"info": "Mit Wolle wird es ein Gemälde.",
@@ -2456,7 +2456,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus macht man Fermentiertes Spinnenauge?",
 		"info": "Es verdreht fast jeden Trank ins Gegenteil.",
@@ -2474,7 +2474,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was braucht man für einen Schild?",
 		"info": "Das billigste Leben, das ihr je gekauft habt.",
@@ -2492,7 +2492,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Diamanten stecken in voller Diamantrüstung?",
 		"info": "5 plus 8 plus 7 plus 4.",
@@ -2510,7 +2510,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Diamanten braucht eine Brustplatte?",
 		"info": "Mehr als jedes andere Rüstungsteil.",
@@ -2547,7 +2547,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht der Ofen aus einem Kaktus?",
 		"info": "Hellgrün gibt es aus Meeresgurken.",
@@ -2566,7 +2566,7 @@
 	},
 	{
 		"cat": "Crafting",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was entsteht aus Holz im Ofen?",
 		"info": "Brennt genauso lang wie Kohle.",
@@ -2656,7 +2656,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was entsteht, wenn Wasser auf eine Lavaquelle fließt?",
 		"info": "Auf fließende Lava gibt es Bruchstein.",
@@ -2674,7 +2674,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was entsteht, wenn Lava von oben auf Wasser fließt?",
 		"info": "Glatter Stein, ganz ohne Ofen.",
@@ -2692,7 +2692,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie weit fließt Wasser auf einer flachen Ebene?",
 		"info": "Die Quelle selbst nicht mitgezählt.",
@@ -2710,7 +2710,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Block bremst einen Sturz komplett?",
 		"info": "Wer nicht schleicht, hüpft allerdings.",
@@ -2728,7 +2728,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Um wie viel mindert ein Heuballen Fallschaden?",
 		"info": "Honigblöcke auch.",
@@ -2765,7 +2765,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie hell leuchtet eine Seelenfackel?",
 		"info": "Dafür bleiben die Piglins weg.",
@@ -2784,7 +2784,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie hell leuchtet eine Redstone-Fackel?",
 		"info": "Für Stimmung reicht es.",
@@ -2821,7 +2821,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Bücherregale braucht ein Zaubertisch für Stufe 30?",
 		"info": "Mit einem Block Abstand.",
@@ -2839,7 +2839,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Pflanze wächst auf Seelensand?",
 		"info": "Sonst eher nichts.",
@@ -2893,7 +2893,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Block dämpft Schritte?",
 		"info": "Wer auf Wolle läuft, weckt keinen Wärter.",
@@ -2911,7 +2911,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Tier trampelt Ackerboden kaputt?",
 		"info": "Ihr übrigens auch.",
@@ -2929,7 +2929,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit wird aus Kupfer wieder glänzendes Kupfer?",
 		"info": "Honigwaben halten es danach frisch.",
@@ -2947,7 +2947,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was verhindert, dass Kupfer grün wird?",
 		"info": "Heißt gewachst und sieht genauso aus.",
@@ -2965,7 +2965,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Block zieht Blitze an?",
 		"info": "Aus drei Kupferbarren.",
@@ -3001,7 +3001,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Schichten Schnee passen in einen Block?",
 		"info": "Dann ist er voll.",
@@ -3019,7 +3019,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Block macht Fußgänger auf Eis neidisch?",
 		"info": "Mit dem Boot über 70 Blöcke pro Sekunde.",
@@ -3055,7 +3055,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Block lässt Blasen nach oben steigen?",
 		"info": "Der Magmablock zieht nach unten.",
@@ -3073,7 +3073,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie weit kommt ein Redstone-Signal ohne Verstärker?",
 		"info": "Dann ist Schluss, oder ein Verstärker muss her.",
@@ -3109,7 +3109,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welchen Block kann ein Kolben nicht schieben?",
 		"info": "Truhen bewegt er auch nicht.",
@@ -3127,7 +3127,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Block klebt nicht an Schleimblöcken?",
 		"info": "Deswegen gehen mit beiden so schöne Maschinen.",
@@ -3145,7 +3145,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Steinart liegt tief unten statt Stein?",
 		"info": "Ab etwa Höhe null.",
@@ -3163,7 +3163,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert, wenn man im Nether einen Eimer Wasser ausleert?",
 		"info": "Mit Behutsamkeit und Eis kommt man auch nicht weiter.",
@@ -3199,7 +3199,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert mit einem Seelenanker in der Oberwelt, wenn man ihn geladen benutzt?",
 		"info": "Er gehört in den Nether.",
@@ -3235,7 +3235,7 @@
 	},
 	{
 		"cat": "Blöcke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was braucht ein Enderportal, um aufzugehen?",
 		"info": "Einige stecken manchmal schon drin.",
@@ -3289,7 +3289,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viel Obsidian braucht man mindestens für ein Netherportal?",
 		"info": "Mit Ecken wären es 14.",
@@ -3307,7 +3307,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Ein Block im Nether sind wie viele in der Oberwelt?",
 		"info": "Deswegen reist man gern durch die Hölle.",
@@ -3325,7 +3325,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie lang dauert ein Minecraft-Tag?",
 		"info": "Die Nacht ist nur ein Teil davon.",
@@ -3343,7 +3343,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Mondphasen gibt es?",
 		"info": "Bei Vollmond gibt es mehr Schleime im Sumpf.",
@@ -3361,7 +3361,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Auf welcher Höhe liegt der Meeresspiegel?",
 		"info": "Oder 63, wenn man oben drauf steht.",
@@ -3379,7 +3379,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie tief ist der tiefste Block der Oberwelt?",
 		"info": "Seit Version 1.18.",
@@ -3397,7 +3397,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie hoch darf man in der Oberwelt bauen?",
 		"info": "Vor 1.18 war bei 255 Schluss.",
@@ -3415,7 +3415,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo gibt es am meisten Diamanten?",
 		"info": "Nur ein paar Blöcke über dem Grundgestein.",
@@ -3433,7 +3433,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo findet man Smaragderz?",
 		"info": "Je höher, desto mehr.",
@@ -3451,7 +3451,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "In welchem Biom steht ein Iglu?",
 		"info": "Unter dem Teppich geht es manchmal weiter.",
@@ -3469,7 +3469,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was ist unter dem Teppich im Iglu?",
 		"info": "Aber nur bei jedem zweiten Iglu.",
@@ -3487,7 +3487,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was liegt unter dem Boden eines Wüstentempels?",
 		"info": "Neun TNT und eine Druckplatte.",
@@ -3505,7 +3505,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Truhen stehen im Schatzraum eines Wüstentempels?",
 		"info": "Und mittendrin eine Druckplatte.",
@@ -3523,7 +3523,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was verteidigt den Schatz im Dschungeltempel?",
 		"info": "Mit Stolperdraht.",
@@ -3541,7 +3541,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo wohnt der Wärter?",
 		"info": "Zum Beispiel in der Antiken Stadt.",
@@ -3559,7 +3559,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welchen Bau findet man nur im Meer?",
 		"info": "Voller Wächter.",
@@ -3577,7 +3577,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo leben Mooshrooms?",
 		"info": "Monster erscheinen dort keine.",
@@ -3595,7 +3595,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "In welchem Biom erscheinen nachts keine Monster?",
 		"info": "Ein guter Ort zum Umziehen.",
@@ -3631,7 +3631,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Holz ist fast weiß?",
 		"info": "Wächst im Blassen Garten.",
@@ -3649,7 +3649,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Netherbiom ist blaugrün?",
 		"info": "Hier wohnen vor allem Endermen.",
@@ -3667,7 +3667,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo findet man Lohen?",
 		"info": "In Bastionen wohnen Piglins.",
@@ -3685,7 +3685,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo findet man Elytren?",
 		"info": "Sie hängen dort im Rahmen.",
@@ -3703,7 +3703,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was lässt der Enderdrache beim ersten Sieg zurück?",
 		"info": "Genau eins pro Welt.",
@@ -3721,7 +3721,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was heilt den Enderdrachen?",
 		"info": "Sie stehen auf den Obsidiantürmen.",
@@ -3739,7 +3739,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Türme mit Endkristallen gibt es?",
 		"info": "Zwei davon stecken in Käfigen.",
@@ -3757,7 +3757,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit findet man eine Festung?",
 		"info": "Werfen und hinterherlaufen.",
@@ -3793,7 +3793,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was findet man manchmal in vergrabenen Schätzen?",
 		"info": "Damit baut man einen Aquisator.",
@@ -3811,7 +3811,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht ein Aquisator?",
 		"info": "Mit Prismarin drumherum.",
@@ -3829,7 +3829,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert mit Eis in der Nähe von Fackeln?",
 		"info": "Packeis ist das egal.",
@@ -3847,7 +3847,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo regnet es nie?",
 		"info": "Savanne und Tafelberge bleiben auch trocken.",
@@ -3865,7 +3865,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Blume wächst nur im Sumpf?",
 		"info": "Gibt hellblaue Farbe.",
@@ -3883,7 +3883,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus bestehen Fossilien?",
 		"info": "Man findet sie beim Buddeln unter Wüste und Sumpf.",
@@ -3901,7 +3901,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was markiert einen Außenposten der Plünderer?",
 		"info": "Manchmal ist nebenan ein Golem eingesperrt.",
@@ -3919,7 +3919,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit bürstet man alte Dinge aus verdächtigem Sand?",
 		"info": "Scherben, Rüstungsbesätze und manchmal ein Schnüfflerei.",
@@ -3937,7 +3937,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was öffnet einen Tresor in der Prüfungskammer?",
 		"info": "Pro Spieler nur einmal.",
@@ -3955,7 +3955,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was trennt die Hauptinsel im Ende von den äußeren Inseln?",
 		"info": "Eine Enderperle durchs kleine Portal spart den Weg.",
@@ -3973,7 +3973,7 @@
 	},
 	{
 		"cat": "Welt",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert, wenn man in der Oberwelt unter Höhe -128 fällt?",
 		"info": "Wie seid ihr da überhaupt hingekommen?",
@@ -3991,7 +3991,7 @@
 	},
 	{
 		"cat": "Werkzeuge",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Material hält als Werkzeug am kürzesten?",
 		"info": "Dafür arbeitet es am schnellsten.",
@@ -4010,7 +4010,7 @@
 	},
 	{
 		"cat": "Werkzeuge",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Werkzeug baut Blätter so ab, dass man sie behält?",
 		"info": "Behutsamkeit geht auch.",
@@ -4028,7 +4028,7 @@
 	},
 	{
 		"cat": "Werkzeuge",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit macht man aus einem Stamm einen entrindeten?",
 		"info": "Rechtsklick genügt.",
@@ -4046,7 +4046,7 @@
 	},
 	{
 		"cat": "Werkzeuge",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit macht man einen Trampelpfad?",
 		"info": "Auf einem Grasblock.",
@@ -4064,7 +4064,7 @@
 	},
 	{
 		"cat": "Werkzeuge",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was löscht ein Lagerfeuer?",
 		"info": "Ein Wassereimer geht natürlich auch.",
@@ -4100,7 +4100,7 @@
 	},
 	{
 		"cat": "Werkzeuge",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie stark vergrößert ein Fernrohr?",
 		"info": "Zwei Kupferbarren und eine Amethystscherbe.",
@@ -4118,7 +4118,7 @@
 	},
 	{
 		"cat": "Werkzeuge",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was fängt man mit einer Angel nicht?",
 		"info": "Aber Lederstiefel. Immer Lederstiefel.",
@@ -4136,7 +4136,7 @@
 	},
 	{
 		"cat": "Werkzeuge",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit repariert man Elytren?",
 		"info": "Oder man ist die Nacht wach geblieben und hat genug davon.",
@@ -4154,7 +4154,7 @@
 	},
 	{
 		"cat": "Werkzeuge",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit repariert man einen Schildkrötenpanzer?",
 		"info": "Mit dem Hornschild der Schildkröte.",
@@ -4172,7 +4172,7 @@
 	},
 	{
 		"cat": "Waffen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Waffe wird stärker, je tiefer man fällt?",
 		"info": "Und der Fallschaden ist bei einem Treffer weg.",
@@ -4190,7 +4190,7 @@
 	},
 	{
 		"cat": "Waffen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht ein geworfener Dreizack mit der Verzauberung Treue?",
 		"info": "Außer er fällt in die Leere. Meistens.",
@@ -4208,7 +4208,7 @@
 	},
 	{
 		"cat": "Waffen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit kann man eine Armbrust statt mit Pfeilen laden?",
 		"info": "Auf Feiern sehr beliebt.",
@@ -4226,7 +4226,7 @@
 	},
 	{
 		"cat": "Waffen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was setzt einen Schild kurz außer Gefecht?",
 		"info": "Für fünf Sekunden.",
@@ -4244,7 +4244,7 @@
 	},
 	{
 		"cat": "Waffen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Schläge braucht eine Kuh mit der Faust?",
 		"info": "Fünf Herzen, ein halbes pro Schlag.",
@@ -4263,7 +4263,7 @@
 	},
 	{
 		"cat": "Waffen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht ein Pfeil, der durch Lava fliegt?",
 		"info": "Und zündet an, was er trifft.",
@@ -4281,7 +4281,7 @@
 	},
 	{
 		"cat": "Waffen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Mob wirft mit Dreizacken?",
 		"info": "Aber nur, wenn er einen hat.",
@@ -4335,7 +4335,7 @@
 	},
 	{
 		"cat": "Essen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Suppe kann fast jeden Effekt haben?",
 		"info": "Es kommt auf die Blume an.",
@@ -4353,7 +4353,7 @@
 	},
 	{
 		"cat": "Essen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht eine Chorusfrucht?",
 		"info": "Bis zu acht Blöcke weit, irgendwohin.",
@@ -4371,7 +4371,7 @@
 	},
 	{
 		"cat": "Essen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert, wenn man einen Kugelfisch isst?",
 		"info": "Lecker geht anders.",
@@ -4407,7 +4407,7 @@
 	},
 	{
 		"cat": "Essen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was hilft gegen Gift, ohne andere Effekte zu löschen?",
 		"info": "Milch löscht einfach alles.",
@@ -4425,7 +4425,7 @@
 	},
 	{
 		"cat": "Essen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was bekommt man, wenn man getrockneten Seetang isst?",
 		"info": "Dafür ist er doppelt so schnell gegessen.",
@@ -4444,7 +4444,7 @@
 	},
 	{
 		"cat": "Essen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Beere pikst, wenn man durch den Strauch läuft?",
 		"info": "Füchse stört das nicht.",
@@ -4462,7 +4462,7 @@
 	},
 	{
 		"cat": "Essen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wo wachsen Leuchtbeeren?",
 		"info": "In den üppigen Höhlen.",
@@ -4480,7 +4480,7 @@
 	},
 	{
 		"cat": "Essen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Melonenscheiben braucht ein Melonenblock?",
 		"info": "Beim Abbauen bekommt man nur 3 bis 7.",
@@ -4516,7 +4516,7 @@
 	},
 	{
 		"cat": "Essen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Ab wann kann man nicht mehr rennen?",
 		"info": "Dann wird es gemütlich.",
@@ -4552,7 +4552,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit heizt man einen Braustand?",
 		"info": "Eine Portion reicht für 20 Mal.",
@@ -4570,7 +4570,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht einen Trank länger haltbar?",
 		"info": "Glowstone macht ihn dafür stärker.",
@@ -4588,7 +4588,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht einen Trank zum Wurftrank?",
 		"info": "Mit Drachenatem bleibt eine Wolke liegen.",
@@ -4606,7 +4606,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus braut man den Heiltrank?",
 		"info": "Die Ghastträne gibt Regeneration.",
@@ -4624,7 +4624,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus braut man Nachtsicht?",
 		"info": "Daraus wird dann mit einem Spinnenauge Unsichtbarkeit.",
@@ -4642,7 +4642,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus braut man Feuerschutz?",
 		"info": "Drei Minuten Baden in Lava.",
@@ -4660,7 +4660,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus braut man Schnelligkeit?",
 		"info": "Kinder kennen das.",
@@ -4678,7 +4678,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus braut man Sprungkraft?",
 		"info": "Dem Hasen half sie nicht.",
@@ -4696,7 +4696,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus braut man Unterwasseratmung?",
 		"info": "Endlich mal ein Nutzen für ihn.",
@@ -4714,7 +4714,7 @@
 	},
 	{
 		"cat": "Tränke",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus braut man Stärke?",
 		"info": "Drei Punkte mehr Schaden.",
@@ -4786,7 +4786,7 @@
 	},
 	{
 		"cat": "Verzauberungen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Verzauberung repariert mit Erfahrung?",
 		"info": "Gibt es nie am Zaubertisch.",
@@ -4822,7 +4822,7 @@
 	},
 	{
 		"cat": "Verzauberungen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was verträgt sich nicht mit Behutsamkeit?",
 		"info": "Entweder viel oder heil.",
@@ -4840,7 +4840,7 @@
 	},
 	{
 		"cat": "Verzauberungen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Verzauberung macht aus Wasser unter den Füßen Eis?",
 		"info": "Nach ein paar Sekunden taut es.",
@@ -4858,7 +4858,7 @@
 	},
 	{
 		"cat": "Verzauberungen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Bis zu welcher Stufe geht Schärfe normalerweise?",
 		"info": "Am Zaubertisch mit Diamant nur bis 4.",
@@ -4876,7 +4876,7 @@
 	},
 	{
 		"cat": "Verzauberungen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Bis zu welcher Stufe geht Glück?",
 		"info": "Bis zu vier Diamanten aus einem Erz.",
@@ -4894,7 +4894,7 @@
 	},
 	{
 		"cat": "Verzauberungen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Verzauberung lässt Blitze einschlagen?",
 		"info": "Nur bei Gewitter.",
@@ -4912,7 +4912,7 @@
 	},
 	{
 		"cat": "Verzauberungen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit fliegt man bei Regen mit dem Dreizack?",
 		"info": "Ohne Regen braucht man wenigstens Wasser.",
@@ -4930,7 +4930,7 @@
 	},
 	{
 		"cat": "Verzauberungen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was entfernt ein Schleifstein nicht?",
 		"info": "Den Rest gibt es als Erfahrung zurück.",
@@ -4948,7 +4948,7 @@
 	},
 	{
 		"cat": "Verzauberungen",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Verzauberung hilft gegen Creeper am besten?",
 		"info": "Weglaufen hilft auch.",
@@ -5020,7 +5020,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert mit einem Mob namens Dinnerbone?",
 		"info": "Mit Grumm klappt das auch.",
@@ -5038,7 +5038,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert mit einem Schaf namens jeb_?",
 		"info": "Seine Wolle bleibt trotzdem normal.",
@@ -5092,7 +5092,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was macht ein Totem der Unsterblichkeit?",
 		"info": "Man muss es in der Hand halten.",
@@ -5110,7 +5110,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Plätze hat eine Shulkerkiste?",
 		"info": "Genau wie eine Truhe, nur zum Mitnehmen.",
@@ -5128,7 +5128,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Plätze hat ein Trichter?",
 		"info": "Und er arbeitet ohne Pause.",
@@ -5146,7 +5146,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Plätze hat ein Werfer?",
 		"info": "Drei mal drei.",
@@ -5182,7 +5182,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Fleischstücke passen auf ein Lagerfeuer?",
 		"info": "Dreißig Sekunden pro Runde.",
@@ -5200,7 +5200,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie bekommt man ein Bockshorn?",
 		"info": "Jede Ziege hat zwei.",
@@ -5218,7 +5218,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was lässt sich in einem Bündel verstauen?",
 		"info": "Macht 64, egal wie gemischt.",
@@ -5236,7 +5236,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Womit bekommt man Erfahrung aus einer Flasche?",
 		"info": "Jede gibt 3 bis 11 Punkte.",
@@ -5254,7 +5254,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie heißt die Schallplatte, die kaputt klingt?",
 		"info": "Jemand rennt, hustet, dann ist Schluss.",
@@ -5272,7 +5272,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie bekommt man normalerweise Schallplatten von Mobs?",
 		"info": "Mit einem Pfeil. Geduld hilft.",
@@ -5308,7 +5308,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie viele Farbstoffe gibt es?",
 		"info": "Von Weiß bis Schwarz.",
@@ -5326,7 +5326,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Woraus macht man blauen Farbstoff?",
 		"info": "Oder aus Kornblumen.",
@@ -5344,7 +5344,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Farbe entsteht aus Rot und Gelb?",
 		"info": "Der Kunstlehrer wäre stolz.",
@@ -5362,7 +5362,7 @@
 	},
 	{
 		"cat": "Gegenstände",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche Farbe entsteht aus Blau und Grün?",
 		"info": "Lila wäre Blau und Rot.",
@@ -5398,7 +5398,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Aus welchem Land kommt Minecraft?",
 		"info": "Mojang sitzt in Stockholm.",
@@ -5416,7 +5416,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wann kam die Vollversion 1.0?",
 		"info": "Am 18. November, auf der MineCon in Las Vegas.",
@@ -5434,7 +5434,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wann konnte man Minecraft zum ersten Mal öffentlich spielen?",
 		"info": "Am 17. Mai.",
@@ -5452,7 +5452,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wie hieß Minecraft ganz am Anfang?",
 		"info": "Der Name hielt nur ein paar Tage.",
@@ -5470,7 +5470,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wer kaufte Mojang im Jahr 2014?",
 		"info": "Für 2,5 Milliarden Dollar.",
@@ -5506,7 +5506,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Wer schrieb die ruhige Klaviermusik?",
 		"info": "Lena Raine kam später dazu, etwa mit Pigstep.",
@@ -5524,7 +5524,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Von wem stammt die Schallplatte Pigstep?",
 		"info": "Aus dem Nether-Update.",
@@ -5542,7 +5542,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Update brachte den Nether zum Leben?",
 		"info": "Mit Piglins, Netherit und Wirrwald.",
@@ -5560,7 +5560,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Update brachte neue Höhlen und Berge?",
 		"info": "Seitdem geht es bis -64.",
@@ -5578,7 +5578,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Mit welchem Update kamen Meere voller Leben?",
 		"info": "Dreizack, Delfine, Korallen.",
@@ -5596,7 +5596,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Mit welchem Update kamen die Elytren?",
 		"info": "Im selben Update lernten wir, langsamer zu schlagen.",
@@ -5614,7 +5614,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Mit welchem Update kam der Wärter?",
 		"info": "Angekündigt war er schon lange vorher.",
@@ -5632,7 +5632,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Mit welchem Update kamen Pferde?",
 		"info": "Im Sommer 2013.",
@@ -5650,7 +5650,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Mit welchem Update kamen Bienen?",
 		"info": "Und jede Menge Honig.",
@@ -5668,7 +5668,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welcher Gruselname taucht in vielen Updatelisten auf?",
 		"info": "Er wurde entfernt. Immer wieder.",
@@ -5686,7 +5686,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welche zwei Standardfiguren gab es zuerst?",
 		"info": "Heute sind es neun.",
@@ -5740,7 +5740,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "In welcher Schrift steht der Text am Zaubertisch?",
 		"info": "Aus dem alten Spiel Commander Keen.",
@@ -5776,7 +5776,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Welches Datum bringt Skelette mit Kürbis auf dem Kopf?",
 		"info": "Auch Zombies machen mit.",
@@ -5794,7 +5794,7 @@
 	},
 	{
 		"cat": "Geschichte",
-		"level": 2,
+		"level": 1,
 		"type": "choice",
 		"q": "Was passiert an Weihnachten mit Truhen?",
 		"info": "Vom 24. bis 26. Dezember.",
@@ -5876,7 +5876,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Katzen bekommen keinen Fallschaden.",
 		"info": "Ozelots auch nicht.",
@@ -5890,7 +5890,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Gold rostet wie Kupfer.",
 		"info": "Nur Kupfer wird grün.",
@@ -5904,7 +5904,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Man kann auf einem Schwein reiten.",
 		"info": "Mit Sattel und Karottenrute.",
@@ -5918,7 +5918,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Diamanten brennen in Lava nicht.",
 		"info": "Weg ist weg. Nur Netherit überlebt.",
@@ -5946,7 +5946,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Zombies können Türen einschlagen.",
 		"info": "Auf Schwer, wenn sie aus Holz sind.",
@@ -5960,7 +5960,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Eisentüren kann man mit der Hand öffnen.",
 		"info": "Knopf, Hebel oder Druckplatte.",
@@ -5974,7 +5974,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Hexen heilen sich mit Tränken.",
 		"info": "Und löschen sich mit Feuerschutz.",
@@ -5988,7 +5988,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Kakteen löschen Gegenstände.",
 		"info": "Die billigste Mülltonne.",
@@ -6002,7 +6002,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Skelette treffen ihre Kollegen nie.",
 		"info": "Und dann gibt es Ärger.",
@@ -6016,7 +6016,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Dorfbewohner öffnen Zauntore.",
 		"info": "Türen ja, Zauntore nein.",
@@ -6030,7 +6030,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Ein Creeper kann ein Boot fahren.",
 		"info": "Drinsitzen schon. Lenken nicht.",
@@ -6058,7 +6058,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Wasser fließt durch Schilder.",
 		"info": "Schilder halten es auf. Fragt nicht.",
@@ -6086,7 +6086,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Regen füllt einen Kessel.",
 		"info": "Langsam, aber gratis.",
@@ -6114,7 +6114,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Fackeln brennen in Minecraft irgendwann ab.",
 		"info": "Es war mal geplant.",
@@ -6128,7 +6128,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Schafe kann man mit Farbstoff färben.",
 		"info": "Und die Kinder mischen die Farben.",
@@ -6142,7 +6142,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Schweine geben mit Schere Leder.",
 		"info": "Leder gibt es von Kühen und anderen.",
@@ -6156,7 +6156,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Delfine müssen Luft holen.",
 		"info": "Sind ja auch keine Fische.",
@@ -6170,7 +6170,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Hunde zeigen am Schwanz, wie es ihnen geht.",
 		"info": "Hängt er tief, wird es Zeit für Fleisch.",
@@ -6184,21 +6184,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
-		"type": "true",
-		"q": "Der Enderdrache greift Endermen nie an.",
-		"info": "Trotzdem wirft er sie gern durch die Gegend.",
-		"a": [],
-		"right": 1,
-		"icons": [
-			"dragon_head"
-		],
-		"show": "item:dragon_head",
-		"id": "true_6a6b9a39"
-	},
-	{
-		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Mit einer Schere kann man Kürbisse schnitzen.",
 		"info": "Kerne gibt es dazu.",
@@ -6212,7 +6198,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Unter Wasser kann man TNT nicht zünden.",
 		"info": "Es zündet, macht aber keine Löcher.",
@@ -6226,7 +6212,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Ein Pferd kann schwimmen, während man darauf sitzt.",
 		"info": "In tiefem Wasser wirft es euch ab.",
@@ -6240,7 +6226,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Endermen können Truhen tragen.",
 		"info": "Erde, Sand, Blumen, Kürbisse: ja.",
@@ -6254,7 +6240,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Amethyst klingt, wenn man darüber läuft.",
 		"info": "Wie ein kleines Glockenspiel.",
@@ -6268,7 +6254,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Glas bekommt man mit Behutsamkeit heil zurück.",
 		"info": "Sonst nur Scherben. Nicht mal die.",
@@ -6282,7 +6268,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Bienen mögen keinen Regen.",
 		"info": "Dann bleiben sie im Nest.",
@@ -6296,7 +6282,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Kaninchen fressen Karottenfelder leer.",
 		"info": "Süß und nutzlos.",
@@ -6310,7 +6296,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Ein Schneegolem schmilzt im Regen.",
 		"info": "Wasser verträgt er gar nicht.",
@@ -6324,7 +6310,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Zombies verfolgen auch Schildkröteneier.",
 		"info": "Und trampeln sie kaputt.",
@@ -6338,7 +6324,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Im Ende funktionieren Kompasse normal.",
 		"info": "Die Nadel dreht durch.",
@@ -6352,7 +6338,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Drei Phantome bilden ein großes.",
 		"info": "Aber schöne Idee.",
@@ -6366,7 +6352,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Eine Ziege kann dich von einem Berg stoßen.",
 		"info": "Und das tut sie gern.",
@@ -6380,7 +6366,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Kühe fallen um, wenn man sie nachts anstupst.",
 		"info": "Das ist ein Gerücht. Auch auf dem Land.",
@@ -6394,7 +6380,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Lohen nehmen Schaden durch Wasser.",
 		"info": "Regen reicht schon.",
@@ -6408,7 +6394,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "In einer Wüste kann es schneien.",
 		"info": "Es regnet dort nicht einmal.",
@@ -6422,7 +6408,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Bruchstein gibt im Ofen Stein.",
 		"info": "Und der Stein wird dann glatter Stein.",
@@ -6437,7 +6423,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Man kann Wolken anfassen.",
 		"info": "Man fliegt mitten durch.",
@@ -6465,7 +6451,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "true",
 		"q": "Bambus ist ein Brennstoff.",
 		"info": "Aber was für einer. Vier Stück für ein Steak.",
@@ -6479,7 +6465,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Tiere kann man zähmen?",
 		"info": "Der Fuchs vertraut höchstens.",
@@ -6500,7 +6486,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Was brennt im Ofen?",
 		"info": "Schwarzpulver im Ofen. Bitte nicht nachmachen.",
@@ -6521,7 +6507,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Monster gibt es im Nether?",
 		"info": "Hexen gibt es überall sonst.",
@@ -6542,7 +6528,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Was ist gegen Lava immun?",
 		"info": "Der Creeper ist das Gegenteil von immun.",
@@ -6563,7 +6549,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Was wächst auf Ackerboden?",
 		"info": "Zuckerrohr will Sand oder Erde am Wasser.",
@@ -6584,7 +6570,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Mobs explodieren?",
 		"info": "Nur die ersten drei machen Bumm.",
@@ -6605,7 +6591,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Mobs verbrennen am Tag?",
 		"info": "Der Wüstenzombie ist Sonne gewohnt.",
@@ -6626,7 +6612,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Spieler-Rüstungsteile gibt es aus Eisen?",
 		"info": "Handschuhe fehlen bis heute.",
@@ -6647,7 +6633,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Wer lebt im Meer?",
 		"info": "Axolotl wohnen in den üppigen Höhlen.",
@@ -6668,7 +6654,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Was kann man auf dem Kopf tragen?",
 		"info": "Der Eimer passt. Nur nicht hier.",
@@ -6689,7 +6675,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Bäume gibt es?",
 		"info": "Buche fehlt. Das Spiel ist auch erst fünfzehn.",
@@ -6710,7 +6696,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Womit kann man Tiere führen oder locken?",
 		"info": "Mit Stock laufen sie eher weg.",
@@ -6731,7 +6717,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Berufe gibt es im Dorf?",
 		"info": "Ein Dorf ohne Bürgermeister. Es läuft trotzdem.",
@@ -6752,7 +6738,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Erze gibt es?",
 		"info": "Netherit kommt aus antikem Schrott.",
@@ -6794,7 +6780,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Dinge fallen von allein runter?",
 		"info": "Das Ei ist sogar noch sturer.",
@@ -6815,7 +6801,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Wer greift dich an, ohne dass du etwas getan hast?",
 		"info": "Die anderen drei brauchen erst einen Grund.",
@@ -6857,7 +6843,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Was macht Licht?",
 		"info": "Der Diamant glänzt nur.",
@@ -6878,7 +6864,7 @@
 	},
 	{
 		"cat": "Gemischtes",
-		"level": 2,
+		"level": 1,
 		"type": "multi",
 		"q": "Welche Mobs legen Eier?",
 		"info": "Beim Papagei hat man es vergessen.",
@@ -6899,9 +6885,9 @@
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Von früh nach spät: Wann kam was ins Spiel?",
+		"q": "Wann kam was ins Spiel? Das Älteste zuerst.",
 		"info": "2009, 2011, 2013, 2019.",
 		"a": [
 			"Creeper",
@@ -6916,13 +6902,13 @@
 			"honeycomb"
 		],
 		"show": "",
-		"id": "order_4eabf755"
+		"id": "order_6e8a1e6e"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Updates von alt nach neu",
+		"q": "Welches Update kam zuerst? Das älteste zuerst.",
 		"info": "1.13, 1.16, 1.17 und 1.18, 1.20.",
 		"a": [
 			"Aquatic",
@@ -6937,13 +6923,13 @@
 			"brush"
 		],
 		"show": "",
-		"id": "order_c0e09b53"
+		"id": "order_9943a0dc"
 	},
 	{
 		"cat": "Sortieren",
 		"level": 1,
 		"type": "order",
-		"q": "Vom schwächsten zum stärksten Material",
+		"q": "Welches Material ist am schwächsten? Das schwächste zuerst.",
 		"info": "Gold wollte nicht mitmachen.",
 		"a": [
 			"Holz",
@@ -6958,13 +6944,13 @@
 			"diamond_pickaxe"
 		],
 		"show": "",
-		"id": "order_65e2d7bd"
+		"id": "order_7fa20cff"
 	},
 	{
 		"cat": "Sortieren",
 		"level": 1,
 		"type": "order",
-		"q": "Vom Weizenkorn bis zum Brot",
+		"q": "Wie macht man Brot? Der erste Schritt zuerst.",
 		"info": "Backen ohne Ofen. Typisch Minecraft.",
 		"a": [
 			"Boden hacken",
@@ -6979,13 +6965,13 @@
 			"bread"
 		],
 		"show": "",
-		"id": "order_f4c163e4"
+		"id": "order_1f2e2700"
 	},
 	{
 		"cat": "Sortieren",
 		"level": 1,
 		"type": "order",
-		"q": "Der Weg zur Diamantspitzhacke",
+		"q": "Was braucht man nacheinander für eine Diamantspitzhacke? Das Erste zuerst.",
 		"info": "Der Umweg über Stein war gemeint.",
 		"a": [
 			"Holz",
@@ -7000,13 +6986,13 @@
 			"diamond"
 		],
 		"show": "",
-		"id": "order_c10bbded"
+		"id": "order_689e44d0"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Der Weg zum Enderdrachen",
+		"q": "Wie kommt man zum Enderdrachen? Die erste Station zuerst.",
 		"info": "Zwölf Augen, ein Portal.",
 		"a": [
 			"Nether",
@@ -7021,13 +7007,13 @@
 			"end_stone"
 		],
 		"show": "",
-		"id": "order_37b1749e"
+		"id": "order_2c1760cd"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Kupfer: von frisch zu uralt",
+		"q": "Wie altert Kupfer? Der frische Zustand zuerst.",
 		"info": "Am Ende sieht es aus wie ein Kirchdach.",
 		"a": [
 			"Glänzend",
@@ -7042,13 +7028,13 @@
 			"oxidized_copper"
 		],
 		"show": "",
-		"id": "order_ca2d18f8"
+		"id": "order_f582d104"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Von oben nach unten in der Welt",
+		"q": "Was liegt in der Welt am höchsten? Das Oberste zuerst.",
 		"info": "Bei 192, 62, 0 und -64.",
 		"a": [
 			"Wolken",
@@ -7063,13 +7049,13 @@
 			"bedrock"
 		],
 		"show": "",
-		"id": "order_0fc20fbd"
+		"id": "order_4daa6920"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Handelsstufen: vom Anfänger zum Meister",
+		"q": "Abzeichen der Dorfbewohner: Das vom Anfänger zuerst.",
 		"info": "Dazwischen liegt noch Smaragd.",
 		"a": [
 			"Stein",
@@ -7084,13 +7070,13 @@
 			"diamond"
 		],
 		"show": "",
-		"id": "order_78358849"
+		"id": "order_3bfbd871"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Von dunkel zu hell",
+		"q": "Wie hell leuchtet das? Das Dunkelste zuerst.",
 		"info": "7, 10, 14 und 15.",
 		"a": [
 			"Redstone-Fackel",
@@ -7105,13 +7091,13 @@
 			"glowstone"
 		],
 		"show": "",
-		"id": "order_c20f2328"
+		"id": "order_14c03f04"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Kuchen backen in vier Schritten",
+		"q": "Wie kommt man an ein Stück Kuchen? Der erste Schritt zuerst.",
 		"info": "Genau so. Oder ihr kauft einen.",
 		"a": [
 			"Kuh melken",
@@ -7126,13 +7112,13 @@
 			"cake"
 		],
 		"show": "",
-		"id": "order_d33c4389"
+		"id": "order_c10a2b80"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Von wenig zu vielen Plätzen",
+		"q": "Wie viele Plätze hat das? Das mit den wenigsten zuerst.",
 		"info": "5, 9, 27 und 54.",
 		"a": [
 			"Trichter",
@@ -7147,13 +7133,13 @@
 			"chest"
 		],
 		"show": "",
-		"id": "order_d295cd35"
+		"id": "order_44513ba7"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Von eins nach viel: So viele Punkte Rüstung",
+		"q": "Wie viele Rüstungspunkte gibt das? Das mit den wenigsten zuerst.",
 		"info": "1, 2, 6 und 8.",
 		"a": [
 			"Lederhelm",
@@ -7168,13 +7154,13 @@
 			"diamond_chestplate"
 		],
 		"show": "",
-		"id": "order_8055eaf1"
+		"id": "order_f28c0955"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Vom langsamsten zum schnellsten Weg",
+		"q": "Wie schnell kommt man voran? Das Langsamste zuerst.",
 		"info": "Mit Boot auf Blaueis wäre noch Platz.",
 		"a": [
 			"Schleichen",
@@ -7189,13 +7175,13 @@
 			"elytra"
 		],
 		"show": "",
-		"id": "order_b6f31e28"
+		"id": "order_a8c7e173"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "So entsteht ein Trank der Heilung",
+		"q": "Wie braut man einen Trank der Heilung? Der erste Schritt zuerst.",
 		"info": "Trinken wird gern vergessen.",
 		"a": [
 			"Wasser in die Flasche",
@@ -7210,13 +7196,13 @@
 			"potion"
 		],
 		"show": "",
-		"id": "order_c90c054e"
+		"id": "order_a392a94a"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Eis: von einfach zu edel",
+		"q": "Was ist wie viel verdichtetes Eis? Das Lockerste zuerst.",
 		"info": "Neun zu eins, und noch mal neun zu eins.",
 		"a": [
 			"Schnee",
@@ -7231,13 +7217,13 @@
 			"blue_ice"
 		],
 		"show": "",
-		"id": "order_edaa9557"
+		"id": "order_66b06027"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Von Stein bis Mauer",
+		"q": "Wie wird aus Bruchstein ein gemeißelter Steinziegel? Der Anfang zuerst.",
 		"info": "Zweimal kochen? Nein, einmal.",
 		"a": [
 			"Bruchstein",
@@ -7252,13 +7238,13 @@
 			"chiseled_stone_bricks"
 		],
 		"show": "",
-		"id": "order_1a746a49"
+		"id": "order_c20224ac"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Ein Minecraft-Tag beginnt am Morgen. Wie geht es weiter?",
+		"q": "Wie läuft ein Minecraft-Tag ab? Der Morgen zuerst.",
 		"info": "0, 6000, 12000 und 18000.",
 		"a": [
 			"Morgen",
@@ -7273,13 +7259,13 @@
 			"clock"
 		],
 		"show": "",
-		"id": "order_851911e7"
+		"id": "order_c2b1b628"
 	},
 	{
 		"cat": "Sortieren",
-		"level": 2,
+		"level": 1,
 		"type": "order",
-		"q": "Ein Komparator misst Truhen: von schwach zu stark",
+		"q": "Wie stark ist das Signal vom Komparator an der Truhe? Das schwächste zuerst.",
 		"info": "Von 1 bis 15.",
 		"a": [
 			"Ein Gegenstand",
@@ -7294,13 +7280,13 @@
 			"redstone_block"
 		],
 		"show": "",
-		"id": "order_5c95dc16"
+		"id": "order_3dfc886f"
 	},
 	{
 		"cat": "Sortieren",
 		"level": 1,
 		"type": "order",
-		"q": "Vom Ei zum Grillhähnchen",
+		"q": "Wie wird aus einem Ei ein Brathähnchen? Das Ei zuerst.",
 		"info": "Entschuldigung an alle Hühner.",
 		"a": [
 			"Ei",
@@ -7315,7 +7301,7 @@
 			"cooked_chicken"
 		],
 		"show": "",
-		"id": "order_50e69e43"
+		"id": "order_2d310ed2"
 	},
 	{
 		"cat": "Außenseiter",
@@ -7424,7 +7410,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Aus Kaktus macht man keine Bretter.",
@@ -7445,7 +7431,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Kies fällt runter, die anderen bleiben hängen.",
@@ -7466,7 +7452,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Nur Netherziegel kommen nicht aus Ton.",
@@ -7487,7 +7473,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Der Ghast wohnt im Nether, die anderen findet man im Ende.",
@@ -7508,7 +7494,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Auf Eis wird man schneller.",
@@ -7529,7 +7515,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Milch kann man nicht ausschütten.",
@@ -7550,7 +7536,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Mit der Schere schießt man nicht.",
@@ -7571,7 +7557,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Die Fackel ist an, ohne dass jemand drückt.",
@@ -7592,7 +7578,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Der Kolben tut etwas, die anderen geben nur Signale weiter.",
@@ -7613,7 +7599,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Nur der goldene Apfel gibt Regeneration.",
@@ -7634,7 +7620,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Der Kugelfisch ist giftig.",
@@ -7655,7 +7641,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Der Mohn ist als Einziger eine Blume.",
@@ -7676,7 +7662,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "An der Witherrose stirbt man.",
@@ -7697,7 +7683,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Quarz gibt es nur im Nether.",
@@ -7718,7 +7704,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Endstein kommt aus dem Ende, der Rest aus dem Nether.",
@@ -7739,7 +7725,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Zucker macht einen eigenen Trank, die anderen verändern nur einen.",
@@ -7760,7 +7746,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Der Wolf wird dein Freund.",
@@ -7781,7 +7767,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Nur mit Elytren kann man fliegen.",
@@ -7802,7 +7788,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Das Buch ist als Einziges nicht aus Wolle.",
@@ -7823,28 +7809,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
-		"type": "odd",
-		"q": "-",
-		"info": "Einen Fallschirm gibt es in Minecraft nicht.",
-		"a": [
-			"Fallschirm",
-			"Boot",
-			"Lore",
-			"Pferd"
-		],
-		"icons": [
-			"feather",
-			"oak_boat",
-			"minecart",
-			"saddle"
-		],
-		"show": "item:feather",
-		"id": "odd_aeb9285d"
-	},
-	{
-		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Das Auge fliegt von allein davon, die anderen fliegen dahin, wo man hinwirft.",
@@ -7865,7 +7830,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Netherit muss man zusammenbauen, die anderen findet man fertig im Stein.",
@@ -7886,7 +7851,7 @@
 	},
 	{
 		"cat": "Außenseiter",
-		"level": 2,
+		"level": 1,
 		"type": "odd",
 		"q": "-",
 		"info": "Den Tintenfisch bekommt man mit nichts zum Freund.",
@@ -7904,5 +7869,3660 @@
 		],
 		"show": "item:ink_sac",
 		"id": "odd_79da430f"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Ticks vergehen beim Creeper vom Zischen bis zum Knall?",
+		"info": "Anderthalb Sekunden. Genug Zeit für einen kurzen Schrei.",
+		"a": [
+			"30",
+			"20",
+			"40",
+			"60"
+		],
+		"icons": [
+			"creeper_head"
+		],
+		"show": "item:creeper_head",
+		"id": "choice_d6ae9dc0"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie hoch ist die Chance, dass ein Witherskelett ohne Plünderung seinen Schädel fallen lässt?",
+		"info": "Im Schnitt also jeder vierzigste.",
+		"a": [
+			"2,5 Prozent",
+			"1 Prozent",
+			"5 Prozent",
+			"10 Prozent"
+		],
+		"icons": [
+			"wither_skeleton_skull"
+		],
+		"show": "item:wither_skeleton_skull",
+		"id": "choice_0307936c"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Persönlichkeiten können Pandas haben?",
+		"info": "Von faul über ängstlich bis aggressiv.",
+		"a": [
+			"7",
+			"3",
+			"5",
+			"10"
+		],
+		"icons": [
+			"bamboo"
+		],
+		"show": "item:bamboo",
+		"id": "choice_dc0c61c2"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Fellarten gibt es bei Wölfen?",
+		"info": "Welche man trifft, hängt vom Biom ab.",
+		"a": [
+			"9",
+			"5",
+			"7",
+			"12"
+		],
+		"icons": [
+			"wolf_spawn_egg"
+		],
+		"show": "mob:wolf",
+		"id": "choice_d7aa6629"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Fellarten gibt es bei Katzen?",
+		"info": "Eine davon trifft man nur bei Hexenhütten.",
+		"a": [
+			"11",
+			"7",
+			"9",
+			"14"
+		],
+		"icons": [
+			"cat_spawn_egg"
+		],
+		"show": "mob:cat",
+		"id": "choice_470d44af"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Welche Katze ist nach dem echten Haustier eines YouTubers benannt?",
+		"info": "Sie gehörte GoodTimesWithScar.",
+		"a": [
+			"Jellie",
+			"Mittens",
+			"Toast",
+			"Biscuit"
+		],
+		"icons": [
+			"cat_spawn_egg"
+		],
+		"show": "mob:cat",
+		"id": "choice_666c625e"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Woran erinnert das Kaninchen namens Toast?",
+		"info": "Ein Spieler hatte sich das für seine Freundin gewünscht.",
+		"a": [
+			"An ein verschwundenes Haustier",
+			"An ein Frühstück",
+			"An den ersten Bug",
+			"An Notchs Hund"
+		],
+		"icons": [
+			"rabbit_foot"
+		],
+		"show": "item:rabbit_foot",
+		"id": "choice_1381454f"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie lange dauert es, bis ein Zombie-Dorfbewohner geheilt ist?",
+		"info": "Er zittert dabei die ganze Zeit.",
+		"a": [
+			"3 bis 5 Minuten",
+			"30 Sekunden",
+			"10 bis 15 Minuten",
+			"Eine ganze Nacht"
+		],
+		"icons": [
+			"golden_apple"
+		],
+		"show": "item:golden_apple",
+		"id": "choice_206cc54b"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Was beschleunigt die Heilung eines Zombie-Dorfbewohners?",
+		"info": "Ein Krankenzimmer mit Gittern. Sehr gemütlich.",
+		"a": [
+			"Betten und Eisengitter daneben",
+			"Fackeln",
+			"Musik",
+			"Mehrere goldene Äpfel"
+		],
+		"icons": [
+			"iron_bars"
+		],
+		"show": "item:iron_bars",
+		"id": "choice_80407691"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Welcher Frosch macht aus einem kleinen Magmawürfel das violette Froschlicht?",
+		"info": "Weiße Frösche kommen aus warmen Biomen.",
+		"a": [
+			"Der weiße",
+			"Der orange",
+			"Der grüne",
+			"Der graue"
+		],
+		"icons": [
+			"pearlescent_froglight"
+		],
+		"show": "item:pearlescent_froglight",
+		"id": "choice_fa615a5a"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele verschiedene Töne haben Bockshörner?",
+		"info": "Vier davon gibt es nur von schreienden Ziegen.",
+		"a": [
+			"8",
+			"4",
+			"6",
+			"12"
+		],
+		"icons": [
+			"goat_horn"
+		],
+		"show": "item:goat_horn",
+		"id": "choice_ec25a89d"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie hoch ist die Chance, dass eine Ziege eine schreiende Ziege ist?",
+		"info": "Man erkennt sie sofort. Leider.",
+		"a": [
+			"2 Prozent",
+			"10 Prozent",
+			"5 Prozent",
+			"0,1 Prozent"
+		],
+		"icons": [
+			"goat_horn"
+		],
+		"show": "item:goat_horn",
+		"id": "choice_e7eb7eee"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Auf welchem Block schlüpft ein Schnüffler-Ei doppelt so schnell?",
+		"info": "Etwa zehn statt zwanzig Minuten.",
+		"a": [
+			"Moosblock",
+			"Grasblock",
+			"Schlamm",
+			"Heuballen"
+		],
+		"icons": [
+			"sniffer_egg"
+		],
+		"show": "item:sniffer_egg",
+		"id": "choice_2841ae1a"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Eier legt eine Schildkröte höchstens auf einmal?",
+		"info": "Alle auf einen Block.",
+		"a": [
+			"4",
+			"1",
+			"2",
+			"8"
+		],
+		"icons": [
+			"turtle_egg"
+		],
+		"show": "item:turtle_egg",
+		"id": "choice_5a7d9c14"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Was macht ein Magier mit einem blauen Schaf?",
+		"info": "Er sagt dabei Wololo. Das kommt aus Age of Empires.",
+		"a": [
+			"Er färbt es rot",
+			"Er schert es",
+			"Er lässt es schweben",
+			"Er macht es unsichtbar"
+		],
+		"icons": [
+			"blue_wool"
+		],
+		"show": "item:blue_wool",
+		"id": "choice_8ffdb2e7"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Unter welcher Höhe erscheinen Schleime in ihren Chunks?",
+		"info": "In Sümpfen gelten andere Regeln.",
+		"a": [
+			"Unter 40",
+			"Unter 0",
+			"Unter 62",
+			"Unter 16"
+		],
+		"icons": [
+			"slime_ball"
+		],
+		"show": "item:slime_ball",
+		"id": "choice_70a919ad"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Jeder wievielte Chunk ist ungefähr ein Schleimchunk?",
+		"info": "Welche das sind, legt der Seed fest.",
+		"a": [
+			"Jeder zehnte",
+			"Jeder zweite",
+			"Jeder fünfzigste",
+			"Jeder hundertste"
+		],
+		"icons": [
+			"slime_block"
+		],
+		"show": "item:slime_block",
+		"id": "choice_2fd9d5f1"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Herzen heilt ein Eisenbarren bei einem Eisengolem?",
+		"info": "Also ein Viertel seines Lebens.",
+		"a": [
+			"12,5",
+			"5",
+			"10",
+			"25"
+		],
+		"icons": [
+			"iron_ingot"
+		],
+		"show": "item:iron_ingot",
+		"id": "choice_e85a0fbd"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Womit zähmt man einen Ozelot?",
+		"info": "Mit Fisch fasst er nur Vertrauen. Zahm wird er seit 1.14 nicht mehr.",
+		"a": [
+			"Gar nicht",
+			"Mit rohem Kabeljau",
+			"Mit rohem Hühnchen",
+			"Mit Knochen"
+		],
+		"icons": [
+			"cod"
+		],
+		"show": "item:cod",
+		"id": "choice_09beb608"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Welches Kaninchen gibt es nur mit einem Befehl?",
+		"info": "Weißes Fell, rote Augen, sehr schlechte Laune.",
+		"a": [
+			"Das Killerkaninchen",
+			"Das weiße mit Flecken",
+			"Das goldene",
+			"Das schwarze"
+		],
+		"icons": [
+			"rabbit_foot"
+		],
+		"show": "item:rabbit_foot",
+		"id": "choice_6044aecb"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Nach wie vielen Sekunden in der Oberwelt verwandelt sich ein Piglin?",
+		"info": "Danach ist er zombifiziert und nicht mehr am Handeln interessiert.",
+		"a": [
+			"15",
+			"5",
+			"30",
+			"60"
+		],
+		"icons": [
+			"gold_ingot"
+		],
+		"show": "item:gold_ingot",
+		"id": "choice_d61d5bf3"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Piglin lässt sich auch von Goldrüstung nicht beruhigen?",
+		"info": "Er bewacht Bastionen und nimmt seinen Job ernst.",
+		"a": [
+			"Der Piglin-Barbar",
+			"Der mit der Armbrust",
+			"Der mit dem Goldschwert",
+			"Das Piglinkind"
+		],
+		"icons": [
+			"golden_axe"
+		],
+		"show": "item:golden_axe",
+		"id": "choice_3aee5b6f"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie lange überlebt ein Axolotl an Land?",
+		"info": "Bei Regen hält er länger durch.",
+		"a": [
+			"5 Minuten",
+			"30 Sekunden",
+			"1 Minute",
+			"20 Minuten"
+		],
+		"icons": [
+			"axolotl_bucket"
+		],
+		"show": "item:axolotl_bucket",
+		"id": "choice_194bb80c"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Was lässt der Wärter fallen, wenn man ihn besiegt?",
+		"info": "Lohnt sich also überhaupt nicht.",
+		"a": [
+			"Einen Sculk-Katalysator",
+			"Eine Echoscherbe",
+			"Einen Netherstern",
+			"Drei Diamanten"
+		],
+		"icons": [
+			"sculk_catalyst"
+		],
+		"show": "item:sculk_catalyst",
+		"id": "choice_feb0d85a"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Welchen Effekt verteilt der Wärter, wenn er in der Nähe ist?",
+		"info": "Den Effekt gibt es seit 1.19.",
+		"a": [
+			"Dunkelheit",
+			"Blindheit",
+			"Übelkeit",
+			"Schwäche"
+		],
+		"icons": [
+			"sculk_shrieker"
+		],
+		"show": "item:sculk_shrieker",
+		"id": "choice_6f438807"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Mob ist gegen Pfeile praktisch immun, weil er wegteleportiert?",
+		"info": "Auch Schneebälle und Dreizacke gehen daneben.",
+		"a": [
+			"Enderman",
+			"Shulker",
+			"Endermite",
+			"Phantom"
+		],
+		"icons": [
+			"arrow"
+		],
+		"show": "item:arrow",
+		"id": "choice_c4da4f7a"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Lamas laufen höchstens in einer Karawane?",
+		"info": "Eins an die Leine, der Rest kommt hinterher.",
+		"a": [
+			"10",
+			"4",
+			"6",
+			"20"
+		],
+		"icons": [
+			"lead"
+		],
+		"show": "item:lead",
+		"id": "choice_d11ee816"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher riesige Zombie steckt im Spiel, erscheint aber nie von allein?",
+		"info": "Ihn gibt es nur per Befehl.",
+		"a": [
+			"Der Riese",
+			"Der Verwüster",
+			"Der Koloss",
+			"Der Brutalo"
+		],
+		"icons": [
+			"zombie_head"
+		],
+		"show": "item:zombie_head",
+		"id": "choice_3f33b33b"
+	},
+	{
+		"cat": "Mobs",
+		"level": 2,
+		"type": "choice",
+		"q": "Welchen Mob gibt es im Spiel, aber nur per Befehl?",
+		"info": "Er macht Doppelgänger von sich und verteilt Blindheit.",
+		"a": [
+			"Illusionist",
+			"Plagegeist",
+			"Endermite",
+			"Höhlenspinne"
+		],
+		"icons": [
+			"bow"
+		],
+		"show": "item:bow",
+		"id": "choice_1b3f82d2"
+	},
+	{
+		"cat": "Mobs",
+		"level": 3,
+		"type": "choice",
+		"q": "Was bekommt ein Creeper, der von einem geladenen Creeper gesprengt wird?",
+		"info": "Klappt auch mit Zombies und Skeletten.",
+		"a": [
+			"Er lässt seinen Kopf fallen",
+			"Er wird auch geladen",
+			"Er lässt eine Schallplatte fallen",
+			"Nichts Besonderes"
+		],
+		"icons": [
+			"creeper_head"
+		],
+		"show": "item:creeper_head",
+		"id": "choice_cb64b864"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Berufe gibt es im Dorf?",
+		"info": "Nichtsnutz zählt nicht als Beruf.",
+		"a": [
+			"13",
+			"9",
+			"11",
+			"16"
+		],
+		"icons": [
+			"emerald"
+		],
+		"show": "item:emerald",
+		"id": "choice_7026912d"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Arbeitsplatz macht einen Werkzeugschmied?",
+		"info": "Der Schleifstein macht einen Waffenschmied.",
+		"a": [
+			"Schmiedetisch",
+			"Schleifstein",
+			"Schmelzofen",
+			"Amboss"
+		],
+		"icons": [
+			"smithing_table"
+		],
+		"show": "item:smithing_table",
+		"id": "choice_7379ecb8"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Arbeitsplatz macht einen Waffenschmied?",
+		"info": "Der Schmiedetisch gehört dem Werkzeugschmied.",
+		"a": [
+			"Schleifstein",
+			"Schmiedetisch",
+			"Schmelzofen",
+			"Amboss"
+		],
+		"icons": [
+			"grindstone"
+		],
+		"show": "item:grindstone",
+		"id": "choice_a9109551"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Arbeitsplatz macht einen Maurer?",
+		"info": "Er kauft gern Ton.",
+		"a": [
+			"Steinsäge",
+			"Ofen",
+			"Töpferscheibe",
+			"Werkbank"
+		],
+		"icons": [
+			"stonecutter"
+		],
+		"show": "item:stonecutter",
+		"id": "choice_84ce6c7f"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Brote braucht ein Dorfbewohner, damit er Nachwuchs haben möchte?",
+		"info": "Oder zwölf Karotten, Kartoffeln oder Rote Bete.",
+		"a": [
+			"3",
+			"1",
+			"6",
+			"12"
+		],
+		"icons": [
+			"bread"
+		],
+		"show": "item:bread",
+		"id": "choice_4c3b0f4e"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie oft am Tag füllt ein Dorfbewohner seine Angebote höchstens auf?",
+		"info": "Dafür muss er an seinen Arbeitsplatz kommen.",
+		"a": [
+			"2 Mal",
+			"1 Mal",
+			"4 Mal",
+			"Unbegrenzt"
+		],
+		"icons": [
+			"barrel"
+		],
+		"show": "item:barrel",
+		"id": "choice_64f3b41f"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 2,
+		"type": "choice",
+		"q": "Was kauft ein Geistlicher als Neuling?",
+		"info": "Fragt lieber nicht, wofür.",
+		"a": [
+			"Verrottetes Fleisch",
+			"Knochen",
+			"Spinnenaugen",
+			"Federn"
+		],
+		"icons": [
+			"rotten_flesh"
+		],
+		"show": "item:rotten_flesh",
+		"id": "choice_c46f3bd5"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Minuten bleibt der fahrende Händler, bevor er verschwindet?",
+		"info": "Genau zwei Minecraft-Tage.",
+		"a": [
+			"40",
+			"10",
+			"20",
+			"60"
+		],
+		"icons": [
+			"lead"
+		],
+		"show": "item:lead",
+		"id": "choice_0130870e"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Wellen hat ein Überfall auf der Stufe Schwer?",
+		"info": "Leicht sind es drei, Normal fünf.",
+		"a": [
+			"7",
+			"3",
+			"5",
+			"10"
+		],
+		"icons": [
+			"crossbow"
+		],
+		"show": "item:crossbow",
+		"id": "choice_068aa1e4"
+	},
+	{
+		"cat": "Dorfbewohner",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie heißt die zweite Handelsstufe eines Dorfbewohners?",
+		"info": "Neuling, Lehrling, Geselle, Experte, Meister.",
+		"a": [
+			"Lehrling",
+			"Geselle",
+			"Neuling",
+			"Experte"
+		],
+		"icons": [
+			"iron_ingot"
+		],
+		"show": "item:iron_ingot",
+		"id": "choice_7e9fbd96"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Glasscheiben gibt ein Rezept?",
+		"info": "Aus sechs Glasblöcken.",
+		"a": [
+			"16",
+			"6",
+			"8",
+			"12"
+		],
+		"icons": [
+			"glass_pane"
+		],
+		"show": "item:glass_pane",
+		"id": "choice_379dde67",
+		"check": "makes glass_pane=16"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Eisengitter gibt ein Rezept?",
+		"info": "Aus sechs Eisenbarren.",
+		"a": [
+			"16",
+			"6",
+			"8",
+			"12"
+		],
+		"icons": [
+			"iron_bars"
+		],
+		"show": "item:iron_bars",
+		"id": "choice_2b7f6748",
+		"check": "makes iron_bars=16"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Antriebsschienen gibt ein Rezept?",
+		"info": "Sechs Gold, ein Stock, ein Redstone.",
+		"a": [
+			"6",
+			"16",
+			"8",
+			"1"
+		],
+		"icons": [
+			"powered_rail"
+		],
+		"show": "item:powered_rail",
+		"id": "choice_d225381c",
+		"check": "makes powered_rail=6"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Zäune aus Eichenholz gibt ein Rezept?",
+		"info": "Vier Bretter und zwei Stöcke.",
+		"a": [
+			"3",
+			"2",
+			"4",
+			"6"
+		],
+		"icons": [
+			"oak_fence"
+		],
+		"show": "item:oak_fence",
+		"id": "choice_e71e1207",
+		"check": "makes oak_fence=3"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Treppen gibt ein Rezept an der Werkbank?",
+		"info": "An der Steinsäge spart man bei Steintreppen.",
+		"a": [
+			"4",
+			"6",
+			"8",
+			"3"
+		],
+		"icons": [
+			"oak_stairs"
+		],
+		"show": "item:oak_stairs",
+		"id": "choice_8856ed8e",
+		"check": "makes oak_stairs=4"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Woraus macht man Endstäbe?",
+		"info": "Zusammen vier Stück.",
+		"a": [
+			"Lohenrute und geplatzte Chorusfrucht",
+			"Lohenrute und Endstein",
+			"Enderperle und Glowstone",
+			"Stock und Enderauge"
+		],
+		"icons": [
+			"end_rod"
+		],
+		"show": "item:end_rod",
+		"id": "choice_5d2b6bd9",
+		"check": "makes end_rod=4"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Welcher Stein steckt in einem Leitstein?",
+		"info": "Acht davon, und in die Mitte kommt ein Eisenbarren.",
+		"a": [
+			"Gemeißelte Steinziegel",
+			"Tiefenschiefer",
+			"Glatter Stein",
+			"Schwarzstein"
+		],
+		"icons": [
+			"lodestone"
+		],
+		"show": "item:lodestone",
+		"id": "choice_77b228fa"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Was braucht man für einen Seelenanker?",
+		"info": "Sechs weinende, drei leuchtende.",
+		"a": [
+			"Weinenden Obsidian und Glowstone",
+			"Obsidian und Glowstone",
+			"Weinenden Obsidian und Seelensand",
+			"Obsidian und Ghasttränen"
+		],
+		"icons": [
+			"respawn_anchor"
+		],
+		"show": "item:respawn_anchor",
+		"id": "choice_95e8571d"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Was gehört außer Stöcken in einen Rüstungsständer?",
+		"info": "Und sechs Stöcke.",
+		"a": [
+			"Glatte Steinstufe",
+			"Bruchsteinstufe",
+			"Eisenbarren",
+			"Glatter Stein"
+		],
+		"icons": [
+			"armor_stand"
+		],
+		"show": "item:armor_stand",
+		"id": "choice_87b8bca0"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Was braucht man für einen Zielblock?",
+		"info": "Vier Redstone um einen Heuballen.",
+		"a": [
+			"Heuballen und Redstone",
+			"Heuballen und Eisen",
+			"Wolle und roten Farbstoff",
+			"Weizen und Papier"
+		],
+		"icons": [
+			"target"
+		],
+		"show": "item:target",
+		"id": "choice_0e9457e5"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Was braucht man für ein Fernrohr?",
+		"info": "Zwei Kupferbarren als Rohr.",
+		"a": [
+			"Kupfer und eine Amethystscherbe",
+			"Kupfer und Glas",
+			"Gold und eine Amethystscherbe",
+			"Eisen und Glas"
+		],
+		"icons": [
+			"spyglass"
+		],
+		"show": "item:spyglass",
+		"id": "choice_caec7909"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Echoscherben braucht ein Bergungskompass?",
+		"info": "Und einen normalen Kompass in der Mitte.",
+		"a": [
+			"8",
+			"4",
+			"6",
+			"1"
+		],
+		"icons": [
+			"recovery_compass"
+		],
+		"show": "item:recovery_compass",
+		"id": "choice_25b72802"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Was steckt außer Glas in einem Endkristall?",
+		"info": "Dazu sieben Glas.",
+		"a": [
+			"Enderauge und Ghastträne",
+			"Enderperle und Netherstern",
+			"Enderauge und Lohenstaub",
+			"Diamant und Ghastträne"
+		],
+		"icons": [
+			"end_crystal"
+		],
+		"show": "item:end_crystal",
+		"id": "choice_03be38ea"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Was braucht ein Komparator, das ein Verstärker nicht braucht?",
+		"info": "Und drei Fackeln statt zwei.",
+		"a": [
+			"Netherquarz",
+			"Redstone-Fackel",
+			"Stein",
+			"Eisen"
+		],
+		"icons": [
+			"comparator"
+		],
+		"show": "item:comparator",
+		"id": "choice_b606954f"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Was gehört in einen Beobachter?",
+		"info": "Sechs Bruchstein, zwei Redstone, ein Quarz.",
+		"a": [
+			"Bruchstein, Redstone, Quarz",
+			"Stein, Redstone, Enderauge",
+			"Bruchstein, Eisen, Redstone",
+			"Stein, Redstone, Glas"
+		],
+		"icons": [
+			"observer"
+		],
+		"show": "item:observer",
+		"id": "choice_ee01aa6c"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Woraus besteht ein Tageslichtsensor?",
+		"info": "Von jedem drei.",
+		"a": [
+			"Glas, Quarz, Holzstufen",
+			"Glas, Redstone, Holzstufen",
+			"Glas, Gold, Steinstufen",
+			"Glas, Glowstone, Bretter"
+		],
+		"icons": [
+			"daylight_detector"
+		],
+		"show": "item:daylight_detector",
+		"id": "choice_5fc3345c"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Eisenbarren braucht ein Trichter?",
+		"info": "Und eine Truhe.",
+		"a": [
+			"5",
+			"3",
+			"4",
+			"7"
+		],
+		"icons": [
+			"hopper"
+		],
+		"show": "item:hopper",
+		"id": "choice_71fcb4d1"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Wollblöcke stecken in einem leeren Banner?",
+		"info": "Plus ein Stock.",
+		"a": [
+			"6",
+			"3",
+			"4",
+			"8"
+		],
+		"icons": [
+			"white_banner"
+		],
+		"show": "item:white_banner",
+		"id": "choice_15759599"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Was braucht man, um die Schmiedevorlage für Netherit zu verdoppeln?",
+		"info": "Teurer Kopierladen.",
+		"a": [
+			"7 Diamanten und Netherrack",
+			"7 Goldbarren und Netherrack",
+			"4 Diamanten und Schwarzstein",
+			"8 Netheritplatten"
+		],
+		"icons": [
+			"netherite_upgrade_smithing_template"
+		],
+		"show": "item:netherite_upgrade_smithing_template",
+		"id": "choice_2683188b"
+	},
+	{
+		"cat": "Crafting",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viel Netheritplatten braucht man für eine volle Netheritrüstung?",
+		"info": "Vier Barren zu je vier Platten.",
+		"a": [
+			"16",
+			"4",
+			"8",
+			"24"
+		],
+		"icons": [
+			"netherite_scrap"
+		],
+		"show": "item:netherite_scrap",
+		"id": "choice_ba0fbea4"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Man trocknet einen nassen Schwamm im Ofen. Wie bekommt man dabei einen Eimer Wasser?",
+		"info": "Das Wasser muss ja irgendwohin.",
+		"a": [
+			"Leerer Eimer beim Brennstoff",
+			"Eimer unter den Ofen",
+			"Trichter mit Eimer",
+			"Gar nicht"
+		],
+		"icons": [
+			"sponge"
+		],
+		"show": "item:sponge",
+		"id": "choice_be204887"
+	},
+	{
+		"cat": "Crafting",
+		"level": 3,
+		"type": "choice",
+		"q": "Was steckt in der Mitte eines Crafters?",
+		"info": "Darunter noch ein Spender mit Redstone daneben.",
+		"a": [
+			"Werkbank",
+			"Spender",
+			"Redstone",
+			"Beobachter"
+		],
+		"icons": [
+			"crafter"
+		],
+		"show": "item:crafter",
+		"id": "choice_c961b253"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele verschiedene Tonhöhen hat ein Notenblock?",
+		"info": "Zwei Oktaven und einer obendrauf.",
+		"a": [
+			"25",
+			"12",
+			"16",
+			"24"
+		],
+		"icons": [
+			"note_block"
+		],
+		"show": "item:note_block",
+		"id": "choice_a77fdb47"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Was klingt, wenn unter dem Notenblock ein Kürbis steht?",
+		"info": "Ein Kürbis hätte auch schlimmer klingen können.",
+		"a": [
+			"Didgeridoo",
+			"Banjo",
+			"Flöte",
+			"Glocke"
+		],
+		"icons": [
+			"pumpkin"
+		],
+		"show": "item:pumpkin",
+		"id": "choice_bd985a96"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Was klingt, wenn unter dem Notenblock ein Heuballen steht?",
+		"info": "Ländlich.",
+		"a": [
+			"Banjo",
+			"Gitarre",
+			"Bass",
+			"Trommel"
+		],
+		"icons": [
+			"hay_block"
+		],
+		"show": "item:hay_block",
+		"id": "choice_8026dc79"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Was klingt, wenn unter dem Notenblock Wolle liegt?",
+		"info": "Weich gepolstert.",
+		"a": [
+			"Gitarre",
+			"Harfe",
+			"Flöte",
+			"Xylofon"
+		],
+		"icons": [
+			"white_wool"
+		],
+		"show": "item:white_wool",
+		"id": "choice_d18e65e5"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Was klingt, wenn unter dem Notenblock ein Goldblock steht?",
+		"info": "Teures Instrument.",
+		"a": [
+			"Glocke",
+			"Xylofon",
+			"Triangel",
+			"Bass"
+		],
+		"icons": [
+			"gold_block"
+		],
+		"show": "item:gold_block",
+		"id": "choice_a691c4b9"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Was füllt den Komposter auf jeden Fall um eine Stufe?",
+		"info": "Ein ganzer Kuchen übrigens auch.",
+		"a": [
+			"Kürbiskuchen",
+			"Weizenkörner",
+			"Apfel",
+			"Setzling"
+		],
+		"icons": [
+			"composter"
+		],
+		"show": "item:composter",
+		"id": "choice_cbff9264"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie weit bewässert ein Wasserblock den Ackerboden?",
+		"info": "In alle Richtungen, auch schräg.",
+		"a": [
+			"4 Blöcke",
+			"1 Block",
+			"2 Blöcke",
+			"8 Blöcke"
+		],
+		"icons": [
+			"farmland"
+		],
+		"show": "item:farmland",
+		"id": "choice_9fd8f3f6"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie hoch wächst Zuckerrohr von allein?",
+		"info": "Kakteen machen es genauso.",
+		"a": [
+			"3 Blöcke",
+			"2 Blöcke",
+			"4 Blöcke",
+			"5 Blöcke"
+		],
+		"icons": [
+			"sugar_cane"
+		],
+		"show": "item:sugar_cane",
+		"id": "choice_097daddc"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie hoch wird Bambus höchstens?",
+		"info": "Und das erschreckend schnell.",
+		"a": [
+			"16 Blöcke",
+			"8 Blöcke",
+			"12 Blöcke",
+			"24 Blöcke"
+		],
+		"icons": [
+			"bamboo"
+		],
+		"show": "item:bamboo",
+		"id": "choice_4cac4307"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 2,
+		"type": "choice",
+		"q": "Was wird aus Schlamm, unter dem ein Tropfstein hängt?",
+		"info": "Zwischen beiden muss ein Block sein.",
+		"a": [
+			"Ton",
+			"Erde",
+			"Lehmziegel",
+			"Sand"
+		],
+		"icons": [
+			"mud"
+		],
+		"show": "item:mud",
+		"id": "choice_210f3375"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie macht man aus Erde Schlamm?",
+		"info": "Rechtsklick, und schon matscht es.",
+		"a": [
+			"Mit einer Wasserflasche",
+			"Mit einem Wassereimer",
+			"Mit Knochenmehl",
+			"Mit einem Schwamm"
+		],
+		"icons": [
+			"mud"
+		],
+		"show": "item:mud",
+		"id": "choice_d3f6e8b1"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie baut man einen Basaltgenerator?",
+		"info": "Ganz ohne Wasser.",
+		"a": [
+			"Lava über Seelenerde neben Blaueis",
+			"Lava auf Wasser",
+			"Lava neben Packeis",
+			"Wasser auf Magmablock"
+		],
+		"icons": [
+			"basalt"
+		],
+		"show": "item:basalt",
+		"id": "choice_f4ba5062"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie hell leuchten vier Kerzen auf einem Block?",
+		"info": "Drei pro Kerze.",
+		"a": [
+			"12",
+			"4",
+			"8",
+			"15"
+		],
+		"icons": [
+			"candle"
+		],
+		"show": "item:candle",
+		"id": "choice_041b8c06"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie hell leuchtet ein Magmablock?",
+		"info": "Er sieht heller aus, als er ist.",
+		"a": [
+			"3",
+			"0",
+			"7",
+			"10"
+		],
+		"icons": [
+			"magma_block"
+		],
+		"show": "item:magma_block",
+		"id": "choice_bd66d4f9",
+		"check": "light magma_block=3"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie hell leuchtet weinender Obsidian?",
+		"info": "Normaler Obsidian macht gar kein Licht.",
+		"a": [
+			"10",
+			"4",
+			"7",
+			"14"
+		],
+		"icons": [
+			"crying_obsidian"
+		],
+		"show": "item:crying_obsidian",
+		"id": "choice_8376138c",
+		"check": "light crying_obsidian=10"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie hell leuchtet eine Endertruhe?",
+		"info": "Genauso hell wie eine Redstone-Fackel.",
+		"a": [
+			"7",
+			"0",
+			"3",
+			"12"
+		],
+		"icons": [
+			"ender_chest"
+		],
+		"show": "item:ender_chest",
+		"id": "choice_73158273",
+		"check": "light ender_chest=7"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Stufen hat die Verzögerung eines Verstärkers?",
+		"info": "Von 0,1 bis 0,4 Sekunden.",
+		"a": [
+			"4",
+			"2",
+			"3",
+			"8"
+		],
+		"icons": [
+			"repeater"
+		],
+		"show": "item:repeater",
+		"id": "choice_ac8da76f"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Knopf bleibt länger gedrückt?",
+		"info": "Holz anderthalb Sekunden, Stein eine.",
+		"a": [
+			"Der aus Holz",
+			"Der aus Stein",
+			"Beide gleich lang",
+			"Der, den man fester drückt"
+		],
+		"icons": [
+			"oak_button"
+		],
+		"show": "item:oak_button",
+		"id": "choice_1d7db291"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Wasserflaschen füllen einen leeren Kessel?",
+		"info": "Oder ein einziger Eimer.",
+		"a": [
+			"3",
+			"1",
+			"2",
+			"4"
+		],
+		"icons": [
+			"cauldron"
+		],
+		"show": "item:cauldron",
+		"id": "choice_21f9e354"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Auf welcher Höhe gibt es am meisten Kupfer?",
+		"info": "In Tropfsteinhöhlen sind die Adern noch dicker.",
+		"a": [
+			"Bei 48",
+			"Bei 0",
+			"Bei 16",
+			"Bei 96"
+		],
+		"icons": [
+			"copper_ore"
+		],
+		"show": "item:copper_ore",
+		"id": "choice_5aef768d"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 3,
+		"type": "choice",
+		"q": "Auf welcher Höhe gibt es am meisten Lapislazuli?",
+		"info": "Darüber und darunter wird es gleichmäßig weniger.",
+		"a": [
+			"Bei 0",
+			"Bei 32",
+			"Bei -59",
+			"Bei 64"
+		],
+		"icons": [
+			"lapis_ore"
+		],
+		"show": "item:lapis_ore",
+		"id": "choice_81421ec5"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 2,
+		"type": "choice",
+		"q": "Welchen dieser Blöcke tragen Endermen gern durch die Gegend?",
+		"info": "Danke für nichts.",
+		"a": [
+			"TNT",
+			"Obsidian",
+			"Eichenstamm",
+			"Glas"
+		],
+		"icons": [
+			"tnt"
+		],
+		"show": "item:tnt",
+		"id": "choice_8d1c5d0b"
+	},
+	{
+		"cat": "Blöcke",
+		"level": 2,
+		"type": "choice",
+		"q": "Was passiert, wenn man auf ein Drachenei klickt?",
+		"info": "Mit einem Kolben bekommt man es.",
+		"a": [
+			"Es teleportiert sich",
+			"Es schlüpft",
+			"Es zerbricht",
+			"Man bekommt es"
+		],
+		"icons": [
+			"dragon_egg"
+		],
+		"show": "item:dragon_egg",
+		"id": "choice_ce7c5e9f"
+	},
+	{
+		"cat": "Welt",
+		"level": 2,
+		"type": "choice",
+		"q": "Wo ist in der Java-Version bei jeder neuen Welt Schluss?",
+		"info": "Zu Fuß braucht man dafür viele Wochen.",
+		"a": [
+			"Bei knapp 30 Millionen Blöcken",
+			"Bei 1 Million Blöcken",
+			"Bei 65536 Blöcken",
+			"Nirgends"
+		],
+		"icons": [
+			"filled_map"
+		],
+		"show": "item:filled_map",
+		"id": "choice_1051ea96"
+	},
+	{
+		"cat": "Welt",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie hießen die kaputten Klippen am Rand früherer Welten?",
+		"info": "Schuld war ein Rechenfehler im Weltgenerator.",
+		"a": [
+			"Far Lands",
+			"Dead Ends",
+			"Lost Hills",
+			"Broken Shores"
+		],
+		"icons": [
+			"stone"
+		],
+		"show": "item:stone",
+		"id": "choice_158e4e0e"
+	},
+	{
+		"cat": "Welt",
+		"level": 3,
+		"type": "choice",
+		"q": "Ab welcher Entfernung begannen die Far Lands?",
+		"info": "Kurt J. Mac läuft seit 2011 zu Fuß dorthin.",
+		"a": [
+			"Gut 12,5 Millionen Blöcke",
+			"Gut 1 Million Blöcke",
+			"Gut 30 Millionen Blöcke",
+			"65536 Blöcke"
+		],
+		"icons": [
+			"grass_block"
+		],
+		"show": "item:grass_block",
+		"id": "choice_236cb251"
+	},
+	{
+		"cat": "Welt",
+		"level": 3,
+		"type": "choice",
+		"q": "Mit welcher Version verschwanden die Far Lands?",
+		"info": "Da kam ein neuer Weltgenerator.",
+		"a": [
+			"Beta 1.8",
+			"Alpha 1.2",
+			"1.0",
+			"1.7"
+		],
+		"icons": [
+			"grass_block"
+		],
+		"show": "item:grass_block",
+		"id": "choice_6fcb670b"
+	},
+	{
+		"cat": "Welt",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie weit vom Mittelpunkt liegt der erste Ring aus Festungen?",
+		"info": "Drei Stück liegen in diesem Ring.",
+		"a": [
+			"1280 bis 2816 Blöcke",
+			"100 bis 500 Blöcke",
+			"5000 bis 8000 Blöcke",
+			"Genau 1000 Blöcke"
+		],
+		"icons": [
+			"ender_eye"
+		],
+		"show": "item:ender_eye",
+		"id": "choice_c327a924"
+	},
+	{
+		"cat": "Welt",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Arten von Bastionen gibt es?",
+		"info": "Brücke, Hoglin-Stall, Wohneinheiten und Schatzkammer.",
+		"a": [
+			"4",
+			"1",
+			"2",
+			"7"
+		],
+		"icons": [
+			"gilded_blackstone"
+		],
+		"show": "item:gilded_blackstone",
+		"id": "choice_cd7623ec"
+	},
+	{
+		"cat": "Welt",
+		"level": 2,
+		"type": "choice",
+		"q": "Wo findet man die Schmiedevorlage für Netherit?",
+		"info": "In der Schatzkammer liegt immer eine.",
+		"a": [
+			"In Bastionen",
+			"In Netherfestungen",
+			"In Antiken Städten",
+			"In Endsiedlungen"
+		],
+		"icons": [
+			"netherite_upgrade_smithing_template"
+		],
+		"show": "item:netherite_upgrade_smithing_template",
+		"id": "choice_7eb3209f"
+	},
+	{
+		"cat": "Welt",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie wahrscheinlich steckt in einem Rahmen des Endportals schon ein Auge?",
+		"info": "Alle zwölf auf einmal wäre eins zu einer Billion.",
+		"a": [
+			"10 Prozent",
+			"1 Prozent",
+			"25 Prozent",
+			"50 Prozent"
+		],
+		"icons": [
+			"end_portal_frame"
+		],
+		"show": "item:end_portal_frame",
+		"id": "choice_f39f44e9"
+	},
+	{
+		"cat": "Welt",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Biome hat der Nether?",
+		"info": "Ödland, zwei Wälder, Seelensandtal, Basaltdeltas.",
+		"a": [
+			"5",
+			"3",
+			"4",
+			"7"
+		],
+		"icons": [
+			"netherrack"
+		],
+		"show": "item:netherrack",
+		"id": "choice_e67addbb"
+	},
+	{
+		"cat": "Welt",
+		"level": 3,
+		"type": "choice",
+		"q": "Welche Mondphase hat eine neue Welt in der ersten Nacht?",
+		"info": "Willkommen im Spiel.",
+		"a": [
+			"Vollmond",
+			"Neumond",
+			"Halbmond",
+			"Zufällig"
+		],
+		"icons": [
+			"clock"
+		],
+		"show": "item:clock",
+		"id": "choice_1a997d8f"
+	},
+	{
+		"cat": "Welt",
+		"level": 2,
+		"type": "choice",
+		"q": "Auf welcher Höhe endet das Grundgestein an der Decke des Nethers?",
+		"info": "Darüber ist nur noch Leere, und Leute mit Abkürzungen.",
+		"a": [
+			"127",
+			"64",
+			"255",
+			"319"
+		],
+		"icons": [
+			"bedrock"
+		],
+		"show": "item:bedrock",
+		"id": "choice_1455c2ce"
+	},
+	{
+		"cat": "Welt",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viel Erfahrung gibt der Enderdrache beim ersten Mal?",
+		"info": "Beim zweiten Mal sind es nur noch 500.",
+		"a": [
+			"12000 Punkte",
+			"500 Punkte",
+			"1000 Punkte",
+			"50000 Punkte"
+		],
+		"icons": [
+			"experience_bottle"
+		],
+		"show": "item:experience_bottle",
+		"id": "choice_7c8212f4"
+	},
+	{
+		"cat": "Welt",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Tore zu den äußeren Endinseln können höchstens entstehen?",
+		"info": "Eins pro besiegtem Drachen.",
+		"a": [
+			"20",
+			"1",
+			"10",
+			"Unbegrenzt"
+		],
+		"icons": [
+			"ender_pearl"
+		],
+		"show": "item:ender_pearl",
+		"id": "choice_12d29368"
+	},
+	{
+		"cat": "Werkzeuge",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viel Haltbarkeit hat eine Diamantspitzhacke?",
+		"info": "Netherit hat 2031.",
+		"a": [
+			"1561",
+			"1000",
+			"1361",
+			"2031"
+		],
+		"icons": [
+			"diamond_pickaxe"
+		],
+		"show": "item:diamond_pickaxe",
+		"id": "choice_c2d479d6",
+		"check": "durability diamond_pickaxe=1561"
+	},
+	{
+		"cat": "Werkzeuge",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viel Haltbarkeit hat eine Netheritspitzhacke?",
+		"info": "Diamant hat 1561.",
+		"a": [
+			"2031",
+			"1561",
+			"2500",
+			"3000"
+		],
+		"icons": [
+			"netherite_pickaxe"
+		],
+		"show": "item:netherite_pickaxe",
+		"id": "choice_9a7808fb",
+		"check": "durability netherite_pickaxe=2031"
+	},
+	{
+		"cat": "Werkzeuge",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viel Haltbarkeit hat eine Eisenspitzhacke?",
+		"info": "Stein schafft 131.",
+		"a": [
+			"250",
+			"131",
+			"500",
+			"1000"
+		],
+		"icons": [
+			"iron_pickaxe"
+		],
+		"show": "item:iron_pickaxe",
+		"id": "choice_50a6f5fb",
+		"check": "durability iron_pickaxe=250"
+	},
+	{
+		"cat": "Werkzeuge",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Sekunden fliegen neue Elytren ohne Verzauberung?",
+		"info": "432 Punkte, einer pro Sekunde.",
+		"a": [
+			"Gut 7 Minuten",
+			"Gut 1 Minute",
+			"Gut 20 Minuten",
+			"Unbegrenzt"
+		],
+		"icons": [
+			"elytra"
+		],
+		"show": "item:elytra",
+		"id": "choice_06d999b3",
+		"check": "durability elytra=432"
+	},
+	{
+		"cat": "Werkzeuge",
+		"level": 2,
+		"type": "choice",
+		"q": "Welches Werkzeug baut Eisenerz zwar ab, gibt aber nichts dafür?",
+		"info": "Schön, schnell, nutzlos.",
+		"a": [
+			"Goldspitzhacke",
+			"Steinspitzhacke",
+			"Kupferspitzhacke",
+			"Eisenspitzhacke"
+		],
+		"icons": [
+			"golden_pickaxe"
+		],
+		"show": "item:golden_pickaxe",
+		"id": "choice_a85d74e4"
+	},
+	{
+		"cat": "Waffen",
+		"level": 2,
+		"type": "choice",
+		"q": "Um wie viel stärker ist ein kritischer Treffer?",
+		"info": "Dafür muss man beim Schlag fallen.",
+		"a": [
+			"50 Prozent",
+			"25 Prozent",
+			"100 Prozent",
+			"10 Prozent"
+		],
+		"icons": [
+			"diamond_sword"
+		],
+		"show": "item:diamond_sword",
+		"id": "choice_83bc49d7"
+	},
+	{
+		"cat": "Waffen",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Schläge pro Sekunde schafft ein Schwert mit voller Kraft?",
+		"info": "Seit dem Kampfupdate 1.9.",
+		"a": [
+			"1,6",
+			"1",
+			"2,5",
+			"4"
+		],
+		"icons": [
+			"iron_sword"
+		],
+		"show": "item:iron_sword",
+		"id": "choice_f215b4eb"
+	},
+	{
+		"cat": "Waffen",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Pfeile verbraucht eine Armbrust mit Mehrfachschuss?",
+		"info": "Sie schießt trotzdem drei.",
+		"a": [
+			"1",
+			"2",
+			"3",
+			"Keinen"
+		],
+		"icons": [
+			"crossbow"
+		],
+		"show": "item:crossbow",
+		"id": "choice_a7b7b4bf"
+	},
+	{
+		"cat": "Waffen",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie lange fällt ein Schild nach einem Axthieb aus?",
+		"info": "Der Wärter kann das übrigens auch.",
+		"a": [
+			"5 Sekunden",
+			"1 Sekunde",
+			"3 Sekunden",
+			"10 Sekunden"
+		],
+		"icons": [
+			"shield"
+		],
+		"show": "item:shield",
+		"id": "choice_495cfb96"
+	},
+	{
+		"cat": "Waffen",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Pfeile bekommt man aus einem Verweiltrank?",
+		"info": "Acht Pfeile außen herum, der Trank in die Mitte.",
+		"a": [
+			"8",
+			"1",
+			"4",
+			"16"
+		],
+		"icons": [
+			"tipped_arrow"
+		],
+		"show": "item:tipped_arrow",
+		"id": "choice_fc52df2f"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 2,
+		"type": "choice",
+		"q": "Was verträgt sich nicht mit Sog?",
+		"info": "Entladung geht auch nicht dazu.",
+		"a": [
+			"Treue",
+			"Harpune",
+			"Haltbarkeit",
+			"Reparatur"
+		],
+		"icons": [
+			"trident"
+		],
+		"show": "item:trident",
+		"id": "choice_39a9757c"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 3,
+		"type": "choice",
+		"q": "Was verträgt sich an der Armbrust nicht mit Mehrfachschuss?",
+		"info": "Man muss sich entscheiden.",
+		"a": [
+			"Durchschuss",
+			"Schnellladen",
+			"Haltbarkeit",
+			"Reparatur"
+		],
+		"icons": [
+			"crossbow"
+		],
+		"show": "item:crossbow",
+		"id": "choice_38e5999f"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 2,
+		"type": "choice",
+		"q": "Was verträgt sich nicht mit Eisläufer?",
+		"info": "Beides sind Schuhe fürs Wasser.",
+		"a": [
+			"Wasserläufer",
+			"Federfall",
+			"Seelenläufer",
+			"Dornen"
+		],
+		"icons": [
+			"diamond_boots"
+		],
+		"show": "item:diamond_boots",
+		"id": "choice_c9f30404"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Flüche gibt es bei den Verzauberungen?",
+		"info": "Fluch der Bindung und Fluch des Verschwindens.",
+		"a": [
+			"2",
+			"1",
+			"3",
+			"5"
+		],
+		"icons": [
+			"enchanted_book"
+		],
+		"show": "item:enchanted_book",
+		"id": "choice_4c13a9c6"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Herzen Schaden bringt Schärfe V zusätzlich?",
+		"info": "Weniger, als die meisten denken.",
+		"a": [
+			"1,5",
+			"2,5",
+			"1",
+			"5"
+		],
+		"icons": [
+			"diamond_sword"
+		],
+		"show": "item:diamond_sword",
+		"id": "choice_75f3d02d"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viel länger hält ein Werkzeug im Schnitt mit Haltbarkeit III?",
+		"info": "Stufe plus eins.",
+		"a": [
+			"Viermal so lang",
+			"Dreimal so lang",
+			"Doppelt so lang",
+			"Zehnmal so lang"
+		],
+		"icons": [
+			"diamond_pickaxe"
+		],
+		"show": "item:diamond_pickaxe",
+		"id": "choice_9115455c"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 2,
+		"type": "choice",
+		"q": "Ab wie vielen Leveln sagt der Amboss, dass es zu teuer ist?",
+		"info": "39 nimmt er noch.",
+		"a": [
+			"40",
+			"30",
+			"50",
+			"100"
+		],
+		"icons": [
+			"anvil"
+		],
+		"show": "item:anvil",
+		"id": "choice_851ef089"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 2,
+		"type": "choice",
+		"q": "Welche Verzauberung für den Streitkolben umgeht Rüstung?",
+		"info": "Bis Stufe vier.",
+		"a": [
+			"Durchbruch",
+			"Dichte",
+			"Windstoß",
+			"Bann"
+		],
+		"icons": [
+			"mace"
+		],
+		"show": "item:mace",
+		"id": "choice_9c7407a0"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 2,
+		"type": "choice",
+		"q": "Bis zu welcher Stufe geht Durchschuss?",
+		"info": "Der Pfeil geht dann durch vier Gegner und trifft den fünften.",
+		"a": [
+			"4",
+			"1",
+			"3",
+			"5"
+		],
+		"icons": [
+			"crossbow"
+		],
+		"show": "item:crossbow",
+		"id": "choice_0869624b"
+	},
+	{
+		"cat": "Verzauberungen",
+		"level": 3,
+		"type": "choice",
+		"q": "Welche Verzauberung macht einen auf Seelensand schneller, nutzt aber die Schuhe ab?",
+		"info": "Gibt es bei Piglins und in Bastionen.",
+		"a": [
+			"Seelenläufer",
+			"Wasserläufer",
+			"Huschen",
+			"Federfall"
+		],
+		"icons": [
+			"soul_sand"
+		],
+		"show": "item:soul_sand",
+		"id": "choice_b027f35f"
+	},
+	{
+		"cat": "Tränke",
+		"level": 2,
+		"type": "choice",
+		"q": "Woraus braut man Unsichtbarkeit?",
+		"info": "Rüstung sieht man trotzdem.",
+		"a": [
+			"Nachtsicht und fermentiertes Spinnenauge",
+			"Nachtsicht und Tintenbeutel",
+			"Schnelligkeit und Glas",
+			"Schwäche und Phantomhaut"
+		],
+		"icons": [
+			"fermented_spider_eye"
+		],
+		"show": "item:fermented_spider_eye",
+		"id": "choice_5083a7e6"
+	},
+	{
+		"cat": "Tränke",
+		"level": 2,
+		"type": "choice",
+		"q": "Was wird aus einem Heiltrank mit fermentiertem Spinnenauge?",
+		"info": "Aus Gift wird übrigens auch Schaden.",
+		"a": [
+			"Schaden",
+			"Gift",
+			"Schwäche",
+			"Langsamkeit"
+		],
+		"icons": [
+			"fermented_spider_eye"
+		],
+		"show": "item:fermented_spider_eye",
+		"id": "choice_26c3e229"
+	},
+	{
+		"cat": "Tränke",
+		"level": 2,
+		"type": "choice",
+		"q": "Welche zwei Effekte hat der Trank des Schildkrötenmeisters?",
+		"info": "Man wird zur Festung. Einer sehr langsamen.",
+		"a": [
+			"Langsamkeit und Resistenz",
+			"Langsamkeit und Regeneration",
+			"Resistenz und Atmung",
+			"Stärke und Langsamkeit"
+		],
+		"icons": [
+			"turtle_helmet"
+		],
+		"show": "item:turtle_helmet",
+		"id": "choice_13523303"
+	},
+	{
+		"cat": "Tränke",
+		"level": 2,
+		"type": "choice",
+		"q": "Was macht Drachenatem aus einem Wurftrank?",
+		"info": "Eine Wolke bleibt am Boden liegen.",
+		"a": [
+			"Einen Verweiltrank",
+			"Einen Trank für Drachen",
+			"Einen Feuertrank",
+			"Einen längeren Trank"
+		],
+		"icons": [
+			"dragon_breath"
+		],
+		"show": "item:dragon_breath",
+		"id": "choice_7ca45dd4"
+	},
+	{
+		"cat": "Tränke",
+		"level": 3,
+		"type": "choice",
+		"q": "Welche Zutat macht aus einem seltsamen Trank den Trank des Befalls?",
+		"info": "Wer Schaden nimmt, lässt Silberfischchen frei.",
+		"a": [
+			"Stein",
+			"Silberfischchen",
+			"Spinnenauge",
+			"Schimmel"
+		],
+		"icons": [
+			"stone"
+		],
+		"show": "item:stone",
+		"id": "choice_5e189437"
+	},
+	{
+		"cat": "Tränke",
+		"level": 3,
+		"type": "choice",
+		"q": "Welche Zutat gehört in den Trank des Webens?",
+		"info": "Beim Tod entstehen Spinnennetze.",
+		"a": [
+			"Spinnennetz",
+			"Faden",
+			"Wolle",
+			"Spinnenauge"
+		],
+		"icons": [
+			"cobweb"
+		],
+		"show": "item:cobweb",
+		"id": "choice_3619fcf6"
+	},
+	{
+		"cat": "Tränke",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie lange hält ein verlängerter Trank der Nachtsicht?",
+		"info": "Ohne Redstone sind es drei.",
+		"a": [
+			"8 Minuten",
+			"3 Minuten",
+			"5 Minuten",
+			"15 Minuten"
+		],
+		"icons": [
+			"golden_carrot"
+		],
+		"show": "item:golden_carrot",
+		"id": "choice_6ace36f4"
+	},
+	{
+		"cat": "Essen",
+		"level": 2,
+		"type": "choice",
+		"q": "Welches Essen hält am längsten satt?",
+		"info": "Beim versteckten Sättigungswert schlägt sie sogar das Steak.",
+		"a": [
+			"Goldene Karotte",
+			"Steak",
+			"Brot",
+			"Kürbiskuchen"
+		],
+		"icons": [
+			"golden_carrot"
+		],
+		"show": "item:golden_carrot",
+		"id": "choice_c453f685"
+	},
+	{
+		"cat": "Essen",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Extraherzen gibt ein verzauberter goldener Apfel?",
+		"info": "Der normale gibt zwei.",
+		"a": [
+			"8",
+			"2",
+			"4",
+			"10"
+		],
+		"icons": [
+			"enchanted_golden_apple"
+		],
+		"show": "item:enchanted_golden_apple",
+		"id": "choice_624bc603"
+	},
+	{
+		"cat": "Essen",
+		"level": 2,
+		"type": "choice",
+		"q": "Welche Blume macht eine Seltsame Suppe gefährlich?",
+		"info": "Acht Sekunden Wither. Mahlzeit.",
+		"a": [
+			"Witherrose",
+			"Mohn",
+			"Kornblume",
+			"Löwenzahn"
+		],
+		"icons": [
+			"wither_rose"
+		],
+		"show": "item:wither_rose",
+		"id": "choice_11d506bd"
+	},
+	{
+		"cat": "Essen",
+		"level": 3,
+		"type": "choice",
+		"q": "Welchen Effekt gibt eine Seltsame Suppe aus Kornblume?",
+		"info": "Nachtsicht kommt vom Mohn.",
+		"a": [
+			"Sprungkraft",
+			"Nachtsicht",
+			"Schwäche",
+			"Feuerschutz"
+		],
+		"icons": [
+			"cornflower"
+		],
+		"show": "item:cornflower",
+		"id": "choice_3ab94d3a"
+	},
+	{
+		"cat": "Essen",
+		"level": 3,
+		"type": "choice",
+		"q": "Welchen Effekt gibt eine Seltsame Suppe aus Mohn?",
+		"info": "Sättigung kommt vom Löwenzahn.",
+		"a": [
+			"Nachtsicht",
+			"Sättigung",
+			"Regeneration",
+			"Blindheit"
+		],
+		"icons": [
+			"poppy"
+		],
+		"show": "item:poppy",
+		"id": "choice_c0cb30c9"
+	},
+	{
+		"cat": "Essen",
+		"level": 3,
+		"type": "choice",
+		"q": "Welche Blume bringt mit einer Seltsamen Suppe Regeneration?",
+		"info": "Die Tulpe macht dagegen schwach.",
+		"a": [
+			"Margerite",
+			"Tulpe",
+			"Sternlauch",
+			"Porzellansternchen"
+		],
+		"icons": [
+			"oxeye_daisy"
+		],
+		"show": "item:oxeye_daisy",
+		"id": "choice_94b6074b"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 2,
+		"type": "choice",
+		"q": "Nach welcher Zeit verschwindet ein Item auf dem Boden?",
+		"info": "Die Uhr läuft nur, wenn der Chunk geladen ist.",
+		"a": [
+			"5 Minuten",
+			"1 Minute",
+			"10 Minuten",
+			"20 Minuten"
+		],
+		"icons": [
+			"clock"
+		],
+		"show": "item:clock",
+		"id": "choice_a35fc773"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Enderperlen passen in ein leeres Bündel?",
+		"info": "Sie stapeln sich ja auch sonst nur bis 16.",
+		"a": [
+			"16",
+			"1",
+			"27",
+			"64"
+		],
+		"icons": [
+			"bundle"
+		],
+		"show": "item:bundle",
+		"id": "choice_ab70ebef",
+		"check": "stack ender_pearl=16"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Gegenstände schiebt ein Trichter pro Sekunde?",
+		"info": "Einen alle acht Ticks.",
+		"a": [
+			"2,5",
+			"1",
+			"5",
+			"8"
+		],
+		"icons": [
+			"hopper"
+		],
+		"show": "item:hopper",
+		"id": "choice_b43c6060"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Name stellt Mobs genauso auf den Kopf wie Dinnerbone?",
+		"info": "Beide arbeiteten bei Mojang.",
+		"a": [
+			"Grumm",
+			"Jeb",
+			"Notch",
+			"Steve"
+		],
+		"icons": [
+			"name_tag"
+		],
+		"show": "item:name_tag",
+		"id": "choice_0c382db9"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie viele Muster passen im Webstuhl auf ein Banner?",
+		"info": "Mit Befehlen gehen mehr.",
+		"a": [
+			"6",
+			"3",
+			"8",
+			"16"
+		],
+		"icons": [
+			"loom"
+		],
+		"show": "item:loom",
+		"id": "choice_afc3d3c7"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Schmiedevorlagen für Rüstungsbesatz gibt es?",
+		"info": "Die für Netherit ist da nicht dabei.",
+		"a": [
+			"18",
+			"9",
+			"12",
+			"24"
+		],
+		"icons": [
+			"silence_armor_trim_smithing_template"
+		],
+		"show": "item:silence_armor_trim_smithing_template",
+		"id": "choice_9edf46b1"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele verschiedene Töpferscherben gibt es?",
+		"info": "Vom Bogenschützen bis zum Schädel.",
+		"a": [
+			"23",
+			"12",
+			"16",
+			"30"
+		],
+		"icons": [
+			"archer_pottery_sherd"
+		],
+		"show": "item:archer_pottery_sherd",
+		"id": "choice_b3e34b0a"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie viele Blöcke breit ist das Gebiet auf einer ganz großen Karte?",
+		"info": "Viermal vergrößert.",
+		"a": [
+			"2048",
+			"512",
+			"1024",
+			"4096"
+		],
+		"icons": [
+			"filled_map"
+		],
+		"show": "item:filled_map",
+		"id": "choice_882eaf76"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 2,
+		"type": "choice",
+		"q": "In welchem Bauwerk findet man die Schallplatte Pigstep?",
+		"info": "Die Piglins haben Geschmack.",
+		"a": [
+			"Bastion",
+			"Netherfestung",
+			"Antike Stadt",
+			"Waldanwesen"
+		],
+		"icons": [
+			"music_disc_pigstep"
+		],
+		"show": "item:music_disc_pigstep",
+		"id": "choice_e2a2196c"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 3,
+		"type": "choice",
+		"q": "Welche Schallplatte bekommt man, wenn man einen Ghast mit seinem eigenen Feuerball besiegt?",
+		"info": "Passend. Der Ghast weint ja auch.",
+		"a": [
+			"Tears",
+			"Lava Chicken",
+			"Creator",
+			"Otherside"
+		],
+		"icons": [
+			"music_disc_tears"
+		],
+		"show": "item:music_disc_tears",
+		"id": "choice_f308d3f1"
+	},
+	{
+		"cat": "Gegenstände",
+		"level": 3,
+		"type": "choice",
+		"q": "Wer lässt die Schallplatte Lava Chicken fallen?",
+		"info": "Aus dem Minecraft-Film.",
+		"a": [
+			"Ein Babyzombie auf einem Huhn",
+			"Ein Ghast",
+			"Ein Huhn in Lava",
+			"Ein Piglin"
+		],
+		"icons": [
+			"music_disc_lava_chicken"
+		],
+		"show": "item:music_disc_lava_chicken",
+		"id": "choice_0cb5cd38"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie heißt Notch mit bürgerlichem Namen?",
+		"info": "Er verkaufte Mojang 2014.",
+		"a": [
+			"Markus Persson",
+			"Jens Bergensten",
+			"Nathan Adams",
+			"Daniel Rosenfeld"
+		],
+		"icons": [
+			"grass_block"
+		],
+		"show": "item:grass_block",
+		"id": "choice_604eb5ff"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie heißt Jeb mit bürgerlichem Namen?",
+		"info": "Er übernahm die Leitung Ende 2011.",
+		"a": [
+			"Jens Bergensten",
+			"Markus Persson",
+			"Nathan Adams",
+			"Jon Kagstrom"
+		],
+		"icons": [
+			"redstone"
+		],
+		"show": "item:redstone",
+		"id": "choice_0f6c7622"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 3,
+		"type": "choice",
+		"q": "Welcher Mojang-Entwickler nennt sich Dinnerbone?",
+		"info": "Und seinetwegen stehen Mobs auf dem Kopf.",
+		"a": [
+			"Nathan Adams",
+			"Erik Broes",
+			"Ryan Holtz",
+			"Jens Bergensten"
+		],
+		"icons": [
+			"bone"
+		],
+		"show": "item:bone",
+		"id": "choice_95c0170d"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Welches Spiel war das direkte Vorbild für Minecraft?",
+		"info": "Ein Spiel von Zachary Barth.",
+		"a": [
+			"Infiniminer",
+			"Terraria",
+			"Roblox",
+			"Doom"
+		],
+		"icons": [
+			"iron_pickaxe"
+		],
+		"show": "item:iron_pickaxe",
+		"id": "choice_7eeab8ae"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Aus welchem Land kommt der Musiker C418?",
+		"info": "Er heißt Daniel Rosenfeld.",
+		"a": [
+			"Deutschland",
+			"Schweden",
+			"USA",
+			"England"
+		],
+		"icons": [
+			"music_disc_cat"
+		],
+		"show": "item:music_disc_cat",
+		"id": "choice_2972b0a3"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie heißt das erste Album mit Musik aus Minecraft?",
+		"info": "Es erschien im März 2011.",
+		"a": [
+			"Volume Alpha",
+			"Volume One",
+			"Beta Sounds",
+			"Sweden"
+		],
+		"icons": [
+			"jukebox"
+		],
+		"show": "item:jukebox",
+		"id": "choice_fb553835"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Welches Update brachte den Wither?",
+		"info": "Das Pretty Scary Update, passend im Oktober.",
+		"a": [
+			"1.4",
+			"1.2",
+			"1.7",
+			"1.9"
+		],
+		"icons": [
+			"nether_star"
+		],
+		"show": "item:nether_star",
+		"id": "choice_8c46fcf5"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 3,
+		"type": "choice",
+		"q": "Welches Update hieß The Update that Changed the World?",
+		"info": "Viele neue Biome auf einen Schlag.",
+		"a": [
+			"1.7",
+			"1.4",
+			"1.13",
+			"1.18"
+		],
+		"icons": [
+			"acacia_sapling"
+		],
+		"show": "item:acacia_sapling",
+		"id": "choice_36764d9d"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie hieß das Update 1.14?",
+		"info": "Neue Dörfer und neue Leute, die sie überfallen.",
+		"a": [
+			"Village & Pillage",
+			"Buzzy Bees",
+			"World of Color",
+			"Combat Update"
+		],
+		"icons": [
+			"bell"
+		],
+		"show": "item:bell",
+		"id": "choice_5bf43acb"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Wie hieß das Update 1.21?",
+		"info": "Mit Prüfungskammern und Böen.",
+		"a": [
+			"Tricky Trials",
+			"Trails & Tales",
+			"The Wild Update",
+			"Caves & Cliffs"
+		],
+		"icons": [
+			"trial_key"
+		],
+		"show": "item:trial_key",
+		"id": "choice_24c570d7"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 3,
+		"type": "choice",
+		"q": "Wie hieß der Aprilscherz von 2013?",
+		"info": "Mit rosa Withern und explodierenden Kohleblöcken.",
+		"a": [
+			"Minecraft 2.0",
+			"Minecraft 3D",
+			"Infinity Snapshot",
+			"Love and Hugs"
+		],
+		"icons": [
+			"pink_wool"
+		],
+		"show": "item:pink_wool",
+		"id": "choice_4f7e3556"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 3,
+		"type": "choice",
+		"q": "Mit welcher Alpha-Version kam der Nether?",
+		"info": "Zu Halloween 2010.",
+		"a": [
+			"Alpha 1.2",
+			"Alpha 1.0",
+			"Alpha 1.1",
+			"Beta 1.0"
+		],
+		"icons": [
+			"netherrack"
+		],
+		"show": "item:netherrack",
+		"id": "choice_40ab7cab"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 3,
+		"type": "choice",
+		"q": "Wer schrieb das Gedicht am Ende des Spiels?",
+		"info": "Er stellte es später frei zur Verfügung.",
+		"a": [
+			"Julian Gough",
+			"Notch",
+			"C418",
+			"Stephen King"
+		],
+		"icons": [
+			"dragon_head"
+		],
+		"show": "item:dragon_head",
+		"id": "choice_4a9dc845"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 3,
+		"type": "choice",
+		"q": "In welcher Stadt war die erste große Minecon im November 2011?",
+		"info": "Dort erschien auch die Vollversion.",
+		"a": [
+			"Las Vegas",
+			"Stockholm",
+			"London",
+			"Paris"
+		],
+		"icons": [
+			"gold_block"
+		],
+		"show": "item:gold_block",
+		"id": "choice_ad17726b"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Mob gewann die Mob-Wahl 2022?",
+		"info": "Er schnüffelt seit 1.20.",
+		"a": [
+			"Schnüffler",
+			"Rascal",
+			"Tuffgolem",
+			"Kupfergolem"
+		],
+		"icons": [
+			"torchflower"
+		],
+		"show": "item:torchflower",
+		"id": "choice_c15b71b1"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Mob gewann die Mob-Wahl 2023?",
+		"info": "Endlich Rüstung für Wölfe.",
+		"a": [
+			"Gürteltier",
+			"Krabbe",
+			"Pinguin",
+			"Schnüffler"
+		],
+		"icons": [
+			"armadillo_scute"
+		],
+		"show": "item:armadillo_scute",
+		"id": "choice_d84040f0"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 3,
+		"type": "choice",
+		"q": "Welcher Mob gewann die Mob-Wahl 2020?",
+		"info": "Bis heute gibt es Leute, die das nicht verzeihen.",
+		"a": [
+			"Leuchttintenfisch",
+			"Moobloom",
+			"Iceologer",
+			"Hilfsgeist"
+		],
+		"icons": [
+			"glow_ink_sac"
+		],
+		"show": "item:glow_ink_sac",
+		"id": "choice_f36d1333"
+	},
+	{
+		"cat": "Geschichte",
+		"level": 2,
+		"type": "choice",
+		"q": "Welcher Verlierer einer Mob-Wahl kam später trotzdem ins Spiel?",
+		"info": "Er sortiert jetzt Sachen in Truhen.",
+		"a": [
+			"Kupfergolem",
+			"Krabbe",
+			"Glare",
+			"Moobloom"
+		],
+		"icons": [
+			"copper_block"
+		],
+		"show": "item:copper_block",
+		"id": "choice_6cf8395b"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Ein Drachenei kann man einfach mit der Hand abbauen.",
+		"info": "Es teleportiert sich weg.",
+		"a": [],
+		"right": 0,
+		"icons": [
+			"dragon_egg"
+		],
+		"show": "item:dragon_egg",
+		"id": "true_70f22022"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Endermen können Melonen tragen.",
+		"info": "Und Kürbisse, Kakteen und TNT.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"melon"
+		],
+		"show": "item:melon",
+		"id": "true_2ab921dd"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Wölfe greifen von allein Skelette an.",
+		"info": "Wegen der Knochen, nimmt man an.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"bone"
+		],
+		"show": "item:bone",
+		"id": "true_6a9bb9d3"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Eine Katze, die auf einer Truhe sitzt, blockiert die Truhe.",
+		"info": "Das ist kein Fehler, das ist Katze.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"chest"
+		],
+		"show": "item:chest",
+		"id": "true_14e69443"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Eine Truhe lässt sich nicht öffnen, wenn Glas darauf steht.",
+		"info": "Durchsichtige Blöcke stören nicht.",
+		"a": [],
+		"right": 0,
+		"icons": [
+			"glass"
+		],
+		"show": "item:glass",
+		"id": "true_8d86bdd1"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Selbst gebaute Eisengolems greifen ihren Spieler nie an.",
+		"info": "Der aus dem Dorf schon.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"iron_block"
+		],
+		"show": "item:iron_block",
+		"id": "true_311f88a6"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Spinnen können an Glas hochklettern.",
+		"info": "An allem anderen auch.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"glass"
+		],
+		"show": "item:glass",
+		"id": "true_8f2b961c"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Maultiere kann man miteinander züchten.",
+		"info": "Man braucht immer ein Pferd und einen Esel.",
+		"a": [],
+		"right": 0,
+		"icons": [
+			"saddle"
+		],
+		"show": "item:saddle",
+		"id": "true_ca5bbd32"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Wer auf einem Magmablock schleicht, verbrennt sich nicht.",
+		"info": "Einfach auf Zehenspitzen.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"magma_block"
+		],
+		"show": "item:magma_block",
+		"id": "true_e6b6c5f8"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Phantome erscheinen auch im Nether.",
+		"info": "Nur in der Oberwelt.",
+		"a": [],
+		"right": 0,
+		"icons": [
+			"phantom_membrane"
+		],
+		"show": "item:phantom_membrane",
+		"id": "true_8f86d888"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Etwa jedes fünfte geworfene Enderauge zerbricht.",
+		"info": "Darum immer ein paar mehr mitnehmen.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"ender_eye"
+		],
+		"show": "item:ender_eye",
+		"id": "true_922ede8a"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Ein Blitz macht angelaufenes Kupfer wieder sauber.",
+		"info": "Zumindest an der Einschlagstelle.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"lightning_rod"
+		],
+		"show": "item:lightning_rod",
+		"id": "true_1cf7082a"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Wer vor Piglins einen Goldblock abbaut, macht sie wütend.",
+		"info": "Goldrüstung hilft dann auch nicht.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"gold_block"
+		],
+		"show": "item:gold_block",
+		"id": "true_e9a655ac"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Den Wither kann man auch im Ende beschwören.",
+		"info": "In allen drei Dimensionen.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"wither_skeleton_skull"
+		],
+		"show": "item:wither_skeleton_skull",
+		"id": "true_95c13a5f"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Ein Totem der Unsterblichkeit rettet einen vor der Leere.",
+		"info": "Wer ins Nichts fällt, fällt.",
+		"a": [],
+		"right": 0,
+		"icons": [
+			"totem_of_undying"
+		],
+		"show": "item:totem_of_undying",
+		"id": "true_492a1f9c"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Der Wither kann Endportalrahmen zerstören.",
+		"info": "Obsidian aber schon.",
+		"a": [],
+		"right": 0,
+		"icons": [
+			"end_portal_frame"
+		],
+		"show": "item:end_portal_frame",
+		"id": "true_35d1aac1"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Der Enderdrache fliegt einfach durch Obsidian hindurch und zerstört ihn.",
+		"info": "Obsidian, Endstein und Eisengitter hält er nicht kaputt.",
+		"a": [],
+		"right": 0,
+		"icons": [
+			"obsidian"
+		],
+		"show": "item:obsidian",
+		"id": "true_15aead29"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "true",
+		"q": "Kakteen kann man direkt nebeneinander pflanzen.",
+		"info": "Seitlich muss alles frei sein.",
+		"a": [],
+		"right": 0,
+		"icons": [
+			"cactus"
+		],
+		"show": "item:cactus",
+		"id": "true_85a93c7c"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Eine Leine reißt, wenn man zu weit wegläuft.",
+		"info": "Boote kann man übrigens auch anleinen.",
+		"a": [],
+		"right": 1,
+		"icons": [
+			"lead"
+		],
+		"show": "item:lead",
+		"id": "true_28f80480"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "true",
+		"q": "Ein Reparaturbuch gibt es am Zaubertisch.",
+		"info": "Nur aus Truhen, vom Händler oder beim Angeln.",
+		"a": [],
+		"right": 0,
+		"icons": [
+			"enchanted_book"
+		],
+		"show": "item:enchanted_book",
+		"id": "true_af73e6c6"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "multi",
+		"q": "Welche Mobs können Schwarzpulver fallen lassen?",
+		"info": "Die Hexe hat immer etwas dabei.",
+		"a": [
+			"Creeper",
+			"Ghast",
+			"Hexe",
+			"Skelett",
+			"Lohe",
+			"Wither"
+		],
+		"right": 3,
+		"icons": [
+			"gunpowder"
+		],
+		"show": "",
+		"id": "multi_3dccff51"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "multi",
+		"q": "Welche Blöcke kann ein Enderman tragen?",
+		"info": "Er mag alles, was locker herumsteht.",
+		"a": [
+			"TNT",
+			"Kaktus",
+			"Melone",
+			"Kies",
+			"Stein",
+			"Eichenstamm"
+		],
+		"right": 4,
+		"icons": [
+			"ender_pearl"
+		],
+		"show": "",
+		"id": "multi_faedf082"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "multi",
+		"q": "Welche Verzauberungen passen auf eine Axt?",
+		"info": "Plünderung bleibt dem Schwert.",
+		"a": [
+			"Schärfe",
+			"Effizienz",
+			"Glück",
+			"Behutsamkeit",
+			"Plünderung",
+			"Harpune"
+		],
+		"right": 4,
+		"icons": [
+			"diamond_axe"
+		],
+		"show": "",
+		"id": "multi_6dc8d9a4"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "multi",
+		"q": "Welche Blöcke überstehen eine TNT-Explosion?",
+		"info": "Eisen hält viel aus, aber nicht so viel.",
+		"a": [
+			"Obsidian",
+			"Amboss",
+			"Zaubertisch",
+			"Endertruhe",
+			"Eisenblock",
+			"Tiefenschiefer"
+		],
+		"right": 4,
+		"icons": [
+			"tnt"
+		],
+		"show": "",
+		"id": "multi_149a1036"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "multi",
+		"q": "Was gehört in ein Kaninchenragout?",
+		"info": "Und eine Schüssel.",
+		"a": [
+			"Kaninchen",
+			"Karotte",
+			"Ofenkartoffel",
+			"Pilz",
+			"Rote Bete",
+			"Zucker"
+		],
+		"right": 4,
+		"icons": [
+			"rabbit_stew"
+		],
+		"show": "",
+		"id": "multi_70cec3a5"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "multi",
+		"q": "Womit kann man ein Leuchtfeuer bezahlen?",
+		"info": "Gold geht auch.",
+		"a": [
+			"Eisenbarren",
+			"Smaragd",
+			"Diamant",
+			"Netheritbarren",
+			"Kupferbarren",
+			"Lapislazuli"
+		],
+		"right": 4,
+		"icons": [
+			"beacon"
+		],
+		"show": "",
+		"id": "multi_5d50507c"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "multi",
+		"q": "Welche Effekte kann ein Leuchtfeuer geben?",
+		"info": "Dazu Schnelligkeit und Regeneration.",
+		"a": [
+			"Eile",
+			"Sprungkraft",
+			"Stärke",
+			"Resistenz",
+			"Unsichtbarkeit",
+			"Sanfter Fall"
+		],
+		"right": 4,
+		"icons": [
+			"beacon"
+		],
+		"show": "",
+		"id": "multi_eb2f5e1a"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "multi",
+		"q": "Welche Mobs haben eine Mob-Wahl gewonnen?",
+		"info": "Das Phantom gewann 2017.",
+		"a": [
+			"Schnüffler",
+			"Gürteltier",
+			"Hilfsgeist",
+			"Phantom",
+			"Frosch",
+			"Ziege"
+		],
+		"right": 4,
+		"icons": [
+			"paper"
+		],
+		"show": "",
+		"id": "multi_a7f30161"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 2,
+		"type": "multi",
+		"q": "In welchen Biomen regnet es nie?",
+		"info": "Dort bleibt es nur bewölkt.",
+		"a": [
+			"Wüste",
+			"Savanne",
+			"Tafelberge",
+			"Taiga",
+			"Sumpf"
+		],
+		"right": 3,
+		"icons": [
+			"dead_bush"
+		],
+		"show": "",
+		"id": "multi_50e7c549"
+	},
+	{
+		"cat": "Gemischtes",
+		"level": 3,
+		"type": "multi",
+		"q": "Welche Blöcke färben Leuchtfeuerstrahlen?",
+		"info": "Auch mehrere übereinander, dann mischt es sich.",
+		"a": [
+			"Rotes Glas",
+			"Blaue Glasscheibe",
+			"Gelbes Glas",
+			"Rotes Eis",
+			"Blaue Wolle"
+		],
+		"right": 3,
+		"icons": [
+			"red_stained_glass"
+		],
+		"show": "",
+		"id": "multi_44718885"
+	},
+	{
+		"cat": "Sortieren",
+		"level": 3,
+		"type": "order",
+		"q": "Welche dieser Neuerungen kam zuerst ins Spiel? Die älteste zuerst.",
+		"info": "1.4, 1.6, 1.9 und 1.16.",
+		"a": [
+			"Wither",
+			"Pferd",
+			"Elytren",
+			"Netherit"
+		],
+		"icons": [
+			"nether_star",
+			"saddle",
+			"elytra",
+			"netherite_ingot"
+		],
+		"show": "",
+		"id": "order_dac71c26"
+	},
+	{
+		"cat": "Sortieren",
+		"level": 2,
+		"type": "order",
+		"q": "Welche Spitzhacke geht am schnellsten kaputt? Sortiert nach Haltbarkeit, die kleinste zuerst.",
+		"info": "32, 59, 131 und 250.",
+		"a": [
+			"Gold",
+			"Holz",
+			"Stein",
+			"Eisen"
+		],
+		"icons": [
+			"golden_pickaxe",
+			"wooden_pickaxe",
+			"stone_pickaxe",
+			"iron_pickaxe"
+		],
+		"show": "",
+		"id": "order_5fae8dbd"
+	},
+	{
+		"cat": "Sortieren",
+		"level": 3,
+		"type": "order",
+		"q": "Was macht den kleinsten Knall? Die schwächste Explosion zuerst.",
+		"info": "Stärke 1, 3, 4 und 6.",
+		"a": [
+			"Ghastkugel",
+			"Creeper",
+			"TNT",
+			"Endkristall"
+		],
+		"icons": [
+			"fire_charge",
+			"creeper_head",
+			"tnt",
+			"end_crystal"
+		],
+		"show": "",
+		"id": "order_19b00f4b"
+	},
+	{
+		"cat": "Sortieren",
+		"level": 3,
+		"type": "order",
+		"q": "Auf welcher Höhe gibt es am meisten davon? Das höchste Erz zuerst.",
+		"info": "Ganz oben, 48, 0 und ganz unten.",
+		"a": [
+			"Smaragd",
+			"Kupfer",
+			"Lapislazuli",
+			"Diamant"
+		],
+		"icons": [
+			"emerald_ore",
+			"copper_ore",
+			"lapis_ore",
+			"deepslate_diamond_ore"
+		],
+		"show": "",
+		"id": "order_ce4d1788"
+	},
+	{
+		"cat": "Sortieren",
+		"level": 2,
+		"type": "order",
+		"q": "Handelsstufen der Dorfbewohner: Die niedrigste zuerst.",
+		"info": "Vor dem Meister kommt noch der Experte.",
+		"a": [
+			"Neuling",
+			"Lehrling",
+			"Geselle",
+			"Meister"
+		],
+		"icons": [
+			"stone",
+			"iron_ingot",
+			"gold_ingot",
+			"diamond"
+		],
+		"show": "",
+		"id": "order_63273215"
+	},
+	{
+		"cat": "Sortieren",
+		"level": 3,
+		"type": "order",
+		"q": "Welche Mob-Wahl war früher? Der älteste Gewinner zuerst.",
+		"info": "2017, 2020, 2021 und 2022.",
+		"a": [
+			"Phantom",
+			"Leuchttintenfisch",
+			"Hilfsgeist",
+			"Schnüffler"
+		],
+		"icons": [
+			"phantom_membrane",
+			"glow_ink_sac",
+			"amethyst_shard",
+			"torchflower"
+		],
+		"show": "",
+		"id": "order_251be54c"
+	},
+	{
+		"cat": "Sortieren",
+		"level": 3,
+		"type": "order",
+		"q": "Wie hell leuchtet das? Das dunkelste zuerst.",
+		"info": "3, 7, 10 und 15.",
+		"a": [
+			"Magmablock",
+			"Endertruhe",
+			"Weinender Obsidian",
+			"Glowstone"
+		],
+		"icons": [
+			"magma_block",
+			"ender_chest",
+			"crying_obsidian",
+			"glowstone"
+		],
+		"show": "",
+		"id": "order_3a630dfe"
+	},
+	{
+		"cat": "Außenseiter",
+		"level": 2,
+		"type": "odd",
+		"q": "-",
+		"info": "Die anderen drei fallen als rohe Brocken aus dem Erz.",
+		"a": [
+			"Lapislazuli",
+			"Eisen",
+			"Kupfer",
+			"Gold"
+		],
+		"icons": [
+			"lapis_lazuli",
+			"raw_iron",
+			"raw_copper",
+			"raw_gold"
+		],
+		"show": "item:lapis_lazuli",
+		"id": "odd_e11afb24"
+	},
+	{
+		"cat": "Außenseiter",
+		"level": 2,
+		"type": "odd",
+		"q": "-",
+		"info": "Der Wüstenzombie verbrennt nicht in der Sonne.",
+		"a": [
+			"Wüstenzombie",
+			"Zombie",
+			"Ertrunkener",
+			"Skelett"
+		],
+		"icons": [
+			"husk_spawn_egg",
+			"zombie_spawn_egg",
+			"drowned_spawn_egg",
+			"skeleton_spawn_egg"
+		],
+		"show": "mob:husk",
+		"id": "odd_c9712215"
+	},
+	{
+		"cat": "Außenseiter",
+		"level": 3,
+		"type": "odd",
+		"q": "-",
+		"info": "Pigstep ist von Lena Raine, der Rest von C418.",
+		"a": [
+			"Pigstep",
+			"Cat",
+			"Blocks",
+			"Chirp"
+		],
+		"icons": [
+			"music_disc_pigstep",
+			"music_disc_cat",
+			"music_disc_blocks",
+			"music_disc_chirp"
+		],
+		"show": "item:music_disc_pigstep",
+		"id": "odd_2f559eed"
+	},
+	{
+		"cat": "Außenseiter",
+		"level": 2,
+		"type": "odd",
+		"q": "-",
+		"info": "Honig kann man trinken, aber nicht werfen.",
+		"a": [
+			"Honigflasche",
+			"Enderperle",
+			"Schneeball",
+			"Ei"
+		],
+		"icons": [
+			"honey_bottle",
+			"ender_pearl",
+			"snowball",
+			"egg"
+		],
+		"show": "item:honey_bottle",
+		"id": "odd_20ddf1a1"
+	},
+	{
+		"cat": "Außenseiter",
+		"level": 3,
+		"type": "odd",
+		"q": "-",
+		"info": "Tiefenschiefer hält kein TNT aus.",
+		"a": [
+			"Tiefenschiefer",
+			"Obsidian",
+			"Amboss",
+			"Zaubertisch"
+		],
+		"icons": [
+			"deepslate",
+			"obsidian",
+			"anvil",
+			"enchanting_table"
+		],
+		"show": "item:deepslate",
+		"id": "odd_4f02e32c"
+	},
+	{
+		"cat": "Außenseiter",
+		"level": 2,
+		"type": "odd",
+		"q": "-",
+		"info": "Kakao wächst am Baumstamm, der Rest auf Ackerboden.",
+		"a": [
+			"Kakaobohnen",
+			"Weizen",
+			"Karotte",
+			"Kartoffel"
+		],
+		"icons": [
+			"cocoa_beans",
+			"wheat",
+			"carrot",
+			"potato"
+		],
+		"show": "item:cocoa_beans",
+		"id": "odd_f50533c3"
 	}
 ]

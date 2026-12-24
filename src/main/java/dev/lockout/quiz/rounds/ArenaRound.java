@@ -42,7 +42,7 @@ final class ArenaRound extends Staged {
 		show.then(1, () -> {
 			List<Candidate> who = show.humans();
 			if (who.isEmpty()) return;
-			run(next, who, entry.title(), () -> verdict(who));
+			run(next, who, entry.title(), entry.rule(), () -> verdict(who));
 		});
 	}
 

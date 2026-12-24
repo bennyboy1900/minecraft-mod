@@ -70,7 +70,8 @@ public final class QuizHud {
 			if (QuizCamera.inHall()) hall(d);
 			else if (dev.lockout.client.CameraRig.shot() == null) corner(d);
 		}
-		subtitles(d, bottom);
+		float top = QuizView.playing() ? 0 : question(d);
+		subtitles(d, bottom, top);
 		pops(d);
 	}
 
@@ -80,7 +81,22 @@ public final class QuizHud {
 
 	// ---- subtitles
 
-	private static void subtitles(Draw d, float bottom) {
+	/** Whenever somebody may answer while the big screen is out of the picture, the question comes along. @return its lower edge */
+	private static float question(Draw d) {
+		boolean screen = QuizView.data().getCompoundOrEmpty("cam").getStringOr("shot", "own").equals("screen") && !QuizCamera.own();
+		String text = QuizView.card().getStringOr("text", QuizView.type().equals("lab") ? QuizView.card().getStringOr("title", "") : "");
+		if (screen || text.isEmpty() || QuizInput.kind().isEmpty() || QuizInput.kind().equals("BID")) return 0;
+		var lines = d.font.split(QuizText.of(text), (int) Math.min(d.width() - 200, 300));
+		float w = 0, h = lines.size() * 10 + 9;
+		for (var line : lines) w = Math.max(w, d.font.width(line) + 20);
+		float x = d.width() / 2F - w / 2;
+		d.rect(x, 4, w, h, BACK);
+		d.rect(x, 4, w, 1.5F, Style.GOLD);
+		for (int i = 0; i < lines.size(); i++) d.g.text(d.font, lines.get(i), (int) (x + w / 2 - d.font.width(lines.get(i)) / 2F), 10 + i * 10, Style.WARM, true);
+		return h + 2;
+	}
+
+	private static void subtitles(Draw d, float bottom, float top) {
 		float t = QuizView.now() - saidAt;
 		if (t > saidTicks + 6 || t < 0) return;
 		float a = Math.clamp(t / 4, 0, 1) * Math.clamp((saidTicks + 6 - t) / 6, 0, 1);
@@ -89,7 +105,7 @@ public final class QuizHud {
 		var lines = d.font.split(said, (int) (width - 16));
 		// Whoever has to answer needs to see the whole screen, so then the words move to the top.
 		boolean busy = !QuizInput.kind().isEmpty();
-		float h = 8 + lines.size() * 10 + 9, y = QuizView.playing() ? 58 : busy ? 4 : bottom - h - 4, x = d.width() / 2F;
+		float h = 8 + lines.size() * 10 + 9, y = QuizView.playing() ? 58 : busy ? 4 + top : bottom - h - 4, x = d.width() / 2F;
 		float w = 24;
 		for (var line : lines) w = Math.max(w, d.font.width(line) + 20);
 		w = Math.max(w, 90);
@@ -259,9 +275,11 @@ public final class QuizHud {
 		float y = 40;
 		String goal = play.getStringOr("goal", "");
 		List<String> icons = Tags.strings(play, "icons");
+		// Games without a changing goal keep saying what they are about.
+		if (goal.isEmpty() && icons.isEmpty()) goal = QuizView.card().getStringOr("rule", "");
 		if (!goal.isEmpty() || !icons.isEmpty()) {
 			Component text = QuizText.of(goal);
-			float w = Math.min(260, d.font.width(text) + icons.size() * 18 + 14);
+			float w = Math.min(d.width() - 40, d.font.width(text) + icons.size() * 18 + 14);
 			d.rect(x - w / 2, y, w, 18, 0xC0101630);
 			for (int i = 0; i < icons.size(); i++) if (!icons.get(i).isEmpty()) d.item(icons.get(i), x - w / 2 + 13 + i * 18, y + 9, 15);
 			d.fitted(text, x - w / 2 + 7 + icons.size() * 18, y + 5, 1, w - icons.size() * 18 - 12, Style.WARM);
@@ -279,6 +297,7 @@ public final class QuizHud {
 		CompoundTag card = QuizView.card();
 		if (QuizView.type().equals("lab")) {
 			List<CompoundTag> rows = Tags.compounds(card, "rows");
+			if (rows.isEmpty()) return;
 			d.rect(8, 8, 172, 18 + rows.size() * 17, BACK);
 			d.rect(8, 8, 172, 1.5F, Style.GOLD);
 			d.fitted(QuizText.of(card.getStringOr("title", "")), 14, 14, 1, 160, Style.GOLD);
