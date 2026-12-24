@@ -94,6 +94,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Schwierige Lagen: Nether (Noppenwelt, Kopfloser, Atlantis, Würfelplanet, Erdbändiger), kleine Höhle tief unter der Erde (Kopfloser, Höllenläufer, Durch den Berg, Würfelplanet, Schwefelwürfel), Nacht, Tod als Hexe, Illusionist und Schwefelwürfel
 - Höllen-, End-, Pilz- und Schneeläufer im Wald: Stämme und Laub verwandeln sich mit, Wasser gefriert
 - Mitten im Event vom Server gehen und wiederkommen: Die Nebenhand der Hexe kommt zurück, geliehenes Werkzeug verschwindet
+- Der Erzähler: 218 Sprüche auf Deutsch und Englisch, jede Aufnahme per Spracherkennung mit dem Text verglichen; im Spiel laufen sie, angehört hat sie noch niemand
 - Große Körper (Wither, Schleim, Schwefelwürfel) vor Wänden und Türen: Vor der Wand bleiben sie breit, durch die Tür quetschen sie sich
 - Alle Mobarten auf einmal mit „Riesenkopf“ und „Doppelt so breit“
 

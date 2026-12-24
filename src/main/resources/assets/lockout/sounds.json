@@ -2239,6 +2239,1750 @@
 			}
 		]
 	},
+	"voice.roast.en.start0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/start0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.start1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/start1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.start2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/start2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.start3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/start3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.end0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/end0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.end1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/end1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.end2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/end2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.end3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/end3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.wall0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/wall0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.wall1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/wall1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.wall2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/wall2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.wall3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/wall3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.wall4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/wall4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.wall5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/wall5",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.wall6": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/wall6",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.jump0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/jump0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.jump1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/jump1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.jump2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/jump2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.jump3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/jump3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.jump4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/jump4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.jump5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/jump5",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.drop0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/drop0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.drop1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/drop1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.drop2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/drop2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.drop3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/drop3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.fall0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/fall0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.fall1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/fall1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.fall2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/fall2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.fall3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/fall3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.fall4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/fall4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.beaten0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/beaten0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.beaten1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/beaten1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.beaten2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/beaten2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.beaten3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/beaten3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.beaten4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/beaten4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.beaten5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/beaten5",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.beaten6": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/beaten6",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.hit0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/hit0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.hit1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/hit1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.hit2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/hit2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.hit3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/hit3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.zombie0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/zombie0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.zombie1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/zombie1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.zombie2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/zombie2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.skeleton0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/skeleton0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.skeleton1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/skeleton1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.skeleton2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/skeleton2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.creeper0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/creeper0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.creeper1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/creeper1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.creeper2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/creeper2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.burn0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/burn0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.burn1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/burn1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.burn2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/burn2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.drown0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/drown0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.drown1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/drown1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.low0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/low0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.low1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/low1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.low2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/low2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.low3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/low3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.dead0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/dead0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.dead1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/dead1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.dead2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/dead2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.dead3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/dead3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.miss0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/miss0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.miss1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/miss1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.miss2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/miss2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.miss3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/miss3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.miss4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/miss4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.punch0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/punch0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.punch1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/punch1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.punch2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/punch2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.idle0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/idle0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.idle1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/idle1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.idle2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/idle2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.idle3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/idle3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.idle4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/idle4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.sneak0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/sneak0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.sneak1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/sneak1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.sneak2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/sneak2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.sky0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/sky0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.sky1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/sky1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.down0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/down0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.down1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/down1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.run0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/run0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.run1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/run1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.run2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/run2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.swim0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/swim0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.swim1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/swim1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.kill0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/kill0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.kill1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/kill1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.kill2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/kill2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.animal0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/animal0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.animal1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/animal1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.animal2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/animal2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.eat0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/eat0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.eat1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/eat1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.eat2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/eat2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.hungry0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/hungry0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.hungry1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/hungry1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.tool0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/tool0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.tool1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/tool1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.tool2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/tool2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.mine0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/mine0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.mine1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/mine1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.mine2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/mine2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.ore0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/ore0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.ore1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/ore1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.diamond0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/diamond0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.en.diamond1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/en/diamond1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.start0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/start0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.start1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/start1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.start2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/start2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.start3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/start3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.end0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/end0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.end1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/end1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.end2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/end2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.end3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/end3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.wall0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/wall0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.wall1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/wall1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.wall2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/wall2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.wall3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/wall3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.wall4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/wall4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.wall5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/wall5",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.wall6": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/wall6",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.jump0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/jump0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.jump1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/jump1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.jump2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/jump2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.jump3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/jump3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.jump4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/jump4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.jump5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/jump5",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.drop0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/drop0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.drop1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/drop1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.drop2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/drop2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.drop3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/drop3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.fall0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/fall0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.fall1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/fall1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.fall2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/fall2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.fall3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/fall3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.fall4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/fall4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.beaten0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/beaten0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.beaten1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/beaten1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.beaten2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/beaten2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.beaten3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/beaten3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.beaten4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/beaten4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.beaten5": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/beaten5",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.beaten6": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/beaten6",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.hit0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/hit0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.hit1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/hit1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.hit2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/hit2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.hit3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/hit3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.zombie0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/zombie0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.zombie1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/zombie1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.zombie2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/zombie2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.skeleton0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/skeleton0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.skeleton1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/skeleton1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.skeleton2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/skeleton2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.creeper0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/creeper0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.creeper1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/creeper1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.creeper2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/creeper2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.burn0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/burn0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.burn1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/burn1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.burn2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/burn2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.drown0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/drown0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.drown1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/drown1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.low0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/low0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.low1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/low1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.low2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/low2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.low3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/low3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.dead0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/dead0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.dead1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/dead1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.dead2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/dead2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.dead3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/dead3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.miss0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/miss0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.miss1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/miss1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.miss2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/miss2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.miss3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/miss3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.miss4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/miss4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.punch0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/punch0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.punch1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/punch1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.punch2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/punch2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.idle0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/idle0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.idle1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/idle1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.idle2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/idle2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.idle3": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/idle3",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.idle4": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/idle4",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.sneak0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/sneak0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.sneak1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/sneak1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.sneak2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/sneak2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.sky0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/sky0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.sky1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/sky1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.down0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/down0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.down1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/down1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.run0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/run0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.run1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/run1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.run2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/run2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.swim0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/swim0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.swim1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/swim1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.kill0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/kill0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.kill1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/kill1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.kill2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/kill2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.animal0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/animal0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.animal1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/animal1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.animal2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/animal2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.eat0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/eat0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.eat1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/eat1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.eat2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/eat2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.hungry0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/hungry0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.hungry1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/hungry1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.tool0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/tool0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.tool1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/tool1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.tool2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/tool2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.mine0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/mine0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.mine1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/mine1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.mine2": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/mine2",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.ore0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/ore0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.ore1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/ore1",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.diamond0": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/diamond0",
+				"stream": true
+			}
+		]
+	},
+	"voice.roast.de.diamond1": {
+		"sounds": [
+			{
+				"name": "lockout:voice/roast/de/diamond1",
+				"stream": true
+			}
+		]
+	},
 	"ui.hover": {
 		"sounds": [
 			"minecraft:entity/itemframe/rotate_item1",

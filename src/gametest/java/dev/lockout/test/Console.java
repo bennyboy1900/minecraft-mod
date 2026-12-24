@@ -142,6 +142,10 @@ final class Console {
 				film.close();
 				return count + " pictures of " + tick + " ticks";
 			}
+			// Writes every sound that starts with these letters into the log.
+			case "listen" -> context.runOnClient(client -> client.getSoundManager().addListener((sound, events, range, loaded) -> {
+				if (sound.getIdentifier().toString().startsWith(a[1])) System.out.println("HEARD " + sound.getIdentifier() + " at " + sound.getVolume());
+			}));
 			case "rejoin" -> {
 				String join = System.getProperty("lockout.join");
 				context.runOnClient(client -> client.disconnect(new TitleScreen(), false));
