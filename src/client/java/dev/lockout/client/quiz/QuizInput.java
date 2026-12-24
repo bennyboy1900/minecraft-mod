@@ -106,7 +106,7 @@ public final class QuizInput {
 					if (held != i) {
 						held = i;
 						heldFor = 0;
-					} else if (++heldFor > 8 && (heldFor % 2 == 0 || heldFor > 40) && i != 8 && i != 6 && i != 7) press(kind, i, false);
+					} else if (++heldFor > 8 && (heldFor % 2 == 0 || heldFor > 40) && i < (kind.equals("BID") ? 6 : 8)) press(kind, i, false);
 				} else if (held == i) {
 					held = -1;
 				}

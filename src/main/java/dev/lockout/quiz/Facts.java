@@ -278,7 +278,7 @@ public final class Facts {
 			List<String> answers = new ArrayList<>(List.of("1", "16", "64", "8"));
 			answers.remove(Integer.toString(size));
 			answers.addFirst(Integer.toString(size));
-			bank.questions.add(choice("stack_" + id, "Gegenstände", size == 16 ? 2 : 1, "Wie viele davon passen in einen Slot: " + name(id) + "?", answers, "", List.of(id), "item:" + id));
+			bank.questions.add(choice("stack_" + id, "Gegenstände", size == 16 ? 2 : 1, name(id) + ": Wie viele passen in einen Slot?", answers, "", List.of(id), "item:" + id));
 		}
 		List<String> outs = smelting.values().stream().distinct().toList();
 		for (var entry : smelting.entrySet()) {
@@ -339,10 +339,10 @@ public final class Facts {
 			bank.guesses.add(new Bank.Guess("hearts_" + mob, 1, "Wie viele Herzen hat dieser Mob: " + t.name + "?", t.value, 1, "Herzen", 5, top, "", t.icon, "mob:" + mob));
 		}
 		for (Thing t : scales.get("durability").things) {
-			bank.guesses.add(new Bank.Guess("uses_" + t.icon, 3, "Wie viel Haltbarkeit hat das: " + t.name + "?", t.value, 0, "", 1, t.value > 700 ? 3000 : 1000, "", t.icon, "item:" + t.icon));
+			bank.guesses.add(new Bank.Guess("uses_" + t.icon, 3, t.name + ": Wie viel Haltbarkeit hat das?", t.value, 0, "", 1, t.value > 700 ? 3000 : 1000, "", t.icon, "item:" + t.icon));
 		}
 		for (Thing t : scales.get("fuel").things) {
-			bank.guesses.add(new Bank.Guess("burn_" + t.icon, 2, "Wie viele Sekunden brennt das im Ofen: " + t.name + "?", t.value, 0, "Sekunden", 1, t.value > 200 ? 2000 : 200, "Ein Gegenstand braucht 10 Sekunden.", t.icon, "item:" + t.icon));
+			bank.guesses.add(new Bank.Guess("burn_" + t.icon, 2, t.name + ": Wie viele Sekunden brennt ein Stück davon im Ofen?", t.value, 0, "Sekunden", 1, t.value > 200 ? 2000 : 200, "Ein Gegenstand braucht 10 Sekunden.", t.icon, "item:" + t.icon));
 		}
 	}
 

@@ -49,7 +49,7 @@ final class OnStage {
 				case "n_herd" -> {
 					String mob = show.pick(List.of("chicken", "rabbit", "silverfish", "bat", "frog", "bee"));
 					int n = 12 + r.nextInt(34);
-					yield new Bank.Guess("n_herd", 1, "Wie viele sind das: " + Facts.mob(mob) + "?", n, 0, "", 1, 100, "Bitte nicht füttern, sonst stimmt die Zahl nicht mehr.", "lead", "herd:" + mob + ":" + n);
+					yield new Bank.Guess("n_herd", 1, Facts.mob(mob) + ": Wie viele davon stehen auf der Bühne?", n, 0, "", 1, 100, "Bitte nicht füttern, sonst stimmt die Zahl nicht mehr.", "lead", "herd:" + mob + ":" + n);
 				}
 				default -> {
 					String block = show.pick(List.of("hay_block", "melon", "pumpkin", "bookshelf", "honey_block"));
