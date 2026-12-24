@@ -39,6 +39,8 @@ import java.util.function.BiConsumer;
 public final class EventsMode extends Mode {
 	private static final int FIRST = 20 * 15;
 	private static final int MOST_AT_ONCE = 3;
+	/** A queued event may start if it was possible within these ticks, so that a jump at the wrong moment does not hold it up. */
+	private static final int PATIENCE = 40;
 	static final ResourceKey<DamageType> MISTAKE = ResourceKey.create(Registries.DAMAGE_TYPE, Lockout.id("mistake"));
 	static final ResourceKey<DamageType> DISASTER = ResourceKey.create(Registries.DAMAGE_TYPE, Lockout.id("disaster"));
 
@@ -75,6 +77,9 @@ public final class EventsMode extends Mode {
 	private int lives = -1;
 	private int sinceSpecial;
 	private boolean won;
+	private boolean ended;
+	/** When each queued event last suited the situation. */
+	private final Map<String, Integer> suited = new HashMap<>();
 
 	public EventsMode(Match match) {
 		super(match);
@@ -140,6 +145,7 @@ public final class EventsMode extends Mode {
 		for (Active a : List.copyOf(active)) guard(a, () -> advance(a, now));
 		if (snail != null && match.state().isPlaying()) snail.tick();
 		if (active.removeIf(a -> a.over)) match.markDirty();
+		if (next - now <= PATIENCE && now % 2 == 0) for (String id : match.eventQueue.ids()) if (possible(Catalog.ALL.get(id))) suited.put(id, now);
 		if (now >= next) {
 			next = now + match.settings.getInt("event_interval") * 20;
 			fire();
@@ -192,14 +198,35 @@ public final class EventsMode extends Mode {
 		if (scene.players().isEmpty() || active.size() >= MOST_AT_ONCE || active.stream().anyMatch(a -> ALONE.contains(a.def.id()))) return;
 		Set<String> busy = new HashSet<>();
 		active.forEach(a -> busy.addAll(a.def.channels()));
-		String specials = match.settings.get("event_specials");
 		sinceSpecial++;
+		for (String id : match.eventQueue.ids()) {
+			EventDef def = Catalog.ALL.get(id);
+			if (match.runningTicks() - suited.getOrDefault(id, -PATIENCE - 1) > PATIENCE) continue;
+			if (def.channels().stream().anyMatch(busy::contains)) {
+				// A random event must not take the place this one is waiting for.
+				busy.addAll(def.channels());
+				continue;
+			}
+			match.eventQueue.remove(id);
+			suited.remove(id);
+			picker.remember(def.entry());
+			if (def.special()) sinceSpecial = 0;
+			launch(def);
+			return;
+		}
+		String specials = match.settings.get("event_specials");
 		boolean special = !specials.equals("off") && sinceSpecial > (specials.equals("often") ? 4 : 9)
 				&& match.server.overworld().getRandom().nextInt(specials.equals("often") ? 2 : 5) == 0;
 		EventPicker.Entry pick = special ? picker.pick(eligible(scene, true), busy) : null;
 		if (pick != null) sinceSpecial = 0;
 		else pick = picker.pick(eligible(scene, false), busy);
 		if (pick != null) launch(Catalog.ALL.get(pick.id()));
+	}
+
+	/** Whether the situation allows the event, apart from others that are still running. */
+	boolean possible(EventDef def) {
+		Scene scene = new Scene(match.playing().stream().filter(LivingEntity::isAlive).toList(), match.settings);
+		return !scene.players().isEmpty() && !(snail != null && def.id().equals("snail")) && def.when().test(scene);
 	}
 
 	private List<EventPicker.Entry> eligible(Scene scene, boolean special) {
@@ -274,11 +301,17 @@ public final class EventsMode extends Mode {
 
 	@Override
 	public void enter(GameState state) {
+		if (state == GameState.FINISHED) {
+			ended = true;
+			match.eventQueue.clear();
+		}
 		if (state == GameState.FINISHED || state == GameState.RESET) endAll();
 	}
 
 	@Override
 	public void end() {
+		// What was lined up after the end is meant for the next round.
+		if (!ended) match.eventQueue.clear();
 		endAll();
 	}
 

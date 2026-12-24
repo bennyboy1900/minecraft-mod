@@ -40,8 +40,9 @@ Das Kürzel für die Sprachausgabe (Narrator) liegt mit dieser Mod nicht mehr au
 | --- | --- |
 | `/rambazamba stop` | Spiel sofort beenden, alle zurück in die Lobby |
 | `/rambazamba end` | Runde jetzt auswerten, danach Siegerehrung |
+| `/randomqueue` | Random Events: Events heimlich in die Warteschlange stellen |
 
-Beide Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nötig.
+Diese Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nötig.
 
 ## Lobby
 

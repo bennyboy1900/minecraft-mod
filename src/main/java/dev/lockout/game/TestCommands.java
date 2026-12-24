@@ -5,6 +5,8 @@ import dev.lockout.core.GameState;
 import dev.lockout.events.EventsMode;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -109,6 +111,16 @@ final class TestCommands {
 									.executes(c -> quiz(c.getSource(), d -> d.force(StringArgument.getString(c, "format"), StringArgument.getString(c, "detail")))))))
 					.then(Commands.literal("tour").then(word("format", dev.lockout.quiz.Tour::tours)
 							.executes(c -> quiz(c.getSource(), d -> d.tour(dev.lockout.quiz.Tour.of(StringArgument.getString(c, "format"))))))));
+			// Unknown to everybody who does not run the game, not even suggested to them.
+			dispatcher.register(Commands.literal("randomqueue").requires(PermissionPredicates.custom(TestCommands::mayQueue, false)).executes(c -> {
+				Match match = Match.of(c.getSource().getServer());
+				if (!match.eventQueue.usable()) {
+					c.getSource().sendFailure(Component.translatable("lockout.queue.wrong_mode"));
+					return 0;
+				}
+				match.eventQueue.open(c.getSource().getPlayer());
+				return 1;
+			}));
 			// The name from before the mod had more than one game, still known from habit.
 			dispatcher.register(Commands.literal("lockout").redirect(dispatcher.register(root)));
 		});
@@ -134,6 +146,12 @@ final class TestCommands {
 			m.markDirty();
 			return true;
 		})));
+	}
+
+	private static boolean mayQueue(PermissionContext context) {
+		if (!(context.get(PermissionContext.ENTITY) instanceof ServerPlayer player)) return false;
+		Match match = Match.of(player);
+		return match != null && match.isHost(player);
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> test(String name) {
