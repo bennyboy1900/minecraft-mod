@@ -12,6 +12,7 @@
 		"EnchantmentHelperMixin",
 		"EnchantmentMixin",
 		"EnderDragonFightMixin",
+		"EntityAccessor",
 		"EntityMixin",
 		"FoodDataMixin",
 		"InventoryMixin",

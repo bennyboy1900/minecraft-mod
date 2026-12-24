@@ -1,5 +1,6 @@
 package dev.lockout.events;
 
+import dev.lockout.mixin.EntityAccessor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +19,10 @@ public final class Shape {
 	/** How much wider than usual, 1 for almost everybody. */
 	public static float width(Entity entity) {
 		if (entity.level() == null || !(entity instanceof LivingEntity)) return 1;
-		return (entity.level().isClientSide() ? CLIENT : SERVER).getOrDefault(entity.getId(), 1F) * (Wide.is(entity) ? Wide.FACTOR : 1);
+		// Salmon, slimes and others measure themselves while they are being created, before they have an id. Nobody can have changed them yet.
+		int id = ((EntityAccessor) entity).lockout$rawId();
+		float own = id == 0 ? 1 : (entity.level().isClientSide() ? CLIENT : SERVER).getOrDefault(id, 1F);
+		return own * (Wide.is(entity) ? Wide.FACTOR : 1);
 	}
 
 	/** Changes the body on this side and measures it again. */
