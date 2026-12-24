@@ -38,4 +38,17 @@ abstract class LivingEntityRendererMixin {
 	private int lockout$red(int tint, @Local(argsOnly = true) LivingEntityRenderState state) {
 		return state.outlineColor == EventBends.DANGER ? 0xFFFF4A38 : tint;
 	}
+
+	private static final String SUBMIT = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V";
+
+	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;setupRotations(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", shift = At.Shift.AFTER))
+	private void lockout$lean(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state, @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack pose) {
+		dev.lockout.client.events.Bodies.pose(state, pose);
+	}
+
+	/** Things in the hand and on the head hang on the same limbs. */
+	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))
+	private void lockout$limbs(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state) {
+		dev.lockout.client.events.Bodies.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+	}
 }

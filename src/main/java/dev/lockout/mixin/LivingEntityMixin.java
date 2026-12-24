@@ -8,7 +8,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import dev.lockout.events.Upside;
-import dev.lockout.events.Wide;
+import dev.lockout.events.Shape;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,7 +46,8 @@ abstract class LivingEntityMixin {
 
 	@ModifyReturnValue(method = "getDimensions", at = @At("RETURN"))
 	private EntityDimensions lockout$wide(EntityDimensions original) {
-		return Wide.is((LivingEntity) (Object) this) ? original.scale(Wide.FACTOR, 1) : original;
+		float width = Shape.width((LivingEntity) (Object) this);
+		return width == 1 ? original : original.scale(width, 1);
 	}
 
 	/** Jumping always leads away from the ground, wherever that is. */

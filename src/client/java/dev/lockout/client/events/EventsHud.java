@@ -37,6 +37,8 @@ public final class EventsHud {
 	private static long toastSince = -10000;
 	private static boolean toastGood;
 	private static long shuffleSince = -10000;
+	private static final long[] CHANGED = new long[9];
+	private static long headshotSince = -10000;
 	private static CompoundTag spin;
 	private static long spinSince;
 	private static int lastSecond;
@@ -72,6 +74,25 @@ public final class EventsHud {
 
 	static void shuffled() {
 		shuffleSince = Util.getMillis();
+	}
+
+	static void changed(int slot) {
+		if (slot >= 0 && slot < 9) CHANGED[slot] = Util.getMillis();
+	}
+
+	/** Red letters above the head that was hit. */
+	static void headshot(net.minecraft.world.phys.Vec3 at) {
+		headshotSince = Util.getMillis();
+	}
+
+	private static void marks(Draw d) {
+		long now = Util.getMillis();
+		for (int i = 0; i < 9; i++) {
+			float t = (now - CHANGED[i]) / 420F;
+			if (t < 1) d.rect(d.width() / 2F - 90 + i * 20, d.height() - 21 - 8 * Mth.sin((float) Math.PI * t), 20, 20, Style.alpha(0xFFC77DFF, 0.7F * (1 - t)));
+		}
+		float t = (now - headshotSince) / 700F;
+		if (t < 1) d.centeredShadowed(Component.translatable("event.lockout.big_heads.shot"), d.width() / 2F, d.height() / 2F - 34 - 10 * t, 1.6F * Style.easeBack(Math.min(1, t * 4)), Style.alpha(0xFFFF5040, Math.max(0.05F, 1 - t * t)));
 	}
 
 	static void spin(CompoundTag tag) {
@@ -152,6 +173,7 @@ public final class EventsHud {
 		if (!details()) live.stream().filter(l -> !instant(l) && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
 		slots(d);
+		marks(d);
 		EventCards.drawAlways(d);
 		toast(d);
 	}
@@ -390,7 +412,7 @@ public final class EventsHud {
 				if (t < 1) for (int i = 0; i < 9; i++) d.rect(d.width() / 2F - 90 + i * 20, d.height() - 21 - 10 * Mth.sin((float) Math.PI * Math.clamp(t * 1.6F - i * 0.07F, 0, 1)), 20, 20, Style.alpha(Style.GOLD, 0.5F * (1 - t)));
 			}
 			default -> {
-				if (!EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
+				if (!Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
 			}
 		}
 	}

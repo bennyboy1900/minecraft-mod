@@ -27,7 +27,8 @@ public final class Catalog {
 				GameEvents.challenges(), GameEvents.rules(), TrickEvents.body(), TrickEvents.mechanics(), TrickEvents.camera(), CreatureEvents.list(), StageEvents.list(), StageEvents.world(),
 				CarnivalEvents.world(), CarnivalEvents.body(), CarnivalEvents.challenges(), CarnivalEvents.rules(),
 				DangerEvents.world(), DangerEvents.challenges(), PowerEvents.mechanics(), PowerEvents.loot(), PowerEvents.mobs(), PowerEvents.rules(),
-				ViewEvents.list(), GearEvents.loot(), GearEvents.mechanics(), GearEvents.rules(), OddEvents.mechanics(), OddEvents.rules(), OddEvents.mobs(), Dealer.list(), Dealer.figures())) {
+				ViewEvents.list(), GearEvents.loot(), GearEvents.mechanics(), GearEvents.rules(), OddEvents.mechanics(), OddEvents.rules(), OddEvents.mobs(), Dealer.list(), Dealer.figures(),
+				BagEvents.list(), SizeEvents.list(), RushEvents.list())) {
 			for (EventDef def : group) if (ALL.put(def.id(), def) != null) throw new IllegalStateException("Event " + def.id() + " exists twice");
 		}
 	}

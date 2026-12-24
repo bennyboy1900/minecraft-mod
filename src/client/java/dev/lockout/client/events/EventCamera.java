@@ -111,6 +111,9 @@ public final class EventCamera {
 		Figures.frame(seconds);
 		zoom *= Figures.zoom();
 		roll += Figures.roll();
+		Rush.frame(seconds);
+		roll += Rush.roll();
+		zoom *= Rush.zoom();
 		// Slow walking looks through a telescope, running opens the view.
 		Vec3 v = client.player.getDeltaMovement();
 		pace = Mth.lerp(1 - (float) Math.exp(-seconds * 3.5F), pace, (float) Math.min(1.2, (v.horizontalDistance() + Math.max(0, Math.abs(v.y) - 0.1) * 0.6) / 0.28));
@@ -136,7 +139,7 @@ public final class EventCamera {
 
 		float quake = EventView.strength("earthquake", 100, 60);
 		float hole = EventView.strength("black_hole", 200, 20);
-		float force = Math.max(shake, Math.max(quake * 0.75F, hole * 0.25F)) * (calm ? 0.2F : 1);
+		float force = Math.max(Math.max(shake, Rush.shake()), Math.max(quake * 0.75F, hole * 0.25F)) * (calm ? 0.2F : 1);
 		if (force > 0.01F) {
 			roll += force * 4 * Mth.sin(now * 2.9F) * Mth.cos(now * 1.7F);
 			zoom *= 1 + force * 0.03F * Mth.sin(now * 4.1F);
@@ -189,6 +192,11 @@ public final class EventCamera {
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		CameraRig.Shot floor = Trip.floor(client.player, partial);
 		if (floor != null) return floor;
+		CameraRig.Shot dash = Rush.shot(client.player, partial);
+		if (dash != null) {
+			hidden = client.player.getId();
+			return dash;
+		}
 		CameraRig.Shot tape = BackroomsView.shot(partial);
 		if (tape != null) {
 			hidden = client.player.getId();
@@ -248,6 +256,7 @@ public final class EventCamera {
 
 	public static void tick(LocalPlayer player) {
 		if (!ClientMatch.present || !ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) return;
+		Rush.move(player);
 		Echo.tick(player);
 		Hands.after();
 	}

@@ -75,20 +75,20 @@ final class BodyEvents {
 			each(p -> {
 				particles(p.level(), ParticleTypes.POOF, p.position().add(0, 1, 0), 30, 0.5, 0.05);
 				sound(p, SoundEvents.PUFFER_FISH_BLOW_UP, 1, 0.7F);
-				free(p);
+				BodyEvents.free(p);
 			});
 		}
+	}
 
-		/** Growing back inside a crack must not hurt: makes room by moving the player to the next free place. */
-		static void free(ServerPlayer p) {
-			AABB box = p.getDimensions(Pose.STANDING).makeBoundingBox(p.position()).deflate(0.05);
-			if (p.level().noCollision(p, box)) return;
-			for (int r = 1; r <= 6; r++) {
-				for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(-r, -r, -r), p.blockPosition().offset(r, r, r))) {
-					if (!standable(p.level(), pos)) continue;
-					p.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-					return;
-				}
+	/** Growing back inside a crack must not hurt: makes room by moving the player to the next free place. */
+	static void free(ServerPlayer p) {
+		AABB box = p.getDimensions(Pose.STANDING).makeBoundingBox(p.position()).deflate(0.05);
+		if (p.level().noCollision(p, box)) return;
+		for (int r = 1; r <= 6; r++) {
+			for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(-r, -r, -r), p.blockPosition().offset(r, r, r))) {
+				if (!Run.standable(p.level(), pos)) continue;
+				p.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+				return;
 			}
 		}
 	}
@@ -150,7 +150,7 @@ final class BodyEvents {
 
 		@Override
 		protected void stop() {
-			each(Tiny::free);
+			each(BodyEvents::free);
 		}
 	}
 
