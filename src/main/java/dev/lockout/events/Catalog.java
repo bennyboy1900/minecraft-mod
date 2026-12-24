@@ -16,7 +16,7 @@ public final class Catalog {
 			"creeper_party", "parachute", "hotbar_shuffle", "xray_floor", "recoil", "force_fists", "midas", "mob_scale", "long_arms", "opposite_day",
 			"chicken_hat", "talking_mobs", "narrator", "missing_textures", "oil_painting", "matrix", "thermal", "synthwave", "lag",
 			"little_planet", "breathing_world", "toy_world", "face_cam", "sound_swap",
-			"doppelganger", "cow_cannon", "big_dig", "bulldozer", "item_rain", "mob_tower");
+			"doppelganger", "vape_kid", "cow_cannon", "big_dig", "bulldozer", "item_rain", "mob_tower");
 	static final Set<String> DEADLY = Set.of("rift", "lava_floor", "bomb", "minefield", "falling_moon", "ghost_train", "snail", "mlg", "waterdrop", "anvil_rain", "tnt_snake",
 			"meteor_shower", "chunk_delete", "statue", "kaiju_chicken", "titan", "volcano", "pig_boss", "boulder", "tsunami",
 			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "land_shark", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit", "trapped_blocks", "sahur", "self_duel", "backrooms", "be_wither");

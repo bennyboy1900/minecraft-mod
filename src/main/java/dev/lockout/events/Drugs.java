@@ -141,10 +141,10 @@ public final class Drugs {
 		take(player, "joint", 0xFFFFFF);
 	}
 
-	private void puff(ServerPlayer player, int colour, boolean big) {
+	void puff(net.minecraft.world.entity.LivingEntity player, int colour, boolean big) {
 		CompoundTag tag = new CompoundTag();
 		tag.putString("id", "");
-		tag.putString("what", "puff");
+		tag.putString("what", "vape_cloud");
 		tag.putInt("who", player.getId());
 		tag.putInt("colour", colour);
 		tag.putBoolean("big", big);

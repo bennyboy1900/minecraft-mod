@@ -705,6 +705,7 @@ musical_chairs.lost|%s got %s from you|%s hat %s von dir bekommen
 e('''
 sahur|Tung Tung Tung Sahur|Tung Tung Tung Sahur|He has a bat and he gets everywhere. Run! He's gone once he has got everyone, or after a minute.|Er hat einen Schläger und kommt überall hin. Lauf! Er geht erst, wenn er jeden einmal hatte oder die Minute um ist.
 self_duel|Duel with Yourself|Duell mit dir selbst|You with your own gear, against you. The winner keeps some of the loot.|Du gegen dich, mit deiner eigenen Ausrüstung. Wer gewinnt, kriegt einen Teil der Beute.
+vape_kid|The Little Vaper|Der kleine Vaper|A little boy insults you and runs away. Catch him and his vape and energy drink are yours.|Ein kleiner Junge beleidigt dich und rennt weg. Erwischst du ihn, gehören Vape und Energydrink dir.
 doppelganger|The Doppelganger|Der Doppelgänger|One of your mates isn't real and steals from you. Hit him 5 times and you get it all back.|Einer deiner Mitspieler ist nicht echt und klaut. Schlag ihn 5-mal, dann kriegst du alles zurück.
 ''')
 x('event.lockout.','''
@@ -719,7 +720,62 @@ self_duel.fight|FIGHT!|KAMPF!
 doppelganger.busted|Busted! That wasn't a friend.|Erwischt! Das war kein Freund.
 doppelganger.gone|The fake has left with some of your things|Der Falsche ist mit deinen Sachen abgehauen
 ''')
+# He only speaks German, whatever language the game is in.
+x('event.lockout.','''
+vape_kid.hello0|Bruder, wie siehst du denn aus? War dein Skin im Angebot?|Bruder, wie siehst du denn aus? War dein Skin im Angebot?
+vape_kid.hello1|Digga, bist du ein NPC oder guckst du immer so?|Digga, bist du ein NPC oder guckst du immer so?
+vape_kid.hello2|Ey du Lauch, sogar mein Energy hat mehr Muskeln als du.|Ey du Lauch, sogar mein Energy hat mehr Muskeln als du.
+vape_kid.hello3|Was guckst du so, du Opfer? Noch nie Drip gesehen?|Was guckst du so, du Opfer? Noch nie Drip gesehen?
+vape_kid.hello4|Deine Rüstung ist safe von Temu, Bruder.|Deine Rüstung ist safe von Temu, Bruder.
+vape_kid.hello5|Minus Aura, Digga. Minus zehntausend.|Minus Aura, Digga. Minus zehntausend.
+vape_kid.hello6|Dein Haus sieht aus wie Hausaufgaben, die man im Bus gemacht hat.|Dein Haus sieht aus wie Hausaufgaben, die man im Bus gemacht hat.
+vape_kid.hello7|Alter, sogar mein Opa spielt besser. Und der hat keinen PC.|Alter, sogar mein Opa spielt besser. Und der hat keinen PC.
+vape_kid.hello8|Geh mal Gras anfassen, du Kellerkind. Ach nee, du haust ja nur drauf.|Geh mal Gras anfassen, du Kellerkind. Ach nee, du haust ja nur drauf.
+vape_kid.hello9|Ich schwör, jeder Zombie hat mehr Rizz als du.|Ich schwör, jeder Zombie hat mehr Rizz als du.
+vape_kid.hello10|Bist du lost oder ist das dein Gesicht?|Bist du lost oder ist das dein Gesicht?
+vape_kid.hello11|Du bist so cringe, sogar die Creeper halten Abstand.|Du bist so cringe, sogar die Creeper halten Abstand.
+vape_kid.hello12|Na, du Knecht? Schon wieder Steine kloppen?|Na, du Knecht? Schon wieder Steine kloppen?
+vape_kid.hello13|Deine Skills sind wie mein Handyakku. Ein Prozent.|Deine Skills sind wie mein Handyakku. Ein Prozent.
+vape_kid.hello14|Digga, das ist kein Schwert, das ist ein Zahnstocher.|Digga, das ist kein Schwert, das ist ein Zahnstocher.
+vape_kid.hello15|Du riechst wie verrottetes Fleisch, Bruder. Kein Witz.|Du riechst wie verrottetes Fleisch, Bruder. Kein Witz.
+vape_kid.hello16|Wer hat dich denn gecraftet? Da haben safe drei Zutaten gefehlt.|Wer hat dich denn gecraftet? Da haben safe drei Zutaten gefehlt.
+vape_kid.hello17|Was los, du Lappen? Hat Mama dir das Inventar gepackt?|Was los, du Lappen? Hat Mama dir das Inventar gepackt?
+vape_kid.hello18|Bruder, du hast den IQ von einem Kiesblock. Und der fällt wenigstens gut.|Bruder, du hast den IQ von einem Kiesblock. Und der fällt wenigstens gut.
+vape_kid.hello19|Komm mal klar auf dein Leben, du Kartoffel.|Komm mal klar auf dein Leben, du Kartoffel.
+vape_kid.run0|Fang mich doch, du Lappen!|Fang mich doch, du Lappen!
+vape_kid.run1|Tschüss, du Opfer!|Tschüss, du Opfer!
+vape_kid.run2|Viel zu langsam, Digga!|Viel zu langsam, Digga!
+vape_kid.run3|Ciao Kakao, du Lauch!|Ciao Kakao, du Lauch!
+vape_kid.run4|Renn, Opa, renn!|Renn, Opa, renn!
+vape_kid.run5|Ich bin weg, du Knecht!|Ich bin weg, du Knecht!
+vape_kid.run6|Kriegst mich eh nicht!|Kriegst mich eh nicht!
+vape_kid.run7|Ehrenlos langsam, Alter!|Ehrenlos langsam, Alter!
+vape_kid.taunt0|Na, schon aus der Puste?|Na, schon aus der Puste?
+vape_kid.taunt1|Bruder, hast du Blei in den Schuhen?|Bruder, hast du Blei in den Schuhen?
+vape_kid.taunt2|Lass dir Zeit, ich vape hier noch gemütlich eine.|Lass dir Zeit, ich vape hier noch gemütlich eine.
+vape_kid.taunt3|Komm doch! Traust dich eh nicht.|Komm doch! Traust dich eh nicht.
+vape_kid.taunt4|Jede Schildkröte wär schon hier.|Jede Schildkröte wär schon hier.
+vape_kid.taunt5|Digga, spielst du auf Slowmotion?|Digga, spielst du auf Slowmotion?
+vape_kid.taunt6|Ich warte, du Schnecke!|Ich warte, du Schnecke!
+vape_kid.taunt7|Das ist Blaubeere, Bruder. Kriegst du nix von ab.|Das ist Blaubeere, Bruder. Kriegst du nix von ab.
+vape_kid.taunt8|Bist du AFK oder rennst du wirklich so?|Bist du AFK oder rennst du wirklich so?
+vape_kid.taunt9|Drück mal W, Bruder. Kleiner Tipp.|Drück mal W, Bruder. Kleiner Tipp.
+vape_kid.hurt0|Aua, Digga! Spinnst du?|Aua, Digga! Spinnst du?
+vape_kid.hurt1|Ey, das sag ich meinem großen Bruder!|Ey, das sag ich meinem großen Bruder!
+vape_kid.hurt2|Bist du dumm oder was?|Bist du dumm oder was?
+vape_kid.hurt3|Meine Jacke, Alter! Die war teuer!|Meine Jacke, Alter! Die war teuer!
+vape_kid.hurt4|Chill mal, war doch nur Spaß!|Chill mal, war doch nur Spaß!
+vape_kid.hurt5|Au! Das gibt Anzeige!|Au! Das gibt Anzeige!
+vape_kid.dead0|Nicht meine Vape...|Nicht meine Vape...
+vape_kid.dead1|Mein Energy war noch voll...|Mein Energy war noch voll...
+vape_kid.dead2|Digga... GG...|Digga... GG...
+vape_kid.dead3|Sag Mama... ich komm später...|Sag Mama... ich komm später...
+vape_kid.bye0|Muss los, Mama ruft!|Muss los, Mama ruft!
+vape_kid.bye1|Ciao, es gibt Nudeln!|Ciao, es gibt Nudeln!
+vape_kid.bye2|Ich muss heim, sonst krieg ich Hausarrest!|Ich muss heim, sonst krieg ich Hausarrest!
+''')
 x('','''
+entity.lockout.vape_kid|Little Vaper|Kleiner Vaper
 entity.lockout.sahur|Tung Tung Tung Sahur|Tung Tung Tung Sahur
 ''')
 e('''

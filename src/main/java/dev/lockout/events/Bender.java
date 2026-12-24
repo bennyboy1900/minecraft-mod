@@ -652,7 +652,7 @@ final class Bender extends Run {
 				if (ground != null && !solid(level, BlockPos.containing(next.x, ground.getY() + 1.5, next.z))) foot = new Vec3(next.x, foot.y + Math.clamp(ground.getY() + 1 - foot.y, -0.5, 0.5), next.z);
 				CompoundTag tag = at(foot);
 				tag.putInt("n", id);
-				if (age % 2 == 1) showAll("tornado", tag);
+				if (age % 2 == 1) showAll("bend_tornado", tag);
 				if (age % 12 == 1) sound(level, foot, SoundEvents.BREEZE_WHIRL, 2, 0.7F);
 				for (Entity e : level.getEntities(p, AABB.ofSize(foot.add(0, 3, 0), 9, 8, 9), e -> !e.isSpectator() && e.isAlive() && !(e instanceof net.minecraft.world.entity.Display) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
 					if (!(e instanceof LivingEntity || e instanceof ItemEntity || e instanceof Projectile)) continue;
@@ -699,7 +699,7 @@ final class Bender extends Run {
 				CompoundTag tag = at(foot);
 				tag.putInt("n", id);
 				tag.putBoolean("over", true);
-				showAll("tornado", tag);
+				showAll("bend_tornado", tag);
 				sound(level, foot, SoundEvents.BREEZE_WIND_CHARGE_BURST, 2, 0.8F);
 				caught.forEach((e, a) -> {
 					Vec3 out = new Vec3(Math.cos(a) * 0.9, 0.6, Math.sin(a) * 0.9);
@@ -974,7 +974,7 @@ final class Bender extends Run {
 				net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
 				points.forEach(v -> list.add(Run.at(v)));
 				tag.put("points", list);
-				showAll("zap", tag);
+				showAll("bend_zap", tag);
 				sound(p, SoundEvents.TRIDENT_THUNDER.value(), 1, 1.5F);
 				sound(level, last, SoundEvents.LIGHTNING_BOLT_IMPACT, 2, 1);
 				farParticles(level, ParticleTypes.EXPLOSION, last, 2, 0.4, 0);

@@ -197,6 +197,7 @@ public final class Dealer extends WanderingTrader {
 	static List<EventDef> figures() {
 		Catalog.Group g = new Catalog.Group("mobs");
 		g.add("sahur", "spruce_log", "bad", 4, 64, 1.2, "", s -> s.grounded(), Sahur.Hunt::new);
+		g.add("vape_kid", "lockout:vape", "good", 0, 75, 1.4, "", s -> s.grounded(), VapeKid.Visit::new);
 		g.add("backrooms", "yellow_wool", "bad", 5, 125, 1.2, "place input camera hotbar", s -> s.grounded(), Backrooms::new);
 		g.add("self_duel", "iron_sword", "bad", 5, 120, 1.2, "", s -> s.grounded(), Duel::new);
 		g.add("doppelganger", "player_head", "mixed", 0, 150, 1.4, "", s -> s.group() && s.grounded(), Doubles::new);

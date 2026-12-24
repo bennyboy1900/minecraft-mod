@@ -264,7 +264,7 @@ public final class Trip {
 	// ------------------------------------------------------------------ world
 
 	static boolean accept(String what, CompoundTag tag) {
-		if (!what.equals("puff")) return false;
+		if (!what.equals("vape_cloud")) return false;
 		Entity who = Minecraft.getInstance().level.getEntity(tag.getIntOr("who", -1));
 		if (who != null) cloud(who, tag.getIntOr("colour", 0xFFFFFF), tag.getBooleanOr("big", false));
 		return true;

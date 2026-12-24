@@ -139,7 +139,7 @@ public final class Bending {
 				double far = own.position().distanceTo(at);
 				if (far < 28) EventCamera.shake(tag.getFloatOr("hard", 0.5F) * (float) (1 - far / 28));
 			}
-			case "tornado" -> {
+			case "bend_tornado" -> {
 				Tornado t = TORNADOS.computeIfAbsent(n, i -> {
 					Tornado made = new Tornado();
 					made.at = at;
@@ -171,7 +171,7 @@ public final class Bending {
 				if (own.position().distanceTo(at) < 10) EventCamera.shake(0.25F);
 			}
 			case "charge" -> CHARGES.put(id, now);
-			case "zap" -> {
+			case "bend_zap" -> {
 				List<Vec3> points = new ArrayList<>();
 				tag.getListOrEmpty("points").forEach(t -> {
 					if (t instanceof CompoundTag c) points.add(EventView.point(c));

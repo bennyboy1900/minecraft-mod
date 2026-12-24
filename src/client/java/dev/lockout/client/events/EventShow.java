@@ -122,7 +122,7 @@ public final class EventShow {
 			case "beam" -> BEAMS.add(new Beam(at, now));
 			case "bubble" -> {
 				Font font = Minecraft.getInstance().font;
-				Component text = Component.translatable("event.lockout.talking_mobs." + tag.getStringOr("line", ""), Component.translatable(tag.getStringOr("block", "")), tag.getIntOr("depth", 0));
+				Component text = Component.translatable("event.lockout." + tag.getStringOr("key", "talking_mobs." + tag.getStringOr("line", "")), Component.translatable(tag.getStringOr("block", "")), tag.getIntOr("depth", 0));
 				List<FormattedCharSequence> lines = font.split(text, 130);
 				float width = 0;
 				for (FormattedCharSequence line : lines) width = Math.max(width, font.width(line));
@@ -593,7 +593,7 @@ public final class EventShow {
 		pose.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
 		pose.scale(size, -size, size);
 		float w = b.width / 2 + 6, h = b.lines.size() * 10 + 7;
-		out.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> {
+		out.order(-2).submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> {
 			panel(p, buffer, -w - 1, -h - 7, w + 1, -5, -0.4F, 0xFF23252B);
 			panel(p, buffer, -w, -h - 6, w, -6, -0.2F, 0xFFF7F4EC);
 			// The tail.
@@ -602,7 +602,7 @@ public final class EventShow {
 			corner(p, buffer, -1, 0, -0.2F, 0xFFF7F4EC);
 			corner(p, buffer, 5, -6.2F, -0.2F, 0xFFF7F4EC);
 		});
-		for (int i = 0; i < b.lines.size(); i++) out.order(1).submitText(pose, -Minecraft.getInstance().font.width(b.lines.get(i)) / 2F, -h - 2 + i * 10, b.lines.get(i), false, Font.DisplayMode.POLYGON_OFFSET, LightCoordsUtil.FULL_BRIGHT, 0xFF23252B, 0, 0);
+		for (int i = 0; i < b.lines.size(); i++) out.order(-1).submitText(pose, -Minecraft.getInstance().font.width(b.lines.get(i)) / 2F, -h - 2 + i * 10, b.lines.get(i), false, Font.DisplayMode.POLYGON_OFFSET, LightCoordsUtil.FULL_BRIGHT, 0xFF23252B, 0, 0);
 		pose.popPose();
 	}
 
