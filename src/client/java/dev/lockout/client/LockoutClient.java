@@ -184,6 +184,7 @@ public class LockoutClient implements ClientModInitializer {
 	/** The statistics open once by themselves, after the winners had their moment. */
 	private static void screens(Minecraft client) {
 		dev.lockout.client.ui.SplitScreen.tick(client);
+		dev.lockout.client.ui.PocketScreen.tick(client);
 		if (ClientMatch.state == GameState.AUCTION_INTRO && ClientMatch.stateTicks == 10 && ClientMatch.host && ClientOptions.get().skipIntro) ClientMatch.send("skip", 0);
 		if (ClientMatch.state != GameState.CEREMONY) {
 			resultShown = false;

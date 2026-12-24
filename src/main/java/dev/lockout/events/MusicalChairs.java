@@ -1,7 +1,6 @@
 package dev.lockout.events;
 
 import dev.lockout.Lockout;
-import dev.lockout.game.Marks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,10 +18,14 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 
 /** Walk around the chairs while the music plays. One chair too few, so somebody falls through the floor every time. */
@@ -34,8 +37,10 @@ public final class MusicalChairs extends Run {
 	private static final int INTRO = 90;
 	private static final int RUSH = 160;
 	private static final int PAUSE = 70;
+	/** Per person whose pockets are looked through. */
+	private static final int PICK = 280;
 
-	private enum Part { INTRO, MUSIC, RUSH, PAUSE, WON }
+	private enum Part { INTRO, MUSIC, RUSH, PAUSE, PICK, WON }
 
 	private record Chair(BlockPos pos, Vec3 seat, float yaw) {
 	}
@@ -51,6 +56,10 @@ public final class MusicalChairs extends Run {
 	private int started;
 	private int song;
 	private ServerPlayer winner;
+	private final Deque<ServerPlayer> victims = new ArrayDeque<>();
+	private ServerPlayer victim;
+	private List<Integer> pockets = List.of();
+	private final ListTag loot = new ListTag();
 
 	private ServerLevel hall() {
 		return mode.rooms().level();
@@ -104,7 +113,7 @@ public final class MusicalChairs extends Run {
 			endNow();
 			return;
 		}
-		if (all.size() == 1 && started > 1 && part != Part.WON) {
+		if (all.size() == 1 && started > 1 && winner == null) {
 			win(all.getFirst());
 			return;
 		}
@@ -138,6 +147,12 @@ public final class MusicalChairs extends Run {
 				sitting.clear();
 				chairs(Math.max(1, standing().size() - 1));
 				next(Part.INTRO, INTRO - 20);
+			}
+			case PICK -> {
+				if (victim.hasDisconnected()) frisk();
+				else if (left <= 0) take(-1);
+				// What is in the pockets can change while somebody thinks.
+				else if (every(10)) match.markDirty();
 			}
 			case WON -> {
 				if (every(8)) for (int i = 0; i < 3; i++) particles(hall(), ParticleTypes.FIREWORK, MIDDLE.add(random.nextGaussian() * 5, 5 + random.nextDouble() * 3, random.nextGaussian() * 5), 14, 0.1, 0.12);
@@ -233,33 +248,73 @@ public final class MusicalChairs extends Run {
 		attribute(p, net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH, 0, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
 	}
 
-	/** One thing out of everybody's pockets, chosen by nobody. */
+	/** The winner goes through the pockets of the others, one after the other. */
 	private void win(ServerPlayer p) {
 		winner = p;
 		free(p);
-		ListTag loot = new ListTag();
-		for (ServerPlayer other : players()) {
-			if (other == p) continue;
-			Inventory inv = other.getInventory();
+		data.putString("winner", p.getGameProfile().name());
+		for (ServerPlayer other : players()) if (other != p) victims.add(other);
+		frisk();
+	}
+
+	/** Ten pockets of the next one, and a little time to choose. */
+	private void frisk() {
+		while (!victims.isEmpty()) {
+			victim = victims.poll();
+			if (victim.hasDisconnected()) continue;
 			List<Integer> full = new ArrayList<>();
-			for (int i = 0; i < Math.min(41, inv.getContainerSize()); i++) if (!inv.getItem(i).isEmpty() && !Marks.borrowed(inv.getItem(i)) && !Marks.locked(inv.getItem(i))) full.add(i);
+			for (int i = 0; i < Math.min(41, victim.getInventory().getContainerSize()); i++) if (SplitOrSteal.takeable(victim.getInventory().getItem(i))) full.add(i);
 			if (full.isEmpty()) continue;
-			int slot = choose(full);
-			ItemStack stack = inv.getItem(slot).copy();
-			inv.setItem(slot, ItemStack.EMPTY);
-			Gifts.hand(p, stack);
-			other.sendOverlayMessage(Component.translatable("event.lockout.musical_chairs.lost", p.getDisplayName(), stack.getHoverName()).withColor(0xFFC83D));
+			Collections.shuffle(full, new Random(random.nextLong()));
+			pockets = full.stream().limit(SplitOrSteal.SHOWN).toList();
+			victim.sendOverlayMessage(Component.translatable("event.lockout.musical_chairs.frisk", winner.getDisplayName()).withColor(0xFFC83D));
+			sound(winner, SoundEvents.BUNDLE_DROP_CONTENTS, 1, 1);
+			next(Part.PICK, PICK);
+			return;
+		}
+		victim = null;
+		crown();
+	}
+
+	/** @param index one of the pockets on show, below zero if there was no answer */
+	private void take(int index) {
+		Inventory inv = victim.getInventory();
+		if (index < 0) {
+			List<Integer> left = new ArrayList<>();
+			for (int i = 0; i < pockets.size(); i++) if (SplitOrSteal.takeable(inv.getItem(pockets.get(i)))) left.add(i);
+			index = left.isEmpty() ? -1 : choose(left);
+		}
+		if (index >= 0) {
+			ItemStack stack = inv.getItem(pockets.get(index)).copy();
+			inv.setItem(pockets.get(index), ItemStack.EMPTY);
+			Gifts.hand(winner, stack);
+			victim.sendOverlayMessage(Component.translatable("event.lockout.musical_chairs.lost", winner.getDisplayName(), stack.getHoverName()).withColor(0xFFC83D));
+			sound(victim, SoundEvents.VILLAGER_NO, 1, 0.8F);
+			sound(winner, SoundEvents.VAULT_EJECT_ITEM, 1, 1.1F);
 			CompoundTag t = new CompoundTag();
-			t.putString("name", other.getGameProfile().name());
-			t.store("item", ItemStack.CODEC, match.server.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), stack);
+			t.putString("name", victim.getGameProfile().name());
+			store(t, stack);
 			loot.add(t);
 		}
+		frisk();
+	}
+
+	private void store(CompoundTag tag, ItemStack stack) {
+		tag.store("item", ItemStack.CODEC, match.server.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), stack);
+	}
+
+	@Override
+	protected void action(ServerPlayer player, String what, int value) {
+		if (!what.equals("chair_pick") || part != Part.PICK || player != winner || victim == null || value < 0 || value >= pockets.size()) return;
+		if (SplitOrSteal.takeable(victim.getInventory().getItem(pockets.get(value)))) take(value);
+	}
+
+	private void crown() {
 		data.put("loot", loot);
-		data.putString("winner", p.getGameProfile().name());
-		if (loot.isEmpty()) win(p, 2);
-		else mode.succeeded(p);
+		if (loot.isEmpty()) win(winner, 2);
+		else mode.succeeded(winner);
 		showAll("chair_won", new CompoundTag());
-		sound(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
+		sound(winner, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
 		next(Part.WON, 130);
 	}
 
@@ -292,6 +347,21 @@ public final class MusicalChairs extends Run {
 			list.add(c);
 		}
 		tag.put("seats", list);
+		if (part == Part.PICK && viewer == winner && victim != null) {
+			CompoundTag t = new CompoundTag();
+			t.putString("name", victim.getGameProfile().name());
+			t.putString("id", victim.getUUID().toString());
+			t.putInt("more", victims.size());
+			ListTag items = new ListTag();
+			for (int slot : pockets) {
+				CompoundTag item = new CompoundTag();
+				ItemStack stack = victim.getInventory().getItem(slot);
+				if (SplitOrSteal.takeable(stack)) store(item, stack);
+				items.add(item);
+			}
+			t.put("items", items);
+			tag.put("pick", t);
+		}
 		int[] seated = players().stream().filter(p -> sitting.containsKey(p.getUUID()) && part != Part.PAUSE).mapToInt(ServerPlayer::getId).toArray();
 		tag.putIntArray("seated_ids", seated);
 	}

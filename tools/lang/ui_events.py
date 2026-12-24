@@ -701,7 +701,7 @@ split_or_steal.news.one|%s robbed %s|%s hat %s beklaut
 split_or_steal.news.both|%s and %s robbed each other. All gone.|%s und %s haben sich gegenseitig beklaut. Alles weg.
 ''')
 e('''
-musical_chairs|Musical Chairs|Reise nach Jerusalem|Music on: dance around the chairs. Music off: sit down, fast! The winner gets an item from everyone.|Musik an: um die Stühle tanzen. Musik aus: schnell hinsetzen! Der Sieger kriegt von jedem ein Item.
+musical_chairs|Musical Chairs|Reise nach Jerusalem|Music on: dance around the chairs. Music off: sit down, fast! The winner picks an item from everyone.|Musik an: um die Stühle tanzen. Musik aus: schnell hinsetzen! Der Sieger darf sich von jedem ein Item nehmen.
 ''')
 x('event.lockout.','''
 musical_chairs.count|Players: %s   Chairs: %s|Spieler: %s   Stühle: %s
@@ -713,6 +713,10 @@ musical_chairs.dance|Keep moving!|Nicht stehen bleiben!
 musical_chairs.again|Nobody sat down. Once more!|Keiner hat sich gesetzt. Noch mal!
 musical_chairs.out|%s is out!|%s ist raus!
 musical_chairs.winner|%s wins!|%s gewinnt!
+musical_chairs.frisk|%s is going through your pockets|%s durchsucht gerade deine Taschen
+musical_chairs.pick|What do you want from %s?|Was willst du von %s?
+musical_chairs.hurry|Take something, or you get anything|Such dir was aus, sonst kriegst du irgendwas
+musical_chairs.more|Still to come: %s|Danach noch: %s
 musical_chairs.lost|%s got %s from you|%s hat %s von dir bekommen
 ''')
 e('''

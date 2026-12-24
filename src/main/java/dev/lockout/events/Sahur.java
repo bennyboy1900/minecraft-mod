@@ -75,6 +75,7 @@ public final class Sahur extends Avatar {
 		private int hit = -1;
 		private int rest;
 		private int lost;
+		private int wet;
 
 		@Override
 		protected void start() {
@@ -174,6 +175,17 @@ public final class Sahur extends Avatar {
 				sahur.clearFire();
 				bot.quench(sahur.blockPosition());
 				bot.quench(sahur.blockPosition().below());
+				if (time > wet) {
+					// Carries a bucket, like everybody who has burned once.
+					wet = time + 60;
+					BlockPos feet = sahur.blockPosition();
+					bot.swing();
+					sound(sahur, SoundEvents.BUCKET_EMPTY, 1, 1);
+					sound(sahur, SoundEvents.FIRE_EXTINGUISH, 0.8F, 1.3F);
+					particles(level, ParticleTypes.SPLASH, sahur.position().add(0, 0.8, 0), 40, 0.4, 0.2);
+					particles(level, ParticleTypes.CLOUD, sahur.position().add(0, 1, 0), 12, 0.3, 0.04);
+					if (level.getBlockState(feet).isAir() && level.dimension() != Level.NETHER) place(level, feet, Blocks.WATER.defaultBlockState(), 14);
+				}
 			}
 			bot.go(to, 1.5);
 			if (far < 9 && bot.sees(target)) bot.look(target.getEyePosition());

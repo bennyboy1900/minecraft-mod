@@ -119,7 +119,7 @@ final class SplitOrSteal extends Run {
 		return full.stream().limit(SHOWN).mapToInt(i -> i).toArray();
 	}
 
-	private static boolean takeable(ItemStack stack) {
+	static boolean takeable(ItemStack stack) {
 		return !stack.isEmpty() && !Marks.borrowed(stack) && !Marks.locked(stack);
 	}
 
