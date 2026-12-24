@@ -459,6 +459,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public boolean useBlock(ServerPlayer player, BlockPos pos) {
 		boolean[] done = {false};
+		if (drugs.lying(player)) return true;
 		running((r, a) -> done[0] |= r.useBlock(player, pos));
 		return done[0];
 	}

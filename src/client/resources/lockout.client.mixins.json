@@ -9,6 +9,7 @@
 		"EntityRenderDispatcherMixin",
 		"FirstPersonHandsAndItemsRendererMixin",
 		"FogRendererMixin",
+		"LevelLoadingScreenMixin",
 		"GameRendererMixin",
 		"KeyboardHandlerMixin",
 		"KeyboardInputMixin",

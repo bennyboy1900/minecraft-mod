@@ -113,6 +113,11 @@ public final class BackroomsView {
 		return falling() >= 0 || rising() >= 0;
 	}
 
+	/** Nothing may interrupt the fall, least of all a loading screen. */
+	public static boolean covers() {
+		return busy() || EventView.room();
+	}
+
 	static boolean accept(String what, CompoundTag tag) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		switch (what) {
@@ -128,6 +133,12 @@ public final class BackroomsView {
 				fellAt = -1;
 				fallYaw = player.getYRot();
 				fallFrom = player.getEyePosition();
+				EventView.Live l = live();
+				if (l != null && l.data().contains("exit")) {
+					// A few steps back from the door, so that nobody sees what is behind these walls.
+					Direction side = Direction.from2DDataValue(l.data().getIntOr("side", 0));
+					fallFrom = EventView.point(l.data().getCompoundOrEmpty("exit")).add(-side.getStepX() * 3.5, player.getEyeHeight(), -side.getStepZ() * 3.5);
+				}
 				UiSounds.play(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1, 0.5F);
 			}
 			case "scare" -> {
@@ -235,11 +246,11 @@ public final class BackroomsView {
 			noise(d, Math.max(t < 9 ? 0.5F : 0.12F, black * 0.8F), now);
 		}
 		if (r >= 0) {
-			float cut = 1 - Math.abs(r - Backrooms.RISE) / 5F;
+			float cut = Math.max(1 - r / 7, 1 - Math.abs(r - Backrooms.RISE) / 5F);
 			if (cut > 0) d.rect(0, 0, w, h, Style.alpha(0xFFFFFFFF, cut));
 			noise(d, 0.35F, now);
-			for (int i = 0; i < 2; i++) for (int k = 0; k < 9; k++) d.rect(24 + i * 11 + 9 - k, 26 + 0 - k + 9, 1.2F, k * 2 + 1, (int) (now / 6) % 2 == 0 ? 0xFFFFFFFF : 0x90FFFFFF);
-			d.text(Component.translatable("event.lockout.backrooms.rewind"), 52, 31, 1.2F, 0xFFFFFFFF);
+			for (int i = 0; i < 2; i++) for (int k = 0; k < 9; k++) d.rect(w - 92 + i * 11 + 9 - k, 26 - k + 9, 1.2F, k * 2 + 1, (int) (now / 6) % 2 == 0 ? 0xFFFFFFFF : 0x90FFFFFF);
+			d.text(Component.translatable("event.lockout.backrooms.rewind"), w - 64, 31, 1.2F, 0xFFFFFFFF);
 			d.centeredShadowed(Component.translatable("event.lockout.backrooms.out"), mid, h * 0.3F, 1.8F, Style.GOOD);
 			return;
 		}
@@ -283,7 +294,8 @@ public final class BackroomsView {
 	private static void tape(Draw d, EventView.Live l, float now) {
 		float w = d.width(), h = d.height();
 		int white = 0xD8FFFFFF, seconds = (int) ((now - l.begin()) / 20), frames = (int) (now * 1.5F) % 30;
-		for (int i = 0; i < 4; i++) {
+		// The upper left corner belongs to the list of events.
+		for (int i = 1; i < 4; i++) {
 			float x = i % 2 == 0 ? 14 : w - 14 - 18, y = i < 2 ? 14 : h - 32;
 			d.rect(x, i < 2 ? 14 : h - 15.2F, 18, 1.2F, white);
 			d.rect(i % 2 == 0 ? 14 : w - 15.2F, y, 1.2F, 18, white);
@@ -320,9 +332,71 @@ public final class BackroomsView {
 		d.centeredShadowed(Component.translatable("event.lockout.backrooms.exit", (int) way.horizontalDistance()), mid, y + 18, 0.9F, Style.GOOD);
 	}
 
+	/** What is between the world and that place: earth, then stone, then wallpaper where there should be none. */
+	private static void tube(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float partial) {
+		float t = falling(), r = rising();
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (t >= 0 && t < Backrooms.FALL && !EventView.room()) shaft(pose, out, camera, fallFrom.subtract(0, player.getEyeHeight() + 0.02, 0), 46, false, t);
+		else if (r >= 14 && r < Backrooms.RISE + 2 && EventView.room()) shaft(pose, out, camera, fallFrom.add(0, 24, 0), 24 - 0.9F, true, r);
+		else if (r >= Backrooms.RISE && !EventView.room()) shaft(pose, out, camera, player.getPosition(partial).subtract(0, 0.02, 0), 46, false, r);
+	}
+
+	private static void shaft(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 top, float deep, boolean up, float now) {
+		String[] skins = {"minecraft:textures/block/dirt.png", "minecraft:textures/block/stone.png", "lockout:textures/block/backrooms_wall.png"};
+		float[] ends = up ? new float[]{3, 8, deep} : new float[]{4, 13, deep};
+		pose.pushPose();
+		pose.translate(top.x - camera.x, top.y - camera.y, top.z - camera.z);
+		for (int kind = 0; kind < 3; kind++) {
+			int from = kind == 0 ? 0 : (int) ends[kind - 1], to = (int) ends[kind];
+			boolean paper = kind == 2;
+			out.submitCustomGeometry(pose, net.minecraft.client.renderer.rendertype.RenderTypes.text(Identifier.parse(skins[kind])), (p, buffer) -> {
+				for (int y = from; y < to; y++) for (int side = 0; side < 4; side++) for (int i = 0; i < 4; i++) {
+					// Rough where it is earth, dead straight where somebody has put up wallpaper.
+					float wide = paper ? 1.5F : 1.5F + 0.4F * (Math.floorMod(y * 7 + side * 13 + i * 5, 4) / 4F);
+					int a = lit(y, deep, up), b = lit(y + 1, deep, up);
+					float l = i - 2, m = i - 1;
+					quad(p, buffer, side, wide, l, -y, 0, 0, a);
+					quad(p, buffer, side, wide, l, -y - 1, 0, 1, b);
+					quad(p, buffer, side, wide, m, -y - 1, 1, 1, b);
+					quad(p, buffer, side, wide, m, -y, 1, 0, a);
+					if (paper) continue;
+					// Behind the rough stones there is more of it, never the sky.
+					int dark = 0xFF000000 | (a >> 1 & 0x7F7F7F);
+					quad(p, buffer, side, 1.95F, l, -y, 0, 0, dark);
+					quad(p, buffer, side, 1.95F, l, -y - 1, 0, 1, dark);
+					quad(p, buffer, side, 1.95F, m, -y - 1, 1, 1, dark);
+					quad(p, buffer, side, 1.95F, m, -y, 1, 0, dark);
+				}
+			});
+		}
+		pose.popPose();
+		double w = 1.5;
+		World3D.glow(pose, out, camera, top.add(-w, -0.4, -w), top.add(w, -0.4, -w), top.add(w, -0.4, w), top.add(-w, -0.4, w), up ? 0xFFFFFFFF : 0x60FFFFFF, up ? 0xFFFFFFFF : 0x60FFFFFF);
+		// Things that fell along with somebody.
+		Random r = new Random(9);
+		for (int i = 0; i < 22; i++) {
+			double turn = r.nextDouble() * 6.28, out2 = 0.75 + r.nextDouble() * 0.5, y = r.nextDouble() * deep;
+			float s = 0.07F + r.nextFloat() * 0.13F;
+			World3D.block(pose, out, camera, top.add(Math.cos(turn) * out2, -Math.min(deep - 1, y + now * 0.12), Math.sin(turn) * out2), i % 3 == 0 ? "grass_block" : i % 3 == 1 ? "dirt" : "cobblestone", s, s, s, now * (6 + i) + i * 40, now * (4 + i % 5));
+		}
+	}
+
+	/** Daylight from above does not get far. Further down something yellow hums. */
+	private static int lit(float y, float deep, boolean up) {
+		float day = up ? Math.max(0, 1 - y / 9) : (float) Math.exp(-y / 5), tubes = Math.clamp((y - (up ? 4 : 11)) / 12F, 0, 1) * 0.85F;
+		int red = (int) (255 * Math.clamp(day * 0.95F + tubes + 0.07F, 0, 1)), green = (int) (255 * Math.clamp(day + tubes * 0.95F + 0.07F, 0, 1)), blue = (int) (255 * Math.clamp(day + tubes * 0.72F + 0.06F, 0, 1));
+		return 0xFF000000 | red << 16 | green << 8 | blue;
+	}
+
+	private static void quad(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer buffer, int side, float wide, float along, float y, float u, float v, int color) {
+		float x = side == 0 ? wide : side == 1 ? -along : side == 2 ? -wide : along, z = side == 0 ? along : side == 1 ? wide : side == 2 ? -along : -wide;
+		buffer.addVertex(p, x, y, z).setColor(color).setUv(u, v).setLight(net.minecraft.util.LightCoordsUtil.FULL_BRIGHT);
+	}
+
 	static boolean render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live l, float now, float partial) {
 		if (!l.id().equals("backrooms")) return false;
-		if (!inside() || !l.data().contains("exit")) return true;
+		tube(pose, out, camera, partial);
+		if (!inside() || rising() >= 0 || !l.data().contains("exit")) return true;
 		Direction side = Direction.from2DDataValue(l.data().getIntOr("side", 0));
 		Vec3 exit = EventView.point(l.data().getCompoundOrEmpty("exit")), in = new Vec3(-side.getStepX(), 0, -side.getStepZ()), across = new Vec3(in.z, 0, -in.x);
 		// Light falls out of the open door.

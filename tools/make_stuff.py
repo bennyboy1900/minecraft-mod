@@ -601,6 +601,20 @@ def rooms():
     out('blockstates/backrooms_lamp.json', {'variants': {'lit=true': {'model': 'lockout:block/backrooms_lamp'}, 'lit=false': {'model': 'lockout:block/backrooms_lamp_off'}}})
 
 
-for make in (rooms, sahur, herobrine, dealer, vape, joint, beer, blotter, shrooms, monster, bat):
+def puff():
+    """One breath of vapour: soft lumps in big pixels."""
+    r, n = random.Random(5), 32
+    lumps = [(16 + r.uniform(-6, 6), 16 + r.uniform(-6, 6), r.uniform(5, 9)) for _ in range(9)]
+    def dot(x, y):
+        a = 1
+        for cx, cy, s in lumps:
+            a *= 1 - 0.42 * max(0, 1 - ((x - cx) ** 2 + (y - cy) ** 2) / (s * s))
+        a = (1 - a) * max(0, 1 - ((x - 15.5) ** 2 + (y - 15.5) ** 2) / 225) ** 0.5
+        light = round(255 - 34 * y / n)
+        return (light, light, light, round(255 * min(1, round(a * 1.5 * 8) / 8)))
+    png(ROOT + 'textures/event/puff.png', [[dot(x, y) for x in range(n)] for y in range(n)])
+
+
+for make in (puff, rooms, sahur, herobrine, dealer, vape, joint, beer, blotter, shrooms, monster, bat):
     make()
 print('stuff done')

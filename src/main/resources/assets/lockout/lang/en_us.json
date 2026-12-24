@@ -534,7 +534,7 @@
 	"event.lockout.musical_chairs": "Musical Chairs",
 	"event.lockout.musical_chairs.again": "Nobody sat down. Once more!",
 	"event.lockout.musical_chairs.away": "Keep your distance from the chairs!",
-	"event.lockout.musical_chairs.count": "%s players, %s chairs",
+	"event.lockout.musical_chairs.count": "Players: %s   Chairs: %s",
 	"event.lockout.musical_chairs.dance": "Keep moving!",
 	"event.lockout.musical_chairs.desc": "Music on: dance around the chairs. Music off: sit down, fast! The winner gets an item from everyone.",
 	"event.lockout.musical_chairs.lost": "%s got %s from you",

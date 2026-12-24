@@ -51,8 +51,9 @@ public final class Hooks {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (!(player instanceof ServerPlayer p)) return InteractionResult.PASS;
 			BlockState state = level.getBlockState(hit.getBlockPos());
-			if (!ask(p, m -> m.allowUse(p, p.getItemInHand(hand), state), true)) return InteractionResult.FAIL;
+			// First what the mode itself has put there: its chests open even where hands are not allowed to do anything else.
 			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && ask(p, m -> m.useBlock(p, hit.getBlockPos()), false)) return InteractionResult.SUCCESS_SERVER;
+			if (!ask(p, m -> m.allowUse(p, p.getItemInHand(hand), state), true)) return InteractionResult.FAIL;
 			if (state.getBlock() instanceof BedBlock && level.dimension() == net.minecraft.world.level.Level.NETHER) happened(p, "explode_bed");
 			return InteractionResult.PASS;
 		});

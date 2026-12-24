@@ -704,7 +704,7 @@ e('''
 musical_chairs|Musical Chairs|Reise nach Jerusalem|Music on: dance around the chairs. Music off: sit down, fast! The winner gets an item from everyone.|Musik an: um die Stühle tanzen. Musik aus: schnell hinsetzen! Der Sieger kriegt von jedem ein Item.
 ''')
 x('event.lockout.','''
-musical_chairs.count|%s players, %s chairs|%s Spieler, %s Stühle
+musical_chairs.count|Players: %s   Chairs: %s|Spieler: %s   Stühle: %s
 musical_chairs.music|Dance around the chairs!|Tanz um die Stühle!
 musical_chairs.sit|SIT DOWN!|HINSETZEN!
 musical_chairs.seated|You're sitting!|Du sitzt!

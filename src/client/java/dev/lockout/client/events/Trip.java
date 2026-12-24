@@ -14,7 +14,6 @@ import dev.lockout.game.Tracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -34,6 +33,8 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 
+import net.minecraft.util.LightCoordsUtil;
+import dev.lockout.Lockout;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,6 +58,35 @@ public final class Trip {
 	}
 
 	private static final RandomSource RANDOM = RandomSource.create();
+	private static final Identifier PUFF = Lockout.id("textures/event/puff.png");
+
+	private static final class Puff {
+		final int colour, life;
+		final float size, turn;
+		Vec3 at, last, speed;
+		int age;
+
+		Puff(Vec3 at, Vec3 speed, int colour, float size, float turn, int life) {
+			this.at = last = at;
+			this.speed = speed;
+			this.colour = colour;
+			this.size = size;
+			this.turn = turn;
+			this.life = life;
+		}
+
+		boolean tick(ClientLevel level) {
+			last = at;
+			speed = speed.scale(0.9).add(0, 0.0012, 0);
+			Vec3 to = at.add(speed);
+			// Smoke does not go through walls, it stays in front of them.
+			if (level.getBlockState(BlockPos.containing(to)).isSolidRender()) speed = Vec3.ZERO;
+			else at = to;
+			return ++age >= life;
+		}
+	}
+
+	private static final List<Puff> PUFFS = new ArrayList<>();
 	private static final List<Ghost> GHOSTS = new ArrayList<>();
 	private static Frog frog;
 	private static Vec3 frogAt;
@@ -236,16 +266,31 @@ public final class Trip {
 	private static void cloud(Entity who, int colour, boolean big) {
 		Vec3 look = who.getViewVector(1), mouth = who.getEyePosition().add(0, -0.16, 0).add(look.scale(0.35));
 		float r = (colour >> 16 & 255) / 255F, g = (colour >> 8 & 255) / 255F, b = (colour & 255) / 255F;
-		int amount = big ? 46 : 18;
+		int amount = big ? 40 : 16;
 		for (int i = 0; i < amount; i++) {
-			double fast = (0.05 + RANDOM.nextDouble() * (big ? 0.3 : 0.16)), wide = big ? 0.045 : 0.025;
-			Particle p = particle(ParticleTypes.CLOUD, mouth.add(look.scale(RANDOM.nextDouble() * 0.3)), look.scale(fast).add(RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide + 0.008, RANDOM.nextGaussian() * wide));
-			if (p instanceof SingleQuadParticle quad) {
-				float light = 0.25F + RANDOM.nextFloat() * 0.45F;
-				quad.setColor(Mth.lerp(light, r, 1), Mth.lerp(light, g, 1), Mth.lerp(light, b, 1));
-				quad.scale(big ? 1.2F + RANDOM.nextFloat() * 1.1F : 0.8F + RANDOM.nextFloat() * 0.6F);
-				quad.setLifetime((big ? 42 : 26) + RANDOM.nextInt(30));
-			}
+			double fast = 0.04 + RANDOM.nextDouble() * (big ? 0.26 : 0.14), wide = big ? 0.035 : 0.02;
+			float light = 0.3F + RANDOM.nextFloat() * 0.5F;
+			int tone = 0xFF000000 | (int) (255 * Mth.lerp(light, r, 1)) << 16 | (int) (255 * Mth.lerp(light, g, 1)) << 8 | (int) (255 * Mth.lerp(light, b, 1));
+			PUFFS.add(new Puff(mouth.add(look.scale(RANDOM.nextDouble() * 0.3)),
+					look.scale(fast).add(RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide),
+					tone, (big ? 1.1F : 0.7F) + RANDOM.nextFloat() * (big ? 0.9F : 0.5F), RANDOM.nextFloat() * 6.28F, (big ? 50 : 30) + RANDOM.nextInt(30)));
+		}
+		while (PUFFS.size() > 400) PUFFS.removeFirst();
+	}
+
+	/** Thick, soft, slow: every breath hangs in the air for a while. */
+	private static void puffs(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float partial) {
+		if (PUFFS.isEmpty()) return;
+		ClientLevel level = Minecraft.getInstance().level;
+		PUFFS.sort(java.util.Comparator.comparingDouble(p -> -p.at.distanceToSqr(camera)));
+		for (Puff p : PUFFS) {
+			float age = p.age + partial, t = age / p.life;
+			if (t >= 1) continue;
+			Vec3 at = p.last.lerp(p.at, partial);
+			float near = Math.clamp(((float) at.distanceTo(camera) - 0.35F) / 0.7F, 0, 1);
+			float size = p.size * (0.22F + 0.78F * (1 - (1 - t) * (1 - t))), seen = 0.5F * Math.min(1, age / 3) * (1 - t) * near;
+			if (seen < 0.02F) continue;
+			World3D.sprite(pose, out, camera, PUFF, at, size, p.turn + age * 0.008F, (int) (seen * 255) << 24 | p.colour & 0xFFFFFF, LightCoordsUtil.getLightCoords(level, BlockPos.containing(at)));
 		}
 	}
 
@@ -259,6 +304,7 @@ public final class Trip {
 		clock++;
 		LocalPlayer me = Minecraft.getInstance().player;
 		for (AbstractClientPlayer p : level.players()) smoke(level, p);
+		PUFFS.removeIf(p -> p.tick(level));
 		if (!any()) {
 			if (frog != null || !GHOSTS.isEmpty()) clear();
 			return;
@@ -275,7 +321,7 @@ public final class Trip {
 	private static void smoke(ClientLevel level, LivingEntity p) {
 		if (!p.isUsingItem() || !p.getUseItem().is(Stuff.JOINT) || p.getTicksUsingItem() < 12) return;
 		boolean own = p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-		Vec3 look = p.getViewVector(1), tip = p.getEyePosition().add(look.scale(own ? 0.95 : 0.8)).add(0, own ? -0.27 : -0.2, 0);
+		Vec3 look = p.getViewVector(1), tip = p.getEyePosition().add(look.scale(own ? 0.95 : 0.8)).add(0, own ? -0.3 : -0.2, 0);
 		if (clock % 2 == 0) {
 			Particle s = particle(ParticleTypes.CAMPFIRE_COSY_SMOKE, tip, new Vec3(RANDOM.nextGaussian() * 0.004, 0.025, RANDOM.nextGaussian() * 0.004));
 			if (s != null) {
@@ -283,7 +329,6 @@ public final class Trip {
 				s.setLifetime(24 + RANDOM.nextInt(14));
 			}
 		}
-		if (clock % 7 == 0) level.addParticle(ParticleTypes.SMALL_FLAME, tip.x, tip.y, tip.z, 0, 0.01, 0);
 	}
 
 	private static void ores(ClientLevel level, LocalPlayer me) {
@@ -406,6 +451,7 @@ public final class Trip {
 	}
 
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
+		puffs(pose, out, camera, partial);
 		for (Ghost g : GHOSTS) {
 			float swell = g.age >= 1000 ? 1 + (g.age - 1000 + partial) / 26F * 0.22F * (1 + 0.3F * Mth.sin(now * 2)) : 1;
 			float in = Math.min(1, (g.age + partial) / 8);

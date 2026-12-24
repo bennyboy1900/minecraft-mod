@@ -534,7 +534,7 @@
 	"event.lockout.musical_chairs": "Reise nach Jerusalem",
 	"event.lockout.musical_chairs.again": "Keiner hat sich gesetzt. Noch mal!",
 	"event.lockout.musical_chairs.away": "Abstand zu den Stühlen!",
-	"event.lockout.musical_chairs.count": "%s Spieler, %s Stühle",
+	"event.lockout.musical_chairs.count": "Spieler: %s   Stühle: %s",
 	"event.lockout.musical_chairs.dance": "Nicht stehen bleiben!",
 	"event.lockout.musical_chairs.desc": "Musik an: um die Stühle tanzen. Musik aus: schnell hinsetzen! Der Sieger kriegt von jedem ein Item.",
 	"event.lockout.musical_chairs.lost": "%s hat %s von dir bekommen",

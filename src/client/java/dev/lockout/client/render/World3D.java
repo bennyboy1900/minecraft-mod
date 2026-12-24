@@ -168,6 +168,23 @@ public final class World3D {
 		pose.popPose();
 	}
 
+	/** A picture that always looks at the camera. */
+	public static void sprite(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Identifier texture, Vec3 at, float size, float turn, int color, int light) {
+		var eye = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera().rotation();
+		pose.pushPose();
+		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+		pose.rotate(eye);
+		pose.rotate(com.mojang.math.Axis.ZP.rotation(turn));
+		float s = size / 2;
+		out.submitCustomGeometry(pose, RenderTypes.text(texture), (p, buffer) -> {
+			buffer.addVertex(p, -s, s, 0).setColor(color).setUv(0, 0).setLight(light);
+			buffer.addVertex(p, -s, -s, 0).setColor(color).setUv(0, 1).setLight(light);
+			buffer.addVertex(p, s, -s, 0).setColor(color).setUv(1, 1).setLight(light);
+			buffer.addVertex(p, s, s, 0).setColor(color).setUv(1, 0).setLight(light);
+		});
+		pose.popPose();
+	}
+
 	private static void corner(PoseStack.Pose pose, VertexConsumer buffer, Vec3 at, float u, float v) {
 		buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(0xFFFFFFFF).setUv(u, v).setLight(LightCoordsUtil.FULL_BRIGHT);
 	}

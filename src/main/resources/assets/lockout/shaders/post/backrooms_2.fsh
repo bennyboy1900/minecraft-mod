@@ -40,10 +40,10 @@ void main() {
     vec3 soft = (look(uv + vec2(0.0022, 0.0)).rgb + look(uv - vec2(0.0022, 0.0)).rgb + look(uv + vec2(0.0, 0.003)).rgb + look(uv - vec2(0.0, 0.003)).rgb) * 0.25;
     col = mix(col, soft, 0.5);
     col = mix(vec3(luma(col)), col, 0.82) * vec3(1.08, 1.02, 0.8);
-    col = col * 0.92 + 0.028;
+    col = (1.0 - exp(-col * 1.75)) * 1.08 + 0.02;
     float grain = hash(floor(texCoord * OutSize * 0.6) + floor(t * 24.0) * 7.13) - 0.5;
     col += grain * (0.085 + 0.05 * (1.0 - luma(col)));
     col *= 0.965 + 0.035 * sin(texCoord.y * OutSize.y * 1.5);
     vec3 plain = look(texCoord).rgb;
-    fragColor = vec4(mix(plain, col * (1.0 - 0.85 * smoothstep(0.5, 1.08, edge())), STRENGTH), 1.0);
+    fragColor = vec4(mix(plain, col * (1.0 - 0.7 * smoothstep(0.62, 1.15, edge())), STRENGTH), 1.0);
 }
