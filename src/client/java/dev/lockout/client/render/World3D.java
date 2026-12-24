@@ -151,6 +151,23 @@ public final class World3D {
 		pose.popPose();
 	}
 
+	/** Additive light with a colour of its own in every corner. */
+	public static void light(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ca, int cb, int cc, int cd) {
+		pose.pushPose();
+		pose.translate(-camera.x, -camera.y, -camera.z);
+		out.order(30).submitCustomGeometry(pose, Glow.TYPE, (p, buffer) -> {
+			corner(p, buffer, a, ca);
+			corner(p, buffer, b, cb);
+			corner(p, buffer, c, cc);
+			corner(p, buffer, d, cd);
+			corner(p, buffer, d, cd);
+			corner(p, buffer, c, cc);
+			corner(p, buffer, b, cb);
+			corner(p, buffer, a, ca);
+		});
+		pose.popPose();
+	}
+
 	/** Flat glowing strip on the floor between two points. */
 	public static void strip(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 from, Vec3 to, float width, int fromColor, int toColor) {
 		Vec3 dir = to.subtract(from);

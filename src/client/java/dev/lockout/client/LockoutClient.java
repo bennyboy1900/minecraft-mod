@@ -61,6 +61,7 @@ public class LockoutClient implements ClientModInitializer {
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Machine.TYPE, dev.lockout.client.render.MachineRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Sahur.TYPE, dev.lockout.client.render.SahurRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.VapeKid.TYPE, dev.lockout.client.render.VapeKidRenderer::new);
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.HomingArrow.TYPE, net.minecraft.client.renderer.entity.TippableArrowRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(dev.lockout.net.ScreenPayload.TYPE, (payload, context) -> dev.lockout.client.events.CrewView.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(LockoutClient::reset));

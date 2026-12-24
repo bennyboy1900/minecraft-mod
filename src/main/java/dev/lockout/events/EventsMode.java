@@ -145,6 +145,7 @@ public final class EventsMode extends Mode {
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);
 		// Somebody who left in the middle brings the tool of an event back that is long over.
 		if (now % 40 == 0 && active.stream().noneMatch(a -> LENDERS.contains(a.def.id()))) match.playing().forEach(EventsMode::returnTools);
+		if (now % 40 == 0 && HomingBow.over()) match.playing().forEach(HomingBow::calm);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
 			if (active.stream().anyMatch(a -> !a.waits)) match.markDirty();

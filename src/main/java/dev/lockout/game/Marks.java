@@ -31,6 +31,8 @@ public final class Marks {
 	public static final DataComponentType<Boolean> EDIBLE = register("edible");
 	/** A potion that a witch holds in the off hand for as long as the event lasts. */
 	public static final DataComponentType<Boolean> BREW = register("brew");
+	/** A bow whose arrows hunt, for the length of an event. */
+	public static final DataComponentType<Boolean> HOMING = register("homing");
 	/** Fills an inventory slot that a handicap locks. */
 	public static final Item LOCKED_SLOT = item("locked_slot");
 

@@ -705,6 +705,7 @@ musical_chairs.lost|%s got %s from you|%s hat %s von dir bekommen
 e('''
 sahur|Tung Tung Tung Sahur|Tung Tung Tung Sahur|He has a bat and he gets everywhere. Run! He's gone once he has got everyone, or after a minute.|Er hat einen Schläger und kommt überall hin. Lauf! Er geht erst, wenn er jeden einmal hatte oder die Minute um ist.
 self_duel|Duel with Yourself|Duell mit dir selbst|You with your own gear, against you. The winner keeps some of the loot.|Du gegen dich, mit deiner eigenen Ausrüstung. Wer gewinnt, kriegt einen Teil der Beute.
+homing_bow|Homing Arrows|Pfeile mit Köpfchen|You get a bow. Its arrows hunt enemies on their own and jump from one to the next. The bow is yours to keep.|Du kriegst einen Bogen. Seine Pfeile jagen Gegner von allein und springen von einem zum nächsten. Den Bogen darfst du behalten.
 vape_kid|The Little Vaper|Der kleine Vaper|A little boy insults you and runs away. Catch him and his vape and energy drink are yours.|Ein kleiner Junge beleidigt dich und rennt weg. Erwischst du ihn, gehören Vape und Energydrink dir.
 doppelganger|The Doppelganger|Der Doppelgänger|One of your mates isn't real and steals from you. Hit him 5 times and you get it all back.|Einer deiner Mitspieler ist nicht echt und klaut. Schlag ihn 5-mal, dann kriegst du alles zurück.
 ''')
@@ -714,6 +715,7 @@ sahur.sahur|SAHUR!|SAHUR!
 sahur.you|He's after you! %s m|Er ist hinter dir her! %s m
 sahur.other|He's after %s|Er ist hinter %s her
 sahur.done|He's done with you|Mit dir ist er fertig
+homing_bow.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
 self_duel.you|You|Du
 self_duel.twin|Also you|Auch du
 self_duel.fight|FIGHT!|KAMPF!
@@ -775,6 +777,7 @@ vape_kid.bye1|Ciao, es gibt Nudeln!|Ciao, es gibt Nudeln!
 vape_kid.bye2|Ich muss heim, sonst krieg ich Hausarrest!|Ich muss heim, sonst krieg ich Hausarrest!
 ''')
 x('','''
+entity.lockout.homing_arrow|Homing Arrow|Zielsuchender Pfeil
 entity.lockout.vape_kid|Little Vaper|Kleiner Vaper
 entity.lockout.sahur|Tung Tung Tung Sahur|Tung Tung Tung Sahur
 ''')

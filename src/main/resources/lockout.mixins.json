@@ -23,6 +23,7 @@
 		"LivingEntityMixin",
 		"PlayerMixin",
 		"ProjectileUtilMixin",
+		"ProjectileWeaponItemMixin",
 		"ServerGamePacketListenerImplMixin",
 		"ServerPlayerMixin",
 		"SlotMixin",
