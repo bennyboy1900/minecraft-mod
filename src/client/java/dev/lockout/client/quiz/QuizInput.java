@@ -1,26 +1,29 @@
 package dev.lockout.client.quiz;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.lockout.Sounds;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ui.UiSounds;
 import dev.lockout.quiz.Tags;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
- * Nine keys, a wheel and two mouse buttons for every kind of question. The keys are the ones of the hotbar, whatever they
- * are set to. While somebody plays in an arena, nothing here touches them.
+ * The keys 1 to 9, a wheel and two mouse buttons for every kind of question. They are always the digits, above the letters or
+ * on the number pad, wherever the hotbar is. While somebody plays in an arena, the keyboard belongs to the game again.
  */
 public final class QuizInput {
 	private static String current = "";
 	private static int number, bits, bid, held = -1, heldFor;
 	private static boolean touched, sent;
 	private static final List<Integer> ORDER = new ArrayList<>();
+	private static final int[] CLICKS = new int[9];
+	private static final boolean[] DOWN = new boolean[9];
 
 	private QuizInput() {
 	}
@@ -62,24 +65,48 @@ public final class QuizInput {
 		return ask.getBooleanOr("mine", false) ? ask.getStringOr("kind", "") : "";
 	}
 
+	private static boolean listening() {
+		return QuizView.active() && !QuizView.playing() && Minecraft.getInstance().gui.screen() == null;
+	}
+
+	/** @return true when the key was meant for the show, and nothing else may react to it */
+	public static boolean key(int key, int action) {
+		int i = key >= InputConstants.KEY_1 && key <= InputConstants.KEY_9 ? key - InputConstants.KEY_1
+				: key >= InputConstants.KEY_NUMPAD1 && key <= InputConstants.KEY_NUMPAD9 ? key - InputConstants.KEY_NUMPAD1 : -1;
+		if (i < 0) return false;
+		if (action == InputConstants.PRESS) {
+			if (!listening()) return false;
+			CLICKS[i]++;
+			DOWN[i] = true;
+			return true;
+		}
+		// Whoever got the press also gets the rest of it.
+		boolean ours = DOWN[i];
+		if (action == InputConstants.RELEASE) DOWN[i] = false;
+		return ours;
+	}
+
 	/** Before the game sees the keys. */
 	public static void keys(Minecraft client) {
 		if (!QuizView.active() || QuizView.playing()) {
 			current = "";
+			Arrays.fill(CLICKS, 0);
 			return;
 		}
 		begin();
 		String kind = kind();
 		for (int i = 0; i < 9; i++) {
-			KeyMapping key = client.options.keyHotbarSlots[i];
-			while (key.consumeClick()) press(kind, i, client.options.keyShift.isDown());
+			while (client.options.keyHotbarSlots[i].consumeClick()) {
+				// Wherever the hotbar is, it has a break.
+			}
+			for (; CLICKS[i] > 0; CLICKS[i]--) press(kind, i, client.options.keyShift.isDown());
 			// Holding a key counts on by itself, faster and faster.
 			if (kind.equals("NUMBER") || kind.equals("BID")) {
-				if (key.isDown()) {
+				if (DOWN[i]) {
 					if (held != i) {
 						held = i;
 						heldFor = 0;
-					} else if (++heldFor > 8 && (heldFor % 2 == 0 || heldFor > 40) && i != 8 && i != 6 && i != 7) press(kind, i, false);
+					} else if (++heldFor > 8 && (heldFor % 2 == 0 || heldFor > 40) && i < (kind.equals("BID") ? 6 : 8)) press(kind, i, false);
 				} else if (held == i) {
 					held = -1;
 				}

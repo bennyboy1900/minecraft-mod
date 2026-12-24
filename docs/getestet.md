@@ -74,6 +74,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Trailer ganz angesehen und als Film aufgenommen, im Film versteht eine Spracherkennung jeden Satz von Rainer
 - Nicht geprüft: mehr als zwei Menschen, ob die Punkte über viele Shows ausgewogen sind, und wie Musik und Publikum auf Menschen wirken
 - Auflösungstafel, Punktetafel und Aufgabentexte (24.12.): jedes Frageformat, ein Arenaspiel und das Finale (bis auf die Auflösung der letzten Frage) einmal mit einem Client und zwei Computerkandidaten gespielt
+- Zahlentasten: Hotbar auf R und Inventar auf 4 gelegt. In der Frage antwortet die 4 (auch der Nummernblock) und R tut nichts, im Minispiel wechselt R den Slot und die 4 öffnet das Inventar
 
 **Trailer**
 - Alle Szenen der sieben Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch

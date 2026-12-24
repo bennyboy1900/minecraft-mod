@@ -320,7 +320,7 @@ public final class Screens {
 			rest.remove(wanted);
 			while (flying.size() < all) flying.add(show.pick(rest));
 			Collections.shuffle(flying, show.random);
-			show.then(60, () -> watch("text", "Zählt nur das: " + name(wanted), "item", wanted));
+			show.then(60, () -> watch("text", "Zählt nur: " + name(wanted), "item", wanted));
 			show.then(20 * 11, () -> {
 				show.show("flying", flying, "seed", seed, "flyAt", show.now(), "flyTicks", 200);
 				show.music("fast");
@@ -533,7 +533,7 @@ public final class Screens {
 				if (i == 0) {
 					String asked = show.pick(present);
 					int number = (int) slots.stream().filter(asked::equals).count();
-					text = "In wie vielen Slots lag das: " + name(asked) + "?";
+					text = "In wie vielen Slots lag " + name(asked) + "?";
 					answers.add(Integer.toString(number));
 					for (int d : new int[] {1, 2, -1, 3}) if (answers.size() < 4 && number + d >= 0) answers.add(Integer.toString(number + d));
 				} else {
@@ -661,7 +661,7 @@ public final class Screens {
 				asked.add(k);
 				int truth = k;
 				show.question(() -> {
-					watch("cards", cards, "hidden", true, "text", "Wo liegt das: " + name(cards.get(truth)) + "?", "item", cards.get(truth));
+					watch("cards", cards, "hidden", true, "text", "Wo liegt " + name(cards.get(truth)) + "?", "item", cards.get(truth));
 					return new Ask(Ask.Kind.CHOICE, players()).options(numbers(8), List.of()).truth(truth);
 				}, time(8));
 				result(30, 2, () -> solve(truth));
