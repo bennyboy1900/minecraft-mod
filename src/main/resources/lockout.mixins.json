@@ -6,6 +6,7 @@
 		"AnvilMenuMixin",
 		"BlockItemMixin",
 		"BlockMixin",
+		"BlockStateBaseMixin",
 		"BredAnimalsTriggerMixin",
 		"ChunkMapMixin",
 		"ConsumeItemTriggerMixin",

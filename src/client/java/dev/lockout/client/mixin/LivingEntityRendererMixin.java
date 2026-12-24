@@ -51,4 +51,16 @@ abstract class LivingEntityRendererMixin {
 	private void lockout$limbs(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state) {
 		dev.lockout.client.events.Bodies.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
+
+	/** In the body of a monster nothing of the player is drawn but the face. */
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"))
+	private void lockout$morph(net.minecraft.client.renderer.SubmitNodeCollector out, net.minecraft.client.model.Model<?> model, Object state, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.rendertype.RenderType type, int light, int overlay, int tint, net.minecraft.client.renderer.texture.UvMapping mapping, int outline, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+		if (state instanceof LivingEntityRenderState living && dev.lockout.client.events.Morphs.is(living)) dev.lockout.client.events.Morphs.draw(living, pose, out, overlay);
+		else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
+	}
+
+	@ModifyExpressionValue(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Z"))
+	private boolean lockout$naked(boolean layers, @Local(argsOnly = true) LivingEntityRenderState state) {
+		return layers && !dev.lockout.client.events.Morphs.is(state);
+	}
 }

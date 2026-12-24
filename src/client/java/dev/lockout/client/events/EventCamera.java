@@ -257,6 +257,7 @@ public final class EventCamera {
 	public static void tick(LocalPlayer player) {
 		if (!ClientMatch.present || !ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) return;
 		Rush.move(player);
+		Morphs.move(player);
 		Echo.tick(player);
 		Hands.after();
 	}

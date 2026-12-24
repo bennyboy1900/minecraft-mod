@@ -18,6 +18,13 @@ abstract class FogRendererMixin {
 			fog.environmentalEnd = fog.renderDistanceEnd = 1200;
 			return fog;
 		}
+		if (dev.lockout.client.events.Morphs.buried()) {
+			fog.environmentalStart = fog.renderDistanceStart = 0.5F;
+			fog.environmentalEnd = fog.renderDistanceEnd = 11;
+			fog.skyEnd = fog.cloudEnd = 1;
+			fog.color.set(0.16F, 0.13F, 0.11F, fog.color.w);
+			return fog;
+		}
 		float dark = EventBends.haze();
 		if (dark > 0) {
 			fog.environmentalStart = fog.renderDistanceStart = 14;

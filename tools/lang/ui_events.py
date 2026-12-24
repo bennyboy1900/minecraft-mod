@@ -805,3 +805,29 @@ diet.thin|You can't get any thinner.|Dünner geht nicht.
 big_heads.shot|HEADSHOT!|KOPFTREFFER!
 wall_run.goal|Made it to the end!|Bis ans Ende geschafft!
 ''')
+e('''
+be_enderman|You're an Enderman|Du bist ein Enderman|Sneak picks up any block, even full chests. Sneak again throws it. Stay out of the water.|Schleichen hebt jeden Block hoch, auch volle Kisten. Nochmal schleichen wirft ihn. Wasser tut weh.
+be_ghast|You're a Ghast|Du bist ein Ghast|You fly slowly to where you look. Sneak shoots a fireball.|Du fliegst langsam dahin, wo du hinschaust. Schleichen schießt einen Feuerball.
+be_warden|You're a Warden|Du bist ein Warden|You're almost blind, but everything that moves glows. Hold sneak for a sonic boom.|Du siehst fast nichts, aber alles, was sich bewegt, leuchtet. Schleichen halten für den Schallstoß.
+be_puffer|You're a Pufferfish|Du bist ein Kugelfisch|Hold sneak to blow yourself up. Everything around you flies away and gets poisoned.|Schleichen halten bläst dich auf. Alles um dich herum fliegt weg und wird vergiftet.
+be_slime|You're a Slime|Du bist ein Schleim|You can't stop jumping. Land on things to squash them. Kills make you bigger, hits smaller.|Du kannst nicht aufhören zu springen. Spring auf alles drauf. Kills machen dich größer, Treffer kleiner.
+be_silverfish|You're a Silverfish|Du bist ein Silberfisch|Hold sneak to swim through dirt and stone. Let go and you shoot out.|Schleichen halten, dann schwimmst du durch Erde und Stein. Beim Loslassen schießt du raus.
+be_anything|Everybody's Something|Jeder ist was anderes|Everybody turns into a different monster with its own power on sneak.|Jeder wird ein anderes Monster mit eigener Fähigkeit auf Schleichen.
+be_wither|You're a Wither|Du bist ein Wither|You float with three heads. Hitting shoots skulls, holding sneak blows up everything around you.|Du schwebst mit drei Köpfen. Zuschlagen schießt Schädel, Schleichen halten sprengt alles um dich weg.
+be_blaze|You're a Blaze|Du bist eine Blaze|You float. Sneak shoots three fireballs in a row. Water hurts.|Du schwebst. Schleichen schießt drei Feuerbälle nacheinander. Wasser tut weh.
+be_mage|You're an Evoker|Du bist ein Magier|Sneak makes a row of fangs snap out of the ground. Every kill gives you a Vex that fights for you.|Schleichen lässt eine Reihe Zähne aus dem Boden schnappen. Jeder Kill gibt dir einen Plagegeist, der für dich kämpft.
+''')
+x('event.lockout.','''
+be_enderman.stuck|That one is stuck.|Der sitzt fest.
+be_anything.stuck|That one is stuck.|Der sitzt fest.
+be_anything.enderman|You're an Enderman! Sneak: pick up and throw blocks|Du bist ein Enderman! Schleichen: Blöcke heben und werfen
+be_anything.ghast|You're a Ghast! Sneak: fireball|Du bist ein Ghast! Schleichen: Feuerball
+be_anything.warden|You're a Warden! Hold sneak: sonic boom|Du bist ein Warden! Schleichen halten: Schallstoß
+be_anything.puffer|You're a Pufferfish! Hold sneak: blow up|Du bist ein Kugelfisch! Schleichen halten: aufblasen
+be_anything.slime|You're a Slime! Land on everything|Du bist ein Schleim! Spring auf alles drauf
+be_anything.silverfish|You're a Silverfish! Hold sneak: swim through stone|Du bist ein Silberfisch! Schleichen halten: durch Stein schwimmen
+be_anything.blaze|You're a Blaze! Sneak: three fireballs|Du bist eine Blaze! Schleichen: drei Feuerbälle
+be_anything.mage|You're an Evoker! Sneak: fangs|Du bist ein Magier! Schleichen: Zähne aus dem Boden
+be_anything.wither|You're a Wither! Hit: skulls, hold sneak: explosion|Du bist ein Wither! Zuschlagen: Schädel, Schleichen halten: Explosion
+be_anything.creeper|You're a Creeper! Hold sneak: boom|Du bist ein Creeper! Schleichen halten: Bumm
+''')

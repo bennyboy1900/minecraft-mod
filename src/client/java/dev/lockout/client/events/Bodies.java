@@ -22,7 +22,7 @@ import java.util.Map;
 /** Bends the models of creatures: bellies, heads and bodies that lean over. Armour and capes follow, because they use the same names. */
 public final class Bodies {
 	/** What the picture of one creature looks like in this frame. */
-	private record Look(float width, float head, float roll, float wobble) {
+	private record Look(float width, float head, float roll, float wobble, float flat) {
 	}
 
 	private static final class Body {
@@ -34,12 +34,15 @@ public final class Bodies {
 	private static final RenderStateDataKey<Look> LOOK = RenderStateDataKey.create(() -> "lockout:look");
 	private static final Map<Integer, Body> BODIES = new HashMap<>();
 	private static final float BIG = 2.7F;
+	/** Who has been jumped on, and when. */
+	private static final Map<Integer, Float> FLAT = new HashMap<>();
 
 	private Bodies() {
 	}
 
 	static void clear() {
 		BODIES.clear();
+		FLAT.clear();
 		Shape.forget(true);
 	}
 
@@ -48,6 +51,7 @@ public final class Bodies {
 		switch (what) {
 			case "shape" -> BODIES.computeIfAbsent(id, i -> new Body()).goal = tag.getFloatOr("w", 1);
 			case "lean" -> BODIES.computeIfAbsent(id, i -> new Body()).lean = tag.getIntOr("side", 0);
+			case "flat" -> FLAT.put(id, EventView.now());
 			default -> {
 				return false;
 			}
@@ -81,18 +85,22 @@ public final class Bodies {
 	public static void extract(Entity entity, EntityRenderState state) {
 		Body body = BODIES.get(entity.getId());
 		float big = ClientMatch.present && ClientMatch.isEvents() && entity instanceof LivingEntity ? EventView.strength("big_heads", 14, 10) : 0;
-		if (body == null && big <= 0) {
+		float flat = FLAT.containsKey(entity.getId()) ? Math.min(1, (EventView.now() - FLAT.get(entity.getId())) / 4) : 0;
+		if (body == null && big <= 0 && flat <= 0) {
 			state.setData(LOOK, null);
 			return;
 		}
 		float head = big <= 0 ? 1 : 1 + (BIG - 1) * Style.easeBack(Math.min(1, big));
-		state.setData(LOOK, new Look(body == null ? 1 : body.width, head, body == null ? 0 : body.roll, big));
+		state.setData(LOOK, new Look(body == null ? 1 : body.width, head, body == null ? 0 : body.roll, big, flat));
+		// It does not fall over, it is already as low as it gets.
+		if (flat > 0 && state instanceof LivingEntityRenderState living) living.deathTime = 0;
 	}
 
 	/** Right after the creature has been turned to where it looks. */
 	public static void pose(LivingEntityRenderState state, PoseStack pose) {
 		Look look = state.getData(LOOK);
 		if (look == null) return;
+		if (look.flat > 0) pose.scale(1 + 0.7F * look.flat, 1 - 0.93F * look.flat, 1 + 0.7F * look.flat);
 		if (look.roll != 0) {
 			pose.rotate(Axis.ZP.rotationDegrees(look.roll));
 			pose.translate(0, Math.abs(look.roll) * -0.004F, 0);

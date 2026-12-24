@@ -18,4 +18,10 @@ abstract class LocalPlayerMixin {
 			ci.cancel();
 		}
 	}
+
+	/** Whoever digs through stone is not pushed out of it. */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "suffocatesAt", at = @At("RETURN"))
+	private boolean lockout$dig(boolean original) {
+		return original && !dev.lockout.events.Phase.on((LocalPlayer) (Object) this);
+	}
 }

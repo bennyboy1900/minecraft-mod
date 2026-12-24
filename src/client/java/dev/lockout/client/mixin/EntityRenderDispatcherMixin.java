@@ -40,6 +40,9 @@ abstract class EntityRenderDispatcherMixin {
 	@ModifyReturnValue(method = "extractEntity", at = @At("RETURN"))
 	private EntityRenderState lockout$toy(EntityRenderState original, @Local(argsOnly = true) Entity entity) {
 		dev.lockout.client.events.Bodies.extract(entity, original);
+		dev.lockout.client.events.Morphs.extract(entity, original);
+		int aura = dev.lockout.client.events.Morphs.aura(entity);
+		if (aura != 0) original.outlineColor = aura;
 		if (EventBends.danger(entity)) original.outlineColor = EventBends.DANGER;
 		else if (original.outlineColor == 0) original.outlineColor = dev.lockout.client.events.Trip.aura(entity);
 		return EventBends.toy(entity, original);

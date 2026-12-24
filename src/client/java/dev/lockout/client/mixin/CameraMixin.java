@@ -95,6 +95,6 @@ abstract class CameraMixin {
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void lockout$nothingHidden(CameraRenderState state, DeltaTracker delta, CallbackInfo ci) {
-		if (Warp.active()) state.smartCull = false;
+		if (Warp.active() || dev.lockout.client.events.Morphs.buried()) state.smartCull = false;
 	}
 }

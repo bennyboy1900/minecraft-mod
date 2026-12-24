@@ -65,6 +65,7 @@ public final class EventsMode extends Mode {
 	private final Forever forever;
 	private final Drugs drugs;
 	private final Rooms rooms;
+	private final Friends friends;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
 	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster");
 	private Snail snail;
@@ -80,6 +81,7 @@ public final class EventsMode extends Mode {
 		forever = new Forever(match);
 		drugs = new Drugs(match);
 		rooms = new Rooms(match);
+		friends = new Friends(match);
 	}
 
 	public static Collection<String> ids() {
@@ -119,6 +121,7 @@ public final class EventsMode extends Mode {
 		soft.values().removeIf(until -> until < now);
 		forever.tick();
 		drugs.tick();
+		friends.tick();
 		if (now % 20 == 0) rooms.sweep(active.stream().anyMatch(a -> a.started && ALONE.contains(a.def.id())));
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
@@ -250,12 +253,18 @@ public final class EventsMode extends Mode {
 		return rooms;
 	}
 
+	Friends friends() {
+		return friends;
+	}
+
 	Drugs drugs() {
 		return drugs;
 	}
 
 	private void endAll() {
 		drugs.clear();
+		friends.clear();
+		Phase.clear(false);
 		active.forEach(this::close);
 		active.clear();
 		soft.clear();
@@ -400,6 +409,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public float damageTaken(ServerPlayer player, DamageSource source, float amount) {
 		if (untouchable.contains(player.getUUID())) return amount;
+		if (Friends.is(source.getEntity())) return 0;
 		if (drugs.lying(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return 0;
 		float[] value = {amount};
 		running((r, a) -> value[0] = r.damageTaken(player, source, value[0]));

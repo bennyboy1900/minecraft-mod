@@ -90,7 +90,7 @@ final class PowerEvents {
 		return g.list;
 	}
 
-	private static Level.ExplosionInteraction force(double power) {
+	static Level.ExplosionInteraction force(double power) {
 		return power < 1 ? Level.ExplosionInteraction.NONE : Level.ExplosionInteraction.TNT;
 	}
 

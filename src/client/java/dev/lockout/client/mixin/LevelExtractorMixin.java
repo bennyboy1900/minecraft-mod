@@ -22,6 +22,6 @@ abstract class LevelExtractorMixin {
 	/** A camera that goes through the ground on purpose must not have earth in front of the lens. */
 	@Inject(method = "getViewBlockingState", at = @At("HEAD"), cancellable = true)
 	private static void lockout$free(CallbackInfoReturnable<BlockState> info) {
-		if (CameraRig.shot() != null) info.setReturnValue(null);
+		if (CameraRig.shot() != null || dev.lockout.client.events.Morphs.buried()) info.setReturnValue(null);
 	}
 }
