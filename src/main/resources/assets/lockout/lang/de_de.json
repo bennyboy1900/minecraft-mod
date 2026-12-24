@@ -312,6 +312,7 @@
 	"event.lockout.crown": "Schützt die Krone",
 	"event.lockout.crown.desc": "Alle Monster gehen auf den mit der Krone.",
 	"event.lockout.crumbling_floor": "Der Boden bröckelt",
+	"event.lockout.crumbling_floor.deep": "Zu tief! Jetzt hilft nur graben oder klettern.",
 	"event.lockout.crumbling_floor.desc": "Der Boden bricht unter deinen Füßen weg. Spring rechtzeitig raus, sonst bist du ganz unten.",
 	"event.lockout.cursed_slot": "Verfluchter Slot",
 	"event.lockout.cursed_slot.desc": "Ein Slot ist verflucht. Bleib nicht drauf.",

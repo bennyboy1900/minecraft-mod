@@ -114,6 +114,7 @@ sky_island|Island in the Sky|Insel im Himmel|You're on a sky island. Grab the lo
 shadow|Your Shadow|Dein Schatten|Your shadow follows you. Don't let it touch you.|Dein Schatten verfolgt dich. Lass dich nicht berühren.
 ''')
 x('event.lockout.','''
+crumbling_floor.deep|Too deep! Now dig or climb.|Zu tief! Jetzt hilft nur graben oder klettern.
 phoenix.risen|Risen from the ashes!|Aus der Asche auferstanden!
 jackpot_drops.factor|x%s|x%s
 midas.food|Gold is hard to chew.|Gold kaut sich schlecht.

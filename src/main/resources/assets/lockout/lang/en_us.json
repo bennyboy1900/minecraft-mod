@@ -312,6 +312,7 @@
 	"event.lockout.crown": "Protect the Crown",
 	"event.lockout.crown.desc": "All monsters attack the one with the crown.",
 	"event.lockout.crumbling_floor": "The Floor Is Crumbling",
+	"event.lockout.crumbling_floor.deep": "Too deep! Now dig or climb.",
 	"event.lockout.crumbling_floor.desc": "The ground under your feet breaks away. Jump out in time or you end up at the bottom.",
 	"event.lockout.cursed_slot": "Cursed Slot",
 	"event.lockout.cursed_slot.desc": "One slot is cursed. Don't stay on it.",
