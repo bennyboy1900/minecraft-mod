@@ -1,29 +1,38 @@
 package dev.lockout.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import dev.lockout.client.pillars.PillarsHud;
-import dev.lockout.client.pillars.PillarsView;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import dev.lockout.client.render.Warp;
 import net.minecraft.client.renderer.SkyRenderer;
-import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.client.renderer.state.level.SkyRenderState;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The stage has no sky, the arenas of Lucky Pillars have one each. */
+/** The sky stays far away, also when the picture is taken from outside, and it has no edge to a ground that is bent up. */
 @Mixin(SkyRenderer.class)
 abstract class SkyRendererMixin {
-	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/dimension/DimensionType;skybox()Lnet/minecraft/world/level/dimension/DimensionType$Skybox;"))
-	private DimensionType.Skybox lockout$sky(DimensionType.Skybox skybox) {
-		if (dev.lockout.client.tutorial.TutorialClient.aloft()) return DimensionType.Skybox.OVERWORLD;
-		if (dev.lockout.client.render.WorldLoad.active()) return DimensionType.Skybox.NONE;
-		if (!PillarsView.here()) return skybox;
-		return PillarsHud.map().equals("abyss") ? DimensionType.Skybox.END : DimensionType.Skybox.OVERWORLD;
+	@Inject(method = "render", at = @At("HEAD"))
+	private void lockout$stay(CallbackInfo ci) {
+		Vec3 back = Warp.back();
+		RenderSystem.getModelViewStack().pushMatrix().translate((float) back.x, (float) back.y, (float) back.z);
 	}
 
-	/** Whoever looks down at noon would see the moon below the pillars. */
-	@Inject(method = "renderMoon", at = @At("HEAD"), cancellable = true)
-	private void lockout$noMoon(CallbackInfo ci) {
-		if (dev.lockout.client.tutorial.TutorialClient.aloft()) ci.cancel();
+	@Inject(method = "render", at = @At("RETURN"))
+	private void lockout$back(CallbackInfo ci) {
+		RenderSystem.getModelViewStack().popMatrix();
+	}
+
+	@ModifyExpressionValue(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/SkyRenderState;skyColor:Lorg/joml/Vector3fc;"))
+	private Vector3fc lockout$haze(Vector3fc sky, SkyRenderState state, RenderPass pass, Vector4f fog) {
+		float haze = Warp.sky();
+		return haze <= 0 ? sky : new Vector3f(sky).lerp(new Vector3f(fog.x, fog.y, fog.z), haze);
 	}
 }

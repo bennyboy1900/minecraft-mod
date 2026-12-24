@@ -4,6 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractSoundInstanceMixin",
+		"BlockDisplayRendererMixin",
+		"BlockStateModelSetMixin",
 		"CameraMixin",
 		"EntityHitboxDebugRendererMixin",
 		"EntityMixin",
@@ -25,10 +27,13 @@
 		"OptionsMixin",
 		"RenderSectionRegionMixin",
 		"ShaderManagerMixin",
-		"SkyRendererMixin",
+		"SpriteContentsAccessor",
 		"ToastManagerMixin",
 		"WideRendererMixin",
 		"WorldBorderRendererMixin",
+		"ModelPartAccessor",
+		"SkyRendererMixin",
+		"jade.OverlayRendererMixin",
 		"sodium.LevelSliceMixin"
 	],
 	"injectors": {

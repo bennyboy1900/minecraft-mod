@@ -301,8 +301,7 @@ public final class BackroomsView {
 			if (near > 0.2F) noise(d, near * 0.3F, now);
 		}
 		if (l.data().getBooleanOr("dark", false)) Figures.edge(d, 0xFF000000, 0.9F);
-		int until = l.data().getIntOr("compass", 0);
-		if (until > now) needle(d, l, player, mid, (until - now) / 300F);
+		if (scared() < 0) compass(d, l, player, mid, now);
 		float age = (Util.getMillis() - foundAt) / 1000F;
 		if (!found.isEmpty() && age < 3.2F) {
 			float in = Style.easeBack(Math.min(1, age / 0.35F)), out = Math.min(1, (3.2F - age) * 3);
@@ -369,18 +368,38 @@ public final class BackroomsView {
 		}
 	}
 
-	private static void needle(Draw d, EventView.Live l, LocalPlayer player, float mid, float left) {
+	/** A strip of a compass that turns with the head: lines, directions, and the way out once a compass was found. */
+	private static void compass(Draw d, EventView.Live l, LocalPlayer player, float mid, float now) {
+		float yaw = player.getViewYRot(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		float y = 20, half = Math.min(110, d.width() * 0.19F), per = half / 80;
+		int white = 0xFFFFFF;
+		for (int deg = 0; deg < 360; deg += 15) {
+			float off = Mth.wrapDegrees(deg - yaw) * per, seen = fade(off, half);
+			if (seen <= 0) continue;
+			boolean letter = deg % 45 == 0, main = deg % 90 == 0;
+			if (letter) {
+				Component name = Component.translatable("event.lockout.backrooms.dir_" + deg / 45);
+				d.centeredShadowed(name, mid + off, y + (main ? 0 : 1.5F), main ? 1.1F : 0.75F, Style.alpha(0xFF000000 | white, seen * (main ? 0.95F : 0.6F)));
+			} else d.rect(mid + off - 0.5F, y + 2, 1, 5, Style.alpha(0xFF000000 | white, seen * 0.45F));
+		}
+		// Thin line below that fades at both ends, and the mark for where one is looking.
+		for (int i = -20; i < 20; i++) d.rect(mid + i * half / 20, y + 12, half / 20, 1, Style.alpha(0xFF000000 | white, 0.5F * (1 - Math.abs(i + 0.5F) / 20)));
+		for (int i = 0; i < 3; i++) d.rect(mid - 2.5F + i, y - 6 + i, 5 - 2 * i, 1, 0xE6FFFFFF);
+		int until = l.data().getIntOr("compass", 0);
+		if (until <= now) return;
 		Vec3 way = EventView.point(l.data().getCompoundOrEmpty("exit")).subtract(player.position());
-		float angle = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-way.x, way.z)) - player.getYRot());
-		float y = 30, wide = 74;
-		d.rect(mid - wide, y, wide * 2, 14, 0x90101217);
-		d.rect(mid - wide, y + 13, wide * 2 * left, 1, Style.GOLD);
-		float x = mid + Math.clamp(angle / 90F, -1, 1) * (wide - 6);
-		d.rect(x - 1, y - 2, 3, 16, Style.GOOD);
-		d.centeredShadowed(Component.translatable("event.lockout.backrooms.exit", (int) way.horizontalDistance()), mid, y + 18, 0.9F, Style.GOOD);
+		float angle = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-way.x, way.z)) - yaw), off = Math.clamp(angle * per, -half + 5, half - 5);
+		// It blinks before the needle gives up.
+		float left = until - now, there = left < 60 && (int) (now / 5) % 2 == 0 ? 0.35F : 1;
+		int green = Style.alpha(0xFF3BFF7A, there);
+		for (int i = 0; i < 4; i++) d.rect(mid + off - 0.5F - i, y + 14 + i, 1 + 2 * i, 1, green);
+		d.centeredShadowed(Component.translatable("event.lockout.backrooms.exit", (int) way.horizontalDistance()), mid + off, y + 21, 0.8F, green);
 	}
 
-	/** What is between the world and that place: earth, then stone, then wallpaper where there should be none. */
+	private static float fade(float off, float half) {
+		return Math.clamp((half - Math.abs(off)) / (half * 0.35F), 0, 1);
+	}
+
 	private static void tube(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float partial) {
 		float t = falling(), r = rising();
 		LocalPlayer player = Minecraft.getInstance().player;

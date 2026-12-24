@@ -18,7 +18,9 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Vexes that fight for a player. They outlive the event that called them. */
@@ -32,6 +34,8 @@ final class Friends {
 
 	private final Match match;
 	private final List<Friend> friends = new ArrayList<>();
+	/** What the owner has hit last. */
+	private final Map<UUID, LivingEntity> prey = new HashMap<>();
 
 	Friends(Match match) {
 		this.match = match;
@@ -57,6 +61,13 @@ final class Friends {
 		friends.add(new Friend(vex, owner.getUUID(), match.runningTicks() + LIFE));
 	}
 
+	/** Like wolves: whatever the owner hits with the hand is what all of them go for, at once. */
+	void attack(ServerPlayer owner, LivingEntity victim) {
+		if (!(victim instanceof Mob) || is(victim) || friends.stream().noneMatch(f -> f.owner.equals(owner.getUUID()))) return;
+		prey.put(owner.getUUID(), victim);
+		for (Friend f : friends) if (f.owner.equals(owner.getUUID()) && f.vex.getTarget() != victim) f.vex.setTarget(victim);
+	}
+
 	void tick() {
 		if (friends.isEmpty()) return;
 		int now = match.runningTicks();
@@ -76,7 +87,15 @@ final class Friends {
 		if (match.runningTicks() % 5 != 0) return;
 		ServerPlayer owner = match.server.getPlayerList().getPlayer(f.owner);
 		if (owner == null || owner.level() != vex.level()) return;
-		LivingEntity target = vex.getTarget();
+		LivingEntity target = vex.getTarget(), wanted = prey.get(f.owner);
+		if (wanted != null && (!wanted.isAlive() || wanted.level() != vex.level() || wanted.distanceTo(owner) > 32)) {
+			prey.remove(f.owner);
+			wanted = null;
+		}
+		if (wanted != null) {
+			if (target != wanted) vex.setTarget(wanted);
+			return;
+		}
 		if (target == null || !target.isAlive() || target.distanceTo(owner) > 28) {
 			vex.setTarget(null);
 			// First whoever attacks the owner, then whatever the owner attacks, then the nearest monster.
@@ -99,5 +118,6 @@ final class Friends {
 	void clear() {
 		friends.forEach(f -> f.vex.discard());
 		friends.clear();
+		prey.clear();
 	}
 }

@@ -217,7 +217,7 @@ final class GearEvents {
 	// ------------------------------------------------------------------ for good
 
 	/** Puts a power on a tool that never goes away. Whoever has no such tool gets one. */
-	private static final class Gift extends Run {
+	static final class Gift extends Run {
 		private final net.minecraft.core.component.DataComponentType<Boolean> mark;
 		private final String kind;
 		private final Item spare;

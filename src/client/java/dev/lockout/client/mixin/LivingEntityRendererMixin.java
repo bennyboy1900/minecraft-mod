@@ -26,7 +26,6 @@ abstract class LivingEntityRendererMixin {
 	private void lockout$shadow(LivingEntity entity, LivingEntityRenderState state, float partial, CallbackInfo ci) {
 		if (EventWorld.isShadow(entity.getId())) state.lightCoords = 0;
 		if (dev.lockout.client.events.BackroomsView.pale(entity.getId())) state.lightCoords = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
-		if (state instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState human && dev.lockout.client.events.ChairsView.seated(entity)) human.isPassenger = true;
 		if (entity instanceof net.minecraft.world.entity.player.Player && dev.lockout.client.events.Trip.lies(entity.getId())) {
 			state.pose = net.minecraft.world.entity.Pose.SLEEPING;
 			state.bedOrientation = null;
@@ -37,7 +36,8 @@ abstract class LivingEntityRendererMixin {
 	@ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getModelTint(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)I"))
 	private int lockout$red(int tint, @Local(argsOnly = true) LivingEntityRenderState state) {
-		return state.outlineColor == EventBends.DANGER ? 0xFFFF4A38 : tint;
+		int stone = dev.lockout.client.events.CrewView.tint(state);
+		return state.outlineColor == EventBends.DANGER ? 0xFFFF4A38 : stone != 0 ? stone : tint;
 	}
 
 	private static final String SUBMIT = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V";
@@ -50,6 +50,8 @@ abstract class LivingEntityRendererMixin {
 	/** Things in the hand and on the head hang on the same limbs. */
 	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))
 	private void lockout$limbs(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state) {
+		dev.lockout.client.events.Bending.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.DreamView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.Bodies.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 
@@ -57,11 +59,15 @@ abstract class LivingEntityRendererMixin {
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"))
 	private void lockout$morph(net.minecraft.client.renderer.SubmitNodeCollector out, net.minecraft.client.model.Model<?> model, Object state, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.rendertype.RenderType type, int light, int overlay, int tint, net.minecraft.client.renderer.texture.UvMapping mapping, int outline, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
 		if (state instanceof LivingEntityRenderState living && dev.lockout.client.events.Morphs.is(living)) dev.lockout.client.events.Morphs.draw(living, pose, out, overlay);
-		else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
+		else if (state instanceof LivingEntityRenderState living) {
+			if (dev.lockout.client.events.DreamView.apart(living, model, pose, type)) return;
+			int ghost = dev.lockout.client.events.DreamView.tint(living);
+			original.call(out, model, state, pose, type, light, overlay, ghost != 0 ? ghost : tint, mapping, outline);
+		} else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
 	}
 
 	@ModifyExpressionValue(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Z"))
 	private boolean lockout$naked(boolean layers, @Local(argsOnly = true) LivingEntityRenderState state) {
-		return layers && !dev.lockout.client.events.Morphs.is(state);
+		return layers && !dev.lockout.client.events.Morphs.is(state) && !dev.lockout.client.events.DreamView.fallen(state);
 	}
 }

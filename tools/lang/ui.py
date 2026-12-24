@@ -84,6 +84,66 @@ a('lockout.wall.shares_even','Click here: all kinds equally often.','Klick hiera
 a('lockout.wall.slide_hint','Hold the mouse button and pull.','Maustaste halten und ziehen.')
 a('lockout.board.close','Close (also with %s or Esc)','Schließen (auch mit %s oder Esc)')
 a('lockout.events.details','%s: what the events do','%s: was die Events machen')
+a('lockout.events.power.teleport','Teleport','Teleportieren')
+a('lockout.events.power.slide','New slide','Neue Rutsche')
+for id,en,de in [l.split('|') for l in '''earth_0|Wave of earth|Erdwelle
+earth_1|Boulder|Brocken
+earth_2|Pillar|Säule
+earth_3|Wall|Mauer
+air_0|Gust|Windstoß
+air_1|Tornado|Tornado
+air_2|Leap and glide|Sprung und gleiten
+air_3|Wind shield|Windschild
+water_0|Water whip|Wasserpeitsche
+water_1|Ice spikes|Eisstacheln
+water_2|Hold to surf|Halten zum Surfen
+water_3|Healing bubble|Heilblase
+fire_0|Fireball|Feuerball
+fire_1|Lightning|Blitz
+fire_2|Hold to fly|Halten zum Fliegen
+fire_3|Ring of fire|Feuerring'''.split('\n')]: a('lockout.events.power.'+id,en,de)
+for id,en,de in [l.split('|') for l in '''stuck|It\'s stuck. Hit it!|Er klemmt. Hau drauf!
+price|It wants %s × %s|Er will %s × %s
+two|Oh, two!|Oh, zwei!
+works|There you go!|Geht doch!
+free|A free one!|Eine geschenkt!
+feed|%s more items to go. Hold something and click.|Noch %s Items. Nimm was in die Hand und klick.
+count|%s of %s|%s von %s
+no_spins|You\'ve used all your spins.|Du hast schon dreimal gedreht.
+spins|Spins left: %s|Noch übrig: %s
+field.diamonds|Three diamonds!|Drei Diamanten!
+field.pearls|Ender pearls!|Enderperlen!
+field.iron|Iron!|Eisen!
+field.apple|Golden apples!|Goldene Äpfel!
+field.steak|Steak for everyone. Well, for you.|Steak für alle. Also für dich.
+field.heal|Full health!|Volle Herzen!
+field.levels|Ten levels!|Zehn Level!
+field.drinks|Cheers!|Prost!
+field.speed|Sugar rush!|Zuckerschock!
+field.wolves|Two new friends!|Zwei neue Freunde!
+field.totem|A totem!|Ein Totem!
+field.jackpot|JACKPOT!|JACKPOT!
+field.rockets|Up and away!|Ab nach oben!
+field.blaze|Blaze rods!|Lohenruten!
+field.tnt|TNT. Run.|TNT. Lauf.
+field.chickens|It\'s raining chickens!|Es regnet Hühner!
+field.zombies|You\'ve got visitors.|Du hast Besuch.
+field.creeper|Behind you.|Hinter dir.
+field.lightning|Zap!|Zack!
+field.launch|Bye!|Tschüss!
+field.potato|A poisonous potato. Congratulations.|Eine giftige Kartoffel. Glückwunsch.
+field.anvils|Look up.|Schau mal hoch.
+field.hunger|All that luck makes you hungry.|So viel Glück macht hungrig.
+field.cobwebs|Stuck!|Klebt!
+field.half|Half a heart left.|Noch ein halbes Herz.
+field.dark|Lights out!|Licht aus!'''.split('\n')]: a('lockout.machine.'+id,en,de)
+a('entity.lockout.machine','Machine','Automat')
+a('lockout.machine.name.vending','Vending Machine','Getränkeautomat')
+a('lockout.machine.name.press','Trash Press','Müllpresse')
+a('lockout.machine.name.wheel','Wheel of Fortune','Glücksrad')
+a('lockout.machine.name.cube','Trash Cube','Müllwürfel')
+a('event.lockout.block_virus.count','%s blocks infected','%s Blöcke infiziert')
+a('lockout.events.power.lift','Lift, throw','Heben, werfen')
 a('lockout.command.stopped','The match was stopped. Back to the lobby.','Das Spiel wurde beendet. Zurück in die Lobby.')
 a('lockout.command.ended','The round ends with the current standing.','Die Runde endet mit dem aktuellen Stand.')
 a('lockout.command.not_running','No round is running right now.','Gerade läuft keine Runde.')

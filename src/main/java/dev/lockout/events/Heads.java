@@ -3,6 +3,8 @@ package dev.lockout.events;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -17,10 +19,11 @@ import java.util.function.Predicate;
 public final class Heads {
 	/** How much bigger than usual. The picture uses the same number. */
 	public static final float SIZE = 2.7F;
-	/** Creatures without a head of their own, or where it is part of the body. They are not drawn bigger either. */
-	private static final Set<String> NONE = Set.of("slime", "magma_cube", "ghast", "happy_ghast", "silverfish", "endermite", "bee", "guardian", "elder_guardian", "shulker", "phantom", "ender_dragon", "wither",
-			"cod", "salmon", "tropical_fish", "pufferfish", "squid", "glow_squid", "tadpole", "axolotl", "dolphin", "horse", "donkey", "mule", "zombie_horse", "skeleton_horse", "camel", "camel_husk", "llama", "trader_llama",
-			"armor_stand", "ravager", "warden", "sniffer", "turtle", "frog", "vex", "allay", "bat", "breeze", "creaking", "sulfur_cube", "nautilus", "zombie_nautilus");
+	/** Nothing but head, or no head at all: the whole creature grows. */
+	private static final Set<String> WHOLE = Set.of("slime", "magma_cube", "sulfur_cube", "ghast", "happy_ghast", "silverfish", "endermite", "bee", "guardian", "elder_guardian", "strider",
+			"tropical_fish", "pufferfish", "squid", "glow_squid", "tadpole", "nautilus", "zombie_nautilus");
+	/** Where a long neck belongs to the head, or three heads sit next to each other. */
+	private static final Set<String> LONG = Set.of("camel", "camel_husk", "llama", "trader_llama", "wither", "ender_dragon", "shulker", "ravager", "sniffer", "warden");
 	private static volatile boolean server, client;
 
 	private Heads() {
@@ -33,13 +36,29 @@ public final class Heads {
 
 	/** Does this one have a head that can grow? */
 	public static boolean has(Entity entity) {
-		return entity instanceof LivingEntity && !NONE.contains(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath());
+		return entity instanceof LivingEntity && !(entity instanceof ArmorStand);
+	}
+
+	private static String kind(Entity entity) {
+		return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
+	}
+
+	public static boolean whole(Entity entity) {
+		return WHOLE.contains(kind(entity));
+	}
+
+	public static float size(Entity entity) {
+		String kind = kind(entity);
+		return WHOLE.contains(kind) ? 1.8F : LONG.contains(kind) ? 2 : SIZE;
 	}
 
 	/** Where the big head is, or null if there is none. */
 	public static AABB of(Entity entity) {
-		if (!(entity.level().isClientSide() ? client : server) || !(entity instanceof LivingEntity e) || Shape.body(e) != null) return null;
-		if (!has(e)) return null;
+		if (!(entity.level().isClientSide() ? client : server)) return null;
+		if (entity instanceof EnderDragonPart part) return part == part.parentMob.head ? part.getBoundingBox().inflate(part.getBbWidth() / 2) : null;
+		if (!(entity instanceof LivingEntity e) || Shape.body(e) != null || !has(e)) return null;
+		AABB measured = HeadBoxes.of(e);
+		if (measured != null) return measured;
 		double w = e.getBbWidth() / Shape.width(e), s = e.getScale();
 		double half = Math.min(0.25 * s, w * 0.4) * SIZE;
 		if (e.getBbHeight() > w * 1.7) {

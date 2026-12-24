@@ -25,6 +25,7 @@ public final class Huds {
 	}
 
 	public static void init() {
+		HudElementRegistry.addFirst(Lockout.id("split"), guarded(g -> dev.lockout.client.events.CrewView.screens(new Draw(g))));
 		HudElementRegistry.addLast(Lockout.id("auction"), guarded(AuctionHud::draw));
 		HudElementRegistry.addLast(Lockout.id("game"), guarded(g -> {
 			if (ClientMatch.isEvents()) EventsHud.draw(g);
@@ -55,6 +56,7 @@ public final class Huds {
 			if (!ClientMatch.present || !EventsHud.details()) before.extractRenderState(graphics);
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, before -> graphics -> {
+			if (dev.lockout.client.events.CrewView.split()) return;
 			if (!CameraRig.onStage() || ClientMatch.state == GameState.LOBBY) before.extractRenderState(graphics);
 		});
 	}

@@ -251,6 +251,22 @@ snail.followed|The snail has followed you.|Die Schnecke ist dir gefolgt.
 snail.elsewhere|other world|andere Welt
 portal_gun.keys|%s blue portal, %s orange portal|%s blaues Portal, %s oranges Portal
 portal_gun.no_place|No room for a portal here|Hier passt kein Portal hin
+two_in_one.legs|You walk, %s looks and hits (%s)|Du läufst, %s guckt und schlägt (%s)
+two_in_one.eyes|You look and hit, %s walks (%s)|Du guckst und schlägst, %s läuft (%s)
+two_in_one.rest|You're along for the ride with %s (%s)|Du fährst bei %s nur mit (%s)
+one_for_all.jump|%s jumped|%s ist gesprungen
+one_for_all.sneak|%s sneaks|%s schleicht
+one_for_all.hit|%s hit|%s hat geschlagen
+dont_look.by|%s is looking at you|%s guckt dich an
+heart_theft.empty|%s has nothing left to steal|Bei %s ist nichts mehr zu holen
+heart_theft.up|You stole %s hearts. They're yours now.|Du hast %s Herzen geklaut. Die gehören jetzt dir.
+heart_theft.down|You lost %s hearts. They stay gone for now.|Dir fehlen %s Herzen. Die sind erst mal weg.
+heart_theft.reset|%s died. The stolen hearts are back where they belong.|%s ist gestorben. Die geklauten Herzen sind wieder da, wo sie hingehören.
+who_is_who.animal|That was a %s|Das war: %s
+boomerang.lore|Right-click: throw it, it comes back|Rechtsklick: werfen, kommt zurück
+boomerang.done|Your sword can fly now. Right-click!|Dein Schwert kann jetzt fliegen. Rechtsklick!
+bubblegum.full|No free slot for the gum|Kein freier Platz für das Kaugummi
+shrink_ray.full|No free slot for the shrink ray|Kein freier Platz für den Schrumpfstrahler
 portal_gun.full|No free slot for the portal gun|Kein freier Platz für die Portalkanone
 random_enchants.done|Something wild has happened to your gear|Mit deiner Ausrüstung ist etwas Wildes passiert
 random_enchants.nothing|Nothing here that could be enchanted|Hier gibt es nichts zu verzaubern
@@ -270,6 +286,8 @@ google_maps.search|%s near me|%s in meiner Nähe
 mystery_potion.got|It was %s!|Es war %s!
 ''')
 x('','''
+item.lockout.shrink_ray|Shrink Ray|Schrumpfstrahler
+item.lockout.bubblegum|Bubble Gum|Kaugummi
 item.lockout.portal_gun|Portal Gun|Portalkanone
 death.attack.lockout.snail|%1$s was caught by the snail|%1$s wurde von der Schnecke eingeholt
 death.attack.lockout.snail.player|%1$s was caught by the snail|%1$s wurde von der Schnecke eingeholt
@@ -533,7 +551,7 @@ lag.name3|Player404|Spieler404
 ''')
 e('''
 boulder|Rolling Stone|Felsbrocken|A giant rock is rolling at you. It's bad at turning.|Ein riesiger Felsen rollt auf dich zu. Kurven kann er nicht so gut.
-tsunami|Tsunami|Tsunami|A giant wave is coming. Get 7 blocks up or hide behind a wall.|Eine Riesenwelle kommt. Geh 7 Blöcke hoch oder hinter eine Mauer.
+tsunami|Tsunami|Tsunami|A giant wave is rolling in and takes everything light with it. Get 10 blocks up, into a house or into a boat.|Eine Riesenwelle kommt und reißt alles Leichte mit. Rette dich 10 Blöcke hoch, in ein Haus oder in ein Boot.
 crumbling_floor|The Floor Is Crumbling|Der Boden bröckelt|The ground under your feet breaks away. Jump out in time or you end up at the bottom.|Der Boden bricht unter deinen Füßen weg. Spring rechtzeitig raus, sonst bist du ganz unten.
 spikes|Spikes|Stacheln|Spikes shoot out of the ground. Get out of the red circles.|Stacheln schießen aus dem Boden. Raus aus den roten Kreisen.
 arrow_rain|Arrow Rain|Pfeilhagel|Three waves of arrows from above. Get under a roof.|Drei Wellen Pfeile von oben. Ab unters Dach.
@@ -731,7 +749,15 @@ x('event.lockout.','''
 backrooms.find|Find the way out!|Finde den Ausgang!
 backrooms.eat|%s: eat|%s: essen
 backrooms.sign|EXIT|AUSGANG
-backrooms.exit|Way out: %s m|Ausgang: %s m
+backrooms.exit|Exit %s m|Ausgang %s m
+backrooms.dir_0|S|S
+backrooms.dir_1|SW|SW
+backrooms.dir_2|W|W
+backrooms.dir_3|NW|NW
+backrooms.dir_4|N|N
+backrooms.dir_5|NE|NO
+backrooms.dir_6|E|O
+backrooms.dir_7|SE|SO
 backrooms.rewind|REWIND|ZURÜCK
 backrooms.out|You're out!|Du bist raus!
 backrooms.dark|The lights are going out. Hurry!|Das Licht geht aus. Beeil dich!
@@ -765,7 +791,7 @@ big_heads.shot|HEADSHOT!|KOPFTREFFER!
 wall_run.goal|Made it to the end!|Bis ans Ende geschafft!
 ''')
 e('''
-be_enderman|You're an Enderman|Du bist ein Enderman|Sneak picks up any block, even full chests. Sneak again throws it. Stay out of the water.|Schleichen hebt jeden Block hoch, auch volle Kisten. Nochmal schleichen wirft ihn. Wasser tut weh.
+be_enderman|You're an Enderman|Du bist ein Enderman|Sneak picks up any block, even full chests. Sneak again throws it. The other key teleports you. Stay out of the water.|Schleichen hebt jeden Block hoch, auch volle Kisten. Nochmal schleichen wirft ihn. Mit der anderen Taste teleportierst du dich. Wasser tut weh.
 be_ghast|You're a Ghast|Du bist ein Ghast|You fly slowly to where you look. Sneak shoots a fireball.|Du fliegst langsam dahin, wo du hinschaust. Schleichen schießt einen Feuerball.
 be_warden|You're a Warden|Du bist ein Warden|You're almost blind, but everything that moves glows. Hold sneak for a sonic boom.|Du siehst fast nichts, aber alles, was sich bewegt, leuchtet. Schleichen halten für den Schallstoß.
 be_puffer|You're a Pufferfish|Du bist ein Kugelfisch|Hold sneak to blow yourself up. Everything around you flies away and gets poisoned.|Schleichen halten bläst dich auf. Alles um dich herum fliegt weg und wird vergiftet.
@@ -774,11 +800,49 @@ be_silverfish|You're a Silverfish|Du bist ein Silberfisch|Hold sneak to swim thr
 be_anything|Everybody's Something|Jeder ist was anderes|Everybody turns into a different monster with its own power on sneak.|Jeder wird ein anderes Monster mit eigener Fähigkeit auf Schleichen.
 be_wither|You're a Wither|Du bist ein Wither|You float with three heads. Hitting shoots skulls, holding sneak blows up everything around you.|Du schwebst mit drei Köpfen. Zuschlagen schießt Schädel, Schleichen halten sprengt alles um dich weg.
 be_blaze|You're a Blaze|Du bist eine Blaze|You float. Sneak shoots three fireballs in a row. Water hurts.|Du schwebst. Schleichen schießt drei Feuerbälle nacheinander. Wasser tut weh.
+ice_slide|Ice Slide|Eisrutsche|A slide of ice builds itself wherever you look. Sneak jumps off, sneak again starts a new one. In a boat it's twice as fast.|Eine Rutsche aus Eis baut sich dahin, wo du hinschaust. Schleichen springt ab, nochmal schleichen baut eine neue. Im Boot ist sie doppelt so schnell.
+walk_nether|Nether Walker|Höllenläufer|Everything you walk past turns into the Nether. Trees too. The mobs move in a bit later.|Alles, woran du vorbeiläufst, wird zum Nether. Auch die Bäume. Die Viecher ziehen kurz danach ein.
+walk_end|End Walker|Endläufer|Everything you walk past turns into the End. Don't look the new neighbours in the eyes.|Alles, woran du vorbeiläufst, wird zum End. Schau den neuen Nachbarn nicht in die Augen.
+walk_snow|Snow Walker|Schneeläufer|You bring the winter with you. Snow foxes and snow golems included.|Du bringst den Winter mit. Polarfüchse und Schneegolems inklusive.
+walk_mushroom|Mushroom Walker|Pilzläufer|Everything behind you becomes a mushroom island, with mooshrooms.|Hinter dir wird alles zur Pilzinsel, mit Mooshrooms.
+mountain_walk|Through the Mountain|Durch den Berg|Just walk into the mountain. The blocks jump out of your way and close again behind you. Look up or down to go there.|Lauf einfach in den Berg rein. Die Blöcke springen dir aus dem Weg und hinter dir geht alles wieder zu. Hoch und runter geht auch, einfach hinschauen.
+vacuum|Vacuum Cleaner|Einsaugen|Hold sneak and suck in mobs, items and blocks. Let go and everything flies where you look.|Schleichen halten saugt Mobs, Items und Blöcke ein. Loslassen, und alles fliegt dahin, wo du hinschaust.
+bend_earth|Earthbender|Erdbändiger|The ground does what you want. It rolls at enemies, flies at their heads or shoots you into the air.|Der Boden macht, was du willst. Er rollt auf Gegner zu, fliegt ihnen an den Kopf oder schießt dich in die Luft.
+bend_air|Airbender|Windbändiger|Gusts, tornadoes and huge leaps. The keys are at the bottom left.|Windstöße, Tornados und riesige Sprünge. Die Tasten stehen unten links.
+bend_water|Waterbender|Wasserbändiger|You have a whip of water, spikes of ice and a wave to surf on.|Du hast eine Peitsche aus Wasser, Stacheln aus Eis und eine Welle zum Surfen.
+bend_fire|Firebender|Feuerbändiger|Fireballs, lightning and flying. Fire doesn't hurt you.|Feuerbälle, Blitze und Fliegen. Feuer tut dir nicht weh.
+avatar|Avatar|Avatar|Everyone masters a different element. Yours is at the bottom left.|Jeder beherrscht ein anderes Element. Deins steht unten links.
+vending|Vending Machine|Getränkeautomat|A drinks machine falls from the sky and stays. It takes what it wants to have. If it gets stuck, hit it.|Ein Getränkeautomat fällt vom Himmel und bleibt stehen. Er will ein bestimmtes Item. Wenn er klemmt, hau drauf.
+trash_press|Trash Press|Müllpresse|Throw in ten items and it makes a cube. Break the cube. Better trash, better cube.|Wirf zehn Items rein, dann macht sie einen Würfel. Hau den Würfel kaputt. Besserer Müll, besserer Würfel.
+fortune_wheel|Wheel of Fortune|Glücksrad|You can spin it three times. Half the fields are nice.|Jeder darf dreimal drehen. Die Hälfte der Felder ist nett.
+chunk_flip|Upside Down|Chunk umgedreht|Your chunk gets flipped like a pancake. The ores are on top now.|Dein Chunk wird gewendet wie ein Pfannkuchen. Die Erze liegen jetzt oben.
+chunk_fly|Lift-off|Chunk hebt ab|Your chunk takes off, with you on it. It stays up there.|Dein Chunk hebt ab, und du mit ihm. Er bleibt da oben.
+replace_ground|Swapped Ground|Ersetzen|Everything under your feet turns into another block and stays that way.|Alles unter deinen Füßen wird zu einem anderen Block und bleibt so.
+rift|The Rift|Erdspalte|The ground tears open and the gorge is coming for you. Jump aside!|Der Boden reißt auf und die Schlucht kommt auf dich zu. Spring zur Seite!
+cube_planet|Cube Planet|Würfelplanet|The world has edges now. It folds straight down just ahead of you.|Die Welt hat jetzt Kanten. Kurz vor dir klappt sie senkrecht nach unten.
+atlantis|Atlantis|Atlantis|You swim through the air, the fish do too. Jump goes up, sneak goes down.|Du schwimmst durch die Luft, die Fische auch. Springen geht hoch, Schleichen runter.
+lego_world|Brick World|Noppenwelt|Everything is made of plastic bricks. Mobs fall to pieces when they die.|Alles ist aus Plastiksteinen. Mobs zerfallen in ihre Einzelteile.
+boomerang|Boomerang Sword|Bumerang-Schwert|Right-click throws your sword. It hits everything on the way and comes back.|Rechtsklick wirft dein Schwert. Es trifft alles auf dem Weg und kommt zurück.
+bubblegum|Bubble Gum|Kaugummi|Hold right-click to blow a bubble and float up. Too big and it sticks to your face.|Halt Rechtsklick und du schwebst an deiner Blase hoch. Zu groß, und sie klebt dir im Gesicht.
+shrink_ray|Shrink Ray|Schrumpfstrahler|Left-click shrinks, right-click grows. Sneak to aim at yourself.|Linksklick macht klein, Rechtsklick macht groß. Beim Schleichen triffst du dich selbst.
+echo|Echo|Echo|Your ghost repeats everything you do three seconds later. Its hits count.|Dein Geist macht dir alles nach, drei Sekunden später. Seine Schläge zählen.
+two_in_one|Two in One|Zwei in einem Körper|One of you walks, the other looks and hits. You swap every 20 seconds.|Einer läuft, der andere guckt und schlägt. Alle 20 Sekunden wird getauscht.
+one_for_all|One for All|Einer für alle|If one of you jumps, sneaks or hits, everyone does.|Springt, schleicht oder schlägt einer, machen es alle.
+splitscreen|Split Screen|Splitscreen|You see everybody's screen at once. Yours too, just smaller.|Du siehst die Bildschirme von allen. Deinen auch, nur kleiner.
+dont_look|Don't Look|Nicht angucken|Whoever you look at turns to stone. Look at each other and you're both stuck.|Wen du anguckst, der wird zu Stein. Guckt ihr euch beide an, hängt ihr fest.
+heart_theft|Heart Theft|Herzklau|Hit a friend and steal half a heart. You keep it until one of you dies.|Schlag einen Freund und klau ihm ein halbes Herz. Es bleibt deins, bis einer von euch stirbt.
+who_is_who|Who Is Who|Wer ist wer|You all look the same and have the same name. Some of you are cows.|Ihr seht alle gleich aus und heißt gleich. Ein paar von euch sind Kühe.
+block_virus|Block Virus|Block-Virus|A sick block infects everything around it. Break the core, or it all turns to glass.|Ein kranker Block steckt alle anderen an. Zerstör den Kern, sonst wird alles zu Glas.
+be_illusionist|You're an Illusioner|Du bist ein Illusionist|Four copies of you do everything you do. Sneak to swap places with one. Three hits and a copy is gone for good.|Vier Kopien von dir machen dir alles nach. Schleichen tauscht dich mit einer. Nach drei Treffern ist eine Kopie für immer weg.
+be_headless|You're a Headless Skeleton|Du bist ein Skelett ohne Kopf|Sneak throws your head, and you fly with it. Your bones come running after.|Schleichen wirft deinen Kopf, und du fliegst mit. Die Knochen kommen einzeln hinterher.
+be_sulfur|You're a Sulfur Cube|Du bist ein Schwefelwürfel|Sneak eats the block you look at, and you become like it. Try obsidian. Or TNT.|Schleichen frisst den Block, den du anschaust, und du wirst wie er. Probier mal Obsidian. Oder TNT.
+be_witch|You're a Witch|Du bist eine Hexe|Sneak throws the potion in your off hand. It's a random one. How strong it is, you'll see.|Schleichen wirft den Trank aus deiner Nebenhand. Der ist jedes Mal zufällig. Wie stark er ist, siehst du dann.
 be_mage|You're an Evoker|Du bist ein Magier|Sneak makes a row of fangs snap out of the ground. Every kill gives you a Vex that fights for you.|Schleichen lässt eine Reihe Zähne aus dem Boden schnappen. Jeder Kill gibt dir einen Plagegeist, der für dich kämpft.
 ''')
 x('event.lockout.','''
+bend_earth.no_ground|There's nothing to lift here.|Hier gibt es nichts zum Hochheben.
+avatar.no_ground|There's nothing to lift here.|Hier gibt es nichts zum Hochheben.
 be_enderman.stuck|That one is stuck.|Der sitzt fest.
-be_anything.stuck|That one is stuck.|Der sitzt fest.
 be_anything.enderman|You're an Enderman! Sneak: pick up and throw blocks|Du bist ein Enderman! Schleichen: Blöcke heben und werfen
 be_anything.ghast|You're a Ghast! Sneak: fireball|Du bist ein Ghast! Schleichen: Feuerball
 be_anything.warden|You're a Warden! Hold sneak: sonic boom|Du bist ein Warden! Schleichen halten: Schallstoß
@@ -786,6 +850,34 @@ be_anything.puffer|You're a Pufferfish! Hold sneak: blow up|Du bist ein Kugelfis
 be_anything.slime|You're a Slime! Land on everything|Du bist ein Schleim! Spring auf alles drauf
 be_anything.silverfish|You're a Silverfish! Hold sneak: swim through stone|Du bist ein Silberfisch! Schleichen halten: durch Stein schwimmen
 be_anything.blaze|You're a Blaze! Sneak: three fireballs|Du bist eine Blaze! Schleichen: drei Feuerbälle
+be_anything.stuck|That one is stuck.|Der sitzt fest.
+be_anything.alone|No copies left.|Keine Kopie mehr da.
+be_anything.illusionist|You're an Illusioner! Sneak: swap with a copy|Du bist ein Illusionist! Schleichen: mit einer Kopie tauschen
+be_anything.headless|You're a Headless Skeleton! Sneak: throw your head|Du bist ein Skelett ohne Kopf! Schleichen: Kopf werfen
+be_anything.sulfur|You're a Sulfur Cube! Sneak: eat a block|Du bist ein Schwefelwürfel! Schleichen: Block fressen
+be_anything.witch|You're a Witch! Sneak: throw a potion|Du bist eine Hexe! Schleichen: Trank werfen
+be_illusionist.alone|No copies left.|Keine Kopie mehr da.
+be_witch.potion|Splash Potion: %s|Wurftrank: %s
+be_sulfur.stuck|That one doesn't fit in.|Der passt nicht rein.
+be_sulfur.tnt|%s: you're going up in 3 seconds!|%s: In 3 Sekunden gehst du hoch!
+be_sulfur.slime|%s: you bounce off everything|%s: Du prallst überall ab
+be_sulfur.honey|%s: you stick to walls|%s: Du klebst an Wänden
+be_sulfur.magma|%s: whoever touches you burns|%s: Wer dich berührt, brennt
+be_sulfur.blue_ice|%s: super slippery, and water freezes|%s: spiegelglatt, und Wasser friert zu
+be_sulfur.ice|%s: you slide and knock everyone over|%s: Du rutschst und haust alle um
+be_sulfur.mushroom|%s: you slowly heal|%s: Du heilst langsam
+be_sulfur.wool|%s: light as a feather|%s: Leicht wie eine Feder
+be_sulfur.soul|%s: monsters around you get slow|%s: Monster in deiner Nähe werden langsam
+be_sulfur.cactus|%s: don't hug anyone|%s: Bitte niemanden umarmen
+be_sulfur.redstone|%s: full power, you're twice as fast|%s: Voller Strom, du bist doppelt so schnell
+be_sulfur.glass|%s: monsters can't see you, but one hit and you shatter|%s: Monster sehen dich nicht, aber ein Treffer und du zersplitterst
+be_sulfur.obsidian|%1$s: %2$s extra hearts, almost nothing hurts you|%1$s: %2$s Herzen mehr, dir tut fast nichts weh
+be_sulfur.sand|%s: heavy, jump on something|%s: schwer, spring mal auf was drauf
+be_sulfur.metal|%1$s: %2$s extra hearts, and you land like a hammer|%1$s: %2$s Herzen mehr, und du landest wie ein Hammer
+be_sulfur.fast|%s: you roll twice as fast|%s: Du rollst doppelt so schnell
+be_sulfur.wood|%s: you're a rubber ball|%s: Du bist ein Flummi
+be_sulfur.stone|%1$s: %2$s extra hearts|%1$s: %2$s Herzen mehr
+be_sulfur.dirt|%s: you bounce a little|%s: Du hüpfst ein bisschen
 be_anything.mage|You're an Evoker! Sneak: fangs|Du bist ein Magier! Schleichen: Zähne aus dem Boden
 be_anything.wither|You're a Wither! Hit: skulls, hold sneak: explosion|Du bist ein Wither! Zuschlagen: Schädel, Schleichen halten: Explosion
 be_anything.creeper|You're a Creeper! Hold sneak: boom|Du bist ein Creeper! Schleichen halten: Bumm

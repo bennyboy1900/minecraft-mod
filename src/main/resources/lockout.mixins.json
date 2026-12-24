@@ -15,6 +15,7 @@
 		"EnderDragonFightMixin",
 		"EntityAccessor",
 		"EntityMixin",
+		"FlowingFluidMixin",
 		"FoodDataMixin",
 		"InventoryMixin",
 		"ItemStackMixin",

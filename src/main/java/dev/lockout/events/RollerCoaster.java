@@ -35,6 +35,8 @@ public final class RollerCoaster extends Run {
 	private static final double GAP = 1.6;
 	/** How many rails lie in front of the train. */
 	private static final int AHEAD = 30;
+	/** Ticks the track stands after the ride. */
+	private static final int STAYS = 600;
 	private static final double RAIL = 0.0625;
 
 	/** One rail, and the way a cart takes across it. */
@@ -46,15 +48,15 @@ public final class RollerCoaster extends Run {
 
 	private static final class Cart {
 		final ServerPlayer player;
-		final Vec3 home;
 		final int place;
 		Minecart cart;
 		Vec3 flight;
+		/** Already thrown out at the end. */
+		boolean out;
 
 		Cart(ServerPlayer player, int place) {
 			this.player = player;
 			this.place = place;
-			home = player == null ? null : player.position();
 		}
 	}
 
@@ -73,6 +75,8 @@ public final class RollerCoaster extends Run {
 	private boolean closed;
 	private int flying;
 	private int gifts;
+	/** Every block of it, in the order it was built. */
+	private final Set<BlockPos> built = new java.util.LinkedHashSet<>();
 
 	@Override
 	protected void warn(int left) {
@@ -186,8 +190,8 @@ public final class RollerCoaster extends Run {
 		sound(level, middle, named("block.wood.place"), 0.8F, 1.1F);
 		farParticles(level, ParticleTypes.CLOUD, middle, 3, 0.25, 0.02);
 		// Things hang over the rails now and then. Whoever drives through takes them along.
-		if (track.size() > 40 && track.size() % 17 == 0) {
-			var gift = Gifts.roll(++gifts % 5 == 0 ? 3 : 1 + random.nextInt(2), random);
+		if (track.size() > 40 && track.size() % 48 == 0) {
+			var gift = Gifts.roll(++gifts % 3 == 0 ? 3 : 1 + random.nextInt(2), random);
 			release(EntityTypes.ITEM, level, middle.add(0, 0.9, 0), item -> {
 				item.setItem(gift);
 				item.setNoGravity(true);
@@ -201,11 +205,13 @@ public final class RollerCoaster extends Run {
 		BlockState there = level.getBlockState(pos);
 		if (there.isAir() || there.hasBlockEntity() || there.getDestroySpeed(level, pos) < 0 || match.temp.contains(level, pos)) return;
 		place(level, pos, Blocks.AIR.defaultBlockState(), 4000);
+		built.add(pos.immutable());
 	}
 
 	private void put(BlockPos pos, BlockState state) {
 		if (level.getBlockState(pos).hasBlockEntity()) return;
 		place(level, pos, state, 4000);
+		built.add(pos.immutable());
 	}
 
 	private void support(BlockPos top) {
@@ -299,13 +305,14 @@ public final class RollerCoaster extends Run {
 		roll();
 		for (Cart c : carts) {
 			if (c.player != null && (!c.player.isAlive() || c.player.hasDisconnected())) continue;
-			if (c.cart == null || c.cart.isRemoved() || c.player != null && c.player.getVehicle() != c.cart) board(c);
+			if (!c.out && (c.cart == null || c.cart.isRemoved() || c.player != null && c.player.getVehicle() != c.cart)) board(c);
 			if (c.cart == null) continue;
 			Vec3 at = spot(pos(c)), before = c.cart.position();
 			if (closed && pos(c) >= laid - 0.05) {
 				if (c.flight == null) {
 					c.flight = Vec3.atLowerCornerOf(dir.getUnitVec3i()).scale(Math.max(0.9, v)).add(0, 0.95, 0);
 					sound(c.cart, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.5F, 0.8F);
+					if (c.player != null) kick(c);
 				}
 				at = before.add(c.flight);
 				c.flight = c.flight.multiply(0.99, 1, 0.99).add(0, -0.05, 0);
@@ -313,7 +320,7 @@ public final class RollerCoaster extends Run {
 			}
 			c.cart.setDeltaMovement(Vec3.ZERO);
 			c.cart.setPos(at);
-			if (c.player != null) {
+			if (c.player != null && !c.out) {
 				c.player.fallDistance = 0;
 				// The game would explain how to get off. There is no getting off.
 				if (time < 12) c.player.sendOverlayMessage(net.minecraft.network.chat.Component.empty());
@@ -326,7 +333,21 @@ public final class RollerCoaster extends Run {
 			}
 		}
 		if (v > 0.9 && every(3)) for (int i = 0; i < 2; i++) farParticles(level, ParticleTypes.ELECTRIC_SPARK, spot(s - 0.4), 4, 0.35, 0.3);
-		if (closed && s >= laid - 0.05 && ++flying > 46) endNow();
+		// Over when the last one is out and has had a moment to fly.
+		if (closed && carts.stream().allMatch(c -> c.flight != null || c.player != null && (!c.player.isAlive() || c.player.hasDisconnected())) && ++flying > 30) endNow();
+	}
+
+	/** Out of the seat, over the end of the rails and on in the same direction. The cart falls behind. */
+	private void kick(Cart c) {
+		ServerPlayer p = c.player;
+		c.out = true;
+		Vec3 ahead = Vec3.atLowerCornerOf(dir.getUnitVec3i()), at = c.cart.position().add(ahead.scale(0.8)).add(0, 0.8, 0);
+		p.stopRiding();
+		p.teleportTo(level, at.x, at.y, at.z, Set.of(), p.getYRot(), p.getXRot(), true);
+		launch(p, ahead.scale(Math.max(1.5, v * 1.35)).add(0, 0.95, 0));
+		featherLanding(p, 300);
+		sound(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.2F);
+		sound(p, named("block.slime_block.break"), 1, 0.7F);
 	}
 
 	/** Rolls down faster than up, and powered rails pull it over the top. */
@@ -337,7 +358,8 @@ public final class RollerCoaster extends Run {
 		boolean chain = s < 40 && slope > 0;
 		v = Math.clamp(v, chain ? 0.42 : 0.55, 1.6);
 		if (time < 20) v = 0.06;
-		s = Math.min(s + v, laid);
+		// The first cart flies on, the others still have to get to the end.
+		s = closed && plan.isEmpty() ? s + v : Math.min(s + v, laid);
 	}
 
 	@Override
@@ -352,16 +374,18 @@ public final class RollerCoaster extends Run {
 
 	@Override
 	protected void stop() {
+		// Half a minute to look at it, then it goes piece by piece, from the beginning to the end.
+		int n = 0, last = STAYS;
+		for (BlockPos pos : built) match.temp.until(level, pos, last = STAYS + n++ * 60 / Math.max(1, built.size()));
 		if (level != null && cursor != null) for (Cell c : track)
 			for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(c.rail).inflate(1), ItemEntity::isNoGravity)) item.discard();
 		for (Cart c : carts) {
 			ServerPlayer p = c.player;
 			if (p == null || p.hasDisconnected() || !p.isAlive()) continue;
-			p.stopRiding();
-			p.teleportTo(level, c.home.x, c.home.y, c.home.z, Set.of(), p.getYRot(), 0, true);
-			softLanding(p, 100);
-			particles(level, ParticleTypes.POOF, c.home.add(0, 0.5, 0), 12, 0.3, 0.05);
-			sound(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.7F, 1.2F);
+			// Stopped halfway: out as well, right where the train is.
+			if (!c.out && cursor != null && c.cart != null) kick(c);
+			// Also for those who climb up again and stand on it when it goes.
+			softLanding(p, last + 200);
 		}
 	}
 }

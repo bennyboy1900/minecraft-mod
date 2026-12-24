@@ -112,8 +112,9 @@ public final class EventCamera {
 		zoom *= Figures.zoom();
 		roll += Figures.roll();
 		Rush.frame(seconds);
-		roll += Rush.roll();
-		zoom *= Rush.zoom() * Coaster.zoom();
+		Slides.frame(seconds);
+		roll += Rush.roll() + Slides.roll();
+		zoom *= Rush.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom();
 		// Slow walking looks through a telescope, running opens the view.
 		Vec3 v = client.player.getDeltaMovement();
 		pace = Mth.lerp(1 - (float) Math.exp(-seconds * 3.5F), pace, (float) Math.min(1.2, (v.horizontalDistance() + Math.max(0, Math.abs(v.y) - 0.1) * 0.6) / 0.28));
@@ -174,7 +175,7 @@ public final class EventCamera {
 			var hit = player.level().clip(new ClipContext(head, head.add(0, 1.5, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
 			return new Vec3(0, hit.getType() == HitResult.Type.MISS ? 1.2 : Math.max(0, hit.getLocation().y - head.y - 0.3), 0);
 		}
-		double y = flip > 0 ? (player.getBbHeight() - 2 * player.getEyeHeight()) * Style.easeInOut(flip) : 0;
+		double y = flip > 0 ? (player.getBbHeight() - 2 * player.getEyeHeight()) * Style.easeInOut(flip) : Slides.low();
 		float now = EventView.now();
 		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
 		if (force < 0.01F) return new Vec3(0, y, 0);
@@ -210,6 +211,8 @@ public final class EventCamera {
 		if (!ClientOptions.get().cameraEvents) return null;
 		CameraRig.Shot face = EventBends.face(client.player, partial);
 		if (face != null) return face;
+		CameraRig.Shot planet = EventBends.planet(client.player, seconds, partial);
+		if (planet != null) return planet;
 		if (EventView.active("random_pov")) {
 			var friend = client.level.getEntity(EventView.get("random_pov").data().getIntOr("eyes", -1));
 			if (friend != null) {
@@ -252,7 +255,11 @@ public final class EventCamera {
 	public static void tick(LocalPlayer player) {
 		if (!ClientMatch.present || !ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) return;
 		Rush.move(player);
+		Slides.move(player);
+		Wonders.move(player);
+		Bending.move(player);
 		Morphs.move(player);
+		CrewView.move(player);
 		Echo.tick(player);
 		Hands.after();
 	}

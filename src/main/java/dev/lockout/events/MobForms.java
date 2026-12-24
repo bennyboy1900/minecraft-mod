@@ -56,6 +56,10 @@ final class MobForms {
 		FORMS.put("mage", Mage::new);
 		FORMS.put("wither", Wither::new);
 		FORMS.put("creeper", Creeper::new);
+		FORMS.put("illusionist", MoreForms.Illusionist::new);
+		FORMS.put("headless", MoreForms.Headless::new);
+		FORMS.put("sulfur", MoreForms.Sulfur::new);
+		FORMS.put("witch", MoreForms.Witch::new);
 	}
 
 	static List<EventDef> list() {
@@ -70,11 +74,15 @@ final class MobForms {
 		g.add("be_wither", "wither_skeleton_skull", "bad", 4, 40, 0.9, "sneak body gravity", s -> true, () -> new Be("wither"));
 		g.add("be_blaze", "blaze_powder", "good", 3, 45, 1.1, "sneak body gravity", s -> true, () -> new Be("blaze"));
 		g.add("be_mage", "totem_of_undying", "good", 3, 60, 1.1, "sneak body", s -> true, () -> new Be("mage"));
+		g.add("be_illusionist", "ender_eye", "good", 3, 60, 1.1, "sneak body", s -> true, () -> new Be("illusionist"));
+		g.add("be_headless", "skeleton_skull", "good", 3, 60, 1.1, "sneak body gravity", s -> true, () -> new Be("headless"));
+		g.add("be_sulfur", "sulfur_cube_bucket", "good", 3, 75, 1.2, "sneak body gravity size scale", s -> s.grounded(), () -> new Be("sulfur"));
+		g.add("be_witch", "splash_potion", "mixed", 3, 60, 1.1, "sneak body", s -> true, () -> new Be("witch"));
 		return g.list;
 	}
 
 	/** One player in one body. */
-	private abstract static class Form {
+	abstract static class Form {
 		String kind;
 		Be run;
 		/** Ticks until the power is ready again. */
@@ -91,6 +99,16 @@ final class MobForms {
 
 		float taken(ServerPlayer p, DamageSource source, float amount) {
 			return amount;
+		}
+
+		/** What the power of this body does to somebody else. */
+		float dealt(DamageSource source, float amount) {
+			return amount;
+		}
+
+		/** The same, for whoever has to know who it was. */
+		float dealt(ServerPlayer p, LivingEntity victim, DamageSource source, float amount) {
+			return dealt(source, amount);
 		}
 
 		void hurt(ServerPlayer p, DamageSource source) {
@@ -112,7 +130,7 @@ final class MobForms {
 		}
 	}
 
-	private static final class Be extends Run {
+	static final class Be extends Run {
 		private final String all;
 		private final Map<UUID, Form> forms = new HashMap<>();
 		private final List<String> deck = new ArrayList<>();
@@ -167,7 +185,7 @@ final class MobForms {
 				if (form == null) continue;
 				form.stop(p);
 				Shape.become(p, null);
-				softLanding(p, 120);
+				featherLanding(p, 200);
 				particles(p.level(), ParticleTypes.POOF, p.position().add(0, 1, 0), 40, 0.5, 0.06);
 				BodyEvents.free(p);
 			}
@@ -178,6 +196,11 @@ final class MobForms {
 			// A body that has just grown may stand halfway in a wall.
 			if (source.is(DamageTypes.IN_WALL)) return 0;
 			return form(p).taken(p, source, amount);
+		}
+
+		@Override
+		protected float damageDealt(ServerPlayer p, LivingEntity victim, DamageSource source, float amount) {
+			return form(p).dealt(p, victim, source, amount);
 		}
 
 		@Override
@@ -221,6 +244,17 @@ final class MobForms {
 		private BlockState carried;
 		private CompoundTag inside;
 		private final List<Thrown> thrown = new ArrayList<>();
+		private int jumped = -100;
+
+		/** The second key: gone, and somewhere else. */
+		@Override
+		void action(ServerPlayer p, String what, int value) {
+			if (!what.equals("skill") || run.match.runningTicks() - jumped < 20) return;
+			if (!run.blink(p, 10)) return;
+			jumped = run.match.runningTicks();
+			run.cooldown(p, "teleport", 20);
+			Run.sound(p, SoundEvents.ENDERMAN_TELEPORT, 1, 1);
+		}
 
 		@Override
 		void join(ServerPlayer p) {
@@ -501,6 +535,16 @@ final class MobForms {
 		private int size;
 		private boolean air;
 		private double fall;
+		/** Everybody hit since the last jump. */
+		private final List<UUID> flat = new ArrayList<>();
+
+		private void squash(ServerPlayer p, LivingEntity e, double deep) {
+			if (flat.contains(e.getUUID())) return;
+			flat.add(e.getUUID());
+			float damage = (float) (4 + 3 * scale() + deep * 1.6);
+			e.hurtServer(p.level(), p.damageSources().playerAttack(p), e instanceof ServerPlayer ? damage * 0.3F : damage);
+			if (e.isAlive()) run.push(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(0.5).add(0, 0.2, 0));
+		}
 
 		@Override
 		void join(ServerPlayer p) {
@@ -534,6 +578,10 @@ final class MobForms {
 			if (!p.onGround()) {
 				air = true;
 				fall = Math.max(fall, p.fallDistance);
+				// Straight onto a head counts before the ground does.
+				if (p.fallDistance > 0.4) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(0.25, 0.3, 0.25), e -> e != p && e.isAlive())) {
+					if (p.getY() > e.getY() + e.getBbHeight() * 0.4) squash(p, e, fall);
+				}
 				return;
 			}
 			if (!air) return;
@@ -546,10 +594,9 @@ final class MobForms {
 			double reach = 0.75 * s + 0.35;
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(reach, 0.8, reach), e -> e != p && e.isAlive())) {
 				if (e.position().subtract(p.position()).horizontalDistance() > reach + e.getBbWidth() / 2 || e.getY() > p.getY() + 1.2 * s) continue;
-				float damage = (float) (4 + 3 * s + deep * 1.6);
-				e.hurtServer(level, p.damageSources().playerAttack(p), e instanceof ServerPlayer ? damage * 0.3F : damage);
-				if (e.isAlive()) run.push(e, e.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(0.5).add(0, 0.2, 0));
+				squash(p, e, deep);
 			}
+			flat.clear();
 		}
 
 		@Override
@@ -699,6 +746,11 @@ final class MobForms {
 					level.addFreshEntity(new EvokerFangs(level, at.x, ground.getY(), at.z, angle, i, p));
 				}
 			}
+		}
+
+		@Override
+		float dealt(DamageSource source, float amount) {
+			return source.getDirectEntity() instanceof EvokerFangs ? amount * 1.7F : amount;
 		}
 
 		@Override

@@ -36,11 +36,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -65,6 +68,11 @@ public abstract class Run {
 
 	public static boolean orphan(Entity entity) {
 		return entity.entityTags().contains(TAG) && !ALIVE.contains(entity.getUUID());
+	}
+
+	/** For things that fly around after their event is long over. */
+	static void guard(Entity entity) {
+		ALIVE.add(entity.getUUID());
 	}
 
 	protected EventsMode mode;
@@ -263,6 +271,11 @@ public abstract class Run {
 		}
 	}
 
+	/** No fall hurts at all for so long. */
+	protected void featherLanding(ServerPlayer player, int ticks) {
+		mode.featherLanding(player, ticks);
+	}
+
 	/** Falls caused by this event do not kill for the given time. */
 	protected void softLanding(ServerPlayer player, int ticks) {
 		mode.softLanding(player, ticks);
@@ -324,6 +337,45 @@ public abstract class Run {
 
 	protected void say(ServerPlayer player, String key, Object... args) {
 		player.sendOverlayMessage(Component.translatable("event.lockout." + def.id() + "." + key, args).withColor(0xFFC83D));
+	}
+
+	/** Gone here, there at once: where the player looks, as far as nothing is in the way, and always with room to stand in. */
+	protected boolean blink(ServerPlayer player, double reach) {
+		ServerLevel level = player.level();
+		Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), before = player.position(), target = null;
+		var body = player.getDimensions(net.minecraft.world.entity.Pose.STANDING);
+		BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(look.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		double free = hit.getType() == HitResult.Type.MISS ? reach : Math.sqrt(hit.getLocation().distanceToSqr(eye));
+		if (hit.getType() != HitResult.Type.MISS) {
+			// On top of the block that was aimed at, if that is where the eyes were going.
+			Vec3 top = Vec3.atBottomCenterOf(hit.getBlockPos().above());
+			if (level.getBlockState(hit.getBlockPos().above()).getCollisionShape(level, hit.getBlockPos().above()).isEmpty() && level.noCollision(player, body.makeBoundingBox(top))) target = top;
+		}
+		for (double d = free; d > 1 && target == null; d -= 0.4) {
+			Vec3 at = eye.add(look.scale(d)).add(0, -player.getEyeHeight(), 0);
+			for (double up = 0; up <= player.getEyeHeight() + 0.2 && target == null; up += 0.4) {
+				if (level.noCollision(player, body.makeBoundingBox(at.add(0, up, 0)))) target = at.add(0, up, 0);
+			}
+		}
+		if (target == null || target.distanceToSqr(before) < 1) return false;
+		sound(player, SoundEvents.PLAYER_TELEPORT, 0.8F, 1.3F);
+		for (double d = 0; d < 1; d += 0.05) particles(level, ParticleTypes.REVERSE_PORTAL, before.lerp(target, d).add(0, body.height() * 0.5, 0), 3, 0.15, 0.02);
+		player.stopRiding();
+		player.teleportTo(target.x, target.y, target.z);
+		player.fallDistance = 0;
+		softLanding(player, 80);
+		particles(level, ParticleTypes.PORTAL, target.add(0, body.height() * 0.5, 0), 40, 0.4, 0.5);
+		sound(player, SoundEvents.PLAYER_TELEPORT, 0.8F, 1.6F);
+		show(player, "blink", new CompoundTag());
+		return true;
+	}
+
+	/** Tells the player how long a power needs until it can be used again. */
+	protected void cooldown(ServerPlayer player, String power, int ticks) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("power", power);
+		tag.putInt("ticks", ticks);
+		show(player, "cooldown", tag);
 	}
 
 	/** A one-off happening for the client side of this event. */

@@ -49,7 +49,10 @@ final class Forever {
 		int left = FALL;
 	}
 
-	Forever(Match match) {
+	private final EventsMode mode;
+
+	Forever(EventsMode mode, Match match) {
+		this.mode = mode;
 		this.match = match;
 	}
 
@@ -151,7 +154,252 @@ final class Forever {
 		level.playSound(null, foot, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 0.7F, 0.6F);
 	}
 
+	// ------------------------------------------------------------------ boomerang
+
+	/** A sword on its way out or back. */
+	private static final class Flight {
+		ServerLevel level;
+		ServerPlayer owner;
+		ItemStack sword;
+		int slot, age, hits;
+		float damage;
+		Vec3 at, dir;
+		boolean back;
+		net.minecraft.world.entity.Display.ItemDisplay display;
+		final Set<Integer> hit = new HashSet<>();
+		final List<net.minecraft.world.entity.item.ItemEntity> found = new ArrayList<>();
+	}
+
+	private final List<Flight> flights = new ArrayList<>();
+	private static final int OUT = 17;
+
+	/** @return true if this right click has thrown a sword */
+	boolean hurl(ServerPlayer player, ItemStack stack) {
+		if (!stack.has(Marks.BOOMERANG) || player.getMainHandItem() != stack || player.isSpectator()) return false;
+		Flight f = new Flight();
+		f.level = player.level();
+		f.owner = player;
+		f.slot = player.getInventory().getSelectedSlot();
+		f.damage = (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+		f.sword = stack.copy();
+		f.dir = player.getLookAngle();
+		f.at = player.getEyePosition().add(f.dir.scale(0.8)).add(0, -0.25, 0);
+		f.display = net.minecraft.world.entity.EntityTypes.ITEM_DISPLAY.create(f.level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		if (f.display == null) return false;
+		f.display.addTag(Run.TAG);
+		f.display.setPos(f.at);
+		f.display.setItemStack(f.sword.copy());
+		f.display.setPosRotInterpolationDuration(1);
+		f.display.setViewRange(2);
+		f.display.setTransformationInterpolationDuration(1);
+		f.display.setTransformation(spin(f, 0));
+		Run.guard(f.display);
+		f.level.addFreshEntity(f.display);
+		player.getInventory().setItem(f.slot, ItemStack.EMPTY);
+		player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		player.inventoryMenu.broadcastChanges();
+		flights.add(f);
+		f.level.playSound(null, f.at.x, f.at.y, f.at.z, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1, 1.4F);
+		return true;
+	}
+
+	/** Lies flat in the air and whirls, a little tilted. */
+	private static com.mojang.math.Transformation spin(Flight f, float turn) {
+		float yaw = (float) -Math.atan2(f.dir.x, f.dir.z);
+		var q = new org.joml.Quaternionf().rotateY(-yaw).rotateZ(0.22F).rotateY(-turn).rotateX((float) Math.PI / 2);
+		return new com.mojang.math.Transformation(new org.joml.Vector3f(), q, new org.joml.Vector3f(1.35F), new org.joml.Quaternionf());
+	}
+
+	private boolean fly(Flight f) {
+		f.age++;
+		boolean gone = f.owner.hasDisconnected() || f.owner.isRemoved() || !f.owner.isAlive() || f.owner.level() != f.level;
+		if (gone || f.age > 160) {
+			Vec3 to = gone ? f.at : f.owner.position();
+			f.display.discard();
+			Run.drop(f.level, to, f.sword);
+			return true;
+		}
+		Vec3 before = f.at, hand = f.owner.getEyePosition().add(0, -0.4, 0);
+		if (!f.back) {
+			// Fast at first, slower at the turning point, with a bow to the side.
+			double t = f.age / (double) OUT;
+			Vec3 side = f.dir.cross(new Vec3(0, 1, 0));
+			side = side.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : side.normalize();
+			f.at = f.at.add(f.dir.scale(1.55 * (1 - t * 0.82))).add(side.scale(0.24 * Math.cos(t * Math.PI)));
+			var wall = f.level.clip(new net.minecraft.world.level.ClipContext(before, f.at, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, f.owner));
+			if (wall.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+				f.at = wall.getLocation().subtract(f.dir.scale(0.3));
+				f.back = true;
+				f.level.playSound(null, f.at.x, f.at.y, f.at.z, SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, 1, 1.5F);
+				f.level.sendParticles(ParticleTypes.CRIT, f.at.x, f.at.y, f.at.z, 10, 0.2, 0.2, 0.2, 0.3);
+			} else if (f.age >= OUT) f.back = true;
+			if (f.back) f.hit.clear();
+		} else {
+			Vec3 way = hand.subtract(f.at);
+			double speed = Math.min(1.9, 0.35 + (f.age - 8) * 0.075);
+			if (way.length() <= speed + 0.6) {
+				home(f);
+				return true;
+			}
+			// On the way home nothing stops it.
+			f.at = f.at.add(way.normalize().scale(speed));
+		}
+		f.display.setPos(f.at);
+		f.display.setTransformationInterpolationDelay(0);
+		f.display.setTransformation(spin(f, f.age * 1.15F));
+		if (f.age % 3 == 0) f.level.playSound(null, f.at.x, f.at.y, f.at.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.45F, 1.6F);
+		if (f.age % 2 == 0) f.level.sendParticles(ParticleTypes.CRIT, f.at.x, f.at.y, f.at.z, 1, 0.2, 0.1, 0.2, 0);
+		AABB path = new AABB(before, f.at).inflate(0.95, 0.7, 0.95);
+		for (LivingEntity e : f.level.getEntitiesOfClass(LivingEntity.class, path, e -> e != f.owner && e.isAlive() && !e.isSpectator())) {
+			if (!f.hit.add(e.getId())) continue;
+			e.setInvulnerableTime(0);
+			if (!e.hurtServer(f.level, f.level.damageSources().playerAttack(f.owner), f.damage)) continue;
+			f.hits++;
+			Vec3 at = e.getBoundingBox().getCenter();
+			f.level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+			f.level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1, 1.2F);
+		}
+		for (var item : f.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, path)) if (!f.found.contains(item)) f.found.add(item);
+		// Whatever lies on the way comes along.
+		f.found.removeIf(i -> i.isRemoved());
+		f.found.forEach(i -> {
+			i.setPos(f.at.add(0, -0.2, 0));
+			i.setDeltaMovement(Vec3.ZERO);
+		});
+		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(f.at.add(-0.5, -0.3, -0.5)), BlockPos.containing(f.at.add(0.5, 0.3, 0.5)))) {
+			BlockState s = f.level.getBlockState(p);
+			if (!s.isAir() && s.getFluidState().isEmpty() && s.getCollisionShape(f.level, p).isEmpty() && s.getDestroySpeed(f.level, p) == 0 && s.canBeReplaced()) f.level.destroyBlock(p.immutable(), true, f.owner);
+		}
+		return false;
+	}
+
+	/** Lands in the hand it came from. */
+	private void home(Flight f) {
+		f.display.discard();
+		ServerPlayer p = f.owner;
+		if (f.hits > 0) f.sword.hurtAndBreak(f.hits, f.level, p, i -> {
+		});
+		Inventory inv = p.getInventory();
+		if (!f.sword.isEmpty()) {
+			if (inv.getItem(f.slot).isEmpty()) inv.setItem(f.slot, f.sword);
+			else if (!inv.add(f.sword)) Run.drop(f.level, p.position(), f.sword);
+			p.inventoryMenu.broadcastChanges();
+		}
+		f.level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1, 1.3F);
+		f.level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 0.8F);
+	}
+
+	// ------------------------------------------------------------------ stolen hearts
+
+	/** Half hearts that one has from the other. They stay there until one of the two dies. */
+	private record Theft(java.util.UUID thief, java.util.UUID victim, int halves) {
+	}
+
+	private final List<Theft> thefts = new ArrayList<>();
+
+	int stolen(java.util.UUID id) {
+		int n = 0;
+		for (Theft t : thefts) n += t.thief.equals(id) ? t.halves : t.victim.equals(id) ? -t.halves : 0;
+		return n;
+	}
+
+	/** @return false if there is nothing left to take */
+	boolean steal(ServerPlayer thief, ServerPlayer victim) {
+		if (victim.getMaxHealth() <= 2 || thief.getMaxHealth() >= 60) return false;
+		java.util.UUID a = thief.getUUID(), b = victim.getUUID();
+		int n = 0;
+		for (Theft t : List.copyOf(thefts)) if (t.thief.equals(a) && t.victim.equals(b)) {
+			n = t.halves;
+			thefts.remove(t);
+		} else if (t.thief.equals(b) && t.victim.equals(a)) {
+			n = -t.halves;
+			thefts.remove(t);
+		}
+		n++;
+		if (n > 0) thefts.add(new Theft(a, b, n));
+		else if (n < 0) thefts.add(new Theft(b, a, -n));
+		hearts(thief);
+		hearts(victim);
+		thief.setHealth(Math.min(thief.getMaxHealth(), thief.getHealth() + 1));
+		return true;
+	}
+
+	private void hearts(ServerPlayer p) {
+		Match.modifier(p, net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, "stolen_hearts", stolen(p.getUUID()), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
+		if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+	}
+
+	// ---- what was in the off hand of a witch
+
+	private final java.util.Map<java.util.UUID, ItemStack> kept = new java.util.HashMap<>();
+
+	/** Puts an item aside until the event is over. A second one goes into the inventory. */
+	void keep(ServerPlayer p, ItemStack stack) {
+		if (kept.putIfAbsent(p.getUUID(), stack) != null && !p.getInventory().add(stack)) p.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(p.level(), p.getX(), p.getY() + 1, p.getZ(), stack));
+	}
+
+	/** Takes the potion away and gives back what was there before. */
+	void giveBack(ServerPlayer p) {
+		ItemStack off = p.getOffhandItem(), stack = kept.remove(p.getUUID());
+		if (off.has(Marks.BREW)) {
+			p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+			off = ItemStack.EMPTY;
+		}
+		if (stack == null) return;
+		if (off.isEmpty()) p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, stack);
+		else if (!p.getInventory().add(stack)) p.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(p.level(), p.getX(), p.getY() + 1, p.getZ(), stack));
+	}
+
+	CompoundTag saveKept() {
+		CompoundTag tag = new CompoundTag();
+		var ops = match.server.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+		kept.forEach((id, stack) -> ItemStack.CODEC.encodeStart(ops, stack).result().ifPresent(t -> tag.put(id.toString(), t)));
+		return tag;
+	}
+
+	void loadKept(CompoundTag tag) {
+		kept.clear();
+		var ops = match.server.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+		tag.keySet().forEach(k -> ItemStack.CODEC.parse(ops, tag.get(k)).result().ifPresent(s -> kept.put(java.util.UUID.fromString(k), s)));
+	}
+
+	/** Whoever took from this one or gave to him has the normal hearts again. */
+	void died(ServerPlayer player) {
+		java.util.UUID id = player.getUUID();
+		if (!thefts.removeIf(t -> t.thief.equals(id) || t.victim.equals(id))) return;
+		for (ServerPlayer p : match.online()) {
+			hearts(p);
+			if (p != player) p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.3F);
+			p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("event.lockout.heart_theft.reset", player.getDisplayName()));
+		}
+	}
+
+	net.minecraft.nbt.ListTag save() {
+		net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+		for (Theft t : thefts) {
+			CompoundTag tag = new CompoundTag();
+			tag.putString("thief", t.thief.toString());
+			tag.putString("victim", t.victim.toString());
+			tag.putInt("halves", t.halves);
+			list.add(tag);
+		}
+		return list;
+	}
+
+	void load(net.minecraft.nbt.ListTag list) {
+		thefts.clear();
+		for (int i = 0; i < list.size(); i++) {
+			CompoundTag tag = list.getCompoundOrEmpty(i);
+			thefts.add(new Theft(java.util.UUID.fromString(tag.getStringOr("thief", "")), java.util.UUID.fromString(tag.getStringOr("victim", "")), tag.getIntOr("halves", 0)));
+		}
+	}
+
 	void tick() {
+		// Modifiers do not survive a new body or a new connection.
+		if (!thefts.isEmpty() && match.runningTicks() % 20 == 0) match.playing().forEach(this::hearts);
+		// Somebody left as a witch and is back after the event.
+		if (match.runningTicks() % 20 == 7) for (ServerPlayer p : match.playing()) if ((kept.containsKey(p.getUUID()) || p.getOffhandItem().has(Marks.BREW)) && !mode.witches()) giveBack(p);
+		flights.removeIf(this::fly);
 		falling.removeIf(t -> {
 			if (t.left == 18) t.level.playSound(null, t.foot.x, t.foot.y, t.foot.z, Run.named("block.wooden_door.open"), SoundSource.BLOCKS, 1.6F, 0.5F);
 			if (--t.left > 0) return false;

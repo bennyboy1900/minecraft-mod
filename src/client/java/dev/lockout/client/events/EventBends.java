@@ -39,7 +39,8 @@ public final class EventBends {
 	}
 
 	static void clear() {
-		Warp.set(null);
+		if (Warp.wide()) culling(true);
+		Warp.set(null, false, 0, Vec3.ZERO);
 		WorldLoad.clear();
 		TOYS.clear();
 		folded = false;
@@ -52,8 +53,55 @@ public final class EventBends {
 	/** Once per picture, before the camera is set up. */
 	static void frame() {
 		Warp.Bend bend = allowed() ? bend(Minecraft.getInstance().player) : null;
-		if ((bend != null) != Warp.active()) sodium(bend == null);
-		Warp.set(bend);
+		boolean all = bend != null || allowed() && BENT.stream().anyMatch(id -> EventView.get(id) != null);
+		if (all != Warp.wide()) culling(!all);
+		level(Minecraft.getInstance().player, bend != null);
+		Warp.set(bend, all, level, bend != null && bend.mode() == Warp.PLANET ? away : Vec3.ZERO);
+	}
+
+	/** During the warning already, so that what lay hidden behind hills is built when the world begins to bend. */
+	private static final List<String> BENT = List.of("inception", "little_planet", "tube_world", "panorama", "cube_planet");
+	private static double level;
+	private static long last;
+	private static Vec3 away = Vec3.ZERO;
+	private static float room = 1;
+
+	/** The height the world bends around. It follows the ground, but not a jump. */
+	private static void level(LocalPlayer player, boolean on) {
+		long now = System.nanoTime();
+		float seconds = Math.min(0.1F, (now - last) / 1e9F);
+		last = now;
+		if (player == null) return;
+		double eyes = player.getY() + 1.62 * player.getScale();
+		boolean stands = player.onGround() || player.isInWater() || player.onClimbable() || player.getAbilities().flying || player.isPassenger();
+		if (!on) level = eyes;
+		else if (stands || eyes < level - 1.5 || eyes > level + 3) level = Mth.lerp(1 - Math.exp(-seconds * 3.5), level, eyes);
+	}
+
+	/** The planet from outside: behind and above the player, far enough to see all of it. */
+	static CameraRig.Shot planet(LocalPlayer player, float seconds, float partial) {
+		if (!EventView.active("little_planet")) {
+			room = 1;
+			return null;
+		}
+		Vec3 eye = player.getEyePosition(partial);
+		int top = player.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(eye.x), Mth.floor(eye.z));
+		// In a cave nothing would be left of the player from out there.
+		boolean open = top < eye.y + 1 && !player.level().dimensionType().hasCeiling();
+		room = Mth.lerp(1 - (float) Math.exp(-seconds * 1.5F), room, open ? 1 : 0);
+		float t = EventView.strength("little_planet", 110, 60);
+		if (room < 0.02F || t < 0.01F) {
+			away = Vec3.ZERO;
+			return null;
+		}
+		double far = 2 + 30 * room * t;
+		float yaw = player.getViewYRot(partial), steep = 20 + 30 * t, look = Math.clamp(player.getViewXRot(partial) * 0.4F, -14F, 30F);
+		Vec3 ahead = Vec3.directionFromRotation(steep + look * 0.5F, yaw);
+		away = ahead.scale(-far);
+		Warp.away(away);
+		// Looks at a point between the player and the middle of the planet.
+		Vec3 aim = away.scale(-1).add(0, -7 * t * room, 0);
+		return new CameraRig.Shot(eye, yaw, (float) -Math.toDegrees(Math.atan2(aim.y, aim.horizontalDistance())), 70);
 	}
 
 	private static Warp.Bend bend(LocalPlayer player) {
@@ -69,20 +117,34 @@ public final class EventBends {
 			if (tube > 0) heading = Math.round(heading * 4) % 4 / 4F;
 		}
 		int side = Math.round(heading * 2048) & 2047;
-		if (fold) return new Warp.Bend(Warp.FOLD, Math.round(t * 1023), 64, side, 0);
+		if (fold) return new Warp.Bend(Warp.FOLD, Math.round(t * 1023), Math.round(radius() * 127), side, 0);
 		if (tube > 0) return new Warp.Bend(Warp.TUBE, Math.round(tube * 1023), 40, side, 0);
 		if (EventView.active("little_planet")) return new Warp.Bend(Warp.PLANET, Math.round(EventView.strength("little_planet", 110, 60) * 1023), 0, 0, 0);
+		if (EventView.active("cube_planet")) return new Warp.Bend(Warp.CUBE, Math.round(EventView.strength("cube_planet", 70, 50) * 1023), 32, 0, 0);
 		if (EventView.active("panorama")) return new Warp.Bend(Warp.PANORAMA, 1023, 0, 0, 0);
 		float breath = Math.max(EventView.active("breathing_world") ? EventView.strength("breathing_world", 80, 60) : 0, Trip.waves()) * calm;
 		if (breath > 0.01F) return new Warp.Bend(Warp.WAVES, (int) (EventView.now() / 300 % 1 * 1024) & 1023, Math.round(breath * 127), 0, 0);
 		return null;
 	}
 
+	/** The street closes above the head, so it is only as long as the ground that is there. 0 to 1 for 10 to 50 blocks. */
+	private static float radius() {
+		return Math.clamp(((Minecraft.getInstance().options.getEffectiveRenderDistance() * 16 - 10) / 4.35F - 10) / 40, 0, 0.72F);
+	}
+
 	/**
 	 * Sodium leaves out all faces that point away from the camera. In a bent world that is a guess, and it guesses wrong.
 	 * Nothing of this is written to its settings file.
 	 */
-	private static void sodium(boolean normal) {
+	private static void culling(boolean normal) {
+		// Entity Culling hides creatures behind walls, and in here they may stand overhead.
+		try {
+			Field on = Class.forName("dev.tr7zw.entityculling.versionless.EntityCullingVersionlessBase").getField("enabled");
+			if (!normal) hiding = on.getBoolean(null);
+			on.setBoolean(null, normal && hiding);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			// Not installed.
+		}
 		try {
 			Object options = Class.forName("net.caffeinemc.mods.sodium.client.SodiumClientMod").getMethod("options").invoke(null);
 			Object performance = options.getClass().getField("performance").get(options);
@@ -97,7 +159,7 @@ public final class EventBends {
 		}
 	}
 
-	private static boolean faces = true;
+	private static boolean faces = true, hiding = true;
 
 	static void tick() {
 		WideView.tick();
@@ -157,7 +219,10 @@ public final class EventBends {
 		level(list, "only_red", EventView.active("only_red") ? EventView.strength("only_red", 24, 20) : 0);
 		level(list, "toy_world", EventView.active("toy_world") ? EventView.strength("toy_world", 24, 20) : 0);
 		level(list, "panorama", EventView.active("panorama") ? 1 : 0);
+		level(list, "deep", DeepView.strength());
+		level(list, "plastic", EventView.strength("lego_world", 16, 12));
 		BackroomsView.pictures(list);
+		if (CrewView.picture() != null) list.add(Lockout.id(CrewView.picture()));
 		Trip.pictures(list);
 	}
 

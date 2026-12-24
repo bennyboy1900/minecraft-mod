@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
+import dev.lockout.client.mixin.ModelPartAccessor;
 import dev.lockout.events.Heads;
 import dev.lockout.events.Shape;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -23,7 +24,7 @@ import java.util.Map;
 /** Bends the models of creatures: bellies, heads and bodies that lean over. Armour and capes follow, because they use the same names. */
 public final class Bodies {
 	/** What the picture of one creature looks like in this frame. */
-	private record Look(float width, float head, float roll, float wobble, float flat) {
+	private record Look(float width, float head, boolean whole, float roll, float wobble, float flat) {
 	}
 
 	private static final class Body {
@@ -91,8 +92,8 @@ public final class Bodies {
 			state.setData(LOOK, null);
 			return;
 		}
-		float head = big <= 0 ? 1 : 1 + (Heads.SIZE - 1) * Style.easeBack(Math.min(1, big));
-		state.setData(LOOK, new Look(body == null ? 1 : body.width, head, body == null ? 0 : body.roll, big, flat));
+		float head = big <= 0 ? 1 : 1 + (Heads.size(entity) - 1) * Style.easeBack(Math.min(1, big));
+		state.setData(LOOK, new Look(body == null ? 1 : body.width, head, Heads.whole(entity), body == null ? 0 : body.roll, big, flat));
 		// It does not fall over, it is already as low as it gets.
 		if (flat > 0 && state instanceof LivingEntityRenderState living) living.deathTime = 0;
 	}
@@ -112,18 +113,55 @@ public final class Bodies {
 		return root.hasChild(name) ? root.getChild(name) : null;
 	}
 
+	private static void grow(ModelPart part, float wide, float high) {
+		part.xScale *= wide;
+		part.yScale *= high;
+		part.zScale *= wide;
+	}
+
+	/** Every model has its head somewhere else: on the body, on a neck, or three of them. */
+	private static boolean heads(ModelPart part, float wide, float high) {
+		boolean any = false;
+		for (var child : ((ModelPartAccessor) (Object) part).lockout$children().entrySet()) {
+			ModelPart p = child.getValue();
+			switch (child.getKey()) {
+				case "head", "center_head", "left_head", "right_head" -> {
+					grow(p, wide, high);
+					any = true;
+				}
+				case "head_parts" -> {
+					// Horses: the neck stays, what sits on top of it grows, the bridle too.
+					for (var top : ((ModelPartAccessor) (Object) p).lockout$children().entrySet()) {
+						ModelPart t = top.getValue();
+						if (top.getKey().equals("mane")) continue;
+						if (t.x == 0 && t.y == 0 && t.z == 0) {
+							t.y = -6 * (1 - high);
+							t.z = 1 - wide;
+						}
+						grow(t, wide, high);
+					}
+					any = true;
+				}
+				default -> any |= heads(p, wide, high);
+			}
+		}
+		return any;
+	}
+
 	/** After the game has put arms and legs in place. */
 	public static void model(Model<?> model, Object state) {
-		if (!(state instanceof LivingEntityRenderState living)) return;
-		Look look = living.getData(LOOK);
+		if (!(state instanceof EntityRenderState creature)) return;
+		Look look = creature.getData(LOOK);
 		if (look == null) return;
 		ModelPart root = model.root();
 		ModelPart head = part(root, "head");
-		if (head != null && look.head != 1) {
-			float nod = 1 + 0.05F * look.wobble * Mth.sin(living.ageInTicks * 0.35F);
-			head.xScale *= look.head;
-			head.yScale *= look.head * nod;
-			head.zScale *= look.head;
+		if (look.head != 1) {
+			float nod = look.head * (1 + 0.05F * look.wobble * Mth.sin(creature.ageInTicks * 0.35F));
+			if (look.whole || !heads(root, look.head, nod)) {
+				// Nothing but head: it grows from the feet upwards.
+				root.y += 24 * (1 - nod);
+				grow(root, look.head, nod);
+			}
 		}
 		float w = look.width;
 		if (Math.abs(w - 1) < 0.005F) return;

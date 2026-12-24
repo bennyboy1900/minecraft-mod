@@ -30,6 +30,6 @@ vec4 look(vec2 uv) { return texture(InSampler, clamp(uv, 0.0, 1.0)); }
 void main() {
     vec3 c = look(texCoord).rgb;
     float side = min(texCoord.x, 1.0 - texCoord.x);
-    float rim = smoothstep(0.0, 0.03, side) * smoothstep(0.0, 0.05, min(texCoord.y, 1.0 - texCoord.y));
+    float rim = smoothstep(0.0, 0.06, side) * smoothstep(0.0, 0.05, min(texCoord.y, 1.0 - texCoord.y));
     fragColor = vec4(c * mix(1.0, rim, STRENGTH), 1.0);
 }

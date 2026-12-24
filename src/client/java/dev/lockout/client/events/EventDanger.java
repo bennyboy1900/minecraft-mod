@@ -65,10 +65,6 @@ final class EventDanger {
 	static boolean render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, float seconds, float now) {
 		switch (live.id()) {
 			case "boulder" -> boulder(pose, out, camera, seconds);
-			case "tsunami" -> {
-				Vec3 at = EventView.point(live.data().getCompoundOrEmpty("wave"));
-				if (at != null) wave(pose, out, camera, live, at, now);
-			}
 			case "hole_wall" -> {
 				Vec3 at = live.spot();
 				if (at != null) arena(pose, out, camera, at, now);
@@ -137,44 +133,6 @@ final class EventDanger {
 		}
 		pose.popPose();
 		World3D.ring(pose, out, camera, boulder.add(0, 0.06, 0), 0, 3, 0x90000000, 0x00000000);
-	}
-
-	// ------------------------------------------------------------------ tsunami
-
-	private static void wave(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, Vec3 middle, float now) {
-		CompoundTag tag = live.data().getCompoundOrEmpty("wave");
-		Vec3 dir = new Vec3(tag.getDoubleOr("dx", 0), 0, tag.getDoubleOr("dz", 1)), side = new Vec3(dir.z, 0, -dir.x);
-		double from = tag.getDoubleOr("from", 70), front = -from + Math.max(0, now - live.begin()) * tag.getDoubleOr("pace", 0.6);
-		// It builds up on the horizon during the warning.
-		float grown = Style.easeOut((now - live.begin() + 140) / 140F) * Style.easeOut((float) (from + 14 - front) / 20F);
-		if (grown <= 0) return;
-		// Outline of the wave from the front foot over the crest to the long back.
-		double[][] line = {{0, 0}, {-1, 2}, {-1.2, 4.2}, {-0.4, 6.4}, {1.4, 8.1}, {2.1, 8.4}, {0.6, 9.3}, {-2.2, 9.4}, {-6, 7.6}, {-12, 4.4}, {-20, 1.4}, {-27, -0.6}};
-		int[] tint = {0xF0124F8C, 0xF0175F9F, 0xF01C70B0, 0xF0308CC6, 0xF89ED8EE, 0xFFF4FCFF, 0xFFFFFFFF, 0xFFC9EDF7, 0xF03A98CC, 0xE81F6FAE, 0xD8185F9C, 0x90124F8C};
-		int parts = 44;
-		double half = 62;
-		pose.pushPose();
-		pose.translate(middle.x - camera.x, middle.y - camera.y - 1, middle.z - camera.z);
-		float height = grown;
-		out.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> {
-			for (int k = 0; k < parts; k++) for (int i = 0; i + 1 < line.length; i++) for (int c = 0; c < 4; c++) {
-				int s = k + (c == 1 || c == 2 ? 1 : 0), l = i + (c > 1 ? 1 : 0);
-				double across = -half + 2 * half * s / parts;
-				double swell = 1 + 0.09 * Math.sin(s * 0.9 + now * 0.16) + 0.05 * Math.sin(s * 2.3 - now * 0.27);
-				double bend = -Math.pow(across / half, 2) * 12 + Math.sin(s * 1.7 + now * 0.2) * 0.4;
-				Vec3 v = dir.scale(front + line[l][0] + bend).add(side.scale(across)).add(0, line[l][1] * swell * height, 0);
-				int color = tint[l];
-				if ((s * 13 + l * 7 + (int) (now / 4)) % 9 == 0) color = Style.mix(color, 0xFFFFFFFF, 0.3F);
-				buffer.addVertex(p, (float) v.x, (float) v.y, (float) v.z).setColor(color);
-			}
-		});
-		pose.popPose();
-		// Spray along the crest.
-		var level = net.minecraft.client.Minecraft.getInstance().level;
-		if (level != null && live.started()) for (int i = 0; i < 3; i++) {
-			Vec3 at = middle.add(dir.scale(front + 2)).add(side.scale((Math.random() * 2 - 1) * 30)).add(0, 7.5 * grown, 0);
-			level.addAlwaysVisibleParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, true, at.x, at.y, at.z, dir.x * 0.3, 0.05, dir.z * 0.3);
-		}
 	}
 
 	// ------------------------------------------------------------------ walls

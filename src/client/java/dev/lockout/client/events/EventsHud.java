@@ -157,6 +157,7 @@ public final class EventsHud {
 	public static void draw(GuiGraphicsExtractor g) {
 		if (!ClientMatch.state.isPlaying()) return;
 		Draw d = new Draw(g);
+		DreamView.overlay(d);
 		overlays(d);
 		Trip.draw(d);
 		List<EventView.Live> live = EventView.live();
@@ -173,6 +174,7 @@ public final class EventsHud {
 		snail(d, y + (SEEN.isEmpty() || details() ? 0 : 9));
 		if (!details()) live.stream().filter(l -> !instant(l) && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
+		EventKeys.draw(d);
 		slots(d);
 		marks(d);
 		EventCards.drawAlways(d);
@@ -412,6 +414,7 @@ public final class EventsHud {
 			case "hotbar_control" -> remoteBar(d, l);
 			case "sahur", "self_duel", "super_rod" -> Figures.draw(d, l);
 			case "backrooms" -> BackroomsView.draw(d, l);
+			case "ice_slide" -> Slides.draw(d);
 			case "rollercoaster" -> Coaster.draw(d, l);
 			case "musical_chairs" -> ChairsView.draw(d, l);
 			case "old_movie" -> movie(d, l);

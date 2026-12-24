@@ -1,0 +1,18 @@
+package dev.lockout.client.mixin.jade;
+
+import dev.lockout.client.events.BackroomsView;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** The name of the wallpaper would sit right on the compass of the backrooms. Without Jade this does nothing. */
+@Pseudo
+@Mixin(targets = "snownee.jade.overlay.OverlayRenderer", remap = false)
+abstract class OverlayRendererMixin {
+	@Inject(method = "shouldShow", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+	private static void lockout$quiet(CallbackInfoReturnable<Boolean> info) {
+		if (BackroomsView.inside()) info.setReturnValue(false);
+	}
+}

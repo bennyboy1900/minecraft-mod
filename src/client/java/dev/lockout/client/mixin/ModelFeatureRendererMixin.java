@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ModelFeatureRendererMixin {
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))
 	private void lockout$body(CallbackInfo ci, @Local(argsOnly = true) ModelFeatureRenderer.Submit<?> submit) {
+		dev.lockout.client.events.Bending.model(submit.model(), submit.state());
+		dev.lockout.client.events.DreamView.model(submit.model(), submit.state());
 		Bodies.model(submit.model(), submit.state());
 	}
 }

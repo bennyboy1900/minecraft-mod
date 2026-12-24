@@ -10,7 +10,7 @@ def item(rows):
     for r in rows.strip().split('\n'):
         k,en,de,den,dde=[x.strip() for x in r.split('|')]; L['item.lockout.'+k]=(en,de); L['item.lockout.'+k+'.hint']=(den,dde)
 
-L['key.lockout.skill']=('Lucky Pillars: ability','Lucky Pillars: Fähigkeit')
+L['key.lockout.skill']=('Special ability (events, Lucky Pillars)','Spezialfähigkeit (Events, Lucky Pillars)')
 m('lockout.','''
 mode.pillars|Lucky Pillars|Lucky Pillars
 mode.pillars.short|Random items, long way down|Zufallsitems, tiefer Abgrund

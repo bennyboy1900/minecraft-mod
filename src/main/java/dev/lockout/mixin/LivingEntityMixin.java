@@ -57,4 +57,11 @@ abstract class LivingEntityMixin {
 		Vec3 motion = self.getDeltaMovement();
 		self.setDeltaMovement(motion.x, -Math.abs(motion.y), motion.z);
 	}
+
+	/** An echo is only air: the crosshair goes through it. */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "isPickable", at = @At("RETURN"))
+	private boolean lockout$echo(boolean pickable) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		return pickable && !(self instanceof net.minecraft.world.entity.decoration.Mannequin && self.isInvisible());
+	}
 }

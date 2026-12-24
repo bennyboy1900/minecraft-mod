@@ -13,6 +13,12 @@ public final class Net {
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(SyncPayload.TYPE, SyncPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ScreenPayload.TYPE, ScreenPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ScreenPayload.TYPE, ScreenPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ScreenPayload.TYPE, (payload, context) -> {
+			Match match = Match.of(context.server());
+			if (match != null && match.mode() instanceof dev.lockout.events.EventsMode events) events.picture(context.player(), payload.image());
+		});
 		ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, context) -> {
 			Match match = Match.of(context.server());
 			if (match != null) match.onAction(context.player(), payload);

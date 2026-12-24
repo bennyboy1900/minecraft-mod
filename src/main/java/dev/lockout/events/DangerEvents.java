@@ -41,7 +41,7 @@ public final class DangerEvents {
 	static List<EventDef> world() {
 		Group g = new Group("world");
 		g.add("boulder", "cobblestone", "bad", 5, 26, 1.1, "place push", s -> s.outside() && s.sameLevel() && s.grounded(), Boulder::new);
-		g.add("tsunami", "tube_coral", "bad", 8, 12, 1, "sky place push", s -> s.outside() && s.sameLevel() && s.grounded(), Tsunami::new);
+		g.add("tsunami", "water_bucket", "bad", 8, 16, 1, "sky place push", s -> s.outside() && s.sameLevel() && s.grounded(), Tsunami::new);
 		g.add("crumbling_floor", "suspicious_gravel", "bad", 5, 32, 1.1, "blocks ground floor", s -> s.grounded() && !s.end() && !s.nether(), CrumblingFloor::new);
 		g.add("spikes", "pointed_dripstone", "bad", 5, 30, 1, "place", s -> s.grounded(), Spikes::new);
 		g.add("arrow_rain", "arrow", "bad", 5, 27, 1, "sky", Scene::anyOutside, ArrowRain::new);
@@ -178,70 +178,6 @@ public final class DangerEvents {
 			if (time >= length) each(p -> {
 				if (number(p) == 0) reward(p, 2);
 			});
-		}
-	}
-
-	// ------------------------------------------------------------------ tsunami
-
-	/** One wave, once across the land. A wall in front of you or enough height is all it takes. */
-	private static final class Tsunami extends Run {
-		private static final double FROM = 72, PACE = 0.62, HIGH = 6;
-		private ServerLevel level;
-		private Vec3 middle;
-		private Vec3 dir;
-		private final Set<UUID> done = new HashSet<>();
-
-		@Override
-		protected void warn(int left) {
-			if (middle == null) {
-				ServerPlayer p = players().getFirst();
-				level = p.level();
-				middle = p.position();
-				double yaw = random.nextDouble() * Math.PI * 2;
-				dir = new Vec3(Math.sin(yaw), 0, Math.cos(yaw));
-				CompoundTag tag = at(middle);
-				tag.putDouble("dx", dir.x);
-				tag.putDouble("dz", dir.z);
-				tag.putDouble("from", FROM);
-				tag.putDouble("pace", PACE);
-				data.put("wave", tag);
-				match.markDirty();
-			}
-			if (left % 30 == 0) each(p -> sound(p, SoundEvents.BELL_BLOCK, 1.5F, 0.7F));
-		}
-
-		@Override
-		protected void tick() {
-			if (middle == null) warn(1);
-			double front = -FROM + time * PACE;
-			if (every(4)) sound(level, middle.add(dir.scale(front)), SoundEvents.WEATHER_RAIN, 5, 0.5F);
-			for (ServerPlayer p : players()) {
-				if (p.level() != level || done.contains(p.getUUID())) continue;
-				double along = p.position().subtract(middle).dot(dir);
-				if (Math.abs(along - front) > 1 || Math.abs(along) > FROM) continue;
-				done.add(p.getUUID());
-				if (p.getY() - middle.y > HIGH || behindWall(p)) {
-					sound(p, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 0.8F);
-					win(p, 2);
-					continue;
-				}
-				launch(p, dir.scale(2.1).add(0, 0.9, 0));
-				softLanding(p, 80);
-				sound(p, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.5F, 0.6F);
-				deadly(p, 22);
-			}
-			for (Mob m : mobs(level, middle.add(dir.scale(front)), 24)) {
-				if (Math.abs(m.position().subtract(middle).dot(dir) - front) < 1.2 && m.getY() - middle.y < HIGH) push(m, dir.scale(1.4).add(0, 0.5, 0));
-			}
-		}
-
-		/** Something solid at the feet and at the head, on the side the wave comes from. */
-		private boolean behindWall(ServerPlayer p) {
-			for (double y : new double[]{0.4, 1.4}) {
-				Vec3 from = p.position().add(0, y, 0);
-				if (level.clip(new ClipContext(from, from.subtract(dir.scale(3)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS) return false;
-			}
-			return true;
 		}
 	}
 

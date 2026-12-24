@@ -52,14 +52,31 @@ public final class TempBlocks {
 			entry.until = Math.max(entry.until, time + ticks);
 			if (current != state) {
 				entry.now = state;
-				level.setBlock(pos, state, QUIET);
+				level.setBlock(pos, state, flags(state));
 			}
 			return true;
 		}
 		if (current == state || current.hasBlockEntity() || !level.isInWorldBounds(pos)) return false;
 		placed.put(key, new Entry(current, state, time + ticks));
-		level.setBlock(pos, state, QUIET);
+		level.setBlock(pos, state, flags(state));
 		return true;
+	}
+
+	/** From now on it stays exactly this long, also if it was meant to stay longer. */
+	public void until(ServerLevel level, BlockPos pos, int ticks) {
+		Entry entry = placed.get(GlobalPos.of(level.dimension(), pos.immutable()));
+		if (entry != null) entry.until = time + ticks;
+	}
+
+	/** Water that was only put there must not run on when the grass next to it changes. */
+	public static boolean still(net.minecraft.world.level.Level level, BlockPos pos) {
+		dev.lockout.game.Match match = level instanceof ServerLevel l ? dev.lockout.game.Match.of(l.getServer()) : null;
+		return match != null && level instanceof ServerLevel server && !match.temp.placed.isEmpty() && match.temp.contains(server, pos);
+	}
+
+	/** Water and lava stand where they are put. Otherwise they would run on and stay behind. */
+	private static int flags(BlockState state) {
+		return state.getFluidState().isEmpty() ? QUIET : QUIET | Block.UPDATE_SKIP_ON_PLACE;
 	}
 
 	public boolean contains(ServerLevel level, BlockPos pos) {
@@ -91,6 +108,17 @@ public final class TempBlocks {
 				it.remove();
 			}
 		}
+	}
+
+	/** What stands here when it is over, or null if nothing was changed here. */
+	public BlockState before(ServerLevel level, BlockPos pos) {
+		Entry entry = placed.get(GlobalPos.of(level.dimension(), pos.immutable()));
+		return entry == null ? null : entry.before;
+	}
+
+	/** It stays the way it is now. */
+	public void forget(ServerLevel level, BlockPos pos) {
+		placed.remove(GlobalPos.of(level.dimension(), pos.immutable()));
 	}
 
 	/** Puts the original block back before its time. */

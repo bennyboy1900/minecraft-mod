@@ -22,15 +22,19 @@ public final class Shape {
 	}
 
 	/** The bodies as they are drawn, measured on the picture. Whoever is missing here is as big as a player. */
-	private static final Map<String, Body> KINDS = Map.of(
-			"enderman", new Body(0.6F, 2.4F, 2.1F),
-			"ghast", new Body(1.7F, 2.4F, 1.55F),
-			"warden", new Body(0.95F, 2.35F, 1.95F),
-			"ball", new Body(2.4F, 2.5F, 1.35F),
-			"slime", new Body(1.6F, 1.65F, 1.15F),
-			"silverfish", new Body(0.95F, 0.75F, 0.55F),
-			"blaze", new Body(0.85F, 1.8F, 1.5F),
-			"wither", new Body(1.7F, 2.2F, 1.75F));
+	private static final Map<String, Body> KINDS = Map.ofEntries(
+			Map.entry("enderman", new Body(0.6F, 2.4F, 2.1F)),
+			Map.entry("ghast", new Body(1.7F, 2.4F, 1.55F)),
+			Map.entry("warden", new Body(0.95F, 2.35F, 1.95F)),
+			Map.entry("ball", new Body(2.4F, 2.5F, 1.35F)),
+			Map.entry("slime", new Body(1.6F, 1.65F, 1.15F)),
+			Map.entry("silverfish", new Body(0.95F, 0.75F, 0.55F)),
+			Map.entry("blaze", new Body(0.85F, 1.8F, 1.5F)),
+			Map.entry("wither", new Body(1.7F, 2.2F, 1.75F)),
+			Map.entry("sulfur", new Body(1.4F, 1.45F, 0.95F)),
+			// A skeleton that is still missing something.
+			Map.entry("skull", new Body(0.5F, 0.5F, 0.27F)),
+			Map.entry("bones", new Body(0.6F, 1.1F, 0.85F)));
 	private static final Map<Integer, Body> SERVER_BODIES = new ConcurrentHashMap<>();
 	private static final Map<Integer, Body> CLIENT_BODIES = new ConcurrentHashMap<>();
 

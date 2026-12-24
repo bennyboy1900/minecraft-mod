@@ -66,8 +66,14 @@ abstract class GameRendererMixin {
 		}
 	}
 
+	/** The world is finished, nothing lies on top of it yet. */
+	@Inject(method = "renderLevel", at = @At("TAIL"))
+	private void lockout$small(CallbackInfo ci) {
+		dev.lockout.client.events.CrewView.capture();
+	}
+
 	@Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
 	private void lockout$hideHand(CallbackInfo ci) {
-		if (CameraRig.shot() != null || CameraRig.onStage() || dev.lockout.client.events.BackroomsView.inside() && !dev.lockout.client.events.BackroomsView.eating()) ci.cancel();
+		if (CameraRig.shot() != null || CameraRig.onStage() || dev.lockout.client.events.Morphs.armless() || dev.lockout.client.events.BackroomsView.inside() && !dev.lockout.client.events.BackroomsView.eating()) ci.cancel();
 	}
 }

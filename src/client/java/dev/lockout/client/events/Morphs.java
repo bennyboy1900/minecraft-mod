@@ -48,7 +48,7 @@ import java.util.function.Consumer;
 /** Players in the body of a monster: the monster from the game, with the face of the player. */
 public final class Morphs {
 	/** Everything the picture needs, taken down while the player is still at hand. */
-	private record Look(String kind, int id, float puff, float squash, float charge, ItemStack load, boolean digging, float duck) {
+	private record Look(String kind, int id, float puff, float squash, float charge, ItemStack load, boolean digging, float duck, int phase) {
 	}
 
 	private static final class Motion {
@@ -92,6 +92,7 @@ public final class Morphs {
 	static void clear() {
 		MOTIONS.clear();
 		PARTS.clear();
+		Loose.clear();
 		inside = false;
 		shooting = 0;
 		Phase.clear(true);
@@ -101,7 +102,8 @@ public final class Morphs {
 
 	/** @return the body of this player, or null for the own one */
 	public static String kind(Entity entity) {
-		if (!(entity instanceof net.minecraft.world.entity.player.Player) || !ClientMatch.present || !ClientMatch.isEvents()) return null;
+		// The copies of an illusionist are puppets.
+		if (!(entity instanceof net.minecraft.world.entity.Avatar) || !ClientMatch.present || !ClientMatch.isEvents()) return null;
 		for (EventView.Live live : EventView.live()) {
 			if (!live.id().startsWith("be_") || !EventView.active(live.id())) continue;
 			if (live.id().equals("be_creeper")) return "creeper";
@@ -119,12 +121,29 @@ public final class Morphs {
 		return null;
 	}
 
+	/** Which part of a skeleton that has thrown its head this player is right now. */
+	private static int phase(Entity entity) {
+		for (EventView.Live live : EventView.live()) {
+			int phase = live.data().getCompoundOrEmpty("heads").getIntOr(Integer.toString(entity.getId()), 0);
+			if (phase != 0) return phase;
+		}
+		return 0;
+	}
+
+	/** A head without arms has nothing to hold. */
+	public static boolean armless() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && "headless".equals(kind(player)) && phase(player) != 0;
+	}
+
 	static boolean accept(String what, CompoundTag tag) {
 		if (!what.equals("form")) return false;
+		Loose.accept(tag);
 		Motion m = MOTIONS.computeIfAbsent(tag.getIntOr("entity", -1), i -> new Motion());
 		String anim = tag.getStringOr("anim", "");
 		m.played.put(anim, EventView.now());
 		if (anim.equals("squish")) m.squashSpeed = -0.42F;
+		if (anim.equals("eat")) m.squashSpeed = 0.3F;
 		if (anim.equals("burst")) {
 			m.puffSpeed += 0.35F;
 			near(tag, 0.7F);
@@ -163,7 +182,15 @@ public final class Morphs {
 			m.squashSpeed = (m.squashSpeed + (goal - m.squash) * 0.35F) * 0.72F;
 			m.squash += m.squashSpeed;
 			// The body gets the measurements of what is drawn, exactly like on the server.
-			Shape.become(p, kind.equals("puffer") ? m.puff > 0.55F ? "ball" : null : kind);
+			Shape.become(p, switch (kind) {
+				case "puffer" -> m.puff > 0.55F ? "ball" : null;
+				case "headless" -> switch (phase(p)) {
+					case 0 -> null;
+					case 3 -> "bones";
+					default -> "skull";
+				};
+				default -> kind;
+			});
 			m.duckBefore = m.duck;
 			m.duck += ((p.hasPose(net.minecraft.world.entity.Pose.SWIMMING) ? 1 : 0) - m.duck) * 0.4F;
 			m.chargeBefore = m.charge;
@@ -180,10 +207,10 @@ public final class Morphs {
 		}
 		Motion m = MOTIONS.getOrDefault(entity.getId(), new Motion());
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-		BlockState load = kind.equals("enderman") ? load(entity) : null;
+		BlockState load = kind.equals("enderman") || kind.equals("sulfur") ? load(entity) : null;
 		boolean dig = kind.equals("silverfish") && entity.level().getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 0.4, entity.getZ())).isSolidRender();
 		state.setData(LOOK, new Look(kind, entity.getId(), Math.max(0, Mth.lerp(partial, m.puffBefore, m.puff)), Mth.lerp(partial, m.squashBefore, m.squash), Mth.lerp(partial, m.chargeBefore, m.charge),
-				load == null ? ItemStack.EMPTY : new ItemStack(load.getBlock()), dig, Mth.lerp(partial, m.duckBefore, m.duck)));
+				load == null ? ItemStack.EMPTY : new ItemStack(load.getBlock()), dig, Mth.lerp(partial, m.duckBefore, m.duck), kind.equals("headless") ? phase(entity) : 0));
 		if (kind.equals("ghast") || kind.equals("blaze") || kind.equals("wither")) {
 			// Whoever flies does not run.
 			if (state instanceof LivingEntityRenderState living) living.walkAnimationSpeed = 0;
@@ -262,7 +289,7 @@ public final class Morphs {
 			switch (look.kind) {
 				case "ghast", "wither" -> scale(pose, 1 - 0.55F * look.duck, 1 - 0.25F * look.duck);
 				case "enderman", "warden" -> scale(pose, 1 - 0.15F * look.duck, 1 - 0.24F * look.duck);
-				case "slime", "puffer" -> scale(pose, 1 - 0.6F * look.duck, 1);
+				case "slime", "sulfur", "puffer" -> scale(pose, 1 - 0.6F * look.duck, 1);
 				default -> {
 				}
 			}
@@ -277,6 +304,10 @@ public final class Morphs {
 			case "blaze" -> blaze(b, s, look);
 			case "mage" -> mage(b, s, look);
 			case "wither" -> wither(b, s, look);
+			case "illusionist" -> illusionist(b, s, look);
+			case "headless" -> headless(b, s, look);
+			case "sulfur" -> sulfur(b, s, look);
+			case "witch" -> witch(b, s, look);
 			default -> creeper(b, s, look);
 		}
 		pose.popPose();
@@ -611,6 +642,234 @@ public final class Morphs {
 		w.head(0, 2, 0, 1.02F, s.yRot, s.xRot, 0, white ? -1 : 0xFFC0F0B8, b.light);
 	}
 
+	/** What a hand holds, in the same place where the game would put it. */
+	private static void held(Brush b, net.minecraft.client.renderer.item.ItemStackRenderState item, float x, float y, float xr, float yr, float zr, boolean left) {
+		if (item.isEmpty()) return;
+		b.pose.pushPose();
+		b.pose.translate(x / 16, y / 16, 0);
+		b.pose.rotate(new org.joml.Quaternionf().rotationZYX(zr, yr, xr));
+		b.pose.rotateDegrees(com.mojang.math.Axis.XP, -90);
+		b.pose.rotateDegrees(com.mojang.math.Axis.YP, 180);
+		b.pose.translate((left ? -1 : 1) / 16F, 0.125F, -0.625F);
+		item.submit(b.pose, b.out, b.light, OverlayTexture.NO_OVERLAY, 0);
+		b.pose.popPose();
+	}
+
+	/** How far an arm is raised: swinging, walking, and a bit forward when it carries something. */
+	private static float arm(AvatarRenderState s, boolean left, boolean full) {
+		boolean main = (s.mainArm == net.minecraft.world.entity.HumanoidArm.LEFT) == left;
+		float walk = Mth.cos(s.walkAnimationPos * 0.6662F + (left ? 0 : Mth.PI)) * s.walkAnimationSpeed;
+		return walk * (full ? 0.4F : 0.9F) - (full ? 0.31F : 0) - (main ? Mth.sin(s.swingAnimation * Mth.PI) * 1.5F : 0);
+	}
+
+	private static void illusionist(Brush b, AvatarRenderState s, Look look) {
+		boolean first = !s.rightHandItemState.isEmpty(), second = !s.leftHandItemState.isEmpty();
+		float right = arm(s, false, first), left = arm(s, true, second), breath = 0.05F + 0.03F * Mth.sin(s.ageInTicks * 0.08F);
+		b.part(model(ModelLayers.ILLUSIONER), "illager/illusioner", r -> {
+			r.getAllParts().forEach(p -> p.visible = true);
+			ModelPart head = r.getChild("head");
+			// Only the hood stays, the face underneath is the one of the player.
+			head.skipDraw = true;
+			head.getChild("nose").visible = false;
+			head.getChild("hat").visible = true;
+			head.setRotation(s.xRot * Mth.DEG_TO_RAD, s.yRot * Mth.DEG_TO_RAD, 0);
+			head.y = 1.4F;
+			r.getChild("arms").visible = false;
+			legs(r, s, 0.6F, "right_leg", "left_leg");
+			r.getChild("right_arm").setRotation(right, 0, breath);
+			r.getChild("left_arm").setRotation(left, 0, -breath);
+		});
+		b.head(0, -4, 0, 1.02F, s.yRot, s.xRot, 0, -1, b.light);
+		held(b, s.rightHandItemState, -5, 2, right, 0, breath, false);
+		held(b, s.leftHandItemState, 5, 2, left, 0, -breath, true);
+	}
+
+	private static void headless(Brush b, AvatarRenderState s, Look look) {
+		if (look.phase == 1 || since(look.id, "gather") > 60 && look.phase != 0) {
+			// Nothing but a head, tumbling while it flies and rolling while it looks for room.
+			float roll = look.phase == 1 ? s.ageInTicks * -34 : s.walkAnimationPos * 30;
+			b.head(0, 20, 0, 1.02F, s.yRot, look.phase == 1 ? roll : s.xRot + roll % 360, 0, -1, b.light);
+			return;
+		}
+		float t = look.phase == 0 ? 1000 : since(look.id, "gather");
+		float right = arm(s, false, !s.rightHandItemState.isEmpty()), left = arm(s, true, !s.leftHandItemState.isEmpty());
+		for (int i = 0; i < Loose.BONES.length; i++) {
+			if (t < Loose.arrives(i)) continue;
+			String bone = Loose.BONES[i];
+			b.part(model(ModelLayers.SKELETON), "skeleton/skeleton", r -> {
+				r.getAllParts().forEach(p -> p.visible = false);
+				r.visible = true;
+				r.getChild(bone).visible = true;
+				if (bone.endsWith("leg")) legs(r, s, 1, "right_leg", "left_leg");
+				r.getChild("right_arm").xRot = right;
+				r.getChild("left_arm").xRot = left;
+			});
+		}
+		// The head climbs with every piece that arrives.
+		float high = 20;
+		if (t >= Loose.arrives(1)) high = Mth.lerp(Style.easeOut(Math.min(1, (t - Loose.arrives(1)) / 3)), 20, 8);
+		if (t >= Loose.arrives(2)) high = Mth.lerp(Style.easeOut(Math.min(1, (t - Loose.arrives(2)) / 3)), 8, -4);
+		b.head(0, high, 0, 1.02F, s.yRot, s.xRot, 0, -1, b.light);
+		if (look.phase != 0) return;
+		held(b, s.rightHandItemState, -5, 2, right, 0, 0, false);
+		held(b, s.leftHandItemState, 5, 2, left, 0, 0, true);
+	}
+
+	private static void sulfur(Brush b, AvatarRenderState s, Look look) {
+		boolean full = !look.load.isEmpty(), lit = full && look.load.is(net.minecraft.world.item.Items.TNT);
+		float ate = since(look.id, "eat"), tall = 1 + look.squash * (full && ate > 12 ? 0.45F : 1);
+		if (lit && ate > 60) tall *= 1 + (ate - 60) * 0.03F;
+		scale(b.pose, lit && ate > 60 ? tall : 1 / Mth.sqrt(Math.max(0.3F, tall)), Math.max(0.35F, tall));
+		float k = 1.327F;
+		b.pose.pushPose();
+		b.pose.translate(0, (24 - 9 * k) / 16, 0);
+		if (full) {
+			float in = Math.min(1, ate / 8), size = k * 0.985F * (in < 1 ? 0.25F + 0.75F * Style.easeOut(in) : 1);
+			b.pose.pushPose();
+			b.pose.scale(1, -1, -1);
+			World3D.part(b.pose, b.out, look.load, 0, 0, 0, size, size, size, b.light);
+			b.pose.popPose();
+		}
+		b.pose.pushPose();
+		b.pose.scale(k, k, k);
+		if (!full) b.part(model(ModelLayers.SULFUR_CUBE_INNER), RenderTypes.entityTranslucent(texture("sulfur_cube/sulfur_cube_inner")), -1, b.light, r -> {
+		});
+		b.out.order(1).submitCustomGeometry(b.pose, RenderTypes.entityTranslucent(texture("sulfur_cube/sulfur_cube_outer")), (p, buffer) -> {
+			PoseStack stack = new PoseStack();
+			stack.last().set(p);
+			ModelPart cube = model(ModelLayers.SULFUR_CUBE);
+			cube.getAllParts().forEach(ModelPart::resetPose);
+			cube.render(stack, buffer, b.light, b.overlay, -1);
+		});
+		if (lit && (int) (ate / (ate > 45 ? 3 : 6)) % 2 == 1) b.out.order(2).submitCustomGeometry(b.pose, RenderTypes.entityTranslucent(dev.lockout.Lockout.id("textures/event/white.png")), (p, buffer) -> {
+			PoseStack stack = new PoseStack();
+			stack.last().set(p);
+			stack.scale(1.01F, 1.01F, 1.01F);
+			model(ModelLayers.SULFUR_CUBE).render(stack, buffer, FULL, OverlayTexture.NO_OVERLAY, 0xB0FFFFFF);
+		});
+		b.pose.popPose();
+		// The face lies on the front and slides to where the player looks.
+		b.piece(HEAD, Math.clamp(s.yRot, -50F, 50F) * 0.07F, Math.clamp(s.xRot, -60F, 60F) * 0.05F, -9 * k - 0.1F, 1.75F, 1.75F, 0.12F, 0, 0, 0, -1);
+		b.pose.popPose();
+	}
+
+	private static void witch(Brush b, AvatarRenderState s, Look look) {
+		float toss = since(look.id, "toss"), up = toss < 12 ? Mth.sin(Math.min(1, toss / 12) * Mth.PI) : 0;
+		float laugh = toss < 30 ? Mth.sin(toss * 1.1F) * 5 * (1 - toss / 30) : 0;
+		b.part(model(ModelLayers.WITCH), "witch/witch", r -> {
+			r.getAllParts().forEach(p -> p.visible = true);
+			ModelPart head = r.getChild("head"), nose = head.getChild("nose");
+			head.skipDraw = true;
+			head.setRotation((s.xRot + laugh) * Mth.DEG_TO_RAD, s.yRot * Mth.DEG_TO_RAD, 0);
+			// A villager has a longer head than a player.
+			head.y = 1.8F;
+			nose.y = -4.4F;
+			nose.xRot = Mth.sin(s.ageInTicks * 0.06F) * 0.08F;
+			nose.zRot = Mth.cos(s.ageInTicks * 0.06F) * 0.05F;
+			r.getChild("arms").xRot = -0.75F - up * 1.5F;
+			legs(r, s, 0.5F, "right_leg", "left_leg");
+		});
+		b.head(0, -4, 0, 1.02F, s.yRot, s.xRot + laugh, 0, -1, b.light);
+		b.pose.pushPose();
+		b.pose.translate(0, 3 / 16F, -1 / 16F);
+		b.pose.rotateDegrees(com.mojang.math.Axis.XP, -up * 86);
+		if (!s.leftHandItemStack.isEmpty()) {
+			b.pose.pushPose();
+			b.pose.scale(1, -1, -1);
+			World3D.part(b.pose, b.out, s.leftHandItemStack, 0, -0.2F, 0.52F, 0.55F, 0.55F, 0.55F, b.light);
+			b.pose.popPose();
+		}
+		b.pose.popPose();
+		held(b, s.rightHandItemState, -5, 2, -0.6F, 0.25F, 0, false);
+	}
+
+	/** Bones on their way back to their head, and blocks on their way into a cube. */
+	private static final class Loose {
+		static final String[] BONES = {"right_leg", "left_leg", "body", "right_arm", "left_arm"};
+		private static final float FLIES = 7;
+		/** The middle of every bone, in pixels of the model. */
+		private static final float[][] MIDDLE = {{-2, 18}, {2, 18}, {0, 6}, {-5, 6}, {5, 6}};
+
+		private record Body(int id, Vec3 at, float yaw, float from) {
+		}
+
+		private record Bite(int id, Vec3 at, ItemStack block, float from) {
+		}
+
+		private static final Map<Integer, Body> BODIES = new HashMap<>();
+		private static final java.util.List<Bite> BITES = new java.util.ArrayList<>();
+
+		static float arrives(int bone) {
+			return FLIES + bone * 5;
+		}
+
+		static void accept(CompoundTag tag) {
+			int id = tag.getIntOr("entity", -1);
+			Vec3 at = new Vec3(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0));
+			switch (tag.getStringOr("anim", "")) {
+				case "behead" -> BODIES.put(id, new Body(id, at, tag.getFloatOr("yaw", 0), EventView.now()));
+				case "eat" -> BITES.add(new Bite(id, at, new ItemStack(Block.stateById(tag.getIntOr("block", 0)).getBlock()), EventView.now()));
+				default -> {
+				}
+			}
+		}
+
+		static void clear() {
+			BODIES.clear();
+			BITES.clear();
+		}
+
+		static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
+			var level = Minecraft.getInstance().level;
+			BITES.removeIf(b -> now - b.from > 6 || level.getEntity(b.id) == null);
+			for (Bite b : BITES) {
+				Entity to = level.getEntity(b.id);
+				float t = (now - b.from) / 6, size = 1 - 0.7F * t;
+				Vec3 at = b.at.lerp(to.getPosition(partial).add(0, 0.75, 0), t * t).subtract(camera);
+				pose.pushPose();
+				pose.translate(at.x, at.y, at.z);
+				pose.rotateDegrees(com.mojang.math.Axis.YP, t * 160);
+				World3D.part(pose, out, b.block, 0, 0, 0, size, size, size, FULL);
+				pose.popPose();
+			}
+			BODIES.values().removeIf(b -> {
+				Entity to = level.getEntity(b.id);
+				return to == null || kind(to) == null || now - b.from > 5 && phase(to) == 0;
+			});
+			for (Body b : BODIES.values()) {
+				Entity to = level.getEntity(b.id);
+				float t = since(b.id, "gather");
+				if (t > now - b.from) t = -1;
+				for (int i = 0; i < BONES.length; i++) {
+					float way = t < 0 ? 0 : (t - (arrives(i) - FLIES)) / FLIES;
+					if (way >= 1) continue;
+					way = Math.max(0, way);
+					Vec3 at = b.at.lerp(to.getPosition(partial), way).add(0, Mth.sin(way * Mth.PI) * 1.6, 0);
+					int light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(at.add(0, 0.8, 0)));
+					// The body has lost its head and still wobbles.
+					float shake = way == 0 ? Mth.sin((now - b.from) * 0.9F) * 4 * Math.max(0, 1 - (now - b.from) / 25) : 0;
+					pose.pushPose();
+					pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+					pose.rotateDegrees(com.mojang.math.Axis.YP, 180 - b.yaw);
+					pose.rotateDegrees(com.mojang.math.Axis.ZP, shake);
+					pose.scale(-0.9375F, -0.9375F, 0.9375F);
+					pose.translate(0, -1.501F, 0);
+					pose.translate(MIDDLE[i][0] / 16, MIDDLE[i][1] / 16, 0);
+					pose.rotateDegrees(com.mojang.math.Axis.XP, way * 720);
+					pose.rotateDegrees(com.mojang.math.Axis.ZP, way * (i % 2 == 0 ? 360 : -360));
+					pose.translate(-MIDDLE[i][0] / 16, -MIDDLE[i][1] / 16, 0);
+					String bone = BONES[i];
+					new Brush(pose, out, light, OverlayTexture.NO_OVERLAY, null).part(model(ModelLayers.SKELETON), "skeleton/skeleton", r -> {
+						r.getAllParts().forEach(p -> p.visible = false);
+						r.visible = true;
+						r.getChild(bone).visible = true;
+					});
+					pose.popPose();
+				}
+			}
+		}
+	}
+
 	// ------------------------------------------------------------------ own body
 
 	private static String own() {
@@ -631,6 +890,7 @@ public final class Morphs {
 			case "blaze" -> fly(player, jump, 0.34, 0.12);
 			case "wither" -> fly(player, jump, 0.42, 0.12);
 			case "slime" -> hop(player);
+			case "sulfur" -> cube(player);
 			case "silverfish" -> swim(player);
 			default -> {
 			}
@@ -655,13 +915,42 @@ public final class Morphs {
 	}
 
 	private static void hop(LocalPlayer player) {
-		if (!player.onGround() || player.isInWater()) return;
+		if (player.isInWater()) return;
 		double s = player.getScale();
+		if (!player.onGround()) {
+			// On the way down it drifts towards whoever is close, so that it really lands on them.
+			if (player.getDeltaMovement().y > 0.1) return;
+			var prey = player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(2.2 + s, 0, 2.2 + s).expandTowards(0, -8, 0), e -> e != player && e.isAlive() && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand));
+			prey.stream().min(java.util.Comparator.comparingDouble(e -> e.position().subtract(player.position()).horizontalDistanceSqr())).ifPresent(e -> {
+				Vec3 way = e.position().subtract(player.position()).multiply(1, 0, 1);
+				if (way.length() > 0.2) player.setDeltaMovement(player.getDeltaMovement().add(way.normalize().scale(Math.min(0.07, way.length() * 0.05))));
+			});
+			return;
+		}
 		Vec3 v = player.getDeltaMovement(), look = Vec3.directionFromRotation(0, player.getYRot());
 		boolean ahead = player.input.hasForwardImpulse();
 		double far = ahead ? 0.3 + 0.1 * s : 0;
-		player.setDeltaMovement(ahead ? look.x * far : v.x, 0.5 + 0.13 * s, ahead ? look.z * far : v.z);
+		player.setDeltaMovement(ahead ? look.x * far : v.x, 0.68 + 0.14 * s, ahead ? look.z * far : v.z);
 		player.setOnGround(false);
+	}
+
+	/** An empty cube hops along, one with a block inside rolls. Honey sticks to walls. */
+	private static void cube(LocalPlayer player) {
+		BlockState block = load(player);
+		if (block == null) {
+			if (player.onGround() && !player.isInWater() && player.input.hasForwardImpulse() && !player.isShiftKeyDown()) {
+				Vec3 v = player.getDeltaMovement(), look = Vec3.directionFromRotation(0, player.getYRot());
+				player.setDeltaMovement(v.x * 0.5 + look.x * 0.22, 0.36, v.z * 0.5 + look.z * 0.22);
+				player.setOnGround(false);
+			}
+			return;
+		}
+		boolean sticks = block.is(net.minecraft.world.level.block.Blocks.HONEY_BLOCK) || block.is(net.minecraft.world.level.block.Blocks.HONEYCOMB_BLOCK);
+		if (sticks && player.horizontalCollision) {
+			Vec3 v = player.getDeltaMovement();
+			player.setDeltaMovement(v.x, player.input.hasForwardImpulse() ? 0.22 : player.isShiftKeyDown() ? 0 : -0.04, v.z);
+			player.fallDistance = 0;
+		}
 	}
 
 	private static boolean within(LocalPlayer player, double more) {
@@ -722,6 +1011,7 @@ public final class Morphs {
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
+		if (client.level != null) Loose.render(pose, out, camera, now, partial);
 		if (player == null || client.options.getCameraType() != CameraType.FIRST_PERSON || !"enderman".equals(own())) return;
 		BlockState load = load(player);
 		if (load == null) return;

@@ -91,6 +91,15 @@ public final class EventWorld {
 		Bodies.clear();
 		Rush.clear();
 		Morphs.clear();
+		EventKeys.clear();
+		Slides.clear();
+		Wonders.clear();
+		Bending.clear();
+		Slabs.clear();
+		VirusView.clear();
+		DeepView.clear();
+		DreamView.clear();
+		CrewView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -103,7 +112,7 @@ public final class EventWorld {
 		float now = EventView.now();
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
-		if (Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
+		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || VirusView.accept(tag.getStringOr("what", ""), tag, now) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		switch (tag.getStringOr("what", "")) {
 			case "push" -> {
@@ -173,6 +182,7 @@ public final class EventWorld {
 
 	public static void tick() {
 		EventBends.tick();
+		dev.lockout.client.render.Plastic.tick(ClientMatch.present && ClientMatch.isEvents() && ClientMatch.state.isPlaying() && EventView.active("lego_world"));
 		Bodies.tick();
 		Morphs.tick();
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) {
@@ -209,6 +219,14 @@ public final class EventWorld {
 		Coaster.tick();
 		BackroomsView.tick();
 		Rush.tick(level, now);
+		Slides.tick(level, now);
+		Wonders.tick(level, now);
+		Bending.tick(level, now);
+		Slabs.tick(level);
+		VirusView.tick(level, now);
+		DeepView.tick(level);
+		DreamView.tick(level, now);
+		CrewView.tick(level, now);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -235,6 +253,14 @@ public final class EventWorld {
 		Figures.render(pose, out, camera, EventView.now());
 		Trip.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Rush.render(pose, out, camera, EventView.now());
+		Slides.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		Wonders.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		Bending.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		Slabs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		VirusView.render(pose, out, camera, EventView.now());
+		DeepView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		CrewView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		DreamView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Morphs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();

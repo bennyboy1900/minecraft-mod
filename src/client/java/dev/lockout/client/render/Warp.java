@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  * does not look (the picture is divided by w in the end), and every shader has them without a new uniform.
  */
 public final class Warp {
-	public static final int FOLD = 1, PLANET = 2, TUBE = 3, WAVES = 4, PANORAMA = 5;
+	public static final int FOLD = 1, PLANET = 2, TUBE = 3, WAVES = 4, PANORAMA = 5, CUBE = 6;
 	private static final int BASE = 64;
 
 	/** @param a 0 to 1023, b 0 to 127, c and d 0 to 2047; what they mean depends on the mode */
@@ -23,8 +23,15 @@ public final class Warp {
 	}
 
 	private static Bend bend;
+	private static boolean wide;
+	private static double level;
+	private static Vec3 back = Vec3.ZERO;
 
 	private static final String FUNCTION = """
+
+			float lockout_soft(float y, float from, float room) {
+			    return y < from ? y : from + room * (1.0 - exp((from - y) / room));
+			}
 
 			vec4 lockout_project(mat4 P, mat4 M, vec3 X) {
 			    float s = length(vec3(P[0][3], P[1][3], P[2][3]));
@@ -41,30 +48,43 @@ public final class Warp {
 			    float d = float((more >> 11) & 2047) / 2048.0;
 			    const float PI = 3.14159265;
 			    vec3 p = X;
+			    /* how far the eyes are above the usual height, so that a jump does not move the whole world */
+			    float up = d * 64.0 - 32.0;
 			    if (mode == 1) {
-			        /* a sheet of paper that is bent up in front and laid over the head */
+			        /* a street that closes over the head: floor, bend, ceiling, from both sides */
 			        vec2 dir = vec2(sin(c * 2.0 * PI), cos(c * 2.0 * PI));
 			        vec2 side = vec2(dir.y, -dir.x);
 			        float way = dot(X.xz, dir), across = dot(X.xz, side);
-			        float start = 14.0, radius = 20.0 + 14.0 * b;
-			        if (way > start) {
-			            float most = a * PI;
+			        float radius = 10.0 + 40.0 * b, start = radius * 0.6, whole = start * 2.0 + PI * radius;
+			        float front = way < 0.0 ? -1.0 : 1.0;
+			        /* the half behind the back follows later */
+			        float most = PI * smoothstep(0.0, 1.0, clamp(front > 0.0 ? a * 1.5 : a * 1.5 - 0.5, 0.0, 1.0));
+			        float high = lockout_soft(X.y + up, radius * 0.25, radius * 0.5);
+			        way = abs(way);
+			        if (way > start && most > 0.001) {
+			            float closed = smoothstep(0.96, 1.0, most / PI);
+			            /* both ends meet at one height above the head */
+			            high *= mix(1.0, 1.0 - 0.95 * smoothstep(whole - 40.0, whole - 8.0, way), closed);
+			            way = mix(way, min(way, whole), closed);
 			            float turn = min((way - start) / radius, most);
 			            float rest = way - start - turn * radius;
-			            float high = min(X.y, radius - 2.0);
 			            way = start + (radius - high) * sin(turn) + rest * cos(turn);
-			            p.y = radius - (radius - high) * cos(turn) + rest * sin(turn);
-			            p.xz = dir * way + side * across;
+			            p.y = radius - (radius - high) * cos(turn) + rest * sin(turn) - up;
+			            p.xz = dir * way * front + side * across;
 			        }
 			    } else if (mode == 2) {
-			        float curve = a * a / 30.0;
+			        float curve = a * a / 18.0;
 			        float far = length(X.xz);
 			        if (curve > 0.00002 && far > 0.001) {
 			            float radius = 1.0 / curve;
 			            float turn = min(far * curve, PI * 0.985);
-			            float up = max(radius + X.y, radius * 0.2);
-			            p.xz = X.xz / far * up * sin(turn);
-			            p.y = up * cos(turn) - radius;
+			            float high = X.y + up;
+			            /* mountains and valleys become small, the ball stays a ball */
+			            float flat_ = high > 0.0 ? lockout_soft(high, 4.0, 7.0) : -lockout_soft(-high, 3.0, 7.0);
+			            high = mix(high, flat_, a);
+			            float out_ = max(radius + high, radius * 0.2);
+			            p.xz = X.xz / far * out_ * sin(turn);
+			            p.y = out_ * cos(turn) - radius - up;
 			        }
 			    } else if (mode == 3) {
 			        float curve = a / (16.0 + 24.0 * b);
@@ -73,11 +93,11 @@ public final class Warp {
 			            vec2 side = vec2(dir.y, -dir.x);
 			            float along = dot(X.xz, dir), across = dot(X.xz, side);
 			            float radius = 1.0 / curve;
-			            /* the seam above the head is straight, whatever lies behind it is not drawn */
 			            float turn = clamp(across * curve, -PI, PI);
-			            float high = min(X.y, radius - 3.0);
+			            /* flat where both sides meet above the head */
+			            float high = lockout_soft(X.y + up, radius * 0.25, radius * 0.5) * (1.0 - 0.95 * smoothstep(0.55 * PI, 0.9 * PI, abs(turn)));
 			            p.xz = dir * along + side * (radius - high) * sin(turn);
-			            p.y = radius - (radius - high) * cos(turn);
+			            p.y = radius - (radius - high) * cos(turn) - up;
 			        }
 			    } else if (mode == 4) {
 			        vec2 world = X.xz + vec2(c, d) * 128.0;
@@ -98,8 +118,28 @@ public final class Warp {
 			        if (v.z > 0.0 && abs(v.x) < 0.72 || abs(high) > 1.45) return vec4(uintBitsToFloat(0x7fc00000u));
 			        vec4 straight = P * vec4(0.0, 0.0, -far, 1.0);
 			        float w = max(straight.w, 0.0001);
-			        vec4 around = vec4(turn / PI, (high - 0.1) / 1.06, clamp(straight.z / w, -1.0, 1.0), 1.0);
+			        /* the last bit on both sides is cut off, there faces are missing that would reach around the picture */
+			        vec4 around = vec4(turn / (PI * 0.8), (high - 0.1) / 1.06, clamp(straight.z / w, -1.0, 1.0), 1.0);
 			        return around;
+			    } else if (mode == 6) {
+			        /* the top of a cube: at its edges the ground goes on straight down */
+			        float half_ = 6.0 + 24.0 * b, turn = a * PI * 0.5;
+			        vec2 over = abs(X.xz) - half_;
+			        float ground = up + 1.62;
+			        if (a > 0.0 && max(over.x, over.y) > 0.0) {
+			            /* underneath there is nothing but sky */
+			            if (a > 0.999 && max(over.x, over.y) > half_ * 2.0) return vec4(uintBitsToFloat(0x7fc00000u));
+			            bool first = over.x >= over.y;
+			            float far = first ? over.x : over.y, high = X.y + ground;
+			            /* what lies deeper than the middle would come out again on the other side, and the corners belong to no side */
+			            if (high < half_ * -0.75 || a > 0.5 && min(over.x, over.y) > 0.6) return vec4(uintBitsToFloat(0x7fc00000u));
+			            float out_ = half_ + far * cos(turn) + high * sin(turn);
+			            float front = (first ? X.x : X.z) < 0.0 ? -1.0 : 1.0, across = first ? X.z : X.x;
+			            /* the corners of the map have no place on a cube, they shrink into its edges */
+			            across = mix(across, clamp(across, -half_, half_), smoothstep(0.0, 1.0, a));
+			            p.y = high * cos(turn) - far * sin(turn) - ground;
+			            p.xz = first ? vec2(out_ * front, across) : vec2(across, out_ * front);
+			        }
 			    }
 			    return P * M * vec4(p, 1.0);
 			}
@@ -113,8 +153,33 @@ public final class Warp {
 	private Warp() {
 	}
 
-	public static void set(Bend next) {
+	/**
+	 * @param all    whether everything around is needed, also what the camera could not see in a straight world
+	 * @param height where the eyes would be without jumping; the bent world stays still around it
+	 * @param away   how far the picture is taken from outside. The world still bends around the real camera
+	 */
+	public static void set(Bend next, boolean all, double height, Vec3 away) {
 		bend = next;
+		wide = all;
+		level = height;
+		back = away;
+	}
+
+	public static void away(Vec3 to) {
+		back = to;
+	}
+
+	public static boolean wide() {
+		return wide;
+	}
+
+	public static Vec3 back() {
+		return back;
+	}
+
+	/** How much the sky takes the colour of the haze, so that no edge shows where the bent ground ends. */
+	public static float sky() {
+		return bend != null && (bend.mode == FOLD || bend.mode == TUBE) ? Math.min(1, bend.a / 700F) : 0;
 	}
 
 	public static boolean active() {
@@ -163,6 +228,8 @@ public final class Warp {
 			c = (int) (Mth.positiveModulo(camera.x, 128) * 16);
 			d = (int) (Mth.positiveModulo(camera.z, 128) * 16);
 		}
+		else if (bend.mode != PANORAMA) d = Math.clamp(Math.round((camera.y - level + 32) * 32), 0, 2047);
+		if (back != Vec3.ZERO) matrix.translate((float) -back.x, (float) -back.y, (float) -back.z);
 		scale(matrix, 1 + (c & 2047 | (d & 2047) << 11));
 	}
 

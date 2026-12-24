@@ -451,10 +451,46 @@ V['toy_world'] = '''void main() {
     fragColor = vec4(mix(c, paint, STRENGTH) * (1.0 - 0.25 * STRENGTH * smoothstep(0.6, 1.0, edge())), 1.0);
 }
 '''
+V['plastic'] = '''void main() {
+    vec3 c = look(texCoord).rgb;
+    /* bright things bloom a little, like light on polished plastic */
+    vec3 bloom = vec3(0.0);
+    vec2 px = 1.0 / OutSize;
+    for (int i = 0; i < 12; i++) {
+        float a = float(i) * 0.5236, r = i % 2 == 0 ? 3.0 : 6.5;
+        vec3 near = look(texCoord + vec2(cos(a), sin(a)) * r * px * OutSize.y / 720.0).rgb;
+        bloom += max(near - 0.62, vec3(0.0));
+    }
+    float grey = dot(c, vec3(0.299, 0.587, 0.114));
+    vec3 toy = mix(vec3(grey), c, 1.38);
+    toy = mix(toy, toy * toy * (3.0 - 2.0 * toy), 0.35) + bloom / 12.0 * 0.9;
+    fragColor = vec4(mix(c, toy, STRENGTH), 1.0);
+}
+'''
+V['deep'] = '''void main() {
+    float t = seconds();
+    vec2 uv = texCoord + vec2(sin(t * 1.1 + texCoord.y * 11.0) + 0.5 * sin(t * 1.9 + texCoord.y * 23.0), cos(t * 0.9 + texCoord.x * 9.0)) * 0.0021 * STRENGTH;
+    vec3 c = look(uv).rgb;
+    /* water eats the red first */
+    vec3 sea = c * vec3(0.46, 0.93, 1.08) + vec3(0.0, 0.03, 0.06);
+    /* the moving net of light on the ground, brightest on bright things */
+    vec2 p = texCoord * vec2(OutSize.x / OutSize.y, 1.0) * 7.0;
+    float net = 0.0;
+    for (int i = 0; i < 3; i++) {
+        float k = float(i);
+        p += vec2(sin(p.y * 1.3 + t * 0.7 + k), cos(p.x * 1.2 - t * 0.6 + k * 2.0)) * 0.55;
+        net += 1.0 / (1.0 + 34.0 * abs(sin(p.x) * cos(p.y)));
+    }
+    net = pow(net / 3.0, 1.7) * smoothstep(0.15, 0.7, luma(c));
+    sea += vec3(0.22, 0.42, 0.42) * net;
+    sea *= 1.0 - 0.45 * smoothstep(0.5, 1.0, edge());
+    fragColor = vec4(mix(c, sea, STRENGTH), 1.0);
+}
+'''
 V['panorama'] = '''void main() {
     vec3 c = look(texCoord).rgb;
     float side = min(texCoord.x, 1.0 - texCoord.x);
-    float rim = smoothstep(0.0, 0.03, side) * smoothstep(0.0, 0.05, min(texCoord.y, 1.0 - texCoord.y));
+    float rim = smoothstep(0.0, 0.06, side) * smoothstep(0.0, 0.05, min(texCoord.y, 1.0 - texCoord.y));
     fragColor = vec4(c * mix(1.0, rim, STRENGTH), 1.0);
 }
 '''
@@ -598,6 +634,20 @@ def step(shader, source, target, uniforms):
     p = {'vertex_shader': 'minecraft:core/screentriangle', 'fragment_shader': shader, 'inputs': [{'sampler_name': 'In', 'target': source}], 'output': target}
     if uniforms: p['uniforms'] = uniforms
     return p
+# The own picture in its field of the split screen. The other fields are drawn over it.
+for side, rows, name in ((2, 1, 2), (2, 2, 4), (3, 3, 9)):
+    for i in range(side * rows):
+        S[f'split_{name}_{i}'] = f'''void main() {{
+    vec2 cell = vec2(texCoord.x, 1.0 - texCoord.y) * vec2({side}.0, {rows}.0) - vec2({i % side}.0, {i // side}.0);
+    if (cell.x < 0.0 || cell.y < 0.0 || cell.x > 1.0 || cell.y > 1.0) {{
+        fragColor = vec4(0.03, 0.035, 0.04, 1.0);
+        return;
+    }}
+    vec2 at = vec2({'0.25 + cell.x * 0.5' if name == 2 else 'cell.x'}, 1.0 - cell.y);
+    vec2 px = 0.25 / OutSize * vec2({side}.0, {rows}.0);
+    fragColor = vec4((look(at + px * vec2(1.0, 1.0)).rgb + look(at + px * vec2(-1.0, 1.0)).rgb + look(at + px * vec2(1.0, -1.0)).rgb + look(at - px).rgb) * 0.25, 1.0);
+}}
+'''
 for name, body in V.items():
     # What builds up slowly has finer steps.
     steps = 12 if name in ('joint', 'tipsy', 'lsd', 'shrooms', 'energy', 'crash') else 4

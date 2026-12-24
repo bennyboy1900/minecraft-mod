@@ -25,12 +25,19 @@ public final class Marks {
 	public static final DataComponentType<Boolean> SMELTING = register("smelting");
 	/** An axe that brings down the whole tree. */
 	public static final DataComponentType<Boolean> FELLING = register("felling");
+	/** A sword that flies and comes back. */
+	public static final DataComponentType<Boolean> BOOMERANG = register("boomerang");
 	/** Became food for the length of an event and turns back afterwards. */
 	public static final DataComponentType<Boolean> EDIBLE = register("edible");
+	/** A potion that a witch holds in the off hand for as long as the event lasts. */
+	public static final DataComponentType<Boolean> BREW = register("brew");
 	/** Fills an inventory slot that a handicap locks. */
 	public static final Item LOCKED_SLOT = item("locked_slot");
 
 	public static final Item PORTAL_GUN = item("portal_gun");
+	public static final Item SHRINK_RAY = item("shrink_ray");
+	/** Held for as long as the bubble may grow, and nobody gets slower by chewing. */
+	public static final Item BUBBLEGUM = gum();
 
 	private Marks() {
 	}
@@ -45,6 +52,22 @@ public final class Marks {
 	private static DataComponentType<Boolean> register(String name) {
 		return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Lockout.id(name),
 				DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+	}
+
+	private static Item gum() {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Lockout.id("bubblegum"));
+		return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1).component(DataComponents.USE_EFFECTS, new net.minecraft.world.item.component.UseEffects(true, true, 1))) {
+			@Override
+			public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+				player.startUsingItem(hand);
+				return net.minecraft.world.InteractionResult.CONSUME;
+			}
+
+			@Override
+			public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
+				return 72000;
+			}
+		});
 	}
 
 	private static Item item(String name) {

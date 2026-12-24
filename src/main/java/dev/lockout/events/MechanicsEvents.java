@@ -282,29 +282,7 @@ final class MechanicsEvents {
 				if (every(2)) gauge(player, 14 - number(player), 14);
 			}
 			if (!sneaked(player) || number(player) > 0) return;
-			ServerLevel level = player.level();
-			Vec3 eye = player.getEyePosition();
-			Vec3 look = player.getLookAngle();
-			Vec3 target = null;
-			for (double d = 14; d > 1.5; d -= 0.5) {
-				Vec3 at = eye.add(look.scale(d)).add(0, -player.getEyeHeight(), 0);
-				boolean clear = true;
-				for (double k = 1; k <= d && clear; k += 0.5) clear = free(level, BlockPos.containing(eye.add(look.scale(k))));
-				if (!clear) continue;
-				for (double up = 0; up <= 1.2 && target == null; up += 0.4) {
-					if (level.noCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(at.add(0, up, 0)))) target = at.add(0, up, 0);
-				}
-				if (target != null) break;
-			}
-			if (target == null) return;
-			number(player, 14);
-			for (double d = 0; d < 1; d += 0.05) particles(level, ParticleTypes.REVERSE_PORTAL, player.position().lerp(target, d).add(0, 1, 0), 3, 0.15, 0.02);
-			sound(player, SoundEvents.PLAYER_TELEPORT, 0.8F, 1.3F);
-			player.teleportTo(target.x, target.y, target.z);
-			player.fallDistance = 0;
-			softLanding(player, 80);
-			sound(player, SoundEvents.PLAYER_TELEPORT, 0.8F, 1.6F);
-			show(player, "blink", new CompoundTag());
+			if (blink(player, 14)) number(player, 14);
 		}
 	}
 

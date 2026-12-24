@@ -87,7 +87,7 @@ abstract class CameraMixin {
 	/** In a bent world things show up that lie behind the back or behind a hill. */
 	@Inject(method = "createCullFrustum", at = @At("RETURN"), cancellable = true)
 	private void lockout$everything(CallbackInfoReturnable<Frustum> cir) {
-		if (!Warp.active()) return;
+		if (!Warp.wide()) return;
 		Frustum all = new Frustum(new Matrix4f(), new Matrix4f().ortho(-4096, 4096, -4096, 4096, -4096, 4096));
 		all.prepare(position.x, position.y, position.z);
 		cir.setReturnValue(all);
@@ -95,6 +95,6 @@ abstract class CameraMixin {
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void lockout$nothingHidden(CameraRenderState state, DeltaTracker delta, CallbackInfo ci) {
-		if (Warp.active() || dev.lockout.client.events.Morphs.buried()) state.smartCull = false;
+		if (Warp.wide() || dev.lockout.client.events.Morphs.buried()) state.smartCull = false;
 	}
 }

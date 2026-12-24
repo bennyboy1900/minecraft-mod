@@ -83,6 +83,15 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Überspringen zu zweit: Der Host allein beendet den Trailer nicht, erst beide zusammen. Wer die Runde verlässt oder zuschaut, zählt nicht mit
 - Nicht geprüft: Überspringen mit mehr als zwei Spielern, und wie die Stimme auf Menschen wirkt
 
+**Neue Events vom 24.12. (alle mit Bens Modpack außer Essential)**
+- Achterbahn: Auswurf nach vorn am Ende, Strecke verschwindet nach 30 Sekunden
+- Bändiger: alle vier Elemente mit ihren Tasten, Avatar verteilt je ein Element
+- Boden: Chunk umgedreht, Chunk hebt ab (mit Mitfliegen), Ersetzen, Erdspalte, Block-Virus samt Heilung
+- Automat, Müllpresse, Glücksrad
+- Würfelplanet, Atlantis, Noppenwelt (mit Sodium), Bumerang-Schwert, Kaugummi, Schrumpfstrahler, Echo
+- Verwandlungen: Illusionist (vier Kopien, tauschen, eine Kopie zerplatzt), Skelett ohne Kopf, Schwefelwürfel mit Obsidian, Holz und TNT, Hexe samt Rückgabe der Nebenhand
+- Zu zweit auf eigenem Server: Zwei in einem Körper, Einer für alle, Splitscreen, Nicht angucken, Herzklau samt Rückgabe nach dem Tod, Wer ist wer
+
 **Modpack**
 - Alle Mods aus dem Modpack außer Essential zusammen, mit OpenGL und mit Vulkan (beides auf der CPU gerechnet): Welt laden, Runde starten, Events, bei denen sich die Welt verbiegt. Vor dem Landen immer so starten: Sodium Extra erweitert Sodiums Shader an einer festen Zeile, fehlt sie, stürzt das Spiel ab
 

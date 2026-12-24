@@ -39,6 +39,7 @@ public class Lockout implements ModInitializer {
 		dev.lockout.pillars.Prop.init();
 		dev.lockout.events.Stuff.init();
 		dev.lockout.events.Dealer.init();
+		dev.lockout.events.Machine.init();
 		dev.lockout.world.RoomBlocks.init();
 		dev.lockout.events.Sahur.init();
 		Net.init();

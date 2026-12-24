@@ -39,4 +39,15 @@ abstract class EntityMixin {
 		Entity self = (Entity) (Object) this;
 		return Upside.down(self) ? self.verticalCollision && !below : below;
 	}
+
+	/** At the bottom of the sea all of the air counts as water, only that one can breathe it. */
+	@ModifyReturnValue(method = {"isInWater", "isUnderWater", "isInSwimmableLiquid"}, at = @At("RETURN"))
+	private boolean lockout$deep(boolean original) {
+		return original || dev.lockout.events.Atlantis.on((Entity) (Object) this);
+	}
+
+	@ModifyExpressionValue(method = "updateSwimming", at = {@At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"), @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z")})
+	private boolean lockout$swim(boolean original) {
+		return original || dev.lockout.events.Atlantis.on((Entity) (Object) this);
+	}
 }

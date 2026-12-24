@@ -62,6 +62,8 @@ public final class EventsMode extends Mode {
 
 	private final List<Active> active = new ArrayList<>();
 	private final Map<UUID, Integer> soft = new HashMap<>();
+	/** The same, but such a fall does not hurt at all. */
+	private final Map<UUID, Integer> feather = new HashMap<>();
 	private final Set<UUID> untouchable = new HashSet<>();
 	/** Hearts players have lost for the rest of the run. */
 	private final Map<UUID, Integer> lostHearts = new HashMap<>();
@@ -91,7 +93,7 @@ public final class EventsMode extends Mode {
 
 	public EventsMode(Match match) {
 		super(match);
-		forever = new Forever(match);
+		forever = new Forever(this, match);
 		drugs = new Drugs(match);
 		rooms = new Rooms(match);
 		friends = new Friends(match);
@@ -132,6 +134,7 @@ public final class EventsMode extends Mode {
 		if (!state.isPlaying()) return;
 		int now = match.runningTicks();
 		soft.values().removeIf(until -> until < now);
+		feather.values().removeIf(until -> until < now);
 		forever.tick();
 		drugs.tick();
 		friends.tick();
@@ -354,6 +357,7 @@ public final class EventsMode extends Mode {
 		active.forEach(this::close);
 		active.clear();
 		soft.clear();
+		feather.clear();
 		snail = null;
 		history.clear();
 	}
@@ -387,6 +391,8 @@ public final class EventsMode extends Mode {
 	public void remove(ServerPlayer player) {
 		active.forEach(a -> a.run.forget(player));
 		Match.modifier(player, Attributes.MAX_HEALTH, "lost_hearts", 0, AttributeModifier.Operation.ADD_VALUE);
+		Match.modifier(player, Attributes.MAX_HEALTH, "stolen_hearts", 0, AttributeModifier.Operation.ADD_VALUE);
+		forever.giveBack(player);
 	}
 
 	private void hearts(ServerPlayer player) {
@@ -424,6 +430,12 @@ public final class EventsMode extends Mode {
 
 	void hardLanding(ServerPlayer player) {
 		soft.remove(player.getUUID());
+		feather.remove(player.getUUID());
+	}
+
+	/** An event ends while somebody is up in the air because of it. */
+	void featherLanding(ServerPlayer player, int ticks) {
+		feather.merge(player.getUUID(), match.runningTicks() + ticks, Math::max);
 	}
 
 	void softLanding(ServerPlayer player, int ticks) {
@@ -456,6 +468,22 @@ public final class EventsMode extends Mode {
 		}
 	}
 
+	/** Is anybody a witch right now? */
+	boolean witches() {
+		return active.stream().anyMatch(a -> a.run.def.id().equals("be_witch") || a.run.def.id().equals("be_anything"));
+	}
+
+	Forever forever() {
+		return forever;
+	}
+
+	/** A small picture of somebody's screen for the others. */
+	public void picture(ServerPlayer player, byte[] image) {
+		if (match.isPlaying(player)) running((r, a) -> {
+			if (r instanceof CrewEvents.Split split) split.picture(player, image);
+		});
+	}
+
 	void succeeded(ServerPlayer player) {
 		match.data(player).count("passed", 1);
 		CompoundTag tag = new CompoundTag();
@@ -464,10 +492,18 @@ public final class EventsMode extends Mode {
 		match.effect(player, "event", tag);
 	}
 
+	/** Before anything is dropped. Whoever survives after all gets a new potion right away. */
+	@Override
+	public boolean allowDeath(ServerPlayer player, DamageSource source) {
+		forever.giveBack(player);
+		return true;
+	}
+
 	@Override
 	public void onDeath(ServerPlayer player, DamageSource source) {
 		match.data(player).count("deaths", 1);
 		drugs.forget(player);
+		forever.died(player);
 		active.forEach(a -> a.run.forget(player));
 		boolean out = lives > 0 && --lives == 0;
 		if (out || match.settings.on("event_death_ends")) match.finish(null);
@@ -505,6 +541,7 @@ public final class EventsMode extends Mode {
 		if (drugs.lying(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return 0;
 		float[] value = {amount};
 		running((r, a) -> value[0] = r.damageTaken(player, source, value[0]));
+		if (source.is(DamageTypeTags.IS_FALL) && feather.containsKey(player.getUUID())) return 0;
 		if (source.is(DamageTypeTags.IS_FALL) && soft.containsKey(player.getUUID())) {
 			value[0] = Math.min(value[0] * 0.35F, Math.max(0, player.getHealth() + player.getAbsorptionAmount() - 4));
 		}
@@ -515,6 +552,7 @@ public final class EventsMode extends Mode {
 	public float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
 		float[] value = {amount};
 		running((r, a) -> value[0] = r.damageDealt(player, victim, source, value[0]));
+		if (source.getDirectEntity() == player && victim != player) friends.attack(player, victim);
 		return value[0];
 	}
 
@@ -585,6 +623,7 @@ public final class EventsMode extends Mode {
 	public boolean allowUse(ServerPlayer player, ItemStack stack, BlockState block) {
 		boolean[] value = {!drugs.lying(player)};
 		running((r, a) -> value[0] &= r.allowUse(player, stack));
+		if (value[0] && block.isAir() && stack.has(dev.lockout.game.Marks.BOOMERANG) && forever.hurl(player, stack)) return false;
 		return value[0];
 	}
 
@@ -655,6 +694,8 @@ public final class EventsMode extends Mode {
 		lostHearts.forEach((id, n) -> hearts.putInt(id.toString(), n));
 		tag.put("hearts", hearts);
 		tag.put("rooms", rooms.save());
+		tag.put("thefts", forever.save());
+		tag.put("kept", forever.saveKept());
 		return tag;
 	}
 
@@ -667,6 +708,8 @@ public final class EventsMode extends Mode {
 		CompoundTag hearts = tag.getCompoundOrEmpty("hearts");
 		hearts.keySet().forEach(k -> lostHearts.put(UUID.fromString(k), hearts.getIntOr(k, 0)));
 		rooms.load(tag.getCompoundOrEmpty("rooms"));
+		forever.load(tag.getListOrEmpty("thefts"));
+		forever.loadKept(tag.getCompoundOrEmpty("kept"));
 		picker = new EventPicker(match.roundSeed() + tag.getIntOr("happened", 0));
 		next = tag.getIntOr("next", FIRST);
 		happened = tag.getIntOr("happened", 0);

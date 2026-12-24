@@ -16,6 +16,12 @@ public final class Ages {
 	/** Newest first. */
 	private static final List<Batch> BATCHES = List.of(
 			new Batch("2026-12-24", """
+					be_illusionist be_headless be_sulfur be_witch"""),
+			new Batch("2026-12-24", """
+					cube_planet atlantis lego_world boomerang bubblegum shrink_ray echo two_in_one one_for_all splitscreen dont_look heart_theft who_is_who"""),
+			new Batch("2026-12-24", """
+					ice_slide walk_nether walk_end walk_snow walk_mushroom mountain_walk vacuum bend_earth bend_air bend_water bend_fire avatar vending trash_press fortune_wheel chunk_flip chunk_fly replace_ground rift block_virus"""),
+			new Batch("2026-12-24", """
 					be_enderman be_ghast be_warden be_puffer be_slime be_silverfish be_anything be_wither be_blaze be_mage"""),
 			new Batch("2026-12-24", """
 					shaken_bag pocket_hole number_swap next_item no_limit dash wall_run diet size_theft big_heads"""),

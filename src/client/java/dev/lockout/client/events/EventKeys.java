@@ -1,0 +1,70 @@
+package dev.lockout.client.events;
+
+import dev.lockout.client.CameraRig;
+import dev.lockout.client.ClientMatch;
+import dev.lockout.client.Keys;
+import dev.lockout.client.Style;
+import dev.lockout.client.ui.Draw;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Which key does what, for events that give more than one power. Sits where the abilities of the other modes sit. */
+final class EventKeys {
+	record Power(String id, String icon, KeyMapping key) {
+	}
+
+	private record Wait(float from, int ticks) {
+	}
+
+	private static final Map<String, Wait> WAITS = new HashMap<>();
+
+	private EventKeys() {
+	}
+
+	static void clear() {
+		WAITS.clear();
+	}
+
+	static boolean accept(String what, CompoundTag tag, float now) {
+		if (!what.equals("cooldown")) return false;
+		WAITS.put(tag.getStringOr("power", ""), new Wait(now, Math.max(1, tag.getIntOr("ticks", 20))));
+		return true;
+	}
+
+	private static List<Power> powers() {
+		List<Power> list = new ArrayList<>();
+		var options = Minecraft.getInstance().options;
+		if ("enderman".equals(Morphs.kind(Minecraft.getInstance().player))) {
+			list.add(new Power("teleport", "ender_pearl", Keys.SKILL));
+			list.add(new Power("lift", "grass_block", options.keyShift));
+		}
+		if (EventView.active("ice_slide")) list.add(new Power("slide", "packed_ice", options.keyShift));
+		Bending.powers(list);
+		return list;
+	}
+
+	static void draw(Draw d) {
+		if (CameraRig.onStage() || Minecraft.getInstance().player == null || !ClientMatch.state.isPlaying()) return;
+		float y = d.height() - 26, now = EventView.now();
+		float room = d.width() / 2F - 91 - 26 - 34; // up to the off hand, next to the hotbar
+		for (Power power : powers()) {
+			Component name = Component.translatable("lockout.events.power." + power.id);
+			Wait wait = WAITS.get(power.id);
+			float part = wait == null ? 0 : Math.clamp(1 - (now - wait.from) / wait.ticks, 0, 1);
+			d.rect(5, y, 21, 21, Style.PANEL);
+			d.frame(5, y, 21, 21, part > 0 ? Style.LINE : Style.GOLD);
+			d.item(power.icon, 15.5F, y + 10.5F, 16);
+			if (part > 0) d.rect(6, y + 20 - 19 * part, 19, 19 * part, 0xB0101114);
+			d.shadowed(name, 30, y + 2, d.fit(name, 0.8F, room), part > 0 ? Style.MUTED : Style.WARM);
+			d.shadowed(Component.translatable("lockout.hud.key", power.key.getTranslatedKeyMessage()), 30, y + 12, 0.7F, Style.MUTED);
+			y -= 24;
+		}
+	}
+}

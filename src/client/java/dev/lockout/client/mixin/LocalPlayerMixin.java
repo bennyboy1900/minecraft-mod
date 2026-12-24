@@ -16,7 +16,9 @@ abstract class LocalPlayerMixin {
 		if (ClientMatch.present && !player.level().hasChunkAt(player.blockPosition())) {
 			player.setDeltaMovement(0, 0, 0);
 			ci.cancel();
+			return;
 		}
+		dev.lockout.client.events.Slabs.carry(player);
 	}
 
 	/** Whoever digs through stone is not pushed out of it. */

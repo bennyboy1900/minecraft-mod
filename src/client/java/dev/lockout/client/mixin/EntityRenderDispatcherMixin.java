@@ -25,7 +25,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 abstract class EntityRenderDispatcherMixin {
 	@ModifyReturnValue(method = "shouldRender", at = @At("RETURN"))
 	private boolean lockout$hide(boolean original, @Local(argsOnly = true) Entity entity) {
-		return original && entity.getId() != EventCamera.hidden() && !dev.lockout.client.events.EventShow.hides(entity.getId()) && !WorldLoad.hides(entity)
+		return original && entity.getId() != EventCamera.hidden() && !dev.lockout.client.events.EventShow.hides(entity.getId()) && !WorldLoad.hides(entity) && !dev.lockout.client.events.CrewView.hides(entity.getId())
 				&& !(TutorialClient.active() && entity instanceof Player);
 	}
 
@@ -41,6 +41,10 @@ abstract class EntityRenderDispatcherMixin {
 	private EntityRenderState lockout$toy(EntityRenderState original, @Local(argsOnly = true) Entity entity) {
 		dev.lockout.client.events.Bodies.extract(entity, original);
 		dev.lockout.client.events.Morphs.extract(entity, original);
+		dev.lockout.client.events.Bending.extract(entity, original);
+		dev.lockout.client.events.DreamView.extract(entity, original);
+		dev.lockout.client.events.CrewView.extract(entity, original);
+		if (original instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState human && (dev.lockout.client.events.ChairsView.seated(entity) || dev.lockout.client.events.Slides.rides(entity))) human.isPassenger = true;
 		int aura = dev.lockout.client.events.Morphs.aura(entity);
 		if (aura != 0) original.outlineColor = aura;
 		if (EventBends.danger(entity)) original.outlineColor = EventBends.DANGER;

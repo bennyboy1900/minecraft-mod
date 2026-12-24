@@ -11,6 +11,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -71,6 +72,62 @@ public final class Chunks {
 			light.queueSectionData(LightLayer.BLOCK, at, new DataLayer(0));
 		}
 		Heightmap.primeHeightmaps(chunk, HEIGHTMAPS);
+		chunk.markUnsaved();
+		send(level, pos);
+	}
+
+	/** What stands in one chunk from the bottom of the world up, with what is inside of the chests. */
+	public record Column(BlockState[][] layers, Map<BlockPos, CompoundTag> inside) {
+	}
+
+	/** Reads a chunk, layer by layer. */
+	public static Column read(ServerLevel level, ChunkPos pos) {
+		LevelChunk chunk = level.getChunk(pos.x(), pos.z());
+		LevelChunkSection[] sections = chunk.getSections();
+		BlockState[][] layers = new BlockState[sections.length * 16][256];
+		for (int y = 0; y < layers.length; y++) for (int i = 0; i < 256; i++) layers[y][i] = sections[y >> 4].getBlockState(i & 15, y & 15, i >> 4);
+		Map<BlockPos, CompoundTag> inside = new HashMap<>();
+		chunk.getBlockEntities().forEach((at, entity) -> inside.put(at.immutable(), entity.saveWithFullMetadata(level.registryAccess())));
+		return new Column(layers, inside);
+	}
+
+	/** Writes a whole chunk at once. Open sky lies on top of it, inside it is dark but for what shines by itself. */
+	public static void write(ServerLevel level, ChunkPos pos, Column column) {
+		LevelChunk chunk = level.getChunk(pos.x(), pos.z());
+		chunk.clearAllBlockEntities();
+		LevelChunkSection[] sections = chunk.getSections();
+		LevelLightEngine light = level.getLightEngine();
+		int[] top = new int[256];
+		List<BlockPos> shining = new ArrayList<>();
+		for (int i = 0; i < sections.length; i++) {
+			LevelChunkSection section = new LevelChunkSection(level.palettedContainerFactory().createForBlockStates(), sections[i].getBiomes());
+			for (int y = 0; y < 16; y++) for (int k = 0; k < 256; k++) {
+				BlockState state = column.layers[i * 16 + y][k];
+				if (state.isAir()) continue;
+				section.setBlockState(k & 15, y, k >> 4, state, false);
+				top[k] = i * 16 + y + 1;
+				if (state.getLightEmission() > 0) shining.add(new BlockPos(pos.getMinBlockX() + (k & 15), level.getMinY() + i * 16 + y, pos.getMinBlockZ() + (k >> 4)));
+			}
+			section.recalcBlockCounts();
+			sections[i] = section;
+			SectionPos at = SectionPos.of(pos, chunk.getSectionYFromSectionIndex(i));
+			level.getPoiManager().checkConsistencyWithBlocks(at, section);
+			light.updateSectionStatus(at, section.hasOnlyAir());
+		}
+		for (int y = light.getMinLightSection(); y < light.getMaxLightSection(); y++) {
+			SectionPos at = SectionPos.of(pos, y);
+			int from = (y << 4) - level.getMinY();
+			DataLayer sky = new DataLayer();
+			for (int k = 0; k < 256; k++) for (int j = 0; j < 16; j++) if (from + j >= top[k]) sky.set(k & 15, j, k >> 4, 15);
+			if (level.dimensionType().hasSkyLight()) light.queueSectionData(LightLayer.SKY, at, sky);
+			light.queueSectionData(LightLayer.BLOCK, at, new DataLayer(0));
+		}
+		Heightmap.primeHeightmaps(chunk, HEIGHTMAPS);
+		column.inside.forEach((at, tag) -> {
+			BlockEntity entity = BlockEntity.loadStatic(at, chunk.getBlockState(at), tag, level.registryAccess());
+			if (entity != null) chunk.addAndRegisterBlockEntity(entity);
+		});
+		shining.forEach(light::checkBlock);
 		chunk.markUnsaved();
 		send(level, pos);
 	}

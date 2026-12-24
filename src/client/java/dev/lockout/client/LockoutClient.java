@@ -57,7 +57,9 @@ public class LockoutClient implements ClientModInitializer {
 		Huds.init();
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, Prop.TYPE, PropRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Dealer.TYPE, dev.lockout.client.render.DealerRenderer::new);
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Machine.TYPE, dev.lockout.client.render.MachineRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Sahur.TYPE, dev.lockout.client.render.SahurRenderer::new);
+		ClientPlayNetworking.registerGlobalReceiver(dev.lockout.net.ScreenPayload.TYPE, (payload, context) -> dev.lockout.client.events.CrewView.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(LockoutClient::reset));
 		ClientTickEvents.START_CLIENT_TICK.register(LockoutClient::startTick);
@@ -153,6 +155,10 @@ public class LockoutClient implements ClientModInitializer {
 		if (ClientMatch.is("force") && ClientMatch.state.isPlaying()) {
 			while (Keys.BOARD.consumeClick() || Keys.LOADOUT.consumeClick()) client.gui.setScreen(new ForceScreen());
 			while (Keys.ABILITY_2.consumeClick()) if (ClientMatch.team >= 0) ClientMatch.send("force_skip", 0);
+		}
+		if (ClientMatch.isEvents() && ClientMatch.state.isPlaying()) {
+			while (Keys.SKILL.consumeClick()) ClientMatch.send("event", "skill", 0);
+			if (dev.lockout.client.events.Bending.element() >= 0) while (client.options.keySwapOffhand.consumeClick()) ClientMatch.send("event", "defend", 0);
 		}
 		if (ClientMatch.is("pillars")) {
 			while (Keys.SKILL.consumeClick()) PillarsHud.press(false);
