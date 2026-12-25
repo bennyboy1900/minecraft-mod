@@ -3,9 +3,9 @@ package dev.lockout.events;
 import dev.lockout.Lockout;
 import dev.lockout.game.Hooks;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -19,16 +19,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
-import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 
 /** What the dealer has under his coat. */
 public final class Stuff {
-	/** Colours of the clouds. Every vape has its own, the ring on it shows which one. */
-	private static final int[] FLAVOURS = {0x2F6BFF, 0xFF4FA3, 0x3EDC74, 0xFFB02E, 0xA45CFF, 0x27D9E5, 0xFF5A3C, 0xF4F4F4};
-
 	public static final Treat VAPE = register("vape", 18, new Item.Properties().durability(20));
 	public static final Treat JOINT = register("joint", 20, new Item.Properties().stacksTo(1));
 	public static final Treat BEER = register("beer", 48, new Item.Properties().stacksTo(1));
@@ -58,13 +54,17 @@ public final class Stuff {
 
 	public static ItemStack fresh(Item item, RandomSource random) {
 		ItemStack stack = new ItemStack(item);
-		if (item == VAPE) stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(FLAVOURS[random.nextInt(FLAVOURS.length)])));
-		return stack;
+		return item == VAPE ? Flavour.values()[random.nextInt(Flavour.values().length)].fill(stack) : stack;
 	}
 
+	/** For the screen, which only knows the number of the flavour. */
+	public static ItemStack vape(int flavour) {
+		return Flavour.values()[Math.floorMod(flavour, Flavour.values().length)].fill(new ItemStack(VAPE));
+	}
+
+	/** The colour of the clouds. */
 	public static int flavour(ItemStack stack) {
-		CustomModelData data = stack.get(DataComponents.CUSTOM_MODEL_DATA);
-		return data == null || data.colors().isEmpty() ? FLAVOURS[0] : data.colors().getFirst();
+		return Flavour.of(stack).colour;
 	}
 
 	/** Raised to the mouth and used there. How that looks is up to the client, this class makes the noises. */
@@ -76,6 +76,12 @@ public final class Stuff {
 			super(properties);
 			this.kind = kind;
 			this.ticks = ticks;
+		}
+
+		@Override
+		public Component getName(ItemStack stack) {
+			Flavour flavour = this == VAPE ? Flavour.in(stack) : null;
+			return flavour == null ? super.getName(stack) : Component.translatable("item.lockout.vape.flavour", flavour.title()).withColor(flavour.colour);
 		}
 
 		@Override
@@ -142,12 +148,13 @@ public final class Stuff {
 				default -> {
 				}
 			}
-			int colour = this == VAPE ? flavour(stack) : 0xFFFFFF;
+			Flavour flavour = Flavour.of(stack);
 			Hooks.run(player, m -> {
 				if (!(m instanceof EventsMode events)) return;
 				// It stays in the mouth and burns down by itself.
 				if (this == JOINT) events.drugs().smoke(player);
-				else events.drugs().take(player, kind, colour);
+				else if (this == VAPE) events.drugs().vape(player, flavour);
+				else events.drugs().take(player, kind, 0xFFFFFF);
 			});
 			if (this == VAPE) stack.hurtAndBreak(1, player, user.getUsedItemHand());
 			else stack.consume(1, player);

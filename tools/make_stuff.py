@@ -139,6 +139,8 @@ def using(yes, no):
 def vape():
     s = Sheet(11)
     dark = patches(['232326', '232326', '27272a', '2c2c30', '363639'])
+    # Nearly white, the flavour gives it its colour.
+    skin = patches(['e6e6e6', 'eeeeee', 'f6f6f6', 'dcdcdc'])
     front = art('''
 kkkkk
 kkgkk
@@ -150,9 +152,12 @@ kkmmk
 kmkmk
 kkkkk
 kkkmk''', {'k': '242427', 'g': '4a7dff', 'G': '2f5fe0', 'm': '37373a'})
+    window = lambda x, y, w, h, r: front(x + 1, y + 1, 5, 10, r)
     top = patches(['3a3a3e', '34343a'])
     shape = [
-        box(s, (5.5, 0, 6.5), (10.5, 10, 9.5), {'north': front, 'south': dark, 'side': dark, 'end': top}),
+        box(s, (5.5, 0, 6.5), (10.5, 10, 9.5), {'side': skin, 'end': skin}, tint=0),
+        # The black window with the lights sits on top of the coloured case.
+        box(s, (6.5, 1, 6.4), (9.5, 9, 6.5), window, only=('north',)),
         box(s, (6, 10, 6.6), (10, 10.6, 9.4), {'side': dark, 'end': top}),
         box(s, (6.4, 12, 6.9), (9.6, 12.6, 9.1), {'side': dark, 'end': top}),
     ]

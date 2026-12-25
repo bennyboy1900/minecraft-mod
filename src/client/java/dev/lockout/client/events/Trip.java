@@ -249,7 +249,8 @@ public final class Trip {
 			float left = Math.clamp((time[1] - EventView.now()) / (time[1] - time[4]), 0, 1);
 			float pop = 1 + 0.5F * Math.max(0, 1 - (EventView.now() - time[4]) / 8);
 			d.rect(x - 10, d.height() - 27, 20, 24, 0xB0101217);
-			d.item("lockout:" + treat.kind, x, d.height() - 16, 16 * pop);
+			if (treat == Stuff.VAPE && time.length > 6) d.item(Stuff.vape(time[6]), x, d.height() - 16, 16 * pop);
+			else d.item("lockout:" + treat.kind, x, d.height() - 16, 16 * pop);
 			d.rect(x - 9, d.height() - 5, 18 * left, 1.5F, left < 0.2F ? Style.BAD : Style.GOLD);
 			if (time[5] > 1) d.right(net.minecraft.network.chat.Component.literal("×" + time[5]), x + 9, d.height() - 26, 0.7F, Style.WARM);
 			x -= 22;

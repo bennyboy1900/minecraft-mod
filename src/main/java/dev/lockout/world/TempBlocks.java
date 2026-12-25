@@ -131,8 +131,8 @@ public final class TempBlocks {
 		ServerLevel level = server.getLevel(key.dimension());
 		if (entry == null || level == null) return;
 		BlockState current = level.getBlockState(key.pos());
-		// A player may have built something else here in the meantime. That stays.
-		if (current == entry.now || current.isAir()) level.setBlock(key.pos(), entry.before, QUIET);
+		// A player may have built something else here in the meantime. That stays. A fence that only reaches out to a new neighbour is still ours.
+		if (current.is(entry.now.getBlock()) || current.isAir()) level.setBlock(key.pos(), entry.before, QUIET);
 	}
 
 	private void unpaint(GlobalPos key) {
