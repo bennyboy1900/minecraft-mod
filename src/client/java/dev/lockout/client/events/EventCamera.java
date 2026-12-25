@@ -91,6 +91,7 @@ public final class EventCamera {
 	public static void frame(float seconds) {
 		Minecraft client = Minecraft.getInstance();
 		EventBends.frame();
+		TempoView.frame(seconds);
 		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
@@ -136,6 +137,7 @@ public final class EventCamera {
 		}
 		zoom *= 1 - 0.1F * EventView.strength("slow_motion", 6, 4);
 		zoom *= 1 + 0.16F * EventView.strength("fast_forward", 12, 8);
+		zoom *= TempoView.zoom();
 		zoom *= 1 + 0.08F * EventView.strength("cavalry", 20, 20);
 		zoom *= 1 - 0.08F * EventView.strength("jupiter", 20, 20);
 

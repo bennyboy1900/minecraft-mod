@@ -30,4 +30,11 @@ abstract class MinecraftMixin {
 	private boolean lockout$held(KeyMapping key, Operation<Boolean> original) {
 		return Hands.held(key, original.call(key));
 	}
+
+	/** The game never lets its players run faster than usual. While they turn the speed themselves, it does. */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getTickTargetMillis", at = @At("RETURN"))
+	private float lockout$tempo(float usual) {
+		var level = ((Minecraft) (Object) this).level;
+		return level == null || !level.tickRateManager().runsNormally() ? usual : dev.lockout.client.events.TempoView.tick(usual, level.tickRateManager().millisecondsPerTick());
+	}
 }

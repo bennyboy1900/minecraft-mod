@@ -41,6 +41,6 @@ abstract class InventoryMixin {
 
 	@Inject(method = "removeFromSelected", at = @At("HEAD"), cancellable = true)
 	private void lockout$keepLock(boolean all, CallbackInfoReturnable<ItemStack> cir) {
-		if (Marks.locked(getSelectedItem())) cir.setReturnValue(ItemStack.EMPTY);
+		if (Marks.fixed(getSelectedItem())) cir.setReturnValue(ItemStack.EMPTY);
 	}
 }

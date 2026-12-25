@@ -38,6 +38,8 @@ public final class Marks {
 
 	public static final Item PORTAL_GUN = item("portal_gun");
 	public static final Item SHRINK_RAY = item("shrink_ray");
+	/** Sits on the wrist and turns the speed of the world. */
+	public static final Item TEMPO_WATCH = item("tempo_watch");
 	/** Held for as long as the bubble may grow, and nobody gets slower by chewing. */
 	public static final Item BUBBLEGUM = gum();
 
@@ -90,6 +92,11 @@ public final class Marks {
 
 	public static boolean locked(ItemStack stack) {
 		return stack.is(LOCKED_SLOT);
+	}
+
+	/** Stays where it is: cannot be thrown away, moved or put into a chest. */
+	public static boolean fixed(ItemStack stack) {
+		return locked(stack) || stack.is(TEMPO_WATCH);
 	}
 
 	/** True for items that may complete tasks. */

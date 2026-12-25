@@ -97,6 +97,14 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Überspringen zu zweit: Der Host allein beendet den Trailer nicht, erst beide zusammen. Wer die Runde verlässt oder zuschaut, zählt nicht mit
 - Nicht geprüft: Überspringen mit mehr als zwei Spielern, und wie die Stimme auf Menschen wirkt
 
+**Taktgeber (25.12.)**
+- Zu zweit auf eigenem Server: Beide drehen an derselben Uhr und sehen Tempo, Namen und die Draufguck-Animation des anderen
+- 1 bis 100 TPS: Bei 100 fällt ein Spieler etwa fünfmal so schnell wie bei 20, er läuft also wirklich mit
+- Überlasteter Server (700 Dorfbewohner): Das Tempo geht von selbst herunter
+- Uhr wegwerfen geht nicht, nach dem Tod ist sie wieder da, nach dem Event ist sie weg und das Tempo wieder 20
+- Die 180 Sekunden sind echte Sekunden, auch wenn das Tempo unterwegs wechselt
+- Nicht geprüft: Tonhöhe von Musik und Geräuschen (der Testrechner hat keine Tonausgabe), Bens Modpack, echte Grafikkarten
+
 **Neue Events vom 24.12. (alle mit Bens Modpack außer Essential)**
 - Achterbahn: Auswurf nach vorn am Ende, Strecke verschwindet nach 30 Sekunden
 - Achterbahn mit eigener Strecke: allein gefahren und mit dem Blick in alle Richtungen, hoch und runter gelenkt. Alle acht Baustile nebeneinander gebaut, acht Strecken mit 5.280 Schienen, keine zu nah an einer anderen. Nicht geprüft: mehrere echte Spieler gleichzeitig

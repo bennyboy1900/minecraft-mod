@@ -75,7 +75,7 @@ public final class EventsMode extends Mode {
 	private final Rooms rooms;
 	private final Friends friends;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
-	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster");
+	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed");
 	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
 	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak");
 	/** Last ticks of an event that nobody misses. */
@@ -199,7 +199,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum");
+	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed");
 
 	private static void returnTools(ServerPlayer player) {
 		Inventory inv = player.getInventory();
@@ -778,6 +778,7 @@ public final class EventsMode extends Mode {
 	public void load(CompoundTag tag) {
 		WorldEvents.normalClock(match.server);
 		match.server.tickRateManager().setFrozen(false);
+		match.server.tickRateManager().setTickRate(20);
 		tag.getCompound("snail").ifPresent(t -> snail = Snail.load(this, match, t));
 		CompoundTag hearts = tag.getCompoundOrEmpty("hearts");
 		hearts.keySet().forEach(k -> lostHearts.put(UUID.fromString(k), hearts.getIntOr(k, 0)));

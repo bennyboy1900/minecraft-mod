@@ -18,6 +18,7 @@ tilted_world|Slanted|Schieflage|The world is tilted. Sneak to hold on.|Die Welt 
 recoil|Recoil|Rückstoß|Every punch throws you back.|Jeder Schlag wirft dich zurück.
 balloon|Up and Away|Auf und davon|You hang on a balloon. Jump: up. Sneak: down.|Du hängst an einem Ballon. Springen: hoch. Schleichen: runter.
 slow_motion|Slow Motion|Zeitlupe|Everything is slow.|Alles läuft langsam.
+tickspeed|Pacemaker|Taktgeber|The watch on your wrist sets the speed of the whole world. For everyone.|Die Uhr an deinem Arm bestimmt das Tempo der ganzen Welt. Für alle.
 fast_forward|Fast Forward|Schnellvorlauf|Everything runs twice as fast.|Alles läuft doppelt so schnell.
 tiny|Pocket Size|Taschenformat|You are tiny.|Du bist winzig.
 giant|Giant Steps|Riesenschritte|You are huge. Trample monsters.|Du bist riesig. Zertrampel Monster.
@@ -266,6 +267,10 @@ who_is_who.animal|That was a %s|Das war: %s
 boomerang.lore|Right-click: throw it, it comes back|Rechtsklick: werfen, kommt zurück
 boomerang.done|Your sword can fly now. Right-click!|Dein Schwert kann jetzt fliegen. Rechtsklick!
 bubblegum.full|No free slot for the gum|Kein freier Platz für das Kaugummi
+tickspeed.full|No free slot for the watch|Kein freier Platz für die Uhr
+tickspeed.keys|%s: +1   %s: -1|%s: +1   %s: -1
+tickspeed.more|with %s: 5 at once|mit %s: 5 auf einmal
+tickspeed.unit|TPS|TPS
 shrink_ray.full|No free slot for the shrink ray|Kein freier Platz für den Schrumpfstrahler
 portal_gun.full|No free slot for the portal gun|Kein freier Platz für die Portalkanone
 random_enchants.done|Something wild has happened to your gear|Mit deiner Ausrüstung ist etwas Wildes passiert
@@ -286,6 +291,7 @@ google_maps.search|%s near me|%s in meiner Nähe
 mystery_potion.got|It was %s!|Es war %s!
 ''')
 x('','''
+item.lockout.tempo_watch|Pocket Watch|Taschenuhr
 item.lockout.shrink_ray|Shrink Ray|Schrumpfstrahler
 item.lockout.bubblegum|Bubble Gum|Kaugummi
 item.lockout.portal_gun|Portal Gun|Portalkanone

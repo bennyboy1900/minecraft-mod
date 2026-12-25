@@ -2,7 +2,9 @@ package dev.lockout.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.client.render.Sip;
+import dev.lockout.client.events.TempoView;
 import dev.lockout.events.Stuff;
+import dev.lockout.game.Marks;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
@@ -19,6 +21,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** What the dealer sells has its own way to the mouth. */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class FirstPersonHandsAndItemsRendererMixin {
+	@org.spongepowered.asm.mixin.Shadow
+	private void submitPlayerHand(PoseStack pose, SubmitNodeCollector out, int light, HumanoidArm arm, PlayerRenderState playerState) {
+		throw new AssertionError();
+	}
+
+	/** The watch is on the wrist, so looking at it takes both arms. */
+	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+	private void lockout$watch(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
+			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
+		var avatar = playerState.avatarRenderState;
+		if (avatar == null || !state.mainHandItem.is(Marks.TEMPO_WATCH)) return;
+		if (hand == InteractionHand.MAIN_HAND && !avatar.isInvisible) {
+			TempoView.hold(pose, out, light, avatar, inverseArmHeight, (p, arm) -> submitPlayerHand(p, out, light, arm, playerState));
+		}
+		ci.cancel();
+	}
+
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void lockout$sip(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
 			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
