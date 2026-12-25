@@ -62,6 +62,7 @@ public final class SettingsScreen extends BaseScreen {
 		search.setResponder(text -> {
 			wanted = text;
 			scroll = 0;
+			shownScroll = 0;
 			picked = "";
 		});
 		addRenderableWidget(search);
@@ -187,8 +188,8 @@ public final class SettingsScreen extends BaseScreen {
 		List<String> modes = Settings.def("mode").options().stream().filter(m -> !m.equals("classic")).toList();
 		String chosen = ClientMatch.planned.get("mode");
 		String current = ClientMatch.settings.get("mode");
-		float tab = w / modes.size(), size = 0.9F;
-		for (String m : modes) size = Math.min(size, d.fit(Component.translatable("lockout.mode." + (m.equals("auction") ? "lockout" : m)), 0.9F, tab - 26));
+		float tab = w / modes.size(), size = 0.8F;
+		for (String m : modes) size = Math.min(size, d.fit(Component.translatable("lockout.mode." + (m.equals("auction") ? "lockout" : m)), 0.8F, tab - 24));
 		for (int i = 0; i < modes.size(); i++) {
 			boolean lockout = modes.get(i).equals("auction");
 			String mode = lockout ? variant : modes.get(i), key = "lockout.mode." + (lockout ? "lockout" : mode);

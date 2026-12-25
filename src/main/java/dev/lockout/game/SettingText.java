@@ -24,7 +24,7 @@ public final class SettingText {
 			return switch (def.id()) {
 				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time", "force_time", "pl_time" -> Component.translatable("lockout.option.minutes", value);
 				case "market_start" -> Component.translatable("lockout.option.coins", value);
-				case "market_death", "pl_custom_rate", "pl_double", "pl_cooldown", "pl_knockback" -> Component.translatable("lockout.unit.percent", value);
+				case "market_death", "pl_custom_rate", "pl_double", "pl_cooldown", "pl_knockback", "qz_time", "qz_crowd" -> Component.translatable("lockout.unit.percent", value);
 				case "swap_interval", "market_events" -> Component.literal(String.format("%d:%02d", Integer.parseInt(value) / 60, Integer.parseInt(value) % 60));
 				case "pl_height", "pl_width", "pl_spacing", "pl_limit" -> Component.translatable("lockout.option.blocks", value);
 				case "bid_time", "event_interval", "pl_interval", "pl_rotate" -> Component.translatable("lockout.option.seconds", value);
