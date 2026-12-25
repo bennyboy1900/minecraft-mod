@@ -40,6 +40,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Director's Cut mit fester Kamera, Eier von Huhnzilla, Beschreibung sofort links bei Events ohne Ankündigung
 - Steigender Schaden bei Fehlern, neue Ampel, neue Feuerflügel, Quiz mit gemerkter Antwort, Events ohne Ankündigung
 - Countdown und laufende Events im HUD, „Tod beendet den Run“, Sieg durch den Drachen, neuer Drache in der nächsten Runde
+- Chunk Shuffle: Das Bett zieht mit und bleibt Spawnpunkt, nach dem Abbau geht es zum Start der Runde statt ins Trailer-Tal, der Raum mit dem Endportal bleibt ganz. Allein getestet, nicht mit mehreren Spielern
 
 **Death Swap**
 - Tausch zwischen zwei Spielern, auch zwischen Oberwelt und Nether, Countdown und Auswahl der Fähigkeiten
