@@ -492,11 +492,11 @@ public abstract class GambleScreen extends BaseScreen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		float x = (float) (event.x() - left) / scale, y = (float) (event.y() - top) / scale;
-		boolean one = event.button() == 1;
+		boolean one = event.isRightMouse();
 		int slot = slotAt(x, y);
 		pressX = x;
 		pressY = y;
-		if (event.button() == 0 && onSlider(x, y)) {
+		if (event.isLeftMouse() && onSlider(x, y)) {
 			// Next to the thumb: it jumps there and is held in the middle.
 			slideGrip = y >= thumbY && y < thumbY + thumbHeight ? y - thumbY : thumbHeight / 2;
 			sliding = true;
