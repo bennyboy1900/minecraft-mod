@@ -64,7 +64,8 @@ public final class Stuff {
 
 	/** The colour of the clouds. */
 	public static int flavour(ItemStack stack) {
-		return Flavour.of(stack).colour;
+		Flavour flavour = Flavour.of(stack);
+		return flavour == Flavour.RAINBOW ? Drugs.RAINBOW : flavour.colour;
 	}
 
 	/** Raised to the mouth and used there. How that looks is up to the client, this class makes the noises. */

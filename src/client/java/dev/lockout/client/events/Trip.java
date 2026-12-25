@@ -65,6 +65,8 @@ public final class Trip {
 		final float size, turn;
 		Vec3 at, last, speed;
 		int age;
+		/** Shines by itself, also at night. */
+		boolean bright;
 
 		Puff(Vec3 at, Vec3 speed, int colour, float size, float turn, int life) {
 			this.at = last = at;
@@ -217,6 +219,7 @@ public final class Trip {
 	/** Eyelids, and what is still in the blood. */
 	static void draw(Draw d) {
 		if (!any()) return;
+		glow(d);
 		float t = out();
 		if (t >= 0 && t < WAKE + 30) {
 			// They open and close now and then, and it is dark while the body is carried away.
@@ -280,11 +283,12 @@ public final class Trip {
 			double fast = 0.04 + RANDOM.nextDouble() * (big ? 0.26 : 0.14), wide = big ? 0.035 : 0.02;
 			float light = 0.3F + RANDOM.nextFloat() * 0.5F;
 			int tone = 0xFF000000 | (int) (255 * Mth.lerp(light, r, 1)) << 16 | (int) (255 * Mth.lerp(light, g, 1)) << 8 | (int) (255 * Mth.lerp(light, b, 1));
+			if (colour == dev.lockout.events.Drugs.RAINBOW) tone = 0xFF000000 | dev.lockout.events.Flavour.rainbow(RANDOM.nextFloat());
 			PUFFS.add(new Puff(mouth.add(look.scale(RANDOM.nextDouble() * 0.3)),
 					look.scale(fast).add(RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide),
 					tone, (big ? 1.1F : 0.7F) + RANDOM.nextFloat() * (big ? 0.9F : 0.5F), RANDOM.nextFloat() * 6.28F, (big ? 50 : 30) + RANDOM.nextInt(30)));
 		}
-		while (PUFFS.size() > 400) PUFFS.removeFirst();
+		while (PUFFS.size() > 900) PUFFS.removeFirst();
 	}
 
 	/** Thick, soft, slow: every breath hangs in the air for a while. */
@@ -299,7 +303,7 @@ public final class Trip {
 			float near = Math.clamp(((float) at.distanceTo(camera) - 0.35F) / 0.7F, 0, 1);
 			float size = p.size * (0.22F + 0.78F * (1 - (1 - t) * (1 - t))), seen = 0.5F * Math.min(1, age / 3) * (1 - t) * near;
 			if (seen < 0.02F) continue;
-			World3D.sprite(pose, out, camera, PUFF, at, size, p.turn + age * 0.008F, (int) (seen * 255) << 24 | p.colour & 0xFFFFFF, LightCoordsUtil.getLightCoords(level, BlockPos.containing(at)));
+			World3D.sprite(pose, out, camera, PUFF, at, size, p.turn + age * 0.008F, (int) (seen * 255) << 24 | p.colour & 0xFFFFFF, p.bright ? LightCoordsUtil.FULL_BRIGHT : LightCoordsUtil.getLightCoords(level, BlockPos.containing(at)));
 		}
 	}
 
@@ -312,7 +316,10 @@ public final class Trip {
 	static void tick(ClientLevel level) {
 		clock++;
 		LocalPlayer me = Minecraft.getInstance().player;
-		for (AbstractClientPlayer p : level.players()) smoke(level, p);
+		for (AbstractClientPlayer p : level.players()) {
+			smoke(level, p);
+			aura(level, p);
+		}
 		PUFFS.removeIf(p -> p.tick(level));
 		if (!any()) {
 			if (frog != null || !GHOSTS.isEmpty()) clear();
@@ -324,6 +331,66 @@ public final class Trip {
 		if (shrooms > 0.1F && tag().contains("chest")) frog(level, me, BlockPos.of(tag().getLongOr("chest", 0)));
 		else frog = null;
 		if (shrooms > 0.4F) footsteps(level, me);
+	}
+
+	/** 0 to 1, how much of the rainbow is still around this player. */
+	private static float aura(int entity) {
+		if (!ClientMatch.present || !ClientMatch.isEvents()) return 0;
+		int end = ClientMatch.raw.getCompoundOrEmpty("events").getCompoundOrEmpty("aura").getIntOr(Integer.toString(entity), -1);
+		return end < 0 ? 0 : Math.clamp((end - EventView.now()) / 40F, 0, 1);
+	}
+
+	/** Two ribbons of light wind around the body, and thick smoke in all colours rises from the feet and hides it. */
+	private static void aura(ClientLevel level, AbstractClientPlayer p) {
+		float strength = aura(p.getId());
+		if (strength <= 0 || p.isInvisible()) return;
+		boolean own = p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+		double tall = p.getBbHeight(), wide = p.getBbWidth();
+		Vec3 feet = p.position(), along = p.getDeltaMovement().scale(0.5);
+		for (int ribbon = 0; ribbon < 2; ribbon++) {
+			for (int i = 0; i < 2; i++) {
+				double t = clock + i * 0.5, angle = t * 0.42 + ribbon * Math.PI, up = tall * (0.5 + 0.55 * Math.sin(t * 0.11 + ribbon * Math.PI));
+				Vec3 at = feet.add(Math.cos(angle) * wide * 1.35, up, Math.sin(angle) * wide * 1.35);
+				shine(at, along.add(0, 0.01, 0), (float) (t * 0.02 + ribbon * 0.5), 0.42F, 16);
+			}
+		}
+		// In first person most of it stays below the eyes, one still has to see something.
+		for (int i = 0; i < (own ? 2 : 4) * strength; i++) {
+			double angle = RANDOM.nextDouble() * Math.PI * 2, far = wide * (own ? 1.4 : 0.6 + RANDOM.nextDouble() * 0.7);
+			Vec3 at = feet.add(Math.cos(angle) * far, RANDOM.nextDouble() * tall * (own ? 0.35 : 0.8), Math.sin(angle) * far);
+			shine(at, along.add(-Math.sin(angle) * 0.05, 0.035 + RANDOM.nextDouble() * 0.03, Math.cos(angle) * 0.05), (float) (angle / (Math.PI * 2) + clock * 0.01), 0.9F + RANDOM.nextFloat() * 0.6F, 26 + RANDOM.nextInt(16));
+		}
+		if (clock % 3 == 0) {
+			double angle = RANDOM.nextDouble() * Math.PI * 2;
+			particle(ParticleTypes.END_ROD, feet.add(Math.cos(angle) * wide * 1.5, RANDOM.nextDouble() * tall, Math.sin(angle) * wide * 1.5), new Vec3(0, 0.05, 0));
+		}
+	}
+
+	private static void shine(Vec3 at, Vec3 speed, float hue, float size, int life) {
+		Puff puff = new Puff(at, speed, 0xFF000000 | dev.lockout.events.Flavour.rainbow(hue), size, RANDOM.nextFloat() * 6.28F, life);
+		puff.bright = true;
+		PUFFS.add(puff);
+		while (PUFFS.size() > 900) PUFFS.removeFirst();
+	}
+
+	/** The own aura from the inside: a soft rainbow around the edge of the screen. */
+	private static void glow(Draw d) {
+		LocalPlayer me = Minecraft.getInstance().player;
+		float strength = me == null ? 0 : aura(me.getId());
+		if (strength <= 0) return;
+		float now = EventView.now(), w = d.width(), h = d.height(), deep = 3.5F + 0.8F * Mth.sin(now * 0.12F);
+		int parts = 28;
+		for (int i = 0; i < parts; i++) {
+			int colour = 0xFF000000 | dev.lockout.events.Flavour.rainbow(i / (float) parts + now * 0.006F), other = 0xFF000000 | dev.lockout.events.Flavour.rainbow(0.5F - i / (float) parts + now * 0.006F);
+			for (int band = 0; band < 6; band++) {
+				float seen = 0.34F * strength * (1 - band / 6F);
+				float x = w * i / parts, y = h * i / parts;
+				d.rect(x, band * deep, w / parts, deep, Style.alpha(colour, seen));
+				d.rect(x, h - (band + 1) * deep, w / parts, deep, Style.alpha(other, seen));
+				d.rect(band * deep, y, deep, h / parts, Style.alpha(colour, seen));
+				d.rect(w - (band + 1) * deep, y, deep, h / parts, Style.alpha(other, seen));
+			}
+		}
 	}
 
 	/** Ticks since somebody lit a joint that now burns by itself, or below 0. */

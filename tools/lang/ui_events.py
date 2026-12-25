@@ -808,6 +808,7 @@ lockout.flavour.kebab|Kebab with Everything|Döner mit alles
 lockout.flavour.grandmas_couch|Grandma's Couch|Omas Sofa
 lockout.flavour.wet_dog|Wet Dog|Nasser Hund
 lockout.flavour.battery_acid|Battery Acid|Batteriesäure
+lockout.flavour.many|%s effects at once|%s Effekte auf einmal
 lockout.flavour.line|Puff %s: %s|Zug %s: %s
 lockout.flavour.knockout|Good night|Gute Nacht
 lockout.flavour.puff|%s, puff %s|%s, Zug %s

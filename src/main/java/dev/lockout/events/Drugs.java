@@ -28,6 +28,8 @@ import java.util.UUID;
 
 /** Who has taken what, how long it lasts, and what happens when it was too much. Goes on when the event is long over. */
 public final class Drugs {
+	/** Not a colour, but all of them. */
+	public static final int RAINBOW = -1;
 	private static final int MINUTE = 1200;
 	/** What it does to somebody. Whoever has this much of it within a minute falls over: a blotter, two puffs and a beer. Five puffs in a row are enough by themselves. */
 	private static final int ENOUGH = 7;
@@ -52,6 +54,8 @@ public final class Drugs {
 		/** What was one too many. */
 		String last = "";
 		int smoke = -1;
+		/** Until when the rainbow goes around them. */
+		int aura = -1;
 		BlockPos chest;
 	}
 
@@ -89,7 +93,7 @@ public final class Drugs {
 	void vape(ServerPlayer player, Flavour flavour) {
 		Person p = people.computeIfAbsent(player.getUUID(), id -> new Person());
 		int now = now();
-		puff(player, flavour.colour, true);
+		puff(player, flavour == Flavour.RAINBOW ? RAINBOW : flavour.colour, true);
 		// Already on the way to the floor.
 		if (p.out >= 0) return;
 		start(p, "vape", now);
@@ -105,6 +109,7 @@ public final class Drugs {
 		player.getFoodData().setFoodLevel(Math.max(0, player.getFoodData().getFoodLevel() - 1));
 		flavour.work(player, row);
 		taste(player, flavour, row);
+		if (flavour == Flavour.RAINBOW) p.aura = now + 300 + 100 * row;
 		player.sendOverlayMessage(Component.translatable("lockout.flavour." + (row == Flavour.KNOCKOUT - 1 ? "last" : "puff"), flavour.title(), row).withColor(flavour.colour));
 		count(player, p, "vape", now);
 	}
@@ -125,6 +130,11 @@ public final class Drugs {
 				Run.sound(player, Run.named("entity.creeper.primed"), 0.8F, 1.6F);
 				Run.sound(player, Run.named("entity.generic.explode"), 0.35F, 1.5F);
 				Run.particles(level, ParticleTypes.EXPLOSION, at, 1 + row, 0.8, 0);
+			}
+			case RAINBOW -> {
+				Run.sound(player, Run.named("block.beacon.power_select"), 0.8F, 1.3F + 0.1F * row);
+				Run.sound(player, Run.named("block.amethyst_block.chime"), 1.5F, 0.8F + 0.2F * row);
+				Run.particles(level, ParticleTypes.FIREWORK, at, 25 * row, 0.4, 0.15);
 			}
 			case KEBAB -> Run.sound(player, Run.named("entity.player.burp"), 0.9F, 0.8F);
 			case GRANDMAS_COUCH -> Run.particles(level, ParticleTypes.WHITE_ASH, at, 30 * row, 1, 0);
@@ -257,6 +267,10 @@ public final class Drugs {
 			}
 			changed |= p.high.values().removeIf(t -> t[1] <= now);
 			attributes(player, p);
+			if (p.aura >= 0 && p.aura <= now) {
+				p.aura = -1;
+				changed = true;
+			}
 			int[] shrooms = p.high.get("shrooms");
 			if (shrooms != null && now % (guide == null ? 40 : 6) == 0) {
 				BlockPos next = goal(player);
@@ -378,6 +392,12 @@ public final class Drugs {
 			if (s != null && s.smoke >= 0) smoke.putInt(Integer.toString(player.getId()), s.smoke);
 		}
 		if (!smoke.isEmpty()) events.put("smoke", smoke);
+		CompoundTag aura = new CompoundTag();
+		for (ServerPlayer player : match.playing()) {
+			Person s = people.get(player.getUUID());
+			if (s != null && s.aura >= 0) aura.putInt(Integer.toString(player.getId()), s.aura);
+		}
+		if (!aura.isEmpty()) events.put("aura", aura);
 	}
 
 	void forget(ServerPlayer player) {

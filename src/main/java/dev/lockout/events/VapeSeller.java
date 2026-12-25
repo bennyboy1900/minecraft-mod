@@ -94,7 +94,7 @@ public final class VapeSeller extends WanderingTrader {
 		vape += ((isUsingItem() ? 1 : 0) - vape) * 0.4F;
 	}
 
-	/** Six different flavours. Two of the prices are things the customer could pay right now, if there are any. */
+	/** Five different flavours and the rainbow, which costs the most. Two of the prices are things the customer could pay right now, if there are any. */
 	private void stock(ServerPlayer customer, RandomSource random) {
 		List<Price> have = new ArrayList<>(), rest = new ArrayList<>();
 		for (Price p : PRICES) (customer.getInventory().countItem(item(p)) >= p.from ? have : rest).add(p);
@@ -102,10 +102,13 @@ public final class VapeSeller extends WanderingTrader {
 		Collections.shuffle(have, shuffle);
 		Collections.shuffle(rest, shuffle);
 		List<Price> chosen = new ArrayList<>(have.subList(0, Math.min(2, have.size())));
-		while (chosen.size() < OFFERS) chosen.add(rest.isEmpty() ? have.removeLast() : rest.removeFirst());
+		while (chosen.size() < OFFERS - 1) chosen.add(rest.isEmpty() ? have.removeLast() : rest.removeFirst());
 		Collections.shuffle(chosen, shuffle);
+		chosen.add(new Price("diamond", 9, 14));
 		List<Flavour> flavours = new ArrayList<>(List.of(Flavour.values()));
+		flavours.remove(Flavour.RAINBOW);
 		Collections.shuffle(flavours, shuffle);
+		flavours.add(OFFERS - 1, Flavour.RAINBOW);
 		getOffers().clear();
 		for (int i = 0; i < OFFERS; i++) {
 			Price p = chosen.get(i);
@@ -230,20 +233,20 @@ public final class VapeSeller extends WanderingTrader {
 			match.markDirty();
 		}
 
-		/** In front of the player first, then further and further to the side. As flat and as empty as possible. */
+		/** Where the player looks, if there is any way to do it: trees and hills give way and come back later. Only then further to the side. */
 		private Site site(ServerPlayer player) {
 			ServerLevel level = player.level();
 			Site best = null;
-			double least = 40;
+			double least = 110;
 			for (int turn = 0; turn < 16; turn++) {
 				double angle = Math.toRadians(player.getYRot() + (turn % 2 == 0 ? 1 : -1) * (turn + 1) / 2 * 22.5);
 				Vec3 dir = new Vec3(-Math.sin(angle), 0, Math.cos(angle));
 				for (int far = 5; far <= 8; far++) {
 					Vec3 to = player.position().add(dir.scale(far));
-					BlockPos counter = ground(level, (int) Math.floor(to.x), (int) Math.floor(to.z), player.getBlockY(), 4, 5);
+					BlockPos counter = floor(level, BlockPos.containing(to.x, player.getBlockY(), to.z));
 					if (counter == null) continue;
 					Site site = new Site(counter, Direction.getApproximateNearest(dir.scale(-1)));
-					double cost = cost(level, site) + turn * 1.5 + (far - 5);
+					double cost = cost(level, site) + 4 * Math.pow((turn + 1) / 2, 2) + 4 * Math.abs(counter.getY() - player.getBlockY()) + (far - 5) + (seen(player, site) ? 0 : 25);
 					if (cost < least) {
 						least = cost;
 						best = site;
@@ -251,6 +254,21 @@ public final class VapeSeller extends WanderingTrader {
 				}
 			}
 			return best;
+		}
+
+		/** The ground closest to the height of the customer, but not the top of a tree. */
+		private static BlockPos floor(ServerLevel level, BlockPos near) {
+			for (int step = 0; step <= 10; step++) {
+				BlockPos pos = near.above(step % 2 == 0 ? step / 2 : -(step + 1) / 2);
+				if (standable(level, pos) && !level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.LEAVES)) return pos;
+			}
+			return null;
+		}
+
+		/** Nothing stands between the customer and the counter. */
+		private static boolean seen(ServerPlayer player, Site site) {
+			return player.level().clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), site.point(0, 1.6, 1.6), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, player))
+					.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
 		}
 
 		private double cost(ServerLevel level, Site site) {
@@ -263,7 +281,7 @@ public final class VapeSeller extends WanderingTrader {
 					for (int y = 0; y <= 4; y++) {
 						BlockPos pos = site.at(x, y, z);
 						if (level.getBlockState(pos).hasBlockEntity() || match.temp.contains(level, pos)) return 1000;
-						if (!free(level, pos)) cost += 3;
+						if (!free(level, pos)) cost++;
 					}
 					if (level.getBlockState(site.at(x, -1, z)).getCollisionShape(level, site.at(x, -1, z)).isEmpty()) cost++;
 				}
@@ -298,7 +316,10 @@ public final class VapeSeller extends WanderingTrader {
 			}
 			float yaw = site.front.toYRot();
 			List<Flavour> flavours = new ArrayList<>(List.of(Flavour.values()));
+			flavours.remove(Flavour.RAINBOW);
 			Collections.shuffle(flavours, new Random(random.nextLong()));
+			// The best one hangs in the middle, right above his head.
+			flavours.add(4, Flavour.RAINBOW);
 			// Six on the wall behind him, two on each end of the counter. Nothing stands between him and the customer.
 			for (int i = 0; i < 6; i++) show(level, flavours.get(i), site.point(i % 3 - 1, i < 3 ? 1.7 : 2.6, -1.42), yaw, 0.6);
 			for (int i = 0; i < 4; i++) show(level, flavours.get(6 + i), site.point((i < 2 ? -1 : 1) * (0.75 + 0.45 * (i % 2)), 1.27, 0.1), yaw, 0.6);

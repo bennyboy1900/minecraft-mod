@@ -1897,6 +1897,7 @@
 	"lockout.flavour.last": "%s, puff %s. One more and you're out.",
 	"lockout.flavour.line": "Puff %s: %s",
 	"lockout.flavour.mango_ice": "Mango Ice",
+	"lockout.flavour.many": "%s effects at once",
 	"lockout.flavour.puff": "%s, puff %s",
 	"lockout.flavour.strawberry_peach": "Strawberry Peach",
 	"lockout.flavour.watermelon_bubblegum": "Watermelon Bubblegum",

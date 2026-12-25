@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** What a vape tastes of. Every flavour has a colour of its own and four effects, one more with every puff in a row. */
+/** What a vape tastes of. Every flavour has a colour of its own and four effects, one more with every puff in a row. Only the rainbow has a dozen. */
 public enum Flavour {
 	BLUEBERRY_ICE(0x2F6BFF, MobEffects.SPEED, MobEffects.NIGHT_VISION, MobEffects.HASTE, MobEffects.DOLPHINS_GRACE),
 	STRAWBERRY_PEACH(0xFF7A6B, MobEffects.REGENERATION, MobEffects.ABSORPTION, MobEffects.SPEED, MobEffects.HEALTH_BOOST),
@@ -34,7 +34,10 @@ public enum Flavour {
 	KEBAB(0xB5651D, MobEffects.SATURATION, MobEffects.STRENGTH, MobEffects.HEALTH_BOOST, MobEffects.REGENERATION),
 	GRANDMAS_COUCH(0x8C6E8F, MobEffects.RESISTANCE, MobEffects.REGENERATION, MobEffects.ABSORPTION, MobEffects.SLOW_FALLING),
 	WET_DOG(0x7A8794, MobEffects.WATER_BREATHING, MobEffects.DOLPHINS_GRACE, MobEffects.SPEED, MobEffects.STRENGTH),
-	BATTERY_ACID(0xD7FF1E, MobEffects.HASTE, MobEffects.SPEED, MobEffects.NIGHT_VISION, MobEffects.STRENGTH);
+	BATTERY_ACID(0xD7FF1E, MobEffects.HASTE, MobEffects.SPEED, MobEffects.NIGHT_VISION, MobEffects.STRENGTH),
+	/** Everything at once, and nobody can overlook it. */
+	RAINBOW(0xFFFFFF, MobEffects.SPEED, MobEffects.REGENERATION, MobEffects.STRENGTH, MobEffects.RESISTANCE, MobEffects.JUMP_BOOST, MobEffects.HASTE,
+			MobEffects.ABSORPTION, MobEffects.FIRE_RESISTANCE, MobEffects.NIGHT_VISION, MobEffects.WATER_BREATHING, MobEffects.HEALTH_BOOST, MobEffects.LUCK);
 
 	/** The fifth one in a row is too much. */
 	public static final int KNOCKOUT = 5;
@@ -50,14 +53,40 @@ public enum Flavour {
 	}
 
 	public MutableComponent title() {
-		return Component.translatable("lockout.flavour." + id);
+		if (this != RAINBOW) return Component.translatable("lockout.flavour." + id);
+		MutableComponent all = Component.empty();
+		String text = "Rainbow";
+		for (int i = 0; i < text.length(); i++) all.append(Component.literal(text.substring(i, i + 1)).withColor(rainbow(i / (float) text.length())));
+		return all;
+	}
+
+	/** Once around the circle from 0 to 1, bright and a little soft. */
+	public static int rainbow(float at) {
+		return java.awt.Color.HSBtoRGB(at, 0.72F, 1) & 0xFFFFFF;
+	}
+
+	/** How many effects are there after so many puffs. */
+	private int many(int puff) {
+		return Math.min(effects.size(), this != RAINBOW ? puff : puff == 0 ? 0 : 4 + 2 * puff);
 	}
 
 	/** Puts the taste into a vape. The colour comes along for the picture. */
 	ItemStack fill(ItemStack vape) {
 		vape.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(id), List.of(colour)));
 		List<Component> lines = new ArrayList<>();
-		for (int i = 0; i < effects.size(); i++) lines.add(line(i + 1, effects.get(i).value().getDisplayName(), ChatFormatting.GRAY));
+		for (int puff = 1; puff < KNOCKOUT; puff++) {
+			MutableComponent what = Component.empty();
+			for (int i = many(puff - 1); i < many(puff); i++) {
+				// The first puff of the rainbow brings too many for one line.
+				if (this == RAINBOW && puff == 1) {
+					what = Component.translatable("lockout.flavour.many", many(1));
+					break;
+				}
+				if (i > many(puff - 1)) what.append(", ");
+				what.append(effects.get(i).value().getDisplayName());
+			}
+			lines.add(line(puff, what, ChatFormatting.GRAY));
+		}
 		lines.add(line(KNOCKOUT, Component.translatable("lockout.flavour.knockout"), ChatFormatting.RED));
 		vape.set(DataComponents.LORE, new ItemLore(lines));
 		return vape;
@@ -84,9 +113,9 @@ public enum Flavour {
 
 	/** Every puff adds an effect, makes all of them last longer and the ones from two puffs ago stronger. */
 	void work(ServerPlayer player, int puff) {
-		int many = Math.min(puff, effects.size());
+		int many = many(puff);
 		for (int i = 0; i < many; i++) {
-			player.addEffect(new MobEffectInstance(effects.get(i), 300 + 100 * many, many - i >= 3 ? 1 : 0, false, false, true));
+			player.addEffect(new MobEffectInstance(effects.get(i), 300 + 100 * puff, (this == RAINBOW ? puff >= 3 && i < 6 : many - i >= 3) ? 1 : 0, false, false, true));
 		}
 	}
 }
