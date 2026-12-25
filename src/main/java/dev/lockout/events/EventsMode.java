@@ -601,6 +601,32 @@ public final class EventsMode extends Mode {
 	}
 
 	@Override
+	public void onFallen(LivingEntity victim) {
+		running((r, a) -> r.fallen(victim));
+	}
+
+	@Override
+	public void onPunch(ServerPlayer player) {
+		if (player.isAlive()) running((r, a) -> r.punch(player));
+	}
+
+	@Override
+	public boolean allowDrop(ServerPlayer player) {
+		// From the announcement on, otherwise everybody would be done with it before it begins.
+		for (Active a : active) {
+			if (a.over || a.waits || !a.run.holdsItems()) continue;
+			a.run.say(player, "held");
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	public boolean reserved(ServerPlayer player, int slot) {
+		return forever.reserved(player, slot);
+	}
+
+	@Override
 	public void onEat(ServerPlayer player, ItemStack food) {
 		running((r, a) -> r.eat(player, food));
 	}

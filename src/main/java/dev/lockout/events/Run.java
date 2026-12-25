@@ -153,6 +153,19 @@ public abstract class Run {
 	protected void kill(ServerPlayer player, LivingEntity victim) {
 	}
 
+	/** Any creature dies, players included. */
+	protected void fallen(LivingEntity victim) {
+	}
+
+	/** One click of the attack button. Unlike {@link #swung}, fast clicks count one by one. */
+	protected void punch(ServerPlayer player) {
+	}
+
+	/** True if nobody may throw things away from the announcement to the end. */
+	protected boolean holdsItems() {
+		return false;
+	}
+
 	protected void eat(ServerPlayer player, ItemStack food) {
 	}
 

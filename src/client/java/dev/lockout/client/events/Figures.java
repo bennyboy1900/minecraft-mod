@@ -223,7 +223,8 @@ final class Figures {
 			int color = value < 0.3F ? Style.BAD : side < 0 ? Style.GOOD : 0xFFE06A4A;
 			d.rect(side < 0 ? x + wide - w : x, y, w, 10, color);
 			d.rect(side < 0 ? x + wide - w : x, y, w, 3, Style.alpha(0xFFFFFFFF, 0.25F));
-			d.fittedCentered(Component.translatable(side < 0 ? "event.lockout.self_duel.you" : "event.lockout.self_duel.twin"), x + wide / 2, y + 14, 0.8F, wide, Style.WARM);
+			Component name = side < 0 ? Component.translatable("event.lockout.self_duel.you") : tag.contains("foe") ? Component.literal(tag.getStringOr("foe", "")) : Component.translatable("event.lockout.self_duel.twin");
+			d.fittedCentered(name, x + wide / 2, y + 14, 0.8F, wide, Style.WARM);
 		}
 		if (EventView.now() - l.begin() < 34) d.at(mid, d.height() * 0.4F, 3.4F, () -> d.centeredShadowed(Component.translatable("event.lockout.self_duel.fight"), 0, -4, 1, Style.BAD));
 	}
