@@ -41,6 +41,15 @@ public abstract class Mode {
 		return -1;
 	}
 
+	/** The host changed something while the round is on. Needed only for what the mode does not look up every time. */
+	public void onSetting(String id, String before) {
+	}
+
+	/** Moves something that is due at a certain tick along with its interval, all in ticks. */
+	protected static int reschedule(int due, int now, int before, int after, int least) {
+		return Math.clamp(due + after - before, now + least, now + Math.max(least, after));
+	}
+
 	/** False when everybody plays together against the game. */
 	public boolean versus() {
 		return true;
@@ -181,6 +190,24 @@ public abstract class Mode {
 
 	/** Somebody leaves the game. Pockets are saved right after this. */
 	public void onLeave(ServerPlayer player) {
+	}
+
+	/** Any creature dies, players included, whoever is to blame. */
+	public void onFallen(LivingEntity victim) {
+	}
+
+	/** One click of the attack button, whether it hits something or not. Holding it down to mine counts once. */
+	public void onPunch(ServerPlayer player) {
+	}
+
+	/** False while nobody may throw things out of the inventory. */
+	public boolean allowDrop(ServerPlayer player) {
+		return true;
+	}
+
+	/** An empty slot that waits for something and must not be filled by what is picked up. */
+	public boolean reserved(ServerPlayer player, int slot) {
+		return false;
 	}
 
 	public void onDeath(ServerPlayer player, DamageSource source) {

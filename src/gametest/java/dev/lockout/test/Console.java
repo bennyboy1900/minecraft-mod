@@ -182,6 +182,9 @@ final class Console {
 			case "raw" -> {
 				return context.computeOnClient(client -> a.length > 1 ? String.valueOf(ClientMatch.raw.get(a[1])) : ClientMatch.raw.toString());
 			}
+			case "setting" -> {
+				return context.computeOnClient(client -> ClientMatch.settings.get(a[1]) + " planned " + ClientMatch.planned.get(a[1]));
+			}
 			case "view" -> context.runOnClient(client -> {
 				client.options.renderDistance().set(Integer.parseInt(a[1]));
 				// Otherwise the server goes on sending the few chunks of the test framework.

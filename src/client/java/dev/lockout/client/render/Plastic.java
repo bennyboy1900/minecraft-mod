@@ -34,7 +34,7 @@ public final class Plastic {
 	private record Paint(long plain, long bright, long dark, float solid) {
 	}
 
-	private static final double NEAR = 44, FAR = 110, EDGE = 1 / 16.0;
+	private static final double NEAR = 44, FAR = 110, EDGE = 1 / 16.0, LIP = 0.22;
 	private static final Map<TextureAtlasSprite, Paint> PAINTS = new ConcurrentHashMap<>();
 	private static final Map<BlockState, Model> MODELS = new ConcurrentHashMap<>();
 	private static volatile boolean on;
@@ -205,21 +205,29 @@ public final class Plastic {
 			loose = make(real.getQuads(null), state, fine);
 		}
 
+		private static boolean lip(BakedQuad q) {
+			return q.materialInfo().sprite().contents().name().getPath().endsWith("grass_block_side_overlay");
+		}
+
 		private static List<BakedQuad> make(List<BakedQuad> quads, BlockState state, int fine) {
 			if (quads.isEmpty()) return quads;
 			List<BakedQuad> out = new ArrayList<>();
 			boolean leaves = state.getBlock() instanceof LeavesBlock;
+			boolean lip = quads.stream().anyMatch(Part::lip);
 			for (BakedQuad q : quads) {
 				Paint paint = paint(q.materialInfo().sprite());
-				String name = q.materialInfo().sprite().contents().name().getPath();
-				if (name.endsWith("grass_block_side_overlay")) {
+				if (lip(q)) {
 					// The green lip of a grass block, straight and as thick as an edge brick.
 					Vector3fc a = q.position0(), b = q.position1(), c = q.position2(), d = q.position3();
 					boolean up = a.y() > b.y();
-					Vector3f m = mix(a, b, 0.22), n = mix(d, c, 0.22);
+					Vector3f m = mix(a, b, LIP), n = mix(d, c, LIP);
 					if (up) out.add(quad(q, q.direction(), paint.bright, a, m, n, d));
 					else out.add(q);
 					continue;
+				}
+				// The earth ends where the lip begins. Two faces in the same place would flicker with every step.
+				if (lip && q.position0().y() > q.position1().y()) {
+					q = quad(q, q.direction(), paint.plain, mix(q.position0(), q.position1(), LIP), q.position1(), q.position2(), mix(q.position3(), q.position2(), LIP));
 				}
 				// Flowers, grass, glass and rails keep their picture. A flat colour would only be a board.
 				if (paint.solid < 0.93F && !leaves) {

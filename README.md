@@ -8,7 +8,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | --- | --- |
 | **LOCKOUT Auktion** | Teams ersteigern Fähigkeiten und bezahlen mit Handicaps. Danach geht es auf die Karte. |
 | **LOCKOUT Klassisch** | Direkt auf die Karte: Wer eine Aufgabe zuerst schafft, sperrt das Feld für alle anderen. |
-| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 309 Events. |
+| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 310 Events. |
 | **Death Swap** | Alle paar Minuten steht jeder dort, wo eben noch ein anderer war. Bau Fallen und überleb die der anderen. |
 | **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
 | **Force** | Alle bekommen gleichzeitig dieselbe zufällige Quest. Wer sie zuerst schafft, holt den Punkt, und sofort kommt die nächste. |
@@ -38,11 +38,20 @@ Das Kürzel für die Sprachausgabe (Narrator) liegt mit dieser Mod nicht mehr au
 
 | Befehl | Funktion |
 | --- | --- |
+| `/settings` | Alle Einstellungen aller Modi, in der Lobby und mitten in der Runde |
 | `/rambazamba stop` | Spiel sofort beenden, alle zurück in die Lobby |
 | `/rambazamba end` | Runde jetzt auswerten, danach Siegerehrung |
 | `/randomqueue` | Random Events: Events heimlich in die Warteschlange stellen |
 
-Diese Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nötig.
+Diese Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nötig. `/settings` öffnen darf jeder, ändern kann dort nur der Host oder ein OP.
+
+## Einstellungen im Spiel
+
+`/settings` oder O und dann **Einstellungen** öffnet eine Übersicht mit einem Reiter je Modus und einer Suche über alle Modi.
+
+- Während einer Runde zeigt der Rand jeder Zeile, wann eine Änderung gilt: **grün** sofort, **orange** ab der nächsten Runde. Orange ist, was beim Start gebaut oder verteilt wird, zum Beispiel Kartengröße, Säulen, Auktionen oder Startmünzen.
+- Eine kürzere Rundenlänge beendet die Runde nie sofort, es bleibt mindestens eine Minute.
+- Was sofort gilt, steht kurz danach für alle im Chat.
 
 ## Lobby
 

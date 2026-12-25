@@ -2,6 +2,7 @@ package dev.lockout.game;
 
 import dev.lockout.Lockout;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -26,6 +28,8 @@ final class Spawns {
 	private static final int RADIUS = 2;
 	/** After this long the best position so far is used, even if the area is not perfect. */
 	private static final int PATIENCE = 20 * 60;
+	/** How far from the start a respawn may be moved to find firm ground. */
+	private static final int SEARCH = 40;
 
 	private final ServerLevel level;
 	private final List<ChunkPos> areas = new ArrayList<>();
@@ -154,6 +158,35 @@ final class Spawns {
 		}
 		Lockout.LOGGER.debug("Spawn {} with score {} and {} trees around", best, bestScore, logs);
 		return best.immutable();
+	}
+
+	/** The given start, or the closest safe surface if somebody built there or an event took the ground away. Null if there is none. */
+	BlockPos near(BlockPos start) {
+		if (free(start)) return start;
+		for (int ring = 0; ring <= SEARCH; ring++) {
+			for (int dx = -ring; dx <= ring; dx++) {
+				for (int dz = -ring; dz <= ring; dz += Math.abs(dx) == ring ? 1 : Math.max(1, ring * 2)) {
+					int x = start.getX() + dx;
+					int z = start.getZ() + dz;
+					level.getChunk(x >> 4, z >> 4);
+					BlockPos feet = ground(x, z).above();
+					if (free(feet)) return feet;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Room for a player, with firm ground below. */
+	private boolean free(BlockPos feet) {
+		BlockPos below = feet.below();
+		BlockState floor = level.getBlockState(below);
+		return floor.isFaceSturdy(level, below, Direction.UP) && !floor.is(Blocks.MAGMA_BLOCK) && open(feet) && open(feet.above());
+	}
+
+	private boolean open(BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		return state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty() && !state.is(BlockTags.FIRE);
 	}
 
 	private BlockPos ground(int x, int z) {

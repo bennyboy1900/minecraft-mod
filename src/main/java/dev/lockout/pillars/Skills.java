@@ -117,6 +117,17 @@ public final class Skills {
 		if (mode.settings().get("pl_assign").equals("rotate")) nextRotation = mode.settings().getInt("pl_rotate") * 20;
 	}
 
+	/** Abilities were switched on in the middle of a round, or change at another pace. */
+	void changed() {
+		if (!on()) return;
+		if (owned.isEmpty() && offers.isEmpty()) {
+			waited = 0;
+			begin();
+			if (nextRotation > 0) nextRotation += now();
+		}
+		if (nextRotation > 0) nextRotation = Math.min(nextRotation, now() + mode.settings().getInt("pl_rotate") * 20);
+	}
+
 	/** Nobody starts without one just because they could not decide. */
 	void tickChoices() {
 		if (offers.isEmpty() || ++waited < DECIDE + (offers.values().stream().anyMatch(o -> o.size() > 3) ? DECIDE : 0)) return;
@@ -184,7 +195,7 @@ public final class Skills {
 
 	void tick(int now) {
 		tickChoices();
-		if (nextRotation > 0 && now >= nextRotation) {
+		if (on() && nextRotation > 0 && now >= nextRotation) {
 			nextRotation = now + mode.settings().getInt("pl_rotate") * 20;
 			List<String> all = allowed();
 			owned.replaceAll((id, old) -> {

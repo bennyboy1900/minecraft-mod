@@ -34,6 +34,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,6 +55,12 @@ public final class Match {
 
 	public final MinecraftServer server;
 	public final Settings settings = new Settings();
+	/** What the host has chosen while a round is on. It replaces the settings when everybody is back in the lobby. */
+	private Settings planned;
+	/** Changes to the running round nobody was told about yet, with the values from before. */
+	private final Map<String, String> untold = new LinkedHashMap<>();
+	private String editor = "";
+	private int tellIn;
 	private final Team[] teams = new Team[Stage.TEAMS];
 	private final Map<UUID, PlayerData> players = new LinkedHashMap<>();
 	/** Operators the creator of a singleplayer world has named. Only a dedicated server remembers its operators itself. */
@@ -155,6 +162,7 @@ public final class Match {
 		valley = new Landscape(server.overworld(), saved.getIntOr("valley", 0) == Landscape.VERSION && !torn);
 		seenTrailers = saved.getStringOr("trailers", "");
 		load(saved);
+		loadPlanned(saved);
 	}
 
 	// ------------------------------------------------------------------ state machine
@@ -248,6 +256,7 @@ public final class Match {
 		if (timer > 0) timer--;
 		if (state == GameState.RUNNING || state == GameState.SUDDEN_DEATH) runningTicks++;
 		if (state == GameState.TUTORIAL && tutorial.tick()) beginRound();
+		if (!untold.isEmpty() && --tellIn <= 0) tellChanges();
 		if (mode != null) mode.tick(state);
 		if (timer == 0) timeUp();
 		if (state == GameState.WORLD_PREPARATION && stateTicks > 30 && (mode.ownsPlace() ? mode.placeReady() : spawns.ready())) {
@@ -405,10 +414,8 @@ public final class Match {
 			case "night" -> 13000;
 			default -> 1000;
 		});
-		boolean rain = settings.get("weather").equals("rain");
-		server.setWeatherParameters(rain ? 0 : 12000, rain ? 12000 : 0, rain, false);
+		weather();
 		GameRules rules = server.getGameRules();
-		rules.set(GameRules.ADVANCE_WEATHER, settings.get("weather").equals("natural"), server);
 		rules.set(GameRules.KEEP_INVENTORY, settings.on("keep_inventory"), server);
 		rules.set(GameRules.PVP, settings.on("pvp"), server);
 		rules.set(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, settings.on("nether"), server);
@@ -420,6 +427,12 @@ public final class Match {
 		}
 		online().forEach(this::place);
 		spawns.release();
+	}
+
+	private void weather() {
+		boolean rain = settings.get("weather").equals("rain");
+		server.setWeatherParameters(rain ? 0 : 12000, rain ? 12000 : 0, rain, false);
+		server.getGameRules().set(GameRules.ADVANCE_WEATHER, settings.get("weather").equals("natural"), server);
 	}
 
 	private Holder<net.minecraft.world.clock.WorldClock> clock() {
@@ -454,6 +467,23 @@ public final class Match {
 
 	public BlockPos spawnOf(ServerPlayer player) {
 		return teamSpawns.isEmpty() ? BlockPos.ZERO : teamSpawns.get(teamSpawnIndex(data(player)));
+	}
+
+	/**
+	 * Without a usable bed the game sends players to the spawn of the world, and right above that stands the valley of the
+	 * trailers. During a round they go back to where they started instead.
+	 */
+	public TeleportTransition respawn(ServerPlayer player, TeleportTransition usual) {
+		ServerPlayer.RespawnConfig config = player.getRespawnConfig();
+		boolean start = config != null && config.forced() && config.respawnData().pos().equals(spawnOf(player));
+		// The start itself is checked again as well, because an event may have left a hole or a lake there.
+		if (config != null && !start && !usual.missingRespawnBlock()) return usual;
+		if (!state.isPlaying() || mode == null || mode.ownsPlace() || teamSpawns.isEmpty() || data(player).team == PlayerData.SPECTATOR) return usual;
+		BlockPos at = spawns.near(spawnOf(player));
+		if (at == null) return usual;
+		// Only somebody who had a bed is told that it is gone.
+		boolean lostBed = config != null && !config.forced();
+		return new TeleportTransition(server.overworld(), Vec3.atBottomCenterOf(at), Vec3.ZERO, 0, 0, lostBed, false, Set.of(), usual.postTeleportTransition());
 	}
 
 	private int teamSpawnIndex(PlayerData data) {
@@ -541,6 +571,9 @@ public final class Match {
 		runningTicks = 0;
 		winner = null;
 		interrupted = false;
+		if (planned != null) settings.copy(planned);
+		planned = null;
+		untold.clear();
 		players.values().removeIf(d -> !d.online);
 		for (Team team : teams) team.members.removeIf(id -> !players.containsKey(id));
 		players.values().forEach(d -> {
@@ -873,6 +906,99 @@ public final class Match {
 		}
 	}
 
+	// ------------------------------------------------------------------ settings
+
+	private static boolean known(String id) {
+		return Settings.defs().stream().anyMatch(d -> d.id().equals(id));
+	}
+
+	private boolean mayEdit(ServerPlayer player) {
+		if (isHost(player)) return true;
+		deny(player, "lockout.error.host_only");
+		return false;
+	}
+
+	/** What the host sees and changes: the settings themselves in the lobby, the ones for the next round after that. */
+	private Settings draft() {
+		if (state == GameState.LOBBY) return settings;
+		if (planned == null) {
+			planned = new Settings();
+			planned.copy(settings);
+		}
+		return planned;
+	}
+
+	/** @param ids what the running round should pick up right away, as far as it can */
+	private void edit(ServerPlayer player, Collection<String> ids, java.util.function.Consumer<Settings> change) {
+		Settings draft = draft();
+		change.accept(draft);
+		if (draft == settings || mode == null || !state.takesChanges()) return;
+		for (String id : ids) {
+			String before = settings.get(id);
+			if (!Settings.live(id) || draft.get(id).equals(before)) continue;
+			int length = mode.roundTicks();
+			settings.adopt(draft, id);
+			if (mode.roundTicks() != length && state == GameState.RUNNING) {
+				// Somebody who makes the round shorter does not want it to end on the spot.
+				setTimer(mode.roundTicks() < 0 ? -1 : Math.max(20 * 60, mode.roundTicks() - runningTicks));
+			}
+			if (!mode.ownsPlace() && (state.isPlaying() || state == GameState.COUNTDOWN)) applyRule(id);
+			mode.onSetting(id, before);
+			if (!Settings.ids(modeId).contains(id)) continue;
+			untold.putIfAbsent(id, before);
+			editor = player.getGameProfile().name();
+			tellIn = 40;
+		}
+	}
+
+	/** Rules of the world that were set when the round began. */
+	private void applyRule(String id) {
+		GameRules rules = server.getGameRules();
+		switch (id) {
+			case "keep_inventory" -> rules.set(GameRules.KEEP_INVENTORY, settings.on(id), server);
+			case "pvp" -> rules.set(GameRules.PVP, settings.on(id), server);
+			case "nether" -> rules.set(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, settings.on(id), server);
+			case "weather" -> weather();
+			case "world_border" -> moveBorder();
+			default -> {
+			}
+		}
+	}
+
+	/** A border that appears in the middle of a round starts outside of everybody and takes a minute to close in. */
+	private void moveBorder() {
+		ServerLevel world = server.overworld();
+		var border = world.getWorldBorder();
+		if (settings.get("world_border").equals("off")) {
+			border.setSize(net.minecraft.world.level.border.WorldBorder.MAX_SIZE);
+			return;
+		}
+		// After a restart the area is not known any more, but the places where the teams began are.
+		BlockPos center = teamSpawns.isEmpty() ? spawns.center() : BlockPos.containing(teamSpawns.stream().mapToInt(BlockPos::getX).average().orElse(0), 64, teamSpawns.stream().mapToInt(BlockPos::getZ).average().orElse(0));
+		double size = settings.getInt("world_border"), needed = size;
+		for (ServerPlayer player : participants()) {
+			double scale = player.level().dimensionType().coordinateScale();
+			needed = Math.max(needed, 2 * Math.max(Math.abs(player.getX() * scale - center.getX()), Math.abs(player.getZ() * scale - center.getZ())) + 32);
+		}
+		border.setCenter(center.getX(), center.getZ());
+		if (needed > size) border.lerpSizeBetween(needed, size, 20 * 60, world.getGameTime());
+		else border.setSize(size);
+	}
+
+	/** One message for everything that was changed in a row, once the host has let go of it. */
+	private void tellChanges() {
+		var text = Component.empty();
+		untold.forEach((id, before) -> {
+			if (settings.get(id).equals(before)) return;
+			Settings.Def def = Settings.def(id);
+			if (!text.getSiblings().isEmpty()) text.append(", ");
+			text.append(SettingText.name(def)).append(": ").append(SettingText.value(def, settings.get(id), "").copy().withColor(0xFFCF4A));
+		});
+		untold.clear();
+		if (text.getSiblings().isEmpty()) return;
+		online().forEach(p -> p.sendSystemMessage(Component.translatable("lockout.settings.changed", editor, text)));
+	}
+
 	// ------------------------------------------------------------------ actions
 
 	public void onAction(ServerPlayer player, ActionPayload action) {
@@ -885,40 +1011,45 @@ public final class Match {
 		}
 		switch (action.action()) {
 			case "setting" -> {
-				if (state != GameState.LOBBY || Settings.defs().stream().noneMatch(d -> d.id().equals(action.target()))) return;
-				if (!host) {
-					deny(player, "lockout.error.host_only");
-					return;
-				}
-				settings.cycle(action.target(), action.value() < 0 ? -1 : 1);
+				if (!known(action.target()) || !mayEdit(player)) return;
+				edit(player, List.of(action.target()), s -> s.cycle(action.target(), action.value() < 0 ? -1 : 1));
 				sound(Sounds.CHANGE, 0.6F, action.value() < 0 ? 0.9F : 1.1F);
 			}
+			case "option" -> {
+				if (!known(action.target()) || !mayEdit(player)) return;
+				List<String> options = Settings.def(action.target()).options();
+				if (action.value() < 0 || action.value() >= options.size()) return;
+				edit(player, List.of(action.target()), s -> s.set(action.target(), options.get(action.value())));
+				sound(Sounds.CHANGE, 0.6F, 1.1F);
+			}
+			case "defaults" -> {
+				if (!Settings.def("mode").options().contains(action.target()) || !mayEdit(player)) return;
+				List<String> ids = Settings.ids(action.target());
+				edit(player, ids, s -> s.restore(ids));
+				sound(Sounds.CHANGE, 0.6F, 0.8F);
+			}
 			case "ban" -> {
-				if (state != GameState.LOBBY || action.target().length() > 80) return;
-				if (!host) {
-					deny(player, "lockout.error.host_only");
-					return;
-				}
+				boolean pillars = mode instanceof dev.lockout.pillars.PillarsMode && state.takesChanges();
+				if (state != GameState.LOBBY && !pillars || action.target().length() > 80 || !mayEdit(player)) return;
 				if (action.target().equals("*")) settings.allowAll();
 				else settings.ban(action.target(), action.value() > 0);
+				if (pillars) mode.onSetting("banned", "");
 			}
 			case "share" -> {
-				if (state != GameState.LOBBY || !Settings.CATEGORIES.contains(action.target())) return;
-				if (!host) {
-					deny(player, "lockout.error.host_only");
-					return;
-				}
-				settings.share(action.target(), action.value());
+				if (!Settings.CATEGORIES.contains(action.target()) || !mayEdit(player)) return;
+				edit(player, List.of(), s -> s.share(action.target(), action.value()));
 			}
 			case "share_even" -> {
-				if (state != GameState.LOBBY || !host) return;
-				settings.evenShares();
+				if (!mayEdit(player)) return;
+				edit(player, List.of(), Settings::evenShares);
 				sound(Sounds.CHANGE, 0.6F, 1);
 			}
 			case "seed" -> {
-				if (state != GameState.LOBBY || !host) return;
-				settings.customSeed(net.minecraft.world.level.levelgen.WorldOptions.parseSeed(action.target()).orElse(0));
-				settings.set("seed", action.target().isBlank() ? "random" : "custom");
+				if (!mayEdit(player)) return;
+				edit(player, List.of(), s -> {
+					s.customSeed(net.minecraft.world.level.levelgen.WorldOptions.parseSeed(action.target()).orElse(0));
+					s.set("seed", action.target().isBlank() ? "random" : "custom");
+				});
 			}
 			case "team" -> {
 				if (!change(player, data, action.value())) return;
@@ -1062,6 +1193,10 @@ public final class Match {
 		shared.putBoolean("interrupted", interrupted);
 		shared.putIntArray("settings", settings.toArray());
 		shared.putString("seed", settings.get("seed").equals("custom") ? Long.toString(settings.customSeed()) : "");
+		if (planned != null) {
+			shared.putIntArray("planned", planned.toArray());
+			shared.putString("plannedSeed", planned.get("seed").equals("custom") ? Long.toString(planned.customSeed()) : "");
+		}
 		if (winner != null) shared.putInt("winner", winner);
 		ListTag teamList = new ListTag();
 		for (Team team : teams) {
@@ -1096,15 +1231,16 @@ public final class Match {
 			}
 			shared.put("everyone", list);
 			shared.putBoolean("codex", codexOpen);
-			ListTag banned = new ListTag();
-			settings.banned().forEach(id -> banned.add(net.minecraft.nbt.StringTag.valueOf(id)));
-			shared.put("banned", banned);
 		}
+		ListTag banned = new ListTag();
+		if (state == GameState.LOBBY || modeId.equals("pillars")) settings.banned().forEach(id -> banned.add(net.minecraft.nbt.StringTag.valueOf(id)));
 		for (ServerPlayer player : online()) {
 			PlayerData data = data(player);
 			CompoundTag tag = shared.copy();
 			tag.putInt("team", data.team);
 			tag.putBoolean("host", isHost(player));
+			// The list can be long, so during a round only those get it who can change it.
+			if (state == GameState.LOBBY || isHost(player)) tag.put("banned", banned);
 			tag.putBoolean("appoints", mayAppoint(player));
 			tag.putBoolean("ready", data.ready);
 			tag.putBoolean("isCaptain", isCaptain(player));
@@ -1128,6 +1264,12 @@ public final class Match {
 		settings.toMap().forEach(chosen::putString);
 		tag.put("chosen", chosen);
 		tag.putLong("customSeed", settings.customSeed());
+		if (planned != null) {
+			CompoundTag later = new CompoundTag();
+			planned.toMap().forEach(later::putString);
+			tag.put("planned", later);
+			tag.putLong("plannedSeed", planned.customSeed());
+		}
 		tag.putInt("round", round);
 		if (valley.built()) tag.putInt("valley", Landscape.VERSION);
 		tag.putString("trailers", seenTrailers);
@@ -1163,6 +1305,17 @@ public final class Match {
 			tag.putLongArray("spawns", spots);
 		}
 		store().put(tag);
+	}
+
+	/** Without a round to go back to, what was meant for the next one counts right away. */
+	private void loadPlanned(CompoundTag tag) {
+		CompoundTag later = tag.getCompoundOrEmpty("planned");
+		if (later.isEmpty()) return;
+		Map<String, String> options = new HashMap<>();
+		later.keySet().forEach(id -> options.put(id, later.getStringOr(id, "")));
+		Settings draft = draft();
+		draft.fromMap(options);
+		draft.customSeed(tag.getLongOr("plannedSeed", 0));
 	}
 
 	private void load(CompoundTag tag) {

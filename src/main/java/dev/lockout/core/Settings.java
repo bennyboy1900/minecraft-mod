@@ -1,6 +1,8 @@
 package dev.lockout.core;
 
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -237,6 +239,78 @@ public final class Settings {
 		}
 	}
 
+	/**
+	 * What a running round picks up at once. Everything else shapes the place, the board, the lots or the start, which
+	 * exist already, and waits for the next round.
+	 */
+	private static final Set<String> LIVE = Set.of("time_limit", "scoring", "keep_inventory", "pvp", "world_border", "sudden_death", "bid_time", "weather", "nether", "rejoin_grace",
+			"event_interval", "event_intensity", "event_goal", "event_specials", "event_lives", "event_death_ends", "event_camera",
+			"swap_interval", "swap_clock", "swap_limit", "swap_abilities", "swap_slots",
+			"market_time", "market_events", "market_orders", "market_shop", "market_rivalry", "market_board", "market_death", "market_wealth",
+			"force_time", "force_pace", "force_curve", "force_skip", "force_decider",
+			"pl_limit", "pl_border", "pl_border_speed", "pl_pace", "pl_interval", "pl_spread", "pl_same", "pl_double", "pl_custom", "pl_custom_rate", "pl_custom_max", "pl_abilities", "pl_rotate", "pl_cooldown",
+			"pl_time", "pl_sudden", "pl_fall", "pl_regen", "pl_hunger", "pl_knockback", "pl_friendly",
+			"qz_pace", "qz_level", "qz_topics", "qz_time", "qz_finale", "qz_joker", "qz_mobs", "qz_pvp", "qz_skill", "qz_talk", "qz_voice", "qz_camera", "qz_crowd", "qz_eco");
+
+	public static boolean live(String id) {
+		return LIVE.contains(id) || id.startsWith("ev_") || id.startsWith("plk_") || id.startsWith("force_");
+	}
+
+	/** The general settings that mean something in a mode. */
+	public static List<Def> common(String mode, String group) {
+		if (mode.equals("auction") || mode.equals("classic")) return group(group);
+		List<String> ids = group.equals("game") ? switch (mode) {
+			case "events" -> List.of("keep_inventory", "pvp", "world_border");
+			case "swap", "market", "force" -> List.of("keep_inventory", "pvp", "spawn_type", "world_border");
+			default -> List.of();
+		} : switch (mode) {
+			case "events" -> List.of("seed", "start_time", "weather", "rejoin_grace", "end", "tutorial");
+			case "swap" -> List.of("seed", "start_time", "weather", "nether", "end", "rejoin_grace", "tutorial");
+			case "market" -> List.of("seed", "start_time", "weather", "nether", "end", "structures", "tutorial");
+			case "force" -> List.of("seed", "start_time", "weather", "nether", "structures", "rejoin_grace", "tutorial");
+			default -> List.of("tutorial");
+		};
+		return group(group).stream().filter(d -> ids.contains(d.id())).toList();
+	}
+
+	/** Everything that can be set for a mode, in the order of the menu. The keys are group names. */
+	public static Map<String, List<Def>> sections(String mode) {
+		Map<String, List<Def>> all = new LinkedHashMap<>();
+		switch (mode) {
+			case "auction", "classic" -> {
+				all.put("presets", List.of(def("preset")));
+				all.put("game", common(mode, "game"));
+				if (mode.equals("auction")) all.put("auction", group("auction"));
+				all.put("objectives", group("objectives"));
+			}
+			case "events", "force" -> {
+				List<Def> plain = new ArrayList<>(), kinds = new ArrayList<>();
+				for (Def d : group(mode)) (d.id().startsWith("ev_") || d.id().equals("event_camera") || d.id().startsWith("force_") && FORCE_KINDS.contains(d.id().substring(6)) ? kinds : plain).add(d);
+				all.put(mode, plain);
+				all.put(mode + "_kinds", kinds);
+			}
+			case "pillars" -> {
+				all.put("presets", List.of(def("pl_preset")));
+				for (String tab : List.of("arena", "items", "kinds", "powers", "rules")) all.put("pillars_" + tab, group("pillars_" + tab));
+			}
+			case "quiz" -> {
+				all.put("presets", List.of(def("qz_preset")));
+				all.put("quiz", group("quiz").stream().filter(d -> !d.id().equals("qz_preset")).toList());
+				for (String tab : List.of("quiz_mix", "quiz_formats", "quiz_show")) all.put(tab, group(tab));
+			}
+			default -> all.put(mode, group(mode));
+		}
+		if (!all.containsKey("game") && !common(mode, "game").isEmpty()) all.put("game", common(mode, "game"));
+		all.put("world", common(mode, "world"));
+		all.put("teams", group("teams").stream().filter(d -> !d.id().equals("test_bots") || mode.equals("auction") || mode.equals("classic")).toList());
+		return all;
+	}
+
+	/** Ids of everything that can be set for a mode. */
+	public static List<String> ids(String mode) {
+		return sections(mode).values().stream().flatMap(List::stream).map(Def::id).toList();
+	}
+
 	private final Map<String, Integer> values = new LinkedHashMap<>();
 	/** Single items, own items, abilities and events the host has crossed out on the pillars. */
 	private final Set<String> banned = new TreeSet<>();
@@ -322,6 +396,22 @@ public final class Settings {
 		}
 		if (id.startsWith("plk_") && PILLAR_KINDS.stream().noneMatch(k -> on("plk_" + k))) values.put(id, 1);
 		if (id.startsWith("force_") && enabledForceKinds().isEmpty()) values.put(id, 1);
+	}
+
+	/** Takes over a single value as it is, without what usually follows from it. */
+	public void adopt(Settings other, String id) {
+		values.put(id, other.values.get(id));
+	}
+
+	/** Takes over everything but the block list. */
+	public void copy(Settings other) {
+		values.putAll(other.values);
+		customSeed = other.customSeed;
+	}
+
+	/** Back to the values a new world has. */
+	public void restore(Collection<String> ids) {
+		for (String id : ids) values.put(id, def(id).fallbackIndex());
 	}
 
 	private void applyPreset(String preset) {

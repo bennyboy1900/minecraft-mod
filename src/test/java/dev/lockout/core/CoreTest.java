@@ -328,6 +328,32 @@ class CoreTest {
 	}
 
 	@Test
+	void everySettingIsInTheMenuOnce() {
+		java.util.Set<String> all = new java.util.HashSet<>(List.of("mode"));
+		for (String mode : Settings.def("mode").options()) {
+			List<String> ids = Settings.ids(mode);
+			assertEquals(ids.size(), java.util.Set.copyOf(ids).size(), mode);
+			all.addAll(ids);
+		}
+		Settings.defs().forEach(d -> assertTrue(all.contains(d.id()), d.id()));
+	}
+
+	@Test
+	void aRoundAdoptsSingleSettings() {
+		Settings running = new Settings(), planned = new Settings();
+		planned.set("preset", "quick");
+		planned.set("time_limit", "60");
+		running.adopt(planned, "time_limit");
+		assertEquals("60", running.get("time_limit"));
+		assertEquals("5", running.get("board_size"));
+		running.copy(planned);
+		assertEquals(planned, running);
+		planned.restore(Settings.ids("auction"));
+		assertEquals(new Settings(), planned);
+		assertTrue(Settings.live("pvp") && Settings.live("ev_mobs") && !Settings.live("board_size") && !Settings.live("mode"));
+	}
+
+	@Test
 	void savedSettingsSurviveRemovedOnes() {
 		Settings settings = new Settings();
 		settings.set("swap_slots", "5");

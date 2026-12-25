@@ -626,9 +626,21 @@ all_edible.prick|Ouch. Spikes.|Aua. Stacheln.
 all_edible.far|Where are you now?|Wo bist du denn jetzt?
 ''')
 e('''
+vape_stand|The Vape Stand|Der Vape-Stand|The first vape is on the house. After that it gets expensive.|Die erste Vape geht aufs Haus. Danach wird es teuer.
 dealer|The Dealer|Der Dealer|Some guy is selling weird stuff.|Ein Typ verkauft komisches Zeug.
 ''')
 x('event.lockout.','''
+vape_stand.hello0|Ahlan wa sahlan! Welcome to my stand!|Ahlan wa sahlan! Willkommen an meinem Stand!
+vape_stand.hello1|Come closer, my friend! Best flavors in the whole overworld.|Komm näher, mein Freund! Beste Sorten der ganzen Oberwelt.
+vape_stand.hello2|Fresh in today: Hairy Toenails. Don't ask.|Heute frisch reingekommen: Hairy Toenails. Frag nicht.
+vape_stand.gift0|The first one is on the house. Enjoy!|Die erste geht aufs Haus. Lass sie dir schmecken!
+vape_stand.gift1|Here, a present. The next one costs you.|Hier, geschenkt. Die nächste kostet.
+vape_stand.free|A free vape! Right-click the seller to buy more.|Eine Vape geschenkt! Rechtsklick auf den Verkäufer, um mehr zu kaufen.
+vape_stand.sold0|Excellent choice!|Ausgezeichnete Wahl!
+vape_stand.sold1|Expensive? That's quality!|Teuer? Das ist Qualität!
+vape_stand.sold2|Never five in a row, okay?|Aber nie fünf hintereinander, ja?
+vape_stand.sold3|You're paying for my holiday.|Du bezahlst mir gerade den Urlaub.
+vape_stand.bye|I'm closing up. Take care!|Ich mach Feierabend. Pass auf dich auf!
 dealer.hello|Psst. You. Come here.|Psst. Du. Komm mal her.
 dealer.waiting|You buying or just looking?|Kaufst du was oder guckst du nur?
 dealer.leaving|I gotta go. Ten seconds.|Ich muss weg. Zehn Sekunden.
@@ -704,10 +716,10 @@ musical_chairs.lost|%s got %s from you|%s hat %s von dir bekommen
 ''')
 e('''
 sahur|Tung Tung Tung Sahur|Tung Tung Tung Sahur|He has a bat and he gets everywhere. Run! He's gone once he has got everyone, or after a minute.|Er hat einen Schläger und kommt überall hin. Lauf! Er geht erst, wenn er jeden einmal hatte oder die Minute um ist.
-self_duel|Duel with Yourself|Duell mit dir selbst|You with your own gear, against you. The winner keeps some of the loot.|Du gegen dich, mit deiner eigenen Ausrüstung. Wer gewinnt, kriegt einen Teil der Beute.
+self_duel|Friendly Duel|Freundschaftsduell|You against a copy of one of your mates, gear included. The winner keeps some of the loot.|Du gegen die Kopie eines Mitspielers, samt Ausrüstung. Wer gewinnt, kriegt einen Teil der Beute.
 homing_bow|Homing Arrows|Pfeile mit Köpfchen|You get a bow. Its arrows hunt enemies on their own and jump from one to the next. The bow is yours to keep.|Du kriegst einen Bogen. Seine Pfeile jagen Gegner von allein und springen von einem zum nächsten. Den Bogen darfst du behalten.
 vape_kid|The Little Vaper|Der kleine Vaper|A little boy insults you and runs away. Catch him and his vape and energy drink are yours.|Ein kleiner Junge beleidigt dich und rennt weg. Erwischst du ihn, gehören Vape und Energydrink dir.
-doppelganger|The Doppelganger|Der Doppelgänger|One of your mates isn't real and steals from you. Hit him 5 times and you get it all back.|Einer deiner Mitspieler ist nicht echt und klaut. Schlag ihn 5-mal, dann kriegst du alles zurück.
+doppelganger|The Doppelganger|Der Doppelgänger|There are two fakes of each of you, and they steal. Hit one 5 times and you get everything back.|Von jedem von euch laufen zwei Falsche herum und klauen. Schlag einen 5-mal, dann kriegst du alles zurück.
 ''')
 x('event.lockout.','''
 sahur.tung|TUNG|TUNG
@@ -716,6 +728,7 @@ sahur.you|He's after you! %s m|Er ist hinter dir her! %s m
 sahur.other|He's after %s|Er ist hinter %s her
 sahur.done|He's done with you|Mit dir ist er fertig
 homing_bow.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
+material_roulette.held|Spin first, throw away later!|Erst drehen, dann wegwerfen!
 self_duel.you|You|Du
 self_duel.twin|Also you|Auch du
 self_duel.fight|FIGHT!|KAMPF!
@@ -778,6 +791,29 @@ vape_kid.bye2|Ich muss heim, sonst krieg ich Hausarrest!|Ich muss heim, sonst kr
 ''')
 x('','''
 entity.lockout.homing_arrow|Homing Arrow|Zielsuchender Pfeil
+entity.lockout.vape_seller|Vape Seller|Vape-Verkäufer
+item.lockout.vape.flavour|%s Vape|Vape: %s
+lockout.flavour.blueberry_ice|Blueberry Ice|Blueberry Ice
+lockout.flavour.strawberry_peach|Strawberry Peach|Strawberry Peach
+lockout.flavour.watermelon_bubblegum|Watermelon Bubblegum|Watermelon Bubblegum
+lockout.flavour.double_apple|Double Apple|Double Apple
+lockout.flavour.mango_ice|Mango Ice|Mango Ice
+lockout.flavour.grape_ice|Grape Ice|Grape Ice
+lockout.flavour.arctic_mint|Arctic Mint|Arctic Mint
+lockout.flavour.cherry_cola|Cherry Cola|Cherry Cola
+lockout.flavour.cotton_candy|Cotton Candy|Cotton Candy
+lockout.flavour.dragon_fruit|Dragon Fruit|Dragon Fruit
+lockout.flavour.hairy_toenails|Hairy Toenails|Hairy Toenails
+lockout.flavour.creeper_fart|Creeper Fart|Creeper-Furz
+lockout.flavour.kebab|Kebab with Everything|Döner mit alles
+lockout.flavour.grandmas_couch|Grandma's Couch|Omas Sofa
+lockout.flavour.wet_dog|Wet Dog|Nasser Hund
+lockout.flavour.battery_acid|Battery Acid|Batteriesäure
+lockout.flavour.many|%s effects at once|%s Effekte auf einmal
+lockout.flavour.line|Puff %s: %s|Zug %s: %s
+lockout.flavour.knockout|Good night|Gute Nacht
+lockout.flavour.puff|%s, puff %s|%s, Zug %s
+lockout.flavour.last|%s, puff %s. One more and you're out.|%s, Zug %s. Noch einer und du liegst flach.
 entity.lockout.vape_kid|Little Vaper|Kleiner Vaper
 entity.lockout.sahur|Tung Tung Tung Sahur|Tung Tung Tung Sahur
 ''')

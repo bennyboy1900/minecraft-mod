@@ -20,6 +20,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Punkte, Zeitablauf, Sudden Death, Siegerehrung, Rematch, zurück in die Lobby
 - Welt mitten in der Runde schließen und fortsetzen
 
+**Einstellungen (`/settings`)**
+- Menü in allen sieben Reitern in der Lobby angesehen, während einer Runde in Random Events und LOCKOUT
+- In jedem Modus während der Runde Einstellungen geändert, zum Beispiel Abstand der Events, Leben, PvP, Weltgrenze, Rundenlängen, Tausch-Abstand, Fähigkeiten und Fallschaden: sie wirken sofort oder warten wie angezeigt auf die nächste Runde
+- Suche, Schieberegler sowie Links- und Rechtsklick
+- Nur allein getestet, nicht mit einem zweiten Spieler ohne Rechte
+
 **Random Events**
 - Von den ersten 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
 - 25 neue Events („?“, Der Mond fällt, Geisterzug, Bombenkommando und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
@@ -28,6 +34,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - 26 weitere neue Events (Felsbrocken, Tsunami, Zone, Landhai, Scharfschütze, Loch in der Wand, Kuhkanone und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
 - 31 weitere neue Events: Backrooms (Sturz, Truhen, Frosch, Herobrine, Ausgang und Rückweg), Achterbahn, Tung Tung Tung Sahur, Duell, Doppelgänger, Superangel, Dealer mit Handel und allen sechs Sachen sowie die neuen Perspektiven und Spielregeln allein angesehen
 - Der kleine Vaper, allein mit dem Modpack: herkommen, beleidigen, wegrennen (freies Feld mit Mauern und Wasser, Wald, Höhle), Vapen alle 5 Sekunden, einholen, Treffer, Tod mit Vape und Energydrink. Mit mehreren Spielern nicht geprüft.
+- Vape-Stand und Sorten, allein: Stand bauen (freies Feld und Wald), geschenkte Vape, kaufen, Effekte bis zum vierten Zug, Knockout beim fünften, Hairy Toenails, Creeper-Furz, Nasser Hund, Batteriesäure und Rainbow (Aura und Rauch von innen und außen). Die übrigen Sorten nicht einzeln benutzt, mit mehreren Spielern nicht geprüft.
 - Upgrade, Cases, Crash und Trade-Up, allein und mit dem Modpack: einsetzen, gewinnen, verlieren, Gewinn kommt im Inventar an, bei Crash aussteigen und explodieren, Event endet mitten im Dreh oder im Flug. Einsatz mit der Maus rein- und rausziehen, Einsatz zurücknehmen, suchen, Scrollbalken ziehen. Crash mit mehreren Spielern am Tisch nicht geprüft.
 - Pfeile mit Köpfchen (Homing Arrows), allein mit dem Modpack: Herde, Zombies, Gegner hinter einer Mauer, Wärter, Enderman, Enderdrache, Phantome, Bogen nach dem Event wieder normal. Mit mehreren Spielern nicht geprüft.
 - Mit zwei Spielern auf einem eigenen Server: Split or Steal (auch Extrem), WASD-Tausch, Hotbar Control, Reise nach Jerusalem bis zur Siegerehrung, Backrooms, Achterbahn, Doppelgänger
@@ -36,6 +43,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Steigender Schaden bei Fehlern, neue Ampel, neue Feuerflügel, Quiz mit gemerkter Antwort, Events ohne Ankündigung
 - Kein Limit: auf einer Teststrecke bis 999 km/h gelaufen, mit 999 km/h in eine Mauer, zu zweit frontal ineinander, Kamera beim Crash. Nicht geprüft: 999 km/h in frisch erzeugter Landschaft (dort bremst das Spiel, bis die Welt geladen ist) und mehr als zwei Läufer
 - Countdown und laufende Events im HUD, „Tod beendet den Run“, Sieg durch den Drachen, neuer Drache in der nächsten Runde
+- Chunk Shuffle: Das Bett zieht mit und bleibt Spawnpunkt, nach dem Abbau geht es zum Start der Runde statt ins Trailer-Tal, der Raum mit dem Endportal bleibt ganz. Allein getestet, nicht mit mehreren Spielern
+- Fehlerbehebungen: Wegwerfen beim Material-Roulette gesperrt, TNT-Hände mit schnellen Klicks, Bumerang-Schwert kommt in seinen Slot zurück, Durch den Berg mit Schwefel, Zinnober und Kalzit, Noppenwelt ohne Flackern am Grasblock
+- Zu zweit: Freundschaftsduell gegen die Kopie des anderen, zwei Doppelgänger pro Person, Herzklau ohne PvP
 
 **Death Swap**
 - Tausch zwischen zwei Spielern, auch zwischen Oberwelt und Nether, Countdown und Auswahl der Fähigkeiten

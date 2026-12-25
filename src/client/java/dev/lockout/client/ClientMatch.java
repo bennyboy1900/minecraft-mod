@@ -58,6 +58,9 @@ public final class ClientMatch {
 	/** The part of the snapshot about the current lot, empty outside of auctions. */
 	public static CompoundTag auction = new CompoundTag();
 	public static final Settings settings = new Settings();
+	/** What the host has chosen. Differs from the settings only during a round, where some of it waits for the next one. */
+	public static final Settings planned = new Settings();
+	public static String plannedSeed = "";
 	public static boolean present;
 	public static GameState state = GameState.LOBBY;
 	public static int timer = -1;
@@ -94,6 +97,9 @@ public final class ClientMatch {
 		interrupted = tag.getBooleanOr("interrupted", false);
 		tag.getIntArray("settings").ifPresent(settings::fromArray);
 		seed = tag.getStringOr("seed", "");
+		planned.copy(settings);
+		tag.getIntArray("planned").ifPresent(planned::fromArray);
+		plannedSeed = tag.getStringOr("plannedSeed", seed);
 		winner = tag.getInt("winner").orElse(null);
 		team = tag.getIntOr("team", -1);
 		host = tag.getBooleanOr("host", false);

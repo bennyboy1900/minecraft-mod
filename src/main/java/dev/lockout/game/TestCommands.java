@@ -24,7 +24,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-/** /rambazamba: stop and end for the host, and shortcuts for trying things out that only operators see. */
+/** /settings, and /rambazamba: stop and end for the host, and shortcuts for trying things out that only operators see. */
 final class TestCommands {
 	private TestCommands() {
 	}
@@ -111,6 +111,17 @@ final class TestCommands {
 									.executes(c -> quiz(c.getSource(), d -> d.force(StringArgument.getString(c, "format"), StringArgument.getString(c, "detail")))))))
 					.then(Commands.literal("tour").then(word("format", dev.lockout.quiz.Tour::tours)
 							.executes(c -> quiz(c.getSource(), d -> d.tour(dev.lockout.quiz.Tour.of(StringArgument.getString(c, "format"))))))));
+			// Everybody may look, only the host can change something.
+			dispatcher.register(Commands.literal("settings").executes(c -> {
+				Match match = Match.of(c.getSource().getServer());
+				ServerPlayer player = c.getSource().getPlayer();
+				if (match == null || player == null) {
+					c.getSource().sendFailure(Component.translatable("lockout.command.no_match"));
+					return 0;
+				}
+				match.effect(player, "settings", new net.minecraft.nbt.CompoundTag());
+				return 1;
+			}));
 			// Unknown to everybody who does not run the game, not even suggested to them.
 			dispatcher.register(Commands.literal("randomqueue").requires(PermissionPredicates.custom(TestCommands::mayQueue, false)).executes(c -> {
 				Match match = Match.of(c.getSource().getServer());
