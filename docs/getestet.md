@@ -99,6 +99,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Neue Events vom 24.12. (alle mit Bens Modpack außer Essential)**
 - Achterbahn: Auswurf nach vorn am Ende, Strecke verschwindet nach 30 Sekunden
+- Achterbahn mit eigener Strecke: allein gefahren und mit dem Blick in alle Richtungen, hoch und runter gelenkt. Alle acht Baustile nebeneinander gebaut, acht Strecken mit 5.280 Schienen, keine zu nah an einer anderen. Nicht geprüft: mehrere echte Spieler gleichzeitig
 - Bändiger: alle vier Elemente mit ihren Tasten, Avatar verteilt je ein Element
 - Boden: Chunk umgedreht, Chunk hebt ab (mit Mitfliegen), Ersetzen, Erdspalte, Block-Virus samt Heilung
 - Automat, Müllpresse, Glücksrad
