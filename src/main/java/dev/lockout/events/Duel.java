@@ -33,12 +33,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Everybody fights against a copy of themselves that has the same things in the pockets and knows how to use them. */
+/** Everybody fights against a copy of one of the others, with the things that one has in the pockets. Who is alone fights against himself. */
 final class Duel extends Run {
 	private final Map<UUID, Twin> twins = new HashMap<>();
 
 	private final class Twin {
 		final ServerPlayer owner;
+		/** Whose looks and things he has. */
+		final ServerPlayer face;
 		final Mannequin body;
 		final Bot bot;
 		final List<ItemStack> pockets = new ArrayList<>();
@@ -71,8 +73,9 @@ final class Duel extends Run {
 		int cheer = -1;
 		boolean over;
 
-		Twin(ServerPlayer owner, Mannequin body) {
+		Twin(ServerPlayer owner, ServerPlayer face, Mannequin body) {
 			this.owner = owner;
+			this.face = face;
 			this.body = body;
 			bot = new Bot(Duel.this, body);
 			bot.speed = 0.118;
@@ -83,7 +86,7 @@ final class Duel extends Run {
 
 		/** Goes through the pockets of the original and copies what is useful. */
 		private void pack() {
-			Inventory inv = owner.getInventory();
+			Inventory inv = face.getInventory();
 			double best = 0;
 			int most = 0;
 			for (int i = 0; i < inv.getContainerSize(); i++) {
@@ -114,8 +117,8 @@ final class Duel extends Run {
 			}
 			// The best meals first.
 			pockets.sort((a, b) -> Integer.compare(worth(b), worth(a)));
-			for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) body.setItemSlot(slot, owner.getItemBySlot(slot).copy());
-			ItemStack off = owner.getOffhandItem();
+			for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) body.setItemSlot(slot, face.getItemBySlot(slot).copy());
+			ItemStack off = face.getOffhandItem();
 			body.setItemSlot(EquipmentSlot.OFFHAND, off.has(DataComponents.DEATH_PROTECTION) ? off.copy() : shield.copy());
 			bot.dig = loot.stream().anyMatch(s -> s.is(net.minecraft.tags.ItemTags.PICKAXES));
 			bot.digging = 12;
@@ -444,18 +447,20 @@ final class Duel extends Run {
 	@Override
 	protected void start() {
 		each(p -> {
+			List<ServerPlayer> others = players().stream().filter(o -> o != p).toList();
+			ServerPlayer face = others.isEmpty() ? p : choose(others);
 			BlockPos spot = spot(p, 5, 8);
 			Vec3 at = spot == null ? p.position() : center(spot);
 			Mannequin body = spawn(EntityTypes.MANNEQUIN, p.level(), at, m -> {
-				m.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(p.getGameProfile()));
-				m.setCustomName(p.getDisplayName());
+				m.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(face.getGameProfile()));
+				m.setCustomName(face.getDisplayName());
 				m.setCustomNameVisible(true);
 				m.setHideDescription(true);
 				m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
 				m.setHealth(20);
 			});
 			if (body == null) return;
-			twins.put(p.getUUID(), new Twin(p, body));
+			twins.put(p.getUUID(), new Twin(p, face, body));
 			particles(p.level(), ParticleTypes.REVERSE_PORTAL, at.add(0, 1, 0), 60, 0.4, 0.2);
 			sound(body, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.3F, 0.7F);
 			sound(body, SoundEvents.RAID_HORN, 6, 1.2F);
@@ -483,6 +488,7 @@ final class Duel extends Run {
 		if (t == null) return;
 		tag.putInt("twin", t.body.getId());
 		tag.putFloat("health", t.body.getHealth() + t.body.getAbsorptionAmount());
+		if (t.face != t.owner) tag.putString("foe", t.face.getPlainTextName());
 		tag.putBoolean("over", t.over);
 	}
 }

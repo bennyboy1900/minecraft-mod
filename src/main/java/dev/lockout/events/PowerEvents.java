@@ -101,9 +101,9 @@ final class PowerEvents {
 		private final Map<UUID, Integer> ready = new HashMap<>();
 
 		@Override
-		protected void tick(ServerPlayer p) {
-			if (!swung(p) || ready.getOrDefault(p.getUUID(), 0) > time) return;
-			ready.put(p.getUUID(), time + 14);
+		protected void punch(ServerPlayer p) {
+			if (ready.getOrDefault(p.getUUID(), 0) > time) return;
+			ready.put(p.getUUID(), time + 3);
 			Vec3 look = p.getLookAngle();
 			release(EntityTypes.TNT, p.level(), p.getEyePosition().add(look.scale(0.8)).add(0, -0.4, 0), t -> {
 				t.setFuse(40);

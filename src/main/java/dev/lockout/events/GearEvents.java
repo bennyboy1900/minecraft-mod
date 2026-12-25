@@ -153,6 +153,11 @@ final class GearEvents {
 
 		private final Map<UUID, List<Wheel>> wheels = new HashMap<>();
 
+		@Override
+		protected boolean holdsItems() {
+			return true;
+		}
+
 		static List<Integer> slots(ServerPlayer p) {
 			List<Integer> list = new ArrayList<>();
 			Inventory inv = p.getInventory();

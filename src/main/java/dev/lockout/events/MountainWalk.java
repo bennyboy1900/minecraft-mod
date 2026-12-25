@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Input;
@@ -56,8 +57,14 @@ final class MountainWalk extends Run {
 		return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().endsWith("_ore") || state.is(Blocks.ANCIENT_DEBRIS);
 	}
 
+	/** What caves are lined with: sulfur caves, geodes, dripstone. Potent sulfur remembers nothing worth keeping. */
+	private static boolean cave(BlockState state) {
+		return state.is(Blocks.SULFUR) || state.is(Blocks.CINNABAR) || state.is(Blocks.POTENT_SULFUR) || state.is(BlockTags.SPELEOTHEMS) || state.is(Blocks.DRIPSTONE_BLOCK)
+				|| state.is(Blocks.CALCITE) || state.is(Blocks.SMOOTH_BASALT) || state.is(Blocks.AMETHYST_BLOCK) || state.is(Blocks.BUDDING_AMETHYST);
+	}
+
 	private boolean gives(ServerLevel level, BlockPos pos, BlockState state) {
-		return !state.isAir() && !state.hasBlockEntity() && Phase.soft(state) && !match.temp.contains(level, pos);
+		return !state.isAir() && (Phase.soft(state) && !state.hasBlockEntity() || cave(state)) && !match.temp.contains(level, pos);
 	}
 
 	@Override

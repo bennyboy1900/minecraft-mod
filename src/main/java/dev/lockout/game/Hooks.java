@@ -29,6 +29,8 @@ import java.util.function.Function;
 
 /** The one place where mixins and Fabric events reach the running mode. In ordinary worlds every call falls through. */
 public final class Hooks {
+	private static final java.util.Map<ServerPlayer, Integer> PUNCHES = new java.util.WeakHashMap<>();
+
 	private Hooks() {
 	}
 
@@ -44,6 +46,8 @@ public final class Hooks {
 				!(entity instanceof ServerPlayer player) || ask(player, m -> m.allowDeath(player, source), true));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) run(player, m -> m.onDeath(player, source));
+			Match match = Match.of(entity);
+			if (match != null && match.mode() != null && match.state().isPlaying()) match.mode().onFallen(entity);
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer p) run(p, m -> m.onBlockBroken(p, pos, state));
@@ -96,6 +100,13 @@ public final class Hooks {
 		}
 		if (match.markedBlocks.remove(GlobalPos.of(level.dimension(), pos.immutable()))) result.forEach(s -> s.set(Marks.AUCTIONED, true));
 		return result;
+	}
+
+	/** Mining sends a punch every tick, so only one after a pause is a click of its own. */
+	public static void punched(ServerPlayer player) {
+		int now = player.level().getServer().getTickCount();
+		Integer before = PUNCHES.put(player, now);
+		if (before == null || now - before > 1) run(player, m -> m.onPunch(player));
 	}
 
 	public static double knockback(LivingEntity victim, DamageSource source, double power) {
