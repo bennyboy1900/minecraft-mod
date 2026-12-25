@@ -17,8 +17,8 @@ public class HostScreen extends BaseScreen {
 	protected void draw() {
 		float w = 190;
 		float x = width / 2F - w / 2;
-		float y = height / 2F - 84;
-		d.rect(x - 8, y, w + 16, 172, Style.PANEL);
+		float y = height / 2F - 96;
+		d.rect(x - 8, y, w + 16, 196, Style.PANEL);
 		d.rect(x - 8, y, w + 16, 2, Style.GOLD);
 		d.centered(title, width / 2F, y + 10, 1.3F, Style.GOLD);
 		d.fittedCentered(Component.translatable("lockout.state." + ClientMatch.state.name().toLowerCase(java.util.Locale.ROOT)), width / 2F, y + 26, 0.9F, w, Style.MUTED);
@@ -49,6 +49,8 @@ public class HostScreen extends BaseScreen {
 			});
 			by += 24;
 		}
+		button("settings", Component.translatable("lockout.settings"), x, by, w, 20, Style.GOLD, () -> minecraft.gui.setScreen(new SettingsScreen()));
+		by += 24;
 		button("options", Component.translatable("lockout.options"), x, by, w, 20, Style.WARM, () -> minecraft.gui.setScreen(new OptionsScreen(this)));
 		button("close", Component.translatable("gui.back"), x, by + 24, w, 20, Style.LINE, this::onClose);
 	}

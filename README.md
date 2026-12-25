@@ -38,11 +38,20 @@ Das Kürzel für die Sprachausgabe (Narrator) liegt mit dieser Mod nicht mehr au
 
 | Befehl | Funktion |
 | --- | --- |
+| `/settings` | Alle Einstellungen aller Modi, in der Lobby und mitten in der Runde |
 | `/rambazamba stop` | Spiel sofort beenden, alle zurück in die Lobby |
 | `/rambazamba end` | Runde jetzt auswerten, danach Siegerehrung |
 | `/randomqueue` | Random Events: Events heimlich in die Warteschlange stellen |
 
-Diese Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nötig.
+Diese Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nötig. `/settings` öffnen darf jeder, ändern kann dort nur der Host oder ein OP.
+
+## Einstellungen im Spiel
+
+`/settings` oder O und dann **Einstellungen** öffnet eine Übersicht mit einem Reiter je Modus und einer Suche über alle Modi.
+
+- Während einer Runde zeigt der Rand jeder Zeile, wann eine Änderung gilt: **grün** sofort, **orange** ab der nächsten Runde. Orange ist, was beim Start gebaut oder verteilt wird, zum Beispiel Kartengröße, Säulen, Auktionen oder Startmünzen.
+- Eine kürzere Rundenlänge beendet die Runde nie sofort, es bleibt mindestens eine Minute.
+- Was sofort gilt, steht kurz danach für alle im Chat.
 
 ## Lobby
 

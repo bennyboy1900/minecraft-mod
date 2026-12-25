@@ -41,6 +41,15 @@ public abstract class Mode {
 		return -1;
 	}
 
+	/** The host changed something while the round is on. Needed only for what the mode does not look up every time. */
+	public void onSetting(String id, String before) {
+	}
+
+	/** Moves something that is due at a certain tick along with its interval, all in ticks. */
+	protected static int reschedule(int due, int now, int before, int after, int least) {
+		return Math.clamp(due + after - before, now + least, now + Math.max(least, after));
+	}
+
 	/** False when everybody plays together against the game. */
 	public boolean versus() {
 		return true;

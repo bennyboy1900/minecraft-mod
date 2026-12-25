@@ -57,6 +57,11 @@ public enum GameState {
 		return this == RUNNING || this == SUDDEN_DEATH;
 	}
 
+	/** A round is on its way or running, so changed settings can still matter to it. */
+	public boolean takesChanges() {
+		return this != LOBBY && this != TUTORIAL && this != FINISHED && this != CEREMONY && this != RESET;
+	}
+
 	/** Players are protected and cannot touch the world. */
 	public boolean isStaged() {
 		return !isPlaying() && this != COUNTDOWN;

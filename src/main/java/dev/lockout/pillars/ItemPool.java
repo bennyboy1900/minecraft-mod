@@ -63,13 +63,20 @@ public final class ItemPool {
 	private final HolderLookup.Provider registries;
 	private final Map<String, List<Entry>> kinds = new HashMap<>();
 	private final List<Entry> allowed = new ArrayList<>();
-	private final List<Toy> toys;
+	private List<Toy> toys;
 	/** The sequence everybody shares when all get the same. */
 	private final List<ItemStack> shared = new ArrayList<>();
 
 	ItemPool(Settings settings, HolderLookup.Provider registries) {
 		this.settings = settings;
 		this.registries = registries;
+		refresh();
+	}
+
+	/** Works out again what may come. What everybody shares already stays as it is. */
+	void refresh() {
+		allowed.clear();
+		kinds.clear();
 		for (Entry e : all()) {
 			if (!settings.on("plk_" + e.kind) || settings.banned().contains(e.id)) continue;
 			allowed.add(e);

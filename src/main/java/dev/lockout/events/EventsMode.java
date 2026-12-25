@@ -134,6 +134,21 @@ public final class EventsMode extends Mode {
 	}
 
 	@Override
+	public void onSetting(String id, String before) {
+		int now = match.runningTicks();
+		switch (id) {
+			// A gambling event has asked for its own time, and that stays.
+			case "event_interval" -> {
+				if (match.state().isPlaying() && gap == 0) next = reschedule(next, now, Integer.parseInt(before) * 20, match.settings.getInt(id) * 20, 60);
+			}
+			// The lives already lost count, but nobody loses the run by changing a setting.
+			case "event_lives" -> lives = match.settings.get(id).equals("endless") ? -1 : Math.max(1, match.settings.getInt(id) - match.players().stream().mapToInt(d -> d.stat("deaths")).sum());
+			default -> {
+			}
+		}
+	}
+
+	@Override
 	public void tick(GameState state) {
 		if (!state.isPlaying()) return;
 		int now = match.runningTicks();

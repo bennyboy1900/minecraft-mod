@@ -20,6 +20,11 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Punkte, Zeitablauf, Sudden Death, Siegerehrung, Rematch, zurück in die Lobby
 - Welt mitten in der Runde schließen und fortsetzen
 
+**Einstellungen (`/settings`)**
+- Menü in allen sieben Reitern in der Lobby angesehen, während einer Runde in Random Events und LOCKOUT
+- In jedem Modus während der Runde Einstellungen geändert, zum Beispiel Abstand der Events, Leben, PvP, Weltgrenze, Rundenlängen, Tausch-Abstand, Fähigkeiten und Fallschaden: sie wirken sofort oder warten wie angezeigt auf die nächste Runde
+- Nur allein getestet, nicht mit einem zweiten Spieler ohne Rechte
+
 **Random Events**
 - Von den ersten 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
 - 25 neue Events („?“, Der Mond fällt, Geisterzug, Bombenkommando und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
