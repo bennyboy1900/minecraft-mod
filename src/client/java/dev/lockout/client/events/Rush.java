@@ -12,11 +12,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.ItemStack;
@@ -30,19 +28,12 @@ public final class Rush {
 	private record Streak(Vec3 from, Vec3 to, float yaw, float at, int entity) {
 	}
 
-	private record Boom(Vec3 pos, Vec3 dir, float at, float force, boolean crash) {
-		/** Big ones take longer to go out. */
-		float life() {
-			return crash ? 24 + Math.min(70, Math.max(0, force - 1) * 13) : 22 + force * 5;
-		}
-	}
-
 	private static final int DASH = 5;
 	private static final List<Streak> STREAKS = new ArrayList<>();
-	private static final List<Boom> BOOMS = new ArrayList<>();
-	private static final RandomSource RANDOM = RandomSource.create();
 	private static double speed;
 	private static double kept;
+	/** The tick before last. Right in front of a wall the last one is cut short. */
+	private static double earlier;
 	private static float shown;
 	private static Direction wall;
 	private static Direction left;
@@ -57,7 +48,7 @@ public final class Rush {
 
 	static void clear() {
 		STREAKS.clear();
-		BOOMS.clear();
+		Sonic.clear();
 		speed = 0;
 		kept = 0;
 		shown = 0;
@@ -77,23 +68,23 @@ public final class Rush {
 					EventsHud.flash(0xFFBDEBFF, 160);
 				}
 			}
-			case "boom" -> {
-				BOOMS.add(new Boom(at, new Vec3(tag.getDoubleOr("dx", 0), 0, tag.getDoubleOr("dz", 1)), now, tag.getIntOr("stage", 1), false));
-				if (Minecraft.getInstance().player.position().distanceTo(at) < 40) EventCamera.shake(0.6F + 0.3F * tag.getIntOr("stage", 1));
-				if (tag.getIntOr("stage", 1) > 2 && Minecraft.getInstance().player.position().distanceTo(at) < 12) EventsHud.flash(0xFFD8F4FF, 220);
-			}
-			case "crash" -> {
-				float force = (float) tag.getDoubleOr("force", 1);
-				BOOMS.add(new Boom(at, new Vec3(tag.getDoubleOr("dx", 0), 0, tag.getDoubleOr("dz", 1)), now, Math.min(9, force), true));
-				double far = Minecraft.getInstance().player.position().distanceTo(at);
-				EventCamera.shake((float) Math.clamp(force * 1.4 - far * 0.04, 0, 5));
-				if (far < 6 + force * 6 && force > 0.75) EventsHud.flash(0xFFFFF0D0, (int) (300 + force * 130));
-			}
 			default -> {
-				return false;
+				return Sonic.accept(what, tag, at, now);
 			}
 		}
 		return true;
+	}
+
+	/** Blocks per tick of the own player, smoothed for the picture. */
+	static float shown() {
+		return shown;
+	}
+
+	/** After a crash nothing is left of the speed. */
+	static void halt() {
+		speed = 0;
+		earlier = 0;
+		kept = 0;
 	}
 
 	// ------------------------------------------------------------------ controls
@@ -103,18 +94,18 @@ public final class Rush {
 		boolean jump = player.input.keyPresses.jump(), pressed = jump && !jumpHeld;
 		jumpHeld = jump;
 		if (EventView.active("no_limit") && !player.isPassenger() && !player.getAbilities().flying) noLimit(player);
-		else speed = 0;
+		else speed = earlier = 0;
 		if (EventView.active("wall_run") && !player.isPassenger() && !player.isInWater() && !player.getAbilities().flying) wallRun(player, pressed);
 		else let(player, 0);
 	}
 
 	private static void noLimit(LocalPlayer player) {
-		double before = speed;
+		double before = Math.max(speed, earlier);
+		earlier = speed;
 		speed = player.position().subtract(player.xo, player.yo, player.zo).horizontalDistance();
 		if (before > 0.42 && player.horizontalCollision && speed < before * 0.55) {
 			ClientMatch.send("event", "crash", (int) (before * 100));
-			speed = 0;
-			kept = 0;
+			halt();
 			return;
 		}
 		Vec3 v = player.getDeltaMovement();
@@ -127,6 +118,7 @@ public final class Rush {
 			player.setDeltaMovement(look.x, v.y, look.z);
 		}
 		if (speed < 0.45 || v.y > 0.1) return;
+		if (speed > 1.5 && ahead && !player.onGround() && !player.input.keyPresses.jump() && hug(player)) return;
 		// Water and lava are too slow to give way.
 		for (int down = 0; down <= 1; down++) {
 			BlockPos pos = BlockPos.containing(player.getX(), player.getY() + 0.4 - down, player.getZ());
@@ -141,6 +133,25 @@ public final class Rush {
 			player.fallDistance = 0;
 			return;
 		}
+	}
+
+	/** Air presses the runner to the ground. Otherwise every hill would be a ramp, and the next one a wall. */
+	private static boolean hug(LocalPlayer player) {
+		double reach = Math.min(9, 0.6 + speed * 0.65);
+		for (int down = 0; down <= reach + 1; down++) if (!player.level().getFluidState(player.blockPosition().below(down)).isEmpty()) return false;
+		AABB box = player.getBoundingBox();
+		if (player.level().noBlockCollision(player, box.expandTowards(0, -reach, 0))) return false;
+		double low = 0, high = reach;
+		for (int i = 0; i < 12; i++) {
+			double middle = (low + high) / 2;
+			if (player.level().noBlockCollision(player, box.expandTowards(0, -middle, 0))) low = middle;
+			else high = middle;
+		}
+		player.setPos(player.getX(), player.getY() - low, player.getZ());
+		player.setDeltaMovement(player.getDeltaMovement().multiply(1, 0, 1));
+		player.setOnGround(true);
+		player.fallDistance = 0;
+		return true;
 	}
 
 	private static boolean touches(LocalPlayer player, Direction side) {
@@ -220,11 +231,11 @@ public final class Rush {
 	static float zoom() {
 		float now = EventView.now(), dash = Math.max(0, 1 - (now - dashed) / 9F);
 		float calm = EventView.calm() ? 0.3F : 1;
-		return 1 + calm * (Math.min(0.2F, Math.max(0, shown - 0.4F) * 0.07F) + 0.28F * dash * dash);
+		return 1 + calm * (Math.min(0.2F, Math.max(0, shown - 0.4F) * 0.07F) + Math.clamp((shown - 5.5F) * 0.03F, 0, 0.24F) + 0.28F * dash * dash);
 	}
 
 	static float shake() {
-		return Math.min(1.1F, Math.max(0, shown - 0.9F) * 0.2F);
+		return Math.min(1.1F, Math.max(0, shown - 0.9F) * 0.2F) + Math.clamp((shown - 6.9F) * 0.08F, 0, 0.5F);
 	}
 
 	/** The eye flies the whole way instead of jumping to its end. */
@@ -242,140 +253,12 @@ public final class Rush {
 
 	static void tick(ClientLevel level, float now) {
 		STREAKS.removeIf(s -> now > s.at + 16);
-		BOOMS.removeIf(b -> now > b.at + b.life());
-		if (!EventView.active("no_limit")) return;
-		for (var p : level.players()) {
-			double fast = p.position().subtract(p.xo, p.yo, p.zo).horizontalDistance();
-			if (fast < 0.7) continue;
-			for (int i = 0; i < Math.min(30, fast * 5); i++) {
-				double back = RANDOM.nextDouble();
-				Vec3 at = new Vec3(Mth.lerp(back, p.getX(), p.xo), p.getY() + 0.1, Mth.lerp(back, p.getZ(), p.zo)).add(RANDOM.nextGaussian() * 0.15, 0, RANDOM.nextGaussian() * 0.15);
-				// Shoes begin to glow, later they burn.
-				level.addAlwaysVisibleParticle(fast > 2 ? ParticleTypes.SOUL_FIRE_FLAME : fast > 1.15 ? ParticleTypes.FLAME : ParticleTypes.CLOUD, true, at.x, at.y, at.z, 0, 0.03, 0);
-			}
-		}
+		Sonic.tick(level, now);
 	}
 
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now) {
 		for (Streak s : STREAKS) streak(pose, out, camera, s, now);
-		for (Boom b : BOOMS) boom(pose, out, camera, b, now);
-		if (!EventView.active("no_limit")) return;
-		if (shown > 0.55F) lines(pose, out, camera, now);
-		var level = Minecraft.getInstance().level;
-		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-		for (var p : level.players()) {
-			Vec3 way = p.position().subtract(p.xo, p.yo, p.zo).multiply(1, 0, 1);
-			if (way.length() > 1.6) cone(pose, out, camera, p.getPosition(partial).add(0, 0.95, 0), way.normalize(), (float) way.length(), now,
-					p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson());
-		}
-	}
-
-	/** Lines that shoot past the face. */
-	private static void lines(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now) {
-		LocalPlayer player = Minecraft.getInstance().player;
-		Vec3 dir = player.getDeltaMovement().multiply(1, 0, 1);
-		if (dir.lengthSqr() < 0.01) dir = Vec3.directionFromRotation(0, player.getYRot());
-		dir = dir.normalize();
-		Vec3 side = new Vec3(-dir.z, 0, dir.x);
-		int count = (int) Math.min(64, (shown - 0.4F) * 22);
-		float alpha = Math.min(0.75F, (shown - 0.5F) * 0.7F) * (Minecraft.getInstance().options.getCameraType().isFirstPerson() ? 1 : 0.55F);
-		for (int i = 0; i < count; i++) {
-			double angle = i * 2.399963, r = 2.6 + i * 7 % 5 * 0.8;
-			double pass = (now * (0.05 + shown * 0.045) + i * 0.618) % 1;
-			Vec3 at = camera.add(side.scale(Math.cos(angle) * r)).add(0, Math.sin(angle) * r, 0).add(dir.scale(22 - pass * 30));
-			int color = shown > 4.15F ? i % 3 == 0 ? 0xFFFFFFFF : 0xFFC8A0FF : shown > 2 ? 0xFF7FD8FF : shown > 1.15F ? 0xFFFFC27A : 0xFFFFFFFF;
-			World3D.strip(pose, out, camera, at, at.add(dir.scale(1.5 + shown * 2.2)), 0.025F, Style.alpha(color, alpha), Style.alpha(color, 0));
-		}
-	}
-
-	/** Hot air piles up in front of the runner like in front of a spaceship, with lightning in it at the very end. */
-	private static void cone(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, Vec3 dir, float fast, float now, boolean own) {
-		float heat = Math.min(1, (fast - 1.6F) / 4F);
-		int hot = fast > 4.15F ? 0xFFC8A0FF : fast > 3.05F ? 0xFF8FC8FF : 0xFFFFB060;
-		Vec3 side = new Vec3(-dir.z, 0, dir.x);
-		int parts = 20;
-		if (!own) {
-			for (int shell = 0; shell < 2; shell++) for (int i = 0; i < parts; i++) {
-				double a = Math.PI * 2 * i / parts, c = Math.PI * 2 * (i + 1) / parts;
-				Vec3 pa = side.scale(Math.cos(a)).add(0, Math.sin(a), 0), pc = side.scale(Math.cos(c)).add(0, Math.sin(c), 0);
-				double flicker = 1 + 0.08 * Math.sin(now * 2.3 + i * 1.9 + shell);
-				double r0 = 0.2, r1 = (1 + 0.35 * shell) * flicker, r2 = (1.15 + 0.35 * heat + 0.35 * shell) * flicker;
-				Vec3 tip = at.add(dir.scale(1.5 + 0.25 * shell)), mid = at.add(dir.scale(0.5)), end = at.subtract(dir.scale(1.2 + heat * 1.1));
-				World3D.glow(pose, out, camera, tip.add(pa.scale(r0)), tip.add(pc.scale(r0)), mid.add(pc.scale(r1)), mid.add(pa.scale(r1)), Style.alpha(0xFFFFFFFF, 0.3F + 0.4F * heat), Style.alpha(hot, 0.25F + 0.25F * heat));
-				World3D.glow(pose, out, camera, mid.add(pa.scale(r1)), mid.add(pc.scale(r1)), end.add(pc.scale(r2)), end.add(pa.scale(r2)), Style.alpha(hot, 0.25F + 0.25F * heat), Style.alpha(hot, 0));
-			}
-		}
-		if (fast < 3.05F) return;
-		for (int bolt = 0; bolt < (fast > 5 ? 6 : 3); bolt++) {
-			RandomSource r = RandomSource.create((long) (now / 2) * 31 + bolt * 977L);
-			double a = r.nextDouble() * Math.PI * 2;
-			Vec3 from = at.add(dir.scale(own ? 4 : 1)).add(side.scale(Math.cos(a) * 1.6)).add(0, Math.sin(a) * 1.4, 0);
-			for (int k = 0; k < 6; k++) {
-				Vec3 to = from.subtract(dir.scale(own ? -1.2 : 1)).add(r.nextGaussian() * 0.5, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5);
-				World3D.strip(pose, out, camera, from, to, 0.05F, 0xF0E8F4FF, 0xD09FD0FF);
-				from = to;
-			}
-		}
-	}
-
-	/** Fireball, smoke that rises like a mushroom, a wave on the ground and glowing pieces of wall. */
-	private static void blast(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Boom b, float age, float t) {
-		float force = b.force, fade = 1 - t, grow = Style.easeOut(Math.min(1, age / (10 + force * 3)));
-		World3D.flare(pose, out, camera, b.pos, force * 9 * Math.max(0, 1 - age / 9), 0xFFFFFFFF, 0x00FFC060);
-		RandomSource r = RandomSource.create((long) (b.at * 100));
-		int balls = (int) (10 + force * 6);
-		for (int i = 0; i < balls; i++) {
-			double a = r.nextDouble() * Math.PI * 2, h = r.nextDouble() * 1.2 - 0.2, far = 0.35 + r.nextDouble() * 0.65, big = 0.6 + r.nextDouble() * 0.7;
-			Vec3 at = b.pos.add(new Vec3(Math.cos(a), h, Math.sin(a)).scale(grow * far * (1.2 + force * 1.7))).add(0, t * force * (0.5 + far), 0);
-			float own = Math.max(0, 1 - t * (float) (1.1 + far * 0.9));
-			int color = t < 0.15F ? 0xFFFFF0B0 : t < 0.4F ? 0xFFFF9A30 : 0xFFD03A10;
-			World3D.flare(pose, out, camera, at, (float) (big * (1 + force * 0.55) * (0.5 + grow * 0.5)), Style.alpha(color, own * 0.8F), Style.alpha(0xFFB02808, 0));
-		}
-		for (int i = 0; i < 3; i++) {
-			double wave = Style.easeOut(Math.min(1, age / (16 + force * 4) - i * 0.12F)) * (4 + force * 6);
-			if (wave > 0) World3D.ring(pose, out, camera, b.pos.add(0, -0.7 + i * 0.35, 0), Math.max(0, wave - 1 - force * 0.45), wave, Style.alpha(0xFFFFB060, 0), Style.alpha(0xFFFFE8C0, fade * 0.85F));
-		}
-		int pieces = (int) (8 + force * 7);
-		for (int i = 0; i < pieces; i++) {
-			double a = r.nextDouble() * Math.PI * 2, out2 = (0.25 + r.nextDouble() * 0.5) * (0.6 + force * 0.25), up = (0.4 + r.nextDouble() * 0.8) * (0.6 + force * 0.2);
-			Vec3 now = b.pos.add(Math.cos(a) * out2 * age, up * age - 0.022 * age * age, Math.sin(a) * out2 * age), old = b.pos.add(Math.cos(a) * out2 * (age - 2.2), up * (age - 2.2) - 0.022 * (age - 2.2) * (age - 2.2), Math.sin(a) * out2 * (age - 2.2));
-			if (age > 2.2F) World3D.strip(pose, out, camera, old, now, 0.09F + force * 0.02F, 0x00FF6A20, Style.alpha(0xFFFFD890, fade));
-		}
-		if (force < 2.6F) return;
-		// The cap of the mushroom, and a pillar of light that can be seen from everywhere.
-		float rise = Style.easeOut(t) * (4 + force * 4.5F), cap = 1.5F + force * 1.5F * Style.easeOut(Math.min(1, t * 1.6F));
-		for (int i = 0; i < 18; i++) {
-			double a = Math.PI * 2 * i / 18 + t;
-			float roll = 0.8F + 0.2F * Mth.sin(i * 2.4F + age * 0.25F);
-			World3D.flare(pose, out, camera, b.pos.add(Math.cos(a) * cap * roll, rise + roll * 1.2, Math.sin(a) * cap * roll), force * 0.62F, Style.alpha(Style.mix(0xFFFFB040, 0xFF802010, t), fade * 0.7F), 0x00802010);
-			World3D.flare(pose, out, camera, b.pos.add(Math.cos(a) * cap * 0.28, rise * (i / 18F), Math.sin(a) * cap * 0.28), force * 0.4F, Style.alpha(Style.mix(0xFFFFD070, 0xFF802010, t), fade * 0.6F), 0x00802010);
-		}
-		float beam = Math.max(0, 1 - age / 22);
-		if (beam > 0) for (int i = 0; i < 2; i++) {
-			Vec3 w = new Vec3(i, 0, 1 - i).scale(force * 0.35 * beam);
-			World3D.glow(pose, out, camera, b.pos.add(w), b.pos.subtract(w), b.pos.subtract(w).add(0, 90, 0), b.pos.add(w).add(0, 90, 0), Style.alpha(0xFFFFF0D0, beam * 0.7F), 0x00FFC060);
-		}
-	}
-
-	private static void boom(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Boom b, float now) {
-		float t = (now - b.at) / b.life();
-		if (t < 0 || t > 1) return;
-		float fade = 1 - t, grow = Style.easeOut(t);
-		if (b.crash) {
-			blast(pose, out, camera, b, now - b.at, t);
-			return;
-		}
-		// The cone of air that everybody knows from jets.
-		Vec3 side = new Vec3(-b.dir.z, 0, b.dir.x);
-		for (int ring = 0; ring < 2 + b.force; ring++) {
-			double r = (0.8 + grow * (4 + b.force * 3)) * (1 - ring * 0.8 / (2 + b.force));
-			Vec3 middle = b.pos.subtract(b.dir.scale(ring * 1.4 - grow * 2));
-			for (int i = 0; i < 28; i++) {
-				double a = Math.PI * 2 * i / 28, c = Math.PI * 2 * (i + 1) / 28;
-				Vec3 pa = side.scale(Math.cos(a)).add(0, Math.sin(a), 0), pc = side.scale(Math.cos(c)).add(0, Math.sin(c), 0);
-				World3D.glow(pose, out, camera, middle.add(pa.scale(r)), middle.add(pc.scale(r)), middle.add(pc.scale(r * 0.78)).subtract(b.dir.scale(0.7)), middle.add(pa.scale(r * 0.78)).subtract(b.dir.scale(0.7)), Style.alpha(0xFFEAF8FF, fade * 0.8F), Style.alpha(b.force > 3 ? 0xFFB090FF : 0xFF8FD0FF, 0));
-			}
-		}
+		Sonic.render(pose, out, camera, now);
 	}
 
 	/** Copies of the runner along the way, and the wind that is left. */
@@ -429,13 +312,7 @@ public final class Rush {
 
 	static boolean draw(Draw d, EventView.Live l) {
 		switch (l.id()) {
-			case "no_limit" -> {
-				float kmh = shown * 72;
-				if (kmh < 12) return true;
-				int color = shown > 4.15F ? 0xFFD0A8FF : shown > 2 ? 0xFF7FD8FF : shown > 1.15F ? 0xFFFF8A3C : shown > 0.6F ? Style.GOLD : Style.WARM;
-				float jitter = EventView.calm() ? 0 : Math.min(3.5F, Math.max(0, shown - 0.8F)) * Mth.sin(EventView.now() * 3.1F);
-				d.centeredShadowed(Component.literal(String.format(java.util.Locale.ROOT, "%.0f km/h", kmh)), d.width() / 2F + jitter, d.height() - 78, 1.3F + Math.min(1.9F, shown * 0.35F), color);
-			}
+			case "no_limit" -> Sonic.draw(d);
 			default -> {
 				return false;
 			}

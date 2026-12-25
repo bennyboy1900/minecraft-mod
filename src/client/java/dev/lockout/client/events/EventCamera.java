@@ -80,6 +80,7 @@ public final class EventCamera {
 			if (EventView.active(event) && EventView.strength(event, 10, 6) > 0.4F) list.add(Lockout.id(picture));
 		});
 		EventBends.pictures(list);
+		Sonic.pictures(list);
 		return list;
 	}
 
@@ -113,7 +114,7 @@ public final class EventCamera {
 		roll += Figures.roll();
 		Rush.frame(seconds);
 		Slides.frame(seconds);
-		roll += Rush.roll() + Slides.roll();
+		roll += Rush.roll() + Slides.roll() + Sonic.roll();
 		zoom *= Rush.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom();
 		// Slow walking looks through a telescope, running opens the view.
 		Vec3 v = client.player.getDeltaMovement();
@@ -198,6 +199,8 @@ public final class EventCamera {
 			hidden = client.player.getId();
 			return dash;
 		}
+		CameraRig.Shot crash = Sonic.shot(client.player, seconds, partial);
+		if (crash != null) return crash;
 		CameraRig.Shot tape = BackroomsView.shot(partial);
 		if (tape != null) {
 			hidden = client.player.getId();
@@ -326,7 +329,7 @@ public final class EventCamera {
 	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
 		var in = Trip.stagger(Hands.walk(raw));
-		if (Figures.stare() >= 0 || Coaster.riding() || BackroomsView.frozen()) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
+		if (Figures.stare() >= 0 || Coaster.riding() || BackroomsView.frozen() || Minecraft.getInstance().player != null && Bodies.tumbles(Minecraft.getInstance().player.getId())) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());
 		if (EventView.active("only_forward")) return new net.minecraft.world.entity.player.Input(f, false, false, false, in.jump(), in.shift(), in.sprint());

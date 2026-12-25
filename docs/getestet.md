@@ -34,6 +34,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Verpatzter Wassereimer, TNT aus dem Einarmigen Banditen und weggebrochener Boden töten wirklich
 - Director's Cut mit fester Kamera, Eier von Huhnzilla, Beschreibung sofort links bei Events ohne Ankündigung
 - Steigender Schaden bei Fehlern, neue Ampel, neue Feuerflügel, Quiz mit gemerkter Antwort, Events ohne Ankündigung
+- Kein Limit: auf einer Teststrecke bis 999 km/h gelaufen, mit 999 km/h in eine Mauer, zu zweit frontal ineinander, Kamera beim Crash. Nicht geprüft: 999 km/h in frisch erzeugter Landschaft (dort bremst das Spiel, bis die Welt geladen ist) und mehr als zwei Läufer
 - Countdown und laufende Events im HUD, „Tod beendet den Run“, Sieg durch den Drachen, neuer Drache in der nächsten Runde
 
 **Death Swap**
