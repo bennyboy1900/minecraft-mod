@@ -103,7 +103,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Überlasteter Server (700 Dorfbewohner): Das Tempo geht von selbst herunter
 - Uhr wegwerfen geht nicht, nach dem Tod ist sie wieder da, nach dem Event ist sie weg und das Tempo wieder 20
 - Die 180 Sekunden sind echte Sekunden, auch wenn das Tempo unterwegs wechselt
-- Nicht geprüft: Tonhöhe von Musik und Geräuschen (der Testrechner hat keine Tonausgabe), Bens Modpack, echte Grafikkarten
+- Tonhöhe in der aufgenommenen Tonspur nachgemessen: derselbe Ton bei 1 TPS halb so hoch, bei 100 TPS fast doppelt so hoch
+- Nicht geprüft: zusammen mit Bens Modpack, und wie sich das Tempo für Menschen anfühlt
 
 **Neue Events vom 24.12. (alle mit Bens Modpack außer Essential)**
 - Achterbahn: Auswurf nach vorn am Ende, Strecke verschwindet nach 30 Sekunden
