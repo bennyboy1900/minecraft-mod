@@ -30,6 +30,8 @@ import java.util.List;
 final class Doubles extends Run {
 	private static final int HITS = 5;
 	private static final int MOST = 6;
+	/** Copies of every player. */
+	private static final int EACH = 2;
 
 	private enum Job { STROLL, MINE, CHEST, SNEAK, HANG }
 
@@ -269,8 +271,10 @@ final class Doubles extends Run {
 	@Override
 	protected void start() {
 		List<ServerPlayer> all = players();
-		for (int i = 0; i < all.size(); i++) {
-			ServerPlayer face = all.get(i), near = all.get((i + 1) % all.size());
+		for (int n = 0; n < EACH * all.size(); n++) {
+			// Each one starts with somebody else than the person he looks like, as far as there are enough of them.
+			int i = n % all.size(), next = 1 + n / all.size() % Math.max(1, all.size() - 1);
+			ServerPlayer face = all.get(i), near = all.get((i + next) % all.size());
 			BlockPos spot = spot(near.level(), near.blockPosition(), 14, 24);
 			if (spot == null) spot = spot(near.level(), near.blockPosition(), 5, 14);
 			if (spot == null) continue;

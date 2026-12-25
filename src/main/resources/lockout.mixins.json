@@ -3,6 +3,7 @@
 	"package": "dev.lockout.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AbstractContainerMenuMixin",
 		"AnvilMenuMixin",
 		"BlockItemMixin",
 		"BlockMixin",

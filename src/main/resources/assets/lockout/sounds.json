@@ -6385,5 +6385,10 @@
 				"stream": true
 			}
 		]
+	},
+	"event.brick_death": {
+		"sounds": [
+			"lockout:event/brick_death"
+		]
 	}
 }

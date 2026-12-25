@@ -271,6 +271,8 @@ def write():
     # Five pieces of the song Ben has chosen for the game with the chairs.
     for i in range(1, 6):
         events[f"event.jerusalem_{i}"] = {"sounds": [{"name": f"lockout:event/jerusalem_{i}", "stream": True}]}
+    # Chosen by Ben for everybody who falls to pieces in the world of bricks.
+    events["event.brick_death"] = {"sounds": ["lockout:event/brick_death"]}
     path.write_text(json.dumps(events, indent="\t", ensure_ascii=False) + "\n")
     (OUT / "cues.json").write_text("{\n" + ",\n".join(f"\t{json.dumps(k)}: {json.dumps(v)}" for k, v in cues.items()) + "\n}\n")
     print(len(CUES), "cues from", len({f for c in CUES.values() for p in c for f in p["files"]}), "recordings")

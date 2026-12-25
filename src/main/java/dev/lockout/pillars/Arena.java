@@ -6,7 +6,9 @@ import dev.lockout.world.Painter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -14,6 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -166,7 +170,16 @@ public final class Arena {
 	}
 
 	public void set(int x, int y, int z, BlockState state) {
-		if (y > level.getMinY() && y < level.getMaxY()) level.setBlock(at(x, y, z), state, FLAGS);
+		if (y <= level.getMinY() || y >= level.getMaxY()) return;
+		BlockPos pos = at(x, y, z);
+		level.setBlock(pos, state.getBlock() instanceof FallingBlock && FallingBlock.isFree(level.getBlockState(pos.below())) ? firm(state) : state, FLAGS);
+	}
+
+	/** Loose blocks over nothing would all come down as soon as one next to them changes, and thousands of them stop the server. */
+	private static BlockState firm(BlockState state) {
+		String name = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+		if (name.endsWith("_concrete_powder")) return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name.replace("_powder", ""))).defaultBlockState();
+		return (state.is(Blocks.SAND) ? Blocks.SANDSTONE : state.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE : Blocks.ANDESITE).defaultBlockState();
 	}
 
 	public boolean air(int x, int y, int z) {

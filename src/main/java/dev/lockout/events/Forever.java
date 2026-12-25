@@ -203,6 +203,12 @@ final class Forever {
 		return true;
 	}
 
+	/** The slot a flying sword comes back to. */
+	boolean reserved(ServerPlayer player, int slot) {
+		for (Flight f : flights) if (f.owner == player && f.slot == slot) return true;
+		return false;
+	}
+
 	/** Lies flat in the air and whirls, a little tilted. */
 	private static com.mojang.math.Transformation spin(Flight f, float turn) {
 		float yaw = (float) -Math.atan2(f.dir.x, f.dir.z);
@@ -281,8 +287,12 @@ final class Forever {
 		});
 		Inventory inv = p.getInventory();
 		if (!f.sword.isEmpty()) {
-			if (inv.getItem(f.slot).isEmpty()) inv.setItem(f.slot, f.sword);
-			else if (!inv.add(f.sword)) Run.drop(f.level, p.position(), f.sword);
+			// Whatever somebody has put there by hand in the meantime makes room again.
+			ItemStack there = inv.getItem(f.slot);
+			boolean fixed = Marks.locked(there);
+			if (!fixed) inv.setItem(f.slot, f.sword);
+			ItemStack rest = fixed ? f.sword : there;
+			if (!rest.isEmpty() && !inv.add(rest)) Run.drop(f.level, p.position(), rest);
 			p.inventoryMenu.broadcastChanges();
 		}
 		f.level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1, 1.3F);

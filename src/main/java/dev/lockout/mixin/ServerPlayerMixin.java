@@ -20,6 +20,15 @@ abstract class ServerPlayerMixin {
 		Hooks.run(player, m -> m.onStat(player, stat, count));
 	}
 
+	@Inject(method = "drop(Z)V", at = @At("HEAD"), cancellable = true)
+	private void lockout$allowDrop(boolean all, CallbackInfo ci) {
+		ServerPlayer player = (ServerPlayer) (Object) this;
+		if (Hooks.ask(player, m -> m.allowDrop(player), true)) return;
+		ci.cancel();
+		// The client has already taken it out of the hand.
+		player.containerMenu.sendAllDataToRemote();
+	}
+
 	@ModifyVariable(method = "giveExperiencePoints", at = @At("HEAD"), argsOnly = true)
 	private int lockout$experience(int amount) {
 		ServerPlayer player = (ServerPlayer) (Object) this;

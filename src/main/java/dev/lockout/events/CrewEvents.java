@@ -318,12 +318,14 @@ final class CrewEvents {
 
 	/** Every slap on a friend moves half a heart, and it stays where it is. */
 	private static final class HeartTheft extends Run {
+		/** As long as anybody is safe after an ordinary hit. Counted here, because without PvP the game does not do it. */
+		private static final int SAFE = 10;
+
 		@Override
-		protected void tick(ServerPlayer p) {
-			if (!swung(p)) return;
+		protected void punch(ServerPlayer p) {
 			ServerPlayer o = seen(p, players(), 3.6, 0.1);
-			if (o == null || number(p) > time) return;
-			number(p, time + 7);
+			if (o == null || number(o) > time) return;
+			number(o, time + SAFE);
 			if (!mode.forever().steal(p, o)) {
 				sound(p, SoundEvents.VILLAGER_NO, 0.7F, 1.2F);
 				say(p, "empty", o.getDisplayName());
