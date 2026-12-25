@@ -129,6 +129,8 @@ final class Sonic {
 					TRAILS.remove(id);
 					if (id != me.getId()) continue;
 					Rush.halt();
+					// The first moment on the ground would take away half of the swing.
+					me.setOnGround(false);
 					// In a clash each one looks at it from the own side.
 					Vec3 ahead = clash && me.position().subtract(at).dot(dir) > 0 ? dir.scale(-1) : dir;
 					Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
@@ -502,7 +504,7 @@ final class Sonic {
 		int cold = b.clash ? 0xFF7FB8FF : 0xFFFFB060;
 		// The first blink: a white ball, and a line of light across like in a lens.
 		float blink = Math.max(0, 1 - age / 9);
-		World3D.flare(pose, out, camera, b.pos, big * 9 * blink, 0xFFFFFFFF, Style.alpha(cold, 0));
+		World3D.flare(pose, out, camera, b.pos, big * 9 * blink, Style.alpha(0xFFFFFFFF, clear(camera, b.pos, big * 5)), Style.alpha(cold, 0));
 		RandomSource r = RandomSource.create((long) (b.at * 100));
 		int balls = (int) (10 + big * 5);
 		for (int i = 0; i < balls; i++) {
@@ -510,10 +512,13 @@ final class Sonic {
 			Vec3 at = b.pos.add(new Vec3(Math.cos(a), h, Math.sin(a)).scale(grow * far * (1.2 + big * 1.7))).add(0, t * big * (0.5 + far), 0);
 			float own = Math.max(0, 1 - t * (float) (1.1 + far * 0.9)), wide = (float) (size * (1 + big * 0.55) * (0.5 + grow * 0.5));
 			int color = b.clash && i % 3 == 0 ? t < 0.25F ? 0xFFD8F0FF : 0xFF5088FF : t < 0.15F ? 0xFFFFF0B0 : t < 0.4F ? 0xFFFF9A30 : 0xFFD03A10;
+			own *= clear(camera, at, wide);
 			World3D.flare(pose, out, camera, at, wide, Style.alpha(color, own * 0.7F), Style.alpha(0xFFB02808, 0));
 			// The heart of each cloud stays hot for longer than its edge.
 			World3D.flare(pose, out, camera, at, wide * 0.45F, Style.alpha(0xFFFFE8A0, own * own * 0.8F), Style.alpha(color, 0));
 		}
+		// From the inside there would be nothing but white.
+		float seen = clear(camera, b.pos, 4 + big * 2);
 		World3D.lights(pose, out, camera, l -> {
 			RandomSource s = RandomSource.create((long) (b.at * 100) + 7);
 			Vec3 ground = b.pos.add(0, -0.7, 0);
@@ -527,9 +532,9 @@ final class Sonic {
 			}
 			for (int i = 0; i < (b.clash ? 5 : 3); i++) {
 				double wave = Style.easeOut(Math.min(1, age / (16 + big * 4) - i * 0.12F)) * (4 + big * 6);
-				if (wave > 0) wave(l, ground.add(0, i * 0.35, 0), wave, 1 + big * 0.3, Style.alpha(i % 2 == 1 ? cold : 0xFFFFE8C0, fade * fade * 0.8F));
+				if (wave > 0) wave(l, ground.add(0, i * 0.35, 0), wave, 1 + big * 0.3, Style.alpha(i % 2 == 1 ? cold : 0xFFFFE8C0, fade * fade * 0.8F * seen));
 			}
-			if (b.force > 1.8F) dome(l, ground, Style.easeOut(Math.min(1, age / (9 + big * 1.6F))) * (3 + big * 3.4), Style.alpha(Style.mix(0xFFFFFFFF, cold, 0.4F), (float) Math.pow(Math.max(0, 1 - age / (14 + big * 2.2F)), 1.5) * 0.6F));
+			if (b.force > 1.8F) dome(l, ground, Style.easeOut(Math.min(1, age / (9 + big * 1.6F))) * (3 + big * 3.4), Style.alpha(Style.mix(0xFFFFFFFF, cold, 0.4F), (float) Math.pow(Math.max(0, 1 - age / (14 + big * 2.2F)), 1.5) * 0.6F * seen));
 			int pieces = (int) (12 + big * 9);
 			for (int i = 0; i < pieces; i++) {
 				double a = s.nextDouble() * Math.PI * 2, wide = (0.25 + s.nextDouble() * 0.5) * (0.6 + big * 0.25), up = (0.4 + s.nextDouble() * 0.8) * (0.6 + big * 0.2);
@@ -542,7 +547,7 @@ final class Sonic {
 				Vec3 side = new Vec3(-b.dir.z, 0, b.dir.x);
 				for (int k = 0; k < 3; k++) {
 					double wide = Style.easeOut(Math.min(1, Math.max(0, age - k * 3) / (14 + big * 2))) * (3 + big * (3.6 - k * 0.8));
-					int c = Style.alpha(k == 1 ? 0xFFFFB060 : 0xFFBFE4FF, fade * fade * 0.8F);
+					int c = Style.alpha(k == 1 ? 0xFFFFB060 : 0xFFBFE4FF, fade * fade * 0.8F * seen);
 					for (int i = 0; i < 48; i++) {
 						double a = Math.PI * 2 * i / 48, z = Math.PI * 2 * (i + 1) / 48;
 						l.quad(b.pos.add(around(side, a, wide)), b.pos.add(around(side, z, wide)), b.pos.add(around(side, z, wide * 0.82)), b.pos.add(around(side, a, wide * 0.82)), c, Style.alpha(c, 0));
@@ -553,8 +558,8 @@ final class Sonic {
 			// Light up to the sky that can be seen from everywhere.
 			float beam = Math.max(0, 1 - age / (18 + big * 2));
 			if (beam > 0) {
-				World3D.ray(l, camera, b.pos, b.pos.add(0, 120, 0), big * 0.8 * beam, Style.alpha(cold, beam), Style.alpha(cold, 0));
-				World3D.ray(l, camera, b.pos, b.pos.add(0, 120, 0), big * 0.25 * beam, Style.alpha(0xFFFFFFFF, beam), Style.alpha(0xFFFFFFFF, 0));
+				World3D.ray(l, camera, b.pos, b.pos.add(0, 120, 0), big * 0.8 * beam, Style.alpha(cold, beam * seen), Style.alpha(cold, 0));
+				World3D.ray(l, camera, b.pos, b.pos.add(0, 120, 0), big * 0.25 * beam, Style.alpha(0xFFFFFFFF, beam * seen), Style.alpha(0xFFFFFFFF, 0));
 			}
 			if (b.force < 6) return;
 			float storm = Math.max(0, 1 - age / (30 + big * 2));
@@ -576,10 +581,15 @@ final class Sonic {
 		for (int i = 0; i < 26; i++) {
 			double a = Math.PI * 2 * i / 26 + t;
 			float roll = 0.8F + 0.2F * Mth.sin(i * 2.4F + age * 0.25F);
-			World3D.flare(pose, out, camera, b.pos.add(Math.cos(a) * cap * roll, rise + roll * 1.2, Math.sin(a) * cap * roll), big * 0.62F, Style.alpha(Style.mix(0xFFFFB040, 0xFF802010, t), fade * 0.6F), 0x00802010);
-			World3D.flare(pose, out, camera, b.pos.add(Math.cos(a) * cap * 0.5 * roll, rise + big * 0.5 * roll, Math.sin(a) * cap * 0.5 * roll), big * 0.5F, Style.alpha(Style.mix(0xFFFFE090, 0xFFA03010, t), fade * 0.5F), 0x00802010);
-			World3D.flare(pose, out, camera, b.pos.add(Math.cos(a * 3) * cap * 0.28, rise * (i / 26F), Math.sin(a * 3) * cap * 0.28), big * 0.4F, Style.alpha(Style.mix(0xFFFFD070, 0xFF802010, t), fade * 0.6F), 0x00802010);
+			World3D.flare(pose, out, camera, b.pos.add(Math.cos(a) * cap * roll, rise + roll * 1.2, Math.sin(a) * cap * roll), big * 0.62F, Style.alpha(Style.mix(0xFFFFB040, 0xFF802010, t), fade * 0.6F * seen), 0x00802010);
+			World3D.flare(pose, out, camera, b.pos.add(Math.cos(a) * cap * 0.5 * roll, rise + big * 0.5 * roll, Math.sin(a) * cap * 0.5 * roll), big * 0.5F, Style.alpha(Style.mix(0xFFFFE090, 0xFFA03010, t), fade * 0.5F * seen), 0x00802010);
+			World3D.flare(pose, out, camera, b.pos.add(Math.cos(a * 3) * cap * 0.28, rise * (i / 26F), Math.sin(a * 3) * cap * 0.28), big * 0.4F, Style.alpha(Style.mix(0xFFFFD070, 0xFF802010, t), fade * 0.6F * seen), 0x00802010);
 		}
+	}
+
+	/** Light that surrounds the camera is thinned out. */
+	private static float clear(Vec3 camera, Vec3 at, double wide) {
+		return (float) Math.clamp(camera.distanceTo(at) / (wide * 1.8), 0.12, 1);
 	}
 
 	private static Vec3 flown(Vec3 from, double turn, double wide, double up, float age) {

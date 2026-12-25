@@ -281,6 +281,9 @@ final class NoLimit extends Run {
 		tag.putBoolean("clash", true);
 		showAll("crash", tag);
 		impact(level, at, null, force, List.of(a, b));
+		// On their own screens both have already run past each other by now.
+		if (va.length() > 0.3) a.teleportTo(at.x + awayA.x * 1.5, a.getY(), at.z + awayA.z * 1.5);
+		if (vb.length() > 0.3) b.teleportTo(at.x + awayB.x * 1.5, b.getY(), at.z + awayB.z * 1.5);
 		thrown(a, awayA, force);
 		thrown(b, awayB, force);
 		int kmh = (int) Math.round(force * Pace.KMH);
