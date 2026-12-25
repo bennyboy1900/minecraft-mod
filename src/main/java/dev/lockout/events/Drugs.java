@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -27,8 +28,10 @@ import java.util.UUID;
 
 /** Who has taken what, how long it lasts, and what happens when it was too much. Goes on when the event is long over. */
 public final class Drugs {
+	/** Not a colour, but all of them. */
+	public static final int RAINBOW = -1;
 	private static final int MINUTE = 1200;
-	/** What it does to somebody. Whoever has this much of it within a minute falls over: seven puffs, or a blotter, two puffs and a beer. */
+	/** What it does to somebody. Whoever has this much of it within a minute falls over: a blotter, two puffs and a beer. Five puffs in a row are enough by themselves. */
 	private static final int ENOUGH = 7;
 	private static final Map<String, Integer> WEIGHT = Map.of("vape", 1, "joint", 3, "beer", 2, "blotter", 3, "shrooms", 3, "white_monster", 2);
 	/** How strong the first, second, third and every further one is, in thousandths. */
@@ -42,7 +45,7 @@ public final class Drugs {
 	static final int MOVE = 115;
 	static final int WAKE = 215;
 	static final int CLEAR = 330;
-	private static final Map<String, Integer> LASTS = Map.of("vape", 160, "joint", 800, "beer", 600, "blotter", 600, "shrooms", 700, "white_monster", 600, "crash", 200);
+	private static final Map<String, Integer> LASTS = Map.of("vape", 600, "joint", 800, "beer", 600, "blotter", 600, "shrooms", 700, "white_monster", 600, "crash", 200);
 
 	private static final class Person {
 		final Map<String, int[]> high = new HashMap<>();
@@ -51,6 +54,8 @@ public final class Drugs {
 		/** What was one too many. */
 		String last = "";
 		int smoke = -1;
+		/** Until when the rainbow goes around them. */
+		int aura = -1;
 		BlockPos chest;
 	}
 
@@ -72,10 +77,6 @@ public final class Drugs {
 		int now = now();
 		start(p, kind, now);
 		switch (kind) {
-			case "vape" -> {
-				player.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 1, false, false, true));
-				player.getFoodData().setFoodLevel(Math.max(0, player.getFoodData().getFoodLevel() - 1));
-			}
 			case "joint" -> player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 200, 0, false, false, true));
 			case "shrooms" -> {
 				player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 600, 0, false, false, true));
@@ -84,18 +85,95 @@ public final class Drugs {
 			default -> {
 			}
 		}
-		if (kind.equals("vape") || kind.equals("joint")) {
-			puff(player, colour, kind.equals("vape"));
+		if (kind.equals("joint")) puff(player, colour, false);
+		count(player, p, kind, now);
+	}
+
+	/** Puffs count as one row as long as the one before still shows on the screen, whatever they taste of. */
+	void vape(ServerPlayer player, Flavour flavour) {
+		Person p = people.computeIfAbsent(player.getUUID(), id -> new Person());
+		int now = now();
+		puff(player, flavour == Flavour.RAINBOW ? RAINBOW : flavour.colour, true);
+		// Already on the way to the floor.
+		if (p.out >= 0) return;
+		start(p, "vape", now);
+		int[] high = java.util.Arrays.copyOf(p.high.get("vape"), 7);
+		high[6] = flavour.ordinal();
+		p.high.put("vape", high);
+		int row = high[5];
+		if (row >= Flavour.KNOCKOUT) {
+			knockOut(player, p, "vape", now);
+			match.markDirty();
+			return;
 		}
+		player.getFoodData().setFoodLevel(Math.max(0, player.getFoodData().getFoodLevel() - 1));
+		flavour.work(player, row);
+		taste(player, flavour, row);
+		if (flavour == Flavour.RAINBOW) p.aura = now + 300 + 100 * row;
+		player.sendOverlayMessage(Component.translatable("lockout.flavour." + (row == Flavour.KNOCKOUT - 1 ? "last" : "puff"), flavour.title(), row).withColor(flavour.colour));
+		count(player, p, "vape", now);
+	}
+
+	/** Some of them do a little more than their effects. */
+	private static void taste(ServerPlayer player, Flavour flavour, int row) {
+		ServerLevel level = player.level();
+		Vec3 at = player.position().add(0, 1, 0);
+		switch (flavour) {
+			case HAIRY_TOENAILS -> {
+				// Nobody wants to stand next to that.
+				shove(player, 4 + row, 0.7 + 0.15 * row);
+				Run.sound(player, Run.named("entity.panda.sneeze"), 0.9F, 0.7F);
+				Run.particles(level, ParticleTypes.SNEEZE, at, 20 * row, 1, 0.05);
+			}
+			case CREEPER_FART -> {
+				shove(player, 3 + row, 0.9 + 0.2 * row);
+				Run.sound(player, Run.named("entity.creeper.primed"), 0.8F, 1.6F);
+				Run.sound(player, Run.named("entity.generic.explode"), 0.35F, 1.5F);
+				Run.particles(level, ParticleTypes.EXPLOSION, at, 1 + row, 0.8, 0);
+			}
+			case RAINBOW -> {
+				Run.sound(player, Run.named("block.beacon.power_select"), 0.8F, 1.3F + 0.1F * row);
+				Run.sound(player, Run.named("block.amethyst_block.chime"), 1.5F, 0.8F + 0.2F * row);
+				Run.particles(level, ParticleTypes.FIREWORK, at, 25 * row, 0.4, 0.15);
+			}
+			case KEBAB -> Run.sound(player, Run.named("entity.player.burp"), 0.9F, 0.8F);
+			case GRANDMAS_COUCH -> Run.particles(level, ParticleTypes.WHITE_ASH, at, 30 * row, 1, 0);
+			case WET_DOG -> {
+				Run.sound(player, Run.named("entity.wolf.shake"), 1, 1);
+				Run.particles(level, ParticleTypes.SPLASH, at, 30 * row, 0.6, 0.2);
+			}
+			case BATTERY_ACID -> {
+				Run.sound(player, Run.named("entity.firework_rocket.twinkle"), 0.7F, 1.7F);
+				Run.particles(level, ParticleTypes.ELECTRIC_SPARK, at, 20 * row, 0.6, 0.3);
+			}
+			default -> {
+			}
+		}
+	}
+
+	private static void shove(ServerPlayer player, double reach, double force) {
+		for (var mob : Run.mobs(player.level(), player.position(), reach)) {
+			Vec3 away = mob.position().subtract(player.position()).multiply(1, 0, 1);
+			away = away.lengthSqr() < 0.01 ? player.getLookAngle().multiply(1, 0, 1) : away.normalize();
+			mob.setDeltaMovement(mob.getDeltaMovement().add(away.x * force, 0.3, away.z * force));
+			mob.needsSync = true;
+		}
+	}
+
+	private void count(ServerPlayer player, Person p, String kind, int now) {
 		p.taken.removeIf(e -> now - e.getValue() > MINUTE);
 		p.taken.add(Map.entry(kind, now));
-		if (p.out < 0 && p.taken.stream().mapToInt(e -> WEIGHT.getOrDefault(e.getKey(), 1)).sum() >= ENOUGH) {
-			p.taken.clear();
-			p.out = now;
-			p.last = kind;
-			tooMuch(player, kind);
-		}
+		if (p.out < 0 && p.taken.stream().mapToInt(e -> WEIGHT.getOrDefault(e.getKey(), 1)).sum() >= ENOUGH) knockOut(player, p, kind, now);
 		match.markDirty();
+	}
+
+	private void knockOut(ServerPlayer player, Person p, String kind, int now) {
+		p.taken.clear();
+		// Whoever wakes up starts a new row.
+		p.high.remove("vape");
+		p.out = now;
+		p.last = kind;
+		tooMuch(player, kind);
 	}
 
 	/**
@@ -189,6 +267,10 @@ public final class Drugs {
 			}
 			changed |= p.high.values().removeIf(t -> t[1] <= now);
 			attributes(player, p);
+			if (p.aura >= 0 && p.aura <= now) {
+				p.aura = -1;
+				changed = true;
+			}
 			int[] shrooms = p.high.get("shrooms");
 			if (shrooms != null && now % (guide == null ? 40 : 6) == 0) {
 				BlockPos next = goal(player);
@@ -310,6 +392,12 @@ public final class Drugs {
 			if (s != null && s.smoke >= 0) smoke.putInt(Integer.toString(player.getId()), s.smoke);
 		}
 		if (!smoke.isEmpty()) events.put("smoke", smoke);
+		CompoundTag aura = new CompoundTag();
+		for (ServerPlayer player : match.playing()) {
+			Person s = people.get(player.getUUID());
+			if (s != null && s.aura >= 0) aura.putInt(Integer.toString(player.getId()), s.aura);
+		}
+		if (!aura.isEmpty()) events.put("aura", aura);
 	}
 
 	void forget(ServerPlayer player) {
