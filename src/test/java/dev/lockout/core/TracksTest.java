@@ -79,6 +79,7 @@ class TracksTest {
 			Tracks.Rail a = rails.get(i - 1), b = rails.get(i);
 			assertEquals(i, b.index());
 			assertEquals(a.out(), b.dir());
+			assertTrue(a.kind() != 'u' || b.kind() != 'd', "a peak without a block to lean on");
 			assertEquals(a.x() + Tracks.stepX(a.out()), b.x());
 			assertEquals(a.z() + Tracks.stepZ(a.out()), b.z());
 			assertEquals(a.y() + (a.kind() == 'u' ? 1 : 0), b.y() + (b.kind() == 'd' ? 1 : 0));

@@ -50,6 +50,14 @@ public final class Tracks {
 	 * @param kind f flat, u up, d down, l left, r right
 	 */
 	public record Rail(int x, int y, int z, int dir, int out, char kind, int index) {
+		/** Where a train is at its highest here. */
+		int top() {
+			return kind == 'u' || kind == 'd' ? y + 1 : y;
+		}
+
+		private boolean near(Rail r, int gap) {
+			return Math.abs(x - r.x) <= gap && Math.abs(z - r.z) <= gap && y - r.top() <= ABOVE && r.y - top() <= ABOVE;
+		}
 	}
 
 	private record Pillar(int x, int z, int top, int bottom, Track track, int index) {
@@ -95,11 +103,11 @@ public final class Tracks {
 				if (ago < HERE) continue;
 				if (ago < NEAR) gap--;
 			}
-			if (Math.abs(l.rail.x - r.x) <= gap && Math.abs(l.rail.z - r.z) <= gap && Math.abs(l.rail.y - r.y) <= ABOVE) return false;
+			if (l.rail.near(r, gap)) return false;
 		}
 		// The next rails of the others are theirs already. So two who race towards each other both still get away.
 		for (Track t : tracks) if (t != track) for (Rail next : t.ahead) {
-			if (Math.abs(next.x - r.x) <= BESIDE && Math.abs(next.z - r.z) <= BESIDE && Math.abs(next.y - r.y) <= ABOVE) return false;
+			if (next.near(r, BESIDE)) return false;
 		}
 		if (!through) for (Pillar p : around(pillars, r.x, r.z)) {
 			if (p.track == track && r.index - p.index < HERE) continue;
@@ -189,7 +197,12 @@ public final class Tracks {
 
 		private List<Rail> choices(State s) {
 			List<Rail> list = new ArrayList<>(5);
-			for (char kind : "fudlr".toCharArray()) if (kind != s.corner || s.since >= CORNER) list.add(rail(s, kind));
+			for (char kind : "fudlr".toCharArray()) {
+				if (kind == s.corner && s.since < CORNER) continue;
+				// A rail that slopes needs a block at its upper end, and at a peak like this there is none.
+				if (kind == 'd' && s.slope == 'u' && s.since > 1) continue;
+				list.add(rail(s, kind));
+			}
 			Map<Rail, Double> costs = new HashMap<>();
 			for (Rail r : list) costs.put(r, cost(s, r));
 			list.sort(java.util.Comparator.comparingDouble(costs::get));

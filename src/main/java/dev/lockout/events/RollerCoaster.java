@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.PoweredRailBlock;
@@ -178,6 +179,7 @@ public final class RollerCoaster extends Run {
 		double v = 0.05;
 		/** No more rails after the last planned one. */
 		boolean closed;
+		private boolean finished;
 		int gifts;
 		int pillared;
 
@@ -211,7 +213,12 @@ public final class RollerCoaster extends Run {
 				if (cells.size() == track.rails().size()) plan();
 				if (cells.size() < track.rails().size()) rail(track.rails().get(cells.size()));
 			}
-			if (complete()) for (int i = Math.max(0, cells.size() - LATER); i < cells.size(); i++) beside(i);
+			if (!complete() || finished) return;
+			finished = true;
+			for (int i = Math.max(0, cells.size() - LATER); i < cells.size(); i++) beside(i);
+			// The last rail points into the air and still has to lean on something.
+			Cell end = cells.getLast();
+			if (end.rail.kind() == 'u') put(end.pos.relative(Direction.from2DDataValue(end.rail.out())), state(style.wall));
 		}
 
 		private void plan() {
@@ -474,6 +481,8 @@ public final class RollerCoaster extends Run {
 		if (level.getBlockState(pos).hasBlockEntity()) return;
 		weak.remove(pos);
 		place(level, pos, state, 4000);
+		// A rail lays itself flat when nothing comes after it yet. It keeps the shape it was planned with.
+		if (level.getBlockState(pos) != state && level.getBlockState(pos).is(state.getBlock())) level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
 		built.add(pos);
 	}
 
