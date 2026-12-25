@@ -1,8 +1,11 @@
 package dev.lockout.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.lockout.game.Hooks;
+import dev.lockout.game.Match;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
+import net.minecraft.world.level.portal.TeleportTransition;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,5 +24,13 @@ abstract class ServerPlayerMixin {
 	private int lockout$experience(int amount) {
 		ServerPlayer player = (ServerPlayer) (Object) this;
 		return amount <= 0 ? amount : Hooks.ask(player, m -> m.experience(player, amount), amount);
+	}
+
+	/** Nobody wakes up at the spawn of the world, where the trailers are filmed. */
+	@ModifyReturnValue(method = "findRespawnPositionAndUseSpawnBlock", at = @At("RETURN"))
+	private TeleportTransition lockout$respawn(TeleportTransition usual) {
+		ServerPlayer player = (ServerPlayer) (Object) this;
+		Match match = Match.of(player);
+		return match == null ? usual : match.respawn(player, usual);
 	}
 }
