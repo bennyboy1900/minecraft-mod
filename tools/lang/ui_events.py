@@ -884,7 +884,7 @@ next_item|One Further|Alles eins weiter|Every item turns into the next one from 
 diet|You Are What You Eat|Du bist, was du isst|Eating makes you fat, running makes you thin. Fat has more hearts, thin is faster.|Essen macht dick, Rennen macht dünn. Dicke haben mehr Herzen, Dünne sind schneller.
 size_theft|Size Thief|Größenklau|Every hit steals size. You grow, the other one shrinks. Monsters can do that too.|Jeder Treffer klaut Größe. Du wächst, der andere schrumpft. Monster können das auch.
 big_heads|Big Heads|Riesenkopf|Everybody has a huge head. Hits on it do triple damage.|Alle haben einen riesigen Kopf. Treffer darauf machen dreifachen Schaden.
-no_limit|No Limit|Kein Limit|You run faster and faster, even across water and lava. Just don't hit a wall.|Du rennst immer schneller, sogar über Wasser und Lava. Lauf nur nicht gegen eine Wand.
+no_limit|No Limit|Kein Limit|You run faster and faster, up to 999 km/h, even across water and lava. Don't hit a wall. Or do, or each other.|Du rennst immer schneller, bis 999 km/h, sogar über Wasser und Lava. Lauf nicht gegen eine Wand. Oder doch, oder ineinander.
 dash|Dash|Dash|Sneak shoots you forward. Even in the air, through enemies and through walls.|Schleichen schießt dich nach vorn. Auch in der Luft, durch Gegner und durch Wände.
 wall_run|Wall Run|Wallrun|Jump at a wall and run along it. Jump again to get to the next one.|Spring an eine Wand und renn an ihr entlang. Mit Springen kommst du zur nächsten.
 ''')
@@ -892,6 +892,15 @@ x('event.lockout.','''
 diet.fat|You can't get any fatter.|Dicker geht nicht.
 diet.thin|You can't get any thinner.|Dünner geht nicht.
 big_heads.shot|HEADSHOT!|KOPFTREFFER!
+no_limit.crash|Crashed at %s km/h!|Einschlag mit %s km/h!
+no_limit.clash|Head-on with %s at %s km/h!|Frontal in %s mit zusammen %s km/h!
+no_limit.stage5|OVERDRIVE|OVERDRIVE
+no_limit.stage6|HYPERSONIC|HYPERSCHALL
+no_limit.stage7|METEOR|METEOR
+no_limit.stage8|PLASMA|PLASMA
+no_limit.stage9|WARP SPEED|WARPSPEED
+no_limit.stage10|LIGHT SPEED|LICHTGESCHWINDIGKEIT
+no_limit.stage11|NO LIMIT|KEIN LIMIT
 wall_run.goal|Made it to the end!|Bis ans Ende geschafft!
 ''')
 e('''

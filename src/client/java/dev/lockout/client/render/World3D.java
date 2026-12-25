@@ -168,6 +168,41 @@ public final class World3D {
 		pose.popPose();
 	}
 
+	/** Takes in one glowing face after the other. */
+	public interface Lights {
+		/** The first two corners get one colour, the last two the other. */
+		void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ab, int cd);
+	}
+
+	/** Many glowing faces at once. Far cheaper than each on its own, so this is the way for everything that has hundreds of them. */
+	public static void lights(PoseStack pose, SubmitNodeCollector out, Vec3 camera, java.util.function.Consumer<Lights> draw) {
+		out.order(30).submitCustomGeometry(pose, Glow.TYPE, (p, buffer) -> draw.accept((a, b, c, d, ab, cd) -> {
+			Vec3 u = a.subtract(camera), v = b.subtract(camera), w = c.subtract(camera), x = d.subtract(camera);
+			corner(p, buffer, u, ab);
+			corner(p, buffer, v, ab);
+			corner(p, buffer, w, cd);
+			corner(p, buffer, x, cd);
+			corner(p, buffer, x, cd);
+			corner(p, buffer, w, cd);
+			corner(p, buffer, v, ab);
+			corner(p, buffer, u, ab);
+		}));
+	}
+
+	/** A ray that is equally wide from everywhere: bright in the middle, gone at the edges. */
+	public static void ray(Lights to, Vec3 camera, Vec3 from, Vec3 end, double width, int fromColor, int endColor) {
+		Vec3 side = end.subtract(from).cross(from.add(end).scale(0.5).subtract(camera));
+		if (side.lengthSqr() < 1e-9) return;
+		side = side.normalize().scale(width);
+		// Along the length the colour changes from corner to corner, so each half is cut into strips from the middle outwards.
+		int parts = 3;
+		for (int i = -parts; i < parts; i++) {
+			double a = i / (double) parts, b = (i + 1) / (double) parts;
+			float bright = 1 - (float) Math.abs((a + b) / 2);
+			to.quad(from.add(side.scale(a)), from.add(side.scale(b)), end.add(side.scale(b)), end.add(side.scale(a)), dev.lockout.client.Style.alpha(fromColor, bright * bright), dev.lockout.client.Style.alpha(endColor, bright * bright));
+		}
+	}
+
 	/** Flat glowing strip on the floor between two points. */
 	public static void strip(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 from, Vec3 to, float width, int fromColor, int toColor) {
 		Vec3 dir = to.subtract(from);
