@@ -606,13 +606,6 @@ final class Sonic {
 		float wild = EventView.calm() ? 0 : Math.min(3.5F, Math.max(0, shown - 0.8F)), jitter = wild * Mth.sin(now * 3.1F);
 		float size = 1.3F + Math.min(1.9F, shown * 0.35F) + Math.clamp((shown - 5.5F) * 0.09F, 0, 0.75F), y = d.height() - 78 - Math.max(0, size - 3.2F) * 9;
 		d.centeredShadowed(Component.literal(kmh + " km/h"), d.width() / 2F + jitter, y + (stage >= 8 ? wild * 0.4F * Mth.sin(now * 4.3F) : 0), size, color);
-		// One field for each stage.
-		float wide = 9, left = d.width() / 2F - Pace.LAST * wide / 2;
-		for (int i = 0; i < Pace.LAST; i++) {
-			double part = Math.clamp((shown - Pace.from(i)) / (Pace.from(i + 1) - Pace.from(i)), 0, 1);
-			d.rect(left + i * wide, y - 6, wide - 1.5F, 2.5F, 0x70000000);
-			if (part > 0) d.rect(left + i * wide, y - 6, (float) ((wide - 1.5F) * part), 2.5F, color(i + 1, now, i * 0.03F));
-		}
 		float age = now - reached;
 		if (reachedStage < 5 || age < 0 || age > 34) return;
 		float in = Style.easeBack(Math.min(1, age / 6)), gone = Math.min(1, (34 - age) / 8);
