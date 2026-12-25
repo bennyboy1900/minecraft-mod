@@ -23,6 +23,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 **Einstellungen (`/settings`)**
 - Menü in allen sieben Reitern in der Lobby angesehen, während einer Runde in Random Events und LOCKOUT
 - In jedem Modus während der Runde Einstellungen geändert, zum Beispiel Abstand der Events, Leben, PvP, Weltgrenze, Rundenlängen, Tausch-Abstand, Fähigkeiten und Fallschaden: sie wirken sofort oder warten wie angezeigt auf die nächste Runde
+- Suche, Schieberegler sowie Links- und Rechtsklick
 - Nur allein getestet, nicht mit einem zweiten Spieler ohne Rechte
 
 **Random Events**
