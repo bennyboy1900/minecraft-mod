@@ -159,6 +159,11 @@ public final class MarketMode extends Mode {
 	}
 
 	@Override
+	public void onSetting(String id, String before) {
+		if (id.equals("market_events")) planEvent(match.runningTicks());
+	}
+
+	@Override
 	public void tick(GameState state) {
 		if (!state.isPlaying()) return;
 		int now = match.runningTicks();

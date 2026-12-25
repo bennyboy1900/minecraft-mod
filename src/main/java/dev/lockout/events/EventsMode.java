@@ -134,6 +134,21 @@ public final class EventsMode extends Mode {
 	}
 
 	@Override
+	public void onSetting(String id, String before) {
+		int now = match.runningTicks();
+		switch (id) {
+			// A gambling event has asked for its own time, and that stays.
+			case "event_interval" -> {
+				if (match.state().isPlaying() && gap == 0) next = reschedule(next, now, Integer.parseInt(before) * 20, match.settings.getInt(id) * 20, 60);
+			}
+			// The lives already lost count, but nobody loses the run by changing a setting.
+			case "event_lives" -> lives = match.settings.get(id).equals("endless") ? -1 : Math.max(1, match.settings.getInt(id) - match.players().stream().mapToInt(d -> d.stat("deaths")).sum());
+			default -> {
+			}
+		}
+	}
+
+	@Override
 	public void tick(GameState state) {
 		if (!state.isPlaying()) return;
 		int now = match.runningTicks();
@@ -598,6 +613,32 @@ public final class EventsMode extends Mode {
 	public void onKill(ServerPlayer player, LivingEntity victim, DamageSource source) {
 		match.data(player).count("kills", 1);
 		running((r, a) -> r.kill(player, victim));
+	}
+
+	@Override
+	public void onFallen(LivingEntity victim) {
+		running((r, a) -> r.fallen(victim));
+	}
+
+	@Override
+	public void onPunch(ServerPlayer player) {
+		if (player.isAlive()) running((r, a) -> r.punch(player));
+	}
+
+	@Override
+	public boolean allowDrop(ServerPlayer player) {
+		// From the announcement on, otherwise everybody would be done with it before it begins.
+		for (Active a : active) {
+			if (a.over || a.waits || !a.run.holdsItems()) continue;
+			a.run.say(player, "held");
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	public boolean reserved(ServerPlayer player, int slot) {
+		return forever.reserved(player, slot);
 	}
 
 	@Override

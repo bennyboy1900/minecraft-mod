@@ -28,7 +28,7 @@ public final class Catalog {
 				CarnivalEvents.world(), CarnivalEvents.body(), CarnivalEvents.challenges(), CarnivalEvents.rules(),
 				DangerEvents.world(), DangerEvents.challenges(), PowerEvents.mechanics(), PowerEvents.loot(), PowerEvents.mobs(), PowerEvents.rules(),
 				ViewEvents.list(), GearEvents.loot(), GearEvents.mechanics(), GearEvents.rules(), OddEvents.mechanics(), OddEvents.rules(), OddEvents.mobs(), Dealer.list(), Machine.events(), GroundEvents.list(), DreamEvents.world(), DreamEvents.mechanics(), CrewEvents.list(), Dealer.figures(),
-				BagEvents.list(), SizeEvents.list(), RushEvents.list(), MobForms.list(), WonderEvents.world(), WonderEvents.mechanics(), Gamble.list())) {
+				BagEvents.list(), SizeEvents.list(), RushEvents.list(), MobForms.list(), WonderEvents.world(), WonderEvents.mechanics(), Gamble.list(), VapeSeller.list())) {
 			for (EventDef def : group) if (ALL.put(def.id(), def) != null) throw new IllegalStateException("Event " + def.id() + " exists twice");
 		}
 	}

@@ -22,6 +22,7 @@ import dev.lockout.core.ObjectiveDef;
 import dev.lockout.core.RewardDef;
 import dev.lockout.core.Settings;
 import dev.lockout.game.ObjectiveText;
+import dev.lockout.game.SettingText;
 import dev.lockout.world.Stage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -67,16 +68,16 @@ public final class LobbyRenderer {
 	/** Category whose slider is being pulled. */
 	private static String pulled;
 	private static int pulledTo;
-	private static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:giant_mushroom", "quiz", "bell");
+	public static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:giant_mushroom", "quiz", "bell");
 	private static final List<String> PILLAR_TABS = List.of("arena", "items", "kinds", "powers", "rules");
-	private static final Map<String, String> PILLAR_TAB_ICONS = Map.of("arena", "filled_map", "items", "bundle", "kinds", "hopper", "powers", "blaze_powder", "rules", "totem_of_undying");
+	public static final Map<String, String> PILLAR_TAB_ICONS = Map.of("arena", "filled_map", "items", "bundle", "kinds", "hopper", "powers", "blaze_powder", "rules", "totem_of_undying");
 	/** One picture per arena; the last one stands for a surprise. */
 	private static final Map<String, String> ARENA_ICONS = Map.ofEntries(Map.entry("classic", "grass_block"), Map.entry("inferno", "magma_block"), Map.entry("vault", "lockout:sealed_chest"), Map.entry("rising_lava", "lava_bucket"),
 			Map.entry("frozen_peaks", "blue_ice"), Map.entry("sky_ruins", "mossy_stone_bricks"), Map.entry("deep_ocean", "heart_of_the_sea"), Map.entry("clockwork", "waxed_copper_grate"), Map.entry("abyss", "crying_obsidian"),
 			Map.entry("collapse", "cracked_stone_bricks"), Map.entry("toybox", "red_glazed_terracotta"), Map.entry("greenhouse", "flowering_azalea"), Map.entry("random", "lockout:lucky_dice"));
 	private static String pillarTab = "arena";
 	private static final List<String> QUIZ_TABS = List.of("quiz", "quiz_mix", "quiz_formats", "quiz_show");
-	private static final Map<String, String> QUIZ_TAB_ICONS = Map.of("quiz", "clock", "quiz_mix", "hopper", "quiz_formats", "bookshelf", "quiz_show", "player_head");
+	public static final Map<String, String> QUIZ_TAB_ICONS = Map.of("quiz", "clock", "quiz_mix", "hopper", "quiz_formats", "bookshelf", "quiz_show", "player_head");
 	private static String quizTab = "quiz";
 	/** The way LOCKOUT was last played, so that its card leads back there. */
 	private static String variant = "auction";
@@ -197,20 +198,20 @@ public final class LobbyRenderer {
 			quiz(p);
 		} else if (mode.equals("events")) {
 			group(p, "events", 6, 46, 262, 2, 8);
-			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "world_border");
-			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "rejoin_grace", "end", "tutorial");
+			group(p, "game", Settings.common(mode, "game"), 274, 46, 126, 1, 8);
+			group(p, "world", Settings.common(mode, "world"), 406, 46, 128, 1, 8);
 		} else if (mode.equals("swap")) {
 			group(p, "swap", 6, 46, 262, 2, 4);
-			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "spawn_type", "world_border");
-			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "rejoin_grace", "tutorial");
+			group(p, "game", Settings.common(mode, "game"), 274, 46, 126, 1, 8);
+			group(p, "world", Settings.common(mode, "world"), 406, 46, 128, 1, 8);
 		} else if (mode.equals("market")) {
 			group(p, "market", 6, 46, 262, 2, 5);
-			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "spawn_type", "world_border");
-			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "end", "structures", "tutorial");
+			group(p, "game", Settings.common(mode, "game"), 274, 46, 126, 1, 8);
+			group(p, "world", Settings.common(mode, "world"), 406, 46, 128, 1, 8);
 		} else if (mode.equals("force")) {
 			group(p, "force", 6, 46, 262, 2, 8);
-			group(p, "game", 274, 46, 126, 1, 8, "keep_inventory", "pvp", "spawn_type", "world_border");
-			group(p, "world", 406, 46, 128, 1, 8, "seed", "start_time", "weather", "nether", "structures", "rejoin_grace", "tutorial");
+			group(p, "game", Settings.common(mode, "game"), 274, 46, 126, 1, 8);
+			group(p, "world", Settings.common(mode, "world"), 406, 46, 128, 1, 8);
 		} else {
 			boolean auction = mode.equals("auction");
 			variants(p, 44.5F);
@@ -232,7 +233,7 @@ public final class LobbyRenderer {
 			float x = 6 + i * 88.4F;
 			float h = p.widget("tab_" + id, x, 46, 86, 13, d -> {
 				UiSounds.click();
-				if (list) Minecraft.getInstance().gui.setScreen(new BanScreen());
+				if (list) Minecraft.getInstance().gui.setScreen(new BanScreen(null));
 				else pillarTab = id;
 			}, Component.translatable("lockout.group.pillars_" + id), Component.translatable("lockout.group.pillars_" + id + ".desc"));
 			p.rect(x, 46, 86, 13, on ? 0xFF3B3219 : Style.mix(list ? 0xFF33272A : 0xFF2B2718, Style.CARD_HOVER, h), 1);
@@ -386,11 +387,14 @@ public final class LobbyRenderer {
 		}
 	}
 
-	private static void group(Panel p, String group, float x, float y, float w, int columns, int rows, String... only) {
+	private static void group(Panel p, String group, float x, float y, float w, int columns, int rows) {
+		group(p, group, Settings.group(group), x, y, w, columns, rows);
+	}
+
+	private static void group(Panel p, String group, List<Settings.Def> defs, float x, float y, float w, int columns, int rows) {
 		p.rect(x, y, w, 10, 0xFF2B2718, 1);
 		p.rect(x, y + 10, w, 0.8F, Style.GOLD, 2);
 		p.centered(Component.translatable("lockout.group." + group), x + w / 2, y + 2, 0.8F, Style.GOLD, 2);
-		List<Settings.Def> defs = Settings.group(group).stream().filter(d -> only.length == 0 || List.of(only).contains(d.id())).toList();
 		float cw = (w - (columns - 1) * 4) / columns;
 		int perColumn = Math.max(rows, (defs.size() + columns - 1) / columns);
 		float pitch = Math.min(12.4F, (145.2F - y) / perColumn);
@@ -412,7 +416,7 @@ public final class LobbyRenderer {
 				Component.translatable(ClientMatch.host ? "lockout.wall.click_hint" : "lockout.wall.host_hint").withColor(Style.MUTED));
 		p.card(x, y, w, high, h, Style.GOLD);
 		p.item(def.icon(), x + 7, y + high / 2, 8.5F + 2 * h, 3);
-		Component text = optionText(def, value);
+		Component text = SettingText.value(def, value, ClientMatch.seed);
 		boolean off = value.equals("off") && def.options().size() == 2;
 		float valueSize = p.fit(text, 0.8F, w * 0.36F);
 		p.right(text, x + w - 4 - 3 * h, y + high / 2 - 3.1F - flash * 1.5F, valueSize, Style.mix(off ? Style.MUTED : Style.WARM, Style.GOLD, flash), 3);
@@ -430,24 +434,6 @@ public final class LobbyRenderer {
 			return;
 		}
 		ClientMatch.send("setting", def.id(), direction);
-	}
-
-	private static Component optionText(Settings.Def def, String value) {
-		if (def.options().equals(List.of("off", "on"))) return Component.translatable("lockout.option." + value);
-		if (def.id().equals("seed") && value.equals("custom")) return Component.literal(ClientMatch.seed);
-		if (def.id().equals("board_size")) return Component.literal(value + " × " + value);
-		if (value.chars().allMatch(Character::isDigit)) {
-			return switch (def.id()) {
-				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time", "force_time", "pl_time" -> Component.translatable("lockout.option.minutes", value);
-				case "market_start" -> Component.translatable("lockout.option.coins", value);
-				case "market_death", "pl_custom_rate", "pl_double", "pl_cooldown", "pl_knockback" -> Component.translatable("lockout.unit.percent", value);
-				case "swap_interval", "market_events" -> Component.literal(Style.time(Integer.parseInt(value) * 20));
-				case "pl_height", "pl_width", "pl_spacing", "pl_limit" -> Component.translatable("lockout.option.blocks", value);
-				case "bid_time", "event_interval", "pl_interval", "pl_rotate" -> Component.translatable("lockout.option.seconds", value);
-				default -> Component.literal(value);
-			};
-		}
-		return Component.translatable("lockout.option." + def.id() + "." + value);
 	}
 
 	/** One slider per kind of task. Pulling one moves the others along, together they always make 100 percent. */

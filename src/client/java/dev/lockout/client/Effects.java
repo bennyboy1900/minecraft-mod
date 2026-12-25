@@ -19,6 +19,7 @@ final class Effects {
 
 	static void accept(CompoundTag tag) {
 		switch (tag.getStringOr("effect", "")) {
+			case "settings" -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new dev.lockout.client.ui.SettingsScreen());
 			case "sound" -> UiSounds.play(tag);
 			case "fade_out" -> Announcements.fadeOut();
 			case "tutorial" -> dev.lockout.client.tutorial.TutorialClient.accept(tag);

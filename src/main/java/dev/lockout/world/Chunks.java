@@ -16,7 +16,12 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.structures.StrongholdPieces;
+import net.minecraft.world.level.levelgen.structure.structures.StrongholdStructure;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,10 +43,19 @@ public final class Chunks {
 	private Chunks() {
 	}
 
-	/** The way to the dragon has to stay open. */
+	/** The way to the dragon has to stay open: no frame moves, and the room around it stays in one piece. */
 	public static boolean precious(LevelChunk chunk) {
 		for (LevelChunkSection section : chunk.getSections()) {
 			if (section.maybeHas(s -> s.is(Blocks.END_PORTAL_FRAME) || s.is(Blocks.END_PORTAL))) return true;
+		}
+		return chunk.getLevel() instanceof ServerLevel level && portalRoom(level, chunk.getPos());
+	}
+
+	private static boolean portalRoom(ServerLevel level, ChunkPos pos) {
+		for (StructureStart start : level.structureManager().startsForStructure(pos.x(), pos.z(), s -> s instanceof StrongholdStructure)) {
+			for (StructurePiece piece : start.getPieces()) {
+				if (piece instanceof StrongholdPieces.PortalRoom && piece.getBoundingBox().intersects(pos.getMinBlockX(), pos.getMinBlockZ(), pos.getMaxBlockX(), pos.getMaxBlockZ())) return true;
+			}
 		}
 		return false;
 	}
@@ -50,7 +64,19 @@ public final class Chunks {
 	public static void move(ServerLevel level, List<ChunkPos> from, List<ChunkPos> to) {
 		List<Content> contents = from.stream().map(c -> take(level, c)).toList();
 		for (int i = 0; i < to.size(); i++) put(level, to.get(i), contents.get(i));
+		for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) keepBed(level, player, from, to);
 		for (ChunkPos pos : to) send(level, pos);
+	}
+
+	/** Whoever sleeps in a bed or at an anchor that went along still wakes up there. A forced position is no bed and stays. */
+	private static void keepBed(ServerLevel level, ServerPlayer player, List<ChunkPos> from, List<ChunkPos> to) {
+		ServerPlayer.RespawnConfig config = player.getRespawnConfig();
+		if (config == null || config.forced() || config.respawnData().dimension() != level.dimension()) return;
+		BlockPos bed = config.respawnData().pos();
+		int i = from.indexOf(ChunkPos.containing(bed));
+		if (i < 0) return;
+		BlockPos now = bed.offset((to.get(i).x() - from.get(i).x()) * 16, 0, (to.get(i).z() - from.get(i).z()) * 16);
+		player.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(level.dimension(), now, config.respawnData().yaw(), config.respawnData().pitch()), false), false);
 	}
 
 	/** Leaves nothing, not even bedrock. */

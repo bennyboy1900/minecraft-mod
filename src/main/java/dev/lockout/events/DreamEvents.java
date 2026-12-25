@@ -88,8 +88,8 @@ final class DreamEvents {
 	/** The studs and the shine are up to the screens. Here only the click of the bricks is made. */
 	private static final class Bricks extends Run {
 		@Override
-		protected void kill(ServerPlayer player, LivingEntity victim) {
-			sound(victim, named("block.bone_block.break"), 1.4F, 1.6F);
+		protected void fallen(LivingEntity victim) {
+			sound(victim, dev.lockout.Sounds.BRICK_DEATH, 1, 0.95F + random.nextFloat() * 0.1F);
 		}
 
 		@Override

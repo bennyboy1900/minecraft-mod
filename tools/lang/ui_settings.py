@@ -1,0 +1,23 @@
+# the menu behind /settings
+L={}
+def a(k,en,de): L['lockout.'+k]=(en,de)
+a('settings','Settings','Einstellungen')
+S='settings.'
+a(S+'lobby','The next round uses these settings.','Mit diesen Einstellungen startet die nächste Runde.')
+a(S+'running','A round is running.','Eine Runde läuft.')
+a(S+'now','works right away','wirkt sofort')
+a(S+'later','from the next round','ab der nächsten Runde')
+a(S+'chosen','Selected','Ausgewählt')
+a(S+'playing','Playing now','Läuft gerade')
+a(S+'next','Up next','Als Nächstes dran')
+a(S+'play','Play this mode','Diesen Modus spielen')
+a(S+'play_next','Play next','Als Nächstes spielen')
+a(S+'defaults','Reset all','Zurücksetzen')
+a(S+'defaults_sure','Sure?','Sicher?')
+a(S+'even','All equal','Alle gleich')
+a(S+'usual','Default: %s','Standard: %s')
+a(S+'hint','Left click: next. Right click: back. Point at a setting to read what it does.','Linksklick: weiter. Rechtsklick: zurück. Zeig auf eine Einstellung, um zu lesen, was sie macht.')
+a(S+'changed','%s changed: %s','%s hat geändert: %s')
+a('group.presets','Presets','Vorlagen')
+a('group.events_kinds','Kinds of events','Event-Arten')
+a('group.force_kinds','Kinds of quests','Quest-Arten')

@@ -2,7 +2,7 @@
 
 Every model is a handful of boxes. A painter gives each face its pixels, all faces end up in one texture per item.
 """
-import json, math, os, random, struct, zlib
+import colorsys, json, math, os, random, struct, zlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__)) + '/../src/main/resources/assets/lockout/'
 
@@ -136,9 +136,11 @@ def using(yes, no):
 
 # ------------------------------------------------------------------ vape
 
-def vape():
+def vape(name='vape', rainbow=False):
     s = Sheet(11)
     dark = patches(['232326', '232326', '27272a', '2c2c30', '363639'])
+    # Nearly white, the flavour gives it its colour.
+    skin = patches(['e6e6e6', 'eeeeee', 'f6f6f6', 'dcdcdc'])
     front = art('''
 kkkkk
 kkgkk
@@ -150,23 +152,38 @@ kkmmk
 kmkmk
 kkkkk
 kkkmk''', {'k': '242427', 'g': '4a7dff', 'G': '2f5fe0', 'm': '37373a'})
+    if rainbow:
+        # All colours from the bottom to the top. The tint stays white.
+        band = lambda x, y, w, h, r: shade([255 * c for c in colorsys.hsv_to_rgb(((y + 0.5) / max(h, 2) * 0.86 + (0.05 if x % 2 else 0)) % 1, 0.78, 1)], 1 + r.uniform(-0.04, 0.04))
+        skin = band
+    window = lambda x, y, w, h, r: front(x + 1, y + 1, 5, 10, r)
     top = patches(['3a3a3e', '34343a'])
     shape = [
-        box(s, (5.5, 0, 6.5), (10.5, 10, 9.5), {'north': front, 'south': dark, 'side': dark, 'end': top}),
+        box(s, (5.5, 0, 6.5), (10.5, 10, 9.5), {'side': skin, 'end': skin}, tint=0),
+        # The black window with the lights sits on top of the coloured case.
+        box(s, (6.5, 1, 6.4), (9.5, 9, 6.5), window, only=('north',)),
         box(s, (6, 10, 6.6), (10, 10.6, 9.4), {'side': dark, 'end': top}),
         box(s, (6.4, 12, 6.9), (9.6, 12.6, 9.1), {'side': dark, 'end': top}),
     ]
     ring = patches(['e8e8e8', 'ffffff', 'c4c4c4', 'd8d8d8'])
+    if rainbow:
+        ring = lambda x, y, w, h, r: tuple(round(255 * c) for c in colorsys.hsv_to_rgb((x + 0.5) / w, 0.78, 1))
     mouth = lambda x, y, w, h, r: rgb('050506') if 0 < x < w - 1 and 0 < y < h - 1 else rgb('4b4b50')
     mouthpiece = box(s, (6.8, 12.6, 6.8), (9.2, 16, 9.2), {'side': patches(['1f1f22', '29292c', '242427']), 'end': patches(['1f1f22'])}, only=('north', 'south', 'east', 'west'))
     rim = box(s, (6.8, 12.6, 6.8), (9.2, 16, 9.2), mouth, 2, only=('up',))
     glow = box(s, (6, 10.6, 6.6), (10, 12, 9.4), {'side': ring, 'end': ring}, tint=0)
     bright = dict(glow, light_emission=15, shade=False)
     look = display(0.95, 0.46, 0.5, first_rot=(0, 158, 0))
-    png(ROOT + 'textures/item/stuff/vape.png', s.px)
-    save('vape', 'vape', shape + [mouthpiece, rim, glow], look)
-    save('vape_on', 'vape', shape + [mouthpiece, rim, bright], look)
-    item('vape', using(plain('vape_on', 0x2F6BFF), plain('vape', 0x2F6BFF)))
+    png(ROOT + 'textures/item/stuff/' + name + '.png', s.px)
+    save(name, name, shape + [mouthpiece, rim, glow], look)
+    save(name + '_on', name, shape + [mouthpiece, rim, bright], look)
+
+
+def vapes():
+    vape()
+    vape('vape_rainbow', True)
+    each = lambda name: using(plain(name + '_on', 0x2F6BFF), plain(name, 0x2F6BFF))
+    item('vape', {'type': 'minecraft:select', 'property': 'minecraft:custom_model_data', 'index': 0, 'cases': [{'when': 'rainbow', 'model': each('vape_rainbow')}], 'fallback': each('vape')})
 
 
 # ------------------------------------------------------------------ joint
@@ -615,6 +632,6 @@ def puff():
     png(ROOT + 'textures/event/puff.png', [[dot(x, y) for x in range(n)] for y in range(n)])
 
 
-for make in (puff, rooms, sahur, herobrine, dealer, vape, joint, beer, blotter, shrooms, monster, bat):
+for make in (puff, rooms, sahur, herobrine, dealer, vapes, joint, beer, blotter, shrooms, monster, bat):
     make()
 print('stuff done')

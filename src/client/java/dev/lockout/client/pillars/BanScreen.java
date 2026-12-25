@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -34,8 +35,12 @@ public final class BanScreen extends BaseScreen {
 	private String wanted = "";
 	private float scroll;
 
-	public BanScreen() {
+	private final Screen parent;
+
+	/** @param parent where to go back to, or null for the game */
+	public BanScreen(Screen parent) {
 		super(Component.translatable("lockout.group.pillars_bans"));
+		this.parent = parent;
 		sections.put("custom", Toy.ALL.stream().map(t -> new Entry("lockout:" + t.id(), t.stack(), "", Component.translatable("item.lockout." + t.id()).withColor(PillarsHud.TOY), Component.translatable("item.lockout." + t.id() + ".hint"))).toList());
 		sections.put("skills", Skills.ALL.stream().map(s -> new Entry("skill:" + s.id(), ItemStack.EMPTY, s.id(), Component.translatable("lockout.skill." + s.id()), Component.translatable("lockout.skill." + s.id() + ".desc"))).toList());
 		for (String kind : Settings.PILLAR_KINDS) sections.put(kind, new ArrayList<>());
@@ -148,6 +153,11 @@ public final class BanScreen extends BaseScreen {
 
 	@Override
 	public void tick() {
-		if (ClientMatch.state != GameState.LOBBY) onClose();
+		if (ClientMatch.state != GameState.LOBBY && !(ClientMatch.is("pillars") && ClientMatch.state.takesChanges())) onClose();
+	}
+
+	@Override
+	public void onClose() {
+		minecraft.gui.setScreen(parent);
 	}
 }

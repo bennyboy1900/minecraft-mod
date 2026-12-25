@@ -80,7 +80,7 @@ public abstract class BaseScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (super.mouseClicked(event, doubleClick)) return true;
 		if (click == null) return false;
-		click.run(event.button() == 0 ? 1 : -1);
+		click.run(event.isRightMouse() ? -1 : 1);
 		return true;
 	}
 

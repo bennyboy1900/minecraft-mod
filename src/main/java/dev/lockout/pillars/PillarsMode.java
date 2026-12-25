@@ -380,6 +380,33 @@ public final class PillarsMode extends Mode {
 		}
 	}
 
+	@Override
+	public void onSetting(String id, String before) {
+		GameState state = match.state();
+		boolean on = state == GameState.COUNTDOWN || state.isPlaying();
+		switch (id) {
+			case "pl_interval" -> nextItem = Math.min(nextItem, match.runningTicks() + interval());
+			case "pl_fall" -> {
+				if (on) rule(GameRules.FALL_DAMAGE, settings().on(id));
+			}
+			case "pl_regen" -> {
+				if (on) rule(GameRules.NATURAL_HEALTH_REGENERATION, settings().on(id));
+			}
+			case "pl_abilities", "pl_rotate" -> {
+				if (on) skills.changed();
+			}
+			case "pl_border", "pl_border_speed", "pl_time" -> {
+				// The end game has its own border.
+				if (state != GameState.RUNNING) return;
+				if (settings().get("pl_border").equals("always")) shrink(Math.max(24, arena().ring * 1.5), match.timer());
+				else if (id.equals("pl_border") && before.equals("always")) kit.level.getWorldBorder().setSize(arena().border() * 2);
+			}
+			default -> {
+				if (id.startsWith("plk_") || id.equals("pl_custom") || id.equals("banned")) pool.refresh();
+			}
+		}
+	}
+
 	private void shrink(double size, double ticks) {
 		WorldBorder border = kit.level.getWorldBorder();
 		double speed = switch (settings().get("pl_border_speed")) {

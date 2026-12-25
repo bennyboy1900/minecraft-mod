@@ -133,6 +133,15 @@ public final class SwapMode extends Mode {
 		match.go(GameState.WORLD_PREPARATION, -1);
 	}
 
+	@Override
+	public void onSetting(String id, String before) {
+		if (!id.equals("swap_interval")) return;
+		// The first swap may have a time of its own, and one that is already announced stays.
+		int now = match.runningTicks();
+		if (swaps == 0 && !match.settings.get("swap_first").equals("same") || nextSwap - now <= WARNING + 20) return;
+		nextSwap = reschedule(nextSwap, now, Integer.parseInt(before) * 20, interval(), WARNING + 20);
+	}
+
 	private static boolean out(PlayerData data) {
 		return data.stat("out") > 0;
 	}
