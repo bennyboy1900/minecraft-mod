@@ -187,7 +187,7 @@ public final class Dealer extends WanderingTrader {
 
 	static List<EventDef> list() {
 		Catalog.Group g = new Catalog.Group("loot");
-		g.add("rollercoaster", "powered_rail", "good", 8, 45, 1.3, "place input camera", s -> s.outside() && s.grounded() && s.sameLevel(), RollerCoaster::new);
+		g.add("rollercoaster", "powered_rail", "good", 8, 60, 1.3, "place input camera", s -> s.outside() && s.grounded() && s.sameLevel(), RollerCoaster::new);
 		g.add("homing_bow", "bow", "good", 3, 75, 1.4, "", s -> true, HomingBow::new);
 		g.add("super_rod", "fishing_rod", "good", 3, 75, 1.4, "", s -> true, SuperRod::new);
 		g.add("dealer", "campfire", "mixed", 3, 90, 1.6, "", s -> s.grounded(), Visit::new);

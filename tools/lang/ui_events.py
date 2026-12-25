@@ -795,11 +795,20 @@ super_rod.tnt|TNT. Run!|TNT. Lauf!
 super_rod.mole|Mole|Maulwurf
 ''')
 e('''
-rollercoaster|Roller Coaster|Achterbahn|A track builds itself in front of you. You sit in the minecart. Items on the way are yours.|Vor dir baut sich eine Bahn in die Luft. Du sitzt in der Lore. Items unterwegs gehören dir.
+rollercoaster|Roller Coaster|Achterbahn|Everybody gets a track of their own. It is built to where you look. Items on the way are yours.|Jeder bekommt seine eigene Bahn. Sie baut sich dahin, wo du hinguckst. Items unterwegs gehören dir.
 ''')
 x('event.lockout.','''
 rollercoaster.wait|Your roller coaster is being built|Deine Achterbahn wird gebaut
 rollercoaster.speed|%s km/h|%s km/h
+rollercoaster.steer|Look where you want to go, up and down too|Guck dahin, wo du hinfahren willst, auch hoch und runter
+rollercoaster.style_wood|Wooden Giant|Holzriese
+rollercoaster.style_nether|Hell Ride|Höllenritt
+rollercoaster.style_candy|Candy Express|Zuckerexpress
+rollercoaster.style_ice|Ice Pipe|Eisröhre
+rollercoaster.style_space|Milky Way|Milchstraße
+rollercoaster.style_jungle|Jungle Temple|Dschungeltempel
+rollercoaster.style_steam|Steam Works|Dampfwerk
+rollercoaster.style_rainbow|Rainbow|Regenbogen
 ''')
 e('''
 backrooms|The Backrooms|Backrooms|You fall through the floor. Find the way out before somebody finds you. The chests help.|Du fällst durch den Boden. Finde den Ausgang, bevor dich jemand findet. Die Truhen helfen.

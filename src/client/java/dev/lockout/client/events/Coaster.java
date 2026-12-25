@@ -9,11 +9,10 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-/** The ride as the passenger feels it: the head turns with the rails, and the wind gets louder. */
+/** The ride as the passenger feels it: the rails follow the head, and the wind gets louder. */
 public final class Coaster {
 	private static final class Wind extends AbstractTickableSoundInstance {
 		Wind() {
@@ -41,8 +40,6 @@ public final class Coaster {
 	}
 
 	private static Vec3 before;
-	private static float heading;
-	private static boolean headed;
 	private static float shown;
 	private static boolean humming;
 
@@ -51,7 +48,6 @@ public final class Coaster {
 
 	static void clear() {
 		before = null;
-		headed = false;
 		shown = 0;
 		humming = false;
 	}
@@ -81,18 +77,6 @@ public final class Coaster {
 			humming = true;
 			client.getSoundManager().play(new Wind());
 		}
-		if (way.horizontalDistance() < 0.04) return;
-		// Many small corners make one curve, so the head follows them slowly. Looking around stays possible.
-		float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
-		if (!headed) {
-			headed = true;
-			heading = yaw;
-			return;
-		}
-		float turn = Mth.wrapDegrees(yaw - heading) * 0.16F;
-		heading += turn;
-		player.setYRot(player.getYRot() + turn);
-		player.setYHeadRot(player.getYRot());
 	}
 
 	/** A little wider when it goes down. */
@@ -102,6 +86,9 @@ public final class Coaster {
 
 	static void draw(Draw d, EventView.Live l) {
 		float mid = d.width() / 2F;
+		String style = l.data().getStringOr("style", "");
+		if (!style.isEmpty() && EventView.now() - l.begin() < 80) d.centeredShadowed(Component.translatable("event.lockout.rollercoaster.style_" + style), mid, d.height() * 0.24F, 1.8F, Style.GOLD);
+		if (riding() && EventView.now() - l.begin() < 220) d.centeredShadowed(Component.translatable("event.lockout.rollercoaster.steer"), mid, d.height() * 0.33F, 1.1F, Style.WARM);
 		if (!l.started()) d.centeredShadowed(Component.translatable("event.lockout.rollercoaster.wait"), mid, d.height() * 0.68F, 1.1F, Style.WARM);
 		else if (riding()) d.centeredShadowed(Component.translatable("event.lockout.rollercoaster.speed", Math.round(shown * 72)), mid, d.height() - 74, 1.3F, shown > 1 ? Style.GOLD : Style.WARM);
 	}
