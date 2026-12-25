@@ -34,6 +34,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 
@@ -454,6 +455,23 @@ public final class Match {
 
 	public BlockPos spawnOf(ServerPlayer player) {
 		return teamSpawns.isEmpty() ? BlockPos.ZERO : teamSpawns.get(teamSpawnIndex(data(player)));
+	}
+
+	/**
+	 * Without a usable bed the game sends players to the spawn of the world, and right above that stands the valley of the
+	 * trailers. During a round they go back to where they started instead.
+	 */
+	public TeleportTransition respawn(ServerPlayer player, TeleportTransition usual) {
+		ServerPlayer.RespawnConfig config = player.getRespawnConfig();
+		boolean start = config != null && config.forced() && config.respawnData().pos().equals(spawnOf(player));
+		// The start itself is checked again as well, because an event may have left a hole or a lake there.
+		if (config != null && !start && !usual.missingRespawnBlock()) return usual;
+		if (!state.isPlaying() || mode == null || mode.ownsPlace() || teamSpawns.isEmpty() || data(player).team == PlayerData.SPECTATOR) return usual;
+		BlockPos at = spawns.near(spawnOf(player));
+		if (at == null) return usual;
+		// Only somebody who had a bed is told that it is gone.
+		boolean lostBed = config != null && !config.forced();
+		return new TeleportTransition(server.overworld(), Vec3.atBottomCenterOf(at), Vec3.ZERO, 0, 0, lostBed, false, Set.of(), usual.postTeleportTransition());
 	}
 
 	private int teamSpawnIndex(PlayerData data) {
