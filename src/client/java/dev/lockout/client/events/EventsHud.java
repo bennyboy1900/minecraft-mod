@@ -281,6 +281,12 @@ public final class EventsHud {
 
 	// ------------------------------------------------------------------ announcement
 
+	/** Whether the card in the middle still says what this event is. */
+	static boolean introduces(String id) {
+		Long seen = SEEN.get(id);
+		return seen != null && Util.getMillis() - seen < SHOW;
+	}
+
 	/** Every category has its own entrance. */
 	private static void card(Draw d, EventView.Live l) {
 		long age = Util.getMillis() - SEEN.get(l.id());

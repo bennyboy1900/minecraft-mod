@@ -259,6 +259,11 @@ public final class MixerView {
 	/** For everybody, also with something else in the hand: all five values at a glance. */
 	static void draw(Draw d) {
 		if (!running()) return;
+		// After coming back in the middle of it, the card with the description takes this place first.
+		if (EventsHud.introduces("mixer") && !EventsHud.details()) {
+			since = Util.getMillis();
+			return;
+		}
 		long now = Util.getMillis();
 		boolean calm = EventView.calm(), holds = held(Minecraft.getInstance().player);
 		float in = calm ? 1 : Style.easeBack((now - since) / 520F);
