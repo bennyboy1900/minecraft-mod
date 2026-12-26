@@ -35,6 +35,6 @@ abstract class AbstractSoundInstanceMixin {
 
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getVolume", at = @At("RETURN"))
 	private float lockout$huge(float volume) {
-		return dev.lockout.client.events.HeroView.tiny(source) ? volume * 1.35F : volume;
+		return dev.lockout.client.events.BangView.volume(source) * (dev.lockout.client.events.HeroView.tiny(source) ? volume * 1.35F : volume);
 	}
 }

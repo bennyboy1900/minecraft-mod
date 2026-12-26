@@ -6770,5 +6770,135 @@
 		"sounds": [
 			"lockout:hero/burp"
 		]
+	},
+	"doener.falling": {
+		"sounds": [
+			"lockout:doener/falling"
+		]
+	},
+	"doener.land": {
+		"sounds": [
+			"lockout:doener/land"
+		]
+	},
+	"doener.sizzle": {
+		"sounds": [
+			"lockout:doener/sizzle"
+		]
+	},
+	"doener.cut": {
+		"sounds": [
+			"lockout:doener/cut"
+		]
+	},
+	"doener.paper": {
+		"sounds": [
+			"lockout:doener/paper"
+		]
+	},
+	"doener.rumble": {
+		"sounds": [
+			"lockout:doener/rumble"
+		]
+	},
+	"doener.fart": {
+		"sounds": [
+			"lockout:doener/fart"
+		]
+	},
+	"boeller.light": {
+		"sounds": [
+			"lockout:boeller/light"
+		]
+	},
+	"boeller.fuse": {
+		"sounds": [
+			"lockout:boeller/fuse"
+		]
+	},
+	"boeller.throw": {
+		"sounds": [
+			"lockout:boeller/throw"
+		]
+	},
+	"boeller.bounce": {
+		"sounds": [
+			"lockout:boeller/bounce"
+		]
+	},
+	"boeller.lil_pop": {
+		"sounds": [
+			"lockout:boeller/lil_pop"
+		]
+	},
+	"boeller.noise_complaint": {
+		"sounds": [
+			"lockout:boeller/noise_complaint"
+		]
+	},
+	"boeller.screamer": {
+		"sounds": [
+			"lockout:boeller/screamer"
+		]
+	},
+	"boeller.no_warranty": {
+		"sounds": [
+			"lockout:boeller/no_warranty"
+		]
+	},
+	"boeller.uninstaller": {
+		"sounds": [
+			"lockout:boeller/uninstaller"
+		]
+	},
+	"boeller.midnight": {
+		"sounds": [
+			"lockout:boeller/midnight"
+		]
+	},
+	"boeller.arrive": {
+		"sounds": [
+			"lockout:boeller/arrive"
+		]
+	},
+	"boeller.boot": {
+		"sounds": [
+			"lockout:boeller/boot"
+		]
+	},
+	"boeller.door_open": {
+		"sounds": [
+			"lockout:boeller/door_open"
+		]
+	},
+	"boeller.door": {
+		"sounds": [
+			"lockout:boeller/door"
+		]
+	},
+	"boeller.engine": {
+		"sounds": [
+			"lockout:boeller/engine"
+		]
+	},
+	"boeller.horn": {
+		"sounds": [
+			"lockout:boeller/horn"
+		]
+	},
+	"boeller.tires": {
+		"sounds": [
+			"lockout:boeller/tires"
+		]
+	},
+	"boeller.whistle": {
+		"sounds": [
+			"lockout:boeller/whistle"
+		]
+	},
+	"boeller.tinnitus": {
+		"sounds": [
+			"lockout:boeller/tinnitus"
+		]
 	}
 }

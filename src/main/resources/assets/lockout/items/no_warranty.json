@@ -1,0 +1,91 @@
+{
+	"model": {
+		"type": "minecraft:composite",
+		"models": [
+			{
+				"type": "minecraft:select",
+				"property": "minecraft:custom_model_data",
+				"index": 0,
+				"cases": [
+					{
+						"when": "gold",
+						"model": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/boeller/no_warranty_gold"
+						}
+					},
+					{
+						"when": "rainbow",
+						"model": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/boeller/no_warranty_rainbow"
+						}
+					}
+				],
+				"fallback": {
+					"type": "minecraft:model",
+					"model": "lockout:item/stuff/boeller/no_warranty"
+				}
+			},
+			{
+				"type": "minecraft:range_dispatch",
+				"property": "lockout:fuse",
+				"fallback": {
+					"type": "minecraft:model",
+					"model": "lockout:item/stuff/boeller/no_warranty_fuse_0"
+				},
+				"entries": [
+					{
+						"threshold": 1,
+						"model": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/boeller/no_warranty_fuse_1"
+						}
+					},
+					{
+						"threshold": 2,
+						"model": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/boeller/no_warranty_fuse_2"
+						}
+					},
+					{
+						"threshold": 3,
+						"model": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/boeller/no_warranty_fuse_3"
+						}
+					},
+					{
+						"threshold": 4,
+						"model": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/boeller/no_warranty_fuse_4"
+						}
+					},
+					{
+						"threshold": 5,
+						"model": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/boeller/no_warranty_fuse_5"
+						}
+					},
+					{
+						"threshold": 6,
+						"model": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/boeller/no_warranty_fuse_6"
+						}
+					},
+					{
+						"threshold": 7,
+						"model": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/boeller/no_warranty_fuse_7"
+						}
+					}
+				]
+			}
+		]
+	}
+}

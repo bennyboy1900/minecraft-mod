@@ -49,6 +49,13 @@ public final class Sounds {
 	public static final java.util.List<SoundEvent> JERUSALEM = java.util.stream.IntStream.rangeClosed(1, 5).mapToObj(i -> register("event.jerusalem_" + i)).toList();
 	/** Somebody falls to pieces in the world of bricks. */
 	public static final SoundEvent BRICK_DEATH = register("event.brick_death");
+	static {
+		// Mixed by tools/party_sounds.py. They are looked up by name where they are needed.
+		for (String s : java.util.List.of("falling", "land", "sizzle", "cut", "paper", "rumble", "fart")) register("doener." + s);
+		for (String s : java.util.List.of("light", "fuse", "whistle", "throw", "bounce", "lil_pop", "noise_complaint", "screamer", "no_warranty", "uninstaller", "tinnitus", "midnight",
+				"arrive", "boot", "door_open", "door", "engine", "horn", "tires")) register("boeller." + s);
+	}
+
 	public static final SoundEvent SWAP = register("swap.swap");
 	public static final SoundEvent SWAP_WARN = register("swap.warn");
 	public static final SoundEvent SWAP_TRAP = register("swap.trap");

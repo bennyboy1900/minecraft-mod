@@ -103,6 +103,8 @@ public final class EventWorld {
 		CrewView.clear();
 		HomingView.clear();
 		HeroView.clear();
+		FeastView.clear();
+		BangView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -117,6 +119,7 @@ public final class EventWorld {
 		int ticks = tag.getIntOr("ticks", 20);
 		if (dev.lockout.client.ui.gamble.GambleScreen.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
+		if (FeastView.accept(tag.getStringOr("what", ""), tag) || BangView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (TempoView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || VirusView.accept(tag.getStringOr("what", ""), tag, now) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
@@ -235,6 +238,8 @@ public final class EventWorld {
 		DreamView.tick(level, now);
 		CrewView.tick(level, now);
 		HeroView.tick(level, now);
+		FeastView.tick(level);
+		BangView.tick(level, now);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -260,6 +265,8 @@ public final class EventWorld {
 		EventGear.render(pose, out, camera, EventView.now());
 		Figures.render(pose, out, camera, EventView.now());
 		Trip.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		FeastView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		BangView.render(pose, out, camera, EventView.now());
 		Rush.render(pose, out, camera, EventView.now());
 		Slides.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Wonders.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));

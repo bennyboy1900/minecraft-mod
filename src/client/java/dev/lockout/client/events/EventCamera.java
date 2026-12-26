@@ -96,7 +96,7 @@ public final class EventCamera {
 		Minecraft client = Minecraft.getInstance();
 		EventBends.frame();
 		TempoView.frame(seconds);
-		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !HeroView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
+		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !BangView.any() && !HeroView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
 		}
@@ -136,6 +136,7 @@ public final class EventCamera {
 			zoom *= 1 + vertigo * (calm ? 0.12F : 0.42F) * Mth.sin(t * 1.15F);
 			roll += tilted(client.player) * EventView.strength("tilted_world", 30, 20);
 		}
+		if (wild) roll += BangView.roll();
 		if (Trip.any() && (wild || Trip.lying())) {
 			roll += Trip.roll();
 			zoom *= Trip.zoom();
@@ -346,7 +347,7 @@ public final class EventCamera {
 	/** Keys as the event wants them. */
 	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
-		var in = HeroMotion.walk(Trip.stagger(Hands.walk(raw)));
+		var in = HeroMotion.walk(BangView.stagger(Trip.stagger(Hands.walk(raw))));
 		if (Figures.stare() >= 0 || Coaster.riding() || BackroomsView.frozen() || Minecraft.getInstance().player != null && Bodies.tumbles(Minecraft.getInstance().player.getId())) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());

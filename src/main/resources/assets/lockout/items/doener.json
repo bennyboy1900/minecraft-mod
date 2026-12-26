@@ -1,0 +1,1169 @@
+{
+	"model": {
+		"type": "minecraft:condition",
+		"property": "minecraft:using_item",
+		"on_true": {
+			"type": "minecraft:range_dispatch",
+			"property": "minecraft:use_duration",
+			"remaining": false,
+			"fallback": {
+				"type": "minecraft:composite",
+				"models": [
+					{
+						"type": "minecraft:select",
+						"property": "minecraft:custom_model_data",
+						"index": 0,
+						"cases": [
+							{
+								"when": "gold",
+								"model": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/base_gold_0"
+								}
+							},
+							{
+								"when": "rainbow",
+								"model": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/base_rainbow_0"
+								}
+							}
+						],
+						"fallback": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/base_0"
+						}
+					},
+					{
+						"type": "minecraft:select",
+						"property": "minecraft:custom_model_data",
+						"index": 1,
+						"cases": [
+							{
+								"when": "chicken",
+								"model": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/chicken_0"
+								}
+							},
+							{
+								"when": "falafel",
+								"model": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/falafel_0"
+								}
+							}
+						],
+						"fallback": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/beef_0"
+						}
+					},
+					{
+						"type": "minecraft:condition",
+						"property": "minecraft:custom_model_data",
+						"index": 0,
+						"on_true": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/salad_0"
+						},
+						"on_false": {
+							"type": "minecraft:empty"
+						}
+					},
+					{
+						"type": "minecraft:condition",
+						"property": "minecraft:custom_model_data",
+						"index": 1,
+						"on_true": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/tomato_0"
+						},
+						"on_false": {
+							"type": "minecraft:empty"
+						}
+					},
+					{
+						"type": "minecraft:condition",
+						"property": "minecraft:custom_model_data",
+						"index": 2,
+						"on_true": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/onion_0"
+						},
+						"on_false": {
+							"type": "minecraft:empty"
+						}
+					},
+					{
+						"type": "minecraft:condition",
+						"property": "minecraft:custom_model_data",
+						"index": 3,
+						"on_true": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/cucumber_0"
+						},
+						"on_false": {
+							"type": "minecraft:empty"
+						}
+					},
+					{
+						"type": "minecraft:condition",
+						"property": "minecraft:custom_model_data",
+						"index": 4,
+						"on_true": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/cabbage_0"
+						},
+						"on_false": {
+							"type": "minecraft:empty"
+						}
+					},
+					{
+						"type": "minecraft:condition",
+						"property": "minecraft:custom_model_data",
+						"index": 5,
+						"on_true": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/feta_0"
+						},
+						"on_false": {
+							"type": "minecraft:empty"
+						}
+					},
+					{
+						"type": "minecraft:condition",
+						"property": "minecraft:custom_model_data",
+						"index": 6,
+						"on_true": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/herb_0"
+						},
+						"on_false": {
+							"type": "minecraft:empty"
+						}
+					},
+					{
+						"type": "minecraft:condition",
+						"property": "minecraft:custom_model_data",
+						"index": 7,
+						"on_true": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/garlic_0"
+						},
+						"on_false": {
+							"type": "minecraft:empty"
+						}
+					},
+					{
+						"type": "minecraft:condition",
+						"property": "minecraft:custom_model_data",
+						"index": 8,
+						"on_true": {
+							"type": "minecraft:model",
+							"model": "lockout:item/stuff/doener/hot_0"
+						},
+						"on_false": {
+							"type": "minecraft:empty"
+						}
+					}
+				]
+			},
+			"entries": [
+				{
+					"threshold": 13,
+					"model": {
+						"type": "minecraft:composite",
+						"models": [
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"cases": [
+									{
+										"when": "gold",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_gold_1"
+										}
+									},
+									{
+										"when": "rainbow",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_rainbow_1"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/base_1"
+								}
+							},
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"cases": [
+									{
+										"when": "chicken",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/chicken_1"
+										}
+									},
+									{
+										"when": "falafel",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/falafel_1"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/beef_1"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/salad_1"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/tomato_1"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 2,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/onion_1"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 3,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cucumber_1"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 4,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cabbage_1"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 5,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/feta_1"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 6,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/herb_1"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 7,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/garlic_1"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 8,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/hot_1"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							}
+						]
+					}
+				},
+				{
+					"threshold": 26,
+					"model": {
+						"type": "minecraft:composite",
+						"models": [
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"cases": [
+									{
+										"when": "gold",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_gold_2"
+										}
+									},
+									{
+										"when": "rainbow",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_rainbow_2"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/base_2"
+								}
+							},
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"cases": [
+									{
+										"when": "chicken",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/chicken_2"
+										}
+									},
+									{
+										"when": "falafel",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/falafel_2"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/beef_2"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/salad_2"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/tomato_2"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 2,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/onion_2"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 3,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cucumber_2"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 4,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cabbage_2"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 5,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/feta_2"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 6,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/herb_2"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 7,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/garlic_2"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 8,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/hot_2"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							}
+						]
+					}
+				},
+				{
+					"threshold": 39,
+					"model": {
+						"type": "minecraft:composite",
+						"models": [
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"cases": [
+									{
+										"when": "gold",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_gold_3"
+										}
+									},
+									{
+										"when": "rainbow",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_rainbow_3"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/base_3"
+								}
+							},
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"cases": [
+									{
+										"when": "chicken",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/chicken_3"
+										}
+									},
+									{
+										"when": "falafel",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/falafel_3"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/beef_3"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/salad_3"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/tomato_3"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 2,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/onion_3"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 3,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cucumber_3"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 4,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cabbage_3"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 5,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/feta_3"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 6,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/herb_3"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 7,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/garlic_3"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 8,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/hot_3"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							}
+						]
+					}
+				},
+				{
+					"threshold": 52,
+					"model": {
+						"type": "minecraft:composite",
+						"models": [
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"cases": [
+									{
+										"when": "gold",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_gold_4"
+										}
+									},
+									{
+										"when": "rainbow",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_rainbow_4"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/base_4"
+								}
+							},
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"cases": [
+									{
+										"when": "chicken",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/chicken_4"
+										}
+									},
+									{
+										"when": "falafel",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/falafel_4"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/beef_4"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/salad_4"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/tomato_4"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 2,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/onion_4"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 3,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cucumber_4"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 4,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cabbage_4"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 5,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/feta_4"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 6,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/herb_4"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 7,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/garlic_4"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 8,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/hot_4"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							}
+						]
+					}
+				},
+				{
+					"threshold": 65,
+					"model": {
+						"type": "minecraft:composite",
+						"models": [
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"cases": [
+									{
+										"when": "gold",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_gold_5"
+										}
+									},
+									{
+										"when": "rainbow",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/base_rainbow_5"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/base_5"
+								}
+							},
+							{
+								"type": "minecraft:select",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"cases": [
+									{
+										"when": "chicken",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/chicken_5"
+										}
+									},
+									{
+										"when": "falafel",
+										"model": {
+											"type": "minecraft:model",
+											"model": "lockout:item/stuff/doener/falafel_5"
+										}
+									}
+								],
+								"fallback": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/beef_5"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 0,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/salad_5"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 1,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/tomato_5"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 2,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/onion_5"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 3,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cucumber_5"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 4,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/cabbage_5"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 5,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/feta_5"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 6,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/herb_5"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 7,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/garlic_5"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							},
+							{
+								"type": "minecraft:condition",
+								"property": "minecraft:custom_model_data",
+								"index": 8,
+								"on_true": {
+									"type": "minecraft:model",
+									"model": "lockout:item/stuff/doener/hot_5"
+								},
+								"on_false": {
+									"type": "minecraft:empty"
+								}
+							}
+						]
+					}
+				}
+			]
+		},
+		"on_false": {
+			"type": "minecraft:composite",
+			"models": [
+				{
+					"type": "minecraft:select",
+					"property": "minecraft:custom_model_data",
+					"index": 0,
+					"cases": [
+						{
+							"when": "gold",
+							"model": {
+								"type": "minecraft:model",
+								"model": "lockout:item/stuff/doener/base_gold_0"
+							}
+						},
+						{
+							"when": "rainbow",
+							"model": {
+								"type": "minecraft:model",
+								"model": "lockout:item/stuff/doener/base_rainbow_0"
+							}
+						}
+					],
+					"fallback": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/base_0"
+					}
+				},
+				{
+					"type": "minecraft:select",
+					"property": "minecraft:custom_model_data",
+					"index": 1,
+					"cases": [
+						{
+							"when": "chicken",
+							"model": {
+								"type": "minecraft:model",
+								"model": "lockout:item/stuff/doener/chicken_0"
+							}
+						},
+						{
+							"when": "falafel",
+							"model": {
+								"type": "minecraft:model",
+								"model": "lockout:item/stuff/doener/falafel_0"
+							}
+						}
+					],
+					"fallback": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/beef_0"
+					}
+				},
+				{
+					"type": "minecraft:condition",
+					"property": "minecraft:custom_model_data",
+					"index": 0,
+					"on_true": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/salad_0"
+					},
+					"on_false": {
+						"type": "minecraft:empty"
+					}
+				},
+				{
+					"type": "minecraft:condition",
+					"property": "minecraft:custom_model_data",
+					"index": 1,
+					"on_true": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/tomato_0"
+					},
+					"on_false": {
+						"type": "minecraft:empty"
+					}
+				},
+				{
+					"type": "minecraft:condition",
+					"property": "minecraft:custom_model_data",
+					"index": 2,
+					"on_true": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/onion_0"
+					},
+					"on_false": {
+						"type": "minecraft:empty"
+					}
+				},
+				{
+					"type": "minecraft:condition",
+					"property": "minecraft:custom_model_data",
+					"index": 3,
+					"on_true": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/cucumber_0"
+					},
+					"on_false": {
+						"type": "minecraft:empty"
+					}
+				},
+				{
+					"type": "minecraft:condition",
+					"property": "minecraft:custom_model_data",
+					"index": 4,
+					"on_true": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/cabbage_0"
+					},
+					"on_false": {
+						"type": "minecraft:empty"
+					}
+				},
+				{
+					"type": "minecraft:condition",
+					"property": "minecraft:custom_model_data",
+					"index": 5,
+					"on_true": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/feta_0"
+					},
+					"on_false": {
+						"type": "minecraft:empty"
+					}
+				},
+				{
+					"type": "minecraft:condition",
+					"property": "minecraft:custom_model_data",
+					"index": 6,
+					"on_true": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/herb_0"
+					},
+					"on_false": {
+						"type": "minecraft:empty"
+					}
+				},
+				{
+					"type": "minecraft:condition",
+					"property": "minecraft:custom_model_data",
+					"index": 7,
+					"on_true": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/garlic_0"
+					},
+					"on_false": {
+						"type": "minecraft:empty"
+					}
+				},
+				{
+					"type": "minecraft:condition",
+					"property": "minecraft:custom_model_data",
+					"index": 8,
+					"on_true": {
+						"type": "minecraft:model",
+						"model": "lockout:item/stuff/doener/hot_0"
+					},
+					"on_false": {
+						"type": "minecraft:empty"
+					}
+				}
+			]
+		}
+	}
+}

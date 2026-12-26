@@ -4,7 +4,6 @@ import dev.lockout.Lockout;
 import dev.lockout.quiz.Props;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,15 +33,12 @@ import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -158,42 +154,13 @@ public final class VapeSeller extends WanderingTrader {
 	}
 
 	/** One stand for everybody, right in front of them. */
-	static final class Visit extends Run {
+	static final class Visit extends Booth {
 		private static final int HELLO = 10, GIFT = 90;
 
-		private final class Stand {
-			final VapeSeller seller;
-			final ServerLevel level;
-			final Vec3 spot;
-			final int since = time;
-			final List<BlockPos> blocks = new ArrayList<>();
-			AABB room;
-
-			Stand(VapeSeller seller, ServerLevel level, Vec3 spot) {
-				this.seller = seller;
-				this.level = level;
-				this.spot = spot;
-			}
+		Visit() {
+			super(2);
 		}
 
-		/** Where a stand could be: the middle of the counter and the way the customers come from. */
-		private record Site(BlockPos counter, Direction front) {
-			/** @param x to the side, @param y up, @param z towards the customers */
-			BlockPos at(int x, int y, int z) {
-				return counter.relative(front.getClockWise(), x).relative(front, z).above(y);
-			}
-
-			AABB room() {
-				return AABB.encapsulatingFullBlocks(at(-2, 0, -2), at(2, 4, 1));
-			}
-
-			Vec3 point(double x, double y, double z) {
-				Vec3 side = Vec3.atLowerCornerOf(front.getClockWise().getUnitVec3i()), ahead = Vec3.atLowerCornerOf(front.getUnitVec3i());
-				return Vec3.atBottomCenterOf(counter).add(side.scale(x)).add(ahead.scale(z)).add(0, y, 0);
-			}
-		}
-
-		private final Map<UUID, Stand> stands = new HashMap<>();
 		private final Set<UUID> gifted = new HashSet<>();
 
 		@Override
@@ -206,7 +173,7 @@ public final class VapeSeller extends WanderingTrader {
 			float yaw;
 			if (site != null) {
 				at = site.point(0, 0, -1);
-				yaw = site.front.toYRot();
+				yaw = site.front().toYRot();
 			} else {
 				// No room for a stand here, so he comes without it.
 				BlockPos spot = spot(player, 2, 6);
@@ -233,66 +200,6 @@ public final class VapeSeller extends WanderingTrader {
 			match.markDirty();
 		}
 
-		/** Where the player looks, if there is any way to do it: trees and hills give way and come back later. Only then further to the side. */
-		private Site site(ServerPlayer player) {
-			ServerLevel level = player.level();
-			Site best = null;
-			double least = 110;
-			for (int turn = 0; turn < 16; turn++) {
-				double angle = Math.toRadians(player.getYRot() + (turn % 2 == 0 ? 1 : -1) * (turn + 1) / 2 * 22.5);
-				Vec3 dir = new Vec3(-Math.sin(angle), 0, Math.cos(angle));
-				for (int far = 5; far <= 8; far++) {
-					Vec3 to = player.position().add(dir.scale(far));
-					BlockPos counter = floor(level, BlockPos.containing(to.x, player.getBlockY(), to.z));
-					if (counter == null) continue;
-					Site site = new Site(counter, Direction.getApproximateNearest(dir.scale(-1)));
-					double cost = cost(level, site) + 4 * Math.pow((turn + 1) / 2, 2) + 4 * Math.abs(counter.getY() - player.getBlockY()) + (far - 5) + (seen(player, site) ? 0 : 25);
-					if (cost < least) {
-						least = cost;
-						best = site;
-					}
-				}
-			}
-			return best;
-		}
-
-		/** The ground closest to the height of the customer, but not the top of a tree. */
-		private static BlockPos floor(ServerLevel level, BlockPos near) {
-			for (int step = 0; step <= 10; step++) {
-				BlockPos pos = near.above(step % 2 == 0 ? step / 2 : -(step + 1) / 2);
-				if (standable(level, pos) && !level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.LEAVES)) return pos;
-			}
-			return null;
-		}
-
-		/** Nothing stands between the customer and the counter. */
-		private static boolean seen(ServerPlayer player, Site site) {
-			return player.level().clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), site.point(0, 1.6, 1.6), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, player))
-					.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
-		}
-
-		private double cost(ServerLevel level, Site site) {
-			AABB room = site.room();
-			if (stands.values().stream().anyMatch(s -> s.room != null && s.room.intersects(room)) || players().stream().anyMatch(p -> p.level() == level && p.getBoundingBox().intersects(room))) return 1000;
-			double cost = 0;
-			for (int x = -2; x <= 2; x++) {
-				for (int z = -2; z <= 1; z++) {
-					if (!level.getWorldBorder().isWithinBounds(site.at(x, 0, z))) return 1000;
-					for (int y = 0; y <= 4; y++) {
-						BlockPos pos = site.at(x, y, z);
-						if (level.getBlockState(pos).hasBlockEntity() || match.temp.contains(level, pos)) return 1000;
-						if (!free(level, pos)) cost++;
-					}
-					if (level.getBlockState(site.at(x, -1, z)).getCollisionShape(level, site.at(x, -1, z)).isEmpty()) cost++;
-				}
-			}
-			return cost;
-		}
-
-		private void put(Stand stand, BlockPos pos, BlockState state) {
-			if (match.temp.put(stand.level, pos, state, left() + 100)) stand.blocks.add(pos);
-		}
-
 		private void build(Stand stand, Site site) {
 			ServerLevel level = stand.level;
 			stand.room = site.room();
@@ -314,7 +221,7 @@ public final class VapeSeller extends WanderingTrader {
 					}
 				}
 			}
-			float yaw = site.front.toYRot();
+			float yaw = site.front().toYRot();
 			List<Flavour> flavours = new ArrayList<>(List.of(Flavour.values()));
 			flavours.remove(Flavour.RAINBOW);
 			Collections.shuffle(flavours, new Random(random.nextLong()));
@@ -347,18 +254,11 @@ public final class VapeSeller extends WanderingTrader {
 			return true;
 		}
 
-		void speak(VapeSeller seller, String line) {
-			CompoundTag tag = new CompoundTag();
-			tag.putInt("entity", seller.getId());
-			tag.putString("key", "vape_stand." + line);
-			showAll("bubble", tag);
-		}
-
 		@Override
 		protected void tick(ServerPlayer player) {
 			Stand stand = stands.get(player.getUUID());
 			if (stand == null || stand.seller.isRemoved()) return;
-			VapeSeller seller = stand.seller;
+			VapeSeller seller = (VapeSeller) stand.seller;
 			int t = time - stand.since;
 			if (t == HELLO) speak(seller, "hello" + random.nextInt(3));
 			// Whoever has run away gets it as soon as they are back.
@@ -376,23 +276,6 @@ public final class VapeSeller extends WanderingTrader {
 				sound(seller, named("entity.player.breath"), 0.7F, 0.7F);
 				mode.drugs().puff(seller, Stuff.flavour(seller.getMainHandItem()), true);
 			}
-		}
-
-		private void close(Stand stand) {
-			if (stand.seller.getTradingPlayer() instanceof ServerPlayer p) p.closeContainer();
-			for (BlockPos pos : stand.blocks) match.temp.back(stand.level, pos);
-			if (stand.room == null) return;
-			// Where the stand has been there may be a hill again.
-			for (ServerPlayer p : players()) {
-				if (p.level() != stand.level || !p.getBoundingBox().intersects(stand.room) || stand.level.noCollision(p)) continue;
-				BlockPos up = ground(stand.level, p.getBlockX(), p.getBlockZ(), p.getBlockY(), 8, 1);
-				if (up != null) p.teleportTo(p.getX(), up.getY(), p.getZ());
-			}
-		}
-
-		@Override
-		protected void stop() {
-			stands.values().forEach(this::close);
 		}
 	}
 

@@ -31,6 +31,8 @@ public final class Stuff {
 	public static final Treat BLOTTER = register("blotter", 34, new Item.Properties().stacksTo(1));
 	public static final Treat SHROOMS = register("shrooms", 54, new Item.Properties().stacksTo(1));
 	public static final Treat WHITE_MONSTER = register("white_monster", 58, new Item.Properties().stacksTo(1));
+	/** Not from under the coat but from the stand, see {@link Doener}. */
+	public static final Treat DOENER = register("doener", 74, new Item.Properties().stacksTo(16));
 	/** Only for the hands of the wooden runner. */
 	public static final Item BAT = register("bat");
 
@@ -81,6 +83,7 @@ public final class Stuff {
 
 		@Override
 		public Component getName(ItemStack stack) {
+			if (this == DOENER) return Doener.title(stack);
 			Flavour flavour = this == VAPE ? Flavour.in(stack) : null;
 			return flavour == null ? super.getName(stack) : Component.translatable("item.lockout.vape.flavour", flavour.title()).withColor(flavour.colour);
 		}
@@ -134,6 +137,13 @@ public final class Stuff {
 					if (t == 12) sound(user, "block.fire.extinguish", 0.4F, 2);
 					if (t >= 24 && t % 6 == 0 && t < 54) sound(user, "entity.generic.drink", 0.6F, 1 + level.getRandom().nextFloat() * 0.1F);
 				}
+				case "doener" -> {
+					for (int bite : Doener.BITES) {
+						if (t == bite) sound(user, "entity.generic.eat", 0.8F, 0.75F + level.getRandom().nextFloat() * 0.2F);
+						if (t == bite + 1) sound(user, "lockout:doener.paper", 0.5F, 0.9F + level.getRandom().nextFloat() * 0.3F);
+						if (t == bite + 5 || t == bite + 8) sound(user, "entity.generic.eat", 0.35F, 1.05F + level.getRandom().nextFloat() * 0.2F);
+					}
+				}
 				default -> {
 				}
 			}
@@ -146,6 +156,7 @@ public final class Stuff {
 				case "vape" -> sound(user, "entity.player.breath", 0.8F, 0.6F);
 				case "beer" -> sound(user, "entity.player.burp", 0.7F, 0.85F);
 				case "white_monster" -> sound(user, "entity.player.burp", 0.6F, 1.35F);
+				case "doener" -> sound(user, "entity.player.burp", 0.7F, 0.7F);
 				default -> {
 				}
 			}
@@ -154,6 +165,7 @@ public final class Stuff {
 				if (!(m instanceof EventsMode events)) return;
 				// It stays in the mouth and burns down by itself.
 				if (this == JOINT) events.drugs().smoke(player);
+				else if (this == DOENER) events.feast().eat(player, stack);
 				else if (this == VAPE) events.drugs().vape(player, flavour);
 				else events.drugs().take(player, kind, 0xFFFFFF);
 			});
@@ -163,7 +175,7 @@ public final class Stuff {
 		}
 
 		private static void sound(LivingEntity at, String id, float volume, float pitch) {
-			var sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.withDefaultNamespace(id));
+			var sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(id));
 			if (sound != null) at.level().playSound(null, at.getX(), at.getEyeY(), at.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
 		}
 	}

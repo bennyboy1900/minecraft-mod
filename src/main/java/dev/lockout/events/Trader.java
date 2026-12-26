@@ -1,0 +1,102 @@
+package dev.lockout.events;
+
+import dev.lockout.Lockout;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+import java.util.function.Consumer;
+
+/** A man with something to sell. What he does when somebody talks to him is up to the event that has brought him. */
+public final class Trader extends PathfinderMob {
+	public static final EntityType<Trader> DOENERMANN = register("doenermann"), BOELLER_DEALER = register("boeller_dealer");
+	/** What his arms do. */
+	public static final int NOTHING = 0, CUTS = 1, SERVES = 2, FREEZES = 3;
+	private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Trader.class, EntityDataSerializers.INT);
+
+	Consumer<ServerPlayer> asked = p -> {
+	};
+	/** Stands with his back to the people while he works. */
+	boolean busy;
+
+	public Trader(EntityType<? extends Trader> type, Level level) {
+		super(type, level);
+	}
+
+	private static EntityType<Trader> register(String name) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Lockout.id(name));
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<Trader>of(Trader::new, MobCategory.MISC).sized(0.6F, 1.8F).eyeHeight(1.62F).noSummon().noLootTable().clientTrackingRange(10).updateInterval(1).build(key));
+	}
+
+	public static void init() {
+		FabricDefaultAttributeRegistry.register(DOENERMANN, Mob.createMobAttributes());
+		FabricDefaultAttributeRegistry.register(BOELLER_DEALER, Mob.createMobAttributes());
+	}
+
+	@Override
+	protected void registerGoals() {
+		goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 12, 1) {
+			@Override
+			public boolean canUse() {
+				return !busy && super.canUse();
+			}
+
+			@Override
+			public boolean canContinueToUse() {
+				return !busy && super.canContinueToUse();
+			}
+		});
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder data) {
+		super.defineSynchedData(data);
+		data.define(ACT, NOTHING);
+	}
+
+	public int act() {
+		return entityData.get(ACT);
+	}
+
+	void act(int act) {
+		entityData.set(ACT, act);
+	}
+
+	/** All of him at once. */
+	void face(float yaw) {
+		setYRot(yaw);
+		setYHeadRot(yaw);
+		setYBodyRot(yaw);
+	}
+
+	@Override
+	public boolean isPushable() {
+		return false;
+	}
+
+	@Override
+	public boolean removeWhenFarAway(double distance) {
+		return false;
+	}
+
+	@Override
+	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+		if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer p) asked.accept(p);
+		return InteractionResult.SUCCESS;
+	}
+}

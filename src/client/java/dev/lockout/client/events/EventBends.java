@@ -224,6 +224,7 @@ public final class EventBends {
 		BackroomsView.pictures(list);
 		if (CrewView.picture() != null) list.add(Lockout.id(CrewView.picture()));
 		Trip.pictures(list);
+		BangView.pictures(list);
 	}
 
 	static void level(List<Identifier> list, String name, float strength) {

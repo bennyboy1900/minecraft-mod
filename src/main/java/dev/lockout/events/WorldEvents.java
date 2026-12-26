@@ -559,6 +559,10 @@ final class WorldEvents {
 	}
 
 	static void normalClock(net.minecraft.server.MinecraftServer server) {
-		TimeLapse.rate(server, 1);
+		clock(server, 1);
+	}
+
+	static void clock(net.minecraft.server.MinecraftServer server, float rate) {
+		TimeLapse.rate(server, rate);
 	}
 }

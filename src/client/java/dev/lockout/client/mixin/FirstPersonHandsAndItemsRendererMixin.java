@@ -2,7 +2,9 @@ package dev.lockout.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.client.render.Sip;
+import dev.lockout.client.events.FeastView;
 import dev.lockout.client.events.TempoView;
+import dev.lockout.events.Boeller;
 import dev.lockout.events.Stuff;
 import dev.lockout.game.Marks;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
@@ -52,7 +54,28 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 		boolean main = hand == InteractionHand.MAIN_HAND;
 		HumanoidArm arm = main ? avatar.mainArm : avatar.mainArm.getOpposite();
 		pose.pushPose();
-		Sip.pose(pose, treat, treat.ticks - (state.useItemRemainingTicks - partial + 1), arm == HumanoidArm.RIGHT ? 1 : -1);
+		float used = treat.ticks - (state.useItemRemainingTicks - partial + 1);
+		Sip.pose(pose, treat, used, arm == HumanoidArm.RIGHT ? 1 : -1);
+		// This one takes both hands.
+		if (treat == Stuff.DOENER && !avatar.isInvisible) FeastView.hands(pose, used, avatar, (p, side) -> submitPlayerHand(p, out, light, side, playerState));
+		(main ? state.mainHandRenderState : state.offHandRenderState).submit(pose, out, light, OverlayTexture.NO_OVERLAY, 0);
+		pose.popPose();
+		ci.cancel();
+	}
+
+	/** A lit fuse in a hand that would rather be somewhere else. */
+	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+	private void lockout$fuse(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
+			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
+		var avatar = playerState.avatarRenderState;
+		var player = net.minecraft.client.Minecraft.getInstance().player;
+		if (!(stack.getItem() instanceof Boeller) || avatar == null || player == null || !avatar.isUsingItem || avatar.useItemHand != hand) return;
+		float lit = FeastView.lit(player, partial);
+		if (lit < 0) return;
+		boolean main = hand == InteractionHand.MAIN_HAND;
+		HumanoidArm arm = main ? avatar.mainArm : avatar.mainArm.getOpposite();
+		pose.pushPose();
+		FeastView.fuse(pose, lit, player.getTicksUsingItem(partial), arm == HumanoidArm.RIGHT ? 1 : -1, inverseArmHeight);
 		(main ? state.mainHandRenderState : state.offHandRenderState).submit(pose, out, light, OverlayTexture.NO_OVERLAY, 0);
 		pose.popPose();
 		ci.cancel();
