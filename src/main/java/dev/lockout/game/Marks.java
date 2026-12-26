@@ -36,6 +36,10 @@ public final class Marks {
 	/** A bow whose arrows hunt, for the length of an event. */
 	public static final DataComponentType<Boolean> HOMING = register("homing");
 	public static final DataComponentType<Boolean> SWAPPING = register("swapping");
+	/** A bow that carries its owner away on the arrow. */
+	public static final DataComponentType<Boolean> RIDING = register("riding");
+	/** A bow that shoots on its own as long as the key is held, for the length of an event. */
+	public static final DataComponentType<Boolean> GATLING = register("gatling");
 	/** Lies in a hotbar that belongs to everybody: whose it is and in which slot it was. */
 	public static final DataComponentType<String> OWNED = text("owned");
 	/** An enchantment on level 255 for the length of an event: which one, and the level it had before. */
@@ -49,6 +53,8 @@ public final class Marks {
 	public static final Item TEMPO_WATCH = item("tempo_watch");
 	/** Five sliders for the rules of the world. */
 	public static final Item MIXER = item("mixer");
+	/** Two shots that throw their owner through the air. */
+	public static final Item SHOTGUN = item("shotgun");
 	/** Held for as long as the bubble may grow, and nobody gets slower by chewing. */
 	public static final Item BUBBLEGUM = gum();
 
@@ -115,7 +121,7 @@ public final class Marks {
 
 	/** Belongs to an event for everybody and stays with its player. */
 	public static boolean lent(ItemStack stack) {
-		return stack.is(TEMPO_WATCH) || stack.is(MIXER);
+		return stack.is(TEMPO_WATCH) || stack.is(MIXER) || stack.is(SHOTGUN);
 	}
 
 	/** Has to find its way back when an event ends, so it stays in the pockets: no chest, no anvil, no grid. */

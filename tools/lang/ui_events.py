@@ -1431,6 +1431,8 @@ death.attack.lockout.knockout.player|%1$s was knocked out of the picture by %2$s
 
 e('''
 high_five|High Five|High Five|Hit each other at the same moment! The more exact, the longer you're faster and stronger. Hit alone and you only push.|Schlagt euch im selben Moment! Je genauer, desto länger seid ihr schneller und stärker. Schlägt nur einer, schubst er den anderen weg.
+growing_tools|The Tool Grows|Das Tool wächst|The more you mine, the bigger your tools get, up to 9x9x9. Every kill makes your blade bigger until it hits everything in front of you. Sneak for single blocks.|Je mehr du abbaust, desto größer werden deine Werkzeuge, bis 9x9x9. Jeder Kill macht deine Klinge größer, bis sie alles vor dir trifft. Schleichen für einzelne Blöcke.
+chain_strike|Bam, Bam|Zack, zack|Hit towards an enemy up to 24 blocks away and you're there at once. Don't let the series end. Whoever has lost only falls when it's over.|Schlag in Richtung eines Gegners, bis zu 24 Blöcke weit, und du bist sofort bei ihm. Lass die Serie nicht abreißen. Wer verloren hat, fällt erst um, wenn sie vorbei ist.
 feed_friends|No Feeding Yourself|Selber essen verboten|You can only feed others. Right-click a friend with food in your hand.|Du kannst nur andere füttern. Rechtsklick mit Essen auf einen Mitspieler.
 look_at_me|Look at Me|Guck mich an|You can only move while a friend looks at you. Looking around and hitting always works.|Du kannst dich nur bewegen, solange dich ein Mitspieler anguckt. Umschauen und schlagen geht immer.
 take_that|Take That|Nimm du das|You don't take damage anymore. Whoever stands closest to you does.|Du bekommst keinen Schaden mehr. Den kriegt der Mitspieler, der am nächsten bei dir steht.
@@ -1444,6 +1446,16 @@ high_five.tier3|MASSIVE!|HEFTIG!
 high_five.tier4|LEGENDARY!|LEGENDÄR!
 high_five.exact|Exactly at the same time|Genau gleichzeitig
 high_five.apart|%s milliseconds apart|%s Millisekunden auseinander
+growing_tools.size|Now %s×%s×%s|Jetzt %s×%s×%s
+growing_tools.full|%s×%s×%s! It doesn't get any bigger.|%s×%s×%s! Größer geht es nicht.
+growing_tools.blade|Kills: %s. Your blade is growing.|Kills: %s. Deine Klinge wächst.
+growing_tools.blade_full|Kills: %s! Now you hit everything in front of you.|Kills: %s! Jetzt triffst du alles vor dir.
+chain_strike.fallen|%s at one stroke, %s hits|%s auf einen Streich, %s Treffer
+chain_strike.word0|Not bad|Nicht schlecht
+chain_strike.word1|Brutal!|Brutal!
+chain_strike.word2|Unstoppable!|Nicht zu stoppen!
+chain_strike.word3|Superhuman!|Übermenschlich!
+chain_strike.word4|GODLIKE!|GÖTTLICH!
 feed_friends.self|You can't feed yourself. Aim at a friend!|Selber essen ist verboten. Ziel auf einen Mitspieler!
 feed_friends.full|%s is full|%s ist satt
 feed_friends.feeds|Open wide, %s!|Mund auf, %s!
@@ -1470,7 +1482,21 @@ key.mouse.left|Left click|Linksklick
 key.mouse.right|Right click|Rechtsklick
 key.mouse.middle|Middle click|Mittelklick
 ''')
+e('''
+bunny_hop|Bunny Hop|Bunny Hop|Jump again right when you land. Every good jump is faster and higher than the last, soon right over the trees. Miss one and it's all gone.|Spring genau beim Landen wieder ab. Mit jedem guten Sprung wirst du schneller und höher, bald über ganze Wälder. Einmal verpasst, und der Schwung ist weg.
+arrow_rider|Arrow Rider|Pfeilreiter|Shoot your bow and you sit on the arrow. Steer with your eyes and jump off whenever you like. What it hits gets hurt, and you fly on. Arrows are free, and the bow is yours to keep.|Schieß mit deinem Bogen und du sitzt auf dem Pfeil. Lenk ihn mit der Maus und spring ab, wann du willst. Was er trifft, kriegt den Schaden, und du fliegst weiter. Pfeile sind gratis, den Bogen darfst du behalten.
+''')
+x('event.lockout.','''
+bunny_hop.perfect|PERFECT|PERFEKT
+bunny_hop.good|Good|Gut
+bunny_hop.missed|Missed!|Verpasst!
+bunny_hop.how|Jump right when you land|Spring genau beim Landen ab
+arrow_rider.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
+''')
 x('lockout.events.hint.','''
+hop|When you land|Beim Landen
+jump_off|Jump off|Abspringen
+shoot_off|Hold: ride off|Halten: losreiten
 hold_on|Hold on|Festhalten
 climb|Hold: climb up|Halten: hochklettern
 pull_up|Hold: pull up|Halten: hochziehen
@@ -1485,6 +1511,7 @@ drop|Drop down|Runterfallen
 blink|Teleport|Teleportieren
 dash|Dash|Dash
 suck|Hold: suck in|Halten: einsaugen
+chain|Strike|Zuschlagen
 single|Single blocks|Einzelne Blöcke
 defuse|Defuse mines|Minen entschärfen
 launch|Let the ball go|Kugel loslassen

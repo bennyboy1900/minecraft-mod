@@ -327,6 +327,7 @@ def jackhammer():
     finish('jackhammer', 'f79a1e', [b, c], 0.56, (18, -32, -28), (-2.6, -6.6, 0), ground=0.42, hand=0.5, first=0.5)
 
 
-scooter()
-extinguisher()
-jackhammer()
+if __name__ == '__main__':
+    scooter()
+    extinguisher()
+    jackhammer()

@@ -64,7 +64,7 @@ public final class Sweep implements ModInitializer {
 	/** What the client may send during an event. */
 	private static final String[] ACTIONS = {"air", "bet_back", "bet_pass", "bet_place", "bomb", "chair_pick", "crash", "defend", "dig", "doener", "doener_ask", "doener_no", "flap",
 			"hero_belt", "legs", "mime", "mixer0", "mixer3", "out", "point", "portal", "ray", "scooter_bell", "skill", "slice", "slot", "steal", "tempo", "vote", "wall", "hands 20.0 -10.0",
-			"swing", "sneak", "sneak", "jump", "answer", "g_bet", "g_out", "ban", "up", "down", "drift", "horn", "charge", "beam", "ulti", "nonsense"};
+			"swing", "sneak", "sneak", "jump", "answer", "g_bet", "g_out", "ban", "up", "down", "drift", "horn", "charge", "beam", "ulti", "shotgun 20.0 80.0", "shotgun x y", "nonsense"};
 
 	private record Bot(String name, EmbeddedChannel channel, Connection connection, ServerPlayer[] first, float[] walk, double[] fall) {
 		ServerPlayer player() {
@@ -404,6 +404,9 @@ public final class Sweep implements ModInitializer {
 	}
 
 	private void send(Match match, ServerPlayer p) {
+		// This one needs somebody to jump at.
+		var enemies = p.level().getEntities(p, p.getBoundingBox().inflate(20), dev.lockout.events.ChainStrike::target);
+		if (!enemies.isEmpty() && random.nextInt(4) == 0) match.onAction(p, new ActionPayload("event", "chain", enemies.get(random.nextInt(enemies.size())).getId()));
 		match.onAction(p, new ActionPayload("event", ACTIONS[random.nextInt(ACTIONS.length)], random.nextInt(8) - 2));
 	}
 

@@ -438,6 +438,8 @@ public final class EventsHud {
 			case "sahur", "self_duel", "super_rod" -> Figures.draw(d, l);
 			case "backrooms" -> BackroomsView.draw(d, l);
 			case "ice_slide" -> Slides.draw(d);
+			case "bunny_hop" -> HopView.draw(d);
+			case "arrow_rider" -> RideView.draw(d);
 			case "rollercoaster" -> Coaster.draw(d, l);
 			case "musical_chairs" -> ChairsView.draw(d, l);
 			case "old_movie" -> movie(d, l);
@@ -446,7 +448,7 @@ public final class EventsHud {
 				if (t < 1) for (int i = 0; i < 9; i++) d.rect(d.width() / 2F - 90 + i * 20, d.height() - 21 - 10 * Mth.sin((float) Math.PI * Math.clamp(t * 1.6F - i * 0.07F, 0, 1)), 20, 20, Style.alpha(Style.GOLD, 0.5F * (1 - t)));
 			}
 			default -> {
-				if (!DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
+				if (!StrikeView.draw(d, l) && !GunView.draw(d, l) && !DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
 			}
 		}
 	}

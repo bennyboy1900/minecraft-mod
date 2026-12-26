@@ -1,0 +1,28 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "lockout:item/stuff/shotgun_barrels",
+		"tints": [
+			{
+				"type": "lockout:paint",
+				"base": 16777215,
+				"shift": 0.0
+			},
+			{
+				"type": "lockout:paint",
+				"base": 16777215,
+				"shift": 0.13
+			},
+			{
+				"type": "lockout:paint",
+				"base": 16777215,
+				"shift": 0.26
+			},
+			{
+				"type": "lockout:paint",
+				"base": 16777215,
+				"shift": 0.39
+			}
+		]
+	}
+}

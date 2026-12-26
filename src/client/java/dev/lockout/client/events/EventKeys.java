@@ -146,8 +146,17 @@ public final class EventKeys {
 				list.add(new Hint(sneak, "lift"));
 				list.add(new Hint(hit, "throw"));
 			}
+			case "bunny_hop" -> list.add(new Hint(jump, "hop"));
+			case "arrow_rider" -> {
+				if (RideView.riding()) list.add(new Hint(jump, "jump_off"));
+				else if (held.has(Marks.RIDING)) list.add(new Hint(use, "shoot_off"));
+			}
 			case "phoenix" -> list.add(new Hint(jump, "wings"));
 			case "multi_jump" -> list.add(new Hint(jump, "again"));
+			case "chain_strike" -> list.add(new Hint(hit, "chain"));
+			case "growing_tools" -> {
+				if (BigTools.digs(p)) list.add(new Hint(sneak, "single"));
+			}
 			case "wall_run" -> list.add(new Hint(jump, "next_wall"));
 			case "web_swing" -> list.add(new Hint(hit, "web"));
 			case "cow_cannon" -> list.add(new Hint(hit, "cow"));
@@ -195,6 +204,12 @@ public final class EventKeys {
 				if (!held.is(Marks.PORTAL_GUN)) return;
 				list.add(new Hint(hit, "portal_blue"));
 				list.add(new Hint(use, "portal_orange"));
+			}
+			case "gatling_bow" -> {
+				if (held.has(Marks.GATLING)) list.add(new Hint(use, "full_auto"));
+			}
+			case "shotgun" -> {
+				if (held.is(Marks.SHOTGUN)) list.add(new Hint(use, "shoot"));
 			}
 			case "shrink_ray" -> {
 				if (!held.is(Marks.SHRINK_RAY)) return;

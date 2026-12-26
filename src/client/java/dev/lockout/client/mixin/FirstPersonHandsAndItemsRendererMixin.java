@@ -50,6 +50,24 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 		ci.cancel();
 	}
 
+	/** A tool that has grown. The grip stays in the hand. */
+	@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V", ordinal = 1))
+	private void lockout$big(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
+			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
+		if (hand == InteractionHand.MAIN_HAND) dev.lockout.client.events.BigTools.own(pose, stack);
+	}
+
+	/** Every blow of a series comes from another side. */
+	@com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "submitArmWithItem")
+	private void lockout$chain(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
+			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+		boolean blow = hand == InteractionHand.MAIN_HAND && playerState.avatarRenderState != null && dev.lockout.client.events.StrikeView.swings();
+		pose.pushPose();
+		if (blow) dev.lockout.client.events.StrikeView.blow(pose, playerState.avatarRenderState.mainArm == HumanoidArm.RIGHT ? 1 : -1);
+		original.call(playerState, state, partial, xRot, hand, blow ? 0F : attack, stack, blow ? 0F : inverseArmHeight, pose, out, light);
+		pose.popPose();
+	}
+
 	/** Hands that meet the hand or the mouth of a friend. */
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void lockout$duo(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
