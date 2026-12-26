@@ -75,6 +75,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.ChainView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DuoView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.SurfView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.RideView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}

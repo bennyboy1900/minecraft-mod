@@ -7230,6 +7230,11 @@
 			}
 		]
 	},
+	"gear.wind": {
+		"sounds": [
+			"minecraft:item/elytra/elytra_loop"
+		]
+	},
 	"event.brick_death": {
 		"sounds": [
 			"lockout:event/brick_death"

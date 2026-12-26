@@ -1470,7 +1470,21 @@ key.mouse.left|Left click|Linksklick
 key.mouse.right|Right click|Rechtsklick
 key.mouse.middle|Middle click|Mittelklick
 ''')
+e('''
+bunny_hop|Bunny Hop|Bunny Hop|Jump again right when you land. Every good jump is faster and higher than the last, soon right over the trees. Miss one and it's all gone.|Spring genau beim Landen wieder ab. Mit jedem guten Sprung wirst du schneller und höher, bald über ganze Wälder. Einmal verpasst, und der Schwung ist weg.
+arrow_rider|Arrow Rider|Pfeilreiter|Shoot your bow and you sit on the arrow. Steer with your eyes and jump off whenever you like. What it hits gets hurt, and you fly on. Arrows are free, and the bow is yours to keep.|Schieß mit deinem Bogen und du sitzt auf dem Pfeil. Lenk ihn mit der Maus und spring ab, wann du willst. Was er trifft, kriegt den Schaden, und du fliegst weiter. Pfeile sind gratis, den Bogen darfst du behalten.
+''')
+x('event.lockout.','''
+bunny_hop.perfect|PERFECT|PERFEKT
+bunny_hop.good|Good|Gut
+bunny_hop.missed|Missed!|Verpasst!
+bunny_hop.how|Jump right when you land|Spring genau beim Landen ab
+arrow_rider.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
+''')
 x('lockout.events.hint.','''
+hop|When you land|Beim Landen
+jump_off|Jump off|Abspringen
+shoot_off|Hold: ride off|Halten: losreiten
 hold_on|Hold on|Festhalten
 climb|Hold: climb up|Halten: hochklettern
 pull_up|Hold: pull up|Halten: hochziehen

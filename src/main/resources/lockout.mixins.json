@@ -9,6 +9,7 @@
 		"BlockItemMixin",
 		"BlockMixin",
 		"BlockStateBaseMixin",
+		"BowItemMixin",
 		"BredAnimalsTriggerMixin",
 		"ChunkMapMixin",
 		"ConsumeItemTriggerMixin",

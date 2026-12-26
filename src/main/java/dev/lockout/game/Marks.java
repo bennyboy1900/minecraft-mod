@@ -36,6 +36,8 @@ public final class Marks {
 	/** A bow whose arrows hunt, for the length of an event. */
 	public static final DataComponentType<Boolean> HOMING = register("homing");
 	public static final DataComponentType<Boolean> SWAPPING = register("swapping");
+	/** A bow that carries its owner away on the arrow. */
+	public static final DataComponentType<Boolean> RIDING = register("riding");
 	/** Lies in a hotbar that belongs to everybody: whose it is and in which slot it was. */
 	public static final DataComponentType<String> OWNED = text("owned");
 	/** An enchantment on level 255 for the length of an event: which one, and the level it had before. */

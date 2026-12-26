@@ -438,6 +438,8 @@ public final class EventsHud {
 			case "sahur", "self_duel", "super_rod" -> Figures.draw(d, l);
 			case "backrooms" -> BackroomsView.draw(d, l);
 			case "ice_slide" -> Slides.draw(d);
+			case "bunny_hop" -> HopView.draw(d);
+			case "arrow_rider" -> RideView.draw(d);
 			case "rollercoaster" -> Coaster.draw(d, l);
 			case "musical_chairs" -> ChairsView.draw(d, l);
 			case "old_movie" -> movie(d, l);

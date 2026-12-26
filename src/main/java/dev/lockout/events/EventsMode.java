@@ -188,6 +188,7 @@ public final class EventsMode extends Mode {
 		if (now % 20 == 13 && !running("one_hotbar")) vault.tick();
 		if (now % 40 == 0 && HomingBow.over()) match.playing().forEach(HomingBow::calm);
 		if (now % 40 == 0 && SwapBow.over()) match.playing().forEach(SwapBow::calm);
+		if (now % 40 == 0 && ArrowRide.over()) match.playing().forEach(ArrowRide::calm);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
 			if (active.stream().anyMatch(a -> !a.waits)) match.markDirty();

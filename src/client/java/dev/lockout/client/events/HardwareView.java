@@ -266,6 +266,7 @@ public final class HardwareView {
 	public static void pose(LivingEntityRenderState state, PoseStack pose) {
 		ScooterView.pose(state, pose);
 		SurfView.pose(state, pose);
+		RideView.pose(state, pose);
 		Hold h = state.getData(HOLD);
 		if (h == null || !h.hammer || h.use <= 0 || h.pitch <= 58) return;
 		pose.translate(0, hop(h.time) * h.use, 0);

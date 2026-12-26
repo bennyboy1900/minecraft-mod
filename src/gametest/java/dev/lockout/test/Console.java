@@ -124,6 +124,20 @@ final class Console {
 				int steps = Math.floorMod(options.indexOf(a[2]) - options.indexOf(ClientMatch.settings.get(a[1])), options.size());
 				for (int i = 0; i < steps; i++) ClientPlayNetworking.send(new ActionPayload("setting", a[1], 1));
 			});
+			// hop <times> <ticks off>: jumps again and again, so many ticks before the landing.
+			case "hop" -> {
+				StringBuilder log = new StringBuilder();
+				input.holdKeyFor(key("jump"), 1);
+				context.waitTicks(4);
+				for (int i = 0; i < Integer.parseInt(a[1]); i++) {
+					context.waitFor(client -> dev.lockout.client.events.HopView.due() >= 0 && dev.lockout.client.events.HopView.due() <= Integer.parseInt(a[2]) || client.player.onGround(), 200);
+					input.holdKeyFor(key("jump"), 1);
+					context.waitTicks(4);
+					String line = context.computeOnClient(client -> dev.lockout.client.events.HopView.chain() + ":" + client.player.blockPosition().toShortString().replace(" ", "") + " ");
+					log.append(line);
+				}
+				return log.toString();
+			}
 			case "until" -> {
 				return "after " + context.waitFor(client -> ClientMatch.state == GameState.valueOf(a[1]), a.length > 2 ? Integer.parseInt(a[2]) : 2000);
 			}
