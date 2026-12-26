@@ -96,9 +96,9 @@ final class MoleScenes {
 	private void town() {
 		if (t == 0) {
 			String[] tools = {"lantern", "iron_pickaxe", "bucket", "iron_shovel", "lantern", "iron_pickaxe"};
-			double[][] from = {{-9, 11}, {9, 10}, {-11, -3}, {11, -5}, {-4, 13}, {5, 13}};
+			double[][] from = {{-9, 11}, {3, 13}, {-11, 0}, {11, 0}, {-2, 13}, {-0.5, 14}};
 			for (double[] p : from) join(p[0], 0, p[1], 0).hold(tools[cast.size() - 1]);
-			for (int i = 0; i < 3; i++) f.mob(EntityTypes.CHICKEN, 9 + i, 0, 7 + i * 1.3, 40 * i);
+			for (int i = 0; i < 3; i++) f.mob(EntityTypes.CHICKEN, 12 + i, 0, 1 + i * 1.3, 40 * i);
 			f.mob(EntityTypes.CAT, -5, 0, 7.5, 200);
 		}
 		for (int i = 0; i < 6; i++) {
@@ -178,22 +178,23 @@ final class MoleScenes {
 		if (t == 60) f.sound(0, 1, 5, "lockout:mole_reveal_mole", 1, 1);
 		if (t > 62 && t < 96) a(0).look(a(0).x - 1.35, 1.55, 4.6);
 		if (t == 96) {
-			a(1).x = 14;
+			for (int i = 0; i < 20; i++) set(19, DEEP + i % 4, -7 + i / 4, i % 3 == 0 ? "deepslate" : "deepslate_gold_ore");
+			a(1).x = 18;
 			a(1).y = DEEP;
-			a(1).z = -4;
-			a(0).x = 11;
+			a(1).z = -5;
+			a(0).x = 15;
 			a(0).y = DEEP;
-			a(0).z = -4;
+			a(0).z = -5;
 			a(1).yaw = a(0).yaw = -90;
 			a(1).hold("iron_pickaxe");
 		}
 		if (t >= 96 && t < 128) {
 			a(1).work(98, 124);
-			a(0).run(104, 128, 12.2, -4);
-			if (t % 6 == 2) f.sound(15, DEEP + 1, -4, "block.deepslate.hit", 1, 0.8);
+			a(0).run(104, 128, 16.2, -5);
+			if (t % 6 == 2) f.sound(19, DEEP + 1, -5, "block.deepslate.hit", 1, 0.8);
 		}
-		if (t == 128) kill("pickaxe", 14, DEEP, -4, -90, 0, 1);
-		if (t == 174) town.tell("bodies", List.of(Tags.of("who", 1, "at", new net.minecraft.world.phys.Vec3(14, DEEP, -4), "yaw", -90F)));
+		if (t == 128) kill("pickaxe", 18, DEEP, -5, -90, 0, 1);
+		if (t == 174) town.tell("bodies", List.of(Tags.of("who", 1, "at", new net.minecraft.world.phys.Vec3(18, DEEP, -5), "yaw", -90F)));
 		// From now on the double lies there.
 		if (t == 134) a(1).y = -40;
 	}
@@ -226,18 +227,18 @@ final class MoleScenes {
 	private void tablet() {
 		if (t == 0) {
 			everybody();
-			CompoundTag slate = Tags.of("at", new net.minecraft.world.phys.Vec3(0, 13, 6), "yaw", 0F, "size", 5F, "page", "map");
+			CompoundTag slate = Tags.of("at", new net.minecraft.world.phys.Vec3(0, 13, 16), "yaw", 0F, "size", 5F, "page", "map");
 			town.tell("phase", "play", "me", 0, "bar", 0.35F, "slate", slate, "special", "smoke", "style", "dynamite",
 					"quests", List.of(quest("iron", "raw_iron", 0, 3, Town.SMELTER), quest("bread", "wheat", 1, 3, new int[] {-38, 0, -20}), quest("pipes", "copper_ingot", 0, 2, Town.PIPES[1])),
 					"sab", Tags.of("id", "", "ready", 0, "doorsReady", 0));
 			for (int i = 1; i < 6; i++) {
-				a(i).x = -12 + i * 4;
-				a(i).z = i % 2 == 0 ? 9 : 5;
+				a(i).x = -6 + i * 2;
+				a(i).z = i % 2 == 0 ? 11 : 8.5;
 			}
 		}
 		if (t == 56) page("mole");
 		if (t == 98) {
-			f.sound(0, 10, 6, "lockout:mole_press", 1.2, 1);
+			f.sound(0, 10, 16, "lockout:mole_press", 1.2, 1);
 			town.tell("sab", Tags.of("id", "lights", "ready", 0, "at", List.of(Town.SWITCHES[2])));
 			f.sound(0, 6, 0, "block.beacon.deactivate", 1.4, 0.7);
 		}
@@ -262,7 +263,7 @@ final class MoleScenes {
 	}
 
 	private void page(String name) {
-		CompoundTag slate = Tags.of("at", new net.minecraft.world.phys.Vec3(0, 13, 6), "yaw", 0F, "size", 5F, "page", name);
+		CompoundTag slate = Tags.of("at", new net.minecraft.world.phys.Vec3(0, 13, 16), "yaw", 0F, "size", 5F, "page", name);
 		// It hangs there already.
 		town.tell("slate", slate);
 		slate.putInt("since", slate.getIntOr("since", 0) - 60);

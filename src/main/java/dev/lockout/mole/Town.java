@@ -101,13 +101,13 @@ public final class Town {
 	public static final int[] RADIO = {-30, 1, 15};
 	public static final int[][] CANDLES = {{-49, 1, -6}, {-49, 1, -4}, {-49, 1, -2}, {-49, 1, 0}, {-47, 1, -7}};
 	public static final int[][] TARGETS = {{42, 2, -37}, {45, 4, -37}, {48, 2, -37}};
-	public static final int[][] MAILBOXES = {{-10, 1, 18}, {-41, 1, 20}, {-34, 1, 31}, {-39, 1, 0}};
+	public static final int[][] MAILBOXES = {{-10, 1, 18}, {-41, 1, 20}, {-34, 1, 31}, {-35, 1, 1}};
 	public static final int[][] DIGS = {{-40, DEEP - 1, -10}, {-37, DEEP - 1, -4}, {-31, DEEP - 1, -2}, {-41, DEEP - 1, -5}};
 	/** Track in the station: along x at one z. */
 	public static final int RAIL_Z = 14, RAIL_FROM = 27, RAIL_TO = 42;
 	public static final int[] RAIL_GAPS = {32, 35, 38};
 	public static final int[] RAIL_LEVER = {27, DEEP + 1, 16};
-	public static final int[] FIELD = {-47, -27, -29, -15};
+	public static final int[] FIELD = {-47, -24, -29, -15};
 	public static final int[] PEN = {-50, -40, -39, -31};
 	/** Where the last ones alive get out: the cage under the winding tower. */
 	public static final int[] CAGE = {18, 0, -14};

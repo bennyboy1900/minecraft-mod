@@ -209,6 +209,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Licht, Kessel, Gas und Funk mit echten Klicks gelöst, den Einsturz teilweise freigegraben. Türen nur im Bild
 - Alle vier Kills, Rauch, Schatten, Vergraben, Verkleiden, Wächter, Sanitäter, Lorenfahrt, Wasseraufzug nach oben, Finale am Förderkorb
 - Bots als Maulwurf: gut fünf Minuten einer Runde beobachtet, mit Kills nach rund 90 und 240 Sekunden
+- Neue Map (Häuser, Glockenturm, Höhlen neu gebaut): alle 17 Quests und Licht, Kessel, Gas, Funk noch einmal mit echten Klicks gespielt, eine Bot-Runde bis nach der ersten Abstimmung, Erklärszenen angesehen. Finale, Einsturz und mehrere Clients auf der neuen Map nicht noch einmal
 - Nicht geprüft: ganze Runden mit echten Menschen und ihre Balance, der Wasseraufzug nach unten, Klang (kein Tonausgang)
 
 ## Automatische Tests

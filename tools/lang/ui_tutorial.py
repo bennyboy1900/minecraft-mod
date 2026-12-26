@@ -55,7 +55,7 @@ shot('pillars_clutch','Save yourself at the last second','Rettung in letzter Sek
 shot('pillars_tricks','Lucky Items and abilities','Lucky Items und Fähigkeiten','Dazu kommen verrückte Items und eigene Fähigkeiten. Fair geht anders.')
 shot('pillars_end','Last one standing wins','Wer zuletzt oben steht, gewinnt','Wer als Letzter oben steht, gewinnt. Viel Glück! Du wirst es brauchen.')
 
-shot('mole_town','A mining town at night','Eine Bergbaustadt bei Nacht','Maulwurf! Mitten in den Bergen liegt eine kleine Stadt mit einer großen Mine. Und heute Nacht habt ihr Schicht.')
+shot('mole_town','A mining town at dusk','Eine Bergbaustadt am Abend','Maulwurf! Mitten in den Bergen liegt eine kleine Stadt mit einer großen Mine. Und heute Nacht habt ihr Schicht.')
 shot('mole_work','Real work, one shared bar','Echte Arbeit, ein gemeinsamer Balken','Hier wird richtig gearbeitet: Erz abbauen, Weizen ernten, Schienen legen. Ist der Balken voll, gewinnen die Kumpel.')
 shot('mole_traitor','One of you is lying','Einer von euch lügt','Dumm nur: Einer von euch ist ein Maulwurf. Und der arbeitet nur an einem. An euch.')
 shot('mole_kills','Four ways to go','Vier Wege unter die Erde','Mal nimmt er den Untergrund, mal eine Lore. Und manchmal einfach Dynamit.')
