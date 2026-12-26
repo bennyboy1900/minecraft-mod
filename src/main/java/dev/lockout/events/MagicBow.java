@@ -17,7 +17,7 @@ import java.util.List;
 /** Bows that can do something special as long as an event runs. Afterwards they are bows like any other, and stay. */
 public final class MagicBow {
 	/** Every mark a bow can get from an event. */
-	private static final List<DataComponentType<Boolean>> MARKS = List.of(Marks.HOMING, Marks.SWAPPING);
+	private static final List<DataComponentType<Boolean>> MARKS = List.of(Marks.HOMING, Marks.SWAPPING, Marks.GATLING);
 	/** The title and two lines below it. */
 	private static final int LINES = 3;
 	private static final int ARROWS = 16;

@@ -130,7 +130,7 @@ public final class EventWorld {
 		if (dev.lockout.client.ui.gamble.GambleScreen.accept(tag.getStringOr("what", ""), tag)) return;
 		if (CouncilView.accept(tag.getStringOr("what", ""))) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
-		if (HardwareView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (HardwareView.accept(tag.getStringOr("what", ""), tag) || GunView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (FeastView.accept(tag.getStringOr("what", ""), tag) || BangView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (TempoView.accept(tag.getStringOr("what", ""), tag) || MixerView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (PercentView.accept(tag.getStringOr("what", ""), tag, at, now) || PiggyView.accept(tag.getStringOr("what", ""), tag, now) || TwistHud.accept(tag.getStringOr("what", ""), tag, now)) return;
@@ -297,6 +297,7 @@ public final class EventWorld {
 		Wonders.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Bending.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Slabs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		GunView.render(pose, out, camera, EventView.now());
 		HomingView.render(pose, out, camera, EventView.now());
 		VirusView.render(pose, out, camera, EventView.now());
 		DeepView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));

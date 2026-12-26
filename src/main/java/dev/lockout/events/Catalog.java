@@ -28,7 +28,7 @@ public final class Catalog {
 				CarnivalEvents.world(), CarnivalEvents.body(), CarnivalEvents.challenges(), CarnivalEvents.rules(),
 				DangerEvents.world(), DangerEvents.challenges(), PowerEvents.mechanics(), PowerEvents.loot(), PowerEvents.mobs(), PowerEvents.rules(),
 				ViewEvents.list(), GearEvents.loot(), GearEvents.mechanics(), GearEvents.rules(), OddEvents.mechanics(), OddEvents.rules(), OddEvents.mobs(), Dealer.list(), Machine.events(), GroundEvents.list(), DreamEvents.world(), DreamEvents.mechanics(), CrewEvents.list(), Dealer.figures(),
-				BagEvents.list(), SizeEvents.list(), RushEvents.list(), MobForms.list(), WonderEvents.world(), WonderEvents.mechanics(), WonderEvents.heroes(), Gamble.list(), VapeSeller.list(), DoenerStand.list(), Silvester.list(), Parlour.multiplayer(), Parlour.rules(), Hardware.list(), FriendEvents.list(), Regrowth.list(), HitEvents.list(), ShieldSurf.list(), Crawl.list(), HighFive.list())) {
+				BagEvents.list(), SizeEvents.list(), RushEvents.list(), MobForms.list(), WonderEvents.world(), WonderEvents.mechanics(), WonderEvents.heroes(), Gamble.list(), VapeSeller.list(), DoenerStand.list(), Silvester.list(), Parlour.multiplayer(), Parlour.rules(), Hardware.list(), FriendEvents.list(), Regrowth.list(), HitEvents.list(), ShieldSurf.list(), Crawl.list(), HighFive.list(), Guns.list())) {
 			for (EventDef def : group) if (ALL.put(def.id(), def) != null) throw new IllegalStateException("Event " + def.id() + " exists twice");
 		}
 	}
