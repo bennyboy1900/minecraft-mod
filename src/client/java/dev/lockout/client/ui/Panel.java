@@ -311,7 +311,14 @@ public final class Panel {
 	}
 
 	public static ItemStack stack(String id) {
-		return ITEMS.computeIfAbsent(id, i -> new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(i))));
+		return ITEMS.computeIfAbsent(id, i -> {
+			Identifier key = Identifier.parse(i);
+			if (BuiltInRegistries.ITEM.containsKey(key)) return new ItemStack(BuiltInRegistries.ITEM.getValue(key));
+			// Only a look, for something that is an ordinary item underneath.
+			ItemStack stack = new ItemStack(net.minecraft.world.item.Items.BOW);
+			stack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL, key);
+			return stack;
+		});
 	}
 
 	public static Font font() {

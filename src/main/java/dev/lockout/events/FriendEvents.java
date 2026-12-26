@@ -31,7 +31,7 @@ final class FriendEvents {
 		Catalog.Group g = new Catalog.Group("multiplayer");
 		g.add("look_at_me", "ender_eye", "mixed", 5, 45, 1.2, "input push", s -> s.close(40) && s.players().stream().allMatch(p -> LookAtMe.visible(p, s.players())), LookAtMe::new);
 		g.add("take_that", "shield", "mixed", 5, 60, 1.2, "health", s -> s.group() && s.sameLevel(), TakeThat::new);
-		g.add("swap_bow", "bow", "mixed", 3, 60, 1.2, "", s -> s.group() && s.sameLevel(), SwapBow::new);
+		g.add("swap_bow", "bow", "mixed", 3, 60, 1.2, "bow", s -> s.group() && s.sameLevel(), SwapBow::new);
 		return g.list;
 	}
 

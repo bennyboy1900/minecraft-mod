@@ -7234,5 +7234,45 @@
 		"sounds": [
 			"lockout:event/brick_death"
 		]
+	},
+	"gun.blast": {
+		"sounds": [
+			"lockout:gun/blast"
+		]
+	},
+	"gun.shot": {
+		"sounds": [
+			"lockout:gun/shot"
+		]
+	},
+	"gun.spin": {
+		"sounds": [
+			"lockout:gun/spin"
+		]
+	},
+	"gun.open": {
+		"sounds": [
+			"lockout:gun/open"
+		]
+	},
+	"gun.shell": {
+		"sounds": [
+			"lockout:gun/shell"
+		]
+	},
+	"gun.close": {
+		"sounds": [
+			"lockout:gun/close"
+		]
+	},
+	"gun.casing": {
+		"sounds": [
+			"lockout:gun/casing"
+		]
+	},
+	"gun.trick": {
+		"sounds": [
+			"lockout:gun/trick"
+		]
 	}
 }

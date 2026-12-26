@@ -200,6 +200,12 @@ public final class EventKeys {
 				list.add(new Hint(hit, "portal_blue"));
 				list.add(new Hint(use, "portal_orange"));
 			}
+			case "gatling_bow" -> {
+				if (held.has(Marks.GATLING)) list.add(new Hint(use, "full_auto"));
+			}
+			case "shotgun" -> {
+				if (held.is(Marks.SHOTGUN)) list.add(new Hint(use, "shoot"));
+			}
 			case "shrink_ray" -> {
 				if (!held.is(Marks.SHRINK_RAY)) return;
 				list.add(new Hint(hit, "shrink"));

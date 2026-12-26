@@ -85,7 +85,7 @@ public final class EventsMode extends Mode {
 	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer", "rule_vote",
 			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery");
 	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
-	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak");
+	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak", "bow");
 	/** Last ticks of an event that nobody misses. */
 	private static final int NEARLY = 160;
 	private Snail snail;
@@ -187,6 +187,7 @@ public final class EventsMode extends Mode {
 		if (now % 40 == 0 && !running("one_enchant")) match.playing().forEach(Surge::calm);
 		if (now % 20 == 13 && !running("one_hotbar")) vault.tick();
 		if (now % 40 == 0 && HomingBow.over()) match.playing().forEach(HomingBow::calm);
+		if (now % 40 == 0 && GatlingBow.over()) match.playing().forEach(GatlingBow::calm);
 		if (now % 40 == 0 && SwapBow.over()) match.playing().forEach(SwapBow::calm);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
@@ -239,7 +240,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "growing_tools");
+	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "growing_tools");
 
 	private boolean running(String id) {
 		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));

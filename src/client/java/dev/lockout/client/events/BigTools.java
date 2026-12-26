@@ -129,9 +129,15 @@ public final class BigTools {
 			double thickA = Math.sin(Math.PI * Math.min(1, a * 0.92 + 0.06)), thickB = Math.sin(Math.PI * Math.min(1, b * 0.92 + 0.06));
 			Vec3 one = way(ahead, side, wide * (1 - 2 * a)), two = way(ahead, side, wide * (1 - 2 * b));
 			double lowA = outer - (outer - inner) * thickA, lowB = outer - (outer - inner) * thickB, edgeA = outer - (outer - lowA) * 0.22, edgeB = outer - (outer - lowB) * 0.22;
-			to.quad(at.add(one.scale(outer)), at.add(two.scale(outer)), at.add(two.scale(edgeB)), at.add(one.scale(edgeA)), Style.alpha(bright, shine), Style.alpha(bright, shine * 0.8F));
-			to.quad(at.add(one.scale(edgeA)), at.add(two.scale(edgeB)), at.add(two.scale(lowB)), at.add(one.scale(lowA)), Style.alpha(dark, shine * 0.55F), Style.alpha(dark, 0));
+			both(to, at.add(one.scale(outer)), at.add(two.scale(outer)), at.add(two.scale(edgeB)), at.add(one.scale(edgeA)), Style.alpha(bright, shine), Style.alpha(bright, shine * 0.8F));
+			both(to, at.add(one.scale(edgeA)), at.add(two.scale(edgeB)), at.add(two.scale(lowB)), at.add(one.scale(lowA)), Style.alpha(dark, shine * 0.55F), Style.alpha(dark, 0));
 		}
+	}
+
+	/** Seen from both sides. */
+	static void both(World3D.Lights to, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int near, int far) {
+		to.quad(a, b, c, d, near, far);
+		to.quad(b, a, d, c, near, far);
 	}
 
 	private static Vec3 way(Vec3 ahead, Vec3 side, double angle) {

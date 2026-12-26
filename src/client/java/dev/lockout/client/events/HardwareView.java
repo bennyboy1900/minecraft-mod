@@ -121,6 +121,7 @@ public final class HardwareView {
 		});
 		ScooterView.init();
 		CarView.init();
+		GunView.init();
 	}
 
 	static void clear() {
@@ -130,6 +131,7 @@ public final class HardwareView {
 		FoamView.clear();
 		ScooterView.clear();
 		CarView.clear();
+		GunView.clear();
 	}
 
 	static boolean accept(String what, CompoundTag tag) {
@@ -221,7 +223,7 @@ public final class HardwareView {
 
 	/** Has both hands full with something else than a bar. */
 	static boolean busy(Player p) {
-		return holds(p);
+		return holds(p) || GunView.holds(p);
 	}
 
 	private static boolean holds(Player p) {
@@ -240,6 +242,7 @@ public final class HardwareView {
 		if (!(entity instanceof Player player) || !(state instanceof AvatarRenderState body)) return;
 		ScooterView.extract(player, body);
 		CarView.extract(player, body);
+		GunView.extract(player, body);
 		Hold hold = hold(player, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), body.yRot, body.xRot);
 		if (hold != null) {
 			empty(body);
@@ -315,6 +318,7 @@ public final class HardwareView {
 		if (!(state instanceof AvatarRenderState body) || !(model instanceof PlayerModel player)) return;
 		ScooterView.model(player, body);
 		CarView.model(player, body);
+		GunView.model(player, body);
 		Hold h = body.getData(HOLD);
 		if (h == null) return;
 		Vector3f right, left;
@@ -420,7 +424,7 @@ public final class HardwareView {
 	/** Nothing is left for the off hand. */
 	public static boolean both() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && (holds(player) || player.getVehicle() instanceof Scooter || CarView.hands());
+		return player != null && (busy(player) || player.getVehicle() instanceof Scooter || CarView.hands());
 	}
 
 	/** @return true if this has taken the place of everything the game would draw */
@@ -429,6 +433,7 @@ public final class HardwareView {
 		if (player == null) return false;
 		boolean rides = player.getVehicle() instanceof Scooter || CarView.hands();
 		// While riding both hands are on the bar, and that is drawn where the bar is.
+		if (GunView.hands(pose, out, body, lowered)) return true;
 		if (!holds(player)) return rides;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		Hold h = hold(player, partial, 0, player.getViewXRot(partial));
@@ -548,6 +553,7 @@ public final class HardwareView {
 		FoamView.tick(level);
 		ScooterView.tick(level);
 		CarView.tick(level);
+		GunView.tick(level);
 	}
 
 	/** The rare ones are never quite still. */
@@ -586,6 +592,7 @@ public final class HardwareView {
 	/** What the machines do to the one who holds them. Movement belongs to the client. */
 	static void move(LocalPlayer player) {
 		ScooterView.move(player);
+		GunView.move(player);
 		if (player.isPassenger()) return;
 		if (uses(player, Hardware.EXTINGUISHER) && player.getTicksUsingItem() >= Extinguisher.LEVER && Extinguisher.lifts(player)) {
 			float strong = Hardware.edition(player.getUseItem()) == Hardware.NORMAL ? 1 : 1.2F;
@@ -605,7 +612,7 @@ public final class HardwareView {
 
 	static boolean any() {
 		LocalPlayer p = Minecraft.getInstance().player;
-		return p != null && (jam > 0 || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null);
+		return p != null && (jam > 0 || GunView.any() || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null);
 	}
 
 	static void frame(float seconds) {
@@ -623,7 +630,7 @@ public final class HardwareView {
 
 	/** The knocking of the hammer, felt in the head. */
 	static Vec3 offset(LocalPlayer player, float partial) {
-		Vec3 at = ScooterView.offset(player, partial).add(CarView.offset(player));
+		Vec3 at = ScooterView.offset(player, partial).add(CarView.offset(player)).add(GunView.offset(player, partial));
 		Grip g = GRIPS.get(player.getId());
 		if (g == null || !player.getMainHandItem().is(Hardware.JACKHAMMER)) return at;
 		float use = g.at(partial), time = player.tickCount + partial, strong = EventView.calm() ? 0.15F : 1;

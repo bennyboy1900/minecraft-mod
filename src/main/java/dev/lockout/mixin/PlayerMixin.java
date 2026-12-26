@@ -34,6 +34,12 @@ abstract class PlayerMixin {
 		return (Object) this instanceof ServerPlayer player ? Hooks.ask(player, m -> m.exhaustion(player, amount), amount) : amount;
 	}
 
+	/** A bow under the spell of an event shoots without arrows. */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getProjectile", at = @At("RETURN"))
+	private ItemStack lockout$endless(ItemStack arrow, ItemStack weapon) {
+		return arrow.isEmpty() && dev.lockout.events.MagicBow.endless(weapon) ? new ItemStack(net.minecraft.world.item.Items.ARROW) : arrow;
+	}
+
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getDesiredPose", at = @At("RETURN"))
 	private net.minecraft.world.entity.Pose lockout$squeeze(net.minecraft.world.entity.Pose pose) {
 		return dev.lockout.events.Shape.gap((Player) (Object) this) ? net.minecraft.world.entity.Pose.SWIMMING : dev.lockout.events.Crawl.pose((Player) (Object) this, pose);

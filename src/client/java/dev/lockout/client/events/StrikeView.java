@@ -100,7 +100,7 @@ public final class StrikeView {
 				turning = victim = other;
 				punch = 1;
 				EventCamera.shake(0.22F + blow * 0.12F);
-				if (tag.getBooleanOr("doomed", false)) EventsHud.flash(0xFFFFFFFF, 90);
+				if (tag.getBooleanOr("doomed", false)) EventsHud.flash(0xFFBFEFFF, 70);
 			}
 			case "chain_end" -> {
 				if (own) {
@@ -340,7 +340,7 @@ public final class StrikeView {
 		Vec3 at = e.getPosition(partial).add(0, e.getBbHeight() / 2, 0);
 		at = at.add(camera.subtract(at).normalize().scale(e.getBbWidth() * 0.8));
 		float in = Style.easeOut((now - aimSince) / 4);
-		double far = at.distanceTo(camera), half = Math.max(e.getBbWidth(), e.getBbHeight()) * 0.56 + 0.12 + (1 - in) * 0.9, thick = 0.018 + far * 0.0028, arm = half * 0.42;
+		double far = at.distanceTo(camera), half = Math.max(e.getBbWidth(), e.getBbHeight()) * 0.5 + 0.08 + (1 - in) * 0.9, thick = 0.018 + far * 0.0028, arm = half * 0.42;
 		int color = Style.alpha(COLORS[e.getId() == victim && now - last < ChainStrike.WINDOW ? (step + 1) % 3 : 0], 0.95F * in);
 		Vec3 middle = at;
 		World3D.lights(pose, out, camera, to -> {
@@ -353,7 +353,7 @@ public final class StrikeView {
 	}
 
 	private static void bar(World3D.Lights to, Vec3 from, Vec3 along, Vec3 across, int color) {
-		to.quad(from, from.add(along), from.add(along).add(across), from.add(across), color, color);
+		BigTools.both(to, from, from.add(along), from.add(along).add(across), from.add(across), color, color);
 	}
 
 	private static void trail(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Trail s, float now) {
@@ -415,7 +415,7 @@ public final class StrikeView {
 			d.rect(x, y + 34, 46 * Math.clamp(left, 0, 1), 2.5F, color);
 		}
 		if (lost > 0) {
-			d.item("skeleton_skull", x + 5, y + 45, 10);
+			d.item("bone", x + 5, y + 45, 10);
 			d.shadowed(Component.literal(String.valueOf(lost)), x + 13, y + 41, 1, Style.alpha(Style.WARM, out));
 		}
 		return true;
