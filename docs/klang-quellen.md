@@ -50,3 +50,8 @@ denselben Paketen.
 
 Die Klänge von E-Scooter, Feuerlöscher und Presslufthammer (`sounds/gear/`) rechnet `tools/gear_sounds.py` selbst aus, es sind keine
 Aufnahmen.
+
+Die Klänge vom „Goofy Pack“ (`sounds/goofy/`) macht `tools/goofy_sounds.py`. Die Memes (Metal Pipe, Vine Boom, Bruh, Tim Gioh und so
+weiter) sind Clips von [myinstants.com](https://www.myinstants.com), die Namen stehen im Skript. Anders als alle anderen Aufnahmen hier
+haben sie **keine freie Lizenz**, die Rechte liegen bei den jeweiligen Urhebern. Furz-Zündschnur, Quietscheschuhe und Pfeifen rechnet das
+Skript selbst, der Rest kommt aus denselben beiden Paketen.

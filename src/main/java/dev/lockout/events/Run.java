@@ -166,6 +166,14 @@ public abstract class Run {
 		return amount;
 	}
 
+	/** A creature has been hurt and lives on. */
+	protected void harmed(LivingEntity victim, DamageSource source, float taken) {
+	}
+
+	/** A player hits something with whatever is in the hand, even if it can not be hurt. */
+	protected void struck(ServerPlayer player, Entity target) {
+	}
+
 	/** Something in the pockets has just been moved, or another slot is in the hand. */
 	protected void inventory(ServerPlayer player) {
 	}
