@@ -316,6 +316,7 @@ final class HeroProps {
 	/** How far the mouth is open. */
 	private static float mouth(HeroView.Figure f, float now) {
 		float age = now - f.actSince;
+		if (f.acts("venom_bite", now)) return age < 11 ? Style.easeInOut((age - 3) / 5) : age < 16 ? 0.12F : 0.3F * Mth.sin((age - 16) / 8 * (float) Math.PI);
 		if (f.acts("venom_swallow", now)) return age < 22 ? Style.easeInOut((age - 2) / 12) : age < 30 ? 1 - Style.easeInOut((age - 20) / 4) : age > 44 && age < 54 ? 0.4F * Mth.sin((age - 44) / 10 * (float) Math.PI) : 0;
 		if (f.acts("venom_spit", now)) return Mth.sin(Math.clamp(age / 10, 0, 1) * (float) Math.PI);
 		if (f.acts("venom_giant", now)) return Style.easeInOut(age / 8);

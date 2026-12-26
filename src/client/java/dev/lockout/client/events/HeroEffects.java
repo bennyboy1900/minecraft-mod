@@ -75,6 +75,16 @@ final class HeroEffects {
 	private static final Map<String, Beam> BEAMS = new HashMap<>();
 	private static final Map<Integer, Fly> FLIES = new HashMap<>();
 	private static final Map<String, Cover> COVERS = new HashMap<>();
+	/** A web nobody holds any more: it still hangs on its place and falls down. */
+	private record Loose(Vec3 hand, Vec3 at, Vec3 way, float since) {
+	}
+
+	/** The moment a blow arrives. */
+	private record Impact(Vec3 at, float size, int color, float turn, float since) {
+	}
+
+	private static final List<Impact> IMPACTS = new ArrayList<>();
+	private static final List<Loose> LOOSE = new ArrayList<>();
 	private static final List<Burst> BURSTS = new ArrayList<>();
 	private static final List<Wave> WAVES = new ArrayList<>();
 	private static final List<Echo> ECHOES = new ArrayList<>();
@@ -93,6 +103,8 @@ final class HeroEffects {
 
 	static void clear() {
 		WEBS.clear();
+		LOOSE.clear();
+		IMPACTS.clear();
 		BEAMS.clear();
 		FLIES.clear();
 		COVERS.clear();
@@ -188,6 +200,102 @@ final class HeroEffects {
 		return true;
 	}
 
+	static void loose(HeroView.Figure f, Vec3 anchor, float now) {
+		Entity e = Minecraft.getInstance().level.getEntity(f.entity);
+		if (e != null && now - f.modeSince < 200) LOOSE.add(new Loose(HeroView.hand(e, HeroMotion.left(f), 1), anchor, f.way, now));
+	}
+
+	/** The lower end flies on a little and then everything sinks. */
+	private static void slack(PoseStack.Pose p, VertexConsumer b, Loose l, float now) {
+		float age = now - l.since, t = age / 11;
+		if (t >= 1) return;
+		Vec3 end = l.hand.add(l.way.scale(2.2 * Style.easeOut(t))).add(0, -0.02 * age * age, 0), middle = l.hand.lerp(l.at, 0.5).add(0, -0.03 * age * age, 0);
+		Vector3f before = px(end);
+		for (int i = 1; i <= 16; i++) {
+			double k = i / 16.0;
+			Vec3 at = end.scale((1 - k) * (1 - k)).add(middle.scale(2 * k * (1 - k))).add(l.at.scale(k * k));
+			at = at.add(Math.sin(i * 1.3 + age * 0.7) * 0.14 * t, 0, Math.cos(i * 1.1 + age * 0.6) * 0.14 * t);
+			Vector3f next = px(at);
+			HeroProps.rod(p, b, before, next, 0.5F * (1 - t) * near(at), WEB, LIGHT);
+			before = next;
+		}
+	}
+
+	static void impact(HeroView.Figure f, int other, int ticks, float now) {
+		ClientLevel level = Minecraft.getInstance().level;
+		Entity by = level.getEntity(f.entity), e = level.getEntity(other);
+		if (e == null || by == null) return;
+		Vec3 middle = e.getBoundingBox().getCenter(), to = by.getEyePosition().subtract(middle);
+		Vec3 at = middle.add(to.normalize().scale(Math.min(to.length() * 0.5, e.getBbWidth() * 0.6)));
+		IMPACTS.add(new Impact(at, 0.42F + 0.17F * Math.min(5, ticks), shine(f.hero), RANDOM.nextFloat() * 6, now));
+		spray(ParticleTypes.CRIT, at, 4 + ticks * 3, 0.1, 0.45);
+	}
+
+	/** The colour of what a hero leaves in the air. */
+	private static int shine(Hero hero) {
+		return switch (hero) {
+			case SPIDER -> 0xFFFF5548;
+			case IRON -> 0xFF6CD2FF;
+			case HULK -> 0xFF7CE04A;
+			case FLASH -> 0xFFFFC030;
+			case BATMAN -> 0xFF8C9CC8;
+			case SUPERMAN -> 0xFF6AA0FF;
+			case ANT -> 0xFFFF7848;
+			case VENOM -> 0xFFB9A8E8;
+		};
+	}
+
+	/** Lines that run out of the point where it hit, and a ring around it. */
+	private static void impacts(World3D.Lights l, Vec3 camera, float now) {
+		for (Impact i : IMPACTS) {
+			float t = (now - i.since) / 7;
+			if (t < 0 || t >= 1) continue;
+			Vec3 look = camera.subtract(i.at).normalize(), side = look.cross(new Vec3(0, 1, 0));
+			side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
+			Vec3 up = side.cross(look);
+			double out = Style.easeOut(Math.min(1, t * 1.5F)), s = i.size;
+			for (int n = 0; n < 9; n++) {
+				double a = i.turn + n * Math.PI * 2 / 9 + (n % 3) * 0.12, far = s * (n % 2 == 0 ? 2.1 : 1.35);
+				Vec3 dir = side.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
+				World3D.ray(l, camera, i.at.add(dir.scale(far * (0.15 + 0.7 * out))), i.at.add(dir.scale(far * (0.35 + 0.75 * out))), 0.085 * s * (1 - t), Style.alpha(0xFFFFFFFF, 1 - t), Style.alpha(i.color, 0.8F * (1 - t)));
+			}
+			if (i.size < 0.75F) continue;
+			double r0 = s * (0.3 + 1.1 * out), r1 = r0 + 0.2 * s * (1 - t);
+			int in = Style.alpha(i.color, 0), edge = Style.alpha(Style.mix(i.color, 0xFFFFFFFF, 0.4F), 0.75F * (1 - t));
+			for (int n = 0; n < 24; n++) {
+				double a = n * Math.PI / 12, b = a + Math.PI / 12;
+				Vec3 u = side.scale(Math.cos(a)).add(up.scale(Math.sin(a))), v = side.scale(Math.cos(b)).add(up.scale(Math.sin(b)));
+				l.quad(i.at.add(u.scale(r1)), i.at.add(v.scale(r1)), i.at.add(v.scale(r0)), i.at.add(u.scale(r0)), edge, in);
+			}
+		}
+	}
+
+	/** The way of the hand or the foot that strikes, as a ribbon that fades. */
+	private static void swoosh(World3D.Lights l, Vec3 camera, HeroView.Figure f, boolean own, float now) {
+		if (f.act.startsWith("venom_") && f.act.length() == 7 || f.act.startsWith("flurry") || f.slimy(now) || f.swarms(now)) return;
+		HeroPose.Clip clip = HeroPose.clip(f.act);
+		float age = f.age(now);
+		if (clip == null || age < 0 || now > f.actSince + f.actTicks) return;
+		int color = shine(f.hero);
+		for (float[] blow : clip.blows()) {
+			float from = Math.max(blow[0], age - 4), to = Math.min(age, blow[1] + 0.5F), left = 1 - (age - blow[1]) / 4;
+			if (to - from < 0.1F || left <= 0) continue;
+			int parts = 12, limb = (int) blow[2];
+			Vec3[] before = null;
+			for (int i = 0; i <= parts; i++) {
+				float at = Mth.lerp(i / (float) parts, from, to), k = i / (float) parts * Math.min(1, left);
+				Vec3[] tip = own ? HeroArms.tip(clip, f, at, limb) : HeroView.tip(clip, f, at, limb, now);
+				if (tip == null) break;
+				if (before != null) {
+					Vec3 a = before[0].lerp(before[1], 0.22), b = tip[0].lerp(tip[1], 0.22);
+					l.quad(before[0], tip[0], tip[1], before[1], Style.alpha(color, 0.6F * k * k), Style.alpha(color, 0));
+					l.quad(before[0], tip[0], b, a, Style.alpha(0xFFFFFFFF, 0.75F * k * k), Style.alpha(color, 0.1F * k));
+				}
+				before = tip;
+			}
+		}
+	}
+
 	private static Vec3 place(Fly f, float now) {
 		return f.before.lerp(f.at, Math.clamp((now - f.seen) / 1.05, 0, 1));
 	}
@@ -218,7 +326,7 @@ final class HeroEffects {
 		switch (b.kind) {
 			case "web" -> spray(ParticleTypes.WHITE_ASH, b.at, (int) (14 * s), 0.3 * s, 0.05);
 			case "sonic" -> {
-				spray(ParticleTypes.CLOUD, b.at, 14, 0.4 * s, 0.12);
+				spray(ParticleTypes.CLOUD, b.at, 6, 0.4 * s, 0.16);
 				if (far < 12) EventCamera.shake(0.5F);
 			}
 			case "firework" -> {
@@ -246,6 +354,8 @@ final class HeroEffects {
 
 	static void tick(ClientLevel level, float now) {
 		WEBS.values().removeIf(w -> now > w.until);
+		LOOSE.removeIf(l -> now > l.since + 11);
+		IMPACTS.removeIf(i -> now > i.since + 7);
 		BEAMS.values().removeIf(b -> now > b.until);
 		FLIES.values().removeIf(f -> now > f.seen + 60);
 		COVERS.values().removeIf(c -> now > c.until || level.getEntity(c.other) == null);
@@ -367,7 +477,8 @@ final class HeroEffects {
 		pose.translate(-camera.x, -camera.y, -camera.z);
 		out.submitCustomGeometry(pose, World3D.solid(), (p, b) -> {
 			for (Web w : WEBS.values()) web(p, b, w, level, now, partial, camera);
-			for (HeroView.Figure f : HeroView.figures()) if (f.mode.equals("swing") && f.anchor != null && level.getEntity(f.entity) instanceof Entity e) thread(p, b, HeroView.hand(e, HeroMotion.left(f), partial), f.anchor, now - f.modeSince, 0.035, WEB, 0.7);
+			for (HeroView.Figure f : HeroView.figures()) if (f.mode.equals("swing") && f.anchor != null && level.getEntity(f.entity) instanceof Entity e) swingWeb(p, b, HeroView.hand(e, HeroMotion.left(f), partial), f.anchor, now - f.modeSince);
+			for (Loose l : LOOSE) slack(p, b, l, now);
 			for (Star s : STARS) for (int i = 0; i < s.ends.size(); i++) {
 				thread(p, b, s.at, s.ends.get(i), now - s.since - i * 0.8F, 0.04, WEB, 0.4);
 				if (i > 0 && now - s.since > 9) for (double k : new double[]{0.18, 0.34, 0.52}) thread(p, b, s.at.lerp(s.ends.get(i - 1), k), s.at.lerp(s.ends.get(i), k), now - s.since - 8 - i, 0.022, WEB, 0.12);
@@ -421,6 +532,11 @@ final class HeroEffects {
 
 	// ------------------------------------------------------------------ threads
 
+	/** Right in front of the eyes even a thread would be a beam. */
+	private static float near(Vec3 at) {
+		return (float) Math.clamp(at.distanceTo(Minecraft.getInstance().gameRenderer.mainCamera().position()) / 5, 0.12, 1);
+	}
+
 	private static Vector3f px(Vec3 v) {
 		return new Vector3f((float) (v.x * 16), (float) (v.y * 16), (float) (v.z * 16));
 	}
@@ -442,8 +558,22 @@ final class HeroEffects {
 			double s = i / (double) parts * grown, bow = Math.sin(Math.PI * i / parts);
 			Vec3 at = from.add(way.scale(s)).add(up.scale(bow * swing)).add(side.scale(Math.sin(i * 1.9 + age) * curl * bow * 0.4)).add(0, -bow * slack * 0.15, 0);
 			Vector3f next = px(at);
-			HeroProps.rod(p, b, before, next, (float) (thick * 16), i % 2 == 0 ? color : Style.mix(color, 0xFF8A949C, 0.35F), LIGHT);
+			HeroProps.rod(p, b, before, next, (float) (thick * 16) * near(at), slack > 0.2 && i % 2 == 1 ? Style.mix(color, 0xFF8A949C, 0.25F) : color, LIGHT);
 			before = next;
+		}
+	}
+
+	/** The one that carries somebody: tight after a moment, with a little star where it sticks. */
+	private static void swingWeb(PoseStack.Pose p, VertexConsumer b, Vec3 hand, Vec3 to, float age) {
+		thread(p, b, hand, to, age, 0.03, WEB, age > 5 ? 0 : 0.35);
+		if (age < 2) return;
+		Vec3 way = to.subtract(hand).normalize(), side = way.cross(new Vec3(0, 1, 0));
+		side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
+		Vec3 up = side.cross(way);
+		double r = 0.55 * Style.easeOut(Math.min(1, (age - 2) / 3));
+		for (int i = 0; i < 6; i++) {
+			double a = i * Math.PI / 3;
+			HeroProps.rod(p, b, px(to.subtract(way.scale(0.4))), px(to.add(side.scale(Math.cos(a) * r)).add(up.scale(Math.sin(a) * r))), 0.3F, WEB, LIGHT);
 		}
 	}
 
@@ -809,6 +939,12 @@ final class HeroEffects {
 			World3D.flare(pose, out, camera, line[0], (chest ? 0.9F : eyes ? 0.12F : 0.28F) * in, Style.alpha(core, 0.9F * in), Style.alpha(rim, 0));
 		}
 		for (Fly f : FLIES.values()) if (f.kind.equals("missile")) World3D.flare(pose, out, camera, place(f, now).subtract(f.way.normalize().scale(0.3)), 0.32F, 0xFFFFE0A0, 0x00FF6010);
+		if (!IMPACTS.isEmpty()) World3D.lights(pose, out, camera, l -> impacts(l, camera, now));
+		for (HeroView.Figure f : HeroView.figures()) {
+			if (!f.awake(now) || f.act.isEmpty()) continue;
+			boolean own = f.entity == Minecraft.getInstance().player.getId() && Minecraft.getInstance().options.getCameraType().isFirstPerson() && dev.lockout.client.CameraRig.shot() == null;
+			World3D.lights(pose, out, camera, l -> swoosh(l, camera, f, own, now));
+		}
 		for (Burst b : BURSTS) {
 			float age = now - b.since;
 			switch (b.kind) {

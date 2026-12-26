@@ -49,7 +49,27 @@ final class SpiderKit extends Kit {
 	@Override
 	void tick() {
 		if (run.time % 2 == 0) sense();
+		if (mode.equals("swing") || mode.equals("soar")) fly();
 		if (mode.equals("swing") && run.time % 9 == 0) hear("swing", 0.35, 0.9 + run.random.nextDouble() * 0.2);
+	}
+
+	private final Map<Integer, Integer> kicked = new HashMap<>();
+
+	/** Both feet into whoever is in the way of a swing. */
+	private void fly() {
+		Vec3 v = p.getKnownMovement();
+		if (v.length() < 0.7) return;
+		for (LivingEntity e : run.foes(this, middle().add(v.scale(0.8)), 1.9)) {
+			if (run.time - kicked.getOrDefault(e.getId(), -99) < 25) continue;
+			kicked.put(e.getId(), run.time);
+			act("spider_dive", 12);
+			hear("hit", 1, 1.05);
+			run.strike(this, e, 10, v.multiply(1, 0, 1).normalize().scale(1.5).add(0, 0.55, 0), 2);
+			for (LivingEntity o : run.foes(this, e.position(), 2.5)) if (o != e) run.strike(this, o, 5, v.multiply(1, 0, 1).normalize().scale(0.9).add(0, 0.4, 0));
+			again(2);
+			break;
+		}
+		if (kicked.size() > 40) kicked.values().removeIf(t -> run.time - t > 25);
 	}
 
 	/** Whatever flies towards the own body is noticed a moment before it hits. */
@@ -320,8 +340,13 @@ final class SpiderKit extends Kit {
 	@Override
 	void action(String what, int value) {
 		if (what.equals("flip")) {
-			act("spider_flip", 14);
+			if (value == 1) act("spider_twist", 17);
+			else if (value == 2) act("spider_star", 17);
+			else act("spider_flip", 14);
 			hear("flip", 0.7, 1);
+		} else if (what.equals("roll")) {
+			act("spider_roll", 12);
+			hear("land", 0.4, 1.4);
 		} else if (what.equals("thwip")) {
 			hear("web", 0.7, 0.95 + run.random.nextDouble() * 0.15);
 			act(value == 1 ? "spider_swing_l" : "spider_swing_r", 12);

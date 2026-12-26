@@ -75,6 +75,10 @@ final class AntKit extends Kit {
 	@Override
 	boolean punch() {
 		LivingEntity e = run.aimed(this, small() ? 8 : 6, 0.7);
+		if (goal > 2) {
+			slap();
+			return false;
+		}
 		int step = step(4, 30);
 		act("ant_" + step, 11);
 		if (e == null) {
@@ -103,6 +107,18 @@ final class AntKit extends Kit {
 			}, grows ? 4 : 1);
 		});
 		return true;
+	}
+
+	/** A giant does not box. It wipes the floor with one hand. */
+	private void slap() {
+		act("ant_slap", 14);
+		run.rest(this, Hero.PUNCH, 14);
+		run.later(5, () -> {
+			if (!p.isAlive()) return;
+			hear("smash", 1, 0.8);
+			run.quake(p.position(), 0.7);
+			for (LivingEntity e : run.foes(this, p.position().add(flat().scale(size * 1.2)), size * 1.7)) run.strike(this, e, 14, side().scale(-1.3).add(flat().scale(0.9)).add(0, 0.7, 0), 2);
+		});
 	}
 
 	// ------------------------------------------------------------------ ants

@@ -127,6 +127,7 @@ final class BatKit extends Kit {
 
 	@Override
 	boolean punch() {
+		if (melee()) return false;
 		left = !left;
 		act(left ? "bat_throw_l" : "bat_throw_r", 10);
 		hear("blade", 0.8, 0.95 + run.random.nextDouble() * 0.15);
@@ -143,6 +144,33 @@ final class BatKit extends Kit {
 	}
 
 	private boolean left;
+
+	/** Close up there is no need for a blade: elbow, fist, a kick out of a turn, and one under the chin. */
+	private boolean melee() {
+		LivingEntity e = run.aimed(this, night >= 0 ? 6 : 4.2, 0.7);
+		if (e == null) return false;
+		int step = step(4, 30);
+		act("bat_melee_" + step, 11);
+		run.sound(p, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F, 1.1F);
+		Vec3 to = Heroes.out(p.position(), e, flat());
+		if (e.distanceTo(p) > 1.9) run.launch(p, e.position().subtract(p.position()).scale(0.25).add(0, 0.06, 0));
+		run.later(step == 2 ? 4 : 2, () -> {
+			if (!e.isAlive() || !p.isAlive() || e.distanceTo(p) > 6) return;
+			hear(step > 1 ? "hit" : "hit_light", 0.9, 0.9 + step * 0.05);
+			striking = true;
+			switch (step) {
+				case 0, 1 -> cut(e, 6, to.scale(0.1).add(0, 0.1, 0), 1);
+				case 2 -> cut(e, 9, to.scale(1.1).add(0, 0.25, 0), 2);
+				default -> {
+					cut(e, 11, to.scale(0.25).add(0, 0.95, 0), 3);
+					hear("cape", 0.6, 1.2);
+				}
+			}
+			striking = false;
+		});
+		run.rest(this, Hero.PUNCH, step == 3 ? 13 : 8);
+		return true;
+	}
 
 	/** Three targets, then home. */
 	private final class Blade implements Heroes.Move {

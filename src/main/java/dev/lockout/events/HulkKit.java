@@ -95,7 +95,7 @@ final class HulkKit extends Kit {
 		rage = Math.max(0, rage - 0.06);
 		if (run.time % 2 == 0) grow();
 		if (!ulting && run.time % 2 == 0) squeeze();
-		if (leaping >= 0) leap();
+		if (leaping >= 0 && diving < 0) leap();
 		// Heavy steps.
 		if (p.onGround() && run.time % 9 == 0 && p.getKnownMovement().horizontalDistanceSqr() > 0.02) {
 			run.quake(p.position(), 0.16);
@@ -140,6 +140,10 @@ final class HulkKit extends Kit {
 			hurl();
 			return true;
 		}
+		if (!p.onGround() && !p.isInWater() && diving < 0 && Heroes.room(level(), p.position().add(0, 0.2, 0), 1) >= 1 && high() > 2.2) {
+			dive();
+			return true;
+		}
 		LivingEntity e = run.aimed(this, 4.2 + size * 1.4, 0.8);
 		int step = step(4, 30);
 		if (step == 3 && (e == null || e.getBbWidth() > 2.6 || e instanceof net.minecraft.server.level.ServerPlayer)) again(step = 0);
@@ -173,6 +177,50 @@ final class HulkKit extends Kit {
 			anger(2);
 		});
 		return true;
+	}
+
+	private int diving = -1;
+
+	private double high() {
+		return p.getY() - Heroes.wall(level(), p.position().add(0, 0.1, 0), p.position().subtract(0, 30, 0)).getLocation().y;
+	}
+
+	/** From the air with both fists first. The higher, the harder. */
+	private void dive() {
+		double from = p.getY();
+		diving = 0;
+		leaping = -1;
+		act("hulk_dive", 60);
+		hear("roar", 0.7, 1.2);
+		run.fresh.add(new Heroes.Move() {
+			@Override
+			public boolean tick() {
+				diving++;
+				if (!p.isAlive() || diving > 60 || p.isInWater()) return true;
+				if (diving < 5) {
+					run.launch(p, new Vec3(0, 0.12, 0));
+					return false;
+				}
+				if (!p.onGround()) {
+					run.launch(p, flat().scale(0.35).add(0, -Math.min(3, 1.4 + diving * 0.12), 0));
+					return false;
+				}
+				double deep = Math.clamp((from - p.getY()) / 22, 0.15, 1);
+				ServerLevel level = level();
+				act("hulk_slam", 18);
+				run.hear(level, p.position(), "slam", 1.3, 1);
+				run.quake(p.position(), 0.8 + deep);
+				run.boom(HulkKit.this, level, p.position().add(0, 0.2, 0), 1.8 + 2 * deep, false, 0);
+				run.wave(HulkKit.this, level, p.position(), 7 + 6 * deep, 0.9, (10 + 14 * deep) * strong(), 0.35);
+				anger(6);
+				return true;
+			}
+
+			@Override
+			public void end() {
+				diving = -1;
+			}
+		});
 	}
 
 	/** Whoever flies goes through walls, and the walls go with it. */
