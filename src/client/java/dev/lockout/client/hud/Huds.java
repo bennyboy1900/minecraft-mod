@@ -45,9 +45,12 @@ public final class Huds {
 				VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS,
 				VanillaHudElements.SPECTATOR_MENU, VanillaHudElements.SPECTATOR_TOOLTIP)) {
 			HudElementRegistry.replaceElement(id, before -> (graphics) -> {
-				if (!CameraRig.onStage() && !(dev.lockout.client.events.BackroomsView.inside() && HANDS.contains(id))) before.extractRenderState(graphics);
+				if (!CameraRig.onStage() && !dev.lockout.client.events.DuoView.filming() && !(dev.lockout.client.events.BackroomsView.inside() && HANDS.contains(id))) before.extractRenderState(graphics);
 			});
 		}
+		HudElementRegistry.replaceElement(VanillaHudElements.CHAT, before -> graphics -> {
+			if (!dev.lockout.client.events.DuoView.filming()) before.extractRenderState(graphics);
+		});
 		// The wither on the quiz stage is a guest, not a boss.
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, before -> graphics -> {
 			if (!ClientMatch.present || !ClientMatch.settings.get("mode").equals("quiz")) before.extractRenderState(graphics);
@@ -57,7 +60,7 @@ public final class Huds {
 			if (!ClientMatch.present || !EventsHud.details()) before.extractRenderState(graphics);
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, before -> graphics -> {
-			if (dev.lockout.client.events.CrewView.split()) return;
+			if (dev.lockout.client.events.CrewView.split() || dev.lockout.client.events.DuoView.filming()) return;
 			if (!CameraRig.onStage() || ClientMatch.state == GameState.LOBBY) before.extractRenderState(graphics);
 		});
 	}

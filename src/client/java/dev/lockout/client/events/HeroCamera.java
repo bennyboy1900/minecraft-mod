@@ -234,7 +234,7 @@ final class HeroCamera {
 	}
 
 	/** Never inside of a wall: as far from what it films as there is air, and up a little where a tunnel is too narrow. */
-	private static Vec3 free(LocalPlayer player, Vec3 from, Vec3 to) {
+	static Vec3 free(LocalPlayer player, Vec3 from, Vec3 to) {
 		Vec3 best = null;
 		double most = -1, wanted = from.distanceTo(to);
 		for (int i = 0; i < 12; i++) {

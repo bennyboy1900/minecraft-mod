@@ -142,6 +142,7 @@ public final class Match {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			if (of(server) == null) return;
 			of(server).temp.restoreAll();
+			if (of(server).mode != null) of(server).mode.closing();
 			of(server).endTutorial();
 		});
 		Protection.init();

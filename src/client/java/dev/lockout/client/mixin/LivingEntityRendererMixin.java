@@ -36,6 +36,8 @@ abstract class LivingEntityRendererMixin {
 	@ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getModelTint(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)I"))
 	private int lockout$red(int tint, @Local(argsOnly = true) LivingEntityRenderState state) {
+		int black = dev.lockout.client.events.DuoView.tint(state);
+		if (black != 0) return black;
 		int stone = dev.lockout.client.events.CrewView.tint(state);
 		return state.outlineColor == EventBends.DANGER ? 0xFFFF4A38 : stone != 0 ? stone : tint;
 	}
@@ -71,6 +73,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.PiggyView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.TossView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.ChainView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.DuoView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.SurfView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
@@ -91,6 +94,6 @@ abstract class LivingEntityRendererMixin {
 
 	@ModifyExpressionValue(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Z"))
 	private boolean lockout$naked(boolean layers, @Local(argsOnly = true) LivingEntityRenderState state) {
-		return layers && !dev.lockout.client.events.Morphs.is(state) && !dev.lockout.client.events.DreamView.fallen(state);
+		return layers && !dev.lockout.client.events.Morphs.is(state) && !dev.lockout.client.events.DreamView.fallen(state) && !dev.lockout.client.events.DuoView.bare(state);
 	}
 }

@@ -1450,6 +1450,34 @@ death.attack.lockout.knockout|%1$s was knocked out of the picture|%1$s wurde aus
 death.attack.lockout.knockout.player|%1$s was knocked out of the picture by %2$s|%1$s wurde von %2$s aus dem Bild geschlagen
 ''')
 
+e('''
+high_five|High Five|High Five|Hit each other at the same moment! The more exact, the longer you're faster and stronger. Hit alone and you only push.|Schlagt euch im selben Moment! Je genauer, desto länger seid ihr schneller und stärker. Schlägt nur einer, schubst er den anderen weg.
+feed_friends|No Feeding Yourself|Selber essen verboten|You can only feed others. Right-click a friend with food in your hand.|Du kannst nur andere füttern. Rechtsklick mit Essen auf einen Mitspieler.
+look_at_me|Look at Me|Guck mich an|You can only move while a friend looks at you. Looking around and hitting always works.|Du kannst dich nur bewegen, solange dich ein Mitspieler anguckt. Umschauen und schlagen geht immer.
+take_that|Take That|Nimm du das|You don't take damage anymore. Whoever stands closest to you does.|Du bekommst keinen Schaden mehr. Den kriegt der Mitspieler, der am nächsten bei dir steht.
+swap_bow|Swap Bow|Tauschbogen|You get a bow. You trade places with whoever you hit, be it a friend, a cow or a creeper. The bow is yours to keep.|Du kriegst einen Bogen. Wen du triffst, mit dem tauschst du den Platz, egal ob Mitspieler, Kuh oder Creeper. Den Bogen darfst du behalten.
+regrow|Growing Back|Nachwachsen|Every block you break is back after three seconds, and you keep the drops. Find the best ore, quick!|Jeder abgebaute Block ist nach drei Sekunden wieder da, und die Drops darfst du behalten. Such dir schnell das beste Erz!
+''')
+x('event.lockout.','''
+high_five.tier1|Well ...|Na ja ...
+high_five.tier2|Clean!|Sauber!
+high_five.tier3|MASSIVE!|HEFTIG!
+high_five.tier4|LEGENDARY!|LEGENDÄR!
+high_five.exact|Exactly at the same time|Genau gleichzeitig
+high_five.apart|%s milliseconds apart|%s Millisekunden auseinander
+feed_friends.self|You can't feed yourself. Aim at a friend!|Selber essen ist verboten. Ziel auf einen Mitspieler!
+feed_friends.full|%s is full|%s ist satt
+feed_friends.feeds|Open wide, %s!|Mund auf, %s!
+feed_friends.fed|%s is feeding you|%s füttert dich
+look_at_me.stuck|Nobody is looking at you|Keiner guckt dich an
+look_at_me.by|%s is looking at you. Go!|%s guckt dich an. Lauf!
+look_at_me.lost|Nobody can see you here. You may walk until someone does.|Hier sieht dich keiner. Du darfst laufen, bis dich wieder jemand sehen kann.
+take_that.title|They hurt you|Schaden durch
+take_that.none|No damage yet|Noch kein Schaden
+swap_bow.swapped|Swapped with %s|Platz getauscht mit %s
+swap_bow.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
+''')
+
 import importlib.util as _u
 _s=_u.spec_from_file_location('roasts','tools/lang/roasts.py'); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m)
 for _k,_rows in _m.lines().items():

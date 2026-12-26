@@ -18,6 +18,7 @@ public final class Ages {
 			new Batch("2026-12-26", """
 					throw_homies tether goofy_pack shield_surf all_fours"""),
 			new Batch("2026-12-26", """
+					look_at_me take_that swap_bow regrow
 					doener_stand silvester e_scooter fire_drill jackhammer
 					betting rule_vote bans mixer one_hotbar piggyback percent mixed_recipes one_enchant"""),
 			new Batch("2026-12-25", """

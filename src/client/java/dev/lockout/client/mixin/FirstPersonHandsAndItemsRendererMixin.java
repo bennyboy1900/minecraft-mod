@@ -48,6 +48,14 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 		ci.cancel();
 	}
 
+	/** Hands that meet the hand or the mouth of a friend. */
+	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+	private void lockout$duo(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
+			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
+		var avatar = playerState.avatarRenderState;
+		if (avatar != null && dev.lockout.client.events.DuoView.hands(pose, out, avatar, hand == InteractionHand.MAIN_HAND, (p, arm) -> submitPlayerHand(p, out, light, arm, playerState))) ci.cancel();
+	}
+
 	/** Machines need both hands. */
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void lockout$machine(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
