@@ -205,7 +205,7 @@ class Car:
         cloth, dark, seat, seam = m.flat(self.inside, 0.12), m.flat('0f1012', 0.1), m.flat(self.leather, 0.08), m.flat(self.accent, 0.05)
         w = float(self.c_gb(0)) - 0.03
         belt = float(self.c_gy(0))
-        m.grid([[(-w, 0.17, lo), (w, 0.17, lo)], [(-w, 0.17, hi), (w, 0.17, hi)]], 'flat', dark, dense=20, flip=True)
+        m.grid([[(-w, 0.24, lo), (w, 0.24, lo)], [(-w, 0.24, hi), (w, 0.24, hi)]], 'flat', dark, dense=20, flip=True)
         for s in (1, -1):
             m.grid([[(s * w, belt + 0.01, z), (s * (w - 0.03), 0.17, z)] for z in (lo, (lo + hi) / 2, hi)], 'flat', cloth, flip=s < 0, dense=30)
         m.grid([[(-w, belt + 0.02, lo), (-w, 0.17, lo)], [(w, belt + 0.02, lo), (w, 0.17, lo)]], 'flat', dark, dense=20, flip=True)

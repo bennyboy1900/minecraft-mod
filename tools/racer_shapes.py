@@ -77,7 +77,7 @@ class Spots:
 
 
 # Dark, but behind glass or polished: frames of the windows, lamps, badges
-LACQUER = {'0f1012', '14171c', '1b2026', '17090a', '1a0c0c', '14161a', '15161a', '22262b'}
+LACQUER = {'0f1012', '14171c', '1b2026', '17090a', '1a0c0c', '14161a', '15161a', '22262b', '14161b'}
 
 
 def ell(u, v, cu, cv, ru, rv, turn=0):
@@ -203,9 +203,9 @@ class Model:
         nor /= np.maximum(np.linalg.norm(nor, axis=2), 1e-9)[..., None]
         spots = Spots(pos.reshape(-1, 3), nor.reshape(-1, 3), ps.ravel(), pt.ravel(), tag)
         painter(spots)
-        # The last five steps of the opacity say how polished a spot is.
+        # The last five steps of the opacity say how polished a spot is. Not next to windows, where they are in between anyway.
         a = np.clip(spots.a, 0, 255)
-        a = np.where(a > 254, 250 + 5 * spots.gloss, a)
+        a = np.where(a > 254, 250 + 5 * (1 if tag == 'glass' else spots.gloss), a)
         col, glow = np.concatenate([np.clip(spots.col, 0, 255), a[:, None]], 1).reshape(H, W, 4), spots.glow.reshape(H, W)
         W, H = us[-1], vs[-1]
         if fine > 1:
