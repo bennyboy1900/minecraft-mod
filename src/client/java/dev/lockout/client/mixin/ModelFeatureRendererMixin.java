@@ -22,6 +22,8 @@ abstract class ModelFeatureRendererMixin {
 		Bodies.model(submit.model(), submit.state());
 		dev.lockout.client.events.PiggyView.model(submit.model(), submit.state());
 		dev.lockout.client.events.DuoView.model(submit.model(), submit.state());
+		dev.lockout.client.events.SurfView.model(submit.model(), submit.state());
+		dev.lockout.client.events.CrawlView.model(submit.model(), submit.state());
 		dev.lockout.client.events.FatView.model(submit.model(), submit.state());
 	}
 

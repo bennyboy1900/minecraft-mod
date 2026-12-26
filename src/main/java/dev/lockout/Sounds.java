@@ -54,6 +54,7 @@ public final class Sounds {
 		for (String s : java.util.List.of("falling", "land", "sizzle", "cut", "paper", "rumble", "fart")) register("doener." + s);
 		for (String s : java.util.List.of("light", "fuse", "whistle", "throw", "bounce", "lil_pop", "noise_complaint", "screamer", "no_warranty", "uninstaller", "tinnitus", "midnight",
 				"arrive", "boot", "door_open", "door", "engine", "horn", "tires")) register("boeller." + s);
+		for (String s : java.util.List.of("start", "horn", "pop", "bump", "scrape", "crash", "total", "explode", "motor")) register("car." + s);
 	}
 
 	public static final SoundEvent SWAP = register("swap.swap");

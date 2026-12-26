@@ -51,6 +51,12 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.HardwareView.pose(state, pose);
 	}
 
+	/** From here on everything is drawn in the pixels of the model, whatever the size of the creature. */
+	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 1, shift = At.Shift.AFTER))
+	private void lockout$crawl(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state, @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack pose) {
+		dev.lockout.client.events.CrawlView.pose(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, pose);
+	}
+
 	/** Things in the hand and on the head hang on the same limbs. */
 	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))
 	private void lockout$limbs(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state) {
@@ -64,6 +70,8 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.HeroView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.PiggyView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DuoView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.SurfView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 

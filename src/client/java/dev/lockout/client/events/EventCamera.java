@@ -98,7 +98,7 @@ public final class EventCamera {
 		EventBends.frame();
 		TempoView.frame(seconds);
 		MixerView.frame(seconds);
-		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !BangView.any() && !HeroView.any() && !HardwareView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
+		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !BangView.any() && !HeroView.any() && !HardwareView.any() && !SurfView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
 		}
@@ -122,12 +122,12 @@ public final class EventCamera {
 		Rush.frame(seconds);
 		HeroCamera.frame(seconds);
 		Slides.frame(seconds);
+		SurfView.frame(seconds);
 		HardwareView.frame(seconds);
 		roll += HardwareView.roll(0);
 		zoom *= HardwareView.zoom(0) * DuoView.zoom();
-		roll += DuoView.roll();
-		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll();
-		zoom *= Rush.zoom() * HeroCamera.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom();
+		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll() + SurfView.roll() + DuoView.roll() + CrawlView.roll(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		zoom *= Rush.zoom() * HeroCamera.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom() * SurfView.zoom();
 		// Slow walking looks through a telescope, running opens the view.
 		Vec3 v = client.player.getDeltaMovement();
 		pace = Mth.lerp(1 - (float) Math.exp(-seconds * 3.5F), pace, (float) Math.min(1.2, (v.horizontalDistance() + Math.max(0, Math.abs(v.y) - 0.1) * 0.6) / 0.28));
@@ -191,7 +191,7 @@ public final class EventCamera {
 			return new Vec3(0, hit.getType() == HitResult.Type.MISS ? 1.2 : Math.max(0, hit.getLocation().y - head.y - 0.3), 0);
 		}
 		double y = flip > 0 ? (player.getBbHeight() - 2 * player.getEyeHeight()) * Style.easeInOut(flip) : Slides.low();
-		y += HeroView.rise(player, partial);
+		y += HeroView.rise(player, partial) + SurfView.up(player, partial);
 		float now = EventView.now();
 		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
 		Vec3 machine = HardwareView.offset(player, partial).add(DuoView.lean()).add(0, y, 0);
@@ -280,6 +280,11 @@ public final class EventCamera {
 		return ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && EventView.active("flat_world");
 	}
 
+	/** Before the game moves the player. */
+	public static void before(LocalPlayer player) {
+		SurfView.before(player);
+	}
+
 	public static void tick(LocalPlayer player) {
 		if (!ClientMatch.present || !ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) return;
 		Rush.move(player);
@@ -292,6 +297,7 @@ public final class EventCamera {
 		HeroMotion.move(player);
 		HardwareView.move(player);
 		DuoView.move(player);
+		SurfView.move(player);
 		HeroMotion.loose(player);
 		HeroHud.tick(player);
 		Echo.tick(player);
@@ -359,7 +365,7 @@ public final class EventCamera {
 	/** Keys as the event wants them. */
 	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
-		var in = HeroMotion.walk(BangView.stagger(Trip.stagger(Hands.walk(raw))));
+		var in = SurfView.walk(HeroMotion.walk(BangView.stagger(Trip.stagger(Hands.walk(raw)))));
 		if (Figures.stare() >= 0 || Coaster.riding() || DuoView.locked() || BackroomsView.frozen() || Minecraft.getInstance().player != null && Bodies.tumbles(Minecraft.getInstance().player.getId())) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());

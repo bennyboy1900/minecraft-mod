@@ -148,7 +148,10 @@ public class LockoutClient implements ClientModInitializer {
 
 	/** Our clicks and keys are taken out of the queue before the game sees them. */
 	private static void startTick(Minecraft client) {
-		if (client.player != null && ClientMatch.present && ClientMatch.isEvents()) dev.lockout.client.events.Hands.before(client.player);
+		if (client.player != null && ClientMatch.present && ClientMatch.isEvents()) {
+			dev.lockout.client.events.Hands.before(client.player);
+			dev.lockout.client.events.EventCamera.before(client.player);
+		}
 		if (client.player == null || client.gui.screen() != null || !ClientMatch.present) return;
 		TutorialClient.keys(client);
 		QuizInput.keys(client);
@@ -175,6 +178,7 @@ public class LockoutClient implements ClientModInitializer {
 			// A hero counts how long the key is down, a click alone means nothing.
 			boolean hero = dev.lockout.client.events.HeroView.hero() != null;
 			dev.lockout.client.events.ScooterView.keys(client);
+			dev.lockout.client.events.CarView.keys(client);
 			while (Keys.SKILL.consumeClick()) {
 				if (hero) dev.lockout.client.events.HeroMotion.tapped(false);
 				else ClientMatch.send("event", "skill", 0);
