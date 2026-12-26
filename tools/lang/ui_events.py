@@ -731,7 +731,7 @@ musical_chairs.lost|%s got %s from you|%s hat %s von dir bekommen
 e('''
 sahur|Tung Tung Tung Sahur|Tung Tung Tung Sahur|He has a bat and he gets everywhere. Run! He's gone once he has got everyone, or after a minute.|Er hat einen Schläger und kommt überall hin. Lauf! Er geht erst, wenn er jeden einmal hatte oder die Minute um ist.
 self_duel|Friendly Duel|Freundschaftsduell|You against a copy of one of your mates, gear included. The winner keeps some of the loot.|Du gegen die Kopie eines Mitspielers, samt Ausrüstung. Wer gewinnt, kriegt einen Teil der Beute.
-homing_bow|Homing Arrows|Pfeile mit Köpfchen|You get a bow. Its arrows hunt enemies on their own and jump from one to the next. The bow is yours to keep.|Du kriegst einen Bogen. Seine Pfeile jagen Gegner von allein und springen von einem zum nächsten. Den Bogen darfst du behalten.
+homing_bow|Homing Arrows|Pfeile mit Köpfchen|Your bow never runs out of arrows, and they hunt enemies on their own and jump from one to the next. No bow? You get one, to keep.|Dein Bogen hat unendlich Pfeile, und die jagen Gegner von allein und springen von einem zum nächsten. Hast du keinen, kriegst du einen und darfst ihn behalten.
 vape_kid|The Little Vaper|Der kleine Vaper|A little boy insults you and runs away. Catch him and his vape and energy drink are yours.|Ein kleiner Junge beleidigt dich und rennt weg. Erwischst du ihn, gehören Vape und Energydrink dir.
 doppelganger|The Doppelganger|Der Doppelgänger|There are two fakes of each of you, and they steal. Hit one 5 times and you get everything back.|Von jedem von euch laufen zwei Falsche herum und klauen. Schlag einen 5-mal, dann kriegst du alles zurück.
 ''')
@@ -1434,7 +1434,7 @@ high_five|High Five|High Five|Hit each other at the same moment! The more exact,
 feed_friends|No Feeding Yourself|Selber essen verboten|You can only feed others. Right-click a friend with food in your hand.|Du kannst nur andere füttern. Rechtsklick mit Essen auf einen Mitspieler.
 look_at_me|Look at Me|Guck mich an|You can only move while a friend looks at you. Looking around and hitting always works.|Du kannst dich nur bewegen, solange dich ein Mitspieler anguckt. Umschauen und schlagen geht immer.
 take_that|Take That|Nimm du das|You don't take damage anymore. Whoever stands closest to you does.|Du bekommst keinen Schaden mehr. Den kriegt der Mitspieler, der am nächsten bei dir steht.
-swap_bow|Swap Bow|Tauschbogen|You get a bow. You trade places with whoever you hit, be it a friend, a cow or a creeper. The bow is yours to keep.|Du kriegst einen Bogen. Wen du triffst, mit dem tauschst du den Platz, egal ob Mitspieler, Kuh oder Creeper. Den Bogen darfst du behalten.
+swap_bow|Swap Bow|Tauschbogen|You trade places with whoever your bow hits, be it a friend, a cow or a creeper. Arrows are free. No bow? You get one, to keep.|Wen du mit deinem Bogen triffst, mit dem tauschst du den Platz, egal ob Mitspieler, Kuh oder Creeper. Pfeile sind gratis. Hast du keinen Bogen, kriegst du einen und darfst ihn behalten.
 regrow|Growing Back|Nachwachsen|Every block you break is back after three seconds, and you keep the drops. Find the best ore, quick!|Jeder abgebaute Block ist nach drei Sekunden wieder da, und die Drops darfst du behalten. Such dir schnell das beste Erz!
 ''')
 x('event.lockout.','''
