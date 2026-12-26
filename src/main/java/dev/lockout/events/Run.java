@@ -143,6 +143,11 @@ public abstract class Run {
 		return amount;
 	}
 
+	/** How hard any creature is thrown by a hit. */
+	protected double knockback(LivingEntity victim, DamageSource source, double power) {
+		return power;
+	}
+
 	protected float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
 		return amount;
 	}
@@ -150,11 +155,6 @@ public abstract class Run {
 	/** Any creature is hit, by whatever. Asked last, players included. */
 	protected float harm(LivingEntity victim, DamageSource source, float amount) {
 		return amount;
-	}
-
-	/** How hard a hit throws somebody. */
-	protected double knockback(LivingEntity victim, DamageSource source, double strength) {
-		return strength;
 	}
 
 	/** Something in the pockets has just been moved, or another slot is in the hand. */

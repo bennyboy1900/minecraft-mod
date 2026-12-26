@@ -76,7 +76,7 @@ public final class EventsMode extends Mode {
 	private final Friends friends;
 	private final Vault vault;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
-	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed",
+	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer",
 			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery");
 	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
 	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak");
@@ -204,7 +204,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "one_enchant");
+	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant");
 
 	private boolean running(String id) {
 		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));
@@ -212,7 +212,7 @@ public final class EventsMode extends Mode {
 
 	private static void returnTools(ServerPlayer player) {
 		Inventory inv = player.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) inv.setItem(i, ItemStack.EMPTY);
+		for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) inv.setItem(i, Mixer.inside(inv.getItem(i)));
 		if (Marks.borrowed(player.containerMenu.getCarried())) player.containerMenu.setCarried(ItemStack.EMPTY);
 	}
 

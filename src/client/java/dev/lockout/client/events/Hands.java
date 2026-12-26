@@ -279,6 +279,10 @@ public final class Hands {
 			if (clicked) TempoView.click(attack);
 			return false;
 		}
+		if (MixerView.held(Minecraft.getInstance().player)) {
+			if (clicked) MixerView.click(attack);
+			return false;
+		}
 		if (clicked && attack) HeroMotion.tapped(true);
 		if (clicked && gun() && EventView.active("portal_gun")) {
 			ClientMatch.send("event", "portal", attack ? 0 : 1);
@@ -296,7 +300,7 @@ public final class Hands {
 		else ownUse = down;
 		if (attack && CrewView.hitting()) down = true;
 		if (swapped() || CrewView.role() == 0) return (keys & (attack ? ATTACK : USE)) != 0;
-		if (busy() || gun() || TempoView.held(Minecraft.getInstance().player)) return false;
+		if (busy() || gun() || TempoView.held(Minecraft.getInstance().player) || MixerView.held(Minecraft.getInstance().player)) return false;
 		// One click is enough for anything from the dealer, nobody has to hold the key until it is empty.
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (!attack && player != null && player.isUsingItem() && player.getUseItem().getItem() instanceof dev.lockout.events.Stuff.Treat) return true;

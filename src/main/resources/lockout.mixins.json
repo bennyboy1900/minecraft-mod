@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"AbstractContainerMenuMixin",
+		"AbstractFurnaceBlockEntityMixin",
 		"AnvilMenuMixin",
 		"BlockItemMixin",
 		"BlockMixin",
@@ -26,7 +27,9 @@
 		"PlayerMixin",
 		"ProjectileUtilMixin",
 		"ProjectileWeaponItemMixin",
+		"ServerExplosionMixin",
 		"ServerGamePacketListenerImplMixin",
+		"ServerLevelMixin",
 		"ServerPlayerMixin",
 		"SlotMixin",
 		"SummonedEntityTriggerMixin",

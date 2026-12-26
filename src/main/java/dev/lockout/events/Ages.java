@@ -16,7 +16,7 @@ public final class Ages {
 	/** Newest first. */
 	private static final List<Batch> BATCHES = List.of(
 			new Batch("2026-12-26", """
-					one_hotbar piggyback percent mixed_recipes one_enchant"""),
+					mixer one_hotbar piggyback percent mixed_recipes one_enchant"""),
 			new Batch("2026-12-25", """
 					hero_lottery hero_spider hero_iron hero_hulk hero_flash hero_batman hero_superman hero_ant hero_venom tickspeed"""),
 			new Batch("2026-12-25", """

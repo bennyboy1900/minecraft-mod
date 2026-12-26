@@ -105,6 +105,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Bewegung reduzieren: die Kamera bleibt im eigenen Kopf, nichts wackelt
 - Nicht geprüft: mehrere Spieler, Schaden an Freunden mit PvP, Enderdrache, Batmans Konter gegen einen echten Angriff und Bens Modpack
 
+**Mischpult (26.12.)**
+- Allein, ohne Modpack: alle 15 Regeln ganz runter und ganz hoch gedreht. Werte der Spieler nachgemessen, TNT, Rückstoß, Öfen, Pflanzen, Mobs und Köpfe angesehen, nach dem Event ist alles wieder normal. Zwei Events hintereinander hatten verschiedene Regeln
+- Volles Inventar: Das wertloseste Item (Erde) liegt bis zum Ende im Pult und kommt danach an seinen alten Platz zurück
+- Zu zweit auf einem eigenen Server: beide drehen gleichzeitig und sehen dieselben Werte, Tod mitten im Event (Item aus dem Pult fällt auf den Boden, neues Pult nach dem Respawn), rausgehen und wiederkommen
+- Nicht geprüft: Bens Modpack, mehr als zwei Spieler, und wie sich die Werte für Menschen anfühlen
+
 **Taktgeber (25.12.)**
 - Zu zweit auf eigenem Server: Beide drehen an derselben Uhr und sehen Tempo, Namen und die Draufguck-Animation des anderen
 - 1 bis 100 TPS: Bei 100 fällt ein Spieler etwa fünfmal so schnell wie bei 20, er läuft also wirklich mit

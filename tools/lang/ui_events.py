@@ -18,6 +18,7 @@ tilted_world|Slanted|Schieflage|The world is tilted. Sneak to hold on.|Die Welt 
 recoil|Recoil|Rückstoß|Every punch throws you back.|Jeder Schlag wirft dich zurück.
 balloon|Up and Away|Auf und davon|You hang on a balloon. Jump: up. Sneak: down.|Du hängst an einem Ballon. Springen: hoch. Schleichen: runter.
 slow_motion|Slow Motion|Zeitlupe|Everything is slow.|Alles läuft langsam.
+mixer|Mixing Desk|Mischpult|Five sliders for the rules of the world, and everyone has the same ones. Work together!|Fünf Regler für die Regeln der Welt, und alle haben dieselben. Sprecht euch ab!
 tickspeed|Pacemaker|Taktgeber|The watch on your wrist sets the speed of the whole world. For everyone.|Die Uhr an deinem Arm bestimmt das Tempo der ganzen Welt. Für alle.
 fast_forward|Fast Forward|Schnellvorlauf|Everything runs twice as fast.|Alles läuft doppelt so schnell.
 tiny|Pocket Size|Taschenformat|You are tiny.|Du bist winzig.
@@ -267,6 +268,25 @@ who_is_who.animal|That was a %s|Das war: %s
 boomerang.lore|Right-click: throw it, it comes back|Rechtsklick: werfen, kommt zurück
 boomerang.done|Your sword can fly now. Right-click!|Dein Schwert kann jetzt fliegen. Rechtsklick!
 bubblegum.full|No free slot for the gum|Kein freier Platz für das Kaugummi
+mixer.aside|%s waits inside the mixing desk until the end|%s liegt bis zum Ende im Mischpult
+mixer.keys|%s: up   %s: down|%s: hoch   %s: runter
+mixer.wheel|Mouse wheel: next slider   with %s: other item|Mausrad: anderer Regler   mit %s: anderes Item
+mixer.more|with %s: 5 steps at once|mit %s: 5 Schritte auf einmal
+mixer.gravity|Gravity|Schwerkraft
+mixer.jump|Jump|Sprung
+mixer.size|Size|Größe
+mixer.slip|Slip|Glätte
+mixer.reach|Reach|Reichweite
+mixer.step|Steps|Stufen
+mixer.dig|Mining|Abbauen
+mixer.hit|Attack|Zuschlagen
+mixer.knock|Knockback|Rückstoß
+mixer.boom|Explosion|Explosion
+mixer.mobs|Mobs|Mobs
+mixer.heads|Heads|Köpfe
+mixer.plants|Plants|Pflanzen
+mixer.ovens|Furnaces|Öfen
+mixer.fall|Fall damage|Fallschaden
 tickspeed.full|No free slot for the watch|Kein freier Platz für die Uhr
 tickspeed.keys|%s: +1   %s: -1|%s: +1   %s: -1
 tickspeed.more|with %s: 5 at once|mit %s: 5 auf einmal
@@ -291,6 +311,7 @@ google_maps.search|%s near me|%s in meiner Nähe
 mystery_potion.got|It was %s!|Es war %s!
 ''')
 x('','''
+item.lockout.mixer|Mixing Desk|Mischpult
 item.lockout.tempo_watch|Pocket Watch|Taschenuhr
 item.lockout.shrink_ray|Shrink Ray|Schrumpfstrahler
 item.lockout.bubblegum|Bubble Gum|Kaugummi
