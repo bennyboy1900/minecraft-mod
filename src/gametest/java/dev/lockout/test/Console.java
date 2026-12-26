@@ -183,6 +183,10 @@ final class Console {
 				context.waitFor(client -> ClientMatch.present && client.player != null && client.gui.screen() == null, 1200);
 			}
 			case "boxes" -> context.runOnClient(client -> client.debugEntries.toggleStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES));
+			// The nearest block or creature whose name contains the word, and a place to stand in front of it.
+			case "find" -> {
+				return context.computeOnClient(client -> find(client, a[1], a.length > 2 ? Integer.parseInt(a[2]) : 12));
+			}
 			case "state" -> {
 				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running
 						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps() + " trailer " + dev.lockout.client.tutorial.TutorialClient.progress());
@@ -214,5 +218,31 @@ final class Console {
 	private KeyMapping key(String name) {
 		return context.computeOnClient(client -> Arrays.stream(client.options.keyMappings)
 				.filter(k -> k.getName().equals(name) || k.getName().equals("key." + name) || k.getName().equals("key.hotbar." + name)).findFirst().orElseThrow());
+	}
+
+	private static String find(net.minecraft.client.Minecraft client, String word, int range) {
+		var level = client.level;
+		var me = client.player.blockPosition();
+		List<net.minecraft.world.phys.Vec3> all = new java.util.ArrayList<>();
+		for (var e : level.entitiesForRendering()) if (e != client.player && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().contains(word) && e.distanceTo(client.player) < range) all.add(e.getBoundingBox().getCenter());
+		if (word.startsWith("@")) {
+			int[] at = Arrays.stream(word.substring(1).split(",")).mapToInt(Integer::parseInt).toArray();
+			all = new java.util.ArrayList<>(List.of(net.minecraft.world.phys.Vec3.atCenterOf(new net.minecraft.core.BlockPos(at[0], at[1], at[2]))));
+			var shape = level.getBlockState(new net.minecraft.core.BlockPos(at[0], at[1], at[2])).getShape(level, new net.minecraft.core.BlockPos(at[0], at[1], at[2]));
+			if (!shape.isEmpty()) all.set(0, shape.bounds().getCenter().add(at[0], at[1], at[2]));
+		}
+		if (all.isEmpty()) for (var pos : net.minecraft.core.BlockPos.betweenClosed(me.offset(-range, -6, -range), me.offset(range, 6, range))) {
+			if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath().contains(word)) all.add(net.minecraft.world.phys.Vec3.atCenterOf(pos));
+		}
+		all.sort(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(client.player.position())));
+		for (var target : all) for (var pos : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.core.BlockPos.containing(target).offset(-2, -2, -2), net.minecraft.core.BlockPos.containing(target).offset(2, 1, 2))) {
+			if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty() || level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) continue;
+			var eye = net.minecraft.world.phys.Vec3.atBottomCenterOf(pos).add(0, 1.62, 0);
+			if (eye.distanceTo(target) > 3.4 || Math.hypot(eye.x - target.x, eye.z - target.z) < 0.8) continue;
+			var hit = level.clip(new net.minecraft.world.level.ClipContext(eye, target, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, client.player));
+			if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS && !hit.getBlockPos().equals(net.minecraft.core.BlockPos.containing(target))) continue;
+			return (pos.getX() + 0.5) + " " + pos.getY() + " " + (pos.getZ() + 0.5) + " " + target.x + " " + target.y + " " + target.z;
+		}
+		return "none of " + all.size();
 	}
 }

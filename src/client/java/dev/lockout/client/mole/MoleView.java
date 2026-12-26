@@ -19,6 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.phys.Vec3;
@@ -66,6 +67,11 @@ public final class MoleView {
 		return here() && ClientMatch.is("mole") && ClientMatch.state != GameState.CEREMONY && !data().isEmpty() && !phase().equals("sky");
 	}
 
+	/** All of this belongs to the trailer. */
+	static boolean filmed() {
+		return dev.lockout.client.tutorial.TutorialClient.active();
+	}
+
 	/** On the airship before the shift. */
 	public static boolean gathering() {
 		return here() && ClientMatch.is("mole") && phase().equals("sky") && ClientMatch.state == GameState.COUNTDOWN;
@@ -109,7 +115,7 @@ public final class MoleView {
 		if (!ClientMatch.interrupted) clock++;
 		for (Person p : people) learn(p);
 		STAGED.values().removeIf(until -> until < clock);
-		boolean blind = active() && playing() && sabotage().getStringOr("id", "").equals("lights") && !mole() && alive();
+		boolean blind = active() && playing() && sabotage().getStringOr("id", "").equals("lights") && !mole() && (alive() || filmed());
 		dark = Math.clamp(dark + (blind ? 0.05F : -0.08F), 0, 1);
 		MoleScenes.tick();
 		Tablet.tick();
@@ -153,6 +159,7 @@ public final class MoleView {
 		if (!active()) return;
 		MoleWorld.render(pose, out, camera, seconds);
 		MoleScenes.render(pose, out, camera, seconds);
+		if (filmed()) Tablet.film(pose, out, camera, seconds);
 	}
 
 	// ---- time
@@ -249,7 +256,8 @@ public final class MoleView {
 	public static boolean hides(Entity entity) {
 		if (people.isEmpty() || !active()) return false;
 		Person p = of(entity);
-		if (p == null) return false;
+		// Villagers and animals do not walk through a scene.
+		if (p == null) return entity instanceof Mob && cinema() && entity.position().distanceTo(Minecraft.getInstance().gameRenderer.mainCamera().position()) < 5;
 		if (STAGED.containsKey(p.index) || MoleScenes.stands(p.index)) return true;
 		// The own shadow and the way of another mole stay visible, so that nobody wonders.
 		return p.hidden && !(entity instanceof Player && entity == Minecraft.getInstance().player);
@@ -267,6 +275,10 @@ public final class MoleView {
 		Person p = of(entity);
 		if (p == null) return;
 		state.scoreText = null;
+		if (filmed()) {
+			state.nameTag = null;
+			return;
+		}
 		if (state.nameTag == null && !(entity instanceof ClientMannequin)) return;
 		Person shown = p.as >= 0 ? person(p.as) : p;
 		boolean mate = p.mole && p.told && (mole() || !playing());

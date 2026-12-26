@@ -31,6 +31,9 @@ final class Apprentice {
 	final Miner me;
 	final Mannequin body;
 	private final MoleMode mode;
+	/** Whom it is after, as a mole, for how long, and how much longer than necessary it waits. */
+	private Miner prey;
+	private int preyUntil, patience;
 	/** How sure it is that somebody is a mole. */
 	final Map<Miner, Double> suspicion = new HashMap<>();
 	Miner saw;
@@ -109,6 +112,7 @@ final class Apprentice {
 			found = null;
 			if (!corpse.gone()) walk(corpse.at().x, corpse.at().y, corpse.at().z, true, () -> mode.report(me, corpse));
 		}
+		if (me.mole && prowl()) return;
 		if (at < way.size()) {
 			step();
 			return;
@@ -138,7 +142,6 @@ final class Apprentice {
 			if (rest % 23 == 0) turn(body.getYRot() + (mode.random.nextFloat() - 0.5F) * 120, 0);
 			return;
 		}
-		if (me.mole && scheme()) return;
 		next();
 	}
 
@@ -269,16 +272,34 @@ final class Apprentice {
 
 	// ---- as a mole
 
-	/** @return true when it has something else in mind than work */
-	private boolean scheme() {
+	/** Looks around all the time while it pretends to work. @return true when it has struck */
+	private boolean prowl() {
 		int now = mode.now();
-		if (now >= mode.sabotage.readyAt + 200 && mode.random.nextInt(9) == 0) {
+		if (now % 20 == 0 && now >= mode.sabotage.readyAt + 160 && mode.random.nextInt(11) == 0) {
 			List<String> ideas = dev.lockout.core.Settings.MOLE_SABOTAGES.stream().filter(s -> !s.equals("doors") && mode.on("mo_s_" + s)).toList();
 			if (!ideas.isEmpty()) mode.sabotage.start(ideas.get(mode.random.nextInt(ideas.size())), "");
 		}
-		if (now < me.killAt) return false;
-		Miner prey = null;
-		double near = 40;
+		if (now < me.killAt + patience || help >= 0) return false;
+		if (prey != null) {
+			if (!prey.here() || prey.net >= 0 || now > preyUntil) {
+				prey = null;
+				patience += 80;
+				return false;
+			}
+			if (prey.body().position().distanceTo(body.position()) < mode.reach() && lonely(prey) && mode.sees(body, prey.body(), 6)) {
+				way = List.of();
+				then = null;
+				patience = 60 + mode.random.nextInt(200);
+				if (mode.kill(me, prey)) rest = 50;
+				prey = null;
+				return true;
+			}
+			// They do not stand still, so the way is planned again and again.
+			if (now % 25 == 0) follow();
+			return false;
+		}
+		if (now % 20 != 0) return false;
+		double near = 46;
 		for (Miner m : mode.miners) {
 			if (!m.here() || m.mole || m.net >= 0) continue;
 			double far = m.body().position().distanceTo(body.position());
@@ -288,13 +309,18 @@ final class Apprentice {
 			}
 		}
 		if (prey == null) return false;
-		if (near < mode.reach()) {
-			mode.kill(me, prey);
-			rest = 60;
-			return true;
-		}
+		preyUntil = now + 20 * 25;
+		work = 0;
+		rest = 0;
+		quest = null;
+		body.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+		follow();
+		return false;
+	}
+
+	private void follow() {
 		Vec3 p = Town.local(prey.body().position());
-		return walk(p.x, p.y, p.z, false, () -> rest = 1);
+		if (!walk(p.x, p.y, p.z, body.position().distanceTo(prey.body().position()) > 14, () -> rest = 1)) preyUntil = 0;
 	}
 
 	private boolean lonely(Miner prey) {

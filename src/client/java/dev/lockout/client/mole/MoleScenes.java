@@ -50,12 +50,23 @@ final class MoleScenes {
 			yaw = tag.getFloatOr("yaw", 0);
 			double r = Math.toRadians(yaw);
 			ahead = new Vec3(-Math.sin(r), 0, Math.cos(r));
-			side = new Vec3(ahead.z, 0, -ahead.x);
+			Vec3 left = new Vec3(ahead.z, 0, -ahead.x);
+			side = room(left) >= room(left.scale(-1)) ? left : left.scale(-1);
 			killer = tag.getIntOr("killer", -1);
 			victim = tag.getIntOr("victim", -1);
 			as = tag.getIntOr("as", killer);
 			ticks = tag.getIntOr("ticks", 46);
 			from = MoleView.now();
+		}
+
+		/** How well the scene can be seen from there: posts and walls in between count against it. */
+		private double room(Vec3 to) {
+			double sum = 0;
+			for (int i = -1; i <= 1; i++) for (double h : new double[] {0.4, 1.6}) {
+				Vec3 middle = at.add(0, h, 0).add(ahead.scale(i * 0.6));
+				sum += MoleCamera.free(middle, middle.add(to.scale(3.7)).add(ahead.scale(1.1)).add(0, 0.4, 0)).distanceTo(middle);
+			}
+			return sum;
 		}
 
 		float age() {
@@ -493,7 +504,7 @@ final class MoleScenes {
 	}
 
 	private static boolean won() {
-		return MoleView.me() != null && MoleView.mole() == MoleView.data().getStringOr("winner", "").equals("mole");
+		return MoleView.filmed() || MoleView.me() != null && MoleView.mole() == MoleView.data().getStringOr("winner", "").equals("mole");
 	}
 
 	/** The winners in a row before the bell, everybody else behind them, each in the mood of the evening. */

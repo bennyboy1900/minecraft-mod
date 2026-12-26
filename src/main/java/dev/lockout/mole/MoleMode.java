@@ -382,6 +382,8 @@ public final class MoleMode extends Mode {
 			if (m.player != null) {
 				Vec3 p = Town.vec(at.x, at.y, at.z);
 				m.player.teleportTo(level(), p.x, p.y, p.z, Set.of(), yaw, 0, true);
+				// On the airship nobody could break anything.
+				m.player.setGameMode(GameType.SURVIVAL);
 				m.player.getInventory().clearContent();
 				hold(m.player, true);
 				works.equip(m);
@@ -768,6 +770,7 @@ public final class MoleMode extends Mode {
 		Body body = new Body(victim, Town.local(at), b.getYRot(), new boolean[1]);
 		die(victim, t.mole ? "guard" : "guilt");
 		if (victim.player != null) effect(victim.player, "died");
+		victim.stageUntil = clock + 45;
 		bodies.add(body);
 		dirty();
 	}
@@ -962,6 +965,8 @@ public final class MoleMode extends Mode {
 			over("crew", "quests");
 			return;
 		}
+		// Let everybody see the last blow before the curtain falls.
+		if (miners.stream().anyMatch(m -> m.stageUntil > clock)) return;
 		List<Miner> alive = miners.stream().filter(m -> m.alive).toList();
 		long moles = alive.stream().filter(m -> m.mole).count(), honest = alive.size() - moles;
 		if (moles == 0) {
@@ -978,7 +983,6 @@ public final class MoleMode extends Mode {
 			over("mole", "killed");
 			return;
 		}
-		if (miners.stream().anyMatch(m -> m.stageUntil > clock)) return;
 		sabotage.clear();
 		sabotage.openDoors();
 		liftAt = clock + LIFT;
@@ -1141,8 +1145,16 @@ public final class MoleMode extends Mode {
 			swing(i);
 			return true;
 		}
-		if (sabotage.use(m, pos) || works.use(m, pos)) return true;
-		return !(level().getBlockState(pos).getBlock() instanceof CraftingTableBlock);
+		if (sabotage.use(m, pos) || works.gap(m) || works.use(m, pos)) return true;
+		BlockState state = level().getBlockState(pos);
+		if (state.getBlock() instanceof CraftingTableBlock) return false;
+		// Bow, rod and brush also have to work while something is within reach, as long as it does not open by itself.
+		return !tool(player.getMainHandItem()) || state.getMenuProvider(level(), pos) != null || state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN)
+				|| state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED);
+	}
+
+	private static boolean tool(ItemStack stack) {
+		return stack.is(net.minecraft.world.item.Items.BOW) || stack.is(net.minecraft.world.item.Items.FISHING_ROD) || stack.is(net.minecraft.world.item.Items.BRUSH);
 	}
 
 	/** The wall of books gives way for a few seconds. */
@@ -1163,7 +1175,7 @@ public final class MoleMode extends Mode {
 	@Override
 	public boolean allowUse(ServerPlayer player, ItemStack stack, BlockState block) {
 		// Only real tools do something by themselves.
-		return stack.isEmpty() || !block.isAir() && block.getBlock() instanceof CraftingTableBlock || stack.is(net.minecraft.world.item.Items.BOW) || stack.is(net.minecraft.world.item.Items.FISHING_ROD) || stack.is(net.minecraft.world.item.Items.BRUSH);
+		return stack.isEmpty() || !block.isAir() && block.getBlock() instanceof CraftingTableBlock || tool(stack);
 	}
 
 	@Override
@@ -1238,6 +1250,11 @@ public final class MoleMode extends Mode {
 			if (hand == InteractionHand.MAIN_HAND && m != null && mode.phase.equals("play") && !mode.busy(m) && !mode.life.ride(m, target)) mode.works.use(m, target);
 			return InteractionResult.FAIL;
 		});
+		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
+			MoleMode mode = modeOf(player);
+			Miner m = mode == null || hand != InteractionHand.MAIN_HAND ? null : mode.of((Entity) player);
+			return m != null && mode.phase.equals("play") && !mode.busy(m) && mode.works.gap(m) ? InteractionResult.SUCCESS_SERVER : InteractionResult.PASS;
+		});
 		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
 			MoleMode mode = modeOf(player);
 			return mode == null || target instanceof net.minecraft.world.entity.monster.Silverfish ? InteractionResult.PASS : InteractionResult.FAIL;
@@ -1281,6 +1298,11 @@ public final class MoleMode extends Mode {
 				Quest q = m.open();
 				if (q != null) works.complete(m, q);
 			}
+			case "calm" -> {
+				for (Miner o : miners) if (o != m) o.killAt = Integer.MAX_VALUE;
+				sabotage.clear();
+				sabotage.readyAt = Integer.MAX_VALUE;
+			}
 			case "ready" -> {
 				m.killAt = m.specialAt = clock;
 				bellAt = clock;
@@ -1300,6 +1322,16 @@ public final class MoleMode extends Mode {
 				else victim.bot.put(Town.local(player.position().add(player.getForward().multiply(1, 0, 1).normalize().scale(1.7))), player.getYRot());
 				killer.killAt = 0;
 				return kill(killer, victim);
+			}
+			case "special" -> {
+				if (!detail.isEmpty()) m.special = detail;
+				m.specialAt = clock;
+				special(m, -1);
+			}
+			case "bring" -> {
+				Miner other = miners.stream().filter(o -> o != m && o.bot != null && o.alive && o.mole == detail.equals("mole")).findFirst().orElse(null);
+				if (other == null) return false;
+				other.bot.put(Town.local(player.position().add(player.getForward().multiply(1, 0, 1).normalize().scale(2))), player.getYRot() + 180);
 			}
 			case "report" -> {
 				if (!phase.equals("play")) return false;

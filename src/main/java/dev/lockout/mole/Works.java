@@ -388,6 +388,17 @@ final class Works {
 
 	// ---- hands
 
+	/** Something is missing where they look. The ray goes through the hole, so the block behind it does not count. */
+	boolean gap(Miner m) {
+		ServerPlayer p = m.player;
+		Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(4.6));
+		for (Fixture f : fixtures) {
+			if (!f.open || !f.broken.isAir() || !wants(m, f)) continue;
+			if (new AABB(f.at).inflate(0.1).clip(eye, end).isPresent() && use(m, f.at)) return true;
+		}
+		return false;
+	}
+
 	/** @return true when the click meant something here */
 	boolean use(Miner m, BlockPos pos) {
 		ServerPlayer p = m.player;

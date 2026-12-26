@@ -77,7 +77,7 @@ final class Quest {
 			case "pipes" -> new Quest(id, new Step("pipes", pick(effort, 2, 3, 3), "waxed_oxidized_copper", Town.PIPES));
 			case "fuse" -> new Quest(id, new Step("fuse", pick(effort, 2, 3, 4), "redstone", new int[] {29, 0, -1}));
 			case "crate" -> new Quest(id, new Step("use", 1, "barrel", Town.CRATES), new Step("carry", 1, "barrel", Town.DROPS[random.nextInt(Town.DROPS.length)]));
-			case "fish" -> new Quest(id, new Step("fish", pick(effort, 1, 2, 3), "cod", new int[] {-5, 0, 37}), new Step("give", 1, "cod", new int[] {-18, 0, 20}));
+			case "fish" -> new Quest(id, new Step("fish", pick(effort, 1, 2, 3), "cod", new int[] {-5, 0, 37}), new Step("give", 1, "cod", new int[] {-16, 0, 20}));
 			case "valves" -> new Quest(id, new Step("valves", 3, "lever", Town.VALVES));
 			case "candles" -> new Quest(id, new Step("candles", pick(effort, 3, 5, 5), "white_candle", Town.CANDLES));
 			case "vermin" -> new Quest(id, new Step("vermin", pick(effort, 2, 3, 5), "silverfish_spawn_egg", new int[] {29, 0, -31}));

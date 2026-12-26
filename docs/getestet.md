@@ -203,6 +203,14 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Beide im Dauertest auf der Oberfläche, einmal normal und einmal mit Sterben, Rausgehen und Dimensionswechsel mittendrin
 - Nicht geprüft: Schildsurfen von anderen Spielern aus gesehen, auf langen natürlichen Berghängen und mit Ping, der Klang des Schilds, Mobs, die beim Ende des Events unter einer niedrigen Decke stecken
 
+**Maulwurf (26.12.2026)**
+- Vier Clients auf einem eigenen Server: beitreten, Lobby am Himmel, Start, Kill, Leiche melden, abstimmen, Maulwurf fliegt raus, Siegerehrung auf allen vier Bildschirmen
+- 15 der 17 Quests und die ersten Schritte von Brot und Fisch mit echten Klicks gespielt
+- Licht, Kessel, Gas und Funk mit echten Klicks gelöst, den Einsturz teilweise freigegraben. Türen nur im Bild
+- Alle vier Kills, Rauch, Schatten, Vergraben, Verkleiden, Wächter, Lorenfahrt, Wasseraufzug nach oben, Finale am Förderkorb
+- Bots als Maulwurf: gut fünf Minuten einer Runde beobachtet, mit Kills nach rund 90 und 240 Sekunden
+- Nicht geprüft: ganze Runden mit echten Menschen und ihre Balance, der Sanitäter, der Wasseraufzug nach unten, Klang (kein Tonausgang)
+
 ## Automatische Tests
 
 `./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.

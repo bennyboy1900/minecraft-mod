@@ -33,6 +33,7 @@ final class Sabotage {
 	private final int[] held = new int[2];
 	private int note, wanted, cave;
 	private final List<BlockPos> rubble = new ArrayList<>();
+	private int pile;
 	private final Map<Town.Room, Integer> shut = new HashMap<>();
 
 	Sabotage(MoleMode mode) {
@@ -129,6 +130,7 @@ final class Sabotage {
 			level.setBlock(pos, (mode.random.nextInt(3) == 0 ? Blocks.TUFF : Blocks.COBBLED_DEEPSLATE).defaultBlockState(), Ground.FLAGS);
 			rubble.add(pos);
 		}
+		pile = rubble.size();
 		until = mode.now() + 20 * 75;
 		Vec3 middle = Town.vec(at[0], Town.DEEP + 1, at[1]);
 		mode.sound(middle, SoundEvents.GENERIC_EXPLODE.value(), 4, 0.5F);
@@ -139,9 +141,15 @@ final class Sabotage {
 		return rubble.contains(pos);
 	}
 
+	/** A pile is loose: whoever pulls out one stone brings down those around it. */
 	void dug(BlockPos pos) {
-		rubble.remove(pos);
-		if (is("rocks") && rubble.size() < 12) solved(null);
+		if (!rubble.remove(pos)) return;
+		for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+			if (near.distManhattan(pos) > 2 || !rubble.remove(near)) continue;
+			level.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, near, net.minecraft.world.level.block.Block.getId(level.getBlockState(near)));
+			level.setBlock(near, Blocks.AIR.defaultBlockState(), Ground.FLAGS);
+		}
+		if (is("rocks") && rubble.size() * 2 <= pile) solved(null);
 	}
 
 	private void switches() {

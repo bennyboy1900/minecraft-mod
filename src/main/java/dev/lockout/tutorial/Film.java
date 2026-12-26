@@ -404,6 +404,11 @@ final class Film {
 		effects.accept("pillars", tag);
 	}
 
+	/** Something the client plays on its own, like in a round. */
+	void effect(String kind, CompoundTag tag) {
+		effects.accept(kind, tag);
+	}
+
 	void blastCharge(int x, int y, int z) {
 		effects.accept("charge_blast", charge(x, y, z));
 	}

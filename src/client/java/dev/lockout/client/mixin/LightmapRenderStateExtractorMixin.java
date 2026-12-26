@@ -37,7 +37,7 @@ abstract class LightmapRenderStateExtractorMixin {
 			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.22F);
 			return;
 		}
-		if (dev.lockout.client.mole.MoleView.here() && !TutorialClient.active()) {
+		if (dev.lockout.client.mole.MoleView.here()) {
 			// Dusk, but nobody should have to turn up the brightness for it. When the lights go out, they do.
 			float blind = dev.lockout.client.mole.MoleView.dark();
 			state.brightness = Math.max(state.brightness, 1) * (1 - 0.7F * blind);

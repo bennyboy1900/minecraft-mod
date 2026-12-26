@@ -47,6 +47,7 @@ final class Scenes {
 	private final Random random = new Random();
 	private final PillarScenes pillars;
 	private final QuizScenes quiz;
+	private final MoleScenes mole;
 	private int t;
 
 	Scenes(Film film, Settings settings, Show show) {
@@ -54,6 +55,7 @@ final class Scenes {
 		this.settings = settings;
 		pillars = new PillarScenes(film);
 		quiz = show == null ? null : new QuizScenes(film, show);
+		mole = film.set instanceof dev.lockout.mole.MoleSet town ? new MoleScenes(film, town) : null;
 	}
 
 	void play(String id, int tick) {
@@ -93,6 +95,7 @@ final class Scenes {
 			case "force_win" -> forceWin();
 			default -> {
 				if (quiz != null) quiz.play(id, tick);
+				else if (mole != null) mole.play(id, tick);
 				else pillars.play(id, tick);
 			}
 		}

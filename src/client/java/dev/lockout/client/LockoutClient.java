@@ -233,7 +233,7 @@ public class LockoutClient implements ClientModInitializer {
 			return;
 		}
 		while (Keys.HOST_MENU.consumeClick() || Keys.BOARD.consumeClick()) client.gui.setScreen(new ResultScreen());
-		if (!resultShown && ClientMatch.stateTicks > 170 && client.gui.screen() == null && ClientMatch.raw.contains("result")) {
+		if (!resultShown && ClientMatch.stateTicks > (ClientMatch.is("mole") ? 25 : 170) && client.gui.screen() == null && ClientMatch.raw.contains("result")) {
 			resultShown = true;
 			client.gui.setScreen(new ResultScreen());
 		}

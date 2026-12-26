@@ -129,8 +129,8 @@ final class Builder {
 
 	private void mine() {
 		cave(8, -2, 15, 14, 11, "deepslate*3 tuff*2 calcite*0.3 cobbled_deepslate");
-		cave(4, -33, 15, 9, 6, "deepslate*3 tuff*2 deepslate_iron_ore*0.9 raw_iron_block*0.12");
-		cave(34, 14, 11, 8, 6, "deepslate*3 tuff deepslate_coal_ore*0.9 cobbled_deepslate");
+		cave(4, -33, 15, 9, 6, "deepslate*3 tuff*2 cobbled_deepslate*0.6");
+		cave(34, 14, 11, 8, 6, "deepslate*3 tuff cobbled_deepslate");
 		cave(-34, -8, 11, 11, 9, "smooth_basalt*2 calcite*2 amethyst_block*2.4 budding_amethyst*0.6");
 		cave(-2, 26, 10, 9, 6, "deepslate*2 tuff*2 mossy_cobblestone prismarine*0.7");
 		tunnel(1.9, 7, -15, 7, -26);
@@ -178,9 +178,43 @@ final class Builder {
 			while (c.air(l[0], y, l[1]) && y < DEEP + 13) y++;
 			hang(l[0], y - 1, l[1], Math.max(1, y - DEEP - 4), "lantern");
 		}
-		// Ore that can always be reached: a ring of veins at the height of the hands.
 		pumps();
 		station();
+		veins(4, -33, 21, 13, 0.16, "deepslate_iron_ore", "raw_iron_block");
+		veins(34, 14, 16, 12, 0.17, "deepslate_coal_ore", "coal_block");
+		for (int i = 0; i < 4; i++) veins(8, -2, 21, 20, 0.47, new String[] {"deepslate_gold_ore", "deepslate_redstone_ore[lit=true]", "deepslate_lapis_ore", "deepslate_diamond_ore"}[i], i == 0 ? "raw_gold_block" : "");
+		veins(4, -33, 21, 13, 0.44, "deepslate_copper_ore", "raw_copper_block");
+		drips(8, -2, 14, 13);
+		drips(4, -33, 13, 8);
+		drips(34, 14, 10, 7);
+	}
+
+	/** Ore the way it grows: whole patches where the rock is open, at a height that hands can reach and a little above. */
+	private void veins(int cx, int cz, int rx, int rz, double rare, String ore, String heart) {
+		int seed = 20 + Math.floorMod(ore.hashCode(), 97) * 31;
+		for (int x = cx - rx; x <= cx + rx; x++) for (int z = cz - rz; z <= cz + rz; z++) for (int y = DEEP; y < DEEP + 7; y++) {
+			if (!c.is(x, y, z, "deepslate", "tuff", "cobbled_deepslate")) continue;
+			double rich = c.noise(x * 0.31, y * 0.36 + seed, z * 0.31);
+			if (rich < rare || !open(x, y, z)) continue;
+			c.set(x, y, z, !heart.isEmpty() && rich > rare + 0.3 ? heart : ore);
+		}
+	}
+
+	private boolean open(int x, int y, int z) {
+		return c.air(x + 1, y, z) || c.air(x - 1, y, z) || c.air(x, y, z + 1) || c.air(x, y, z - 1);
+	}
+
+	/** Stone that has been dripping since long before the miners came. */
+	private void drips(int cx, int cz, int rx, int rz) {
+		for (int i = 0; i < rx * rz / 4; i++) {
+			int x = cx - rx + (int) (c.hash(i, 21, cx) * rx * 2), z = cz - rz + (int) (c.hash(i, 22, cz) * rz * 2), y = DEEP + 3;
+			if (!c.air(x, y, z)) continue;
+			while (c.air(x, y, z) && y < DEEP + 14) y++;
+			if (!c.is(x, y, z, "deepslate", "tuff", "cobbled_deepslate", "calcite") || y < DEEP + 5) continue;
+			int length = Math.min(y - DEEP - 3, 1 + (int) (c.hash(i, 23, cx) * 3.6));
+			c.set(x, y, z, "dripstone_block");
+			for (int k = 1; k <= length; k++) c.set(x, y - k, z, "pointed_dripstone[vertical_direction=down,thickness=" + (k == length ? "tip" : k == length - 1 ? "frustum" : "middle") + "]");
+		}
 	}
 
 	private boolean near(int x, int z) {
@@ -582,7 +616,7 @@ final class Builder {
 		window(-17, 1, 12, 3, 2, true);
 		window(-20, 1, 15, 3, 2, false);
 		c.box(-19, 0, 20, -16, 0, 20, "smooth_stone");
-		c.set(-18, 0, 20, "smoker[facing=north,lit=true]");
+		c.set(-16, 0, 20, "smoker[facing=north,lit=true]");
 		c.set(-15, 0, 20, "crafting_table");
 		c.set(-13, 0, 20, "hay_block");
 		c.set(-19, 0, 13, "cake");

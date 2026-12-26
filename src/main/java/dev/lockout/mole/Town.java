@@ -95,7 +95,7 @@ public final class Town {
 	public static final int[][] SWITCHES = {{39, 1, 5}, {40, 1, 5}, {41, 1, 5}, {42, 1, 5}, {43, 1, 5}};
 	public static final int[][] VALVES = {{-10, DEEP + 1, 26}, {-2, DEEP + 1, 34}, {6, DEEP + 1, 26}};
 	/** Emergency valves against too much pressure. */
-	public static final int[][] RELIEF = {{33, 1, -11}, {23, 1, 29}};
+	public static final int[][] RELIEF = {{33, 1, -9}, {23, 1, 29}};
 	/** Fans against gas. */
 	public static final int[][] FANS = {{-34, DEEP + 1, -19}, {19, 1, -10}};
 	public static final int[] RADIO = {-30, 1, 15};

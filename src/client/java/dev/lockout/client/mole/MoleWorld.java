@@ -47,7 +47,9 @@ final class MoleWorld {
 				double far = p.distanceTo(camera);
 				if (far > 26) continue;
 				float a = (float) Math.clamp((26 - far) / 6, 0, 1), bob = MoleView.calm() ? 0 : Mth.sin(now * 0.12F + at[0]) * 0.08F;
-				Vec3 over = p.add(0, 1.75 + bob, 0);
+				// What is missing hovers right in the hole.
+				boolean gap = q.getStringOr("kind", "").equals("pipes");
+				Vec3 over = p.add(0, gap ? 0.5 : 1.75 + bob, 0);
 				World3D.item(pose, out, camera, over, Panel.stack(q.getStringOr("item", "stone")), 0.55F * a, MoleView.calm() ? 0 : now * 3);
 				World3D.flare(pose, out, camera, over, 0.55F, Style.alpha(Style.GOLD, 0.22F * a), 0);
 				if (at[1] == 0 || at[1] == Town.DEEP) World3D.ring(pose, out, camera, p.add(0, 0.03, 0), 0.5, 0.95 + 0.1 * Mth.sin(now * 0.15F), Style.alpha(Style.GOLD, 0.4F * a), 0);

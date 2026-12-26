@@ -271,6 +271,70 @@
 			}
 		]
 	},
+	"voice.mole_town": {
+		"sounds": [
+			{
+				"name": "lockout:voice/mole_town",
+				"stream": true
+			}
+		]
+	},
+	"voice.mole_work": {
+		"sounds": [
+			{
+				"name": "lockout:voice/mole_work",
+				"stream": true
+			}
+		]
+	},
+	"voice.mole_traitor": {
+		"sounds": [
+			{
+				"name": "lockout:voice/mole_traitor",
+				"stream": true
+			}
+		]
+	},
+	"voice.mole_kills": {
+		"sounds": [
+			{
+				"name": "lockout:voice/mole_kills",
+				"stream": true
+			}
+		]
+	},
+	"voice.mole_tablet": {
+		"sounds": [
+			{
+				"name": "lockout:voice/mole_tablet",
+				"stream": true
+			}
+		]
+	},
+	"voice.mole_meeting": {
+		"sounds": [
+			{
+				"name": "lockout:voice/mole_meeting",
+				"stream": true
+			}
+		]
+	},
+	"voice.mole_vote": {
+		"sounds": [
+			{
+				"name": "lockout:voice/mole_vote",
+				"stream": true
+			}
+		]
+	},
+	"voice.mole_end": {
+		"sounds": [
+			{
+				"name": "lockout:voice/mole_end",
+				"stream": true
+			}
+		]
+	},
 	"voice.quiz_open": {
 		"sounds": [
 			{

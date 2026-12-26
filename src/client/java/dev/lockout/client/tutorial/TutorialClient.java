@@ -26,7 +26,7 @@ import java.util.Map;
 public final class TutorialClient {
 	/** Records of the game itself, so that every trailer has its own mood. */
 	private static final Map<String, String> MUSIC = Map.of("lockout", "music_disc.creator", "events", "music_disc.pigstep", "swap", "music_disc.precipice",
-			"market", "music_disc.chirp", "force", "music_disc.otherside", "pillars", "music_disc.blocks");
+			"market", "music_disc.chirp", "force", "music_disc.otherside", "pillars", "music_disc.blocks", "mole", "music_disc.stal");
 	/** Ticks each sentence takes in the trailer of the quiz. */
 	private static final Map<String, Integer> SPOKEN = Map.of("quiz_open", 50, "quiz_studio", 90, "quiz_formats", 104, "quiz_bid", 112, "quiz_lab", 110, "quiz_games", 84, "quiz_finale", 96, "quiz_end", 108);
 	/** Pictures without words, for filming the trailer. */

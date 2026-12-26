@@ -232,13 +232,13 @@ public final class MoleHud {
 			SkyLobby.hud(d);
 			return;
 		}
-		if (!MoleView.active()) return;
+		if (!MoleView.active() || MoleView.filmed()) return;
 		String phase = MoleView.phase();
 		if (!phase.equals("intro") && !phase.equals("over") && !MoleView.cinema()) {
 			gas(d);
 			if (!Tablet.up()) {
 				float top = track(d);
-				if (phase.equals("play") || phase.equals("meeting")) list(d, top);
+				if (phase.equals("play")) list(d, top);
 				clock(d);
 			}
 			if (phase.equals("play")) {

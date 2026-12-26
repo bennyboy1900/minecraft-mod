@@ -119,7 +119,7 @@ public final class Tablet {
 	}
 
 	static void tick() {
-		if (!MoleView.active()) return;
+		if (!MoleView.active() || MoleView.filmed()) return;
 		String phase = MoleView.meeting().getStringOr("phase", "");
 		if (phase.equals("vote") && !asked) {
 			asked = true;
@@ -144,7 +144,7 @@ public final class Tablet {
 		long time = Util.getMillis();
 		float seconds = Math.min(0.1F, (time - last) / 1000F);
 		last = time;
-		if (!MoleView.active()) {
+		if (!MoleView.active() || MoleView.filmed()) {
 			raised = 0;
 			return false;
 		}
@@ -181,6 +181,34 @@ public final class Tablet {
 		SCREEN.end();
 		pose.popPose();
 		return true;
+	}
+
+	/** In the trailer it floats over the roofs, as big as a barn door. */
+	static void film(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds) {
+		CompoundTag how = MoleView.data().getCompoundOrEmpty("slate");
+		if (how.isEmpty()) {
+			raised = 0;
+			return;
+		}
+		open = true;
+		float age = MoleView.since(how, "since");
+		if (raised == 0) opened = Util.getMillis();
+		raised = 1;
+		turn(how.getStringOr("page", "map"));
+		deep = how.getBooleanOr("deep", false);
+		float in = Style.easeBack(age / 16F), big = how.getFloatOr("size", 3);
+		Vec3 at = Town.vec(Tags.vec(how, "at").x, Tags.vec(how, "at").y, Tags.vec(how, "at").z).subtract(camera);
+		pose.pushPose();
+		pose.translate(at.x, at.y - (1 - in) * 2.4F + 0.05F * Mth.sin(age * 0.07F), at.z);
+		pose.rotate(Axis.YP.rotationDegrees(-how.getFloatOr("yaw", 0) + (1 - in) * 150));
+		pose.rotate(Axis.XP.rotationDegrees(-6 + 2 * Mth.sin(age * 0.05F)));
+		pose.scale(big * in, big * in, big * in);
+		shell(pose, out, 0xF000F0, W / SCALE, H / SCALE, Util.getMillis());
+		pose.translate(0, 0, 0.022F);
+		SCREEN.beginHeld(pose, out, seconds, false, 0, 0);
+		content(SCREEN, age / 20F);
+		SCREEN.end();
+		pose.popPose();
 	}
 
 	/** Slate, copper around it and a lamp that glows when something is wrong. */

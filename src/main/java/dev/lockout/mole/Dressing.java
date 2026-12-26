@@ -117,6 +117,7 @@ final class Dressing {
 	void above() {
 		table();
 		garlands();
+		patch();
 		int grown = 0;
 		int[][] places = {{13, 14}, {-13, -14}, {15, -16}, {-13, 20}, {11, 22}, {-20, 6}, {20, -20}, {-22, -14}, {24, 12}, {-20, 27}, {17, 30}, {-36, 7}, {52, -8}, {46, 22}, {-53, 12}, {14, -26}, {-14, -28}, {-32, -8}};
 		for (int[] p : places) if (free(p[0], p[1], 2)) {
@@ -158,6 +159,35 @@ final class Dressing {
 			if (Math.abs(dx) + Math.abs(dz) < 2 && !c.get(x + dx, -1, z + dz).getBlock().getDescriptionId().contains("grass_block")) return false;
 		}
 		return true;
+	}
+
+	/** Pumpkins behind a low fence, a scarecrow and a wagon full of hay. */
+	private void patch() {
+		for (int x = 6; x <= 12; x++) for (int z = 15; z <= 20; z++) {
+			boolean edge = x == 6 || x == 12 || z == 15 || z == 20;
+			c.set(x, 0, z, "air");
+			if (edge) {
+				if (x != 9 || z != 20) c.set(x, 0, z, "spruce_fence" + (z == 15 || z == 20 ? "[east=" + (x < 12 && (x != 8 || z != 20)) + ",west=" + (x > 6 && (x != 10 || z != 20)) + (x == 6 || x == 12 ? z == 15 ? ",south=true" : ",north=true" : "") + "]" : "[north=true,south=true]"));
+				continue;
+			}
+			c.set(x, -1, z, "farmland[moisture=7]");
+			double r = c.hash(x, 31, z);
+			c.set(x, 0, z, r < 0.3 ? "pumpkin" : r < 0.42 ? "jack_o_lantern[facing=" + (r < 0.36 ? "south" : "west") + "]" : r < 0.8 ? "pumpkin_stem[age=7]" : "air");
+		}
+		// The scarecrow watches the plaza.
+		c.set(9, -1, 17, "coarse_dirt");
+		c.set(9, 0, 17, "dark_oak_fence");
+		c.set(9, 1, 17, "hay_block");
+		c.set(8, 1, 17, "dark_oak_fence[east=true]");
+		c.set(10, 1, 17, "dark_oak_fence[west=true]");
+		c.set(9, 2, 17, "carved_pumpkin[facing=north]");
+		// The wagon.
+		for (int x = 8; x <= 10; x++) {
+			c.set(x, 0, 23, "spruce_slab[type=top]");
+			c.set(x, 1, 23, x == 10 ? "pumpkin" : "hay_block[axis=x]");
+		}
+		for (int x : new int[] {8, 10}) for (int z : new int[] {22, 24}) c.set(x, 0, z, "spruce_trapdoor[facing=" + (z == 22 ? "north" : "south") + ",open=true,half=bottom]");
+		c.set(7, 0, 23, "dark_oak_fence");
 	}
 
 	private void cherry(int x, int z, int tall) {

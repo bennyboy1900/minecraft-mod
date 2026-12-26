@@ -19,6 +19,7 @@
 		"EntityAccessor",
 		"EntityMixin",
 		"FallingBlockEntityMixin",
+		"FarmlandBlockMixin",
 		"FlowingFluidMixin",
 		"FoodDataMixin",
 		"InventoryMixin",

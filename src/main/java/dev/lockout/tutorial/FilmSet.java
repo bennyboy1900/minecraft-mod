@@ -43,6 +43,7 @@ public abstract class FilmSet {
 		return switch (Scripts.trailer(settings)) {
 			case "pillars" -> Heights.MIDDLE;
 			case "quiz" -> Studio.C;
+			case "mole" -> Vec3.atBottomCenterOf(dev.lockout.mole.Town.ORIGIN);
 			default -> Landscape.MIDDLE;
 		};
 	}

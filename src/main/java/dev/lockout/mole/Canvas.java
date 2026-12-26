@@ -82,6 +82,14 @@ final class Canvas {
 		return !inside(x, y, z) || cells[index(x, y, z)] == 0;
 	}
 
+	/** Whether one of these is there, whatever its state. */
+	boolean is(int x, int y, int z, String... blocks) {
+		if (!inside(x, y, z)) return false;
+		String name = BuiltInRegistries.BLOCK.getKey(get(x, y, z).getBlock()).getPath();
+		for (String b : blocks) if (b.equals(name)) return true;
+		return false;
+	}
+
 	void put(int x, int y, int z, BlockState state) {
 		if (inside(x, y, z)) cells[index(x, y, z)] = number(state);
 	}
