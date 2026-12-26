@@ -1416,10 +1416,6 @@ x('event.lockout.','''
 one_hotbar.held|These slots belong to everyone, nothing gets thrown away|Die Slots gehören allen, hier wird nichts weggeworfen
 piggyback.walker|You walk. %s shows you the way|Du läufst. %s zeigt dir den Weg
 tether.with|You're chained to %s|Du hängst mit %s an einer Kette
-tether.hold|Sneak: hold on. Walk back: pull your friend up|Schleichen: festhalten. Rückwärts: hochziehen
-tether.climb|Hold jump: climb up the chain|Springen halten: an der Kette hochklettern
-throw_homies.lift|%s: lift|%s: hochheben
-throw_homies.keys|%s: hit the green · %s: throw now|%s: Grün treffen · %s: sofort werfen
 throw_homies.stage|STAGE %s|STUFE %s
 throw_homies.held|%s is carrying you. Enjoy the view|%s trägt dich. Genieß die Aussicht
 throw_homies.slipped|Slipped out of your hands|Aus den Händen gerutscht
@@ -1476,6 +1472,11 @@ key.mouse.middle|Middle click|Mittelklick
 ''')
 x('lockout.events.hint.','''
 hold_on|Hold on|Festhalten
+climb|Hold: climb up|Halten: hochklettern
+pull_up|Hold: pull up|Halten: hochziehen
+pick_up|Lift|Hochheben
+green|Hit the green part|Grün treffen
+throw_now|Throw now|Sofort werfen
 up|Up|Hoch
 down|Down|Runter
 let_go|Let go|Loslassen

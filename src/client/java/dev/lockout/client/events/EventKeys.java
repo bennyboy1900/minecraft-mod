@@ -124,6 +124,8 @@ public final class EventKeys {
 		ItemStack held = p.getMainHandItem();
 		switch (l.id()) {
 			case "tilted_world", "black_hole" -> list.add(new Hint(sneak, "hold_on"));
+			case "tether" -> ChainView.hints(list);
+			case "throw_homies" -> TossView.hints(list);
 			case "balloon" -> {
 				list.add(new Hint(jump, "up"));
 				list.add(new Hint(sneak, "let_go"));

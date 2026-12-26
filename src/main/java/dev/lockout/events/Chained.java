@@ -158,11 +158,7 @@ public final class Chained extends Run {
 					if (hangs) {
 						sound(a, SoundEvents.ANVIL_LAND, 0.25F, 1.6F);
 						ServerPlayer holds = a.onGround() ? a : b;
-						if (holds.onGround()) {
-							particles(holds.level(), dust(holds.level().getBlockState(under(holds))), holds.position().add(0, 0.1, 0), 20, 0.3, 0.1);
-							say(holds, "hold");
-							say(holds == a ? b : a, "climb");
-						}
+						if (holds.onGround()) particles(holds.level(), dust(holds.level().getBlockState(under(holds))), holds.position().add(0, 0.1, 0), 20, 0.3, 0.1);
 					}
 				} else if (every(14)) sound(hangs && a.onGround() ? a : b, named("block.chain.step"), 0.8F, 0.6F + random.nextFloat() * 0.3F);
 			}

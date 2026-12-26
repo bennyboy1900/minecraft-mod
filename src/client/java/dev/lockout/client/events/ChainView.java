@@ -297,6 +297,16 @@ public final class ChainView {
 		ROPES.keySet().retainAll(alive);
 	}
 
+	static void hints(List<EventKeys.Hint> list) {
+		var options = Minecraft.getInstance().options;
+		int own = Minecraft.getInstance().player.getId();
+		if (soft(own, 0, 1) > 0.3F) list.add(new EventKeys.Hint(options.keyJump, "climb"));
+		else {
+			list.add(new EventKeys.Hint(options.keyShift, "hold_on"));
+			if (soft(own, 1, 1) > 0.3F) list.add(new EventKeys.Hint(options.keyDown, "pull_up"));
+		}
+	}
+
 	/** The chain lies on the edge itself, the body hangs a little in front of it. */
 	private static Vec3 corner(Entity a, Entity b, Vec3 bend) {
 		if (bend == null) return null;

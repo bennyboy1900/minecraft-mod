@@ -568,17 +568,25 @@ public final class TossView {
 		return scale = list;
 	}
 
+	static void hints(List<EventKeys.Hint> list) {
+		var options = Minecraft.getInstance().options;
+		LocalPlayer player = Minecraft.getInstance().player;
+		Pair p = pair(player.getId());
+		if (p == null) {
+			if (!SWINGS.containsKey(player.getId()) && target() != null) list.add(new EventKeys.Hint(options.keyUse, "pick_up"));
+		} else if (p.above != player.getId() && !p.wind) {
+			list.add(new EventKeys.Hint(options.keyAttack, "green"));
+			list.add(new EventKeys.Hint(options.keyUse, "throw_now"));
+		}
+	}
+
 	static boolean draw(Draw d, EventView.Live l) {
 		if (!l.id().equals("throw_homies")) return false;
 		if (!l.started() || CameraRig.onStage() || CameraRig.shot() != null) return true;
 		LocalPlayer player = Minecraft.getInstance().player;
 		float now = EventView.now(), cx = d.width() / 2F;
-		var options = Minecraft.getInstance().options;
 		Pair p = pair(player.getId());
-		if (p == null) {
-			if (!SWINGS.containsKey(player.getId()) && Minecraft.getInstance().gui.screen() == null && target() != null) d.centeredShadowed(Component.translatable("event.lockout.throw_homies.lift", options.keyUse.getTranslatedKeyMessage()), cx, d.height() / 2F + 14, 0.9F, Style.GOLD);
-			return true;
-		}
+		if (p == null) return true;
 		float base = d.height() - 74;
 		if (p.above == player.getId()) {
 			dots(d, cx, base + 8, p.stage, now, 1);
@@ -596,7 +604,6 @@ public final class TossView {
 		});
 		if (rests && good) d.centeredShadowed(Component.translatable("event.lockout.throw_homies.stage", stage), cx, y - 62 - since, 1.3F, Style.alpha(0xFF6CFF7A, Math.min(1, (8 - since) / 3)));
 		dots(d, cx, y + 8, Math.max(p.stage, rests && good ? stage : 0), now, in);
-		if (now - p.since < 100 && p.stage < 2) d.centeredShadowed(Component.translatable("event.lockout.throw_homies.keys", options.keyAttack.getTranslatedKeyMessage(), options.keyUse.getTranslatedKeyMessage()), cx, y - 60, 0.75F, Style.WARM);
 		return true;
 	}
 
