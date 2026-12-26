@@ -3,7 +3,6 @@ package dev.lockout.events;
 import dev.lockout.Lockout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -17,9 +16,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -30,8 +26,6 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Explosion;
@@ -220,7 +214,7 @@ final class Heroes extends Run {
 			moves.remove(i--);
 			safely(m::end);
 		}
-		if (time > Hero.CHANGE && time % WAVE == 60 && left() > 200 && frozenUntil < 0) each(this::wave);
+		if (time > Hero.CHANGE && time % WAVE == 60 && left() > 200 && frozenUntil < 0) each(p -> reinforce(p, MOST_NEAR, 3 + random.nextInt(3)));
 	}
 
 	@Override
@@ -388,32 +382,6 @@ final class Heroes extends Run {
 			if (k instanceof VenomKit venom && k.p.level() == p.level() && Hero.alive(k.p)) venom.noise(Vec3.atCenterOf(pos));
 		});
 		return false;
-	}
-
-	// ------------------------------------------------------------------ more to hit
-
-	/** A few more monsters than usual, close enough to be found. */
-	private void wave(ServerPlayer p) {
-		ServerLevel level = p.level();
-		if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL || dev.lockout.events.Rooms.inside(p.position()) && level.dimension() == Lockout.STAGE) return;
-		int there = monsters(level, p.position(), 36).size();
-		if (there >= MOST_NEAR) return;
-		List<EntityType<? extends Mob>> kinds = level.dimension() == Level.NETHER ? List.of(EntityTypes.WITHER_SKELETON, EntityTypes.MAGMA_CUBE, EntityTypes.HOGLIN, EntityTypes.BLAZE)
-				: level.dimension() == Level.END ? List.of(EntityTypes.ENDERMITE, EntityTypes.SKELETON, EntityTypes.HUSK)
-				: List.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.SKELETON, EntityTypes.SPIDER, EntityTypes.PILLAGER, EntityTypes.HUSK);
-		int count = Math.min(MOST_NEAR - there, 3 + random.nextInt(3));
-		for (int i = 0; i < count; i++) {
-			BlockPos spot = spot(p, 9, 20);
-			if (spot == null) continue;
-			Mob mob = spawn(choose(kinds), level, center(spot), m -> {
-				// The sun would take them away again.
-				if (m.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && (m.getType() == EntityTypes.ZOMBIE || m.getType() == EntityTypes.SKELETON)) m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
-				m.setDropChance(EquipmentSlot.HEAD, 0);
-			});
-			if (mob == null) continue;
-			mob.setTarget(p);
-			particles(level, ParticleTypes.POOF, center(spot).add(0, 1, 0), 14, 0.4, 0.03);
-		}
 	}
 
 	// ------------------------------------------------------------------ fighting

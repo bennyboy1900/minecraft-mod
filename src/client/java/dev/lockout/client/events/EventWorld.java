@@ -103,6 +103,8 @@ public final class EventWorld {
 		MixerView.clear();
 		CrewView.clear();
 		HomingView.clear();
+		BigTools.clear();
+		StrikeView.clear();
 		PercentView.clear();
 		PiggyView.clear();
 		TossView.clear();
@@ -137,6 +139,7 @@ public final class EventWorld {
 		if (TossView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (DuoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (SurfView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || VirusView.accept(tag.getStringOr("what", ""), tag, now) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -264,6 +267,7 @@ public final class EventWorld {
 		FeastView.tick(level);
 		BangView.tick(level, now);
 		DuoView.tick(level);
+		StrikeView.tick(level, now);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -298,6 +302,8 @@ public final class EventWorld {
 		Bending.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Slabs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		HomingView.render(pose, out, camera, EventView.now());
+		BigTools.render(pose, out, camera, EventView.now());
+		StrikeView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		VirusView.render(pose, out, camera, EventView.now());
 		DeepView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		PercentView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));

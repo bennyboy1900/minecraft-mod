@@ -148,6 +148,10 @@ public final class EventKeys {
 			}
 			case "phoenix" -> list.add(new Hint(jump, "wings"));
 			case "multi_jump" -> list.add(new Hint(jump, "again"));
+			case "chain_strike" -> list.add(new Hint(hit, "chain"));
+			case "growing_tools" -> {
+				if (BigTools.digs(p)) list.add(new Hint(sneak, "single"));
+			}
 			case "wall_run" -> list.add(new Hint(jump, "next_wall"));
 			case "web_swing" -> list.add(new Hint(hit, "web"));
 			case "cow_cannon" -> list.add(new Hint(hit, "cow"));

@@ -22,11 +22,13 @@ import net.minecraft.stats.Stat;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -36,7 +38,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -650,6 +654,30 @@ public abstract class Run {
 		ALIVE.add(entity.getUUID());
 		level.addFreshEntity(entity);
 		return entity;
+	}
+
+	/** A few more monsters than usual, close enough to be found. They vanish with the event. */
+	protected void reinforce(ServerPlayer p, int most, int more) {
+		ServerLevel level = p.level();
+		if (level.getDifficulty() == Difficulty.PEACEFUL || Rooms.inside(p.position()) && level.dimension() == Lockout.STAGE) return;
+		int there = monsters(level, p.position(), 36).size();
+		if (there >= most) return;
+		List<EntityType<? extends Mob>> kinds = level.dimension() == Level.NETHER ? List.of(EntityTypes.WITHER_SKELETON, EntityTypes.MAGMA_CUBE, EntityTypes.HOGLIN, EntityTypes.BLAZE)
+				: level.dimension() == Level.END ? List.of(EntityTypes.ENDERMITE, EntityTypes.SKELETON, EntityTypes.HUSK)
+				: List.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.SKELETON, EntityTypes.SPIDER, EntityTypes.PILLAGER, EntityTypes.HUSK);
+		int count = Math.min(most - there, more);
+		for (int i = 0; i < count; i++) {
+			BlockPos spot = spot(p, 9, 20);
+			if (spot == null) continue;
+			Mob mob = spawn(choose(kinds), level, center(spot), m -> {
+				// The sun would take them away again.
+				if (m.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && (m.getType() == EntityTypes.ZOMBIE || m.getType() == EntityTypes.SKELETON)) m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+				m.setDropChance(EquipmentSlot.HEAD, 0);
+			});
+			if (mob == null) continue;
+			mob.setTarget(p);
+			particles(level, ParticleTypes.POOF, center(spot).add(0, 1, 0), 14, 0.4, 0.03);
+		}
 	}
 
 	/** Takes over an entity the game itself created. */
