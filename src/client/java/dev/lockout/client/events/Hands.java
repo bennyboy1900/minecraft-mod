@@ -111,7 +111,7 @@ public final class Hands {
 
 	/** Attack and use belong to somebody or something else at the moment. */
 	private static boolean busy() {
-		return CrewView.stone() || CrewView.role() > 0 || PiggyView.rides() || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying() || HeroHud.choosing() || HeroHud.aiming();
+		return CrewView.stone() || CrewView.role() > 0 || PiggyView.rides() || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying() || HeroHud.choosing() || HeroHud.aiming() || DuoView.locked();
 	}
 
 	/** Somebody else has hit, and with one for all everybody hits. */
@@ -208,7 +208,7 @@ public final class Hands {
 	/** @return true if this movement of the mouse is not for the own head */
 	public static boolean mouse(double x, double y) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return false;
-		if (EventView.active("time_rewind") || Trip.lying() || CrewView.stone() || CrewView.role() == 0) return true;
+		if (EventView.active("time_rewind") || Trip.lying() || CrewView.stone() || CrewView.role() == 0 || DuoView.locked()) return true;
 		if (HeroHud.mouse(x, y)) return true;
 		if (EventView.active("fruit_ninja")) {
 			FruitNinjaGame.move(x, y);

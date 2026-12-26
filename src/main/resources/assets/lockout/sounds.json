@@ -6940,5 +6940,70 @@
 		"sounds": [
 			"lockout:boeller/tinnitus"
 		]
+	},
+	"duo.swish": {
+		"sounds": [
+			"lockout:duo/swish"
+		]
+	},
+	"duo.push": {
+		"sounds": [
+			"lockout:duo/push"
+		]
+	},
+	"duo.plane": {
+		"sounds": [
+			"lockout:duo/plane"
+		]
+	},
+	"duo.stuff": {
+		"sounds": [
+			"lockout:duo/stuff"
+		]
+	},
+	"duo.bite_1": {
+		"sounds": [
+			"lockout:duo/bite_1"
+		]
+	},
+	"duo.bite_2": {
+		"sounds": [
+			"lockout:duo/bite_2"
+		]
+	},
+	"duo.bite_3": {
+		"sounds": [
+			"lockout:duo/bite_3"
+		]
+	},
+	"duo.swallow": {
+		"sounds": [
+			"lockout:duo/swallow"
+		]
+	},
+	"duo.growl": {
+		"sounds": [
+			"lockout:duo/growl"
+		]
+	},
+	"duo.five_1": {
+		"sounds": [
+			"lockout:duo/five_1"
+		]
+	},
+	"duo.five_2": {
+		"sounds": [
+			"lockout:duo/five_2"
+		]
+	},
+	"duo.five_3": {
+		"sounds": [
+			"lockout:duo/five_3"
+		]
+	},
+	"duo.five_4": {
+		"sounds": [
+			"lockout:duo/five_4"
+		]
 	}
 }

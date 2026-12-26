@@ -47,3 +47,5 @@ Aus denselben beiden Paketen mischt `tools/party_sounds.py` die Klänge von Dön
 
 Die Klänge von E-Scooter, Feuerlöscher und Presslufthammer (`sounds/gear/`) rechnet `tools/gear_sounds.py` selbst aus, es sind keine
 Aufnahmen.
+
+Die Klänge von „High Five“ und „Selber essen verboten“ (`sounds/duo/`) mischt `tools/duo_sounds.py` aus denselben zwei npm-Paketen.

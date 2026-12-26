@@ -1430,6 +1430,23 @@ death.attack.lockout.knockout|%1$s was knocked out of the picture|%1$s wurde aus
 death.attack.lockout.knockout.player|%1$s was knocked out of the picture by %2$s|%1$s wurde von %2$s aus dem Bild geschlagen
 ''')
 
+e('''
+high_five|High Five|High Five|Hit each other at the same moment! The more exact, the longer you're faster and stronger. Hit alone and you only push.|Schlagt euch im selben Moment! Je genauer, desto länger seid ihr schneller und stärker. Schlägt nur einer, schubst er den anderen weg.
+feed_friends|No Feeding Yourself|Selber essen verboten|You can only feed others. Right-click a friend with food in your hand.|Du kannst nur andere füttern. Rechtsklick mit Essen auf einen Mitspieler.
+''')
+x('event.lockout.','''
+high_five.tier1|Well ...|Na ja ...
+high_five.tier2|Clean!|Sauber!
+high_five.tier3|MASSIVE!|HEFTIG!
+high_five.tier4|LEGENDARY!|LEGENDÄR!
+high_five.exact|Exactly at the same time|Genau gleichzeitig
+high_five.apart|%s milliseconds apart|%s Millisekunden auseinander
+feed_friends.self|You can't feed yourself. Aim at a friend!|Selber essen ist verboten. Ziel auf einen Mitspieler!
+feed_friends.full|%s is full|%s ist satt
+feed_friends.feeds|Open wide, %s!|Mund auf, %s!
+feed_friends.fed|%s is feeding you|%s füttert dich
+''')
+
 import importlib.util as _u
 _s=_u.spec_from_file_location('roasts','tools/lang/roasts.py'); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m)
 for _k,_rows in _m.lines().items():
