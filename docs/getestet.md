@@ -20,6 +20,11 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Punkte, Zeitablauf, Sudden Death, Siegerehrung, Rematch, zurück in die Lobby
 - Welt mitten in der Runde schließen und fortsetzen
 
+**Spawn-Insel und Parcours (26.12.)**
+- Allein: alle Wände und Podeste angesehen, von der Insel gelaufen und oben am Startpunkt wieder angekommen, Runde gestartet, abgebrochen und zurück auf der Insel
+- Jeder der 68 Sprünge ist im Spiel von einem Skript mit Tasten und Maus geschafft worden, die ganz schweren am Ende erst beim zweiten Versuch. Checkpoints, Weitermachen per Schleichen, Ziel und Bestzeit
+- Nicht geprüft: mehrere Spieler gleichzeitig, eine alte Welt mit der früheren Lobby, Klang, Bens Modpack, und wie schwer sich die Etappen für Menschen anfühlen
+
 **Einstellungen (`/settings`)**
 - Menü für alle sieben Modi in der Lobby angesehen, während einer Runde in Random Events und LOCKOUT
 - In jedem Modus während der Runde Einstellungen geändert, zum Beispiel Abstand der Events, Leben, PvP, Weltgrenze, Rundenlängen, Tausch-Abstand, Fähigkeiten und Fallschaden: sie wirken sofort oder warten wie angezeigt auf die nächste Runde
