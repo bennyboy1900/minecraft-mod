@@ -61,6 +61,7 @@ final class EventKeys {
 		Bending.powers(list);
 		ScooterView.powers(list);
 		SurfView.powers(list);
+		CarView.powers(list);
 		return list;
 	}
 
@@ -88,5 +89,6 @@ final class EventKeys {
 		}
 		SurfView.draw(d);
 		ScooterView.display(d, 5, right ? d.height() - 5 : y + 21);
+		CarView.display(d, 5, right ? d.height() - 5 : y + 21);
 	}
 }

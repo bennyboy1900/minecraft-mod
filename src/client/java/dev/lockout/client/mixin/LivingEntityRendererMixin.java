@@ -69,6 +69,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.PiggyView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.SurfView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 
 	/** In the body of a monster nothing of the player is drawn but the face. */
@@ -80,6 +81,7 @@ abstract class LivingEntityRendererMixin {
 			if (dev.lockout.client.events.DreamView.apart(living, model, pose, type)) return;
 			int ghost = dev.lockout.client.events.DreamView.tint(living);
 			original.call(out, model, state, pose, type, light, overlay, ghost != 0 ? ghost : tint, mapping, outline);
+			if (ghost == 0) dev.lockout.client.events.FatView.skin(living, model, pose, out, light);
 		} else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
 	}
 

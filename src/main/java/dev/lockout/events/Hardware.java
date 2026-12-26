@@ -217,6 +217,10 @@ public final class Hardware {
 
 		/** @return true if that was meant for one of these */
 		boolean action(ServerPlayer player, String what, int value) {
+			if (what.startsWith("car_")) {
+				if (player.getVehicle() instanceof Corsa car && car.getControllingPassenger() == player) car.told(player, what.substring(4), value);
+				return true;
+			}
 			if (!what.startsWith("scooter_")) return false;
 			if (player.getVehicle() instanceof Scooter scooter && scooter.getControllingPassenger() == player) scooter.told(player, what.substring(8), value);
 			return true;

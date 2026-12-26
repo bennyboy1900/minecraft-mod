@@ -196,6 +196,14 @@ public abstract class Mode {
 	public void onFallen(LivingEntity victim) {
 	}
 
+	/** Any creature has been hurt and is still alive, players included. */
+	public void onHarmed(LivingEntity victim, DamageSource source, float taken) {
+	}
+
+	/** A player hits something. Asked before the game decides whether that hurts. */
+	public void onStrike(ServerPlayer player, Entity target) {
+	}
+
 	/** One click of the attack button, whether it hits something or not. Holding it down to mine counts once. */
 	public void onPunch(ServerPlayer player) {
 	}

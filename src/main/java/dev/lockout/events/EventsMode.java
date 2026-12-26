@@ -701,6 +701,16 @@ public final class EventsMode extends Mode {
 	}
 
 	@Override
+	public void onHarmed(LivingEntity victim, DamageSource source, float taken) {
+		running((r, a) -> r.harmed(victim, source, taken));
+	}
+
+	@Override
+	public void onStrike(ServerPlayer player, Entity target) {
+		if (player.isAlive()) running((r, a) -> r.struck(player, target));
+	}
+
+	@Override
 	public double knockback(LivingEntity victim, DamageSource source, double power) {
 		double[] value = {power};
 		running((r, a) -> value[0] = r.knockback(victim, source, value[0]));

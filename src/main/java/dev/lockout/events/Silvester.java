@@ -118,13 +118,17 @@ final class Silvester extends Booth {
 
 		@Override
 		public boolean stillValid(Player player) {
-			return !seller.isRemoved() && left() > PACKS && player.distanceTo(seller) < 9;
+			return seller.isAlive() && !seller.angry() && left() > PACKS && player.distanceTo(seller) < 9;
 		}
 	}
 
 	private static final class Ride {
 		final Stand stand;
 		final Corsa car;
+		/** Who has already been told once, and since when. */
+		final Map<UUID, Integer> warned = new HashMap<>();
+		/** Until then he stands in front of his boot. */
+		int guards;
 
 		Ride(Stand stand, Corsa car) {
 			this.stand = stand;
@@ -199,13 +203,15 @@ final class Silvester extends Booth {
 		}
 		float to = yaw;
 		Trader seller = spawn(Trader.BOELLER_DEALER, level, at, s -> {
-			s.setPermanentlyInvulnerable(true);
+			s.mortal = true;
 			s.snapTo(at.x, at.y, at.z, to, 0);
 			s.face(to);
 		});
 		if (seller == null) return;
 		Stand stand = new Stand(seller, level, at);
 		seller.asked = p -> deal(stand, p);
+		seller.struck = p -> angry(seller, p, "hit");
+		seller.killed = p -> dead(stand, seller, p);
 		stands.put(UUID.randomUUID(), stand);
 		particles(level, ParticleTypes.CLOUD, at.add(0, 1, 0), 30, 1, 0.02);
 		if (site == null) return;
@@ -225,13 +231,14 @@ final class Silvester extends Booth {
 			c.setBoundingBox(c.getBoundingBox());
 		});
 		if (car == null) return;
-		car.asked = p -> deal(stand, p);
-		rides.add(new Ride(stand, car));
+		Ride ride = new Ride(stand, car);
+		car.asked = (p, behind) -> touched(ride, p);
+		rides.add(ride);
 		sound(level, middle, named("lockout:boeller.arrive"), 2, 1);
 	}
 
 	private void deal(Stand stand, ServerPlayer player) {
-		if (!(stand.seller instanceof Trader seller) || left() <= PACKS) return;
+		if (!(stand.seller instanceof Trader seller) || left() <= PACKS || !seller.isAlive() || seller.angry() || rides.stream().anyMatch(r -> r.stand == stand && r.guards > time)) return;
 		// The first ones are a sample.
 		if (gifted.add(player.getUUID())) {
 			Gifts.hand(player, Boeller.make(Boeller.Kind.LIL_POP, 3, ""));
@@ -244,6 +251,42 @@ final class Silvester extends Booth {
 		deal.openTradingScreen(player, Component.translatable("event.lockout.silvester.shop"), 1);
 	}
 
+	/** Hands off. The first time he only says so. */
+	private void touched(Ride ride, ServerPlayer player) {
+		if (!(ride.stand.seller instanceof Trader seller) || !seller.isAlive() || seller.angry() || left() <= PACKS) return;
+		Integer since = ride.warned.putIfAbsent(player.getUUID(), time);
+		if (since == null) {
+			ride.guards = time + 70;
+			speak(seller, "mine");
+			sound(seller, SoundEvents.VILLAGER_NO, 1, 0.7F);
+		} else if (time - since > 15) angry(seller, player, "thief");
+	}
+
+	private void angry(Trader seller, ServerPlayer player, String line) {
+		if (left() <= SITS || seller.isPassenger() || seller.getTarget() == player) return;
+		deals.values().forEach(d -> {
+			if (d.customer instanceof ServerPlayer p && d.seller == seller) p.closeContainer();
+		});
+		speak(seller, line);
+		seller.busy = false;
+		seller.setNoAi(false);
+		seller.setTarget(player);
+	}
+
+	/** Now everything he had belongs to whoever takes it. */
+	private void dead(Stand stand, Trader seller, ServerPlayer by) {
+		speak(seller, "dead");
+		deals.values().forEach(d -> {
+			if (d.customer instanceof ServerPlayer p && d.seller == seller) p.closeContainer();
+		});
+		for (Ride ride : List.copyOf(rides)) if (ride.stand == stand && !ride.car.isRemoved()) {
+			rides.remove(ride);
+			keep(ride.car);
+			ride.car.free(by);
+			if (by != null) say(by, "yours");
+		}
+	}
+
 	@Override
 	protected void tick() {
 		if (time < LAPSE && every(4)) each(p -> sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.3F, time % 8 == 0 ? 1 : 1.3F));
@@ -252,7 +295,13 @@ final class Silvester extends Booth {
 			if (random.nextInt(3) > 0) rocket(p, 26 + random.nextInt(22));
 		});
 		for (Stand stand : stands.values()) {
-			if (!(stand.seller instanceof Trader seller) || seller.isRemoved()) continue;
+			if (!(stand.seller instanceof Trader seller) || !seller.isAlive() || seller.isRemoved()) continue;
+			if (seller.angry()) {
+				// Until the bitter end, but not until the next village.
+				if (left() > PACKS && seller.position().distanceTo(stand.spot) < 40 && seller.getTarget().level() == stand.level) continue;
+				seller.setTarget(null);
+				seller.getNavigation().stop();
+			}
 			int t = time - stand.since;
 			if (t == 16) speak(seller, "hello" + random.nextInt(2));
 			if (t == 130) speak(seller, "legal");
@@ -263,7 +312,14 @@ final class Silvester extends Booth {
 				});
 				speak(seller, "bye");
 			}
-			if (left() > WALKS && seller.position().distanceToSqr(stand.spot) > 0.04) seller.teleportTo(stand.spot.x, stand.spot.y, stand.spot.z);
+			if (left() > WALKS) {
+				Ride ride = rides.stream().filter(r -> r.stand == stand && r.guards > time).findFirst().orElse(null);
+				Vec3 goal = ride == null ? stand.spot : ride.car.point(0, 0, -2.65), way = goal.subtract(seller.position());
+				if (way.length() > 0.05) {
+					Vec3 next = way.length() < 0.24 ? goal : seller.position().add(way.normalize().scale(0.24));
+					seller.setPos(next.x, next.y, next.z);
+				}
+			}
 			// Without a car all that is left is a cloud of smoke.
 			if (left() == 40 && rides.stream().noneMatch(r -> r.stand == stand)) {
 				farParticles(stand.level, ParticleTypes.CAMPFIRE_COSY_SMOKE, seller.position().add(0, 1, 0), 60, 0.5, 0.02);
@@ -277,8 +333,9 @@ final class Silvester extends Booth {
 	/** Boot, door, engine, gone. */
 	private void ride(Ride ride) {
 		Corsa car = ride.car;
-		if (car.isRemoved() || !(ride.stand.seller instanceof Trader seller)) return;
+		if (car.isRemoved() || !(ride.stand.seller instanceof Trader seller) || !seller.isAlive()) return;
 		int left = left();
+		if (left == SITS) seller.mortal = false;
 		if (left == WALKS + 12) {
 			car.boot(false);
 			sound(car, named("lockout:boeller.boot"), 1, 1);
@@ -290,7 +347,7 @@ final class Silvester extends Booth {
 			seller.setNoAi(true);
 			Vec3 corner = car.point(-1.45, 0, -1.8), door = car.point(-1.4, 0, 0.15);
 			Vec3 goal = left > SITS + 34 ? corner : door, way = goal.subtract(seller.position()).multiply(1, 0, 1);
-			double step = Math.min(way.length(), 0.13);
+			double step = Math.min(way.length(), Math.max(0.13, way.length() / Math.max(1, left - SITS - (left > SITS + 34 ? 34 : 0))));
 			if (step > 0.01) {
 				Vec3 next = seller.position().add(way.normalize().scale(step));
 				seller.setPos(next.x, seller.getY(), next.z);
@@ -312,7 +369,7 @@ final class Silvester extends Booth {
 		}
 		if (left == DRIVES + 4) sound(car, named("lockout:boeller.horn"), 2, 1);
 		if (left == DRIVES) sound(car, named("lockout:boeller.tires"), 1.5F, 1);
-		if (left < DRIVES) car.drive((ServerLevel) car.level());
+		if (left < DRIVES) car.flee((ServerLevel) car.level());
 		else if (car.runs()) {
 			Vec3 pipe = car.point(-0.7, 0.25, -2.25);
 			particles((ServerLevel) car.level(), ParticleTypes.SMOKE, pipe, 2, 0.06, 0.01);

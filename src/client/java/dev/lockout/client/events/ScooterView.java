@@ -106,6 +106,10 @@ public final class ScooterView {
 		zoomed = rolled = 0;
 	}
 
+	static void skid(Vec3 from, Vec3 to, Vec3 side) {
+		if (SKIDS.size() < 520) SKIDS.add(new Skid(from, to, side, EventView.now()));
+	}
+
 	private static float partial() {
 		return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
 	}
