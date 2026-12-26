@@ -27,6 +27,8 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 	@Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
 	private void lockout$hero(float partial, PoseStack pose, SubmitNodeCollector out, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
 		if (playerState.avatarRenderState != null && dev.lockout.client.events.HeroArms.draw(pose, out, playerState.avatarRenderState.lightCoords)) ci.cancel();
+		// So has whoever carries a friend.
+		else if (playerState.avatarRenderState != null && dev.lockout.client.events.TossView.arms(pose, out, playerState.avatarRenderState)) ci.cancel();
 	}
 
 	@org.spongepowered.asm.mixin.Shadow

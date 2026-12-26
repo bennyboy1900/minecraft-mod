@@ -49,6 +49,8 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.Bodies.pose(state, pose);
 		dev.lockout.client.events.HeroView.pose(state, pose);
 		dev.lockout.client.events.HardwareView.pose(state, pose);
+		dev.lockout.client.events.TossView.pose(state, pose);
+		dev.lockout.client.events.ChainView.pose(state, pose);
 	}
 
 	/** From here on everything is drawn in the pixels of the model, whatever the size of the creature. */
@@ -69,6 +71,8 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.Bodies.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.HeroView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.PiggyView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.TossView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.ChainView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DuoView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.SurfView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);

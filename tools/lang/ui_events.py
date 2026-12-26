@@ -94,7 +94,8 @@ hunters|Bounty Hunters|Kopfgeldjäger|Three killers are after you. Kill them for
 chameleon|Chameleons|Chamäleons|All monsters are invisible.|Alle Monster sind unsichtbar.
 thief|Stop the Thief|Haltet den Dieb|A fox stole your stuff. Get it!|Ein Fuchs hat dich beklaut. Hol ihn dir!
 swap|Musical Chairs|Bäumchen wechsle dich|You all keep swapping places.|Ihr tauscht ständig die Plätze.
-tether|Roped Together|Seilschaft|You are all tied together.|Ihr seid alle aneinandergebunden.
+tether|Chained Together|Aneinandergekettet|Two of you share one chain. If one falls, the other gets dragged along. Or sneak and hold on.|Immer zwei hängen an einer Kette. Fällt einer runter, reißt er den anderen mit. Oder der schleicht und hält fest.
+throw_homies|Throw Your Homies|Throw Your Homies|Right-click a friend to lift them. Hit the green part up to six times, then they fly. At stage 6 through everything.|Rechtsklick auf einen Freund hebt ihn hoch. Triff bis zu sechsmal den grünen Bereich, dann fliegt er. Bei Stufe 6 durch alles durch.
 hot_potato|Hot Potato|Heiße Kartoffel|You've got a bomb. Touch someone to pass it on.|Du hast eine Bombe. Berühr jemanden, dann hat er sie.
 shared_health|One Heart|Ein Herz|You share all damage.|Ihr teilt euch den Schaden.
 crown|Protect the Crown|Schützt die Krone|All monsters attack the one with the crown.|Alle Monster gehen auf den mit der Krone.
@@ -1431,6 +1432,15 @@ one_enchant|One Enchantment at 255|Ein Zauber auf 255|One of your items gets an 
 x('event.lockout.','''
 one_hotbar.held|These slots belong to everyone, nothing gets thrown away|Die Slots gehören allen, hier wird nichts weggeworfen
 piggyback.walker|You walk. %s shows you the way|Du läufst. %s zeigt dir den Weg
+tether.with|You're chained to %s|Du hängst mit %s an einer Kette
+tether.hold|Sneak: hold on. Walk back: pull your friend up|Schleichen: festhalten. Rückwärts: hochziehen
+tether.climb|Hold jump: climb up the chain|Springen halten: an der Kette hochklettern
+throw_homies.lift|%s: lift|%s: hochheben
+throw_homies.keys|%s: hit the green · %s: throw now|%s: Grün treffen · %s: sofort werfen
+throw_homies.stage|STAGE %s|STUFE %s
+throw_homies.held|%s is carrying you. Enjoy the view|%s trägt dich. Genieß die Aussicht
+throw_homies.slipped|Slipped out of your hands|Aus den Händen gerutscht
+throw_homies.thrown|%s flies at stage %s!|%s fliegt mit Stufe %s!
 piggyback.guide|You're on %s's back. Hit in the direction to go|Du sitzt auf %s. Schlag in die Richtung, in die es geht
 mixed_recipes.found|Found out: %s|Rausgefunden: %s
 ''')
