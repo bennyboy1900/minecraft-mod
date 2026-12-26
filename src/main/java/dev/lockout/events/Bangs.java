@@ -73,7 +73,14 @@ public final class Bangs {
 		DamageSource source = level.damageSources().explosion(null, owner);
 		people(level, at, kind, power, reach, owner, held, source);
 		for (Cracker other : level.getEntitiesOfClass(Cracker.class, AABB.ofSize(at, reach * 2, reach * 2, reach * 2))) if (!other.isRemoved()) other.hurry();
-		if (kind.hole > 0) level.explode(null, source, new ExplosionDamageCalculator() {
+		for (Corsa car : level.getEntitiesOfClass(Corsa.class, AABB.ofSize(at, reach * 2, reach * 2, reach * 2))) car.harm(kind.damage / 70.0 * power * Math.max(0, 1.2 - car.position().distanceTo(at) / reach));
+		if (kind.hole > 0) hole(level, at, (float) (kind.hole * Math.sqrt(power)), source);
+		Run.sound(level, at, Run.named("lockout:boeller." + kind.id), new float[]{2, 4, 5, 7, 12}[kind.ordinal()], 0.94F + level.getRandom().nextFloat() * 0.12F);
+		if (row >= TOO_MANY) deafen(owner);
+	}
+
+	private void hole(ServerLevel level, Vec3 at, float size, DamageSource source) {
+		level.explode(null, source, new ExplosionDamageCalculator() {
 			@Override
 			public boolean shouldBlockExplode(Explosion explosion, BlockGetter world, BlockPos pos, BlockState state, float left) {
 				return !match.temp.contains(level, pos) && super.shouldBlockExplode(explosion, world, pos, state, left);
@@ -88,9 +95,23 @@ public final class Bangs {
 			public float getKnockbackMultiplier(Entity entity) {
 				return 0;
 			}
-		}, at, (float) (kind.hole * Math.sqrt(power)), false, Level.ExplosionInteraction.TNT);
-		Run.sound(level, at, Run.named("lockout:boeller." + kind.id), new float[]{2, 4, 5, 7, 12}[kind.ordinal()], 0.94F + level.getRandom().nextFloat() * 0.12F);
-		if (row >= TOO_MANY) deafen(owner);
+		}, at, size, false, Level.ExplosionInteraction.TNT);
+	}
+
+	/** The tank of a car. */
+	void car(ServerLevel level, Vec3 at) {
+		Boeller.Kind kind = Boeller.Kind.NO_WARRANTY;
+		double power = 1.7;
+		CompoundTag tag = Run.at(at);
+		tag.putString("id", "");
+		tag.putString("what", "boeller");
+		tag.putInt("kind", kind.ordinal());
+		tag.putFloat("power", (float) power);
+		match.effect("event", tag);
+		DamageSource source = level.damageSources().explosion(null, null);
+		people(level, at, kind, power, kind.reach * 1.2, null, false, source);
+		hole(level, at, 3.4F, source);
+		Run.sound(level, at, Run.named("lockout:car.explode"), 9, 1);
 	}
 
 	private int row(ServerPlayer player) {

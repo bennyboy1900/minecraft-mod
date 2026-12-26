@@ -105,6 +105,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Dönerstand, allein auf freiem Feld: Landung, Menü, „Mit scharf?“ mit weglaufendem Nein, geschenkter Döner, Essen von innen und außen, Krümel, Soße im Gesicht, Fresskoma beim fünften, Regenbogen-Döner gegessen. Einen Döner bezahlt, der goldene und Knoblauch gegen Monster: nicht geprüft. Vape und Döner zusammen: Bauchgrummeln geprüft.
 - Silvester, allein auf freiem Feld: Zeitraffer, Auto, Händler, Tauschmenü mit einem Kauf, Einsteigen und Wegfahren. Alle fünf Böller geworfen, vier in der Hand explodieren lassen (No Warranty nicht), Blindheit und Taubheit beim fünften. Goldene und Regenbogen-Böller nur angesehen, nicht gezündet.
 - Beide nicht geprüft: mit mehreren Spielern, im Wald, in Höhlen und mit Ton.
+- Das Auto des Händlers, allein auf freiem Feld: Er stellt sich vor den Kofferraum, greift beim zweiten Versuch an und stirbt. Alle fünf Böller genommen, gefahren, gedriftet, ausgestiegen, vom Rand gestürzt, mehrmals gegen eine Wand, alle Stufen bis zum Totalschaden, durch ein Netherportal, Explosion mit und ohne Fahrer, das Wrack ist danach weg. Die 240 Sekunden wurden dafür vorgestellt, nicht abgewartet.
+- Am Auto nicht geprüft: Ton, Beifahrer, der Rückweg aus dem Nether, das Endportal, Fahren durch dichtes Gelände, Wasser und Lava.
 
 **Superhelden (26.12.)**
 - Allein, ohne Modpack: alle acht Helden mit Verwandlung, Kräften, Ulti und Finisher angesehen, von außen und mit eigenen Augen, dazu die Heldenlotterie

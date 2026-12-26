@@ -40,6 +40,8 @@ _x('lockout.events.power.','''
 scooter_bell|Bell|Klingel
 scooter_blink|Turn signal|Blinker
 scooter_drift|Drift, turbo|Driften, Turbo
+car_horn|Horn|Hupe
+car_drift|Handbrake, drift|Handbremse, Driften
 ''')
 _x('entity.lockout.','''
 scooter|E-Scooter|E-Scooter
