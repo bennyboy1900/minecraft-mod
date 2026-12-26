@@ -15,10 +15,10 @@ import java.util.UUID;
 
 /** Two who hit each other at the same moment get faster and stronger, the more exactly the better. Whoever hits alone only pushes. */
 public final class HighFive extends Duo {
-	/** Ticks from the picture going outside to the hands meeting, for each strength. The sounds are made for exactly this, see tools/duo_sounds.py. */
+	/** Ticks from the second blow to the hands meeting, for each strength. The sounds are made for exactly this, see tools/duo_sounds.py. */
 	public static final int[] WINDUP = {5, 7, 10, 14};
-	/** The whole film. */
-	public static final int[] FILM = {18, 34, 50, 68};
+	/** All of it. Only the strongest one is filmed from outside. */
+	public static final int[] FILM = {18, 24, 30, 68};
 	/** How far apart both blows may be. */
 	private static final int[] EXACT = {8, 5, 3, 1};
 	private static final int[] SECONDS = {5, 8, 12, 20};
