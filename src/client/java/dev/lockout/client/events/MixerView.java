@@ -60,7 +60,7 @@ public final class MixerView {
 	/** On narrow windows the display makes room for the list of events on the left. */
 	private static final float LIST = 130;
 	/** Places on the desk in pixels of the model, the same as in tools/make_mixer.py. */
-	private static final float FIRST = 2.32F, STEP = 2.84F, TRACK = 0.5F, LOW = 4.95F, HIGH = 10.55F, ICON = 12, NUMBER = 3.95F, PANEL = 8.9F;
+	private static final float FIRST = 2.32F, STEP = 2.84F, TRACK = 0.5F, LOW = 4.95F, HIGH = 10.55F, ICON = 12, NUMBER = 4.1F, PANEL = 8.9F;
 
 	private record Pushed(long at, int slider) {
 	}
@@ -420,7 +420,7 @@ public final class MixerView {
 		int id = player == null ? -1 : player.getId();
 		float push = push(id), sway = EventView.calm() ? 0 : Mth.sin(Util.getMillis() / 900F) * 0.004F;
 		pose.pushPose();
-		pose.translate(side * 0.425F, -0.155F + sway - lowered * 0.7F - push * 0.008F, -0.62F);
+		pose.translate(side * 0.425F, -0.14F + sway - lowered * 0.7F - push * 0.008F, -0.62F);
 		pose.rotate(Axis.YP.rotationDegrees(-14 * side));
 		pose.rotate(Axis.XP.rotationDegrees(-24 - 30 * lowered - 2 * push));
 		pose.rotate(Axis.ZP.rotationDegrees(4 * side));
@@ -433,9 +433,9 @@ public final class MixerView {
 		pose.popPose();
 		pose.pushPose();
 		// The palm lies under the desk, the arm comes from below.
-		pose.translate(side * 0.08F, -0.11F, -0.06F);
-		pose.scale(0.8F, 0.8F, 0.8F);
-		TempoView.arm(pose, new Vector3f(-side * 0.5F, 0.8F, -0.25F), new Vector3f(side * 0.3F, 0, 1), side * -1, slim, 9.5F, 0);
+		pose.translate(side * 0.12F, -0.16F, -0.14F);
+		pose.scale(0.7F, 0.7F, 0.7F);
+		TempoView.arm(pose, new Vector3f(side * -0.6F, 0.7F, 0.2F), new Vector3f(0, 0.2F, 1), side * -1, slim, 9.5F, 0);
 		hands.submit(pose, right ? HumanoidArm.RIGHT : HumanoidArm.LEFT);
 		pose.popPose();
 		if (push > 0.01F) {
@@ -443,9 +443,9 @@ public final class MixerView {
 			pose.pushPose();
 			// The tip of the other hand on the knob.
 			float x = (FIRST + STEP * slider + TRACK - 8) / 16 * SIZE, y = (Mth.lerp(SHOWN[slider], LOW, HIGH) - 8) / 16 * SIZE, away = 1 - push;
-			pose.translate(x - side * 0.3F * away, y - 0.03F - 0.3F * away, 0.06F + 0.1F * away);
-			pose.scale(0.42F, 0.42F, 0.42F);
-			TempoView.arm(pose, new Vector3f(side * 0.75F, 0.5F, -0.6F), new Vector3f(0, 0.6F, 0.8F), side, slim, 10, 0);
+			pose.translate(x - side * 0.3F * away, y - 0.05F - 0.3F * away, 0.08F + 0.1F * away);
+			pose.scale(0.3F, 0.3F, 0.3F);
+			TempoView.arm(pose, new Vector3f(side * 0.3F, 0.8F, -0.6F), new Vector3f(0, 0.6F, 0.8F), side, slim, 10, 0);
 			hands.submit(pose, right ? HumanoidArm.LEFT : HumanoidArm.RIGHT);
 			pose.popPose();
 		}

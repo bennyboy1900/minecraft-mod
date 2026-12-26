@@ -9,12 +9,12 @@ spec.loader.exec_module(stuff)
 box, rgb, shade, Sheet, png, save, ROOT = (getattr(stuff, n) for n in 'box rgb shade Sheet png save ROOT'.split())
 
 # Outer edges of the case, how much of each corner is missing, and the height of the panel above the back.
-X0, X1, Y0, Y1, CUT = 0, 16, 2.2, 13.8, 1.7
+X0, X1, Y0, Y1, CUT = 0, 16, 2.2, 13.8, 1.4
 BACK, PANEL, RIM = 6.2, 8.9, 9.5
 # The columns, and in each of them: middle of the track beside the middle of the column, its lower and upper end.
 FIRST, STEP, COLUMNS = 2.32, 2.84, 5
 TRACK, LOW, HIGH = 0.5, 4.95, 10.55
-ICON, NUMBER = 12.0, 3.95
+ICON, NUMBER = 12.0, 4.1
 
 DOT = 8
 YELLOW = rgb('ffd21a')
@@ -80,10 +80,10 @@ def case(shown):
     long = CUT * math.sqrt(2) + 0.35
     for x, y, turn in ((X0, Y0, 45), (X1, Y1, 45), (X0, Y1, -45), (X1, Y0, -45)):
         # A flat bar across the corner. Its outer side lies on the cut.
-        cx, cy = x + (CUT / 2 + 0.29) * (1 if x == X0 else -1), y + (CUT / 2 + 0.29) * (1 if y == Y0 else -1)
-        parts.append(box(s, (cx - 0.6, cy - long / 2, BACK - 0.25), (cx + 0.6, cy + long / 2, RIM + 0.3), grey, 3, turn={'origin': [cx, cy, 8], 'axis': 'z', 'angle': turn}))
+        cx, cy = x + (CUT / 2 + 0.1) * (1 if x == X0 else -1), y + (CUT / 2 + 0.1) * (1 if y == Y0 else -1)
+        parts.append(box(s, (cx - 0.4, cy - long / 2, BACK - 0.25), (cx + 0.4, cy + long / 2, RIM + 0.3), grey, 3, turn={'origin': [cx, cy, 8], 'axis': 'z', 'angle': turn}))
         # And a piece along each side that holds it.
-        out, deep, end = 0.14, 1.15, CUT + 1.5
+        out, deep, end = 0.14, 0.95, CUT + 1.5
         for flat in (True, False):
             u = (x + (CUT - 0.25) * (1 if x == X0 else -1), x + end * (1 if x == X0 else -1)) if flat else (x - out * (1 if x == X0 else -1), x + deep * (1 if x == X0 else -1))
             v = (y - out * (1 if y == Y0 else -1), y + deep * (1 if y == Y0 else -1)) if flat else (y + (CUT - 0.25) * (1 if y == Y0 else -1), y + end * (1 if y == Y0 else -1))

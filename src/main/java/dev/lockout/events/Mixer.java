@@ -119,6 +119,11 @@ public final class Mixer extends Run {
 	private int version = 1;
 	private final Map<LivingEntity, Integer> followed = new WeakHashMap<>();
 	private final Map<LivingEntity, Double> sizes = new WeakHashMap<>();
+	/** What had to leave the hand for the desk, and where it went. */
+	private final Map<java.util.UUID, Moved> moved = new java.util.HashMap<>();
+
+	private record Moved(ItemStack stack, int slot) {
+	}
 
 	// ------------------------------------------------------------------ what the rest of the game asks
 
@@ -357,7 +362,10 @@ public final class Mixer extends Run {
 				desk.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(aside.copy())));
 				say(p, "aside", aside.getHoverName());
 			}
-			if (free != slot) inv.setItem(free, hand);
+			if (free != slot) {
+				inv.setItem(free, hand);
+				moved.put(p.getUUID(), new Moved(hand.copy(), free));
+			}
 		}
 		inv.setItem(slot, desk);
 		sound(p, SoundEvents.BEACON_ACTIVATE, 0.7F, 1.7F);
@@ -385,9 +393,18 @@ public final class Mixer extends Run {
 		return desk.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
 	}
 
-	private static void giveBack(ServerPlayer p) {
+	/** Everything goes back to where it was, unless somebody has tidied up in the meantime. */
+	private void giveBack(ServerPlayer p) {
 		Inventory inv = p.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(Marks.MIXER)) inv.setItem(i, inside(inv.getItem(i)));
+		Moved away = moved.remove(p.getUUID());
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			if (!inv.getItem(i).is(Marks.MIXER)) continue;
+			ItemStack back = inside(inv.getItem(i));
+			if (away != null && ItemStack.isSameItem(inv.getItem(away.slot), away.stack)) {
+				inv.setItem(i, inv.getItem(away.slot));
+				inv.setItem(away.slot, back);
+			} else inv.setItem(i, back);
+		}
 		if (p.containerMenu.getCarried().is(Marks.MIXER)) p.containerMenu.setCarried(inside(p.containerMenu.getCarried()));
 	}
 }
