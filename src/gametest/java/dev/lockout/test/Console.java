@@ -138,6 +138,10 @@ final class Console {
 				}
 				return log.toString();
 			}
+			// count <name> <stat> <amount>: as if somebody had done that much in this round.
+			case "count" -> world.getServer().runOnServer(server -> dev.lockout.game.Match.of(server).players().stream().filter(p -> p.name.equals(a[1])).forEach(p -> p.count(a[2], Integer.parseInt(a[3]))));
+			// bots <count>: more players in a world of one's own.
+			case "bots" -> world.getServer().runOnServer(server -> Sweep.company(server, Integer.parseInt(a[1])));
 			case "until" -> {
 				return "after " + context.waitFor(client -> ClientMatch.state == GameState.valueOf(a[1]), a.length > 2 ? Integer.parseInt(a[2]) : 2000);
 			}

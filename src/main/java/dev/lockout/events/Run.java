@@ -639,6 +639,11 @@ public abstract class Run {
 		return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 	}
 
+	/** Whether the event has put this creature or thing into the world. */
+	final boolean owns(Entity entity) {
+		return entity != null && entities.stream().anyMatch(e -> e.getUUID().equals(entity.getUUID()));
+	}
+
 	/** Creates an entity that vanishes with the event. */
 	protected <T extends Entity> T spawn(EntityType<T> type, ServerLevel level, Vec3 at, Consumer<T> setup) {
 		T entity = create(type, level, at, setup);

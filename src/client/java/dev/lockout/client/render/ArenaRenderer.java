@@ -619,7 +619,10 @@ public final class ArenaRenderer {
 			float y = 82 + i * row;
 			p.rect(24, y, 392, row - 2, Style.CARD, 2);
 			p.rect(24, y, 3, row - 2, ClientMatch.teamColor(player.getIntOr("team", -1)), 3);
-			p.fitted(Component.literal(player.getStringOr("name", "?")), 34, y + row / 2 - 5, 1.1F, 160, Style.WARM, 3);
+			String name = player.getStringOr("name", "?");
+			var title = ReportView.list("awards").stream().filter(t -> t.getStringOr("name", "").equals(name)).findFirst();
+			p.fitted(Component.literal(name), 34, y + row / 2 - 5, 1.1F, title.isPresent() ? 88 : 170, Style.WARM, 3);
+			title.ifPresent(t -> p.fitted(Component.translatable("lockout.award." + t.getStringOr("id", "")), 126, y + row / 2 - 4, 0.9F, 82, Style.GOLD, 3));
 			for (int k = 0; k < 4; k++) p.centered(Component.literal(Integer.toString(player.getIntOr(stats[k], 0))), 232 + k * 48, y + row / 2 - 5, 1.1F, k == 0 ? Style.GOLD : Style.WARM, 3);
 		}
 	}

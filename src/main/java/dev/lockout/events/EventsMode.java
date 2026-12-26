@@ -81,6 +81,12 @@ public final class EventsMode extends Mode {
 	private final Fortune fortune;
 	private final Vault vault;
 	private final ShieldSurf.Riders surf;
+	private final Chronicle chronicle;
+	/** The event whose code is running right now. */
+	private Active acting;
+	/** The last event that is over, for those who are still falling because of it. */
+	private String before = "";
+	private int beforeEnd;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
 	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer", "rule_vote",
 			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery");
@@ -116,6 +122,7 @@ public final class EventsMode extends Mode {
 		fortune = new Fortune(match);
 		vault = new Vault(match);
 		surf = new ShieldSurf.Riders(match);
+		chronicle = new Chronicle(match);
 	}
 
 	public static Collection<String> ids() {
@@ -340,19 +347,44 @@ public final class EventsMode extends Mode {
 	private void close(Active a) {
 		if (a.over) return;
 		a.over = true;
-		if (a.started) match.sound(Sounds.EVENT_END, 0.6F, 1);
+		if (a.started) {
+			match.sound(Sounds.EVENT_END, 0.6F, 1);
+			before = a.def.id();
+			beforeEnd = match.runningTicks();
+		}
 		a.run.finish();
 	}
 
 	/** A faulty event must never take the round with it. */
 	private void guard(Active a, Runnable action) {
+		Active outer = acting;
+		acting = a;
 		try {
 			action.run();
 		} catch (RuntimeException e) {
 			Lockout.LOGGER.error("Event {} failed and is ended", a.def.id(), e);
 			a.over = true;
 			a.run.finish();
+		} finally {
+			acting = outer;
 		}
+	}
+
+	/** An event that has just let go of a player may still be what makes them hit the ground. */
+	private static final int AFTERMATH = 60;
+
+	/**
+	 * Whose fault a death is: the event that is dealing the damage, else the one the attacker belongs to, else the most
+	 * dangerous one that is going on.
+	 */
+	private String culprit(DamageSource source) {
+		if (acting != null) return acting.def.id();
+		if (source.typeHolder().is(Lockout.id("snail"))) return "snail";
+		for (Active a : active) if (a.run.owns(source.getDirectEntity()) || a.run.owns(source.getEntity())) return a.def.id();
+		if (source.is(DamageTypeTags.IS_FALL) && !before.isEmpty() && match.runningTicks() - beforeEnd <= AFTERMATH) return before;
+		return active.stream().filter(a -> a.started && !a.over && !a.waits)
+				.max(java.util.Comparator.comparingInt((Active a) -> a.def.deadly() ? 3 : List.of("good", "mixed", "bad").indexOf(a.def.mood())).thenComparingInt(a -> a.begin))
+				.map(a -> a.def.id()).orElse("");
 	}
 
 	private void fire() {
@@ -637,6 +669,7 @@ public final class EventsMode extends Mode {
 	/** Before anything is dropped. Whoever survives after all gets a new potion right away. */
 	@Override
 	public boolean allowDeath(ServerPlayer player, DamageSource source) {
+		chronicle.dying(player, culprit(source));
 		forever.giveBack(player);
 		running((r, a) -> r.dying(player, source));
 		return true;
@@ -650,6 +683,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public void onDeath(ServerPlayer player, DamageSource source) {
 		match.data(player).count("deaths", 1);
+		chronicle.died(player);
 		drugs.forget(player);
 		feast.forget(player);
 		bangs.forget(player);
@@ -747,6 +781,7 @@ public final class EventsMode extends Mode {
 
 	@Override
 	public void onHurt(ServerPlayer player, DamageSource source, float damage) {
+		chronicle.hurt(player, source, damage);
 		running((r, a) -> r.hurt(player, source, damage));
 	}
 
@@ -786,11 +821,16 @@ public final class EventsMode extends Mode {
 
 	@Override
 	public void onEat(ServerPlayer player, ItemStack food) {
+		match.data(player).count("eaten", 1);
 		running((r, a) -> r.eat(player, food));
 	}
 
 	@Override
 	public void onStat(ServerPlayer player, Stat<?> stat, int amount) {
+		if (stat.getValue() instanceof net.minecraft.resources.Identifier id) {
+			if (id.getPath().endsWith("_one_cm")) match.data(player).count("distance", amount);
+			else if (id.equals(net.minecraft.stats.Stats.JUMP)) match.data(player).count("jumps", amount);
+		}
 		if (!active.isEmpty()) running((r, a) -> r.stat(player, stat, amount));
 	}
 
@@ -918,18 +958,7 @@ public final class EventsMode extends Mode {
 		events.put("active", list);
 		tag.put("events", events);
 		if (match.state() == GameState.FINISHED || match.state() == GameState.CEREMONY) {
-			CompoundTag result = new CompoundTag();
-			ListTag people = new ListTag();
-			for (PlayerData p : match.players()) {
-				if (p.team == PlayerData.SPECTATOR) continue;
-				CompoundTag t = new CompoundTag();
-				t.putString("name", p.name);
-				t.putInt("team", p.team);
-				for (String stat : List.of("passed", "mined", "kills", "deaths")) t.putInt(stat, p.stat(stat));
-				people.add(t);
-			}
-			result.put("players", people);
-			tag.put("result", result);
+			tag.put("result", chronicle.result());
 		}
 	}
 
@@ -951,6 +980,7 @@ public final class EventsMode extends Mode {
 		tag.put("rooms", rooms.save());
 		tag.put("fortune", fortune.save());
 		tag.put("thefts", forever.save());
+		tag.put("deaths", chronicle.save());
 		tag.put("kept", forever.saveKept());
 		List<ItemStack> held = new ArrayList<>();
 		for (Active a : active) if (a.started && !a.over && a.run instanceof SharedBar bar) held.addAll(bar.held());
@@ -970,6 +1000,7 @@ public final class EventsMode extends Mode {
 		rooms.load(tag.getCompoundOrEmpty("rooms"));
 		fortune.load(tag.getCompoundOrEmpty("fortune"));
 		forever.load(tag.getListOrEmpty("thefts"));
+		chronicle.load(tag.getListOrEmpty("deaths"));
 		forever.loadKept(tag.getCompoundOrEmpty("kept"));
 		vault.load(tag.getCompoundOrEmpty("vault"));
 		picker = new EventPicker(match.roundSeed() + tag.getIntOr("happened", 0));

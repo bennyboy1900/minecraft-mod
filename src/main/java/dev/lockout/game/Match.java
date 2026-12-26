@@ -575,6 +575,8 @@ public final class Match {
 	private void revive() {
 		for (ServerPlayer player : List.copyOf(online())) {
 			if (player.isAlive()) continue;
+			// Something may have healed the body. The game would then see nobody to bring back, and they would miss the podium.
+			player.setHealth(0);
 			player.connection.handleClientCommand(new net.minecraft.network.protocol.game.ServerboundClientCommandPacket(
 					net.minecraft.network.protocol.game.ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
 		}

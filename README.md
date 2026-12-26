@@ -78,6 +78,8 @@ Vor der Runde erklärt ein kurzer Film den Modus: mit euren eigenen Figuren, Kam
 
 An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und jede Event-Kategorie einzeln ein. **Tod beendet den Run** beendet das Spiel, sobald jemand stirbt.
 
+Am Ende zeigt eine Übersicht alle Spieler und das tödlichste Event. Dazu gibt es elf Titel wie Pechvogel, Glückspilz oder Boxsack mit den Zahlen aller Spieler, und eine Liste, wer wann woran und bei welchem Event gestorben ist.
+
 ## Death Swap
 
 - Nach jedem Tausch wählst du eine von drei Fähigkeiten. Drei passen gleichzeitig, danach ersetzt eine neue eine alte. 21 gibt es nur in diesem Modus, zum Beispiel Phasenschritt, Fehlalarm, Falltür, Schleudersitz, Eiskapsel, Tarnung und Karma.

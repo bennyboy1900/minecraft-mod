@@ -20,7 +20,8 @@ public abstract class BaseScreen extends Screen {
 	private Panel.Click pending;
 	private List<Component> tip;
 	private long last;
-	private float frame;
+	/** Seconds since the last picture. */
+	protected float frame;
 	protected Draw d;
 	protected float age;
 

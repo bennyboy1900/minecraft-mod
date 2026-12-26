@@ -1586,3 +1586,58 @@ import importlib.util as _u
 _s=_u.spec_from_file_location('roasts','tools/lang/roasts.py'); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m)
 for _k,_rows in _m.lines().items():
     for _i,(_en,_de) in enumerate(_rows): L[f'event.lockout.narrator.{_k}{_i}']=(_en,_de)
+
+# the end of a run
+x('lockout.run.','''
+overview|Overview|Übersicht
+titles|Titles|Titel
+deaths|Deaths|Tode
+time|Run time|Spielzeit
+events|Events|Events
+deaths_all|Deaths together|Tode zusammen
+deadliest|Deadliest event|Tödlichstes Event
+deadliest.count|Deaths while it was running: %s|Tode, während es lief: %s
+deadliest.none|No event caught anybody|Kein Event hat jemanden erwischt
+passed|Mastered|Gemeistert
+passed.desc|Tasks of events that worked out|Aufgaben in Events, die geklappt haben
+mined|Mined|Abgebaut
+mined.desc|Blocks mined|Abgebaute Blöcke
+kills|Kills|Kills
+kills.desc|Mobs defeated|Besiegte Mobs
+deaths_stat|Deaths|Tode
+deaths_stat.desc|How often everybody died|Wie oft jeder gestorben ist
+distance|Distance|Strecke
+distance.desc|Blocks covered, no matter how|Zurückgelegte Blöcke, egal wie
+all|Everybody|Alle
+during|%s · during %s|%s · bei %s
+no_event|%s · without an event|%s · ohne Event
+ranking|Deadliest events|Tödlichste Events
+log|Who died of what|Wer woran gestorben ist
+nobody|Nobody died. Respect!|Niemand ist gestorben. Respekt!
+no_titles|Too short for titles. Play a little longer next time.|Zu kurz für Titel. Spielt beim nächsten Mal etwas länger.
+unknown|%s died|%s ist gestorben
+''')
+x('lockout.award.run_','''
+master|Event Master|Event-Meister
+master.desc|Tasks in events mastered: %s|Aufgaben in Events geschafft: %s
+unlucky|Born Unlucky|Pechvogel
+unlucky.desc|Died most often: %s|Am häufigsten gestorben: %s
+untouched|Indestructible|Unkaputtbar
+untouched.desc|Deaths in the whole run: %s|Tode im ganzen Run: %s
+escape|Lucky Devil|Glückspilz
+escape.desc|Down to the last heart and survived: %s|Beim letzten Herz noch überlebt: %s
+hunter|Monster Hunter|Monsterjäger
+hunter.desc|Mobs defeated: %s|Besiegte Mobs: %s
+miner|Human Excavator|Bagger
+miner.desc|Blocks mined: %s|Abgebaute Blöcke: %s
+punchbag|Punching Bag|Boxsack
+punchbag.desc|Hearts lost: %s|Verlorene Herzen: %s
+clumsy|Butterfingers|Tollpatsch
+clumsy.desc|Hard landings: %s|Harte Landungen: %s
+marathon|Marathon Runner|Marathonläufer
+marathon.desc|Blocks covered: %s|Zurückgelegte Blöcke: %s
+glutton|Big Eater|Vielfraß
+glutton.desc|Things eaten: %s|Gegessen: %s
+jumper|Bouncy Ball|Flummi
+jumper.desc|Jumps: %s|Sprünge: %s
+''')

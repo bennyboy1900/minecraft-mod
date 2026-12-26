@@ -45,6 +45,8 @@ python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ei
 
 Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner gelegt werden. Mit `-Pjoin=localhost:25565` tritt es stattdessen einem Server bei, ein zweiter Client braucht dazu einen eigenen Namen: `-Pname2=Zweiter`. In einer Welt mit Cheats helfen außerdem `/lockout event <name>`, `/lockout claim <feld>` und `/lockout time <sekunden>`.
 
+`bots 3` lässt in einer eigenen Welt drei Mitspieler dazukommen, die herumstehen, sterben und wiederkommen. So lassen sich Ergebnisseiten allein ansehen.
+
 Ohne Bildschirm (`xvfb-run`) hilft `SDL_VIDEO_FORCE_EGL=1`, wenn das Fenster nicht aufgeht.
 
 `climb 0 68` läuft in der Lobby den Parcours wirklich ab, nur mit Tasten und Maus. Dafür vorher auf das Startfeld stellen.

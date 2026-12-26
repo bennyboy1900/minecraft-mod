@@ -66,7 +66,7 @@ public final class Sweep implements ModInitializer {
 			"hero_belt", "legs", "mime", "mixer0", "mixer3", "out", "point", "portal", "ray", "scooter_bell", "skill", "slice", "slot", "steal", "tempo", "vote", "wall", "hands 20.0 -10.0",
 			"swing", "sneak", "sneak", "jump", "answer", "g_bet", "g_out", "ban", "up", "down", "drift", "horn", "charge", "beam", "ulti", "shotgun 20.0 80.0", "shotgun x y", "nonsense"};
 
-	private record Bot(String name, EmbeddedChannel channel, Connection connection, ServerPlayer[] first, float[] walk, double[] fall) {
+	record Bot(String name, EmbeddedChannel channel, Connection connection, ServerPlayer[] first, float[] walk, double[] fall) {
 		ServerPlayer player() {
 			return connection.getPacketListener() instanceof net.minecraft.server.network.ServerGamePacketListenerImpl game ? game.player : first[0];
 		}
@@ -336,7 +336,7 @@ public final class Sweep implements ModInitializer {
 
 	// ---- players
 
-	private Bot join(MinecraftServer server, String name) {
+	static Bot join(MinecraftServer server, String name) {
 		UUID id = UUIDUtil.createOfflinePlayerUUID(name);
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(id, name), false);
 		ServerPlayer player = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation());
@@ -344,6 +344,24 @@ public final class Sweep implements ModInitializer {
 		EmbeddedChannel channel = new EmbeddedChannel(new ChannelHandler[]{connection});
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		return new Bot(name, channel, connection, new ServerPlayer[]{player}, new float[2], new double[1]);
+	}
+
+	/** Players for the console who only stand around, fall and come back to life. */
+	static void company(MinecraftServer server, int count) {
+		List<Bot> all = new ArrayList<>();
+		for (int i = 0; i < count; i++) all.add(join(server, List.of("Alex", "Steve", "Efe", "Kai", "Zuri", "Noor", "Sunny").get(i % 7)));
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			for (Bot bot : all) {
+				bot.channel.releaseOutbound();
+				ServerPlayer p = bot.player();
+				if (s != server || !p.connection.isAcceptingMessages()) continue;
+				write(p.connection, "clientLoadedTimeoutTimer", 0);
+				p.hasChangedDimension();
+				p.doTick();
+				if (p.isAlive()) move(bot, p);
+				else if (p.deathTime >= 15) p.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+			}
+		});
 	}
 
 	private void act(Match match, Bot bot) {
@@ -411,7 +429,7 @@ public final class Sweep implements ModInitializer {
 	}
 
 	/** Players move themselves in their own game. Here a plain walk with gravity does. */
-	private void move(Bot bot, ServerPlayer p) {
+	private static void move(Bot bot, ServerPlayer p) {
 		if (p.isPassenger() || p.isSpectator() || match(p).data(p).team < 0) return;
 		double angle = Math.toRadians(-p.getYRot());
 		bot.fall[0] = p.isNoGravity() ? 0 : p.isInWater() ? 0.05 : Math.max(-3, (bot.fall[0] - p.getAttributeValue(Attributes.GRAVITY)) * 0.98);
