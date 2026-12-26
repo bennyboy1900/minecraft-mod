@@ -1417,6 +1417,9 @@ one_hotbar|One Hotbar for All|Eine Hotbar für alle|You all share nine slots. Wh
 piggyback|Blind and Strapped On|Blind und festgeklebt|One of you walks but sees nothing. The other rides piggyback and hits the air to show the way.|Einer läuft, sieht aber nichts. Der andere sitzt huckepack und zeigt den Weg, indem er in die Richtung schlägt.
 percent|Percent Instead of Hearts|Prozent statt Herzen|Hits don't hurt, they add up. The higher your percent, the further you fly. At 300 you're gone.|Treffer tun nicht weh, sie zählen hoch. Je mehr Prozent, desto weiter fliegst du. Ab 300 bist du weg.
 mixed_recipes|Mixed-up Recipes|Vertauschte Rezepte|Every recipe makes something else. Find out what and tell the others.|Jedes Rezept gibt etwas anderes. Findet raus was und sagt es euch.
+fat_mobs|FAT Mobs|FETTE Mobs|Everyone is disgustingly fat, you too. More health, slower, and fat mobs drop twice as much.|Alle sind eklig fett, du auch. Mehr Leben, dafür langsamer, und fette Mobs droppen doppelt so viel.
+double_mobs|Double Monsters|Doppelte Monster|Whatever you hit is there twice, players too. The old one keeps its damage, the new one has full health.|Was du haust, gibt es danach zweimal, auch Mitspieler. Der alte behält den Schaden, der neue hat volle Leben.
+surprise_mob|Surprise Mob|Überraschungsmob|Every hit turns the mob into another one. It drops whatever it was at the last hit.|Mit jedem Treffer wird der Mob zu einem anderen. Er droppt das, was er beim letzten Schlag war.
 one_enchant|One Enchantment at 255|Ein Zauber auf 255|One of your items gets an enchantment at level 255. Only for now.|Eins deiner Items kriegt eine Verzauberung auf Stufe 255. Aber nur für kurze Zeit.
 ''')
 x('event.lockout.','''
