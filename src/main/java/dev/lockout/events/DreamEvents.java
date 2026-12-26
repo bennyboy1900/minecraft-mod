@@ -62,7 +62,7 @@ final class DreamEvents {
 	}
 
 	/** Puts something that only exists for this event into the hand, and moves aside what was there. */
-	private static boolean hand(Run run, ServerPlayer p, Item item) {
+	static boolean hand(Run run, ServerPlayer p, Item item) {
 		Inventory inv = p.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(item)) return true;
 		int slot = inv.getSelectedSlot(), free = inv.getItem(slot).isEmpty() ? slot : inv.getFreeSlot();
@@ -77,7 +77,7 @@ final class DreamEvents {
 		return true;
 	}
 
-	private static void takeBack(ServerPlayer p, Item item) {
+	static void takeBack(ServerPlayer p, Item item) {
 		Inventory inv = p.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(item)) inv.setItem(i, ItemStack.EMPTY);
 		if (p.containerMenu.getCarried().is(item)) p.containerMenu.setCarried(ItemStack.EMPTY);

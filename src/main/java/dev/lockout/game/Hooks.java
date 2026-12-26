@@ -64,8 +64,8 @@ public final class Hooks {
 		UseItemCallback.EVENT.register((player, level, hand) -> player instanceof ServerPlayer p
 				&& !ask(p, m -> m.allowUse(p, p.getItemInHand(hand), Blocks.AIR.defaultBlockState()), true) ? InteractionResult.FAIL : InteractionResult.PASS);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			// Locked slots are no items. Should one ever reach the ground, it is gone.
-			if (entity instanceof ItemEntity item && Marks.locked(item.getItem())) item.discard();
+			// Neither locked slots nor the watch may lie around. Should one ever reach the ground, it is gone.
+			if (entity instanceof ItemEntity item && Marks.fixed(item.getItem())) item.discard();
 			if (Run.orphan(entity)) entity.discard();
 		});
 	}

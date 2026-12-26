@@ -29,6 +29,8 @@
 		"PlayerModelMixin",
 		"RenderSectionRegionMixin",
 		"ShaderManagerMixin",
+		"SoundEngineMixin",
+		"SoundManagerAccessor",
 		"SpriteContentsAccessor",
 		"ToastManagerMixin",
 		"WideRendererMixin",

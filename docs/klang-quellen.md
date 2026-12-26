@@ -37,3 +37,7 @@ alle mit der Lizenz [CC0](https://creativecommons.org/publicdomain/zero/1.0/). G
 
 Rainer Zufall und der Trailer-Sprecher sind künstliche Stimmen (Qwen3-TTS, Apache 2.0, `tools/make_voice.py`). Kein echter
 Mensch wurde nachgemacht.
+
+Die Klänge der Superhelden (`sounds/hero/`) mischt `tools/hero_sounds.py` aus zwei npm-Paketen: `game-sound-effects` 0.2.6
+(Kenney, OpenGameArt und Freesound, davon nur CC0) und `@fastmotion/sfx` 0.7.0 (SFX Kit von Wyzowl). Nichts davon stammt aus
+den Filmen.

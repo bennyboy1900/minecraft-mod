@@ -46,6 +46,7 @@ final class MechanicsEvents {
 		g.add("inventory_upgrade", "smithing_table", "good", 3, 3, 0.6, "card", s -> ToolEvents.anybody(s, i -> ToolEvents.better(i) != null), ToolEvents.Upgrade::new);
 		g.add("random_durability", "grindstone", "mixed", 3, 3, 0.7, "card", s -> ToolEvents.anybody(s, ToolEvents::tool), ToolEvents.Durability::new);
 		g.add("time_stop", "sculk_shrieker", "good", 3, 25, 1, "time", s -> true, TimeEvents.Stop::new);
+		g.add("tickspeed", "clock", "mixed", 3, 180, 1.2, "time hotbar card", s -> true, Tempo::new);
 		g.add("time_rewind", "clock", "mixed", 3, 15, 0.9, "time push input card", s -> s.settings().get("mode").equals("events"), TimeEvents.Rewind::new);
 		return g.list;
 	}

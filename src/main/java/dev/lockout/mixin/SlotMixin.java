@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import net.minecraft.world.item.ItemStack;
 
-/** Locked slots can neither be emptied nor swapped. */
+/** Locked slots can neither be emptied nor swapped, and the watch of the tempo event stays with its player. */
 @Mixin(Slot.class)
 abstract class SlotMixin {
 	@Shadow
@@ -16,6 +16,12 @@ abstract class SlotMixin {
 
 	@ModifyReturnValue(method = "mayPickup", at = @At("RETURN"))
 	private boolean lockout$mayPickup(boolean original) {
-		return original && !Marks.locked(getItem());
+		return original && !Marks.fixed(getItem());
+	}
+
+	/** The number keys put things into a slot without picking them up first. */
+	@ModifyReturnValue(method = "mayPlace", at = @At("RETURN"))
+	private boolean lockout$mayPlace(boolean original, ItemStack stack) {
+		return original && !stack.is(Marks.TEMPO_WATCH);
 	}
 }

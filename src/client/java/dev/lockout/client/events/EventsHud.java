@@ -262,6 +262,9 @@ public final class EventsHud {
 		d.item(l.def().icon(), x + 14, shown + 11, 15);
 		d.fitted(name(l), x + 26, shown + 4, 0.9F, w - 54, Style.WARM);
 		int seconds = started ? (l.left() + 19) / 20 : (l.begin() - ClientMatch.running + 19) / 20;
+		// Ticks say nothing about time there.
+		boolean tempo = started && l.id().equals("tickspeed");
+		if (tempo) seconds = TempoView.seconds();
 		int[] gauge = EventView.gauge(l.id());
 		if (!started) {
 			boolean blink = ClientMatch.running / 5 % 2 == 0;
@@ -273,7 +276,7 @@ public final class EventsHud {
 			else if (gauge != null) d.text(Component.translatable("lockout.events.distance", gauge[0]), x + 26, shown + 14, 0.75F, color);
 			else if (l.data().contains("holder")) d.fitted(Component.literal(l.data().getStringOr("holder", "")), x + 26, shown + 14, 0.8F, w - 32, color);
 		}
-		if (l.def().seconds() > 0) d.rect(x, shown + 23, w * (started ? Math.clamp(l.left() / (float) Math.max(1, l.end() - l.begin()), 0, 1) : 1), 1, Style.alpha(color, 0.8F));
+		if (l.def().seconds() > 0) d.rect(x, shown + 23, w * (tempo ? Math.clamp(TempoView.part(), 0, 1) : started ? Math.clamp(l.left() / (float) Math.max(1, l.end() - l.begin()), 0, 1) : 1), 1, Style.alpha(color, 0.8F));
 	}
 
 	// ------------------------------------------------------------------ announcement
@@ -405,6 +408,7 @@ public final class EventsHud {
 			case "google_maps" -> map(d);
 			case "time_rewind" -> rewind(d, l);
 			case "portal_gun" -> sights(d, l);
+			case "tickspeed" -> TempoView.draw(d);
 			case "body_swap", "random_pov" -> {
 				if (l.data().contains("holder")) d.centeredShadowed(Component.translatable("event.lockout." + l.id() + ".whose", l.data().getStringOr("holder", "")), d.width() / 2F, 30, 1.1F, Style.GOLD);
 			}
