@@ -64,6 +64,10 @@ public final class TempoView {
 	private static final long HOLD = 380, REPEAT = 75;
 	/** One push of the crown. */
 	private static final float PUSH = 260;
+	/** The hand that pushes waits a moment for the next push before it goes down again. */
+	private static final long STAY = 700;
+	/** Where the watch sits on the own arm, in pixels from the shoulder. */
+	private static final float WORN = 5.7F;
 
 	/** An arm on its way up to the eyes, or down again. */
 	private static final class Raise {
@@ -71,8 +75,12 @@ public final class TempoView {
 		long at = Util.getMillis();
 
 		float step(boolean up) {
+			return step(up, 320, 220);
+		}
+
+		float step(boolean up, float rise, float fall) {
 			long now = Util.getMillis();
-			value = Mth.approach(value, up ? 1 : 0, Math.min(200, now - at) / (up ? 320F : 220F));
+			value = Mth.approach(value, up ? 1 : 0, Math.min(200, now - at) / (up ? rise : fall));
 			at = now;
 			return Style.easeInOut(value);
 		}
@@ -83,6 +91,7 @@ public final class TempoView {
 
 	private static final RenderStateDataKey<Look> LOOK = RenderStateDataKey.create(() -> "lockout:tempo");
 	private static final Map<Integer, Raise> RAISED = new HashMap<>();
+	private static final Map<Integer, Raise> REACHING = new HashMap<>();
 	private static final Map<Integer, Long> PUSHED = new HashMap<>();
 	private static int rate = Tempo.NORMAL;
 	private static String who = "";
@@ -114,6 +123,7 @@ public final class TempoView {
 
 	static void clear() {
 		RAISED.clear();
+		REACHING.clear();
 		PUSHED.clear();
 		rate = Tempo.NORMAL;
 		who = "";
@@ -354,6 +364,11 @@ public final class TempoView {
 		strap.set(DataComponents.ITEM_MODEL, Lockout.id("tempo_strap"));
 	}
 
+	/** How far the other hand is at the watch. */
+	private static float reach(int id) {
+		return REACHING.computeIfAbsent(id, k -> new Raise()).step(Util.getMillis() - PUSHED.getOrDefault(id, -10000L) < STAY, 130, 280);
+	}
+
 	private static float push(int id) {
 		float t = (Util.getMillis() - PUSHED.getOrDefault(id, -10000L)) / PUSH;
 		return t < 0 || t >= 1 ? 0 : Mth.sin(t * Mth.PI);
@@ -363,7 +378,7 @@ public final class TempoView {
 		Look look = null;
 		if (entity instanceof Player player && state instanceof AvatarRenderState body && !player.isSpectator() && running()) {
 			boolean holds = player.getMainHandItem().is(Marks.TEMPO_WATCH), leftWrist = body.mainArm == HumanoidArm.RIGHT;
-			look = new Look(RAISED.computeIfAbsent(entity.getId(), k -> new Raise()).step(holds), push(entity.getId()), leftWrist);
+			look = new Look(RAISED.computeIfAbsent(entity.getId(), k -> new Raise()).step(holds), reach(entity.getId()) * (0.88F + 0.12F * push(entity.getId())), leftWrist);
 			// It is worn and not carried.
 			if (body.rightHandItemStack.is(Marks.TEMPO_WATCH)) {
 				body.rightHandItemState.clear();
@@ -409,8 +424,8 @@ public final class TempoView {
 	}
 
 	/** Strap and watch on an arm whose joint is the origin. */
-	private static void wear(PoseStack pose, SubmitNodeCollector out, int light, boolean leftArm, boolean slim, float size) {
-		float side = leftArm ? 1 : -1, middle = side * (slim ? 0.5F : 1) / 16, wrist = 7.3F / 16;
+	private static void wear(PoseStack pose, SubmitNodeCollector out, int light, boolean leftArm, boolean slim, float size, float down, float turn) {
+		float side = leftArm ? 1 : -1, middle = side * (slim ? 0.5F : 1) / 16, wrist = down / 16;
 		make();
 		pose.pushPose();
 		pose.translate(middle, wrist, 0);
@@ -422,6 +437,7 @@ public final class TempoView {
 		pose.translate(side * ((slim ? 1.5F : 2) + 0.4F) / 16, 0, 0);
 		// Twelve o'clock points across the arm, so that the dial is upright when the arm lies in front of the chest.
 		pose.mulPose(new Matrix4f(new Matrix3f(new Vector3f(0, side, 0), new Vector3f(0, 0, 1), new Vector3f(side, 0, 0))));
+		pose.mulPose(new Matrix4f().rotateZ(turn));
 		pose.scale(size, size, size);
 		// The middle of the dial and the back of the case come to the wrist.
 		pose.translate(0, 1 / 16F, 1.1F / 16);
@@ -448,7 +464,7 @@ public final class TempoView {
 			pose.pushPose();
 			getParentModel().root().translateAndRotate(pose);
 			(look.left ? getParentModel().leftArm : getParentModel().rightArm).translateAndRotate(pose);
-			wear(pose, out, light, look.left, state.skin.model() == PlayerModelType.SLIM, 0.5F);
+			wear(pose, out, light, look.left, state.skin.model() == PlayerModelType.SLIM, 0.5F, 7.3F, 0);
 			pose.popPose();
 		}
 	}
@@ -458,31 +474,34 @@ public final class TempoView {
 		void submit(PoseStack pose, HumanoidArm arm);
 	}
 
-	/** In front of the own eyes: the forearm across the picture with the watch on it, and a finger that pushes the crown. */
+	/** In front of the own eyes: the forearm across the picture with the watch on it, and the other hand that presses a button of the watch. */
 	public static void hold(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState body, float lowered, Arm hands) {
 		boolean leftWrist = body.mainArm == HumanoidArm.RIGHT;
 		float side = leftWrist ? 1 : -1;
 		LocalPlayer player = Minecraft.getInstance().player;
 		int id = player == null ? -1 : player.getId();
 		float up = Math.min(RAISED.computeIfAbsent(id, k -> new Raise()).step(held(player)), 1 - lowered), push = push(id);
+		float reach = reach(id);
 		float low = 1 - up, sway = EventView.calm() ? 0 : Mth.sin(Util.getMillis() / 900F) * 0.004F;
 		boolean slim = body.skin.model() == PlayerModelType.SLIM;
 		pose.pushPose();
-		pose.translate(side * -0.02F, -0.165F + sway - low * 0.75F - push * 0.012F, -0.62F);
+		pose.translate(side * -0.03F, -0.14F + sway - low * 0.75F - push * 0.008F, -0.62F);
 		pose.mulPose(new Matrix4f().rotateX(-low * 0.9F).rotateZ(side * low * -0.5F));
 		pose.pushPose();
-		// The forearm comes from the side of its shoulder, a little from below.
-		arm(pose, new Vector3f(side, 0.16F, 0.05F), new Vector3f(0, 0.12F, 1), side, slim, 7.3F, 2.4F);
+		// The forearm comes from the shoulder, which is below the picture and close to the eyes. So its end is never seen, however wide the window is.
+		arm(pose, new Vector3f(side * 0.74F, 0.5F, -0.56F), new Vector3f(0, 0.1F, 1), side, slim, WORN, 2.4F);
 		hands.submit(pose, leftWrist ? HumanoidArm.LEFT : HumanoidArm.RIGHT);
 		joint(pose, side);
-		wear(pose, out, light, leftWrist, slim, 0.38F);
+		// Turned back on the wrist, so that the usual speed is at the top.
+		wear(pose, out, light, leftWrist, slim, 0.38F, WORN, side * -0.42F);
 		pose.popPose();
-		if (push > 0.01F) {
+		if (reach > 0.01F) {
+			float away = 1 - reach, off = 0.012F * (1 - push);
 			pose.pushPose();
-			// The tip of the other hand comes down on the crown.
-			pose.translate(side * (0.055F + 0.3F * (1 - push)), 0.165F - 0.3F * (1 - push), 0.05F);
-			pose.scale(0.62F, 0.62F, 0.62F);
-			arm(pose, new Vector3f(-side * 0.85F, 0.2F, -0.5F), new Vector3f(0, 1, 0.3F), -side, slim, 10, 0);
+			// The other hand comes from below on its own side and presses the button next to the crown.
+			pose.translate(side * (0.138F + off + 0.2F * away), 0.128F + off - 0.5F * away, 0.08F + 0.05F * away);
+			pose.scale(0.52F, 0.52F, 0.52F);
+			arm(pose, new Vector3f(side * -0.5F, 0.75F, -0.45F), new Vector3f(0, 0.3F, 1), -side, slim, 10, 0);
 			hands.submit(pose, leftWrist ? HumanoidArm.RIGHT : HumanoidArm.LEFT);
 			pose.popPose();
 		}

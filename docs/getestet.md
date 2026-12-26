@@ -137,6 +137,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Uhr wegwerfen geht nicht, nach dem Tod ist sie wieder da, nach dem Event ist sie weg und das Tempo wieder 20
 - Die 180 Sekunden sind echte Sekunden, auch wenn das Tempo unterwegs wechselt
 - Tonhöhe in der aufgenommenen Tonspur nachgemessen: derselbe Ton bei 1 TPS halb so hoch, bei 100 TPS fast doppelt so hoch
+- Neue Uhr und neue Arme (26.12.): in der Ich-Sicht beim Heben, Ablesen und Drücken, für Rechts- und Linkshänder, schmale und breite Arme, Fenster quadratisch, 16:9 und sehr breit. Das Armende ist dabei nie zu sehen. Von außen heben sich die Arme wirklich zur Uhr, ebenso beim Mischpult
 - Nicht geprüft: zusammen mit Bens Modpack, und wie sich das Tempo für Menschen anfühlt
 
 **Neue Events vom 24.12. (alle mit Bens Modpack außer Essential)**
