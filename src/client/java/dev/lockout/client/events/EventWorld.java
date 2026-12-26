@@ -103,6 +103,8 @@ public final class EventWorld {
 		MixerView.clear();
 		CrewView.clear();
 		HomingView.clear();
+		BigTools.clear();
+		StrikeView.clear();
 		PercentView.clear();
 		PiggyView.clear();
 		TossView.clear();
@@ -132,7 +134,7 @@ public final class EventWorld {
 		if (dev.lockout.client.ui.gamble.GambleScreen.accept(tag.getStringOr("what", ""), tag)) return;
 		if (CouncilView.accept(tag.getStringOr("what", ""))) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
-		if (HardwareView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (HardwareView.accept(tag.getStringOr("what", ""), tag) || GunView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (FeastView.accept(tag.getStringOr("what", ""), tag) || BangView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (TempoView.accept(tag.getStringOr("what", ""), tag) || MixerView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (PercentView.accept(tag.getStringOr("what", ""), tag, at, now) || PiggyView.accept(tag.getStringOr("what", ""), tag, now) || TwistHud.accept(tag.getStringOr("what", ""), tag, now)) return;
@@ -140,6 +142,7 @@ public final class EventWorld {
 		if (DuoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (SurfView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
+		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || VirusView.accept(tag.getStringOr("what", ""), tag, now) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -269,6 +272,7 @@ public final class EventWorld {
 		FeastView.tick(level);
 		BangView.tick(level, now);
 		DuoView.tick(level);
+		StrikeView.tick(level, now);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -302,7 +306,10 @@ public final class EventWorld {
 		Wonders.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Bending.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Slabs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		GunView.render(pose, out, camera, EventView.now());
 		HomingView.render(pose, out, camera, EventView.now());
+		BigTools.render(pose, out, camera, EventView.now());
+		StrikeView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		VirusView.render(pose, out, camera, EventView.now());
 		DeepView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		PercentView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));

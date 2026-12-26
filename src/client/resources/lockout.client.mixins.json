@@ -16,6 +16,7 @@
 		"FogRendererMixin",
 		"GameRendererMixin",
 		"GuiGraphicsExtractorMixin",
+		"ItemInHandLayerMixin",
 		"KeyboardHandlerMixin",
 		"KeyboardInputMixin",
 		"LevelExtractorMixin",

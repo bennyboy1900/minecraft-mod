@@ -3,7 +3,6 @@ package dev.lockout.events;
 import dev.lockout.game.Marks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -15,9 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
@@ -120,10 +117,7 @@ public final class Mixer extends Run {
 	private final Map<LivingEntity, Integer> followed = new WeakHashMap<>();
 	private final Map<LivingEntity, Double> sizes = new WeakHashMap<>();
 	/** What had to leave the hand for the desk, and where it went. */
-	private final Map<java.util.UUID, Moved> moved = new java.util.HashMap<>();
-
-	private record Moved(ItemStack stack, int slot) {
-	}
+	private final Loan desk = new Loan(Marks.MIXER);
 
 	// ------------------------------------------------------------------ what the rest of the game asks
 
@@ -190,7 +184,7 @@ public final class Mixer extends Run {
 	@Override
 	protected void tick() {
 		if (every(20)) each(p -> {
-			if (find(p) < 0) give(p);
+			if (desk.find(p) < 0) give(p);
 		});
 		if (every(10)) creatures();
 		if (value(Rule.PLANTS) > 1) grow();
@@ -248,7 +242,7 @@ public final class Mixer extends Run {
 		if (current == this) current = null;
 		Heads.set(false, false);
 		for (ServerPlayer p : match.online()) {
-			giveBack(p);
+			desk.back(p);
 			softLanding(p, 100);
 			BodyEvents.free(p);
 			sound(p, SoundEvents.BEACON_DEACTIVATE, 0.8F, 1.3F);
@@ -339,72 +333,12 @@ public final class Mixer extends Run {
 
 	// ------------------------------------------------------------------ the desk in the pockets
 
-	private static int find(ServerPlayer p) {
-		Inventory inv = p.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(Marks.MIXER)) return i;
-		return -1;
-	}
-
-	/** Always finds room in the hand. With full pockets the least valuable thing waits inside of the desk until the event is over. */
 	private void give(ServerPlayer p) {
-		Inventory inv = p.getInventory();
-		int slot = inv.getSelectedSlot();
-		if (find(p) >= 0 || p.containerMenu.getCarried().is(Marks.MIXER) || Marks.fixed(inv.getItem(slot))) return;
-		ItemStack desk = new ItemStack(Marks.MIXER);
-		desk.set(Marks.BORROWED, true);
-		ItemStack hand = inv.getItem(slot);
-		if (!hand.isEmpty()) {
-			int free = inv.getFreeSlot();
-			if (free < 0) {
-				free = cheapest(p);
-				if (free < 0) return;
-				ItemStack aside = inv.getItem(free);
-				desk.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(aside.copy())));
-				say(p, "aside", aside.getHoverName());
-			}
-			if (free != slot) {
-				inv.setItem(free, hand);
-				moved.put(p.getUUID(), new Moved(hand.copy(), free));
-			}
-		}
-		inv.setItem(slot, desk);
-		sound(p, SoundEvents.BEACON_ACTIVATE, 0.7F, 1.7F);
-	}
-
-	/** Bags with something in them never count as cheap. */
-	private static int cheapest(ServerPlayer p) {
-		Values values = Values.of(p.level());
-		int best = -1;
-		double least = Double.MAX_VALUE;
-		for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
-			ItemStack stack = p.getInventory().getItem(i);
-			if (Marks.fixed(stack)) continue;
-			double value = values.of(stack) + (Values.takes(stack) ? 0 : 1e6);
-			if (value < least) {
-				least = value;
-				best = i;
-			}
-		}
-		return best;
+		if (desk.give(this, p, p.getInventory().getSelectedSlot())) sound(p, SoundEvents.BEACON_ACTIVATE, 0.7F, 1.7F);
 	}
 
 	/** What waits in the desk, or nothing. */
 	public static ItemStack inside(ItemStack desk) {
-		return desk.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
-	}
-
-	/** Everything goes back to where it was, unless somebody has tidied up in the meantime. */
-	private void giveBack(ServerPlayer p) {
-		Inventory inv = p.getInventory();
-		Moved away = moved.remove(p.getUUID());
-		for (int i = 0; i < inv.getContainerSize(); i++) {
-			if (!inv.getItem(i).is(Marks.MIXER)) continue;
-			ItemStack back = inside(inv.getItem(i));
-			if (away != null && ItemStack.isSameItem(inv.getItem(away.slot), away.stack)) {
-				inv.setItem(i, inv.getItem(away.slot));
-				inv.setItem(away.slot, back);
-			} else inv.setItem(i, back);
-		}
-		if (p.containerMenu.getCarried().is(Marks.MIXER)) p.containerMenu.setCarried(inside(p.containerMenu.getCarried()));
+		return Loan.inside(desk);
 	}
 }

@@ -274,7 +274,7 @@ public final class HopView {
 	/** Follows the flight ahead of time until it meets the ground. */
 	private static void foresee(LocalPlayer p) {
 		landing = -1;
-		if (p.onGround()) {
+		if (p.onGround() || p.isInWater()) {
 			spot = null;
 			return;
 		}
