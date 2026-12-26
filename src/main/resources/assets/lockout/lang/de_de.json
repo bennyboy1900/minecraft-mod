@@ -3805,7 +3805,7 @@
 	"lockout.team.yellow": "Gelb",
 	"lockout.tool.captain": "Captain werden",
 	"lockout.tool.captain.desc": "Der Captain gibt die Gebote des Teams ab.",
-	"lockout.tool.hint": "Klicke auf den Glasblock eines Podests, um dem Team beizutreten.",
+	"lockout.tool.hint": "Klicke auf den Glasblock vor einem Tor, um dem Team beizutreten.",
 	"lockout.tool.shuffle": "Teams mischen",
 	"lockout.tool.shuffle.desc": "Verteilt alle Spieler zufällig auf die Teams.",
 	"lockout.tool.spectate": "Zuschauen",

@@ -55,11 +55,11 @@ Diese Befehle darf nur der Host oder ein OP nutzen, Cheats sind dafür nicht nö
 
 ## Lobby
 
-Die Lobby ist eine fliegende Insel. Im Norden steht die Einstellungswand, im Osten Vorschau und Nachschlagewerk, im Süden die Spielerverwaltung, im Westen die Team-Werkzeuge. Die Podeste der Teams stehen rund um die Mitte verteilt. Wer von der Insel springt, steht gleich wieder am Startpunkt.
+Die Lobby ist eine fliegende Insel. Im Norden steht die Einstellungswand, im Osten Vorschau und Nachschlagewerk, im Süden die Spielerverwaltung, im Westen die Team-Werkzeuge. Die Tore der Teams stehen rund um die Mitte verteilt. Wer von der Insel springt, steht gleich wieder am Startpunkt.
 
 - **Einstellungswand:** Modus, Regeln und bei LOCKOUT per Slider, wie viel Prozent der Aufgaben aus welcher Art kommen.
 - **Parcours** (grünes Feld links neben der Einstellungswand): fünf Etappen in der Luft über der Insel, von ganz leicht bis extrem. Die Zeit läuft ab dem ersten Sprung, auch nach einem Sturz. Auf dem Startfeld schleichen bringt dich zum letzten Checkpoint zurück, die drei besten Zeiten hängen darüber.
-- **Teams:** Klick auf den Glasblock eines Podests.
+- **Teams:** Klick auf den Glasblock vor einem Tor.
 - **Spieler** (Wand im Süden, hinter dem Startpunkt): Der Ersteller der Welt und OPs setzen Spieler in Teams oder auf Zuschauer. Der Ersteller vergibt OP-Rechte, damit andere die Einstellungswand bedienen können.
 - **Nachschlagewerk** (Podest vor dem Brett): alle Quests, Vorteile, Handicaps, Fähigkeiten, Events und Waren, nach Modus sortiert. In der Spielerverwaltung lässt es sich für alle außer OPs sperren.
 

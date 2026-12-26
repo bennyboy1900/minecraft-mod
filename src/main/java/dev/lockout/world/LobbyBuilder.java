@@ -7,7 +7,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.HashSet;
-import java.util.Random;
 import java.util.Set;
 
 /**
@@ -35,8 +34,6 @@ final class LobbyBuilder {
 
 	private final ServerLevel level;
 	private final Painter p;
-	/** Always the same island, whoever builds it. */
-	private final Random random = new Random(7);
 	/** Where somebody on the parkour needs room. Nature stays out of it. */
 	private final Set<Long> free = new HashSet<>();
 
@@ -258,28 +255,27 @@ final class LobbyBuilder {
 	}
 
 	private void ways() {
-		way(0, 0, 0, -15, 4.2);
-		way(0, 0, 28, 0, 2.6);
-		way(0, 0, -27, 0, 2.6);
-		way(0, 0, 0, 21, 2.6);
-		way(-4, -4, Course.PADS.getFirst().x(), Course.PADS.getFirst().z(), 1.6);
-		way(5, 5, 23, 17, 1.4);
-		for (int team = 0; team < Stage.TEAMS; team++) {
-			var at = Stage.podium(team).subtract(Stage.LOBBY);
-			way(0, 0, at.getX(), at.getZ(), 1.1);
+		// Straight and even on both sides, with a dark edge and lights let into the floor.
+		way(1, 4, -15);
+		way(1, 3, 22);
+		way(0, 3, 27);
+		way(0, 3, -27);
+		// Only the one to the parkour is a row of round stepping stones across the lawn.
+		Course.Step start = Course.PADS.getFirst();
+		for (int i = 0; i < 5; i++) {
+			double t = 0.42 + i * 0.105;
+			int x = (int) Math.round(start.x() * t), z = (int) Math.round(start.z() * t);
+			for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx == 0 || dz == 0) p.set(x + dx, 0, z + dz, dx == 0 && dz == 0 ? LIGHT : "smooth_stone");
 		}
 	}
 
-	/** Old paving with a ragged edge, as far as the ground is flat. */
-	private void way(int x0, int z0, int x1, int z1, double half) {
-		double length = Math.hypot(x1 - x0, z1 - z0);
-		int r = (int) Math.ceil(half + 1);
-		for (int x = Math.min(x0, x1) - r; x <= Math.max(x0, x1) + r; x++) {
-			for (int z = Math.min(z0, z1) - r; z <= Math.max(z0, z1) + r; z++) {
-				double along = Math.clamp(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / length, 0, length);
-				double off = Math.hypot(x - x0 - (x1 - x0) * along / length, z - z0 - (z1 - z0) * along / length);
-				if (off <= half + (hash(x, 20, z) - 0.5) * 0.9 && ground(x, z) == 0 && out(x, z) < 0.95) p.set(x, 0, z, pick(WAY, x, 21, z));
-			}
+	/** From the plaza to one of the walls. axis 0 runs along x, 1 along z. */
+	private void way(int axis, int half, int end) {
+		int sign = Integer.signum(end);
+		for (int along = 0; along <= Math.abs(end); along++) for (int side = -half; side <= half; side++) {
+			boolean edge = Math.abs(side) == half;
+			String block = edge ? along % 5 == 0 ? LIGHT : DARK : Math.abs(side) == half - 1 ? "polished_andesite" : "smooth_stone";
+			p.set(axis == 0 ? along * sign : side, 0, axis == 0 ? side : along * sign, block);
 		}
 	}
 
@@ -295,6 +291,13 @@ final class LobbyBuilder {
 		p.columns(5, 0, 0, Painter.ring(3.2, 4.2), BLACK);
 		p.columns(3, 0, 0, Painter.ring(0, 1.5), LIGHT);
 		p.columns(3, 0, 0, Painter.ring(1.5, 2.3), "black_stained_glass");
+		// A bed of petals and tulips around it, open where the ways begin.
+		for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) {
+			double d = Math.hypot(x, z);
+			if (d < 9.4 || d >= 11.4 || Math.abs(x) < 5 || Math.abs(z) < 4) continue;
+			p.set(x, 0, z, "grass_block");
+			p.set(x, 1, z, d < 10.4 ? "pink_petals[flower_amount=4]" : (x + z & 1) == 0 ? "white_tulip" : "pink_tulip");
+		}
 	}
 
 	// ------------------------------------------------------------------ stations
@@ -313,26 +316,26 @@ final class LobbyBuilder {
 		p.box(-14, 1, -16, 14, 1, -16, "polished_deepslate_slab[type=bottom]");
 		for (int x = -12; x <= 12; x += 6) p.set(x, 0, -14, LIGHT);
 		for (int side : new int[] {-1, 1}) {
-			// Two towers hold the wall.
+			// A slim column of quartz on either side holds the wall.
 			for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-				double d = Math.hypot(dx, dz);
 				int x = side * 16 + dx, z = -17 + dz;
-				for (int y = 0; y <= 15; y++) p.set(x, y, z, y % 5 == 0 ? "chiseled_stone_bricks" : pick(WAY, x, y, z));
-				p.set(x, 16, z, d > 0 ? "stone_brick_slab[type=bottom]" : DARK);
+				p.box(x, 0, z, x, 14, z, dx != 0 && dz != 0 ? "quartz_pillar" : QUARTZ);
+				p.set(x, 1, z, DARK);
+				p.set(x, 15, z, GOLD);
+				p.set(x, 16, z, dx == 0 && dz == 0 ? LIGHT : "smooth_quartz_slab[type=bottom]");
 			}
-			for (int y : new int[] {4, 9, 13}) p.set(side * 16, y, -16, LIGHT);
-			p.set(side * 16, 17, -17, LIGHT);
-			p.box(side * 16, 18, -17, side * 16, 22, -17, "dark_oak_fence");
-			for (int i = 1; i <= 3; i++) for (int y = 20; y <= 22; y++) p.set(side * (16 - i), y, -17, (i + y) % 2 == 0 ? "yellow_wool" : "black_wool");
+			p.box(side * 16, 4, -16, side * 16, 12, -16, LIGHT);
+			p.box(side * 16, 4, -15, side * 16, 12, -15, "white_stained_glass_pane[east=true,west=true]");
+			p.set(side * 16, 17, -17, "lantern");
 		}
 		// A green crown on top, thicker towards the towers. The logo in the middle stays free.
 		for (int x = -15; x <= 15; x++) {
 			p.set(x, 14, -17, "moss_block");
 			p.set(x, 14, -18, "moss_block");
-			if (hash(x, 31, 1) > 0.35) p.set(x, 15, -17, hash(x, 32, 1) > 0.6 ? "flowering_azalea_leaves[persistent=true]" : "azalea_leaves[persistent=true]");
-			if (hash(x, 31, 2) > 0.35) p.set(x, 15, -18, "azalea_leaves[persistent=true]");
-			int hang = Math.abs(x) - 11 + (int) (hash(x, 33, 0) * 2);
-			for (int k = 0; k < hang; k++) p.set(x, 13 - k, -16, hash(x, 34, k) > 0.6 ? "flowering_azalea_leaves[persistent=true]" : "azalea_leaves[persistent=true]");
+			if (hash(Math.abs(x), 31, 1) > 0.35) p.set(x, 15, -17, hash(Math.abs(x), 32, 1) > 0.6 ? "flowering_azalea_leaves[persistent=true]" : "azalea_leaves[persistent=true]");
+			if (hash(Math.abs(x), 31, 2) > 0.35) p.set(x, 15, -18, "azalea_leaves[persistent=true]");
+			int hang = Math.abs(x) - 11 + (int) (hash(Math.abs(x), 33, 0) * 2);
+			for (int k = 0; k < hang; k++) p.set(x, 13 - k, -16, hash(Math.abs(x), 34, k) > 0.6 ? "flowering_azalea_leaves[persistent=true]" : "azalea_leaves[persistent=true]");
 		}
 	}
 
@@ -378,8 +381,8 @@ final class LobbyBuilder {
 		}
 		for (int z = -half - 2; z <= half + 2; z += 2) for (int dx = -1; dx <= 6; dx++) p.set(side * (25 + dx), high + 3, z, "dark_oak_slab[type=bottom]");
 		for (int dx = 0; dx <= 6; dx++) for (int z = -half - 3; z <= half + 3; z++) {
-			if (noise(dx * 0.5, 40 + side, z * 0.4) > 0.05) grow(side * (25 + dx), high + 3, z, side > 0 ? "cherry_leaves[persistent=true]" : "flowering_azalea_leaves[persistent=true]");
-			else if (Math.abs(z) > half + 1 && hash(dx, 41, z) > 0.4) grow(side * (25 + dx), high + 2, z, side > 0 ? "cherry_leaves[persistent=true]" : "azalea_leaves[persistent=true]");
+			if (noise(dx * 0.5, 40 + side, Math.abs(z) * 0.4) > 0.05) grow(side * (25 + dx), high + 3, z, side > 0 ? "cherry_leaves[persistent=true]" : "flowering_azalea_leaves[persistent=true]");
+			else if (Math.abs(z) > half + 1 && hash(dx, 41, Math.abs(z)) > 0.4) grow(side * (25 + dx), high + 2, z, side > 0 ? "cherry_leaves[persistent=true]" : "azalea_leaves[persistent=true]");
 		}
 	}
 
@@ -408,31 +411,37 @@ final class LobbyBuilder {
 		}
 	}
 
-	/** Every team has a pedestal of its own with a flag, scattered around the plaza. */
+	/** Every team has a gate of quartz with a window in its colour, and in front of it the glass block to click on. */
 	private void pedestal(int team) {
 		String color = TeamColors.dye(team);
 		var at = Stage.podium(team).subtract(Stage.LOBBY);
-		int x = at.getX(), y = at.getY(), z = at.getZ();
-		for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-			double d = Math.hypot(dx, dz);
-			if (d > 2.5) continue;
-			for (int k = 0; k < y - 1; k++) p.set(x + dx, k, z + dz, "stone_bricks");
-			p.set(x + dx, y - 1, z + dz, d > 1.5 ? QUARTZ : color + "_concrete");
-			// One step up on the way there.
-			if (y > 2 && d > 1.5) p.set(x + dx, y - 1, z + dz, "smooth_quartz_slab[type=bottom]");
+		// It opens towards the plaza. out counts away from there, side along the window.
+		boolean alongX = Math.abs(at.getX()) > Math.abs(at.getZ());
+		int sign = Integer.signum(alongX ? at.getX() : at.getZ());
+		String[] sides = alongX ? new String[] {"north", "south"} : new String[] {"west", "east"};
+		for (int out = -2; out <= 2; out++) for (int side = -2; side <= 2; side++) {
+			if (out == -2 && Math.abs(side) == 2) continue;
+			boolean edge = Math.max(Math.abs(out), Math.abs(side)) == 2;
+			gate(at, alongX, sign, out, 0, side, edge ? QUARTZ : color + "_concrete");
+			for (int y = 1; y <= 6; y++) gate(at, alongX, sign, out, y, side, "air");
 		}
-		p.set(x, y - 1, z, "sea_lantern");
-		p.set(x, y, z, color + "_stained_glass");
-		double far = Math.hypot(x, z);
-		// The flag stands on the side away from the plaza, so that it is behind the team seen from there.
-		int fx = x + (int) Math.round(x / far * 2), fz = z + (int) Math.round(z / far * 2);
-		p.box(fx, 0, fz, fx, y - 1, fz, "stone_bricks");
-		p.box(fx, y, fz, fx, y + 6, fz, "dark_oak_fence");
-		p.set(fx, y + 7, fz, LIGHT);
-		boolean alongX = Math.abs(z) > Math.abs(x);
-		int way = random.nextBoolean() ? 1 : -1;
-		for (int i = 1; i <= 3; i++) for (int k = 0; k < 2; k++) p.set(fx + (alongX ? i * way : 0), y + 5 + k, fz + (alongX ? 0 : i * way), color + "_wool");
-		for (int side : new int[] {-1, 1}) p.set(x + 2 * side, y, z, y > 2 ? "air" : color + "_candle[candles=3,lit=true]");
+		gate(at, alongX, sign, 0, 0, 0, "sea_lantern");
+		gate(at, alongX, sign, 0, 1, 0, color + "_stained_glass");
+		for (int side : new int[] {-2, 2}) {
+			for (int y = 1; y <= 4; y++) gate(at, alongX, sign, 2, y, side, y == 1 ? "chiseled_quartz_block" : "quartz_pillar");
+			gate(at, alongX, sign, 2, 5, side, "smooth_quartz_stairs[half=bottom,facing=" + sides[side < 0 ? 1 : 0] + "]");
+		}
+		for (int side = -1; side <= 1; side++) {
+			for (int y = 1; y <= 4; y++) gate(at, alongX, sign, 2, y, side, color + "_stained_glass");
+			gate(at, alongX, sign, 2, 5, side, color + "_concrete");
+			gate(at, alongX, sign, 2, 6, side, "smooth_quartz_slab[type=bottom]");
+		}
+		// The upper corners of the window are round.
+		for (int side : new int[] {-1, 1}) gate(at, alongX, sign, 2, 4, side, "smooth_quartz_stairs[half=top,facing=" + sides[side < 0 ? 0 : 1] + "]");
+	}
+
+	private void gate(net.minecraft.core.Vec3i at, boolean alongX, int sign, int out, int y, int side, String block) {
+		p.set(at.getX() + (alongX ? out * sign : side), y, at.getZ() + (alongX ? side : out * sign), block);
 	}
 
 	// ------------------------------------------------------------------ plants, light and things to look at
@@ -441,7 +450,6 @@ final class LobbyBuilder {
 		tree(25, 21, 6, 4.6, "cherry_log", "cherry_leaves");
 		tree(-30, 13, 7, 4, "oak_log", "oak_leaves");
 		tree(-14, 28, 6, 3.6, "birch_log", "birch_leaves");
-		tree(14, 29, 6, 3.4, "cherry_log", "cherry_leaves");
 		tree(31, -10, 5, 3, "birch_log", "birch_leaves");
 		tree(-31, -12, 6, 3.8, "cherry_log", "cherry_leaves");
 		tree(30, 12, 6, 3.4, "oak_log", "oak_leaves");
@@ -466,34 +474,41 @@ final class LobbyBuilder {
 		}
 	}
 
-	/** A camp fire under the cherry tree for everybody who waits. */
+	/** A camp fire at the edge, with a view over the sky for everybody who waits. */
 	private void lounge() {
-		int x = 18, z = 19;
-		for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (Math.hypot(dx, dz) < 3.4 && ground(x + dx, z + dz) == 0) p.set(x + dx, 0, z + dz, pick(new String[] {"coarse_dirt", "gravel", "dirt_path", "dirt_path"}, x + dx, 0, z + dz));
+		int x = 14, z = 28;
+		for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (Math.hypot(dx, dz) < 3.4) {
+			p.set(x + dx, 0, z + dz, Math.hypot(dx, dz) < 1.5 ? DARK : "smooth_stone");
+			for (int y = 1; y <= 3; y++) p.set(x + dx, y, z + dz, "air");
+		}
 		p.set(x, 1, z, "campfire[lit=true]");
-		p.set(x - 2, 1, z, "stripped_oak_log[axis=z]");
-		p.set(x - 2, 1, z + 1, "stripped_oak_log[axis=z]");
-		p.set(x, 1, z + 2, "stripped_oak_log[axis=x]");
-		p.set(x + 1, 1, z + 2, "stripped_oak_log[axis=x]");
-		p.set(x, 1, z - 2, "spruce_stairs[facing=north]");
-		p.set(x + 1, 1, z - 2, "spruce_stairs[facing=north]");
+		for (int i = -1; i <= 1; i++) {
+			p.set(x + i, 1, z - 3, "dark_oak_stairs[facing=north]");
+			p.set(x - 3, 1, z + i, "dark_oak_stairs[facing=west]");
+			p.set(x + 3, 1, z + i, "dark_oak_stairs[facing=east]");
+		}
 	}
 
+	/** Low lanterns on quartz along both sides of the ways, so that nobody has to look past them at a screen. */
 	private void lamps() {
-		for (int[] at : new int[][] {{-10, -10}, {10, -10}, {-9, 4}, {9, 4}, {4, 10}, {-4, 10}, {15, -5}, {-17, -5}, {-16, 5}, {8, 17}, {-8, 17}, {-21, -13}, {-20, 16}}) {
-			int x = at[0], z = at[1];
-			if (ground(x, z) != 0) continue;
-			p.set(x, 0, z, "stone_bricks");
-			p.set(x, 1, z, "polished_deepslate_wall");
-			p.box(x, 2, z, x, 3, z, "dark_oak_fence");
-			p.set(x, 4, z, "lantern");
+		for (int side : new int[] {-1, 1}) {
+			lamp(side * 13, -14);
+			for (int z : new int[] {11, 15}) lamp(side * 4, z);
+			for (int x : new int[] {11, 16, 21}) for (int z : new int[] {-4, 4}) if (side < 0 || x < 14) lamp(side * x, z);
 		}
+	}
+
+	private void lamp(int x, int z) {
+		p.set(x, 0, z, DARK);
+		p.set(x, 1, z, "quartz_pillar");
+		p.set(x, 2, z, "lantern");
 	}
 
 	private void meadow() {
 		int r = (int) (RADIUS * 1.2);
 		for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
-			if (out(x, z) >= 1 || hash(x, 50, z) < 0.62) continue;
+			// A trimmed lawn in the middle, wild flowers only towards the edge.
+			if (out(x, z) >= 1 || hash(x, 50, z) < (Math.hypot(x, z) < 27 ? 0.985 : 0.75)) continue;
 			int y = ground(x, z);
 			if (!level.getBlockState(Stage.LOBBY.offset(x, y, z)).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) continue;
 			// Flowers of one kind stand together.

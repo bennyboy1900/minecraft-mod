@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 /** Fixed places in the stage dimension, shared by the builders, the match logic and the client renderers. */
 public final class Stage {
 	/** Raise this when a builder changes, so that existing worlds rebuild their stage. */
-	public static final int VERSION = 3;
+	public static final int VERSION = 4;
 
 	public static final BlockPos LOBBY = new BlockPos(0, 64, 0);
 	public static final Vec3 LOBBY_SPAWN = new Vec3(0.5, 65, 2.5);
@@ -32,17 +32,17 @@ public final class Stage {
 	/** Whoever falls this far below the lobby is brought back up. */
 	public static final double FALL = LOBBY.getY() - 14;
 
-	/** Clockwise around the middle, x and z from there and the height of the pedestal. The ways to the four walls stay open. */
-	private static final int[][] PODIUMS = {{11, -6, 0}, {18, -8, 1}, {14, 6, 1}, {21, 10, 0}, {14, 14, 2}, {8, 11, 0},
-			{-7, 12, 1}, {-13, 15, 0}, {-12, 7, 2}, {-20, 10, 1}, {-18, -9, 0}, {-11, -7, 1}};
+	/** Clockwise around the middle, the same on both sides. The ways to the four walls stay open. */
+	private static final int[][] PODIUMS = {{11, -7}, {20, -9}, {23, 8}, {12, 9}, {16, 17}, {8, 16},
+			{-8, 16}, {-16, 17}, {-12, 9}, {-23, 8}, {-20, -9}, {-11, -7}};
 
 	private Stage() {
 	}
 
-	/** The glass block that stands for a team, on a pedestal of its own. */
+	/** The glass block that stands for a team, in front of its gate. */
 	public static BlockPos podium(int team) {
 		int[] at = PODIUMS[team];
-		return LOBBY.offset(at[0], 1 + at[2], at[1]);
+		return LOBBY.offset(at[0], 1, at[1]);
 	}
 
 	/** Desk centre on the southern half circle, seen from above. */

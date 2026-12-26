@@ -3805,7 +3805,7 @@
 	"lockout.team.yellow": "Yellow",
 	"lockout.tool.captain": "Become captain",
 	"lockout.tool.captain.desc": "The captain places the bids of the team.",
-	"lockout.tool.hint": "Click the glass block of a podium to join that team.",
+	"lockout.tool.hint": "Click the glass block in front of a gate to join that team.",
 	"lockout.tool.shuffle": "Shuffle teams",
 	"lockout.tool.shuffle.desc": "Spreads all players randomly over the teams.",
 	"lockout.tool.spectate": "Spectate",
