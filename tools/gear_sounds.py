@@ -1,4 +1,4 @@
-"""Calculates the sounds of the e-scooter, the fire extinguisher and the jackhammer and writes them as ogg files into the mod.
+"""Calculates the sounds of the e-scooter, the fire extinguisher, the jackhammer and the surf shield and writes them as ogg files into the mod.
 
     python3 tools/gear_sounds.py
 
@@ -107,8 +107,15 @@ def tick():
     return (np.sin(2 * np.pi * 2300 * x) * 0.5 + band(0.05, 1800, 7000)) * np.exp(-x * 130)
 
 
+def surf():
+    """Iron-bound wood over gravel."""
+    x = t(2)
+    grit = band(2, 500, 3200) * (0.7 + 0.3 * np.abs(band(2, 9, 40)))
+    return grit * 0.75 + band(2, 120, 420) * 0.9 + tone(2, 233, (1, 0.4, 0.2)) * 0.07 * (1 + 0.4 * np.sin(2 * np.pi * 3 * x))
+
+
 # name: (sound, loudness)
-SOUNDS = {"motor": (motor, 0.7), "bell": (bell, 0.9), "skid": (skid, 0.75), "turbo": (turbo, 0.95), "foam": (foam, 0.75), "hiss": (hiss, 0.9), "hammer": (hammer, 0.95), "tick": (tick, 0.7)}
+SOUNDS = {"motor": (motor, 0.7), "bell": (bell, 0.9), "skid": (skid, 0.75), "turbo": (turbo, 0.95), "foam": (foam, 0.75), "hiss": (hiss, 0.9), "hammer": (hammer, 0.95), "tick": (tick, 0.7), "surf": (surf, 0.75)}
 
 
 def main():

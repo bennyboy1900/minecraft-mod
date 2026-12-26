@@ -70,6 +70,12 @@ abstract class LivingEntityMixin {
 		self.setDeltaMovement(motion.x, -Math.abs(motion.y), motion.z);
 	}
 
+	/** Momentum carries a shield over a bump. */
+	@ModifyReturnValue(method = "maxUpStep", at = @At("RETURN"))
+	private float lockout$bump(float original) {
+		return dev.lockout.events.Board.step((LivingEntity) (Object) this, original);
+	}
+
 	/** An echo is only air: the crosshair goes through it. */
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "isPickable", at = @At("RETURN"))
 	private boolean lockout$echo(boolean pickable) {

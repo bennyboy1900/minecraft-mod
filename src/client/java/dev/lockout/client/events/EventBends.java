@@ -163,6 +163,7 @@ public final class EventBends {
 
 	static void tick() {
 		WideView.tick();
+		CrawlView.tick();
 		float now = EventView.now();
 		EventView.Live live = allowed() && EventView.active("loading_world") ? EventView.get("loading_world") : null;
 		if (live == null || live.left() < 6) WorldLoad.clear();

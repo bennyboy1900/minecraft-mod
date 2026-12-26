@@ -27,10 +27,10 @@ abstract class EntityMixin {
 		return Shape.body(self) != null ? Math.min(0.6F, width) : width / Math.max(1, Shape.width(self));
 	}
 
-	/** Monsters that squeeze through a gap do not crawl. */
+	/** Monsters that squeeze through a gap do not crawl, and on all fours nobody lies on the belly. */
 	@ModifyReturnValue(method = "isVisuallySwimming", at = @At("RETURN"))
 	private boolean lockout$squeeze(boolean original) {
-		return original && Shape.body((Entity) (Object) this) == null;
+		return original && Shape.body((Entity) (Object) this) == null && !((Object) this instanceof net.minecraft.world.entity.player.Player player && dev.lockout.events.Crawl.crawls(player));
 	}
 
 	/** With gravity turned around, the ceiling is the ground. */
