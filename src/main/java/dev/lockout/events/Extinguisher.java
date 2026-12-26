@@ -36,7 +36,7 @@ public final class Extinguisher {
 	/** Ticks until the lever is down and the first foam comes. Same on the client. */
 	public static final int LEVER = 3;
 	/** Same on the client: speed of the foam, what the air leaves of it, and how it falls. */
-	public static final double SPEED = 0.95, DRAG = 0.92, FALL = 0.035;
+	public static final double SPEED = 1.3, DRAG = 0.92, FALL = 0.035;
 	private static final int FLIES = 24;
 
 	private static final class Blob {
@@ -70,6 +70,25 @@ public final class Extinguisher {
 		return eye.add(look.scale(0.75)).add(side.scale(0.2)).add(0, -0.32, 0);
 	}
 
+	/** Foam falls on its way. So it leaves the horn a little higher, and lands where the crosshair is. */
+	public static Vec3 way(Player player, int edition) {
+		Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), from = nozzle(eye, player.getYRot(), player.getXRot());
+		Vec3 at = player.level().clip(new ClipContext(eye, eye.add(look.scale(12)), ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player)).getLocation();
+		double far = at.distanceTo(from), speed = speed(edition), gone = 0, falls = 0, down = 0;
+		if (far < 0.6) return look;
+		for (int i = 0; i < FLIES && gone < far; i++) {
+			gone += speed;
+			down += falls;
+			speed *= DRAG;
+			falls = falls * DRAG + FALL;
+		}
+		return at.add(0, down, 0).subtract(from).normalize();
+	}
+
+	public static double speed(int edition) {
+		return SPEED * (edition == Hardware.NORMAL ? 1 : 1.2);
+	}
+
 	/** Looks down and has no ground under the feet: the foam carries. */
 	public static boolean lifts(Player player) {
 		return !player.onGround() && !player.isPassenger() && !player.isInWater() && player.getXRot() > 28;
@@ -80,11 +99,11 @@ public final class Extinguisher {
 		boolean lifts = lifts(player);
 		if (lifts) player.fallDistance = 0;
 		stack.hurtAndBreak(lifts && ticks % 2 == 0 ? 2 : 1, player, net.minecraft.world.InteractionHand.MAIN_HAND);
-		shoot(player, nozzle(player.getEyePosition(), player.getYRot(), player.getXRot()), player.getLookAngle(), Hardware.edition(stack));
+		shoot(player, nozzle(player.getEyePosition(), player.getYRot(), player.getXRot()), way(player, Hardware.edition(stack)), Hardware.edition(stack));
 	}
 
 	private void shoot(ServerPlayer player, Vec3 from, Vec3 look, int edition) {
-		blobs.add(new Blob(player, from, look.scale(SPEED * (edition == Hardware.NORMAL ? 1 : 1.2)), edition));
+		blobs.add(new Blob(player, from, look.scale(speed(edition)), edition));
 	}
 
 	void tick() {

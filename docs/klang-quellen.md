@@ -41,3 +41,6 @@ Mensch wurde nachgemacht.
 Die Klänge der Superhelden (`sounds/hero/`) mischt `tools/hero_sounds.py` aus zwei npm-Paketen: `game-sound-effects` 0.2.6
 (Kenney, OpenGameArt und Freesound, davon nur CC0) und `@fastmotion/sfx` 0.7.0 (SFX Kit von Wyzowl). Nichts davon stammt aus
 den Filmen.
+
+Die Klänge von E-Scooter, Feuerlöscher und Presslufthammer (`sounds/gear/`) rechnet `tools/gear_sounds.py` selbst aus, es sind keine
+Aufnahmen.

@@ -120,12 +120,12 @@ final class FoamView {
 	}
 
 	static void spray(AbstractClientPlayer p, int edition) {
-		shoot(p, Extinguisher.nozzle(p.getEyePosition(), p.getYRot(), p.getXRot()), p.getLookAngle(), edition, 13, 0.085);
+		shoot(p, Extinguisher.nozzle(p.getEyePosition(), p.getYRot(), p.getXRot()), Extinguisher.way(p, edition), edition, 13, 0.085);
 	}
 
 	private static void shoot(Entity from, Vec3 at, Vec3 look, int edition, int count, double wide) {
 		Vec3 own = from.getDeltaMovement().multiply(1, 0.3, 1);
-		double speed = Extinguisher.SPEED * (edition == Hardware.NORMAL ? 1 : 1.2);
+		double speed = Extinguisher.speed(edition);
 		for (int i = 0; i < count && FLAKES.size() < FLYING; i++) {
 			Vec3 way = look.add(RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide).scale(speed * (0.72 + RANDOM.nextDouble() * 0.45)).add(own);
 			// Spread over the tick, otherwise it comes in bursts.

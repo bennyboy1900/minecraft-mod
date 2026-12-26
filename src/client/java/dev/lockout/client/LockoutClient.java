@@ -58,6 +58,7 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.ui.gamble.Exhibit.init();
 		dev.lockout.client.events.HardwareView.init();
 		dev.lockout.client.events.TempoView.init();
+		dev.lockout.client.events.MixerView.init();
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, Prop.TYPE, PropRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Dealer.TYPE, dev.lockout.client.render.DealerRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Machine.TYPE, dev.lockout.client.render.MachineRenderer::new);

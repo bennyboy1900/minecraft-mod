@@ -75,8 +75,9 @@ public final class EventsMode extends Mode {
 	private final Hardware.Work hardware;
 	private final Rooms rooms;
 	private final Friends friends;
+	private final Vault vault;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
-	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed",
+	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer",
 			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery");
 	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
 	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak");
@@ -104,6 +105,7 @@ public final class EventsMode extends Mode {
 		hardware = new Hardware.Work(match);
 		rooms = new Rooms(match);
 		friends = new Friends(match);
+		vault = new Vault(match);
 	}
 
 	public static Collection<String> ids() {
@@ -166,6 +168,8 @@ public final class EventsMode extends Mode {
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);
 		// Somebody who left in the middle brings the tool of an event back that is long over.
 		if (now % 40 == 0 && active.stream().noneMatch(a -> LENDERS.contains(a.def.id()))) match.playing().forEach(EventsMode::returnTools);
+		if (now % 40 == 0 && !running("one_enchant")) match.playing().forEach(Surge::calm);
+		if (now % 20 == 13 && !running("one_hotbar")) vault.tick();
 		if (now % 40 == 0 && HomingBow.over()) match.playing().forEach(HomingBow::calm);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
@@ -203,11 +207,15 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed");
+	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant");
+
+	private boolean running(String id) {
+		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));
+	}
 
 	private static void returnTools(ServerPlayer player) {
 		Inventory inv = player.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) inv.setItem(i, ItemStack.EMPTY);
+		for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) inv.setItem(i, Mixer.inside(inv.getItem(i)));
 		if (Marks.borrowed(player.containerMenu.getCarried())) player.containerMenu.setCarried(ItemStack.EMPTY);
 	}
 
@@ -397,6 +405,10 @@ public final class EventsMode extends Mode {
 		return rooms;
 	}
 
+	Vault vault() {
+		return vault;
+	}
+
 	Friends friends() {
 		return friends;
 	}
@@ -551,6 +563,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public boolean allowDeath(ServerPlayer player, DamageSource source) {
 		forever.giveBack(player);
+		running((r, a) -> r.dying(player, source));
 		return true;
 	}
 
@@ -617,6 +630,33 @@ public final class EventsMode extends Mode {
 	}
 
 	@Override
+	public float harm(LivingEntity victim, DamageSource source, float amount) {
+		if (untouchable.contains(victim.getUUID())) return amount;
+		float[] value = {amount};
+		running((r, a) -> value[0] = r.harm(victim, source, value[0]));
+		return value[0];
+	}
+
+	@Override
+	public double knockback(LivingEntity victim, DamageSource source, double power) {
+		double[] value = {power};
+		running((r, a) -> value[0] = r.knockback(victim, source, value[0]));
+		return value[0];
+	}
+
+	@Override
+	public void onInventory(ServerPlayer player) {
+		if (!active.isEmpty()) running((r, a) -> r.inventory(player));
+	}
+
+	@Override
+	public ItemStack crafted(ServerPlayer player, net.minecraft.world.item.crafting.CraftingRecipe recipe, ItemStack result) {
+		ItemStack[] value = {result};
+		running((r, a) -> value[0] = r.crafted(player, recipe, value[0]));
+		return value[0];
+	}
+
+	@Override
 	public void onHurt(ServerPlayer player, DamageSource source, float damage) {
 		running((r, a) -> r.hurt(player, source, damage));
 	}
@@ -650,7 +690,9 @@ public final class EventsMode extends Mode {
 
 	@Override
 	public boolean reserved(ServerPlayer player, int slot) {
-		return forever.reserved(player, slot);
+		boolean[] value = {forever.reserved(player, slot)};
+		running((r, a) -> value[0] |= r.reserves(player, slot));
+		return value[0];
 	}
 
 	@Override
@@ -783,6 +825,9 @@ public final class EventsMode extends Mode {
 		tag.put("rooms", rooms.save());
 		tag.put("thefts", forever.save());
 		tag.put("kept", forever.saveKept());
+		List<ItemStack> held = new ArrayList<>();
+		for (Active a : active) if (a.started && !a.over && a.run instanceof SharedBar bar) held.addAll(bar.held());
+		tag.put("vault", vault.save(held));
 		return tag;
 	}
 
@@ -798,6 +843,7 @@ public final class EventsMode extends Mode {
 		rooms.load(tag.getCompoundOrEmpty("rooms"));
 		forever.load(tag.getListOrEmpty("thefts"));
 		forever.loadKept(tag.getCompoundOrEmpty("kept"));
+		vault.load(tag.getCompoundOrEmpty("vault"));
 		picker = new EventPicker(match.roundSeed() + tag.getIntOr("happened", 0));
 		next = tag.getIntOr("next", FIRST);
 		happened = tag.getIntOr("happened", 0);

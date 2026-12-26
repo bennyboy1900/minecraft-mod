@@ -171,7 +171,8 @@ final class ToolEvents {
 				ServerPlayer p = all.get(i);
 				int from = (i + 1) % all.size();
 				for (int slot = 0; slot < bags.get(from).size(); slot++) p.getInventory().setItem(slot, bags.get(from).get(slot));
-				p.inventoryMenu.broadcastChanges();
+				// Everything at once: what lay in the crafting grid a moment ago would stay visible as a ghost.
+				p.inventoryMenu.sendAllDataToRemote();
 				say(p, "from", all.get(from).getGameProfile().name());
 				sound(p, SoundEvents.PLAYER_TELEPORT, 1, 1.4F);
 				particles(p.level(), ParticleTypes.PORTAL, p.position().add(0, 1, 0), 60, 0.5, 0.5);

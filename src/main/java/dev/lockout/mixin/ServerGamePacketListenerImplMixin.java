@@ -24,6 +24,13 @@ abstract class ServerGamePacketListenerImplMixin {
 		Hooks.punched(((ServerGamePacketListenerImpl) (Object) this).player);
 	}
 
+	/** Another slot, the other hand or a recipe out of the book. */
+	@Inject(method = {"handleSetCarriedItem", "handlePlayerAction", "handlePlaceRecipe"}, at = @At("TAIL"))
+	private void lockout$moved(CallbackInfo ci) {
+		ServerPlayer player = ((ServerGamePacketListenerImpl) (Object) this).player;
+		Hooks.run(player, m -> m.onInventory(player));
+	}
+
 	/** Some events make players faster than a server believes. */
 	@ModifyReturnValue(method = "shouldCheckPlayerMovement", at = @At("RETURN"))
 	private boolean lockout$fast(boolean original) {

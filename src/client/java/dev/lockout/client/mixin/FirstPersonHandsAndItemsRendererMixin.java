@@ -52,6 +52,18 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 		if (hand == InteractionHand.MAIN_HAND ? dev.lockout.client.events.HardwareView.hands(pose, out, playerState.avatarRenderState, inverseArmHeight) : dev.lockout.client.events.HardwareView.both()) ci.cancel();
 	}
 
+	/** The mixing desk is held so that it can be read. */
+	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+	private void lockout$desk(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
+			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
+		var avatar = playerState.avatarRenderState;
+		if (avatar == null || !state.mainHandItem.is(Marks.MIXER)) return;
+		if (hand == InteractionHand.MAIN_HAND && !avatar.isInvisible) {
+			dev.lockout.client.events.MixerView.hold(pose, out, light, avatar, stack, inverseArmHeight, (p, arm) -> submitPlayerHand(p, out, light, arm, playerState));
+		}
+		ci.cancel();
+	}
+
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void lockout$sip(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
 			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
