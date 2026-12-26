@@ -6,6 +6,7 @@ import dev.lockout.client.ui.Draw;
 import dev.lockout.client.ui.Panel;
 import dev.lockout.game.Marks;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.component.DataComponents;
@@ -18,7 +19,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Small signs for the events that change one rule: who holds the slot, which recipe makes what, and what is on 255. */
 final class TwistHud {
@@ -33,6 +36,7 @@ final class TwistHud {
 
 	static void clear() {
 		SWAPS.clear();
+		BILLS.clear();
 		holders = new int[0];
 	}
 
@@ -56,6 +60,7 @@ final class TwistHud {
 	static boolean draw(Draw d, EventView.Live l) {
 		if (CameraRig.onStage()) return false;
 		switch (l.id()) {
+			case "take_that" -> bill(d, l);
 			case "percent" -> PercentView.draw(d, l);
 			case "one_hotbar" -> bar(d);
 			case "mixed_recipes" -> recipes(d);
@@ -77,6 +82,42 @@ final class TwistHud {
 			if (client.level.getEntity(holders[i]) instanceof AbstractClientPlayer p) PlayerFaceExtractor.extractRenderState(d.g, p.getSkin(), Math.round(x) + 2, Math.round(y) + 2, 12);
 			else d.item("player_head", x + 8, y + 8, 12);
 			d.frame(x, y, 16, 16, 0xFF48E0C8);
+		}
+	}
+
+	private static final Identifier HEART = Identifier.withDefaultNamespace("hud/heart/full");
+	/** What the bill said last and since when, so that a new hit lights up. */
+	private static final Map<String, float[]> BILLS = new HashMap<>();
+
+	/** Who has cost how many hearts, at the top like the list of players. */
+	private static void bill(Draw d, EventView.Live l) {
+		var rows = l.data().getListOrEmpty("bill");
+		if (EventView.now() - l.begin() < 5) BILLS.clear();
+		Component title = Component.translatable("event.lockout.take_that." + (rows.isEmpty() ? "none" : "title"));
+		float w = d.font.width(title) + 12;
+		for (var tag : rows) w = Math.max(w, d.font.width(((CompoundTag) tag).getStringOr("name", "")) + 58);
+		w = Math.max(w, 96);
+		// On a small screen the list of events comes first.
+		float x = Math.round(Math.max(d.width() / 2F - w / 2, 160)), y = 4;
+		d.rect(x, y, w, 12 + rows.size() * 11 + (rows.isEmpty() ? 0 : 1), 0x90000000);
+		d.centeredShadowed(title, x + w / 2, y + 2, 1, rows.isEmpty() ? 0xFFAAAAAA : 0xFFFFFFFF);
+		for (int i = 0; i < rows.size(); i++) {
+			CompoundTag row = (CompoundTag) rows.get(i);
+			String id = row.getStringOr("id", "");
+			float damage = row.getFloatOr("damage", 0), top = y + 12 + i * 11;
+			float[] seen = BILLS.computeIfAbsent(id, k -> new float[]{0, 0});
+			if (seen[0] != damage) {
+				seen[0] = damage;
+				seen[1] = EventView.now();
+			}
+			float fresh = 1 - Math.clamp((EventView.now() - seen[1]) / 14, 0, 1);
+			d.rect(x + 1, top, w - 2, 10, Style.mix(0x30FFFFFF, 0xB0E03030, fresh));
+			d.face(id, x + 2, top + 1, 8);
+			d.shadowed(Component.literal(row.getStringOr("name", "?")), x + 13, top + 1, 1, 0xFFFFFFFF);
+			// Hearts, one digit behind the point is enough.
+			Component hearts = Component.literal(String.format(java.util.Locale.ROOT, "%.1f", damage / 2).replace(".0", "").replace('.', Minecraft.getInstance().getLanguageManager().getSelected().startsWith("de") ? ',' : '.'));
+			d.shadowed(hearts, x + w - 13 - d.font.width(hearts), top + 1, 1, 0xFFFF5555);
+			d.g.blitSprite(GuiPipeline.TEXTURED, HEART, Math.round(x + w) - 11, Math.round(top), 9, 9);
 		}
 	}
 

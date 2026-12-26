@@ -43,6 +43,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Director's Cut mit fester Kamera, Eier von Huhnzilla, Beschreibung sofort links bei Events ohne Ankündigung
 - Steigender Schaden bei Fehlern, neue Ampel, neue Feuerflügel, Quiz mit gemerkter Antwort, Events ohne Ankündigung
 - Kein Limit: auf einer Teststrecke bis 999 km/h gelaufen, mit 999 km/h in eine Mauer, zu zweit frontal ineinander, Kamera beim Crash. Nicht geprüft: 999 km/h in frisch erzeugter Landschaft (dort bremst das Spiel, bis die Welt geladen ist) und mehr als zwei Läufer
+- Guck mich an, Nimm du das, Tauschbogen und Nachwachsen: im Spiel mit drei gesteuerten Testspielern angesehen und auf dem Server geprüft (Schaden weitergeben, Schadensliste, Platztausch mit Spieler und Creeper, Erz, Kies, Truhe, Tür, Explosion und Lava kommen zurück). Noch nicht mit mehreren echten Menschen.
 - Countdown und laufende Events im HUD, „Tod beendet den Run“, Sieg durch den Drachen, neuer Drache in der nächsten Runde
 - Chunk Shuffle: Das Bett zieht mit und bleibt Spawnpunkt, nach dem Abbau geht es zum Start der Runde statt ins Trailer-Tal, der Raum mit dem Endportal bleibt ganz. Allein getestet, nicht mit mehreren Spielern
 - Fehlerbehebungen: Wegwerfen beim Material-Roulette gesperrt, TNT-Hände mit schnellen Klicks, Bumerang-Schwert kommt in seinen Slot zurück, Durch den Berg mit Schwefel, Zinnober und Kalzit, Noppenwelt ohne Flackern am Grasblock

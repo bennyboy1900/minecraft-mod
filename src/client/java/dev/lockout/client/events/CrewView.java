@@ -59,7 +59,7 @@ public final class CrewView {
 
 	private static final Identifier HEART = Identifier.withDefaultNamespace("textures/gui/sprites/hud/heart/full.png");
 	private static final int WIDE = 400, HIGH = 225;
-	private static final RenderStateDataKey<Boolean> STONE = RenderStateDataKey.create(() -> "lockout:stone");
+	private static final RenderStateDataKey<Boolean> STONE = RenderStateDataKey.create(() -> "lockout:stone"), STUCK = RenderStateDataKey.create(() -> "lockout:stuck");
 	private static final List<Heart> HEARTS = new ArrayList<>();
 	/** Keys the others hold at the moment, and when they said so. */
 	private static final Map<Integer, int[]> MIME = new HashMap<>();
@@ -177,13 +177,36 @@ public final class CrewView {
 		return player != null && ClientMatch.present && ClientMatch.isEvents() && stone(player.getId());
 	}
 
+	// ------------------------------------------------------------------ look at me
+
+	private static boolean stuck(int id) {
+		EventView.Live l = EventView.active("look_at_me") ? EventView.get("look_at_me") : null;
+		if (l == null) return false;
+		for (int one : l.data().getIntArray("stuck").orElse(new int[0])) if (one == id) return true;
+		return false;
+	}
+
+	/** True while nobody looks at the own body. Looking around and hitting still works. */
+	static boolean stuck() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && ClientMatch.present && ClientMatch.isEvents() && stuck(player.getId());
+	}
+
+	/** Only to keep the head above water. */
+	static Input rooted(Input in) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return new Input(false, false, false, false, in.jump() && (player.isInWater() || player.isInLava()), in.shift(), false);
+	}
+
 	public static void extract(Entity entity, EntityRenderState state) {
 		if (!(entity instanceof Player)) {
 			state.setData(STONE, null);
+			state.setData(STUCK, null);
 			return;
 		}
 		boolean stone = stone(entity.getId());
 		state.setData(STONE, stone ? true : null);
+		state.setData(STUCK, stuck(entity.getId()) ? true : null);
 		if (stone && state instanceof AvatarRenderState s) {
 			// Not a hair moves.
 			s.ageInTicks = 0;
@@ -200,7 +223,7 @@ public final class CrewView {
 	}
 
 	public static int tint(EntityRenderState state) {
-		return Boolean.TRUE.equals(state.getData(STONE)) ? 0xFF7D8288 : 0;
+		return Boolean.TRUE.equals(state.getData(STONE)) ? 0xFF7D8288 : Boolean.TRUE.equals(state.getData(STUCK)) ? 0xFF8FA8E8 : 0;
 	}
 
 	// ------------------------------------------------------------------ movement
@@ -221,6 +244,12 @@ public final class CrewView {
 			player.setPos(pin);
 			player.setDeltaMovement(Vec3.ZERO);
 		} else pin = null;
+		// A run-up or a jump ends where the last look did. Falling goes on.
+		if (stuck() && !player.isFallFlying() && !player.isPassenger()) {
+			Vec3 v = player.getDeltaMovement();
+			double keep = player.onGround() ? 0 : 0.5;
+			player.setDeltaMovement(v.x * keep, v.y, v.z * keep);
+		}
 	}
 
 	static void tick(ClientLevel level, float now) {

@@ -77,6 +77,7 @@ public final class EventsMode extends Mode {
 	private final Bangs bangs;
 	private final Rooms rooms;
 	private final Friends friends;
+	private final Regrowth regrowth;
 	private final Fortune fortune;
 	private final Vault vault;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
@@ -110,6 +111,7 @@ public final class EventsMode extends Mode {
 		bangs = new Bangs(this, match);
 		rooms = new Rooms(match);
 		friends = new Friends(match);
+		regrowth = new Regrowth(match);
 		fortune = new Fortune(match);
 		vault = new Vault(match);
 	}
@@ -172,6 +174,7 @@ public final class EventsMode extends Mode {
 		feast.tick();
 		bangs.tick();
 		friends.tick();
+		regrowth.tick();
 		boolean alone = alone();
 		if (now % 20 == 0) rooms.sweep(alone);
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);
@@ -180,6 +183,7 @@ public final class EventsMode extends Mode {
 		if (now % 40 == 0 && !running("one_enchant")) match.playing().forEach(Surge::calm);
 		if (now % 20 == 13 && !running("one_hotbar")) vault.tick();
 		if (now % 40 == 0 && HomingBow.over()) match.playing().forEach(HomingBow::calm);
+		if (now % 40 == 0 && SwapBow.over()) match.playing().forEach(SwapBow::calm);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
 			if (active.stream().anyMatch(a -> !a.waits)) match.markDirty();
@@ -466,6 +470,15 @@ public final class EventsMode extends Mode {
 		return bangs;
 	}
 
+	@Override
+	public void closing() {
+		regrowth.clear();
+	}
+
+	Regrowth regrowth() {
+		return regrowth;
+	}
+
 	private void endAll() {
 		drugs.clear();
 		feast.clear();
@@ -477,6 +490,7 @@ public final class EventsMode extends Mode {
 		soft.clear();
 		feather.clear();
 		snail = null;
+		regrowth.clear();
 		history.clear();
 		match.halt(false);
 	}

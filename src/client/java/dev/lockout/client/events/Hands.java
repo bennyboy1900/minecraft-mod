@@ -231,6 +231,7 @@ public final class Hands {
 	static Input walk(Input in) {
 		own = in;
 		if (CrewView.stone() || CrewView.role() > 0 || PiggyView.rides()) return Input.EMPTY;
+		if (CrewView.stuck()) return CrewView.rooted(in);
 		in = CrewView.mime(in);
 		if (EventView.active("time_rewind") || EventView.active("fruit_ninja")) return Input.EMPTY;
 		if (legs()) return new Input((keys & 1) != 0, (keys & 2) != 0, (keys & 4) != 0, (keys & 8) != 0, in.jump(), in.shift(), in.sprint());

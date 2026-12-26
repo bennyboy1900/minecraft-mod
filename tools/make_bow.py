@@ -1,4 +1,4 @@
-"""Paints the bow of the event "Homing Arrows" in its four stages. Drawn here from curves, no picture of the game is used.
+"""Paints the bows of the events "Homing Arrows" and "Swap Bow" in their four stages. Drawn here from curves, no picture of the game is used.
 
     python3 tools/make_bow.py
 """
@@ -11,8 +11,12 @@ from PIL import Image
 ASSETS = Path(__file__).resolve().parents[1] / "src/main/resources/assets/lockout"
 SIZE = 32
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
-DARK, DEEP, MID, LIGHT, SHINE = map(rgb, ("23103f", "4a2182", "7a3fc4", "b57bf0", "f3dcff"))
-STRING, GOLD, GOLD_DARK, WHITE = rgb("ffd9fb"), rgb("ffcf5a"), rgb("b57a1e"), rgb("ffffff")
+NAMES = "DARK DEEP MID LIGHT SHINE STRING GOLD GOLD_DARK WHITE".split()
+BOWS = {
+    "homing_bow": "23103f 4a2182 7a3fc4 b57bf0 f3dcff ffd9fb ffcf5a b57a1e ffffff",
+    # The colours of an ender pearl.
+    "swap_bow": "06211f 0c4a45 1b8577 4fd6b8 d2fff2 c9fff0 8a5cf0 4b2a96 ffffff",
+}
 
 
 def bow(pull):
@@ -88,10 +92,12 @@ def bow(pull):
     return image
 
 
-for name, pull in (("homing_bow", None), ("homing_bow_0", 0.0), ("homing_bow_1", 0.5), ("homing_bow_2", 1.0)):
-    bow(pull).save(ASSETS / f"textures/item/{name}.png")
-    (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"parent": "minecraft:item/bow", "textures": {"layer0": f"lockout:item/{name}"}}, indent="\t") + "\n")
-model = lambda n: {"type": "minecraft:model", "model": f"lockout:item/homing_bow{n}"}
-(ASSETS / "items/homing_bow.json").write_text(json.dumps({"model": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": model(""), "on_true": {
-    "type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": 0.05, "fallback": model("_0"),
-    "entries": [{"threshold": 0.65, "model": model("_1")}, {"threshold": 0.9, "model": model("_2")}]}}}, indent="\t") + "\n")
+for base, colors in BOWS.items():
+    globals().update(zip(NAMES, map(rgb, colors.split())))
+    for name, pull in ((base, None), (base + "_0", 0.0), (base + "_1", 0.5), (base + "_2", 1.0)):
+        bow(pull).save(ASSETS / f"textures/item/{name}.png")
+        (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"parent": "minecraft:item/bow", "textures": {"layer0": f"lockout:item/{name}"}}, indent="\t") + "\n")
+    model = lambda n: {"type": "minecraft:model", "model": f"lockout:item/{base}{n}"}
+    (ASSETS / f"items/{base}.json").write_text(json.dumps({"model": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": model(""), "on_true": {
+        "type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": 0.05, "fallback": model("_0"),
+        "entries": [{"threshold": 0.65, "model": model("_1")}, {"threshold": 0.9, "model": model("_2")}]}}}, indent="\t") + "\n")
