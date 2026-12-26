@@ -107,7 +107,7 @@ public final class Sweep implements ModInitializer {
 		if (ids == null) {
 			for (int i = 0; i < count; i++) bots.add(join(server, "Bot" + i));
 			ids = EventsMode.ids().stream().sorted().toList();
-			ids = !only.isEmpty() ? Arrays.asList(only.split(",")) : java.util.stream.IntStream.range(0, ids.size()).filter(i -> i % parts == part).mapToObj(ids::get).toList();
+			ids = !only.isEmpty() ? Arrays.asList(only.split(",")) : java.util.stream.IntStream.range(0, ids.size()).filter(i -> i % parts == part % parts).mapToObj(ids::get).toList();
 			String before = Files.exists(report) ? reported() : "";
 			ids = ids.stream().filter(id -> !before.contains(" " + id + " (")).toList();
 			begin(match);

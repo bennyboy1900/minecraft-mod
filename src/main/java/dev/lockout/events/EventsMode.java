@@ -250,6 +250,11 @@ public final class EventsMode extends Mode {
 			a.started = true;
 			if (!a.def.quiet()) match.sound(a.def.special() ? Sounds.EVENT_SPECIAL : Sounds.eventStart(a.def.category()), 1, 1);
 			a.run.start();
+			// It has found no place and given up. Most of them are not ready for a single tick then.
+			if (a.def.seconds() > 0 && a.run.length <= 0) {
+				close(a);
+				return;
+			}
 			a.run.each(a.run::join);
 			match.markDirty();
 		}
