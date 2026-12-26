@@ -245,8 +245,8 @@ public final class Scripts {
 		List<Shot> list = new ArrayList<>();
 		int deep = dev.lockout.mole.Town.DEEP;
 		list.add(new Shot("mole_town", 226).title().voice(30)
-				.cut(0, Cam.glide(v(0, 9, 0), v(4, 4, -4), -48, 44, 46, -44, 24, 6, -14, 14, -24, 24, 10, -6).fov(72, 64))
-				.cut(136, Cam.fly(-9.5, 1.2, 12.5, -5.6, 2.2, 8.6, 0, 1.6, 0, 0, 2.2, 0).fov(62, 52)));
+				.cut(0, Cam.glide(v(0, 9, 0), v(0, 13, 0), 50, 46, 62, 22, 36, 52, 2, 20, 44, 0, 8, 28).fov(72, 64))
+				.cut(136, Cam.fly(1.8, 1.2, 14.4, 0.6, 2, 9.6, 0, 1.6, 0, 0, 3.4, 0).fov(62, 52)));
 		list.add(new Shot("mole_work", 226).voice(8)
 				.cut(0, Cam.fly(1.4, deep + 1.5, -28.6, 0.2, deep + 1.3, -27.6, -2.4, deep + 1.2, -24.6).fov(62, 54))
 				.cut(62, Cam.fly(-49.6, 2, -17.2, -49, 1.5, -18.2, -42, 0.8, -19.6).fov(56, 50))
@@ -255,15 +255,15 @@ public final class Scripts {
 		list.add(new Shot("mole_traitor", 196).voice(8)
 				.cut(0, Cam.fly(-4.2, 1.5, 7.6, 3.4, 1.6, 7.8, -2.6, 1.5, 4.6, 1.6, 1.5, 4.6).fov(48, 46))
 				.cut(58, Cam.fly(1.9, 1.3, 1.9, 1.3, 1.5, 2.5, 0.6, 1.1, 4.6).fov(52, 44))
-				.cut(96, Cam.fly(13.6, deep + 1.5, -0.8, 13.2, deep + 1.4, -1.2, 13.2, deep + 1, -4).fov(58, 50)).shake(140, 0.5).shake(152, 0.5));
+				.cut(96, Cam.fly(17.6, deep + 1.5, -1.8, 17.2, deep + 1.4, -2.2, 17.2, deep + 1, -5).fov(58, 50)).shake(140, 0.5).shake(152, 0.5));
 		list.add(new Shot("mole_kills", 212).voice(6)
 				.cut(0, Cam.orbit(3, 0.8, 19, 4.6, 3.8, 20, 60, 1, 0.9).fov(56, 50)).shake(24, 0.4).shake(46, 0.4)
-				.cut(72, Cam.fly(23, 1.4, 15, 23.6, 1.3, 14.6, 24, 1.2, 11).fov(58, 62)).shake(100, 0.8).shake(120, 0.4)
+				.cut(72, Cam.fly(20.4, 1.4, 13.4, 20.9, 1.3, 13, 24, 1.2, 11).fov(58, 62)).shake(100, 0.8).shake(120, 0.4)
 				.cut(134, Cam.fly(-2, 1.4, 20.6, -1.4, 1.7, 20.8, -6, 1.5, 17).fov(58, 62)).shake(174, 1.6));
 		list.add(new Shot("mole_tablet", 224).voice(8)
-				.cut(0, Cam.fly(-2.6, 12.4, 13, -0.6, 13, 11.6, 0, 13, 6).fov(52, 48))
-				.cut(56, Cam.fly(1.4, 13.3, 11.2, 0.3, 13, 10.4, 0, 13, 6).fov(52, 46))
-				.cut(112, Cam.fly(-6, 2.8, 12.6, -3.6, 2.2, 11.4, 1, 1.4, 5).fov(62, 56))
+				.cut(0, Cam.fly(-2.6, 12.4, 23, -0.6, 13, 21.6, 0, 13, 16).fov(52, 48))
+				.cut(56, Cam.fly(1.4, 13.3, 21.2, 0.3, 13, 20.4, 0, 13, 16).fov(52, 46))
+				.cut(112, Cam.fly(-4.6, 2.8, 16.4, -2.8, 2.2, 15, 1, 1.4, 8).fov(62, 56))
 				.cut(172, Cam.fly(29.6, 3.4, 4.2, 31, 3.1, 3.4, 40, 2.6, -4).fov(66, 60)).shake(174, 0.8).shake(196, 0.4));
 		list.add(new Shot("mole_meeting", 226).voice(8)
 				.cut(0, Cam.fly(-18.6, deep + 0.7, -2.2, -18.2, deep + 0.9, -2.5, -15, deep + 0.9, -4).fov(58, 50)).shake(38, 0.5)
@@ -274,7 +274,7 @@ public final class Scripts {
 				.cut(58, Cam.fly(1.4, 1.2, -24.05, 0.05, 5.4, -27.2, 0, 1.2, -28, 0, -5.8, -28).fov(50, 64)).shake(64, 0.4).shake(92, 0.7)
 				.cut(112, Cam.fly(-4.4, 1.4, -21.4, 3.2, 2.2, -21.2, 0, 1.4, -28).fov(62, 58)));
 		list.add(new Shot("mole_end", 196).voice(10)
-				.cut(0, Cam.orbit(0, 1.5, 6.4, 8.6, 6.4, -28, 10, 2.8, 0.9).fov(58, 54))
+				.cut(0, Cam.orbit(0, 1.5, 6.4, 8.6, 6.4, -15, 10, 2.8, 0.9).fov(58, 54))
 				.cut(96, Cam.glide(v(0, 2, 4), v(2, 12, -8), 5, 3, 14, 10, 9, 24, -6, 20, 40, -22, 34, 52).fov(58, 68)));
 		return list;
 	}

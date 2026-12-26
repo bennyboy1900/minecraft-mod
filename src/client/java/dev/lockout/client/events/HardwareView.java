@@ -273,6 +273,7 @@ public final class HardwareView {
 		ScooterView.pose(state, pose);
 		RacerView.pose(state, pose);
 		SurfView.pose(state, pose);
+		RideView.pose(state, pose);
 		Hold h = state.getData(HOLD);
 		if (h == null || !h.hammer || h.use <= 0 || h.pitch <= 58) return;
 		pose.translate(0, hop(h.time) * h.use, 0);

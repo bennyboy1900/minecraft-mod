@@ -116,10 +116,9 @@ final class Dressing {
 
 	void above() {
 		table();
-		garlands();
 		patch();
 		int grown = 0;
-		int[][] places = {{13, 14}, {-13, -14}, {15, -16}, {-13, 20}, {11, 22}, {-20, 6}, {20, -20}, {-22, -14}, {24, 12}, {-20, 27}, {17, 30}, {-36, 7}, {52, -8}, {46, 22}, {-53, 12}, {14, -26}, {-14, -28}, {-32, -8}};
+		int[][] places = {{-29, 4}, {-17, 1}, {-13, -24}, {-19, -22}, {52, 13}, {15, 15}, {47, 30}, {-28, 31}, {-29, 40}, {21, 40}, {-31, -8}, {17, 5}, {13, 14}, {-13, -14}, {15, -16}, {-13, 20}, {11, 22}, {-20, 6}, {20, -20}, {-22, -14}, {24, 12}, {-20, 27}, {17, 30}, {-36, 7}, {52, -8}, {46, 22}, {-53, 12}, {14, -26}, {-14, -28}, {-32, -8}};
 		for (int[] p : places) if (free(p[0], p[1], 2)) {
 			cherry(p[0], p[1], 5 + (int) (c.hash(p[0], 91, p[1]) * 2));
 			grown++;
@@ -140,16 +139,6 @@ final class Dressing {
 		int i = 0;
 		for (int[] p : new int[][] {{3, 0}, {-3, 0}, {0, 3}, {0, -3}, {2, 2}, {-2, 2}, {2, -2}, {-2, -2}}) {
 			if (!c.air(tx + p[0], 0, tz + p[1])) c.set(tx + p[0], 1, tz + p[1], i++ < 4 ? "candle[candles=" + (1 + i % 3) + ",lit=true]" : "flower_pot potted_poppy potted_cornflower");
-		}
-	}
-
-	private void garlands() {
-		for (int[] g : new int[][] {{-6, 6, 8}, {-6, 5, -8}}) {
-			for (int x : new int[] {g[0], g[1]}) for (int k = 0; k < 6; k++) c.set(x, k, g[2], k == 0 ? "stone_brick_wall" : "dark_oak_fence");
-			for (int x = g[0] + 1; x < g[1]; x++) {
-				c.set(x, 5, g[2], "iron_chain[axis=x]");
-				if (x % 3 == 0) c.set(x, 4, g[2], "lantern[hanging=true]");
-			}
 		}
 	}
 
@@ -190,7 +179,7 @@ final class Dressing {
 		c.set(7, 0, 23, "dark_oak_fence");
 	}
 
-	private void cherry(int x, int z, int tall) {
+	void cherry(int x, int z, int tall) {
 		for (int k = 0; k < tall; k++) c.set(x, k, z, "cherry_log");
 		int side = c.hash(x, 92, z) < 0.5 ? 1 : -1;
 		boolean alongX = c.hash(x, 93, z) < 0.5;

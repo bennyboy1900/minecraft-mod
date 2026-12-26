@@ -404,6 +404,9 @@ public final class Sweep implements ModInitializer {
 	}
 
 	private void send(Match match, ServerPlayer p) {
+		// This one needs somebody to jump at.
+		var enemies = p.level().getEntities(p, p.getBoundingBox().inflate(20), dev.lockout.events.ChainStrike::target);
+		if (!enemies.isEmpty() && random.nextInt(4) == 0) match.onAction(p, new ActionPayload("event", "chain", enemies.get(random.nextInt(enemies.size())).getId()));
 		match.onAction(p, new ActionPayload("event", ACTIONS[random.nextInt(ACTIONS.length)], random.nextInt(8) - 2));
 	}
 

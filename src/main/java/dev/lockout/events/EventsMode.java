@@ -189,6 +189,7 @@ public final class EventsMode extends Mode {
 		if (now % 40 == 0 && HomingBow.over()) match.playing().forEach(HomingBow::calm);
 		if (now % 40 == 0 && GatlingBow.over()) match.playing().forEach(GatlingBow::calm);
 		if (now % 40 == 0 && SwapBow.over()) match.playing().forEach(SwapBow::calm);
+		if (now % 40 == 0 && ArrowRide.over()) match.playing().forEach(ArrowRide::calm);
 		// Nobody is up: whatever was going on is over, and the next event waits until somebody is back on their feet.
 		if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) {
 			if (active.stream().anyMatch(a -> !a.waits)) match.markDirty();
@@ -240,7 +241,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun");
+	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "growing_tools");
 
 	private boolean running(String id) {
 		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));

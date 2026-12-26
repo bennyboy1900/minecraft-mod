@@ -36,6 +36,8 @@ public final class Marks {
 	/** A bow whose arrows hunt, for the length of an event. */
 	public static final DataComponentType<Boolean> HOMING = register("homing");
 	public static final DataComponentType<Boolean> SWAPPING = register("swapping");
+	/** A bow that carries its owner away on the arrow. */
+	public static final DataComponentType<Boolean> RIDING = register("riding");
 	/** A bow that shoots on its own as long as the key is held, for the length of an event. */
 	public static final DataComponentType<Boolean> GATLING = register("gatling");
 	/** Lies in a hotbar that belongs to everybody: whose it is and in which slot it was. */

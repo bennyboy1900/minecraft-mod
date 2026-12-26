@@ -24,6 +24,7 @@ abstract class LivingEntityRendererMixin {
 
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
 	private void lockout$shadow(LivingEntity entity, LivingEntityRenderState state, float partial, CallbackInfo ci) {
+		dev.lockout.client.events.StrikeView.extract(entity, state);
 		if (EventWorld.isShadow(entity.getId())) state.lightCoords = 0;
 		if (dev.lockout.client.events.BackroomsView.pale(entity.getId())) state.lightCoords = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
 		if (entity instanceof net.minecraft.world.entity.player.Player && dev.lockout.client.events.Trip.lies(entity.getId())) {
@@ -36,6 +37,8 @@ abstract class LivingEntityRendererMixin {
 	@ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getModelTint(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)I"))
 	private int lockout$red(int tint, @Local(argsOnly = true) LivingEntityRenderState state) {
+		int lost = dev.lockout.client.events.StrikeView.tint(state);
+		if (lost != 0) return lost;
 		int black = dev.lockout.client.events.DuoView.tint(state);
 		if (black != 0) return black;
 		int stone = dev.lockout.client.events.CrewView.tint(state);
@@ -74,7 +77,9 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.TossView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.ChainView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DuoView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.StrikeView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.SurfView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.RideView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}

@@ -20,6 +20,11 @@ public final class Phase {
 	/** Who goes through everything: 1 for walking through walls on a floor that carries, 2 for flying through it all. */
 	private static final java.util.Map<Integer, Integer> SERVER_GHOSTS = new ConcurrentHashMap<>(), CLIENT_GHOSTS = new ConcurrentHashMap<>();
 	private static volatile boolean ghosts;
+	/** Who is small and fast enough to fly right through the leaves. */
+	private static final Set<Integer> SERVER_LEAVES = ConcurrentHashMap.newKeySet(), CLIENT_LEAVES = ConcurrentHashMap.newKeySet();
+	/** For whom leaves only carry from above, so that no treetop is a ceiling. */
+	private static final Set<Integer> SERVER_PERCHES = ConcurrentHashMap.newKeySet(), CLIENT_PERCHES = ConcurrentHashMap.newKeySet();
+	private static volatile boolean leaves;
 
 	private Phase() {
 	}
@@ -33,6 +38,24 @@ public final class Phase {
 		any = !CLIENT.isEmpty() || !SERVER.isEmpty() || ghosts;
 	}
 
+	public static void rustle(Entity entity, boolean on) {
+		Set<Integer> set = entity.level().isClientSide() ? CLIENT_LEAVES : SERVER_LEAVES;
+		if (on) set.add(entity.getId());
+		else set.remove(entity.getId());
+		leafy();
+	}
+
+	public static void perch(Entity entity, boolean on) {
+		Set<Integer> set = entity.level().isClientSide() ? CLIENT_PERCHES : SERVER_PERCHES;
+		if (on) set.add(entity.getId());
+		else set.remove(entity.getId());
+		leafy();
+	}
+
+	private static void leafy() {
+		leaves = !CLIENT_LEAVES.isEmpty() || !SERVER_LEAVES.isEmpty() || !CLIENT_PERCHES.isEmpty() || !SERVER_PERCHES.isEmpty();
+	}
+
 	public static boolean ghosts(Entity entity) {
 		return ghosts && (entity.level().isClientSide() ? CLIENT_GHOSTS : SERVER_GHOSTS).containsKey(entity.getId());
 	}
@@ -44,14 +67,16 @@ public final class Phase {
 			if (how == 2) return true;
 			if (how == 1) return pos.getY() > entity.getY() - 0.51 && !state.is(Blocks.BEDROCK);
 		}
+		if (leaves && entity instanceof Player && pos.getY() + 1 > entity.getY() + 0.001 && state.is(BlockTags.LEAVES) && (entity.level().isClientSide() ? CLIENT_PERCHES : SERVER_PERCHES).contains(entity.getId())) return true;
 		return through(entity, state);
 	}
 
 	public static boolean any() {
-		return any;
+		return any || leaves;
 	}
 
 	public static boolean through(Entity entity, BlockState state) {
+		if (leaves && entity instanceof Player && state.is(BlockTags.LEAVES) && (entity.level().isClientSide() ? CLIENT_LEAVES : SERVER_LEAVES).contains(entity.getId())) return true;
 		return entity instanceof Player && any && (entity.level().isClientSide() ? CLIENT : SERVER).contains(entity.getId()) && soft(state);
 	}
 
@@ -69,6 +94,9 @@ public final class Phase {
 	public static void clear(boolean client) {
 		(client ? CLIENT : SERVER).clear();
 		(client ? CLIENT_GHOSTS : SERVER_GHOSTS).clear();
+		(client ? CLIENT_LEAVES : SERVER_LEAVES).clear();
+		(client ? CLIENT_PERCHES : SERVER_PERCHES).clear();
+		leafy();
 		ghosts = !CLIENT_GHOSTS.isEmpty() || !SERVER_GHOSTS.isEmpty();
 		any = !CLIENT.isEmpty() || !SERVER.isEmpty() || ghosts;
 	}

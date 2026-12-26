@@ -295,6 +295,8 @@ def write():
     # Five pieces of the song Ben has chosen for the game with the chairs.
     for i in range(1, 6):
         events[f"event.jerusalem_{i}"] = {"sounds": [{"name": f"lockout:event/jerusalem_{i}", "stream": True}]}
+    # The wind around somebody who sits on an arrow.
+    events["gear.wind"] = {"sounds": ["minecraft:item/elytra/elytra_loop"]}
     # Chosen by Ben for everybody who falls to pieces in the world of bricks.
     events["event.brick_death"] = {"sounds": ["lockout:event/brick_death"]}
     path.write_text(json.dumps(events, indent="\t", ensure_ascii=False) + "\n")

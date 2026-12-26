@@ -1,4 +1,4 @@
-"""Paints the bows of the events "Homing Arrows" and "Swap Bow" in their four stages. Drawn here from curves, no picture of the game is used.
+"""Paints the bows of the events "Homing Arrows", "Swap Bow" and "Arrow Rider" in their four stages. Drawn here from curves, no picture of the game is used.
 
     python3 tools/make_bow.py
 """
@@ -16,6 +16,8 @@ BOWS = {
     "homing_bow": "23103f 4a2182 7a3fc4 b57bf0 f3dcff ffd9fb ffcf5a b57a1e ffffff",
     # The colours of an ender pearl.
     "swap_bow": "06211f 0c4a45 1b8577 4fd6b8 d2fff2 c9fff0 8a5cf0 4b2a96 ffffff",
+    # Sky and sun.
+    "rider_bow": "0b2a4a 14578f 2f9be0 8fdcff f2fcff ffffff ff9d3c b3541a ffffff",
 }
 
 
