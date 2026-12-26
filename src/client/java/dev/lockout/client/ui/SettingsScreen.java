@@ -3,10 +3,10 @@ package dev.lockout.client.ui;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.pillars.BanScreen;
-import dev.lockout.client.render.LobbyRenderer;
 import dev.lockout.core.GameState;
 import dev.lockout.core.Settings;
 import dev.lockout.game.SettingText;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -28,14 +28,16 @@ public final class SettingsScreen extends BaseScreen {
 	private static final float ROW = 19;
 	private static final float HEAD = 17;
 	private static final float FOOT = 32;
+	/** Marks an icon that is the picture of a mode and not an item. */
+	private static final String PICTURE = "mode:";
 	private static final int LATER = 0xFFFFA94D;
-	/** Mode whose settings are shown, not necessarily the one that is played. Empty until the menu was open once. */
-	private static String shown = "";
-	/** The way LOCKOUT was last looked at. */
-	private static String variant = "auction";
+	private static final float STRIP = 24;
 
 	private final Map<String, String> before = new HashMap<>();
 	private final Map<String, Float> flash = new HashMap<>();
+	/** Mode whose settings are shown, not necessarily the one that is played. Null while all modes are to choose from. */
+	private String shown;
+	private String pointedCard;
 	private EditBox search;
 	private String wanted = "";
 	private float scroll;
@@ -49,8 +51,8 @@ public final class SettingsScreen extends BaseScreen {
 
 	public SettingsScreen() {
 		super(Component.translatable("lockout.settings"));
-		String now = ClientMatch.settings.get("mode");
-		if (!now.equals(shown)) show(now);
+		// In the lobby the first question is what to play, during a round that is settled.
+		show(running() ? ClientMatch.settings.get("mode") : null);
 	}
 
 	@Override
@@ -70,15 +72,23 @@ public final class SettingsScreen extends BaseScreen {
 
 	private void show(String mode) {
 		shown = mode;
-		if (lockout(mode)) variant = mode;
+		if (mode != null) Modes.looked(mode);
 		scroll = 0;
 		shownScroll = 0;
 		picked = "";
 		sure = false;
 	}
 
-	private static boolean lockout(String mode) {
-		return mode.equals("auction") || mode.equals("classic");
+	private void enter(String card) {
+		UiSounds.click();
+		show(Modes.mode(card));
+		Modes.open(shown);
+		search.setValue("");
+	}
+
+	private void icon(String id, float x, float y, float size) {
+		int s = Math.round(size);
+		d.g.blit(GuiPipeline.TEXTURED, Modes.icon(id), Math.round(x - size / 2), Math.round(y - size / 2), 0, 0, s, s, s, s);
 	}
 
 	private static boolean running() {
@@ -96,23 +106,11 @@ public final class SettingsScreen extends BaseScreen {
 
 	// ------------------------------------------------------------------ what there is
 
-	private static String icon(String mode, String section) {
-		return switch (section) {
-			case "presets" -> "book";
-			case "game" -> "iron_sword";
-			case "world" -> "grass_block";
-			case "teams" -> "player_head";
-			case "objectives" -> "painting";
-			case "events_kinds", "force_kinds" -> "hopper";
-			default -> section.startsWith("pillars_") ? LobbyRenderer.PILLAR_TAB_ICONS.get(section.substring(8)) : section.startsWith("quiz") ? LobbyRenderer.QUIZ_TAB_ICONS.get(section) : LobbyRenderer.MODE_ICONS.getOrDefault(mode, "book");
-		};
-	}
-
 	private static List<Section> sections(String mode) {
 		List<Section> list = new ArrayList<>();
 		Settings.sections(mode).forEach((id, defs) -> {
 			List<Settings.Def> used = defs.stream().filter(d -> ClientMatch.planned.relevant(d.id())).toList();
-			if (!used.isEmpty()) list.add(new Section(id, Component.translatable("lockout.group." + (id.equals("objectives") ? "shares" : id)), icon(mode, id), used));
+			if (!used.isEmpty()) list.add(new Section(id, Modes.heading(mode, id), Modes.sectionIcon(mode, id), used));
 		});
 		return list;
 	}
@@ -122,10 +120,9 @@ public final class SettingsScreen extends BaseScreen {
 		List<Section> list = new ArrayList<>();
 		Set<String> seen = new HashSet<>();
 		for (String mode : Settings.def("mode").options()) {
-			Component name = Component.translatable("lockout.mode." + mode);
 			List<Settings.Def> hits = Settings.sections(mode).values().stream().flatMap(List::stream)
 					.filter(d -> (name(d).getString() + " " + about(d).getString()).toLowerCase(Locale.ROOT).contains(text)).filter(d -> seen.add(d.id())).toList();
-			if (!hits.isEmpty()) list.add(new Section("found_" + mode, name, LobbyRenderer.MODE_ICONS.get(mode), hits));
+			if (!hits.isEmpty()) list.add(new Section("found_" + mode, Modes.name(mode), PICTURE + mode, hits));
 		}
 		return list;
 	}
@@ -147,25 +144,84 @@ public final class SettingsScreen extends BaseScreen {
 		float rail = Math.min(118, w * 0.25F);
 		d.rect(x, top, w, bottom - top, Style.INK);
 		d.rect(x, top, w, 1.5F, Style.GOLD);
-		d.fitted(title, x + 8, top + 9, 1.3F, rail - 8, Style.GOLD);
+		pointedCard = null;
+		String text = wanted.strip().toLowerCase(Locale.ROOT);
+		boolean searching = !text.isEmpty(), overview = shown == null && !searching;
+		d.fitted(searching || overview ? title : Modes.name(Modes.card(shown)), x + 8, top + 9, 1.3F, rail + STRIP - 8, Style.GOLD);
 		search.setWidth(100);
 		search.setPosition((int) (x + w - 108), (int) top + 6);
-		state(x + rail + 8, top + 7, w - rail - 126);
-		modes(x + 8, top + 27, w - 16);
+		state(x + rail + STRIP + 8, top + 7, w - rail - STRIP - 126);
 
-		String text = wanted.strip().toLowerCase(Locale.ROOT);
-		boolean searching = !text.isEmpty();
-		List<Section> sections = searching ? found(text) : sections(shown);
-		float listTop = top + 53, listEnd = bottom - FOOT - 6;
-		float cx = x + 8, cw = w - 16;
-		if (!searching) {
-			rail(sections, x + 8, listTop, rail - 8, listEnd);
-			cx = x + rail + 8;
-			cw = w - rail - 16;
-			listTop = played(cx, listTop, cw);
+		float listTop = top + 29, listEnd = bottom - FOOT - 6;
+		if (overview) overview(x + 8, listTop, w - 16, listEnd - listTop);
+		else {
+			List<Section> sections = searching ? found(text) : sections(shown);
+			strip(x + 8, listTop, STRIP - 3, listEnd);
+			float cx = x + 8 + STRIP, cw = w - 16 - STRIP;
+			if (!searching) {
+				rail(sections, cx, listTop, rail - 8, listEnd);
+				cx += rail;
+				cw -= rail;
+				listTop = played(cx, listTop, cw);
+			}
+			list(sections, cx, listTop, cw, listEnd);
 		}
-		list(sections, cx, listTop, cw, listEnd);
 		foot(x + 8, bottom - FOOT - 1, w - 16, FOOT - 5);
+	}
+
+	/** All modes, big enough to choose from. */
+	private void overview(float x, float y, float w, float h) {
+		List<String> cards = Modes.cards();
+		for (int i = 0; i < cards.size(); i++) {
+			String card = cards.get(i);
+			Modes.Spot s = Modes.spot(i, cards.size(), x, y, w, h, 5);
+			int mark = mark(card), color = Modes.color(card);
+			float over = widget("card_" + card, s.x(), s.y(), s.w(), s.h(), b -> enter(card));
+			if (over > 0.1F && over(s.x(), s.y(), s.w(), s.h())) pointedCard = card;
+			d.rect(s.x(), s.y(), s.w(), s.h(), Style.mix(Style.CARD, Style.mix(Style.CARD_HOVER, color, 0.18F), Math.max(over, mark != 0 ? 0.6F : 0)));
+			d.frame(s.x(), s.y(), s.w(), s.h(), mark != 0 ? mark : Style.mix(Style.LINE, color, over));
+			d.rect(s.x() + 1, s.y() + s.h() - 3, s.w() - 2, 2, Style.alpha(color, 0.5F + 0.5F * over));
+			// Sharp at 16, 32, 48 and 64 pixels, whatever still fits above the name.
+			float room = s.h() - 19;
+			int size = Math.max(16, Math.min(64, (int) (room - 4) / 16 * 16));
+			icon(card, s.x() + s.w() / 2, s.y() + 2 + room / 2 - 2 * over, size);
+			d.fittedCentered(Modes.name(card), s.x() + s.w() / 2, s.y() + s.h() - 15, 1, s.w() - 8, mark != 0 ? mark : Style.mix(Style.WARM, 0xFFFFFFFF, over));
+		}
+	}
+
+	private boolean over(float x, float y, float w, float h) {
+		return d.g.mouseX() >= x && d.g.mouseX() < x + w && d.g.mouseY() >= y && d.g.mouseY() < y + h;
+	}
+
+	/** Colour for the mode that is played or comes next, 0 for the others. */
+	private static int mark(String card) {
+		if (card.equals(Modes.card(ClientMatch.settings.get("mode")))) return Style.GOOD;
+		return card.equals(Modes.card(ClientMatch.planned.get("mode"))) ? LATER : 0;
+	}
+
+	/** Every mode as a small picture, with the way back to all of them on top. */
+	private void strip(float x, float y, float w, float bottom) {
+		List<String> cards = Modes.cards();
+		float pitch = Math.min(23, (bottom - y) / (cards.size() + 1)), h = pitch - 2;
+		float o = widget("overview", x, y, w, h, b -> {
+			UiSounds.click();
+			show(null);
+			search.setValue("");
+		}, Component.translatable("lockout.settings.all"));
+		d.card(x, y, w, h, o, Style.GOLD, 1);
+		int dot = Math.max(2, Math.round(h * 0.2F));
+		float mx = Math.round(x + w / 2), my = Math.round(y + h / 2);
+		for (int i = 0; i < 4; i++) d.rect(mx + (i % 2 == 0 ? -dot - 1 : 1), my + (i < 2 ? -dot - 1 : 1), dot, dot, Style.mix(Style.WARM, Style.GOLD, o));
+		for (int i = 0; i < cards.size(); i++) {
+			String card = cards.get(i);
+			float cy = y + (i + 1) * pitch;
+			boolean on = shown != null && wanted.isBlank() && card.equals(Modes.card(shown));
+			float over = widget("strip_" + card, x, cy, w, h, b -> enter(card), Modes.name(card));
+			d.rect(x, cy, w, h, on ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, over));
+			d.frame(x, cy, w, h, on ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, over * 0.6F));
+			icon(card, x + w / 2, cy + h / 2, h >= 18 ? 16 : h - 2);
+			if (mark(card) != 0) d.rect(x - 3, cy, 2, h, mark(card));
+		}
 	}
 
 	/** Lobby or round, and what the colours of the dots mean. */
@@ -182,32 +238,6 @@ public final class SettingsScreen extends BaseScreen {
 		float next = x + 14 + font.width(now) * size;
 		d.rect(next, y + 11, 3, 3, LATER);
 		d.text(later, next + 6, y + 9.5F, size, Style.MUTED);
-	}
-
-	private void modes(float x, float y, float w) {
-		List<String> modes = Settings.def("mode").options().stream().filter(m -> !m.equals("classic")).toList();
-		String chosen = ClientMatch.planned.get("mode");
-		String current = ClientMatch.settings.get("mode");
-		float tab = w / modes.size(), size = 0.8F;
-		for (String m : modes) size = Math.min(size, d.fit(Component.translatable("lockout.mode." + (m.equals("auction") ? "lockout" : m)), 0.8F, tab - 24));
-		for (int i = 0; i < modes.size(); i++) {
-			boolean lockout = modes.get(i).equals("auction");
-			String mode = lockout ? variant : modes.get(i), key = "lockout.mode." + (lockout ? "lockout" : mode);
-			boolean on = lockout ? lockout(shown) : shown.equals(mode), played = lockout ? lockout(chosen) : chosen.equals(mode);
-			float tx = x + i * tab, tw = tab - 3;
-			float over = widget("mode_" + mode, tx, y, tw, 20, b -> {
-				UiSounds.click();
-				show(mode);
-				search.setValue("");
-			});
-			d.rect(tx, y, tw, 20, on ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, over));
-			d.frame(tx, y, tw, 20, on ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, over * 0.6F));
-			d.item(LobbyRenderer.MODE_ICONS.get(modes.get(i)), tx + 10, y + 10, 12 + 2 * over);
-			d.text(Component.translatable(key), tx + 20, y + 10 - 4 * size, size, on ? Style.GOLD : Style.WARM);
-			boolean runs = lockout ? lockout(current) : current.equals(mode);
-			if (runs) d.rect(tx + 2, y + 17, tw - 4, 1.5F, Style.GOOD);
-			else if (played) d.rect(tx + 2, y + 17, tw - 4, 1.5F, LATER);
-		}
 	}
 
 	private void rail(List<Section> sections, float x, float y, float w, float bottom) {
@@ -250,7 +280,7 @@ public final class SettingsScreen extends BaseScreen {
 	/** Which mode this is and whether it is the one that gets played. @return where the list may begin */
 	private float played(float x, float y, float w) {
 		String chosen = ClientMatch.planned.get("mode");
-		boolean ways = lockout(shown);
+		boolean ways = Modes.lockout(shown);
 		float bw = Math.min(120, w * 0.36F), left = w - bw - 6;
 		d.rect(x, y, w, 17, Style.PANEL);
 		if (ways) {
@@ -262,9 +292,11 @@ public final class SettingsScreen extends BaseScreen {
 				float over = widget("way_" + mode, tx, y + 2, tw, 13, b -> {
 					UiSounds.click();
 					show(mode);
+					Modes.open(mode);
 				});
 				d.rect(tx, y + 2, tw, 13, on ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, over));
-				d.fittedCentered(Component.translatable("lockout.mode." + mode), tx + tw / 2, y + 5, 0.85F, tw - 6, on ? Style.GOLD : Style.WARM);
+				icon(mode, tx + 8, y + 8.5F, 11);
+				d.fittedCentered(Modes.name(mode), tx + tw / 2 + 6, y + 5, 0.85F, tw - 20, on ? Style.GOLD : Style.WARM);
 			}
 		} else {
 			d.fitted(Component.translatable("lockout.mode." + shown + ".short"), x + 6, y + 5, 0.85F, left - 8, Style.MUTED);
@@ -323,7 +355,8 @@ public final class SettingsScreen extends BaseScreen {
 	}
 
 	private void section(Section s, float x, float y, float w, float from, float to, boolean inside) {
-		d.item(s.icon, x + 7, y + 7, 11);
+		if (s.icon.startsWith(PICTURE)) icon(s.icon.substring(PICTURE.length()), x + 7, y + 7, 14);
+		else d.item(s.icon, x + 7, y + 7, 11);
 		d.text(s.title, x + 16, y + 3, 0.95F, Style.GOLD);
 		float after = x + 22 + font.width(s.title) * 0.95F;
 		if (s.id.equals("pillars_items") && (!running() || ClientMatch.is("pillars"))) {
@@ -445,6 +478,15 @@ public final class SettingsScreen extends BaseScreen {
 	/** Explains the row under the mouse in a place that is always the same. */
 	private void foot(float x, float y, float w, float h) {
 		d.rect(x, y, w, h, Style.PANEL);
+		if (shown == null && wanted.isBlank()) {
+			button("personal", Component.translatable("lockout.options"), x + w - 98, y + h / 2 - 7.5F, 92, 15, Style.WARM, () -> minecraft.gui.setScreen(new OptionsScreen(this)));
+			if (pointedCard == null) d.fitted(Component.translatable("lockout.settings.pick_hint"), x + 6, y + h / 2 - 4, 0.85F, w - 112, Style.MUTED);
+			else {
+				d.fitted(Modes.name(pointedCard), x + 6, y + 3, 0.95F, w - 112, Style.GOLD);
+				d.wrapped(Component.translatable("lockout.mode." + pointedCard + ".desc"), x + 6, y + 13, font.width(Component.translatable("lockout.mode." + pointedCard + ".desc")) * 0.7F > (w - 112) * 1.9F ? 0.6F : 0.7F, w - 112, Style.WARM, false);
+			}
+			return;
+		}
 		if (pointed == null) {
 			d.fittedCentered(Component.translatable(ClientMatch.host ? "lockout.settings.hint" : "lockout.wall.host_hint"), x + w / 2, y + h / 2 - 4, 0.85F, w - 12, Style.MUTED);
 			return;
