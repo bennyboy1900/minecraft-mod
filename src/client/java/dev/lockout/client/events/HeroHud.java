@@ -14,6 +14,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -61,6 +63,8 @@ public final class HeroHud {
 		wheel = false;
 		belt = 0;
 		pointed = -1;
+		part = 0;
+		full = false;
 	}
 
 	static boolean accept(String what, CompoundTag tag, Vec3 at, float now) {
@@ -151,14 +155,87 @@ public final class HeroHud {
 
 	// ------------------------------------------------------------------ keys
 
-	static void powers(List<EventKeys.Power> list) {
-		Hero hero = HeroView.hero();
-		if (hero == null) return;
+	private static final int HIGH = 91, SHEET_W = 512, SHEET_H = 576;
+	private static float part, last, out, filled = -100;
+	private static boolean full;
+
+	/** On the left, between the list of the events and the chat: the ring of the ulti, and the four powers around it.
+	 * @param top   where the list ends
+	 * @param taken where it ends while it is unfolded */
+	static void panel(Draw d, float top, float taken) {
+		Minecraft mc = Minecraft.getInstance();
+		HeroView.Figure f = HeroView.own();
+		float now = EventView.now(), dt = Math.clamp(now - last, 0, 4);
+		last = now;
+		if (HeroView.hero() == null || f == null || f.hero == null || CameraRig.onStage() || HeroView.lottery() && now < f.since || mc.gui.screen() instanceof ChatScreen) {
+			out = 0;
+			return;
+		}
+		var o = mc.options;
+		float low = d.height() - 43 - ChatComponent.getHeight(o.chatHeightUnfocused().get()) * o.chatScale().get().floatValue();
+		// One step smaller if there is no room, so that every pixel still has a full one of the screen.
+		int gui = mc.getWindow().getGuiScale();
+		float k = low - top < HIGH && gui > 2 ? (gui - 1F) / gui : 1;
+		// With many events at once only the pictures are left.
+		boolean tight = low - top < HIGH * k - 1;
+		float y = Math.max(top, low - (tight ? 64 : HIGH) * k);
+		// Makes room for whoever reads about the events.
+		float goal = taken > y + 1 ? 0 : f.grown(now);
+		out = EventView.calm() ? goal : Mth.lerp(1 - (float) Math.exp(-dt * 0.35F), out, goal);
+		if (out < 0.02F) return;
+		d.at(5 - Math.round((1 - out) * 170), Math.round(y), k, () -> {
+			ring(d, f.hero, now, dt, tight);
+			powers(d, f.hero, now, tight);
+		});
+	}
+
+	private static void sheet(Draw d, Hero hero, float x, float y, int u, int v, int size, int color) {
+		d.g.blit(GuiPipeline.TEXTURED, Lockout.id("textures/gui/hero/ring_" + hero.key() + ".png"), Math.round(x), Math.round(y), u, v, size, size, size, size, SHEET_W, SHEET_H, color);
+	}
+
+	/** How full the ulti is. */
+	private static void ring(Draw d, Hero hero, float now, float dt, boolean tight) {
+		boolean calm = EventView.calm();
+		float goal = Math.clamp(HeroView.energy() / (float) Hero.FULL, 0, 1);
+		part = Math.abs(goal - part) < 0.004F ? goal : Mth.lerp(1 - (float) Math.exp(-dt * 0.3F), part, goal);
+		if (goal >= 1 && !full) filled = now;
+		full = goal >= 1;
+		float age = now - filled, pop = full && !calm && age < 9 ? 1 + 0.16F * Mth.sin(age / 9 * (float) Math.PI) : 1;
+		d.at(32, tight ? 32 : 40, pop, () -> {
+			sheet(d, hero, -32, -32, 0, 0, 64, 0xFFFFFFFF);
+			int step = part >= 1 ? 63 : part <= 0 ? 0 : Math.clamp(Math.round(part * 63), 1, 62);
+			sheet(d, hero, -32, -32, step % 8 * 64, 64 + step / 8 * 64, 64, 0xFFFFFFFF);
+			if (full) sheet(d, hero, -32, -32, 64, 0, 64, Style.alpha(0xFFFFFFFF, calm ? 0.6F : Math.max(1 - age / 14, 0.5F + 0.35F * Mth.sin(now * 0.22F))));
+		});
+		if (tight) return;
+		Component name = Component.translatable("event.lockout.hero." + hero.key() + ".ulti");
+		d.centeredShadowed(name, 32, 75, d.fit(name, 0.75F, 62), full ? Style.WARM : 0xFFB4B8C2);
+		if (!full) return;
+		Component keys = Component.translatable("lockout.hud.key", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().copy().append(" + ").append(Keys.SKILL.getTranslatedKeyMessage()));
+		d.centeredShadowed(keys, 32, 83, d.fit(keys, 0.7F, 62), Style.mix(hero.color, 0xFFFFFFFF, 0.45F));
+	}
+
+	/** What the four keys do. */
+	private static void powers(Draw d, Hero hero, float now, boolean tight) {
 		var o = Minecraft.getInstance().options;
 		KeyMapping[] keys = {o.keyAttack, Keys.SKILL, o.keyShift, o.keySwapOffhand};
 		for (int i = 0; i < 4; i++) {
 			boolean gadget = hero == Hero.BATMAN && i == 1;
-			list.add(new EventKeys.Power(hero.power(i), gadget ? BELT[belt] : ICONS[hero.ordinal()][i], keys[i], gadget ? "batman_belt" + belt : hero.power(i)));
+			// The slots lie around the ring.
+			float x = tight ? 68 + i % 2 * 24 : i == 0 || i == 3 ? 65 : 70, y = tight ? 9 + i / 2 * 24 : i * 23, wait = EventKeys.waiting(hero.power(i), now);
+			sheet(d, hero, x, y, 128, 0, 22, 0xFFFFFFFF);
+			d.item(gadget ? BELT[belt] : ICONS[hero.ordinal()][i], x + 11, y + 11, 15);
+			if (wait > 0) {
+				float high = Math.round(16 * wait);
+				d.rect(x + 3, y + 19 - high, 16, high, 0xB4101114);
+				d.rect(x + 3, y + 19 - high, 16, 1, Style.alpha(hero.color, 0.9F));
+			} else if (wait > -1 && !EventView.calm()) d.rect(x + 3, y + 3, 16, 16, Style.alpha(0xFFFFFFFF, 0.7F * (1 + wait)));
+			if (tight) continue;
+			Component name = Component.translatable("lockout.events.power." + (gadget ? "batman_belt" + belt : hero.power(i))), key = Component.translatable("lockout.hud.key", keys[i].getTranslatedKeyMessage());
+			float big = d.fit(name, 0.8F, 84), small = d.fit(key, 0.7F, 84);
+			d.rect(x + 22, y + 1, Math.max(d.font.width(name) * big, d.font.width(key) * small) + 7, 19, 0x78101217);
+			d.shadowed(name, x + 25, y + 3, big, wait > 0 ? 0xFFA0A4AE : Style.WARM);
+			d.shadowed(key, x + 25, y + 12, small, 0xFFB4B8C2);
 		}
 	}
 
@@ -188,7 +265,6 @@ public final class HeroHud {
 		int iw = d.width(), ih = d.height();
 		d.g.blit(GuiPipeline.TEXTURED, rim(f.hero), 0, 0, 0, 0, iw, ih, 480, 270, 480, 270, Style.alpha(0xFFFFFFFF, in * rim));
 		if (HeroView.hero() == null || CameraRig.onStage()) return;
-		bar(d, f.hero, now, w, h);
 		if (now < sensed + 16 && danger != null) sense(d, player, now, w, h);
 		if (aiming()) {
 			float left = (aimUntil - now) / 60;
@@ -197,22 +273,6 @@ public final class HeroHud {
 		}
 		if (wheel) wheel(d, now, w, h);
 		banner(d, f.hero, now, w, h, calm);
-	}
-
-	/** How full the ulti is. Lies on top of the list of the keys. */
-	private static void bar(Draw d, Hero hero, float now, float w, float h) {
-		float x = w - 117, y = h - 26 - 4 * 24 + 7, part = Math.clamp(HeroView.energy() / (float) Hero.FULL, 0, 1);
-		boolean full = part >= 1;
-		int color = full ? Style.mix(hero.color, 0xFFFFFFFF, EventView.calm() ? 0.25F : 0.25F + 0.25F * Mth.sin(now * 0.35F)) : hero.color;
-		d.rect(x, y - 6, 112, 17, Style.PANEL);
-		d.frame(x, y - 6, 112, 17, full ? color : Style.LINE);
-		Component name = Component.translatable("event.lockout.hero." + hero.key() + ".ulti");
-		d.shadowed(name, x + 4, y - 3, d.fit(name, 0.8F, full ? 58 : 104), full ? Style.WARM : Style.MUTED);
-		if (full) {
-			Component keys = Component.translatable("lockout.hud.key", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().copy().append(" + ").append(Keys.SKILL.getTranslatedKeyMessage()));
-			d.right(keys, x + 109, y - 2, d.fit(keys, 0.7F, 42), color);
-		}
-		d.bar(x + 4, y + 6, 104, 3, part, color);
 	}
 
 	/** Zigzag lines on the side the danger comes from. */

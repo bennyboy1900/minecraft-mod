@@ -105,6 +105,10 @@ final class Console {
 				client.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.valueOf(a[1]));
 				client.options.broadcastOptions();
 			});
+			case "scale" -> context.runOnClient(client -> {
+				client.options.guiScale().set(Integer.parseInt(a[1]));
+				client.resizeGui();
+			});
 			case "cursor" -> input.setCursorPos(Double.parseDouble(a[1]), Double.parseDouble(a[2]));
 			case "mouse" -> input.pressMouse(Integer.parseInt(a[1]));
 			case "grab" -> input.holdMouse(Integer.parseInt(a[1]));

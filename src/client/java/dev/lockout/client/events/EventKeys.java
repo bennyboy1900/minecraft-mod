@@ -41,6 +41,14 @@ final class EventKeys {
 		return true;
 	}
 
+	/** @return how much of the wait for this power is left, from 1 to 0; below 0 for a moment after it is over, down to -1 */
+	static float waiting(String id, float now) {
+		Wait wait = WAITS.get(id);
+		if (wait == null) return -1;
+		float age = now - wait.from;
+		return age < wait.ticks ? Math.clamp(1 - age / wait.ticks, 0, 1) : Math.max(-1, (wait.ticks - age) / 7);
+	}
+
 	private static List<Power> powers() {
 		List<Power> list = new ArrayList<>();
 		var options = Minecraft.getInstance().options;
@@ -51,7 +59,6 @@ final class EventKeys {
 		if (EventView.active("ice_slide")) list.add(new Power("slide", "packed_ice", options.keyShift));
 		for (EventView.Live l : EventView.live()) if (l.id().startsWith("gamble_") && EventView.active(l.id())) list.add(new Power("gamble", l.def().icon(), options.keyShift));
 		Bending.powers(list);
-		HeroHud.powers(list);
 		ScooterView.powers(list);
 		return list;
 	}
@@ -62,7 +69,7 @@ final class EventKeys {
 		float room = d.width() / 2F - 91 - 26 - 34; // up to the off hand, next to the hotbar
 		List<Power> powers = powers();
 		// More than one reaches up into the chat. On the other side is nothing.
-		boolean right = HeroView.hero() != null || powers.size() > 1;
+		boolean right = powers.size() > 1;
 		float x = right ? d.width() - 26 : 5;
 		for (Power power : powers) {
 			Component name = Component.translatable("lockout.events.power." + power.name);

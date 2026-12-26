@@ -35,10 +35,10 @@ import java.util.function.Consumer;
 public final class Corsa extends Entity {
 	private static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, Lockout.id("corsa"));
 	public static final EntityType<Corsa> TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY, EntityType.Builder.<Corsa>of(Corsa::new, MobCategory.MISC)
-			.sized(1.8F, 1.5F).fireImmune().noSummon().noLootTable().clientTrackingRange(12).updateInterval(1).build(KEY));
+			.sized(2, 1.7F).fireImmune().noSummon().noLootTable().clientTrackingRange(12).updateInterval(1).build(KEY));
 	/** Blocks per unit of the model, and where its ends are, in blocks from the middle of the entity. */
-	public static final float SIZE = 1.55F;
-	public static final double WIDE = 1.75, LONG = 3.9;
+	public static final float SIZE = 1.75F;
+	public static final double WIDE = 1.95, LONG = 4.35;
 	private static final EntityDataAccessor<Boolean> BOOT = SynchedEntityData.defineId(Corsa.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DOOR = SynchedEntityData.defineId(Corsa.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> RUNS = SynchedEntityData.defineId(Corsa.class, EntityDataSerializers.BOOLEAN);
@@ -135,7 +135,7 @@ public final class Corsa extends Entity {
 		setPos(ahead.x, y, ahead.z);
 		float tilt = (float) -Math.toDegrees(Math.atan2(Math.clamp(nose - floor, -1.5, 1.5), 1.6));
 		setXRot(Mth.lerp(0.35F, getXRot(), floor < y - 0.3 ? 8 : tilt));
-		Vec3 pipe = point(-0.6, 0.25, -2);
+		Vec3 pipe = point(-0.7, 0.25, -2.25);
 		level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pipe.x, pipe.y, pipe.z, 1, 0.05, 0.02, 0.05, 0.004);
 		level.sendParticles(ParticleTypes.SMOKE, pipe.x, pipe.y, pipe.z, 3, 0.08, 0.05, 0.08, 0.01);
 	}
@@ -163,7 +163,7 @@ public final class Corsa extends Entity {
 		if (entityData == null) return super.makeBoundingBox(at);
 		boolean across = Math.abs(Math.round(getYRot() / 90)) % 2 == 1;
 		double x = (across ? LONG : WIDE) / 2, z = (across ? WIDE : LONG) / 2;
-		return new AABB(at.x - x, at.y, at.z - z, at.x + x, at.y + 1.45, at.z + z);
+		return new AABB(at.x - x, at.y, at.z - z, at.x + x, at.y + 1.65, at.z + z);
 	}
 
 	@Override
@@ -206,7 +206,7 @@ public final class Corsa extends Entity {
 	/** Behind the wheel, which is on the left. */
 	@Override
 	protected void positionRider(Entity rider, MoveFunction move) {
-		Vec3 seat = point(-0.37, -0.4, -0.05);
+		Vec3 seat = point(-0.42, -0.34, -0.05);
 		move.accept(rider, seat.x, seat.y, seat.z);
 		rider.setYRot(getYRot());
 		rider.setYHeadRot(getYRot());
