@@ -47,6 +47,8 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.Bodies.pose(state, pose);
 		dev.lockout.client.events.HeroView.pose(state, pose);
 		dev.lockout.client.events.HardwareView.pose(state, pose);
+		dev.lockout.client.events.TossView.pose(state, pose);
+		dev.lockout.client.events.ChainView.pose(state, pose);
 	}
 
 	/** Things in the hand and on the head hang on the same limbs. */
@@ -61,6 +63,8 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.Bodies.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.HeroView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.PiggyView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.TossView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.ChainView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 
 	/** In the body of a monster nothing of the player is drawn but the face. */

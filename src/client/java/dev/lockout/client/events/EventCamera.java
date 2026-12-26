@@ -220,6 +220,8 @@ public final class EventCamera {
 		}
 		CameraRig.Shot hero = HeroCamera.shot(client.player, seconds, partial);
 		if (hero != null) return hero;
+		CameraRig.Shot thrown = TossView.shot(client.player, seconds, partial);
+		if (thrown != null) return thrown;
 		CameraRig.Shot crash = Sonic.shot(client.player, seconds, partial);
 		if (crash != null) return crash;
 		CameraRig.Shot tape = BackroomsView.shot(partial);
@@ -285,6 +287,8 @@ public final class EventCamera {
 		Morphs.move(player);
 		CrewView.move(player);
 		PiggyView.move(player);
+		TossView.move(player);
+		ChainView.move(player);
 		HeroMotion.move(player);
 		HardwareView.move(player);
 		HeroMotion.loose(player);

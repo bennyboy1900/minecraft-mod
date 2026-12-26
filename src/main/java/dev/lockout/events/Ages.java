@@ -16,7 +16,7 @@ public final class Ages {
 	/** Newest first. */
 	private static final List<Batch> BATCHES = List.of(
 			new Batch("2026-12-26", """
-					doener_stand silvester e_scooter fire_drill jackhammer
+					throw_homies tether doener_stand silvester e_scooter fire_drill jackhammer
 					betting rule_vote bans mixer one_hotbar piggyback percent mixed_recipes one_enchant"""),
 			new Batch("2026-12-25", """
 					hero_lottery hero_spider hero_iron hero_hulk hero_flash hero_batman hero_superman hero_ant hero_venom tickspeed"""),
@@ -66,7 +66,7 @@ public final class Ages {
 					vertigo keyhole mirror_world comic mlg lava_floor red_light treasure_dash sky_parkour quiz bounty scavenger silence laser_rope airdrop
 					black_market slot_machine presents midas enchant_fairy master_smith devils_pact magnet hotbar_shuffle jackpot_drops wrong_drops
 					butter_fingers chain_reaction falling_world rainbow_bridge hot_hand trapped_blocks force_fists blink chicken_army mob_scale cavalry
-					creeper_party statue bodyguard parachute hunters chameleon thief swap tether hot_potato shared_health crown together race assemble
+					creeper_party statue bodyguard parachute hunters chameleon thief swap hot_potato shared_health crown together race assemble
 					gravity_flip moon jupiter bouncy ice_rink wind_storm gravity_pulse tilted_world recoil balloon slow_motion fast_forward jump_tax keep_moving
 					karma only_forward vampire cursed_slot opposite_day ufo black_hole titan kaiju_chicken sky_island shadow frozen_ground meteor_shower
 					acid_rain dense_fog time_lapse beanstalk fish_rain earthquake geysers xray_floor ore_bloom disco_floor"""));

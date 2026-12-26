@@ -105,6 +105,8 @@ public final class EventWorld {
 		HomingView.clear();
 		PercentView.clear();
 		PiggyView.clear();
+		TossView.clear();
+		ChainView.clear();
 		TwistHud.clear();
 		HeroView.clear();
 		HardwareView.clear();
@@ -130,6 +132,7 @@ public final class EventWorld {
 		if (FeastView.accept(tag.getStringOr("what", ""), tag) || BangView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (TempoView.accept(tag.getStringOr("what", ""), tag) || MixerView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (PercentView.accept(tag.getStringOr("what", ""), tag, at, now) || PiggyView.accept(tag.getStringOr("what", ""), tag, now) || TwistHud.accept(tag.getStringOr("what", ""), tag, now)) return;
+		if (TossView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || VirusView.accept(tag.getStringOr("what", ""), tag, now) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -248,6 +251,8 @@ public final class EventWorld {
 		CrewView.tick(level, now);
 		PercentView.tick(level, now);
 		PiggyView.tick(level, now);
+		TossView.tick(level, now);
+		ChainView.tick(level);
 		TwistHud.tick();
 		HeroView.tick(level, now);
 		HardwareView.tick(level);
@@ -290,6 +295,7 @@ public final class EventWorld {
 		DeepView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		PercentView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		PiggyView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		ChainView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		CrewView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		DreamView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Morphs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
@@ -310,7 +316,6 @@ public final class EventWorld {
 				case "airdrop" -> airdrop(pose, out, camera, live, spot, now);
 				case "presents" -> live.data().getListOrEmpty("boxes").forEach(b -> present(pose, out, camera, EventView.point((CompoundTag) b), now));
 				case "fire_drill" -> live.data().getListOrEmpty("fires").forEach(f -> beacon(pose, out, camera, EventView.point((CompoundTag) f), live, now));
-				case "tether" -> tether(pose, out, camera, level, now, partial);
 				case "hot_potato", "crown" -> holder(pose, out, camera, live, level, now, partial);
 				case "balloon" -> {
 					if (live.started()) level.players().forEach(p -> balloon(pose, out, camera, p, now, partial));
@@ -565,28 +570,6 @@ public final class EventWorld {
 		World3D.block(pose, out, camera, p.add(0, 0.9, 0), ribbon, 0.34F, 0.14F, 0.12F, yaw + 35, 20);
 		World3D.block(pose, out, camera, p.add(0, 0.9, 0), ribbon, 0.34F, 0.14F, 0.12F, yaw - 35, -20);
 		World3D.ring(pose, out, camera, at.add(0, 0.05, 0), 0.5, 0.95, Style.alpha(GOLD, 0.35F + 0.2F * Mth.sin(now * 0.15F)), 0);
-	}
-
-	private static void tether(PoseStack pose, SubmitNodeCollector out, Vec3 camera, ClientLevel level, float now, float partial) {
-		List<Vec3> chain = new ArrayList<>();
-		// Same order as on the server: that of the teams.
-		ClientMatch.teams.forEach(t -> t.members().forEach(m -> {
-			var p = level.getPlayerByUUID(m.id());
-			if (p != null) chain.add(p.getPosition(partial).add(0, p.getBbHeight() * 0.55, 0));
-		}));
-		for (int i = 0; i + 1 < chain.size(); i++) {
-			Vec3 a = chain.get(i), b = chain.get(i + 1);
-			double length = a.distanceTo(b);
-			double sag = Math.max(0, 7 - length) * 0.22;
-			int color = Style.mix(0xFF9A6B3C, 0xFFFF5040, (float) Math.clamp((length - 6) / 5, 0, 1));
-			Vec3 last = a;
-			for (int k = 1; k <= 12; k++) {
-				double t = k / 12.0;
-				Vec3 next = a.lerp(b, t).add(0, -Math.sin(t * Math.PI) * sag, 0);
-				line(pose, out, camera, last, next, 0.045, k % 2 == 0 ? color : Style.mix(color, 0xFF000000, 0.25F));
-				last = next;
-			}
-		}
 	}
 
 	private static void holder(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, ClientLevel level, float now, float partial) {
