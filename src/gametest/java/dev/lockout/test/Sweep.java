@@ -175,6 +175,8 @@ public final class Sweep implements ModInitializer {
 		for (int i = 0; i < bots.size(); i++) if (server.getPlayerList().getPlayer(bots.get(i).player().getUUID()) == null) bots.set(i, join(server, bots.get(i).name));
 		if (index % 12 == 0 || home == null) home = choose(server);
 		for (Bot bot : bots) {
+			// Healing a dead body would give a player whom nothing can hurt any more.
+			if (!bot.player().isAlive()) bot.player().connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
 			ServerPlayer player = bot.player();
 			player.closeContainer();
 			player.getInventory().clearContent();

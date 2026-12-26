@@ -159,6 +159,13 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 **Modpack**
 - Alle Mods aus dem Modpack außer Essential zusammen, mit OpenGL und mit Vulkan (beides auf der CPU gerechnet): Welt laden, Runde starten, Events, bei denen sich die Welt verbiegt. Vor dem Landen immer so starten: Sodium Extra erweitert Sodiums Shader an einer festen Zeile, fehlt sie, stürzt das Spiel ab
 
+**Alle Events im Dauertest (26.12.2026)**
+- Drei Testspieler auf einem eigenen Server drücken in jedem Event alles durcheinander: Oberwelt, kleine Höhle tief unter der Erde, Nether und End
+- Mitten in jedem Event sterben, vom Server gehen, wiederkommen und die Dimension wechseln, in Oberwelt und End
+- Danach nachgesehen, ob Mobs, geliehene Gegenstände, Effekte, Spielregeln oder die Uhr verstellt geblieben sind
+- Jedes Event einmal im echten Spiel auf freier Fläche gestartet und ein Bild davon angesehen
+- Der Test läuft auf dem Server und drückt zufällig. Ob ein Event Spaß macht oder fair ist, sagt er nicht. Wie er startet, steht in [bauen.md](bauen.md)
+
 **Allgemein**
 - Runde beenden, während jemand tot ist: Er lebt in der nächsten Runde wieder
 - Eigener Server mit zwei Spielern
@@ -171,12 +178,13 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 ## Nicht getestet
 
 - **Essential.** Siehe [multiplayer.md](multiplayer.md).
-- Mehr als zwei Spieler gleichzeitig
+- Mehr als zwei echte Spieler gleichzeitig. Drei gab es nur als Testspieler auf dem Server, ohne Bild
+- Die Taste O gegen die Freundesliste von Minecraft mit einem angemeldeten Konto: In der Testumgebung gibt es keine Freundesliste
 - OP-Rechte in einer Welt, die aus dem Einzelspieler geöffnet wurde (LAN oder Essential)
 - Windows und macOS, echte Grafikkarten, Iris mit eingeschaltetem Shaderpack
 - Wie Musik und Klänge zusammen wirken: Sie laden ohne Fehler und ihre Lautstärke ist im laufenden Spiel nachgemessen, angehört hat sie noch niemand
 - Ein kompletter Run bis zum Drachen am Stück und die Balance über eine ganze Runde
-- Ein Teil der Events im Nether, im End und tief unter der Erde
+- Wie die Events im Nether, im End und tief unter der Erde aussehen, bis auf die oben genannten
 
 ## Bekannte Grenzen
 
