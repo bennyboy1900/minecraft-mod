@@ -215,6 +215,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Alle vier Kills, Rauch, Schatten, Vergraben, Verkleiden, Wächter, Sanitäter, Lorenfahrt, Wasseraufzug nach oben, Finale am Förderkorb
 - Bots als Maulwurf: gut fünf Minuten einer Runde beobachtet, mit Kills nach rund 90 und 240 Sekunden
 - Neue Map (Häuser, Glockenturm, Höhlen neu gebaut): alle 17 Quests und Licht, Kessel, Gas, Funk noch einmal mit echten Klicks gespielt, eine Bot-Runde bis nach der ersten Abstimmung, Erklärszenen angesehen. Finale, Einsturz und mehrere Clients auf der neuen Map nicht noch einmal
+- Nach dem Auseinanderrücken der Häuser: Wolle, Post, Probe, Milch, Funk und Gas noch einmal mit echten Klicks. Maskerade über die Grubentafel gestartet, Bots, eigener Spieler, Mord und Versammlung dabei angesehen, nach 30 Sekunden sehen alle wieder aus wie vorher. Mit mehreren echten Clients noch nicht
+- Grubentafel: Klicks in drei Blickrichtungen (vorher kamen sie nur in einer an)
 - Nicht geprüft: ganze Runden mit echten Menschen und ihre Balance, der Wasseraufzug nach unten, Klang (kein Tonausgang)
 
 ## Automatische Tests

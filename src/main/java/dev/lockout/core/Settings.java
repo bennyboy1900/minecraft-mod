@@ -35,7 +35,7 @@ public final class Settings {
 	/** Kinds of ordinary items that can fall into the hands of the players on the pillars. */
 	public static final List<String> PILLAR_KINDS = List.of("blocks", "weapons", "armor", "tools", "food", "projectiles", "redstone", "potions", "eggs", "enchanted", "buckets", "decoration", "transport", "rare");
 	/** What moles can break. */
-	public static final List<String> MOLE_SABOTAGES = List.of("lights", "boiler", "gas", "radio", "doors", "rocks");
+	public static final List<String> MOLE_SABOTAGES = List.of("lights", "boiler", "gas", "radio", "doors", "rocks", "masks");
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
 	/** Formats of the quiz show and the picture on their switch. */
@@ -260,7 +260,7 @@ public final class Settings {
 		def("mo_bell_wait", "mole_meetings", "repeater", "20", "0", "10", "20", "40", "60");
 
 		def("mo_sab_wait", "mole_sabotage", "clock", "25", "15", "25", "35", "50");
-		String[] icons = {"redstone_lamp", "blast_furnace", "tinted_glass", "note_block", "iron_bars", "cobbled_deepslate"};
+		String[] icons = {"redstone_lamp", "blast_furnace", "tinted_glass", "note_block", "iron_bars", "cobbled_deepslate", "carved_pumpkin"};
 		for (int i = 0; i < MOLE_SABOTAGES.size(); i++) toggle("mo_s_" + MOLE_SABOTAGES.get(i), "mole_sabotage", icons[i], true);
 
 		preset("mo_standard");

@@ -102,9 +102,10 @@ public final class Panel {
 	/**
 	 * The surface as something held in front of the eyes: the pose already lies in its middle, one unit is one block.
 	 *
+	 * @param view how the eye itself is turned
 	 * @param rayX where the mouse points, as a ray from the eye with length one into the picture
 	 */
-	public void beginHeld(PoseStack poseStack, SubmitNodeCollector collector, float frameSeconds, boolean mouse, float rayX, float rayY) {
+	public void beginHeld(PoseStack poseStack, SubmitNodeCollector collector, float frameSeconds, org.joml.Matrix4f view, boolean mouse, float rayX, float rayY) {
 		pose = poseStack;
 		out = collector;
 		frame = frameSeconds;
@@ -117,7 +118,7 @@ public final class Panel {
 		pose.translate(-width / 2, -height / 2, 0);
 		if (!mouse) return;
 		org.joml.Matrix4f back = new org.joml.Matrix4f(pose.last().pose()).invert();
-		org.joml.Vector3f eye = back.transformPosition(new org.joml.Vector3f()), way = back.transformDirection(new org.joml.Vector3f(rayX, rayY, -1));
+		org.joml.Vector3f eye = back.transformPosition(new org.joml.Vector3f()), way = back.transformDirection(view.transformDirection(new org.joml.Vector3f(rayX, rayY, -1)));
 		if (Math.abs(way.z) < 1e-6F) return;
 		float t = -eye.z / way.z, x = eye.x + way.x * t, y = eye.y + way.y * t;
 		if (t < 0 || x < 0 || y < 0 || x > width || y > height) return;

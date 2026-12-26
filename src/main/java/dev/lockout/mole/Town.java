@@ -37,11 +37,11 @@ public final class Town {
 			new Room("engine", false, 26, -12, 46, 6, doors(26, -4, 26, -2, 35, 6, 37, 6)),
 			new Room("smithy", false, 22, 17, 42, 33, doors(29, 17, 31, 17, 22, 24, 22, 26)),
 			new Room("storage", false, 20, -38, 36, -24, doors(26, -24, 28, -24, 20, -32, 20, -30)),
-			new Room("tower", false, 14, -18, 22, -10, doors()),
+			new Room("tower", false, 12, -18, 20, -10, doors()),
 			new Room("bakery", false, -20, 12, -11, 21, doors()),
-			new Room("library", false, -32, 14, -23, 25, doors()),
-			new Room("weaver", false, -46, 10, -37, 19, doors()),
-			new Room("clinic", false, -45, 26, -35, 36, doors()),
+			new Room("library", false, -36, 14, -27, 25, doors()),
+			new Room("weaver", false, -52, 11, -43, 20, doors()),
+			new Room("clinic", false, -45, 29, -35, 39, doors()),
 			new Room("chapel", false, -52, -9, -40, 3, doors(-40, -4, -40, -2)),
 			new Room("barn", false, -36, -42, -24, -30, doors(-31, -30, -29, -30)),
 			new Room("farm", false, -52, -42, -22, -12, doors()),
@@ -61,7 +61,7 @@ public final class Town {
 			{{-44, 0, -10}, {-22, 0, -27}, {-26, DEEP, -13}},
 			{{13, 0, -22}, {38, 0, -20}, {18, DEEP, -34}, {24, 0, -7}},
 			{{44, 0, 20}, {17, 0, 26}, {38, DEEP, 20}, {4, DEEP, 31}},
-			{{-34, 0, 22}, {-9, 0, 23}, {-48, 0, 22}, {-3, DEEP, 4}}};
+			{{-40, 0, 23}, {-9, 0, 23}, {-52, 0, 25}, {-3, DEEP, 4}}};
 
 	/** The crossing point of the four networks lies nowhere: whoever wants to change has to walk. */
 	public static int[] hole(int net, int index) {
@@ -84,7 +84,7 @@ public final class Town {
 	}
 
 	public static final int[] BELL = {0, 1, 0}, TABLE = {0, 0, -28};
-	public static final int[] SMELTER = {40, 1, 30}, BOILER = {41, 1, -3}, BREWER = {-37, 1, 34}, POST = {-24, 1, 16}, CRATES = {33, 0, -36};
+	public static final int[] SMELTER = {40, 1, 30}, BOILER = {41, 1, -3}, BREWER = {-37, 1, 37}, POST = {-28, 1, 16}, CRATES = {33, 0, -36};
 	/** Where a crate can be wanted. */
 	public static final int[][] DROPS = {{24, 0, 31}, {-26, 0, -40}, {-42, 0, 1}};
 	/** Holes in the pipes along the north wall of the engine house. */
@@ -97,11 +97,11 @@ public final class Town {
 	/** Emergency valves against too much pressure. */
 	public static final int[][] RELIEF = {{33, 1, -9}, {23, 1, 29}};
 	/** Fans against gas. */
-	public static final int[][] FANS = {{-34, DEEP + 1, -19}, {19, 1, -10}};
-	public static final int[] RADIO = {-30, 1, 15};
+	public static final int[][] FANS = {{-34, DEEP + 1, -19}, {17, 1, -10}};
+	public static final int[] RADIO = {-34, 1, 15};
 	public static final int[][] CANDLES = {{-49, 1, -6}, {-49, 1, -4}, {-49, 1, -2}, {-49, 1, 0}, {-47, 1, -7}};
 	public static final int[][] TARGETS = {{42, 2, -37}, {45, 4, -37}, {48, 2, -37}};
-	public static final int[][] MAILBOXES = {{-10, 1, 18}, {-41, 1, 20}, {-34, 1, 31}, {-35, 1, 1}};
+	public static final int[][] MAILBOXES = {{-10, 1, 18}, {-47, 1, 21}, {-34, 1, 34}, {-35, 1, 1}};
 	public static final int[][] DIGS = {{-40, DEEP - 1, -10}, {-37, DEEP - 1, -4}, {-31, DEEP - 1, -2}, {-41, DEEP - 1, -5}};
 	/** Track in the station: along x at one z. */
 	public static final int RAIL_Z = 14, RAIL_FROM = 27, RAIL_TO = 42;
@@ -110,10 +110,10 @@ public final class Town {
 	public static final int[] FIELD = {-47, -24, -29, -15};
 	public static final int[] PEN = {-50, -40, -39, -31};
 	/** Where the last ones alive get out: the cage under the winding tower. */
-	public static final int[] CAGE = {18, 0, -14};
+	public static final int[] CAGE = {16, 0, -14};
 	/** Two walls that swing open for everybody who knows the book. */
-	public static final int[] BOOK_LIBRARY = {-27, 1, 17}, BOOK_HALL = {4, 1, -36};
-	public static final int[][][] SECRET = {{{-29, 0, 18}, {-28, 1, 18}}, {{5, 0, -35}, {5, 1, -34}}};
+	public static final int[] BOOK_LIBRARY = {-31, 1, 17}, BOOK_HALL = {4, 1, -36};
+	public static final int[][][] SECRET = {{{-33, 0, 18}, {-32, 1, 18}}, {{5, 0, -35}, {5, 1, -34}}};
 	/** Tunnels that may come down. */
 	public static final int[][] CAVE_INS = {{8, -20}, {24, 9}, {-16, -4}, {1, 14}};
 

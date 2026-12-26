@@ -62,6 +62,7 @@ mo_s_gas|Pit gas|Grubengas|Fills the mine. Two fans have to be switched on withi
 mo_s_radio|Radio|Funk|Hides the quests until somebody finds the right note.|Versteckt die Quests, bis jemand den richtigen Ton findet.
 mo_s_doors|Gates|Gitter|Locks single buildings for a few seconds.|Sperrt einzelne Gebäude für ein paar Sekunden zu.
 mo_s_rocks|Cave in|Einsturz|A tunnel comes down and has to be dug free.|Ein Stollen stürzt ein und muss freigegraben werden.
+mo_s_masks|Masquerade|Maskerade|For half a minute everybody looks the same and nobody has a name.|Eine halbe Minute lang sehen alle gleich aus und keiner hat einen Namen.
 ''')
 s('lockout.option.mo_preset.','''
 standard|Standard|Standard|Balanced for four to eight people.|Ausgewogen für vier bis acht Leute.
@@ -248,6 +249,10 @@ rocks|Cave in|Einsturz
 rocks.short|Blocks a tunnel|Sperrt einen Stollen
 rocks.desc|A tunnel comes down.|Ein Stollen stürzt ein.
 rocks.help|Cave in! Dig the tunnel free|Einsturz! Grabt den Stollen frei
+masks|Masquerade|Maskerade
+masks.short|Everybody looks the same|Alle sehen gleich aus
+masks.desc|For half a minute nobody has a name or a face of their own.|Eine halbe Minute lang hat keiner einen Namen oder ein eigenes Gesicht.
+masks.help|Masquerade! Everybody looks the same|Maskerade! Alle sehen gleich aus
 ''')
 m('lockout.mole.vote.','''
 title|Who is the mole?|Wer ist der Maulwurf?

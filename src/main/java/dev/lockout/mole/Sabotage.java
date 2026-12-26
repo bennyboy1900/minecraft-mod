@@ -21,7 +21,7 @@ import java.util.Map;
 /** Everything moles can break, and how the others mend it. Only one big thing is broken at a time, doors do not count. */
 final class Sabotage {
 	/** How long a shut relief valve stays shut. */
-	private static final int HOLD = 20 * 16, DOORS = 20 * 12;
+	private static final int HOLD = 20 * 16, DOORS = 20 * 12, MASKS = 20 * 30;
 
 	private final MoleMode mode;
 	private final ServerLevel level;
@@ -88,12 +88,28 @@ final class Sabotage {
 				mode.sound(SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 0.6F, 1.6F);
 			}
 			case "rocks" -> fall();
+			case "masks" -> {
+				until = now + MASKS;
+				masks(true);
+				mode.sound(SoundEvents.ILLUSIONER_CAST_SPELL, 0.9F, 0.7F);
+			}
 			default -> {
 			}
 		}
 		mode.effect("sabotage", "id", id);
 		mode.dirty();
 		return true;
+	}
+
+	/** Everybody in the same grey clothes. Faces and names are up to the clients. */
+	private void masks(boolean worn) {
+		for (Miner m : mode.miners) {
+			if (m.masked == worn) continue;
+			m.masked = worn;
+			if (!m.here()) continue;
+			m.dress();
+			if (m.net < 0 && m.shadowUntil == 0) mode.puff(m.body().position());
+		}
 	}
 
 	private boolean doors(String id) {
@@ -281,6 +297,7 @@ final class Sabotage {
 			java.util.Arrays.fill(on, true);
 			switches();
 		}
+		masks(false);
 		for (int[][] both : new int[][][] {Town.RELIEF, Town.FANS}) for (int[] at : both) lever(at, false);
 		for (BlockPos pos : rubble) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Ground.FLAGS);
 		rubble.clear();
@@ -329,7 +346,7 @@ final class Sabotage {
 			mode.over("mole", boiler ? "boiler" : "gas");
 			return;
 		}
-		if (is("rocks") && now >= until) solved(null);
+		if ((is("rocks") || is("masks")) && now >= until) solved(null);
 	}
 
 	CompoundTag write(boolean mole) {

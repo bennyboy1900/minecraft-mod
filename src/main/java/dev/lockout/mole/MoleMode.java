@@ -58,7 +58,7 @@ public final class MoleMode extends Mode {
 	public static final int INTRO = 250, KILL = 46;
 	private static final int LIFT = 20 * 22, ESCAPE = 20 * 65, STAND = 60, FORGET = 20 * 60;
 	/** Lost souls float here, for whoever has nothing else left to do. */
-	private static final int[][] SOULS = {{0, 9, 10}, {-30, 9, -20}, {36, 12, -4}, {32, 9, 24}, {-46, 13, -3}, {-4, 4, 37}, {18, 28, -14}, {-40, 9, 14}, {8, Town.DEEP + 6, -2}, {-34, Town.DEEP + 4, -8}, {4, Town.DEEP + 3, -33}, {-2, Town.DEEP + 3, 26}, {34, Town.DEEP + 3, 14}, {28, 8, -31}, {-28, 9, 19}, {45, 5, -28}};
+	private static final int[][] SOULS = {{0, 9, 10}, {-30, 9, -20}, {31, 22, -4}, {20, 10, 21}, {-33, 12, -3}, {-4, 4, 37}, {10, 26, -14}, {-40, 9, 14}, {8, Town.DEEP + 6, -2}, {-34, Town.DEEP + 4, -8}, {4, Town.DEEP + 3, -33}, {-2, Town.DEEP + 3, 26}, {34, Town.DEEP + 3, 14}, {28, 25, -31}, {-24, 8, 19}, {45, 5, -28}};
 
 	/** A dead miner that nobody has found yet. */
 	record Body(Miner victim, Vec3 at, float yaw, boolean[] state) {
@@ -518,7 +518,7 @@ public final class MoleMode extends Mode {
 		if (p.isInvisible() != unseen) p.setInvisible(unseen);
 	}
 
-	private void puff(Vec3 at) {
+	void puff(Vec3 at) {
 		level().sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1, at.z, 26, 0.35, 0.6, 0.35, 0.02);
 		sound(at, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.7F, 1.1F);
 	}
@@ -637,6 +637,7 @@ public final class MoleMode extends Mode {
 		if (killer.player != null) match.data(killer.player).count("mo_kills", 1);
 		// First who saw it, as long as everybody still stands where they are.
 		List<Miner> seen = miners.stream().filter(m -> m.bot != null && m.here() && m != killer && m != victim && sees(m.body(), b, 15)).toList();
+		boolean masked = killer.masked;
 		int shown = killer.looks == null ? killer.index : killer.looks.index;
 		for (ServerPlayer p : match.online()) {
 			// Whoever only sees it from afar learns no more than their eyes tell them.
@@ -658,7 +659,11 @@ public final class MoleMode extends Mode {
 			bodies.add(body);
 			if (swallowed) level().sendParticles(ParticleTypes.CLOUD, body.at.x + 0.5, body.at.y + Town.ORIGIN.getY(), body.at.z + Town.ORIGIN.getZ() + 0.5, 10, 0.4, 0.1, 0.4, 0.02);
 			dirty();
-			for (Miner m : seen) if (m.alive) m.bot.witness(killer.looks == null ? killer : killer.looks, body);
+			for (Miner m : seen) if (m.alive) {
+				// In disguise nobody can say who it was.
+				if (masked) m.bot.notice(body, 34 + random.nextInt(30));
+				else m.bot.witness(killer.looks == null ? killer : killer.looks, body);
+			}
 		});
 		dirty();
 		return true;
@@ -1121,6 +1126,7 @@ public final class MoleMode extends Mode {
 
 	/** Two apprentices go and see what is broken. */
 	void call() {
+		if (sabotage.places().isEmpty()) return;
 		List<Miner> ready = new ArrayList<>(miners.stream().filter(m -> m.bot != null && m.alive).toList());
 		Collections.shuffle(ready, random);
 		int humans = (int) miners.stream().filter(m -> m.human() && m.alive && !m.mole).count();
@@ -1380,7 +1386,7 @@ public final class MoleMode extends Mode {
 			p.putBoolean("alive", m.alive || !(m.known || ghost || over || m == me));
 			if (over || m == me || mole && m.mole || ghost) p.putBoolean("mole", m.mole);
 			if ((over || m == me || ghost) && !m.job.isEmpty()) p.putString("job", m.job);
-			if (m.looks != null && m.alive) p.putInt("as", m.looks.index);
+			if (m.looks != null && m.alive && !m.masked) p.putInt("as", m.looks.index);
 			if (m.alive && (m.net >= 0 || m.shadowUntil > 0)) p.putBoolean("hidden", true);
 			if (m.crate && m.alive) p.putBoolean("crate", true);
 			if (m.caged > 0) p.putInt("caged", m.caged);

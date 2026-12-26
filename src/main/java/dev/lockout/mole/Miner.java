@@ -42,6 +42,8 @@ final class Miner {
 	boolean shield;
 	/** Network and number of the hole they sit in, or -1. */
 	int net = -1, hole;
+	/** Grey like everybody else, see Sabotage. */
+	boolean masked;
 	Miner looks;
 	int looksUntil, shadowUntil;
 	/** Nobody sees them because a scene with their double is on. */
@@ -88,7 +90,7 @@ final class Miner {
 	void dress() {
 		LivingEntity body = body();
 		if (body == null) return;
-		int rgb = looks == null ? color : looks.color;
+		int rgb = masked ? 0x6E6E72 : looks == null ? color : looks.color;
 		wear(body, EquipmentSlot.HEAD, Items.LEATHER_HELMET, rgb);
 		wear(body, EquipmentSlot.CHEST, Items.LEATHER_CHESTPLATE, rgb);
 		wear(body, EquipmentSlot.LEGS, Items.LEATHER_LEGGINGS, rgb);
