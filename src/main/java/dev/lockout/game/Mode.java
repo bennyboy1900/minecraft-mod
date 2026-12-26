@@ -152,6 +152,10 @@ public abstract class Mode {
 	public void load(CompoundTag tag) {
 	}
 
+	/** The server stops in the middle of the round. Last chance to put something back into the world. */
+	public void closing() {
+	}
+
 	public void end() {
 	}
 
