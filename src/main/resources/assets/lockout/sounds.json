@@ -7217,5 +7217,50 @@
 		"sounds": [
 			"lockout:goofy/doot"
 		]
+	},
+	"car.start": {
+		"sounds": [
+			"lockout:car/start"
+		]
+	},
+	"car.horn": {
+		"sounds": [
+			"lockout:car/horn"
+		]
+	},
+	"car.pop": {
+		"sounds": [
+			"lockout:car/pop"
+		]
+	},
+	"car.bump": {
+		"sounds": [
+			"lockout:car/bump"
+		]
+	},
+	"car.scrape": {
+		"sounds": [
+			"lockout:car/scrape"
+		]
+	},
+	"car.crash": {
+		"sounds": [
+			"lockout:car/crash"
+		]
+	},
+	"car.total": {
+		"sounds": [
+			"lockout:car/total"
+		]
+	},
+	"car.explode": {
+		"sounds": [
+			"lockout:car/explode"
+		]
+	},
+	"car.motor": {
+		"sounds": [
+			"lockout:car/motor"
+		]
 	}
 }

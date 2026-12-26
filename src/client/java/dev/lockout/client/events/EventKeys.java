@@ -60,6 +60,7 @@ final class EventKeys {
 		for (EventView.Live l : EventView.live()) if (l.id().startsWith("gamble_") && EventView.active(l.id())) list.add(new Power("gamble", l.def().icon(), options.keyShift));
 		Bending.powers(list);
 		ScooterView.powers(list);
+		CarView.powers(list);
 		return list;
 	}
 
@@ -86,5 +87,6 @@ final class EventKeys {
 			y -= 24;
 		}
 		ScooterView.display(d, 5, right ? d.height() - 5 : y + 21);
+		CarView.display(d, 5, right ? d.height() - 5 : y + 21);
 	}
 }

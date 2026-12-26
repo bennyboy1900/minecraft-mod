@@ -120,6 +120,7 @@ public final class HardwareView {
 			if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new Carried(avatar));
 		});
 		ScooterView.init();
+		CarView.init();
 	}
 
 	static void clear() {
@@ -128,6 +129,7 @@ public final class HardwareView {
 		jam = 0;
 		FoamView.clear();
 		ScooterView.clear();
+		CarView.clear();
 	}
 
 	static boolean accept(String what, CompoundTag tag) {
@@ -173,7 +175,7 @@ public final class HardwareView {
 	 *
 	 * @param outer where the outer side of the arm looks
 	 */
-	static void limb(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState body, boolean left, Vector3f shoulder, Vector3f palm, Vector3f outer, float size) {
+	public static void limb(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState body, boolean left, Vector3f shoulder, Vector3f palm, Vector3f outer, float size) {
 		if (body.isInvisible) return;
 		boolean slim = body.skin.model() == PlayerModelType.SLIM;
 		Matrix3f turn = TempoView.aim(new Vector3f(palm).sub(shoulder), outer, left ? 1 : -1);
@@ -237,6 +239,7 @@ public final class HardwareView {
 	public static void extract(Entity entity, EntityRenderState state) {
 		if (!(entity instanceof Player player) || !(state instanceof AvatarRenderState body)) return;
 		ScooterView.extract(player, body);
+		CarView.extract(player, body);
 		Hold hold = hold(player, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), body.yRot, body.xRot);
 		if (hold != null) {
 			empty(body);
@@ -310,6 +313,7 @@ public final class HardwareView {
 	public static void model(Model<?> model, Object state) {
 		if (!(state instanceof AvatarRenderState body) || !(model instanceof PlayerModel player)) return;
 		ScooterView.model(player, body);
+		CarView.model(player, body);
 		Hold h = body.getData(HOLD);
 		if (h == null) return;
 		Vector3f right, left;
@@ -415,14 +419,14 @@ public final class HardwareView {
 	/** Nothing is left for the off hand. */
 	public static boolean both() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && (holds(player) || player.getVehicle() instanceof Scooter);
+		return player != null && (holds(player) || player.getVehicle() instanceof Scooter || CarView.hands());
 	}
 
 	/** @return true if this has taken the place of everything the game would draw */
 	public static boolean hands(PoseStack pose, SubmitNodeCollector out, AvatarRenderState body, float lowered) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) return false;
-		boolean rides = player.getVehicle() instanceof Scooter;
+		boolean rides = player.getVehicle() instanceof Scooter || CarView.hands();
 		// While riding both hands are on the bar, and that is drawn where the bar is.
 		if (!holds(player)) return rides;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
@@ -458,7 +462,7 @@ public final class HardwareView {
 	// ------------------------------------------------------------------ every tick
 
 	static SoundEvent sound(String name) {
-		return SOUNDS.computeIfAbsent(name, n -> SoundEvent.createVariableRangeEvent(Lockout.id("gear." + n)));
+		return SOUNDS.computeIfAbsent(name, n -> SoundEvent.createVariableRangeEvent(Lockout.id(n.contains(".") ? n : "gear." + n)));
 	}
 
 	/** Goes on as long as somebody keeps it going, and fades away then. */
@@ -542,6 +546,7 @@ public final class HardwareView {
 		}
 		FoamView.tick(level);
 		ScooterView.tick(level);
+		CarView.tick(level);
 	}
 
 	/** The rare ones are never quite still. */
@@ -599,11 +604,12 @@ public final class HardwareView {
 
 	static boolean any() {
 		LocalPlayer p = Minecraft.getInstance().player;
-		return p != null && (jam > 0 || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter);
+		return p != null && (jam > 0 || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null);
 	}
 
 	static void frame(float seconds) {
 		ScooterView.frame(seconds);
+		CarView.frame(seconds);
 	}
 
 	static float roll(float partial) {
@@ -611,12 +617,12 @@ public final class HardwareView {
 	}
 
 	static float zoom(float partial) {
-		return ScooterView.zoom(partial);
+		return ScooterView.zoom(partial) * CarView.zoom();
 	}
 
 	/** The knocking of the hammer, felt in the head. */
 	static Vec3 offset(LocalPlayer player, float partial) {
-		Vec3 at = ScooterView.offset(player, partial);
+		Vec3 at = ScooterView.offset(player, partial).add(CarView.offset(player));
 		Grip g = GRIPS.get(player.getId());
 		if (g == null || !player.getMainHandItem().is(Hardware.JACKHAMMER)) return at;
 		float use = g.at(partial), time = player.tickCount + partial, strong = EventView.calm() ? 0.15F : 1;

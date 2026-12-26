@@ -307,9 +307,9 @@ def car():
     # x from -1 to 17, z from -12 at the front to 28 at the back, y from 0 on the road.
     body = [
         b((-0.5, 1.6, -9), (16.5, 2.6, 26), under),
-        # Bonnet and front.
-        b((-0.6, 2.4, -10.6), (16.6, 7.4, -7), red), b((-1, 5.2, -7), (17, 8, 1), {'side': paint, 'end': top}),
-        b((-0.4, 7.4, -10.2), (16.4, 7.9, -7), red),
+        # Below the bonnet is a real engine.
+        b((-1, 5.2, -7), (17, 7.4, 1), {'side': paint, 'end': under}),
+        b((3.4, 7.4, -5.6), (12.6, 7.7, -0.6), stuff.patches(['55585f', '62656c', '4a4d53'])), b((6.8, 7.4, -4.6), (9.2, 7.9, -1.6), stuff.patches(['b8461c', '9d3a16'])),
         b((-1, 2.4, -1.6), (17, 5.2, 1), red),
         # Sills and floor.
         b((-1, 2.2, 1), (-0.2, 3.4, 16), red), b((16.2, 2.2, 1), (17, 3.4, 16), red),
@@ -332,15 +332,11 @@ def car():
         b((-0.4, 8.6, 11.4), (-0.3, 14.6, 21), glass), b((16.3, 8.6, 11.4), (16.4, 14.6, 21), glass),
         b((-0.6, 14, 5.2), (0.2, 14.8, 21), red), b((15.8, 14, 5.2), (16.6, 14.8, 21), red),
         # Dashboard, wheel, front seats, two dice at the mirror.
-        b((0, 5, 0.6), (16, 9, 3), plastic), b((2.2, 8.2, 3.4), (6.4, 12, 4), stuff.art('.kkk.\nk...k\nkkkkk\nk.k.k\n.kkk.', {'k': '1b1c1f'}), only=('north', 'south')),
+        b((0, 5, 0.6), (16, 9, 3), plastic),
         b((1.6, 3, 6), (6.4, 5.2, 10.6), seat), b((1.6, 5, 9.8), (6.4, 12, 11), seat), b((9.6, 3, 6), (14.4, 5.2, 10.6), seat), b((9.6, 5, 9.8), (14.4, 12, 11), seat),
         b((7.2, 11, 4.4), (8, 11.8, 5.2), stuff.patches(['f7f4ec', 'ff6fd8'])), b((8.3, 10.4, 4.5), (9.1, 11.2, 5.3), stuff.patches(['f7f4ec', '6fd8ff'])),
         # Bumpers, lights, grille, plates.
-        b((-1.2, 1.8, -11.6), (17.2, 4.2, -9.4), plastic), b((-1.2, 1.4, 25.6), (17.2, 3.6, 27.6), plastic),
-        b((0, 4.8, -10.9), (4, 7, -10.5), lamp, light=8), b((12, 4.8, -10.9), (16, 7, -10.5), lamp, light=8),
-        b((-0.7, 4.8, -10.8), (0, 7, -9), orange), b((16, 4.8, -10.8), (16.7, 7, -9), orange),
-        b((4.4, 5, -10.8), (11.6, 6.8, -10.5), stuff.art('kkkkkkkkkkkkkk\nggggggggggggggg\nkkkkkkkkkkkkkk\nggggggggggggggg', {'k': '1b1c1f', 'g': '3a3b40'}), density=2, only=('north',)),
-        b((7.2, 5.2, -11), (8.8, 6.6, -10.8), chrome),
+        b((-1.2, 1.4, 25.6), (17.2, 3.6, 27.6), plastic),
         b((-0.9, 4.6, 26.3), (0.4, 8.6, 26.7), tail, light=4), b((15.6, 4.6, 26.3), (16.9, 8.6, 26.7), tail, light=4),
         # A little rust, he has had it for a while.
         b((-1.05, 2.6, 22.6), (-1, 5.4, 25.4), lambda x, y, w, h, rr: rgb('8a4b22') if rr.random() < 0.35 else None, density=2, only=('west',)),
@@ -359,15 +355,42 @@ def car():
     wide = len(words[0]) + 4
     plate = stuff.art('\n'.join(['b' + 'w' * (wide - 1)] + ['bw' + w + 'ww' for w in words] + ['b' + 'w' * (wide - 1)]), {'b': '2a4fb0', 'w': 'f7f7f4', 'k': '151515'})
     name = write('CORSA', 'k', '.')
-    body.append(b((3.8, 2.4, -11.7), (12.2, 3.9, -11.6), plate, density=wide / 8.4, only=('north',)))
     body.append(b((3.8, 1.8, 27.6), (12.2, 3.3, 27.7), plate, density=wide / 8.4, only=('south',)))
     # The windscreen leans back.
     screen = lambda x: {'origin': [8, 8, 0.8], 'axis': 'x', 'angle': 35}
-    for x0, x1, p in ((-0.4, 0.5, red), (15.5, 16.4, red), (0.5, 15.5, None)):
-        body.append(b((x0, 8, 0.5), (x1, 16, 1.1 if p else 0.6), p or glass, turn=screen(0), **({} if p else {'only': ('north', 'south')})))
+    for x0, x1 in ((-0.4, 0.5), (15.5, 16.4)):
+        body.append(b((x0, 8, 0.5), (x1, 16, 1.1), red, turn=screen(0)))
     show = stuff.display(0.36, 0.3, 0.3)
-    save = lambda name, parts: (stuff.save(name, 'corsa', parts, show), stuff.item(name, stuff.plain(name)))
+
+    def save(name, parts):
+        stuff.save(name, 'corsa', parts, show)
+        stuff.item(name, stuff.plain(name))
+        # The same with scratches, with dents and soot, and burnt out.
+        for worse in range(1, 4):
+            tex = f'lockout:item/stuff/corsa_{worse}'
+            json.dump({'parent': 'lockout:item/stuff/' + name, 'textures': {'t': tex, 'particle': tex}}, open(OUT + f'models/item/stuff/{name}_{worse}.json', 'w'), separators=(',', ':'))
+            stuff.item(f'{name}_{worse}', stuff.plain(f'{name}_{worse}'))
+
     save('corsa', body)
+    # Everything in front of z -7, which is where it folds.
+    save('corsa_nose', [b((-0.6, 2.4, -10.6), (16.6, 7.4, -7), red), b((-1.2, 1.8, -11.6), (17.2, 4.2, -9.4), plastic),
+        b((0, 4.8, -10.9), (4, 7, -10.5), lamp, light=8), b((12, 4.8, -10.9), (16, 7, -10.5), lamp, light=8),
+        b((-0.7, 4.8, -10.8), (0, 7, -9), orange), b((16, 4.8, -10.8), (16.7, 7, -9), orange),
+        b((4.4, 5, -10.8), (11.6, 6.8, -10.5), stuff.art('kkkkkkkkkkkkkk\nggggggggggggggg\nkkkkkkkkkkkkkk\nggggggggggggggg', {'k': '1b1c1f', 'g': '3a3b40'}), density=2, only=('north',)),
+        b((7.2, 5.2, -11), (8.8, 6.6, -10.8), chrome),
+        b((3.8, 2.4, -11.7), (12.2, 3.9, -11.6), plate, density=wide / 8.4, only=('north',))])
+    # Its hinge is at y 7.6 and z 0.8.
+    save('corsa_hood', [b((-1, 7.4, -7.2), (17, 8, 0.9), {'side': paint, 'end': top}), b((-0.5, 7.4, -10.4), (16.5, 7.9, -7.2), {'side': paint, 'end': top})])
+    save('corsa_steer', [b((2.2, 6.9, 3.4), (6.4, 10.7, 4), stuff.art('.kkk.\nk...k\nkkkkk\nk.k.k\n.kkk.', {'k': '1b1c1f'}), only=('north', 'south'))])
+
+    def web(x, y, w, h, rr):
+        dx, dy = x - w * 0.36, y - h * 0.45
+        angle, far = math.atan2(dy, dx), math.hypot(dx, dy)
+        ray = abs((angle * 11 / math.tau) % 1 - 0.5) > 0.5 - 0.5 / max(2, far)
+        ring = any(abs(far - k - 0.7 * math.sin(angle * 5)) < 0.45 for k in (2.5, 5.5, 9.5))
+        return rgb('eef6fa') if far < 1.2 or ray or ring and rr.random() < 0.75 else None
+    save('corsa_screen', [b((0.5, 8, 0.5), (15.5, 16, 0.6), glass, turn=screen(0), only=('north', 'south'))])
+    save('corsa_cracked', [b((0.5, 8, 0.5), (15.5, 16, 0.6), web, density=2, turn=screen(0), only=('north', 'south'))])
     # Boot lid: closed it hangs from the edge of the roof, its hinge is at y 14.8 and z 23.8.
     lid = [b((0.4, 13.6, 23.6), (15.6, 14.9, 25), red), b((0.4, 3.6, 25.7), (15.6, 9, 26.6), red), b((0.4, 9, 24.6), (1.6, 13.8, 26), red), b((14.4, 9, 24.6), (15.6, 13.8, 26), red),
            b((1.6, 9, 25.4), (14.4, 13.8, 25.5), glass), b((6.4, 6.8, 26.6), (9.6, 7.6, 26.8), plastic), b((7.2, 7.8, 26.6), (8.8, 9, 26.8), chrome),
@@ -389,6 +412,42 @@ def car():
     wheel.append(b((6.6, 5.6, 5.6), (9.4, 10.4, 10.4), {'side': hub}, density=8 / 4.8, only=('east', 'west')))
     save('corsa_wheel', wheel)
     png(OUT + 'textures/item/stuff/corsa.png', s.px)
+    for worse in range(1, 4):
+        png(OUT + f'textures/item/stuff/corsa_{worse}.png', battered(s.px, worse))
+
+
+def battered(px, worse):
+    """Scratches down to the metal first, then dents and soot, and in the end nothing but grey."""
+    r = random.Random(80 + worse)
+    size = len(px)
+    out = [list(row) for row in px]
+    red = lambda c: c[3] and c[0] > 110 and c[1] < 90 and c[2] < 90
+    if worse == 3:
+        for y in range(size):
+            for x in range(size):
+                if px[y][x][3]:
+                    grey = 44 + 0.22 * sum(px[y][x][:3]) / 3 + r.uniform(-13, 13)
+                    rust = r.random() < 0.07
+                    out[y][x] = shade((grey * (1.35 if rust else 1.02), grey * (1.02 if rust else 1), grey * (0.8 if rust else 0.98)), 1) + (255,)
+        return out
+    for _ in range(420 if worse == 1 else 1000):
+        x, y, long, up = r.randrange(size), r.randrange(size), r.randrange(2, 9), r.choice((-1, 0, 0, 1))
+        metal = r.choice(('9a9da3', '7d1218', 'c9ccd1', '6a0f14'))
+        for i in range(long):
+            a, c = x + i, y + (i // 3) * up
+            if a < size and 0 <= c < size and red(px[c][a]):
+                out[c][a] = rgb(metal) + (255,)
+    if worse == 2:
+        spots = [(r.randrange(size), r.randrange(size), r.uniform(3, 9)) for _ in range(150)]
+        for y in range(size):
+            for x in range(size):
+                if out[y][x][3]:
+                    # Broken lamps.
+                    if min(px[y][x][:3]) > 150 and r.random() < 0.4:
+                        out[y][x] = rgb('33363d') + (255,)
+                    near = max(0, max(1 - math.hypot(x - a, y - b) / c for a, b, c in spots))
+                    out[y][x] = shade(out[y][x], 0.92 - 0.6 * near * r.uniform(0.6, 1)) + (255,)
+    return out
 
 
 if __name__ == '__main__':

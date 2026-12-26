@@ -45,6 +45,9 @@ den Filmen.
 Aus denselben beiden Paketen mischt `tools/party_sounds.py` die Klänge von Dönerstand und Böllern (`sounds/doener/`,
 `sounds/boeller/`). Das Pfeifen des Screamers, das Pfeifen im Ohr und den Döner-Furz rechnet das Skript selbst.
 
+Das Auto des Böllerhändlers (`sounds/car/`) macht `tools/car_sounds.py`: Den Motor rechnet das Skript selbst, der Rest kommt aus
+denselben Paketen.
+
 Die Klänge von E-Scooter, Feuerlöscher und Presslufthammer (`sounds/gear/`) rechnet `tools/gear_sounds.py` selbst aus, es sind keine
 Aufnahmen.
 

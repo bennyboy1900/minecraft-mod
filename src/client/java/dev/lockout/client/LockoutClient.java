@@ -174,6 +174,7 @@ public class LockoutClient implements ClientModInitializer {
 			// A hero counts how long the key is down, a click alone means nothing.
 			boolean hero = dev.lockout.client.events.HeroView.hero() != null;
 			dev.lockout.client.events.ScooterView.keys(client);
+			dev.lockout.client.events.CarView.keys(client);
 			while (Keys.SKILL.consumeClick()) {
 				if (hero) dev.lockout.client.events.HeroMotion.tapped(false);
 				else ClientMatch.send("event", "skill", 0);

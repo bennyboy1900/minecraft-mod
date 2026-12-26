@@ -1182,6 +1182,11 @@ silvester.sold3|No refunds.|Umtausch gibt's nicht.
 silvester.sold_big|Bro. BRO. Run far away.|Bruder. BRUDER. Lauf ganz weit weg.
 silvester.bye|Police! I mean ... I have to go.|Polizei! Äh ... ich muss los.
 silvester.shop|Totally legal|Ganz legal
+silvester.mine|Hey! Those are mine, bro. You pay first.|Ey! Das sind meine, Bruder. Erst zahlen.
+silvester.thief|I warned you. Come here!|Ich hab dich gewarnt. Komm her!
+silvester.hit|Are you serious, bro?!|Ist das dein Ernst, Bruder?!
+silvester.dead|Not ... my Corsa ...|Nicht ... mein Corsa ...
+silvester.yours|His car is yours now. So is everything in the trunk.|Sein Auto gehört jetzt dir. Und alles im Kofferraum.
 ''')
 x('lockout.','''
 doener.title|DÖNER|DÖNER
@@ -1232,6 +1237,7 @@ doener.again|Döner number %s in a row! Now for %s seconds.|Döner Nummer %s am 
 doener.last|Number %s. One more and you'll pop.|Nummer %s. Noch einer und du platzt.
 doener.coma|Food coma.|Fresskoma.
 doener.rumble|Your stomach did not like that mix ...|Die Mischung war für deinen Magen keine gute Idee ...
+car.total|That's a write-off.|Totalschaden.
 boeller.gold|Golden %s|%s in Gold
 boeller.rainbow|Rainbow %s|%s in Regenbogen
 boeller.row|%s in a row! Louder!|%s am Stück! Lauter!
