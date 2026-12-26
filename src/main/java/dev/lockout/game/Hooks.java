@@ -4,6 +4,7 @@ import dev.lockout.events.Run;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -41,6 +42,8 @@ public final class Hooks {
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof ServerPlayer player) run(player, m -> m.onHurt(player, source, taken));
+			Match match = Match.of(entity);
+			if (taken > 0 && match != null && match.mode() != null && match.state().isPlaying()) match.mode().onHarmed(entity, source, taken);
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player) || ask(player, m -> m.allowDeath(player, source), true));
@@ -48,6 +51,10 @@ public final class Hooks {
 			if (entity instanceof ServerPlayer player) run(player, m -> m.onDeath(player, source));
 			Match match = Match.of(entity);
 			if (match != null && match.mode() != null && match.state().isPlaying()) match.mode().onFallen(entity);
+		});
+		AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
+			if (player instanceof ServerPlayer p) run(p, m -> m.onStrike(p, target));
+			return InteractionResult.PASS;
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer p) run(p, m -> m.onBlockBroken(p, pos, state));

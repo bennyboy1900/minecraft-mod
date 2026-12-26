@@ -20,6 +20,13 @@ abstract class EntityMixin {
 		return (int) (original * Hooks.ask(player, m -> m.lungs(player), 1F));
 	}
 
+	/** Too heavy to fly fast. */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true)
+	private net.minecraft.world.phys.Vec3 lockout$heavy(net.minecraft.world.phys.Vec3 delta) {
+		double slow = dev.lockout.events.Fat.flight((Entity) (Object) this);
+		return slow == 1 ? delta : delta.scale(slow);
+	}
+
 	/** Being wide must not mean suffocating in every narrow tunnel. */
 	@ModifyExpressionValue(method = "isInWall", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityDimensions;width()F"))
 	private float lockout$breathe(float width) {
