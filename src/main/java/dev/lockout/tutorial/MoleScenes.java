@@ -194,6 +194,8 @@ final class MoleScenes {
 		}
 		if (t == 128) kill("pickaxe", 14, DEEP, -4, -90, 0, 1);
 		if (t == 174) town.tell("bodies", List.of(Tags.of("who", 1, "at", new net.minecraft.world.phys.Vec3(14, DEEP, -4), "yaw", -90F)));
+		// From now on the double lies there.
+		if (t == 134) a(1).y = -40;
 	}
 
 	private void kills() {
@@ -216,6 +218,9 @@ final class MoleScenes {
 		if (t == 12) kill("ground", 3, 0, 19, 140, 0, 2);
 		if (t == 84) kill("cart", 24, 0, 11, 90, 0, 4);
 		if (t == 146) kill("dynamite", -6, 0, 17, 0, 0, 3);
+		if (t == 18) a(2).y = -40;
+		if (t == 90) a(4).y = -40;
+		if (t == 152) a(3).y = -40;
 	}
 
 	private void tablet() {

@@ -205,7 +205,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Maulwurf (26.12.2026)**
 - Vier Clients auf einem eigenen Server: beitreten, Lobby am Himmel, Start, Kill, Leiche melden, abstimmen, Maulwurf fliegt raus, Siegerehrung auf allen vier Bildschirmen
-- 16 der 17 Quests mit echten Klicks gespielt, beim Brot bis zur offenen Werkbank
+- Alle 17 Quests mit echten Klicks gespielt, beim Brot alles bis zum fertigen Laib
 - Licht, Kessel, Gas und Funk mit echten Klicks gelöst, den Einsturz teilweise freigegraben. Türen nur im Bild
 - Alle vier Kills, Rauch, Schatten, Vergraben, Verkleiden, Wächter, Sanitäter, Lorenfahrt, Wasseraufzug nach oben, Finale am Förderkorb
 - Bots als Maulwurf: gut fünf Minuten einer Runde beobachtet, mit Kills nach rund 90 und 240 Sekunden
