@@ -301,7 +301,8 @@ final class LobbyBuilder {
 
 	private void settingsWall() {
 		p.box(-15, 1, -19, 15, 1, -18, "stone_bricks");
-		p.box(-15, 1, -18, 15, 13, -17, WALL);
+		p.box(-15, 1, -17, 15, 13, -17, WALL);
+		for (int x = -15; x <= 15; x++) for (int y = 1; y <= 13; y++) back(x, y, -18, 0, -1);
 		// Frame around the black surface the client draws the settings on.
 		p.box(-14, 1, -17, 14, 13, -17, "polished_blackstone");
 		p.box(-13, 2, -17, 13, 10, -17, BLACK);
@@ -360,7 +361,8 @@ final class LobbyBuilder {
 	/** A black surface in a golden frame under a roof of beams and leaves. side is 1 for the east and -1 for the west. */
 	private void screen(int side, int half, int high) {
 		int x = side * 30;
-		p.box(x, 0, -half - 2, x + side, high + 2, half + 2, WALL);
+		p.box(x, 0, -half - 2, x, high + 2, half + 2, WALL);
+		for (int z = -half - 2; z <= half + 2; z++) for (int y = 0; y <= high + 2; y++) back(x + side, y, z, side, 0);
 		p.box(x, 1, -half - 1, x, high + 1, half + 1, GOLD);
 		p.box(x, 1, -half - 1, x, 1, half + 1, QUARTZ);
 		p.box(x, 2, -half, x, high, half, BLACK);
@@ -381,8 +383,16 @@ final class LobbyBuilder {
 		}
 	}
 
+	/** The rear of a screen: old stone, overgrown with leaves on the side that faces dx and dz. */
+	private void back(int x, int y, int z, int dx, int dz) {
+		p.set(x, y, z, pick(WAY, x, y, z));
+		double green = noise(x * 0.22 + 3, y * 0.22, z * 0.22) + 0.25 - y * 0.03;
+		if (y > 0 && green > 0.1) grow(x + dx, y, z + dz, hash(x, y, z) > 0.75 ? "flowering_azalea_leaves[persistent=true]" : "azalea_leaves[persistent=true]");
+	}
+
 	private void players() {
-		p.box(-8, 0, 23, 8, 10, 24, WALL);
+		p.box(-8, 0, 23, 8, 10, 23, WALL);
+		for (int x = -8; x <= 8; x++) for (int y = 0; y <= 10; y++) back(x, y, 24, 0, 1);
 		p.box(-6, 1, 23, 6, 10, 23, GOLD);
 		p.box(-6, 2, 23, 6, 9, 23, BLACK);
 		p.box(-9, 11, 23, 9, 11, 24, "dark_oak_slab[type=bottom]");
@@ -421,12 +431,7 @@ final class LobbyBuilder {
 		p.set(fx, y + 7, fz, LIGHT);
 		boolean alongX = Math.abs(z) > Math.abs(x);
 		int way = random.nextBoolean() ? 1 : -1;
-		for (int i = 1; i <= 4; i++) for (int k = 0; k < 3; k++) {
-			if (i == 4 && k == 1) continue;
-			// A little wave in the cloth.
-			int wave = i > 2 ? 1 : 0;
-			p.set(fx + (alongX ? i * way : wave), y + 4 + k, fz + (alongX ? wave : i * way), color + "_wool");
-		}
+		for (int i = 1; i <= 3; i++) for (int k = 0; k < 2; k++) p.set(fx + (alongX ? i * way : 0), y + 5 + k, fz + (alongX ? 0 : i * way), color + "_wool");
 		for (int side : new int[] {-1, 1}) p.set(x + 2 * side, y, z, y > 2 ? "air" : color + "_candle[candles=3,lit=true]");
 	}
 
@@ -440,7 +445,6 @@ final class LobbyBuilder {
 		tree(31, -10, 5, 3, "birch_log", "birch_leaves");
 		tree(-31, -12, 6, 3.8, "cherry_log", "cherry_leaves");
 		tree(30, 12, 6, 3.4, "oak_log", "oak_leaves");
-		tree(-26, -8, 5, 2.8, "birch_log", "birch_leaves");
 		tree(2, 31, 5, 3.2, "oak_log", "oak_leaves");
 		tree(-9, -33, 3, 2.6, "cherry_log", "cherry_leaves");
 		tree(6, -34, 4, 2.8, "birch_log", "birch_leaves");
@@ -476,7 +480,7 @@ final class LobbyBuilder {
 	}
 
 	private void lamps() {
-		for (int[] at : new int[][] {{-7, -8}, {7, -8}, {-9, 4}, {9, 4}, {4, 10}, {-4, 10}, {14, -3}, {-15, -3}, {-16, 3}, {4, 17}, {-4, 17}, {-17, -14}, {-20, 16}, {8, 17}}) {
+		for (int[] at : new int[][] {{-10, -10}, {10, -10}, {-9, 4}, {9, 4}, {4, 10}, {-4, 10}, {15, -5}, {-17, -5}, {-16, 5}, {8, 17}, {-8, 17}, {-21, -13}, {-20, 16}}) {
 			int x = at[0], z = at[1];
 			if (ground(x, z) != 0) continue;
 			p.set(x, 0, z, "stone_bricks");
@@ -493,7 +497,7 @@ final class LobbyBuilder {
 			int y = ground(x, z);
 			if (!level.getBlockState(Stage.LOBBY.offset(x, y, z)).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) continue;
 			// Flowers of one kind stand together.
-			String plant = noise(x * 0.25, 51, z * 0.25) > 0.1 ? FLOWERS[5 + (int) ((noise(x * 0.09, 52, z * 0.09) * 0.7 + 0.5) * 6.99)] : pick(FLOWERS, x, 53, z);
+			String plant = noise(x * 0.25, 51, z * 0.25) > 0.1 ? FLOWERS[5 + (int) (Math.clamp(noise(x * 0.09, 52, z * 0.09) * 0.7 + 0.5, 0, 0.999) * 7)] : pick(FLOWERS, x, 53, z);
 			grow(x, y + 1, z, plant);
 		}
 	}

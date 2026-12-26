@@ -45,6 +45,8 @@ Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner geleg
 
 Ohne Bildschirm (`xvfb-run`) hilft `SDL_VIDEO_FORCE_EGL=1`, wenn das Fenster nicht aufgeht.
 
+`climb 0 68` läuft in der Lobby den Parcours wirklich ab, nur mit Tasten und Maus. Dafür vorher auf das Startfeld stellen.
+
 `record <ordner> <bilder pro sekunde> <erste szene>` nimmt den Trailer der laufenden Runde Bild für Bild auf, egal wie langsam der Rechner ist. Das geht nur in einer eigenen Welt, nicht auf einem Server. `bare on` lässt vorher die Untertitel weg. Die Liste der Klänge landet daneben, `python3 tools/film_sound.py <ordner> ton.wav` mischt daraus die Tonspur. So ist der Trailer vom Quiz entstanden:
 
 ```bash

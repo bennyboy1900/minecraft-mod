@@ -74,6 +74,10 @@ final class Console {
 			}
 			// Typed by the player, unlike cmd, which comes from the server's console in a world of one's own.
 			case "type" -> context.runOnClient(client -> client.player.connection.sendCommand(rest));
+			// climb <first step> <last step>: really runs and jumps up the parkour of the lobby.
+			case "climb" -> {
+				return new Climber(context).climb(Integer.parseInt(a[1]), Integer.parseInt(a[2]));
+			}
 			case "respawn" -> context.runOnClient(client -> client.player.respawn());
 			case "pov" -> context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(a[1])]));
 			case "shot" -> context.takeScreenshot(a[1]);

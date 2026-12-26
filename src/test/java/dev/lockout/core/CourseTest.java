@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Nobody should have to find out in the air that a jump cannot be done. */
 class CourseTest {
 	/** Room to spare in blocks that the best jump leaves, per stage. */
-	private static final double[] SPARE = {1.2, 0.9, 0.5, 0.3, 0.1};
+	private static final double[] SPARE = {1.5, 0.6, 0.35, 0.2, 0.1};
 
 	@Test
 	void everyJumpCanBeDone() {

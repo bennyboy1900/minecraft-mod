@@ -58,8 +58,8 @@ public final class Course {
 			new Part(43, 29, new double[] {1, 1.4}, new double[] {1}, Shape.WIDE),
 			new Part(135, 26.5, new double[] {1.8, 2.1}, new double[] {1, 0, 1, 1}, Shape.DOUBLE),
 			new Part(225, 26, new double[] {2.2, 2.5, 2.8}, new double[] {1, 1, 0.5, 1, 0}, Shape.BLOCK, Shape.SLAB, Shape.BLOCK),
-			new Part(318, 24, new double[] {2.5, 2.2, 2.7}, new double[] {1, 0.5, 1, 0}, Shape.WALL, Shape.BLOCK, Shape.FENCE, Shape.WALL, Shape.ROD),
-			new Part(560, 5, new double[] {2.9, 3.5, 3, 2.9}, new double[] {1, 0, 1, 1}, Shape.BLOCK, Shape.BLOCK, Shape.BLOCK, Shape.WALL)};
+			new Part(318, 24, new double[] {2.5, 2.2, 2.3}, new double[] {1, 0.5, 1, 0}, Shape.WALL, Shape.BLOCK, Shape.FENCE, Shape.WALL, Shape.ROD),
+			new Part(560, 5, new double[] {2.8, 3.4, 2.8, 2.6}, new double[] {1, 0, 1, 1}, Shape.BLOCK, Shape.BLOCK, Shape.BLOCK, Shape.WALL)};
 
 	/** Every step in order, with a pad before, between and after the stages. */
 	public static final List<Step> STEPS = lay();
@@ -84,7 +84,7 @@ public final class Course {
 				// The way swings a little to both sides, so that not every jump looks like the one before.
 				double way = wide + (part.radius - wide) * near + Math.sin(i * 1.9) * (stage == 0 ? 0.6 : 1.3);
 				boolean end = near >= 1;
-				Step next = beyond(last, angle, way, end ? Shape.PAD : part.shapes[i % part.shapes.length], end ? stage + 1 : stage, part.gaps[i % part.gaps.length], part.rises[i % part.rises.length]);
+				Step next = beyond(last, angle, way, end ? Shape.PAD : part.shapes[i % part.shapes.length], end ? stage + 1 : stage, end ? part.gaps[0] : part.gaps[i % part.gaps.length], part.rises[i % part.rises.length]);
 				steps.add(next);
 				angle = turn(next, angle);
 				if (end) break;
@@ -104,7 +104,7 @@ public final class Course {
 				Step step = new Step(x(a, r), y, z(a, r), shape, stage);
 				// Never wider than wanted by more than a hair: the gap decides how hard a jump is.
 				double back = Math.max(0, 2.2 - Math.toRadians(turn(step, angle) - angle) * radius);
-				double off = back * 5 + Math.abs(last.gap(step) - gap) + Math.abs(r - radius) * 0.1 + (last.gap(step) > gap + 0.25 ? 10 : 0);
+				double off = back * 5 + Math.abs(last.gap(step) - gap) + Math.abs(r - radius) * 0.1 + (last.gap(step) > gap + 0.1 ? 10 : 0);
 				if (off < error - 1e-6) {
 					error = off;
 					best = step;
