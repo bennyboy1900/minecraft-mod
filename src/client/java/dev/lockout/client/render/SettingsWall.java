@@ -59,6 +59,14 @@ final class SettingsWall {
 		footer(p);
 	}
 
+	/** The same page on another wall, for a mode that gathers its players somewhere else. Only this mode can be set there. */
+	static void aboard(Panel p, float seconds) {
+		time += seconds;
+		FLASH.replaceAll((k, v) -> Math.max(0, v - seconds * 2.5F));
+		p.rect(0, 0, p.width, p.height, Style.INK, 0);
+		page(p, ClientMatch.settings.get("mode"));
+	}
+
 	private static void show(String mode) {
 		if (!mode.equals(open)) tab = "";
 		open = mode;
@@ -160,7 +168,7 @@ final class SettingsWall {
 		boolean list = id.equals("pillars_bans"), on = id.equals(tab);
 		int banned = list ? ClientMatch.raw.getListOrEmpty("banned").size() : 0;
 		Component name = banned > 0 ? Modes.heading(mode, id).copy().append(" (" + banned + ")") : Modes.heading(mode, id);
-		boolean described = id.startsWith("pillars_") || id.startsWith("quiz");
+		boolean described = id.startsWith("pillars_") || id.startsWith("quiz") || id.startsWith("mole_");
 		float h = p.widget("tab_" + id, x, 46, w, 14, d -> {
 			UiSounds.click();
 			if (list) Minecraft.getInstance().gui.setScreen(new BanScreen(null));

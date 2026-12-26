@@ -35,6 +35,7 @@ public final class Huds {
 			else if (ClientMatch.is("pillars")) PillarsHud.draw(g);
 			else if (ClientMatch.is("force")) ForceHud.draw(g);
 			else if (ClientMatch.is("quiz")) dev.lockout.client.quiz.QuizHud.draw(g);
+			else if (ClientMatch.is("mole")) dev.lockout.client.mole.MoleHud.draw(g);
 			else GameHud.draw(g);
 		}));
 		HudElementRegistry.addLast(Lockout.id("tutorial"), guarded(TutorialHud::draw));
@@ -45,6 +46,7 @@ public final class Huds {
 				VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS,
 				VanillaHudElements.SPECTATOR_MENU, VanillaHudElements.SPECTATOR_TOOLTIP)) {
 			HudElementRegistry.replaceElement(id, before -> (graphics) -> {
+				if (dev.lockout.client.mole.MoleHud.plain() && (dev.lockout.client.mole.MoleHud.bare() || !id.equals(VanillaHudElements.HOTBAR) && !id.equals(VanillaHudElements.HELD_ITEM_TOOLTIP))) return;
 				if (!CameraRig.onStage() && !dev.lockout.client.events.DuoView.filming() && !(dev.lockout.client.events.BackroomsView.inside() && HANDS.contains(id))) before.extractRenderState(graphics);
 			});
 		}
@@ -65,6 +67,7 @@ public final class Huds {
 			if (!ClientMatch.present || !EventsHud.details()) before.extractRenderState(graphics);
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, before -> graphics -> {
+			if (dev.lockout.client.mole.MoleHud.plain() && dev.lockout.client.mole.MoleHud.crossless()) return;
 			if (dev.lockout.client.events.CrewView.split() || dev.lockout.client.events.DuoView.filming()) return;
 			if (!CameraRig.onStage() || ClientMatch.state == GameState.LOBBY) before.extractRenderState(graphics);
 		});

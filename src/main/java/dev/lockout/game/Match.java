@@ -73,6 +73,8 @@ public final class Match {
 	public final dev.lockout.pillars.Grounds grounds;
 	/** The studio of the quiz. */
 	public final dev.lockout.quiz.Hall hall;
+	/** The mining town of the mole. */
+	public final dev.lockout.mole.Ground town;
 	/** What the host has lined up for Random Events. */
 	public final dev.lockout.events.EventQueue eventQueue = new dev.lockout.events.EventQueue(this);
 	final Set<net.minecraft.core.GlobalPos> markedBlocks = new java.util.HashSet<>();
@@ -108,6 +110,7 @@ public final class Match {
 		this.temp = new dev.lockout.world.TempBlocks(server);
 		this.grounds = new dev.lockout.pillars.Grounds(server.getLevel(Lockout.STAGE));
 		this.hall = new dev.lockout.quiz.Hall(server.getLevel(Lockout.STAGE));
+		this.town = new dev.lockout.mole.Ground(server.getLevel(Lockout.STAGE));
 		for (int i = 0; i < teams.length; i++) teams[i] = new Team(i);
 	}
 
@@ -270,6 +273,7 @@ public final class Match {
 		stateTicks++;
 		if (!halted) temp.tick();
 		grounds.tick();
+		town.tick();
 		if (interrupted) {
 			if (stateTicks % 20 == 0) sync();
 			return;
@@ -302,7 +306,12 @@ public final class Match {
 		switch (state) {
 			case COUNTDOWN -> go(GameState.RUNNING, mode.roundTicks());
 			case FINISHED -> go(GameState.CEREMONY, CEREMONY);
-			case CEREMONY -> go(GameState.RESET, -1);
+			case CEREMONY -> {
+				// A mode with a meeting place of its own goes back there, so that the evening simply goes on.
+				boolean again = mode.gathers();
+				go(GameState.RESET, -1);
+				if (again) start(null, false);
+			}
 			default -> mode.timeUp(state);
 		}
 	}
@@ -337,7 +346,7 @@ public final class Match {
 	private void start(ServerPlayer host, boolean trailer) {
 		if (state != GameState.LOBBY) return;
 		if (activeTeams().isEmpty()) {
-			deny(host, "lockout.error.no_players");
+			if (host != null) deny(host, "lockout.error.no_players");
 			return;
 		}
 		if (List.of("auction", "classic").contains(settings.get("mode"))) {
@@ -357,6 +366,7 @@ public final class Match {
 			tutorial = new Tutorial(this, switch (modeId) {
 				case "pillars" -> new Heights(server.getLevel(Lockout.STAGE));
 				case "quiz" -> new dev.lockout.quiz.Backlot(this);
+				case "mole" -> new dev.lockout.mole.MoleSet(this);
 				default -> valley;
 			});
 			go(GameState.TUTORIAL, -1);
@@ -484,8 +494,8 @@ public final class Match {
 			return;
 		}
 		mode.apply(player, data);
-		boolean waiting = state == GameState.COUNTDOWN || data.startsAt > runningTicks;
-		setMode(player, waiting ? GameType.ADVENTURE : mode.gameType(data));
+		boolean waiting = state == GameState.COUNTDOWN && !mode.gathers() || data.startsAt > runningTicks;
+		setMode(player, waiting || gathering() ? GameType.ADVENTURE : mode.gameType(data));
 		freeze(player, waiting);
 	}
 
@@ -635,6 +645,7 @@ public final class Match {
 		data.offlineTicks = 0;
 		dirty = true;
 		if (!server.isDedicatedServer() && operators.contains(player.getUUID())) server.getPlayerList().op(player.nameAndId());
+		if (mode != null && mode.gathers() && data.team == PlayerData.SPECTATOR && !known) autoAssign(data);
 		if (state == GameState.LOBBY) {
 			if (!known || data.team == PlayerData.SPECTATOR) autoAssign(data);
 			clean(player);
@@ -648,9 +659,9 @@ public final class Match {
 				setMode(player, GameType.SPECTATOR);
 			} else {
 				mode.apply(player, data);
-				boolean waiting = interrupted || state == GameState.COUNTDOWN || data.startsAt > runningTicks;
+				boolean waiting = interrupted || state == GameState.COUNTDOWN && !mode.gathers() || data.startsAt > runningTicks;
 				freeze(player, waiting);
-				setMode(player, waiting ? GameType.ADVENTURE : mode.gameType(data));
+				setMode(player, waiting || gathering() ? GameType.ADVENTURE : mode.gameType(data));
 			}
 		} else {
 			clean(player);
@@ -666,7 +677,7 @@ public final class Match {
 		data.ready = false;
 		dirty = true;
 		if (mode != null) mode.onLeave(player);
-		if (state == GameState.LOBBY) {
+		if (state == GameState.LOBBY || gathering()) {
 			leaveTeam(data);
 			players.remove(player.getUUID());
 		}
@@ -679,6 +690,11 @@ public final class Match {
 			setMode(player, mode.gameType(data));
 		}
 		if (state.isStaged()) toStage(player);
+	}
+
+	/** Everybody is at the meeting place of the mode and the round has not begun. */
+	public boolean gathering() {
+		return state == GameState.COUNTDOWN && mode != null && mode.gathers();
 	}
 
 	private void autoAssign(PlayerData data) {
@@ -952,7 +968,7 @@ public final class Match {
 
 	/** What the host sees and changes: the settings themselves in the lobby, the ones for the next round after that. */
 	private Settings draft() {
-		if (state == GameState.LOBBY) return settings;
+		if (state == GameState.LOBBY || gathering()) return settings;
 		if (planned == null) {
 			planned = new Settings();
 			planned.copy(settings);

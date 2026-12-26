@@ -510,7 +510,7 @@ public final class TempoView {
 	}
 
 	/** Moves the arm so that a point on it, counted in pixels from the joint, is at the origin. */
-	static void arm(PoseStack pose, Vector3f along, Vector3f facing, float side, boolean slim, float down, float outside) {
+	public static void arm(PoseStack pose, Vector3f along, Vector3f facing, float side, boolean slim, float down, float outside) {
 		pose.mulPose(new Matrix4f(aim(along, facing, side)));
 		pose.mulPose(new Matrix4f().translate(side * ((slim ? 0.5F : 1) + outside) / 16, down / 16, 0).invert());
 		Matrix4f joint = new Matrix4f().translate(side * 5 / 16, 2 / 16F, 0).rotateZ(side * -0.1F);

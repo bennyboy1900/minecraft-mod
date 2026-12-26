@@ -256,7 +256,7 @@ public final class EventKeys {
 	}
 
 	/** Short enough for a small frame: Shift instead of the whole name of the key. */
-	static Component name(KeyMapping key) {
+	public static Component name(KeyMapping key) {
 		String id = "lockout.key." + key.saveString();
 		return Language.getInstance().has(id) ? Component.translatable(id) : key.getTranslatedKeyMessage();
 	}
@@ -270,6 +270,45 @@ public final class EventKeys {
 		d.frame(x, y, w, high, ready ? Style.GOLD : Style.LINE);
 		d.centered(key, x + (w + size) / 2, y + (high - 7 * size) / 2, size, ready ? Style.WARM : Style.MUTED);
 		return w;
+	}
+
+	/**
+	 * An ability of another mode, drawn like those of the events.
+	 *
+	 * @param left how much of the time until it is ready is left, 0 to 1
+	 * @param note stands next to the key, for example the seconds, or null
+	 */
+	public record Tile(String icon, Component key, Component name, float left, boolean lit, Component note) {
+	}
+
+	public record Line(Component key, Component name) {
+	}
+
+	/** For modes with keys of their own: the same corner, the same look, and the chat makes room as well. */
+	public static void column(Draw d, List<Tile> tiles, List<Line> lines) {
+		if (Minecraft.getInstance().gui.screen() instanceof ChatScreen) return;
+		float x = 5, y = d.height() - 5, room = d.width() / 2F - 91 - 4 - x;
+		for (Tile t : tiles) {
+			y -= 21;
+			boolean ready = t.left <= 0 && t.lit;
+			d.rect(x, y, 21, 21, Style.PANEL);
+			d.frame(x, y, 21, 21, ready ? Style.GOLD : Style.LINE);
+			d.item(t.icon, x + 10.5F, y + 10.5F, 16);
+			if (t.left > 0) d.rect(x + 1, y + 20 - 19 * t.left, 19, 19 * t.left, 0xB0101114);
+			else if (!t.lit) d.rect(x + 1, y + 1, 19, 19, 0x90101114);
+			d.shadowed(t.name, x + 25, y + 1, d.fit(t.name, 0.8F, room - 25), ready ? Style.WARM : Style.MUTED);
+			float w = cap(d, t.key, x + 25, y + 11, 10, 0.65F, ready);
+			if (t.note != null) d.shadowed(t.note, x + 29 + w, y + 13, d.fit(t.note, 0.7F, Math.max(20, room - 29 - w)), Style.MUTED);
+			y -= 3;
+		}
+		for (Line line : lines) {
+			y -= 11;
+			float w = cap(d, line.key, x, y, 11, 0.7F, true), size = d.fit(line.name, 0.75F, Math.max(30, room - w - 4));
+			d.shadowed(line.name, x + w + 4, y + (11 - 7 * size) / 2, size, Style.WARM);
+			y -= 2;
+		}
+		lift = Math.max(0, d.height() - CHAT - y + 1);
+		drawn = Util.getMillis();
 	}
 
 	/** How far the chat has to move up at the moment. */

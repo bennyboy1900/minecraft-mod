@@ -118,6 +118,18 @@ public final class Chunks {
 		chunk.markUnsaved();
 	}
 
+	/** Another biome below a height than above it. */
+	public static void biome(LevelChunk chunk, String below, String above, int border) {
+		var biomes = chunk.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
+		Holder<Biome> low = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Lockout.id(below))), high = biomes.getOrThrow(ResourceKey.create(Registries.BIOME, Lockout.id(above)));
+		LevelChunkSection[] sections = chunk.getSections();
+		for (int i = 0; i < sections.length; i++) {
+			int bottom = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
+			sections[i].fillBiome((x, y, z) -> y * 4 < border ? low : high, chunk.getPos().getMinBlockX() >> 2, bottom >> 2, chunk.getPos().getMinBlockZ() >> 2);
+		}
+		chunk.markUnsaved();
+	}
+
 	/** What stands in one chunk from the bottom of the world up, with what is inside of the chests. */
 	public record Column(BlockState[][] layers, Map<BlockPos, CompoundTag> inside) {
 	}

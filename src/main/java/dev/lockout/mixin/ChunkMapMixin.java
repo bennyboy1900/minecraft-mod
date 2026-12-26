@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class ChunkMapMixin {
 	@ModifyReturnValue(method = "getPlayerViewDistance", at = @At("RETURN"))
 	private int lockout$seeTheHall(int distance, ServerPlayer player) {
-		return player.level().dimension() == Lockout.STAGE && player.getZ() > Studio.NEAR ? Math.max(distance, Studio.VIEW) : distance;
+		return player.level().dimension() == Lockout.STAGE && player.getZ() > Studio.NEAR ? Math.max(distance, player.getZ() > 18000 ? dev.lockout.mole.Town.VIEW : Studio.VIEW) : distance;
 	}
 }

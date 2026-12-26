@@ -209,6 +209,29 @@ cue("quiz.gate_open", L("block/iron_door/open1", 0.5, 0.6), L("tile/piston/out",
 cue("quiz.gate_close", [L("tile/piston/in", 0.4, 0.75 - 0.04 * i, i * 6) for i in range(7)], L("block/iron_door/close1", 0.7, 0.55, 44), L(SMASH, 0.5, 0.7, 44))
 cue("quiz.lift", L("block/beacon/power1", 0.35, 0.8), [L("tile/piston/out", 0.25, 0.7 + 0.05 * i, i * 4) for i in range(4)], L("block/iron_trapdoor/close1", 0.4, 0.7, 17))
 cue("quiz.curtain", L("item/armor/equip_leather1", 1, 0.6), L("item/armor/equip_leather1", 1, 0.8, 3), L("mob/bat/takeoff", 0.3, 0.6, 1))
+# ---------------------------------------------------------------- the mole
+DRIP = "ambient/cave/cave3"
+cue("mole.tablet", L("item/armor/equip_leather1", 0.8, 0.9), L("block/copper/step1 block/copper/step3", 0.8, 0.9, 2), L("item/book/open_flip1", 0.5, 1.1, 4), tune("iron_xylophone", [(8, 10), (10, 17)], 0.3))
+cue("mole.press", L("random/click", 0.7, 0.8), L("tile/piston/out", 0.25, 1.4, 1), tune("bass", [(0, 3)], 0.6))
+cue("mole.stamp", L("block/decorated_pot/insert1 block/decorated_pot/insert2", 0.8, 0.7), L(GAVEL, 0.6, 0.8, 3), tune("bd", [(3, 6)], 0.8))
+cue("mole.step", tune("iron_xylophone", [(0, 10), (2, 15)], 0.5), L(ORB, 0.2, 1.4))
+cue("mole.quest", tune("iron_xylophone", [(0, 10), (2, 13), (4, 17), (6, 22)], 0.6), tune("bell", [(6, 10, 17)], 0.45), L(ORB, 0.35, 1.2, 6), L("minecart/base", 0.25, 1.4, 2))
+cue("mole.start", tune("bd", [(0, 4), (10, 4), (20, 4)], 0.8), tune("didgeridoo", [(0, 1), (10, 1), (20, 4)], 0.6), tune("harp2", [(0, 1, 8), (10, 4, 11), (20, 8, 13, 16)], 0.5), L(DRIP, 0.35, 0.8))
+cue("mole.reveal_crew", L(SMASH, 0.5, 1), tune("trumpet", [(0, 6, 10, 13), (5, 8, 11, 15), (10, 10, 13, 18)], 0.42), tune("bell", [(10, 13, 18, 22)], 0.5), tune("iron_xylophone", [(10, 18), (12, 22)], 0.5))
+cue("mole.reveal_mole", L(SMASH, 0.8, 0.6), tune("didgeridoo", [(0, 1), (12, 0)], 0.9), tune("trumpet_oxidized", [(0, 1, 7), (12, 0, 6, 9)], 0.5), tune("harp2", [(4, 13), (7, 12), (10, 7), (13, 6)], 0.5), L("mob/warden/heartbeat_1 mob/warden/heartbeat_2", 1, 0.8, 14), L("mob/warden/heartbeat_3 mob/warden/heartbeat_4", 1, 0.8, 26))
+cue("mole.kill", L(SMASH, 0.6, 0.7), tune("didgeridoo", [(0, 0), (8, 0)], 0.8), tune("bass", [(0, 1), (3, 0)], 0.7), L("mob/warden/heartbeat_1", 1, 0.7, 10))
+cue("mole.body", L(TOLL, 1, 0.7), L(TOLL, 0.8, 0.7, 14), tune("trumpet_oxidized", [(0, 6, 7), (7, 1, 7)], 0.5), L(SMASH, 0.6, 0.8), tune("bd", [(0, 3), (14, 3)], 0.8))
+cue("mole.bell", tune("bell", [(0, 1, 8), (10, 1, 8), (20, 1, 8, 13)], 0.8), tune("harp2", [(0, 1), (10, 1), (20, 1)], 0.7), L(TOLL, 1, 1), L(TOLL, 1, 1, 10), L(TOLL, 1, 1, 20), L("block/bell/resonate", 0.4, 1, 20))
+cue("mole.alarm", tune("trumpet_weathered", [(0, 6), (5, 0), (12, 6), (17, 0), (24, 6), (29, 0)], 0.5), tune("bass", [(0, 0), (12, 0), (24, 0)], 0.7), L("block/iron_trapdoor/close1", 0.5, 0.6))
+cue("mole.fixed", L("block/iron_trapdoor/open1", 0.6, 1.1), tune("iron_xylophone", [(2, 10), (4, 14), (6, 17)], 0.55), tune("bell", [(6, 17)], 0.35))
+cue("mole.ballots", roll(12, 0, 0.12, 0.5), L(TOLL, 0.7, 1.2, 12), tune("harp2", [(12, 6, 13)], 0.6))
+cue("mole.fall", L("item/trident/throw1", 0.6, 0.5), L("mob/bat/takeoff", 0.4, 0.5), tune("harp2", [(0, 24), (2, 21), (4, 18), (6, 15), (8, 12), (10, 9), (12, 6), (14, 3)], 0.4), L(SMASH, 0.7, 0.6, 26))
+cue("mole.soul", tune("bell", [(0, 13), (3, 20)], 0.4), L("block/enchantment_table/enchant2", 0.4, 1.6), tune("harp2", [(0, 1, 8), (3, 13)], 0.5))
+cue("mole.finale", roll(16, 0, 0.2, 0.8), L(TOLL, 1, 0.6, 16), L(SMASH, 0.9, 0.7, 16), tune("trumpet_oxidized", [(16, 1, 7), (24, 2, 8), (32, 4, 10)], 0.5), tune("bd", [(16, 3), (20, 3), (24, 3), (28, 3), (32, 3)], 0.9))
+cue("mole.win", L(SMASH, 0.6, 1), tune("trumpet", [(0, 6, 10, 13), (5, 6, 10, 13), (8, 10, 13, 18), (18, 8, 11, 15), (23, 10, 13, 18), (28, 13, 18, 22)], 0.45), tune("bell", [(28, 18, 22)], 0.6), [L(BLASTS, 0.4, 1, 30 + i * 9) for i in range(3)])
+cue("mole.lose", L(SMASH, 0.8, 0.6), tune("trumpet_oxidized", [(0, 7, 10), (8, 5, 8), (16, 3, 6), (26, 0, 3, 7)], 0.5), tune("didgeridoo", [(0, 3), (16, 0), (26, 0)], 0.7), L("mob/warden/heartbeat_2", 1, 0.7, 34))
+cue("mole.heart", L("mob/warden/heartbeat_1 mob/warden/heartbeat_2 mob/warden/heartbeat_3", 1, 1))
+
 # How many recordings make_crowd.py cuts for every mood, and how loud they are.
 CROWD = {"clap": (4, 0.8), "cheer": (4, 1), "stand": (2, 1), "gasp": (5, 0.9), "laugh": (7, 0.95), "aww": (1, 0.9), "count": (1, 0.6), "wave": (2, 0.9)}
 
@@ -225,7 +248,8 @@ GAIN = {"ui.hover": 1.8, "ui.click": 1.6, "ui.change": 1.4, "ui.deny": 0.45, "sh
         "show.reveal_legendary": 0.62, "show.sold": 0.8, "show.outbid": 0.7, "show.passed": 1.5, "play.claim_other": 0.6, "play.victory": 0.5,
         "play.ability_ready": 1.4, "event.warn": 0.7, "event.start_rules": 0.6, "event.special": 0.75, "swap.warn": 0.7, "market.coin": 1.2,
         "market.buy": 1.5, "market.bell": 1.3, "market.blast": 0.6, "force.skipped": 0.5, "force.lost": 1.3, "stage.totem": 0.55, "stage.orbit": 1.4,
-        "quiz.theme": 0.62, "quiz.nope": 0.7, "quiz.buzz": 0.8, "quiz.finale": 0.6, "quiz.fanfare": 0.72, "quiz.reveal": 0.8, "quiz.pling": 1.5, "quiz.joker": 1.7, "quiz.lift": 1.4, "quiz.question": 1.3}
+        "quiz.theme": 0.62, "quiz.nope": 0.7, "quiz.buzz": 0.8, "quiz.finale": 0.6, "quiz.fanfare": 0.72, "quiz.reveal": 0.8, "quiz.pling": 1.5, "quiz.joker": 1.7, "quiz.lift": 1.4, "quiz.question": 1.3,
+        "mole.tablet": 1.5, "mole.finale": 0.6, "mole.reveal_mole": 0.8, "mole.kill": 0.75, "mole.stamp": 0.8, "mole.lose": 0.8, "mole.soul": 1.5, "mole.step": 1.2, "mole.start": 0.8}
 GAIN |= {name: 0.8 for name in CUES if name.startswith("event.start") and name not in GAIN}
 for name, gain in GAIN.items():
     for part in CUES[name]:

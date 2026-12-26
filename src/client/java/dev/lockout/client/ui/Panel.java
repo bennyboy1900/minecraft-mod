@@ -99,6 +99,32 @@ public final class Panel {
 		pose.translate(-width / 2, -height / 2, 0);
 	}
 
+	/**
+	 * The surface as something held in front of the eyes: the pose already lies in its middle, one unit is one block.
+	 *
+	 * @param rayX where the mouse points, as a ray from the eye with length one into the picture
+	 */
+	public void beginHeld(PoseStack poseStack, SubmitNodeCollector collector, float frameSeconds, boolean mouse, float rayX, float rayY) {
+		pose = poseStack;
+		out = collector;
+		frame = frameSeconds;
+		pendingClick = null;
+		pendingTooltip = null;
+		drawing = "";
+		mouseX = mouseY = -1;
+		pose.pushPose();
+		pose.scale(1 / scale, -1 / scale, 1 / scale);
+		pose.translate(-width / 2, -height / 2, 0);
+		if (!mouse) return;
+		org.joml.Matrix4f back = new org.joml.Matrix4f(pose.last().pose()).invert();
+		org.joml.Vector3f eye = back.transformPosition(new org.joml.Vector3f()), way = back.transformDirection(new org.joml.Vector3f(rayX, rayY, -1));
+		if (Math.abs(way.z) < 1e-6F) return;
+		float t = -eye.z / way.z, x = eye.x + way.x * t, y = eye.y + way.y * t;
+		if (t < 0 || x < 0 || y < 0 || x > width || y > height) return;
+		mouseX = x;
+		mouseY = y;
+	}
+
 	private void aim(double reach) {
 		mouseX = -1;
 		mouseY = -1;
@@ -137,6 +163,10 @@ public final class Panel {
 
 	public float mouseX() {
 		return mouseX;
+	}
+
+	public float mouseY() {
+		return mouseY;
 	}
 
 	public boolean aimed() {
@@ -295,6 +325,11 @@ public final class Panel {
 	/** Blocks between two layers. */
 	public float gap() {
 		return gap;
+	}
+
+	/** Pixels per block. */
+	public float scale() {
+		return scale;
 	}
 
 	public PoseStack pose() {

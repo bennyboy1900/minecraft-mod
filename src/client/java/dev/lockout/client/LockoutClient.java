@@ -93,6 +93,7 @@ public class LockoutClient implements ClientModInitializer {
 			ForceHud.tick();
 			PillarsView.tick();
 			QuizView.tick();
+			dev.lockout.client.mole.MoleView.tick();
 			MarketClient.tick();
 			if (ClientMatch.present) Movement.tick(client.player);
 			screens(client);
@@ -106,6 +107,7 @@ public class LockoutClient implements ClientModInitializer {
 			if (ArenaRenderer.visible()) ArenaRenderer.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 			PillarsView.render(context.poseStack(), context.submitNodeCollector(), camera);
 			QuizView.render(context.poseStack(), context.submitNodeCollector(), context.levelState().cameraRenderState, seconds);
+			dev.lockout.client.mole.MoleView.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 			WorldEffects.render(context.poseStack(), context.submitNodeCollector(), camera);
 			EventWorld.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 		});
@@ -137,6 +139,7 @@ public class LockoutClient implements ClientModInitializer {
 		ForceHud.clear();
 		PillarsView.clear();
 		QuizView.clear();
+		dev.lockout.client.mole.MoleView.clear();
 		MarketHud.clear();
 		EventView.clear();
 		EventWorld.clear();
@@ -155,9 +158,13 @@ public class LockoutClient implements ClientModInitializer {
 		if (client.player == null || client.gui.screen() != null || !ClientMatch.present) return;
 		TutorialClient.keys(client);
 		QuizInput.keys(client);
+		dev.lockout.client.mole.MoleView.keys(client);
 		if (LobbyRenderer.aimed()) {
 			while (client.options.keyUse.consumeClick()) LobbyRenderer.click(1);
 			while (client.options.keyAttack.consumeClick()) LobbyRenderer.click(-1);
+		} else if (dev.lockout.client.mole.SkyLobby.aimed()) {
+			while (client.options.keyUse.consumeClick()) dev.lockout.client.mole.SkyLobby.click(1);
+			while (client.options.keyAttack.consumeClick()) dev.lockout.client.mole.SkyLobby.click(-1);
 		} else if (ArenaRenderer.visible()) {
 			while (client.options.keyUse.consumeClick()) AuctionHud.click(1, client.options.keyShift.isDown());
 			while (client.options.keyAttack.consumeClick()) AuctionHud.click(-1, false);

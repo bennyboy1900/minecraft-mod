@@ -51,7 +51,7 @@ public final class Studio {
 	}
 
 	public static boolean inside(Vec3 pos) {
-		return pos.z > NEAR;
+		return pos.z > NEAR && pos.z < 18000;
 	}
 
 	/** Whether a place lies in the hall behind the gates. */

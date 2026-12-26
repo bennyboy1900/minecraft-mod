@@ -103,6 +103,10 @@ final class TestCommands {
 			root.then(test("pillars")
 					.then(pillars("toy", () -> dev.lockout.pillars.Toy.ALL.stream().map(dev.lockout.pillars.Toy::id).toList(), (mode, p, id) -> p.getInventory().add(dev.lockout.pillars.Toy.of(id).stack())))
 					.then(pillars("skill", () -> dev.lockout.pillars.Skills.ALL.stream().map(dev.lockout.pillars.Skills.Skill::id).toList(), (mode, p, id) -> mode.skills().set(p, id))));
+			root.then(test("mole").then(word("what", () -> List.of("role", "quest", "step", "ready", "sabotage", "kill", "report", "finale", "win"))
+					.executes(c -> run(c.getSource(), (m, p) -> m.mode() instanceof dev.lockout.mole.MoleMode mole && m.state() == GameState.RUNNING && mole.test(p, StringArgument.getString(c, "what"), "")))
+					.then(word("detail", List::of).executes(c -> run(c.getSource(), (m, p) -> m.mode() instanceof dev.lockout.mole.MoleMode mole && m.state() == GameState.RUNNING
+							&& mole.test(p, StringArgument.getString(c, "what"), StringArgument.getString(c, "detail")))))));
 			root.then(test("quiz")
 					.then(Commands.literal("check").executes(c -> dev.lockout.quiz.Check.run(dev.lockout.quiz.Bank.of(c.getSource().getServer())).size()))
 					.then(Commands.literal("play").then(word("format", dev.lockout.quiz.Tour::formats)

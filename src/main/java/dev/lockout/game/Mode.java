@@ -32,6 +32,7 @@ public abstract class Mode {
 			case "force" -> new dev.lockout.force.ForceMode(match);
 			case "pillars" -> new dev.lockout.pillars.PillarsMode(match);
 			case "quiz" -> new dev.lockout.quiz.QuizMode(match);
+			case "mole" -> new dev.lockout.mole.MoleMode(match);
 			default -> new LockoutMode(match);
 		};
 	}
@@ -112,6 +113,14 @@ public abstract class Mode {
 
 	/** The host ends an open round early. */
 	public void endRun() {
+	}
+
+	/**
+	 * True when everybody meets at a place of the mode before the round, for as long as the host wants. The countdown is
+	 * that time: nobody is frozen, whoever joins takes part, and the settings still count for this round.
+	 */
+	public boolean gathers() {
+		return false;
 	}
 
 	/** Called once when the host starts, moves the match into its first state. */

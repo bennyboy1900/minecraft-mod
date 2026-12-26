@@ -37,6 +37,14 @@ abstract class LightmapRenderStateExtractorMixin {
 			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.22F);
 			return;
 		}
+		if (dev.lockout.client.mole.MoleView.here() && !TutorialClient.active()) {
+			// Dusk, but nobody should have to turn up the brightness for it. When the lights go out, they do.
+			float blind = dev.lockout.client.mole.MoleView.dark();
+			state.brightness = Math.max(state.brightness, 1) * (1 - 0.7F * blind);
+			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.32F * (1 - blind));
+			state.blockFactor *= 1.12F - 0.6F * blind;
+			return;
+		}
 		if (dev.lockout.client.events.HeroView.nocturnal()) {
 			state.brightness = Math.max(state.brightness, 1);
 			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.75F);

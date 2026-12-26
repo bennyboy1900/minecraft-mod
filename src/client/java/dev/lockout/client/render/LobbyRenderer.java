@@ -130,6 +130,11 @@ public final class LobbyRenderer {
 		return best;
 	}
 
+	/** The settings of the mode that is on, on a wall outside of the lobby. */
+	public static void aboard(Panel p, float seconds) {
+		SettingsWall.aboard(p, seconds);
+	}
+
 	private static boolean aimsAtBook() {
 		var player = Minecraft.getInstance().player;
 		if (player == null || Minecraft.getInstance().gui.screen() != null) return false;
@@ -162,6 +167,7 @@ public final class LobbyRenderer {
 		if (ClientMatch.isEvents()) eventsPreview(BOARD);
 		else if (ClientMatch.is("pillars")) pillarsPreview(BOARD);
 		else if (ClientMatch.is("quiz")) quizPreview(BOARD);
+		else if (ClientMatch.is("mole")) dev.lockout.client.mole.TownMap.preview(BOARD);
 		else if (ClientMatch.is("swap")) swapPreview(BOARD);
 		else if (ClientMatch.is("market")) marketPreview(BOARD);
 		else if (ClientMatch.is("force")) forcePreview(BOARD);

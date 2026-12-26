@@ -17,7 +17,7 @@ import java.util.Map;
  * tools/make_modes.py and maybe a colour.
  */
 public final class Modes {
-	private static final Map<String, Integer> COLORS = Map.of("lockout", 0xFFFFC830, "events", 0xFFA054F0, "swap", 0xFF34D0C4, "market", 0xFF54C84A, "force", 0xFFEC403A, "pillars", 0xFFFF9A3C, "quiz", 0xFF388CFF);
+	private static final Map<String, Integer> COLORS = Map.of("lockout", 0xFFFFC830, "events", 0xFFA054F0, "swap", 0xFF34D0C4, "market", 0xFF54C84A, "force", 0xFFEC403A, "pillars", 0xFFFF9A3C, "quiz", 0xFF388CFF, "mole", 0xFFFF5C9E);
 	/** The way LOCKOUT was last played or looked at, so that its card leads back there. */
 	private static String variant = "auction";
 
@@ -88,6 +88,10 @@ public final class Modes {
 			case "pillars_items" -> "bundle";
 			case "pillars_powers" -> "blaze_powder";
 			case "pillars_rules" -> "totem_of_undying";
+			case "mole_roles" -> "netherite_shovel";
+			case "mole_quests" -> "writable_book";
+			case "mole_meetings" -> "bell";
+			case "mole_sabotage" -> "tnt";
 			default -> section.equals(mode) ? "comparator" : "book";
 		};
 	}

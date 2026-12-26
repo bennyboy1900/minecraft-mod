@@ -35,7 +35,7 @@ abstract class SkyRendererMixin {
 	/** The stage is a black room, but the island of the lobby floats under an evening sky. */
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/dimension/DimensionType;skybox()Lnet/minecraft/world/level/dimension/DimensionType$Skybox;"))
 	private DimensionType.Skybox lockout$evening(DimensionType.Skybox skybox) {
-		return LobbyRenderer.visible() ? DimensionType.Skybox.OVERWORLD : skybox;
+		return LobbyRenderer.visible() || dev.lockout.client.mole.MoleView.here() ? DimensionType.Skybox.OVERWORLD : skybox;
 	}
 
 	@ModifyExpressionValue(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/SkyRenderState;skyColor:Lorg/joml/Vector3fc;"))

@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class AbstractClientPlayerMixin {
 	@ModifyReturnValue(method = "getSkin", at = @At("RETURN"))
 	private PlayerSkin lockout$hero(PlayerSkin real) {
-		return HeroView.skin((Player) (Object) this, real);
+		return HeroView.skin((Player) (Object) this, dev.lockout.client.mole.MoleView.skin((Player) (Object) this, real));
 	}
 }

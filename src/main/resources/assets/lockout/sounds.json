@@ -4442,6 +4442,626 @@
 			}
 		]
 	},
+	"hero.land": {
+		"sounds": [
+			"lockout:hero/land"
+		]
+	},
+	"hero.slam": {
+		"sounds": [
+			"lockout:hero/slam"
+		]
+	},
+	"hero.ready": {
+		"sounds": [
+			"lockout:hero/ready"
+		]
+	},
+	"hero.reel": {
+		"sounds": [
+			"lockout:hero/reel"
+		]
+	},
+	"hero.reel_stop": {
+		"sounds": [
+			"lockout:hero/reel_stop"
+		]
+	},
+	"hero.hit": {
+		"sounds": [
+			"lockout:hero/hit"
+		]
+	},
+	"hero.hit_light": {
+		"sounds": [
+			"lockout:hero/hit_light"
+		]
+	},
+	"hero.finish": {
+		"sounds": [
+			"lockout:hero/finish"
+		]
+	},
+	"hero.slow": {
+		"sounds": [
+			"lockout:hero/slow"
+		]
+	},
+	"hero.web": {
+		"sounds": [
+			"lockout:hero/web"
+		]
+	},
+	"hero.web_hit": {
+		"sounds": [
+			"lockout:hero/web_hit"
+		]
+	},
+	"hero.web_pull": {
+		"sounds": [
+			"lockout:hero/web_pull"
+		]
+	},
+	"hero.swing": {
+		"sounds": [
+			"lockout:hero/swing"
+		]
+	},
+	"hero.flip": {
+		"sounds": [
+			"lockout:hero/flip"
+		]
+	},
+	"hero.sense": {
+		"sounds": [
+			"lockout:hero/sense"
+		]
+	},
+	"hero.cocoon": {
+		"sounds": [
+			"lockout:hero/cocoon"
+		]
+	},
+	"hero.snap": {
+		"sounds": [
+			"lockout:hero/snap"
+		]
+	},
+	"hero.web_wave": {
+		"sounds": [
+			"lockout:hero/web_wave"
+		]
+	},
+	"hero.repulsor": {
+		"sounds": [
+			"lockout:hero/repulsor"
+		]
+	},
+	"hero.lock": {
+		"sounds": [
+			"lockout:hero/lock"
+		]
+	},
+	"hero.missile": {
+		"sounds": [
+			"lockout:hero/missile"
+		]
+	},
+	"hero.thrust": {
+		"sounds": [
+			"lockout:hero/thrust"
+		]
+	},
+	"hero.jet": {
+		"sounds": [
+			"lockout:hero/jet"
+		]
+	},
+	"hero.sonic": {
+		"sounds": [
+			"lockout:hero/sonic"
+		]
+	},
+	"hero.suit": {
+		"sounds": [
+			"lockout:hero/suit"
+		]
+	},
+	"hero.suit_done": {
+		"sounds": [
+			"lockout:hero/suit_done"
+		]
+	},
+	"hero.chest_charge": {
+		"sounds": [
+			"lockout:hero/chest_charge"
+		]
+	},
+	"hero.chest_beam": {
+		"sounds": [
+			"lockout:hero/chest_beam"
+		]
+	},
+	"hero.field": {
+		"sounds": [
+			"lockout:hero/field"
+		]
+	},
+	"hero.clank": {
+		"sounds": [
+			"lockout:hero/clank"
+		]
+	},
+	"hero.roar": {
+		"sounds": [
+			"lockout:hero/roar"
+		]
+	},
+	"hero.grunt": {
+		"sounds": [
+			"lockout:hero/grunt"
+		]
+	},
+	"hero.smash": {
+		"sounds": [
+			"lockout:hero/smash"
+		]
+	},
+	"hero.clap": {
+		"sounds": [
+			"lockout:hero/clap"
+		]
+	},
+	"hero.leap": {
+		"sounds": [
+			"lockout:hero/leap"
+		]
+	},
+	"hero.rip": {
+		"sounds": [
+			"lockout:hero/rip"
+		]
+	},
+	"hero.tear": {
+		"sounds": [
+			"lockout:hero/tear"
+		]
+	},
+	"hero.spark": {
+		"sounds": [
+			"lockout:hero/spark"
+		]
+	},
+	"hero.bolt": {
+		"sounds": [
+			"lockout:hero/bolt"
+		]
+	},
+	"hero.vortex": {
+		"sounds": [
+			"lockout:hero/vortex"
+		]
+	},
+	"hero.freeze": {
+		"sounds": [
+			"lockout:hero/freeze"
+		]
+	},
+	"hero.tick": {
+		"sounds": [
+			"lockout:hero/tick"
+		]
+	},
+	"hero.resume": {
+		"sounds": [
+			"lockout:hero/resume"
+		]
+	},
+	"hero.phase": {
+		"sounds": [
+			"lockout:hero/phase"
+		]
+	},
+	"hero.drum": {
+		"sounds": [
+			"lockout:hero/drum"
+		]
+	},
+	"hero.blade": {
+		"sounds": [
+			"lockout:hero/blade"
+		]
+	},
+	"hero.blade_hit": {
+		"sounds": [
+			"lockout:hero/blade_hit"
+		]
+	},
+	"hero.cape": {
+		"sounds": [
+			"lockout:hero/cape"
+		]
+	},
+	"hero.hook": {
+		"sounds": [
+			"lockout:hero/hook"
+		]
+	},
+	"hero.hook_pull": {
+		"sounds": [
+			"lockout:hero/hook_pull"
+		]
+	},
+	"hero.smoke": {
+		"sounds": [
+			"lockout:hero/smoke"
+		]
+	},
+	"hero.bats": {
+		"sounds": [
+			"lockout:hero/bats"
+		]
+	},
+	"hero.beep": {
+		"sounds": [
+			"lockout:hero/beep"
+		]
+	},
+	"hero.counter": {
+		"sounds": [
+			"lockout:hero/counter"
+		]
+	},
+	"hero.night": {
+		"sounds": [
+			"lockout:hero/night"
+		]
+	},
+	"hero.tap": {
+		"sounds": [
+			"lockout:hero/tap"
+		]
+	},
+	"hero.slice": {
+		"sounds": [
+			"lockout:hero/slice"
+		]
+	},
+	"hero.fly": {
+		"sounds": [
+			"lockout:hero/fly"
+		]
+	},
+	"hero.punch": {
+		"sounds": [
+			"lockout:hero/punch"
+		]
+	},
+	"hero.eyes": {
+		"sounds": [
+			"lockout:hero/eyes"
+		]
+	},
+	"hero.shout": {
+		"sounds": [
+			"lockout:hero/shout"
+		]
+	},
+	"hero.ice": {
+		"sounds": [
+			"lockout:hero/ice"
+		]
+	},
+	"hero.space": {
+		"sounds": [
+			"lockout:hero/space"
+		]
+	},
+	"hero.reentry": {
+		"sounds": [
+			"lockout:hero/reentry"
+		]
+	},
+	"hero.meteor": {
+		"sounds": [
+			"lockout:hero/meteor"
+		]
+	},
+	"hero.shrink": {
+		"sounds": [
+			"lockout:hero/shrink"
+		]
+	},
+	"hero.grow": {
+		"sounds": [
+			"lockout:hero/grow"
+		]
+	},
+	"hero.ants": {
+		"sounds": [
+			"lockout:hero/ants"
+		]
+	},
+	"hero.small_hit": {
+		"sounds": [
+			"lockout:hero/small_hit"
+		]
+	},
+	"hero.slime": {
+		"sounds": [
+			"lockout:hero/slime"
+		]
+	},
+	"hero.claw": {
+		"sounds": [
+			"lockout:hero/claw"
+		]
+	},
+	"hero.screech": {
+		"sounds": [
+			"lockout:hero/screech"
+		]
+	},
+	"hero.spread": {
+		"sounds": [
+			"lockout:hero/spread"
+		]
+	},
+	"hero.gather": {
+		"sounds": [
+			"lockout:hero/gather"
+		]
+	},
+	"hero.swallow": {
+		"sounds": [
+			"lockout:hero/swallow"
+		]
+	},
+	"hero.burp": {
+		"sounds": [
+			"lockout:hero/burp"
+		]
+	},
+	"gear.motor": {
+		"sounds": [
+			"lockout:gear/motor"
+		]
+	},
+	"gear.bell": {
+		"sounds": [
+			"lockout:gear/bell"
+		]
+	},
+	"gear.skid": {
+		"sounds": [
+			"lockout:gear/skid"
+		]
+	},
+	"gear.turbo": {
+		"sounds": [
+			"lockout:gear/turbo"
+		]
+	},
+	"gear.foam": {
+		"sounds": [
+			"lockout:gear/foam"
+		]
+	},
+	"gear.hiss": {
+		"sounds": [
+			"lockout:gear/hiss"
+		]
+	},
+	"gear.hammer": {
+		"sounds": [
+			"lockout:gear/hammer"
+		]
+	},
+	"gear.tick": {
+		"sounds": [
+			"lockout:gear/tick"
+		]
+	},
+	"gear.surf": {
+		"sounds": [
+			"lockout:gear/surf"
+		]
+	},
+	"doener.falling": {
+		"sounds": [
+			"lockout:doener/falling"
+		]
+	},
+	"doener.land": {
+		"sounds": [
+			"lockout:doener/land"
+		]
+	},
+	"doener.sizzle": {
+		"sounds": [
+			"lockout:doener/sizzle"
+		]
+	},
+	"doener.cut": {
+		"sounds": [
+			"lockout:doener/cut"
+		]
+	},
+	"doener.paper": {
+		"sounds": [
+			"lockout:doener/paper"
+		]
+	},
+	"doener.rumble": {
+		"sounds": [
+			"lockout:doener/rumble"
+		]
+	},
+	"doener.fart": {
+		"sounds": [
+			"lockout:doener/fart"
+		]
+	},
+	"boeller.light": {
+		"sounds": [
+			"lockout:boeller/light"
+		]
+	},
+	"boeller.fuse": {
+		"sounds": [
+			"lockout:boeller/fuse"
+		]
+	},
+	"boeller.throw": {
+		"sounds": [
+			"lockout:boeller/throw"
+		]
+	},
+	"boeller.bounce": {
+		"sounds": [
+			"lockout:boeller/bounce"
+		]
+	},
+	"boeller.lil_pop": {
+		"sounds": [
+			"lockout:boeller/lil_pop"
+		]
+	},
+	"boeller.noise_complaint": {
+		"sounds": [
+			"lockout:boeller/noise_complaint"
+		]
+	},
+	"boeller.screamer": {
+		"sounds": [
+			"lockout:boeller/screamer"
+		]
+	},
+	"boeller.no_warranty": {
+		"sounds": [
+			"lockout:boeller/no_warranty"
+		]
+	},
+	"boeller.uninstaller": {
+		"sounds": [
+			"lockout:boeller/uninstaller"
+		]
+	},
+	"boeller.midnight": {
+		"sounds": [
+			"lockout:boeller/midnight"
+		]
+	},
+	"boeller.arrive": {
+		"sounds": [
+			"lockout:boeller/arrive"
+		]
+	},
+	"boeller.boot": {
+		"sounds": [
+			"lockout:boeller/boot"
+		]
+	},
+	"boeller.door_open": {
+		"sounds": [
+			"lockout:boeller/door_open"
+		]
+	},
+	"boeller.door": {
+		"sounds": [
+			"lockout:boeller/door"
+		]
+	},
+	"boeller.engine": {
+		"sounds": [
+			"lockout:boeller/engine"
+		]
+	},
+	"boeller.horn": {
+		"sounds": [
+			"lockout:boeller/horn"
+		]
+	},
+	"boeller.tires": {
+		"sounds": [
+			"lockout:boeller/tires"
+		]
+	},
+	"boeller.whistle": {
+		"sounds": [
+			"lockout:boeller/whistle"
+		]
+	},
+	"boeller.tinnitus": {
+		"sounds": [
+			"lockout:boeller/tinnitus"
+		]
+	},
+	"duo.swish": {
+		"sounds": [
+			"lockout:duo/swish"
+		]
+	},
+	"duo.push": {
+		"sounds": [
+			"lockout:duo/push"
+		]
+	},
+	"duo.plane": {
+		"sounds": [
+			"lockout:duo/plane"
+		]
+	},
+	"duo.stuff": {
+		"sounds": [
+			"lockout:duo/stuff"
+		]
+	},
+	"duo.bite_1": {
+		"sounds": [
+			"lockout:duo/bite_1"
+		]
+	},
+	"duo.bite_2": {
+		"sounds": [
+			"lockout:duo/bite_2"
+		]
+	},
+	"duo.bite_3": {
+		"sounds": [
+			"lockout:duo/bite_3"
+		]
+	},
+	"duo.swallow": {
+		"sounds": [
+			"lockout:duo/swallow"
+		]
+	},
+	"duo.growl": {
+		"sounds": [
+			"lockout:duo/growl"
+		]
+	},
+	"duo.five_1": {
+		"sounds": [
+			"lockout:duo/five_1"
+		]
+	},
+	"duo.five_2": {
+		"sounds": [
+			"lockout:duo/five_2"
+		]
+	},
+	"duo.five_3": {
+		"sounds": [
+			"lockout:duo/five_3"
+		]
+	},
+	"duo.five_4": {
+		"sounds": [
+			"lockout:duo/five_4"
+		]
+	},
 	"ui.hover": {
 		"sounds": [
 			"minecraft:entity/itemframe/rotate_item1",
@@ -5118,6 +5738,120 @@
 			"minecraft:item/armor/equip_leather1"
 		]
 	},
+	"mole.tablet": {
+		"sounds": [
+			"minecraft:item/armor/equip_leather1"
+		]
+	},
+	"mole.press": {
+		"sounds": [
+			"minecraft:random/click"
+		]
+	},
+	"mole.stamp": {
+		"sounds": [
+			"minecraft:block/decorated_pot/insert1",
+			"minecraft:block/decorated_pot/insert2"
+		]
+	},
+	"mole.step": {
+		"sounds": [
+			"minecraft:note/iron_xylophone"
+		]
+	},
+	"mole.quest": {
+		"sounds": [
+			"minecraft:note/iron_xylophone"
+		]
+	},
+	"mole.start": {
+		"sounds": [
+			"minecraft:note/bd"
+		]
+	},
+	"mole.reveal_crew": {
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"mole.reveal_mole": {
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"mole.kill": {
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"mole.body": {
+		"sounds": [
+			"minecraft:block/bell/bell_use01",
+			"minecraft:block/bell/bell_use02"
+		]
+	},
+	"mole.bell": {
+		"sounds": [
+			"minecraft:note/bell"
+		]
+	},
+	"mole.alarm": {
+		"sounds": [
+			"minecraft:note/trumpet_weathered"
+		]
+	},
+	"mole.fixed": {
+		"sounds": [
+			"minecraft:block/iron_trapdoor/open1"
+		]
+	},
+	"mole.ballots": {
+		"sounds": [
+			"minecraft:note/snare"
+		]
+	},
+	"mole.fall": {
+		"sounds": [
+			"minecraft:item/trident/throw1"
+		]
+	},
+	"mole.soul": {
+		"sounds": [
+			"minecraft:note/bell"
+		]
+	},
+	"mole.finale": {
+		"sounds": [
+			"minecraft:note/snare"
+		]
+	},
+	"mole.win": {
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"mole.lose": {
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"mole.heart": {
+		"sounds": [
+			"minecraft:mob/warden/heartbeat_1",
+			"minecraft:mob/warden/heartbeat_2",
+			"minecraft:mob/warden/heartbeat_3"
+		]
+	},
 	"layer.allay_item_given1_or_item_given3": {
 		"sounds": [
 			"minecraft:mob/allay/item_given1",
@@ -5241,6 +5975,11 @@
 			"minecraft:item/bundle/insert_fail"
 		]
 	},
+	"layer.cave_cave3": {
+		"sounds": [
+			"minecraft:ambient/cave/cave3"
+		]
+	},
 	"layer.chest_open": {
 		"sounds": [
 			"minecraft:block/chest/open"
@@ -5251,9 +5990,21 @@
 			"minecraft:block/conduit/activate"
 		]
 	},
+	"layer.copper_step1_or_step3": {
+		"sounds": [
+			"minecraft:block/copper/step1",
+			"minecraft:block/copper/step3"
+		]
+	},
 	"layer.damage_fallbig": {
 		"sounds": [
 			"minecraft:damage/fallbig"
+		]
+	},
+	"layer.decorated_pot_insert1_or_insert2": {
+		"sounds": [
+			"minecraft:block/decorated_pot/insert1",
+			"minecraft:block/decorated_pot/insert2"
 		]
 	},
 	"layer.decorated_pot_insert_fail1_or_insert_fail2": {
@@ -5297,6 +6048,11 @@
 	"layer.enchantment_table_enchant1": {
 		"sounds": [
 			"minecraft:block/enchantment_table/enchant1"
+		]
+	},
+	"layer.enchantment_table_enchant2": {
+		"sounds": [
+			"minecraft:block/enchantment_table/enchant2"
 		]
 	},
 	"layer.end_portal_endportal": {
@@ -5422,6 +6178,11 @@
 	"layer.mace_smash_ground_heavy": {
 		"sounds": [
 			"minecraft:item/mace/smash_ground_heavy"
+		]
+	},
+	"layer.minecart_base": {
+		"sounds": [
+			"minecraft:minecart/base"
 		]
 	},
 	"layer.mob_effects_freezing": {
@@ -5832,6 +6593,19 @@
 			"minecraft:mob/warden/heartbeat_1"
 		]
 	},
+	"layer.warden_heartbeat_1_or_heartbeat_2": {
+		"sounds": [
+			"minecraft:mob/warden/heartbeat_1",
+			"minecraft:mob/warden/heartbeat_2"
+		]
+	},
+	"layer.warden_heartbeat_1_or_heartbeat_2_heartbeat_3": {
+		"sounds": [
+			"minecraft:mob/warden/heartbeat_1",
+			"minecraft:mob/warden/heartbeat_2",
+			"minecraft:mob/warden/heartbeat_3"
+		]
+	},
 	"layer.warden_heartbeat_2": {
 		"sounds": [
 			"minecraft:mob/warden/heartbeat_2"
@@ -5840,6 +6614,12 @@
 	"layer.warden_heartbeat_3": {
 		"sounds": [
 			"minecraft:mob/warden/heartbeat_3"
+		]
+	},
+	"layer.warden_heartbeat_3_or_heartbeat_4": {
+		"sounds": [
+			"minecraft:mob/warden/heartbeat_3",
+			"minecraft:mob/warden/heartbeat_4"
 		]
 	},
 	"layer.warden_heartbeat_4": {
@@ -6389,948 +7169,6 @@
 	"event.brick_death": {
 		"sounds": [
 			"lockout:event/brick_death"
-		]
-	},
-	"hero.land": {
-		"sounds": [
-			"lockout:hero/land"
-		]
-	},
-	"hero.slam": {
-		"sounds": [
-			"lockout:hero/slam"
-		]
-	},
-	"hero.ready": {
-		"sounds": [
-			"lockout:hero/ready"
-		]
-	},
-	"hero.reel": {
-		"sounds": [
-			"lockout:hero/reel"
-		]
-	},
-	"hero.reel_stop": {
-		"sounds": [
-			"lockout:hero/reel_stop"
-		]
-	},
-	"hero.hit": {
-		"sounds": [
-			"lockout:hero/hit"
-		]
-	},
-	"hero.hit_light": {
-		"sounds": [
-			"lockout:hero/hit_light"
-		]
-	},
-	"hero.finish": {
-		"sounds": [
-			"lockout:hero/finish"
-		]
-	},
-	"hero.slow": {
-		"sounds": [
-			"lockout:hero/slow"
-		]
-	},
-	"hero.web": {
-		"sounds": [
-			"lockout:hero/web"
-		]
-	},
-	"hero.web_hit": {
-		"sounds": [
-			"lockout:hero/web_hit"
-		]
-	},
-	"hero.web_pull": {
-		"sounds": [
-			"lockout:hero/web_pull"
-		]
-	},
-	"hero.swing": {
-		"sounds": [
-			"lockout:hero/swing"
-		]
-	},
-	"hero.flip": {
-		"sounds": [
-			"lockout:hero/flip"
-		]
-	},
-	"hero.sense": {
-		"sounds": [
-			"lockout:hero/sense"
-		]
-	},
-	"hero.cocoon": {
-		"sounds": [
-			"lockout:hero/cocoon"
-		]
-	},
-	"hero.snap": {
-		"sounds": [
-			"lockout:hero/snap"
-		]
-	},
-	"hero.web_wave": {
-		"sounds": [
-			"lockout:hero/web_wave"
-		]
-	},
-	"hero.repulsor": {
-		"sounds": [
-			"lockout:hero/repulsor"
-		]
-	},
-	"hero.lock": {
-		"sounds": [
-			"lockout:hero/lock"
-		]
-	},
-	"hero.missile": {
-		"sounds": [
-			"lockout:hero/missile"
-		]
-	},
-	"hero.thrust": {
-		"sounds": [
-			"lockout:hero/thrust"
-		]
-	},
-	"hero.jet": {
-		"sounds": [
-			"lockout:hero/jet"
-		]
-	},
-	"hero.sonic": {
-		"sounds": [
-			"lockout:hero/sonic"
-		]
-	},
-	"hero.suit": {
-		"sounds": [
-			"lockout:hero/suit"
-		]
-	},
-	"hero.suit_done": {
-		"sounds": [
-			"lockout:hero/suit_done"
-		]
-	},
-	"hero.chest_charge": {
-		"sounds": [
-			"lockout:hero/chest_charge"
-		]
-	},
-	"hero.chest_beam": {
-		"sounds": [
-			"lockout:hero/chest_beam"
-		]
-	},
-	"hero.field": {
-		"sounds": [
-			"lockout:hero/field"
-		]
-	},
-	"hero.clank": {
-		"sounds": [
-			"lockout:hero/clank"
-		]
-	},
-	"hero.roar": {
-		"sounds": [
-			"lockout:hero/roar"
-		]
-	},
-	"hero.grunt": {
-		"sounds": [
-			"lockout:hero/grunt"
-		]
-	},
-	"hero.smash": {
-		"sounds": [
-			"lockout:hero/smash"
-		]
-	},
-	"hero.clap": {
-		"sounds": [
-			"lockout:hero/clap"
-		]
-	},
-	"hero.leap": {
-		"sounds": [
-			"lockout:hero/leap"
-		]
-	},
-	"hero.rip": {
-		"sounds": [
-			"lockout:hero/rip"
-		]
-	},
-	"hero.tear": {
-		"sounds": [
-			"lockout:hero/tear"
-		]
-	},
-	"hero.spark": {
-		"sounds": [
-			"lockout:hero/spark"
-		]
-	},
-	"hero.bolt": {
-		"sounds": [
-			"lockout:hero/bolt"
-		]
-	},
-	"hero.vortex": {
-		"sounds": [
-			"lockout:hero/vortex"
-		]
-	},
-	"hero.freeze": {
-		"sounds": [
-			"lockout:hero/freeze"
-		]
-	},
-	"hero.tick": {
-		"sounds": [
-			"lockout:hero/tick"
-		]
-	},
-	"hero.resume": {
-		"sounds": [
-			"lockout:hero/resume"
-		]
-	},
-	"hero.phase": {
-		"sounds": [
-			"lockout:hero/phase"
-		]
-	},
-	"hero.drum": {
-		"sounds": [
-			"lockout:hero/drum"
-		]
-	},
-	"hero.blade": {
-		"sounds": [
-			"lockout:hero/blade"
-		]
-	},
-	"hero.blade_hit": {
-		"sounds": [
-			"lockout:hero/blade_hit"
-		]
-	},
-	"hero.cape": {
-		"sounds": [
-			"lockout:hero/cape"
-		]
-	},
-	"hero.hook": {
-		"sounds": [
-			"lockout:hero/hook"
-		]
-	},
-	"hero.hook_pull": {
-		"sounds": [
-			"lockout:hero/hook_pull"
-		]
-	},
-	"hero.smoke": {
-		"sounds": [
-			"lockout:hero/smoke"
-		]
-	},
-	"hero.bats": {
-		"sounds": [
-			"lockout:hero/bats"
-		]
-	},
-	"hero.beep": {
-		"sounds": [
-			"lockout:hero/beep"
-		]
-	},
-	"hero.counter": {
-		"sounds": [
-			"lockout:hero/counter"
-		]
-	},
-	"hero.night": {
-		"sounds": [
-			"lockout:hero/night"
-		]
-	},
-	"hero.tap": {
-		"sounds": [
-			"lockout:hero/tap"
-		]
-	},
-	"hero.slice": {
-		"sounds": [
-			"lockout:hero/slice"
-		]
-	},
-	"hero.fly": {
-		"sounds": [
-			"lockout:hero/fly"
-		]
-	},
-	"hero.punch": {
-		"sounds": [
-			"lockout:hero/punch"
-		]
-	},
-	"hero.eyes": {
-		"sounds": [
-			"lockout:hero/eyes"
-		]
-	},
-	"hero.shout": {
-		"sounds": [
-			"lockout:hero/shout"
-		]
-	},
-	"hero.ice": {
-		"sounds": [
-			"lockout:hero/ice"
-		]
-	},
-	"hero.space": {
-		"sounds": [
-			"lockout:hero/space"
-		]
-	},
-	"hero.reentry": {
-		"sounds": [
-			"lockout:hero/reentry"
-		]
-	},
-	"hero.meteor": {
-		"sounds": [
-			"lockout:hero/meteor"
-		]
-	},
-	"hero.shrink": {
-		"sounds": [
-			"lockout:hero/shrink"
-		]
-	},
-	"hero.grow": {
-		"sounds": [
-			"lockout:hero/grow"
-		]
-	},
-	"hero.ants": {
-		"sounds": [
-			"lockout:hero/ants"
-		]
-	},
-	"hero.small_hit": {
-		"sounds": [
-			"lockout:hero/small_hit"
-		]
-	},
-	"hero.slime": {
-		"sounds": [
-			"lockout:hero/slime"
-		]
-	},
-	"hero.claw": {
-		"sounds": [
-			"lockout:hero/claw"
-		]
-	},
-	"hero.screech": {
-		"sounds": [
-			"lockout:hero/screech"
-		]
-	},
-	"hero.spread": {
-		"sounds": [
-			"lockout:hero/spread"
-		]
-	},
-	"hero.gather": {
-		"sounds": [
-			"lockout:hero/gather"
-		]
-	},
-	"hero.swallow": {
-		"sounds": [
-			"lockout:hero/swallow"
-		]
-	},
-	"hero.burp": {
-		"sounds": [
-			"lockout:hero/burp"
-		]
-	},
-	"gear.motor": {
-		"sounds": [
-			"lockout:gear/motor"
-		]
-	},
-	"gear.bell": {
-		"sounds": [
-			"lockout:gear/bell"
-		]
-	},
-	"gear.skid": {
-		"sounds": [
-			"lockout:gear/skid"
-		]
-	},
-	"gear.turbo": {
-		"sounds": [
-			"lockout:gear/turbo"
-		]
-	},
-	"gear.foam": {
-		"sounds": [
-			"lockout:gear/foam"
-		]
-	},
-	"gear.hiss": {
-		"sounds": [
-			"lockout:gear/hiss"
-		]
-	},
-	"gear.hammer": {
-		"sounds": [
-			"lockout:gear/hammer"
-		]
-	},
-	"gear.tick": {
-		"sounds": [
-			"lockout:gear/tick"
-		]
-	},
-	"gear.surf": {
-		"sounds": [
-			"lockout:gear/surf"
-		]
-	},
-	"doener.falling": {
-		"sounds": [
-			"lockout:doener/falling"
-		]
-	},
-	"doener.land": {
-		"sounds": [
-			"lockout:doener/land"
-		]
-	},
-	"doener.sizzle": {
-		"sounds": [
-			"lockout:doener/sizzle"
-		]
-	},
-	"doener.cut": {
-		"sounds": [
-			"lockout:doener/cut"
-		]
-	},
-	"doener.paper": {
-		"sounds": [
-			"lockout:doener/paper"
-		]
-	},
-	"doener.rumble": {
-		"sounds": [
-			"lockout:doener/rumble"
-		]
-	},
-	"doener.fart": {
-		"sounds": [
-			"lockout:doener/fart"
-		]
-	},
-	"boeller.light": {
-		"sounds": [
-			"lockout:boeller/light"
-		]
-	},
-	"boeller.fuse": {
-		"sounds": [
-			"lockout:boeller/fuse"
-		]
-	},
-	"boeller.throw": {
-		"sounds": [
-			"lockout:boeller/throw"
-		]
-	},
-	"boeller.bounce": {
-		"sounds": [
-			"lockout:boeller/bounce"
-		]
-	},
-	"boeller.lil_pop": {
-		"sounds": [
-			"lockout:boeller/lil_pop"
-		]
-	},
-	"boeller.noise_complaint": {
-		"sounds": [
-			"lockout:boeller/noise_complaint"
-		]
-	},
-	"boeller.screamer": {
-		"sounds": [
-			"lockout:boeller/screamer"
-		]
-	},
-	"boeller.no_warranty": {
-		"sounds": [
-			"lockout:boeller/no_warranty"
-		]
-	},
-	"boeller.uninstaller": {
-		"sounds": [
-			"lockout:boeller/uninstaller"
-		]
-	},
-	"boeller.midnight": {
-		"sounds": [
-			"lockout:boeller/midnight"
-		]
-	},
-	"boeller.arrive": {
-		"sounds": [
-			"lockout:boeller/arrive"
-		]
-	},
-	"boeller.boot": {
-		"sounds": [
-			"lockout:boeller/boot"
-		]
-	},
-	"boeller.door_open": {
-		"sounds": [
-			"lockout:boeller/door_open"
-		]
-	},
-	"boeller.door": {
-		"sounds": [
-			"lockout:boeller/door"
-		]
-	},
-	"boeller.engine": {
-		"sounds": [
-			"lockout:boeller/engine"
-		]
-	},
-	"boeller.horn": {
-		"sounds": [
-			"lockout:boeller/horn"
-		]
-	},
-	"boeller.tires": {
-		"sounds": [
-			"lockout:boeller/tires"
-		]
-	},
-	"boeller.whistle": {
-		"sounds": [
-			"lockout:boeller/whistle"
-		]
-	},
-	"boeller.tinnitus": {
-		"sounds": [
-			"lockout:boeller/tinnitus"
-		]
-	},
-	"goofy.pipe": {
-		"sounds": [
-			"lockout:goofy/pipe1",
-			"lockout:goofy/pipe2"
-		]
-	},
-	"goofy.boom": {
-		"sounds": [
-			"lockout:goofy/boom"
-		]
-	},
-	"goofy.bonk": {
-		"sounds": [
-			"lockout:goofy/bonk1",
-			"lockout:goofy/bonk2"
-		]
-	},
-	"goofy.slap": {
-		"sounds": [
-			"lockout:goofy/slap"
-		]
-	},
-	"goofy.oof": {
-		"sounds": [
-			"lockout:goofy/oof"
-		]
-	},
-	"goofy.yell": {
-		"sounds": [
-			"lockout:goofy/yell1",
-			"lockout:goofy/yell2",
-			"lockout:goofy/yell3"
-		]
-	},
-	"goofy.womp": {
-		"sounds": [
-			"lockout:goofy/womp1",
-			"lockout:goofy/womp2",
-			"lockout:goofy/womp3"
-		]
-	},
-	"goofy.airhorn": {
-		"sounds": [
-			"lockout:goofy/airhorn"
-		]
-	},
-	"goofy.bruh": {
-		"sounds": [
-			"lockout:goofy/bruh"
-		]
-	},
-	"goofy.nope": {
-		"sounds": [
-			"lockout:goofy/nope1",
-			"lockout:goofy/nope2"
-		]
-	},
-	"goofy.fbi": {
-		"sounds": [
-			"lockout:goofy/fbi"
-		]
-	},
-	"goofy.taco": {
-		"sounds": [
-			"lockout:goofy/taco"
-		]
-	},
-	"goofy.discord": {
-		"sounds": [
-			"lockout:goofy/discord"
-		]
-	},
-	"goofy.yoink": {
-		"sounds": [
-			"lockout:goofy/yoink"
-		]
-	},
-	"goofy.huh": {
-		"sounds": [
-			"lockout:goofy/huh"
-		]
-	},
-	"goofy.lego": {
-		"sounds": [
-			"lockout:goofy/lego"
-		]
-	},
-	"goofy.hog": {
-		"sounds": [
-			"lockout:goofy/hog"
-		]
-	},
-	"goofy.wow": {
-		"sounds": [
-			"lockout:goofy/wow1",
-			"lockout:goofy/wow2"
-		]
-	},
-	"goofy.monte": {
-		"sounds": [
-			"lockout:goofy/monte1",
-			"lockout:goofy/monte2"
-		]
-	},
-	"goofy.cup": {
-		"sounds": [
-			"lockout:goofy/cup"
-		]
-	},
-	"goofy.get_out": {
-		"sounds": [
-			"lockout:goofy/get_out"
-		]
-	},
-	"goofy.private": {
-		"sounds": [
-			"lockout:goofy/private1",
-			"lockout:goofy/private2"
-		]
-	},
-	"goofy.yeah": {
-		"sounds": [
-			"lockout:goofy/yeah"
-		]
-	},
-	"goofy.what": {
-		"sounds": [
-			"lockout:goofy/what"
-		]
-	},
-	"goofy.fuse": {
-		"sounds": [
-			"lockout:goofy/fuse"
-		]
-	},
-	"goofy.toot": {
-		"sounds": [
-			"lockout:goofy/toot1",
-			"lockout:goofy/toot2",
-			"lockout:goofy/toot3",
-			"lockout:goofy/toot4",
-			"lockout:goofy/toot5"
-		]
-	},
-	"goofy.burp": {
-		"sounds": [
-			"lockout:goofy/burp1",
-			"lockout:goofy/burp2",
-			"lockout:goofy/burp3"
-		]
-	},
-	"goofy.squeak": {
-		"sounds": [
-			"lockout:goofy/squeak1",
-			"lockout:goofy/squeak2",
-			"lockout:goofy/squeak3",
-			"lockout:goofy/squeak4"
-		]
-	},
-	"goofy.boing": {
-		"sounds": [
-			"lockout:goofy/boing1",
-			"lockout:goofy/boing2",
-			"lockout:goofy/boing3"
-		]
-	},
-	"goofy.up": {
-		"sounds": [
-			"lockout:goofy/up"
-		]
-	},
-	"goofy.down": {
-		"sounds": [
-			"lockout:goofy/down"
-		]
-	},
-	"goofy.pop": {
-		"sounds": [
-			"lockout:goofy/pop1",
-			"lockout:goofy/pop2",
-			"lockout:goofy/pop3"
-		]
-	},
-	"goofy.coin": {
-		"sounds": [
-			"lockout:goofy/coin"
-		]
-	},
-	"goofy.cash": {
-		"sounds": [
-			"lockout:goofy/cash"
-		]
-	},
-	"goofy.tada": {
-		"sounds": [
-			"lockout:goofy/tada"
-		]
-	},
-	"goofy.doorbell": {
-		"sounds": [
-			"lockout:goofy/doorbell1",
-			"lockout:goofy/doorbell2"
-		]
-	},
-	"goofy.flush": {
-		"sounds": [
-			"lockout:goofy/flush"
-		]
-	},
-	"goofy.error": {
-		"sounds": [
-			"lockout:goofy/error1",
-			"lockout:goofy/error2"
-		]
-	},
-	"goofy.duck": {
-		"sounds": [
-			"lockout:goofy/duck1",
-			"lockout:goofy/duck2",
-			"lockout:goofy/duck3"
-		]
-	},
-	"goofy.car_horn": {
-		"sounds": [
-			"lockout:goofy/car_horn1",
-			"lockout:goofy/car_horn2"
-		]
-	},
-	"goofy.clown_horn": {
-		"sounds": [
-			"lockout:goofy/clown_horn"
-		]
-	},
-	"goofy.scream": {
-		"sounds": [
-			"lockout:goofy/scream1",
-			"lockout:goofy/scream2"
-		]
-	},
-	"goofy.rooster": {
-		"sounds": [
-			"lockout:goofy/rooster"
-		]
-	},
-	"goofy.monkey": {
-		"sounds": [
-			"lockout:goofy/monkey"
-		]
-	},
-	"goofy.snore": {
-		"sounds": [
-			"lockout:goofy/snore1",
-			"lockout:goofy/snore2"
-		]
-	},
-	"goofy.laugh": {
-		"sounds": [
-			"lockout:goofy/laugh1",
-			"lockout:goofy/laugh2"
-		]
-	},
-	"goofy.gasp": {
-		"sounds": [
-			"lockout:goofy/gasp1",
-			"lockout:goofy/gasp2"
-		]
-	},
-	"goofy.siren": {
-		"sounds": [
-			"lockout:goofy/siren"
-		]
-	},
-	"goofy.doot": {
-		"sounds": [
-			"lockout:goofy/doot"
-		]
-	},
-	"car.start": {
-		"sounds": [
-			"lockout:car/start"
-		]
-	},
-	"car.horn": {
-		"sounds": [
-			"lockout:car/horn"
-		]
-	},
-	"car.pop": {
-		"sounds": [
-			"lockout:car/pop"
-		]
-	},
-	"car.bump": {
-		"sounds": [
-			"lockout:car/bump"
-		]
-	},
-	"car.scrape": {
-		"sounds": [
-			"lockout:car/scrape"
-		]
-	},
-	"car.crash": {
-		"sounds": [
-			"lockout:car/crash"
-		]
-	},
-	"car.total": {
-		"sounds": [
-			"lockout:car/total"
-		]
-	},
-	"car.explode": {
-		"sounds": [
-			"lockout:car/explode"
-		]
-	},
-	"car.motor": {
-		"sounds": [
-			"lockout:car/motor"
-		]
-	},
-	"duo.swish": {
-		"sounds": [
-			"lockout:duo/swish"
-		]
-	},
-	"duo.push": {
-		"sounds": [
-			"lockout:duo/push"
-		]
-	},
-	"duo.plane": {
-		"sounds": [
-			"lockout:duo/plane"
-		]
-	},
-	"duo.stuff": {
-		"sounds": [
-			"lockout:duo/stuff"
-		]
-	},
-	"duo.bite_1": {
-		"sounds": [
-			"lockout:duo/bite_1"
-		]
-	},
-	"duo.bite_2": {
-		"sounds": [
-			"lockout:duo/bite_2"
-		]
-	},
-	"duo.bite_3": {
-		"sounds": [
-			"lockout:duo/bite_3"
-		]
-	},
-	"duo.swallow": {
-		"sounds": [
-			"lockout:duo/swallow"
-		]
-	},
-	"duo.growl": {
-		"sounds": [
-			"lockout:duo/growl"
-		]
-	},
-	"duo.five_1": {
-		"sounds": [
-			"lockout:duo/five_1"
-		]
-	},
-	"duo.five_2": {
-		"sounds": [
-			"lockout:duo/five_2"
-		]
-	},
-	"duo.five_3": {
-		"sounds": [
-			"lockout:duo/five_3"
-		]
-	},
-	"duo.five_4": {
-		"sounds": [
-			"lockout:duo/five_4"
 		]
 	}
 }

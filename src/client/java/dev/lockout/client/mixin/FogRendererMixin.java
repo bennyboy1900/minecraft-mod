@@ -25,6 +25,14 @@ abstract class FogRendererMixin {
 			fog.color.set(0.16F, 0.13F, 0.11F, fog.color.w);
 			return fog;
 		}
+		float blind = dev.lockout.client.mole.MoleView.dark();
+		if (blind > 0) {
+			fog.environmentalStart = fog.renderDistanceStart = net.minecraft.util.Mth.lerp(blind, 60, 1.5F);
+			fog.environmentalEnd = fog.renderDistanceEnd = net.minecraft.util.Mth.lerp(blind, 160, 11);
+			fog.skyEnd = fog.cloudEnd = net.minecraft.util.Mth.lerp(blind, 160, 8);
+			fog.color.lerp(new org.joml.Vector4f(0.012F, 0.01F, 0.02F, fog.color.w), blind);
+			return fog;
+		}
 		float deep = dev.lockout.client.events.DeepView.strength();
 		if (deep > 0) {
 			// Blue that swallows everything after a while, darker at night.
