@@ -273,11 +273,13 @@ final class Houses {
 		s.window('n', -13, 1, 12, 2, 2, "mangrove", false, "potted_oxeye_daisy");
 		s.window('s', -16, 2, 21, 1, 1, "mangrove", true, "");
 		for (int x : new int[] {-19, -16, -12}) for (char side : new char[] {'n', 's'}) s.window(side, x, 6, side == 'n' ? 11 : 22, 1, 2, "mangrove", true, side == 'n' ? "potted_poppy" : "");
-		int[] base = s.gable(true, -20, -7, 8, 25, 8, "_-////FFFF", 3, "dark_oak", "mangrove", "brick", "brick");
+		int[] base = s.gable(true, -23, -7, 8, 25, 8, "_-////FFFF", 3, "dark_oak", "mangrove", "brick", "brick");
 		s.end(true, -10, 1, 8, base, 11, 22, 9, PLASTER, log, 3);
-		s.end(true, -20, 0, 8, base, 11, 22, 9, PLASTER, log, 3);
+		s.end(true, -20, -1, 8, base, 11, 22, 9, PLASTER, log, 3);
 		s.window('e', 16, 6, -10, 2, 2, "mangrove", true, "potted_poppy");
 		s.window('e', 16, 11, -10, 2, 2, "mangrove", true, "");
+		s.window('w', 16, 6, -20, 2, 2, "mangrove", true, "potted_poppy");
+		s.window('w', 16, 11, -20, 2, 2, "mangrove", true, "");
 		c.box(-11, 1, 19, -11, 2, 20, "glass_pane");
 		c.box(-10, 0, 19, -10, 0, 20, "dark_oak_stairs[half=top,facing=west]");
 		s.awning('e', 13, 21, 4, -10, "red", "white");
@@ -343,14 +345,17 @@ final class Houses {
 		s.chimney(-40, 11, -39, 12, 4, 17, "cobblestone");
 		c.box(-40, 0, 11, -39, 3, 12, "cobblestone*2 stone_bricks");
 		c.set(-40, 0, 13, "air");
-		// Lines with cloth.
+	}
+
+	/** Lines on the meadow, where the weaver hangs out what has just been dyed. */
+	void cloth() {
 		String[] dyes = {"red", "orange", "yellow", "lime", "light_blue", "blue", "magenta"};
 		for (int row = 0; row < 2; row++) {
-			int x = -51 - row * 3;
-			for (int z : new int[] {9, 13, 17}) c.box(x, 0, z, x, 3, z, "spruce_fence");
-			for (int z = 9; z <= 17; z++) {
+			int x = -27 + row * 3;
+			for (int z : new int[] {30, 34, 38}) c.box(x, 0, z, x, 3, z, "spruce_fence");
+			for (int z = 30; z <= 38; z++) {
 				c.set(x, 4, z, "spruce_slab[type=bottom]");
-				if ((z - 9) % 4 != 0) for (int k = z % 3 == 0 ? 2 : 1; k < 4; k++) c.set(x, k, z, dyes[(z + row * 3) % dyes.length] + "_wool");
+				if ((z - 30) % 4 != 0) for (int k = z % 3 == 0 ? 2 : 1; k < 4; k++) c.set(x, k, z, dyes[(z + row * 3) % dyes.length] + "_wool");
 			}
 		}
 	}

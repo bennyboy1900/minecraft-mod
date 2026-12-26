@@ -57,7 +57,7 @@ public final class RacerModel {
 					for (int k = 0; k < 4; k++) {
 						int o = i * 32 + k * 8;
 						for (int j = 0; j < 3; j++) at[o + j] = in.readFloat();
-						for (int j = 3; j < 6; j++) at[o + j] = in.readByte() / 127F;
+						for (int j = 3; j < 6; j++) at[o + j] = in.readShort() / 32767F;
 						at[o + 6] = in.readFloat();
 						at[o + 7] = in.readFloat();
 					}
@@ -110,6 +110,39 @@ public final class RacerModel {
 			if (bent) bend(p, hurt);
 			out.addVertex(pose, p.x, p.y, p.z).setColor(colour).setUv(at[o + 6], at[o + 7]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, at[o + 3], at[o + 4], at[o + 5]);
 		}
+	}
+
+	/**
+	 * The same for the shader that mirrors, see core/racer. Bytes are too coarse for the normals: one could see steps in the
+	 * reflections. So what gets lost goes into the colour.
+	 */
+	public void polished(Part part, PoseStack.Pose pose, VertexConsumer out, int light, float hurt, float soot) {
+		Mesh mesh = meshes[part.ordinal()];
+		float[] at = mesh.at;
+		int clean = Math.round(255 * (1 - 0.3F * hurt) * (1 - 0.95F * soot)) << 24;
+		boolean bent = hurt > 0.08F && (part == Part.BODY || part == Part.GLASS), wheel = part == Part.FRONT || part == Part.REAR;
+		Vector3f p = new Vector3f(), n = new Vector3f();
+		for (int o = 0; o < at.length; o += 8) {
+			int shine = Math.round(mesh.shine[o >> 5] * 255), kind = shine == MIRROR ? 2 : wheel && shine >= 200 ? 1 : 0;
+			p.set(at[o], at[o + 1], at[o + 2]);
+			if (bent) bend(p, hurt);
+			pose.transformNormal(at[o + 3], at[o + 4], at[o + 5], n);
+			// Dents make the reflections wobble.
+			if (bent) n.add(Mth.sin(p.z * 23 + p.y * 9) * 0.16F * hurt, Mth.sin(p.x * 19 + p.z * 17) * 0.16F * hurt, Mth.sin(p.y * 21 + p.x * 13) * 0.16F * hurt).normalize();
+			int x = (int) (n.x * 127), y = (int) (n.y * 127), z = (int) (n.z * 127);
+			out.addVertex(pose, p.x, p.y, p.z).setColor(clean | rest(n.x, x) << 16 | rest(n.y, y) << 8 | rest(n.z, z)).setUv(at[o + 6], at[o + 7]).setUv1(kind == 0 ? shine : 255, kind).setLight(light).setNormal(whole(x), whole(y), whole(z));
+		}
+	}
+
+	private static final int MIRROR = 201;
+
+	private static float whole(int part) {
+		return (part + 0.25F * Integer.signum(part)) / 127F;
+	}
+
+	/** A sixtieth is the whole range, that is a bit more than one step. */
+	private static int rest(float value, int part) {
+		return Math.clamp(128 + Math.round((value - part / 127F) * 60 * 255), 0, 255);
 	}
 
 	/** The lamps once more, a finger in front of themselves, and as bright as day. */

@@ -137,7 +137,7 @@ Ab einem Spieler, gedacht für vier und mehr. Bis sechs füllen Lehrlinge auf, d
 
 - **Ablauf:** Ihr startet auf einem Luftschiff über der Stadt. Dort steht die Wand mit Rollen und Einstellungen, der Knopf darunter startet die Schicht. Wer später in die Welt kommt, landet auch dort
 - **Kumpel** arbeiten mit echtem Minecraft: Erz abbauen und schmelzen, Weizen ernten und Brot backen, Schafe scheren, angeln, Schienen legen, Ventile drehen. 17 Quests gibt es. Ist der Balken voll, gewinnen sie
-- **Maulwürfe** töten heimlich auf vier Arten, schlüpfen durch Löcher im Boden und sabotieren: Licht, Kessel, Gas, Funk, Einsturz und Türen
+- **Maulwürfe** töten heimlich auf vier Arten, schlüpfen durch Löcher im Boden und sabotieren: Licht, Kessel, Gas, Funk, Einsturz, Türen und Maskerade, bei der alle gleich aussehen
 - **Grubentafel (B):** Karte, Quests, Sabotagen und Abstimmung
 - **R** tötet oder meldet eine Leiche, **G** gräbt, **H** ist die Spezialfähigkeit. Die Tasten sind dieselben wie bei den Events und lassen sich ändern
 - **Sondertouren:** Durch die Mine fahren Loren, in die man einsteigen kann. Im See geht es mit Blasen nach unten und wieder nach oben, und zwei Bücherregale sind Türen

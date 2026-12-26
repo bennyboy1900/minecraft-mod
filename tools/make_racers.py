@@ -19,6 +19,8 @@ from racer_shapes import Model, curve, ell, line, lines, poly, rgb, rotate, text
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'src/main/resources/assets/lockout'
 HEAD, TAIL = 1, 2
+# Points around half a wheel arch
+RING = 23
 BLACK, RUBBER, CARBON, DARK = '101113', '1a1a1c', '1d1f23', '26282c'
 
 
@@ -73,9 +75,9 @@ class Car:
         hw = min(hw, hs - 0.005)
         e = 2 / self.round
         out = []
-        for a in np.linspace(0, math.pi / 2, 14):
+        for a in np.linspace(0, math.pi / 2, 20):
             out.append((ws + (ww - ws) * math.sin(a) ** e, hw + (hs - hw) * math.cos(a) ** e))
-        for s in np.linspace(0, 1, 14)[1:]:
+        for s in np.linspace(0, 1, 20)[1:]:
             out.append((ww - (ww - wb) * s ** self.tuck, hw + (hb - hw) * s))
         for k, (x, y) in enumerate(out):
             for i in (0, 1):
@@ -87,7 +89,7 @@ class Car:
     def section(self, z):
         """Half of the car from the middle of the top around the shoulder to the edge below."""
         hc, hs, ws = float(self.c_hc(z)), float(self.c_hs(z)), float(self.c_ws(z))
-        top = [(ws * t, hc + (hs - hc) * t ** self.crown) for t in (0, 0.2, 0.4, 0.57, 0.72, 0.84, 0.93)]
+        top = [(ws * t, hc + (hs - hc) * t ** self.crown) for t in np.interp(self.across()[:self.TOP], range(7), (0, 0.2, 0.4, 0.57, 0.72, 0.84, 0.93))]
         side = self.side(z)
         y0 = self.cut(z)
         keep = side[side[:, 1] > y0 + 1e-6]
@@ -97,20 +99,25 @@ class Car:
             f = (a[1] - y0) / max(1e-9, a[1] - b[1])
             keep = np.vstack([keep, a + (b - a) * f])
         far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(keep, axis=0), axis=1))])
-        q = np.linspace(0, far[-1], 15)
+        q = np.linspace(0, far[-1], self.SIDE)
         return np.vstack([top, np.stack([np.interp(q, far, keep[:, 0]), np.interp(q, far, keep[:, 1])], 1)])
     crown = 2.6
+    TOP, SIDE = 10, 22
+
+    def across(self):
+        """What the painters call t: 0 in the middle, 6 at the end of the top, 7 at the shoulder and 21 at the sill."""
+        return np.concatenate([np.linspace(0, 6, self.TOP), np.linspace(7, 21, self.SIDE)])
 
     def stations(self):
         lo, hi = self.hc[0][0], self.hc[-1][0]
         lo, hi = min(lo, hi), max(lo, hi)
-        n = 46
+        n = 72
         z = list(np.linspace(lo + 0.16, hi - 0.16, n))
         z += [lo + d for d in (0, 0.012, 0.03, 0.055, 0.085, 0.12)] + [hi - d for d in (0, 0.012, 0.03, 0.055, 0.085, 0.12)]
         for i in (0, 1):
             r, c = self.radius[i] + self.arch, self.axles[i]
-            ring = [c + r * math.cos(w) for w in np.linspace(0, math.pi, 15)]
-            z = [v for v in z if abs(v - c) > r + 0.035]
+            ring = [c + r * math.cos(w) for w in np.linspace(0, math.pi, RING)]
+            z = [v for v in z if abs(v - c) > r + 0.025]
             z += ring + [c - r - 0.002, c + r + 0.002]
         return sorted(z)
 
@@ -124,7 +131,8 @@ class Car:
         for z, h in zip(zs, half):
             right = [(-x, y, z) for x, y in h[:0:-1]]
             pts.append(right + [(x, y, z) for x, y in h])
-        t = np.repeat(np.concatenate([-np.arange(k - 1, 0, -1), np.arange(k)])[None].astype(float), len(zs), 0)
+        at = self.across()
+        t = np.repeat(np.concatenate([-at[:0:-1], at])[None], len(zs), 0)
         m.grid(pts, 'body', self.paint_body, t=t, flip=True)
         # The two ends
         for end in (0, -1):
@@ -135,7 +143,7 @@ class Car:
         dark = m.flat('0c0c0d', 0.1)
         for i in (0, 1):
             r, c = self.radius[i] + self.arch, self.axles[i]
-            ring = [c + r * math.cos(w) for w in np.linspace(0, math.pi, 15)]
+            ring = [c + r * math.cos(w) for w in np.linspace(0, math.pi, RING)]
             edge = [self.section(z)[-1] for z in ring]
             for s in (1, -1):
                 # Under a low bonnet the hole has to be lower towards the middle.
@@ -160,7 +168,7 @@ class Car:
         m = self.m
         m.group, m.shine = 'glass', 255
         lo, hi = min(p[0] for p in self.gc), max(p[0] for p in self.gc)
-        zs = sorted(set([lo, lo + 0.03, hi - 0.03, hi] + list(np.linspace(lo, hi, 26))))
+        zs = sorted(set([lo, lo + 0.03, hi - 0.03, hi] + list(np.linspace(lo, hi, 40))))
         rows, ts, k = [], [], 0
         for z in zs:
             yc, yr, wr, wb, yb = (float(f(z)) for f in (self.c_gc, self.c_gr, self.c_gw, self.c_gb, self.c_gy))
@@ -182,7 +190,7 @@ class Car:
         pts = np.array(rows)
         pts[..., 0] *= 0.985
         pts[..., 1] -= 0.012
-        m.grid(pts, 'glass', inner, t=np.array(ts), shine=0, dense=40)
+        m.grid(pts, 'glass', inner, t=np.array(ts), shine=0, dense=60)
     belly = 0.012
     tinted = ('0d1318', 150)
 
@@ -197,7 +205,7 @@ class Car:
         cloth, dark, seat, seam = m.flat(self.inside, 0.12), m.flat('0f1012', 0.1), m.flat(self.leather, 0.08), m.flat(self.accent, 0.05)
         w = float(self.c_gb(0)) - 0.03
         belt = float(self.c_gy(0))
-        m.grid([[(-w, 0.17, lo), (w, 0.17, lo)], [(-w, 0.17, hi), (w, 0.17, hi)]], 'flat', dark, dense=20, flip=True)
+        m.grid([[(-w, 0.24, lo), (w, 0.24, lo)], [(-w, 0.24, hi), (w, 0.24, hi)]], 'flat', dark, dense=20, flip=True)
         for s in (1, -1):
             m.grid([[(s * w, belt + 0.01, z), (s * (w - 0.03), 0.17, z)] for z in (lo, (lo + hi) / 2, hi)], 'flat', cloth, flip=s < 0, dense=30)
         m.grid([[(-w, belt + 0.02, lo), (-w, 0.17, lo)], [(w, belt + 0.02, lo), (w, 0.17, lo)]], 'flat', dark, dense=20, flip=True)
@@ -215,12 +223,12 @@ class Car:
             for c in (-0.105, 0, 0.105):
                 p.put(ell(u, v, c, 0, 0.05, 0.05) & ~ell(u, v, c, 0, 0.042, 0.042), 'e8edf2')
                 p.put(line(u, v, [(c, 0), (c + 0.03, 0.02 + c * 0.1)], 0.006), 'ff3020')
-        self.m.quad((x + 0.16, cowl + 0.02, dash - 0.236), (x + 0.16, cowl - 0.1, dash - 0.255), (x - 0.16, cowl - 0.1, dash - 0.255), (x - 0.16, cowl + 0.02, dash - 0.236), dials, dense=110)
+        self.m.quad((x + 0.16, cowl + 0.02, dash - 0.236), (x + 0.16, cowl - 0.1, dash - 0.255), (x - 0.16, cowl - 0.1, dash - 0.255), (x - 0.16, cowl + 0.02, dash - 0.236), dials, dense=300)
 
         def screen(p):
             p.put(True, '0a1420')
             p.put(line(p.x, p.y, [(-0.1, cowl - 0.1), (0.02, cowl - 0.06), (0.1, cowl - 0.09)], 0.006), '3fa9ff')
-        self.m.quad((0.12, cowl - 0.02, dash - 0.262), (0.12, cowl - 0.14, dash - 0.262), (-0.12, cowl - 0.14, dash - 0.262), (-0.12, cowl - 0.02, dash - 0.262), screen, dense=80)
+        self.m.quad((0.12, cowl - 0.02, dash - 0.262), (0.12, cowl - 0.14, dash - 0.262), (-0.12, cowl - 0.14, dash - 0.262), (-0.12, cowl - 0.02, dash - 0.262), screen, dense=300)
         m.box((-0.1, 0.17, lo + 0.05), (0.1, 0.42, dash - 0.1), cloth)
         sx, _, sz = self.seat
         for s in (1, -1):
@@ -261,10 +269,10 @@ class Car:
                 far = np.hypot(p.y, p.z)
                 p.put((np.abs(p.x) < out - 0.02) & (far > r - 0.012) & (np.abs(np.abs(p.x) - out * 0.4) < 0.012), '0b0b0c')
                 p.put((far > r - 0.055) & (far < r - 0.045) & (np.abs(p.x) > out - 0.03), '3a3a3d')
-            m.turned([(out - 0.012, rim), (out, rim + 0.02), (out, r - 0.035), (out - 0.022, r - 0.008), (out - 0.05, r), (-out + 0.05, r), (-out + 0.022, r - 0.008), (-out, r - 0.035), (-out, rim)], (0, 0, 0), (1, 0, 0), 28, rubber, shine=20, dense=60)
+            m.turned([(out - 0.012, rim), (out, rim + 0.02), (out, r - 0.035), (out - 0.022, r - 0.008), (out - 0.05, r), (-out + 0.05, r), (-out + 0.022, r - 0.008), (-out, r - 0.035), (-out, rim)], (0, 0, 0), (1, 0, 0), 44, rubber, shine=20, dense=130)
             metal, inner = m.flat(self.rim_colour, 0.04), m.flat('191a1c', 0.08)
             # Lip, the tube behind it, and the inside
-            m.turned([(out - 0.02, rim - 0.022), (out - 0.004, rim - 0.012), (out - 0.004, rim), (out - 0.014, rim + 0.004)], (0, 0, 0), (1, 0, 0), 28, metal, shine=200)
+            m.turned([(out - 0.02, rim - 0.022), (out - 0.004, rim - 0.012), (out - 0.004, rim), (out - 0.014, rim + 0.004)], (0, 0, 0), (1, 0, 0), 44, metal, shine=200)
             m.turned([(-out, rim - 0.01), (out - 0.02, rim - 0.022)], (0, 0, 0), (-1, 0, 0), 20, inner)
             m.turned([(-0.02, 0), (-0.02, rim)], (0, 0, 0), (1, 0, 0), 20, m.flat('0b0b0c', 0.1))
 
@@ -273,7 +281,7 @@ class Car:
                 p.put(True, '8b8e94')
                 p.tint((np.floor(far * 110) + np.floor(turn * 14)) % 3 == 0, 0.72)
                 p.put(far < rim * 0.42, '2a2b2f')
-            m.turned([(0.012, 0.03), (0.012, rim * 0.8)], (0, 0, 0), (1, 0, 0), 24, disc, shine=60, dense=90)
+            m.turned([(0.012, 0.03), (0.012, rim * 0.8)], (0, 0, 0), (1, 0, 0), 36, disc, shine=130, dense=220)
             self.spoke(m, metal, rim, out)
             lock = m.flat(self.lock, 0.03)
             m.turned([(out - 0.018, 0), (out - 0.018, 0.024), (out - 0.03, 0.034), (out - 0.06, 0.036)], (0, 0, 0), (1, 0, 0), 8, lock, shine=200)
@@ -453,7 +461,7 @@ class Gt3(Car):
 
     def details(self):
         m = self.m
-        carbon, paint, black = m.flat(CARBON, .10), m.flat(self.paint, .015), m.flat(BLACK, .06)
+        carbon, paint, black = m.weave(CARBON), m.flat(self.paint, .015), m.flat(BLACK, .06)
         m.group = 'body'
         # Splitter and skirts
         rows = []
@@ -470,7 +478,7 @@ class Gt3(Car):
             drop = .0 if abs(x) < .55 else (abs(x) - .55) * .10
             chord = .30
             return [(x, wing_y - drop + yy, wing_z + zz * chord) for zz, yy in ((.5, .012), (.42, .032), (.15, .040), (-.2, .058), (-.5, .092), (-.48, .078), (-.1, .024), (.3, .0), (.5, .012))]
-        m.grid([profile(x) for x in np.linspace(-.88, .88, 13)], 'flat', carbon, shine=150, dense=30, smooth=50)
+        m.grid([profile(x) for x in np.linspace(-.88, .88, 13)], 'flat', carbon, shine=150, dense=220, smooth=50)
         for s in (1, -1):
             place = lambda a, b, w, s=s: (s * .885 + w - .006, b, a)
             m.slab([(-1.98, 1.07), (-1.99, 1.13), (-2.10, 1.15), (-2.33, 1.215), (-2.34, 1.06), (-2.2, 1.03)], .012, black, place, shine=220)
@@ -586,13 +594,13 @@ class Aventador(Car):
 
     def details(self):
         m = self.m
-        carbon, paint, black = m.flat(CARBON, .1), m.flat(self.paint, .015), m.flat(BLACK, .06)
+        carbon, paint, black = m.weave(CARBON), m.flat(self.paint, .015), m.flat(BLACK, .06)
         m.group = 'body'
         rows = []
         for z in (2.44, 2.38, 2.25, 2.0, 1.78):
             w = float(self.c_wb(min(z, 2.38))) + .035
             rows.append([(-w, .095, z), (-w, .115, z), (w, .115, z), (w, .095, z)])
-        m.grid(rows, 'flat', carbon, shine=120, dense=20)
+        m.grid(rows, 'flat', carbon, shine=120, dense=220)
         m.quad(*rows[0], black, two=True, dense=20)
         for s in (1, -1):
             m.box((s * .89, .11, .92), (s * .985, .14, -.92), carbon, shine=120)
@@ -600,7 +608,7 @@ class Aventador(Car):
             m.slab([(-.55, .845), (-.95, .895), (-1.05, .86), (-.75, .80)], .05, paint, lambda a, b, w, s=s: (s * (.86 + w), b, a), shine=255)
         # The wing on two blades
         prof = lambda x: [(x, 1.075 + yy, -2.27 + zz * .26 - abs(x) * .06) for zz, yy in ((.5, .0), (.3, .02), (-.2, .032), (-.5, .062), (-.48, .05), (-.1, .008), (.5, 0))]
-        m.grid([prof(x) for x in np.linspace(-.92, .92, 9)], 'flat', carbon, shine=170, dense=30, smooth=50)
+        m.grid([prof(x) for x in np.linspace(-.92, .92, 9)], 'flat', carbon, shine=170, dense=220, smooth=50)
         for s in (1, -1):
             m.slab([(-2.02, .86), (-2.16, 1.09), (-2.32, 1.09), (-2.24, .84)], .018, carbon, lambda a, b, w, s=s: (s * .60 + w - .009, b, a), shine=150)
             m.slab([(-2.14, 1.10), (-2.44, 1.15), (-2.46, 1.0), (-2.2, .98)], .014, carbon, lambda a, b, w, s=s: (s * .925 + w - .007, b, a), shine=150)
@@ -843,13 +851,13 @@ class Skyline(Car):
 
     def details(self):
         m = self.m
-        paint, black, carbon = m.flat(self.paint, .015), m.flat(BLACK, .06), m.flat(CARBON, .1)
+        paint, black, carbon = m.flat(self.paint, .015), m.flat(BLACK, .06), m.weave(CARBON)
         m.group = 'body'
         rows = []
         for z in (2.27, 2.23, 2.12, 1.86):
             w = float(self.c_wb(min(z, 2.2))) + .035
             rows.append([(-w, .125, z), (-w, .155, z), (w, .155, z), (w, .125, z)])
-        m.grid(rows, 'flat', carbon, shine=90, dense=20)
+        m.grid(rows, 'flat', carbon, shine=90, dense=220)
         m.quad(*rows[0], black, two=True, dense=20)
         for s in (1, -1):
             m.box((s * .82, .15, .86), (s * .89, .20, -.86), paint, shine=220)
@@ -966,13 +974,13 @@ class Chiron(Car):
 
     def details(self):
         m = self.m
-        black, carbon, silver, dark = m.flat(BLACK, .06), m.flat(CARBON, .1), m.flat('c9ccd2', .03), m.flat('14161b', .05)
+        black, carbon, silver, dark = m.flat(BLACK, .06), m.weave(CARBON), m.flat('c9ccd2', .03), m.flat('14161b', .05)
         m.group = 'body'
         rows = []
         for z in (2.31, 2.27, 2.15, 1.88):
             w = float(self.c_wb(min(z, 2.26))) + .03
             rows.append([(-w, .11, z), (-w, .135, z), (w, .135, z), (w, .11, z)])
-        m.grid(rows, 'flat', carbon, shine=110, dense=20)
+        m.grid(rows, 'flat', carbon, shine=110, dense=220)
         m.quad(*rows[0], black, two=True, dense=20)
         prof = lambda x: [(x, .955 + yy - abs(x) ** 2 * .05, -2.10 + zz * .26) for zz, yy in ((.5, .0), (.3, .02), (-.2, .034), (-.5, .062), (-.5, .048), (-.1, .008), (.5, 0))]
         m.grid([prof(x) for x in np.linspace(-.74, .74, 7)], 'flat', dark, shine=230, dense=20, smooth=50)
@@ -1022,7 +1030,7 @@ def write(cls):
                 for (p, u, v), nn in zip(q, c):
                     nn = nn / np.array([sx, sy, sz])
                     nn = nn / max(1e-9, np.linalg.norm(nn))
-                    out.append(struct.pack('>3f3b2f', p[0] * sx, p[1] * sy, p[2] * sz, *(int(round(x * 127)) for x in nn), (patch['x'] + u) / m.WIDE, (patch['y'] + v) / m.high))
+                    out.append(struct.pack('>3f3h2f', p[0] * sx, p[1] * sy, p[2] * sz, *(int(round(x * 32767)) for x in nn), (patch['x'] + u) / m.WIDE, (patch['y'] + v) / m.high))
         (base / f'{cls.name}.bin').write_bytes(b''.join(out))
         three = lambda p: [round(p[0] * sx, 3), round(p[1] * sy, 3), round(p[2] * sz, 3)]
         meta = {'colours': len(cls.colours), 'axles': [round(a * sz, 3) for a in cls.axles], 'radius': [round(r * sy, 3) for r in cls.radius], 'track': [round((t - w / 2) * sx, 3) for t, w in zip(cls.track, cls.tyre)],

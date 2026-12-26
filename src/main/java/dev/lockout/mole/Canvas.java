@@ -31,6 +31,9 @@ final class Canvas {
 	private final Map<String, Character> names = new HashMap<>();
 	private final int[] perm = new int[512];
 
+	/** How far everything is moved that is painted at the moment. */
+	private int dx, dz;
+
 	interface Column {
 		void at(int x, int z);
 	}
@@ -66,6 +69,15 @@ final class Canvas {
 		}
 	}
 
+	/** Paints a whole house somewhere else than its own numbers say. */
+	void moved(int x, int z, Runnable house) {
+		dx += x;
+		dz += z;
+		house.run();
+		dx -= x;
+		dz -= z;
+	}
+
 	static boolean inside(int x, int y, int z) {
 		return x >= -REACH && x < REACH && z >= -REACH && z < REACH && y >= LOW && y < HIGH;
 	}
@@ -75,16 +87,15 @@ final class Canvas {
 	}
 
 	BlockState get(int x, int y, int z) {
-		return inside(x, y, z) ? palette.get(cells[index(x, y, z)]) : Blocks.AIR.defaultBlockState();
+		return inside(x + dx, y, z + dz) ? palette.get(cells[index(x + dx, y, z + dz)]) : Blocks.AIR.defaultBlockState();
 	}
 
 	boolean air(int x, int y, int z) {
-		return !inside(x, y, z) || cells[index(x, y, z)] == 0;
+		return !inside(x + dx, y, z + dz) || cells[index(x + dx, y, z + dz)] == 0;
 	}
 
 	/** Whether one of these is there, whatever its state. */
 	boolean is(int x, int y, int z, String... blocks) {
-		if (!inside(x, y, z)) return false;
 		String name = BuiltInRegistries.BLOCK.getKey(get(x, y, z).getBlock()).getPath();
 		for (String b : blocks) if (b.equals(name)) return true;
 		return false;
@@ -96,7 +107,7 @@ final class Canvas {
 
 	/** One block, or one out of a palette such as "stone*3 andesite". */
 	void set(int x, int y, int z, String block) {
-		if (inside(x, y, z)) cells[index(x, y, z)] = number(pick(block, x, y, z));
+		if (inside(x + dx, y, z + dz)) cells[index(x + dx, y, z + dz)] = number(pick(block, x, y, z));
 	}
 
 	/** Only where nothing is yet. */

@@ -37,7 +37,7 @@ import java.util.Map;
 public final class Tablet {
 	private static final float W = 264, H = 166, SCALE = 236, LEFT = 30, RIGHT = W - 7;
 	private static final Panel SCREEN = new Panel(Vec3.ZERO, 0, W, H, SCALE, 0.0012F);
-	static final Map<String, String> SABOTAGE = Map.of("lights", "redstone_lamp", "boiler", "blast_furnace", "gas", "slime_ball", "radio", "note_block", "rocks", "cobbled_deepslate");
+	static final Map<String, String> SABOTAGE = Map.of("lights", "redstone_lamp", "boiler", "blast_furnace", "gas", "slime_ball", "radio", "note_block", "rocks", "cobbled_deepslate", "masks", "carved_pumpkin");
 	static final Map<String, String> SPECIALS = Map.of("disguise", "leather_helmet", "bury", "iron_shovel", "smoke", "campfire", "shadow", "ender_eye");
 	private static final List<String> SPECIAL_ORDER = List.of("disguise", "bury", "smoke", "shadow"), STYLES = List.of("random", "pickaxe", "ground", "dynamite", "cart");
 	private static final Map<String, String> STYLE_ICONS = Map.of("random", "bundle", "pickaxe", "iron_pickaxe", "ground", "iron_shovel", "dynamite", "tnt", "cart", "tnt_minecart");
@@ -160,6 +160,8 @@ public final class Tablet {
 		var mouse = Minecraft.getInstance().mouseHandler;
 		float mx = (float) (mouse.getScaledXPos(window) / Math.max(1, window.getGuiScaledWidth()) * 2 - 1), my = (float) (1 - mouse.getScaledYPos(window) / Math.max(1, window.getGuiScaledHeight()) * 2);
 		if (!open) mx = my = 0;
+		// The hands are turned with the camera, so the mouse has to be as well.
+		var view = new org.joml.Matrix4f(pose.last().pose());
 		pose.pushPose();
 		pose.translate(0.05F * low, 0.015F + sway - low * 0.95F, -far - 0.12F * low);
 		pose.rotate(Axis.XP.rotationDegrees(-3 - 62 * low + (calm ? 0 : my * 1.6F)));
@@ -176,7 +178,7 @@ public final class Tablet {
 			pose.popPose();
 		}
 		pose.translate(0, 0, 0.022F);
-		SCREEN.beginHeld(pose, out, seconds, open, mx * tan * aspect, my * tan);
+		SCREEN.beginHeld(pose, out, seconds, view, open, mx * tan * aspect, my * tan);
 		content(SCREEN, (time - opened) / 1000F);
 		SCREEN.end();
 		pose.popPose();
@@ -205,7 +207,7 @@ public final class Tablet {
 		pose.scale(big * in, big * in, big * in);
 		shell(pose, out, 0xF000F0, W / SCALE, H / SCALE, Util.getMillis());
 		pose.translate(0, 0, 0.022F);
-		SCREEN.beginHeld(pose, out, seconds, false, 0, 0);
+		SCREEN.beginHeld(pose, out, seconds, pose.last().pose(), false, 0, 0);
 		content(SCREEN, age / 20F);
 		SCREEN.end();
 		pose.popPose();

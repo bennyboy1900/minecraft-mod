@@ -83,9 +83,10 @@ final class Builder {
 		// Farm and village first, so that the paved ones run through.
 		road(1.6, earth, rim, 0, 0, -20, -8, -24, -14, -27, -22, -30, -27);
 		road(1.6, earth, rim, -24, -12, -38, -11);
-		road(1.6, earth, rim, -9, 8, -15, 9, -34, 8, -34, 24, -33, 30);
-		road(1.6, earth, rim, -34, 23, -42, 23);
-		road(1.6, earth, rim, -34, 24, -8, 25);
+		road(1.6, earth, rim, -9, 8, -15, 9, -40, 8, -40, 25, -32, 26, -32, 32);
+		road(1.6, earth, rim, -40, 24, -49, 24);
+		road(1.4, earth, rim, -24, 9, -24, 26);
+		road(1.6, earth, rim, -32, 26, -8, 25);
 		road(1.6, earth, rim, 0, 8, -5, 18, -5, 28);
 		road(1.4, earth, rim, 14, 8, 17, 20, 19, 25);
 		road(2.2, works, iron, 20, 0, 20, 12, 36, 12, 40, 11);
@@ -224,6 +225,7 @@ final class Builder {
 		for (int x = -9; x <= 9; x++) c.set(x, 7, tz, "stripped_dark_oak_log[axis=x]");
 		// The hearth hides the way down.
 		spiral(7, -35, "deepslate_bricks*3 cracked_deepslate_bricks");
+		c.box(10, DEEP, -37, 10, DEEP + 2, -36, "air");
 		c.box(4, -1, -38, 10, -1, -32, "deepslate_tiles");
 		c.box(5, -1, -37, 9, -1, -33, "air");
 		c.set(7, -1, -35, "stripped_dark_oak_log");
@@ -410,16 +412,21 @@ final class Builder {
 		c.set(-14, 3, 16, "lantern[hanging=true]");
 		c.set(-14, 4, 16, "stripped_oak_log[axis=x]");
 		// Library with the post office in front.
-		houses.library();
-		spiral(-28, 22, "stone_bricks*3 mossy_stone_bricks");
-		c.box(-31, -1, 18, -24, -1, 24, "spruce_planks");
-		c.box(-30, -1, 20, -26, -1, 24, "air");
-		for (int[] d : new int[][] {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) c.set(-28 + d[0], -1, 22 + d[1], "spruce_slab[type=top]");
-		c.set(-30, -1, 20, "spruce_stairs[facing=west]");
-		c.box(-31, 0, 18, -24, 4, 18, "bookshelf*5 chiseled_bookshelf[facing=north]");
-		c.box(-31, 0, 19, -24, 4, 24, "air");
-		c.set(-28, 3, 24, "lantern[hanging=true]");
-		c.set(-28, 4, 24, "spruce_planks");
+		c.moved(-4, 0, () -> {
+			houses.library();
+			spiral(-28, 22, "stone_bricks*3 mossy_stone_bricks");
+			c.box(-25, DEEP, 20, -25, DEEP + 2, 21, "air");
+			c.box(-31, -1, 18, -24, -1, 24, "spruce_planks");
+			c.box(-30, -1, 20, -26, -1, 24, "air");
+			for (int[] d : new int[][] {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}}) c.set(-28 + d[0], -1, 22 + d[1], "spruce_slab[type=top]");
+			c.set(-30, -1, 20, "spruce_stairs[facing=west]");
+			c.box(-31, 0, 18, -24, 4, 18, "bookshelf*5 chiseled_bookshelf[facing=north]");
+			c.box(-31, 0, 19, -24, 4, 24, "air");
+			for (int z : new int[] {16, 24}) {
+				c.set(-28, 4, z, "lantern[hanging=true]");
+				c.set(-28, 5, z, "spruce_planks");
+			}
+		});
 		int[] b = Town.BOOK_LIBRARY;
 		c.set(b[0], 0, b[2], "bookshelf");
 		c.set(b[0], 1, b[2], "lectern[facing=north,has_book=true]");
@@ -432,31 +439,32 @@ final class Builder {
 		c.set(r[0], 1, r[2], "note_block[note=12]");
 		c.set(r[0] - 1, 0, r[2], "jukebox");
 		c.set(r[0] - 1, 1, r[2], "lightning_rod[facing=up]");
-		c.set(-28, 4, 16, "lantern[hanging=true]");
-		c.set(-28, 5, 16, "spruce_planks");
-		// Weaver.
-		houses.weaver();
-		c.set(-45, 0, 18, "loom[facing=east]");
-		c.set(-45, 0, 17, "loom[facing=east]");
-		c.box(-45, 0, 11, -45, 1, 13, "red_wool blue_wool yellow_wool lime_wool");
-		bed(-39, 12, "red");
-		c.box(-43, 0, 14, -41, 0, 15, "cyan_carpet white_carpet");
-		c.set(-42, 3, 15, "lantern[hanging=true]");
-		c.set(-42, 4, 15, "spruce_planks");
-		// Clinic.
-		houses.clinic();
-		for (int x : new int[] {-44, -42, -40}) bed(x, 34, "white");
+		c.moved(-6, 1, () -> {
+			houses.weaver();
+			c.set(-45, 0, 18, "loom[facing=east]");
+			c.set(-45, 0, 17, "loom[facing=east]");
+			c.box(-45, 0, 11, -45, 1, 13, "red_wool blue_wool yellow_wool lime_wool");
+			bed(-39, 14, "red");
+			c.box(-43, 0, 14, -41, 0, 15, "cyan_carpet white_carpet");
+			c.set(-42, 3, 15, "lantern[hanging=true]");
+			c.set(-42, 4, 15, "spruce_planks");
+		});
+		c.moved(0, 3, () -> {
+			houses.clinic();
+			for (int x : new int[] {-44, -42, -40}) bed(x, 34, "white");
+			c.set(-40, 3, 31, "lantern[hanging=true]");
+			c.set(-40, 4, 31, "smooth_quartz");
+		});
 		int[] w = Town.BREWER;
 		c.box(w[0] - 1, 0, w[2] + 1, w[0] + 1, 0, w[2] + 1, "smooth_quartz");
 		c.set(w[0], 0, w[2], "smooth_quartz");
 		c.set(w[0], 1, w[2], "brewing_stand[has_bottle_0=true,has_bottle_1=true]");
 		c.set(w[0] - 1, 0, w[2], "water_cauldron[level=3]");
-		c.set(-40, 3, 31, "lantern[hanging=true]");
-		c.set(-40, 4, 31, "smooth_quartz");
+		houses.cloth();
 		for (int[] m : Town.MAILBOXES) mailbox(m);
-		light(-21, 10);
-		light(-36, 21);
-		light(-33, 28);
+		light(-26, 6);
+		light(-38, 11);
+		light(-30, 28);
 		light(-8, 14);
 	}
 
@@ -582,7 +590,7 @@ final class Builder {
 		}
 		// Two stands, and two beds of flowers with a tree and benches.
 		houses.stall(-10, 6, "yellow_wool", "white_wool");
-		houses.stall(7, -9, "blue_wool", "white_wool");
+		houses.stall(6, -9, "blue_wool", "white_wool");
 		for (int s : new int[] {-1, 1}) {
 			int x = 9 * s, z = 8 * s;
 			c.disc(x, z, 2.5, 2.5, (px, pz) -> {

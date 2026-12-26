@@ -125,6 +125,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Das Auto des Händlers, allein auf freiem Feld: Er stellt sich vor den Kofferraum, greift beim zweiten Versuch an und stirbt. Alle fünf Böller genommen, gefahren, gedriftet, ausgestiegen, vom Rand gestürzt, mehrmals gegen eine Wand, alle Stufen bis zum Totalschaden, durch ein Netherportal, Explosion mit und ohne Fahrer, das Wrack ist danach weg. Die 240 Sekunden wurden dafür vorgestellt, nicht abgewartet.
 - Am Auto nicht geprüft: Ton, Beifahrer, der Rückweg aus dem Nether, das Endportal, Fahren durch dichtes Gelände, Wasser und Lava.
 - Sportwagen, allein auf einer gebauten Strecke und kurz in echtem Gelände: alle fünf Autos angesehen und gefahren, Launch-Start, Drift, Nitro, Autowechsel, Cockpit, durch Laub und gegen Wände, Sturz ins Wasser, schwimmen und ans Ufer, Nacht mit Scheinwerfern, Totalschaden (per Konsole ausgelöst) und neuer Wagen danach.
+- Spiegelnde Sportwagen (`Mirror`, Shader `core/racer`), allein und mit OpenGL: alle fünf Modelle neu gebaut; im Spiel GT3, Aventador, F40, Skyline und Chiron bei Tag angesehen, dazu Drift, Cockpit und Nacht. Himmel, Wolken, Straße und Wände spiegeln sich.
+- Daran nicht geprüft: Iris mit Shaderpack (dann soll der alte einfache Glanz kommen), Sodium, Vulkan, „Verbesserte Transparenz“ und die Bildrate auf einer echten Grafikkarte.
 - An den Sportwagen nicht geprüft: wie die Motoren klingen (sie werden abgespielt, angehört hat sie noch niemand), Beifahrer, mehrere Spieler, die Belohnung ab 4000 Punkten.
 
 **Superhelden (26.12.)**
@@ -216,6 +218,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Alle vier Kills, Rauch, Schatten, Vergraben, Verkleiden, Wächter, Sanitäter, Lorenfahrt, Wasseraufzug nach oben, Finale am Förderkorb
 - Bots als Maulwurf: gut fünf Minuten einer Runde beobachtet, mit Kills nach rund 90 und 240 Sekunden
 - Neue Map (Häuser, Glockenturm, Höhlen neu gebaut): alle 17 Quests und Licht, Kessel, Gas, Funk noch einmal mit echten Klicks gespielt, eine Bot-Runde bis nach der ersten Abstimmung, Erklärszenen angesehen. Finale, Einsturz und mehrere Clients auf der neuen Map nicht noch einmal
+- Nach dem Auseinanderrücken der Häuser: Wolle, Post, Probe, Milch, Funk und Gas noch einmal mit echten Klicks. Maskerade über die Grubentafel gestartet, Bots, eigener Spieler, Mord und Versammlung dabei angesehen, nach 30 Sekunden sehen alle wieder aus wie vorher. Mit mehreren echten Clients noch nicht
+- Grubentafel: Klicks in drei Blickrichtungen (vorher kamen sie nur in einer an)
 - Nicht geprüft: ganze Runden mit echten Menschen und ihre Balance, der Wasseraufzug nach unten, Klang (kein Tonausgang)
 
 ## Automatische Tests

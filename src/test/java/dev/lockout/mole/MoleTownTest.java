@@ -37,6 +37,13 @@ class MoleTownTest {
 		assertEquals(List.of(), lost);
 	}
 
+	/** The walls of books are shut here, so whoever stands on the stairs has come from the mine. */
+	@Test
+	void secretStairsEndInTheMine() {
+		assertEquals(true, nav.near(Town.BOOK_LIBRARY[0] - 1, -9, 22, 3) != null, "library");
+		assertEquals(true, nav.near(7, -9, -35, 3) != null, "town hall");
+	}
+
 	@Test
 	void everybodyHasASeat() {
 		for (int i = 0; i < 12; i++) {

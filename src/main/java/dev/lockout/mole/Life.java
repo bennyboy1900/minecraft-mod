@@ -42,7 +42,7 @@ final class Life {
 	}
 
 	void populate() {
-		person(8.6, -7.6, 0, VillagerProfession.FARMER);
+		person(7.6, -7.6, 0, VillagerProfession.FARMER);
 		person(-8.4, 7.2, 180, VillagerProfession.FISHERMAN);
 		person(36, 27, 90, VillagerProfession.WEAPONSMITH);
 		person(-44, -3, 90, VillagerProfession.CLERIC);

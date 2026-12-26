@@ -34,6 +34,8 @@ public final class RacerRenderer extends EntityRenderer<Racer, RacerRenderer.Sta
 		AvatarRenderState arms;
 	}
 
+	/** From here on nobody sees any more what is mirrored. */
+	private static final double SHARP = 110;
 	private static final Identifier WHITE = Lockout.id("textures/event/white.png");
 
 	public RacerRenderer(EntityRendererProvider.Context context) {
@@ -67,6 +69,7 @@ public final class RacerRenderer extends EntityRenderer<Racer, RacerRenderer.Sta
 		int sky = LightCoordsUtil.sky(s.lightCoords);
 		s.dark = sky < 8 || car.level().isDarkOutside();
 		s.day = car.level().isDarkOutside() ? 0 : sky / 15F;
+		if (s.distanceToCameraSq < SHARP * SHARP) Mirror.look(car.getPosition(partial), s.distanceToCameraSq);
 		s.arms = null;
 		LocalPlayer own = Minecraft.getInstance().player;
 		if (own != null && car.getFirstPassenger() == own && RacerView.inside() && !own.isInvisible()) s.arms = (AvatarRenderState) Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(own, partial);
@@ -151,6 +154,11 @@ public final class RacerRenderer extends EntityRenderer<Racer, RacerRenderer.Sta
 	private static void part(RacerModel model, RacerModel.Part part, Identifier paint, State s, PoseStack pose, SubmitNodeCollector out, Matrix4f world, boolean shines, float hurt, float soot) {
 		int light = s.lightCoords;
 		boolean glass = part == RacerModel.Part.GLASS;
+		// From inside, windows are only in the way when they mirror.
+		if (s.distanceToCameraSq < SHARP * SHARP && (glass ? Mirror.windows() && s.arms == null : Mirror.works())) {
+			out.order(glass ? 2 : 0).submitCustomGeometry(pose, glass ? Mirror.window(paint) : Mirror.paint(paint), (p, b) -> model.polished(part, p, b, light, hurt, soot));
+			return;
+		}
 		out.order(glass ? 2 : 0).submitCustomGeometry(pose, glass ? RenderTypes.entityTranslucentCull(paint) : RenderTypes.entityCutoutCull(paint), (p, b) -> model.draw(part, p, b, light, hurt, soot));
 		if (!shines || soot > 0 || s.arms != null && glass) return;
 		Matrix4f at = new Matrix4f(world);

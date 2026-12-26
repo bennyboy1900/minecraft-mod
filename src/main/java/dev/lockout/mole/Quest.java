@@ -67,12 +67,12 @@ final class Quest {
 
 	/** @param effort 0 light, 1 normal, 2 heavy */
 	static Quest of(String id, int effort, Random random) {
-		int[] smelter = {40, 1, 30}, baker = {-15, 0, 15}, doctor = {-39, 0, 30};
+		int[] smelter = {40, 1, 30}, baker = {-15, 0, 15}, doctor = {-39, 0, 33};
 		return switch (id) {
 			case "iron" -> new Quest(id, new Step("mine", pick(effort, 6, 10, 16), "raw_iron", new int[] {4, DEEP, -32}), new Step("give", 1, "raw_iron", smelter), new Step("wait", 20 * pick(effort, 6, 10, 14), "blast_furnace", smelter), new Step("use", 1, "iron_ingot", smelter));
 			case "coal" -> new Quest(id, new Step("mine", pick(effort, 5, 8, 12), "coal", new int[] {38, DEEP, 10}), new Step("give", 1, "coal", Town.BOILER));
 			case "bread" -> new Quest(id, new Step("crop", pick(effort, 3, 6, 9), "wheat", new int[] {-38, 0, -18}), new Step("craft", pick(effort, 1, 2, 3), "bread", new int[] {-15, 0, 20}), new Step("villager", 1, "bread", baker));
-			case "wool" -> new Quest(id, new Step("shear", pick(effort, 2, 3, 5), "white_wool", new int[] {-44, 0, -35}), new Step("give", 1, "white_wool", new int[] {-45, 0, 17}));
+			case "wool" -> new Quest(id, new Step("shear", pick(effort, 2, 3, 5), "white_wool", new int[] {-44, 0, -35}), new Step("give", 1, "white_wool", new int[] {-51, 0, 18}));
 			case "milk" -> new Quest(id, new Step("milk", 1, "milk_bucket", new int[] {-26, 0, -38}), new Step("villager", 1, "milk_bucket", doctor));
 			case "pipes" -> new Quest(id, new Step("pipes", pick(effort, 2, 3, 3), "waxed_oxidized_copper", Town.PIPES));
 			case "fuse" -> new Quest(id, new Step("fuse", pick(effort, 2, 3, 4), "redstone", new int[] {29, 0, -1}));

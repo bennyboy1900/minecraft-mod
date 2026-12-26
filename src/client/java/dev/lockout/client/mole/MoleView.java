@@ -223,6 +223,11 @@ public final class MoleView {
 		return data().getCompoundOrEmpty("sab");
 	}
 
+	/** While the sabotage lasts that makes everybody look the same. */
+	static boolean masked() {
+		return playing() && sabotage().getStringOr("id", "").equals("masks");
+	}
+
 	public static CompoundTag meeting() {
 		return phase().equals("meeting") ? data().getCompoundOrEmpty("meeting") : new CompoundTag();
 	}
@@ -232,7 +237,7 @@ public final class MoleView {
 	}
 
 	static PlayerSkin skin(int index) {
-		return SKINS.getOrDefault(index, ClientMannequin.DEFAULT_SKIN);
+		return masked() ? ClientMannequin.DEFAULT_SKIN : SKINS.getOrDefault(index, ClientMannequin.DEFAULT_SKIN);
 	}
 
 	/** Whoever stands for this entity. */
@@ -266,17 +271,24 @@ public final class MoleView {
 	public static PlayerSkin skin(Player player, PlayerSkin real) {
 		if (people.isEmpty() || !ClientMatch.is("mole")) return real;
 		Person p = of(player);
-		return p == null || p.as < 0 ? real : skin(p.as);
+		return p == null || p.as < 0 && (!masked() || !p.alive) ? real : skin(p.as);
 	}
 
 	/** Names in the colour of the clothes. A mole knows its own kind, and from far away or in the dark nobody can read. */
 	public static void extract(Entity entity, EntityRenderState state) {
-		if (people.isEmpty() || !(state instanceof AvatarRenderState) || !active()) return;
+		if (people.isEmpty() || !(state instanceof AvatarRenderState look) || !active()) return;
 		Person p = of(entity);
 		if (p == null) return;
 		state.scoreText = null;
 		if (filmed()) {
 			state.nameTag = null;
+			return;
+		}
+		if (masked() && p.alive) {
+			look.nameTag = null;
+			look.skin = ClientMannequin.DEFAULT_SKIN;
+			look.showHat = look.showJacket = look.showLeftPants = look.showRightPants = look.showLeftSleeve = look.showRightSleeve = true;
+			look.showCape = false;
 			return;
 		}
 		if (state.nameTag == null && !(entity instanceof ClientMannequin)) return;
