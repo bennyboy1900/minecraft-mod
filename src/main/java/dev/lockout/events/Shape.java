@@ -64,7 +64,7 @@ public final class Shape {
 			original = EntityDimensions.scalable(width, height).withEyeHeight(body.eyes * height / body.height).scale(entity.getScale());
 		}
 		float wide = width(entity);
-		return wide == 1 ? original : original.scale(wide, 1);
+		return Crawl.apply(entity, pose, wide == 1 ? original : original.scale(wide, 1));
 	}
 
 	/** Somebody big in front of a gap that only a player fits through. Then it is time to duck. */

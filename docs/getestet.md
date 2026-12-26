@@ -185,6 +185,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Eigener Server mit zwei Spielern
 - Deutsche und englische Anzeige
 
+**Schildsurfen und Auf allen vieren (26.12.2026)**
+- Schildsurfen, allein: Schild kommt in die leere Nebenhand, aufsteigen mit Springen und Schleichen, treppenförmiger Hang bis 72 km/h, abstoßen auf der Ebene, Kurven, hüpfen, absteigen, 18 Blöcke Lavasee ohne Schaden bis ans Ufer, zu langsam auf Wasser geht man unter. Aus der Nebenhand und der Haupthand, auch nach dem Ende des Events
+- Auf allen vieren, allein: 32 Mobs angesehen, dazu Husks und Creeper, die auf den Spieler zulaufen, ein Tunnel von einem Block Höhe, Ende des Events mitten im Tunnel, danach stehen alle wieder normal
+- Beide im Dauertest auf der Oberfläche, einmal normal und einmal mit Sterben, Rausgehen und Dimensionswechsel mittendrin
+- Nicht geprüft: Schildsurfen von anderen Spielern aus gesehen, auf langen natürlichen Berghängen und mit Ping, der Klang des Schilds, Mobs, die beim Ende des Events unter einer niedrigen Decke stecken
+
 ## Automatische Tests
 
 `./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.

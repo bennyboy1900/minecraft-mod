@@ -6811,6 +6811,11 @@
 			"lockout:gear/tick"
 		]
 	},
+	"gear.surf": {
+		"sounds": [
+			"lockout:gear/surf"
+		]
+	},
 	"doener.falling": {
 		"sounds": [
 			"lockout:doener/falling"

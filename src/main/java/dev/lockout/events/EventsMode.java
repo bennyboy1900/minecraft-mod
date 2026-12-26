@@ -80,6 +80,7 @@ public final class EventsMode extends Mode {
 	private final Regrowth regrowth;
 	private final Fortune fortune;
 	private final Vault vault;
+	private final ShieldSurf.Riders surf;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
 	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer", "rule_vote",
 			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery");
@@ -114,6 +115,7 @@ public final class EventsMode extends Mode {
 		regrowth = new Regrowth(match);
 		fortune = new Fortune(match);
 		vault = new Vault(match);
+		surf = new ShieldSurf.Riders(match);
 	}
 
 	public static Collection<String> ids() {
@@ -175,6 +177,8 @@ public final class EventsMode extends Mode {
 		bangs.tick();
 		friends.tick();
 		regrowth.tick();
+		surf.tick();
+		Crawl.tick(match.server);
 		boolean alone = alone();
 		if (now % 20 == 0) rooms.sweep(alone);
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);
@@ -484,6 +488,7 @@ public final class EventsMode extends Mode {
 		feast.clear();
 		bangs.clear();
 		friends.clear();
+		surf.clear();
 		Phase.clear(false);
 		active.forEach(this::close);
 		active.clear();
@@ -685,6 +690,7 @@ public final class EventsMode extends Mode {
 		if (drugs.lying(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return 0;
 		float[] value = {amount};
 		running((r, a) -> value[0] = r.damageTaken(player, source, value[0]));
+		if (source.is(DamageTypeTags.IS_FALL)) value[0] = surf.fall(player, value[0]);
 		if (source.is(DamageTypeTags.IS_FALL) && feather.containsKey(player.getUUID())) return 0;
 		if (source.is(DamageTypeTags.IS_FALL) && soft.containsKey(player.getUUID())) {
 			value[0] = Math.min(value[0] * 0.35F, Math.max(0, player.getHealth() + player.getAbsorptionAmount() - 4));
@@ -830,7 +836,7 @@ public final class EventsMode extends Mode {
 
 	@Override
 	public boolean allowUse(ServerPlayer player, ItemStack stack, BlockState block) {
-		boolean[] value = {!drugs.lying(player)};
+		boolean[] value = {!drugs.lying(player) && !(stack.has(Marks.SURF) && surf.rides(player))};
 		running((r, a) -> value[0] &= r.allowUse(player, stack, block));
 		if (value[0] && block.isAir() && stack.has(dev.lockout.game.Marks.BOOMERANG) && forever.hurl(player, stack)) return false;
 		return value[0];
@@ -874,7 +880,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public boolean onAction(ServerPlayer player, PlayerData data, ActionPayload action) {
 		if (!action.action().equals("event") || !match.isPlaying(player)) return false;
-		if (hardware.action(player, action.target(), action.value())) return false;
+		if (hardware.action(player, action.target(), action.value()) || surf.action(player, action.target(), action.value())) return false;
 		running((r, a) -> r.action(player, action.target(), action.value()));
 		return false;
 	}
