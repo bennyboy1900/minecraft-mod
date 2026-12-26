@@ -22,8 +22,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Spawn-Insel und Parcours (26.12.)**
 - Allein: alle Wände und Podeste angesehen, von der Insel gelaufen und oben am Startpunkt wieder angekommen, Runde gestartet, abgebrochen und zurück auf der Insel
+- Eine Welt mit der früheren Lobby auf einem eigenen Server geöffnet: die Insel ersetzt sie von selbst
 - Jeder der 68 Sprünge ist im Spiel von einem Skript mit Tasten und Maus geschafft worden, die ganz schweren am Ende erst beim zweiten Versuch. Checkpoints, Weitermachen per Schleichen, Ziel und Bestzeit
-- Nicht geprüft: mehrere Spieler gleichzeitig, eine alte Welt mit der früheren Lobby, Klang, Bens Modpack, und wie schwer sich die Etappen für Menschen anfühlen
+- Nicht geprüft: mehrere Spieler gleichzeitig, Klang, Bens Modpack, und wie schwer sich die Etappen für Menschen anfühlen
 
 **Einstellungen (`/settings`)**
 - Menü für alle sieben Modi in der Lobby angesehen, während einer Runde in Random Events und LOCKOUT
