@@ -47,7 +47,6 @@ final class ShieldSurf extends Run {
 		sound(p, SoundEvents.ARMOR_EQUIP_IRON, 1, 1.2F);
 		sound(p, SoundEvents.PLAYER_LEVELUP, 0.5F, 1.5F);
 		particles(p.level(), ParticleTypes.WAX_OFF, p.position().add(0, 1, 0), 24, 0.5, 4);
-		say(p, "use");
 	}
 
 	private static boolean bless(ItemStack stack) {

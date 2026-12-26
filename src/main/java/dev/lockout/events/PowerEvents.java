@@ -295,7 +295,6 @@ final class PowerEvents {
 		@Override
 		protected void join(ServerPlayer p) {
 			gauge(p, 3 - number(p), 3);
-			say(p, "key", net.minecraft.network.chat.Component.keybind("key.sneak"));
 		}
 
 		@Override

@@ -244,7 +244,6 @@ final class Silvester extends Booth {
 			Gifts.hand(player, Boeller.make(Boeller.Kind.LIL_POP, 3, ""));
 			sound(player, SoundEvents.ITEM_PICKUP, 1, 0.8F);
 			speak(seller, "gift");
-			say(player, "hint");
 		}
 		Deal deal = deals.computeIfAbsent(player.getUUID(), id -> new Deal(seller, player));
 		deal.setTradingPlayer(player);

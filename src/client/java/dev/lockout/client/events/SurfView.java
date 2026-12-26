@@ -576,10 +576,10 @@ public final class SurfView {
 		return Mth.lerp(partial, r.upO, r.up) + THICK - (kick < 0 || EventView.calm() ? 0 : 0.06 * Mth.sin(kick * Mth.PI));
 	}
 
-	static void powers(java.util.List<EventKeys.Power> list) {
+	static void hints(java.util.List<EventKeys.Hint> list) {
 		LocalPlayer p = Minecraft.getInstance().player;
 		if (p == null || Board.hand(p) == null || !riding && !EventView.active("shield_surf")) return;
-		list.add(new EventKeys.Power(riding ? "surf_off" : "surf", "shield", Minecraft.getInstance().options.keyShift));
+		list.add(new EventKeys.Hint(Minecraft.getInstance().options.keyShift, riding ? "get_off" : "surf"));
 	}
 
 	static void draw(Draw d) {

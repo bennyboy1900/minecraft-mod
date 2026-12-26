@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -159,20 +158,20 @@ public final class HeroHud {
 	private static float part, last, out, filled = -100;
 	private static boolean full;
 
-	/** On the left, between the list of the events and the chat: the ring of the ulti, and the four powers around it.
+	/** At the bottom left, where all keys are: the ring of the ulti, and the four powers around it. The chat is above.
 	 * @param top   where the list ends
-	 * @param taken where it ends while it is unfolded */
-	static void panel(Draw d, float top, float taken) {
+	 * @param taken where it ends while it is unfolded
+	 * @param low   lower edge
+	 * @return how much room it takes */
+	static float panel(Draw d, float top, float taken, float low) {
 		Minecraft mc = Minecraft.getInstance();
 		HeroView.Figure f = HeroView.own();
 		float now = EventView.now(), dt = Math.clamp(now - last, 0, 4);
 		last = now;
 		if (HeroView.hero() == null || f == null || f.hero == null || CameraRig.onStage() || HeroView.lottery() && now < f.since || mc.gui.screen() instanceof ChatScreen) {
 			out = 0;
-			return;
+			return 0;
 		}
-		var o = mc.options;
-		float low = d.height() - 43 - ChatComponent.getHeight(o.chatHeightUnfocused().get()) * o.chatScale().get().floatValue();
 		// One step smaller if there is no room, so that every pixel still has a full one of the screen.
 		int gui = mc.getWindow().getGuiScale();
 		float k = low - top < HIGH && gui > 2 ? (gui - 1F) / gui : 1;
@@ -182,11 +181,12 @@ public final class HeroHud {
 		// Makes room for whoever reads about the events.
 		float goal = taken > y + 1 ? 0 : f.grown(now);
 		out = EventView.calm() ? goal : Mth.lerp(1 - (float) Math.exp(-dt * 0.35F), out, goal);
-		if (out < 0.02F) return;
+		if (out < 0.02F) return 0;
 		d.at(5 - Math.round((1 - out) * 170), Math.round(y), k, () -> {
 			ring(d, f.hero, now, dt, tight);
 			powers(d, f.hero, now, tight);
 		});
+		return (d.height() - 40 - y) * out;
 	}
 
 	private static void sheet(Draw d, Hero hero, float x, float y, int u, int v, int size, int color) {
@@ -211,8 +211,9 @@ public final class HeroHud {
 		Component name = Component.translatable("event.lockout.hero." + hero.key() + ".ulti");
 		d.centeredShadowed(name, 32, 75, d.fit(name, 0.75F, 62), full ? Style.WARM : 0xFFB4B8C2);
 		if (!full) return;
-		Component keys = Component.translatable("lockout.hud.key", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().copy().append(" + ").append(Keys.SKILL.getTranslatedKeyMessage()));
-		d.centeredShadowed(keys, 32, 83, d.fit(keys, 0.7F, 62), Style.mix(hero.color, 0xFFFFFFFF, 0.45F));
+		Component keys = EventKeys.both(Minecraft.getInstance().options.keyShift, EventKeys.name(Keys.SKILL));
+		float size = d.fit(keys, 0.65F, 56);
+		EventKeys.cap(d, keys, Math.round(32 - (d.font.width(keys) * size + 6) / 2), 82, 9, size, true);
 	}
 
 	/** What the four keys do. */
@@ -231,11 +232,11 @@ public final class HeroHud {
 				d.rect(x + 3, y + 19 - high, 16, 1, Style.alpha(hero.color, 0.9F));
 			} else if (wait > -1 && !EventView.calm()) d.rect(x + 3, y + 3, 16, 16, Style.alpha(0xFFFFFFFF, 0.7F * (1 + wait)));
 			if (tight) continue;
-			Component name = Component.translatable("lockout.events.power." + (gadget ? "batman_belt" + belt : hero.power(i))), key = Component.translatable("lockout.hud.key", keys[i].getTranslatedKeyMessage());
-			float big = d.fit(name, 0.8F, 84), small = d.fit(key, 0.7F, 84);
-			d.rect(x + 22, y + 1, Math.max(d.font.width(name) * big, d.font.width(key) * small) + 7, 19, 0x78101217);
+			Component name = Component.translatable("lockout.events.power." + (gadget ? "batman_belt" + belt : hero.power(i)));
+			float big = d.fit(name, 0.8F, 84);
+			d.rect(x + 22, y + 1, d.font.width(name) * big + 7, 19, 0x78101217);
 			d.shadowed(name, x + 25, y + 3, big, wait > 0 ? 0xFFA0A4AE : Style.WARM);
-			d.shadowed(key, x + 25, y + 12, small, 0xFFB4B8C2);
+			EventKeys.cap(d, EventKeys.name(keys[i]), x + 25, y + 11, 9, 0.6F, wait <= 0);
 		}
 	}
 

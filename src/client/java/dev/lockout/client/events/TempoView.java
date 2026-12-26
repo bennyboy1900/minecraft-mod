@@ -302,11 +302,6 @@ public final class TempoView {
 		d.rect(at - 1.5F, by2 - 2, 3, 6, 0xFFFFFFFF);
 		float t = (now - turnedAt) / 750F;
 		if (t < 1 && turned != 0) d.shadowed(Component.literal(turned > 0 ? "+" + turned : Integer.toString(turned)), x + w / 2 + 5, y + 16 - (turned > 0 ? 9 : -9) * Style.easeOut(t), 1.1F, Style.alpha(turned > 0 ? 0xFFFF8A4D : 0xFF6CC4FF, Math.max(0.05F, 1 - t * t)));
-		Minecraft client = Minecraft.getInstance();
-		if (held(client.player) && (now - since < 14000 || EventsHud.details())) {
-			d.centeredShadowed(Component.translatable("event.lockout.tickspeed.keys", client.options.keyUse.getTranslatedKeyMessage(), client.options.keyAttack.getTranslatedKeyMessage()), x, y + h + 5, 0.75F, Style.WARM);
-			d.centeredShadowed(Component.translatable("event.lockout.tickspeed.more", client.options.keyShift.getTranslatedKeyMessage()), x, y + h + 14, 0.75F, Style.MUTED);
-		}
 	}
 
 	private static int places() {

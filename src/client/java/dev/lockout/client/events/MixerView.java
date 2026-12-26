@@ -283,19 +283,8 @@ public final class MixerView {
 			d.rect(Math.min(at, normal), by, Math.abs(at - normal), 1.5F, color(i));
 			d.rect(at - 1, by - 1.5F, 2, 4.5F, 0xFFFFFFFF);
 		}
-		float below = y + h + 4;
 		if (last >= 0 && last < Mixer.SLIDERS && !who.isEmpty() && now - TURNED[last] < 4000) {
-			d.centeredShadowed(Component.literal(who + ": ").append(name(RULES.get(last))).append(" " + RULES.get(last).text(NOTCHES[last])), center, below, 0.85F, color(last));
-			below += 10;
-		}
-		if (holds && (now - since < 14000 || EventsHud.details())) {
-			var options = Minecraft.getInstance().options;
-			Component wheel = Component.translatable("event.lockout.mixer.wheel", options.keyShift.getTranslatedKeyMessage());
-			Component keys = Component.translatable("event.lockout.mixer.keys", options.keyUse.getTranslatedKeyMessage(), options.keyAttack.getTranslatedKeyMessage());
-			Component more = Component.translatable("event.lockout.mixer.more", options.keyShift.getTranslatedKeyMessage());
-			d.centeredShadowed(keys, center, below, d.fit(keys, 0.75F, w), Style.WARM);
-			d.centeredShadowed(wheel, center, below + 9, d.fit(wheel, 0.75F, w), Style.WARM);
-			d.centeredShadowed(more, center, below + 18, d.fit(more, 0.75F, w), Style.MUTED);
+			d.centeredShadowed(Component.literal(who + ": ").append(name(RULES.get(last))).append(" " + RULES.get(last).text(NOTCHES[last])), center, y + h + 4, 0.85F, color(last));
 		}
 	}
 

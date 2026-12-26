@@ -49,7 +49,12 @@ public final class Huds {
 			});
 		}
 		HudElementRegistry.replaceElement(VanillaHudElements.CHAT, before -> graphics -> {
-			if (!dev.lockout.client.events.DuoView.filming()) before.extractRenderState(graphics);
+			if (dev.lockout.client.events.DuoView.filming()) return;
+			// Makes room for the keys of the events.
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(0, -dev.lockout.client.events.EventKeys.lift());
+			before.extractRenderState(graphics);
+			graphics.pose().popMatrix();
 		});
 		// The wither on the quiz stage is a guest, not a boss.
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, before -> graphics -> {

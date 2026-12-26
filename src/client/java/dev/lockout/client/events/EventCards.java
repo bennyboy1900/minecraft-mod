@@ -116,15 +116,6 @@ final class EventCards {
 				int best = l.data().getIntOr("best", 0);
 				if (best > 0) d.centeredShadowed(Component.translatable("event.lockout.home_run.best", best), d.width() / 2F, 30, 1.1F, Style.GOLD);
 			}
-			case "telekinesis", "snowball", "phoenix", "web_swing" -> {
-				var options = Minecraft.getInstance().options;
-				var key = switch (l.id()) {
-					case "phoenix" -> options.keyJump;
-					case "web_swing" -> options.keyAttack;
-					default -> options.keyShift;
-				};
-				if (ClientMatch.running - l.begin() < 200) d.centeredShadowed(Component.translatable("event.lockout." + l.id() + ".key", key.getTranslatedKeyMessage(), options.keyAttack.getTranslatedKeyMessage()), d.width() / 2F, d.height() - 74, 0.9F, Style.GOLD);
-			}
 			default -> {
 			}
 		}
@@ -420,8 +411,7 @@ final class EventCards {
 			}
 			if (chosen && !judged) d.item("shears", wx + ww - 14, wy + Mth.sin(Util.getMillis() / 150F), 14);
 		}
-		Component below = judged ? Component.translatable("event.lockout.bomb." + (good ? "safe" : "boom")) : Component.translatable("event.lockout.bomb.keys", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage());
-		d.centeredShadowed(below, d.width() / 2F, y + h + 5, judged ? 1.4F : 0.9F, judged ? edge : Style.GOLD);
+		if (judged) d.centeredShadowed(Component.translatable("event.lockout.bomb." + (good ? "safe" : "boom")), d.width() / 2F, y + h + 5, 1.4F, edge);
 	}
 
 	private static void detector(Draw d) {
