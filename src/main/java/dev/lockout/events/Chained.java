@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -35,7 +36,7 @@ public final class Chained extends Run {
 	public static Vec3 edge(Entity stands, Entity hangs, Vec3 last) {
 		if (!stands.onGround() || hangs.onGround() || hangs.getY() > stands.getY() - 0.8) return null;
 		Vec3 from = stands.position(), way = hangs.position().subtract(from);
-		double far = Math.min(way.horizontalDistance() + 0.4, LENGTH);
+		double far = Math.min(way.horizontalDistance() + 0.4, LENGTH + 3);
 		if (way.horizontalDistance() > 0.05) {
 			Vec3 step = new Vec3(way.x, 0, way.z).normalize();
 			for (double d = 0; d <= far; d += 0.1) {
@@ -43,7 +44,7 @@ public final class Chained extends Run {
 				if (free(stands, at)) return at;
 			}
 		}
-		return last != null && last.distanceTo(from) < LENGTH && Math.abs(last.y - from.y) < 1.5 && free(stands, last) ? last : null;
+		return last != null && last.distanceTo(from) < LENGTH + 3 && Math.abs(last.y - from.y) < 1.5 && free(stands, last) ? last : null;
 	}
 
 	/** Room for a body that hangs down here. */
@@ -71,6 +72,8 @@ public final class Chained extends Run {
 	}
 
 	private final List<Link> links = new ArrayList<>();
+	/** Whoever was pulled off by the chain. Such a fall hurts, but does not kill, however long it takes. */
+	private final Set<UUID> pulled = new HashSet<>();
 
 	@Override
 	protected void start() {
@@ -121,6 +124,12 @@ public final class Chained extends Run {
 
 	@Override
 	protected void tick() {
+		pulled.removeIf(id -> {
+			ServerPlayer p = find(id);
+			if (p == null || p.onGround()) return true;
+			softLanding(p, 100);
+			return false;
+		});
 		for (Link l : links) {
 			ServerPlayer a = find(l.a), b = find(l.b);
 			if (a == null || b == null || a.isSpectator() || b.isSpectator()) {
@@ -139,6 +148,7 @@ public final class Chained extends Run {
 				boolean hangs = !a.onGround() || !b.onGround();
 				for (ServerPlayer p : List.of(a, b)) {
 					softLanding(p, 100);
+					pulled.add(p.getUUID());
 					// Whoever is held does not fall.
 					if ((p == a ? b : a).onGround()) p.resetFallDistance();
 				}

@@ -206,27 +206,35 @@ public final class ChainView {
 			me.setDeltaMovement(n.x * 0.2, Math.max(v.y, 0.05), n.z * 0.2);
 			return true;
 		}
-		if (over <= 0) return held;
+		boolean hangs = ground && !o.onGround() && o.getY() < me.getY() - 0.5;
+		// The weight is there as soon as the chain is almost straight.
+		if (over <= (hangs ? -0.4 : 0)) return held;
 		// Around a corner only the part along the other half of the chain counts.
 		if (bend != null) theirs = n.scale(theirs.dot(o.position().subtract(bend).normalize()));
-		double apart = Math.max(0, theirs.subtract(v).dot(n)), spring = Math.min(over, 3) * 0.25;
+		double apart = Math.max(0, theirs.subtract(v).dot(n)), spring = Math.clamp(over, 0, 3) * 0.25;
 		if (!ground) {
 			// On the end of the chain: a pendulum. Air hardly slows it down.
 			double give = o.onGround() ? 1 : 0.5;
-			if (o.onGround()) v = new Vec3(v.x * 1.075, v.y, v.z * 1.075);
+			if (o.onGround() && bend == null) v = new Vec3(v.x * 1.075, v.y, v.z * 1.075);
+			// Over an edge the chain slides back to the shortest way.
+			else if (bend != null) v = v.add(new Vec3(o.getX() - me.getX(), 0, o.getZ() - me.getZ()).normalize().scale(0.02));
 			apart = Math.max(0, theirs.subtract(v).dot(n));
 			me.setDeltaMovement(v.add(n.scale(apart * give + spring * give)));
+			// Pulled up against the edge: the last bit goes over it, not into it.
+			if (o.onGround() && me.horizontalCollision && way.y > -0.2 && o.getY() - me.getY() < 1.4) me.setDeltaMovement(n.x * 0.15, 0.34, n.z * 0.15);
 			if (o.onGround()) me.fallDistance = 0;
 			return held;
 		}
-		boolean hangs = !o.onGround() && o.getY() < me.getY() - 0.5;
 		if (hangs) {
 			// The weight of the friend pulls towards the edge. Sneaking holds it, walking backwards pulls the friend up.
 			Vec3 edge = new Vec3(way.x, 0, way.z);
-			if (edge.lengthSqr() < 0.04) return false;
+			if (edge.lengthSqr() < 1e-4) return false;
 			edge = edge.normalize();
 			double jerk = Math.max(0, (bend == null ? -theirs.y : theirs.dot(n)) - 0.15);
-			double force = braced ? jerk * 0.08 : jerk * 0.5 + Math.min(0.06, 0.02 + spring * 0.3);
+			double force = braced ? jerk * 0.08 : jerk * 0.5 + 0.05 + Math.min(0.03, spring * 0.3);
+			// A friend is heavy: step by step, and never faster than the friend comes up.
+			double away = -v.dot(edge), most = over > 0.6 ? 0 : 0.09;
+			if (away > most) v = v.add(edge.scale(away - most));
 			me.setDeltaMovement(v.add(edge.scale(force)));
 			return false;
 		}
