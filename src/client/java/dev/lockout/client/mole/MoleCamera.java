@@ -14,9 +14,9 @@ import net.minecraft.world.phys.Vec3;
 /** Pictures of the shift that nobody has with their own eyes: the way down, a role, a crime, a verdict and the morning after. */
 public final class MoleCamera {
 	static final int FLIGHT = 112, REVEAL = 196;
-	/** From the airship around the winding tower down to the bell. */
-	private static final Vec3[] WAY = {Town.vec(-26, 66, 66), Town.vec(-46, 42, 40), Town.vec(-34, 19, 2), Town.vec(-8, 12, -20), Town.vec(26, 10, -6), Town.vec(17, 5, 15), Town.vec(4, 3.2, 12)};
-	private static final Vec3[] LOOK = {Town.vec(0, 10, 0), Town.vec(0, 8, 0), Town.vec(10, 6, -4), Town.vec(18, 10, -14), Town.vec(8, 4, 4), Town.vec(-4, 2, 6), Town.vec(0, 1.6, 0)};
+	/** From the airship across the lake, over the roofs of the smithy and down to the bell. */
+	private static final Vec3[] WAY = {Town.vec(-26, 66, 66), Town.vec(10, 48, 64), Town.vec(24, 34, 44), Town.vec(12, 22, 34), Town.vec(1, 12, 28), Town.vec(-1, 6, 20), Town.vec(0, 3.2, 13)};
+	private static final Vec3[] LOOK = {Town.vec(0, 10, 0), Town.vec(0, 10, 0), Town.vec(0, 12, 0), Town.vec(0, 14, 0), Town.vec(0, 13, 0), Town.vec(0, 8, 0), Town.vec(0, 3, 0)};
 	private static String last = "";
 
 	private MoleCamera() {

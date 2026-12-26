@@ -207,7 +207,7 @@ public final class MoleHud {
 			lines.add(new EventKeys.Line(EventKeys.name(o.keyLeft).copy().append(" ").append(EventKeys.name(o.keyRight)), t("key.hole")));
 			lines.add(new EventKeys.Line(EventKeys.name(Keys.ABILITY_2), t("key.out")));
 		} else if (play && alive) {
-			MoleView.Person near = MoleView.person(target);
+			MoleView.Person near = MoleView.masked() ? null : MoleView.person(target);
 			if (mole) {
 				tiles.add(new EventKeys.Tile("iron_pickaxe", EventKeys.name(Keys.ABILITY_1), t("key.kill"), wait("killAt", ClientMatch.settings.getInt("mo_kill") * 20), target >= 0, near != null && wait("killAt", 1) <= 0 ? near.title() : seconds("killAt")));
 				String special = data.getStringOr("special", "disguise");
@@ -345,7 +345,7 @@ public final class MoleHud {
 			int until = sab.getIntOr("until", -1);
 			boolean critical = broken.equals("boiler") || broken.equals("gas");
 			float pulse = 0.6F + 0.4F * Mth.sin(now * 0.35F);
-			sign(d, x, y, t("sab." + broken + ".help"), critical ? Style.time((int) (until - now)) : null, critical ? Style.mix(0xFF8A2A22, Style.BAD, pulse) : Style.GOLD);
+			sign(d, x, y, t("sab." + broken + ".help"), critical || broken.equals("masks") ? Style.time((int) (until - now)) : null, critical ? Style.mix(0xFF8A2A22, Style.BAD, pulse) : Style.GOLD);
 			return;
 		}
 		if (ClientMatch.timer > 0 && ClientMatch.timer < 20 * 120 && MoleView.playing()) sign(d, x, y, t("dawn"), Style.time(ClientMatch.timer), Style.GOLD);

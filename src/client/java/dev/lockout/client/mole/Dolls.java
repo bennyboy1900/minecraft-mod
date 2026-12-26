@@ -68,7 +68,7 @@ final class Dolls {
 		Mannequin doll = MADE.get(index);
 		if (doll == null || doll.level() != Minecraft.getInstance().level) MADE.put(index, doll = Puppets.make(EntityTypes.MANNEQUIN));
 		if (doll == null) return;
-		int rgb = p.color() & 0xFFFFFF;
+		int rgb = MoleView.masked() ? 0x6E6E72 : p.color() & 0xFFFFFF;
 		wear(doll, EquipmentSlot.HEAD, Items.LEATHER_HELMET, rgb);
 		wear(doll, EquipmentSlot.CHEST, Items.LEATHER_CHESTPLATE, rgb);
 		wear(doll, EquipmentSlot.LEGS, Items.LEATHER_LEGGINGS, rgb);
