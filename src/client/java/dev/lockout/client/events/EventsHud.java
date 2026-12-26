@@ -159,6 +159,7 @@ public final class EventsHud {
 		Draw d = new Draw(g);
 		DreamView.overlay(d);
 		overlays(d);
+		HeroHud.draw(d);
 		Trip.draw(d);
 		List<EventView.Live> live = EventView.live();
 		SEEN.keySet().removeIf(id -> live.stream().noneMatch(l -> l.id().equals(id)));

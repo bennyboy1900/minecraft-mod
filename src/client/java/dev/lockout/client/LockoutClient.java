@@ -161,8 +161,13 @@ public class LockoutClient implements ClientModInitializer {
 			while (Keys.ABILITY_2.consumeClick()) if (ClientMatch.team >= 0) ClientMatch.send("force_skip", 0);
 		}
 		if (ClientMatch.isEvents() && ClientMatch.state.isPlaying()) {
-			while (Keys.SKILL.consumeClick()) ClientMatch.send("event", "skill", 0);
-			if (dev.lockout.client.events.Bending.element() >= 0) while (client.options.keySwapOffhand.consumeClick()) ClientMatch.send("event", "defend", 0);
+			// A hero counts how long the key is down, a click alone means nothing.
+			boolean hero = dev.lockout.client.events.HeroView.hero() != null;
+			while (Keys.SKILL.consumeClick()) {
+				if (hero) dev.lockout.client.events.HeroMotion.tapped(false);
+				else ClientMatch.send("event", "skill", 0);
+			}
+			if (hero || dev.lockout.client.events.Bending.element() >= 0) while (client.options.keySwapOffhand.consumeClick()) ClientMatch.send("event", "defend", 0);
 		}
 		if (ClientMatch.is("pillars")) {
 			while (Keys.SKILL.consumeClick()) PillarsHud.press(false);

@@ -18,6 +18,15 @@ final class WonderEvents {
 		return g.list;
 	}
 
+	/** Nothing else runs meanwhile, and the countdown stands still. */
+	static List<EventDef> heroes() {
+		Group g = new Group("mechanics");
+		String all = "sneak blocks push swing body gravity speed camera skin spawn time";
+		for (Hero hero : Hero.values()) g.add("hero_" + hero.key(), hero.icon, "good", 3, 150, 1, all, s -> true, () -> new Heroes(hero));
+		g.add("hero_lottery", "totem_of_undying", "good", 3, 150, 2, all, s -> true, () -> new Heroes(null));
+		return g.list;
+	}
+
 	static List<EventDef> mechanics() {
 		Group g = new Group("mechanics");
 		g.add("ice_slide", "packed_ice", "good", 3, 45, 1.1, "sneak body gravity speed push", s -> true, IceSlide::new);

@@ -17,7 +17,34 @@ public final class Phase {
 	/** Asked for every block somebody touches, so nearly always the answer has to be quick. */
 	private static volatile boolean any;
 
+	/** Who goes through everything: 1 for walking through walls on a floor that carries, 2 for flying through it all. */
+	private static final java.util.Map<Integer, Integer> SERVER_GHOSTS = new ConcurrentHashMap<>(), CLIENT_GHOSTS = new ConcurrentHashMap<>();
+	private static volatile boolean ghosts;
+
 	private Phase() {
+	}
+
+	/** @param how 0 for nobody, 1 for walls only, 2 for everything */
+	public static void ghost(Entity entity, int how) {
+		var map = entity.level().isClientSide() ? CLIENT_GHOSTS : SERVER_GHOSTS;
+		if (how == 0) map.remove(entity.getId());
+		else map.put(entity.getId(), how);
+		ghosts = !CLIENT_GHOSTS.isEmpty() || !SERVER_GHOSTS.isEmpty();
+		any = !CLIENT.isEmpty() || !SERVER.isEmpty() || ghosts;
+	}
+
+	public static boolean ghosts(Entity entity) {
+		return ghosts && (entity.level().isClientSide() ? CLIENT_GHOSTS : SERVER_GHOSTS).containsKey(entity.getId());
+	}
+
+	/** Whether this block is only air for somebody. What lies under the feet of a walking ghost still carries. */
+	public static boolean through(Entity entity, BlockState state, net.minecraft.core.BlockPos pos) {
+		if (ghosts && entity instanceof Player) {
+			int how = (entity.level().isClientSide() ? CLIENT_GHOSTS : SERVER_GHOSTS).getOrDefault(entity.getId(), 0);
+			if (how == 2) return true;
+			if (how == 1) return pos.getY() > entity.getY() - 0.51 && !state.is(Blocks.BEDROCK);
+		}
+		return through(entity, state);
 	}
 
 	public static boolean any() {
@@ -25,23 +52,25 @@ public final class Phase {
 	}
 
 	public static boolean through(Entity entity, BlockState state) {
-		return entity instanceof Player && on(entity) && soft(state);
+		return entity instanceof Player && any && (entity.level().isClientSide() ? CLIENT : SERVER).contains(entity.getId()) && soft(state);
 	}
 
 	public static boolean on(Entity entity) {
-		return any && (entity.level().isClientSide() ? CLIENT : SERVER).contains(entity.getId());
+		return any && ((entity.level().isClientSide() ? CLIENT : SERVER).contains(entity.getId()) || ghosts(entity));
 	}
 
 	public static void set(Entity entity, boolean on) {
 		Set<Integer> set = entity.level().isClientSide() ? CLIENT : SERVER;
 		if (on) set.add(entity.getId());
 		else set.remove(entity.getId());
-		any = !CLIENT.isEmpty() || !SERVER.isEmpty();
+		any = !CLIENT.isEmpty() || !SERVER.isEmpty() || ghosts;
 	}
 
 	public static void clear(boolean client) {
 		(client ? CLIENT : SERVER).clear();
-		any = !CLIENT.isEmpty() || !SERVER.isEmpty();
+		(client ? CLIENT_GHOSTS : SERVER_GHOSTS).clear();
+		ghosts = !CLIENT_GHOSTS.isEmpty() || !SERVER_GHOSTS.isEmpty();
+		any = !CLIENT.isEmpty() || !SERVER.isEmpty() || ghosts;
 	}
 
 	/** What a silverfish can dig through: the ground itself, never chests, doors or planks. */

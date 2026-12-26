@@ -16,6 +16,8 @@ public final class Ages {
 	/** Newest first. */
 	private static final List<Batch> BATCHES = List.of(
 			new Batch("2026-12-25", """
+					hero_lottery hero_spider hero_iron hero_hulk hero_flash hero_batman hero_superman hero_ant hero_venom"""),
+			new Batch("2026-12-25", """
 					vape_stand"""),
 			new Batch("2026-12-24", """
 					homing_bow"""),

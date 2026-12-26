@@ -235,8 +235,8 @@ for name, gain in GAIN.items():
 def write():
     path = OUT / "sounds.json"
     old = json.loads(path.read_text()) if path.exists() else {}
-    # Voices belong to the tutorials and are kept as they are.
-    events = {k: v for k, v in old.items() if k.startswith("voice.")}
+    # Voices belong to the tutorials, the heroes to hero_sounds.py. Both are kept as they are.
+    events = {k: v for k, v in old.items() if k.startswith(("voice.", "hero."))}
     lang = json.loads((OUT / "lang/en_us.json").read_text())
     cues, layers = {}, {}
     for name, parts in CUES.items():

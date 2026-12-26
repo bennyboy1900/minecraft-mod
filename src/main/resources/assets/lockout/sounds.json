@@ -6390,5 +6390,385 @@
 		"sounds": [
 			"lockout:event/brick_death"
 		]
+	},
+	"hero.land": {
+		"sounds": [
+			"lockout:hero/land"
+		]
+	},
+	"hero.slam": {
+		"sounds": [
+			"lockout:hero/slam"
+		]
+	},
+	"hero.ready": {
+		"sounds": [
+			"lockout:hero/ready"
+		]
+	},
+	"hero.reel": {
+		"sounds": [
+			"lockout:hero/reel"
+		]
+	},
+	"hero.reel_stop": {
+		"sounds": [
+			"lockout:hero/reel_stop"
+		]
+	},
+	"hero.hit": {
+		"sounds": [
+			"lockout:hero/hit"
+		]
+	},
+	"hero.hit_light": {
+		"sounds": [
+			"lockout:hero/hit_light"
+		]
+	},
+	"hero.finish": {
+		"sounds": [
+			"lockout:hero/finish"
+		]
+	},
+	"hero.slow": {
+		"sounds": [
+			"lockout:hero/slow"
+		]
+	},
+	"hero.web": {
+		"sounds": [
+			"lockout:hero/web"
+		]
+	},
+	"hero.web_hit": {
+		"sounds": [
+			"lockout:hero/web_hit"
+		]
+	},
+	"hero.web_pull": {
+		"sounds": [
+			"lockout:hero/web_pull"
+		]
+	},
+	"hero.swing": {
+		"sounds": [
+			"lockout:hero/swing"
+		]
+	},
+	"hero.flip": {
+		"sounds": [
+			"lockout:hero/flip"
+		]
+	},
+	"hero.sense": {
+		"sounds": [
+			"lockout:hero/sense"
+		]
+	},
+	"hero.cocoon": {
+		"sounds": [
+			"lockout:hero/cocoon"
+		]
+	},
+	"hero.snap": {
+		"sounds": [
+			"lockout:hero/snap"
+		]
+	},
+	"hero.web_wave": {
+		"sounds": [
+			"lockout:hero/web_wave"
+		]
+	},
+	"hero.repulsor": {
+		"sounds": [
+			"lockout:hero/repulsor"
+		]
+	},
+	"hero.lock": {
+		"sounds": [
+			"lockout:hero/lock"
+		]
+	},
+	"hero.missile": {
+		"sounds": [
+			"lockout:hero/missile"
+		]
+	},
+	"hero.thrust": {
+		"sounds": [
+			"lockout:hero/thrust"
+		]
+	},
+	"hero.jet": {
+		"sounds": [
+			"lockout:hero/jet"
+		]
+	},
+	"hero.sonic": {
+		"sounds": [
+			"lockout:hero/sonic"
+		]
+	},
+	"hero.suit": {
+		"sounds": [
+			"lockout:hero/suit"
+		]
+	},
+	"hero.suit_done": {
+		"sounds": [
+			"lockout:hero/suit_done"
+		]
+	},
+	"hero.chest_charge": {
+		"sounds": [
+			"lockout:hero/chest_charge"
+		]
+	},
+	"hero.chest_beam": {
+		"sounds": [
+			"lockout:hero/chest_beam"
+		]
+	},
+	"hero.field": {
+		"sounds": [
+			"lockout:hero/field"
+		]
+	},
+	"hero.clank": {
+		"sounds": [
+			"lockout:hero/clank"
+		]
+	},
+	"hero.roar": {
+		"sounds": [
+			"lockout:hero/roar"
+		]
+	},
+	"hero.grunt": {
+		"sounds": [
+			"lockout:hero/grunt"
+		]
+	},
+	"hero.smash": {
+		"sounds": [
+			"lockout:hero/smash"
+		]
+	},
+	"hero.clap": {
+		"sounds": [
+			"lockout:hero/clap"
+		]
+	},
+	"hero.leap": {
+		"sounds": [
+			"lockout:hero/leap"
+		]
+	},
+	"hero.rip": {
+		"sounds": [
+			"lockout:hero/rip"
+		]
+	},
+	"hero.tear": {
+		"sounds": [
+			"lockout:hero/tear"
+		]
+	},
+	"hero.spark": {
+		"sounds": [
+			"lockout:hero/spark"
+		]
+	},
+	"hero.bolt": {
+		"sounds": [
+			"lockout:hero/bolt"
+		]
+	},
+	"hero.vortex": {
+		"sounds": [
+			"lockout:hero/vortex"
+		]
+	},
+	"hero.freeze": {
+		"sounds": [
+			"lockout:hero/freeze"
+		]
+	},
+	"hero.tick": {
+		"sounds": [
+			"lockout:hero/tick"
+		]
+	},
+	"hero.resume": {
+		"sounds": [
+			"lockout:hero/resume"
+		]
+	},
+	"hero.phase": {
+		"sounds": [
+			"lockout:hero/phase"
+		]
+	},
+	"hero.drum": {
+		"sounds": [
+			"lockout:hero/drum"
+		]
+	},
+	"hero.blade": {
+		"sounds": [
+			"lockout:hero/blade"
+		]
+	},
+	"hero.blade_hit": {
+		"sounds": [
+			"lockout:hero/blade_hit"
+		]
+	},
+	"hero.cape": {
+		"sounds": [
+			"lockout:hero/cape"
+		]
+	},
+	"hero.hook": {
+		"sounds": [
+			"lockout:hero/hook"
+		]
+	},
+	"hero.hook_pull": {
+		"sounds": [
+			"lockout:hero/hook_pull"
+		]
+	},
+	"hero.smoke": {
+		"sounds": [
+			"lockout:hero/smoke"
+		]
+	},
+	"hero.bats": {
+		"sounds": [
+			"lockout:hero/bats"
+		]
+	},
+	"hero.beep": {
+		"sounds": [
+			"lockout:hero/beep"
+		]
+	},
+	"hero.counter": {
+		"sounds": [
+			"lockout:hero/counter"
+		]
+	},
+	"hero.night": {
+		"sounds": [
+			"lockout:hero/night"
+		]
+	},
+	"hero.tap": {
+		"sounds": [
+			"lockout:hero/tap"
+		]
+	},
+	"hero.slice": {
+		"sounds": [
+			"lockout:hero/slice"
+		]
+	},
+	"hero.fly": {
+		"sounds": [
+			"lockout:hero/fly"
+		]
+	},
+	"hero.punch": {
+		"sounds": [
+			"lockout:hero/punch"
+		]
+	},
+	"hero.eyes": {
+		"sounds": [
+			"lockout:hero/eyes"
+		]
+	},
+	"hero.shout": {
+		"sounds": [
+			"lockout:hero/shout"
+		]
+	},
+	"hero.ice": {
+		"sounds": [
+			"lockout:hero/ice"
+		]
+	},
+	"hero.space": {
+		"sounds": [
+			"lockout:hero/space"
+		]
+	},
+	"hero.reentry": {
+		"sounds": [
+			"lockout:hero/reentry"
+		]
+	},
+	"hero.meteor": {
+		"sounds": [
+			"lockout:hero/meteor"
+		]
+	},
+	"hero.shrink": {
+		"sounds": [
+			"lockout:hero/shrink"
+		]
+	},
+	"hero.grow": {
+		"sounds": [
+			"lockout:hero/grow"
+		]
+	},
+	"hero.ants": {
+		"sounds": [
+			"lockout:hero/ants"
+		]
+	},
+	"hero.small_hit": {
+		"sounds": [
+			"lockout:hero/small_hit"
+		]
+	},
+	"hero.slime": {
+		"sounds": [
+			"lockout:hero/slime"
+		]
+	},
+	"hero.claw": {
+		"sounds": [
+			"lockout:hero/claw"
+		]
+	},
+	"hero.screech": {
+		"sounds": [
+			"lockout:hero/screech"
+		]
+	},
+	"hero.spread": {
+		"sounds": [
+			"lockout:hero/spread"
+		]
+	},
+	"hero.gather": {
+		"sounds": [
+			"lockout:hero/gather"
+		]
+	},
+	"hero.swallow": {
+		"sounds": [
+			"lockout:hero/swallow"
+		]
+	},
+	"hero.burp": {
+		"sounds": [
+			"lockout:hero/burp"
+		]
 	}
 }

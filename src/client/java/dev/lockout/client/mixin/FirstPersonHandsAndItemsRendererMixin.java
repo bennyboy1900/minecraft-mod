@@ -19,6 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** What the dealer sells has its own way to the mouth. */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class FirstPersonHandsAndItemsRendererMixin {
+	/** Heroes have arms of their own. */
+	@Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
+	private void lockout$hero(float partial, PoseStack pose, SubmitNodeCollector out, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
+		if (playerState.avatarRenderState != null && dev.lockout.client.events.HeroArms.draw(pose, out, playerState.avatarRenderState.lightCoords)) ci.cancel();
+	}
+
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void lockout$sip(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
 			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {

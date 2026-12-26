@@ -111,7 +111,7 @@ public final class Hands {
 
 	/** Attack and use belong to somebody or something else at the moment. */
 	private static boolean busy() {
-		return CrewView.stone() || CrewView.role() > 0 || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying();
+		return CrewView.stone() || CrewView.role() > 0 || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying() || HeroHud.choosing() || HeroHud.aiming();
 	}
 
 	/** Somebody else has hit, and with one for all everybody hits. */
@@ -209,6 +209,7 @@ public final class Hands {
 	public static boolean mouse(double x, double y) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return false;
 		if (EventView.active("time_rewind") || Trip.lying() || CrewView.stone() || CrewView.role() == 0) return true;
+		if (HeroHud.mouse(x, y)) return true;
 		if (EventView.active("fruit_ninja")) {
 			FruitNinjaGame.move(x, y);
 			return true;
@@ -273,6 +274,7 @@ public final class Hands {
 			return edge;
 		}
 		if (busy()) return false;
+		if (clicked && attack) HeroMotion.tapped(true);
 		if (clicked && gun() && EventView.active("portal_gun")) {
 			ClientMatch.send("event", "portal", attack ? 0 : 1);
 			return false;

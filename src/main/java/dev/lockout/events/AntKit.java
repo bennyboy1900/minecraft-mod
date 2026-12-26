@@ -1,0 +1,349 @@
+package dev.lockout.events;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/** Tiny or huge, never normal, and never alone. */
+final class AntKit extends Kit {
+	private static final int[] WAIT = {8, 80, 22, 130, 0};
+	private static final int SWARM = 220;
+	private double size = 1, goal;
+
+	AntKit(Heroes run) {
+		super(run, Hero.ANT);
+	}
+
+	@Override
+	int wait(int power) {
+		return WAIT[power];
+	}
+
+	@Override
+	void passive() {
+		run.multiply(p, Attributes.MOVEMENT_SPEED, 1.35);
+		run.add(p, Attributes.JUMP_STRENGTH, 0.16);
+		run.add(p, Attributes.STEP_HEIGHT, 0.6);
+		run.add(p, Attributes.ENTITY_INTERACTION_RANGE, 1);
+		size = 1;
+		goal = hero.size;
+		run.fresh.add(() -> {
+			if (p.isRemoved() || !p.isAlive()) return true;
+			size = Math.max(goal, size - 0.02);
+			run.multiply(p, Attributes.SCALE, size);
+			return size <= goal;
+		});
+	}
+
+	@Override
+	float hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+		return amount * 0.7F;
+	}
+
+	/** Changes the size at once, the outlines stay behind. */
+	private void become(double next, boolean loud) {
+		CompoundTag tag = Run.at(p.position());
+		tag.putInt("entity", p.getId());
+		tag.putDouble("from", size);
+		tag.putDouble("to", next);
+		run.showAll("hero_echo", tag);
+		if (loud) hear(next > size ? "grow" : "shrink", 1, next > 1 ? 0.8 : 1);
+		goal = next;
+		size = next;
+		run.multiply(p, Attributes.SCALE, next);
+	}
+
+	private boolean small() {
+		return goal < 0.9;
+	}
+
+	// ------------------------------------------------------------------ fists
+
+	/** As small as a mouse on the way there, and as big as a man when it hits. */
+	@Override
+	boolean punch() {
+		LivingEntity e = run.aimed(this, small() ? 8 : 6, 0.7);
+		int step = step(4, 30);
+		act("ant_" + step, 11);
+		if (e == null) {
+			run.sound(p, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F, 1.8F);
+			return true;
+		}
+		Vec3 to = Heroes.out(p.position(), e, flat());
+		double far = e.distanceTo(p);
+		if (far > 1.6) run.launch(p, e.position().subtract(p.position()).scale(0.21).add(0, step == 1 ? 0.05 : 0.22 + e.getBbHeight() * 0.08, 0));
+		int s = step;
+		run.later(far > 4 ? 5 : 3, () -> {
+			if (!e.isAlive() || !p.isAlive() || e.distanceTo(p) > 6) return;
+			boolean grows = s == 3 && small();
+			if (grows) {
+				become(1.5, true);
+				run.later(9, () -> {
+					if (goal == 1.5) become(hero.size, true);
+				});
+			}
+			hear(grows ? "hit" : "small_hit", 1, grows ? 0.8 : 1 + s * 0.08);
+			run.strike(this, e, grows ? 16 : 7, switch (s) {
+				case 0 -> to.scale(0.35).add(0, 0.25, 0);
+				case 1 -> new Vec3(0, 0.55, 0);
+				case 2 -> to.scale(0.2).add(0, 0.7, 0);
+				default -> to.scale(2.1).add(0, 0.75, 0);
+			}, grows ? 4 : 1);
+		});
+		return true;
+	}
+
+	// ------------------------------------------------------------------ ants
+
+	@Override
+	boolean skill() {
+		LivingEntity e = run.aimed(this, 28, 0.3);
+		if (e == null) {
+			run.tell(p, "no_target");
+			return false;
+		}
+		act("ant_send", 14);
+		hear("ants", 1, 1);
+		send(e, p.position().add(flat().scale(0.8)));
+		return true;
+	}
+
+	/** A clump of ants runs along the ground, up the target, and takes it apart. */
+	private void send(LivingEntity e, Vec3 from) {
+		ServerLevel level = level();
+		int id = run.id();
+		run.fresh.add(new Heroes.Move() {
+			Vec3 at = from;
+			int age, on = -1;
+
+			@Override
+			public boolean tick() {
+				age++;
+				if (e.isRemoved() || !e.isAlive() || age > 220) return true;
+				if (on < 0) {
+					Vec3 way = e.position().subtract(at);
+					if (way.horizontalDistance() < 0.7 + e.getBbWidth() / 2 && Math.abs(way.y) < 2.5 || age > 90) {
+						on = 0;
+						run.flyEnd(id);
+						run.cover(e, "ants", 84);
+						run.hear(level, e.position(), "ants", 1.1, 1.1);
+						return false;
+					}
+					Vec3 step = way.multiply(1, 0, 1).normalize().scale(0.55);
+					BlockPos ground = Heroes.floor(level, at.x + step.x, at.y + 0.5, at.z + step.z, 2, 4);
+					double y = ground == null ? at.y + Math.clamp(way.y, -0.5, 0.5) : ground.getY() + 1;
+					at = new Vec3(at.x + step.x, at.y + Math.clamp(y - at.y, -0.6, 0.6), at.z + step.z);
+					run.fly(id, "ants", at, step.normalize());
+					return false;
+				}
+				on++;
+				if (on % 5 == 0) {
+					run.particles(level, ParticleTypes.CRIT, e.getBoundingBox().getCenter(), 3, 0.3, 0.05);
+					boolean last = e.getHealth() <= 4;
+					if (last && !(e instanceof net.minecraft.server.level.ServerPlayer)) {
+						eat(e, false);
+						return true;
+					}
+					run.strike(AntKit.this, e, 3.5, new Vec3(run.random.nextGaussian() * 0.05, 0.02, run.random.nextGaussian() * 0.05));
+					e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 3, false, false));
+				}
+				return on > 80;
+			}
+
+			@Override
+			public void end() {
+				run.flyEnd(id);
+			}
+		});
+	}
+
+	/** From the top down until nothing is left, and then the ants vanish in the ground. */
+	private void eat(LivingEntity e, boolean last) {
+		run.hold(e);
+		run.cover(e, "eaten", 46);
+		Vec3 at = e.position();
+		run.fresh.add(new Heroes.Move() {
+			int age;
+
+			@Override
+			public boolean tick() {
+				age++;
+				if (age % 14 == 1) run.hear(level(), at, "ants", 1, 0.9);
+				return age >= 40 || e.isRemoved();
+			}
+
+			@Override
+			public void end() {
+				run.burst("ants", at, 1.6);
+				if (last) return;
+				if (e.isRemoved()) return;
+				e.setInvisible(true);
+				run.kill(AntKit.this, e);
+			}
+		});
+	}
+
+	// ------------------------------------------------------------------ jumping like a flea, and being a giant
+
+	@Override
+	boolean move() {
+		Vec3 look = look();
+		boolean up = p.onGround();
+		run.launch(p, look.scale(small() ? 1.5 : 1.1).add(0, up ? 0.5 : 0.35, 0));
+		act("ant_leap", 14);
+		hear("shrink", 0.6, 1.5);
+		untouchable = run.time + 8;
+		Set<UUID> hit = new HashSet<>();
+		run.fresh.add(new Heroes.Move() {
+			int age;
+
+			@Override
+			public boolean tick() {
+				for (LivingEntity e : run.foes(AntKit.this, middle(), 1.2)) if (hit.add(e.getUUID())) {
+					hear("small_hit", 1, 1.2);
+					run.strike(AntKit.this, e, 5, look.multiply(1, 0, 1).scale(0.6).add(0, 0.4, 0), 2);
+				}
+				return ++age > 10;
+			}
+		});
+		return true;
+	}
+
+	/** Huge for a moment: nobody hits a wall of a man. */
+	@Override
+	boolean guard() {
+		double room = Heroes.room(level(), p.position().add(0, 0.1, 0), 9);
+		double big = Math.clamp(room / 1.9, 1, 3.6);
+		become(big, true);
+		untouchable = run.time + 34;
+		act("ant_stomp", 20);
+		run.later(8, () -> {
+			run.hear(level(), p.position(), "slam", 1, 1.1);
+			run.quake(p.position(), 1);
+			run.wave(this, level(), p.position(), 6 + big, 0.7, 12, 0.15);
+		});
+		run.later(38, () -> {
+			if (goal == big) become(hero.size, true);
+		});
+		return true;
+	}
+
+	// ------------------------------------------------------------------ the army
+
+	@Override
+	boolean ulti() {
+		ServerLevel level = level();
+		ulting = true;
+		hear("ants", 1.6, 0.8);
+		hear("shrink", 1, 0.8);
+		become(0.14, false);
+		run.multiply(p, Attributes.MOVEMENT_SPEED, 2.1);
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("entity", p.getId());
+		tag.putInt("ticks", SWARM);
+		run.showAll("hero_swarm", tag);
+		Map<LivingEntity, Integer> on = new HashMap<>();
+		run.fresh.add(new Heroes.Move() {
+			int age;
+
+			@Override
+			public boolean tick() {
+				age++;
+				if (!p.isAlive() || p.level() != level) return true;
+				if (age % 24 == 0) hear("ants", 1.2, 0.8 + run.random.nextDouble() * 0.3);
+				for (LivingEntity e : run.foes(AntKit.this, p.position().add(0, 0.5, 0), 3.4)) if (!on.containsKey(e)) {
+					on.put(e, age);
+					run.cover(e, "ants", SWARM - age + 30);
+				}
+				if (age % 5 == 0) for (LivingEntity e : java.util.List.copyOf(on.keySet())) {
+					if (!e.isAlive()) {
+						on.remove(e);
+						continue;
+					}
+					if (e == star || run.holds(e)) continue;
+					e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 4, false, false));
+					// Whoever is nearly gone goes piece by piece. The biggest one waits for the end.
+					if (e.getHealth() <= 5 && !(e instanceof net.minecraft.server.level.ServerPlayer) && !(e instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon)) {
+						LivingEntity before = star;
+						if (star != null && Heroes.weight(e) > Heroes.weight(star)) {
+							star = e;
+							run.hold(e);
+							eat(before, false);
+						} else if (star == null) {
+							star = e;
+							run.hold(e);
+						} else eat(e, false);
+						continue;
+					}
+					run.strike(AntKit.this, e, 4.5, Vec3.ZERO);
+				}
+				boolean alone = star != null && age > 80 && run.foes(AntKit.this, p.position(), 16).stream().noneMatch(e -> e != star);
+				return age >= SWARM || alone;
+			}
+
+			@Override
+			public void end() {
+				if (star != null && p.isAlive() && p.level() == level) finisher(level);
+				else back();
+			}
+		});
+		return true;
+	}
+
+	private void back() {
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("entity", p.getId());
+		tag.putInt("ticks", 0);
+		run.showAll("hero_swarm", tag);
+		run.multiply(p, Attributes.MOVEMENT_SPEED, 1.35);
+		become(hero.size, true);
+		run.hangOff(this);
+		run.finishStar(this, null);
+		ulting = false;
+	}
+
+	/** All of them on the biggest one. */
+	private void finisher(ServerLevel level) {
+		LivingEntity e = star;
+		Vec3 at = e.position();
+		Vec3 beside = at.add(Heroes.out(at, p, flat()).scale(1.6 + e.getBbWidth()));
+		run.hang(this, beside, 70);
+		run.film(this, "side", 66, at.add(0, e.getBbHeight() * 0.5, 0), e);
+		hear("slow", 0.7, 1);
+		run.later(12, () -> eat(e, true));
+		run.fresh.add(new Heroes.Move() {
+			int age;
+
+			@Override
+			public boolean tick() {
+				age++;
+				if (age == 52) {
+					e.setInvisible(true);
+					run.finishStar(AntKit.this, at);
+					hear("finish", 0.9, 1.2);
+					back();
+					act("ant_pose", 30);
+				}
+				return age >= 66;
+			}
+
+			@Override
+			public void end() {
+				if (star != null || ulting) back();
+				run.hangOff(AntKit.this);
+			}
+		});
+	}
+}

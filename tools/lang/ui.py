@@ -101,7 +101,41 @@ water_3|Healing bubble|Heilblase
 fire_0|Fireball|Feuerball
 fire_1|Lightning|Blitz
 fire_2|Hold to fly|Halten zum Fliegen
-fire_3|Ring of fire|Feuerring'''.split('\n')]: a('lockout.events.power.'+id,en,de)
+fire_3|Ring of fire|Feuerring
+spider_0|Combo|Combo
+spider_1|Web: pull, tie together|Netz: ziehen, verkleben
+spider_2|Hold to swing|Halten zum Schwingen
+spider_3|Backflip|Rückwärtssalto
+iron_0|Repulsor|Handstrahl
+iron_1|Shoulder rockets|Schulterraketen
+iron_2|Thrust|Schubstoß
+iron_3|Close the armor|Panzerung zu
+hulk_0|Fists|Fäuste
+hulk_1|Throw a chunk|Brocken werfen
+hulk_2|Hold for a giant leap|Halten für Riesensprung
+hulk_3|Thunderclap|Donnerklatschen
+flash_0|Hold to drum|Halten zum Trommeln
+flash_1|Throw lightning|Blitzwurf
+flash_2|Walk through walls|Durch Wände laufen
+flash_3|Whirl|Wirbel
+batman_0|Throwing blade|Wurfklinge
+batman_belt0|Smoke bomb|Rauchbombe
+batman_belt1|Sticky charge|Haftladung
+batman_belt2|Bats|Fledermäuse
+batman_2|Grapple|Greifhaken
+batman_3|Counter|Konter
+superman_0|Heavy punch|Schwerer Schlag
+superman_1|Hold for heat vision|Halten für Hitzeblick
+superman_2|Shock wave|Schallwelle
+superman_3|Ice breath|Eisatem
+ant_0|Combo|Combo
+ant_1|Send the ants|Ameisen losschicken
+ant_2|Leap|Sprung
+ant_3|Tiny or giant|Winzig oder riesig
+venom_0|Claws|Krallen
+venom_1|Tentacles|Tentakel
+venom_2|Hold for slime|Halten für Schleim
+venom_3|Shield|Schild'''.split('\n')]: a('lockout.events.power.'+id,en,de)
 for id,en,de in [l.split('|') for l in '''stuck|It\'s stuck. Hit it!|Er klemmt. Hau drauf!
 price|It wants %s × %s|Er will %s × %s
 two|Oh, two!|Oh, zwei!

@@ -3,6 +3,7 @@
 	"package": "dev.lockout.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"AbstractClientPlayerMixin",
 		"AbstractSoundInstanceMixin",
 		"BlockDisplayRendererMixin",
 		"BlockStateModelSetMixin",
@@ -25,6 +26,7 @@
 		"ModelFeatureRendererMixin",
 		"MouseHandlerMixin",
 		"OptionsMixin",
+		"PlayerModelMixin",
 		"RenderSectionRegionMixin",
 		"ShaderManagerMixin",
 		"SpriteContentsAccessor",

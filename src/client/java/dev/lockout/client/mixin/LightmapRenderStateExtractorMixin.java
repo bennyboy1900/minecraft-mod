@@ -37,6 +37,11 @@ abstract class LightmapRenderStateExtractorMixin {
 			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.22F);
 			return;
 		}
+		if (dev.lockout.client.events.HeroView.nocturnal()) {
+			state.brightness = Math.max(state.brightness, 1);
+			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.75F);
+			return;
+		}
 		if (!TutorialClient.active()) return;
 		state.brightness = Math.max(state.brightness, 1);
 		state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.3F);

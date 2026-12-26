@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class MinecraftMixin {
 	@Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
 	private void lockout$glow(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-		if (WorldEffects.glows(entity.getId())) cir.setReturnValue(true);
+		if (WorldEffects.glows(entity.getId()) || dev.lockout.client.events.HeroView.echo(entity)) cir.setReturnValue(true);
 	}
 
 	/** Some events take the hands away, or give them to somebody else. */

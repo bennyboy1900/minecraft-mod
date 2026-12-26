@@ -45,6 +45,7 @@ abstract class LivingEntityRendererMixin {
 	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;setupRotations(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", shift = At.Shift.AFTER))
 	private void lockout$lean(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state, @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack pose) {
 		dev.lockout.client.events.Bodies.pose(state, pose);
+		dev.lockout.client.events.HeroView.pose(state, pose);
 	}
 
 	/** Things in the hand and on the head hang on the same limbs. */
@@ -53,6 +54,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.Bending.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DreamView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.Bodies.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.HeroView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 
 	/** In the body of a monster nothing of the player is drawn but the face. */
@@ -60,6 +62,7 @@ abstract class LivingEntityRendererMixin {
 	private void lockout$morph(net.minecraft.client.renderer.SubmitNodeCollector out, net.minecraft.client.model.Model<?> model, Object state, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.rendertype.RenderType type, int light, int overlay, int tint, net.minecraft.client.renderer.texture.UvMapping mapping, int outline, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
 		if (state instanceof LivingEntityRenderState living && dev.lockout.client.events.Morphs.is(living)) dev.lockout.client.events.Morphs.draw(living, pose, out, overlay);
 		else if (state instanceof LivingEntityRenderState living) {
+			if (dev.lockout.client.events.HeroView.draw(living, model, pose, out, light, overlay, tint, outline)) return;
 			if (dev.lockout.client.events.DreamView.apart(living, model, pose, type)) return;
 			int ghost = dev.lockout.client.events.DreamView.tint(living);
 			original.call(out, model, state, pose, type, light, overlay, ghost != 0 ? ghost : tint, mapping, outline);

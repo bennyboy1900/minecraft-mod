@@ -1017,7 +1017,7 @@ public final class Morphs {
 	/** Fog of earth, so that nobody can look through the whole world from down there. */
 	public static boolean buried() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && inside && player.level().getBlockState(BlockPos.containing(player.getEyePosition())).isSolidRender();
+		return player != null && (inside || dev.lockout.events.Phase.ghosts(player)) && player.level().getBlockState(BlockPos.containing(player.getEyePosition())).isSolidRender();
 	}
 
 	/** The block in the own hands, or what else belongs in front of the own eyes. */

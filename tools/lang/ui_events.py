@@ -952,6 +952,55 @@ be_sulfur|You're a Sulfur Cube|Du bist ein Schwefelwürfel|Sneak eats the block 
 be_witch|You're a Witch|Du bist eine Hexe|Sneak throws the potion in your off hand. It's a random one. How strong it is, you'll see.|Schleichen wirft den Trank aus deiner Nebenhand. Der ist jedes Mal zufällig. Wie stark er ist, siehst du dann.
 be_mage|You're an Evoker|Du bist ein Magier|Sneak makes a row of fangs snap out of the ground. Every kill gives you a Vex that fights for you.|Schleichen lässt eine Reihe Zähne aus dem Boden schnappen. Jeder Kill gibt dir einen Plagegeist, der für dich kämpft.
 ''')
+e('''
+hero_spider|Spider-Man|Spider-Man|Climb walls, walk on ceilings, swing on webs. Hold sneak to swing, even with nothing above you.|Kletter an Wänden, lauf an Decken, schwing an Netzen. Schleichen halten zum Schwingen, auch wenn nichts über dir ist.
+hero_iron|Iron Man|Iron Man|Jump in the air to start the jets. Your chest can do more than you think.|In der Luft springen startet die Düsen. Deine Brust kann mehr, als du denkst.
+hero_hulk|Hulk|Hulk|Twice as big, twice the hearts. Every hit makes you angrier. Doors are optional.|Doppelt so groß, doppelt so viele Herzen. Jeder Treffer macht dich wütender. Türen sind nur ein Vorschlag.
+hero_flash|Flash|Flash|You run over water and up walls. Hold attack for ten punches a second.|Du rennst über Wasser und Wände hoch. Schlagen halten macht zehn Schläge pro Sekunde.
+hero_batman|Batman|Batman|No superpowers, but a full belt. Hold the skill key to pick a gadget.|Keine Superkraft, aber ein voller Gürtel. Halt die Fähigkeitstaste und such dir was aus.
+hero_superman|Superman|Superman|Fly wherever you want. Almost nothing hurts you. Be nice to the houses.|Flieg, wohin du willst. Fast nichts tut dir weh. Sei nett zu den Häusern.
+hero_ant|Ant-Man|Ant-Man|Tiny or gigantic, never normal. The ants do what you say.|Winzig oder riesig, nie normal. Die Ameisen machen, was du sagst.
+hero_venom|Venom|Venom|Turn into slime, creep through every gap and pull everything together. Stay away from fire and bells.|Werd zu Schleim, kriech durch jede Lücke und zieh alles zusammen. Bleib weg von Feuer und Glocken.
+hero_lottery|Hero Lottery|Heldenlotterie|Everyone becomes a random superhero.|Jeder wird ein zufälliger Superheld.
+''')
+x('event.lockout.','''
+hero.ready|%s is ready!|%s ist bereit!
+hero.no_ground|There's nothing to lift here.|Hier gibt es nichts zum Hochheben.
+hero.no_target|The ants can't find anyone.|Die Ameisen finden niemanden.
+hero.land|Mouse: where you come down|Maus: wo du aufschlägst
+hero.spider.ulti|Web of Everything|Alles im Netz
+hero.iron.ulti|Chest Laser|Brustlaser
+hero.hulk.ulti|Smash It All|Alles kaputt
+hero.flash.ulti|One Second|Eine Sekunde
+hero.batman.ulti|Night Falls|Es wird Nacht
+hero.superman.ulti|Fall from Space|Fall aus dem All
+hero.ant.ulti|Army of Ants|Ameisenarmee
+hero.venom.ulti|All Mine|Alles gehört mir
+hero.spider.line.0|%s flicked %s past the horizon.|%s hat %s bis hinter den Horizont geschnippst.
+hero.spider.line.1|%2$s was only hanging around. %1$s took it personally.|%2$s hing hier nur rum. %1$s fand das nicht gut.
+hero.spider.line.2|%s wrapped up %s and sent it by air mail.|%s hat %s eingepackt und als Luftpost verschickt.
+hero.iron.line.0|%2$s is a firework now. Sent by %1$s.|%2$s ist jetzt ein Feuerwerk. Gruß von %1$s.
+hero.iron.line.1|%s had %s for lunch. Well done.|%s hat %s gegrillt. Gut durch.
+hero.iron.line.2|%2$s stood in front of %1$s. That was the mistake.|%2$s stand vor %1$s. Das war der Fehler.
+hero.hulk.line.0|%s used %s as a hammer.|%s hat %s als Hammer benutzt.
+hero.hulk.line.1|Left, right, left. %s says goodbye to %s.|Links, rechts, links. %s sagt tschüss zu %s.
+hero.hulk.line.2|%2$s made %1$s angry. Bad idea.|%2$s hat %1$s wütend gemacht. Schlechte Idee.
+hero.flash.line.0|%2$s blinked. %1$s was already done.|%2$s hat geblinzelt. %1$s war da schon fertig.
+hero.flash.line.1|%s paid %s back, all at once.|%s hat %s alles auf einmal zurückgezahlt.
+hero.flash.line.2|For %2$s it took a second. %1$s got bored.|Für %2$s war es eine Sekunde. %1$s war langweilig.
+hero.batman.line.0|%s tapped %s on the shoulder.|%s hat %s auf die Schulter getippt.
+hero.batman.line.1|%2$s turned around. %1$s was already there.|%2$s hat sich umgedreht. %1$s stand schon da.
+hero.batman.line.2|%s came out of the dark. %s didn't.|%s kam aus dem Dunkeln. %s nicht mehr.
+hero.superman.line.0|%s showed %s the stars. All of them.|%s hat %s die Sterne gezeigt. Alle.
+hero.superman.line.1|%2$s flew with %1$s. One way.|%2$s ist mit %1$s geflogen. Ohne Rückflug.
+hero.superman.line.2|%s dropped %s. From space.|%s hat %s fallen lassen. Aus dem All.
+hero.ant.line.0|%2$s was a picnic for the ants of %1$s.|%2$s war ein Picknick für die Ameisen von %1$s.
+hero.ant.line.1|Nothing is left of %2$s. %1$s says thanks for the meal.|Von %2$s ist nichts mehr da. %1$s sagt danke fürs Essen.
+hero.ant.line.2|%2$s laughed at the little ones of %1$s.|%2$s hat über die Kleinen von %1$s gelacht.
+hero.venom.line.0|%s swallowed %s whole.|%s hat %s am Stück verschluckt.
+hero.venom.line.1|%2$s belongs to %1$s now.|%2$s gehört jetzt %1$s.
+hero.venom.line.2|%s was hungry. %s was close.|%s hatte Hunger. %s war in der Nähe.
+''')
 x('event.lockout.','''
 bend_earth.no_ground|There's nothing to lift here.|Hier gibt es nichts zum Hochheben.
 avatar.no_ground|There's nothing to lift here.|Hier gibt es nichts zum Hochheben.

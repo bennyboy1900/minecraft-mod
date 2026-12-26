@@ -26,4 +26,15 @@ abstract class AbstractSoundInstanceMixin {
 	private WeighedSoundEvents lockout$mix(WeighedSoundEvents before) {
 		return SoundMix.swap(identifier, source, before);
 	}
+
+	/** For somebody as small as an ant everything is slow, deep and huge. */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getPitch", at = @At("RETURN"))
+	private float lockout$deep(float pitch) {
+		return dev.lockout.client.events.HeroView.tiny(source) ? pitch * 0.62F : pitch;
+	}
+
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getVolume", at = @At("RETURN"))
+	private float lockout$huge(float volume) {
+		return dev.lockout.client.events.HeroView.tiny(source) ? volume * 1.35F : volume;
+	}
 }

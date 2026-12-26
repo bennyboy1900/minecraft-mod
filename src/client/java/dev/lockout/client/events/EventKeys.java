@@ -17,7 +17,10 @@ import java.util.Map;
 
 /** Which key does what, for events that give more than one power. Sits where the abilities of the other modes sit. */
 final class EventKeys {
-	record Power(String id, String icon, KeyMapping key) {
+	record Power(String id, String icon, KeyMapping key, String name) {
+		Power(String id, String icon, KeyMapping key) {
+			this(id, icon, key, id);
+		}
 	}
 
 	private record Wait(float from, int ticks) {
@@ -48,6 +51,7 @@ final class EventKeys {
 		if (EventView.active("ice_slide")) list.add(new Power("slide", "packed_ice", options.keyShift));
 		for (EventView.Live l : EventView.live()) if (l.id().startsWith("gamble_") && EventView.active(l.id())) list.add(new Power("gamble", l.def().icon(), options.keyShift));
 		Bending.powers(list);
+		HeroHud.powers(list);
 		return list;
 	}
 
@@ -55,16 +59,21 @@ final class EventKeys {
 		if (CameraRig.onStage() || Minecraft.getInstance().player == null || !ClientMatch.state.isPlaying()) return;
 		float y = d.height() - 26, now = EventView.now();
 		float room = d.width() / 2F - 91 - 26 - 34; // up to the off hand, next to the hotbar
+		// Four powers and an ulti reach up into the chat. On the other side is nothing.
+		boolean right = HeroView.hero() != null;
+		float x = right ? d.width() - 26 : 5;
 		for (Power power : powers()) {
-			Component name = Component.translatable("lockout.events.power." + power.id);
+			Component name = Component.translatable("lockout.events.power." + power.name);
 			Wait wait = WAITS.get(power.id);
 			float part = wait == null ? 0 : Math.clamp(1 - (now - wait.from) / wait.ticks, 0, 1);
-			d.rect(5, y, 21, 21, Style.PANEL);
-			d.frame(5, y, 21, 21, part > 0 ? Style.LINE : Style.GOLD);
-			d.item(power.icon, 15.5F, y + 10.5F, 16);
-			if (part > 0) d.rect(6, y + 20 - 19 * part, 19, 19 * part, 0xB0101114);
-			d.shadowed(name, 30, y + 2, d.fit(name, 0.8F, room), part > 0 ? Style.MUTED : Style.WARM);
-			d.shadowed(Component.translatable("lockout.hud.key", power.key.getTranslatedKeyMessage()), 30, y + 12, 0.7F, Style.MUTED);
+			d.rect(x, y, 21, 21, Style.PANEL);
+			d.frame(x, y, 21, 21, part > 0 ? Style.LINE : Style.GOLD);
+			d.item(power.icon, x + 10.5F, y + 10.5F, 16);
+			if (part > 0) d.rect(x + 1, y + 20 - 19 * part, 19, 19 * part, 0xB0101114);
+			Component key = Component.translatable("lockout.hud.key", power.key.getTranslatedKeyMessage());
+			float size = d.fit(name, 0.8F, room), from = right ? x - 4 - d.font.width(name) * size : 30, below = right ? x - 4 - d.font.width(key) * 0.7F : 30;
+			d.shadowed(name, from, y + 2, size, part > 0 ? Style.MUTED : Style.WARM);
+			d.shadowed(key, below, y + 12, 0.7F, Style.MUTED);
 			y -= 24;
 		}
 	}

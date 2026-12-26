@@ -80,6 +80,10 @@ public final class EventCamera {
 			if (EventView.active(event) && EventView.strength(event, 10, 6) > 0.4F) list.add(Lockout.id(picture));
 		});
 		EventBends.pictures(list);
+		for (HeroView.Figure f : HeroView.figures()) if (EventView.now() < f.frozenUntil) {
+			list.add(Lockout.id("stopped"));
+			break;
+		}
 		Sonic.pictures(list);
 		return list;
 	}
@@ -91,7 +95,7 @@ public final class EventCamera {
 	public static void frame(float seconds) {
 		Minecraft client = Minecraft.getInstance();
 		EventBends.frame();
-		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
+		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !HeroView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
 		}
@@ -113,9 +117,10 @@ public final class EventCamera {
 		zoom *= Figures.zoom();
 		roll += Figures.roll();
 		Rush.frame(seconds);
+		HeroCamera.frame(seconds);
 		Slides.frame(seconds);
-		roll += Rush.roll() + Slides.roll() + Sonic.roll();
-		zoom *= Rush.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom();
+		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll();
+		zoom *= Rush.zoom() * HeroCamera.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom();
 		// Slow walking looks through a telescope, running opens the view.
 		Vec3 v = client.player.getDeltaMovement();
 		pace = Mth.lerp(1 - (float) Math.exp(-seconds * 3.5F), pace, (float) Math.min(1.2, (v.horizontalDistance() + Math.max(0, Math.abs(v.y) - 0.1) * 0.6) / 0.28));
@@ -177,6 +182,7 @@ public final class EventCamera {
 			return new Vec3(0, hit.getType() == HitResult.Type.MISS ? 1.2 : Math.max(0, hit.getLocation().y - head.y - 0.3), 0);
 		}
 		double y = flip > 0 ? (player.getBbHeight() - 2 * player.getEyeHeight()) * Style.easeInOut(flip) : Slides.low();
+		y += HeroView.rise(player, partial);
 		float now = EventView.now();
 		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
 		if (force < 0.01F) return new Vec3(0, y, 0);
@@ -199,6 +205,13 @@ public final class EventCamera {
 			hidden = client.player.getId();
 			return dash;
 		}
+		if (HeroHud.aiming()) {
+			// Nothing of the own body may be in the way of the place to land.
+			hidden = client.player.getId();
+			return new CameraRig.Shot(client.player.getEyePosition(partial), client.player.getViewYRot(partial), client.player.getViewXRot(partial), 78);
+		}
+		CameraRig.Shot hero = HeroCamera.shot(client.player, seconds, partial);
+		if (hero != null) return hero;
 		CameraRig.Shot crash = Sonic.shot(client.player, seconds, partial);
 		if (crash != null) return crash;
 		CameraRig.Shot tape = BackroomsView.shot(partial);
@@ -263,6 +276,9 @@ public final class EventCamera {
 		Bending.move(player);
 		Morphs.move(player);
 		CrewView.move(player);
+		HeroMotion.move(player);
+		HeroMotion.loose(player);
+		HeroHud.tick(player);
 		Echo.tick(player);
 		Hands.after();
 	}
@@ -328,7 +344,7 @@ public final class EventCamera {
 	/** Keys as the event wants them. */
 	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
-		var in = Trip.stagger(Hands.walk(raw));
+		var in = HeroMotion.walk(Trip.stagger(Hands.walk(raw)));
 		if (Figures.stare() >= 0 || Coaster.riding() || BackroomsView.frozen() || Minecraft.getInstance().player != null && Bodies.tumbles(Minecraft.getInstance().player.getId())) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());

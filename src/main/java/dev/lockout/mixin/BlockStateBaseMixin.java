@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(BlockBehaviour.BlockStateBase.class)
 abstract class BlockStateBaseMixin {
 	@ModifyReturnValue(method = "getCollisionShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;", at = @At("RETURN"))
-	private VoxelShape lockout$dig(VoxelShape shape, @Local(argsOnly = true) CollisionContext context) {
-		return Phase.any() && context instanceof EntityCollisionContext at && at.getEntity() != null && Phase.through(at.getEntity(), (BlockState) (Object) this) ? Shapes.empty() : shape;
+	private VoxelShape lockout$dig(VoxelShape shape, @Local(argsOnly = true) CollisionContext context, @Local(argsOnly = true) net.minecraft.core.BlockPos pos) {
+		return Phase.any() && context instanceof EntityCollisionContext at && at.getEntity() != null && Phase.through(at.getEntity(), (BlockState) (Object) this, pos) ? Shapes.empty() : shape;
 	}
 }
