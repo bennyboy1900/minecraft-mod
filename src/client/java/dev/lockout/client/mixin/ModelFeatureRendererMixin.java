@@ -16,5 +16,6 @@ abstract class ModelFeatureRendererMixin {
 		dev.lockout.client.events.Bending.model(submit.model(), submit.state());
 		dev.lockout.client.events.DreamView.model(submit.model(), submit.state());
 		Bodies.model(submit.model(), submit.state());
+		dev.lockout.client.events.PiggyView.model(submit.model(), submit.state());
 	}
 }

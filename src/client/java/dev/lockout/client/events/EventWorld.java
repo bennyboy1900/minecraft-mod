@@ -102,6 +102,9 @@ public final class EventWorld {
 		TempoView.clear();
 		CrewView.clear();
 		HomingView.clear();
+		PercentView.clear();
+		PiggyView.clear();
+		TwistHud.clear();
 		HeroView.clear();
 	}
 
@@ -118,6 +121,7 @@ public final class EventWorld {
 		if (dev.lockout.client.ui.gamble.GambleScreen.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (TempoView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (PercentView.accept(tag.getStringOr("what", ""), tag, at, now) || PiggyView.accept(tag.getStringOr("what", ""), tag, now) || TwistHud.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || VirusView.accept(tag.getStringOr("what", ""), tag, now) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -234,6 +238,9 @@ public final class EventWorld {
 		DeepView.tick(level);
 		DreamView.tick(level, now);
 		CrewView.tick(level, now);
+		PercentView.tick(level, now);
+		PiggyView.tick(level, now);
+		TwistHud.tick();
 		HeroView.tick(level, now);
 	}
 
@@ -268,6 +275,8 @@ public final class EventWorld {
 		HomingView.render(pose, out, camera, EventView.now());
 		VirusView.render(pose, out, camera, EventView.now());
 		DeepView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		PercentView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		PiggyView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		CrewView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		DreamView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Morphs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));

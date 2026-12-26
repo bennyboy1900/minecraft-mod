@@ -31,7 +31,19 @@ abstract class LivingEntityMixin {
 			float before = result;
 			result = Hooks.ask(victim, m -> m.damageTaken(victim, source, before), before);
 		}
-		return result;
+		return Hooks.harm(self, source, result);
+	}
+
+	/** Whoever sits on a back or flies through walls is in nobody's way. */
+	@ModifyReturnValue(method = "isPushable", at = @At("RETURN"))
+	private boolean lockout$pushable(boolean original) {
+		return original && !dev.lockout.events.Phase.ghosts((LivingEntity) (Object) this);
+	}
+
+	/** And pushes nobody away. On a back that would be a shove with every step. */
+	@Inject(method = "pushEntities", at = @At("HEAD"), cancellable = true)
+	private void lockout$noPush(CallbackInfo ci) {
+		if (dev.lockout.events.Phase.ghosts((LivingEntity) (Object) this)) ci.cancel();
 	}
 
 	@ModifyVariable(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)

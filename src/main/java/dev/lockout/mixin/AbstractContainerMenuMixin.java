@@ -19,4 +19,9 @@ abstract class AbstractContainerMenuMixin {
 		if (input != ContainerInput.THROW && !outside || !(player instanceof ServerPlayer p)) return;
 		if (!Hooks.ask(p, m -> m.allowDrop(p), true)) ci.cancel();
 	}
+
+	@Inject(method = "clicked", at = @At("TAIL"))
+	private void lockout$moved(int slot, int button, ContainerInput input, Player player, CallbackInfo ci) {
+		if (player instanceof ServerPlayer p) Hooks.run(p, m -> m.onInventory(p));
+	}
 }

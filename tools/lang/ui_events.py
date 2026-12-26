@@ -1119,6 +1119,25 @@ exchange|Exchange 5 items|5 Items tauschen
 exchanging|Exchanging...|Wird getauscht...
 ''')
 
+e('''
+one_hotbar|One Hotbar for All|Eine Hotbar für alle|You all share nine slots. What one holds is gone for the others. In the end everyone gets their own stuff back.|Ihr teilt euch neun Slots. Was einer in der Hand hat, ist bei den anderen weg. Am Ende bekommt jeder sein Zeug zurück.
+piggyback|Blind and Strapped On|Blind und festgeklebt|One of you walks but sees nothing. The other rides piggyback and hits the air to show the way.|Einer läuft, sieht aber nichts. Der andere sitzt huckepack und zeigt den Weg, indem er in die Richtung schlägt.
+percent|Percent Instead of Hearts|Prozent statt Herzen|Hits don't hurt, they add up. The higher your percent, the further you fly. At 300 you're gone.|Treffer tun nicht weh, sie zählen hoch. Je mehr Prozent, desto weiter fliegst du. Ab 300 bist du weg.
+mixed_recipes|Mixed-up Recipes|Vertauschte Rezepte|Every recipe makes something else. Find out what and tell the others.|Jedes Rezept gibt etwas anderes. Findet raus was und sagt es euch.
+one_enchant|One Enchantment at 255|Ein Zauber auf 255|One of your items gets an enchantment at level 255. Only for now.|Eins deiner Items kriegt eine Verzauberung auf Stufe 255. Aber nur für kurze Zeit.
+''')
+x('event.lockout.','''
+one_hotbar.held|These slots belong to everyone, nothing gets thrown away|Die Slots gehören allen, hier wird nichts weggeworfen
+piggyback.walker|You walk. %s shows you the way|Du läufst. %s zeigt dir den Weg
+piggyback.guide|You're on %s's back. Hit in the direction to go|Du sitzt auf %s. Schlag in die Richtung, in die es geht
+mixed_recipes.found|Found out: %s|Rausgefunden: %s
+''')
+x('','''
+enchantment.level.255|255|255
+death.attack.lockout.knockout|%1$s was knocked out of the picture|%1$s wurde aus dem Bild geschlagen
+death.attack.lockout.knockout.player|%1$s was knocked out of the picture by %2$s|%1$s wurde von %2$s aus dem Bild geschlagen
+''')
+
 import importlib.util as _u
 _s=_u.spec_from_file_location('roasts','tools/lang/roasts.py'); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m)
 for _k,_rows in _m.lines().items():

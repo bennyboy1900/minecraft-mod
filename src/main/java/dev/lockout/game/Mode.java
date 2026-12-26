@@ -235,6 +235,20 @@ public abstract class Mode {
 		return amount;
 	}
 
+	/** Any creature is hit, players included. Asked after {@link #damageDealt} and {@link #damageTaken}. */
+	public float harm(LivingEntity victim, DamageSource source, float amount) {
+		return amount;
+	}
+
+	/** Something in the pockets has just been moved, or another slot is in the hand. */
+	public void onInventory(ServerPlayer player) {
+	}
+
+	/** What a crafting grid is about to offer. */
+	public ItemStack crafted(ServerPlayer player, net.minecraft.world.item.crafting.CraftingRecipe recipe, ItemStack result) {
+		return result;
+	}
+
 	public int durability(ServerPlayer player, ItemStack stack, int amount) {
 		return amount;
 	}

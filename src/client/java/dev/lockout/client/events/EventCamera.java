@@ -278,6 +278,7 @@ public final class EventCamera {
 		Bending.move(player);
 		Morphs.move(player);
 		CrewView.move(player);
+		PiggyView.move(player);
 		HeroMotion.move(player);
 		HeroMotion.loose(player);
 		HeroHud.tick(player);

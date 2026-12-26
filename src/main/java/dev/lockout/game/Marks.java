@@ -33,6 +33,10 @@ public final class Marks {
 	public static final DataComponentType<Boolean> BREW = register("brew");
 	/** A bow whose arrows hunt, for the length of an event. */
 	public static final DataComponentType<Boolean> HOMING = register("homing");
+	/** Lies in a hotbar that belongs to everybody: whose it is and in which slot it was. */
+	public static final DataComponentType<String> OWNED = text("owned");
+	/** An enchantment on level 255 for the length of an event: which one, and the level it had before. */
+	public static final DataComponentType<String> SURGED = text("surged");
 	/** Fills an inventory slot that a handicap locks. */
 	public static final Item LOCKED_SLOT = item("locked_slot");
 
@@ -56,6 +60,11 @@ public final class Marks {
 	private static DataComponentType<Boolean> register(String name) {
 		return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Lockout.id(name),
 				DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+	}
+
+	private static DataComponentType<String> text(String name) {
+		return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Lockout.id(name),
+				DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
 	}
 
 	private static Item gum() {
@@ -97,6 +106,11 @@ public final class Marks {
 	/** Stays where it is: cannot be thrown away, moved or put into a chest. */
 	public static boolean fixed(ItemStack stack) {
 		return locked(stack) || stack.is(TEMPO_WATCH);
+	}
+
+	/** Has to find its way back when an event ends, so it stays in the pockets: no chest, no anvil, no grid. */
+	public static boolean homebound(ItemStack stack) {
+		return stack.has(OWNED) || stack.has(SURGED);
 	}
 
 	/** True for items that may complete tasks. */

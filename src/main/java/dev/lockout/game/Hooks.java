@@ -114,6 +114,12 @@ public final class Hooks {
 		return match == null || match.mode() == null || !match.state().isPlaying() ? power : match.mode().knockback(victim, source, power);
 	}
 
+	/** The last word on how much a hit hurts, whoever is hit. */
+	public static float harm(LivingEntity victim, DamageSource source, float amount) {
+		Match match = Match.of(victim);
+		return match == null || match.mode() == null || !match.state().isPlaying() ? amount : match.mode().harm(victim, source, amount);
+	}
+
 	/** Remembers where a block from an auction was placed. */
 	public static void placed(ServerPlayer player, BlockPos pos, ItemStack stack) {
 		Match match = Match.of(player);
