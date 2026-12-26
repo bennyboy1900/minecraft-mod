@@ -219,7 +219,7 @@ final class Silvester extends Booth {
 		// A lamp in the boot, or nobody sees at midnight what they are buying.
 		put(stand, site.at(0, 2, 0), state("light"));
 		// Its front is where it is going to drive to, the open boot is for the customers.
-		Vec3 middle = site.point(0.35, 0, -1.75);
+		Vec3 middle = site.point(0.35, 0, -2);
 		Corsa car = spawn(Corsa.TYPE, level, middle, c -> {
 			c.snapTo(middle.x, middle.y, middle.z, to + 180, 0);
 			c.setBoundingBox(c.getBoundingBox());
@@ -288,7 +288,7 @@ final class Silvester extends Booth {
 			// Around the corner of the car and to the door of the driver.
 			seller.busy = true;
 			seller.setNoAi(true);
-			Vec3 corner = car.point(-1.35, 0, -1.6), door = car.point(-1.25, 0, 0.15);
+			Vec3 corner = car.point(-1.45, 0, -1.8), door = car.point(-1.4, 0, 0.15);
 			Vec3 goal = left > SITS + 34 ? corner : door, way = goal.subtract(seller.position()).multiply(1, 0, 1);
 			double step = Math.min(way.length(), 0.13);
 			if (step > 0.01) {
@@ -314,7 +314,7 @@ final class Silvester extends Booth {
 		if (left == DRIVES) sound(car, named("lockout:boeller.tires"), 1.5F, 1);
 		if (left < DRIVES) car.drive((ServerLevel) car.level());
 		else if (car.runs()) {
-			Vec3 pipe = car.point(-0.6, 0.25, -2);
+			Vec3 pipe = car.point(-0.7, 0.25, -2.25);
 			particles((ServerLevel) car.level(), ParticleTypes.SMOKE, pipe, 2, 0.06, 0.01);
 		}
 	}

@@ -28,9 +28,8 @@ public final class CorsaRenderer extends EntityRenderer<Corsa, CorsaRenderer.Sta
 		boolean runs;
 	}
 
-	/** What lies in the boot: which one, where, how big, turned how far, and whether it lies on its side. */
-	private static final float[][] GOODS = {{4, 4.4F, 19.6F, 0.4F, 172, 0}, {3, 9.4F, 19.4F, 0.42F, 188, 0}, {2, 13.4F, 19.8F, 0.4F, 180, 0}, {1, 12.6F, 23.2F, 0.4F, 170, 0}, {1, 9.8F, 23.4F, 0.4F, 200, 0},
-			{0, 6.8F, 23.6F, 0.4F, 180, 0}, {0, 4.7F, 23.3F, 0.4F, 150, 0}, {0, 2.6F, 23.7F, 0.4F, 195, 0}};
+	/** One of each in the boot: which one, where, how big and turned how far. The big ones stand on the step at the back. */
+	private static final float[][] GOODS = {{4, 3.9F, 6.2F, 18.6F, 0.4F, 176}, {2, 8.1F, 6.2F, 19.8F, 0.33F, 180}, {3, 12.8F, 6.2F, 18.8F, 0.42F, 184}, {0, 6, 3.3F, 24, 0.42F, 174}, {1, 9.5F, 3.3F, 24, 0.36F, 182}};
 
 	private ItemStack body, lid, door, wheel;
 
@@ -89,7 +88,7 @@ public final class CorsaRenderer extends EntityRenderer<Corsa, CorsaRenderer.Sta
 		pose.translate(0, 0.5F, 0);
 		for (int i = 0; i < 4; i++) {
 			pose.pushPose();
-			pose.translate((i % 2 == 0 ? -6.9F : 6.9F) / 16, -5.1F / 16, (i < 2 ? -12.6F : 11.4F) / 16);
+			pose.translate((i % 2 == 0 ? -7.8F : 7.8F) / 16, -5.1F / 16, (i < 2 ? -12.6F : 11.4F) / 16);
 			pose.rotate(Axis.XP.rotationDegrees(-s.wheels % 360));
 			draw(wheel, pose, out, s.lightCoords);
 			pose.popPose();
@@ -101,10 +100,9 @@ public final class CorsaRenderer extends EntityRenderer<Corsa, CorsaRenderer.Sta
 		turned(pose, -0.6F, 8, 1.2F, Axis.YP.rotationDegrees(-62 * Style.easeInOut(s.door)), () -> draw(door, pose, out, s.lightCoords));
 		for (float[] g : GOODS) {
 			pose.pushPose();
-			// They stand on the floor of the boot.
-			pose.translate((g[1] - 8) / 16, (4.9F - 8) / 16 + 0.5F * g[3], (g[2] - 8) / 16);
-			pose.rotate(Axis.YP.rotationDegrees(g[4]));
-			pose.scale(g[3], g[3], g[3]);
+			pose.translate((g[1] - 8) / 16, (g[2] - 8) / 16 + 0.5F * g[4], (g[3] - 8) / 16);
+			pose.rotate(Axis.YP.rotationDegrees(g[5]));
+			pose.scale(g[4], g[4], g[4]);
 			draw(new ItemStack(Boeller.ALL.get((int) g[0])), pose, out, s.lightCoords);
 			pose.popPose();
 		}
