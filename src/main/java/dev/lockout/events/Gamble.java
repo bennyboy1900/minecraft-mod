@@ -71,7 +71,7 @@ public abstract class Gamble extends Run {
 		return sum;
 	}
 
-	private static List<Cell> cells(String code) {
+	static List<Cell> cells(String code) {
 		List<Cell> list = new ArrayList<>();
 		for (String part : code.split(",")) {
 			String[] numbers = part.split(":");
@@ -81,7 +81,7 @@ public abstract class Gamble extends Run {
 	}
 
 	/** What the cells point at, or null if any of it is not there or not allowed. */
-	private static List<ItemStack> look(ServerPlayer player, List<Cell> cells, int check) {
+	static List<ItemStack> look(ServerPlayer player, List<Cell> cells, int check) {
 		Map<Integer, Integer> used = new HashMap<>();
 		List<ItemStack> stacks = new ArrayList<>();
 		for (Cell cell : cells) {
@@ -93,7 +93,7 @@ public abstract class Gamble extends Run {
 		return stacks.isEmpty() || check(stacks) != check ? null : stacks;
 	}
 
-	private static void take(ServerPlayer player, List<Cell> cells) {
+	static void take(ServerPlayer player, List<Cell> cells) {
 		for (Cell cell : cells) player.getInventory().removeItem(cell.slot, cell.count);
 	}
 

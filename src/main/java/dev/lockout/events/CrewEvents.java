@@ -51,7 +51,7 @@ final class CrewEvents {
 	}
 
 	/** The friend somebody looks at, if nothing stands between. */
-	private static ServerPlayer seen(ServerPlayer p, List<ServerPlayer> all, double reach, double wide) {
+	static ServerPlayer seen(ServerPlayer p, List<ServerPlayer> all, double reach, double wide) {
 		Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(reach));
 		ServerPlayer best = null;
 		double near = reach * reach;

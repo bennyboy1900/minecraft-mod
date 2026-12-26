@@ -36,6 +36,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Der kleine Vaper, allein mit dem Modpack: herkommen, beleidigen, wegrennen (freies Feld mit Mauern und Wasser, Wald, Höhle), Vapen alle 5 Sekunden, einholen, Treffer, Tod mit Vape und Energydrink. Mit mehreren Spielern nicht geprüft.
 - Vape-Stand und Sorten, allein: Stand bauen (freies Feld und Wald), geschenkte Vape, kaufen, Effekte bis zum vierten Zug, Knockout beim fünften, Hairy Toenails, Creeper-Furz, Nasser Hund, Batteriesäure und Rainbow (Aura und Rauch von innen und außen). Die übrigen Sorten nicht einzeln benutzt, mit mehreren Spielern nicht geprüft.
 - Upgrade, Cases, Crash und Trade-Up, allein und mit dem Modpack: einsetzen, gewinnen, verlieren, Gewinn kommt im Inventar an, bei Crash aussteigen und explodieren, Event endet mitten im Dreh oder im Flug. Einsatz mit der Maus rein- und rausziehen, Einsatz zurücknehmen, suchen, Scrollbalken ziehen. Crash mit mehreren Spielern am Tisch nicht geprüft.
+- Eine Hotbar für alle, Blind und festgeklebt, Prozent statt Herzen, Vertauschte Rezepte, Ein Zauber auf 255, mit zwei Spielern auf einem eigenen Server: Slot halten und beim anderen gesperrt, neues Item reinlegen, wegwerfen gesperrt, Server mitten im Event abgewürgt und danach alles wieder am richtigen Platz; huckepack laufen, zeigen, unter einer niedrigen Decke; Mob und Spieler aus dem Bild schlagen (Mob auch durch die Höhlendecke), Mitspieler hauen; Rezepte im kleinen Feld; Verzauberung auf Schwert und Bogen, danach wieder weg. Nicht geprüft: drei oder mehr Spieler, Portale beim Huckepack, Werkbank, die meisten Verzauberungen einzeln, die Reihenfolge „erst Tod, dann Event-Ende“ bei der Hotbar.
 - Pfeile mit Köpfchen (Homing Arrows), allein mit dem Modpack: Herde, Zombies, Gegner hinter einer Mauer, Wärter, Enderman, Enderdrache, Phantome, Bogen nach dem Event wieder normal. Mit mehreren Spielern nicht geprüft.
 - Mit zwei Spielern auf einem eigenen Server: Split or Steal (auch Extrem), WASD-Tausch, Hotbar Control, Reise nach Jerusalem bis zur Siegerehrung, Backrooms, Achterbahn, Doppelgänger
 - Verpatzter Wassereimer, TNT aus dem Einarmigen Banditen und weggebrochener Boden töten wirklich
@@ -46,6 +47,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Chunk Shuffle: Das Bett zieht mit und bleibt Spawnpunkt, nach dem Abbau geht es zum Start der Runde statt ins Trailer-Tal, der Raum mit dem Endportal bleibt ganz. Allein getestet, nicht mit mehreren Spielern
 - Fehlerbehebungen: Wegwerfen beim Material-Roulette gesperrt, TNT-Hände mit schnellen Klicks, Bumerang-Schwert kommt in seinen Slot zurück, Durch den Berg mit Schwefel, Zinnober und Kalzit, Noppenwelt ohne Flackern am Grasblock
 - Zu zweit: Freundschaftsduell gegen die Kopie des anderen, zwei Doppelgänger pro Person, Herzklau ohne PvP
+- Regel-Abstimmung: zu zweit auf einem eigenen Server abstimmen mit Taste und Maus, Gleichstand, Zeit läuft ab, Pausemenü offen beim Start, Welt, Spieler und Countdown stehen still. Allein auf Deutsch angesehen und die Runde mitten in der Abstimmung beendet. Fast alle Regeln einmal gleichzeitig eingeschaltet: Fallschaden, Pfeile und Kills ausprobiert, die übrigen nur ohne Fehler laufen lassen
+- Verbotsrunde, zu zweit: auswählen, Übersicht mit Namen, Einfrieren mitten im Fall. Ausprobiert: Truhen, vorwärts, rückwärts, rechts, springen, sprinten, schleichen, hoch und runter schauen, Slot wechseln, Inventar, essen, setzen, abbauen, schlagen, heilen, wegwerfen, stillstehen, Sicht. Nicht einzeln geprüft: nach links laufen, craften, schießen, aufheben, Türen, Rüstung, drehen, benutzen
+- Wettbüro, zu zweit: Einsatz aus Gegenständen, Herz und Tempo, Wette auf eine Zahl und auf den nächsten Tod, Auflösung, Auszahlung, Einsatz zurück bei nur einer Wette, verlassen und wiederkommen mitten im Menü. Von den 16 Fragen wurden zwei bis zum Ende gespielt
 
 **Death Swap**
 - Tausch zwischen zwei Spielern, auch zwischen Oberwelt und Nether, Countdown und Auswahl der Fähigkeiten
@@ -98,7 +102,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nicht geprüft: Überspringen mit mehr als zwei Spielern, und wie die Stimme auf Menschen wirkt
 
 **Dönerstand und Silvester (26.12.)**
-- Dönerstand, allein auf freiem Feld: Landung, Menü, „Mit scharf?“ mit weglaufendem Nein, geschenkter Döner, Essen von innen und außen, Krümel, Soße im Gesicht, Fresskoma beim fünften, Regenbogen-Döner gegessen. Einen Döner bezahlt, der goldene, Knoblauch gegen Monster und Döner zusammen mit Vape oder Drogen: nicht geprüft.
+- Dönerstand, allein auf freiem Feld: Landung, Menü, „Mit scharf?“ mit weglaufendem Nein, geschenkter Döner, Essen von innen und außen, Krümel, Soße im Gesicht, Fresskoma beim fünften, Regenbogen-Döner gegessen. Einen Döner bezahlt, der goldene und Knoblauch gegen Monster: nicht geprüft. Vape und Döner zusammen: Bauchgrummeln geprüft.
 - Silvester, allein auf freiem Feld: Zeitraffer, Auto, Händler, Tauschmenü mit einem Kauf, Einsteigen und Wegfahren. Alle fünf Böller geworfen, vier in der Hand explodieren lassen (No Warranty nicht), Blindheit und Taubheit beim fünften. Goldene und Regenbogen-Böller nur angesehen, nicht gezündet.
 - Beide nicht geprüft: mit mehreren Spielern, im Wald, in Höhlen und mit Ton.
 
@@ -108,6 +112,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nach dem Tod und nach dem Ende ist der eigene Skin wieder da, im Nether bleibt man der Held
 - Bewegung reduzieren: die Kamera bleibt im eigenen Kopf, nichts wackelt
 - Nicht geprüft: mehrere Spieler, Schaden an Freunden mit PvP, Enderdrache, Batmans Konter gegen einen echten Angriff und Bens Modpack
+
+**Mischpult (26.12.)**
+- Allein, ohne Modpack: alle 15 Regeln ganz runter und ganz hoch gedreht. Werte der Spieler nachgemessen, TNT, Rückstoß, Öfen, Pflanzen, Mobs und Köpfe angesehen, nach dem Event ist alles wieder normal. Zwei Events hintereinander hatten verschiedene Regeln
+- Volles Inventar: Das wertloseste Item (Erde) liegt bis zum Ende im Pult und kommt danach an seinen alten Platz zurück
+- Zu zweit auf einem eigenen Server: beide drehen gleichzeitig und sehen dieselben Werte, Tod mitten im Event (Item aus dem Pult fällt auf den Boden, neues Pult nach dem Respawn), rausgehen und wiederkommen
+- Nicht geprüft: Bens Modpack, mehr als zwei Spieler, und wie sich die Werte für Menschen anfühlen
 
 **Taktgeber (25.12.)**
 - Zu zweit auf eigenem Server: Beide drehen an derselben Uhr und sehen Tempo, Namen und die Draufguck-Animation des anderen

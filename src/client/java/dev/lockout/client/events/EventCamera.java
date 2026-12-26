@@ -96,6 +96,7 @@ public final class EventCamera {
 		Minecraft client = Minecraft.getInstance();
 		EventBends.frame();
 		TempoView.frame(seconds);
+		MixerView.frame(seconds);
 		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !BangView.any() && !HeroView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
@@ -279,6 +280,7 @@ public final class EventCamera {
 		Bending.move(player);
 		Morphs.move(player);
 		CrewView.move(player);
+		PiggyView.move(player);
 		HeroMotion.move(player);
 		HeroMotion.loose(player);
 		HeroHud.tick(player);

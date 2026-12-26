@@ -18,13 +18,14 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class MouseHandlerMixin {
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void lockout$scroll(CallbackInfo ci, @Local(argsOnly = true, ordinal = 1) double way) {
-		if (QuizInput.scroll(way)) ci.cancel();
+		if (QuizInput.scroll(way) || dev.lockout.client.events.MixerView.scroll(way)) ci.cancel();
 	}
 
 	@WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
 	private void lockout$turn(LocalPlayer player, double x, double y, Operation<Void> original) {
 		if (Hands.mouse(x, y)) return;
 		float way = EventCamera.turn();
-		original.call(player, x * way, y * way);
+		original.call(player, dev.lockout.client.events.CouncilView.turn(x * way), y * way);
+		dev.lockout.client.events.CouncilView.look(player);
 	}
 }

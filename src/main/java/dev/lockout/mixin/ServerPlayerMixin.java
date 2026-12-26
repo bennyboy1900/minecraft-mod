@@ -20,6 +20,12 @@ abstract class ServerPlayerMixin {
 		Hooks.run(player, m -> m.onStat(player, stat, count));
 	}
 
+	/** Neither hunger nor fire nor lack of air goes on while the world waits for everybody. */
+	@Inject(method = "doTick", at = @At("HEAD"), cancellable = true)
+	private void lockout$halt(CallbackInfo ci) {
+		if (dev.lockout.game.Halt.onServer()) ci.cancel();
+	}
+
 	@Inject(method = "drop(Z)V", at = @At("HEAD"), cancellable = true)
 	private void lockout$allowDrop(boolean all, CallbackInfo ci) {
 		ServerPlayer player = (ServerPlayer) (Object) this;

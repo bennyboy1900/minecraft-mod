@@ -111,7 +111,7 @@ public final class Hands {
 
 	/** Attack and use belong to somebody or something else at the moment. */
 	private static boolean busy() {
-		return CrewView.stone() || CrewView.role() > 0 || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying() || HeroHud.choosing() || HeroHud.aiming();
+		return CrewView.stone() || CrewView.role() > 0 || PiggyView.rides() || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying() || HeroHud.choosing() || HeroHud.aiming();
 	}
 
 	/** Somebody else has hit, and with one for all everybody hits. */
@@ -230,7 +230,7 @@ public final class Hands {
 	/** Walking keys of the body on this screen. */
 	static Input walk(Input in) {
 		own = in;
-		if (CrewView.stone() || CrewView.role() > 0) return Input.EMPTY;
+		if (CrewView.stone() || CrewView.role() > 0 || PiggyView.rides()) return Input.EMPTY;
 		in = CrewView.mime(in);
 		if (EventView.active("time_rewind") || EventView.active("fruit_ninja")) return Input.EMPTY;
 		if (legs()) return new Input((keys & 1) != 0, (keys & 2) != 0, (keys & 4) != 0, (keys & 8) != 0, in.jump(), in.shift(), in.sprint());
@@ -255,6 +255,7 @@ public final class Hands {
 
 	/** Asked for every key the game looks at. */
 	public static boolean click(KeyMapping key, boolean clicked) {
+		if (CouncilView.blocks(key, clicked)) return false;
 		var options = Minecraft.getInstance().options;
 		if (key != options.keyAttack && key != options.keyUse || !ClientMatch.present || !ClientMatch.isEvents()) return clicked;
 		boolean attack = key == options.keyAttack;
@@ -273,9 +274,14 @@ public final class Hands {
 			while (CrewView.role() == 0 && clicked && key.consumeClick()) ;
 			return edge;
 		}
+		if (clicked && attack && PiggyView.rides()) PiggyView.point();
 		if (busy()) return false;
 		if (TempoView.held(Minecraft.getInstance().player)) {
 			if (clicked) TempoView.click(attack);
+			return false;
+		}
+		if (MixerView.held(Minecraft.getInstance().player)) {
+			if (clicked) MixerView.click(attack);
 			return false;
 		}
 		if (clicked && attack) HeroMotion.tapped(true);
@@ -288,6 +294,7 @@ public final class Hands {
 	}
 
 	public static boolean held(KeyMapping key, boolean down) {
+		if (CouncilView.blocks(key, down)) down = false;
 		var options = Minecraft.getInstance().options;
 		if (key != options.keyAttack && key != options.keyUse || !ClientMatch.present || !ClientMatch.isEvents()) return down;
 		boolean attack = key == options.keyAttack;
@@ -295,7 +302,7 @@ public final class Hands {
 		else ownUse = down;
 		if (attack && CrewView.hitting()) down = true;
 		if (swapped() || CrewView.role() == 0) return (keys & (attack ? ATTACK : USE)) != 0;
-		if (busy() || gun() || TempoView.held(Minecraft.getInstance().player)) return false;
+		if (busy() || gun() || TempoView.held(Minecraft.getInstance().player) || MixerView.held(Minecraft.getInstance().player)) return false;
 		// One click is enough for anything from the dealer, nobody has to hold the key until it is empty.
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (!attack && player != null && player.isUsingItem() && player.getUseItem().getItem() instanceof dev.lockout.events.Stuff.Treat) return true;

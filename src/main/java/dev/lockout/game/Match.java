@@ -81,6 +81,10 @@ public final class Match {
 	private int timer = -1;
 	private int stateTicks;
 	private int runningTicks;
+	/** Everything stands still, the clock of the round included. */
+	private boolean halted;
+	/** Something else had already stopped the world. */
+	private boolean frozenBefore;
 	private Long repeatSeed;
 	private int round;
 	private Mode mode;
@@ -99,6 +103,7 @@ public final class Match {
 	private Match(MinecraftServer server) {
 		this.server = server;
 		this.spawns = new Spawns(server.overworld());
+		Halt.server = false;
 		this.temp = new dev.lockout.world.TempBlocks(server);
 		this.grounds = new dev.lockout.pillars.Grounds(server.getLevel(Lockout.STAGE));
 		this.hall = new dev.lockout.quiz.Hall(server.getLevel(Lockout.STAGE));
@@ -184,6 +189,23 @@ public final class Match {
 		return runningTicks;
 	}
 
+	public boolean halted() {
+		return halted;
+	}
+
+	/** Stops the world, all players and every clock of the round, or lets them go on exactly where they were. */
+	public void halt(boolean on) {
+		var clock = server.tickRateManager();
+		if (on == halted) {
+			if (on && !clock.isFrozen()) clock.setFrozen(true);
+			return;
+		}
+		if (on) frozenBefore = clock.isFrozen();
+		halted = Halt.server = on;
+		clock.setFrozen(on || frozenBefore);
+		dirty = true;
+	}
+
 	public Mode mode() {
 		return mode;
 	}
@@ -244,7 +266,7 @@ public final class Match {
 
 	private void tick() {
 		stateTicks++;
-		temp.tick();
+		if (!halted) temp.tick();
 		grounds.tick();
 		if (interrupted) {
 			if (stateTicks % 20 == 0) sync();
@@ -253,8 +275,8 @@ public final class Match {
 		valley.build();
 		online().forEach(this::tickPlayer);
 		countSeconds();
-		if (timer > 0) timer--;
-		if (state == GameState.RUNNING || state == GameState.SUDDEN_DEATH) runningTicks++;
+		if (timer > 0 && !halted) timer--;
+		if (!halted && (state == GameState.RUNNING || state == GameState.SUDDEN_DEATH)) runningTicks++;
 		if (state == GameState.TUTORIAL && tutorial.tick()) beginRound();
 		if (!untold.isEmpty() && --tellIn <= 0) tellChanges();
 		if (mode != null) mode.tick(state);
@@ -292,7 +314,7 @@ public final class Match {
 			}
 			player.setRemainingFireTicks(0);
 		}
-		if (state == GameState.RUNNING && data.startsAt == runningTicks && runningTicks > 0) {
+		if (state == GameState.RUNNING && data.startsAt == runningTicks && runningTicks > 0 && !halted) {
 			freeze(player, false);
 			setMode(player, GameType.SURVIVAL);
 			effect(player, "go", new CompoundTag());
@@ -1190,6 +1212,7 @@ public final class Match {
 		shared.putString("state", state.name());
 		shared.putInt("timer", timer);
 		shared.putInt("running", runningTicks);
+		if (halted) shared.putBoolean("halted", true);
 		shared.putBoolean("interrupted", interrupted);
 		shared.putIntArray("settings", settings.toArray());
 		shared.putString("seed", settings.get("seed").equals("custom") ? Long.toString(settings.customSeed()) : "");

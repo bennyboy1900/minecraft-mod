@@ -20,7 +20,7 @@ abstract class KeyboardInputMixin extends ClientInput {
 			moveVector = net.minecraft.world.phys.Vec2.ZERO;
 			return;
 		}
-		Input changed = EventCamera.keys(keyPresses);
+		Input changed = dev.lockout.client.events.CouncilView.keys(EventCamera.keys(keyPresses));
 		if (changed == keyPresses) return;
 		keyPresses = changed;
 		moveVector = EventCamera.move(changed);

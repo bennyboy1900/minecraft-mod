@@ -41,6 +41,29 @@ public final class Draw {
 		g.fill(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), color);
 	}
 
+	/** Rectangle with corners cut off step by step. */
+	public void round(float x, float y, float w, float h, int r, int color) {
+		for (int i = 0; i < r; i++) {
+			float in = r - i;
+			rect(x + in, y + i, w - 2 * in, 1, color);
+			rect(x + in, y + h - 1 - i, w - 2 * in, 1, color);
+		}
+		rect(x, y + r, w, h - 2 * r, color);
+	}
+
+	/** The head of a player, also of one who is far away. */
+	public void face(String id, float x, float y, int size) {
+		java.util.UUID who;
+		try {
+			who = java.util.UUID.fromString(id);
+		} catch (IllegalArgumentException e) {
+			return;
+		}
+		var connection = Minecraft.getInstance().getConnection();
+		var info = connection == null ? null : connection.getPlayerInfo(who);
+		net.minecraft.client.gui.components.PlayerFaceExtractor.extractRenderState(g, info == null ? net.minecraft.client.resources.DefaultPlayerSkin.get(who) : info.getSkin(), Math.round(x), Math.round(y), size);
+	}
+
 	public void frame(float x, float y, float w, float h, int color) {
 		g.outline(Math.round(x), Math.round(y), Math.round(w), Math.round(h), color);
 	}

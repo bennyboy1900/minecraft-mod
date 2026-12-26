@@ -24,14 +24,34 @@ public final class Heads {
 			"tropical_fish", "pufferfish", "squid", "glow_squid", "tadpole", "nautilus", "zombie_nautilus");
 	/** Where a long neck belongs to the head, or three heads sit next to each other. */
 	private static final Set<String> LONG = Set.of("camel", "camel_husk", "llama", "trader_llama", "wither", "ender_dragon", "shulker", "ravager", "sniffer", "warden");
-	private static volatile boolean server, client;
+	/** How much the heads have grown on this side, 1 for not at all, and whether those of the players have too. */
+	private record Growth(float factor, boolean players) {
+	}
+
+	private static final Growth NONE = new Growth(1, false);
+	private static volatile Growth server = NONE, client = NONE;
 
 	private Heads() {
 	}
 
 	public static void set(boolean onClient, boolean on) {
-		if (onClient) client = on;
-		else server = on;
+		grow(onClient, on ? SIZE : 1, on);
+	}
+
+	/** Any other size, also smaller than usual. */
+	public static void grow(boolean onClient, float factor, boolean players) {
+		Growth growth = factor == 1 ? NONE : new Growth(factor, players);
+		if (onClient) client = growth;
+		else server = growth;
+	}
+
+	private static Growth growth(Entity entity) {
+		return entity.level().isClientSide() ? client : server;
+	}
+
+	/** A small head is still inside of the body, so only big ones need a box of their own. */
+	private static boolean big(Entity entity) {
+		return growth(entity).factor > 1;
 	}
 
 	/** Does this one have a head that can grow? */
@@ -48,19 +68,30 @@ public final class Heads {
 	}
 
 	public static float size(Entity entity) {
+		return size(entity, SIZE);
+	}
+
+	/** @param factor how much an ordinary head grows; long necks and whole creatures get less of it */
+	public static float size(Entity entity, float factor) {
 		String kind = kind(entity);
-		return WHOLE.contains(kind) ? 1.8F : LONG.contains(kind) ? 2 : SIZE;
+		return factor <= 1 ? factor : 1 + (factor - 1) / (SIZE - 1) * ((WHOLE.contains(kind) ? 1.8F : LONG.contains(kind) ? 2 : SIZE) - 1);
 	}
 
 	/** Where the big head is, or null if there is none. */
 	public static AABB of(Entity entity) {
-		if (!(entity.level().isClientSide() ? client : server)) return null;
-		if (entity instanceof EnderDragonPart part) return part == part.parentMob.head ? part.getBoundingBox().inflate(part.getBbWidth() / 2) : null;
+		if (!big(entity) || entity instanceof net.minecraft.world.entity.player.Player && !growth(entity).players) return null;
+		float factor = growth(entity).factor;
+		if (entity instanceof EnderDragonPart part) return part == part.parentMob.head ? part.getBoundingBox().inflate(part.getBbWidth() / 2 * (size(part.parentMob, factor) - 1)) : null;
 		if (!(entity instanceof LivingEntity e) || Shape.body(e) != null || !has(e)) return null;
 		AABB measured = HeadBoxes.of(e);
-		if (measured != null) return measured;
+		if (measured != null) {
+			// Measured at the usual size. It hangs on the neck, so its lower edge stays about where it is.
+			double r = size(e, factor) / size(e), x = measured.getXsize() / 2 * r, y = measured.getYsize() * r, z = measured.getZsize() / 2 * r;
+			Vec3 middle = measured.getCenter();
+			return new AABB(middle.x - x, measured.minY, middle.z - z, middle.x + x, measured.minY + y, middle.z + z);
+		}
 		double w = e.getBbWidth() / Shape.width(e), s = e.getScale();
-		double half = Math.min(0.25 * s, w * 0.4) * SIZE;
+		double half = Math.min(0.25 * s, w * 0.4) * factor;
 		if (e.getBbHeight() > w * 1.7) {
 			// Upright: the head grows out of the neck.
 			Vec3 neck = new Vec3(e.getX(), e.getEyeY() - Math.min(0.22 * s, e.getBbHeight() * 0.12), e.getZ());
@@ -78,7 +109,7 @@ public final class Heads {
 
 	/** @return the head in the way if it is closer than what the game has found, otherwise what the game has found */
 	public static EntityHitResult closer(EntityHitResult found, Entity source, Vec3 from, Vec3 to, AABB box, Predicate<Entity> matching, double most, double margin) {
-		if (!(source.level().isClientSide() ? client : server)) return found;
+		if (!big(source)) return found;
 		double nearest = found == null ? most : Math.min(most, from.distanceToSqr(found.getLocation()));
 		for (Entity e : source.level().getEntities(source, box.inflate(3), matching)) {
 			AABB head = of(e);
@@ -94,7 +125,7 @@ public final class Heads {
 
 	/** The same for things that hit several creatures at once, such as spears and arrows that go through. */
 	public static void more(Collection<EntityHitResult> found, Entity source, Vec3 from, Vec3 to, AABB box, Predicate<Entity> matching, double margin) {
-		if (!(source.level().isClientSide() ? client : server)) return;
+		if (!big(source)) return;
 		for (Entity e : source.level().getEntities(source, box.inflate(3), matching)) {
 			AABB head = of(e);
 			if (head == null || own(source, e) || found.stream().anyMatch(hit -> hit.getEntity() == e)) continue;
