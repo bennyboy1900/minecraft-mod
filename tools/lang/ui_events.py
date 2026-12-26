@@ -1141,6 +1141,161 @@ exchanging|Exchanging...|Wird getauscht...
 ''')
 
 e('''
+betting|Betting Office|Wettbüro|One question, everybody bets. Whoever is closest gets what the others put in.|Eine Frage, alle wetten. Wer am nächsten dran ist, kriegt den Einsatz der anderen.
+rule_vote|Rule Vote|Regel-Abstimmung|Vote on a new rule every 30 seconds. They all stay until the end.|Alle 30 Sekunden stimmt ihr über eine neue Regel ab. Alle bleiben bis zum Schluss.
+bans|Ban Round|Verbotsrunde|Everybody bans one thing. For everyone, themselves included.|Jeder verbietet eine Sache. Für alle, auch für sich selbst.
+''')
+x('event.lockout.betting.','''
+q.who_death|Who dies next?|Wer stirbt als Nächstes?
+q.who_jumps|Who jumps the most in the next %s seconds?|Wer springt in den nächsten %s Sekunden am häufigsten?
+q.who_mined|Who mines the most blocks in the next %s seconds?|Wer baut in den nächsten %s Sekunden die meisten Blöcke ab?
+q.who_walked|Who walks the furthest in the next %s seconds?|Wer läuft in den nächsten %s Sekunden am weitesten?
+q.who_hurt|Who loses the most hearts in the next %s seconds?|Wer verliert in den nächsten %s Sekunden die meisten Herzen?
+q.who_kills|Who kills the most in the next %s seconds?|Wer killt in den nächsten %s Sekunden am meisten?
+q.who_placed|Who places the most blocks in the next %s seconds?|Wer setzt in den nächsten %s Sekunden die meisten Blöcke?
+q.who_sneaked|Who sneaks the longest in the next %s seconds?|Wer schleicht in den nächsten %s Sekunden am längsten?
+q.who_punches|Who clicks the most in the next %s seconds?|Wer schlägt in den nächsten %s Sekunden am häufigsten zu?
+q.all_jumps|How often will you all jump in the next %s seconds?|Wie oft springt ihr alle zusammen in den nächsten %s Sekunden?
+q.all_mined|How many blocks will you all mine in the next %s seconds?|Wie viele Blöcke baut ihr alle zusammen in den nächsten %s Sekunden ab?
+q.all_walked|How many blocks will you all walk in the next %s seconds?|Wie viele Blöcke lauft ihr alle zusammen in den nächsten %s Sekunden?
+q.all_hurt|How many hearts will you all lose in the next %s seconds?|Wie viele Herzen verliert ihr alle zusammen in den nächsten %s Sekunden?
+q.all_kills|How many mobs will you all kill in the next %s seconds?|Wie viele Mobs killt ihr alle zusammen in den nächsten %s Sekunden?
+q.all_placed|How many blocks will you all place in the next %s seconds?|Wie viele Blöcke setzt ihr alle zusammen in den nächsten %s Sekunden?
+q.all_punches|How often will you all punch in the next %s seconds?|Wie oft schlagt ihr alle zusammen in den nächsten %s Sekunden zu?
+n.deaths|Deaths: %s|Tode: %s
+n.jumps|Jumps: %s|Sprünge: %s
+n.mined|Mined: %s|Abgebaut: %s
+n.walked|Blocks walked: %s|Blöcke gelaufen: %s
+n.hurt|Hearts lost: %s|Herzen verloren: %s
+n.kills|Kills: %s|Kills: %s
+n.placed|Placed: %s|Gesetzt: %s
+n.sneaked|Seconds sneaked: %s|Sekunden geschlichen: %s
+n.punches|Punches: %s|Schläge: %s
+self|OR A PIECE OF YOURSELF|ODER EIN STÜCK VON DIR
+stat.heart|Heart|Herz
+stat.heart.n|-%s|-%s
+stat.heart.desc|One heart of your health|Ein Herz von deinem Leben
+stat.speed|Speed|Tempo
+stat.speed.n|-%s%%|-%s %%
+stat.speed.desc|%s percent of your walking speed|%s Prozent von deinem Lauftempo
+stat.jump|Jump|Sprung
+stat.jump.n|-%s%%|-%s %%
+stat.jump.desc|%s percent of your jump strength|%s Prozent von deiner Sprungkraft
+stat.attack|Attack|Angriff
+stat.attack.n|-%s%%|-%s %%
+stat.attack.desc|%s percent of your damage|%s Prozent von deinem Schaden
+stat.dig|Digging|Abbau
+stat.dig.n|-%s%%|-%s %%
+stat.dig.desc|%s percent of your mining speed|%s Prozent von deinem Abbautempo
+stat.how|Left click: more, right click: less|Linksklick: mehr, Rechtsklick: weniger
+stat.risk|Lose and it's gone until the round ends|Verloren heißt weg bis zum Rundenende
+stat.none|You have nothing left to give|Davon hast du nichts mehr übrig
+tip_who|YOUR TIP|DEIN TIPP
+tip_number|YOUR TIP: CLOSEST WINS|DEIN TIPP: WER NÄHER DRAN IST, GEWINNT
+type|Type a number or use the mouse wheel|Zahl eintippen oder Mausrad drehen
+need_tip|Pick someone first|Tipp erst auf jemanden
+need_stake|Put in at least %s|Setz mindestens %s Wert
+place|Place bet|Wetten
+pass|I'm out this time|Ich setze diesmal aus
+passed|You're sitting this one out|Du setzt aus
+back|Take it back|Zurücknehmen
+waiting|Your bet is in. Waiting for the others ...|Deine Wette steht. Warte auf die anderen ...
+set|All bets are in!|Die Wetten stehen!
+off|No bet|Keine Wette
+tips|bets on %s|tippt auf %s
+on|%1$s: %2$s|%1$s: %2$s
+no_one|Nobody|Niemand
+right|right|richtig
+wrong|wrong|falsch
+exact|spot on|genau richtig
+off.by|%s off|%s daneben
+why.few|Not enough bets. Everybody gets their stuff back.|Zu wenige Wetten. Alle kriegen ihr Zeug zurück.
+why.all|All equally right. Everybody gets their stuff back.|Alle gleich gut. Jeder kriegt sein Zeug zurück.
+why.nobody|Nobody was right. Everybody gets their stuff back.|Keiner lag richtig. Alle kriegen ihr Zeug zurück.
+''')
+x('event.lockout.rule_vote.','''
+question|Which rule applies from now on?|Welche Regel gilt ab jetzt?
+round|Vote %s of %s|Abstimmung %s von %s
+applies|This applies from now on!|Das gilt ab jetzt!
+waiting|Still thinking: %s|Überlegen noch: %s
+next|Next vote in %s s|Nächste Abstimmung in %s s
+''')
+x('event.lockout.bans.','''
+question|What is banned for everyone?|Was ist ab jetzt für alle verboten?
+applies|BANNED!|VERBOTEN!
+waiting|Still thinking: %s|Überlegen noch: %s
+by|by %s|von %s
+held|Dropping items is banned!|Wegwerfen ist verboten!
+level1|Annoying|Nervig
+level2|Mean|Fies
+level3|Brutal|Krass
+''')
+def cards(p,rows):
+    for r in rows.strip().split('\n'):
+        id,n,nd,t,td=[y.strip() for y in r.split('|')]
+        L[p+id]=(n,nd); L[p+id+'.desc']=(t,td)
+cards('event.lockout.rule_vote.r.','''
+big_mobs|Big Mobs|Große Mobs|All mobs are 1.5 times as big.|Alle Mobs sind 1,5-mal so groß.
+small_mobs|Small Mobs|Kleine Mobs|All mobs shrink by a third.|Alle Mobs schrumpfen um ein Drittel.
+fast_mobs|Fast Mobs|Flinke Mobs|Mobs run 20% faster.|Mobs laufen 20 % schneller.
+slow_mobs|Tired Mobs|Müde Mobs|Mobs run 25% slower.|Mobs laufen 25 % langsamer.
+weak_mobs|Weak Mobs|Schwache Mobs|Mobs deal 25% less damage.|Mobs machen 25 % weniger Schaden.
+strong_mobs|Strong Mobs|Starke Mobs|Mobs deal 25% more damage.|Mobs machen 25 % mehr Schaden.
+glowing_mobs|Glowing Mobs|Leuchtende Mobs|You see mobs through walls.|Du siehst Mobs durch Wände.
+no_fall|No Fall Damage|Kein Fallschaden|Falling doesn't hurt.|Runterfallen tut nicht weh.
+exploding_arrows|Exploding Arrows|Pfeile explodieren|Every arrow goes off, skeletons' too. Blocks stay whole.|Jeder Pfeil knallt, auch der von Skeletten. Blöcke bleiben heil.
+high_jump|Jump Higher|Höher springen|You jump half a block higher.|Du springst einen halben Block höher.
+hungry_jump|Jumping Makes Hungry|Springen macht hungrig|Every jump costs a bit of food.|Jeder Sprung kostet etwas Hunger.
+no_hunger|No Hunger|Kein Hunger|Your food bar stays as it is.|Deine Hungerleiste bleibt, wie sie ist.
+fast_players|Quick Feet|Schnelle Füße|You walk 15% faster.|Du läufst 15 % schneller.
+small_players|Shrunk|Geschrumpft|You are a quarter smaller.|Du bist ein Viertel kleiner.
+big_players|Grown|Gewachsen|You are a quarter bigger.|Du bist ein Viertel größer.
+less_gravity|Less Gravity|Weniger Schwerkraft|You fall more slowly and jump further.|Du fällst langsamer und springst weiter.
+quick_digging|Quick Digging|Schneller abbauen|You mine 50% faster.|Du baust 50 % schneller ab.
+more_ore|More Ore|Mehr Erz|Every ore drops one more.|Jedes Erz droppt eins mehr.
+double_xp|Double XP|Doppelte XP|All experience counts twice.|Alle Erfahrung zählt doppelt.
+long_arms|Longer Arms|Längere Arme|You reach 2 blocks further.|Du kommst 2 Blöcke weiter ran.
+hard_hits|Hard Hits|Harte Schläge|Your hits knock back further.|Deine Schläge stoßen weiter weg.
+burning_hits|Burning Hits|Brennende Schläge|Your hits set mobs on fire for 2 seconds.|Deine Schläge zünden Mobs für 2 Sekunden an.
+healing_kills|Healing Kills|Kills heilen|Every kill heals one heart.|Jeder Kill heilt ein Herz.
+strong_hits|Strong Hits|Starke Schläge|You deal 25% more damage.|Du machst 25 % mehr Schaden.
+tough_tools|Unbreakable|Unkaputtbar|Tools and armor don't wear out.|Werkzeug und Rüstung nutzen nicht ab.
+big_steps|Big Steps|Große Schritte|You walk up blocks without jumping.|Du läufst Blöcke hoch, ohne zu springen.
+night_vision|Cat Eyes|Katzenaugen|You can see in the dark.|Du siehst im Dunkeln.
+sneaky|Sneaky|Leisetreter|Mobs barely notice you when you sneak.|Beim Schleichen bemerken dich Mobs kaum.
+gills|Gills|Kiemen|You can breathe underwater.|Du kannst unter Wasser atmen.
+chicken_souls|Chicken Souls|Hühnerseelen|A chicken hatches from every killed mob.|Aus jedem gekillten Mob schlüpft ein Huhn.
+''')
+cards('event.lockout.bans.r.','''
+left|Walking Left|Nach links laufen|The key for left does nothing.|Die Taste für links geht nicht.
+right|Walking Right|Nach rechts laufen|The key for right does nothing.|Die Taste für rechts geht nicht.
+back|Walking Backwards|Rückwärts laufen|No way back, turn around.|Kein Zurück, du musst dich umdrehen.
+sneak|Sneaking|Schleichen|Careful at edges.|Vorsicht an Kanten.
+drop|Throwing Away|Wegwerfen|What you have, you keep.|Was du hast, behältst du.
+pickup|Picking Up|Aufheben|Items stay on the ground.|Items bleiben auf dem Boden liegen.
+craft|Crafting|Craften|No crafting table and no result in the inventory.|Keine Werkbank und kein Ergebnis im Inventar.
+chest|Opening Chests|Kisten öffnen|Furnaces and barrels stay shut too.|Auch Öfen und Fässer bleiben zu.
+door|Opening Doors|Türen öffnen|Trapdoors and gates too.|Auch Falltüren und Zauntore.
+look_up|Looking Up|Nach oben gucken|You can't look higher than straight ahead.|Höher als geradeaus geht nicht.
+jump|Jumping|Springen|Only in water you still get up.|Nur im Wasser kommst du noch hoch.
+sprint|Sprinting|Sprinten|Walking only, whoever is after you.|Nur noch gehen, egal wer hinter dir her ist.
+eat|Eating|Essen|Drinking and golden apples too.|Auch Trinken und goldene Äpfel.
+place|Placing Blocks|Blöcke setzen|No bridges, no walls.|Keine Brücken, keine Mauern.
+shoot|Shooting|Schießen|No bows and nothing to throw, pearls included.|Kein Bogen und nichts zum Werfen, auch keine Perlen.
+inventory|Opening the Inventory|Inventar öffnen|You only have your hotbar.|Du hast nur deine Hotbar.
+look_down|Looking Down|Nach unten gucken|You no longer see your feet.|Deine Füße siehst du nicht mehr.
+slot|Switching Slots|Slot wechseln|Your hand keeps what it holds now.|In der Hand bleibt, was du gerade hältst.
+armor|Armor|Rüstung|You can wear it, but it doesn't protect.|Du kannst sie tragen, aber sie schützt nicht.
+forward|Walking Forward|Vorwärts laufen|Sideways or backwards only.|Nur noch seitwärts oder rückwärts.
+break|Mining|Abbauen|Not a single block breaks.|Kein einziger Block geht kaputt.
+hit|Hitting|Schlagen|You can't hit mobs or players.|Du kannst weder Mobs noch Spieler hauen.
+heal|Healing|Heilen|Lost hearts stay lost, whatever you take.|Weg ist weg, egal was du nimmst.
+stand|Standing Still|Stehen bleiben|You keep walking, like it or not.|Du läufst immer weiter, ob du willst oder nicht.
+turn|Turning Left|Nach links drehen|Your head only turns right.|Dein Kopf dreht sich nur noch nach rechts.
+use|Right-clicking|Rechtsklick|No eating, no placing, no opening.|Kein Essen, kein Setzen, kein Öffnen.
+sight|Seeing Far|Weit gucken|You only see a few blocks.|Du siehst nur noch ein paar Blöcke weit.
+''')
+e('''
 one_hotbar|One Hotbar for All|Eine Hotbar für alle|You all share nine slots. What one holds is gone for the others. In the end everyone gets their own stuff back.|Ihr teilt euch neun Slots. Was einer in der Hand hat, ist bei den anderen weg. Am Ende bekommt jeder sein Zeug zurück.
 piggyback|Blind and Strapped On|Blind und festgeklebt|One of you walks but sees nothing. The other rides piggyback and hits the air to show the way.|Einer läuft, sieht aber nichts. Der andere sitzt huckepack und zeigt den Weg, indem er in die Richtung schlägt.
 percent|Percent Instead of Hearts|Prozent statt Herzen|Hits don't hurt, they add up. The higher your percent, the further you fly. At 300 you're gone.|Treffer tun nicht weh, sie zählen hoch. Je mehr Prozent, desto weiter fliegst du. Ab 300 bist du weg.

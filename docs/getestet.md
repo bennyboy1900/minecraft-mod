@@ -47,6 +47,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Chunk Shuffle: Das Bett zieht mit und bleibt Spawnpunkt, nach dem Abbau geht es zum Start der Runde statt ins Trailer-Tal, der Raum mit dem Endportal bleibt ganz. Allein getestet, nicht mit mehreren Spielern
 - Fehlerbehebungen: Wegwerfen beim Material-Roulette gesperrt, TNT-Hände mit schnellen Klicks, Bumerang-Schwert kommt in seinen Slot zurück, Durch den Berg mit Schwefel, Zinnober und Kalzit, Noppenwelt ohne Flackern am Grasblock
 - Zu zweit: Freundschaftsduell gegen die Kopie des anderen, zwei Doppelgänger pro Person, Herzklau ohne PvP
+- Regel-Abstimmung: zu zweit auf einem eigenen Server abstimmen mit Taste und Maus, Gleichstand, Zeit läuft ab, Pausemenü offen beim Start, Welt, Spieler und Countdown stehen still. Allein auf Deutsch angesehen und die Runde mitten in der Abstimmung beendet. Fast alle Regeln einmal gleichzeitig eingeschaltet: Fallschaden, Pfeile und Kills ausprobiert, die übrigen nur ohne Fehler laufen lassen
+- Verbotsrunde, zu zweit: auswählen, Übersicht mit Namen, Einfrieren mitten im Fall. Ausprobiert: Truhen, vorwärts, rückwärts, rechts, springen, sprinten, schleichen, hoch und runter schauen, Slot wechseln, Inventar, essen, setzen, abbauen, schlagen, heilen, wegwerfen, stillstehen, Sicht. Nicht einzeln geprüft: nach links laufen, craften, schießen, aufheben, Türen, Rüstung, drehen, benutzen
+- Wettbüro, zu zweit: Einsatz aus Gegenständen, Herz und Tempo, Wette auf eine Zahl und auf den nächsten Tod, Auflösung, Auszahlung, Einsatz zurück bei nur einer Wette, verlassen und wiederkommen mitten im Menü. Von den 16 Fragen wurden zwei bis zum Ende gespielt
 
 **Death Swap**
 - Tausch zwischen zwei Spielern, auch zwischen Oberwelt und Nether, Countdown und Auswahl der Fähigkeiten

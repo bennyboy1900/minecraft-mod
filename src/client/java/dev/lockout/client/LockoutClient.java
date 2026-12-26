@@ -58,6 +58,7 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.ui.gamble.Exhibit.init();
 		dev.lockout.client.events.HardwareView.init();
 		dev.lockout.client.events.TempoView.init();
+		dev.lockout.client.events.CouncilView.init();
 		dev.lockout.client.events.MixerView.init();
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, Prop.TYPE, PropRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Dealer.TYPE, dev.lockout.client.render.DealerRenderer::new);
@@ -203,6 +204,9 @@ public class LockoutClient implements ClientModInitializer {
 	/** The statistics open once by themselves, after the winners had their moment. */
 	private static void screens(Minecraft client) {
 		dev.lockout.client.ui.SplitScreen.tick(client);
+		dev.lockout.client.ui.gamble.CouncilScreen.tick(client);
+		dev.lockout.client.ui.gamble.BetScreen.tick(client);
+		dev.lockout.client.events.CouncilView.tick(client);
 		dev.lockout.client.ui.PocketScreen.tick(client);
 		dev.lockout.client.ui.gamble.GambleScreen.tick(client);
 		if (ClientMatch.state == GameState.AUCTION_INTRO && ClientMatch.stateTicks == 10 && ClientMatch.host && ClientOptions.get().skipIntro) ClientMatch.send("skip", 0);

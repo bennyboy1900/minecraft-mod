@@ -21,6 +21,11 @@ abstract class LocalPlayerMixin {
 		dev.lockout.client.events.Slabs.carry(player);
 	}
 
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "isSprintingPossible", at = @At("RETURN"))
+	private boolean lockout$walkOnly(boolean original) {
+		return original && !dev.lockout.client.events.CouncilView.banned("sprint");
+	}
+
 	/** Whoever digs through stone is not pushed out of it. */
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "suffocatesAt", at = @At("RETURN"))
 	private boolean lockout$dig(boolean original) {

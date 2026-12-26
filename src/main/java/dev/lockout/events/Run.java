@@ -133,6 +133,15 @@ public abstract class Run {
 	protected void stop() {
 	}
 
+	/** True while everybody sits at a menu of this event. The world, all players and all other events wait. */
+	protected boolean halts() {
+		return false;
+	}
+
+	/** Once per tick instead of everything else while {@link #halts()}. */
+	protected void ponder() {
+	}
+
 	/** Extra data for one viewer. */
 	protected void write(ServerPlayer viewer, CompoundTag tag) {
 	}
@@ -217,6 +226,31 @@ public abstract class Run {
 
 	protected boolean allowUse(ServerPlayer player, ItemStack stack) {
 		return true;
+	}
+
+	/** @param block what is clicked, air if the item is used on nothing */
+	protected boolean allowUse(ServerPlayer player, ItemStack stack, BlockState block) {
+		return allowUse(player, stack);
+	}
+
+	protected boolean allowBreak(ServerPlayer player) {
+		return true;
+	}
+
+	protected boolean allowPlace(ServerPlayer player) {
+		return true;
+	}
+
+	protected int experience(ServerPlayer player, int amount) {
+		return amount;
+	}
+
+	protected float exhaustion(ServerPlayer player, float amount) {
+		return amount;
+	}
+
+	protected int durability(ServerPlayer player, int amount) {
+		return amount;
 	}
 
 	/** Right-click on a block. @return true if that was all, false to let the game go on with it */
