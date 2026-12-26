@@ -54,6 +54,8 @@ final class OddEvents {
 	static List<EventDef> rules() {
 		Group g = new Group("rules");
 		g.add("sound_swap", "jukebox", "mixed", 2, 45, 1.1, "sound", s -> true, SoundSwap::new);
+		// The sounds themselves are replaced by GoofySounds on the clients.
+		g.add("goofy_pack", "anvil", "mixed", 3, 90, 1.2, "sound", s -> true, Quiet::new);
 		g.add("wide", "pufferfish", "mixed", 3, 50, 1.2, "body size scale", s -> true, Wide.Everybody::new);
 		return g.list;
 	}

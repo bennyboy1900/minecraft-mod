@@ -753,6 +753,8 @@
 	"event.lockout.giant.desc": "You are huge. Trample monsters.",
 	"event.lockout.glass_bones": "Glass Bones",
 	"event.lockout.glass_bones.desc": "You deal 4x damage but take double.",
+	"event.lockout.goofy_pack": "The Goofy Pack",
+	"event.lockout.goofy_pack.desc": "Every sound is a meme now. Anvils are metal pipes.",
 	"event.lockout.google_maps": "Map Service",
 	"event.lockout.google_maps.desc": "You see yourself like on Google Maps.",
 	"event.lockout.google_maps.search": "%s near me",

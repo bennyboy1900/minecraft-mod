@@ -8,7 +8,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | --- | --- |
 | **LOCKOUT Auktion** | Teams ersteigern Fähigkeiten und bezahlen mit Handicaps. Danach geht es auf die Karte. |
 | **LOCKOUT Klassisch** | Direkt auf die Karte: Wer eine Aufgabe zuerst schafft, sperrt das Feld für alle anderen. |
-| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 337 Events. |
+| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 338 Events. |
 | **Death Swap** | Alle paar Minuten steht jeder dort, wo eben noch ein anderer war. Bau Fallen und überleb die der anderen. |
 | **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
 | **Force** | Alle bekommen gleichzeitig dieselbe zufällige Quest. Wer sie zuerst schafft, holt den Punkt, und sofort kommt die nächste. |

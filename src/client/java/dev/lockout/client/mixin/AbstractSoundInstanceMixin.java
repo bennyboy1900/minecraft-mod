@@ -21,10 +21,10 @@ abstract class AbstractSoundInstanceMixin {
 	@Final
 	protected SoundSource source;
 
-	/** While the sounds are mixed up every sound is taken from a different drawer. */
+	/** While the sounds are mixed up, or the Goofy Pack is on, every sound is taken from a different drawer. */
 	@ModifyExpressionValue(method = "resolveAndSelectSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;getSoundEvent(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/sounds/WeighedSoundEvents;"))
 	private WeighedSoundEvents lockout$mix(WeighedSoundEvents before) {
-		return SoundMix.swap(identifier, source, before);
+		return dev.lockout.client.events.GoofySounds.swap(identifier, SoundMix.swap(identifier, source, before));
 	}
 
 	/** For somebody as small as an ant everything is slow, deep and huge. */
@@ -35,6 +35,7 @@ abstract class AbstractSoundInstanceMixin {
 
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getVolume", at = @At("RETURN"))
 	private float lockout$huge(float volume) {
+		volume = dev.lockout.client.events.GoofySounds.volume(identifier, volume);
 		return dev.lockout.client.events.BangView.volume(source) * (dev.lockout.client.events.HeroView.tiny(source) ? volume * 1.35F : volume);
 	}
 }

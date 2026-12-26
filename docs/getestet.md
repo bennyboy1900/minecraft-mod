@@ -173,6 +173,10 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Klone von Mobs behalten Ausrüstung und Aussehen, droppen Aufgehobenes nicht doppelt und verschwinden am Ende
 - Fünf Testspieler auf einem Server hauen sich bei ausgeschaltetem PvP: Klone mit drei Herzen entstehen. Mit echten Spielern noch nicht ausprobiert
 
+**The Goofy Pack (26.12.2026)**
+- Allein im Spiel gestartet und mitgeschrieben, welcher Klang wirklich abgespielt wird: Amboss, Explosion, Creeper, Schritte, Schaden, Tod, Level, Aufheben, Kuh, Huhn, Truhe, Fass, Eimer, Dorfbewohner, Enderman, Totem und Raid. Nach dem Event ist der Amboss wieder ein Amboss
+- Nicht getestet: wie es klingt (kein Tonausgang)
+
 **Allgemein**
 - Runde beenden, während jemand tot ist: Er lebt in der nächsten Runde wieder
 - Eigener Server mit zwei Spielern
