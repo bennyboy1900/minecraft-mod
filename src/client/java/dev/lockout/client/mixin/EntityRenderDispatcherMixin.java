@@ -44,6 +44,7 @@ abstract class EntityRenderDispatcherMixin {
 		dev.lockout.client.events.Bending.extract(entity, original);
 		dev.lockout.client.events.DreamView.extract(entity, original);
 		dev.lockout.client.events.TempoView.extract(entity, original);
+		dev.lockout.client.events.MixerView.extract(entity, original);
 		dev.lockout.client.events.CrewView.extract(entity, original);
 		dev.lockout.client.events.HeroView.extract(entity, original);
 		if (original instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState human && (dev.lockout.client.events.ChairsView.seated(entity) || dev.lockout.client.events.Slides.rides(entity))) human.isPassenger = true;

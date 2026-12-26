@@ -409,6 +409,7 @@ public final class EventsHud {
 			case "time_rewind" -> rewind(d, l);
 			case "portal_gun" -> sights(d, l);
 			case "tickspeed" -> TempoView.draw(d);
+			case "mixer" -> MixerView.draw(d);
 			case "body_swap", "random_pov" -> {
 				if (l.data().contains("holder")) d.centeredShadowed(Component.translatable("event.lockout." + l.id() + ".whose", l.data().getStringOr("holder", "")), d.width() / 2F, 30, 1.1F, Style.GOLD);
 			}

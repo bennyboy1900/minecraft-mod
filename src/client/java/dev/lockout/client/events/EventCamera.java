@@ -96,6 +96,7 @@ public final class EventCamera {
 		Minecraft client = Minecraft.getInstance();
 		EventBends.frame();
 		TempoView.frame(seconds);
+		MixerView.frame(seconds);
 		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !HeroView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;

@@ -75,7 +75,7 @@ public final class EventsMode extends Mode {
 	private final Rooms rooms;
 	private final Friends friends;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
-	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed",
+	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer",
 			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery");
 	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
 	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak");
@@ -200,11 +200,11 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed");
+	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer");
 
 	private static void returnTools(ServerPlayer player) {
 		Inventory inv = player.getInventory();
-		for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) inv.setItem(i, ItemStack.EMPTY);
+		for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i))) inv.setItem(i, Mixer.inside(inv.getItem(i)));
 		if (Marks.borrowed(player.containerMenu.getCarried())) player.containerMenu.setCarried(ItemStack.EMPTY);
 	}
 
@@ -602,6 +602,13 @@ public final class EventsMode extends Mode {
 		float[] value = {amount};
 		running((r, a) -> value[0] = r.damageDealt(player, victim, source, value[0]));
 		if (source.getDirectEntity() == player && victim != player) friends.attack(player, victim);
+		return value[0];
+	}
+
+	@Override
+	public double knockback(LivingEntity victim, DamageSource source, double power) {
+		double[] value = {power};
+		running((r, a) -> value[0] = r.knockback(victim, source, value[0]));
 		return value[0];
 	}
 

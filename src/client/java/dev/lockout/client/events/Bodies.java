@@ -123,7 +123,9 @@ public final class Bodies {
 
 	static void tick() {
 		if (!TUMBLES.isEmpty()) falling();
-		Heads.set(true, ClientMatch.present && ClientMatch.isEvents() && EventView.active("big_heads"));
+		boolean events = ClientMatch.present && ClientMatch.isEvents();
+		if (events && EventView.active("big_heads")) Heads.set(true, true);
+		else Heads.grow(true, events ? MixerView.heads() : 1, false);
 		if (BODIES.isEmpty()) return;
 		boolean fat = EventView.active("diet"), wall = EventView.active("wall_run");
 		var level = Minecraft.getInstance().level;
@@ -147,11 +149,12 @@ public final class Bodies {
 		float big = ClientMatch.present && ClientMatch.isEvents() && Heads.has(entity) ? EventView.strength("big_heads", 14, 10) : 0;
 		float flat = FLAT.containsKey(entity.getId()) ? Math.min(1, (EventView.now() - FLAT.get(entity.getId())) / 4) : 0;
 		Tumble tumble = TUMBLES.get(entity.getId());
-		if (body == null && big <= 0 && flat <= 0 && tumble == null) {
+		float turned = big <= 0 && Heads.has(entity) && !(entity instanceof net.minecraft.world.entity.player.Player) ? MixerView.heads() : 1;
+		if (body == null && big <= 0 && turned == 1 && flat <= 0 && tumble == null) {
 			state.setData(LOOK, null);
 			return;
 		}
-		float head = big <= 0 ? 1 : 1 + (Heads.size(entity) - 1) * Style.easeBack(Math.min(1, big));
+		float head = big <= 0 ? Heads.size(entity, turned) : 1 + (Heads.size(entity) - 1) * Style.easeBack(Math.min(1, big));
 		state.setData(LOOK, new Look(body == null ? 1 : body.width, head, Heads.whole(entity), body == null ? 0 : body.roll, big, flat, tumble == null ? null : tumble.fall(EventView.now())));
 		// It does not fall over, it is already as low as it gets.
 		if (flat > 0 && state instanceof LivingEntityRenderState living) living.deathTime = 0;

@@ -143,6 +143,11 @@ public abstract class Run {
 		return amount;
 	}
 
+	/** How hard any creature is thrown by a hit. */
+	protected double knockback(LivingEntity victim, DamageSource source, double power) {
+		return power;
+	}
+
 	protected float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
 		return amount;
 	}

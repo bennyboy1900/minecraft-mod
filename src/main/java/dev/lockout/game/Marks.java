@@ -40,6 +40,8 @@ public final class Marks {
 	public static final Item SHRINK_RAY = item("shrink_ray");
 	/** Sits on the wrist and turns the speed of the world. */
 	public static final Item TEMPO_WATCH = item("tempo_watch");
+	/** Five sliders for the rules of the world. */
+	public static final Item MIXER = item("mixer");
 	/** Held for as long as the bubble may grow, and nobody gets slower by chewing. */
 	public static final Item BUBBLEGUM = gum();
 
@@ -96,7 +98,12 @@ public final class Marks {
 
 	/** Stays where it is: cannot be thrown away, moved or put into a chest. */
 	public static boolean fixed(ItemStack stack) {
-		return locked(stack) || stack.is(TEMPO_WATCH);
+		return locked(stack) || lent(stack);
+	}
+
+	/** Belongs to an event for everybody and stays with its player. */
+	public static boolean lent(ItemStack stack) {
+		return stack.is(TEMPO_WATCH) || stack.is(MIXER);
 	}
 
 	/** True for items that may complete tasks. */
