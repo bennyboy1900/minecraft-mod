@@ -70,3 +70,18 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
 	// Two clients on one server need two names.
 	if (project.hasProperty('name2')) programArgs '--username', project.property('name2')
 }
+
+// gradlew runEventSweep -Psweep=<report> runs through all random events on a server of its own, with players that press everything.
+loom.runs {
+	eventSweep {
+		server()
+		source sourceSets.gametest
+		runDir "build/run/eventSweep${project.findProperty('sweepPart') ?: ''}"
+		if (project.hasProperty('sweep')) vmArg "-Dlockout.sweep=${project.property('sweep')}"
+		// place: surface, cave, nether or end. chaos: true for deaths, leaving and other dimensions in the middle. only: names with commas.
+		['place', 'chaos', 'part', 'parts', 'players', 'only', 'seed'].each { name ->
+			def given = project.findProperty('sweep' + name.capitalize())
+			if (given != null) vmArg "-Dlockout.sweep.${name}=${given}"
+		}
+	}
+}

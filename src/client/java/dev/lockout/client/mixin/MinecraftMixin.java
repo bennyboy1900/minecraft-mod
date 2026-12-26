@@ -1,5 +1,7 @@
 package dev.lockout.client.mixin;
 
+import dev.lockout.client.ClientMatch;
+import dev.lockout.client.Keys;
 import dev.lockout.client.render.WorldEffects;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -18,6 +20,13 @@ abstract class MinecraftMixin {
 	@Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
 	private void lockout$glow(Entity entity, CallbackInfoReturnable<Boolean> cir) {
 		if (WorldEffects.glows(entity.getId()) || dev.lockout.client.events.HeroView.echo(entity)) cir.setReturnValue(true);
+	}
+
+	/** The game asks for its friends list before it hands out keys, and that list lies on O as well. In our worlds the game menu wins. */
+	@Inject(method = "toggleFriendsScreen", at = @At("HEAD"), cancellable = true)
+	private void lockout$hostMenu(CallbackInfoReturnable<Boolean> cir) {
+		Minecraft client = (Minecraft) (Object) this;
+		if (ClientMatch.present && client.gui.screen() == null && Keys.HOST_MENU.same(client.options.keyFriends)) cir.setReturnValue(false);
 	}
 
 	/** Some events take the hands away, or give them to somebody else. */

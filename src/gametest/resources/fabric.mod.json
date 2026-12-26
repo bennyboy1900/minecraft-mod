@@ -5,6 +5,7 @@
 	"name": "LOCKOUT tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": ["dev.lockout.test.Sweep"],
 		"fabric-client-gametest": ["dev.lockout.test.LockoutClientTest"]
 	},
 	"depends": {
