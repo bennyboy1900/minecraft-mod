@@ -632,6 +632,7 @@ double_craft|Two for One|Zwei zum Preis von einem|Everything you craft comes out
 heavy_load|Heavy Load|Schweres Gepäck|Everything has a weight now. The more you carry, the slower you are.|Alles wiegt jetzt etwas. Je mehr du schleppst, desto langsamer bist du.
 combo|Combo|Combo|Every hit in a row hits harder. Get hit and it's gone.|Jeder Treffer in Folge haut stärker rein. Wirst du getroffen, ist sie weg.
 all_edible|Everything Is Food|Alles ist essbar|You can eat everything. Really everything.|Du kannst alles essen. Wirklich alles.
+goofy_pack|The Goofy Pack|The Goofy Pack|Every sound is a meme now. Anvils are metal pipes.|Jedes Geräusch ist jetzt ein Meme. Ambosse sind Metallrohre.
 sound_swap|Mixed-Up Sounds|Vertauschte Sounds|Every sound is now a different one.|Jedes Geräusch ist jetzt ein anderes.
 baby_alarm|Baby Alarm|Baby-Alarm|All mobs are babies. Fast babies.|Alle Mobs sind Babys. Schnelle Babys.
 wide|Twice as Wide|Doppelt so breit|Everyone and everything is twice as wide. Doors are now a problem.|Alles und jeder ist doppelt so breit. Türen sind jetzt ein Problem.

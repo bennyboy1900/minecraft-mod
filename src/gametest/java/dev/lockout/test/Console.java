@@ -159,7 +159,7 @@ final class Console {
 			}
 			// Writes every sound that starts with these letters into the log.
 			case "listen" -> context.runOnClient(client -> client.getSoundManager().addListener((sound, events, range, loaded) -> {
-				if (sound.getIdentifier().toString().startsWith(a[1])) System.out.println("HEARD " + sound.getIdentifier() + " at " + sound.getVolume());
+				if (sound.getIdentifier().toString().startsWith(a[1])) System.out.println("HEARD " + sound.getIdentifier() + " as " + sound.getSound().getLocation() + " at " + sound.getVolume());
 			}));
 			// What every item is worth at the gambling events, one line each.
 			case "values" -> context.runOnClient(client -> {

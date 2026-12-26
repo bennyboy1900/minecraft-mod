@@ -749,6 +749,8 @@
 	"event.lockout.giant.desc": "Du bist riesig. Zertrampel Monster.",
 	"event.lockout.glass_bones": "Glasknochen",
 	"event.lockout.glass_bones.desc": "Du machst 4x Schaden, kriegst aber doppelt.",
+	"event.lockout.goofy_pack": "The Goofy Pack",
+	"event.lockout.goofy_pack.desc": "Jedes Geräusch ist jetzt ein Meme. Ambosse sind Metallrohre.",
 	"event.lockout.google_maps": "Kartendienst",
 	"event.lockout.google_maps.desc": "Du siehst dich wie auf Google Maps.",
 	"event.lockout.google_maps.search": "%s in meiner Nähe",
