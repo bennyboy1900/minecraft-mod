@@ -299,6 +299,7 @@ def car():
     red = {'side': paint, 'end': top}
     plastic, under = stuff.patches(['2a2b2e', '313236', '25262a']), stuff.patches(['17181a', '1d1e21'])
     seat, grey = stuff.patches(['3b4250', '454d5d', '343a47']), stuff.patches(['8d9096', '9da0a6'])
+    carpet = stuff.patches(['4a4d55', '53565f', '43464d'])
     chrome = stuff.patches(['c9ccd1', 'dfe2e6', 'b4b7bd'])
     lamp, orange, tail = stuff.patches(['f4f7ff', 'dfe8f7']), stuff.patches(['ff9a2a', 'f08a1c']), stuff.patches(['d8141c', 'f0323a'])
     glass = lambda x, y, w, h, rr: (rgb('bfe0ee') if (x + y) % 11 in (0, 1) else None)
@@ -319,10 +320,11 @@ def car():
         b((-1, 5.6, 16.4), (0, 8.8, 23.2), red), b((16, 5.6, 16.4), (17, 8.8, 23.2), red),
         b((-1, 2.4, 22.6), (0.4, 8.8, 26.4), red), b((15.6, 2.4, 22.6), (17, 8.8, 26.4), red),
         # Below the opening of the boot.
-        b((0.4, 2.4, 25.6), (15.6, 5.2, 26.4), red), b((0, 5.2, 17), (0.4, 8.6, 25), plastic), b((15.6, 5.2, 17), (16, 8.6, 25), plastic),
-        # Floor of the boot and the back of the rear seats.
-        b((0, 4.4, 17), (16, 4.9, 26), stuff.patches(['4a4d55', '53565f', '43464d'])),
-        b((0.4, 3, 15), (15.6, 10.4, 17), seat),
+        b((0.4, 2.4, 25.6), (15.6, 3.6, 26.4), red), b((0, 3, 14), (0.4, 8.6, 25), plastic), b((15.6, 3, 14), (16, 8.6, 25), plastic),
+        # Low floor of the boot, a step for the big ones, the wheels below their covers, and the rear seats pushed far to the front.
+        b((0.4, 3, 14), (15.6, 3.3, 25.6), carpet), b((1.5, 3.3, 14), (14.5, 6.2, 21.6), carpet),
+        b((0.4, 3.3, 15.8), (1.5, 6.2, 22.8), plastic), b((14.5, 3.3, 15.8), (15.6, 6.2, 22.8), plastic),
+        b((0.4, 3, 12.6), (15.6, 10.4, 14), seat),
         # Roof and pillars.
         b((0.2, 14.6, 5), (15.8, 15.4, 23.6), {'side': paint, 'end': top}),
         b((-0.6, 8.6, 10.2), (0.2, 14.8, 11.4), red), b((15.8, 8.6, 10.2), (16.6, 14.8, 11.4), red),
@@ -334,12 +336,12 @@ def car():
         b((1.6, 3, 6), (6.4, 5.2, 10.6), seat), b((1.6, 5, 9.8), (6.4, 12, 11), seat), b((9.6, 3, 6), (14.4, 5.2, 10.6), seat), b((9.6, 5, 9.8), (14.4, 12, 11), seat),
         b((7.2, 11, 4.4), (8, 11.8, 5.2), stuff.patches(['f7f4ec', 'ff6fd8'])), b((8.3, 10.4, 4.5), (9.1, 11.2, 5.3), stuff.patches(['f7f4ec', '6fd8ff'])),
         # Bumpers, lights, grille, plates.
-        b((-1.2, 1.8, -11.6), (17.2, 4.2, -9.4), plastic), b((-1.2, 2, 25.6), (17.2, 4.4, 27.6), plastic),
+        b((-1.2, 1.8, -11.6), (17.2, 4.2, -9.4), plastic), b((-1.2, 1.4, 25.6), (17.2, 3.6, 27.6), plastic),
         b((0, 4.8, -10.9), (4, 7, -10.5), lamp, light=8), b((12, 4.8, -10.9), (16, 7, -10.5), lamp, light=8),
         b((-0.7, 4.8, -10.8), (0, 7, -9), orange), b((16, 4.8, -10.8), (16.7, 7, -9), orange),
         b((4.4, 5, -10.8), (11.6, 6.8, -10.5), stuff.art('kkkkkkkkkkkkkk\nggggggggggggggg\nkkkkkkkkkkkkkk\nggggggggggggggg', {'k': '1b1c1f', 'g': '3a3b40'}), density=2, only=('north',)),
         b((7.2, 5.2, -11), (8.8, 6.6, -10.8), chrome),
-        b((0.2, 5, 26.3), (1.6, 8.6, 26.7), tail, light=4), b((14.4, 5, 26.3), (15.8, 8.6, 26.7), tail, light=4),
+        b((-0.9, 4.6, 26.3), (0.4, 8.6, 26.7), tail, light=4), b((15.6, 4.6, 26.3), (16.9, 8.6, 26.7), tail, light=4),
         # A little rust, he has had it for a while.
         b((-1.05, 2.6, 22.6), (-1, 5.4, 25.4), lambda x, y, w, h, rr: rgb('8a4b22') if rr.random() < 0.35 else None, density=2, only=('west',)),
         b((0.6, 1.6, 26), (2.4, 2.6, 28.4), grey),
@@ -358,7 +360,7 @@ def car():
     plate = stuff.art('\n'.join(['b' + 'w' * (wide - 1)] + ['bw' + w + 'ww' for w in words] + ['b' + 'w' * (wide - 1)]), {'b': '2a4fb0', 'w': 'f7f7f4', 'k': '151515'})
     name = write('CORSA', 'k', '.')
     body.append(b((3.8, 2.4, -11.7), (12.2, 3.9, -11.6), plate, density=wide / 8.4, only=('north',)))
-    body.append(b((3.8, 2.7, 27.6), (12.2, 4.2, 27.7), plate, density=wide / 8.4, only=('south',)))
+    body.append(b((3.8, 1.8, 27.6), (12.2, 3.3, 27.7), plate, density=wide / 8.4, only=('south',)))
     # The windscreen leans back.
     screen = lambda x: {'origin': [8, 8, 0.8], 'axis': 'x', 'angle': 35}
     for x0, x1, p in ((-0.4, 0.5, red), (15.5, 16.4, red), (0.5, 15.5, None)):
@@ -367,7 +369,7 @@ def car():
     save = lambda name, parts: (stuff.save(name, 'corsa', parts, show), stuff.item(name, stuff.plain(name)))
     save('corsa', body)
     # Boot lid: closed it hangs from the edge of the roof, its hinge is at y 14.8 and z 23.8.
-    lid = [b((0.4, 13.6, 23.6), (15.6, 14.9, 25), red), b((0.4, 5.2, 25.7), (15.6, 9, 26.6), red), b((0.4, 9, 24.6), (1.6, 13.8, 26), red), b((14.4, 9, 24.6), (15.6, 13.8, 26), red),
+    lid = [b((0.4, 13.6, 23.6), (15.6, 14.9, 25), red), b((0.4, 3.6, 25.7), (15.6, 9, 26.6), red), b((0.4, 9, 24.6), (1.6, 13.8, 26), red), b((14.4, 9, 24.6), (15.6, 13.8, 26), red),
            b((1.6, 9, 25.4), (14.4, 13.8, 25.5), glass), b((6.4, 6.8, 26.6), (9.6, 7.6, 26.8), plastic), b((7.2, 7.8, 26.6), (8.8, 9, 26.8), chrome),
            b((9.8, 5.6, 26.6), (14, 6.9, 26.65), stuff.art('\n'.join(name), {'k': 'dfe2e6'}), density=19 / 4.2, only=('south',))]
     save('corsa_lid', lid)
