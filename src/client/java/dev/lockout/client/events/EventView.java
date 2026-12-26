@@ -88,7 +88,7 @@ public final class EventView {
 	}
 
 	public static float now() {
-		return ClientMatch.running + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		return ClientMatch.halted ? ClientMatch.running : ClientMatch.running + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
 	}
 
 	public static boolean calm() {

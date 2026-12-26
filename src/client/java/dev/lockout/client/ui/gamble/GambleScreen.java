@@ -170,6 +170,21 @@ public abstract class GambleScreen extends BaseScreen {
 
 	protected abstract void table();
 
+	/** What covers the whole table for a moment. */
+	protected void above() {
+	}
+
+	/** Time that is left, as the title bar shows it. */
+	protected int remaining() {
+		EventView.Live l = live();
+		return l == null ? 0 : Math.max(0, (l.left() + 19) / 20);
+	}
+
+	/** False if everybody has to sit here until it is decided. */
+	protected boolean closable() {
+		return true;
+	}
+
 	/** Small part of the title bar for the icon. */
 	protected abstract String icon();
 
@@ -211,17 +226,19 @@ public abstract class GambleScreen extends BaseScreen {
 		d.text(title, LEFT + 23, 10.5F, 1.2F, TEXT);
 		d.rect(LEFT, 25, 28 + d.font.width(title) * 1.2F, 2, GREEN);
 		d.rect(0, 28, W, 1, EDGE);
-		EventView.Live l = live();
-		int seconds = l == null ? 0 : Math.max(0, (l.left() + 19) / 20);
+		int seconds = remaining();
 		Component time = Component.literal(Style.time(seconds * 20));
 		d.item("clock", W - 66, 15, 12);
 		d.text(time, W - 56, 11, 1, seconds <= 10 ? RED : GREY);
-		float close = widget("close", W - 26, 5, 20, 20, b -> onClose());
-		round(W - 26, 5, 20, 20, 2, Style.mix(BACK, 0xFF7A2430, close));
-		d.centered(Component.literal("✕"), W - 16, 11, 1, Style.mix(GREY, 0xFFFFFFFF, close));
+		if (closable()) {
+			float close = widget("close", W - 26, 5, 20, 20, b -> onClose());
+			round(W - 26, 5, 20, 20, 2, Style.mix(BACK, 0xFF7A2430, close));
+			d.centered(Component.literal("✕"), W - 16, 11, 1, Style.mix(GREY, 0xFFFFFFFF, close));
+		}
 		slideX = Float.NaN;
 		table();
 		pockets();
+		above();
 		sparks();
 		prize();
 		carried();
@@ -229,12 +246,7 @@ public abstract class GambleScreen extends BaseScreen {
 
 	/** Rectangle with corners cut off step by step. */
 	protected void round(float x, float y, float w, float h, int r, int color) {
-		for (int i = 0; i < r; i++) {
-			float in = r - i;
-			d.rect(x + in, y + i, w - 2 * in, 1, color);
-			d.rect(x + in, y + h - 1 - i, w - 2 * in, 1, color);
-		}
-		d.rect(x, y + r, w, h - 2 * r, color);
+		d.round(x, y, w, h, r, color);
 	}
 
 	protected void board(float x, float y, float w, float h) {

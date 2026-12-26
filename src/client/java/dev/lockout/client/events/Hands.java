@@ -255,6 +255,7 @@ public final class Hands {
 
 	/** Asked for every key the game looks at. */
 	public static boolean click(KeyMapping key, boolean clicked) {
+		if (CouncilView.blocks(key, clicked)) return false;
 		var options = Minecraft.getInstance().options;
 		if (key != options.keyAttack && key != options.keyUse || !ClientMatch.present || !ClientMatch.isEvents()) return clicked;
 		boolean attack = key == options.keyAttack;
@@ -288,6 +289,7 @@ public final class Hands {
 	}
 
 	public static boolean held(KeyMapping key, boolean down) {
+		if (CouncilView.blocks(key, down)) down = false;
 		var options = Minecraft.getInstance().options;
 		if (key != options.keyAttack && key != options.keyUse || !ClientMatch.present || !ClientMatch.isEvents()) return down;
 		boolean attack = key == options.keyAttack;

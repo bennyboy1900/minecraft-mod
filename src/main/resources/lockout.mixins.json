@@ -31,6 +31,7 @@
 		"SummonedEntityTriggerMixin",
 		"TameAnimalTriggerMixin",
 		"ThrownEggMixin",
+		"TickRateManagerMixin",
 		"TntBlockMixin",
 		"UsedTotemTriggerMixin"
 	],

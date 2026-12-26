@@ -65,6 +65,8 @@ public final class ClientMatch {
 	public static GameState state = GameState.LOBBY;
 	public static int timer = -1;
 	public static int running;
+	/** Everybody sits at a menu and nothing moves on, not even the clock of the round. */
+	public static boolean halted;
 	public static int stateTicks;
 	public static int team = -1;
 	public static int startsAt;
@@ -94,6 +96,7 @@ public final class ClientMatch {
 		state = next;
 		timer = tag.getIntOr("timer", -1);
 		running = tag.getIntOr("running", 0);
+		halted = dev.lockout.game.Halt.client = tag.getBooleanOr("halted", false);
 		interrupted = tag.getBooleanOr("interrupted", false);
 		tag.getIntArray("settings").ifPresent(settings::fromArray);
 		seed = tag.getStringOr("seed", "");
@@ -150,12 +153,14 @@ public final class ClientMatch {
 	public static void tick() {
 		if (!present || interrupted) return;
 		stateTicks++;
+		if (halted) return;
 		if (timer > 0) timer--;
 		if (state.isPlaying()) running++;
 	}
 
 	public static void clear() {
 		present = false;
+		halted = dev.lockout.game.Halt.client = false;
 		state = GameState.LOBBY;
 		timer = -1;
 		stateTicks = 0;
