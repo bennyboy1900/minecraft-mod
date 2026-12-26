@@ -4,3 +4,4 @@ accessible	method	net/minecraft/client/gui/screens/worldselection/CreateWorldScr
 accessible	method	net/minecraft/world/entity/decoration/Mannequin	setHideDescription	(Z)V
 accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	guiRenderState	Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
 accessible	method	net/minecraft/world/entity/projectile/arrow/AbstractArrow	isInGround	()Z
+accessible	field	net/minecraft/world/entity/Avatar	DATA_PLAYER_MODE_CUSTOMISATION	Lnet/minecraft/network/syncher/EntityDataAccessor;

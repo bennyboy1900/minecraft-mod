@@ -34,6 +34,11 @@ abstract class LivingEntityMixin {
 		return Hooks.harm(self, source, result);
 	}
 
+	@Inject(method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V", at = @At("TAIL"))
+	private void lockout$fatLoot(ServerLevel level, DamageSource source, boolean byPlayer, CallbackInfo ci) {
+		dev.lockout.events.Fat.loot((LivingEntity) (Object) this, level, source, byPlayer);
+	}
+
 	/** Whoever sits on a back or flies through walls is in nobody's way. */
 	@ModifyReturnValue(method = "isPushable", at = @At("RETURN"))
 	private boolean lockout$pushable(boolean original) {
@@ -68,6 +73,12 @@ abstract class LivingEntityMixin {
 		if (!Upside.down(self)) return;
 		Vec3 motion = self.getDeltaMovement();
 		self.setDeltaMovement(motion.x, -Math.abs(motion.y), motion.z);
+	}
+
+	/** Momentum carries a shield over a bump. */
+	@ModifyReturnValue(method = "maxUpStep", at = @At("RETURN"))
+	private float lockout$bump(float original) {
+		return dev.lockout.events.Board.step((LivingEntity) (Object) this, original);
 	}
 
 	/** An echo is only air: the crosshair goes through it. */

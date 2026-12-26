@@ -6,12 +6,12 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.phys.Vec3;
 
 /** Small lights inside a pose that is already in place. */
-final class Glows {
+public final class Glows {
 	private Glows() {
 	}
 
 	/** Three crossed squares of light, bright in the middle. */
-	static void dot(PoseStack pose, SubmitNodeCollector out, Vec3 at, float size, int color) {
+	public static void dot(PoseStack pose, SubmitNodeCollector out, Vec3 at, float size, int color) {
 		if (size <= 0) return;
 		out.order(30).submitCustomGeometry(pose, Glow.TYPE, (p, v) -> {
 			Vec3[] axes = {new Vec3(size, 0, 0), new Vec3(0, size, 0), new Vec3(0, 0, size)};

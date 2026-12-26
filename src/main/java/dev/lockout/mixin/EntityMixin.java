@@ -20,6 +20,13 @@ abstract class EntityMixin {
 		return (int) (original * Hooks.ask(player, m -> m.lungs(player), 1F));
 	}
 
+	/** Too heavy to fly fast. */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true)
+	private net.minecraft.world.phys.Vec3 lockout$heavy(net.minecraft.world.phys.Vec3 delta) {
+		double slow = dev.lockout.events.Fat.flight((Entity) (Object) this);
+		return slow == 1 ? delta : delta.scale(slow);
+	}
+
 	/** Being wide must not mean suffocating in every narrow tunnel. */
 	@ModifyExpressionValue(method = "isInWall", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityDimensions;width()F"))
 	private float lockout$breathe(float width) {
@@ -27,10 +34,10 @@ abstract class EntityMixin {
 		return Shape.body(self) != null ? Math.min(0.6F, width) : width / Math.max(1, Shape.width(self));
 	}
 
-	/** Monsters that squeeze through a gap do not crawl. */
+	/** Monsters that squeeze through a gap do not crawl, and on all fours nobody lies on the belly. */
 	@ModifyReturnValue(method = "isVisuallySwimming", at = @At("RETURN"))
 	private boolean lockout$squeeze(boolean original) {
-		return original && Shape.body((Entity) (Object) this) == null;
+		return original && Shape.body((Entity) (Object) this) == null && !((Object) this instanceof net.minecraft.world.entity.player.Player player && dev.lockout.events.Crawl.crawls(player));
 	}
 
 	/** With gravity turned around, the ceiling is the ground. */

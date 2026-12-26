@@ -6811,6 +6811,11 @@
 			"lockout:gear/tick"
 		]
 	},
+	"gear.surf": {
+		"sounds": [
+			"lockout:gear/surf"
+		]
+	},
 	"doener.falling": {
 		"sounds": [
 			"lockout:doener/falling"
@@ -6939,6 +6944,328 @@
 	"boeller.tinnitus": {
 		"sounds": [
 			"lockout:boeller/tinnitus"
+		]
+	},
+	"goofy.pipe": {
+		"sounds": [
+			"lockout:goofy/pipe1",
+			"lockout:goofy/pipe2"
+		]
+	},
+	"goofy.boom": {
+		"sounds": [
+			"lockout:goofy/boom"
+		]
+	},
+	"goofy.bonk": {
+		"sounds": [
+			"lockout:goofy/bonk1",
+			"lockout:goofy/bonk2"
+		]
+	},
+	"goofy.slap": {
+		"sounds": [
+			"lockout:goofy/slap"
+		]
+	},
+	"goofy.oof": {
+		"sounds": [
+			"lockout:goofy/oof"
+		]
+	},
+	"goofy.yell": {
+		"sounds": [
+			"lockout:goofy/yell1",
+			"lockout:goofy/yell2",
+			"lockout:goofy/yell3"
+		]
+	},
+	"goofy.womp": {
+		"sounds": [
+			"lockout:goofy/womp1",
+			"lockout:goofy/womp2",
+			"lockout:goofy/womp3"
+		]
+	},
+	"goofy.airhorn": {
+		"sounds": [
+			"lockout:goofy/airhorn"
+		]
+	},
+	"goofy.bruh": {
+		"sounds": [
+			"lockout:goofy/bruh"
+		]
+	},
+	"goofy.nope": {
+		"sounds": [
+			"lockout:goofy/nope1",
+			"lockout:goofy/nope2"
+		]
+	},
+	"goofy.fbi": {
+		"sounds": [
+			"lockout:goofy/fbi"
+		]
+	},
+	"goofy.taco": {
+		"sounds": [
+			"lockout:goofy/taco"
+		]
+	},
+	"goofy.discord": {
+		"sounds": [
+			"lockout:goofy/discord"
+		]
+	},
+	"goofy.yoink": {
+		"sounds": [
+			"lockout:goofy/yoink"
+		]
+	},
+	"goofy.huh": {
+		"sounds": [
+			"lockout:goofy/huh"
+		]
+	},
+	"goofy.lego": {
+		"sounds": [
+			"lockout:goofy/lego"
+		]
+	},
+	"goofy.hog": {
+		"sounds": [
+			"lockout:goofy/hog"
+		]
+	},
+	"goofy.wow": {
+		"sounds": [
+			"lockout:goofy/wow1",
+			"lockout:goofy/wow2"
+		]
+	},
+	"goofy.monte": {
+		"sounds": [
+			"lockout:goofy/monte1",
+			"lockout:goofy/monte2"
+		]
+	},
+	"goofy.cup": {
+		"sounds": [
+			"lockout:goofy/cup"
+		]
+	},
+	"goofy.get_out": {
+		"sounds": [
+			"lockout:goofy/get_out"
+		]
+	},
+	"goofy.private": {
+		"sounds": [
+			"lockout:goofy/private1",
+			"lockout:goofy/private2"
+		]
+	},
+	"goofy.yeah": {
+		"sounds": [
+			"lockout:goofy/yeah"
+		]
+	},
+	"goofy.what": {
+		"sounds": [
+			"lockout:goofy/what"
+		]
+	},
+	"goofy.fuse": {
+		"sounds": [
+			"lockout:goofy/fuse"
+		]
+	},
+	"goofy.toot": {
+		"sounds": [
+			"lockout:goofy/toot1",
+			"lockout:goofy/toot2",
+			"lockout:goofy/toot3",
+			"lockout:goofy/toot4",
+			"lockout:goofy/toot5"
+		]
+	},
+	"goofy.burp": {
+		"sounds": [
+			"lockout:goofy/burp1",
+			"lockout:goofy/burp2",
+			"lockout:goofy/burp3"
+		]
+	},
+	"goofy.squeak": {
+		"sounds": [
+			"lockout:goofy/squeak1",
+			"lockout:goofy/squeak2",
+			"lockout:goofy/squeak3",
+			"lockout:goofy/squeak4"
+		]
+	},
+	"goofy.boing": {
+		"sounds": [
+			"lockout:goofy/boing1",
+			"lockout:goofy/boing2",
+			"lockout:goofy/boing3"
+		]
+	},
+	"goofy.up": {
+		"sounds": [
+			"lockout:goofy/up"
+		]
+	},
+	"goofy.down": {
+		"sounds": [
+			"lockout:goofy/down"
+		]
+	},
+	"goofy.pop": {
+		"sounds": [
+			"lockout:goofy/pop1",
+			"lockout:goofy/pop2",
+			"lockout:goofy/pop3"
+		]
+	},
+	"goofy.coin": {
+		"sounds": [
+			"lockout:goofy/coin"
+		]
+	},
+	"goofy.cash": {
+		"sounds": [
+			"lockout:goofy/cash"
+		]
+	},
+	"goofy.tada": {
+		"sounds": [
+			"lockout:goofy/tada"
+		]
+	},
+	"goofy.doorbell": {
+		"sounds": [
+			"lockout:goofy/doorbell1",
+			"lockout:goofy/doorbell2"
+		]
+	},
+	"goofy.flush": {
+		"sounds": [
+			"lockout:goofy/flush"
+		]
+	},
+	"goofy.error": {
+		"sounds": [
+			"lockout:goofy/error1",
+			"lockout:goofy/error2"
+		]
+	},
+	"goofy.duck": {
+		"sounds": [
+			"lockout:goofy/duck1",
+			"lockout:goofy/duck2",
+			"lockout:goofy/duck3"
+		]
+	},
+	"goofy.car_horn": {
+		"sounds": [
+			"lockout:goofy/car_horn1",
+			"lockout:goofy/car_horn2"
+		]
+	},
+	"goofy.clown_horn": {
+		"sounds": [
+			"lockout:goofy/clown_horn"
+		]
+	},
+	"goofy.scream": {
+		"sounds": [
+			"lockout:goofy/scream1",
+			"lockout:goofy/scream2"
+		]
+	},
+	"goofy.rooster": {
+		"sounds": [
+			"lockout:goofy/rooster"
+		]
+	},
+	"goofy.monkey": {
+		"sounds": [
+			"lockout:goofy/monkey"
+		]
+	},
+	"goofy.snore": {
+		"sounds": [
+			"lockout:goofy/snore1",
+			"lockout:goofy/snore2"
+		]
+	},
+	"goofy.laugh": {
+		"sounds": [
+			"lockout:goofy/laugh1",
+			"lockout:goofy/laugh2"
+		]
+	},
+	"goofy.gasp": {
+		"sounds": [
+			"lockout:goofy/gasp1",
+			"lockout:goofy/gasp2"
+		]
+	},
+	"goofy.siren": {
+		"sounds": [
+			"lockout:goofy/siren"
+		]
+	},
+	"goofy.doot": {
+		"sounds": [
+			"lockout:goofy/doot"
+		]
+	},
+	"car.start": {
+		"sounds": [
+			"lockout:car/start"
+		]
+	},
+	"car.horn": {
+		"sounds": [
+			"lockout:car/horn"
+		]
+	},
+	"car.pop": {
+		"sounds": [
+			"lockout:car/pop"
+		]
+	},
+	"car.bump": {
+		"sounds": [
+			"lockout:car/bump"
+		]
+	},
+	"car.scrape": {
+		"sounds": [
+			"lockout:car/scrape"
+		]
+	},
+	"car.crash": {
+		"sounds": [
+			"lockout:car/crash"
+		]
+	},
+	"car.total": {
+		"sounds": [
+			"lockout:car/total"
+		]
+	},
+	"car.explode": {
+		"sounds": [
+			"lockout:car/explode"
+		]
+	},
+	"car.motor": {
+		"sounds": [
+			"lockout:car/motor"
 		]
 	}
 }

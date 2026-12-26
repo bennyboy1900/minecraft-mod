@@ -64,7 +64,7 @@ public final class Shape {
 			original = EntityDimensions.scalable(width, height).withEyeHeight(body.eyes * height / body.height).scale(entity.getScale());
 		}
 		float wide = width(entity);
-		return wide == 1 ? original : original.scale(wide, 1);
+		return Crawl.apply(entity, pose, wide == 1 ? original : original.scale(wide, 1));
 	}
 
 	/** Somebody big in front of a gap that only a player fits through. Then it is time to duck. */
@@ -101,7 +101,7 @@ public final class Shape {
 		// Salmon, slimes and others measure themselves while they are being created, before they have an id. Nobody can have changed them yet.
 		int id = ((EntityAccessor) entity).lockout$rawId();
 		float own = id == 0 ? 1 : (entity.level().isClientSide() ? CLIENT : SERVER).getOrDefault(id, 1F);
-		return own * (Wide.is(entity) ? Wide.FACTOR : 1);
+		return own * (Wide.is(entity) ? Wide.FACTOR : 1) * Fat.width(entity);
 	}
 
 	/** Changes the body on this side and measures it again. */

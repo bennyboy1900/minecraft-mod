@@ -588,7 +588,12 @@ public final class EventShow {
 		float age = now - b.at;
 		float in = Math.min(Style.easeBack(age / 5), Style.easeOut((90 - age) / 6));
 		if (in <= 0.02F) return;
-		float size = 0.019F * in * Math.max(1, (float) at.distanceTo(camera) / 8);
+		// Right in front of the reader it would be above the screen: then it comes down and closer.
+		Vec3 to = at.subtract(camera);
+		double far = to.horizontalDistance(), most = far * Math.tan(Math.toRadians(11 - Math.clamp(Minecraft.getInstance().gameRenderer.mainCamera().xRot(), -40, 40)));
+		boolean near = far < 4 && to.y > most;
+		if (near) at = camera.add(to.x * 0.7, Math.max(most, to.y - 1.5) * 0.7, to.z * 0.7);
+		float size = (near ? 0.01F : 0.019F) * in * Math.max(1, (float) at.distanceTo(camera) / 8);
 		pose.pushPose();
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
 		pose.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());

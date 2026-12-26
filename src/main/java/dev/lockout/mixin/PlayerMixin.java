@@ -36,6 +36,6 @@ abstract class PlayerMixin {
 
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getDesiredPose", at = @At("RETURN"))
 	private net.minecraft.world.entity.Pose lockout$squeeze(net.minecraft.world.entity.Pose pose) {
-		return dev.lockout.events.Shape.gap((Player) (Object) this) ? net.minecraft.world.entity.Pose.SWIMMING : pose;
+		return dev.lockout.events.Shape.gap((Player) (Object) this) ? net.minecraft.world.entity.Pose.SWIMMING : dev.lockout.events.Crawl.pose((Player) (Object) this, pose);
 	}
 }

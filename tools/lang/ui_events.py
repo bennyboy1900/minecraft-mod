@@ -633,6 +633,7 @@ double_craft|Two for One|Zwei zum Preis von einem|Everything you craft comes out
 heavy_load|Heavy Load|Schweres Gepäck|Everything has a weight now. The more you carry, the slower you are.|Alles wiegt jetzt etwas. Je mehr du schleppst, desto langsamer bist du.
 combo|Combo|Combo|Every hit in a row hits harder. Get hit and it's gone.|Jeder Treffer in Folge haut stärker rein. Wirst du getroffen, ist sie weg.
 all_edible|Everything Is Food|Alles ist essbar|You can eat everything. Really everything.|Du kannst alles essen. Wirklich alles.
+goofy_pack|The Goofy Pack|The Goofy Pack|Every sound is a meme now. Anvils are metal pipes.|Jedes Geräusch ist jetzt ein Meme. Ambosse sind Metallrohre.
 sound_swap|Mixed-Up Sounds|Vertauschte Sounds|Every sound is now a different one.|Jedes Geräusch ist jetzt ein anderes.
 baby_alarm|Baby Alarm|Baby-Alarm|All mobs are babies. Fast babies.|Alle Mobs sind Babys. Schnelle Babys.
 wide|Twice as Wide|Doppelt so breit|Everyone and everything is twice as wide. Doors are now a problem.|Alles und jeder ist doppelt so breit. Türen sind jetzt ein Problem.
@@ -1182,6 +1183,11 @@ silvester.sold3|No refunds.|Umtausch gibt's nicht.
 silvester.sold_big|Bro. BRO. Run far away.|Bruder. BRUDER. Lauf ganz weit weg.
 silvester.bye|Police! I mean ... I have to go.|Polizei! Äh ... ich muss los.
 silvester.shop|Totally legal|Ganz legal
+silvester.mine|Hey! Those are mine, bro. You pay first.|Ey! Das sind meine, Bruder. Erst zahlen.
+silvester.thief|I warned you. Come here!|Ich hab dich gewarnt. Komm her!
+silvester.hit|Are you serious, bro?!|Ist das dein Ernst, Bruder?!
+silvester.dead|Not ... my Corsa ...|Nicht ... mein Corsa ...
+silvester.yours|His car is yours now. So is everything in the trunk.|Sein Auto gehört jetzt dir. Und alles im Kofferraum.
 ''')
 x('lockout.','''
 doener.title|DÖNER|DÖNER
@@ -1232,6 +1238,7 @@ doener.again|Döner number %s in a row! Now for %s seconds.|Döner Nummer %s am 
 doener.last|Number %s. One more and you'll pop.|Nummer %s. Noch einer und du platzt.
 doener.coma|Food coma.|Fresskoma.
 doener.rumble|Your stomach did not like that mix ...|Die Mischung war für deinen Magen keine gute Idee ...
+car.total|That's a write-off.|Totalschaden.
 boeller.gold|Golden %s|%s in Gold
 boeller.rainbow|Rainbow %s|%s in Regenbogen
 boeller.row|%s in a row! Louder!|%s am Stück! Lauter!
@@ -1417,6 +1424,9 @@ one_hotbar|One Hotbar for All|Eine Hotbar für alle|You all share nine slots. Wh
 piggyback|Blind and Strapped On|Blind und festgeklebt|One of you walks but sees nothing. The other rides piggyback and hits the air to show the way.|Einer läuft, sieht aber nichts. Der andere sitzt huckepack und zeigt den Weg, indem er in die Richtung schlägt.
 percent|Percent Instead of Hearts|Prozent statt Herzen|Hits don't hurt, they add up. The higher your percent, the further you fly. At 300 you're gone.|Treffer tun nicht weh, sie zählen hoch. Je mehr Prozent, desto weiter fliegst du. Ab 300 bist du weg.
 mixed_recipes|Mixed-up Recipes|Vertauschte Rezepte|Every recipe makes something else. Find out what and tell the others.|Jedes Rezept gibt etwas anderes. Findet raus was und sagt es euch.
+fat_mobs|FAT Mobs|FETTE Mobs|Everyone is disgustingly fat, you too. More health, slower, and fat mobs drop twice as much.|Alle sind eklig fett, du auch. Mehr Leben, dafür langsamer, und fette Mobs droppen doppelt so viel.
+double_mobs|Double Monsters|Doppelte Monster|Whatever you hit is there twice, players too. The old one keeps its damage, the new one has full health.|Was du haust, gibt es danach zweimal, auch Mitspieler. Der alte behält den Schaden, der neue hat volle Leben.
+surprise_mob|Surprise Mob|Überraschungsmob|Every hit turns the mob into another one. It drops whatever it was at the last hit.|Mit jedem Treffer wird der Mob zu einem anderen. Er droppt das, was er beim letzten Schlag war.
 one_enchant|One Enchantment at 255|Ein Zauber auf 255|One of your items gets an enchantment at level 255. Only for now.|Eins deiner Items kriegt eine Verzauberung auf Stufe 255. Aber nur für kurze Zeit.
 ''')
 x('event.lockout.','''
