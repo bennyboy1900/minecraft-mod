@@ -41,10 +41,11 @@ public final class TutorialHud {
 		if (dark > 0) d.rect(0, 0, w, h, Style.alpha(0xFF000000, Math.min(1, dark)));
 		d.rect(0, 0, w, bar, 0xFF000000);
 		d.rect(0, h - bar, w, bar + 1, 0xFF000000);
-		if (TutorialClient.bare) return;
+		// The film about the mole keeps its words, only the hint about the key goes.
+		if (TutorialClient.bare && !shot.id.startsWith("mole")) return;
 		if (shot.title && time < 62) title(d, time);
 		else caption(d, shot, time - (shot.title ? 62 : shot.dark + 3), bar);
-		skip(d, bar);
+		if (!TutorialClient.bare) skip(d, bar);
 	}
 
 	private static void title(Draw d, float time) {
