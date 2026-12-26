@@ -11,7 +11,6 @@ import dev.lockout.events.EventDef;
 import dev.lockout.client.QuickStart;
 import dev.lockout.client.Style;
 import dev.lockout.client.Texts;
-import dev.lockout.client.pillars.BanScreen;
 import dev.lockout.client.ui.CodexScreen;
 import dev.lockout.client.ui.Panel;
 import dev.lockout.client.ui.TextInputScreen;
@@ -22,7 +21,6 @@ import dev.lockout.core.ObjectiveDef;
 import dev.lockout.core.RewardDef;
 import dev.lockout.core.Settings;
 import dev.lockout.game.ObjectiveText;
-import dev.lockout.game.SettingText;
 import dev.lockout.world.Stage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -53,8 +51,6 @@ public final class LobbyRenderer {
 	private static final Panel[] PODIUMS = new Panel[Stage.TEAMS];
 	private static final List<Panel> ALL = new ArrayList<>();
 	private static final Map<UUID, ItemStack> HEADS = new HashMap<>();
-	private static final Map<String, String> SHOWN = new HashMap<>();
-	private static final Map<String, Float> FLASH = new HashMap<>();
 	private static float time;
 	private static int playerPage;
 	/** Team labels step back while the crosshair works on a screen behind them. */
@@ -65,22 +61,10 @@ public final class LobbyRenderer {
 	private static boolean book;
 	private static final AABB SHOWCASE = new AABB(Stage.SHOWCASE.x - 2.4, Stage.LOBBY.getY() + 1, Stage.SHOWCASE.z - 2.4, Stage.SHOWCASE.x + 2.4, Stage.LOBBY.getY() + 2, Stage.SHOWCASE.z + 2.4);
 	private static final AABB EXHIBIT = AABB.ofSize(Stage.SHOWCASE.add(0, 1, 0), 1.8, 2.6, 1.8);
-	/** Category whose slider is being pulled. */
-	private static String pulled;
-	private static int pulledTo;
-	public static final Map<String, String> MODE_ICONS = Map.of("auction", "gold_block", "classic", "iron_sword", "events", "nether_star", "swap", "ender_pearl", "market", "emerald", "force", "target", "pillars", "lockout:giant_mushroom", "quiz", "bell");
-	private static final List<String> PILLAR_TABS = List.of("arena", "items", "kinds", "powers", "rules");
-	public static final Map<String, String> PILLAR_TAB_ICONS = Map.of("arena", "filled_map", "items", "bundle", "kinds", "hopper", "powers", "blaze_powder", "rules", "totem_of_undying");
 	/** One picture per arena; the last one stands for a surprise. */
 	private static final Map<String, String> ARENA_ICONS = Map.ofEntries(Map.entry("classic", "grass_block"), Map.entry("inferno", "magma_block"), Map.entry("vault", "lockout:sealed_chest"), Map.entry("rising_lava", "lava_bucket"),
 			Map.entry("frozen_peaks", "blue_ice"), Map.entry("sky_ruins", "mossy_stone_bricks"), Map.entry("deep_ocean", "heart_of_the_sea"), Map.entry("clockwork", "waxed_copper_grate"), Map.entry("abyss", "crying_obsidian"),
 			Map.entry("collapse", "cracked_stone_bricks"), Map.entry("toybox", "red_glazed_terracotta"), Map.entry("greenhouse", "flowering_azalea"), Map.entry("random", "lockout:lucky_dice"));
-	private static String pillarTab = "arena";
-	private static final List<String> QUIZ_TABS = List.of("quiz", "quiz_mix", "quiz_formats", "quiz_show");
-	public static final Map<String, String> QUIZ_TAB_ICONS = Map.of("quiz", "clock", "quiz_mix", "hopper", "quiz_formats", "bookshelf", "quiz_show", "player_head");
-	private static String quizTab = "quiz";
-	/** The way LOCKOUT was last played, so that its card leads back there. */
-	private static String variant = "auction";
 
 	static {
 		for (int i = 0; i < PODIUMS.length; i++) {
@@ -163,11 +147,12 @@ public final class LobbyRenderer {
 
 	public static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds) {
 		time += seconds;
-		FLASH.replaceAll((k, v) -> Math.max(0, v - seconds * 2.5F));
 		aimed = aim();
 		book = aimsAtBook();
 		faded = Math.clamp(faded + (aimed < 0 && ALL.stream().anyMatch(Panel::aimed) ? seconds : -seconds) * 6, 0, 1);
-		settingsWall(pose, out, camera, seconds);
+		WALL.begin(pose, out, camera, seconds, REACH);
+		SettingsWall.draw(WALL, seconds);
+		WALL.end();
 		logo(pose, out, camera, seconds);
 		for (int i = 0; i < PODIUMS.length; i++) podium(i, pose, out, camera);
 		teamTools(pose, out, camera, seconds);
@@ -186,96 +171,7 @@ public final class LobbyRenderer {
 		CourseSigns.render(pose, out, camera, time);
 	}
 
-	// ------------------------------------------------------------------ settings wall
-
-	private static void settingsWall(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds) {
-		Panel p = WALL;
-		p.begin(pose, out, camera, seconds, REACH);
-		p.rect(0, 0, p.width, p.height, Style.INK, 0);
-		String mode = ClientMatch.settings.get("mode");
-		if (ClientMatch.isLockout()) variant = mode;
-		// Auction and classic share one card, which one it is gets chosen below.
-		List<String> modes = Settings.def("mode").options().stream().filter(id -> !id.equals("classic")).toList();
-		for (int i = 0; i < modes.size(); i++) modeCard(p, modes.get(i), 6 + i % 4 * 90.7F, 4 + i / 4 * 19.5F, MODE_ICONS.get(modes.get(i)), mode);
-		presetsAndSeed(p, 372);
-		if (mode.equals("pillars")) {
-			pillars(p);
-		} else if (mode.equals("quiz")) {
-			quiz(p);
-		} else if (mode.equals("events")) {
-			group(p, "events", 6, 46, 262, 2, 8);
-			group(p, "game", Settings.common(mode, "game"), 274, 46, 126, 1, 8);
-			group(p, "world", Settings.common(mode, "world"), 406, 46, 128, 1, 8);
-		} else if (mode.equals("swap")) {
-			group(p, "swap", 6, 46, 262, 2, 4);
-			group(p, "game", Settings.common(mode, "game"), 274, 46, 126, 1, 8);
-			group(p, "world", Settings.common(mode, "world"), 406, 46, 128, 1, 8);
-		} else if (mode.equals("market")) {
-			group(p, "market", 6, 46, 262, 2, 5);
-			group(p, "game", Settings.common(mode, "game"), 274, 46, 126, 1, 8);
-			group(p, "world", Settings.common(mode, "world"), 406, 46, 128, 1, 8);
-		} else if (mode.equals("force")) {
-			group(p, "force", 6, 46, 262, 2, 8);
-			group(p, "game", Settings.common(mode, "game"), 274, 46, 126, 1, 8);
-			group(p, "world", Settings.common(mode, "world"), 406, 46, 128, 1, 8);
-		} else {
-			boolean auction = mode.equals("auction");
-			variants(p, 44.5F);
-			group(p, "game", 6, 59, auction ? 108 : 124, 1, 8);
-			if (auction) group(p, "auction", 118, 59, 198, 2, 7);
-			group(p, "world", auction ? 320 : 136, 59, auction ? 96 : 124, 1, 8);
-			objectives(p, auction ? 420 : 266, 59, auction ? 114 : 268);
-		}
-		footer(p);
-		p.end();
-	}
-
-	/** Too many settings for one wall, so they come in tabs. What does nothing right now is not there. */
-	private static void pillars(Panel p) {
-		for (int i = 0; i <= PILLAR_TABS.size(); i++) {
-			boolean list = i == PILLAR_TABS.size();
-			String id = list ? "bans" : PILLAR_TABS.get(i);
-			boolean on = id.equals(pillarTab);
-			float x = 6 + i * 88.4F;
-			float h = p.widget("tab_" + id, x, 46, 86, 13, d -> {
-				UiSounds.click();
-				if (list) Minecraft.getInstance().gui.setScreen(new BanScreen(null));
-				else pillarTab = id;
-			}, Component.translatable("lockout.group.pillars_" + id), Component.translatable("lockout.group.pillars_" + id + ".desc"));
-			p.rect(x, 46, 86, 13, on ? 0xFF3B3219 : Style.mix(list ? 0xFF33272A : 0xFF2B2718, Style.CARD_HOVER, h), 1);
-			p.rect(x, 58, 86, 1, on ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
-			p.item(list ? "barrier" : PILLAR_TAB_ICONS.get(id), x + 9, 52, 9 + 2 * h, 3);
-			Component name = Component.translatable("lockout.group.pillars_" + id);
-			int banned = list ? ClientMatch.raw.getListOrEmpty("banned").size() : 0;
-			p.fitted(banned > 0 ? Component.empty().append(name).append(" (" + banned + ")") : name, x + 17, 49.2F, 0.8F, 66, on ? Style.GOLD : Style.WARM, 3);
-		}
-		List<Settings.Def> defs = Settings.group("pillars_" + pillarTab).stream().filter(d -> ClientMatch.settings.relevant(d.id())).toList();
-		float w = 174;
-		for (int i = 0; i < defs.size(); i++) setting(p, defs.get(i), 6 + i % 3 * (w + 3), 65 + i / 3 * 16F, w, 14);
-	}
-
-	/** The whole evening in four tabs. */
-	private static void quiz(Panel p) {
-		for (int i = 0; i < QUIZ_TABS.size(); i++) {
-			String id = QUIZ_TABS.get(i);
-			boolean on = id.equals(quizTab);
-			float x = 6 + i * 132.5F, w = 130;
-			Component name = Component.translatable("lockout.group." + id);
-			float h = p.widget("tab_" + id, x, 46, w, 13, d -> {
-				UiSounds.click();
-				quizTab = id;
-			}, name, Component.translatable("lockout.group." + id + ".desc"));
-			p.rect(x, 46, w, 13, on ? 0xFF3B3219 : Style.mix(0xFF2B2718, Style.CARD_HOVER, h), 1);
-			p.rect(x, 58, w, 1, on ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
-			p.item(QUIZ_TAB_ICONS.get(id), x + 9, 52, 9 + 2 * h, 3);
-			p.fitted(name, x + 18, 49.2F, 0.8F, w - 24, on ? Style.GOLD : Style.WARM, 3);
-		}
-		List<Settings.Def> defs = new ArrayList<>(Settings.group(quizTab).stream().filter(d -> !d.id().equals("qz_preset")).toList());
-		if (quizTab.equals("quiz")) defs.add(Settings.def("tutorial"));
-		boolean many = defs.size() > 15;
-		float w = 174, pitch = many ? 10.4F : 16;
-		for (int i = 0; i < defs.size(); i++) setting(p, defs.get(i), 6 + i % 3 * (w + 3), 65 + i / 3 * pitch, w, pitch - (many ? 1 : 2));
-	}
+	// ------------------------------------------------------------------ previews
 
 	/** What the evening will be made of. The bars can be pulled up and down by clicking. */
 	private static void quizPreview(Panel p) {
@@ -291,7 +187,7 @@ public final class LobbyRenderer {
 			Settings.Def def = Settings.def("qz_" + Settings.QUIZ_FAMILIES.get(i));
 			int level = def.options().indexOf(ClientMatch.settings.get(def.id()));
 			float y = 55 + i * 11.6F;
-			float h = p.widget("preview_" + def.id(), 10, y, 200, 10.6F, d -> clickSetting(def, d), Component.translatable("lockout.setting." + def.id()), Component.translatable("lockout.setting." + def.id() + ".desc"));
+			float h = p.widget("preview_" + def.id(), 10, y, 200, 10.6F, d -> SettingsWall.click(def, d), Component.translatable("lockout.setting." + def.id()), Component.translatable("lockout.setting." + def.id() + ".desc"));
 			p.rect(10, y, 200, 10.6F, Style.mix(0xFF141B45, 0xFF26306B, h), 1);
 			p.item(def.icon(), 18, y + 5.3F, 8.5F + 2 * h, 3);
 			p.fitted(Component.translatable("lockout.setting." + def.id()), 27, y + 2.2F, 0.8F, 90, level == 0 ? Style.MUTED : Style.WARM, 3);
@@ -311,193 +207,11 @@ public final class LobbyRenderer {
 			boolean on = id.equals(now), last = i == maps.size() - 1;
 			float x = 10 + i % 4 * 50.5F, y = 23 + i / 4 * 38;
 			float w = last ? 200 : 48.5F, high = last ? 22 : 36;
-			float h = p.widget("arena_" + id, x, y, w, high, d -> choose("pl_map", id), Component.translatable("lockout.option.pl_map." + id).withColor(Style.GOLD), Component.translatable("lockout.option.pl_map." + id + ".desc"));
+			float h = p.widget("arena_" + id, x, y, w, high, d -> SettingsWall.choose("pl_map", id), Component.translatable("lockout.option.pl_map." + id).withColor(Style.GOLD), Component.translatable("lockout.option.pl_map." + id + ".desc"));
 			p.card(x, y, w, high, on ? 1 : h, Style.GOLD);
 			p.item(ARENA_ICONS.get(id), last ? x + 14 : x + w / 2, last ? y + 11 : y + 15 + (on ? Mth.sin(time * 2.5F) : 0), 17 + 3 * h, 3);
 			p.fittedCentered(Component.translatable("lockout.option.pl_map." + id), x + w / 2, last ? y + 7.5F : y + 27.5F, last ? 0.95F : 0.7F, w - 5, on ? Style.GOLD : Style.WARM, 3);
 		}
-	}
-
-	private static void modeCard(Panel p, String id, float x, float y, String icon, String current) {
-		boolean lockout = id.equals("auction");
-		boolean active = lockout ? ClientMatch.isLockout() : current.equals(id);
-		String name = "lockout.mode." + (lockout ? "lockout" : id);
-		float h = p.widget("mode_" + id, x, y, 88, 18, d -> choose("mode", lockout ? variant : id), Component.translatable(name),
-				Component.translatable(name + ".desc"));
-		p.rect(x, y, 88, 18, active ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, h), 1);
-		p.frame(x, y, 88, 18, active ? 1.4F : 0.8F, active ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
-		p.item(icon, x + 10, y + 9, 13 + 3 * h, 3);
-		p.fitted(Component.translatable(name), x + 20, y + 3, 1, 64, active ? Style.GOLD : Style.WARM, 3);
-		p.fitted(Component.translatable(name + ".short"), x + 20, y + 11.5F, 0.6F, 64, Style.MUTED, 3);
-	}
-
-	/** LOCKOUT is played in two ways, with an auction first or straight to the board. */
-	private static void variants(Panel p, float y) {
-		p.fitted(Component.translatable("lockout.wall.variant"), 8, y + 3, 0.8F, 62, Style.MUTED, 2);
-		String[] ids = {"auction", "classic"};
-		for (int i = 0; i < ids.length; i++) {
-			String id = ids[i];
-			boolean active = variant.equals(id);
-			float x = 74 + i * 232;
-			Component name = Component.translatable("lockout.mode." + id);
-			float h = p.widget("variant_" + id, x, y, 228, 12, d -> choose("mode", id), name, Component.translatable("lockout.mode." + id + ".desc"));
-			p.rect(x, y, 228, 12, active ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, h), 1);
-			p.frame(x, y, 228, 12, active ? 1.4F : 0.8F, active ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, h), 2);
-			p.item(MODE_ICONS.get(id), x + 9, y + 6, 9 + 2 * h, 3);
-			p.fitted(name, x + 18, y + 3, 0.85F, 60, active ? Style.GOLD : Style.WARM, 3);
-			p.right(Component.translatable("lockout.mode." + id + ".short"), x + 223, y + 3.6F, 0.7F, Style.MUTED, 3);
-		}
-	}
-
-	/** Steps to a certain option, because the server only knows forwards and backwards. */
-	private static void choose(String setting, String option) {
-		var options = Settings.def(setting).options();
-		int steps = Math.floorMod(options.indexOf(option) - options.indexOf(ClientMatch.settings.get(setting)), options.size());
-		UiSounds.click();
-		for (int i = 0; i < steps; i++) ClientMatch.send("setting", setting, 1);
-	}
-
-	private static void presetsAndSeed(Panel p, float x) {
-		if (ClientMatch.is("pillars")) {
-			presets(p, x, "pl_preset");
-			return;
-		}
-		if (ClientMatch.is("quiz")) {
-			presets(p, x, "qz_preset");
-			return;
-		}
-		if (!ClientMatch.isLockout()) {
-			String mode = ClientMatch.settings.get("mode");
-			setting(p, Settings.def("preset"), -999, 0, 0);
-			p.wrapped(Component.translatable("lockout.wall." + mode + "_hint"), x, 5, 0.8F, 162, Style.WARM, 2);
-			p.wrapped(Component.translatable("lockout.wall." + mode + "_hint2"), x, 24, 0.75F, 162, Style.MUTED, 2);
-			return;
-		}
-		presets(p, x, "preset");
-	}
-
-	private static void presets(Panel p, float x, String id) {
-		p.text(Component.translatable("lockout.setting." + id), x, 5, 0.75F, Style.MUTED, 2);
-		var options = Settings.def(id).options();
-		float pitch = options.size() > 6 ? 9.7F : 13.5F, high = pitch - 1.5F;
-		for (int i = 0; i < options.size(); i++) {
-			String option = options.get(i);
-			boolean active = ClientMatch.settings.get(id).equals(option);
-			float bx = x + (i % 3) * 55;
-			float by = 13 + (i / 3) * pitch;
-			float h = p.widget("preset_" + option, bx, by, 52, high, d -> choose(id, option),
-					Component.translatable("lockout.option." + id + "." + option), Component.translatable("lockout.option." + id + "." + option + ".desc"));
-			p.card(bx, by, 52, high, active ? 1 : h, active ? Style.GOLD : Style.WARM);
-			p.fittedCentered(Component.translatable("lockout.option." + id + "." + option), bx + 26, by + high / 2 - 3, 0.75F, 48,
-					active ? Style.GOLD : Style.WARM, 3);
-		}
-	}
-
-	private static void group(Panel p, String group, float x, float y, float w, int columns, int rows) {
-		group(p, group, Settings.group(group), x, y, w, columns, rows);
-	}
-
-	private static void group(Panel p, String group, List<Settings.Def> defs, float x, float y, float w, int columns, int rows) {
-		p.rect(x, y, w, 10, 0xFF2B2718, 1);
-		p.rect(x, y + 10, w, 0.8F, Style.GOLD, 2);
-		p.centered(Component.translatable("lockout.group." + group), x + w / 2, y + 2, 0.8F, Style.GOLD, 2);
-		float cw = (w - (columns - 1) * 4) / columns;
-		int perColumn = Math.max(rows, (defs.size() + columns - 1) / columns);
-		float pitch = Math.min(12.4F, (145.2F - y) / perColumn);
-		for (int i = 0; i < defs.size(); i++) setting(p, defs.get(i), x + (i / perColumn) * (cw + 4), y + 13 + (i % perColumn) * pitch, cw, pitch - 1);
-	}
-
-	private static void setting(Panel p, Settings.Def def, float x, float y, float w) {
-		setting(p, def, x, y, w, 11.4F);
-	}
-
-	private static void setting(Panel p, Settings.Def def, float x, float y, float w, float high) {
-		if (w <= 0) return;
-		String value = ClientMatch.settings.get(def.id());
-		String before = SHOWN.put(def.id(), value);
-		if (before != null && !before.equals(value)) FLASH.put(def.id(), 1F);
-		float flash = FLASH.getOrDefault(def.id(), 0F);
-		float h = p.widget(def.id(), x, y, w, high, d -> clickSetting(def, d), Component.translatable("lockout.setting." + def.id()),
-				Component.translatable("lockout.setting." + def.id() + ".desc"),
-				Component.translatable(ClientMatch.host ? "lockout.wall.click_hint" : "lockout.wall.host_hint").withColor(Style.MUTED));
-		p.card(x, y, w, high, h, Style.GOLD);
-		p.item(def.icon(), x + 7, y + high / 2, 8.5F + 2 * h, 3);
-		Component text = SettingText.value(def, value, ClientMatch.seed);
-		boolean off = value.equals("off") && def.options().size() == 2;
-		float valueSize = p.fit(text, 0.8F, w * 0.36F);
-		p.right(text, x + w - 4 - 3 * h, y + high / 2 - 3.1F - flash * 1.5F, valueSize, Style.mix(off ? Style.MUTED : Style.WARM, Style.GOLD, flash), 3);
-		if (h > 0.05F && ClientMatch.host) {
-			p.text(Component.literal(">"), x + w - 6, y + high / 2 - 3.1F, 0.8F, Style.alpha(Style.GOLD, h), 3);
-		}
-		p.fitted(Component.translatable("lockout.setting." + def.id()), x + 14, y + high / 2 - 3.1F, 0.8F, w * 0.54F - 8, Style.mix(0xFFD2CFC6, Style.WARM, h), 3);
-	}
-
-	private static void clickSetting(Settings.Def def, int direction) {
-		UiSounds.click();
-		if (def.id().equals("seed") && ClientMatch.host) {
-			Minecraft.getInstance().gui.setScreen(new TextInputScreen(Component.translatable("lockout.setting.seed"), ClientMatch.seed, 32,
-					text -> ClientMatch.send("seed", text, 0)));
-			return;
-		}
-		ClientMatch.send("setting", def.id(), direction);
-	}
-
-	/** One slider per kind of task. Pulling one moves the others along, together they always make 100 percent. */
-	private static void objectives(Panel p, float x, float y, float w) {
-		float o = p.widget("shares", x, y, w, 10, d -> {
-			UiSounds.click();
-			ClientMatch.send("share_even", 0);
-		}, Component.translatable("lockout.group.shares"), Component.translatable("lockout.wall.shares"),
-				Component.translatable(ClientMatch.host ? "lockout.wall.shares_even" : "lockout.wall.host_hint").withColor(Style.MUTED));
-		p.rect(x, y, w, 10, Style.mix(0xFF2B2718, 0xFF4A4020, o), 1);
-		p.rect(x, y + 10, w, 0.8F, Style.GOLD, 2);
-		p.fittedCentered(Component.translatable("lockout.group.shares"), x + w / 2, y + 2, 0.8F, w - 6, Style.GOLD, 2);
-		pull(p, x, w);
-		List<Settings.Def> defs = Settings.group("objectives");
-		float pitch = (145.2F - y) / defs.size();
-		for (int i = 0; i < defs.size(); i++) {
-			Settings.Def def = defs.get(i);
-			String category = def.id().substring(4);
-			float by = y + 13 + i * pitch;
-			float high = pitch - 1;
-			boolean held = category.equals(pulled);
-			int percent = held ? pulledTo : ClientMatch.settings.getInt(def.id());
-			float h = p.widget(def.id(), x, by, w, high, d -> {
-				if (ClientMatch.host) {
-					pulled = category;
-					pulledTo = ClientMatch.settings.getInt(def.id());
-				} else ClientMatch.send("share", category, percent);
-			}, Component.translatable("lockout.setting." + def.id()), Component.translatable("lockout.setting." + def.id() + ".desc"),
-					Component.translatable(ClientMatch.host ? "lockout.wall.slide_hint" : "lockout.wall.host_hint").withColor(Style.MUTED));
-			if (held) h = 1;
-			float left = x + SLIDER_LEFT;
-			float length = w - SLIDER_LEFT - SLIDER_RIGHT;
-			p.card(x, by, w, high, h, Style.GOLD);
-			p.item(def.icon(), x + 7, by + high / 2, 7.5F + 1.5F * h, 3);
-			p.fitted(Component.translatable("lockout.setting." + def.id()), x + 14, by + high / 2 - 2.9F, 0.7F, SLIDER_LEFT - 17, percent > 0 ? Style.WARM : Style.MUTED, 3);
-			p.rect(left, by + high / 2 - 1, length, 2, Style.LINE, 3);
-			p.rect(left, by + high / 2 - 1, length * percent / 100F, 2, Style.mix(0xFFB08A28, Style.GOLD, h), 4);
-			p.rect(left + length * percent / 100F - 1.2F, by + high / 2 - 3 - h * 0.6F, 2.4F, 6 + h * 1.2F, percent > 0 ? Style.WARM : Style.MUTED, 5);
-			p.right(Component.translatable("lockout.unit.percent", percent), x + w - 3, by + high / 2 - 2.9F, 0.7F, percent > 0 ? held ? Style.GOLD : Style.WARM : Style.MUTED, 3);
-		}
-	}
-
-	private static final float SLIDER_LEFT = 50;
-	private static final float SLIDER_RIGHT = 20;
-
-	/** Follows the crosshair for as long as the mouse button is held. */
-	private static void pull(Panel p, float x, float w) {
-		if (pulled == null) return;
-		var options = Minecraft.getInstance().options;
-		if (!options.keyUse.isDown() && !options.keyAttack.isDown() || !p.aimed() || !ClientMatch.host) {
-			pulled = null;
-			return;
-		}
-		int percent = Math.clamp(Math.round((p.mouseX() - x - SLIDER_LEFT) / (w - SLIDER_LEFT - SLIDER_RIGHT) * 20) * 5, 0, 100);
-		if (percent == pulledTo) return;
-		pulledTo = percent;
-		UiSounds.play(Sounds.CHANGE, 0.8F + percent / 200F, 0.35F);
-		ClientMatch.send("share", pulled, percent);
 	}
 
 	/** The word mark above the wall, one tile per letter. */
@@ -527,28 +241,6 @@ public final class LobbyRenderer {
 		double wide = high * QuickStart.LOGO_WIDTH / QuickStart.LOGO_HEIGHT;
 		Vec3 at = Stage.PLAYERS.add(0, 6 + 0.08 * Mth.sin(time * 1.5F), -0.1);
 		World3D.picture(pose, out, camera, QuickStart.LOGO, at.add(wide, high, 0), at.add(-wide, high, 0), at.add(-wide, -high, 0), at.add(wide, -high, 0));
-	}
-
-	private static void footer(Panel p) {
-		boolean ready = ClientMatch.allReady();
-		float pulse = ready ? 0.5F + 0.5F * Mth.sin(time * 5) : 0;
-		float h = p.widget("start", 200, 160, 140, 18, d -> {
-			UiSounds.click();
-			ClientMatch.send("start", 0);
-		}, Component.translatable("lockout.wall.start"), Component.translatable(ClientMatch.host ? "lockout.wall.start.desc" : "lockout.wall.host_hint"));
-		int base = ClientMatch.host ? Style.mix(0xFF2F6B2A, 0xFF4FAF45, Math.max(h, pulse)) : 0xFF33363D;
-		p.rect(200, 160, 140, 18, base, 1);
-		p.frame(200, 160, 140, 18, 1.2F, Style.mix(ClientMatch.host ? 0xFF6BD65F : Style.LINE, 0xFFFFFFFF, h), 2);
-		p.centered(Component.translatable("lockout.wall.start"), 270, 164.5F, 1.2F, ClientMatch.host ? Style.WARM : Style.MUTED, 3);
-		if (ClientMatch.team >= 0) {
-			float r = p.widget("ready", 346, 160, 70, 18, d -> ClientMatch.send("ready", 0), Component.translatable("lockout.wall.ready.desc"));
-			p.card(346, 160, 70, 18, ClientMatch.ready ? 1 : r, ClientMatch.ready ? Style.GOOD : Style.WARM);
-			p.fittedCentered(Component.translatable(ClientMatch.ready ? "lockout.wall.is_ready" : "lockout.wall.ready"), 381, 165, 1, 64,
-					ClientMatch.ready ? Style.GOOD : Style.WARM, 3);
-		}
-		long players = ClientMatch.teams.stream().mapToLong(t -> t.members().size()).sum();
-		long readyCount = ClientMatch.teams.stream().flatMap(t -> t.members().stream()).filter(ClientMatch.Member::ready).count();
-		p.text(Component.translatable("lockout.wall.players", players, readyCount), 8, 165, 0.9F, Style.MUTED, 2);
 	}
 
 	// ------------------------------------------------------------------ teams
@@ -597,8 +289,8 @@ public final class LobbyRenderer {
 		p.begin(pose, out, camera, seconds, REACH);
 		p.rect(0, 0, p.width, p.height, Style.INK, 0);
 		p.centered(Component.translatable("lockout.group.teams"), 140, 7, 1.5F, Style.GOLD, 2);
-		setting(p, Settings.def("team_size"), 12, 28, 124);
-		setting(p, Settings.def("test_bots"), 144, 28, 124);
+		SettingsWall.setting(p, Settings.def("team_size"), 12, 28, 124);
+		SettingsWall.setting(p, Settings.def("test_bots"), 144, 28, 124);
 		toolButton(p, "shuffle", 12, 46, "ender_pearl", () -> ClientMatch.send("shuffle", 0));
 		toolButton(p, "spectate", 144, 46, "spyglass", () -> ClientMatch.send("team", -1));
 		toolButton(p, "team_name", 12, 72, "name_tag", () -> Minecraft.getInstance().gui.setScreen(new TextInputScreen(
@@ -737,7 +429,7 @@ public final class LobbyRenderer {
 			boolean on = ClientMatch.settings.on(def.id());
 			float x = 12 + (i % 3) * 67;
 			float y = 28 + (i / 3) * 48;
-			float h = p.widget("wall_" + def.id(), x, y, 62, 44, d -> clickSetting(def, d), Component.translatable("lockout.setting." + def.id()),
+			float h = p.widget("wall_" + def.id(), x, y, 62, 44, d -> SettingsWall.click(def, d), Component.translatable("lockout.setting." + def.id()),
 					Component.translatable("lockout.setting." + def.id() + ".desc"));
 			p.card(x, y, 62, 44, h, Style.GOLD);
 			p.item(def.icon(), x + 31, y + 17 + Mth.sin(time * 2 + i) * 1.2F, 20 + 4 * h, 3);

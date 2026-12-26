@@ -328,6 +328,13 @@ class CoreTest {
 	}
 
 	@Test
+	void everyModeHasAPicture() {
+		for (String mode : Settings.def("mode").options()) {
+			assertTrue(java.nio.file.Files.exists(java.nio.file.Path.of("src/main/resources/assets/lockout/textures/gui/mode/" + mode + ".png")), mode + ": draw one in tools/make_modes.py");
+		}
+	}
+
+	@Test
 	void everySettingIsInTheMenuOnce() {
 		java.util.Set<String> all = new java.util.HashSet<>(List.of("mode"));
 		for (String mode : Settings.def("mode").options()) {
