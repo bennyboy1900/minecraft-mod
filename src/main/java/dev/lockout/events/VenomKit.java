@@ -85,7 +85,16 @@ final class VenomKit extends Kit {
 	@Override
 	boolean punch() {
 		if (puddle >= 0) return false;
-		int step = step(3, 30);
+		int next = step(4, 30);
+		if (next == 3) {
+			LivingEntity e = run.aimed(this, 7, 0.8, o -> o.getBbWidth() < 2 && !(o instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon));
+			if (e != null) {
+				bite(e);
+				return false;
+			}
+			again(next = 0);
+		}
+		int step = next;
 		act("venom_" + step, 13);
 		hear("claw", 0.9, 0.9 + run.random.nextDouble() * 0.2);
 		CompoundTag tag = new CompoundTag();
@@ -105,6 +114,42 @@ final class VenomKit extends Kit {
 			if (any) hear("hit", 0.8, 0.9);
 		});
 		return true;
+	}
+
+	/** Pulled close by a tentacle, and then the big mouth. Whatever it takes it keeps. */
+	private void bite(LivingEntity e) {
+		act("venom_bite", 24);
+		run.rest(this, Hero.PUNCH, 24);
+		hear("slime", 1, 1.2);
+		run.web(this, "tentacle0", null, e, 12);
+		boolean holds = !(e instanceof net.minecraft.server.level.ServerPlayer);
+		if (holds) run.hold(e);
+		Vec3 from = e.position();
+		run.fresh.add(new Heroes.Move() {
+			int age;
+
+			@Override
+			public boolean tick() {
+				age++;
+				if (!e.isAlive() || !p.isAlive() || p.level() != e.level()) return true;
+				if (holds) run.put(e, from.lerp(p.position().add(flat().scale(1.25)).add(0, 0.35, 0), Math.min(1, age * age / 49.0)));
+				else if (age == 2) run.launch((net.minecraft.server.level.ServerPlayer) e, p.position().subtract(e.position()).scale(0.3).add(0, 0.2, 0));
+				if (age != 11) return age > 15;
+				hear("screech", 0.7, 0.8);
+				hear("hit", 1.1, 0.8);
+				run.burst("slime", e.getBoundingBox().getCenter(), 0.8);
+				run.quake(p.position(), 0.4);
+				p.heal(6);
+				if (holds) run.release(e);
+				run.strike(VenomKit.this, e, 19, flat().scale(1.3).add(0, 0.5, 0), 3);
+				return true;
+			}
+
+			@Override
+			public void end() {
+				if (holds && age != 11) run.release(e);
+			}
+		});
 	}
 
 	// ------------------------------------------------------------------ tentacles

@@ -124,12 +124,37 @@ final class FlashKit extends Kit {
 				hear("clank", 0.7, 1.5);
 			}
 		}
+		if (rush()) return false;
 		LivingEntity e = run.aimed(this, 4.6, 0.8);
 		run.showFlurry(this, left, e != null);
 		if (e == null) return true;
 		hear("hit_light", 0.45, 1.25 + run.random.nextDouble() * 0.3);
 		if (stopped()) hear("drum", 0.5, 0.9 + run.random.nextDouble() * 0.2);
 		give(e, 2.4, look.multiply(1, 0, 1).normalize().scale(0.07).add(0, 0.03, 0), 0);
+		return true;
+	}
+
+	private int rushed = -99;
+
+	/** All the speed in one fist. */
+	private boolean rush() {
+		Vec3 v = p.getKnownMovement();
+		if (run.time - rushed < 30 || stopped() || ulting || v.horizontalDistance() < 0.5) return false;
+		LivingEntity e = run.aimed(this, 14, 0.5);
+		if (e == null || e.distanceTo(p) < 3) return false;
+		rushed = run.time;
+		act("flash_rush", 13);
+		hear("spark", 0.9, 1.3);
+		run.launch(p, e.position().subtract(p.position()).scale(0.34).add(0, 0.06, 0));
+		run.later(3, () -> {
+			if (!e.isAlive() || !p.isAlive() || e.distanceTo(p) > 7) return;
+			hear("hit", 1.2, 0.85);
+			run.hear(level(), e.position(), "sonic", 0.6, 1.4);
+			run.burst("sonic", e.getBoundingBox().getCenter(), 0.9);
+			give(e, 15, look().multiply(1, 0, 1).normalize().scale(2.6).add(0, 0.55, 0), 4);
+			run.farParticles(level(), ParticleTypes.ELECTRIC_SPARK, e.getBoundingBox().getCenter(), 30, 0.3, 0.6);
+		});
+		run.rest(this, Hero.PUNCH, 10);
 		return true;
 	}
 

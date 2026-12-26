@@ -25,6 +25,7 @@ final class IronKit extends Kit {
 	private static final int[] WAIT = {7, 0, 24, 150, 0};
 	private final List<LivingEntity> locked = new ArrayList<>();
 	private boolean left;
+	private int shots;
 
 	IronKit(Heroes run) {
 		super(run, Hero.IRON);
@@ -72,17 +73,29 @@ final class IronKit extends Kit {
 		Vec3 eye = p.getEyePosition(), look = look();
 		LivingEntity e = run.aimed(this, 42, 0.07);
 		Vec3 end = e != null ? e.getBoundingBox().getCenter() : Heroes.aim(this, 42);
-		act(left ? "iron_shot_l" : "iron_shot_r", 8);
-		run.beam(this, left ? "palm_l" : "palm_r", end, 6);
+		// Every fifth one comes out of both hands.
+		boolean both = ++shots % 5 == 0;
+		if (both) {
+			act("iron_both", 12);
+			run.beam(this, "palm_l", end, 9);
+			run.beam(this, "palm_r", end, 9);
+			hear("repulsor", 1.1, 0.7);
+			run.burst("spark", end, 2);
+			run.quake(end, 0.4);
+			run.rest(this, Hero.PUNCH, 11);
+		} else {
+			act(left ? "iron_shot_l" : "iron_shot_r", 8);
+			run.beam(this, left ? "palm_l" : "palm_r", end, 6);
+		}
 		hear("repulsor", 0.75, 0.95 + run.random.nextDouble() * 0.15);
-		if (!p.onGround()) run.push(p, look.scale(-0.14));
+		if (!p.onGround()) run.push(p, look.scale(both ? -0.4 : -0.14));
 		run.farParticles(level, ParticleTypes.FIREWORK, end, 8, 0.1, 0.12);
 		run.farParticles(level, ParticleTypes.EXPLOSION, end, 1, 0, 0);
 		if (e != null) {
-			run.strike(this, e, 8, look.scale(0.7).add(0, 0.22, 0), 1);
-			for (LivingEntity o : run.foes(this, end, 2)) if (o != e) run.strike(this, o, 3, Heroes.out(end, o, look).scale(0.4).add(0, 0.2, 0));
-		} else if (end.distanceTo(eye) > 5 && end.distanceTo(eye) < 41.5) run.boom(this, level, end.subtract(look.scale(0.3)), 1.15, false, 0.4);
-		return true;
+			run.strike(this, e, both ? 17 : 8, look.scale(both ? 1.9 : 0.7).add(0, both ? 0.4 : 0.22, 0), both ? 3 : 1);
+			for (LivingEntity o : run.foes(this, end, both ? 3.2 : 2)) if (o != e) run.strike(this, o, both ? 8 : 3, Heroes.out(end, o, look).scale(0.4).add(0, 0.2, 0));
+		} else if (end.distanceTo(eye) > 5 && end.distanceTo(eye) < 41.5) run.boom(this, level, end.subtract(look.scale(0.3)), both ? 2.1 : 1.15, false, 0.4);
+		return !both;
 	}
 
 	// ------------------------------------------------------------------ missiles

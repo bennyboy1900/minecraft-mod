@@ -101,24 +101,65 @@ final class HeroPose {
 			return new Clip(at, how, other);
 		}
 
+		/** How fast something moves while it passes a key, so that it does not stop at each of them. */
+		private float pass(int i, int k) {
+			if (i <= 0 || i >= at.length - 1 || how[i] != 0 || how[i + 1] == 1) return 0;
+			float a = keys[i - 1][k], b = keys[i][k], c = keys[i + 1][k];
+			if (Float.isNaN(a) || Float.isNaN(b) || Float.isNaN(c) || (b - a) * (c - b) <= 0) return 0;
+			float in = (b - a) / (at[i] - at[i - 1]), out = (c - b) / (at[i + 1] - at[i]);
+			// Never more than what both sides can take without turning back.
+			return 2 * in * out / (in + out);
+		}
+
 		/** Writes the moment over a pose that is already there. */
 		void apply(float age, float strong, float[] pose) {
 			int i = 0;
 			while (i < at.length - 1 && age >= at[i + 1]) i++;
 			int next = Math.min(i + 1, at.length - 1);
-			float t = next == i ? 1 : Math.clamp((age - at[i]) / (at[next] - at[i]), 0, 1);
-			t = switch (how[next]) {
-				case 1 -> t * t * t;
-				case 2 -> 1 - (1 - t) * (1 - t) * (1 - t);
-				default -> t * t * (3 - 2 * t);
-			};
+			float long_ = at[next] - at[i], t = next == i ? 1 : Math.clamp((age - at[i]) / long_, 0, 1), u = t * t, w = u * t;
+			// Whatever hits something swings on for a moment.
+			float since = age - at[i], ring = how[i] == 1 && i > 0 ? 0.13F * (float) Math.exp(-since * 0.5F) * Mth.sin(since * 1.35F) : 0;
 			for (int k = 0; k < SIZE; k++) {
 				float a = keys[i][k], b = keys[next][k];
 				if (Float.isNaN(a) && Float.isNaN(b)) continue;
 				a = Float.isNaN(a) ? pose[k] : a;
 				b = Float.isNaN(b) ? pose[k] : b;
-				pose[k] += (a + (b - a) * t - pose[k]) * strong;
+				float value = switch (how[next]) {
+					case 1 -> a + (b - a) * w;
+					case 2 -> a + (b - a) * (1 - (1 - t) * (1 - t) * (1 - t));
+					default -> next == i ? b : (2 * w - 3 * u + 1) * a + (w - 2 * u + t) * long_ * pass(i, k) + (3 * u - 2 * w) * b + (w - u) * long_ * pass(next, k);
+				};
+				if (ring != 0 && (k < RO || k > OF && k < PL) && !Float.isNaN(keys[i - 1][k])) value += Math.clamp(keys[i][k] - keys[i - 1][k], -90, 90) * ring;
+				pose[k] += (value - pose[k]) * strong;
 			}
+		}
+
+		/** The blows of this movement: from when to when, and which limb does it (0 right hand, 1 left hand, 2 right foot, 3 left foot). */
+		private List<float[]> blows;
+
+		List<float[]> blows() {
+			if (blows != null) return blows;
+			List<float[]> list = new ArrayList<>();
+			for (int i = 1; i < at.length; i++) {
+				if (how[i] != 1) continue;
+				float[] a = keys[i - 1], b = keys[i];
+				float turned = Math.abs(diff(a, b, RO)) + Math.abs(diff(a, b, RO + 1));
+				int[] parts = {RA, LA, RL, LL};
+				float[] far = new float[4];
+				float most = 0;
+				for (int n = 0; n < 4; n++) {
+					far[n] = Math.abs(diff(a, b, parts[n])) + Math.abs(diff(a, b, parts[n] + 1)) * 0.6F + Math.abs(diff(a, b, parts[n] + 2)) * 0.5F;
+					// Only what gets stretched hits anything.
+					if (b[parts[n] + 3] > 60) far[n] *= 0.3F;
+					most = Math.max(most, far[n]);
+				}
+				for (int n = 0; n < 4; n++) if (far[n] > 45 && far[n] > most * 0.6F || turned > 120 && n > 1 && b[parts[n] + 3] < 40) list.add(new float[]{at[i - 1], at[i], n});
+			}
+			return blows = list;
+		}
+
+		private static float diff(float[] a, float[] b, int k) {
+			return Float.isNaN(a[k]) || Float.isNaN(b[k]) ? 0 : b[k] - a[k];
 		}
 	}
 
@@ -150,6 +191,7 @@ final class HeroPose {
 				spider_3 0: ro 0 0 0; rl -30 0 6 80; ll 20 0 -4 30; ra -50 0 30 70; la -50 0 -30 70 | 2.4!: ro 0 200 0; rl -84 0 34 6; ll 26 0 -6 30; to 10 0 14 | 5: ro 0 330 0; rl -40 0 20 50 | 9~: ro 0 360 0; to 6 0 0
 				spider_4 0: ra -150 0 20 40; la -150 0 -20 40; to -14 0 0 | 3!: ra 20 0 16 10; la 20 0 -16 10; to 34 0 0; rl -40 0 6 80; ll 20 0 -6 60 | 9: to 8 0 0
 				spider_5 0: ro 0 0 0; rl -150 0 6 20; ll -20 0 -6 60; ra -120 0 40 20; la -120 0 -40 20 | 4!: ro 180 0 0; rl -120 0 6 0 | 7: ro 330 0 0; rl -20 0 6 30 | 12~: ro 360 0 0; ra -20 0 30 40; la -20 0 -30 40
+				spider_dive 0: ro -10 0 0; pl 0; rl -100 0 6 110; ll -100 0 -6 110; to 30 0 0; ra -140 0 20 30; la -140 0 -20 30 | 2!: ro -44 0 0; rl -92 0 7 2; ll -86 0 -7 6; to 4 0 0; ra -30 0 70 20; la -30 0 -70 20; hd 36 | 5: | 12: ro -200 0 0; rl -60 0 14 90; ll -30 0 -12 70; ra -70 0 40 40; la -70 0 -40 40; hd 0
 				spider_shoot 0: ra -40 10 10 100; to 0 24 0 | 1.6!: ra -92 -4 0 0; to 10 -34 0; la 30 0 -26 60; rl 22 6 8 22; ll -34 -6 -8 40 | 5: ra -88 -4 2 6 | 10: ra -30 0 12 60; la -; to 6 0 0
 				spider_zip 0: ra -100 0 4 10; la -100 0 -4 10; to 20 0 0; pl 0 | 3!: ro 62 0 0; hd -50; ra 40 0 14 20; la 40 0 -14 20; rl 26 0 6 40; ll 46 0 -6 60 | 9: ro 40 0 0; rl -60 0 10 110; ll -50 0 -10 100; ra -30 0 40 40; la -30 0 -40 40 | 16: ro 0 0 0; hd -; rl -; ll -
 				spider_yank 0: ra -94 0 0 0; la -80 -30 -4 30; to 10 -20 0 | 3!: ra 20 -20 34 118; la 0 20 -30 110; to -20 40 0; rl -30 0 10 50; ll 26 0 -8 30; pl 1 | 6: | 12: to 6 0 0; ra -20 0 14 60; la -20 0 -14 60
@@ -157,12 +199,16 @@ final class HeroPose {
 				spider_swing_r 0: ra -60 0 10 80; to 0 20 0 | 2!: ra -160 -6 4 0; to -6 -30 6 | 12: ra -172 0 4 4
 				spider_swing_l ~ spider_swing_r
 				spider_back 0: ro 0 0 0; pl 0; rl -60 0 6 90; ll -60 0 -6 90; ra -150 0 20 20; la -150 0 -20 20 | 4: ro -110 0 0; to -30 0 0; rl -20 0 10 40; ll 20 0 -10 60 | 9: ro -270 0 0; rl -100 0 6 110; ll -100 0 -6 110; to 20 0 0 | 13~: ro -360 0 0; to 10 0 0; rl -60 20 18 80; ll 6 -20 -18 60; pl 1 | 18: to 14 0 0
+				spider_twist 0: ro 0 0 0; pl 0; to -10 20 0; ra -150 0 30 20; la -60 0 -40 30; rl -20 0 8 30; ll 20 0 -8 40 | 3: ro -40 100 0; ra -30 -50 20 90; la -30 50 -20 90; rl -40 0 4 70; ll -20 0 -4 60 | 9: ro -40 460 0 | 13~: ro 0 720 0; ra -120 30 60 20; la -90 -30 -70 20; rl -70 20 24 80; ll 10 -10 -14 40; to 6 0 0 | 17:
+				spider_star 0: ro 0 0 0; pl 0; rl -100 0 8 110; ll -100 0 -8 110; ra -60 0 20 100; la -60 0 -20 100; to 30 0 0 | 4: ro -110 0 0; ra -110 60 80 0; la -110 -60 -80 0; rl -20 0 44 4; ll -20 0 -44 4; to -18 0 0; hd -14 | 9: ro -170 0 0 | 14~: ro -360 0 0; rl -80 20 20 100; ll -50 -20 -20 80; ra -80 30 50 40; la -80 -30 -50 40; to 14 0 0; hd 0 | 17:
+				spider_roll 0: ro 0 0 0; pl 0; of 0 0 0; to 40 0 0; ra -110 -10 10 30; la -110 10 -10 30; rl -90 0 8 90; ll -50 0 -8 70 | 3: ro 110 0 0; of 0 -5 0; to 56 0 0; ra -70 0 10 110; la -70 0 -10 110; rl -120 0 8 130; ll -120 0 -8 130; hd 40 | 6: ro 260 0 0; of 0 -5 0 | 9~: ro 360 0 0; of 0 0 0; to 40 0 0; rl -90 0 10 90; ll 10 0 -8 60; ra -40 0 20 60; la 20 0 -20 60; hd 0; pl 1 | 12: to 24 0 0
 				spider_ulti 0: ra -40 -30 10 110; la -40 30 -10 110; rl -90 0 14 110; ll -90 0 -14 110; to 30 0 0; pl 0 | 8!: ra -100 60 40 0; la -100 -60 -40 0; rl 6 0 34 10; ll 6 0 -34 10; to -24 0 0; hd -20 | 20: ra -120 70 60 10; la -80 -70 -60 10 | 34: ra -80 80 60 10; la -120 -70 -60 10 | 48: ra -110 60 50 0; la -110 -60 -50 0 | 54!: ra -30 -50 10 120; la -30 50 -10 120; to 40 0 0; rl -80 0 10 110; ll -60 0 -10 100; ro 0 180 0 | 66: ro 0 360 0; to 10 0 0; hd -
 				spider_finish 0: ro 180 0 0; ra 120 0 14 60; la 120 0 -14 60; rl -60 40 50 100; ll -60 -40 -50 100; hd 20; pl 0 | 14: ro 180 0 0 | 18!: ro 180 -60 0; ra -20 -40 20 90 | 24!: ro 180 20 0; ra -96 -10 0 0; to 10 -40 0 | 38: | 50: ro 180 0 0; to 0 0 0
 				# iron: a machine that aims
-				iron_shot_r 0: ra -84 -6 4 26; to 0 10 0; la 20 0 -24 60 | 1!: ra -78 -4 6 46; to -8 24 0; of 0 0 -1 | 3~: ra -90 -4 2 4; to 4 -14 0; of 0 0 0 | 8: ra -86 -4 2 10; to 0 -6 0
+				iron_shot_r 0: ra -84 -6 4 26; to 0 10 0; la 20 0 -24 60; rl 14 6 8 18; ll -26 -6 -8 34 | 1!: ra -78 -4 6 46; to -8 24 0; of 0 0 -1 | 3~: ra -90 -4 2 4; to 4 -14 0; of 0 0 0 | 8: ra -86 -4 2 10; to 0 -6 0
 				iron_shot_l ~ iron_shot_r
-				iron_lock 0: ra -30 0 10 60; la -30 0 -10 60 | 4: ra -70 30 10 60; la -20 0 -16 50; to 4 -10 0; hd 4 | 16: ra -84 14 6 40
+				iron_both 0: ra -60 -10 8 96; la -60 10 -8 96; to -10 0 0; rl -14 0 8 30; ll 8 0 -8 24 | 2!: ra -90 -7 0 2; la -90 7 0 2; to 14 0 0; rl 24 0 8 18; ll -34 0 -8 42; of 0 0 2 | 3.4~: ra -104 -4 8 40; la -104 4 -8 40; to -16 0 0; of 0 0 -2 | 7: ra -92 -6 4 16; la -92 6 -4 16; to 2 0 0; of 0 0 0 | 12: ra -40 0 10 24; la -40 0 -10 24
+				iron_lock 0: rl 14 6 8 18; ll -26 -6 -8 34; ra -30 0 10 60; la -30 0 -10 60 | 4: ra -70 30 10 60; la -20 0 -16 50; to 4 -10 0; hd 4 | 16: ra -84 14 6 40
 				iron_missiles 0: ra 20 0 40 50; la 20 0 -40 50; to 20 0 0; rl -26 0 12 40; ll -26 0 -12 40; pl 1 | 3!: ra 26 0 62 30; la 26 0 -62 30; to -16 0 0; hd 6 | 6: to 6 0 0 | 9!: to -14 0 0 | 12: to 6 0 0 | 15!: to -12 0 0 | 22: ra 6 0 20 20; la 6 0 -20 20; to 0 0 0
 				iron_roll_r 0: ro 0 0 20; ra 20 0 20 20; la -40 0 -60 20; rl 10 0 8 30; ll 20 0 -8 50; pl 0 | 5: ro 0 0 190 | 9~: ro 0 0 360 | 12: ro 0 0 360
 				iron_roll_l ~ iron_roll_r
@@ -178,6 +224,8 @@ final class HeroPose {
 				hulk_1 0: to 14 -40 0; la 40 0 -60 70; ra -30 0 30 50; rl -36 4 10 40; ll 24 -6 -12 30; pl 1 | 3: to 4 -60 0; la -100 -60 -40 60 | 5!: to 30 60 0; la -84 40 -10 14; ra 40 0 50 60; of 0 0 6 | 8: la -70 66 -10 24; to 32 72 0 | 13: to 18 0 0; la -10 0 -28 40; of 0 0 0
 				hulk_2 0: to -10 0 0; ra -150 0 20 70; la -150 0 -20 70; rl -10 0 12 20; ll -10 0 -12 20; pl 1 | 3: to -30 0 0; ra -196 0 16 60; la -196 0 -16 60; hd -20 | 5!: to 66 0 0; ra -50 -10 4 6; la -50 10 -4 6; rl -60 0 16 70; ll 10 0 -16 60; hd 10 | 9: | 13: to 20 0 0; ra 0 0 28 36; la 0 0 -28 36; hd 0
 				hulk_3 0: ra -60 0 30 40; to 20 30 0; pl 1 | 4!: ra -92 -10 6 10; to 26 -40 0; la 20 0 -40 60; rl 20 0 12 30; ll -40 0 -12 50; of 0 0 5 | 13: ra -120 0 20 20; to 0 -10 0; of 0 0 0
+				hulk_dive 0: ro 0 0 0; pl 0; to -14 0 0; ra -150 0 30 60; la -150 0 -30 60; rl -60 0 14 90; ll -30 0 -14 80; hd -10 | 5: to -34 0 0; ra -200 0 14 50; la -200 0 -14 50; rl -20 0 16 100; ll -10 0 -16 110; ro -14 0 0 | 8!: ro 52 0 0; to 26 0 0; ra -150 0 6 4; la -150 0 -6 4; rl 24 0 10 50; ll 34 0 -10 70; hd -50 | 60:
+				hulk_slam 0: ro 0 0 0; pl 1; to 78 0 0; ra -62 -8 6 0; la -62 8 -6 0; rl -112 10 22 116; ll -84 -10 -22 112; hd 0 | 6: to 74 0 0; hd -20 | 12: to 40 0 0; hd -30; ra -20 0 24 30; la -20 0 -24 30; rl -60 0 16 70; ll -44 0 -16 64 | 18: to 22 0 0; hd 0; rl -20 12 12 30; ll -10 -12 -12 24
 				hulk_hold 0: ra -130 0 24 20; to -4 -6 0; la 10 0 -40 50; rl -10 0 12 16; ll -10 0 -12 16; pl 1 | 20: ra -134 4 24 16; to -8 -10 0; hd -14 | 60:
 				hulk_throw 0: ra -190 0 20 60; la -190 0 -20 60; to -30 20 0; rl 16 0 12 30; ll -40 0 -10 30; pl 1 | 3!: ra -60 -10 10 8; la -60 10 -10 8; to 50 -20 0; of 0 0 5 | 7: ra -20 -20 10 20; la -20 20 -10 20 | 14: to 18 0 0; ra -5 0 28 36; la -5 0 -28 36; of 0 0 0
 				hulk_lift 0: to 70 0 0; ra -50 0 10 10; la -50 0 -10 10; rl -70 0 18 90; ll -70 0 -18 90; pl 1; hd -20 | 8: ra -56 0 20 0; la -56 0 -20 0 | 16: to 0 0 0; ra -166 0 26 30; la -166 0 -26 30; rl -20 0 14 26; ll -20 0 -14 26; hd -10 | 70: ra -170 0 24 26; la -170 0 -24 26 | 130:
@@ -190,6 +238,7 @@ final class HeroPose {
 				# flash: over before one has seen it
 				flash_kick_r 0: rl -40 0 6 100; to -10 20 0; ra 30 0 30 80; la -30 0 -30 80 | 1.6!: rl -96 0 6 2; to -20 -20 0; ll 20 0 -4 20 | 4: | 7: rl - ; ll -; to 20 0 0
 				flash_kick_l ~ flash_kick_r
+				flash_rush 0: to 40 40 0; ra 60 0 16 110; la -70 0 -10 80; rl -70 0 6 70; ll 40 0 -6 30; pl 1; hd -20 | 3!: to 22 -58 0; ra -94 -14 2 0; la 50 0 -24 100; rl 34 0 8 14; ll -64 0 -8 60; of 0 0 6 | 6: | 13: to 14 0 0; ra -; la -; rl -; ll -; hd 0; of 0 0 0
 				flash_bolt 0: ra -120 40 30 90; la -60 0 -20 80; to -10 40 0; pl 1 | 4: ra -190 30 40 70; to -20 60 0; rl 20 0 8 20; ll -30 0 -8 30 | 6!: ra -92 -6 4 0; to 24 -46 0; la 40 0 -30 60; of 0 0 4 | 10: | 16: ra -; la -; to 10 0 0; of 0 0 0
 				flash_carry 0: ra -84 -10 4 40; la -84 10 -4 40; to 10 0 0 | 200:
 				flash_phase 0: to 20 0 0; ra 20 0 10 60; la -20 0 -10 60 | 400:
@@ -199,6 +248,10 @@ final class HeroPose {
 				# batman: short and exact
 				bat_throw_r 0: ra -70 -50 -10 110; to 6 -34 0; la 20 0 -20 60 | 2: ra -84 -80 -20 100; to 8 -50 0 | 3.4!: ra -90 40 10 4; to 10 40 0 | 6: ra -80 60 10 10 | 10: ra -20 0 14 40; to 4 0 0; la -
 				bat_throw_l ~ bat_throw_r
+				bat_melee_0 0: ra -70 -60 20 130; la -60 30 -10 100; to 4 36 0; rl 14 8 10 26; ll -30 -4 -8 40; pl 1 | 2!: ra -84 40 50 128; to 14 -44 0; la -40 30 -14 110; rl 28 8 10 20; ll -44 -4 -8 54; of 0 0 4 | 4.5: | 11: ra -50 -14 6 80; la -50 14 -6 90; to 6 0 0; of 0 0 0
+				bat_melee_1 0: la -50 30 -10 120; ra -60 -20 10 110; to 6 -40 0; pl 1 | 2!: la -94 -10 -2 2; ra -50 -30 14 120; to 16 46 0; rl -44 4 8 54; ll 28 -8 -10 20; of 0 0 5 | 4.5: | 11: ra -50 -14 6 80; la -50 14 -6 90; to 6 0 0; of 0 0 0
+				bat_melee_2 0: ro 0 0 0; to 10 40 0; ra -50 -20 20 90; la -50 20 -20 90; rl -40 0 6 90; ll -10 0 -6 30; pl 1 | 2: ro 0 150 0; to 20 20 -10; rl -60 0 20 110 | 4!: ro 0 250 0; to 22 0 -26; rl -30 0 88 4; ll 4 0 -8 14; ra -20 0 50 50; la -40 0 -50 60 | 6.5: | 11~: ro 0 360 0; to 4 0 0; rl 0 8 6 10; ll 0 -8 -6 10; ra -50 -14 6 80; la -50 14 -6 90
+				bat_melee_3 0: to 44 30 0; ra 30 0 16 100; la -40 20 -10 100; rl -70 0 12 90; ll -30 0 -12 80; pl 1; hd -20 | 2!: to -18 -34 0; ra -168 -14 6 24; la 20 0 -40 40; rl -6 0 8 4; ll 12 0 -8 14; hd -26; of 0 3 2 | 5: | 11: to 4 0 0; ra -50 -14 6 80; la -50 14 -6 90; hd 0; of 0 0 0
 				bat_bat 0: ra -60 -50 -6 100; la -40 30 -10 100; to 10 -30 0 | 2!: ra -96 70 30 20; to 0 46 0; la 30 0 -30 60 | 5: | 10: ra -; la -; to 4 0 0
 				bat_boost 0: ra -90 80 60 10; la -90 -80 -60 10 | 3!: ra 20 0 70 0; la 20 0 -70 0; rl 20 0 6 40; ll 30 0 -6 50 | 7: ra -140 70 60 10; la -140 -70 -60 10 | 14: ra -90 84 70 6; la -90 -84 -70 6
 				bat_hook 0: ra -60 0 10 60; to 0 20 0 | 2!: ra -96 0 2 0; to 6 -30 0; la 20 0 -24 50 | 6: ra -130 0 4 10; to 0 -20 0; ro 26 0 0; pl 0; rl 24 0 6 40; ll 40 0 -6 60 | 40:
@@ -214,6 +267,7 @@ final class HeroPose {
 				super_0 0: ra 40 0 24 110; to 4 40 0; la -40 0 -14 90; rl 16 0 8 16; ll -26 0 -6 26; pl 1 | 3!: ra -92 -8 4 0; to 18 -50 0; la 30 0 -20 100; of 0 0 6 | 6.5: | 12: ra 0 0 10 20; la 0 0 -10 20; to 0 0 0; of 0 0 0
 				super_1 ~ super_0
 				super_2 0: ra 50 0 20 100; to 40 40 0; rl -60 0 10 80; ll -30 0 -10 60; pl 1 | 3!: ra -176 0 6 10; to -20 -40 0; rl 6 0 6 0; ll -50 0 -4 90; hd -30; of 0 3 3 | 7: | 12: ra 0 0 10 20; to 0 0 0; rl -; ll -; hd -; of 0 0 0
+				super_ram 0: ro 60 0 0; pl 0; hd -56; ra 30 0 20 100; la 20 0 -16 10; to 0 34 0; rl 4 0 3 10; ll 12 0 -3 30 | 2!: ro 84 0 0; ra -178 0 2 0; la 14 0 -10 0; to 0 -34 0; rl 2 0 2 0; ll 6 0 -2 6; hd -78 | 11: ro 84 160 0 | 16: ro 80 360 0; ra -170 0 4 6
 				super_eyes 0: to 0 0 0; hd 10; ra 10 0 20 20; la 10 0 -20 20 | 3!: to 16 0 0; hd 0; ra 24 0 26 60; la 24 0 -26 60 | 90:
 				super_shout 0: to -20 0 0; ra 20 0 40 50; la 20 0 -40 50; hd -16; pl 1 | 3!: to 30 0 0; ra 44 0 46 30; la 44 0 -46 30; hd 0; rl 20 0 10 20; ll -36 0 -10 40; of 0 0 3 | 12: | 16: to 0 0 0; ra -; la -; of 0 0 0
 				super_ice 0: to -16 0 0; hd -14; ra 10 0 20 20; la 10 0 -20 20 | 5: to 22 0 0; hd 4; ra 30 0 24 40; la 30 0 -24 40 | 26:
@@ -227,6 +281,7 @@ final class HeroPose {
 				ant_1 0: ra 60 0 10 80; to 46 30 0; rl -80 0 10 90; ll -30 0 -10 70; pl 1 | 3!: ra -160 -10 4 30; to -20 -30 0; rl 4 0 6 0; ll -60 0 -6 100; of 0 5 3 | 7: | 11: ra -45 -20 10 95; to 8 0 0; rl -; ll -; of 0 0 0
 				ant_2 0: ro 0 0 0; pl 0; rl -100 0 8 110; ll -100 0 -8 110; to 30 0 0 | 3!: ro 250 0 0; rl -110 0 6 0 | 7~: ro 360 0 0; rl -10 0 6 20; ll 10 0 -6 30; to 6 0 0 | 11:
 				ant_3 0: ra -100 0 20 90; la -100 0 -20 90; ro 0 0 0; pl 0 | 3!: ra -70 -10 4 0; la -70 10 -4 0; to 30 0 0; ro 60 0 0; hd -50 | 11: ro 0 0 0; to 6 0 0; ra -45 -20 10 95; la -60 25 -10 95; hd -
+				ant_slap 0: to 20 60 0; ra -60 60 70 30; la -30 0 -40 70; rl -20 0 14 40; ll 4 0 -14 20; pl 1 | 3: to 10 80 0; ra -70 80 90 20 | 5!: to 44 -70 0; ra -40 -60 20 4; la 30 0 -60 40; rl 16 0 14 30; ll -50 0 -14 60 | 8: | 14: to 8 0 0; ra -45 -20 10 95; la -60 25 -10 95
 				ant_send 0: la -30 30 -10 120; ra -10 0 14 30; to 0 -20 0 | 3!: ra -92 -4 0 0; to 6 -20 0; la -20 60 -10 130; hd 0 14 0 | 14: ra -45 -20 10 95; la -; hd -
 				ant_leap 0: ra 40 0 20 20; la 40 0 -20 20; rl -90 0 8 110; ll -90 0 -8 110; to 40 0 0; pl 0 | 3!: ro 60 0 0; ra -170 0 6 0; la 20 0 -10 20; rl 10 0 4 4; ll 20 0 -4 20; hd -56 | 9: | 14: ro 0 0 0; hd -; ra -45 -20 10 95; la -60 25 -10 95
 				ant_stomp 0: rl -30 0 8 60; to -4 0 0; ra -30 0 50 30; la -30 0 -50 30 | 6: rl -100 0 8 70; to -14 0 0; ll 0 0 -4 4 | 8!: rl -20 0 8 10; to 26 0 0; pl 1; ra 20 0 60 20; la 20 0 -60 20 | 14: | 20: rl 0 0 6 4; to 0 0 0; ra -45 -20 10 95; la -60 25 -10 95
@@ -235,6 +290,7 @@ final class HeroPose {
 				venom_0 0: ra -130 60 60 40; to 0 50 0; la 0 0 -40 60; rl 20 0 14 40; ll -40 0 -12 50; pl 1 | 3!: ra -70 -60 0 6; to 40 -56 0; of 0 0 5; la 40 0 -60 40 | 7: ra -40 -70 0 20 | 13: ra 5 20 30 50; to 26 0 0; la 5 -20 -30 50; of 0 0 0
 				venom_1 ~ venom_0
 				venom_2 0: ra -170 30 30 50; la -170 -30 -30 50; to -30 0 0; hd -20; rl -10 0 14 30; ll 10 0 -14 30; pl 1 | 3!: ra -60 -20 4 4; la -60 20 -4 4; to 56 0 0; hd 0; rl 20 0 12 30; ll -60 0 -12 70; of 0 0 6 | 8: ra -30 10 10 10; la -30 -10 -10 10 | 13: to 26 0 0; ra 5 20 30 50; la 5 -20 -30 50; of 0 0 0
+				venom_bite 0: to 10 -30 0; la -90 -10 -10 10; ra 10 0 40 60; rl 20 0 14 40; ll -40 0 -12 50; pl 1; hd 0 | 6: to -20 20 0; la -70 -40 -30 90; ra -100 40 50 60; hd -34; rl -20 0 16 40; ll 14 0 -14 40 | 9: to -34 0 0; ra -120 30 60 50; la -120 -30 -60 50; hd -46 | 11!: to 58 0 0; hd 14; ra -70 -30 10 50; la -70 30 -10 50; rl 20 0 14 40; ll -56 0 -14 70; of 0 0 5 | 14: | 24: to 26 0 0; hd 0; ra 5 20 30 50; la 5 -20 -30 50; of 0 0 0
 				venom_flinch 0: to -20 30 14; ra -100 40 60 90; la -80 -40 -60 90; hd -20 30 20; pl 1; rl -30 0 14 50; ll 10 0 -14 40 | 4: to 40 -30 -14; hd 30 -40 -20 | 8: to -10 20 10; hd -30 20 10 | 14: to 24 0 0; hd 0; ra 5 20 30 50; la 5 -20 -30 50
 				venom_tentacles 0: ra 20 0 60 40; la 20 0 -60 40; to 50 0 0; rl -50 0 18 80; ll -40 0 -18 70; hd -20; pl 1 | 4!: to 6 0 0; ra -70 50 40 30; la -70 -50 -40 30 | 24: ra -80 70 50 30; la -80 -70 -50 30; to -14 0 0 | 29!: ra -80 -20 0 50; la -80 20 0 50; to 34 0 0 | 40: to 26 0 0; ra 5 20 30 50; la 5 -20 -30 50; hd 0
 				venom_rise 0: to 80 0 0; ra -170 0 30 20; la -170 0 -30 20; rl -20 0 10 30; ll -20 0 -10 30; pl 0 | 6!: to -24 0 0; ra -190 10 50 20; la -190 -10 -50 20; hd -30 | 18: to 26 0 0; ra 5 20 30 50; la 5 -20 -30 50; hd 0
@@ -279,8 +335,14 @@ final class HeroPose {
 	static final float[] SLOW_SUPER = full("to -8 0 0; ra 20 0 12 4; la 20 0 -12 4; rl 6 0 3 6; ll 14 0 -3 30; ro 52 0 0; hd -46");
 	static final float[] FAST_SUPER = full("to 0 -14 0; ra -176 0 4 0; la 10 0 -8 0; rl 2 0 2 0; ll 8 0 -2 10; ro 84 0 0; hd -78");
 	static final float[] GLIDE = full("to -6 0 0; ra -90 86 74 4; la -90 -86 -74 4; rl 10 0 10 10; ll 10 0 -10 10; ro 70 0 0; hd -62");
-	static final float[] SWING = full("to -6 -16 4; ra -170 0 4 2; la 24 0 -34 30; rl 30 0 8 60; ll -30 0 -6 40");
-	static final float[] SWING_BACK = full("to 10 -10 4; ra -170 0 4 2; la -20 0 -40 40; rl 40 0 8 80; ll 20 0 -6 70");
+	/** The bottom of the bow, the way down and the way up. The right hand has the web. */
+	static final float[] SWING = full("to 6 -10 2; ra -176 0 2 2; la -20 0 -52 24; rl -44 6 8 74; ll -16 -4 -6 62; hd -6");
+	static final float[] SWING_DOWN = full("to -16 -8 2; ra -174 0 2 0; la -150 -16 -14 34; rl 22 4 6 30; ll 38 -4 -5 46; hd 4");
+	static final float[] SWING_UP = full("to 14 -20 2; ra -178 0 4 6; la 30 0 -46 30; rl -84 6 12 16; ll -62 -8 -10 44; hd -4");
+	/** Between two webs: thrown open, then small like a spider, then head first. */
+	static final float[] RISE = full("to -18 14 0; ra -150 0 58 14; la -28 0 -74 26; rl -34 10 12 74; ll 30 -6 -10 38; ro -8 0 0");
+	static final float[] APEX = full("to 22 0 0; ra -96 34 64 46; la -76 -34 -58 54; rl -94 34 30 104; ll -66 -34 -28 92; ro 6 0 0; hd -8");
+	static final float[] DIVE = full("to -6 0 0; ra 20 0 44 12; la 20 0 -44 12; rl -8 6 8 26; ll 14 -6 -8 50; ro 58 0 0; hd -46");
 	static final float[] TUCKED = full("to 20 0 0; ra -60 0 20 90; la -60 0 -20 90; rl -100 0 10 120; ll -100 0 -10 120");
 	static final float[] SLIDE = full("to -24 20 0; ra 20 0 50 30; la -40 0 -50 40; rl -70 0 6 20; ll -10 0 -8 70; pl 1; hd 10; of 0 0 -3");
 	static final float[] IRON_LANDS = full("to -8 0 0; ra 24 0 30 4; la 24 0 -30 4; rl 2 0 6 6; ll 6 0 -6 10");
@@ -313,13 +375,21 @@ final class HeroPose {
 			return p;
 		}
 		float[] style = STYLE[hero];
-		float leg = Mth.lerp(fast, 28, style[0]), knee = Mth.lerp(fast, 40, style[1]), arm = Mth.lerp(fast, 22, style[2]);
-		set(p, RL, -leg * c - 8 * fast, 0, 3, 6 + knee * bendR);
-		set(p, LL, leg * c - 8 * fast, 0, -3, 6 + knee * bendL);
-		set(p, RA, arm * c + style[6], 0, style[5], style[4]);
-		set(p, LA, -arm * c + style[6], 0, -style[5], style[4]);
-		set(p, TO, 4 + style[3] * fast, -12 * c * (0.4F + fast), 0, 0);
-		p[OF + 1] = Math.abs(c) * 1.4F * fast;
+		float leg = Mth.lerp(fast, 27, style[0]), knee = Mth.lerp(fast, 38, style[1]), arm = Mth.lerp(fast, 24, style[2]);
+		// The foot comes forward with a bent knee, reaches out, lands almost straight and gives way a little under the weight.
+		float upR = (float) Math.pow(Math.max(0, Mth.sin(-phase + 0.35F)), 1.3), upL = (float) Math.pow(Math.max(0, Mth.sin(phase + 0.35F)), 1.3);
+		float giveR = Math.max(0, Mth.sin(phase + 0.5F)), giveL = Math.max(0, -Mth.sin(phase + 0.5F));
+		set(p, RL, -leg * c - 10 * fast - 14 * fast * upR, 0, 3, 5 + knee * upR + 12 * giveR * fast);
+		set(p, LL, leg * c - 10 * fast - 14 * fast * upL, 0, -3, 5 + knee * upL + 12 * giveL * fast);
+		// The arms are a little late, and the elbow closes when the hand comes to the front.
+		float late = Mth.cos(phase - 0.3F);
+		set(p, RA, arm * late + style[6], -8 * fast * Math.max(0, -late), style[5], style[4] + 16 * fast * Math.max(0, -late));
+		set(p, LA, -arm * late + style[6], 8 * fast * Math.max(0, late), -style[5], style[4] + 16 * fast * Math.max(0, late));
+		// Shoulders against the hips, and the weight over the foot that stands.
+		set(p, TO, 4 + style[3] * fast + 3 * fast * Mth.cos(phase * 2), -13 * late * (0.4F + 0.8F * fast), -3.5F * s * (0.5F + fast), 0);
+		p[RO + 1] = 5 * c * fast;
+		p[OF] = 0.5F * s * (1 - fast * 0.5F);
+		p[OF + 1] = (Math.abs(c) - 0.35F) * 2 * fast;
 		return p;
 	}
 

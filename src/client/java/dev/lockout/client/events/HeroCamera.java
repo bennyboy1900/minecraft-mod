@@ -78,10 +78,10 @@ final class HeroCamera {
 			fast = (float) Math.clamp((v.length() - 0.28) / 1.3, 0, 1);
 			if (f.is(Hero.HULK) && f.air > 3) fast = Math.max(fast, 0.35F);
 			double turn = f.before.x * f.way.z - f.before.z * f.way.x;
-			if (f.flies() || f.mode.equals("glide") || f.mode.equals("swing")) tilt = (float) Math.clamp(turn * 130 / Math.max(0.2, f.way.horizontalDistance()), -14, 14);
+			if (f.flies() || f.mode.equals("glide") || f.mode.equals("soar")) tilt = (float) Math.clamp(turn * 130 / Math.max(0.2, f.way.horizontalDistance()), -14, 14);
 			if (f.mode.equals("swing") && f.anchor != null) {
 				Vec3 side = Vec3.directionFromRotation(0, Minecraft.getInstance().player.getYRot() + 90), up = f.anchor.subtract(Minecraft.getInstance().player.getEyePosition()).normalize();
-				tilt += (float) up.dot(side) * 13;
+				tilt += (float) up.dot(side) * 8;
 			}
 		}
 		wide = Mth.lerp(1 - (float) Math.exp(-seconds * 4.5F), wide, fast);

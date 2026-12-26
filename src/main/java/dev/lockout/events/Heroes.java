@@ -345,6 +345,14 @@ final class Heroes extends Run {
 		if (done && kit.wait(power) > 0) rest(kit, power, kit.wait(power));
 	}
 
+	/** Whoever flies or swings keeps its own speed on the client, so that has to hear of it too. */
+	@Override
+	protected void launch(ServerPlayer player, Vec3 motion) {
+		super.launch(player, motion);
+		Kit kit = kits.get(player.getUUID());
+		if (kit != null && !kit.mode.isEmpty()) show(player, "hero_shove", at(motion));
+	}
+
 	void rest(Kit kit, int power, int ticks) {
 		kit.ready[power] = time + ticks;
 		if (ticks > 8) cooldown(kit.p, kit.hero.power(power), ticks);

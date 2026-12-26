@@ -65,6 +65,14 @@ public final class HeroView {
 		float wall;
 		float[] shown;
 		float shownAt;
+		/** How fast the parts of the body are on their way to where they should be. */
+		final float[] speed = new float[HeroPose.SIZE];
+		/** What was seen last, and what is still left of it since the body began to do something else. */
+		float[] out, rest;
+		float outAt = -100, restSince = -100, restLong;
+		String doing = "";
+		/** How much it runs and how fast, and how much it speeds up. */
+		float moves, hurry, push;
 		/** From the space of the model to the world around the camera, as it was drawn last. */
 		final Matrix4f place = new Matrix4f();
 		Vec3 placeCamera = Vec3.ZERO;
@@ -305,7 +313,10 @@ public final class HeroView {
 					f.stopTicks = ticks;
 				}
 				int other = tag.getIntOr("other", -1);
-				if (other >= 0) SHAKES.put(other, new Shake(now, ticks + 3));
+				if (other >= 0) {
+					SHAKES.put(other, new Shake(now, ticks + 3));
+					if (f != null) HeroEffects.impact(f, other, ticks, now);
+				}
 				if (mine || other == own.getId()) {
 					EventCamera.shake(0.18F + ticks * 0.09F * Math.max(0.5F, hard));
 					HeroCamera.punch(ticks);
@@ -369,6 +380,7 @@ public final class HeroView {
 
 	static void mode(Figure f, String mode, Vec3 anchor, float now) {
 		if (!mode.equals(f.mode)) f.modeSince = now;
+		if (f.mode.equals("swing") && f.anchor != null) HeroEffects.loose(f, f.anchor, now);
 		f.mode = mode;
 		f.anchor = anchor;
 	}
@@ -416,6 +428,8 @@ public final class HeroView {
 		}
 		f.ground = ground;
 		double pace = f.way.horizontalDistance();
+		Vec3 front = Vec3.directionFromRotation(0, p.yBodyRot);
+		f.push = Mth.lerp(0.3F, f.push, (float) f.way.subtract(f.before).dot(front));
 		f.still = pace < 0.02 && ground ? f.still + 1 : 0;
 		f.phaseBefore = f.phase;
 		// Short legs step more often, but nobody can see more than half a turn at once.
@@ -493,7 +507,7 @@ public final class HeroView {
 		if (!look.plain) {
 			avatar.swimAmount = 0;
 			if (f.mode.equals("climb")) turnTo(avatar, f.wall);
-			else if (f.flies() || f.mode.equals("glide") || f.mode.equals("swing") || now < f.actSince + f.actTicks && f.gone < 0) turnTo(avatar, avatar.bodyRot + Mth.wrapDegrees(avatar.yRot));
+			else if (f.flies() || f.mode.equals("glide") || f.mode.equals("swing") || f.mode.equals("soar") || now < f.actSince + f.actTicks && f.gone < 0) turnTo(avatar, avatar.bodyRot + Mth.wrapDegrees(avatar.yRot));
 		}
 	}
 
@@ -682,7 +696,7 @@ public final class HeroView {
 		double pace = way.horizontalDistance();
 		float phase = Mth.lerp(partial, f.phaseBefore, f.phase), breath = Mth.sin(now * 0.09F);
 		float[] goal;
-		float quick = 13;
+		float quick = 13, runs = 0, hurry = f.hurry;
 		switch (f.mode) {
 			case "fly", "fly_fast" -> {
 				boolean iron = f.is(Hero.IRON);
@@ -707,16 +721,16 @@ public final class HeroView {
 				quick = 10;
 			}
 			case "swing" -> {
-				Vec3 up = f.anchor == null ? new Vec3(0, 1, 0) : f.anchor.subtract(new Vec3(s.x, s.y + 1.4, s.z)).normalize(), ahead = Vec3.directionFromRotation(0, s.bodyRot + s.yRot), side = Vec3.directionFromRotation(0, s.bodyRot + s.yRot + 90);
-				float back = (float) Math.toDegrees(Math.atan2(up.dot(ahead), Math.max(0.15, up.y))), over = (float) Math.toDegrees(Math.atan2(up.dot(side), Math.max(0.15, up.y)));
-				goal = HeroPose.SWING.clone();
-				HeroPose.mix(goal, HeroPose.SWING_BACK, Math.clamp((float) way.y * 1.6F + 0.4F, 0, 1));
-				goal[HeroPose.RO] += Math.clamp(back, -70, 70) * 0.8F;
-				goal[HeroPose.RO + 2] += Math.clamp(over, -60, 60) * 0.8F;
-				goal[HeroPose.HD] -= goal[HeroPose.RO] * 0.7F;
+				goal = swing(f, s, way);
+				quick = 11;
+			}
+			case "soar" -> {
+				goal = HeroPose.RISE.clone();
+				HeroPose.mix(goal, HeroPose.APEX, Style.easeInOut(0.75F - (float) way.y * 1.5F));
+				HeroPose.mix(goal, HeroPose.DIVE, Style.easeInOut(((float) -way.y - 0.45F) * 1.6F));
 				if (HeroMotion.left(f)) goal = HeroPose.mirror(goal);
-				if (HeroMotion.left(f)) goal[HeroPose.RO + 2] = Math.clamp(over, -60, 60) * 0.8F;
-				quick = 12;
+				goal[HeroPose.RO + 2] += lean(f, s) * 0.8F;
+				quick = 8;
 			}
 			case "climb" -> goal = HeroPose.climb(phase);
 			case "ceil" -> {
@@ -737,10 +751,9 @@ public final class HeroView {
 				} else {
 					goal = HeroPose.STAND[hero].clone();
 					idle(f, goal, now, breath);
-					float usual = USUAL[hero];
-					float moves = Math.min(1, (float) pace / 0.07F);
-					if (moves > 0.05F) HeroPose.mix(goal, HeroPose.run(hero, phase, Math.clamp(((float) pace - 0.12F * Math.max(0.5F, f.scale)) / (usual * Math.max(0.5F, f.scale)), 0, 1)), moves);
-					quick = 19;
+					runs = Math.min(1, (float) pace / 0.07F);
+					hurry = Math.clamp(((float) pace - 0.12F * Math.max(0.5F, f.scale)) / (USUAL[hero] * Math.max(0.5F, f.scale)), 0, 1);
+					quick = 12;
 				}
 			}
 		}
@@ -750,24 +763,89 @@ public final class HeroView {
 		}
 		float dt = Math.clamp((now - f.shownAt) / 20, 0, 0.2F);
 		f.shownAt = now;
-		if (dt > 0) HeroPose.mix(f.shown, goal, 1 - (float) Math.exp(-dt * quick));
+		for (float left = dt; left > 0; left -= 0.012F) spring(f, goal, quick, Math.min(left, 0.012F));
+		f.moves = Mth.lerp(1 - (float) Math.exp(-dt * 14), f.moves, runs);
+		f.hurry = Mth.lerp(1 - (float) Math.exp(-dt * 9), f.hurry, hurry);
 		float[] p = f.shown.clone();
+		if (f.moves > 0.02F && f.mode.isEmpty()) {
+			// The steps themselves are never smoothed, otherwise quick feet would hardly move.
+			HeroPose.mix(p, HeroPose.run(hero, phase, f.hurry), f.moves);
+			p[HeroPose.TO] += Math.clamp(f.push * 160, -16, 14);
+			p[HeroPose.RO + 2] += lean(f, s) * 0.35F * f.hurry;
+		}
 		// Down into the knees after a jump.
 		float since = now - f.landed, long_ = 9 + 8 * f.landHard;
 		if (since < long_ && f.ground && f.mode.isEmpty()) {
 			float k = since < 2 ? since / 2 : 1 - Style.easeInOut((since - 2 - 4 * f.landHard) / (long_ - 2 - 4 * f.landHard));
 			HeroPose.mix(p, HeroPose.LAND[hero], k * f.landHard * (pace > 0.15 ? 0.55F : 1));
 		}
+		String doing = f.mode;
 		if (now < f.actSince + f.actTicks) {
 			HeroPose.Clip clip = HeroPose.clip(f.act);
 			if (clip != null) {
-				float age = f.age(now);
-				float strong = Math.min(1, (age + 0.4F) / 1.4F) * Math.clamp((f.actTicks - age) / 3, 0, 1);
-				clip.apply(age, Style.easeInOut(strong), p);
+				if (f.act.startsWith("flurry")) {
+					flurry(p, now, 0);
+					doing = "flurry";
+				} else {
+					clip.apply(f.age(now), 1, p);
+					doing = f.act + f.actSince;
+				}
 				if (f.act.equals("flash_phase") || f.act.equals("flash_start")) tremble(p, now);
 			}
 		}
+		if (!doing.equals(f.doing)) {
+			boolean blow = !doing.equals(f.mode);
+			if (f.out != null && now - f.outAt < 3) {
+				// Goes on from exactly where the body is, and forgets that bit by bit.
+				f.rest = new float[HeroPose.SIZE];
+				for (int i = 0; i < f.rest.length; i++) f.rest[i] = i >= HeroPose.OF ? f.out[i] - p[i] : Mth.wrapDegrees(f.out[i] - p[i]);
+				f.restSince = now;
+				HeroPose.Clip clip = blow ? HeroPose.clip(f.act) : null;
+				// By the time it hits, nothing of the old pose may be in the way.
+				f.restLong = clip == null ? 6.5F : clip.blows().isEmpty() ? 4 : Math.clamp(clip.blows().getFirst()[1], 1.1F, 3.6F);
+			}
+			f.doing = doing;
+		}
+		if (f.rest != null) {
+			float t = (now - f.restSince) / f.restLong;
+			if (t >= 1) f.rest = null;
+			else for (int i = 0; i < p.length; i++) p[i] += f.rest[i] * (1 - Style.easeInOut(t));
+		}
+		f.out = p.clone();
+		f.outAt = now;
 		return p;
+	}
+
+	/** Fists like pistons. @param late how far behind the real ones the picture is */
+	static void flurry(float[] p, float now, float late) {
+		float a = Mth.sin((now - late) * 2.3F), wild = Mth.sin(now * 5.1F + late * 3);
+		p[HeroPose.RA] = -88 + 7 * wild;
+		p[HeroPose.RA + 1] = -9 + 6 * wild;
+		p[HeroPose.RA + 2] = 4;
+		p[HeroPose.RE] = 52 + 50 * a;
+		p[HeroPose.LA] = -88 - 7 * wild;
+		p[HeroPose.LA + 1] = 9 + 6 * wild;
+		p[HeroPose.LA + 2] = -4;
+		p[HeroPose.LE] = 52 - 50 * a;
+		p[HeroPose.RA] += 34 * Math.max(0, a);
+		p[HeroPose.LA] += 34 * Math.max(0, -a);
+		p[HeroPose.TO] = 16;
+		p[HeroPose.TO + 1] = 24 * a;
+		p[HeroPose.RL] = 22;
+		p[HeroPose.RK] = 22;
+		p[HeroPose.LL] = -42;
+		p[HeroPose.LK] = 48;
+		p[HeroPose.PL] = 1;
+	}
+
+	/** Heavy parts come first, forearms, shins and the head swing after them. */
+	private static void spring(Figure f, float[] goal, float quick, float dt) {
+		for (int i = 0; i < goal.length; i++) {
+			boolean end = i == HeroPose.RE || i == HeroPose.LE || i == HeroPose.RK || i == HeroPose.LK || i >= HeroPose.HD && i < HeroPose.TO;
+			float w = quick * (end ? 1.25F : 1.7F), damp = end ? 0.62F : 0.86F;
+			f.speed[i] += (w * w * (goal[i] - f.shown[i]) - 2 * damp * w * f.speed[i]) * dt;
+			f.shown[i] += f.speed[i] * dt;
+		}
 	}
 
 	private static final float[] USUAL = {0.2F, 0.16F, 0.2F, 0.55F, 0.18F, 0.2F, 0.26F, 0.2F};
@@ -782,6 +860,26 @@ public final class HeroView {
 		Vec3 a = f.before, b = f.way;
 		double turn = a.x * b.z - a.z * b.x;
 		return (float) Math.clamp(turn * 260 / Math.max(0.2, b.horizontalDistance()), -48, 48);
+	}
+
+	/** Along the rope with the whole body, the arm in line with it, and the legs lead or follow like those of somebody on a swing. */
+	private static float[] swing(Figure f, AvatarRenderState s, Vec3 way) {
+		Vec3 up = f.anchor == null ? new Vec3(0, 1, 0) : f.anchor.subtract(new Vec3(s.x, s.y + 1.5, s.z)).normalize(), ahead = Vec3.directionFromRotation(0, s.bodyRot + s.yRot), side = Vec3.directionFromRotation(0, s.bodyRot + s.yRot + 90);
+		float back = (float) Math.toDegrees(Math.atan2(up.dot(ahead), Math.max(0.15, up.y))), over = (float) Math.toDegrees(Math.atan2(up.dot(side), Math.max(0.15, up.y)));
+		boolean left = HeroMotion.left(f);
+		float t = Math.clamp(back / 48, -1, 1);
+		float[] goal = HeroPose.SWING.clone();
+		HeroPose.mix(goal, HeroPose.SWING_DOWN, Style.easeInOut(t));
+		HeroPose.mix(goal, HeroPose.SWING_UP, Style.easeInOut(-t));
+		if (left) goal = HeroPose.mirror(goal);
+		float ro = Math.clamp(back, -75, 75) * 0.78F, rest = Math.clamp(back, -75, 75) - ro, roll = Math.clamp(over, -60, 60) * 0.75F;
+		goal[HeroPose.RO] += ro;
+		goal[HeroPose.RO + 2] += roll;
+		// What the body does not turn the arm has to.
+		goal[left ? HeroPose.LA : HeroPose.RA] += rest;
+		goal[HeroPose.HD] -= ro * 0.75F;
+		goal[HeroPose.HD + 2] -= roll * 0.4F;
+		return goal;
 	}
 
 	/** Nobody just stands there. */
@@ -860,6 +958,12 @@ public final class HeroView {
 			var type = ghost ? RenderTypes.entityTranslucent(texture(f.hero)) : outline != 0 ? RenderTypes.entityCutout(texture(f.hero), true) : RenderTypes.entityCutout(texture(f.hero));
 			HeroBody.draw(pose, out, 0, look.rig, new HeroBody.Paint(type, false, light, overlay, ghost ? tint & 0xFFFFFF | 0xA0000000 : tint, 0, f.is(Hero.VENOM) ? 0.16F : 0, now, true, HeroBody.ALL));
 		}
+		if (t >= 1 && f.is(Hero.FLASH) && now < f.actSince + f.actTicks && f.act.startsWith("flurry")) for (int i = 1; i <= 4; i++) {
+			// So many fists at once that nobody can count them.
+			float[] p = look.rig.pose.clone();
+			flurry(p, now, i * 0.62F);
+			HeroBody.draw(pose, out, 2 + i, HeroBody.rig(p, f.hero.ordinal(), 0, 0), new HeroBody.Paint(RenderTypes.entityTranslucent(texture(f.hero)), false, light, overlay, 0xFFFFFF | (150 - i * 26) << 24, 0, 0, now, false, HeroBody.ARMS));
+		}
 		HeroProps.draw(f, look.rig, pose, out, light, overlay, now, Math.min(t, swarm));
 		return true;
 	}
@@ -876,6 +980,28 @@ public final class HeroView {
 		Vector3f v = part.transformPosition(new Vector3f(x, y, z)).div(16);
 		f.place.transformPosition(v);
 		return new Vec3(v.x, v.y, v.z).add(f.placeCamera);
+	}
+
+	/** What lies between the turned body and the space of the model. */
+	private static Matrix4f flipped() {
+		return new Matrix4f().scale(-1, -1, 1).scale(0.9375F).translate(0, -1.501F, 0);
+	}
+
+	private static Matrix4f rooted(float[] p) {
+		PoseStack pose = new PoseStack();
+		root(p, pose);
+		return new Matrix4f(pose.last().pose());
+	}
+
+	/** Where a hand or a foot was at another moment of the clip: the end of it and a piece further up. */
+	static Vec3[] tip(HeroPose.Clip clip, Figure f, float age, int limb, float now) {
+		if (f.rig == null || f.shown == null || Math.abs(now - f.placed) > 2) return null;
+		float[] p = f.shown.clone();
+		clip.apply(age, 1, p);
+		HeroBody.Rig rig = HeroBody.rig(p, f.hero.ordinal(), 0, 0);
+		Matrix4f model = flipped(), m = new Matrix4f(f.place).mul(new Matrix4f(model).invert()).mul(rooted(f.rig.pose).invert()).mul(rooted(p)).mul(model).scale(1 / 16F).mul(limb > 1 ? rig.foot(limb == 3) : rig.hand(limb == 1));
+		Vector3f a = m.transformPosition(new Vector3f(0, 1.5F, 0)), b = m.transformPosition(new Vector3f(0, -7, 0));
+		return new Vec3[]{new Vec3(a.x, a.y, a.z).add(f.placeCamera), new Vec3(b.x, b.y, b.z).add(f.placeCamera)};
 	}
 
 	/** Where the hand of somebody is. The own one sits where one sees it. */

@@ -64,6 +64,10 @@ final class SuperKit extends Kit {
 
 	@Override
 	boolean punch() {
+		if (mode.equals("fly_fast")) {
+			ram();
+			return false;
+		}
 		LivingEntity e = run.aimed(this, 6.5, 0.6);
 		int step = step(3, 34);
 		act("super_" + step, 12);
@@ -85,6 +89,30 @@ final class SuperKit extends Kit {
 			if (run.strike(this, e, 15, Vec3.ZERO, 4)) run.later(4, () -> comet(e, way));
 		});
 		return true;
+	}
+
+	/** The fist first and everything else behind it. Whoever is in the way comes along. */
+	private void ram() {
+		act("super_ram", 16);
+		hear("sonic", 0.9, 1.2);
+		run.burst("sonic", middle(), 1.8);
+		run.launch(p, look().scale(3));
+		Set<LivingEntity> hit = new HashSet<>();
+		run.fresh.add(new Heroes.Move() {
+			int age;
+
+			@Override
+			public boolean tick() {
+				Vec3 way = look();
+				for (LivingEntity e : run.foes(SuperKit.this, middle().add(way.scale(1.5)), 2.4)) if (hit.add(e)) {
+					hear("punch", 1.3, 0.85);
+					run.quake(e.position(), 0.7);
+					if (run.strike(SuperKit.this, e, 20, Vec3.ZERO, hit.size() == 1 ? 5 : 0)) run.later(5, () -> comet(e, way.add(0, 0.12, 0).normalize()));
+				}
+				return ++age > 11 || !p.isAlive();
+			}
+		});
+		run.rest(this, Hero.PUNCH, 24);
 	}
 
 	/** Straight away, without falling, until something is in the way. */

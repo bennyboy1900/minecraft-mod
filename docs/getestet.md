@@ -111,6 +111,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Alle acht Ultis in einem 20 mal 8 Blöcke großen Raum unter der Erde
 - Nach dem Tod und nach dem Ende ist der eigene Skin wieder da, im Nether bleibt man der Held
 - Bewegung reduzieren: die Kamera bleibt im eigenen Kopf, nichts wackelt
+- Überarbeitete Animationen: Schlagfolgen, Laufen, Hände aus der Ich-Sicht und alle acht Ultis noch einmal angesehen
+- Neues Schwingen: durch eine Straße mit Häusern, die Höhe bleibt gleich (Positionen mitgeschrieben), Tritt durch Gegner, Wandlauf nach dem Aufprall, Abrollen, Decke in einer Höhle
+- Neue Angriffe: Hulks Sturzschlag, Flashs Schlag aus dem Lauf, Batmans Nahkampf, Supermans Rammen, Ant-Mans Riesen-Klatscher, Venoms Biss, Iron Mans Doppelschuss
 - Nicht geprüft: mehrere Spieler, Schaden an Freunden mit PvP, Enderdrache, Batmans Konter gegen einen echten Angriff und Bens Modpack
 
 **E-Scooter, Feuerlöscher und Presslufthammer (26.12.)**
