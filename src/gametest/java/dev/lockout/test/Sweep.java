@@ -337,6 +337,7 @@ public final class Sweep implements ModInitializer {
 		if (!p.connection.isAcceptingMessages()) return;
 		// Nobody can be hurt until their game has loaded the world, and nobody here will ever say so.
 		write(p.connection, "clientLoadedTimeoutTimer", 0);
+		p.hasChangedDimension();
 		if (!p.isAlive()) {
 			if (p.deathTime == 1 || p.deathTime == 0) deaths++;
 			p.doTick();
