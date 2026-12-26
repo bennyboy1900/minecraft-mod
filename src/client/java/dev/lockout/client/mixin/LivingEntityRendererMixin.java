@@ -46,6 +46,7 @@ abstract class LivingEntityRendererMixin {
 	private void lockout$lean(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state, @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack pose) {
 		dev.lockout.client.events.Bodies.pose(state, pose);
 		dev.lockout.client.events.HeroView.pose(state, pose);
+		dev.lockout.client.events.HardwareView.pose(state, pose);
 	}
 
 	/** Things in the hand and on the head hang on the same limbs. */
@@ -54,6 +55,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.Bending.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DreamView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.TempoView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.HardwareView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.Bodies.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.HeroView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}

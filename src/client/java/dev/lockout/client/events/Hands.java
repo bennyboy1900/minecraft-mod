@@ -278,6 +278,7 @@ public final class Hands {
 			if (clicked) TempoView.click(attack);
 			return false;
 		}
+		if (attack && Minecraft.getInstance().player != null && Minecraft.getInstance().player.getMainHandItem().is(dev.lockout.events.Hardware.JACKHAMMER)) return false;
 		if (clicked && attack) HeroMotion.tapped(true);
 		if (clicked && gun() && EventView.active("portal_gun")) {
 			ClientMatch.send("event", "portal", attack ? 0 : 1);
@@ -294,6 +295,9 @@ public final class Hands {
 		if (attack) ownAttack = down;
 		else ownUse = down;
 		if (attack && CrewView.hitting()) down = true;
+		// A jackhammer has only one thing it can do, so both buttons do it.
+		LocalPlayer worker = Minecraft.getInstance().player;
+		if (worker != null && worker.getMainHandItem().is(dev.lockout.events.Hardware.JACKHAMMER) && !busy()) return !attack && (down || options.keyAttack.isDown());
 		if (swapped() || CrewView.role() == 0) return (keys & (attack ? ATTACK : USE)) != 0;
 		if (busy() || gun() || TempoView.held(Minecraft.getInstance().player)) return false;
 		// One click is enough for anything from the dealer, nobody has to hold the key until it is empty.

@@ -103,6 +103,7 @@ public final class EventWorld {
 		CrewView.clear();
 		HomingView.clear();
 		HeroView.clear();
+		HardwareView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -117,6 +118,7 @@ public final class EventWorld {
 		int ticks = tag.getIntOr("ticks", 20);
 		if (dev.lockout.client.ui.gamble.GambleScreen.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
+		if (HardwareView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (TempoView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || VirusView.accept(tag.getStringOr("what", ""), tag, now) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
@@ -235,6 +237,7 @@ public final class EventWorld {
 		DreamView.tick(level, now);
 		CrewView.tick(level, now);
 		HeroView.tick(level, now);
+		HardwareView.tick(level);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -273,6 +276,8 @@ public final class EventWorld {
 		Morphs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		HeroEffects.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		HeroHud.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		FoamView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		ScooterView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;
@@ -285,6 +290,7 @@ public final class EventWorld {
 				case "laser_rope" -> laser(pose, out, camera, live, spot, now);
 				case "airdrop" -> airdrop(pose, out, camera, live, spot, now);
 				case "presents" -> live.data().getListOrEmpty("boxes").forEach(b -> present(pose, out, camera, EventView.point((CompoundTag) b), now));
+				case "fire_drill" -> live.data().getListOrEmpty("fires").forEach(f -> beacon(pose, out, camera, EventView.point((CompoundTag) f), live, now));
 				case "tether" -> tether(pose, out, camera, level, now, partial);
 				case "hot_potato", "crown" -> holder(pose, out, camera, live, level, now, partial);
 				case "balloon" -> {

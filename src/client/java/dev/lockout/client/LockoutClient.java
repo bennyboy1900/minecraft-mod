@@ -56,6 +56,7 @@ public class LockoutClient implements ClientModInitializer {
 		LobbyHud.init();
 		Huds.init();
 		dev.lockout.client.ui.gamble.Exhibit.init();
+		dev.lockout.client.events.HardwareView.init();
 		dev.lockout.client.events.TempoView.init();
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, Prop.TYPE, PropRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Dealer.TYPE, dev.lockout.client.render.DealerRenderer::new);
@@ -164,6 +165,7 @@ public class LockoutClient implements ClientModInitializer {
 		if (ClientMatch.isEvents() && ClientMatch.state.isPlaying()) {
 			// A hero counts how long the key is down, a click alone means nothing.
 			boolean hero = dev.lockout.client.events.HeroView.hero() != null;
+			dev.lockout.client.events.ScooterView.keys(client);
 			while (Keys.SKILL.consumeClick()) {
 				if (hero) dev.lockout.client.events.HeroMotion.tapped(false);
 				else ClientMatch.send("event", "skill", 0);

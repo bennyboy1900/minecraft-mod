@@ -72,6 +72,7 @@ public final class EventsMode extends Mode {
 	private final TimeEvents.History history = new TimeEvents.History();
 	private final Forever forever;
 	private final Drugs drugs;
+	private final Hardware.Work hardware;
 	private final Rooms rooms;
 	private final Friends friends;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
@@ -100,6 +101,7 @@ public final class EventsMode extends Mode {
 		super(match);
 		forever = new Forever(this, match);
 		drugs = new Drugs(match);
+		hardware = new Hardware.Work(match);
 		rooms = new Rooms(match);
 		friends = new Friends(match);
 	}
@@ -157,6 +159,7 @@ public final class EventsMode extends Mode {
 		feather.values().removeIf(until -> until < now);
 		forever.tick();
 		drugs.tick();
+		hardware.tick();
 		friends.tick();
 		boolean alone = alone();
 		if (now % 20 == 0) rooms.sweep(alone);
@@ -248,6 +251,14 @@ public final class EventsMode extends Mode {
 				active.remove(a);
 			}
 		}
+	}
+
+	Hardware.Work hardware() {
+		return hardware;
+	}
+
+	boolean runs(String id) {
+		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));
 	}
 
 	/** Whether nothing that is still worth something would have to end for it. */
@@ -705,6 +716,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public boolean onAction(ServerPlayer player, PlayerData data, ActionPayload action) {
 		if (!action.action().equals("event") || !match.isPlaying(player)) return false;
+		if (hardware.action(player, action.target(), action.value())) return false;
 		running((r, a) -> r.action(player, action.target(), action.value()));
 		return false;
 	}

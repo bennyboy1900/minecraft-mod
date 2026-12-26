@@ -1,0 +1,207 @@
+{
+	"model": {
+		"type": "minecraft:composite",
+		"models": [
+			{
+				"type": "minecraft:model",
+				"model": "lockout:item/stuff/scooter_frame",
+				"tints": [
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.0
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.13
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.26
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.39
+					}
+				],
+				"transformation": {
+					"translation": [
+						0.0,
+						0.0,
+						0.0
+					],
+					"left_rotation": [
+						0,
+						0,
+						0,
+						1
+					],
+					"scale": [
+						1,
+						1,
+						1
+					],
+					"right_rotation": [
+						0,
+						0,
+						0,
+						1
+					]
+				}
+			},
+			{
+				"type": "minecraft:model",
+				"model": "lockout:item/stuff/scooter_front",
+				"tints": [
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.0
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.13
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.26
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.39
+					}
+				],
+				"transformation": {
+					"translation": [
+						0.0,
+						0.5,
+						0.775
+					],
+					"left_rotation": [
+						0,
+						0,
+						0,
+						1
+					],
+					"scale": [
+						1,
+						1,
+						1
+					],
+					"right_rotation": [
+						0,
+						0,
+						0,
+						1
+					]
+				}
+			},
+			{
+				"type": "minecraft:model",
+				"model": "lockout:item/stuff/scooter_wheel",
+				"tints": [
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.0
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.13
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.26
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.39
+					}
+				],
+				"transformation": {
+					"translation": [
+						0.0,
+						0.2062,
+						0.8375
+					],
+					"left_rotation": [
+						0,
+						0,
+						0,
+						1
+					],
+					"scale": [
+						1,
+						1,
+						1
+					],
+					"right_rotation": [
+						0,
+						0,
+						0,
+						1
+					]
+				}
+			},
+			{
+				"type": "minecraft:model",
+				"model": "lockout:item/stuff/scooter_wheel",
+				"tints": [
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.0
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.13
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.26
+					},
+					{
+						"type": "lockout:paint",
+						"base": 6282380,
+						"shift": 0.39
+					}
+				],
+				"transformation": {
+					"translation": [
+						0.0,
+						0.2062,
+						-0.7875
+					],
+					"left_rotation": [
+						0,
+						0,
+						0,
+						1
+					],
+					"scale": [
+						1,
+						1,
+						1
+					],
+					"right_rotation": [
+						0,
+						0,
+						0,
+						1
+					]
+				}
+			}
+		]
+	}
+}

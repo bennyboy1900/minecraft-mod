@@ -45,6 +45,7 @@ public class Lockout implements ModInitializer {
 		dev.lockout.events.VapeKid.init();
 		dev.lockout.events.VapeSeller.init();
 		dev.lockout.events.HomingArrow.init();
+		dev.lockout.events.Hardware.init();
 		Net.init();
 		Match.init();
 		LOGGER.info("LOCKOUT loaded {} tasks, {} rewards and {} handicaps", data.objectives.size(), data.rewards.size(),

@@ -96,7 +96,7 @@ public final class EventCamera {
 		Minecraft client = Minecraft.getInstance();
 		EventBends.frame();
 		TempoView.frame(seconds);
-		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !HeroView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
+		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !HeroView.any() && !HardwareView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
 		}
@@ -120,6 +120,9 @@ public final class EventCamera {
 		Rush.frame(seconds);
 		HeroCamera.frame(seconds);
 		Slides.frame(seconds);
+		HardwareView.frame(seconds);
+		roll += HardwareView.roll(0);
+		zoom *= HardwareView.zoom(0);
 		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll();
 		zoom *= Rush.zoom() * HeroCamera.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom();
 		// Slow walking looks through a telescope, running opens the view.
@@ -187,8 +190,9 @@ public final class EventCamera {
 		y += HeroView.rise(player, partial);
 		float now = EventView.now();
 		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
-		if (force < 0.01F) return new Vec3(0, y, 0);
-		return new Vec3(Math.sin(now * 3.3) * 0.09 * force, y + Math.sin(now * 4.7) * 0.1 * force, Math.cos(now * 3.9) * 0.09 * force);
+		Vec3 machine = HardwareView.offset(player, partial).add(0, y, 0);
+		if (force < 0.01F) return machine;
+		return machine.add(Math.sin(now * 3.3) * 0.09 * force, Math.sin(now * 4.7) * 0.1 * force, Math.cos(now * 3.9) * 0.09 * force);
 	}
 
 	/** Everything that takes the camera out of the head of the player. */
@@ -279,6 +283,7 @@ public final class EventCamera {
 		Morphs.move(player);
 		CrewView.move(player);
 		HeroMotion.move(player);
+		HardwareView.move(player);
 		HeroMotion.loose(player);
 		HeroHud.tick(player);
 		Echo.tick(player);

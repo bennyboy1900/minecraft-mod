@@ -1,0 +1,107 @@
+{
+	"model": {
+		"type": "minecraft:composite",
+		"models": [
+			{
+				"type": "minecraft:model",
+				"model": "lockout:item/stuff/jackhammer_body",
+				"tints": [
+					{
+						"type": "lockout:paint",
+						"base": 16226846,
+						"shift": 0.0
+					},
+					{
+						"type": "lockout:paint",
+						"base": 16226846,
+						"shift": 0.13
+					},
+					{
+						"type": "lockout:paint",
+						"base": 16226846,
+						"shift": 0.26
+					},
+					{
+						"type": "lockout:paint",
+						"base": 16226846,
+						"shift": 0.39
+					}
+				],
+				"transformation": {
+					"translation": [
+						0.0,
+						0.875,
+						0.0
+					],
+					"left_rotation": [
+						0,
+						0,
+						0,
+						1
+					],
+					"scale": [
+						1,
+						1,
+						1
+					],
+					"right_rotation": [
+						0,
+						0,
+						0,
+						1
+					]
+				}
+			},
+			{
+				"type": "minecraft:model",
+				"model": "lockout:item/stuff/jackhammer_chisel",
+				"tints": [
+					{
+						"type": "lockout:paint",
+						"base": 16226846,
+						"shift": 0.0
+					},
+					{
+						"type": "lockout:paint",
+						"base": 16226846,
+						"shift": 0.13
+					},
+					{
+						"type": "lockout:paint",
+						"base": 16226846,
+						"shift": 0.26
+					},
+					{
+						"type": "lockout:paint",
+						"base": 16226846,
+						"shift": 0.39
+					}
+				],
+				"transformation": {
+					"translation": [
+						0.0,
+						0.5,
+						0.0
+					],
+					"left_rotation": [
+						0,
+						0,
+						0,
+						1
+					],
+					"scale": [
+						1,
+						1,
+						1
+					],
+					"right_rotation": [
+						0,
+						0,
+						0,
+						1
+					]
+				}
+			}
+		]
+	}
+}

@@ -44,6 +44,14 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 		ci.cancel();
 	}
 
+	/** Machines need both hands. */
+	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+	private void lockout$machine(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
+			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
+		if (playerState.avatarRenderState == null) return;
+		if (hand == InteractionHand.MAIN_HAND ? dev.lockout.client.events.HardwareView.hands(pose, out, playerState.avatarRenderState, inverseArmHeight) : dev.lockout.client.events.HardwareView.both()) ci.cancel();
+	}
+
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void lockout$sip(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
 			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {

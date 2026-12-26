@@ -6770,5 +6770,45 @@
 		"sounds": [
 			"lockout:hero/burp"
 		]
+	},
+	"gear.motor": {
+		"sounds": [
+			"lockout:gear/motor"
+		]
+	},
+	"gear.bell": {
+		"sounds": [
+			"lockout:gear/bell"
+		]
+	},
+	"gear.skid": {
+		"sounds": [
+			"lockout:gear/skid"
+		]
+	},
+	"gear.turbo": {
+		"sounds": [
+			"lockout:gear/turbo"
+		]
+	},
+	"gear.foam": {
+		"sounds": [
+			"lockout:gear/foam"
+		]
+	},
+	"gear.hiss": {
+		"sounds": [
+			"lockout:gear/hiss"
+		]
+	},
+	"gear.hammer": {
+		"sounds": [
+			"lockout:gear/hammer"
+		]
+	},
+	"gear.tick": {
+		"sounds": [
+			"lockout:gear/tick"
+		]
 	}
 }
