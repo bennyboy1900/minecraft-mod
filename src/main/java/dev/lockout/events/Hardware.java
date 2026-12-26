@@ -221,6 +221,11 @@ public final class Hardware {
 				if (player.getVehicle() instanceof Corsa car && car.getControllingPassenger() == player) car.told(player, what.substring(4), value);
 				return true;
 			}
+			// Drifts are counted by the event.
+			if (what.startsWith("racer_") && !what.equals("racer_points")) {
+				if (player.getVehicle() instanceof Racer racer && racer.getControllingPassenger() == player) racer.told(player, what.substring(6), value);
+				return true;
+			}
 			if (!what.startsWith("scooter_")) return false;
 			if (player.getVehicle() instanceof Scooter scooter && scooter.getControllingPassenger() == player) scooter.told(player, what.substring(8), value);
 			return true;

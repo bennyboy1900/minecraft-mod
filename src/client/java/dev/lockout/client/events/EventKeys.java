@@ -101,13 +101,14 @@ public final class EventKeys {
 		if (kind != null) body(list, kind);
 		ScooterView.hints(list);
 		CarView.hints(list);
+		RacerView.hints(list);
 		if (rides(p)) list.add(new Hint(Minecraft.getInstance().options.keyShift, "get_off"));
 		SurfView.hints(list);
 		return list;
 	}
 
 	private static boolean rides(LocalPlayer p) {
-		return p.getVehicle() instanceof Scooter || p.getVehicle() instanceof Corsa;
+		return p.getVehicle() instanceof Scooter || p.getVehicle() instanceof Corsa || p.getVehicle() instanceof dev.lockout.events.Racer;
 	}
 
 	/** The game says in the middle of the screen how to get off. For the own vehicles that stands at the bottom left. */
@@ -363,6 +364,7 @@ public final class EventKeys {
 			y -= 2;
 		}
 		SurfView.draw(d);
+		RacerView.draw(d);
 		y -= ScooterView.display(d, x, y);
 		y -= CarView.display(d, x, y);
 		y = Math.min(y, HeroHud.panel(d, top, taken, Math.min(y - 2, d.height() - CHAT - 3)));

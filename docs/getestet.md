@@ -121,6 +121,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Beide nicht geprüft: mit mehreren Spielern, im Wald, in Höhlen und mit Ton.
 - Das Auto des Händlers, allein auf freiem Feld: Er stellt sich vor den Kofferraum, greift beim zweiten Versuch an und stirbt. Alle fünf Böller genommen, gefahren, gedriftet, ausgestiegen, vom Rand gestürzt, mehrmals gegen eine Wand, alle Stufen bis zum Totalschaden, durch ein Netherportal, Explosion mit und ohne Fahrer, das Wrack ist danach weg. Die 240 Sekunden wurden dafür vorgestellt, nicht abgewartet.
 - Am Auto nicht geprüft: Ton, Beifahrer, der Rückweg aus dem Nether, das Endportal, Fahren durch dichtes Gelände, Wasser und Lava.
+- Sportwagen, allein auf einer gebauten Strecke und kurz in echtem Gelände: alle fünf Autos angesehen und gefahren, Launch-Start, Drift, Nitro, Autowechsel, Cockpit, durch Laub und gegen Wände, Sturz ins Wasser, schwimmen und ans Ufer, Nacht mit Scheinwerfern, Totalschaden (per Konsole ausgelöst) und neuer Wagen danach.
+- An den Sportwagen nicht geprüft: wie die Motoren klingen (sie werden abgespielt, angehört hat sie noch niemand), Beifahrer, mehrere Spieler, die Belohnung ab 4000 Punkten.
 
 **Superhelden (26.12.)**
 - Allein, ohne Modpack: alle acht Helden mit Verwandlung, Kräften, Ulti und Finisher angesehen, von außen und mit eigenen Augen, dazu die Heldenlotterie

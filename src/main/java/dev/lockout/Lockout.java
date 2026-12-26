@@ -48,6 +48,7 @@ public class Lockout implements ModInitializer {
 		dev.lockout.events.Boeller.init();
 		dev.lockout.events.Cracker.init();
 		dev.lockout.events.Corsa.init();
+		dev.lockout.events.SportsCars.init();
 		dev.lockout.events.HomingArrow.init();
 		dev.lockout.events.Hardware.init();
 		Net.init();

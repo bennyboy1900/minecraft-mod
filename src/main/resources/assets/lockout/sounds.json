@@ -7274,5 +7274,150 @@
 		"sounds": [
 			"lockout:gun/trick"
 		]
+	},
+	"racer.nitro": {
+		"sounds": [
+			"lockout:racer/nitro"
+		]
+	},
+	"racer.launch": {
+		"sounds": [
+			"lockout:racer/launch"
+		]
+	},
+	"racer.shift": {
+		"sounds": [
+			"lockout:racer/shift"
+		]
+	},
+	"racer.crackle": {
+		"sounds": [
+			"lockout:racer/crackle"
+		]
+	},
+	"racer.turbo": {
+		"sounds": [
+			"lockout:racer/turbo"
+		]
+	},
+	"racer.blowoff": {
+		"sounds": [
+			"lockout:racer/blowoff"
+		]
+	},
+	"racer.wind": {
+		"sounds": [
+			"lockout:racer/wind"
+		]
+	},
+	"racer.jet": {
+		"sounds": [
+			"lockout:racer/jet"
+		]
+	},
+	"racer.skid": {
+		"sounds": [
+			"lockout:racer/skid"
+		]
+	},
+	"racer.gt3_0": {
+		"sounds": [
+			"lockout:racer/gt3_0"
+		]
+	},
+	"racer.gt3_1": {
+		"sounds": [
+			"lockout:racer/gt3_1"
+		]
+	},
+	"racer.gt3_2": {
+		"sounds": [
+			"lockout:racer/gt3_2"
+		]
+	},
+	"racer.gt3_start": {
+		"sounds": [
+			"lockout:racer/gt3_start"
+		]
+	},
+	"racer.aventador_0": {
+		"sounds": [
+			"lockout:racer/aventador_0"
+		]
+	},
+	"racer.aventador_1": {
+		"sounds": [
+			"lockout:racer/aventador_1"
+		]
+	},
+	"racer.aventador_2": {
+		"sounds": [
+			"lockout:racer/aventador_2"
+		]
+	},
+	"racer.aventador_start": {
+		"sounds": [
+			"lockout:racer/aventador_start"
+		]
+	},
+	"racer.f40_0": {
+		"sounds": [
+			"lockout:racer/f40_0"
+		]
+	},
+	"racer.f40_1": {
+		"sounds": [
+			"lockout:racer/f40_1"
+		]
+	},
+	"racer.f40_2": {
+		"sounds": [
+			"lockout:racer/f40_2"
+		]
+	},
+	"racer.f40_start": {
+		"sounds": [
+			"lockout:racer/f40_start"
+		]
+	},
+	"racer.skyline_0": {
+		"sounds": [
+			"lockout:racer/skyline_0"
+		]
+	},
+	"racer.skyline_1": {
+		"sounds": [
+			"lockout:racer/skyline_1"
+		]
+	},
+	"racer.skyline_2": {
+		"sounds": [
+			"lockout:racer/skyline_2"
+		]
+	},
+	"racer.skyline_start": {
+		"sounds": [
+			"lockout:racer/skyline_start"
+		]
+	},
+	"racer.chiron_0": {
+		"sounds": [
+			"lockout:racer/chiron_0"
+		]
+	},
+	"racer.chiron_1": {
+		"sounds": [
+			"lockout:racer/chiron_1"
+		]
+	},
+	"racer.chiron_2": {
+		"sounds": [
+			"lockout:racer/chiron_2"
+		]
+	},
+	"racer.chiron_start": {
+		"sounds": [
+			"lockout:racer/chiron_start"
+		]
 	}
 }

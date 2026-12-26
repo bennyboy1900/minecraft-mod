@@ -122,6 +122,7 @@ public final class HardwareView {
 		ScooterView.init();
 		CarView.init();
 		GunView.init();
+		RacerView.init();
 	}
 
 	static void clear() {
@@ -132,6 +133,7 @@ public final class HardwareView {
 		ScooterView.clear();
 		CarView.clear();
 		GunView.clear();
+		RacerView.clear();
 	}
 
 	static boolean accept(String what, CompoundTag tag) {
@@ -243,6 +245,7 @@ public final class HardwareView {
 		ScooterView.extract(player, body);
 		CarView.extract(player, body);
 		GunView.extract(player, body);
+		RacerView.extract(player, body);
 		Hold hold = hold(player, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), body.yRot, body.xRot);
 		if (hold != null) {
 			empty(body);
@@ -268,6 +271,7 @@ public final class HardwareView {
 	/** Whoever digs a shaft hops on it. */
 	public static void pose(LivingEntityRenderState state, PoseStack pose) {
 		ScooterView.pose(state, pose);
+		RacerView.pose(state, pose);
 		SurfView.pose(state, pose);
 		Hold h = state.getData(HOLD);
 		if (h == null || !h.hammer || h.use <= 0 || h.pitch <= 58) return;
@@ -319,6 +323,7 @@ public final class HardwareView {
 		ScooterView.model(player, body);
 		CarView.model(player, body);
 		GunView.model(player, body);
+		RacerView.model(player, body);
 		Hold h = body.getData(HOLD);
 		if (h == null) return;
 		Vector3f right, left;
@@ -424,14 +429,14 @@ public final class HardwareView {
 	/** Nothing is left for the off hand. */
 	public static boolean both() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && (busy(player) || player.getVehicle() instanceof Scooter || CarView.hands());
+		return player != null && (busy(player) || player.getVehicle() instanceof Scooter || CarView.hands() || RacerView.hands());
 	}
 
 	/** @return true if this has taken the place of everything the game would draw */
 	public static boolean hands(PoseStack pose, SubmitNodeCollector out, AvatarRenderState body, float lowered) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) return false;
-		boolean rides = player.getVehicle() instanceof Scooter || CarView.hands();
+		boolean rides = player.getVehicle() instanceof Scooter || CarView.hands() || RacerView.hands();
 		// While riding both hands are on the bar, and that is drawn where the bar is.
 		if (GunView.hands(pose, out, body, lowered)) return true;
 		if (!holds(player)) return rides;
@@ -554,6 +559,7 @@ public final class HardwareView {
 		ScooterView.tick(level);
 		CarView.tick(level);
 		GunView.tick(level);
+		RacerView.tick(level);
 	}
 
 	/** The rare ones are never quite still. */
@@ -612,25 +618,26 @@ public final class HardwareView {
 
 	static boolean any() {
 		LocalPlayer p = Minecraft.getInstance().player;
-		return p != null && (jam > 0 || GunView.any() || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null);
+		return p != null && (jam > 0 || GunView.any() || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null || RacerView.own() != null);
 	}
 
 	static void frame(float seconds) {
 		ScooterView.frame(seconds);
 		CarView.frame(seconds);
+		RacerView.frame(seconds);
 	}
 
 	static float roll(float partial) {
-		return ScooterView.roll(partial);
+		return ScooterView.roll(partial) + RacerView.roll();
 	}
 
 	static float zoom(float partial) {
-		return ScooterView.zoom(partial) * CarView.zoom();
+		return ScooterView.zoom(partial) * CarView.zoom() * RacerView.zoom();
 	}
 
 	/** The knocking of the hammer, felt in the head. */
 	static Vec3 offset(LocalPlayer player, float partial) {
-		Vec3 at = ScooterView.offset(player, partial).add(CarView.offset(player)).add(GunView.offset(player, partial));
+		Vec3 at = ScooterView.offset(player, partial).add(CarView.offset(player)).add(GunView.offset(player, partial)).add(RacerView.offset());
 		Grip g = GRIPS.get(player.getId());
 		if (g == null || !player.getMainHandItem().is(Hardware.JACKHAMMER)) return at;
 		float use = g.at(partial), time = player.tickCount + partial, strong = EventView.calm() ? 0.15F : 1;

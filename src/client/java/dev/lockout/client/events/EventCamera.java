@@ -224,6 +224,8 @@ public final class EventCamera {
 		}
 		CameraRig.Shot hero = HeroCamera.shot(client.player, seconds, partial);
 		if (hero != null) return hero;
+		CameraRig.Shot race = RacerView.shot(client.player, seconds, partial);
+		if (race != null) return race;
 		CameraRig.Shot thrown = TossView.shot(client.player, seconds, partial);
 		if (thrown != null) return thrown;
 		CameraRig.Shot crash = Sonic.shot(client.player, seconds, partial);
