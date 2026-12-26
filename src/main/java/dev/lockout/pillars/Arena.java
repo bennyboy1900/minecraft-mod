@@ -1,20 +1,14 @@
 package dev.lockout.pillars;
 
-import dev.lockout.Lockout;
 import dev.lockout.world.Chunks;
 import dev.lockout.world.Painter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
@@ -134,7 +128,7 @@ public final class Arena {
 				LevelChunk chunk = level.getChunk(pos.x(), pos.z());
 				level.getEntities((Entity) null, column, e -> !(e instanceof Player)).forEach(Entity::discard);
 				if (!empty(chunk)) Chunks.erase(level, pos);
-				if (biome != null) paint(chunk, biome);
+				if (biome != null) Chunks.biome(chunk, "pillars_" + biome);
 			});
 		}
 	}
@@ -142,17 +136,6 @@ public final class Arena {
 	private static boolean empty(LevelChunk chunk) {
 		for (LevelChunkSection section : chunk.getSections()) if (!section.hasOnlyAir()) return false;
 		return true;
-	}
-
-	/** Sky, fog, light and floating particles of a map come from its biome. */
-	private void paint(LevelChunk chunk, String biome) {
-		Holder<Biome> holder = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME, Lockout.id("pillars_" + biome)));
-		LevelChunkSection[] sections = chunk.getSections();
-		for (int i = 0; i < sections.length; i++) {
-			int y = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
-			sections[i].fillBiome((x, by, z) -> holder, chunk.getPos().getMinBlockX(), y, chunk.getPos().getMinBlockZ());
-		}
-		chunk.markUnsaved();
 	}
 
 	// ------------------------------------------------------------------ building

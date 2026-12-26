@@ -1,14 +1,19 @@
 package dev.lockout.world;
 
+import dev.lockout.Lockout;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -100,6 +105,17 @@ public final class Chunks {
 		Heightmap.primeHeightmaps(chunk, HEIGHTMAPS);
 		chunk.markUnsaved();
 		send(level, pos);
+	}
+
+	/** Sky, fog, light and floating particles of a place come from its biome. */
+	public static void biome(LevelChunk chunk, String name) {
+		Holder<Biome> holder = chunk.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME, Lockout.id(name)));
+		LevelChunkSection[] sections = chunk.getSections();
+		for (int i = 0; i < sections.length; i++) {
+			int y = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
+			sections[i].fillBiome((x, by, z) -> holder, chunk.getPos().getMinBlockX(), y, chunk.getPos().getMinBlockZ());
+		}
+		chunk.markUnsaved();
 	}
 
 	/** What stands in one chunk from the bottom of the world up, with what is inside of the chests. */

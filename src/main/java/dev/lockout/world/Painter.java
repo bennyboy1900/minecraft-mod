@@ -38,6 +38,15 @@ public final class Painter {
 		level.setBlock(origin.offset(x, y, z), state(block), FLAGS);
 	}
 
+	/** Water that hangs where it is put instead of flowing away. */
+	public void still(int x, int y, int z, String block) {
+		level.setBlock(origin.offset(x, y, z), state(block), FLAGS | Block.UPDATE_SKIP_ON_PLACE);
+	}
+
+	public boolean air(int x, int y, int z) {
+		return level.getBlockState(origin.offset(x, y, z)).isAir();
+	}
+
 	public void box(int x0, int y0, int z0, int x1, int y1, int z1, String block) {
 		for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) {
 			for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {

@@ -77,6 +77,7 @@ public final class Match {
 	public final dev.lockout.events.EventQueue eventQueue = new dev.lockout.events.EventQueue(this);
 	final Set<net.minecraft.core.GlobalPos> markedBlocks = new java.util.HashSet<>();
 	private GameState state = GameState.LOBBY;
+	private final Parkour parkour = new Parkour(this);
 	/** Ticks left in this state, or -1 when it has no time limit. */
 	private int timer = -1;
 	private int stateTicks;
@@ -275,6 +276,7 @@ public final class Match {
 		}
 		valley.build();
 		online().forEach(this::tickPlayer);
+		parkour.tick();
 		countSeconds();
 		if (timer > 0 && !halted) timer--;
 		if (!halted && (state == GameState.RUNNING || state == GameState.SUDDEN_DEATH)) runningTicks++;
@@ -310,7 +312,14 @@ public final class Match {
 		if (state.isStaged()) {
 			player.getFoodData().setFoodLevel(20);
 			if (player.getHealth() < player.getMaxHealth()) player.setHealth(player.getMaxHealth());
-			if (stateTicks % 20 == 0 && player.level() == stage() && !dev.lockout.pillars.Arena.inside(player.position()) && player.getY() < Stage.LOBBY.getY() - 4) {
+			if (player.level() == stage() && player.getZ() < 200) {
+				// Whoever jumps off the island of the lobby falls for a moment and stands on top of it again.
+				if (player.getY() < Stage.FALL) {
+					toStage(player);
+					sound(player, net.minecraft.sounds.SoundEvents.PLAYER_TELEPORT, 0.7F, 1.2F);
+					stage().sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1, player.getZ(), 50, 0.4, 0.8, 0.4, 0.08);
+				}
+			} else if (stateTicks % 20 == 0 && player.level() == stage() && !dev.lockout.pillars.Arena.inside(player.position()) && player.getY() < Stage.LOBBY.getY() - 4) {
 				toStage(player);
 			}
 			player.setRemainingFireTicks(0);
@@ -1255,6 +1264,7 @@ public final class Match {
 			}
 			shared.put("everyone", list);
 			shared.putBoolean("codex", codexOpen);
+			shared.put("parkour", parkour.save());
 		}
 		ListTag banned = new ListTag();
 		if (state == GameState.LOBBY || modeId.equals("pillars")) settings.banned().forEach(id -> banned.add(net.minecraft.nbt.StringTag.valueOf(id)));
@@ -1302,6 +1312,7 @@ public final class Match {
 		operators.forEach(id -> trusted.add(net.minecraft.nbt.StringTag.valueOf(id.toString())));
 		tag.put("operators", trusted);
 		tag.putBoolean("codex", codexOpen);
+		tag.put("parkour", parkour.save());
 		tag.put("eventQueue", eventQueue.save());
 		ListTag banned = new ListTag();
 		settings.banned().forEach(id -> banned.add(net.minecraft.nbt.StringTag.valueOf(id)));
@@ -1351,6 +1362,7 @@ public final class Match {
 		settings.customSeed(tag.getLongOr("customSeed", 0));
 		round = tag.getIntOr("round", 0);
 		codexOpen = tag.getBooleanOr("codex", true);
+		parkour.load(tag.getListOrEmpty("parkour"));
 		eventQueue.load(tag.getListOrEmpty("eventQueue"));
 		tag.getListOrEmpty("banned").forEach(t -> t.asString().ifPresent(id -> settings.ban(id, true)));
 		tag.getListOrEmpty("operators").forEach(t -> t.asString().ifPresent(id -> operators.add(UUID.fromString(id))));

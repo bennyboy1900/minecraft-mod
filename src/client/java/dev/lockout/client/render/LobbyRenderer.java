@@ -57,7 +57,7 @@ public final class LobbyRenderer {
 	private static final Map<String, Float> FLASH = new HashMap<>();
 	private static float time;
 	private static int playerPage;
-	/** Podium labels step back while the crosshair works on the screen behind them. */
+	/** Team labels step back while the crosshair works on a screen behind them. */
 	private static float faded;
 	/** Team whose glass block the crosshair rests on, or -1. */
 	private static int aimed = -1;
@@ -85,7 +85,7 @@ public final class LobbyRenderer {
 	static {
 		for (int i = 0; i < PODIUMS.length; i++) {
 			BlockPos pos = Stage.podium(i);
-			PODIUMS[i] = new Panel(new Vec3(pos.getX() + 0.5, pos.getY() + 2.95, pos.getZ() + 0.5), 270, 60, 58, 20);
+			PODIUMS[i] = new Panel(at(pos), 0, 60, 58, 20);
 		}
 		ALL.add(WALL);
 		ALL.add(TOOLS);
@@ -94,6 +94,11 @@ public final class LobbyRenderer {
 	}
 
 	private LobbyRenderer() {
+	}
+
+	/** Middle of the label above a pedestal. */
+	private static Vec3 at(BlockPos pos) {
+		return new Vec3(pos.getX() + 0.5, pos.getY() + 2.95, pos.getZ() + 0.5);
 	}
 
 	public static boolean visible() {
@@ -161,10 +166,10 @@ public final class LobbyRenderer {
 		FLASH.replaceAll((k, v) -> Math.max(0, v - seconds * 2.5F));
 		aimed = aim();
 		book = aimsAtBook();
-		faded = Math.clamp(faded + (TOOLS.aimed() && aimed < 0 ? seconds : -seconds) * 6, 0, 1);
+		faded = Math.clamp(faded + (aimed < 0 && ALL.stream().anyMatch(Panel::aimed) ? seconds : -seconds) * 6, 0, 1);
 		settingsWall(pose, out, camera, seconds);
 		logo(pose, out, camera, seconds);
-		for (int i = 0; i < PODIUMS.length; i++) podium(i, pose, out, camera, seconds);
+		for (int i = 0; i < PODIUMS.length; i++) podium(i, pose, out, camera);
 		teamTools(pose, out, camera, seconds);
 		players(pose, out, camera, seconds);
 		name(pose, out, camera);
@@ -178,6 +183,7 @@ public final class LobbyRenderer {
 		else boardPreview(BOARD);
 		BOARD.end();
 		showcase(pose, out, camera);
+		CourseSigns.render(pose, out, camera, time);
 	}
 
 	// ------------------------------------------------------------------ settings wall
@@ -547,12 +553,13 @@ public final class LobbyRenderer {
 
 	// ------------------------------------------------------------------ teams
 
-	private static void podium(int index, PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds) {
+	private static void podium(int index, PoseStack pose, SubmitNodeCollector out, Vec3 camera) {
 		if (ClientMatch.teams.size() <= index) return;
 		ClientMatch.TeamView team = ClientMatch.teams.get(index);
 		Panel p = PODIUMS[index];
 		boolean own = ClientMatch.team == index;
-		p.begin(pose, out, camera, seconds, 0);
+		// The pedestals stand all around, so the labels turn to whoever looks at them.
+		p.beginFacing(pose, out, camera, at(Stage.podium(index)), 1);
 		float h = aimed == index ? 0.75F + 0.25F * Mth.sin(time * 6) : 0;
 		float seen = 1 - faded * 0.8F;
 		p.rect(0, 40, 60, 18, Style.alpha(Style.INK, 0.85F * seen), 0);
@@ -693,7 +700,7 @@ public final class LobbyRenderer {
 		p.fitted(Component.translatable("lockout.tool." + id), x + 26, y + 7, 1, 92, Style.WARM, 3);
 	}
 
-	// ------------------------------------------------------------------ east wing
+	// ------------------------------------------------------------------ preview
 
 	private static void boardPreview(Panel p) {
 		int size = ClientMatch.settings.getInt("board_size");
