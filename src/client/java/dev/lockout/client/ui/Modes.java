@@ -46,7 +46,7 @@ public final class Modes {
 		if (lockout(mode)) variant = mode;
 	}
 
-	/** Picture of a card, of a mode or of a way to play LOCKOUT, 32 by 32. */
+	/** Picture of a card, of a mode or of a way to play LOCKOUT, 16 by 16. */
 	public static Identifier icon(String id) {
 		return Lockout.id("textures/gui/mode/" + id + ".png");
 	}
