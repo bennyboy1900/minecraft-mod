@@ -11,6 +11,8 @@ final class Climber {
 	private final ClientGameTestContext context;
 	private boolean running;
 	private int still;
+	/** Nobody begins every jump at exactly the same spot. */
+	private double start;
 
 	Climber(ClientGameTestContext context) {
 		this.context = context;
@@ -23,6 +25,7 @@ final class Climber {
 			int step = i;
 			running = false;
 			still = 0;
+			start = 0.04 + Math.random() * 0.16;
 			int ticks = 0;
 			while (!context.computeOnClient(client -> steer(client, Course.STEPS.get(step - 1), Course.STEPS.get(step)))) {
 				context.waitTick();
@@ -65,7 +68,7 @@ final class Climber {
 		double along = (at.x - from.cx()) * dx + (at.z - from.cz()) * dz;
 		if (!running) {
 			// Sneaks to the far edge, as one does before a long jump.
-			double back = -(reach - 0.12);
+			double back = -(reach - start);
 			double gx = from.cx() + dx * back - at.x, gz = from.cz() + dz * back - at.z;
 			double off = Math.hypot(gx, gz);
 			if (off < 0.08 || ++still > 90) {
