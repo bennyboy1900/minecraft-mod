@@ -275,7 +275,9 @@ final class MobEvents {
 				BlockPos back = spot(prey, 12, 18);
 				if (back != null) statue.snapTo(center(back));
 				caught.add(prey.getUUID());
-				prey = choose(players().stream().filter(p -> p.level() == statue.level()).toList());
+				// Whoever was the only one may have died of it.
+				List<ServerPlayer> next = players().stream().filter(p -> p.level() == statue.level()).toList();
+				if (!next.isEmpty()) prey = choose(next);
 				return;
 			}
 			Vec3 step = way.multiply(1, 0, 1).normalize().scale(Math.min(0.3 * power, distance));

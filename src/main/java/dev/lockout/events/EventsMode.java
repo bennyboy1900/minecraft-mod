@@ -196,6 +196,8 @@ public final class EventsMode extends Mode {
 		if (active.stream().noneMatch(a -> a.started && a.def.id().equals("time_rewind"))) history.record(match.playing());
 		if (alone) next++;
 		for (Active a : List.copyOf(active)) {
+			// The one before has just killed the last one. None of them can do anything without players.
+			if (match.playing().stream().noneMatch(ServerPlayer::isAlive)) break;
 			if (a.waits && !alone) {
 				a.waits = false;
 				match.markDirty();
