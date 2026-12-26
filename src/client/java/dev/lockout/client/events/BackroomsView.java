@@ -315,7 +315,6 @@ public final class BackroomsView {
 			float x = w - 22, y = h - 62;
 			d.item(new ItemStack(dev.lockout.events.Stuff.SHROOMS), x - 9, y + 3, 20);
 			d.right(Component.literal("×" + shrooms), x - 22, y, 1.2F, 0xFFFFFFFF);
-			d.right(Component.translatable("event.lockout.backrooms.eat", client.options.keyShift.getTranslatedKeyMessage()), x, y + 17, 0.75F, 0xB0FFFFFF);
 		}
 		scare(d);
 	}

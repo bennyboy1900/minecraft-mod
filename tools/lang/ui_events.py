@@ -94,7 +94,8 @@ hunters|Bounty Hunters|Kopfgeldjäger|Three killers are after you. Kill them for
 chameleon|Chameleons|Chamäleons|All monsters are invisible.|Alle Monster sind unsichtbar.
 thief|Stop the Thief|Haltet den Dieb|A fox stole your stuff. Get it!|Ein Fuchs hat dich beklaut. Hol ihn dir!
 swap|Musical Chairs|Bäumchen wechsle dich|You all keep swapping places.|Ihr tauscht ständig die Plätze.
-tether|Roped Together|Seilschaft|You are all tied together.|Ihr seid alle aneinandergebunden.
+tether|Chained Together|Aneinandergekettet|Two of you share one chain. If one falls, the other gets dragged along. Or sneak and hold on.|Immer zwei hängen an einer Kette. Fällt einer runter, reißt er den anderen mit. Oder der schleicht und hält fest.
+throw_homies|Throw Your Homies|Throw Your Homies|Right-click a friend to lift them. Hit the green part up to six times, then they fly. At stage 6 through everything.|Rechtsklick auf einen Freund hebt ihn hoch. Triff bis zu sechsmal den grünen Bereich, dann fliegt er. Bei Stufe 6 durch alles durch.
 hot_potato|Hot Potato|Heiße Kartoffel|You've got a bomb. Touch someone to pass it on.|Du hast eine Bombe. Berühr jemanden, dann hat er sie.
 shared_health|One Heart|Ein Herz|You share all damage.|Ihr teilt euch den Schaden.
 crown|Protect the Crown|Schützt die Krone|All monsters attack the one with the crown.|Alle Monster gehen auf den mit der Krone.
@@ -146,8 +147,6 @@ red_light.stop|FREEZE!|STOPP!
 red_light.go|GO!|LAUF!
 disco_floor.stand|STAND ON THIS|HIER DRAUF
 scavenger.bring|Hold this|Halte das
-slot_machine.key|Press %s to spin|Drücke %s zum Drehen
-devils_pact.key|Hold %s to sign|Halte %s, um zu unterschreiben
 old_movie.title0|Meanwhile, in a wild land ...|Derweil, in einem wilden Land ...
 old_movie.title1|Our hero suspects nothing.|Unser Held ahnt nichts Böses.
 old_movie.title2|What was that sound?|Was war das für ein Geräusch?
@@ -251,7 +250,6 @@ snail|The Snail|Die Schnecke|A snail is after you. If it touches you, you're dea
 x('event.lockout.','''
 snail.followed|The snail has followed you.|Die Schnecke ist dir gefolgt.
 snail.elsewhere|other world|andere Welt
-portal_gun.keys|%s blue portal, %s orange portal|%s blaues Portal, %s oranges Portal
 portal_gun.no_place|No room for a portal here|Hier passt kein Portal hin
 two_in_one.legs|You walk, %s looks and hits (%s)|Du läufst, %s guckt und schlägt (%s)
 two_in_one.eyes|You look and hit, %s walks (%s)|Du guckst und schlägst, %s läuft (%s)
@@ -266,12 +264,9 @@ heart_theft.down|You lost %s hearts. They stay gone for now.|Dir fehlen %s Herze
 heart_theft.reset|%s died. The stolen hearts are back where they belong.|%s ist gestorben. Die geklauten Herzen sind wieder da, wo sie hingehören.
 who_is_who.animal|That was a %s|Das war: %s
 boomerang.lore|Right-click: throw it, it comes back|Rechtsklick: werfen, kommt zurück
-boomerang.done|Your sword can fly now. Right-click!|Dein Schwert kann jetzt fliegen. Rechtsklick!
+boomerang.done|Your sword can fly now!|Dein Schwert kann jetzt fliegen!
 bubblegum.full|No free slot for the gum|Kein freier Platz für das Kaugummi
 mixer.aside|%s waits inside the mixing desk until the end|%s liegt bis zum Ende im Mischpult
-mixer.keys|%s: up   %s: down|%s: hoch   %s: runter
-mixer.wheel|Mouse wheel: next slider   with %s: other item|Mausrad: anderer Regler   mit %s: anderes Item
-mixer.more|with %s: 5 steps at once|mit %s: 5 Schritte auf einmal
 mixer.gravity|Gravity|Schwerkraft
 mixer.jump|Jump|Sprung
 mixer.size|Size|Größe
@@ -288,8 +283,6 @@ mixer.plants|Plants|Pflanzen
 mixer.ovens|Furnaces|Öfen
 mixer.fall|Fall damage|Fallschaden
 tickspeed.full|No free slot for the watch|Kein freier Platz für die Uhr
-tickspeed.keys|%s: +1   %s: -1|%s: +1   %s: -1
-tickspeed.more|with %s: 5 at once|mit %s: 5 auf einmal
 tickspeed.unit|TPS|TPS
 shrink_ray.full|No free slot for the shrink ray|Kein freier Platz für den Schrumpfstrahler
 portal_gun.full|No free slot for the portal gun|Kein freier Platz für die Portalkanone
@@ -352,10 +345,6 @@ ghost_train|Ghost Train|Geisterzug|A train is coming. Get off the rails!|Ein Zug
 ''')
 x('event.lockout.','''
 red_light.wait|CAREFUL ...|ACHTUNG ...
-phoenix.key|Press %s in the air to beat your wings|%s in der Luft drücken: Flügelschlag
-snowball.key|Walk to grow it, %s to let go|Laufen macht sie größer, %s lässt sie los
-telekinesis.key|Hold %1$s to lift, %2$s to throw|%1$s halten zum Heben, %2$s zum Werfen
-web_swing.key|%s to shoot a line|%s schießt einen Faden
 simon.says|Simon says:|Simon sagt:
 simon.jump|Jump!|Spring!
 simon.sneak|Sneak!|Schleich!
@@ -376,7 +365,6 @@ shell_game.choose|Where is it?|Wo ist sie?
 shell_game.right|Correct!|Richtig!
 shell_game.wrong|Wrong!|Falsch!
 shell_game.guest|Wrong shell|Falsches Hütchen
-bomb.keys|1 to 3 to choose, %s to cut|1 bis 3 zum Wählen, %s zum Schneiden
 bomb.safe|Defused!|Entschärft!
 bomb.boom|Boom.|Bumm.
 bomb.color.red|red|Rot
@@ -516,7 +504,6 @@ thermal|Thermal Camera|Wärmebild|You see heat, even through walls.|Du siehst W�
 x('event.lockout.','''
 tornado.eye|You rode the tornado!|Du hast den Tornado geritten!
 hamster_ball.strike|Ten knocked over. Strike!|Zehn umgekegelt. Strike!
-cannonball.key|%s to fire|%s zum Abfeuern
 cannonball.bull|Bullseye! Only %s m off|Volltreffer! Nur %s m daneben
 cannonball.off|%s m off|%s m daneben
 whack_a_mole.creeper|That was not a mole!|Das war kein Maulwurf!
@@ -543,14 +530,14 @@ talent_show.boo|%s points. And a beetroot.|%s Punkte. Und eine Rote Bete.
 tax_inspector.name|Mr Kassel, Tax Office|Herr Kassel, Finanzamt
 tax_inspector.title|TAX NOTICE|STEUERBESCHEID
 tax_inspector.due|Due immediately|Sofort fällig
-tax_inspector.key|Stand next to him and press %s|Neben ihn stellen und %s drücken
+tax_inspector.how|Stand next to him to pay|Zum Zahlen neben ihn stellen
 tax_inspector.stamp|PAID|BEZAHLT
 tax_inspector.paid|Thank you. Here is your refund.|Vielen Dank. Hier ist Ihre Rückerstattung.
 tax_inspector.missing|It was in your pocket a moment ago!|Eben war es noch in Ihrer Tasche!
 tax_inspector.fine|Fine: %s pieces. Have a nice day.|Bußgeld: %s Stück. Schönen Tag noch.
 ad_break.label|ADVERTISEMENT %s of 3|WERBUNG %s von 3
 ad_break.wait|Skip in %s|Überspringen in %s
-ad_break.skip|%s to skip|%s zum Überspringen
+ad_break.skip|Skip|Überspringen
 ad_break.free|Free sample in %s|Gratisprobe in %s
 ad_break.sample|Here is your free sample!|Hier ist deine Gratisprobe!
 ad_break.t0|Golden Carrots|Goldene Karotten
@@ -607,7 +594,6 @@ x('event.lockout.','''
 slot_machine.tnt|TNT! RUN!|TNT! LAUF!
 arrow_rain.cover|Arrows in %s|Pfeile in %s
 arrow_rain.now|TAKE COVER!|IN DECKUNG!
-double_or_nothing.key|%s to bet your item|%s: Item setzen
 double_or_nothing.bet|%sx %s ...|%sx %s ...
 double_or_nothing.won|DOUBLED!|VERDOPPELT!
 double_or_nothing.lost|Gone.|Weg.
@@ -879,7 +865,6 @@ backrooms|The Backrooms|Backrooms|You fall through the floor. Find the way out b
 ''')
 x('event.lockout.','''
 backrooms.find|Find the way out!|Finde den Ausgang!
-backrooms.eat|%s: eat|%s: essen
 backrooms.sign|EXIT|AUSGANG
 backrooms.exit|Exit %s m|Ausgang %s m
 backrooms.dir_0|S|S
@@ -1033,19 +1018,19 @@ x('event.lockout.','''
 bend_earth.no_ground|There's nothing to lift here.|Hier gibt es nichts zum Hochheben.
 avatar.no_ground|There's nothing to lift here.|Hier gibt es nichts zum Hochheben.
 be_enderman.stuck|That one is stuck.|Der sitzt fest.
-be_anything.enderman|You're an Enderman! Sneak: pick up and throw blocks|Du bist ein Enderman! Schleichen: Blöcke heben und werfen
-be_anything.ghast|You're a Ghast! Sneak: fireball|Du bist ein Ghast! Schleichen: Feuerball
-be_anything.warden|You're a Warden! Hold sneak: sonic boom|Du bist ein Warden! Schleichen halten: Schallstoß
-be_anything.puffer|You're a Pufferfish! Hold sneak: blow up|Du bist ein Kugelfisch! Schleichen halten: aufblasen
+be_anything.enderman|You're an Enderman!|Du bist ein Enderman!
+be_anything.ghast|You're a Ghast!|Du bist ein Ghast!
+be_anything.warden|You're a Warden!|Du bist ein Warden!
+be_anything.puffer|You're a Pufferfish!|Du bist ein Kugelfisch!
 be_anything.slime|You're a Slime! Land on everything|Du bist ein Schleim! Spring auf alles drauf
-be_anything.silverfish|You're a Silverfish! Hold sneak: swim through stone|Du bist ein Silberfisch! Schleichen halten: durch Stein schwimmen
-be_anything.blaze|You're a Blaze! Sneak: three fireballs|Du bist eine Blaze! Schleichen: drei Feuerbälle
+be_anything.silverfish|You're a Silverfish!|Du bist ein Silberfisch!
+be_anything.blaze|You're a Blaze!|Du bist eine Blaze!
 be_anything.stuck|That one is stuck.|Der sitzt fest.
 be_anything.alone|No copies left.|Keine Kopie mehr da.
-be_anything.illusionist|You're an Illusioner! Sneak: swap with a copy|Du bist ein Illusionist! Schleichen: mit einer Kopie tauschen
-be_anything.headless|You're a Headless Skeleton! Sneak: throw your head|Du bist ein Skelett ohne Kopf! Schleichen: Kopf werfen
-be_anything.sulfur|You're a Sulfur Cube! Sneak: eat a block|Du bist ein Schwefelwürfel! Schleichen: Block fressen
-be_anything.witch|You're a Witch! Sneak: throw a potion|Du bist eine Hexe! Schleichen: Trank werfen
+be_anything.illusionist|You're an Illusioner!|Du bist ein Illusionist!
+be_anything.headless|You're a Headless Skeleton!|Du bist ein Skelett ohne Kopf!
+be_anything.sulfur|You're a Sulfur Cube!|Du bist ein Schwefelwürfel!
+be_anything.witch|You're a Witch!|Du bist eine Hexe!
 be_illusionist.alone|No copies left.|Keine Kopie mehr da.
 be_witch.potion|Splash Potion: %s|Wurftrank: %s
 be_sulfur.stuck|That one doesn't fit in.|Der passt nicht rein.
@@ -1068,9 +1053,9 @@ be_sulfur.fast|%s: you roll twice as fast|%s: Du rollst doppelt so schnell
 be_sulfur.wood|%s: you're a rubber ball|%s: Du bist ein Flummi
 be_sulfur.stone|%1$s: %2$s extra hearts|%1$s: %2$s Herzen mehr
 be_sulfur.dirt|%s: you bounce a little|%s: Du hüpfst ein bisschen
-be_anything.mage|You're an Evoker! Sneak: fangs|Du bist ein Magier! Schleichen: Zähne aus dem Boden
-be_anything.wither|You're a Wither! Hit: skulls, hold sneak: explosion|Du bist ein Wither! Zuschlagen: Schädel, Schleichen halten: Explosion
-be_anything.creeper|You're a Creeper! Hold sneak: boom|Du bist ein Creeper! Schleichen halten: Bumm
+be_anything.mage|You're an Evoker!|Du bist ein Magier!
+be_anything.wither|You're a Wither!|Du bist ein Wither!
+be_anything.creeper|You're a Creeper!|Du bist ein Creeper!
 ''')
 e('''
 gamble_upgrade|Upgrade|Upgrade|Sneak, put something in and turn it into something better. Or into nothing.|Schleichen, was reinlegen und was Besseres draus machen. Oder nichts.
@@ -1174,7 +1159,6 @@ silvester.call1|The black one? You didn't see that one.|Der Schwarze? Den hast d
 silvester.call2|Light it, throw it, run. Simple.|Anzünden, werfen, weglaufen. Ganz einfach.
 silvester.call3|My cousin still has eight fingers.|Mein Cousin hat noch acht Finger.
 silvester.gift|Here, three on the house. To get a taste.|Hier, drei gehen aufs Haus. Zum Probieren.
-silvester.hint|Hold right-click to light it, let go to throw. Sneak to put it down.|Rechtsklick halten zündet an, loslassen wirft. Schleichen legt ihn hin.
 silvester.sold0|Good man.|Guter Mann.
 silvester.sold1|You don't know me, bro.|Du kennst mich nicht, Bruder.
 silvester.sold2|Not indoors, okay?|Aber nicht drinnen, ja?
@@ -1431,6 +1415,11 @@ one_enchant|One Enchantment at 255|Ein Zauber auf 255|One of your items gets an 
 x('event.lockout.','''
 one_hotbar.held|These slots belong to everyone, nothing gets thrown away|Die Slots gehören allen, hier wird nichts weggeworfen
 piggyback.walker|You walk. %s shows you the way|Du läufst. %s zeigt dir den Weg
+tether.with|You're chained to %s|Du hängst mit %s an einer Kette
+throw_homies.stage|STAGE %s|STUFE %s
+throw_homies.held|%s is carrying you. Enjoy the view|%s trägt dich. Genieß die Aussicht
+throw_homies.slipped|Slipped out of your hands|Aus den Händen gerutscht
+throw_homies.thrown|%s flies at stage %s!|%s fliegt mit Stufe %s!
 piggyback.guide|You're on %s's back. Hit in the direction to go|Du sitzt auf %s. Schlag in die Richtung, in die es geht
 mixed_recipes.found|Found out: %s|Rausgefunden: %s
 ''')
@@ -1466,6 +1455,104 @@ take_that.title|They hurt you|Schaden durch
 take_that.none|No damage yet|Noch kein Schaden
 swap_bow.swapped|Swapped with %s|Platz getauscht mit %s
 swap_bow.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
+''')
+
+# The keys of the events, at the bottom left. The keys themselves only where the game has a long name for them.
+x('lockout.key.','''
+wheel|Wheel|Mausrad
+key.keyboard.left.shift|Shift|Shift
+key.keyboard.right.shift|Right Shift|Shift rechts
+key.keyboard.left.control|Ctrl|Strg
+key.keyboard.right.control|Right Ctrl|Strg rechts
+key.keyboard.left.alt|Alt|Alt
+key.keyboard.space|Space|Leertaste
+key.mouse.left|Left click|Linksklick
+key.mouse.right|Right click|Rechtsklick
+key.mouse.middle|Middle click|Mittelklick
+''')
+x('lockout.events.hint.','''
+hold_on|Hold on|Festhalten
+climb|Hold: climb up|Halten: hochklettern
+pull_up|Hold: pull up|Halten: hochziehen
+pick_up|Lift|Hochheben
+green|Hit the green part|Grün treffen
+throw_now|Throw now|Sofort werfen
+up|Up|Hoch
+down|Down|Runter
+let_go|Let go|Loslassen
+leap|Hold: giant leap|Halten: Riesensprung
+drop|Drop down|Runterfallen
+blink|Teleport|Teleportieren
+dash|Dash|Dash
+suck|Hold: suck in|Halten: einsaugen
+single|Single blocks|Einzelne Blöcke
+defuse|Defuse mines|Minen entschärfen
+launch|Let the ball go|Kugel loslassen
+lift|Hold: lift|Halten: hochheben
+throw|Throw|Werfen
+wings|Beat your wings|Flügelschlag
+again|Jump again|Nochmal springen
+next_wall|To the next wall|Zur nächsten Wand
+web|Shoot a line|Faden schießen
+cow|Shoot a cow|Kuh schießen
+tnt|Throw TNT|TNT werfen
+bolt|Lightning|Blitz
+high_five|High five|Einschlagen
+feed|Feed a friend|Mitspieler füttern
+spin|Spin|Drehen
+sign|Hold: sign|Halten: unterschreiben
+bet|Bet your item|Item setzen
+open|Open|Öffnen
+answer|Choose an answer|Antwort wählen
+shell|Choose a shell|Hütchen wählen
+wire|Choose a wire|Kabel wählen
+cut|Cut|Durchschneiden
+fire|Fire|Abfeuern
+pay|Pay|Bezahlen
+skip|Skip|Überspringen
+point|Show the way|Weg zeigen
+shroom|Eat a shroom|Shroom essen
+sword|Throw the sword|Schwert werfen
+gum|Hold: blow a bubble|Halten: Blase machen
+rod|Cast, pull|Auswerfen, ziehen
+portal_blue|Blue portal|Blaues Portal
+portal_orange|Orange portal|Oranges Portal
+shrink|Smaller|Kleiner
+grow|Bigger|Größer
+self|Hold: yourself|Halten: dich selbst
+faster|Faster|Schneller
+slower|Slower|Langsamer
+five|Hold: 5 steps at once|Halten: 5 auf einmal
+slider|Other slider|Anderer Regler
+more|More|Mehr
+less|Less|Weniger
+item|Other item|Anderes Item
+foam|Hold: foam|Halten: Schaum
+dig|Hold: dig|Halten: graben
+light|Hold, then throw|Halten, dann werfen
+lay|Hold: put it down|Halten: nur hinlegen
+ride|Ride|Fahren
+pocket|Put it away|Einpacken
+get_off|Get off|Absteigen
+scooter_bell|Bell|Klingel
+scooter_blink|Turn signal|Blinker
+scooter_drift|Drift, turbo|Driften, Turbo
+car_horn|Horn|Hupe
+car_drift|Handbrake, drift|Handbremse, Driften
+surf|In the air: surf|In der Luft: surfen
+wither_skull|Shoot skulls|Schädel schießen
+wither|Hold: explosion|Halten: Explosion
+creeper|Hold: explode|Halten: explodieren
+ghast|Fireball|Feuerball
+warden|Hold: sonic boom|Halten: Schallstoß
+puffer|Hold: blow up|Halten: aufblasen
+silverfish|Hold: through stone|Halten: durch Stein
+blaze|Three fireballs|Drei Feuerbälle
+mage|Fangs|Zähne aus dem Boden
+illusionist|Swap with a copy|Mit Kopie tauschen
+headless|Throw your head|Kopf werfen
+sulfur|Eat a block|Block fressen
+witch|Throw a potion|Trank werfen
 ''')
 
 import importlib.util as _u

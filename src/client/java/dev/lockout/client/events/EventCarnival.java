@@ -352,20 +352,18 @@ final class EventCarnival {
 	/** @return true if the event draws something of its own */
 	static boolean draw(Draw d, EventView.Live l) {
 		if (CameraRig.onStage()) return false;
-		var sneak = Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage();
 		float now = EventView.now();
 		switch (l.id()) {
 			case "cannonball" -> {
 				if (l.data().getBooleanOr("fired", false)) return true;
 				int left = (l.data().getIntOr("aim", 180) + l.begin() - ClientMatch.running + 19) / 20;
-				d.centeredShadowed(Component.translatable("event.lockout.cannonball.key", sneak), d.width() / 2F, d.height() - 74, 0.9F, Style.GOLD);
 				if (left <= 5) d.centeredShadowed(Component.literal(Integer.toString(Math.max(0, left))), d.width() / 2F, d.height() / 2F + 14, 1.8F, left <= 3 ? Style.BAD : Style.GOLD);
 			}
 			case "talent_show" -> {
 				if (now - l.begin() < 160) d.centeredShadowed(Component.translatable("event.lockout.talent_show.hint"), d.width() / 2F, d.height() - 90, 0.9F, Style.GOLD);
 			}
-			case "tax_inspector" -> notice(d, l, sneak, now);
-			case "ad_break" -> commercial(d, sneak, now);
+			case "tax_inspector" -> notice(d, l, now);
+			case "ad_break" -> commercial(d, now);
 			case "lag" -> connection(d, now);
 			default -> {
 				return false;
@@ -375,7 +373,7 @@ final class EventCarnival {
 	}
 
 	/** A form with a stamp, as it should be. */
-	private static void notice(Draw d, EventView.Live l, Component sneak, float now) {
+	private static void notice(Draw d, EventView.Live l, float now) {
 		if (!l.data().contains("item")) return;
 		boolean paid = l.data().getBooleanOr("paid", false);
 		float in = Style.easeOut((now - l.begin()) / 10), w = 118, h = 74;
@@ -390,7 +388,7 @@ final class EventCarnival {
 		d.fitted(dev.lockout.client.ui.Panel.stack(l.data().getStringOr("item", "paper")).getHoverName(), x + 34, y + 42, 0.8F, w - 40, 0xFF404040);
 		d.rect(x + 6, y + 56, w - 12, 0.7F, 0xFFB8AE96);
 		if (!paid) {
-			d.fitted(Component.translatable("event.lockout.tax_inspector.key", sneak), x + 6, y + 61, 0.7F, w - 12, 0xFF2F4858);
+			d.fitted(Component.translatable("event.lockout.tax_inspector.how"), x + 6, y + 61, 0.7F, w - 12, 0xFF2F4858);
 			return;
 		}
 		d.g.pose().pushMatrix();
@@ -405,8 +403,13 @@ final class EventCarnival {
 	private static final String[] ICONS = {"golden_carrot", "slime_block", "creeper_head", "torch", "ender_pearl", "bread", "poppy", "bee_nest"};
 	private static final int[] BRANDS = {0xFFE09A20, 0xFF55B04A, 0xFF2E7D4F, 0xFFD9622B, 0xFF1F6E78, 0xFFB07A3C, 0xFFC64A5A, 0xFFE0B020};
 
+	/** Whether the advertisement has been on long enough. */
+	static boolean skippable() {
+		return spot != null && spot.getIntOr("spot", -1) >= 0 && EventView.now() - spotSince >= spot.getIntOr("skip", 100);
+	}
+
 	/** Loud colours, big promise, small button. */
-	private static void commercial(Draw d, Component sneak, float now) {
+	private static void commercial(Draw d, float now) {
 		if (spot == null || spot.getIntOr("spot", -1) < 0) return;
 		int which = Math.clamp(spot.getIntOr("spot", 0), 0, ICONS.length - 1);
 		float age = now - spotSince, w = Math.min(230, d.width() - 20), h = 92;
@@ -425,7 +428,7 @@ final class EventCarnival {
 		int skip = (int) Math.ceil((spot.getIntOr("skip", 100) - age) / 20), free = (int) Math.ceil((spot.getIntOr("ticks", 190) - age) / 20);
 		d.rect(x, y + h - 16, w, 16, 0xE0101217);
 		d.fitted(Component.translatable("event.lockout.ad_break.free", Math.max(0, free)), x + 5, y + h - 11, 0.8F, w / 2 - 8, Style.WARM);
-		Component button = skip > 0 ? Component.translatable("event.lockout.ad_break.wait", skip) : Component.translatable("event.lockout.ad_break.skip", sneak);
+		Component button = skip > 0 ? Component.translatable("event.lockout.ad_break.wait", skip) : Component.translatable("event.lockout.ad_break.skip");
 		float bw = w / 2 - 6;
 		d.rect(x + w - bw - 3, y + h - 14, bw, 12, skip > 0 ? 0xFF33363F : 0xFFF4EFE3);
 		d.fittedCentered(button, x + w - bw / 2 - 3, y + h - 11, 0.8F, bw - 6, skip > 0 ? Style.MUTED : 0xFF101217);

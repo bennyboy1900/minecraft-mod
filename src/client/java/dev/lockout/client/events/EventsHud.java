@@ -181,10 +181,10 @@ public final class EventsHud {
 		}
 		if (!SEEN.isEmpty()) hint(d, y);
 		snail(d, y + (SEEN.isEmpty() || details() ? 0 : 9));
-		HeroHud.panel(d, folded + 2, y + 2);
+		float list = y + 2;
 		if (!details()) live.stream().filter(l -> !instant(l) && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
-		EventKeys.draw(d);
+		EventKeys.draw(d, folded + 2, list);
 		dev.lockout.client.ui.gamble.GambleScreen.hud(d);
 		slots(d);
 		marks(d);
@@ -416,13 +416,12 @@ public final class EventsHud {
 				d.rect(x + 1, d.height() - 21, 20, 20, Style.alpha(0xFF6A1030, a));
 				d.item("wither_rose", x + 11, d.height() - 29 + 2 * Mth.sin(Util.getMillis() / 260F), 12);
 			}
-			case "devils_pact", "slot_machine" -> d.centeredShadowed(Component.translatable("event.lockout." + l.id() + ".key", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage()), d.width() / 2F, d.height() - 74, 0.9F, Style.GOLD);
 			case "only_forward" -> arrow(d);
 			case "fruit_ninja" -> FruitNinjaGame.draw(d, l);
 			case "bodycam" -> bodycam(d);
 			case "google_maps" -> map(d);
 			case "time_rewind" -> rewind(d, l);
-			case "portal_gun" -> sights(d, l);
+			case "portal_gun" -> sights(d);
 			case "tickspeed" -> TempoView.draw(d);
 			case "rule_vote", "bans" -> CouncilView.draw(d, l);
 			case "betting" -> CouncilView.bets(d, l);
@@ -447,7 +446,7 @@ public final class EventsHud {
 				if (t < 1) for (int i = 0; i < 9; i++) d.rect(d.width() / 2F - 90 + i * 20, d.height() - 21 - 10 * Mth.sin((float) Math.PI * Math.clamp(t * 1.6F - i * 0.07F, 0, 1)), 20, 20, Style.alpha(Style.GOLD, 0.5F * (1 - t)));
 			}
 			default -> {
-				if (!DuoView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
+				if (!DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
 			}
 		}
 	}
@@ -636,7 +635,7 @@ public final class EventsHud {
 	}
 
 	/** Two arcs around the crosshair, each filled when its portal is open. */
-	private static void sights(Draw d, EventView.Live l) {
+	private static void sights(Draw d) {
 		var player = Minecraft.getInstance().player;
 		if (!player.getMainHandItem().is(dev.lockout.game.Marks.PORTAL_GUN)) return;
 		float cx = d.width() / 2F, cy = d.height() / 2F;
@@ -648,6 +647,5 @@ public final class EventsHud {
 				d.rect(x - 1, y - 1, 2, 2, color);
 			}
 		}
-		if (ClientMatch.running - l.begin() < 160) d.centeredShadowed(Component.translatable("event.lockout.portal_gun.keys", Minecraft.getInstance().options.keyAttack.getTranslatedKeyMessage(), Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage()), cx, d.height() - 74, 0.9F, Style.GOLD);
 	}
 }

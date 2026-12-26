@@ -390,18 +390,24 @@ public final class ScooterView {
 		}
 	}
 
-	static void powers(List<EventKeys.Power> list) {
-		if (driven() == null) return;
+	static void hints(List<EventKeys.Hint> list) {
 		var options = Minecraft.getInstance().options;
-		list.add(new EventKeys.Power("scooter_bell", "bell", Keys.SKILL));
-		list.add(new EventKeys.Power("scooter_blink", "redstone_torch", options.keySwapOffhand));
-		list.add(new EventKeys.Power("scooter_drift", "firework_rocket", options.keyJump));
+		LocalPlayer p = Minecraft.getInstance().player;
+		if (driven() == null) {
+			if (!EventView.active("e_scooter") || p.isPassenger()) return;
+			list.add(new EventKeys.Hint(options.keyUse, "ride"));
+			if (!p.getMainHandItem().is(Hardware.SCOOTER)) list.add(new EventKeys.Hint(options.keyAttack, "pocket"));
+			return;
+		}
+		list.add(new EventKeys.Hint(Keys.SKILL, "scooter_bell"));
+		list.add(new EventKeys.Hint(options.keySwapOffhand, "scooter_blink"));
+		list.add(new EventKeys.Hint(options.keyJump, "scooter_drift"));
 	}
 
-	/** Speed and battery, above the keys. @param y lower edge */
-	static void display(Draw d, float x, float y) {
+	/** Speed and battery, above the keys. @param y lower edge @return how much room it takes */
+	static float display(Draw d, float x, float y) {
 		Scooter s = own();
-		if (s == null) return;
+		if (s == null) return 0;
 		float w = 92, h = 34, top = y - h;
 		d.rect(x, top, w, h, Style.PANEL);
 		float full = s.battery();
@@ -420,6 +426,7 @@ public final class ScooterView {
 		boolean low = full < 0.15F && s.tickCount % 16 < 8;
 		d.rect(x + 7, by + 1, (bw - 2) * full, 4, low ? 0xFF7A241D : color);
 		d.text(Component.literal(Mth.ceil(full * 100) + "%"), x + 12 + bw, by - 0.5F, 0.8F, low ? Style.BAD : Style.MUTED);
+		return h + 2;
 	}
 
 	private static void arrow(Draw d, float x, float y, int side, boolean on) {

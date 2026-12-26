@@ -135,16 +135,16 @@ public final class CarView {
 		while (Keys.SKILL.consumeClick()) ClientMatch.send("event", "car_horn", 0);
 	}
 
-	static void powers(List<EventKeys.Power> list) {
+	static void hints(List<EventKeys.Hint> list) {
 		if (driven() == null) return;
-		list.add(new EventKeys.Power("car_horn", "bell", Keys.SKILL));
-		list.add(new EventKeys.Power("car_drift", "firework_rocket", Minecraft.getInstance().options.keyJump));
+		list.add(new EventKeys.Hint(Keys.SKILL, "car_horn"));
+		list.add(new EventKeys.Hint(Minecraft.getInstance().options.keyJump, "car_drift"));
 	}
 
-	/** Speed and what is left of the car. @param y lower edge */
-	static void display(Draw d, float x, float y) {
+	/** Speed and what is left of the car. @param y lower edge @return how much room it takes */
+	static float display(Draw d, float x, float y) {
 		Corsa c = own();
-		if (c == null) return;
+		if (c == null) return 0;
 		float w = 92, top = y - 34, health = c.health();
 		int color = health > 0.6F ? 0xFF5CE58B : health > 0.3F ? 0xFFFFC23D : 0xFFFF4B3D;
 		d.rect(x, top, w, 34, Style.PANEL);
@@ -154,6 +154,7 @@ public final class CarView {
 		d.text(Component.literal("km/h"), x + 9 + d.font.width(speed) * 1.7F, top + 12, 0.75F, Style.MUTED);
 		d.rect(x + 6, top + 23, w - 12, 6, 0xFF0F1013);
 		d.rect(x + 7, top + 24, (w - 14) * health, 4, color);
+		return 36;
 	}
 
 	// ------------------------------------------------------------------ every tick

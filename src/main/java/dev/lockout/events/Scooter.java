@@ -658,7 +658,7 @@ public final class Scooter extends Entity {
 				particles(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 0.7, 0), 25, 0.6, 0.4);
 				sound(scooter, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.8F);
 			}
-			say(player, scooter == null ? "pocket" : "use");
+			if (scooter == null) say(player, "pocket");
 		}
 
 		@Override
