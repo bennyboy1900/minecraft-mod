@@ -67,8 +67,8 @@ public final class DuoView {
 	/** Light of each strength, inside and outside. */
 	private static final int[] CORE = {0xFFFFFFFF, 0xFFE6F8FF, 0xFFFFF4C8, 0xFFFFFFFF}, GLOW = {0xFFDCE6F0, 0xFF6CC4FF, 0xFFFFB428, 0xFFFF2A40};
 	/** From the hands meeting on: until when the picture is painted, and how many ticks at the end are seen through the own eyes. */
-	private static final float[] INK = {0, 3, 6.5F, 11};
-	private static final int[] OWN = {0, 10, 15, 20};
+	private static final float[] INK = {0, 0, 0, 11};
+	private static final int OWN = 20, BEST = 3;
 	/** Pixels of a player model in one block. */
 	private static final float PX = 16 / 0.9375F;
 	private static final RandomSource RANDOM = RandomSource.create();
@@ -241,15 +241,20 @@ public final class DuoView {
 		return !EventView.calm() && ClientOptions.get().cameraEvents;
 	}
 
+	/** Only the best ones are worth a film, all others are seen through the own eyes. */
+	private static boolean films(Film f) {
+		return films() && !f.feeds && f.tier == BEST;
+	}
+
 	/** Ticks from the hands meeting until the own eyes take over. */
 	private static float outside(Film f) {
-		return f.ticks - HighFive.WINDUP[f.tier] - OWN[f.tier];
+		return f.ticks - HighFive.WINDUP[f.tier] - OWN;
 	}
 
 	/** In front of the blow it creeps closer, at the blow it stands still, and then the light throws it back. */
 	static CameraRig.Shot shot(LocalPlayer player) {
 		Film f = own();
-		if (f == null || f.feeds || !films()) return null;
+		if (f == null || !films(f)) return null;
 		float hit = f.hit(), out = outside(f), wind = HighFive.WINDUP[f.tier];
 		if (hit >= out) return null;
 		if (f.side == null) {
@@ -270,10 +275,10 @@ public final class DuoView {
 			view = 52;
 		} else {
 			float t = Math.clamp((hit - INK[f.tier]) / Math.max(1, out - INK[f.tier]), 0, 1), back = 1 - (float) Math.exp(-t * 4.5F);
-			far = 2.8 + (0.6 + f.tier * 0.75) * back;
-			turn = (f.tier == 0 ? 0.25 : 0.5 + 0.3 * f.tier) * t;
-			up = -0.15 + (0.15 + 0.4 * f.tier) * back;
-			view = 52 + (4 + 5 * f.tier) * back;
+			far = 2.8 + 2.85 * back;
+			turn = 1.4 * t;
+			up = -0.15 + 1.35 * back;
+			view = 52 + 19 * back;
 		}
 		Vec3 want = f.at.add(f.side.scale(Math.cos(turn) * far)).add(f.dir.scale(Math.sin(turn) * far)).add(0, up, 0);
 		Vec3 at = HeroCamera.free(player, f.at, want);
@@ -299,7 +304,7 @@ public final class DuoView {
 	static float roll() {
 		Film f = own();
 		if (f == null || !films()) return 0;
-		if (!f.feeds) return f.hit() >= outside(f) ? 0 : (f.hit() < 0 ? -5 * (1 - Style.easeInOut(f.age() / HighFive.WINDUP[f.tier])) : 0) + shaking(f) * 2.2F * Mth.sin(EventView.now() * 4.1F);
+		if (!f.feeds) return films(f) && f.hit() >= outside(f) ? 0 : (films(f) && f.hit() < 0 ? -5 * (1 - Style.easeInOut(f.age() / HighFive.WINDUP[f.tier])) : 0) + shaking(f) * 2.2F * Mth.sin(EventView.now() * 4.1F);
 		// The head of the one who is fed goes around with the food.
 		return f.b == player() ? 4 * Mth.sin(f.age() * 0.55F) * f.strong() * (f.age() < Feeding.IN ? 1 : 0.3F) : 0;
 	}
@@ -323,18 +328,18 @@ public final class DuoView {
 
 	static void pictures(List<Identifier> list) {
 		Film f = own();
-		if (f == null || f.feeds || !films() || CameraRig.shot() == null) return;
+		if (f == null || !films(f) || CameraRig.shot() == null) return;
 		float t = f.hit();
 		if (!painted(f)) return;
 		// Light, paint, the negative of it, and paint again.
-		String name = t < 0 ? "five_ink" : t < 1.1F ? "five_light" : f.tier == 3 && t >= 5 && t < 6.6F || f.tier == 2 && t >= 4 && t < 5 ? "five_dark" : "five_ink";
+		String name = t < 0 ? "five_ink" : t < 1.1F ? "five_light" : t >= 5 && t < 6.6F ? "five_dark" : "five_ink";
 		list.add(Lockout.id(name));
 	}
 
-	/** The strong ones are painted twice: with the arms still drawn back, and when the hands meet. */
+	/** Painted twice: with the arms still drawn back, and when the hands meet. */
 	private static boolean painted(Film f) {
 		float t = f.hit();
-		return t >= 0 && t < INK[f.tier] || f.tier > 1 && t >= -4 - f.tier * 0.8F && t < -3;
+		return t >= 0 && t < INK[f.tier] || t >= -6.4F && t < -3;
 	}
 
 	private static boolean inked(Film f) {
@@ -344,7 +349,7 @@ public final class DuoView {
 	/** While the camera is outside, nothing of the usual display is on the picture. */
 	public static boolean filming() {
 		Film f = own();
-		return f != null && !f.feeds && films() && CameraRig.shot() != null && f.hit() < outside(f);
+		return f != null && films(f) && CameraRig.shot() != null && f.hit() < outside(f);
 	}
 
 	/** On the painted pictures both are nothing but shapes. The colour is one that the shader looks for. */
@@ -807,7 +812,7 @@ public final class DuoView {
 		Film f = own();
 		if (f == null || f.feeds) return true;
 		float t = f.hit(), out = outside(f);
-		if (films() && CameraRig.shot() != null) {
+		if (films(f) && CameraRig.shot() != null) {
 			float in = Math.min(Style.easeInOut(f.age() / 4), Style.easeInOut((out - t) / 3)), h = d.height() * 0.1F * in;
 			d.rect(0, 0, d.width(), h, 0xFF000000);
 			d.rect(0, d.height() - h, d.width(), h, 0xFF000000);

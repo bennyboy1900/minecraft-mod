@@ -32,7 +32,8 @@ final class MultiplayerEvents {
 	static List<EventDef> list() {
 		Group g = new Group("multiplayer");
 		g.add("swap", "chorus_fruit", "mixed", 4, 33, 1, "place", s -> s.group() && s.sameLevel(), Swap::new);
-		g.add("tether", "lead", "mixed", 4, 45, 1, "push", s -> s.close(40), Tether::new);
+		g.add("tether", "iron_chain", "mixed", 4, 60, 1.2, "push", s -> s.close(40), Chained::new);
+		g.add("throw_homies", "slime_block", "mixed", 5, 75, 1.2, "input push swing", s -> s.close(60), ThrowHomies::new);
 		g.add("hot_potato", "baked_potato", "mixed", 5, 36, 1, "card", s -> s.close(50), HotPotato::new);
 		g.add("shared_health", "redstone_block", "mixed", 3, 50, 1, "health", Scene::group, SharedHealth::new);
 		g.add("crown", "golden_helmet", "mixed", 4, 45, 1, "mobs", s -> s.group() && s.sameLevel(), Crown::new);
@@ -80,38 +81,6 @@ final class MultiplayerEvents {
 				softLanding(p, 60);
 				sound(p, SoundEvents.PLAYER_TELEPORT, 1, 1);
 				show(p, "blink", new CompoundTag());
-			}
-		}
-	}
-
-	/** One rope through the whole group. */
-	private static final class Tether extends Run {
-		private static final double ROPE = 7;
-
-		@Override
-		protected void tick() {
-			List<ServerPlayer> all = players();
-			for (int i = 0; i + 1 < all.size(); i++) {
-				ServerPlayer a = all.get(i);
-				ServerPlayer b = all.get(i + 1);
-				if (a.level() != b.level()) continue;
-				Vec3 way = b.position().subtract(a.position());
-				double stretch = way.length() - ROPE;
-				if (stretch <= 0) {
-					if (every(20)) {
-						a.addEffect(new MobEffectInstance(MobEffects.SPEED, 30, 0, false, false));
-						b.addEffect(new MobEffectInstance(MobEffects.SPEED, 30, 0, false, false));
-					}
-					continue;
-				}
-				double force = Math.min(0.32, stretch * 0.035);
-				push(a, way.normalize().scale(force));
-				push(b, way.normalize().scale(-force));
-				a.fallDistance = 0;
-				b.fallDistance = 0;
-				softLanding(a, 60);
-				softLanding(b, 60);
-				if (every(15)) sound(a, SoundEvents.LEAD_TIED, 1, 0.6F);
 			}
 		}
 	}
