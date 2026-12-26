@@ -21,9 +21,10 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Welt mitten in der Runde schließen und fortsetzen
 
 **Einstellungen (`/settings`)**
-- Menü in allen sieben Reitern in der Lobby angesehen, während einer Runde in Random Events und LOCKOUT
+- Menü für alle sieben Modi in der Lobby angesehen, während einer Runde in Random Events und LOCKOUT
 - In jedem Modus während der Runde Einstellungen geändert, zum Beispiel Abstand der Events, Leben, PvP, Weltgrenze, Rundenlängen, Tausch-Abstand, Fähigkeiten und Fallschaden: sie wirken sofort oder warten wie angezeigt auf die nächste Runde
 - Suche, Schieberegler sowie Links- und Rechtsklick
+- Neue Modus-Auswahl auf dem Bildschirm in der Lobby und im Menü: alle sieben Modi geöffnet, über die Icons gewechselt, Reiter, Regler, Auktion und Klassisch, zurück zur Übersicht, im Menü auch während einer Runde Lucky Pillars
 - Nur allein getestet, nicht mit einem zweiten Spieler ohne Rechte
 
 **Random Events**
