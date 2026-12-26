@@ -60,10 +60,11 @@ final class EventKeys {
 		if (CameraRig.onStage() || Minecraft.getInstance().player == null || !ClientMatch.state.isPlaying()) return;
 		float y = d.height() - 26, now = EventView.now();
 		float room = d.width() / 2F - 91 - 26 - 34; // up to the off hand, next to the hotbar
-		// Four powers and an ulti reach up into the chat. On the other side is nothing.
-		boolean right = HeroView.hero() != null;
+		List<Power> powers = powers();
+		// More than one reaches up into the chat. On the other side is nothing.
+		boolean right = HeroView.hero() != null || powers.size() > 1;
 		float x = right ? d.width() - 26 : 5;
-		for (Power power : powers()) {
+		for (Power power : powers) {
 			Component name = Component.translatable("lockout.events.power." + power.name);
 			Wait wait = WAITS.get(power.id);
 			float part = wait == null ? 0 : Math.clamp(1 - (now - wait.from) / wait.ticks, 0, 1);
@@ -77,6 +78,6 @@ final class EventKeys {
 			d.shadowed(key, below, y + 12, 0.7F, Style.MUTED);
 			y -= 24;
 		}
-		ScooterView.display(d, 5, y + 21);
+		ScooterView.display(d, 5, right ? d.height() - 5 : y + 21);
 	}
 }

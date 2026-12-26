@@ -51,3 +51,17 @@ printf 'set mode quiz\nset tutorial always\nbare on\nact start\nrecord /tmp/film
 python3 tools/film_sound.py /tmp/film /tmp/film/ton.wav
 ffmpeg -framerate 30 -i /tmp/film/%05d.png -i /tmp/film/ton.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac trailer.mp4
 ```
+
+## Dauertest der Events
+
+```bash
+./gradlew runEventSweep -Psweep=/tmp/bericht.txt -PsweepPlace=surface
+```
+
+Startet einen Server ohne Bild und lässt jedes Event einmal laufen, so schnell der Rechner kann. Drei Testspieler laufen dabei herum und drücken alles durcheinander. Nach jedem Event steht im Bericht `ok` oder `LEFT` mit dem, was liegen geblieben ist, zum Beispiel Mobs, geliehene Gegenstände oder Effekte. Vorher braucht der Ordner `build/run/eventSweep` eine `eula.txt` und eine `server.properties` mit `level-type=lockout\\:lockout`, `online-mode=false`, `max-tick-time=-1` und `pause-when-empty-seconds=0`.
+
+- `-PsweepPlace=` `surface`, `cave`, `nether` oder `end`
+- `-PsweepChaos=true` Mitten im Event sterben, vom Server gehen, wiederkommen und die Dimension wechseln
+- `-PsweepOnly=boulder,tornado` nur diese Events
+- `-PsweepPlayers=5` mehr Spieler, `-PsweepSeed=7` anderer Zufall
+- `-PsweepPart=0 -PsweepParts=3` nur jedes dritte Event, für mehrere Server nebeneinander
