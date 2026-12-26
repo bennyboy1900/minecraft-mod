@@ -113,6 +113,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Bewegung reduzieren: die Kamera bleibt im eigenen Kopf, nichts wackelt
 - Überarbeitete Animationen: Schlagfolgen, Laufen, Hände aus der Ich-Sicht und alle acht Ultis noch einmal angesehen
 - Neues Schwingen: durch eine Straße mit Häusern, die Höhe bleibt gleich (Positionen mitgeschrieben), Tritt durch Gegner, Wandlauf nach dem Aufprall, Abrollen, Decke in einer Höhle
+- Anzeige links mit runder Ulti-Leiste: alle acht Helden, GUI-Größe 2, 3 und 4 bei 1920 mal 1080, mit vollem Chat und mit einem zweiten Event
 - Neue Angriffe: Hulks Sturzschlag, Flashs Schlag aus dem Lauf, Batmans Nahkampf, Supermans Rammen, Ant-Mans Riesen-Klatscher, Venoms Biss, Iron Mans Doppelschuss
 - Nicht geprüft: mehrere Spieler, Schaden an Freunden mit PvP, Enderdrache, Batmans Konter gegen einen echten Angriff und Bens Modpack
 

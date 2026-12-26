@@ -154,6 +154,8 @@ public final class EventsHud {
 		return Component.translatable("event.lockout." + l.id() + (l.data().contains("variant") ? l.data().getBooleanOr("fooled", false) ? ".fooled.desc" : ".d" + l.data().getIntOr("variant", 0) : ".desc"));
 	}
 
+	private static float folded;
+
 	public static void draw(GuiGraphicsExtractor g) {
 		if (!ClientMatch.state.isPlaying()) return;
 		Draw d = new Draw(g);
@@ -167,6 +169,7 @@ public final class EventsHud {
 		live.forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
 		timer(d);
 		float y = 25;
+		folded = 25 + 26 * live.size() + (SEEN.isEmpty() ? 0 : 9) + (EventProps.snailDistance() == -1 || EventView.get("snail") != null ? 0 : 17);
 		for (EventView.Live l : live) {
 			chip(d, l, y);
 			boolean open = details() || instant(l) && Util.getMillis() - SEEN.get(l.id()) < UNFOLDED;
@@ -174,6 +177,7 @@ public final class EventsHud {
 		}
 		if (!SEEN.isEmpty()) hint(d, y);
 		snail(d, y + (SEEN.isEmpty() || details() ? 0 : 9));
+		HeroHud.panel(d, folded + 2, y + 2);
 		if (!details()) live.stream().filter(l -> !instant(l) && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
 		EventKeys.draw(d);

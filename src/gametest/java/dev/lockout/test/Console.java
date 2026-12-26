@@ -101,6 +101,10 @@ final class Console {
 			}
 			case "scroll" -> input.scroll(Double.parseDouble(a[1]));
 			case "size" -> input.resizeWindow(Integer.parseInt(a[1]), Integer.parseInt(a[2]));
+			case "scale" -> context.runOnClient(client -> {
+				client.options.guiScale().set(Integer.parseInt(a[1]));
+				client.resizeGui();
+			});
 			case "cursor" -> input.setCursorPos(Double.parseDouble(a[1]), Double.parseDouble(a[2]));
 			case "mouse" -> input.pressMouse(Integer.parseInt(a[1]));
 			case "grab" -> input.holdMouse(Integer.parseInt(a[1]));
