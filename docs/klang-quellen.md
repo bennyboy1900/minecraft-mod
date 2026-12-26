@@ -42,5 +42,8 @@ Die Klänge der Superhelden (`sounds/hero/`) mischt `tools/hero_sounds.py` aus z
 (Kenney, OpenGameArt und Freesound, davon nur CC0) und `@fastmotion/sfx` 0.7.0 (SFX Kit von Wyzowl). Nichts davon stammt aus
 den Filmen.
 
+Aus denselben beiden Paketen mischt `tools/party_sounds.py` die Klänge von Dönerstand und Böllern (`sounds/doener/`,
+`sounds/boeller/`). Das Pfeifen des Screamers, das Pfeifen im Ohr und den Döner-Furz rechnet das Skript selbst.
+
 Die Klänge von E-Scooter, Feuerlöscher und Presslufthammer (`sounds/gear/`) rechnet `tools/gear_sounds.py` selbst aus, es sind keine
 Aufnahmen.

@@ -73,6 +73,8 @@ public final class EventsMode extends Mode {
 	private final Forever forever;
 	private final Drugs drugs;
 	private final Hardware.Work hardware;
+	private final Feast feast;
+	private final Bangs bangs;
 	private final Rooms rooms;
 	private final Friends friends;
 	private final Fortune fortune;
@@ -104,6 +106,8 @@ public final class EventsMode extends Mode {
 		forever = new Forever(this, match);
 		drugs = new Drugs(match);
 		hardware = new Hardware.Work(match);
+		feast = new Feast(this, match);
+		bangs = new Bangs(this, match);
 		rooms = new Rooms(match);
 		friends = new Friends(match);
 		fortune = new Fortune(match);
@@ -165,6 +169,8 @@ public final class EventsMode extends Mode {
 		forever.tick();
 		drugs.tick();
 		hardware.tick();
+		feast.tick();
+		bangs.tick();
 		friends.tick();
 		boolean alone = alone();
 		if (now % 20 == 0) rooms.sweep(alone);
@@ -445,8 +451,18 @@ public final class EventsMode extends Mode {
 		return drugs;
 	}
 
+	Feast feast() {
+		return feast;
+	}
+
+	Bangs bangs() {
+		return bangs;
+	}
+
 	private void endAll() {
 		drugs.clear();
+		feast.clear();
+		bangs.clear();
 		friends.clear();
 		Phase.clear(false);
 		active.forEach(this::close);
@@ -607,6 +623,8 @@ public final class EventsMode extends Mode {
 	public void onDeath(ServerPlayer player, DamageSource source) {
 		match.data(player).count("deaths", 1);
 		drugs.forget(player);
+		feast.forget(player);
+		bangs.forget(player);
 		forever.died(player);
 		active.forEach(a -> a.run.forget(player));
 		boolean out = lives > 0 && --lives == 0;
@@ -844,6 +862,8 @@ public final class EventsMode extends Mode {
 		events.putBoolean("won", won);
 		if (snail != null) events.put("snail", snail.view());
 		drugs.write(events, viewer);
+		feast.write(events, viewer);
+		bangs.write(events, viewer);
 		ListTag list = new ListTag();
 		for (Active a : active) {
 			if (a.over || a.waits) continue;

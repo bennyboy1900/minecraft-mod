@@ -44,6 +44,10 @@ public class Lockout implements ModInitializer {
 		dev.lockout.events.Sahur.init();
 		dev.lockout.events.VapeKid.init();
 		dev.lockout.events.VapeSeller.init();
+		dev.lockout.events.Trader.init();
+		dev.lockout.events.Boeller.init();
+		dev.lockout.events.Cracker.init();
+		dev.lockout.events.Corsa.init();
 		dev.lockout.events.HomingArrow.init();
 		dev.lockout.events.Hardware.init();
 		Net.init();

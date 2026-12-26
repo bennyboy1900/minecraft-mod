@@ -151,7 +151,7 @@ public final class Drugs {
 		}
 	}
 
-	private static void shove(ServerPlayer player, double reach, double force) {
+	static void shove(ServerPlayer player, double reach, double force) {
 		for (var mob : Run.mobs(player.level(), player.position(), reach)) {
 			Vec3 away = mob.position().subtract(player.position()).multiply(1, 0, 1);
 			away = away.lengthSqr() < 0.01 ? player.getLookAngle().multiply(1, 0, 1) : away.normalize();
@@ -164,6 +164,18 @@ public final class Drugs {
 		p.taken.removeIf(e -> now - e.getValue() > MINUTE);
 		p.taken.add(Map.entry(kind, now));
 		if (p.out < 0 && p.taken.stream().mapToInt(e -> WEIGHT.getOrDefault(e.getKey(), 1)).sum() >= ENOUGH) knockOut(player, p, kind, now);
+		match.markDirty();
+	}
+
+	/** Falls asleep on the spot, for reasons that have nothing to do with the dealer. */
+	void sleep(ServerPlayer player, String kind) {
+		Person p = people.computeIfAbsent(player.getUUID(), id -> new Person());
+		if (p.out < 0) knockOut(player, p, kind, now());
+		match.markDirty();
+	}
+
+	void aura(ServerPlayer player, int ticks) {
+		people.computeIfAbsent(player.getUUID(), id -> new Person()).aura = now() + ticks;
 		match.markDirty();
 	}
 
@@ -241,6 +253,7 @@ public final class Drugs {
 				player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 90, 0, false, false, false));
 			}
 			case "white_monster" -> Run.sound(player, Run.named("entity.warden.heartbeat"), 1.5F, 1.6F);
+			case "doener" -> Run.sound(player, Run.named("entity.player.burp"), 1.2F, 0.45F);
 			default -> {
 				Run.sound(player, Run.named("entity.illusioner.prepare_mirror"), 1, 0.7F);
 				Run.particles(player.level(), ParticleTypes.WITCH, player.position().add(0, 1.2, 0), 60, 0.6, 0.1);
@@ -304,7 +317,7 @@ public final class Drugs {
 	private boolean out(ServerPlayer player, Person p, int t) {
 		if (t == DROP) Run.sound(player, Run.named("entity.player.big_fall"), 1, 0.8F);
 		if (t > DROP && t < WAKE && t % 40 == 0) Run.sound(player, Run.named("entity.fox.sleep"), 0.7F, 0.7F);
-		if (t == MOVE && !Rooms.inside(player)) move(player);
+		if (t == MOVE && !p.last.equals("doener") && !Rooms.inside(player)) move(player);
 		if (t >= CLEAR) {
 			p.out = -1;
 			return true;

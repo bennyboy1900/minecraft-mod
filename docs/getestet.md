@@ -101,6 +101,11 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Überspringen zu zweit: Der Host allein beendet den Trailer nicht, erst beide zusammen. Wer die Runde verlässt oder zuschaut, zählt nicht mit
 - Nicht geprüft: Überspringen mit mehr als zwei Spielern, und wie die Stimme auf Menschen wirkt
 
+**Dönerstand und Silvester (26.12.)**
+- Dönerstand, allein auf freiem Feld: Landung, Menü, „Mit scharf?“ mit weglaufendem Nein, geschenkter Döner, Essen von innen und außen, Krümel, Soße im Gesicht, Fresskoma beim fünften, Regenbogen-Döner gegessen. Einen Döner bezahlt, der goldene und Knoblauch gegen Monster: nicht geprüft. Vape und Döner zusammen: Bauchgrummeln geprüft.
+- Silvester, allein auf freiem Feld: Zeitraffer, Auto, Händler, Tauschmenü mit einem Kauf, Einsteigen und Wegfahren. Alle fünf Böller geworfen, vier in der Hand explodieren lassen (No Warranty nicht), Blindheit und Taubheit beim fünften. Goldene und Regenbogen-Böller nur angesehen, nicht gezündet.
+- Beide nicht geprüft: mit mehreren Spielern, im Wald, in Höhlen und mit Ton.
+
 **Superhelden (26.12.)**
 - Allein, ohne Modpack: alle acht Helden mit Verwandlung, Kräften, Ulti und Finisher angesehen, von außen und mit eigenen Augen, dazu die Heldenlotterie
 - Alle acht Ultis in einem 20 mal 8 Blöcke großen Raum unter der Erde

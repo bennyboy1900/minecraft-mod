@@ -1141,6 +1141,122 @@ exchanging|Exchanging...|Wird getauscht...
 ''')
 
 e('''
+doener_stand|Döner with Everything|Döner mit alles|A döner stand lands next to you. Right-click the seller and build your own.|Neben euch landet ein Dönerstand. Rechtsklick auf den Verkäufer, dann stellst du dir deinen zusammen.
+silvester|New Year's Eve|Silvester|Midnight comes early. A guy sells firecrackers out of his car.|Es wird schnell Mitternacht. Ein Typ verkauft Böller aus dem Kofferraum.
+''')
+x('event.lockout.','''
+doener_stand.hello0|Hello my friend! One döner?|Hallo mein Freund! Einmal Döner?
+doener_stand.hello1|Next, please! What can I get you?|Der Nächste bitte! Was darf's sein?
+doener_stand.hello2|Come, come! Fresh off the spit!|Komm, komm! Frisch vom Spieß!
+doener_stand.call0|First one is free, boss!|Der erste ist geschenkt, Chef!
+doener_stand.call1|With everything?|Mit alles?
+doener_stand.call2|Eat here or take away?|Zum Hieressen oder zum Mitnehmen?
+doener_stand.call3|You look hungry, my friend.|Du siehst hungrig aus, mein Freund.
+doener_stand.hot|With hot sauce?|Mit scharf?
+doener_stand.no0|What do you mean, no?|Wie, nein?
+doener_stand.no1|I didn't hear that. With hot sauce?|Hab ich nicht gehört. Mit scharf?
+doener_stand.no2|"No" we don't have.|„Nein“ haben wir nicht.
+doener_stand.yes|Very good. One minute, boss.|Sehr gut. Kommt sofort, Chef.
+doener_stand.done0|Here you go! Enjoy!|Bitte schön! Lass es dir schmecken!
+doener_stand.done1|With everything and hot, my friend.|Mit alles und scharf, mein Freund.
+doener_stand.done2|Napkin? You'll need it.|Serviette? Wirst du brauchen.
+doener_stand.gold|Psst. This one is special.|Psst. Der hier ist was Besonderes.
+doener_stand.rainbow|Boss ... I don't know what happened there either.|Chef ... ich weiß auch nicht, was da passiert ist.
+doener_stand.poor|You can't pay for that.|Das kannst du nicht bezahlen.
+doener_stand.bye|Closing time! See you tomorrow!|Feierabend! Bis morgen!
+silvester.midnight|Happy New Year!|Frohes neues Jahr!
+silvester.hello0|Psst, bro. You need firecrackers?|Psst, Bruder. Brauchst du Böller?
+silvester.hello1|Come over, take a look in my trunk.|Komm rüber, guck mal in meinen Kofferraum.
+silvester.legal|All totally legal, bro.|Ganz legal, Bruder.
+silvester.call0|From Poland. Best quality.|Aus Polen. Beste Qualität.
+silvester.call1|The black one? You didn't see that one.|Der Schwarze? Den hast du nicht gesehen.
+silvester.call2|Light it, throw it, run. Simple.|Anzünden, werfen, weglaufen. Ganz einfach.
+silvester.call3|My cousin still has eight fingers.|Mein Cousin hat noch acht Finger.
+silvester.gift|Here, three on the house. To get a taste.|Hier, drei gehen aufs Haus. Zum Probieren.
+silvester.hint|Hold right-click to light it, let go to throw. Sneak to put it down.|Rechtsklick halten zündet an, loslassen wirft. Schleichen legt ihn hin.
+silvester.sold0|Good man.|Guter Mann.
+silvester.sold1|You don't know me, bro.|Du kennst mich nicht, Bruder.
+silvester.sold2|Not indoors, okay?|Aber nicht drinnen, ja?
+silvester.sold3|No refunds.|Umtausch gibt's nicht.
+silvester.sold_big|Bro. BRO. Run far away.|Bruder. BRUDER. Lauf ganz weit weg.
+silvester.bye|Police! I mean ... I have to go.|Polizei! Äh ... ich muss los.
+silvester.shop|Totally legal|Ganz legal
+''')
+x('lockout.','''
+doener.title|DÖNER|DÖNER
+doener.motto|Build it yourself|Stell ihn dir zusammen
+doener.meat|Filling|Fleisch
+doener.extras|Toppings|Belag
+doener.sauces|Sauces|Soßen
+doener.lasts|Each effect: %s seconds|Jede Wirkung: %s Sekunden
+doener.heals|Always heals you completely|Heilt dich immer komplett
+doener.free|The first one is free!|Der erste ist geschenkt!
+doener.price|Price:|Preis:
+doener.order|Order|Bestellen
+doener.poor|Not enough|Zu wenig
+doener.yes|YES|JA
+doener.no|No|Nein
+doener.no.gone|not available|haben wir nicht
+doener.hot.question|With hot sauce?|Mit scharf?
+doener.hot.hint0|Think about your answer.|Überleg dir die Antwort gut.
+doener.hot.hint1|That was the wrong answer.|Das war die falsche Antwort.
+doener.hot.hint2|He looks at you, disappointed.|Er schaut dich enttäuscht an.
+doener.hot.hint3|There is only one answer.|Es gibt nur eine Antwort.
+doener.beef|Veal|Kalb
+doener.beef.does|Strength|Stärke
+doener.chicken|Chicken|Hähnchen
+doener.chicken.does|Speed|Tempo
+doener.falafel|Falafel|Falafel
+doener.falafel.does|Never hungry|Kein Hunger
+doener.salad|Lettuce|Salat
+doener.salad.does|Jump higher|Höher springen
+doener.tomato|Tomato|Tomate
+doener.tomato.does|Extra hearts|Extra-Herzen
+doener.onion|Onion|Zwiebel
+doener.onion.does|Night vision|Nachtsicht
+doener.cucumber|Cucumber|Gurke
+doener.cucumber.does|Water breathing|Unterwasseratmung
+doener.cabbage|Red cabbage|Rotkohl
+doener.cabbage.does|Mine faster|Schneller abbauen
+doener.feta|Feta|Feta
+doener.feta.does|Less damage|Weniger Schaden
+doener.herb|Herbs|Kräuter
+doener.herb.does|Regeneration|Regeneration
+doener.garlic|Garlic|Knoblauch
+doener.garlic.does|Repels monsters|Vertreibt Monster
+doener.hot|Hot|Scharf
+doener.hot.does|Fire resistance|Feuerschutz
+doener.eaten|Tasty! The effects last %2$s seconds.|Lecker! Die Wirkung hält %2$s Sekunden.
+doener.again|Döner number %s in a row! Now for %s seconds.|Döner Nummer %s am Stück! Jetzt %s Sekunden lang.
+doener.last|Number %s. One more and you'll pop.|Nummer %s. Noch einer und du platzt.
+doener.coma|Food coma.|Fresskoma.
+doener.rumble|Your stomach did not like that mix ...|Die Mischung war für deinen Magen keine gute Idee ...
+boeller.gold|Golden %s|%s in Gold
+boeller.rainbow|Rainbow %s|%s in Regenbogen
+boeller.row|%s in a row! Louder!|%s am Stück! Lauter!
+boeller.last|%s in a row. Your ears are starting to ring.|%s am Stück. Deine Ohren fangen an zu pfeifen.
+boeller.deaf|WHAT? I CAN'T HEAR YOU!|WAS? ICH HÖR NICHTS!
+''')
+x('','''
+item.lockout.doener|Döner with Everything|Döner mit alles
+item.lockout.doener.gold|Golden Döner|Goldener Döner
+item.lockout.doener.rainbow|Rainbow Döner|Regenbogen-Döner
+item.lockout.lil_pop|Lil' Pop|Lil' Pop
+item.lockout.lil_pop.about|Small bang, big push. Breaks nothing.|Kleiner Knall, ordentlicher Schubs. Macht nichts kaputt.
+item.lockout.noise_complaint|Noise Complaint|Noise Complaint
+item.lockout.noise_complaint.about|Loud. The neighbors are already on the phone.|Laut. Die Nachbarn rufen schon an.
+item.lockout.screamer|The Screamer|The Screamer
+item.lockout.screamer.about|When it whistles, run. Then nobody sees anything.|Wenn er pfeift, lauf. Danach sieht keiner mehr was.
+item.lockout.no_warranty|No Warranty|No Warranty
+item.lockout.no_warranty.about|Lots of smoke, lots of push, no returns.|Viel Rauch, viel Wucht, kein Umtausch.
+item.lockout.uninstaller|The Uninstaller|The Uninstaller
+item.lockout.uninstaller.about|Removes everything. Throw far, run further.|Entfernt alles. Weit werfen, noch weiter rennen.
+entity.lockout.doenermann|Döner Man|Dönermann
+entity.lockout.boeller_dealer|Totally Legal Dealer|Ganz legaler Händler
+entity.lockout.corsa|Car|Auto
+entity.lockout.cracker|Firecracker|Böller
+''')
+e('''
 betting|Betting Office|Wettbüro|One question, everybody bets. Whoever is closest gets what the others put in.|Eine Frage, alle wetten. Wer am nächsten dran ist, kriegt den Einsatz der anderen.
 rule_vote|Rule Vote|Regel-Abstimmung|Vote on a new rule every 30 seconds. They all stay until the end.|Alle 30 Sekunden stimmt ihr über eine neue Regel ab. Alle bleiben bis zum Schluss.
 bans|Ban Round|Verbotsrunde|Everybody bans one thing. For everyone, themselves included.|Jeder verbietet eine Sache. Für alle, auch für sich selbst.

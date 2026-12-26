@@ -58,6 +58,8 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.ui.gamble.Exhibit.init();
 		dev.lockout.client.events.HardwareView.init();
 		dev.lockout.client.events.TempoView.init();
+		dev.lockout.client.events.FeastView.init();
+		dev.lockout.client.events.BangView.init();
 		dev.lockout.client.events.CouncilView.init();
 		dev.lockout.client.events.MixerView.init();
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, Prop.TYPE, PropRenderer::new);
@@ -66,6 +68,10 @@ public class LockoutClient implements ClientModInitializer {
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Sahur.TYPE, dev.lockout.client.render.SahurRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.VapeKid.TYPE, dev.lockout.client.render.VapeKidRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.VapeSeller.TYPE, dev.lockout.client.render.VapeSellerRenderer::new);
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Trader.DOENERMANN, context -> new dev.lockout.client.render.TraderRenderer(context, "doenermann"));
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Trader.BOELLER_DEALER, context -> new dev.lockout.client.render.TraderRenderer(context, "boeller_dealer"));
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Corsa.TYPE, dev.lockout.client.render.CorsaRenderer::new);
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Cracker.TYPE, dev.lockout.client.render.CrackerRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.HomingArrow.TYPE, net.minecraft.client.renderer.entity.TippableArrowRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(dev.lockout.net.ScreenPayload.TYPE, (payload, context) -> dev.lockout.client.events.CrewView.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> receive(payload));

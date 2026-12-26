@@ -67,6 +67,7 @@ public final class Trip {
 		int age;
 		/** Shines by itself, also at night. */
 		boolean bright;
+		float thick = 0.5F;
 
 		Puff(Vec3 at, Vec3 speed, int colour, float size, float turn, int life) {
 			this.at = last = at;
@@ -288,7 +289,7 @@ public final class Trip {
 					look.scale(fast).add(RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide, RANDOM.nextGaussian() * wide),
 					tone, (big ? 1.1F : 0.7F) + RANDOM.nextFloat() * (big ? 0.9F : 0.5F), RANDOM.nextFloat() * 6.28F, (big ? 50 : 30) + RANDOM.nextInt(30)));
 		}
-		while (PUFFS.size() > 900) PUFFS.removeFirst();
+		while (PUFFS.size() > 1600) PUFFS.removeFirst();
 	}
 
 	/** Thick, soft, slow: every breath hangs in the air for a while. */
@@ -301,7 +302,7 @@ public final class Trip {
 			if (t >= 1) continue;
 			Vec3 at = p.last.lerp(p.at, partial);
 			float near = Math.clamp(((float) at.distanceTo(camera) - 0.35F) / 0.7F, 0, 1);
-			float size = p.size * (0.22F + 0.78F * (1 - (1 - t) * (1 - t))), seen = 0.5F * Math.min(1, age / 3) * (1 - t) * near;
+			float size = p.size * (0.22F + 0.78F * (1 - (1 - t) * (1 - t))), seen = p.thick * Math.min(1, age / 3) * (p.thick > 0.5F ? Math.min(1, 2.2F * (1 - t)) : 1 - t) * near;
 			if (seen < 0.02F) continue;
 			World3D.sprite(pose, out, camera, PUFF, at, size, p.turn + age * 0.008F, (int) (seen * 255) << 24 | p.colour & 0xFFFFFF, p.bright ? LightCoordsUtil.FULL_BRIGHT : LightCoordsUtil.getLightCoords(level, BlockPos.containing(at)));
 		}
@@ -370,7 +371,23 @@ public final class Trip {
 		Puff puff = new Puff(at, speed, 0xFF000000 | dev.lockout.events.Flavour.rainbow(hue), size, RANDOM.nextFloat() * 6.28F, life);
 		puff.bright = true;
 		PUFFS.add(puff);
-		while (PUFFS.size() > 900) PUFFS.removeFirst();
+		while (PUFFS.size() > 1600) PUFFS.removeFirst();
+	}
+
+	/** Smoke from something else. */
+	static void puff(Vec3 at, Vec3 speed, int colour, float size, int life, float thick) {
+		Puff puff = new Puff(at, speed, colour, size, RANDOM.nextFloat() * 6.28F, life);
+		puff.thick = thick;
+		PUFFS.add(puff);
+		while (PUFFS.size() > 1600) PUFFS.removeFirst();
+	}
+
+	static void shine(Vec3 at, Vec3 speed, int colour, float size, int life) {
+		Puff puff = new Puff(at, speed, colour, size, RANDOM.nextFloat() * 6.28F, life);
+		puff.bright = true;
+		puff.thick = 0.8F;
+		PUFFS.add(puff);
+		while (PUFFS.size() > 1600) PUFFS.removeFirst();
 	}
 
 	/** The own aura from the inside: a soft rainbow around the edge of the screen. */

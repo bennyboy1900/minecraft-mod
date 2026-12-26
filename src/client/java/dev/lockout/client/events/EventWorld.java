@@ -108,6 +108,8 @@ public final class EventWorld {
 		TwistHud.clear();
 		HeroView.clear();
 		HardwareView.clear();
+		FeastView.clear();
+		BangView.clear();
 		CouncilView.clear();
 	}
 
@@ -125,6 +127,7 @@ public final class EventWorld {
 		if (CouncilView.accept(tag.getStringOr("what", ""))) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HardwareView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (FeastView.accept(tag.getStringOr("what", ""), tag) || BangView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (TempoView.accept(tag.getStringOr("what", ""), tag) || MixerView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (PercentView.accept(tag.getStringOr("what", ""), tag, at, now) || PiggyView.accept(tag.getStringOr("what", ""), tag, now) || TwistHud.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -248,6 +251,8 @@ public final class EventWorld {
 		TwistHud.tick();
 		HeroView.tick(level, now);
 		HardwareView.tick(level);
+		FeastView.tick(level);
+		BangView.tick(level, now);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -273,6 +278,8 @@ public final class EventWorld {
 		EventGear.render(pose, out, camera, EventView.now());
 		Figures.render(pose, out, camera, EventView.now());
 		Trip.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		FeastView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		BangView.render(pose, out, camera, EventView.now());
 		Rush.render(pose, out, camera, EventView.now());
 		Slides.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Wonders.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));

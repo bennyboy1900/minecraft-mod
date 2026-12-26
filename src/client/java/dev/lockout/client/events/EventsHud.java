@@ -161,6 +161,7 @@ public final class EventsHud {
 		overlays(d);
 		HeroHud.draw(d);
 		Trip.draw(d);
+		BangView.draw(d);
 		List<EventView.Live> live = EventView.live();
 		SEEN.keySet().removeIf(id -> live.stream().noneMatch(l -> l.id().equals(id)));
 		live.forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
