@@ -26,6 +26,7 @@ public final class Huds {
 
 	public static void init() {
 		HudElementRegistry.addFirst(Lockout.id("split"), guarded(g -> dev.lockout.client.events.CrewView.screens(new Draw(g))));
+		HudElementRegistry.addFirst(Lockout.id("blind"), guarded(g -> dev.lockout.client.events.PiggyView.blind(new Draw(g))));
 		HudElementRegistry.addLast(Lockout.id("auction"), guarded(AuctionHud::draw));
 		HudElementRegistry.addLast(Lockout.id("game"), guarded(g -> {
 			if (ClientMatch.isEvents()) EventsHud.draw(g);

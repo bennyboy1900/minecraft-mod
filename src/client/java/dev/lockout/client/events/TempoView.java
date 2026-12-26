@@ -383,12 +383,12 @@ public final class TempoView {
 	 *
 	 * @param side 1 for the left arm, -1 for the right one
 	 */
-	private static Matrix3f aim(Vector3f along, Vector3f facing, float side) {
+	static Matrix3f aim(Vector3f along, Vector3f facing, float side) {
 		Vector3f y = new Vector3f(along).normalize(), x = new Vector3f(facing).sub(new Vector3f(y).mul(facing.dot(y))).normalize().mul(side);
 		return new Matrix3f(x, y, new Vector3f(x).cross(y));
 	}
 
-	private static void bend(ModelPart arm, Matrix3f to, float amount) {
+	static void bend(ModelPart arm, Matrix3f to, float amount) {
 		Vector3f goal = to.getEulerAnglesZYX(new Vector3f());
 		Quaternionf now = new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot).slerp(new Quaternionf().rotationZYX(goal.z, goal.y, goal.x), amount);
 		Vector3f angles = now.getEulerAnglesZYX(new Vector3f());
@@ -496,7 +496,7 @@ public final class TempoView {
 	}
 
 	/** Moves the arm so that a point on it, counted in pixels from the joint, is at the origin. */
-	private static void arm(PoseStack pose, Vector3f along, Vector3f facing, float side, boolean slim, float down, float outside) {
+	static void arm(PoseStack pose, Vector3f along, Vector3f facing, float side, boolean slim, float down, float outside) {
 		pose.mulPose(new Matrix4f(aim(along, facing, side)));
 		pose.mulPose(new Matrix4f().translate(side * ((slim ? 0.5F : 1) + outside) / 16, down / 16, 0).invert());
 		Matrix4f joint = new Matrix4f().translate(side * 5 / 16, 2 / 16F, 0).rotateZ(side * -0.1F);

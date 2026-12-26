@@ -65,7 +65,11 @@ public final class Hooks {
 				&& !ask(p, m -> m.allowUse(p, p.getItemInHand(hand), Blocks.AIR.defaultBlockState()), true) ? InteractionResult.FAIL : InteractionResult.PASS);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			// Neither locked slots nor the watch may lie around. Should one ever reach the ground, it is gone.
-			if (entity instanceof ItemEntity item && Marks.fixed(item.getItem())) item.discard();
+			if (entity instanceof ItemEntity item && Marks.fixed(item.getItem())) {
+				ItemStack inside = dev.lockout.events.Mixer.inside(item.getItem());
+				if (inside.isEmpty()) item.discard();
+				else item.setItem(inside);
+			}
 			if (Run.orphan(entity)) entity.discard();
 		});
 	}
@@ -112,6 +116,12 @@ public final class Hooks {
 	public static double knockback(LivingEntity victim, DamageSource source, double power) {
 		Match match = Match.of(victim);
 		return match == null || match.mode() == null || !match.state().isPlaying() ? power : match.mode().knockback(victim, source, power);
+	}
+
+	/** The last word on how much a hit hurts, whoever is hit. */
+	public static float harm(LivingEntity victim, DamageSource source, float amount) {
+		Match match = Match.of(victim);
+		return match == null || match.mode() == null || !match.state().isPlaying() ? amount : match.mode().harm(victim, source, amount);
 	}
 
 	/** Remembers where a block from an auction was placed. */

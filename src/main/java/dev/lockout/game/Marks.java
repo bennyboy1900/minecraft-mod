@@ -33,6 +33,10 @@ public final class Marks {
 	public static final DataComponentType<Boolean> BREW = register("brew");
 	/** A bow whose arrows hunt, for the length of an event. */
 	public static final DataComponentType<Boolean> HOMING = register("homing");
+	/** Lies in a hotbar that belongs to everybody: whose it is and in which slot it was. */
+	public static final DataComponentType<String> OWNED = text("owned");
+	/** An enchantment on level 255 for the length of an event: which one, and the level it had before. */
+	public static final DataComponentType<String> SURGED = text("surged");
 	/** Fills an inventory slot that a handicap locks. */
 	public static final Item LOCKED_SLOT = item("locked_slot");
 
@@ -40,6 +44,8 @@ public final class Marks {
 	public static final Item SHRINK_RAY = item("shrink_ray");
 	/** Sits on the wrist and turns the speed of the world. */
 	public static final Item TEMPO_WATCH = item("tempo_watch");
+	/** Five sliders for the rules of the world. */
+	public static final Item MIXER = item("mixer");
 	/** Held for as long as the bubble may grow, and nobody gets slower by chewing. */
 	public static final Item BUBBLEGUM = gum();
 
@@ -56,6 +62,11 @@ public final class Marks {
 	private static DataComponentType<Boolean> register(String name) {
 		return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Lockout.id(name),
 				DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+	}
+
+	private static DataComponentType<String> text(String name) {
+		return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Lockout.id(name),
+				DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
 	}
 
 	private static Item gum() {
@@ -96,7 +107,17 @@ public final class Marks {
 
 	/** Stays where it is: cannot be thrown away, moved or put into a chest. */
 	public static boolean fixed(ItemStack stack) {
-		return locked(stack) || stack.is(TEMPO_WATCH);
+		return locked(stack) || lent(stack);
+	}
+
+	/** Belongs to an event for everybody and stays with its player. */
+	public static boolean lent(ItemStack stack) {
+		return stack.is(TEMPO_WATCH) || stack.is(MIXER);
+	}
+
+	/** Has to find its way back when an event ends, so it stays in the pockets: no chest, no anvil, no grid. */
+	public static boolean homebound(ItemStack stack) {
+		return stack.has(OWNED) || stack.has(SURGED);
 	}
 
 	/** True for items that may complete tasks. */

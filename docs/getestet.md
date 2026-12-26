@@ -36,6 +36,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Der kleine Vaper, allein mit dem Modpack: herkommen, beleidigen, wegrennen (freies Feld mit Mauern und Wasser, Wald, Höhle), Vapen alle 5 Sekunden, einholen, Treffer, Tod mit Vape und Energydrink. Mit mehreren Spielern nicht geprüft.
 - Vape-Stand und Sorten, allein: Stand bauen (freies Feld und Wald), geschenkte Vape, kaufen, Effekte bis zum vierten Zug, Knockout beim fünften, Hairy Toenails, Creeper-Furz, Nasser Hund, Batteriesäure und Rainbow (Aura und Rauch von innen und außen). Die übrigen Sorten nicht einzeln benutzt, mit mehreren Spielern nicht geprüft.
 - Upgrade, Cases, Crash und Trade-Up, allein und mit dem Modpack: einsetzen, gewinnen, verlieren, Gewinn kommt im Inventar an, bei Crash aussteigen und explodieren, Event endet mitten im Dreh oder im Flug. Einsatz mit der Maus rein- und rausziehen, Einsatz zurücknehmen, suchen, Scrollbalken ziehen. Crash mit mehreren Spielern am Tisch nicht geprüft.
+- Eine Hotbar für alle, Blind und festgeklebt, Prozent statt Herzen, Vertauschte Rezepte, Ein Zauber auf 255, mit zwei Spielern auf einem eigenen Server: Slot halten und beim anderen gesperrt, neues Item reinlegen, wegwerfen gesperrt, Server mitten im Event abgewürgt und danach alles wieder am richtigen Platz; huckepack laufen, zeigen, unter einer niedrigen Decke; Mob und Spieler aus dem Bild schlagen (Mob auch durch die Höhlendecke), Mitspieler hauen; Rezepte im kleinen Feld; Verzauberung auf Schwert und Bogen, danach wieder weg. Nicht geprüft: drei oder mehr Spieler, Portale beim Huckepack, Werkbank, die meisten Verzauberungen einzeln, die Reihenfolge „erst Tod, dann Event-Ende“ bei der Hotbar.
 - Pfeile mit Köpfchen (Homing Arrows), allein mit dem Modpack: Herde, Zombies, Gegner hinter einer Mauer, Wärter, Enderman, Enderdrache, Phantome, Bogen nach dem Event wieder normal. Mit mehreren Spielern nicht geprüft.
 - Mit zwei Spielern auf einem eigenen Server: Split or Steal (auch Extrem), WASD-Tausch, Hotbar Control, Reise nach Jerusalem bis zur Siegerehrung, Backrooms, Achterbahn, Doppelgänger
 - Verpatzter Wassereimer, TNT aus dem Einarmigen Banditen und weggebrochener Boden töten wirklich
@@ -106,6 +107,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nach dem Tod und nach dem Ende ist der eigene Skin wieder da, im Nether bleibt man der Held
 - Bewegung reduzieren: die Kamera bleibt im eigenen Kopf, nichts wackelt
 - Nicht geprüft: mehrere Spieler, Schaden an Freunden mit PvP, Enderdrache, Batmans Konter gegen einen echten Angriff und Bens Modpack
+
+**Mischpult (26.12.)**
+- Allein, ohne Modpack: alle 15 Regeln ganz runter und ganz hoch gedreht. Werte der Spieler nachgemessen, TNT, Rückstoß, Öfen, Pflanzen, Mobs und Köpfe angesehen, nach dem Event ist alles wieder normal. Zwei Events hintereinander hatten verschiedene Regeln
+- Volles Inventar: Das wertloseste Item (Erde) liegt bis zum Ende im Pult und kommt danach an seinen alten Platz zurück
+- Zu zweit auf einem eigenen Server: beide drehen gleichzeitig und sehen dieselben Werte, Tod mitten im Event (Item aus dem Pult fällt auf den Boden, neues Pult nach dem Respawn), rausgehen und wiederkommen
+- Nicht geprüft: Bens Modpack, mehr als zwei Spieler, und wie sich die Werte für Menschen anfühlen
 
 **Taktgeber (25.12.)**
 - Zu zweit auf eigenem Server: Beide drehen an derselben Uhr und sehen Tempo, Namen und die Draufguck-Animation des anderen

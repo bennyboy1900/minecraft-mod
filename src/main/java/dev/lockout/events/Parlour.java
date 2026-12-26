@@ -24,7 +24,7 @@ abstract class Parlour extends Run {
 	static List<EventDef> multiplayer() {
 		Catalog.Group g = new Catalog.Group("multiplayer");
 		// Three minutes to bet on, and a moment for the result.
-		g.add("betting", "gold_nugget", "mixed", 3, 190, 1.4, "betting", Scene::group, Betting::new);
+		g.add("betting", "gold_nugget", "mixed", 3, 190, 1.4, "betting belongings", Scene::group, Betting::new);
 		return g.list;
 	}
 

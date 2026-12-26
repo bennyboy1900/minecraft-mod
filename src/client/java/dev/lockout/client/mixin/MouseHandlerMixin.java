@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class MouseHandlerMixin {
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void lockout$scroll(CallbackInfo ci, @Local(argsOnly = true, ordinal = 1) double way) {
-		if (QuizInput.scroll(way)) ci.cancel();
+		if (QuizInput.scroll(way) || dev.lockout.client.events.MixerView.scroll(way)) ci.cancel();
 	}
 
 	@WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))

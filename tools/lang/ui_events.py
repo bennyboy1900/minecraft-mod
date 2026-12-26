@@ -18,6 +18,7 @@ tilted_world|Slanted|Schieflage|The world is tilted. Sneak to hold on.|Die Welt 
 recoil|Recoil|Rückstoß|Every punch throws you back.|Jeder Schlag wirft dich zurück.
 balloon|Up and Away|Auf und davon|You hang on a balloon. Jump: up. Sneak: down.|Du hängst an einem Ballon. Springen: hoch. Schleichen: runter.
 slow_motion|Slow Motion|Zeitlupe|Everything is slow.|Alles läuft langsam.
+mixer|Mixing Desk|Mischpult|Five sliders for the rules of the world, and everyone has the same ones. Work together!|Fünf Regler für die Regeln der Welt, und alle haben dieselben. Sprecht euch ab!
 tickspeed|Pacemaker|Taktgeber|The watch on your wrist sets the speed of the whole world. For everyone.|Die Uhr an deinem Arm bestimmt das Tempo der ganzen Welt. Für alle.
 fast_forward|Fast Forward|Schnellvorlauf|Everything runs twice as fast.|Alles läuft doppelt so schnell.
 tiny|Pocket Size|Taschenformat|You are tiny.|Du bist winzig.
@@ -267,6 +268,25 @@ who_is_who.animal|That was a %s|Das war: %s
 boomerang.lore|Right-click: throw it, it comes back|Rechtsklick: werfen, kommt zurück
 boomerang.done|Your sword can fly now. Right-click!|Dein Schwert kann jetzt fliegen. Rechtsklick!
 bubblegum.full|No free slot for the gum|Kein freier Platz für das Kaugummi
+mixer.aside|%s waits inside the mixing desk until the end|%s liegt bis zum Ende im Mischpult
+mixer.keys|%s: up   %s: down|%s: hoch   %s: runter
+mixer.wheel|Mouse wheel: next slider   with %s: other item|Mausrad: anderer Regler   mit %s: anderes Item
+mixer.more|with %s: 5 steps at once|mit %s: 5 Schritte auf einmal
+mixer.gravity|Gravity|Schwerkraft
+mixer.jump|Jump|Sprung
+mixer.size|Size|Größe
+mixer.slip|Slip|Glätte
+mixer.reach|Reach|Reichweite
+mixer.step|Steps|Stufen
+mixer.dig|Mining|Abbauen
+mixer.hit|Attack|Zuschlagen
+mixer.knock|Knockback|Rückstoß
+mixer.boom|Explosion|Explosion
+mixer.mobs|Mobs|Mobs
+mixer.heads|Heads|Köpfe
+mixer.plants|Plants|Pflanzen
+mixer.ovens|Furnaces|Öfen
+mixer.fall|Fall damage|Fallschaden
 tickspeed.full|No free slot for the watch|Kein freier Platz für die Uhr
 tickspeed.keys|%s: +1   %s: -1|%s: +1   %s: -1
 tickspeed.more|with %s: 5 at once|mit %s: 5 auf einmal
@@ -291,6 +311,7 @@ google_maps.search|%s near me|%s in meiner Nähe
 mystery_potion.got|It was %s!|Es war %s!
 ''')
 x('','''
+item.lockout.mixer|Mixing Desk|Mischpult
 item.lockout.tempo_watch|Pocket Watch|Taschenuhr
 item.lockout.shrink_ray|Shrink Ray|Schrumpfstrahler
 item.lockout.bubblegum|Bubble Gum|Kaugummi
@@ -1268,11 +1289,29 @@ armor|Armor|Rüstung|You can wear it, but it doesn't protect.|Du kannst sie trag
 forward|Walking Forward|Vorwärts laufen|Sideways or backwards only.|Nur noch seitwärts oder rückwärts.
 break|Mining|Abbauen|Not a single block breaks.|Kein einziger Block geht kaputt.
 hit|Hitting|Schlagen|You can't hit mobs or players.|Du kannst weder Mobs noch Spieler hauen.
-heal|Healing|Heilen|Your hearts no longer grow back.|Deine Herzen kommen nicht mehr von selbst zurück.
+heal|Healing|Heilen|Lost hearts stay lost, whatever you take.|Weg ist weg, egal was du nimmst.
 stand|Standing Still|Stehen bleiben|You keep walking, like it or not.|Du läufst immer weiter, ob du willst oder nicht.
 turn|Turning Left|Nach links drehen|Your head only turns right.|Dein Kopf dreht sich nur noch nach rechts.
 use|Right-clicking|Rechtsklick|No eating, no placing, no opening.|Kein Essen, kein Setzen, kein Öffnen.
 sight|Seeing Far|Weit gucken|You only see a few blocks.|Du siehst nur noch ein paar Blöcke weit.
+''')
+e('''
+one_hotbar|One Hotbar for All|Eine Hotbar für alle|You all share nine slots. What one holds is gone for the others. In the end everyone gets their own stuff back.|Ihr teilt euch neun Slots. Was einer in der Hand hat, ist bei den anderen weg. Am Ende bekommt jeder sein Zeug zurück.
+piggyback|Blind and Strapped On|Blind und festgeklebt|One of you walks but sees nothing. The other rides piggyback and hits the air to show the way.|Einer läuft, sieht aber nichts. Der andere sitzt huckepack und zeigt den Weg, indem er in die Richtung schlägt.
+percent|Percent Instead of Hearts|Prozent statt Herzen|Hits don't hurt, they add up. The higher your percent, the further you fly. At 300 you're gone.|Treffer tun nicht weh, sie zählen hoch. Je mehr Prozent, desto weiter fliegst du. Ab 300 bist du weg.
+mixed_recipes|Mixed-up Recipes|Vertauschte Rezepte|Every recipe makes something else. Find out what and tell the others.|Jedes Rezept gibt etwas anderes. Findet raus was und sagt es euch.
+one_enchant|One Enchantment at 255|Ein Zauber auf 255|One of your items gets an enchantment at level 255. Only for now.|Eins deiner Items kriegt eine Verzauberung auf Stufe 255. Aber nur für kurze Zeit.
+''')
+x('event.lockout.','''
+one_hotbar.held|These slots belong to everyone, nothing gets thrown away|Die Slots gehören allen, hier wird nichts weggeworfen
+piggyback.walker|You walk. %s shows you the way|Du läufst. %s zeigt dir den Weg
+piggyback.guide|You're on %s's back. Hit in the direction to go|Du sitzt auf %s. Schlag in die Richtung, in die es geht
+mixed_recipes.found|Found out: %s|Rausgefunden: %s
+''')
+x('','''
+enchantment.level.255|255|255
+death.attack.lockout.knockout|%1$s was knocked out of the picture|%1$s wurde aus dem Bild geschlagen
+death.attack.lockout.knockout.player|%1$s was knocked out of the picture by %2$s|%1$s wurde von %2$s aus dem Bild geschlagen
 ''')
 
 import importlib.util as _u

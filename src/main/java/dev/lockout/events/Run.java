@@ -152,8 +152,36 @@ public abstract class Run {
 		return amount;
 	}
 
+	/** How hard any creature is thrown by a hit. */
+	protected double knockback(LivingEntity victim, DamageSource source, double power) {
+		return power;
+	}
+
 	protected float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
 		return amount;
+	}
+
+	/** Any creature is hit, by whatever. Asked last, players included. */
+	protected float harm(LivingEntity victim, DamageSource source, float amount) {
+		return amount;
+	}
+
+	/** Something in the pockets has just been moved, or another slot is in the hand. */
+	protected void inventory(ServerPlayer player) {
+	}
+
+	/** Nothing that is picked up may land in this slot. */
+	protected boolean reserves(ServerPlayer player, int slot) {
+		return false;
+	}
+
+	/** Before a player dies and drops everything. A totem may still save them. */
+	protected void dying(ServerPlayer player, DamageSource source) {
+	}
+
+	/** What a crafting grid is about to offer. */
+	protected ItemStack crafted(ServerPlayer player, net.minecraft.world.item.crafting.CraftingRecipe recipe, ItemStack result) {
+		return result;
 	}
 
 	protected void hurt(ServerPlayer player, DamageSource source, float amount) {
