@@ -33,12 +33,12 @@ public final class GoofySounds {
 			coin        entity\\.experience_orb\\.pickup
 			pop         entity\\.item\\.pickup | .*\\.place | entity\\.chicken\\.egg
 			squeak      .*\\.step
-			private     block\\.(barrel|ender_chest|shulker_box)\\.open | block\\.chest\\.locked
+			private     block\\.(\\w*chest\\w*|barrel|shulker_box)\\.open | block\\.chest\\.locked
 			get_out     item\\.bucket\\.empty.* | entity\\.fishing_bobber\\.retrieve
 			cup         item\\.bucket\\.fill.* | item\\.bottle\\.fill
 			yoink       entity\\.(glow_)?item_frame\\.remove_item | item\\.lead\\..* | item\\.armor\\.equip_.*
-			tada        block\\.chest\\.open | block\\.enchantment_table\\.use | block\\.smithing_table\\.use
-			toot        block\\.(chest|barrel|ender_chest|shulker_box)\\.close | entity\\.(slime|magma_cube)\\.squish.* | block\\.piston\\..*
+			tada        block\\.enchantment_table\\.use | block\\.smithing_table\\.use
+			toot        block\\.(\\w*chest\\w*|barrel|shulker_box)\\.close | entity\\.(slime|magma_cube)\\.squish.* | block\\.piston\\..*
 			doorbell    block\\..*door\\.(open|close) | block\\..*fence_gate\\.(open|close)
 			error       block\\..*(button|pressure_plate)\\.click_.* | block\\.lever\\.click | ui\\.button\\.click
 			burp        entity\\.player\\.burp | entity\\.generic\\.drink
