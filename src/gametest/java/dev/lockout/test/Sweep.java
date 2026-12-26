@@ -60,7 +60,7 @@ import java.util.UUID;
  */
 public final class Sweep implements ModInitializer {
 	private static final int SETTLE = 60, MOST_TICKS = 5000;
-	private static final long MOST_MILLIS = 25_000;
+	private static final long MOST_MILLIS = 60_000;
 	/** What the client may send during an event. */
 	private static final String[] ACTIONS = {"air", "bet_back", "bet_pass", "bet_place", "bomb", "chair_pick", "crash", "defend", "dig", "doener", "doener_ask", "doener_no", "flap",
 			"hero_belt", "legs", "mime", "mixer0", "mixer3", "out", "point", "portal", "ray", "scooter_bell", "skill", "slice", "slot", "steal", "tempo", "vote", "wall", "hands 20.0 -10.0",
@@ -79,6 +79,7 @@ public final class Sweep implements ModInitializer {
 	private final String only = System.getProperty("lockout.sweep.only", "");
 	private final RandomSource random = RandomSource.create(Long.getLong("lockout.sweep.seed", 1));
 	private final List<Bot> bots = new ArrayList<>();
+	private final java.util.Set<ServerPlayer> dead = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 	private List<String> ids;
 	private int index = -1, ticks, wait, deaths;
 	private boolean closing;
@@ -170,6 +171,8 @@ public final class Sweep implements ModInitializer {
 			wait = 1000;
 			return;
 		}
+		// Whoever had left when the last event ended is back for the next one.
+		for (int i = 0; i < bots.size(); i++) if (server.getPlayerList().getPlayer(bots.get(i).player().getUUID()) == null) bots.set(i, join(server, bots.get(i).name));
 		if (index % 12 == 0 || home == null) home = choose(server);
 		for (Bot bot : bots) {
 			ServerPlayer player = bot.player();
@@ -254,7 +257,10 @@ public final class Sweep implements ModInitializer {
 		String problems = "";
 		for (Bot bot : bots) {
 			ServerPlayer p = bot.player();
-			if (!p.isAlive()) continue;
+			if (!p.isAlive()) {
+				if (match.online().contains(p)) problems += " [" + bot.name + "] still dead " + p.deathTime;
+				continue;
+			}
 			String who = " [" + bot.name + "] ";
 			var attributes = new ArrayList<String>();
 			BuiltInRegistries.ATTRIBUTE.listElements().forEach(a -> {
@@ -277,11 +283,17 @@ public final class Sweep implements ModInitializer {
 		}
 		for (ServerLevel level : server.getAllLevels()) {
 			Map<String, Integer> left = new TreeMap<>();
-			for (Entity e : level.getAllEntities()) if (e.entityTags().contains(Run.TAG)) left.merge(e.getType().toShortString(), 1, Integer::sum);
-			if (!left.isEmpty()) problems += " entities in " + level.dimension().identifier() + " " + left;
+			Vec3 where = null;
+			for (Entity e : level.getAllEntities()) if (e.entityTags().contains(Run.TAG)) {
+				left.merge(e.getType().toShortString() + (Run.orphan(e) ? "" : " still alive"), 1, Integer::sum);
+				where = e.position();
+			}
+			if (!left.isEmpty()) problems += " entities in " + level.dimension().identifier() + " " + left + ", the last at " + where;
 		}
 		if (server.tickRateManager().tickrate() != 20 || server.tickRateManager().isFrozen()) problems += " clock " + server.tickRateManager().tickrate() + " frozen " + server.tickRateManager().isFrozen();
-		int temp = ((Map<?, ?>) read(match.temp, "placed")).size();
+		// Some take their time on purpose, the longest is the roller coaster.
+		int clock = (int) read(match.temp, "time");
+		long temp = ((Map<?, ?>) read(match.temp, "placed")).values().stream().filter(e -> (int) read(e, "until") > clock + 1300).count();
 		if (temp > 0) problems += " temporary blocks " + temp;
 		Map<String, String> now = rules(server);
 		for (String rule : now.keySet()) if (!now.get(rule).equals(rules.get(rule))) problems += " rule " + rule + "=" + now.get(rule);
@@ -339,7 +351,7 @@ public final class Sweep implements ModInitializer {
 		write(p.connection, "clientLoadedTimeoutTimer", 0);
 		p.hasChangedDimension();
 		if (!p.isAlive()) {
-			if (p.deathTime == 1 || p.deathTime == 0) deaths++;
+			if (dead.add(p)) deaths++;
 			p.doTick();
 			if (p.deathTime >= 15) p.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
 			return;

@@ -674,7 +674,7 @@ public abstract class Run {
 
 	/** Takes a temporary entity out of the care of the event, so that it stays. */
 	protected void keep(Entity entity) {
-		entities.remove(entity);
+		entities.removeIf(e -> e.getUUID().equals(entity.getUUID()));
 		entity.removeTag(TAG);
 	}
 
@@ -692,12 +692,24 @@ public abstract class Run {
 		return level.getFluidState(pos).is(FluidTags.LAVA);
 	}
 
+	/** Whoever has gone through a portal or was out of sight for a while comes back as a new body with the old number. */
+	private Entity present(Entity known) {
+		if (!known.isRemoved()) return known;
+		if (known instanceof LivingEntity living && living.isDeadOrDying()) return null;
+		for (ServerLevel level : match.server.getAllLevels()) {
+			Entity now = level.getEntity(known.getUUID());
+			if (now != null && !now.isRemoved()) return now;
+		}
+		return null;
+	}
+
 	/** Always runs, also after an error or an abort. */
 	final void finish() {
 		for (ServerPlayer player : match.online()) forget(player);
-		for (Entity entity : entities) {
-			ALIVE.remove(entity.getUUID());
-			if (entity.isRemoved()) continue;
+		for (Entity known : entities) {
+			ALIVE.remove(known.getUUID());
+			Entity entity = present(known);
+			if (entity == null) continue;
 			entity.ejectPassengers();
 			if (entity.level() instanceof ServerLevel level) particles(level, ParticleTypes.POOF, entity.position().add(0, entity.getBbHeight() / 2, 0), 12, entity.getBbWidth() / 2, 0.03);
 			entity.discard();
