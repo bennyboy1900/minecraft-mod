@@ -139,7 +139,6 @@ public final class CarView {
 		if (driven() == null) return;
 		list.add(new EventKeys.Hint(Keys.SKILL, "car_horn"));
 		list.add(new EventKeys.Hint(Minecraft.getInstance().options.keyJump, "car_drift"));
-		list.add(new EventKeys.Hint(Minecraft.getInstance().options.keyShift, "get_off"));
 	}
 
 	/** Speed and what is left of the car. @param y lower edge @return how much room it takes */

@@ -28,6 +28,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nur allein getestet, nicht mit einem zweiten Spieler ohne Rechte
 
 **Random Events**
+- Tastentipps unten links, allein angesehen: Ballon, Windbändiger, Bombenkommando, Portalkanone, Taktgeber, Mischpult, Wither, Enderman, E-Scooter, Silvester, Quizmaster, Kanonenkugel, Spider-Man, Iron Man und Batman. Der Chat rutscht nach oben und liegt nicht mehr darunter. Die Tipps der übrigen Events laufen über dieselbe Liste, sind aber nicht einzeln angesehen.
 - Von den ersten 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
 - 25 neue Events („?“, Der Mond fällt, Geisterzug, Bombenkommando und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
 - Alle 183 Events nacheinander ausgelöst, keins bricht mit einem Fehler ab

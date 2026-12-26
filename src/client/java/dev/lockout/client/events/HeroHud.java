@@ -162,7 +162,7 @@ public final class HeroHud {
 	 * @param top   where the list ends
 	 * @param taken where it ends while it is unfolded
 	 * @param low   lower edge
-	 * @return how much room it takes */
+	 * @return upper edge */
 	static float panel(Draw d, float top, float taken, float low) {
 		Minecraft mc = Minecraft.getInstance();
 		HeroView.Figure f = HeroView.own();
@@ -170,7 +170,7 @@ public final class HeroHud {
 		last = now;
 		if (HeroView.hero() == null || f == null || f.hero == null || CameraRig.onStage() || HeroView.lottery() && now < f.since || mc.gui.screen() instanceof ChatScreen) {
 			out = 0;
-			return 0;
+			return low;
 		}
 		// One step smaller if there is no room, so that every pixel still has a full one of the screen.
 		int gui = mc.getWindow().getGuiScale();
@@ -181,12 +181,12 @@ public final class HeroHud {
 		// Makes room for whoever reads about the events.
 		float goal = taken > y + 1 ? 0 : f.grown(now);
 		out = EventView.calm() ? goal : Mth.lerp(1 - (float) Math.exp(-dt * 0.35F), out, goal);
-		if (out < 0.02F) return 0;
+		if (out < 0.02F) return low;
 		d.at(5 - Math.round((1 - out) * 170), Math.round(y), k, () -> {
 			ring(d, f.hero, now, dt, tight);
 			powers(d, f.hero, now, tight);
 		});
-		return (d.height() - 40 - y) * out;
+		return goal > 0 ? y : Mth.lerp(out, low, y);
 	}
 
 	private static void sheet(Draw d, Hero hero, float x, float y, int u, int v, int size, int color) {

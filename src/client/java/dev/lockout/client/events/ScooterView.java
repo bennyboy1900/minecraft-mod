@@ -402,7 +402,6 @@ public final class ScooterView {
 		list.add(new EventKeys.Hint(Keys.SKILL, "scooter_bell"));
 		list.add(new EventKeys.Hint(options.keySwapOffhand, "scooter_blink"));
 		list.add(new EventKeys.Hint(options.keyJump, "scooter_drift"));
-		list.add(new EventKeys.Hint(options.keyShift, "get_off"));
 	}
 
 	/** Speed and battery, above the keys. @param y lower edge @return how much room it takes */

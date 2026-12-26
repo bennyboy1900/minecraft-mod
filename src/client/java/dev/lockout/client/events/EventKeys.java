@@ -6,7 +6,9 @@ import dev.lockout.client.Keys;
 import dev.lockout.client.Style;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.events.Boeller;
+import dev.lockout.events.Corsa;
 import dev.lockout.events.Hardware;
+import dev.lockout.events.Scooter;
 import dev.lockout.game.Marks;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -52,6 +54,7 @@ public final class EventKeys {
 	private static final int CHAT = 40;
 	private static float lift;
 	private static long drawn;
+	private static int ridden = -1;
 
 	private EventKeys() {
 	}
@@ -98,8 +101,20 @@ public final class EventKeys {
 		if (kind != null) body(list, kind);
 		ScooterView.hints(list);
 		CarView.hints(list);
+		if (rides(p)) list.add(new Hint(Minecraft.getInstance().options.keyShift, "get_off"));
 		SurfView.hints(list);
 		return list;
+	}
+
+	private static boolean rides(LocalPlayer p) {
+		return p.getVehicle() instanceof Scooter || p.getVehicle() instanceof Corsa;
+	}
+
+	/** The game says in the middle of the screen how to get off. For the own vehicles that stands at the bottom left. */
+	private static void quiet(LocalPlayer p) {
+		int now = rides(p) ? p.getVehicle().getId() : -1;
+		if (now != ridden && now != -1) Minecraft.getInstance().gui.hud.setOverlayMessage(Component.empty(), false);
+		ridden = now;
 	}
 
 	private static void event(List<Hint> list, EventView.Live l, LocalPlayer p) {
@@ -277,6 +292,7 @@ public final class EventKeys {
 		// Up to the hotbar, or to the off hand next to it.
 		LocalPlayer p = Minecraft.getInstance().player;
 		float room = d.width() / 2F - 91 - 4 - x - (p.getOffhandItem().isEmpty() || p.getMainArm() == HumanoidArm.LEFT ? 0 : 29);
+		quiet(p);
 		float y = floor;
 		for (Power power : powers()) {
 			y -= 21;
@@ -302,9 +318,11 @@ public final class EventKeys {
 		SurfView.draw(d);
 		y -= ScooterView.display(d, x, y);
 		y -= CarView.display(d, x, y);
-		y -= HeroHud.panel(d, top, taken, Math.min(y - 2, d.height() - CHAT - 3));
+		y = Math.min(y, HeroHud.panel(d, top, taken, Math.min(y - 2, d.height() - CHAT - 3)));
 		float goal = Math.max(0, d.height() - CHAT - y + 1);
-		lift = EventView.calm() || Util.getMillis() - drawn > 250 ? goal : Mth.lerp(0.25F, lift, goal);
-		drawn = Util.getMillis();
+		long time = Util.getMillis();
+		// Out of the way at once, back again softly.
+		lift = EventView.calm() || time - drawn > 250 || goal > lift ? goal : Mth.lerp(1 - (float) Math.exp((drawn - time) / 90F), lift, goal);
+		drawn = time;
 	}
 }
