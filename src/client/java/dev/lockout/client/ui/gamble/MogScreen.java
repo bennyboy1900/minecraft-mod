@@ -39,7 +39,7 @@ public final class MogScreen extends BaseScreen {
 	private static final int SHADE = 0xFF05090D, LINE = 0xFF1C2F3D;
 	private static final float SIDE = 8, WIDE = 206, OTHER = W - SIDE - WIDE, HIGH = 122, TABLE = TOP + HIGH + 4;
 	/** Ticks from the beginning of a category until its scores stand. */
-	private static final int LAND = 15;
+	private static final int LAND = 16;
 	private static final Random RANDOM = new Random();
 
 	private static final class Side {
@@ -80,7 +80,7 @@ public final class MogScreen extends BaseScreen {
 	private final List<Bit> bits = new ArrayList<>();
 	private CompoundTag battle = new CompoundTag();
 	private float scale = 1, left, top, t = -1, before = -1;
-	private long shaken = -10000, flashed = -10000;
+	private long shaken = -10000, flashed = -10000, landed = -10000;
 	private Side dragged;
 	private boolean picked;
 	private int chosen = -1;
@@ -150,6 +150,15 @@ public final class MogScreen extends BaseScreen {
 		UiSounds.play(sound, pitch, volume);
 	}
 
+	/** They have seen the score as well. */
+	private void land(Side s, int category, boolean ahead) {
+		if (s.portrait == null) return;
+		s.portrait.react(ahead, alone() ? 0 : s.rival);
+		if (EventView.calm()) return;
+		if (ahead) s.portrait.gleam(category, s.scores[category] >= 80 ? GOLD : GREEN);
+		else s.portrait.sweat(4);
+	}
+
 	/** Everything that happens at a certain moment. */
 	private void cues() {
 		if (passed(0)) play(Sounds.MOG_START, 1, 1);
@@ -161,6 +170,9 @@ public final class MogScreen extends BaseScreen {
 			if (!passed(at + LAND)) continue;
 			int best = alone() ? mine.scores[i] : Math.max(mine.scores[i], theirs.scores[i]);
 			play(Sounds.MOG_SCORE, 0.8F + 0.045F * i + 0.002F * best, 0.9F);
+			landed = Util.getMillis();
+			land(mine, i, alone() ? mine.scores[i] >= 55 : mine.scores[i] >= theirs.scores[i]);
+			if (!alone()) land(theirs, i, theirs.scores[i] >= mine.scores[i]);
 			Side ahead = alone() || mine.scores[i] >= theirs.scores[i] ? mine : theirs;
 			float y = row(i) + 5;
 			burst(alone() ? OTHER + WIDE - 8 : ahead == mine ? SIDE + 12 : W - SIDE - 12, y, best >= 85 ? 26 : 9, best >= 85 ? 70 : 40, GOLD, 0xFFFFFFFF);
@@ -178,7 +190,12 @@ public final class MogScreen extends BaseScreen {
 		if (passed(VERDICT + 9) && !alone()) {
 			play(Sounds.MOG_STAMP, 1, 1);
 			shaken = Util.getMillis();
-			Side worst = won() ? theirs : mine;
+			Side worst = won() ? theirs : mine, winner = won() ? mine : theirs;
+			if (worst.portrait != null) {
+				worst.portrait.kick(-5, 420, 9);
+				worst.portrait.ring(RED);
+			}
+			if (winner.portrait != null) winner.portrait.ring(GOLD);
 			burst(worst.x + WIDE / 2, TOP + HIGH / 2, 60, 130, RED, 0xFF8A1F1F, 0xFF5A6A74);
 		}
 		if (battle.contains("picked") && !picked) {
@@ -223,7 +240,9 @@ public final class MogScreen extends BaseScreen {
 		boolean calm = EventView.calm();
 		float in = calm ? 1 : Style.easeBack(age / 0.3F), shake = (Util.getMillis() - shaken) / 450F;
 		float dx = shake < 1 && !calm ? Mth.sin(shake * 34) * 6 * (1 - shake) : 0, dy = shake < 1 && !calm ? Mth.cos(shake * 41) * 4 * (1 - shake) : 0;
-		d.at(width / 2F + dx, height / 2F + dy, Math.max(0.05F, in), () -> d.at(-W * scale / 2, -H * scale / 2, scale, this::content));
+		// Every score gives the whole picture a little push.
+		float push = (Util.getMillis() - landed) / 220F, punch = push < 1 && !calm ? 1 + 0.014F * (1 - push) * (1 - push) : 1;
+		d.at(width / 2F + dx, height / 2F + dy, Math.max(0.05F, in) * punch, () -> d.at(-W * scale / 2, -H * scale / 2, scale, this::content));
 	}
 
 	private void content() {
@@ -246,6 +265,7 @@ public final class MogScreen extends BaseScreen {
 			portrait(theirs, TOP, HIGH, cue);
 			d.g.nextStratum();
 			versus();
+			if (cue == MogPose.TENSION && !EventView.calm()) stare();
 			if (duel() && t >= PICK) choice();
 			else rows();
 		}
@@ -282,11 +302,17 @@ public final class MogScreen extends BaseScreen {
 			int pose = cue == MogPose.WIN && !best ? MogPose.LOSE : cue;
 			int variant = Math.floorMod(battle.getIntOr("begun", 0) * 31 + cue * 7 + (s == mine ? 0 : 1), 3);
 			MogPose aim = MogPose.aim(s.portrait.style(), pose, since, age, alone() ? 0 : s.rival, variant, calm);
-			if (s.portrait.step(aim, step())) {
+			boolean frozen = cue == 4 && since > 0.5F && since < LAND / 20F;
+			if (s.portrait.step(aim, step(), age + (s == mine ? 0 : 0.8F), frozen)) {
+				float fire = calm ? 0 : best ? 1 : cue == 6 ? s.scores[6] / 100F : cue == MogPose.TENSION ? 0.5F : 0;
+				d.g.nextStratum();
+				s.portrait.burn(d, step(), fire, best || s.scores[6] >= 80 ? GOLD : GREEN, y + h);
 				d.g.nextStratum();
 				s.portrait.draw(d, x + 1, y + 13, WIDE - 2, h - 14, step());
 				d.g.nextStratum();
 				if (!worst) marks(s, cue, since, best);
+				if (!calm && !worst && t > SCAN) s.portrait.trails(d, step(), best ? GOLD : GREEN, 1);
+				s.portrait.effects(d, step(), worst && since > 0.7F);
 			}
 		} else {
 			d.centered(word("no_signal"), x + WIDE / 2, y + h / 2, 1, Util.getMillis() / 400 % 2 == 0 ? GREY : 0xFF44596A);
@@ -315,7 +341,9 @@ public final class MogScreen extends BaseScreen {
 
 	private void backdrop(Side s, float x, float y, float h, boolean best, boolean calm) {
 		float cx = x + WIDE / 2, cy = y + h * 0.52F;
-		for (float gx = x + (WIDE / 2) % 14; gx < x + WIDE; gx += 14) d.rect(gx, y, 1, h, 0xFF10202B);
+		// The wall is far away, it moves less than the head does.
+		float drift = s.portrait == null || calm ? 0 : Mth.positiveModulo(s.portrait.drift(), 14);
+		for (float gx = x + (WIDE / 2) % 14 + drift - 14; gx < x + WIDE; gx += 14) MogPortrait.fill(d, gx, y, 1, h, 0xFF10202B);
 		for (float gy = y + 8; gy < y + h; gy += 14) d.rect(x, gy, WIDE, 1, 0xFF10202B);
 		int glow = best ? 0xFF7A5A14 : t >= VERDICT && !alone() ? 0xFF4B1216 : 0xFF15512C;
 		boolean aura = cue() == 6;
@@ -434,6 +462,18 @@ public final class MogScreen extends BaseScreen {
 		d.centered(text, 1, -4 * s + 1, s, Style.alpha(0xFF000000, 0.6F * in));
 		d.centered(text, 0, -4 * s, s, red);
 		d.g.pose().popMatrix();
+	}
+
+	/** Looks that could kill. */
+	private void stare() {
+		if (mine.portrait == null || theirs.portrait == null) return;
+		float in = Style.easeOut((t - TOTAL) / 20);
+		if (RANDOM.nextFloat() > 0.35F + 0.6F * in) return;
+		float x = W / 2, y = TOP + HIGH / 2;
+		float[] a = mine.portrait.eye(true), b = theirs.portrait.eye(false);
+		MogPortrait.bolt(d, a[0], a[1], x - 12, y, 3 + 5 * in, GREEN);
+		MogPortrait.bolt(d, b[0], b[1], x + 12, y, 3 + 5 * in, GREEN);
+		if (RANDOM.nextFloat() < 0.4F) burst(x, y, 3, 80, 0xFFFFFFFF, GREEN);
 	}
 
 	private void versus() {

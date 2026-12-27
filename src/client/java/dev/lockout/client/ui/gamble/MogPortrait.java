@@ -2,9 +2,12 @@ package dev.lockout.client.ui.gamble;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.lockout.Lockout;
 import dev.lockout.client.mixin.ModelPartAccessor;
+import dev.lockout.client.Style;
+import dev.lockout.client.events.EventView;
 import dev.lockout.client.ui.Draw;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -25,11 +28,14 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -42,6 +48,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.WeakHashMap;
 
 /**
@@ -108,6 +115,7 @@ public final class MogPortrait {
 	private static final RenderStateDataKey<MogPose> POSE = RenderStateDataKey.create(() -> "lockout:mog");
 	/** The part a model turns when it turns its head, or itself if it has none. */
 	private static final Map<Model<?>, ModelPart> NECKS = new WeakHashMap<>();
+	private static final Map<Model<?>, List<Loose>> LOOSE = new WeakHashMap<>();
 	private static final float PIXEL = 1 / 16F;
 
 	/** A point on the face. @param u from one side (-1) to the other (1) @param v from top to bottom @param w from the front to the back */
@@ -130,6 +138,9 @@ public final class MogPortrait {
 	/** What the mouse has done. */
 	float dragYaw, dragPitch, closer = 1;
 
+	/** Seconds since the last score, and how it went. */
+	private float reaction = 9, rival;
+	private boolean ahead;
 	/** Points of the face on the screen, x, y and how well they can be seen. */
 	private final float[][] points = new float[18][3];
 	private float[] line = new float[4];
@@ -154,11 +165,21 @@ public final class MogPortrait {
 
 	// ------------------------------------------------------------------ pose
 
+	/** What hangs on a creature and moves on its own. */
+	private enum Limb {
+		EAR, TAIL, WING, JAW, GILL, TENTACLE, NOSE, PAW
+	}
+
+	/** @param side 1 for the left one, -1 for the right one, 0 in the middle @param number to let several of them move one after the other */
+	private record Loose(ModelPart part, Limb limb, float side, int number) {
+	}
+
 	/** Called after every model has struck its usual pose, whether it is drawn or only measured. */
 	public static void model(Model<?> model, Object state) {
 		if (!(state instanceof EntityRenderState s)) return;
 		MogPose p = s.getData(POSE);
 		if (p == null) return;
+		float age = s.ageInTicks / 20;
 		ModelPart neck = neck(model);
 		if (neck != model.root()) {
 			// A head counts the other way round than the picture.
@@ -167,15 +188,102 @@ public final class MogPortrait {
 			neck.zRot += p.roll * Mth.DEG_TO_RAD;
 			neck.z -= p.forward;
 			neck.y -= p.up;
+			neck.xScale *= 1 - p.pinch;
+			neck.yScale *= 1 + p.stretch;
 		}
-		if (p.arms < 0.01F || !(model instanceof HumanoidModel<?> human)) return;
-		arm(human.rightArm, p.arms, p.rightX, p.rightZ);
-		arm(human.leftArm, p.arms, p.leftX, p.leftZ);
+		for (Loose l : LOOSE.computeIfAbsent(model, MogPortrait::loose)) loose(l, p, age);
+		arms(model, p);
 	}
 
-	private static void arm(ModelPart arm, float share, float x, float z) {
+	/** Ears, tails and wings follow the head a little later than they should, and swing on for a while. */
+	private static void loose(Loose l, MogPose p, float age) {
+		ModelPart part = l.part;
+		float late = age * 3 + l.number * 0.9F;
+		switch (l.limb) {
+			case EAR -> {
+				// Now and then one of them twitches.
+				float twitch = Math.max(0, Mth.sin(age * 1.7F + l.side * 2) - 0.86F) * Mth.sin(age * 40) * 2.2F;
+				part.zRot += p.sway * 0.55F + l.side * (twitch + p.nod * 0.3F - 0.25F * p.wag);
+				part.xRot += p.nod * 0.7F;
+			}
+			case TAIL -> {
+				part.yRot += 0.16F * Mth.sin(late) + 0.75F * p.wag * Mth.sin(age * 14 - l.number * 0.7F) + p.sway * 0.5F;
+				part.xRot += p.nod * 0.4F;
+			}
+			case WING -> part.zRot += l.side * p.flap * (0.35F + 0.45F * Mth.sin(age * 16 - l.number * 0.9F));
+			case JAW -> part.xRot += 0.6F * p.jaw;
+			case GILL -> {
+				part.yRot += 0.2F * Mth.sin(late) + p.sway * 0.8F;
+				part.zRot += l.side * 0.25F * p.wag * Mth.sin(age * 17);
+			}
+			case TENTACLE -> {
+				part.xRot += 0.22F * Mth.sin(late) + p.nod * 0.8F;
+				part.zRot += p.sway * 0.8F + 0.12F * p.wag * Mth.sin(age * 13 + l.number);
+			}
+			case NOSE -> {
+				part.zRot += p.sway * 0.4F;
+				part.xRot -= 0.12F * p.jaw + 0.1F * Math.max(0, p.nod);
+			}
+			case PAW -> {
+				float up = p.paw * Math.max(0, l.side * Mth.sin(age * 9));
+				part.xRot = Mth.lerp(Math.min(1, up * 1.6F), part.xRot, -1.5F);
+			}
+		}
+	}
+
+	private static List<Loose> loose(Model<?> model) {
+		List<Loose> list = new ArrayList<>();
+		loose(model.root(), list, model instanceof HumanoidModel);
+		return list;
+	}
+
+	private static void loose(ModelPart in, List<Loose> list, boolean human) {
+		((ModelPartAccessor) (Object) in).lockout$children().forEach((name, part) -> {
+			float side = name.startsWith("left") ? 1 : name.startsWith("right") ? -1 : name.endsWith("1") ? 1 : name.endsWith("2") ? -1 : 0;
+			// Parts that are only a piece of another one already move with it.
+			Limb limb = name.endsWith("_r1") || name.endsWith("_cube") ? null
+					: name.matches("(left|right)_?ear|ear[12]") ? Limb.EAR
+					: name.matches("(real_)?tail[0-9]?|tail_(base|tip|fin)") ? Limb.TAIL
+					: name.matches("(left|right)_wing(_base|_tip)?") ? Limb.WING
+					: name.matches("jaw|mouth|lower_mouth|lower_beak") ? Limb.JAW
+					: name.matches("(left|right|top)_(gills|antenna)|(left|right)_fin") ? Limb.GILL
+					: name.startsWith("tentacle") && !name.equals("tentacles") ? Limb.TENTACLE
+					: name.equals("nose") ? Limb.NOSE
+					: !human && name.matches("(left|right)_front_leg") ? Limb.PAW : null;
+			if (limb != null) list.add(new Loose(part, limb, side, list.size()));
+			loose(part, list, human);
+		});
+	}
+
+	private static void arms(Model<?> model, MogPose p) {
+		ModelPart right = part(model.root(), "right_arm"), left = part(model.root(), "left_arm"), crossed = part(model.root(), "arms");
+		if (crossed != null) {
+			// Hands that never leave their sleeves can at least shrug.
+			crossed.xRot -= (p.shrug * 0.07F + Math.max(0, -p.rightX - 60) * 0.004F) * p.arms;
+			crossed.y -= p.shrug * 0.4F;
+			crossed.yRot -= p.twist * 0.4F * Mth.DEG_TO_RAD;
+		}
+		if (right == null || left == null) return;
+		if (model instanceof HumanoidModel<?> human) {
+			float twist = -p.twist * Mth.DEG_TO_RAD;
+			human.body.yRot += twist;
+			right.z += Mth.sin(twist) * 5;
+			right.x += (1 - Mth.cos(twist)) * 5;
+			left.z -= Mth.sin(twist) * 5;
+			left.x -= (1 - Mth.cos(twist)) * 5;
+		}
+		// The arms of an iron golem hang on its middle, they only go forward and back.
+		boolean golem = model.getClass().getSimpleName().contains("IronGolem");
+		right.y -= p.shrug;
+		left.y -= p.shrug;
+		if (p.arms < 0.01F) return;
+		arm(right, p.arms, p.rightX, golem ? 0 : p.rightY, golem ? 0 : p.rightZ);
+		arm(left, p.arms, p.leftX, golem ? 0 : p.leftY, golem ? 0 : p.leftZ);
+	}
+
+	private static void arm(ModelPart arm, float share, float x, float y, float z) {
 		arm.xRot = Mth.lerp(share, arm.xRot, x * Mth.DEG_TO_RAD);
-		arm.yRot = Mth.lerp(share, arm.yRot, 0);
+		arm.yRot = Mth.lerp(share, arm.yRot, y * Mth.DEG_TO_RAD);
 		arm.zRot = Mth.lerp(share, arm.zRot, z * Mth.DEG_TO_RAD);
 	}
 
@@ -234,6 +342,8 @@ public final class MogPortrait {
 			a.currentSwing = null;
 			a.swingAnimation = 0;
 		}
+		// Crossed arms can not do anything.
+		if (s instanceof IllagerRenderState i) i.armPose = AbstractIllager.IllagerArmPose.NEUTRAL;
 		if (s instanceof HoldingEntityRenderState h) h.heldItem.clear();
 		if (s instanceof HumanoidRenderState h) {
 			h.isCrouching = h.isFallFlying = h.isVisuallySwimming = h.isPassenger = h.isUsingItem = false;
@@ -293,8 +403,12 @@ public final class MogPortrait {
 
 	// ------------------------------------------------------------------ measuring
 
+	/** What the front of the head is painted with. */
+	private record Skin(RenderType type, UvMapping mapping, int tint, float u0, float u1, float v0, float v1) {
+	}
+
 	/** The box of the face and how it lies in the world of the creature. */
-	private record Face(float x0, float x1, float y0, float y1, float z0, float z1, Matrix4f at, boolean necked) {
+	private record Face(float x0, float x1, float y0, float y1, float z0, float z1, Matrix4f at, boolean necked, Skin skin) {
 		Vector3f point(float u, float v, float w) {
 			return at.transformPosition(new Vector3f(Mth.lerp((u + 1) / 2, x0, x1) * PIXEL, Mth.lerp(v, y0, y1) * PIXEL, Mth.lerp(w, z0, z1) * PIXEL));
 		}
@@ -304,17 +418,17 @@ public final class MogPortrait {
 		}
 
 		Face seen(Matrix4f view) {
-			return new Face(x0, x1, y0, y1, z0, z1, new Matrix4f(view).mul(at), necked);
+			return new Face(x0, x1, y0, y1, z0, z1, new Matrix4f(view).mul(at), necked, skin);
 		}
 
 		/** The top of the box is the face. */
 		Face lying() {
-			return new Face(x0, x1, -z1, -z0, y0, y1, new Matrix4f(at).rotateX(-Mth.HALF_PI), necked);
+			return new Face(x0, x1, -z1, -z0, y0, y1, new Matrix4f(at).rotateX(-Mth.HALF_PI), necked, null);
 		}
 
 		/** The back of the box is the face. */
 		Face backwards() {
-			return new Face(-x1, -x0, y0, y1, -z1, -z0, new Matrix4f(at).rotateY(Mth.PI), necked);
+			return new Face(-x1, -x0, y0, y1, -z1, -z0, new Matrix4f(at).rotateY(Mth.PI), necked, null);
 		}
 	}
 
@@ -325,7 +439,14 @@ public final class MogPortrait {
 		InvocationHandler listen = (proxy, method, args) -> {
 			if (method.getName().equals("order")) return self[0];
 			if (method.isDefault()) return InvocationHandler.invokeDefault(proxy, method, args);
-			if (method.getName().equals("submitModel") && found[0] == null) found[0] = face((Model<?>) args[0], args[1], (PoseStack) args[2]);
+			if (method.getName().equals("submitModel") && found[0] == null) {
+				Face face = face((Model<?>) args[0], args[1], (PoseStack) args[2]);
+				if (face != null && face.skin != null && args.length == 9 && args[3] instanceof RenderType type) {
+					Skin k = face.skin;
+					face = new Face(face.x0, face.x1, face.y0, face.y1, face.z0, face.z1, face.at, face.necked, new Skin(type, (UvMapping) args[7], (int) args[6], k.u0, k.u1, k.v0, k.v1));
+				}
+				found[0] = face;
+			}
 			return method.getName().equals("hashCode") ? (Object) 0 : method.getName().equals("equals") ? (Object) (proxy == args[0]) : null;
 		};
 		self[0] = (SubmitNodeCollector) Proxy.newProxyInstance(MogPortrait.class.getClassLoader(), new Class<?>[]{SubmitNodeCollector.class}, listen);
@@ -366,7 +487,7 @@ public final class MogPortrait {
 					y0 = Math.min(y0, b.cube.minY);
 					y1 = Math.max(y1, b.cube.maxY);
 				}
-				return new Face(c.minX, c.maxX, y0, y1, c.minZ, c.maxZ, best.at, necked);
+				return new Face(c.minX, c.maxX, y0, y1, c.minZ, c.maxZ, best.at, necked, null);
 			}
 			Face face = whole(best, necked);
 			return kind.endsWith("oglin") ? face.lying() : face;
@@ -381,11 +502,25 @@ public final class MogPortrait {
 	}
 
 	private static Face whole(Box b, boolean necked) {
-		return new Face(b.cube.minX, b.cube.maxX, b.cube.minY, b.cube.maxY, b.cube.minZ, b.cube.maxZ, b.at, necked);
+		ModelPart.Cube c = b.cube;
+		Skin skin = null;
+		for (ModelPart.Polygon side : c.polygons) {
+			if (side.normal().z() > -0.9F) continue;
+			// Which part of the picture lies on the front, corner by corner.
+			float u0 = 0, u1 = 0, v0 = 0, v1 = 0;
+			for (ModelPart.Vertex v : side.vertices()) {
+				if (Math.abs(v.x() - c.minX) < 0.01F) u0 = v.u();
+				else u1 = v.u();
+				if (Math.abs(v.y() - c.minY) < 0.01F) v0 = v.v();
+				else v1 = v.v();
+			}
+			skin = new Skin(null, null, -1, u0, u1, v0, v1);
+		}
+		return new Face(c.minX, c.maxX, c.minY, c.maxY, c.minZ, c.maxZ, b.at, necked, skin);
 	}
 
 	/** Once per picture, before anything is drawn. @return false if there is nothing to see */
-	boolean step(MogPose aim, float dt) {
+	boolean step(MogPose aim, float dt, float age, boolean frozen) {
 		if (middle == null) {
 			// Straight and still, to find out how big the head is and where it looks.
 			Face still = measure(state(new MogPose()));
@@ -396,8 +531,30 @@ public final class MogPortrait {
 			faceWidth = still.point(1, 0.5F, 0).distance(still.point(-1, 0.5F, 0));
 			faceHeight = still.point(0, 1, 0).distance(still.point(0, 0, 0));
 		}
-		pose.follow(aim, dt);
+		boolean calm = EventView.calm();
+		reaction += dt;
+		aim.react(reaction, ahead, rival, calm);
+		if (!frozen) aim.alive(style, age, entity.getId() * 37 & 1023, calm);
+		pose.follow(aim, dt, style == MogPose.Style.HEAVY || style == MogPose.Style.BOSS ? 0.8F : style == MogPose.Style.BIRD || style == MogPose.Style.CRAWLER ? 1.3F : 1, calm);
 		return true;
+	}
+
+	/** A score has landed. */
+	void react(boolean ahead, float rival) {
+		reaction = 0;
+		this.ahead = ahead;
+		this.rival = rival;
+		if (ahead) pose.kick(1.6F, -40, 1.2F);
+		else pose.kick(-1.4F, -160, 2.2F);
+	}
+
+	void kick(float zoom, float pitch, float squash) {
+		if (!EventView.calm()) pose.kick(zoom, pitch, squash);
+	}
+
+	/** What the background has to do to look far away. */
+	float drift() {
+		return (pose.turn + pose.yaw * 0.5F + dragYaw) * -0.16F - pose.shift * 0.5F;
 	}
 
 	/** Forgets what the mouse has done. */
@@ -430,10 +587,11 @@ public final class MogPortrait {
 			pitch += pose.pitch;
 			roll += pose.roll;
 		}
+		float flat = pose.stretched();
 		Matrix4f view = new Matrix4f().rotateZ(Mth.PI).translate(0, pose.hop * PIXEL * faceHeight * 2, 0).rotateZ(roll * Mth.DEG_TO_RAD).rotateX(-pitch * Mth.DEG_TO_RAD).rotateY(yaw * Mth.DEG_TO_RAD + align)
-				.scale(1 + pose.squash * 0.6F, 1 - pose.squash, 1 + pose.squash * 0.6F).translate(-middle.x, -middle.y, -middle.z);
+				.scale(1 + flat * 0.6F, 1 - flat, 1 + flat * 0.6F).translate(-middle.x, -middle.y, -middle.z);
 		scale = Math.min(h * 0.46F / faceHeight, w * 0.42F / faceWidth) * look.room * pose.zoom * closer;
-		cx = x + w / 2;
+		cx = x + w / 2 + pose.shift * w / 100;
 		cy = y + h * 0.47F;
 
 		// Where everything is on the screen.
@@ -455,7 +613,7 @@ public final class MogPortrait {
 		int x0 = Math.round(a.x), y0 = Math.round(a.y), x1 = Math.round(b.x), y1 = Math.round(b.y);
 		if (x1 - x0 < 2 || y1 - y0 < 2) return;
 		// The picture is centred on its own middle, the head is a little above it.
-		Matrix4f put = new Matrix4f().translate(0, (cy - y - h / 2) / scale, 0).mul(view);
+		Matrix4f put = new Matrix4f().translate((cx - x - w / 2) / scale, (cy - y - h / 2) / scale, 0).mul(view);
 		Shot shot = new Shot(state, put, face, look, pose, x0, y0, x1, y1, scale * (x1 - x0) / w, new ScreenRectangle(x0, y0, x1 - x0, y1 - y0));
 		d.g.guiRenderState.addPicturesInPictureState(shot);
 	}
@@ -491,6 +649,154 @@ public final class MogPortrait {
 			// A frame closes in on what counts.
 			if (lit) box(d, x, y, 4.2F + 1.2F * Math.abs(Mth.sin(age * 5)), alpha(color, 0.8F * points[i][2]));
 		}
+	}
+
+	/** Something small that flies away from the face. */
+	private static final class Bit {
+		static final int STAR = 0, DROP = 1, EMBER = 2, RING = 3;
+		final int kind, color;
+		final float life, size, vx, gravity;
+		float x, y, vy, age;
+
+		Bit(int kind, float x, float y, float vx, float vy, float gravity, float life, float size, int color) {
+			this.kind = kind;
+			this.x = x;
+			this.y = y;
+			this.vx = vx;
+			this.vy = vy;
+			this.gravity = gravity;
+			this.life = life;
+			this.size = size;
+			this.color = color;
+		}
+	}
+
+	private static final Random DICE = new Random();
+	private final List<Bit> bits = new ArrayList<>();
+	private final float[][][] past = new float[5][points.length][2];
+	private float pastAge, dropping, burning;
+
+	private static float some(float most) {
+		return (DICE.nextFloat() * 2 - 1) * most;
+	}
+
+	/** The parts of the face that have just won sparkle. */
+	void gleam(int about, int color) {
+		if (about < 0 || about >= ABOUT.length) return;
+		int[] where = ABOUT[about].length == 0 ? new int[]{0, 3, 5, 10, 11, 12, 13} : ABOUT[about];
+		for (int i : where) if (points[i][2] > 0.3F && (about == 6 || (i & 1) == (where[0] & 1))) bits.add(new Bit(Bit.STAR, points[i][0], points[i][1], 0, 0, 0, 0.35F + DICE.nextFloat() * 0.35F, 9 + DICE.nextFloat() * 8, color));
+	}
+
+	void ring(int color) {
+		bits.add(new Bit(Bit.RING, cx, cy, 0, 0, 0, 0.45F, 130, color));
+	}
+
+	void sweat(int count) {
+		for (int i = 0; i < count; i++) bits.add(new Bit(Bit.DROP, cx + some(16), cy - 20 + some(8), some(45), -30 - DICE.nextFloat() * 35, 190, 0.7F, 2.6F, 0xFF7CC8FF));
+	}
+
+	/** Behind the head: what an aura looks like. */
+	void burn(Draw d, float dt, float much, int color, float bottom) {
+		burning += dt * much * 70;
+		for (; burning > 1; burning--) {
+			float side = some(1);
+			bits.add(new Bit(Bit.EMBER, cx + side * 46, bottom - 10 * DICE.nextFloat(), -side * 14, -50 - 60 * DICE.nextFloat(), -30, 0.6F + 0.6F * DICE.nextFloat(), 4 + 7 * DICE.nextFloat(), color));
+		}
+		bits(d, dt, true);
+	}
+
+	void effects(Draw d, float dt, boolean crying) {
+		if (crying && !EventView.calm()) {
+			dropping += dt * 11;
+			for (; dropping > 1; dropping--) {
+				float[] eye = points[DICE.nextBoolean() ? 0 : 3];
+				if (eye[2] > 0.1F) bits.add(new Bit(Bit.DROP, eye[0] + some(3), eye[1] + 3, some(9), 6, 120, 0.8F, 2.8F, 0xFF7CC8FF));
+			}
+		}
+		bits(d, dt, false);
+	}
+
+	private void bits(Draw d, float dt, boolean behind) {
+		bits.removeIf(b -> b.age >= b.life);
+		for (Bit b : bits) {
+			if ((b.kind == Bit.EMBER) != behind) continue;
+			b.age += dt;
+			b.vy += b.gravity * dt;
+			b.x += b.vx * dt;
+			b.y += b.vy * dt;
+			float t = b.age / b.life;
+			switch (b.kind) {
+				case Bit.STAR -> {
+					// Four thin rays that turn while they shrink.
+					float reach = b.size * Mth.sin(Math.min(1, t * 1.15F) * Mth.PI), turn = t * 0.8F;
+					for (int i = 0; i < 4; i++) {
+						float a = turn + i * Mth.HALF_PI, ex = b.x + Mth.cos(a) * reach, ey = b.y + Mth.sin(a) * reach;
+						line(d, b.x, b.y, ex, ey, 0.7F, alpha(0xFFFFFFFF, 0.95F));
+						line(d, b.x, b.y, Mth.lerp(0.45F, b.x, ex), Mth.lerp(0.45F, b.y, ey), 1.8F, alpha(b.color, 0.9F));
+					}
+				}
+				case Bit.RING -> {
+					float r = b.size * Style.easeOut(t);
+					for (int i = 0; i < 28; i++) {
+						float a = i * Mth.TWO_PI / 28, c = (i + 1) * Mth.TWO_PI / 28;
+						line(d, b.x + Mth.cos(a) * r, b.y + Mth.sin(a) * r, b.x + Mth.cos(c) * r, b.y + Mth.sin(c) * r, 3.5F * (1 - t), alpha(b.color, 0.8F * (1 - t)));
+					}
+				}
+				case Bit.DROP -> {
+					fill(d, b.x - b.size / 2, b.y, b.size, b.size * 1.3F, alpha(b.color, 1 - t * t));
+					fill(d, b.x - b.size / 4, b.y - b.size * 0.6F, b.size / 2, b.size * 0.6F, alpha(b.color, 1 - t * t));
+				}
+				default -> {
+					float size = b.size * (1 - t);
+					fill(d, b.x - size / 2, b.y - size, size, size * 2, alpha(b.color, 0.5F * (1 - t)));
+				}
+			}
+		}
+	}
+
+	/** Light that the points leave behind when the head moves fast. */
+	void trails(Draw d, float dt, int color, float much) {
+		pastAge += dt;
+		for (int i : new int[]{0, 3, 6, 7, 8, 9, 5}) {
+			float x = points[i][0], y = points[i][1];
+			for (int n = 0; n < past.length; n++) {
+				float[] old = past[n][i];
+				float way = (float) Math.hypot(x - old[0], y - old[1]);
+				// Too far means that it is not the same movement any more.
+				if (way > 1.2F && way < 60 && old[0] != 0) line(d, x, y, old[0], old[1], 2.6F * (1 - n / 5F), alpha(color, much * points[i][2] * 0.5F * (1 - n / 5F) * Math.min(1, way / 7)));
+				if (way >= 60) break;
+				x = old[0];
+				y = old[1];
+			}
+		}
+		if (pastAge < 0.022F) return;
+		pastAge = 0;
+		for (int n = past.length - 1; n > 0; n--) for (int i = 0; i < points.length; i++) {
+			past[n][i][0] = past[n - 1][i][0];
+			past[n][i][1] = past[n - 1][i][1];
+		}
+		for (int i = 0; i < points.length; i++) {
+			past[0][i][0] = points[i][0];
+			past[0][i][1] = points[i][1];
+		}
+	}
+
+	/** A bolt between two places, another one with every picture. */
+	static void bolt(Draw d, float x0, float y0, float x1, float y1, float wild, int color) {
+		float px = x0, py = y0;
+		int parts = 8;
+		for (int i = 1; i <= parts; i++) {
+			float t = i / (float) parts, off = i == parts ? 0 : some(wild), nx = Mth.lerp(t, x0, x1) + some(wild * 0.3F), ny = Mth.lerp(t, y0, y1) + off;
+			line(d, px, py, nx, ny, 3, alpha(color, 0.25F));
+			line(d, px, py, nx, ny, 1, alpha(mix(color), 0.95F));
+			px = nx;
+			py = ny;
+		}
+	}
+
+	/** Where the eyes look from. */
+	float[] eye(boolean right) {
+		return points[right ? 3 : 0];
 	}
 
 	/** Outer corner of the eye the angle is written next to. */
@@ -603,6 +909,7 @@ public final class MogPortrait {
 			MogPose pose = s.how;
 			float height = face.y1 - face.y0, unit = (face.x1 - face.x0) / 8;
 			stack.mulPose(face.at);
+			if (face.skin != null && face.skin.type != null && look.part < 0) for (int i = -1; i <= 1; i += 2) lid(stack, out, face, look, i, i < 0 ? pose.shutRight : pose.shutLeft);
 			// The outer skin of a head sticks out a little.
 			stack.translate((face.x0 + face.x1) / 2 * PIXEL, (face.y0 + look.eyes * height) * PIXEL, (face.z0 - look.out * unit) * PIXEL);
 			stack.scale(unit, unit, unit);
@@ -620,6 +927,32 @@ public final class MogPortrait {
 			stack.translate(0, (-16 * fall - 0.1F) * PIXEL, -0.25F * PIXEL);
 			out.submitModelPart(glasses, stack, PAINT, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, 0xFF101114);
 			out.submitModelPart(shine, stack, PAINT, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, null, 0xFFFFFFFF);
+		}
+
+		/** Eyelids are made of the skin just below the eye, so they fit everybody. They close from above and a little from below. */
+		private static void lid(PoseStack stack, SubmitNodeCollector out, Face f, Look look, int side, float shut) {
+			if (shut < 0.04F) return;
+			Skin s = f.skin;
+			float width = f.x1 - f.x0, height = f.y1 - f.y0, unit = width / 8;
+			float middle = 0.5F + side * look.apart * 0.5F, half = 0.15F, eye = look.eyes, tall = Math.min(0.095F * width / height, 0.13F);
+			float x0 = middle - half, x1 = middle + half, z = f.z0 - Math.max(0.14F, look.out - 0.45F) * unit;
+			float low = Math.min(0.97F, eye + tall * 1.5F), lower = Math.min(0.99F, eye + tall * 2.4F);
+			float edge = eye - tall + 2 * tall * 0.78F * shut, under = eye + tall - 2 * tall * 0.24F * shut;
+			float u0 = Mth.lerp(x0, s.u0, s.u1), u1 = Mth.lerp(x1, s.u0, s.u1), v0 = Mth.lerp(low, s.v0, s.v1), v1 = Mth.lerp(lower, s.v0, s.v1);
+			out.submitCustomGeometry(stack, s.type, (p, plain) -> {
+				VertexConsumer to = s.mapping == null ? plain : s.mapping.wrap(plain);
+				quad(p, to, f, x0, x1, eye - tall, edge, z, u0, u1, v0, v1, s.tint, 0.86F);
+				quad(p, to, f, x0, x1, under, eye + tall, z, u0, u1, v0, v1, s.tint, 0.94F);
+			});
+			// The lashes.
+			out.submitCustomGeometry(stack, PAINT, (p, to) -> quad(p, to, f, x0, x1, edge - tall * 0.22F, edge, z - 0.02F * unit, 0, 1, 0, 1, look.brows, 0.7F));
+		}
+
+		private static void quad(PoseStack.Pose p, VertexConsumer to, Face f, float x0, float x1, float y0, float y1, float z, float u0, float u1, float v0, float v1, int tint, float dark) {
+			int color = ARGB.scaleRGB(tint | 0xFF000000, dark);
+			float l = Mth.lerp(x0, f.x0, f.x1) * PIXEL, r = Mth.lerp(x1, f.x0, f.x1) * PIXEL, t = Mth.lerp(y0, f.y0, f.y1) * PIXEL, b = Mth.lerp(y1, f.y0, f.y1) * PIXEL, d = z * PIXEL;
+			float[][] corners = {{r, t, u1, v0}, {l, t, u0, v0}, {l, b, u0, v1}, {r, b, u1, v1}};
+			for (float[] c : corners) to.addVertex(p, c[0], c[1], d).setColor(color).setUv(c[2], c[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(p, 0, 0, -1);
 		}
 
 		@Override

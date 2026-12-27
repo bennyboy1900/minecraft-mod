@@ -37,7 +37,7 @@ import java.util.UUID;
  */
 public final class MogBattle extends Run {
 	/** Ticks since the beginning of a battle, the screen uses the same ones. */
-	public static final int SCAN = 44, FIRST = 92, STEP = 25, TOTAL = FIRST + MogStats.COUNT * STEP + 4, VERDICT = TOTAL + 46, OVER = VERDICT + 95;
+	public static final int SCAN = 44, FIRST = 94, STEP = 32, TOTAL = FIRST + MogStats.COUNT * STEP + 4, VERDICT = TOTAL + 46, OVER = VERDICT + 95;
 	/** The winner against a player chooses something, from here on for so long. */
 	public static final int PICK = VERDICT + 60, THINK = 15 * 20, AFTER = 50;
 	/** Hearts are counted in halves. */
