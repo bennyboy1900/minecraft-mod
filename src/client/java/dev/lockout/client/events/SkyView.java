@@ -702,7 +702,7 @@ public final class SkyView {
 
 	/** An old trail does not break off, it thins out towards the place where the new one begins. */
 	private static int fade(int color, float share) {
-		return Style.alpha(color, (color >>> 24) / 255F * Math.min(1, share));
+		return Style.alpha(color, Math.min(1, share));
 	}
 
 	private interface Wide {
