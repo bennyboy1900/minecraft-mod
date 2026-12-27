@@ -121,6 +121,7 @@ public final class EventWorld {
 		BangView.clear();
 		CouncilView.clear();
 		DuoView.clear();
+		SickView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -144,6 +145,7 @@ public final class EventWorld {
 		if (DuoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (SurfView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
+		if (SickView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (RagdollView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -278,6 +280,7 @@ public final class EventWorld {
 		FeastView.tick(level);
 		BangView.tick(level, now);
 		DuoView.tick(level);
+		SickView.tick(level);
 		StrikeView.tick(level, now);
 	}
 

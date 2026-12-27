@@ -1698,3 +1698,30 @@ glutton.desc|Things eaten: %s|Gegessen: %s
 jumper|Bouncy Ball|Flummi
 jumper.desc|Jumps: %s|Sprünge: %s
 ''')
+e('''
+diseases|Diseases|Krankheiten|Everybody comes down with something else. Look at the top right to see what you have. Attacks come at random and slow you down, but they never cost hearts.|Jeder kriegt eine andere Krankheit. Oben rechts siehst du, was du hast. Die Anfälle kommen zufällig und bremsen dich, kosten aber nie Herzen.
+''')
+x('event.lockout.diseases.','''
+air|Breath|Luft
+winded|Rest!|Pause!
+covid|COVID-19|COVID-19
+covid.does|Coughing fits. You run out of breath quickly, so take breaks from sprinting.|Hustenanfälle. Beim Rennen geht dir schnell die Luft aus, also mach Pausen.
+flu|Flu|Grippe
+flu.does|You shiver and sneeze, walk slower and hit and mine more weakly.|Du zitterst und niest, läufst langsamer und schlägst und baust schwächer.
+noro|Norovirus|Norovirus
+noro.does|Everything turns green. Now and then you have to throw up, which costs food.|Alles wird grün. Ab und zu musst du dich übergeben, das kostet Hunger.
+salmonella|Salmonella|Salmonellose
+salmonella.does|You get hungry much faster, and stomach cramps hold you up.|Du wirst viel schneller hungrig, und Bauchkrämpfe bremsen dich aus.
+pox|Chickenpox|Windpocken
+pox.does|Red spots everywhere. While you scratch, you mine and hit more slowly.|Überall rote Punkte. Während du kratzt, baust und schlägst du langsamer.
+malaria|Malaria|Malaria
+malaria.does|Long waves of fever come and go. During a wave you are slow.|Lange Fieberschübe kommen und gehen. In einem Schub bist du langsam.
+lyme|Lyme disease|Borreliose
+lyme.does|Your joints go stiff at times. Then you walk slowly and cannot jump.|Zeitweise werden deine Gelenke steif. Dann gehst du langsam und kannst nicht springen.
+mono|Mononucleosis|Pfeiffersches Drüsenfieber
+mono.does|Worn out. You can only sprint for a very short time and mine more slowly.|Total erschöpft. Du kannst nur sehr kurz rennen und baust langsamer ab.
+tetanus|Tetanus|Tetanus
+tetanus.does|Short muscle cramps jerk you around and stop you in your tracks.|Kurze Muskelkrämpfe rucken an dir und halten dich fest.
+hiv|HIV/AIDS|HIV/AIDS
+hiv.does|Weakened immune system. Bad effects last longer and you heal more slowly.|Geschwächte Abwehr. Schlechte Effekte wirken länger, und du heilst langsamer.
+''')

@@ -239,6 +239,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Ein kompletter Run bis zum Drachen am Stück und die Balance über eine ganze Runde
 - Wie die Events im Nether, im End und tief unter der Erde aussehen, bis auf die oben genannten
 
+- Krankheiten: alle zehn sind im Spiel einzeln angesehen, in der eigenen Sicht und bei Mitspielern, und der Dauertest läuft auch mit Sterben und Rausgehen durch. Husten, Niesen und Erbrechen hat noch niemand angehört, und wie fair es sich über 90 Sekunden anfühlt, ist nicht ausprobiert
+
 ## Bekannte Grenzen
 
 - Portale der Portal Gun zeigen einen Wirbel, nicht die andere Seite.
