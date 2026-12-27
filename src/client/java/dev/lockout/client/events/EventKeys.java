@@ -217,6 +217,7 @@ public final class EventKeys {
 			case "shotgun" -> {
 				if (held.is(Marks.SHOTGUN)) list.add(new Hint(use, "shoot"));
 			}
+			case "sniper" -> SniperView.hints(list);
 			case "shrink_ray" -> {
 				if (!held.is(Marks.SHRINK_RAY)) return;
 				list.add(new Hint(hit, "shrink"));

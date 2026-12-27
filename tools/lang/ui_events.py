@@ -571,7 +571,7 @@ spikes|Spikes|Stacheln|Spikes shoot out of the ground. Get out of the red circle
 arrow_rain|Arrow Rain|Pfeilhagel|Three waves of arrows from above. Get under a roof.|Drei Wellen Pfeile von oben. Ab unters Dach.
 thunderstorm|Lightning Storm|Blitzgewitter|Lightning strikes where the red circles are.|Blitze schlagen in die roten Kreise ein.
 hole_wall|Hole in the Wall|Loch in der Wand|Walls are coming. Get through the hole: walk, sneak or jump.|Wände kommen auf dich zu. Ab durchs Loch: laufen, schleichen oder springen.
-sniper|Sniper|Scharfschütze|If the laser stops on you, move! Or hide.|Bleibt der Laser auf dir stehen: weg da! Oder versteck dich.
+sniper|Sniper|Scharfschütze|You get a sniper rifle with a scope. But somebody in the sky has one too. If his laser stops on you, move! Or shoot him down.|Du kriegst eine Sniper mit Zielfernrohr. Aber am Himmel sitzt einer, der auch eine hat. Bleibt sein Laser auf dir stehen: weg da! Oder hol ihn runter.
 land_shark|Land Shark|Landhai|A shark swims through the ground. You're safe on planks.|Ein Hai schwimmt durch den Boden. Auf Brettern bist du sicher.
 tnt_throw|TNT Hands|TNT-Hände|Every punch throws TNT. Don't blow yourself up.|Jeder Schlag wirft TNT. Spreng dich nicht selbst.
 cow_cannon|Cow Cannon|Kuhkanone|You shoot cows. They explode.|Du schießt Kühe. Die explodieren.

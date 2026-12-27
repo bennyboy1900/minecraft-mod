@@ -52,7 +52,7 @@ public final class DangerEvents {
 	static List<EventDef> challenges() {
 		Group g = new Group("challenge");
 		g.add("hole_wall", "bricks", "bad", 5, 30, 1.2, "place push sneak", s -> s.grounded() && s.sameLevel() && (!s.group() || s.close(12)) && ChallengeEvents.LaserRope.flat(s.players().getFirst()), HoleWall::new);
-		g.add("sniper", "crossbow", "bad", 5, 34, 1.1, "sky", s -> s.outside() && s.grounded(), Sniper::new);
+		g.add("sniper", "lockout:sniper", "mixed", 5, 75, 1.2, "sky hotbar", s -> s.outside() && s.grounded(), Sniper::new);
 		g.add("land_shark", "tropical_fish", "bad", 5, 40, 1.1, "ground mobs", s -> s.grounded() && s.sameLevel() && !s.end(), LandShark::new);
 		return g.list;
 	}
@@ -499,63 +499,6 @@ public final class DangerEvents {
 		protected void stop() {
 			if (time >= length) each(p -> {
 				if (number(p) <= 1) reward(p, number(p) == 0 ? 3 : 2);
-			});
-		}
-	}
-
-	// ------------------------------------------------------------------ sniper
-
-	/** The red line is always a little behind you. When it stops moving, you should not. */
-	private static final class Sniper extends Run {
-		private static final int CYCLE = 72, LOCK = 54, SHOT = 66;
-		private final Map<UUID, Vec3> nests = new HashMap<>();
-		private final Map<UUID, Vec3> aims = new HashMap<>();
-
-		@Override
-		protected void tick(ServerPlayer p) {
-			int t = (time + 20) % CYCLE;
-			Vec3 body = p.position().add(0, p.getBbHeight() * 0.6, 0);
-			if (t == 0 || !nests.containsKey(p.getUUID())) {
-				double a = random.nextDouble() * Math.PI * 2;
-				nests.put(p.getUUID(), body.add(Math.sin(a) * 48, 24, Math.cos(a) * 48));
-				aims.put(p.getUUID(), body.add(random.nextGaussian() * 5, 0, random.nextGaussian() * 5));
-			}
-			if (left() < 10) return;
-			Vec3 nest = nests.get(p.getUUID());
-			Vec3 aim = aims.get(p.getUUID());
-			if (t < LOCK) {
-				aim = aim.lerp(body, 0.13 + 0.05 * power);
-				aims.put(p.getUUID(), aim);
-				if (t % 12 == 0) sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.7F, 0.8F + t / 60F);
-			} else if (t == LOCK) sound(p, SoundEvents.CROSSBOW_LOADING_END.value(), 1, 1.4F);
-			Vec3 dir = aim.subtract(nest).normalize();
-			var hit = p.level().clip(new ClipContext(nest, aim.add(dir.scale(8)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-			Vec3 end = hit.getLocation();
-			if (t < SHOT && every(2) || t == SHOT) {
-				CompoundTag tag = at(end);
-				tag.put("from", at(nest));
-				tag.putInt("entity", p.getId());
-				tag.putInt("state", t == SHOT ? 2 : t >= LOCK ? 1 : 0);
-				showAll("laser", tag);
-			}
-			if (t != SHOT) return;
-			sound(p.level(), nest.lerp(body, 0.7), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 3, 0.7F);
-			particles(p.level(), ParticleTypes.CRIT, end, 20, 0.2, 0.3);
-			for (ServerPlayer o : players()) {
-				if (o.level() != p.level()) continue;
-				Vec3 at = o.position().add(0, o.getBbHeight() * 0.55, 0);
-				double along = at.subtract(nest).dot(dir);
-				Vec3 near = nest.add(dir.scale(along));
-				if (along > nest.distanceTo(end) + 0.4 || Math.abs(near.y - at.y) > 1.1 || near.subtract(at).horizontalDistance() > 0.6) continue;
-				show(o, "zap", new CompoundTag());
-				deadly(o, 13 + 3 * count(o, 1));
-			}
-		}
-
-		@Override
-		protected void stop() {
-			if (time >= length) each(p -> {
-				if (number(p) == 0) reward(p, 3);
 			});
 		}
 	}

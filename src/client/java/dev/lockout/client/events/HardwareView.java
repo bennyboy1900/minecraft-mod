@@ -122,6 +122,7 @@ public final class HardwareView {
 		ScooterView.init();
 		CarView.init();
 		GunView.init();
+		SniperView.init();
 		RacerView.init();
 	}
 
@@ -133,6 +134,7 @@ public final class HardwareView {
 		ScooterView.clear();
 		CarView.clear();
 		GunView.clear();
+		SniperView.clear();
 		RacerView.clear();
 	}
 
@@ -225,7 +227,7 @@ public final class HardwareView {
 
 	/** Has both hands full with something else than a bar. */
 	static boolean busy(Player p) {
-		return holds(p) || GunView.holds(p);
+		return holds(p) || GunView.holds(p) || SniperView.holds(p);
 	}
 
 	private static boolean holds(Player p) {
@@ -245,6 +247,7 @@ public final class HardwareView {
 		ScooterView.extract(player, body);
 		CarView.extract(player, body);
 		GunView.extract(player, body);
+		SniperView.extract(player, body);
 		RacerView.extract(player, body);
 		Hold hold = hold(player, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), body.yRot, body.xRot);
 		if (hold != null) {
@@ -324,6 +327,7 @@ public final class HardwareView {
 		ScooterView.model(player, body);
 		CarView.model(player, body);
 		GunView.model(player, body);
+		SniperView.model(player, body);
 		RacerView.model(player, body);
 		Hold h = body.getData(HOLD);
 		if (h == null) return;
@@ -439,7 +443,7 @@ public final class HardwareView {
 		if (player == null) return false;
 		boolean rides = player.getVehicle() instanceof Scooter || CarView.hands() || RacerView.hands();
 		// While riding both hands are on the bar, and that is drawn where the bar is.
-		if (GunView.hands(pose, out, body, lowered)) return true;
+		if (GunView.hands(pose, out, body, lowered) || SniperView.hands(pose, out, body, lowered)) return true;
 		if (!holds(player)) return rides;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		Hold h = hold(player, partial, 0, player.getViewXRot(partial));
@@ -560,6 +564,7 @@ public final class HardwareView {
 		ScooterView.tick(level);
 		CarView.tick(level);
 		GunView.tick(level);
+		SniperView.tick(level);
 		RacerView.tick(level);
 	}
 
@@ -619,12 +624,13 @@ public final class HardwareView {
 
 	static boolean any() {
 		LocalPlayer p = Minecraft.getInstance().player;
-		return p != null && (jam > 0 || GunView.any() || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null || RacerView.own() != null);
+		return p != null && (jam > 0 || GunView.any() || SniperView.any() || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null || RacerView.own() != null);
 	}
 
 	static void frame(float seconds) {
 		ScooterView.frame(seconds);
 		CarView.frame(seconds);
+		SniperView.frame(seconds);
 		RacerView.frame(seconds);
 	}
 
@@ -633,7 +639,7 @@ public final class HardwareView {
 	}
 
 	static float zoom(float partial) {
-		return ScooterView.zoom(partial) * CarView.zoom() * RacerView.zoom();
+		return ScooterView.zoom(partial) * CarView.zoom() * RacerView.zoom() * SniperView.zoom();
 	}
 
 	/** The knocking of the hammer, felt in the head. */
