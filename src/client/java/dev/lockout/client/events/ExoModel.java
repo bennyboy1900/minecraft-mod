@@ -16,7 +16,7 @@ import org.joml.Vector3f;
 /** The shape of the exoskeleton: backpack, hoses with their armour, claws and drills. Everything out of boxes, like the rest of the world. */
 final class ExoModel {
 	/** The tiles of the texture, see tools/make_exo.py. */
-	private static final int STEEL = 0, ARMOUR = 1, HOSE = 2, RING = 3, DRILL = 4, CYAN = 5, HAZARD = 6, VENT = 7, CLAW = 8, STRAP = 9, GEAR = 10, AMBER = 11, COPPER = 12, WHITE = 13, SOOT = 14, BIT = 15;
+	private static final int STEEL = 0, ARMOUR = 1, HOSE = 2, RING = 3, DRILL = 4, CYAN = 5, CLAW = 8, STRAP = 9, AMBER = 11, PLATE = 13, SOOT = 14, BIT = 15;
 	private static final int BRIGHT = LightCoordsUtil.FULL_BRIGHT;
 	private static final float PX = 1 / 16F;
 	/** One collar every this many blocks. */
@@ -79,7 +79,7 @@ final class ExoModel {
 
 	/** Where an arm leaves the backpack and the way it goes there, in the pixels of the body. */
 	static Vector3f port(int arm) {
-		return new Vector3f(arm % 2 == 0 ? -4.9F : 4.9F, 0.9F + arm / 2 * 2.75F, 4.7F);
+		return new Vector3f(arm % 2 == 0 ? -4.7F : 4.7F, 0.9F + arm / 2 * 2.75F, 4.45F);
 	}
 
 	static Vector3f way(int arm) {
@@ -91,77 +91,42 @@ final class ExoModel {
 	 * On the back of a player, in the pixels of their body: y goes down, z to the back.
 	 *
 	 * @param open  0 for arms and hatches shut, 1 for ready
-	 * @param work  how much there is to do, which makes the reactor faster
+	 * @param work  how much there is to do, which makes the light brighter
 	 * @param alarm 0 for cyan light, 1 for the amber one of a fight
 	 * @param thick how much armour is between the straps and the body
 	 */
-	static void pack(Mesh g, float time, float open, float turn, float work, boolean alarm, float thick) {
+	static void pack(Mesh g, float time, float open, float work, boolean alarm, float thick) {
 		int lamp = alarm ? AMBER : CYAN;
 		float pulse = 0.65F + 0.35F * Mth.sin(time * 0.16F);
-		// What holds it: two straps over the shoulders, a belt, and a buckle on the chest.
+		// Two straps over the shoulders and a small clasp.
 		float t = thick;
 		for (int s = -1; s <= 1; s += 2) {
-			double a = s < 0 ? -3.5 : 2.1;
-			g.box(a, -0.35 - t, -2.45 - t, a + 1.4, 9.8, -2.05 - t, STRAP);
-			g.box(a, -0.4 - t, -2.45 - t, a + 1.4, 0, 3, STRAP);
-			g.box(a - 0.15, 1.2, -2.7 - t, a + 1.55, 2.6, -2.3 - t, COPPER);
+			double a = s < 0 ? -3.4 : 2.2;
+			g.box(a, -0.3 - t, -2.4 - t, a + 1.2, 8, -2.05 - t, STRAP);
+			g.box(a, -0.35 - t, -2.4 - t, a + 1.2, 0, 3, STRAP);
 		}
-		g.box(-4.2 - t, 9.3, -2.4 - t, 4.2 + t, 10.7, 2.8, STRAP);
-		g.box(-1.3, 9, -2.85 - t, 1.3, 11, -2.3 - t, STEEL);
-		g.box(-2.2, 3.4, -2.55 - t, 2.2, 4.3, -2.1 - t, STEEL);
-		g.box(-1.15, 2.7, -2.95 - t, 1.15, 5, -2.35 - t, COPPER);
-		g.lamp(-0.55, 3.3, -3.1 - t, 0.55, 4.4, -2.9 - t, lamp, pulse);
-		// Frame and hull.
-		g.box(-3.7, 0.2, 2, 3.7, 11.2, 2.9, STEEL);
-		g.box(-2.9, -0.2, 2.9, 2.9, 10.4, 6.1, ARMOUR);
-		g.box(-3.3, -1.3, 2.6, 3.3, 0.7, 6.5, WHITE);
-		g.box(-2.3, -1.9, 3.1, 2.3, -1.3, 5.9, STEEL);
-		g.box(-1.7, -2, 3.7, 1.7, -1.85, 5.3, VENT);
-		g.box(-2.1, 8.7, 6.05, 2.1, 10.2, 6.35, VENT);
-		g.box(-2.9, 7.7, 6.05, 2.9, 8.2, 6.3, COPPER);
-		// Two columns with a hatch for every arm.
-		for (int s = -1; s <= 1; s += 2) {
-			g.box(s < 0 ? -4.6 : 2.9, -0.5, 3.1, s < 0 ? -2.9 : 4.6, 10.4, 6.3, STEEL);
-			g.box(s < 0 ? -4.2 : 3.2, 10.4, 3.6, s < 0 ? -3.2 : 4.2, 11.4, 5.6, HAZARD);
-			g.box(s < 0 ? -2.6 : 1.1, 10.4, 3.5, s < 0 ? -1.1 : 2.6, 12, 5.4, COPPER);
-			g.lamp(s < 0 ? -2.3 : 1.4, 11.9, 3.8, s < 0 ? -1.4 : 2.3, 12.15, 5.1, AMBER, 0.3F + work * 0.7F);
-			// Cooling fins.
-			for (int i = 0; i < 3; i++) g.box(s < 0 ? -2.5 : 1.6, 0.2 + i * 0.75, 6.05, s < 0 ? -1.6 : 2.5, 0.6 + i * 0.75, 6.75, RING);
-		}
+		g.box(-2.2, 3.4, -2.45 - t, 2.2, 4.2, -2.1 - t, STRAP);
+		// One flat case with a lid.
+		g.box(-3.6, 0, 2, 3.6, 10.8, 2.8, STEEL);
+		g.box(-3.2, 0.6, 2.8, 3.2, 10.4, 5.7, ARMOUR);
+		g.box(-3.4, -0.6, 2.6, 3.4, 1, 5.9, PLATE);
+		// A narrow plate down the middle, and in it the only light.
+		g.box(-1, 1.6, 5.7, 1, 9.4, 6, STEEL);
+		g.lamp(-0.25, 3, 5.95, 0.25, 7.6, 6.1, lamp, pulse * 0.8F + work * 0.2F);
+		// The rails with the openings for the arms.
+		for (int s = -1; s <= 1; s += 2) g.box(s < 0 ? -4.4 : 3.2, 0.2, 3.3, s < 0 ? -3.2 : 4.4, 10.2, 5.6, STEEL);
 		Matrix4f all = g.m;
 		for (int i = 0; i < 8; i++) {
 			Vector3f at = port(i);
 			float s = Math.signum(at.x);
 			g.m = new Matrix4f(all).translate(at.x * PX, at.y * PX, at.z * PX);
-			g.box(-0.45, -0.95, -0.95, 0.45, 0.95, 0.95, CLAW);
-			g.box(s * 0.5 - 0.2, -0.7, -0.7, s * 0.5 + 0.2, 0.7, 0.7, SOOT);
-			g.lamp(-0.6, -1.3, 1.1, 0.6, -0.95, 1.35, lamp, open > 0.5F ? pulse : 0);
+			g.box(-0.5, -0.85, -0.85, 0.35, 0.85, 0.85, PLATE);
+			g.box(s * 0.4 - 0.15, -0.6, -0.6, s * 0.4 + 0.15, 0.6, 0.6, SOOT);
 			// The lid folds up on its hinge.
-			g.m.translate(s * 0.6F * PX, -1.1F * PX, 0).rotateZ(-s * open * 2.1F);
-			g.box(s < 0 ? -0.35 : 0, 0, -1.1, s < 0 ? 0 : 0.35, 2.2, 1.1, ARMOUR);
+			g.m.translate(s * 0.55F * PX, -0.85F * PX, 0).rotateZ(-s * open * 2.1F);
+			g.box(s < 0 ? -0.25 : 0, 0, -0.8, s < 0 ? 0 : 0.25, 1.7, 0.8, STEEL);
 		}
-		// The reactor: a bright core between two rings that turn against each other.
-		g.m = new Matrix4f(all).translate(0, 4.7F * PX, 6.1F * PX);
-		g.box(-2, -2, -0.1, 2, 2, 0.35, STEEL);
-		Matrix4f core = g.m;
-		for (int k = 0; k < 2; k++) {
-			double r = k == 0 ? 1.75 : 1.2, w = 0.42, z = 0.35 + k * 0.25;
-			g.m = new Matrix4f(core).rotateZ((k == 0 ? turn : -turn * 1.6F) + k * 0.6F);
-			for (int q = 0; q < 4; q++) {
-				g.box(-r + 0.15, r - w, z - 0.1, r - 0.45, r, z + 0.35, k == 0 ? COPPER : RING);
-				g.m.rotateZ((float) Math.PI / 2);
-			}
-		}
-		g.m = new Matrix4f(core).rotateZ(turn * 0.5F);
-		float r = 0.62F + 0.14F * pulse + work * 0.12F;
-		g.lamp(-r, -r, 0.2, r, r, 0.85, lamp, 0.8F + 0.2F * pulse);
 		g.m = all;
-		// Light runs up the spine.
-		for (int i = 0; i < 4; i++) g.lamp(-0.3, 1.8 - i * 0.62, 6.05, 0.3, 2.2 - i * 0.62, 6.4, lamp, (float) Math.pow(0.5 + 0.5 * Math.sin(time * 0.22 - i * 1.1), 3));
-		// Two short aerials.
-		g.box(-2.9, -3.6, 5.4, -2.6, -1.3, 5.7, STEEL);
-		g.lamp(-3, -3.9, 5.3, -2.5, -3.5, 5.8, AMBER, (int) (time / 9) % 3 == 0 ? 1 : 0);
-		g.box(2.6, -2.7, 5.4, 2.9, -1.3, 5.7, STEEL);
 	}
 
 	// ------------------------------------------------------------------ arms
