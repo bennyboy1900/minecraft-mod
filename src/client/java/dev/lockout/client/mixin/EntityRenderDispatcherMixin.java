@@ -60,6 +60,7 @@ abstract class EntityRenderDispatcherMixin {
 		dev.lockout.client.events.CrawlView.extract(entity, original);
 		dev.lockout.client.events.RagdollView.extract(entity, original);
 		dev.lockout.client.events.FatView.extract(entity, original);
+		dev.lockout.client.events.SickView.extract(entity, original);
 		dev.lockout.client.mole.MoleView.extract(entity, original);
 		if (original instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState human && (dev.lockout.client.events.ChairsView.seated(entity) || dev.lockout.client.events.Slides.rides(entity))) human.isPassenger = true;
 		int aura = dev.lockout.client.events.Morphs.aura(entity);

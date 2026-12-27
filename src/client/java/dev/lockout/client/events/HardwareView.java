@@ -193,6 +193,11 @@ public final class HardwareView {
 			skinned(p, b, at, half, 0, left ? 32 : 40, left ? 48 : 16, light);
 			if (sleeve) skinned(p, b, at, half, 0.25F, left ? 48 : 40, left ? 48 : 32, light);
 		});
+		Identifier spots = SickView.spots();
+		if (spots != null) out.submitCustomGeometry(pose, RenderTypes.entityTranslucent(spots), (p, b) -> {
+			skinned(p, b, at, half, 0.02F, left ? 32 : 40, left ? 48 : 16, light);
+			if (sleeve) skinned(p, b, at, half, 0.27F, left ? 48 : 40, left ? 48 : 32, light);
+		});
 	}
 
 	private static void skinned(PoseStack.Pose p, VertexConsumer b, Matrix4f at, float half, float grow, int u, int v, int light) {

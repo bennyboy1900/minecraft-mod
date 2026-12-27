@@ -30,7 +30,10 @@ python3 tools/lang/lang.py       # Deutsch und Englisch
 python3 tools/make_shaders.py    # Bildeffekte
 python3 tools/make_percent.py    # Ziffern für Prozent statt Herzen, braucht Pillow
 python3 tools/make_fat.py       # Schweiß und Dellen für fette Mobs, braucht Pillow
+python3 tools/make_sick.py      # Icons der Krankheiten und Windpocken, braucht Pillow
+python3 tools/sick_sounds.py     # Husten, Niesen und Co., siehe klang-quellen.md
 python3 tools/make_logo.py       # Logo und Icon, braucht Pillow
+python3 tools/make_storm.py     # Rauch, Wolken und Klang des Tornados, braucht Pillow
 python3 tools/make_racers.py     # Modelle und Texturen der Sportwagen, braucht Pillow
 python3 tools/racer_sounds.py    # Motoren der Sportwagen, siehe klang-quellen.md
 python3 tools/sounds.py          # Klänge und Musik
@@ -43,7 +46,7 @@ python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ei
 ./gradlew runClientGameTest -Pconsole=/tmp/konsole
 ```
 
-Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner gelegt werden. Mit `-Pjoin=localhost:25565` tritt es stattdessen einem Server bei, ein zweiter Client braucht dazu einen eigenen Namen: `-Pname2=Zweiter`. In einer Welt mit Cheats helfen außerdem `/lockout event <name>`, `/lockout claim <feld>` und `/lockout time <sekunden>`.
+Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner gelegt werden. Mit `-Pjoin=localhost:25565` tritt es stattdessen einem Server bei, ein zweiter Client braucht dazu einen eigenen Namen: `-Pname2=Zweiter`. In einer Welt mit Cheats helfen außerdem `/lockout event <name>`, `/lockout sick <krankheit> <stärke 1-3>`, `/lockout claim <feld>` und `/lockout time <sekunden>`.
 
 `bots 3` lässt in einer eigenen Welt drei Mitspieler dazukommen, die herumstehen, sterben und wiederkommen. So lassen sich Ergebnisseiten allein ansehen.
 

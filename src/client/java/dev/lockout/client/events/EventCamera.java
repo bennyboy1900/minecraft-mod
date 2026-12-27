@@ -88,6 +88,7 @@ public final class EventCamera {
 		DuoView.pictures(list);
 		SkyView.pictures(list);
 		DroneView.pictures(list);
+		SickView.pictures(list);
 		return list;
 	}
 
@@ -100,7 +101,8 @@ public final class EventCamera {
 		EventBends.frame();
 		TempoView.frame(seconds);
 		MixerView.frame(seconds);
-		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !BangView.any() && !HeroView.any() && !HardwareView.any() && !SurfView.any() && !RideView.any() && !SkyView.any() && !DroneView.any() && !RagdollView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
+		SickView.frame(seconds);
+		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !SickView.any() && !Trip.any() && !BangView.any() && !HeroView.any() && !HardwareView.any() && !SurfView.any() && !RideView.any() && !SkyView.any() && !DroneView.any() && !RagdollView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
 		}
@@ -134,8 +136,8 @@ public final class EventCamera {
 		HardwareView.frame(seconds);
 		roll += HardwareView.roll(0);
 		zoom *= HardwareView.zoom(0) * DuoView.zoom();
-		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll() + SurfView.roll() + RideView.roll() + SkyView.roll() + DroneView.roll() + RagdollView.roll() + DuoView.roll() + StrikeView.roll() + CrawlView.roll(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
-		zoom *= Rush.zoom() * HeroCamera.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom() * SurfView.zoom() * HopView.zoom() * RideView.zoom() * SkyView.zoom() * DroneView.zoom() * StrikeView.zoom();
+		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll() + SurfView.roll() + RideView.roll() + SkyView.roll() + DroneView.roll() + RagdollView.roll() + DuoView.roll() + StrikeView.roll() + SickView.roll() + CrawlView.roll(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		zoom *= Rush.zoom() * HeroCamera.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom() * SurfView.zoom() * HopView.zoom() * RideView.zoom() * SkyView.zoom() * DroneView.zoom() * StrikeView.zoom() * SickView.zoom();
 		// Slow walking looks through a telescope, running opens the view.
 		Vec3 v = client.player.getDeltaMovement();
 		pace = Mth.lerp(1 - (float) Math.exp(-seconds * 3.5F), pace, (float) Math.min(1.2, (v.horizontalDistance() + Math.max(0, Math.abs(v.y) - 0.1) * 0.6) / 0.28));
@@ -202,7 +204,7 @@ public final class EventCamera {
 		y += HeroView.rise(player, partial) + SurfView.up(player, partial) + HopView.dip();
 		float now = EventView.now();
 		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
-		Vec3 machine = HardwareView.offset(player, partial).add(DuoView.lean()).add(StrikeView.offset(player, partial)).add(0, y, 0);
+		Vec3 machine = HardwareView.offset(player, partial).add(DuoView.lean()).add(StrikeView.offset(player, partial)).add(SickView.offset()).add(0, y, 0);
 		if (force < 0.01F) return machine;
 		return machine.add(Math.sin(now * 3.3) * 0.09 * force, Math.sin(now * 4.7) * 0.1 * force, Math.cos(now * 3.9) * 0.09 * force);
 	}
