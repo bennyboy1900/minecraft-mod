@@ -43,7 +43,7 @@ final class Sonic {
 	}
 
 	/** @param big size for the picture: grows with the force, but slower */
-	private record Blast(Vec3 pos, Vec3 dir, float at, float force, float big, boolean clash, String rubble) {
+	private record Blast(Vec3 pos, Vec3 dir, float at, float force, float big, boolean clash, String rubble, int tint, int other) {
 		float life() {
 			return 24 + Math.min(110, Math.max(0, big - 1) * 12);
 		}
@@ -119,7 +119,7 @@ final class Sonic {
 			case "crash" -> {
 				float force = (float) tag.getDoubleOr("force", 1), big = (float) Pace.heavy(force);
 				boolean clash = tag.getBooleanOr("clash", false);
-				BLASTS.add(new Blast(at, dir, now, force, big, clash, rubble(at.add(dir.scale(1.2)))));
+				BLASTS.add(new Blast(at, dir, now, force, big, clash, rubble(at.add(dir.scale(1.2))), tag.getIntOr("color", 0), tag.getIntOr("color2", 0)));
 				double far = me.position().distanceTo(at);
 				EventCamera.shake((float) Math.clamp(force * 1.4 - far * 0.04, 0, 5));
 				if (far < 6 + big * 6 && force > 0.75) EventsHud.flash(0xFFFFF0D0, (int) (300 + big * 130));
@@ -129,6 +129,7 @@ final class Sonic {
 					TRAILS.remove(id);
 					if (id != me.getId()) continue;
 					Rush.halt();
+					SkyView.halt();
 					// The first moment on the ground would take away half of the swing.
 					me.setOnGround(false);
 					// In a clash each one looks at it from the own side.
@@ -501,7 +502,7 @@ final class Sonic {
 		float t = age / b.life();
 		if (t < 0 || t > 1) return;
 		float big = b.big, fade = 1 - t, grow = Style.easeOut(Math.min(1, age / (10 + big * 3)));
-		int cold = b.clash ? 0xFF7FB8FF : 0xFFFFB060;
+		int cold = b.tint != 0 ? b.tint : b.clash ? 0xFF7FB8FF : 0xFFFFB060;
 		// The first blink: a white ball, and a line of light across like in a lens.
 		float blink = Math.max(0, 1 - age / 9);
 		World3D.flare(pose, out, camera, b.pos, big * 9 * blink, Style.alpha(0xFFFFFFFF, clear(camera, b.pos, big * 5)), Style.alpha(cold, 0));
@@ -511,7 +512,7 @@ final class Sonic {
 			double a = r.nextDouble() * Math.PI * 2, h = r.nextDouble() * 1.2 - 0.2, far = 0.35 + r.nextDouble() * 0.65, size = 0.6 + r.nextDouble() * 0.7;
 			Vec3 at = b.pos.add(new Vec3(Math.cos(a), h, Math.sin(a)).scale(grow * far * (1.2 + big * 1.7))).add(0, t * big * (0.5 + far), 0);
 			float own = Math.max(0, 1 - t * (float) (1.1 + far * 0.9)), wide = (float) (size * (1 + big * 0.55) * (0.5 + grow * 0.5));
-			int color = b.clash && i % 3 == 0 ? t < 0.25F ? 0xFFD8F0FF : 0xFF5088FF : t < 0.15F ? 0xFFFFF0B0 : t < 0.4F ? 0xFFFF9A30 : 0xFFD03A10;
+			int color = b.tint != 0 && i % 3 == 0 ? t < 0.2F ? 0xFFFFFFFF : b.other != 0 && i % 2 == 0 ? b.other : b.tint : b.clash && i % 3 == 0 ? t < 0.25F ? 0xFFD8F0FF : 0xFF5088FF : t < 0.15F ? 0xFFFFF0B0 : t < 0.4F ? 0xFFFF9A30 : 0xFFD03A10;
 			own *= clear(camera, at, wide);
 			World3D.flare(pose, out, camera, at, wide, Style.alpha(color, own * 0.7F), Style.alpha(0xFFB02808, 0));
 			// The heart of each cloud stays hot for longer than its edge.
@@ -547,7 +548,7 @@ final class Sonic {
 				Vec3 side = new Vec3(-b.dir.z, 0, b.dir.x);
 				for (int k = 0; k < 3; k++) {
 					double wide = Style.easeOut(Math.min(1, Math.max(0, age - k * 3) / (14 + big * 2))) * (3 + big * (3.6 - k * 0.8));
-					int c = Style.alpha(k == 1 ? 0xFFFFB060 : 0xFFBFE4FF, fade * fade * 0.8F * seen);
+					int c = Style.alpha(k == 1 ? b.other != 0 ? b.other : 0xFFFFB060 : b.tint != 0 ? b.tint : 0xFFBFE4FF, fade * fade * 0.8F * seen);
 					for (int i = 0; i < 48; i++) {
 						double a = Math.PI * 2 * i / 48, z = Math.PI * 2 * (i + 1) / 48;
 						l.quad(b.pos.add(around(side, a, wide)), b.pos.add(around(side, z, wide)), b.pos.add(around(side, z, wide * 0.82)), b.pos.add(around(side, a, wide * 0.82)), c, Style.alpha(c, 0));

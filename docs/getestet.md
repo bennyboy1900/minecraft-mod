@@ -224,6 +224,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Grubentafel: Klicks in drei Blickrichtungen (vorher kamen sie nur in einer an)
 - Nicht geprüft: ganze Runden mit echten Menschen und ihre Balance, der Wasseraufzug nach unten, Klang (kein Tonausgang)
 
+**Überschall (27.12.2026)**
+- Allein: abheben, Düsenflügel ab 150 km/h, rote zitternde Anzeige, Lichtblitz ab 400, 500 km/h gehalten, Crash an Land mit 390 km/h und unter Wasser mit 122
+- Zwei Clients auf einem eigenen Server: nebeneinander bis 500 km/h mit verschiedenen Farben, der andere ist mit Flügeln und Streifen zu sehen, Frontalzusammenstoß mit zusammen 402 km/h
+- Im Dauertest auf der Oberfläche, zusammen mit No Limit und Pfeilreiter
+- Nicht geprüft: Essential, Klang, mehr als zwei Spieler gleichzeitig am Himmel
+
 ## Automatische Tests
 
 `./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.

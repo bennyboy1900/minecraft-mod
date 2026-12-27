@@ -369,7 +369,7 @@ public final class EventsHud {
 		// The picture changes behind a short blink.
 		List<Identifier> wanted = EventCamera.pictures();
 		// Pictures in several strengths come and go softly by themselves.
-		wanted.removeIf(p -> p.getPath().matches(".*_[1-4]|drone"));
+		wanted.removeIf(p -> p.getPath().matches(".*_[0-9]+|drone"));
 		if (!wanted.equals(pictures)) {
 			// Unannounced events change it without any sign.
 			boolean loud = EventView.live().stream().noneMatch(l -> l.def().quiet() && l.started() && ClientMatch.running - l.begin() < 40);
@@ -442,6 +442,7 @@ public final class EventsHud {
 			case "bunny_hop" -> HopView.draw(d);
 			case "arrow_rider" -> RideView.draw(d);
 			case "drone" -> DroneView.draw(d);
+			case "supersonic" -> SkyHud.draw(d);
 			case "rollercoaster" -> Coaster.draw(d, l);
 			case "musical_chairs" -> ChairsView.draw(d, l);
 			case "old_movie" -> movie(d, l);
