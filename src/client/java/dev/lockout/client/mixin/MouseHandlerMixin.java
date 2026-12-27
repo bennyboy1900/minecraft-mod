@@ -25,6 +25,7 @@ abstract class MouseHandlerMixin {
 	private void lockout$turn(LocalPlayer player, double x, double y, Operation<Void> original) {
 		if (Hands.mouse(x, y)) return;
 		float way = EventCamera.turn();
+		if (dev.lockout.client.events.DroneView.mouse(x * way, y * way)) return;
 		original.call(player, dev.lockout.client.events.CouncilView.turn(x * way), y * way);
 		dev.lockout.client.events.CouncilView.look(player);
 	}

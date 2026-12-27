@@ -45,6 +45,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.List;
@@ -53,9 +55,13 @@ import java.util.Map;
 /** The drone on every screen: how it flies, because players move themselves in Minecraft, what its pilot sees and what everybody else sees. */
 public final class DroneView {
 	// ---- the flight, in blocks per tick
-	private static final double FAST = 1.15, SIDE = 0.75, LIFT = 0.55;
+	private static final double GAS = 0.08, PUNCH = 0.075, GRAVITY = 0.05, SIDE = 0.03;
+	/** The air holds back a little when slow and a lot when fast. */
+	private static final double AIR = 0.02, WIND = 0.022;
+	/** In degrees per second: rolling with the keys, and coming back to level by itself. */
+	private static final float SPIN = 420, LEVEL = 130;
 	/** Meeting a wall with more than this is the end, everything below is only a bump. */
-	private static final double BREAKS = 0.7, BUMPS = 0.16;
+	private static final double BREAKS = 1, BUMPS = 0.16;
 	/** From this share of the range on the picture gets worse. */
 	private static final float WEAK = 0.72F;
 	/** The wide lens. The picture is bent afterwards, so the middle does not look as far away as this sounds. */
@@ -67,6 +73,12 @@ public final class DroneView {
 	private static boolean booting, flying, shiftHeld;
 	private static Input raw = Input.EMPTY;
 	private static Vec3 v = Vec3.ZERO, last = Vec3.ZERO, home = Vec3.ZERO;
+	/** The way the camera of the own drone lies in the air, all the way around, in the terms of the camera of the game: it looks along -z. */
+	private static final Quaternionf ATTITUDE = new Quaternionf();
+	/** Movement of the mouse that has not reached the drone yet, how fast it rolls, seconds since the last trick, and the motors from 0 to 1. */
+	private static float mouseX, mouseY, spin, steady, gas;
+	/** What the player was told last, to notice when somebody else turns them. */
+	private static float yaw, pitch;
 	private static int age, bombs = Drone.BOMBS;
 	private static boolean loading;
 	/** When something happened, on the clock of the events. */
@@ -76,10 +88,12 @@ public final class DroneView {
 	private static boolean alarm;
 	private static float glitch, noise, rolled, wide, dark, speed;
 
-	/** A drone as it is seen, calculated from the way of the player. */
+	/** A drone as it is seen. Its pilot says how it lies in the air. */
 	private static final class Craft {
 		Vec3 last;
-		float tilt, tiltO, lean, leanO, pace;
+		final Quaternionf now = new Quaternionf(), old = new Quaternionf(), goal = new Quaternionf();
+		boolean told;
+		float pace;
 		int seen;
 
 		Craft(Vec3 at) {
@@ -112,7 +126,7 @@ public final class DroneView {
 		CRAFTS.clear();
 		DOLLS.clear();
 		booted = started = ended = noted = clicked = -100;
-		glitch = noise = rolled = wide = dark = speed = 0;
+		glitch = noise = rolled = wide = dark = speed = spin = gas = 0;
 		bombs = Drone.BOMBS;
 	}
 
@@ -126,7 +140,7 @@ public final class DroneView {
 	}
 
 	static boolean any() {
-		return flying || Math.abs(rolled) > 0.02F || wide > 0.002F;
+		return flying || wide > 0.002F;
 	}
 
 	/** Nothing of the player is left where the drone is. */
@@ -149,6 +163,14 @@ public final class DroneView {
 			case "drone_state" -> {
 				home = EventView.point(tag);
 				bombs = tag.getIntOr("bombs", 0);
+			}
+			case "drone_tilt" -> {
+				Craft c = CRAFTS.get(tag.getIntOr("entity", -1));
+				if (c != null) {
+					int packed = tag.getIntOr("tilt", 0);
+					attitude(c.goal, (packed & 1023) * 360F / 1024, (packed >> 10 & 1023) * 180F / 1023 - 90, (packed >> 20 & 1023) * 360F / 1024);
+					c.told = true;
+				}
 			}
 			case "drone_note" -> {
 				String key = tag.getStringOr("key", "place");
@@ -212,7 +234,11 @@ public final class DroneView {
 		v = Vec3.ZERO;
 		last = p.position();
 		home = p.position();
-		glitch = 0;
+		glitch = mouseX = mouseY = spin = gas = rolled = 0;
+		steady = 1;
+		yaw = p.getYRot();
+		pitch = p.getXRot();
+		attitude(ATTITUDE, yaw, pitch, 0);
 		shiftHeld = true;
 		if (p.getAbilities().flying) {
 			p.getAbilities().flying = false;
@@ -243,6 +269,15 @@ public final class DroneView {
 		return in;
 	}
 
+	/** @return true if the mouse has turned the drone and not the head */
+	public static boolean mouse(double x, double y) {
+		if (!flying) return false;
+		// As far as the head would turn.
+		mouseX += (float) x * 0.15F;
+		mouseY += (float) y * 0.15F;
+		return true;
+	}
+
 	/** @return true if the click was meant for a drone or a doll */
 	static boolean click(boolean attack, boolean pressed) {
 		if (!EventView.active("drone")) return false;
@@ -269,9 +304,13 @@ public final class DroneView {
 		var o = Minecraft.getInstance().options;
 		LocalPlayer p = Minecraft.getInstance().player;
 		if (flying) {
-			list.add(new EventKeys.Hint(o.keyUp, "fly"));
+			list.add(new EventKeys.Hint(o.keyUp, "drone_gas"));
+			if (!EventView.calm()) {
+				list.add(new EventKeys.Hint(Component.empty().append(EventKeys.name(o.keyLeft)).append(" ").append(EventKeys.name(o.keyRight)), "drone_roll"));
+				list.add(new EventKeys.Hint(Component.translatable("lockout.key.mouse"), "drone_flip"));
+			}
 			list.add(new EventKeys.Hint(o.keyJump, "up"));
-			list.add(new EventKeys.Hint(o.keyShift, "down"));
+			list.add(new EventKeys.Hint(o.keyShift, "drone_cut"));
 			if (bombs > 0) list.add(new EventKeys.Hint(o.keyAttack, "bomb"));
 			list.add(new EventKeys.Hint(Keys.SKILL, "goggles_off"));
 			return;
@@ -304,9 +343,11 @@ public final class DroneView {
 		if (!flying) return;
 		age++;
 		Vec3 at = p.position(), went = at.subtract(last), miss = v.subtract(went);
+		// What of the speed went into the wall. Only part of the last step may be missing, but the hit is as hard as the flight was fast.
+		Vec3 hit = new Vec3(Math.abs(miss.x) > 0.01 ? v.x : 0, Math.abs(miss.y) > 0.01 ? v.y : 0, Math.abs(miss.z) > 0.01 ? v.z : 0);
 		last = at;
 		if (age > 3 && (p.horizontalCollision || p.verticalCollision)) {
-			double hard = miss.length();
+			double hard = hit.length();
 			if (hard > BREAKS) {
 				ClientMatch.send("event", "drone_lost", Drone.CRASH);
 				glitch = 1;
@@ -320,14 +361,10 @@ public final class DroneView {
 				play(p, SoundEvents.COPPER_TRAPDOOR_CLOSE, 0.5F, 1.7F);
 				for (int i = 0; i < 6; i++) p.level().addParticle(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 0.2, p.getZ(), p.getRandom().nextGaussian() * 0.4, 0.3, p.getRandom().nextGaussian() * 0.4);
 				// It springs off a little instead of sticking to the wall.
-				v = went.subtract(miss.scale(0.35));
+				v = v.subtract(hit.scale(1.3));
 			} else v = went;
 		}
-		Vec3 look = p.getLookAngle(), side = Vec3.directionFromRotation(0, p.getYRot() + 90), want = Vec3.ZERO;
-		if (raw.forward() != raw.backward()) want = want.add(look.scale(raw.forward() ? FAST * (1 + 0.3 * Math.max(0, -look.y)) : -FAST * 0.6));
-		if (raw.left() != raw.right()) want = want.add(side.scale(raw.right() ? SIDE : -SIDE));
-		if (raw.jump() != raw.shift()) want = want.add(0, raw.jump() ? LIFT : -LIFT, 0);
-		v = v.add(want.subtract(v).scale(want.lengthSqr() > v.lengthSqr() ? 0.085 : 0.11));
+		push();
 		// Where there is no ground yet, it has to wait.
 		Vec3 ahead = at.add(v.scale(14));
 		loading = !p.level().getChunkSource().hasChunk(Mth.floor(ahead.x) >> 4, Mth.floor(ahead.z) >> 4) || !p.level().getChunkSource().hasChunk(Mth.floor(at.x) >> 4, Mth.floor(at.z) >> 4);
@@ -336,6 +373,99 @@ public final class DroneView {
 		p.setDeltaMovement(v);
 		p.setOnGround(false);
 		p.fallDistance = 0;
+		if (age % 2 == 0) ClientMatch.send("event", "drone_tilt", Math.floorMod(Math.round(yaw * 1024 / 360), 1024) | Math.round((Math.clamp(pitch, -90, 90) + 90) * 1023 / 180) << 10 | Math.floorMod(Math.round(rolled * 1024 / 360), 1024) << 20);
+	}
+
+	/**
+	 * What motors, weight and air do to the drone within a tick. The motors push along the drone and not along the ground: whoever
+	 * leans into a curve is pulled around it, and whoever is upside down falls. Nothing stops at once.
+	 */
+	private static void push() {
+		Vec3 nose = axis(0, 0, -1), top = axis(0, 1, 0), right = axis(1, 0, 0);
+		boolean forward = raw.forward() && !raw.backward(), brake = raw.backward() && !raw.forward(), up = raw.jump() && !raw.shift(), cut = raw.shift() && !raw.jump();
+		gas += ((forward ? 1 : 0) - gas) * 0.35F;
+		v = v.add(0, -GRAVITY, 0);
+		// The flight controller keeps the height by itself, as long as the drone is more or less the right way up.
+		if (!cut) v = v.add(0, GRAVITY * Math.clamp(top.y / 0.35, -0.15, 1), 0).add(new Vec3(right.x, 0, right.z).scale(GRAVITY * right.dot(top.multiply(1, 0, 1))));
+		// After a trick it catches itself, but whoever looks down wants to dive.
+		if (!cut && v.y < 0 && top.y > 0.5) v = v.multiply(1, 0.86, 1);
+		v = v.add(nose.scale(GAS * gas));
+		if (up) v = v.add(top.scale(PUNCH));
+		// Falling without the motors ends in a bump, not in a wreck.
+		if (cut && !forward && top.y > 0.3) v = v.multiply(1, 0.97, 1);
+		if (EventView.calm() && raw.left() != raw.right()) v = v.add(right.scale(raw.right() ? SIDE : -SIDE));
+		if (brake) v = v.multiply(0.91, 0.95, 0.91).add(new Vec3(nose.x, 0, nose.z).scale(-GAS * 0.4));
+		else if (!forward && !up && !cut && top.y > 0.3 && steady > 0.4F) v = v.multiply(0.965, 0.95, 0.965);
+		v = v.subtract(right.scale(v.dot(right) * 0.03));
+		v = v.scale(1 - AIR - WIND * Math.min(4, v.length()));
+	}
+
+	private static Vec3 axis(float x, float y, float z) {
+		return new Vec3(ATTITUDE.transform(new Vector3f(x, y, z)));
+	}
+
+	private static void attitude(Quaternionf q, float yaw, float pitch, float roll) {
+		q.rotationYXZ((float) Math.toRadians(180 - yaw), (float) Math.toRadians(-pitch), (float) Math.toRadians(roll));
+	}
+
+	/** Every frame, because nothing may lie between the mouse and the picture. */
+	private static void steer(LocalPlayer p, float seconds) {
+		// Something else has turned the player, for example the server.
+		if (Math.abs(Mth.wrapDegrees(p.getYRot() - yaw)) > 0.01F || Math.abs(p.getXRot() - pitch) > 0.01F) attitude(ATTITUDE, p.getYRot(), p.getXRot(), rolled);
+		boolean calm = EventView.calm();
+		float share = 1 - (float) Math.exp(-seconds * 22), x = mouseX * share, y = mouseY * share;
+		mouseX -= x;
+		mouseY -= y;
+		// A flick of the mouse is enough for a flip, small movements stay exact.
+		float quick = Math.abs(y) / Math.max(0.001F, seconds);
+		if (!calm) y *= 1 + 1.4F * Math.clamp((quick - 120) / 500, 0, 1);
+		if (quick > 90) steady = Math.min(steady, 0);
+
+		float lean = Math.abs(rolled), body = calm ? 0 : Math.clamp((lean - 20) / 40, 0, 1);
+		// Level it turns like a head, on its side around itself.
+		ATTITUDE.rotateLocalY((float) Math.toRadians(-x * (1 - body)));
+		ATTITUDE.rotateY((float) Math.toRadians(-x * body));
+		ATTITUDE.rotateX((float) Math.toRadians(-y));
+
+		boolean keys = !calm && raw.left() != raw.right();
+		spin += ((keys ? raw.right() ? SPIN : -SPIN : 0) - spin) * (1 - (float) Math.exp(-seconds * 11));
+		if (Math.abs(spin) > 60) steady = Math.min(steady, 0);
+		steady += seconds;
+		float turn = -spin * seconds;
+		if (!calm) {
+			// Into the curve, but never over by the mouse alone.
+			boolean deeper = rolled * -x > 0;
+			turn -= x * 1.2F * (deeper ? Math.max(0, 1 - lean / 60) : 1);
+			if (steady > (lean > 90 ? 0.7F : 0.25F)) {
+				float level = 1 - Mth.square((float) axis(0, 0, -1).y);
+				turn -= Math.clamp(rolled * 1.7F, -LEVEL, LEVEL) * level * Math.min(1, seconds);
+			}
+		}
+		ATTITUDE.rotateZ((float) Math.toRadians(turn));
+		ATTITUDE.normalize();
+		read();
+		if (calm) {
+			pitch = Math.clamp(pitch, -88, 88);
+			rolled = 0;
+			attitude(ATTITUDE, yaw, pitch, 0);
+		}
+		p.setYRot(yaw);
+		p.setXRot(pitch);
+		p.yRotO = p.getYRot();
+		p.xRotO = p.getXRot();
+		yaw = p.getYRot();
+		pitch = p.getXRot();
+	}
+
+	/** The same attitude in the three angles that the game knows. Over the top both the direction and the roll jump, but never the picture. */
+	private static void read() {
+		Vec3 nose = axis(0, 0, -1), top = axis(0, 1, 0);
+		pitch = (float) -Math.toDegrees(Math.asin(Math.clamp(nose.y, -1, 1)));
+		if (nose.horizontalDistanceSqr() > 1e-8) yaw += Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-nose.x, nose.z)) - yaw);
+		Quaternionf flat = new Quaternionf();
+		attitude(flat, yaw, pitch, 0);
+		Vec3 right0 = new Vec3(flat.transform(new Vector3f(1, 0, 0))), top0 = new Vec3(flat.transform(new Vector3f(0, 1, 0)));
+		rolled = (float) Math.toDegrees(Math.atan2(-top.dot(right0), top.dot(top0)));
 	}
 
 	// ------------------------------------------------------------------ every tick
@@ -367,14 +497,13 @@ public final class DroneView {
 		Vec3 went = p.position().subtract(c.last);
 		c.last = p.position();
 		c.pace += ((float) went.length() - c.pace) * 0.4F;
-		Vec3 ahead = Vec3.directionFromRotation(0, p.getYRot()), side = Vec3.directionFromRotation(0, p.getYRot() + 90);
-		c.tiltO = c.tilt;
-		c.leanO = c.lean;
-		c.tilt += (Math.clamp((float) went.dot(ahead) * 32, -30, 38) - c.tilt) * 0.3F;
-		c.lean += (Math.clamp((float) went.dot(side) * 38, -32, 32) - c.lean) * 0.3F;
+		c.old.set(c.now);
+		if (mine) c.goal.set(ATTITUDE);
+		else if (!c.told) attitude(c.goal, p.getYRot(), 0, 0);
+		c.now.slerp(c.goal, mine ? 1 : 0.6F);
 		int id = p.getId();
 		var rotors = HardwareView.loop(p, "drone", mine ? 0.28F + 0.14F * Math.min(1, c.pace) : 0.75F, () -> CRAFTS.containsKey(id));
-		if (rotors != null) rotors.tone = 1.25F + Math.min(0.7F, c.pace * 0.5F) + (mine && raw.jump() ? 0.12F : 0);
+		if (rotors != null) rotors.tone = 1.25F + Math.min(0.6F, c.pace * 0.35F) + (mine ? (raw.shift() ? -0.35F : 0) + 0.16F * gas + (raw.jump() ? 0.25F : 0) + 0.2F * Math.min(1, Math.abs(spin) / SPIN) : 0);
 	}
 
 	// ------------------------------------------------------------------ the picture of the pilot
@@ -394,9 +523,9 @@ public final class DroneView {
 		Craft c = flying ? CRAFTS.get(Minecraft.getInstance().player.getId()) : null;
 		float now = EventView.now();
 		glitch *= (float) Math.exp(-seconds * 4);
-		rolled += ((c == null || calm ? 0 : Mth.lerp(partial(), c.leanO, c.lean) * 0.34F) - rolled) * (1 - (float) Math.exp(-seconds * 7));
 		wide += ((c == null || calm ? 0 : Math.min(1.3F, c.pace) * 0.07F) - wide) * (1 - (float) Math.exp(-seconds * 4));
-		if (!flying && Math.abs(rolled) < 0.5F) rolled = wide = 0;
+		if (flying) steer(Minecraft.getInstance().player, seconds);
+		else if (wide < 0.002F) wide = 0;
 		speed += ((float) v.length() * 72 - speed) * (1 - (float) Math.exp(-seconds * 9));
 		float far = 1 - signal(), weak = far < WEAK ? 0 : 0.2F + 0.8F * (far - WEAK) / (1 - WEAK);
 		noise = flying ? Math.max(Math.max(1 - (now - started) / SNOW, weak * 0.85F), glitch) : broken ? 1 - (now - ended) / SNOW : 0;
@@ -404,7 +533,7 @@ public final class DroneView {
 	}
 
 	static float roll() {
-		return rolled;
+		return flying && own() ? rolled : 0;
 	}
 
 	static float zoom() {
@@ -424,7 +553,7 @@ public final class DroneView {
 	static CameraRig.Shot shot(LocalPlayer p, float partial) {
 		if (!flying || !own()) return null;
 		float lens = ClientOptions.get().cameraEvents ? LENS : Minecraft.getInstance().options.fov().get();
-		return new CameraRig.Shot(p.getEyePosition(partial), p.getViewYRot(partial), p.getViewXRot(partial), lens);
+		return new CameraRig.Shot(p.getEyePosition(partial), yaw, pitch, lens);
 	}
 
 	// ------------------------------------------------------------------ display
@@ -526,7 +655,7 @@ public final class DroneView {
 		if (label != null) d.centeredShadowed(osd(label), x, y + 15, 0.65F, soft);
 	}
 
-	/** Crosshair of a camera, and a horizon that stays level while the drone does not. */
+	/** Crosshair of a camera, and the horizon, where it really is. */
 	private static void reticle(Draw d, LocalPlayer p, float x, float y, int color) {
 		d.rect(x - 0.5F, y - 5, 1, 3.5F, color);
 		d.rect(x - 0.5F, y + 1.5F, 1, 3.5F, color);
@@ -536,7 +665,7 @@ public final class DroneView {
 		var pose = d.g.pose();
 		pose.pushMatrix();
 		pose.translate(x, y);
-		pose.rotate((float) Math.toRadians(-rolled));
+		pose.rotate((float) Math.toRadians(rolled));
 		int thin = Style.alpha(color, 0.75F);
 		for (int side = -1; side <= 1; side += 2) {
 			float from = side < 0 ? -58 : 26;
@@ -689,9 +818,9 @@ public final class DroneView {
 			pose.pushPose();
 			pose.translate(at.x - camera.x, at.y - camera.y + (EventView.calm() ? 0 : Mth.sin(time * 0.13F) * 0.02F), at.z - camera.z);
 			// Forward is +z from here on.
-			pose.rotate(Axis.YP.rotationDegrees(-p.getViewYRot(partial)));
-			pose.rotate(Axis.XP.rotationDegrees(Mth.lerp(partial, c.tiltO, c.tilt)));
-			pose.rotate(Axis.ZP.rotationDegrees(Mth.lerp(partial, c.leanO, c.lean)));
+			pose.rotate(new Quaternionf(c.old).slerp(c.now, partial).rotateY((float) Math.PI));
+			// The camera sits at an angle, so whoever is fast flies with the nose down.
+			pose.rotate(Axis.XP.rotationDegrees(24 * Math.min(1, c.pace)));
 			out.submitCustomGeometry(pose, World3D.solid(), (q, to) -> hull(q, to, light, time));
 			for (int i = 0; i < 4; i++) {
 				float x = i % 2 == 0 ? 5.6F : -5.6F, z = i < 2 ? 5.6F : -5.6F;

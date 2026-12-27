@@ -1471,6 +1471,7 @@ swap_bow.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen
 
 # The keys of the events, at the bottom left. The keys themselves only where the game has a long name for them.
 x('lockout.key.','''
+mouse|Mouse|Maus
 wheel|Wheel|Mausrad
 key.keyboard.left.shift|Shift|Shift
 key.keyboard.right.shift|Right Shift|Shift rechts
@@ -1488,7 +1489,7 @@ ragdoll|Ragdoll|Ragdoll|A hard fall and your body goes limp. Sneak to drop on pu
 e('''
 bunny_hop|Bunny Hop|Bunny Hop|Jump again right when you land. Every good jump is faster and higher than the last, soon right over the trees. Miss one and it's all gone.|Spring genau beim Landen wieder ab. Mit jedem guten Sprung wirst du schneller und höher, bald über ganze Wälder. Einmal verpasst, und der Schwung ist weg.
 arrow_rider|Arrow Rider|Pfeilreiter|Shoot your bow and you sit on the arrow. Steer with your eyes and jump off whenever you like. What it hits gets hurt, and you fly on. Arrows are free, and the bow is yours to keep.|Schieß mit deinem Bogen und du sitzt auf dem Pfeil. Lenk ihn mit der Maus und spring ab, wann du willst. Was er trifft, kriegt den Schaden, und du fliegst weiter. Pfeile sind gratis, den Bogen darfst du behalten.
-drone|Drone|Drohne|Put on the goggles and fly off as a drone. Find villages, look into caves and drop TNT. Your body just stands there meanwhile, and your friends can mess with it.|Setz die Brille auf und flieg als Drohne los. Finde Dörfer, guck in Höhlen und wirf TNT ab. Dein Körper steht so lange einfach rum, und deine Freunde können Quatsch damit machen.
+drone|Drone|Drohne|Put on the goggles and fly off as a drone. Find villages, look into caves and drop TNT. Pull the mouse for flips and roll with left and right. Your body just stands there meanwhile, and your friends can mess with it.|Setz die Brille auf und flieg als Drohne los. Finde Dörfer, guck in Höhlen und wirf TNT ab. Mit der Maus machst du Flips, mit links und rechts Rollen. Dein Körper steht so lange einfach rum, und deine Freunde können Quatsch damit machen.
 ''')
 x('event.lockout.','''
 bunny_hop.perfect|PERFECT|PERFEKT
@@ -1545,7 +1546,10 @@ shoot_off|Hold: ride off|Halten: losreiten
 hold_on|Hold on|Festhalten
 goggles|Goggles on|Brille auf
 goggles_off|Goggles off|Brille ab
-fly|Fly|Fliegen
+drone_gas|Throttle|Gas
+drone_roll|Roll|Rolle
+drone_flip|Flip|Flip
+drone_cut|Cut throttle|Gas weg
 bomb|Drop TNT|TNT abwerfen
 drone_hat|Put on their head|Auf den Kopf setzen
 drone_carry|Carry|Wegtragen

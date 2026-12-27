@@ -124,6 +124,14 @@ final class Console {
 				int steps = Math.floorMod(options.indexOf(a[2]) - options.indexOf(ClientMatch.settings.get(a[1])), options.size());
 				for (int i = 0; i < steps; i++) ClientPlayNetworking.send(new ActionPayload("setting", a[1], 1));
 			});
+			// mouse_by <x> <y> <ticks>: moves the mouse that far, spread over so many ticks.
+			case "mouse_by" -> {
+				int ticks = Integer.parseInt(a[3]);
+				for (int i = 0; i < ticks; i++) {
+					input.moveCursor(Double.parseDouble(a[1]) / ticks, Double.parseDouble(a[2]) / ticks);
+					context.waitTick();
+				}
+			}
 			// hop <times> <ticks off>: jumps again and again, so many ticks before the landing.
 			case "hop" -> {
 				StringBuilder log = new StringBuilder();

@@ -464,6 +464,12 @@ public final class Drone extends Run {
 			case "skill" -> home(p, "landed");
 			case "drone_bomb" -> bomb(p, c);
 			case "drone_lost" -> c.lost = value == DROWNED ? "water" : "crash";
+			case "drone_tilt" -> {
+				CompoundTag tag = new CompoundTag();
+				tag.putInt("entity", p.getId());
+				tag.putInt("tilt", value);
+				for (ServerPlayer other : match.online()) if (other != p && other.level() == p.level() && other.distanceToSqr(p) < 128 * 128) show(other, "drone_tilt", tag);
+			}
 			default -> {
 			}
 		}
