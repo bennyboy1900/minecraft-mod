@@ -193,7 +193,7 @@ public final class Props {
 		return entity;
 	}
 
-	private static CompoundTag parse(String text) {
+	public static CompoundTag parse(String text) {
 		try {
 			return TagParser.parseCompoundFully(text);
 		} catch (CommandSyntaxException e) {
@@ -201,12 +201,17 @@ public final class Props {
 		}
 	}
 
-	private static String transformation(double x, double y, double z, double sx, double sy, double sz, boolean turned) {
+	public static String transformation(double x, double y, double z, double sx, double sy, double sz, boolean turned) {
 		return "transformation:{translation:[" + x + "f," + y + "f," + z + "f],left_rotation:" + (turned ? "[0f,1f,0f,0f]" : "[0f,0f,0f,1f]") + ",right_rotation:[0f,0f,0f,1f],scale:[" + sx + "f," + sy + "f," + sz + "f]}";
 	}
 
 	public static Entity itemDisplay(ServerLevel level, String id, Vec3 at, double size) {
-		return load(level, "{id:\"minecraft:item_display\",item:{id:\"" + id + "\",count:1},item_display:\"fixed\",teleport_duration:2,brightness:{sky:15,block:15},view_range:2f,"
+		return itemDisplay(level, id, at, size, true);
+	}
+
+	/** @param bright always as light as by day, otherwise it takes the light of its place */
+	public static Entity itemDisplay(ServerLevel level, String id, Vec3 at, double size, boolean bright) {
+		return load(level, "{id:\"minecraft:item_display\",item:{id:\"" + id + "\",count:1},item_display:\"fixed\",teleport_duration:2," + (bright ? "brightness:{sky:15,block:15}," : "") + "view_range:2f,"
 				+ transformation(0, 0, 0, size, size, size, true) + "}", at, 0);
 	}
 

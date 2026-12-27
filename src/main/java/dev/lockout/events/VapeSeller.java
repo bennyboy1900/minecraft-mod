@@ -9,6 +9,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -156,6 +157,8 @@ public final class VapeSeller extends WanderingTrader {
 	/** One stand for everybody, right in front of them. */
 	static final class Visit extends Booth {
 		private static final int HELLO = 10, GIFT = 90;
+		/** The height of the shelves, the upper one first. */
+		private static final double[] SHELVES = {2.86, 2.06};
 
 		Visit() {
 			super(2);
@@ -200,37 +203,58 @@ public final class VapeSeller extends WanderingTrader {
 			match.markDirty();
 		}
 
+		/** Dark, with a lot of neon. What he has today is on the wall behind him: left and right with the prices, in the middle on the shelves. */
 		private void build(Stand stand, Site site) {
 			ServerLevel level = stand.level;
 			stand.room = site.room();
-			BlockState air = state("air"), post = state("dark_oak_fence"), wall = state("dark_oak_planks"), counter = state("polished_blackstone"), lamp = state("lantern").setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true);
-			BlockState[] roof = {state("magenta_wool"), state("white_wool"), state("cyan_wool"), state("white_wool"), state("magenta_wool")};
+			BlockState air = state("air"), post = state("nether_brick_fence"), wall = state("polished_blackstone_bricks"), counter = state("polished_blackstone"), black = state("black_concrete"), purple = state("purple_concrete"), lamp = state("pearlescent_froglight");
 			for (int x = -2; x <= 2; x++) {
 				for (int z = -2; z <= 1; z++) {
 					BlockPos floor = site.at(x, -1, z);
-					if (z < 1 && !level.getBlockState(floor).hasBlockEntity()) put(stand, floor, wall);
+					if (z < 1 && !level.getBlockState(floor).hasBlockEntity()) put(stand, floor, (x + z) % 2 == 0 ? black : purple);
 					for (int y = 0; y <= 4; y++) {
-						// High enough for what he has to say, and the lamps do not hang in front of it.
-						BlockState block = y == 4 ? roof[x + 2]
-								: z == 1 ? y == 3 && Math.abs(x) == 2 ? lamp : air
-								: Math.abs(x) == 2 ? z == -1 && y > 0 ? air : post
+						BlockState block = z == 1 ? air
+								: y == 4 ? z == -1 && Math.abs(x) == 1 ? lamp : x % 2 == 0 ? purple : black
 								: z == -2 ? wall
-								: z == 0 && y == 0 ? counter
+								: y == 0 && (z == 0 || Math.abs(x) == 2) ? counter
+								: z == 0 && Math.abs(x) == 2 ? post
 								: air;
 						put(stand, site.at(x, y, z), block);
 					}
 				}
 			}
+			clearSign(stand, site);
+			List<Decor.Piece> pieces = new ArrayList<>(List.of(awning(site, 0xC23BD6, 0x2A2238), piece(site, "stand_sign_vape", 0, 5.24, 0.63, 1.25, true), piece(site, "stand_counter_vape", 0, 0.833, 0.52, 5 / 3.0, false)));
+			for (int side : new int[]{1, -1}) pieces.add(piece(site, "stand_menu_vape", 1.62 * side, MENU, -1.43, 1, true));
+			for (double y : SHELVES) pieces.add(piece(site, "stand_shelf", 0, y, -1.36, 1.1, false));
+			pieces.forEach(p -> adopt(Decor.spawn(level, p)));
 			float yaw = site.front().toYRot();
+			List<Component> first = new ArrayList<>(), second = new ArrayList<>();
 			List<Flavour> flavours = new ArrayList<>(List.of(Flavour.values()));
-			flavours.remove(Flavour.RAINBOW);
+			List<MerchantOffer> offers = ((VapeSeller) stand.seller).getOffers();
+			for (int i = 0; i < offers.size(); i++) {
+				Flavour flavour = Flavour.of(offers.get(i).getResult());
+				flavours.remove(flavour);
+				List<Component> list = i < OFFERS / 2 ? first : second;
+				if (!list.isEmpty()) list.add(Component.empty());
+				list.add(flavour.title().withStyle(s -> flavour == Flavour.RAINBOW ? s : s.withColor(soft(flavour.colour))));
+				list.add(Decor.price(offers.get(i).getBaseCostA()));
+				// The last one is the best one. It stands in the middle of the upper shelf.
+				int place = i == OFFERS - 1 ? 1 : i == 1 ? OFFERS - 1 : i;
+				show(level, flavour, site.point(0.46 * (1 - place % 3), SHELVES[place / 3] + 0.24, -1.33), yaw, 0.6);
+			}
+			menu(level, site, 1.62, Component.translatable("lockout.stand.vape.today").withColor(0x46E6FF), first, 0.52, false);
+			menu(level, site, -1.62, Component.translatable("lockout.stand.vape.special").withColor(0x46E6FF), second, 0.52, false);
+			easel(level, site, -1.9, 1.25, 1.1, List.of(Component.translatable("lockout.stand.vape.free0").withColor(0xF4EFE6), Component.translatable("lockout.stand.vape.free1").withColor(0xFF9BE4)), 0.5);
+			// Two more on each end of the counter. Nothing stands between him and the customer.
 			Collections.shuffle(flavours, new Random(random.nextLong()));
-			// The best one hangs in the middle, right above his head.
-			flavours.add(4, Flavour.RAINBOW);
-			// Six on the wall behind him, two on each end of the counter. Nothing stands between him and the customer.
-			for (int i = 0; i < 6; i++) show(level, flavours.get(i), site.point(i % 3 - 1, i < 3 ? 1.7 : 2.6, -1.42), yaw, 0.6);
-			for (int i = 0; i < 4; i++) show(level, flavours.get(6 + i), site.point((i < 2 ? -1 : 1) * (0.75 + 0.45 * (i % 2)), 1.27, 0.1), yaw, 0.6);
-			adopt(Props.textDisplay(level, "VAPES", site.point(0, 5.2, 1), 2.6, 0xFF6FD8));
+			for (int i = 0; i < 4; i++) show(level, flavours.get(i), site.point((i < 2 ? -1 : 1) * (0.85 + 0.45 * (i % 2)), 1.24, 0.1), yaw, 0.6);
+		}
+
+		/** Bright enough to be read on black. */
+		private static int soft(int colour) {
+			int r = colour >> 16 & 255, g = colour >> 8 & 255, b = colour & 255;
+			return (r + (255 - r) * 2 / 5) << 16 | (g + (255 - g) * 2 / 5) << 8 | b + (255 - b) * 2 / 5;
 		}
 
 		private void show(ServerLevel level, Flavour flavour, Vec3 at, float yaw, double size) {

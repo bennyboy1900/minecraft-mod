@@ -821,13 +821,27 @@ final class Hunts {
 		@Override
 		public Stagecraft set() {
 			return Sets.of("market", "stalls", s -> s.step(() -> {
-				String[] wool = {"red", "blue", "magenta", "lime", "orange", "gray"};
+				String[] wool = {"red", "blue", "magenta", "lime", "orange", "gray"}, wood = {"spruce", "warped", "cherry", "birch", "dark_oak", "crimson"};
+				// To the left and right of what is on offer, and behind it.
+				String[][] goods = {{"hay_block", "cake", "smoker"}, {"barrel[facing=up]", "sea_pickle[pickles=4,waterlogged=false]", "blue_ice"}, {"potted_poppy", "potted_blue_orchid", "flowering_azalea"}, {"melon", "carved_pumpkin", "composter[level=8]"}, {"bookshelf", "candle[candles=3,lit=true]", "lectern"}, {"smithing_table", "anvil", "blast_furnace[lit=true]"}};
 				for (int i = 0; i < 6; i++) {
 					BlockPos p = stall(i);
 					int x = p.getX(), z = p.getZ();
-					s.box(x - 1, 0, z - 1, x + 1, 0, z + 1, "spruce_planks");
-					for (int[] k : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) s.box(x + k[0], 1, z + k[1], x + k[0], 3, z + k[1], "oak_fence");
-					for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) s.set(x + a, 4, z + b, Math.floorMod(a, 2) == 0 ? wool[i] + "_wool" : "white_wool");
+					s.box(x - 1, 0, z - 1, x + 1, 0, z + 1, wood[i] + "_planks");
+					for (int[] k : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
+						s.set(x + k[0], 0, z + k[1], "stripped_" + wood[i] + (wood[i].equals("warped") || wood[i].equals("crimson") ? "_stem" : "_log"));
+						s.box(x + k[0], 1, z + k[1], x + k[0], 3, z + k[1], wood[i] + "_fence");
+					}
+					// The players come from the middle of the square, so that side stays open.
+					int outX = Math.abs(x) >= Math.abs(z) ? Integer.signum(x) : 0, outZ = outX == 0 ? Integer.signum(z) : 0;
+					s.set(x + outZ, 1, z + outX, goods[i][0]);
+					s.set(x - outZ, 1, z - outX, goods[i][1]);
+					s.set(x + outX, 1, z + outZ, goods[i][2]);
+					// A tent roof in three steps with a lamp below it.
+					for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Math.abs(a) + Math.abs(b) < 4) s.set(x + a, 4, z + b, Math.floorMod(outX == 0 ? a : b, 2) == 0 ? wool[i] + "_wool" : "white_wool");
+					for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) s.set(x + a, 5, z + b, (outX == 0 ? a : b) == 0 ? wool[i] + "_wool" : "white_wool");
+					s.set(x, 6, z, wool[i] + "_carpet");
+					s.set(x, 3, z, "lantern[hanging=true]");
 				}
 			}));
 		}
@@ -852,7 +866,7 @@ final class Hunts {
 			for (int i = 0; i < 6; i++) {
 				BlockPos p = stall(i);
 				show(STALLS[i][0], p.getX(), 1.7, p.getZ(), 1.3);
-				showText(STALLS[i][1], p.getX(), 5.4, p.getZ(), 2, 0xFFFFFF);
+				showText(STALLS[i][1], p.getX(), 6.7, p.getZ(), 2, 0xFFFFFF);
 				Vec3 c = customer(i);
 				Entity e = keep(Props.load(level, "{id:\"minecraft:villager\",NoAI:1b,Invulnerable:1b,VillagerData:{profession:\"minecraft:" + CUSTOMERS[i] + "\",level:3,type:\"minecraft:plains\"}}", at(c.x, 0, c.z), dev.lockout.quiz.Studio.yawTo(c, Vec3.ZERO)));
 				customers.add(e);
