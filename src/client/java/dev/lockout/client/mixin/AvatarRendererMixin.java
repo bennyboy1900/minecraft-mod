@@ -18,5 +18,7 @@ abstract class AvatarRendererMixin {
 	@WrapOperation(method = "submitHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModelPart(Lnet/minecraft/client/model/geom/ModelPart;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IILnet/minecraft/client/renderer/texture/UvMapping;)V"))
 	private void lockout$fat(SubmitNodeCollector out, ModelPart arm, PoseStack pose, RenderType type, int light, int overlay, UvMapping mapping, Operation<Void> original) {
 		if (!FatView.hand(arm, pose, out, type, light)) original.call(out, arm, pose, type, light, overlay, mapping);
+		var spots = dev.lockout.client.events.SickView.spots();
+		if (spots != null) out.submitModelPart(arm, pose, net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(spots), light, overlay, null);
 	}
 }

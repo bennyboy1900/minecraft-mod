@@ -145,6 +145,18 @@ cue("gamble.climb", tune("pling", [(0, 12)], 0.22), L("note/hat", 0.15, 1.3))
 cue("gamble.boom", L("random/explode1 random/explode2", 0.6, 1), L("fireworks/largeblast1", 0.7, 0.8), L("random/glass1 random/glass2", 0.6, 0.8, 1), L("fireworks/twinkle1", 0.5, 0.8, 8), tune("trumpet_oxidized", [(6, 9), (10, 4)], 0.4))
 cue("gamble.cash", coins(0, 7, 0.75), L(ORB, 0.4, 1.3, 1), tune("bell", [(0, 16), (2, 19), (4, 24)], 0.55), L("random/levelup", 0.35, 1.4, 3))
 cue("gamble.mix", L("block/smithing_table/smithing_table1 block/smithing_table/smithing_table2 block/smithing_table/smithing_table3", 0.4, 1.3), L("item/trident/return1", 0.35, 0.8), tune("pling", [(i * 4, 4 + i * 2) for i in range(9)], 0.25))
+# Mog Battle. The cowbell of the winner is the one every video with a chiselled jaw has.
+PHONK = [(0, 9), (2, 9), (3, 12), (5, 9), (6, 16), (8, 14), (10, 12), (11, 9), (13, 7), (14, 12)]
+cue("mog.asked", L("item/armor/equip_netherite1", 0.6, 1.1), tune("cow_bell", [(0, 9), (2, 12), (4, 16)], 0.6), tune("bd", [(0, 6), (4, 6)], 0.7))
+cue("mog.start", L("item/trident/return1", 0.6, 0.8), L(SMASH, 0.7, 0.8, 8), tune("bass", [(8, 4), (14, 4), (17, 7)], 0.8), tune("cow_bell", [(8, 9), (14, 9), (17, 12)], 0.4), tune("bd", [(8, 4), (14, 4)], 0.8))
+cue("mog.scan", L("block/beacon/power1", 0.4, 1.7), L("item/spyglass/use", 0.8, 1.2), tune("bit", [(i * 3, 12 + 7 * (i % 2)) for i in range(14)], 0.14), L("block/beacon/power2", 0.35, 1.8, 24))
+cue("mog.roll", L("random/wood_click", 0.35, 1.8), L("note/hat", 0.14, 1.5))
+cue("mog.score", L("block/iron_trapdoor/close1", 0.4, 1.5), tune("iron_xylophone", [(0, 12), (1, 19)], 0.5), tune("bd", [(0, 6)], 0.7), tune("cow_bell", [(0, 12)], 0.25))
+cue("mog.tension", roll(44, 0, 0.08, 0.7), [L("mob/warden/heartbeat_1", 0.9, 1 + 0.06 * i, t) for i, t in enumerate((0, 13, 24, 33, 40))])
+cue("mog.win", L(SMASH, 0.8, 0.9), L("item/totem/use_totem", 0.25, 1.1), tune("cow_bell", PHONK + [(at + 16, step) for at, step in PHONK], 0.65), tune("bass", [(0, 9), (3, 9), (6, 9), (10, 7), (16, 9), (19, 9), (22, 9), (26, 7)], 0.8),
+    tune("bd", [(0, 4), (4, 4), (8, 4), (12, 4), (16, 4), (20, 4), (24, 4), (28, 4)], 0.9), tune("snare", [(4, 12), (12, 12), (20, 12), (28, 12)], 0.4), crowd(6, 8, 0.3))
+cue("mog.lose", L("ambient/weather/thunder1", 0.4, 0.8), tune("trumpet_oxidized", [(12, 11), (16, 10), (20, 9), (24, 4)], 0.42), tune("bass", [(12, 11), (16, 10), (20, 9), (24, 4)], 0.6), L("mob/villager/no1 mob/villager/no2 mob/villager/no3", 0.5, 0.8, 30))
+cue("mog.stamp", L(GAVEL, 1, 0.55), L("random/anvil_land", 0.45, 0.6), L("damage/fallbig", 0.8, 0.6), tune("bd", [(0, 1)], 1))
 cue("market.jackpot", coins(0, 16, 0.9), tune("bell", [(0, 12), (2, 16), (4, 19), (6, 24)], 0.7), L("random/levelup", 0.6, 1.2, 4), L("block/vault/open_shutter", 0.5, 1.3), crowd(8, 3, 0.35))
 cue("market.buy", L("item/bundle/insert_fail", 0.35, 1.4), coins(1, 2, 0.6), tune("bell", [(3, 19)], 0.6), L("block/trial_spawner/eject_item1", 0.8, 1.2, 2), L("mob/villager/yes1 mob/villager/yes3 mob/wandering_trader/yes1", 0.4, 1, 6))
 cue("market.bell", [L(TOLL, 1, 1, t) for t in (0, 0, 8, 8, 16, 16)], tune("bell", [(0, 7), (8, 7), (16, 7)], 0.8), L("block/bell/resonate", 1, 1, 2))

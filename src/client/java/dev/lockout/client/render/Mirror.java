@@ -133,12 +133,16 @@ public final class Mirror {
 
 	/** Whether the shader can be used. If not, the cars have to do with a simple shine. */
 	public static boolean works() {
-		if (texture == null) return false;
-		if (SHADERS == null) return true;
+		return texture != null && !shaderPack();
+	}
+
+	/** Whether a shader pack is on, so that no shader of this mod can be used. */
+	public static boolean shaderPack() {
+		if (SHADERS == null) return false;
 		try {
-			return !(boolean) SHADERS.invoke(SHADERS.getDeclaringClass().getMethod("getInstance").invoke(null));
+			return (boolean) SHADERS.invoke(SHADERS.getDeclaringClass().getMethod("getInstance").invoke(null));
 		} catch (ReflectiveOperationException e) {
-			return false;
+			return true;
 		}
 	}
 

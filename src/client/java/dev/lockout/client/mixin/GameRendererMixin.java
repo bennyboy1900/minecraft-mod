@@ -80,6 +80,6 @@ abstract class GameRendererMixin {
 	/** From up there nothing can be reached, so nothing gets a frame. */
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldRenderBlockOutline", at = @At("RETURN"))
 	private boolean lockout$noFrame(boolean original) {
-		return original && !dev.lockout.client.events.DroneView.flying();
+		return original && !dev.lockout.client.events.DroneView.flying() && !dev.lockout.client.events.SkyView.flying();
 	}
 }

@@ -156,6 +156,12 @@ public final class EventKeys {
 				if (RideView.riding()) list.add(new Hint(jump, "jump_off"));
 				else if (held.has(Marks.RIDING)) list.add(new Hint(use, "shoot_off"));
 			}
+			case "mog_battle" -> {
+				if (!data.getBooleanOr("late", false)) list.add(new Hint(both(sneak, name(use)), "mog"));
+				if (data.contains("asked")) list.add(new Hint(Keys.SKILL, "mog_accept"));
+				else if (!data.getBooleanOr("late", false)) list.add(new Hint(Keys.SKILL, "mog_self"));
+			}
+			case "supersonic" -> SkyView.hints(list);
 			case "drone" -> DroneView.hints(list);
 			case "exoskeleton" -> ExoView.hints(list);
 			case "phoenix" -> list.add(new Hint(jump, "wings"));
@@ -218,6 +224,7 @@ public final class EventKeys {
 			case "shotgun" -> {
 				if (held.is(Marks.SHOTGUN)) list.add(new Hint(use, "shoot"));
 			}
+			case "sniper" -> SniperView.hints(list);
 			case "shrink_ray" -> {
 				if (!held.is(Marks.SHRINK_RAY)) return;
 				list.add(new Hint(hit, "shrink"));

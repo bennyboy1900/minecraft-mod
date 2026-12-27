@@ -79,6 +79,7 @@ public final class Hooks {
 				else item.setItem(inside);
 			}
 			if (Run.orphan(entity)) entity.discard();
+			else dev.lockout.events.MogBattle.wake(entity);
 		});
 	}
 

@@ -1,5 +1,6 @@
 package dev.lockout.core;
 
+import dev.lockout.events.MogStats;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -491,5 +492,21 @@ class CoreTest {
 		ForcePicker picker = new ForcePicker(DATA.force.values());
 		for (int i = 0; i < 100; i++) assertEquals("height", picker.next(3, q -> q.category().equals("height"), q -> true, random).category());
 		assertNull(picker.next(3, q -> false, q -> true, random));
+	}
+
+	@Test
+	void mogBattlesAlwaysHaveAWinner() {
+		var random = new java.util.Random(7);
+		int[] wins = new int[2];
+		for (int i = 0; i < 4000; i++) {
+			int[] a = MogStats.roll(MogStats.player(new java.util.UUID(random.nextLong(), random.nextLong())), random), b = MogStats.roll(MogStats.mob(i % 2 == 0 ? "enderman" : "slime"), random);
+			MogStats.settle(a, b, random);
+			for (int score : a) assertTrue(score >= 0 && score <= MogStats.BEST);
+			for (int score : b) assertTrue(score >= 0 && score <= MogStats.BEST);
+			assertNotEquals(MogStats.total(a), MogStats.total(b));
+			if (MogStats.total(a) > MogStats.total(b)) wins[i % 2]++;
+		}
+		// The looks of a creature decide more than luck.
+		assertTrue(wins[0] < 600 && wins[1] > 1400, wins[0] + " / " + wins[1]);
 	}
 }

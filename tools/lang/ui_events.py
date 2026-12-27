@@ -487,7 +487,7 @@ death.attack.lockout.mistake|%1$s made one mistake too many|%1$s hat einen Fehle
 death.attack.lockout.mistake.player|%1$s made one mistake too many|%1$s hat einen Fehler zu viel gemacht
 ''')
 e('''
-tornado|Tornado|Tornado|A tornado is chasing you. Ride it to the top for loot.|Ein Tornado verfolgt dich. Ganz oben gibt's Loot.
+tornado|Tornado|Tornado|A storm is coming. The tornado rips out blocks and pulls you up. There's loot at the top.|Ein Sturm zieht auf. Der Tornado reißt Blöcke mit und zieht dich hoch. Ganz oben gibt's Loot.
 volcano|Volcano|Vulkan|A volcano grows and throws rocks. There's loot in them.|Ein Vulkan wächst und wirft mit Steinen. Da ist Loot drin.
 hamster_ball|Hamster Ball|Hamsterkugel|You're in a hamster ball. Roll everyone over.|Du bist in einer Hamsterkugel. Roll alles um.
 cannonball|Human Cannonball|Lebende Kanonenkugel|You're in a cannon. Aim at the target and sneak.|Du steckst in einer Kanone. Ziel auf die Scheibe und schleich.
@@ -571,7 +571,7 @@ spikes|Spikes|Stacheln|Spikes shoot out of the ground. Get out of the red circle
 arrow_rain|Arrow Rain|Pfeilhagel|Three waves of arrows from above. Get under a roof.|Drei Wellen Pfeile von oben. Ab unters Dach.
 thunderstorm|Lightning Storm|Blitzgewitter|Lightning strikes where the red circles are.|Blitze schlagen in die roten Kreise ein.
 hole_wall|Hole in the Wall|Loch in der Wand|Walls are coming. Get through the hole: walk, sneak or jump.|Wände kommen auf dich zu. Ab durchs Loch: laufen, schleichen oder springen.
-sniper|Sniper|Scharfschütze|If the laser stops on you, move! Or hide.|Bleibt der Laser auf dir stehen: weg da! Oder versteck dich.
+sniper|Sniper|Scharfschütze|You get a sniper rifle with a scope. But somebody in the sky has one too. If his laser stops on you, move! Or shoot him down.|Du kriegst eine Sniper mit Zielfernrohr. Aber am Himmel sitzt einer, der auch eine hat. Bleibt sein Laser auf dir stehen: weg da! Oder hol ihn runter.
 land_shark|Land Shark|Landhai|A shark swims through the ground. You're safe on planks.|Ein Hai schwimmt durch den Boden. Auf Brettern bist du sicher.
 tnt_throw|TNT Hands|TNT-Hände|Every punch throws TNT. Don't blow yourself up.|Jeder Schlag wirft TNT. Spreng dich nicht selbst.
 cow_cannon|Cow Cannon|Kuhkanone|You shoot cows. They explode.|Du schießt Kühe. Die explodieren.
@@ -1489,6 +1489,7 @@ ragdoll|Ragdoll|Ragdoll|A hard fall and your body goes limp. Sneak to drop on pu
 e('''
 bunny_hop|Bunny Hop|Bunny Hop|Jump again right when you land. Every good jump is faster and higher than the last, soon right over the trees. Miss one and it's all gone.|Spring genau beim Landen wieder ab. Mit jedem guten Sprung wirst du schneller und höher, bald über ganze Wälder. Einmal verpasst, und der Schwung ist weg.
 arrow_rider|Arrow Rider|Pfeilreiter|Shoot your bow and you sit on the arrow. Steer with your eyes and jump off whenever you like. What it hits gets hurt, and you fly on. Arrows are free, and the bow is yours to keep.|Schieß mit deinem Bogen und du sitzt auf dem Pfeil. Lenk ihn mit der Maus und spring ab, wann du willst. Was er trifft, kriegt den Schaden, und du fliegst weiter. Pfeile sind gratis, den Bogen darfst du behalten.
+supersonic|Supersonic|Überschall|Jump twice and you fly. Keep the speed up and you grow jet wings, and at 400 km/h you turn into a flash of light in your own colour. Don't crash. The faster, the bigger the bang.|Spring zweimal und du fliegst. Gib Gas, dann wachsen dir Düsenflügel, und ab 400 km/h wirst du zum Lichtblitz in deiner eigenen Farbe. Flieg nirgends gegen. Je schneller, desto größer der Knall.
 drone|Drone|Drohne|Put on the goggles and fly off as a drone. Find villages, look into caves and drop TNT. Pull the mouse for flips and roll with left and right. Your body just stands there meanwhile, and your friends can mess with it.|Setz die Brille auf und flieg als Drohne los. Finde Dörfer, guck in Höhlen und wirf TNT ab. Mit der Maus machst du Flips, mit links und rechts Rollen. Dein Körper steht so lange einfach rum, und deine Freunde können Quatsch damit machen.
 exoskeleton|Exoskeleton|Exoskeleton|A backpack with eight robot arms. They go on building what you build, drill along with your pickaxe and fight with every weapon from your pockets. Tap sneak and they carry you along walls and ceilings.|Ein Rucksack mit acht Roboterarmen. Sie bauen weiter, was du baust, bohren mit deiner Spitzhacke mit und kämpfen mit allen Waffen aus deinen Taschen. Tipp kurz auf Schleichen, dann tragen sie dich an Wänden und Decken entlang.
 ''')
@@ -1502,6 +1503,16 @@ exoskeleton.on|The arms are yours. Build, dig, fight, climb!|Die Arme gehören d
 exoskeleton.off|The arms go back in|Die Arme fahren ein
 exoskeleton.worn|Your pickaxe is nearly broken, the drills stop|Deine Spitzhacke ist fast kaputt, die Bohrer halten an
 exoskeleton.nobody|Nobody here to fight|Hier ist niemand zum Kämpfen
+supersonic.free|FREE FLIGHT|FREIFLUG
+supersonic.jets|SUPERSONIC|ÜBERSCHALL
+supersonic.overload|OVERLOAD|ÜBERLADUNG
+supersonic.light|FLASH OF LIGHT|LICHTBLITZ
+supersonic.loading|WORLD IS LOADING|WELT LÄDT
+supersonic.now_jets|JET WINGS|DÜSENFLÜGEL
+supersonic.now_light|FLASH OF LIGHT|LICHTBLITZ
+supersonic.height|HEIGHT|HÖHE
+supersonic.crash|Crashed at %s km/h!|Einschlag mit %s km/h!
+supersonic.clash|Head-on with %s at %s km/h!|Frontal in %s mit zusammen %s km/h!
 drone.stand|Stand on the ground first|Stell dich dafür erst auf den Boden
 drone.danger|Something attacked your body, so you're back|Dein Körper wurde angegriffen, darum bist du wieder da
 drone.found|%s found this with the drone: %s at X %s, Z %s|%s hat mit der Drohne was gefunden: %s bei X %s, Z %s
@@ -1550,6 +1561,11 @@ hop|When you land|Beim Landen
 jump_off|Jump off|Abspringen
 shoot_off|Hold: ride off|Halten: losreiten
 hold_on|Hold on|Festhalten
+sky_start|Twice: take off|Zweimal: abheben
+sky_gas|Faster|Gas geben
+sky_up|Straight up|Steil hoch
+sky_brake|Brake|Bremsen
+sky_drop|Stop flying|Fallen lassen
 goggles|Goggles on|Brille auf
 goggles_off|Goggles off|Brille ab
 exo_walk|Tap: arms carry you|Antippen: Arme tragen dich
@@ -1708,4 +1724,93 @@ glutton|Big Eater|Vielfraß
 glutton.desc|Things eaten: %s|Gegessen: %s
 jumper|Bouncy Ball|Flummi
 jumper.desc|Jumps: %s|Sprünge: %s
+''')
+e('''
+mog_battle|Mog Battle|Mog Battle|Sneak and right-click any mob or player. The better face wins, the other one gets hurt.|Schleichen und Rechtsklick auf Mobs oder Spieler. Das bessere Gesicht gewinnt, das andere leidet.
+''')
+x('event.lockout.mog_battle.','''
+late|Too late for another battle.|Zu spät für noch ein Battle.
+busy|%s is already in a battle.|%s ist schon in einem Battle.
+asked|You challenged %s.|Du hast %s herausgefordert.
+gone|Nobody is challenging you any more.|Niemand fordert dich mehr heraus.
+refused|%s didn't dare.|%s hat sich nicht getraut.
+news|%s mogged %s (%s to %s)|%s hat %s gemoggt (%s zu %s)
+aim|%s: Mog Battle|%s: Mog Battle
+wants|%s wants to mog you!|%s will dich moggen!
+accept|Accept|Annehmen
+disclaimer|Based on absolutely no science|Wissenschaftlich absolut wertlos
+no_signal|NO SIGNAL|KEIN SIGNAL
+winner|MOGGER|MOGGER
+scanned|SCANNED|GESCANNT
+mogged|MOGGED|MOGGED
+total|Total score|Gesamtwert
+wait|Chin up...|Kinn hoch...
+face|Mapping faces...|Gesichter werden vermessen...
+measuring|Measuring...|Messung läuft...
+analyse|Analyzing: %s|Analysiere: %s
+verdict|And the verdict is...|Und das Urteil lautet...
+done|Analysis complete|Analyse fertig
+end.win_mob|You mogged %s. It won't survive that.|Du hast %s gemoggt. Das überlebt es nicht.
+end.win_player|You mogged %s. Three hearts and one item.|Du hast %s gemoggt. Drei Herzen und ein Item.
+end.lose|%s mogged you. That costs three hearts.|%s hat dich gemoggt. Das kostet drei Herzen.
+skip|Skip (%s)|Überspringen (%s)
+go_on|Continue (%s)|Weiter (%s)
+choose|Take one item from %s|Nimm dir ein Item von %s
+chooses|%s is choosing one of your items|%s sucht sich eins deiner Items aus
+yours|You take this from %s|Das nimmst du %s weg
+gone_item|%s takes this from you|Das nimmt dir %s weg
+empty|%s has nothing worth taking.|Bei %s gibt es nichts zu holen.
+cat.tilt|Canthal Tilt|Canthal Tilt
+cat.cheekbones|Cheekbones|Wangenknochen
+cat.jawline|Jawline|Jawline
+cat.eyes|Eye Area|Augenpartie
+cat.symmetry|Facial Symmetry|Symmetrie
+cat.proportions|Proportions|Proportionen
+cat.aura|Aura|Aura
+tilt.low|LOW TILT|LOW TILT
+tilt.neutral|NEUTRAL TILT|NEUTRAL TILT
+tilt.positive|POSITIVE TILT|POSITIVE TILT
+rating.0|Sub 5|Sub 5
+rating.1|Normie|Normalo
+rating.2|High Tier Normie|High Tier Normie
+rating.3|Chadlite|Chadlite
+rating.4|Chad|Chad
+rating.5|Giga Chad|Giga Chad
+''')
+x('lockout.events.hint.','''
+mog|Mog Battle|Mog Battle
+mog_self|Scan yourself|Dich selbst scannen
+mog_accept|Accept battle|Battle annehmen
+''')
+x('','''
+death.attack.lockout.mogged|%1$s got mogged|%1$s wurde gemoggt
+death.attack.lockout.mogged.player|%1$s got mogged|%1$s wurde gemoggt
+''')
+for k,en,de in [('asked','Mog challenge','Mog-Herausforderung'),('start','Mog Battle begins','Mog Battle beginnt'),('scan','Face is scanned','Gesicht wird gescannt'),('score','Score lands','Wertung steht'),('tension','Drum roll','Trommelwirbel'),('win','Mogger celebrates','Mogger feiert'),('lose','Someone got mogged','Jemand wurde gemoggt'),('stamp','Stamp slams','Stempel knallt')]: L['subtitles.lockout.mog.'+k]=(en,de)
+e('''
+diseases|Diseases|Krankheiten|Everybody comes down with something else. Look at the top right to see what you have. Attacks come at random and slow you down, but they never cost hearts.|Jeder kriegt eine andere Krankheit. Oben rechts siehst du, was du hast. Die Anfälle kommen zufällig und bremsen dich, kosten aber nie Herzen.
+''')
+x('event.lockout.diseases.','''
+air|Breath|Luft
+winded|Rest!|Pause!
+covid|COVID-19|COVID-19
+covid.does|Coughing fits. You run out of breath quickly, so take breaks from sprinting.|Hustenanfälle. Beim Rennen geht dir schnell die Luft aus, also mach Pausen.
+flu|Flu|Grippe
+flu.does|You shiver and sneeze, walk slower and hit and mine more weakly.|Du zitterst und niest, läufst langsamer und schlägst und baust schwächer.
+noro|Norovirus|Norovirus
+noro.does|Everything turns green. Now and then you have to throw up, which costs food.|Alles wird grün. Ab und zu musst du dich übergeben, das kostet Hunger.
+salmonella|Salmonella|Salmonellose
+salmonella.does|You get hungry much faster, and stomach cramps hold you up.|Du wirst viel schneller hungrig, und Bauchkrämpfe bremsen dich aus.
+pox|Chickenpox|Windpocken
+pox.does|Red spots everywhere. While you scratch, you mine and hit more slowly.|Überall rote Punkte. Während du kratzt, baust und schlägst du langsamer.
+malaria|Malaria|Malaria
+malaria.does|Long waves of fever come and go. During a wave you are slow.|Lange Fieberschübe kommen und gehen. In einem Schub bist du langsam.
+lyme|Lyme disease|Borreliose
+lyme.does|Your joints go stiff at times. Then you walk slowly and cannot jump.|Zeitweise werden deine Gelenke steif. Dann gehst du langsam und kannst nicht springen.
+mono|Mononucleosis|Pfeiffersches Drüsenfieber
+mono.does|Worn out. You can only sprint for a very short time and mine more slowly.|Total erschöpft. Du kannst nur sehr kurz rennen und baust langsamer ab.
+tetanus|Tetanus|Tetanus
+tetanus.does|Short muscle cramps jerk you around and stop you in your tracks.|Kurze Muskelkrämpfe rucken an dir und halten dich fest.
+hiv|HIV/AIDS|HIV/AIDS
+hiv.does|Weakened immune system. Bad effects last longer and you heal more slowly.|Geschwächte Abwehr. Schlechte Effekte wirken länger, und du heilst langsamer.
 ''')

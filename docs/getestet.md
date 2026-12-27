@@ -36,12 +36,15 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Random Events**
 - Ragdoll, allein und mit zwei Spielern auf einem eigenen Server: Sturz aus vier Blöcken, Schleichen, mit Shift liegen bleiben, aufstehen, zehn Mob-Arten aus der Höhe, Schwein, Eisengolem und Mitspieler umhauen (auch bei ausgeschaltetem PvP), im Wasser, in einem Schacht von einem Block Breite, einen echten Berg (127 Höhenblöcke) aus der Egoperspektive runter, denselben Weg von außen, einen gebauten Hang vom Mitspieler aus gesehen, Teleport im Fallen, mit Springen aufstehen, Tod im Liegen, Runde endet im Liegen. Nicht geprüft: wie die Klänge klingen, drei oder mehr Spieler, schlechte Verbindung, andere Mods.
+- Synchronsprecher, mit zwei Spielern auf einem eigenen Server und einer eingespielten Stimme statt eines echten Mikrofons: Original anhören, aufnehmen, anhören, abschicken, Vorführung. Am Tonausgang des zweiten Spielers nachgemessen, dass danach wirklich die Stimme statt des Sounds kommt, auch nach einem Neustart des Servers, und dass nach der Runde wieder das Original läuft. Zeit läuft ab mit fertiger Aufnahme, stilles Mikrofon, kein Mikrofon, Zombies daneben ohne Schaden. Die Prozentzahl: fremde Stimme 15 %, das Original selbst eingespielt 95 %, mit echten Nachahmungen nicht geeicht. Drei Sounds nacheinander: einer mit allen dreien, der andere mit einem fertigen und einem zweiten, der beim Ablaufen der Zeit von selbst abgeschickt wurde; alle fünf kamen in der Vorführung. Nicht geprüft: echte Mikrofone unter Windows und macOS, Simple Voice Chat oder Essential gleichzeitig, drei oder mehr Spieler.
+- Tornado neu, allein ohne Modpack: Himmel zieht sich zu, Rüssel kommt herunter, Blöcke, Dorfbewohner und Schafe fliegen mit, vom Boden aus etwa 55 Blöcke hochgezogen, oben hinausgeworfen und belohnt. Mit „Verbesserte Transparenz“ erscheint eine einfachere, gemalte Fassung. Auf dem Server mit Testspielern auch zusammen mit anderen Events, danach blieben keine Löcher zurück. Nicht geprüft: Klang, echte Grafikkarte, Iris mit Shaderpack, Bens Modpack, mehrere echte Spieler
 - Tastentipps unten links, allein angesehen: Ballon, Windbändiger, Bombenkommando, Portalkanone, Taktgeber, Mischpult, Wither, Enderman, E-Scooter, Silvester, Quizmaster, Kanonenkugel, Spider-Man, Iron Man und Batman. Der Chat rutscht nach oben und liegt nicht mehr darunter. Die Tipps der übrigen Events laufen über dieselbe Liste, sind aber nicht einzeln angesehen.
 - Von den ersten 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
 - 25 neue Events („?“, Der Mond fällt, Geisterzug, Bombenkommando und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
 - Alle 183 Events nacheinander ausgelöst, keins bricht mit einem Fehler ab
 - 13 weitere neue Events (Tornado, Vulkan, Hamsterkugel, Lebende Kanonenkugel, Maulwurfalarm, Talentshow, Steuerprüfer, Werbepause, Schlechte Verbindung, Ölgemälde, Matrix, Synthwave, Wärmebild) allein im Spiel angesehen
 - 26 weitere neue Events (Felsbrocken, Tsunami, Zone, Landhai, Scharfschütze, Loch in der Wand, Kuhkanone und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
+- Scharfschütze mit eigenem Gewehr, allein: schießen, Verschluss, Magazin wechseln, Zielfernrohr mit beiden Stufen, Headshot, den Schützen am Himmel abschießen, Gewehr am Ende weg. Nicht geprüft: mehrere Spieler, Modpack, Klang.
 - 31 weitere neue Events: Backrooms (Sturz, Truhen, Frosch, Herobrine, Ausgang und Rückweg), Achterbahn, Tung Tung Tung Sahur, Duell, Doppelgänger, Superangel, Dealer mit Handel und allen sechs Sachen sowie die neuen Perspektiven und Spielregeln allein angesehen
 - Der kleine Vaper, allein mit dem Modpack: herkommen, beleidigen, wegrennen (freies Feld mit Mauern und Wasser, Wald, Höhle), Vapen alle 5 Sekunden, einholen, Treffer, Tod mit Vape und Energydrink. Mit mehreren Spielern nicht geprüft.
 - Vape-Stand und Sorten, allein: Stand bauen (freies Feld und Wald), geschenkte Vape, kaufen, Effekte bis zum vierten Zug, Knockout beim fünften, Hairy Toenails, Creeper-Furz, Nasser Hund, Batteriesäure und Rainbow (Aura und Rauch von innen und außen). Die übrigen Sorten nicht einzeln benutzt, mit mehreren Spielern nicht geprüft.
@@ -225,6 +228,13 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Grubentafel: Klicks in drei Blickrichtungen (vorher kamen sie nur in einer an)
 - Nicht geprüft: ganze Runden mit echten Menschen und ihre Balance, der Wasseraufzug nach unten, Klang (kein Tonausgang)
 
+**Überschall (27.12.2026)**
+- Allein: abheben, Düsenflügel ab 150 km/h, rote zitternde Anzeige, Lichtblitz ab 400, 500 km/h gehalten, Crash an Land mit 390 km/h und unter Wasser mit 122
+- Zwei Clients auf einem eigenen Server: nebeneinander bis 500 km/h mit verschiedenen Farben, der andere ist mit Flügeln und Streifen zu sehen, Frontalzusammenstoß mit zusammen 402 km/h
+- Im Dauertest auf der Oberfläche, zusammen mit No Limit und Pfeilreiter
+- Neues Aussehen (Flügel, Licht, Wolken, Kamera, Anzeige): allein und mit zwei Clients angesehen, Kamera in allen drei Ansichten der F5-Taste
+- Nicht geprüft: Essential, Klang, mehr als zwei Spieler gleichzeitig am Himmel, Shaderpacks, echte Grafikkarten
+
 ## Automatische Tests
 
 `./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.
@@ -239,6 +249,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Wie Musik und Klänge zusammen wirken: Sie laden ohne Fehler und ihre Lautstärke ist im laufenden Spiel nachgemessen, angehört hat sie noch niemand
 - Ein kompletter Run bis zum Drachen am Stück und die Balance über eine ganze Runde
 - Wie die Events im Nether, im End und tief unter der Erde aussehen, bis auf die oben genannten
+
+- Krankheiten: alle zehn sind im Spiel einzeln angesehen, in der eigenen Sicht und bei Mitspielern, und der Dauertest läuft auch mit Sterben und Rausgehen durch. Husten, Niesen und Erbrechen hat noch niemand angehört, und wie fair es sich über 90 Sekunden anfühlt, ist nicht ausprobiert
+- Mog Battle: im eigenen Spiel gegen Zombie (gewonnen, er stirbt), Enderman, Schleim, Wither und Enderdrachen (verloren kostet drei Herzen), Self-Scan, Überspringen und Drehen per Maus. Mit zwei echten Clients herausgefordert, angenommen, ein Item ausgesucht und einmal die Zeit ablaufen lassen. Die Porträts aller Mobs einzeln angesehen, ob Punkte und Augenbrauen im Gesicht sitzen. Dauertest einmal normal und einmal mit Chaos. Nicht geprüft: Klang (kein Tonausgang) und mehr als ein Battle gleichzeitig mit echten Spielern
 
 ## Bekannte Grenzen
 

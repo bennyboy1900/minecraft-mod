@@ -82,11 +82,14 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.StrikeView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.SurfView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.RideView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.SkyView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DroneView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.ExoView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.SickView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.RagdollView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.ui.gamble.MogPortrait.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 
 	/** In the body of a monster nothing of the player is drawn but the face. */
@@ -98,7 +101,9 @@ abstract class LivingEntityRendererMixin {
 			if (dev.lockout.client.events.DreamView.apart(living, model, pose, type)) return;
 			int ghost = dev.lockout.client.events.DreamView.tint(living);
 			original.call(out, model, state, pose, type, light, overlay, ghost != 0 ? ghost : tint, mapping, outline);
-			if (ghost == 0) dev.lockout.client.events.FatView.skin(living, model, pose, out, light);
+			if (ghost != 0) return;
+			dev.lockout.client.events.FatView.skin(living, model, pose, out, light);
+			dev.lockout.client.events.SickView.skin(living, model, pose, out, light);
 		} else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
 	}
 

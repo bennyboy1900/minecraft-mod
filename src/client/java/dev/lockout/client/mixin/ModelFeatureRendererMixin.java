@@ -26,11 +26,14 @@ abstract class ModelFeatureRendererMixin {
 		dev.lockout.client.events.DuoView.model(submit.model(), submit.state());
 		dev.lockout.client.events.SurfView.model(submit.model(), submit.state());
 		dev.lockout.client.events.RideView.model(submit.model(), submit.state());
+		dev.lockout.client.events.SkyView.model(submit.model(), submit.state());
 		dev.lockout.client.events.DroneView.model(submit.model(), submit.state());
 		dev.lockout.client.events.ExoView.model(submit.model(), submit.state());
+		dev.lockout.client.events.SickView.model(submit.model(), submit.state());
 		dev.lockout.client.events.CrawlView.model(submit.model(), submit.state());
 		dev.lockout.client.events.RagdollView.model(submit.model(), submit.state());
 		dev.lockout.client.events.FatView.model(submit.model(), submit.state());
+		dev.lockout.client.ui.gamble.MogPortrait.model(submit.model(), submit.state());
 	}
 
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"))

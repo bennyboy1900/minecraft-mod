@@ -78,3 +78,30 @@ Fahrtwind rechnet das Skript, Reifen, Nitro und Fehlzündungen kommen aus den np
 | 113215 | Porsche fire ignition.aif | victormalloy |
 | 433584 | Car Starting and Accelerating | jacklmurr27 |
 | 182785 | AUTO_50sCorvette_StartUpRev_01.wav | wellalbee1 |
+
+Husten, Niesen und alles andere aus dem Event Krankheiten kommt ebenfalls aus FSD50K, alles CC0. Geschnitten wird es von
+`tools/sick_sounds.py`. Das Zähneklappern ist gerechnet.
+
+| Nummer | Name | Von |
+|---|---|---|
+| 154434 | Cough 1.wav | ecfike |
+| 142603 | cough2.mp3 | loisgwenllian |
+| 319363 | facet kaszle - guy coughs 01.wav | monosfera |
+| 426271 | cough_female.m4a | Clurky |
+| 198374 | sneeze 2 | organicmanpl |
+| 142605 | sneeze3.mp3 | loisgwenllian |
+| 54505 | sneeze.wav | sagetyrtle |
+| 157835 | (eval) Guy retching water and gasping for air.wav | Tonsofpaperbrokenpen |
+| 370710 | Vomiting on the ground - Remixed | Podsburgh |
+| 190580 | gurgle.wav | conradts |
+| 423959 | Bubbling | Infernus2 |
+| 218894 | human grunts 2 | Halgrimm |
+| 240139 | Yawn (Male) | Fortyseven203 |
+| 238399 | Yawn.wav | amorralteixe |
+| 202105 | Yawn.wav | spookymodem |
+| 188708 | Flying Mosquito.wav | Zywx |
+| 409608 | Pincel en lienzo | Pipe98x |
+| 395423 | Bone break/crack 4 | ihitokage |
+| 249811 | Crunching Bones.wav | spookymodem |
+| 238495 | 5_Heavy_Breath.wav | mariiao2 |
+| 339182 | werderchile_tired-breath.wav | WerderChile |
