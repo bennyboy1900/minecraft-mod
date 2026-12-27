@@ -7432,5 +7432,50 @@
 		"sounds": [
 			"lockout:racer/chiron_start"
 		]
+	},
+	"exo.servo": {
+		"sounds": [
+			"lockout:exo/servo_0",
+			"lockout:exo/servo_1",
+			"lockout:exo/servo_2",
+			"lockout:exo/servo_3"
+		]
+	},
+	"exo.clank": {
+		"sounds": [
+			"lockout:exo/clank_0",
+			"lockout:exo/clank_1",
+			"lockout:exo/clank_2"
+		]
+	},
+	"exo.deploy": {
+		"sounds": [
+			"lockout:exo/deploy"
+		]
+	},
+	"exo.fold": {
+		"sounds": [
+			"lockout:exo/fold"
+		]
+	},
+	"exo.drill": {
+		"sounds": [
+			"lockout:exo/drill"
+		]
+	},
+	"exo.hum": {
+		"sounds": [
+			"lockout:exo/hum"
+		]
+	},
+	"exo.whoosh": {
+		"sounds": [
+			"lockout:exo/whoosh"
+		]
+	},
+	"exo.blades": {
+		"sounds": [
+			"lockout:exo/blades"
+		]
 	}
 }

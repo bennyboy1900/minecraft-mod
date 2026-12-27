@@ -89,7 +89,7 @@ public final class EventsMode extends Mode {
 	private int beforeEnd;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
 	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer", "rule_vote",
-			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery");
+			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery", "exoskeleton");
 	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
 	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak", "bow");
 	/** Last ticks of an event that nobody misses. */
@@ -896,6 +896,11 @@ public final class EventsMode extends Mode {
 		boolean[] value = {true};
 		running((r, a) -> value[0] &= r.allowPlace(player));
 		return value[0];
+	}
+
+	@Override
+	public void placed(ServerPlayer player, BlockPos pos, ItemStack stack, net.minecraft.core.Direction face) {
+		running((r, a) -> r.placed(player, pos, stack, face));
 	}
 
 	@Override

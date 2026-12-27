@@ -21,7 +21,7 @@ abstract class BlockItemMixin {
 		}
 		ItemStack before = context.getItemInHand().copy();
 		InteractionResult result = original.call(context);
-		if (result.consumesAction() && context.getPlayer() instanceof ServerPlayer player) Hooks.placed(player, context.getClickedPos(), before);
+		if (result.consumesAction() && context.getPlayer() instanceof ServerPlayer player) Hooks.placed(player, context.getClickedPos(), before, context.getClickedFace());
 		return result;
 	}
 }

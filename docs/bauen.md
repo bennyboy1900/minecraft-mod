@@ -32,6 +32,8 @@ python3 tools/make_percent.py    # Ziffern für Prozent statt Herzen, braucht Pi
 python3 tools/make_fat.py       # Schweiß und Dellen für fette Mobs, braucht Pillow
 python3 tools/make_logo.py       # Logo und Icon, braucht Pillow
 python3 tools/make_racers.py     # Modelle und Texturen der Sportwagen, braucht Pillow
+python3 tools/make_exo.py        # Metall vom Exoskeleton, braucht Pillow
+python3 tools/exo_sounds.py      # Klänge vom Exoskeleton, braucht numpy und ffmpeg
 python3 tools/racer_sounds.py    # Motoren der Sportwagen, siehe klang-quellen.md
 python3 tools/sounds.py          # Klänge und Musik
 python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ein Sprachmodell

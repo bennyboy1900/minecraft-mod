@@ -133,8 +133,9 @@ public final class Hooks {
 	}
 
 	/** Remembers where a block from an auction was placed. */
-	public static void placed(ServerPlayer player, BlockPos pos, ItemStack stack) {
+	public static void placed(ServerPlayer player, BlockPos pos, ItemStack stack, net.minecraft.core.Direction face) {
 		Match match = Match.of(player);
+		if (match != null && match.mode() != null && match.state().isPlaying() && match.isPlaying(player)) match.mode().placed(player, pos.immutable(), stack, face);
 		if (match != null && stack.getItem() instanceof BlockItem && Marks.auctioned(stack)) {
 			match.markedBlocks.add(GlobalPos.of(player.level().dimension(), pos.immutable()));
 		}
