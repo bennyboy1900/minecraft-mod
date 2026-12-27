@@ -98,7 +98,7 @@ public final class EventCamera {
 		EventBends.frame();
 		TempoView.frame(seconds);
 		MixerView.frame(seconds);
-		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !BangView.any() && !HeroView.any() && !HardwareView.any() && !SurfView.any() && !RideView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
+		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !Trip.any() && !BangView.any() && !HeroView.any() && !HardwareView.any() && !SurfView.any() && !RideView.any() && !RagdollView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
 		}
@@ -126,6 +126,7 @@ public final class EventCamera {
 		SurfView.frame(seconds);
 		HopView.frame(seconds);
 		RideView.frame(seconds);
+		RagdollView.frame(seconds);
 		HardwareView.frame(seconds);
 		roll += HardwareView.roll(0);
 		zoom *= HardwareView.zoom(0) * DuoView.zoom();
@@ -206,7 +207,7 @@ public final class EventCamera {
 	public static CameraRig.Shot shot(float seconds) {
 		Minecraft client = Minecraft.getInstance();
 		hidden = -1;
-		if (!ClientMatch.isEvents() || EventView.live().isEmpty() && !Trip.lying() && !RideView.any()) {
+		if (!ClientMatch.isEvents() || EventView.live().isEmpty() && !Trip.lying() && !RideView.any() && !RagdollView.any()) {
 			height = 0;
 			return null;
 		}
@@ -219,6 +220,11 @@ public final class EventCamera {
 		if (arrow != null) {
 			if (RideView.inside()) hidden = client.player.getId();
 			return arrow;
+		}
+		CameraRig.Shot limp = RagdollView.shot(client.player, partial);
+		if (limp != null) {
+			if (RagdollView.inside()) hidden = client.player.getId();
+			return limp;
 		}
 		CameraRig.Shot dash = Rush.shot(client.player, partial);
 		if (dash != null) {
@@ -381,7 +387,7 @@ public final class EventCamera {
 	/** Keys as the event wants them. */
 	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
-		var in = RideView.walk(SurfView.walk(HeroMotion.walk(BangView.stagger(Trip.stagger(Hands.walk(raw))))));
+		var in = RagdollView.walk(RideView.walk(SurfView.walk(HeroMotion.walk(BangView.stagger(Trip.stagger(Hands.walk(raw)))))));
 		if (Figures.stare() >= 0 || Coaster.riding() || DuoView.locked() || BackroomsView.frozen() || Minecraft.getInstance().player != null && Bodies.tumbles(Minecraft.getInstance().player.getId())) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());

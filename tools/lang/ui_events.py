@@ -1483,6 +1483,9 @@ key.mouse.right|Right click|Rechtsklick
 key.mouse.middle|Middle click|Mittelklick
 ''')
 e('''
+ragdoll|Ragdoll|Ragdoll|A hard fall and your body goes limp. Sneak to drop on purpose, and hit mobs or friends to send them flying. After a second on the ground everyone gets up again.|Bei Fallschaden wird dein Körper schlaff. Mit Schleichen lässt du dich selbst fallen, und mit einem Schlag haust du Mobs und Mitspieler um. Nach einer Sekunde am Boden steht jeder wieder auf.
+''')
+e('''
 bunny_hop|Bunny Hop|Bunny Hop|Jump again right when you land. Every good jump is faster and higher than the last, soon right over the trees. Miss one and it's all gone.|Spring genau beim Landen wieder ab. Mit jedem guten Sprung wirst du schneller und höher, bald über ganze Wälder. Einmal verpasst, und der Schwung ist weg.
 arrow_rider|Arrow Rider|Pfeilreiter|Shoot your bow and you sit on the arrow. Steer with your eyes and jump off whenever you like. What it hits gets hurt, and you fly on. Arrows are free, and the bow is yours to keep.|Schieß mit deinem Bogen und du sitzt auf dem Pfeil. Lenk ihn mit der Maus und spring ab, wann du willst. Was er trifft, kriegt den Schaden, und du fliegst weiter. Pfeile sind gratis, den Bogen darfst du behalten.
 ''')
@@ -1494,6 +1497,9 @@ bunny_hop.how|Jump right when you land|Spring genau beim Landen ab
 arrow_rider.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
 ''')
 x('lockout.events.hint.','''
+go_limp|Go limp|Fallen lassen
+stay_down|Hold: stay down|Halten: liegen bleiben
+knock_over|Knock over|Umhauen
 hop|When you land|Beim Landen
 jump_off|Jump off|Abspringen
 shoot_off|Hold: ride off|Halten: losreiten

@@ -34,6 +34,12 @@ abstract class PlayerMixin {
 		return (Object) this instanceof ServerPlayer player ? Hooks.ask(player, m -> m.exhaustion(player, amount), amount) : amount;
 	}
 
+	/** Who lies there with the sneak key held rolls over every edge. */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "isStayingOnGroundSurface", at = @At("RETURN"))
+	private boolean lockout$roll(boolean original) {
+		return original && !dev.lockout.events.Ragdoll.is((Player) (Object) this);
+	}
+
 	/** A bow under the spell of an event shoots without arrows. */
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getProjectile", at = @At("RETURN"))
 	private ItemStack lockout$endless(ItemStack arrow, ItemStack weapon) {
