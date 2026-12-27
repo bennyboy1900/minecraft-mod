@@ -78,6 +78,14 @@ public final class World3D {
 		}
 	}
 
+	/** One face of a small closed body, only from the outside. Two sides in the same place would shine through each other in stripes from close up. */
+	public static void outside(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer buffer, Vec3 middle, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {
+		boolean turned = c.subtract(a).cross(d.subtract(b)).dot(a.add(c).scale(0.5).subtract(middle)) < 0;
+		for (Vec3 at : turned ? new Vec3[]{d, c, b, a} : new Vec3[]{a, b, c, d}) {
+			buffer.addVertex(p, (float) at.x, (float) at.y, (float) at.z).setColor(color | 0xFF000000).setUv(0.5F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(p, 0, 1, 0);
+		}
+	}
+
 	/** Round flash that always faces the camera. */
 	public static void flare(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, float radius, int inner, int outer) {
 		if (radius <= 0) return;
@@ -176,7 +184,16 @@ public final class World3D {
 
 	/** Many glowing faces at once. Far cheaper than each on its own, so this is the way for everything that has hundreds of them. */
 	public static void lights(PoseStack pose, SubmitNodeCollector out, Vec3 camera, java.util.function.Consumer<Lights> draw) {
-		out.order(30).submitCustomGeometry(pose, Glow.TYPE, (p, buffer) -> draw.accept((a, b, c, d, ab, cd) -> {
+		faces(pose, out, camera, 30, Glow.TYPE, draw);
+	}
+
+	/** Like {@link #lights}, but it covers what is behind it. Light on a bright sky is always white, so whatever needs its own colour gets it from here. */
+	public static void tints(PoseStack pose, SubmitNodeCollector out, Vec3 camera, int order, java.util.function.Consumer<Lights> draw) {
+		faces(pose, out, camera, order, Glow.TINT, draw);
+	}
+
+	private static void faces(PoseStack pose, SubmitNodeCollector out, Vec3 camera, int order, net.minecraft.client.renderer.rendertype.RenderType type, java.util.function.Consumer<Lights> draw) {
+		out.order(order).submitCustomGeometry(pose, type, (p, buffer) -> draw.accept((a, b, c, d, ab, cd) -> {
 			Vec3 u = a.subtract(camera), v = b.subtract(camera), w = c.subtract(camera), x = d.subtract(camera);
 			corner(p, buffer, u, ab);
 			corner(p, buffer, v, ab);

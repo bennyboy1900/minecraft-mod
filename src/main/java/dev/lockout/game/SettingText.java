@@ -27,7 +27,7 @@ public final class SettingText {
 				case "market_death", "pl_custom_rate", "pl_double", "pl_cooldown", "pl_knockback", "qz_time", "qz_crowd" -> Component.translatable("lockout.unit.percent", value);
 				case "swap_interval", "market_events" -> Component.literal(String.format("%d:%02d", Integer.parseInt(value) / 60, Integer.parseInt(value) % 60));
 				case "pl_height", "pl_width", "pl_spacing", "pl_limit" -> Component.translatable("lockout.option.blocks", value);
-				case "bid_time", "event_interval", "pl_interval", "pl_rotate" -> Component.translatable("lockout.option.seconds", value);
+				case "bid_time", "event_interval", "disease_time", "pl_interval", "pl_rotate" -> Component.translatable("lockout.option.seconds", value);
 				default -> Component.literal(value);
 			};
 		}

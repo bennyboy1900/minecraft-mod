@@ -72,4 +72,15 @@ class ClipTest {
 		for (DubSounds.Sound s : DubSounds.ALL.values()) assertEquals(s.id(), DubSounds.of(s.sample()));
 		assertEquals("", DubSounds.of("music.menu"));
 	}
+
+	@Test
+	void knowsWhatIsAlike() {
+		short[] original = tone(0, Clip.RATE / 2, 0, 20000), quiet = tone(Clip.RATE / 3, Clip.RATE / 2, Clip.RATE / 4, 3000), noise = new short[Clip.RATE];
+		Random random = new Random(5);
+		for (int i = 0; i < noise.length; i++) noise[i] = (short) (random.nextGaussian() * 5000);
+		assertTrue(Likeness.of(original, original) > 0.99F);
+		assertTrue(Likeness.of(original, quiet) > 0.8F, "neither loudness nor silence around it matter");
+		assertTrue(Likeness.of(original, noise) < 0.3F);
+		assertEquals(0, Likeness.of(original, new short[Clip.RATE]));
+	}
 }

@@ -31,6 +31,7 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 		else if (playerState.avatarRenderState != null && dev.lockout.client.events.HeroArms.draw(pose, out, playerState.avatarRenderState.lightCoords)) ci.cancel();
 		// So has whoever carries a friend.
 		else if (playerState.avatarRenderState != null && dev.lockout.client.events.TossView.arms(pose, out, playerState.avatarRenderState)) ci.cancel();
+		else if (playerState.avatarRenderState != null && dev.lockout.client.events.SickView.arms(pose, out, playerState.avatarRenderState)) ci.cancel();
 	}
 
 	@org.spongepowered.asm.mixin.Shadow
@@ -63,6 +64,7 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
 		boolean blow = hand == InteractionHand.MAIN_HAND && playerState.avatarRenderState != null && dev.lockout.client.events.StrikeView.swings();
 		pose.pushPose();
+		dev.lockout.client.events.SickView.hand(pose, hand == InteractionHand.MAIN_HAND);
 		if (blow) dev.lockout.client.events.StrikeView.blow(pose, playerState.avatarRenderState.mainArm == HumanoidArm.RIGHT ? 1 : -1);
 		original.call(playerState, state, partial, xRot, hand, blow ? 0F : attack, stack, blow ? 0F : inverseArmHeight, pose, out, light);
 		pose.popPose();
