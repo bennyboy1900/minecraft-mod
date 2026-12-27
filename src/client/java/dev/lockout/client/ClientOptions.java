@@ -28,6 +28,8 @@ public final class ClientOptions {
 	/** The narrator of the trailers. */
 	public int voiceVolume = 100;
 	public boolean cameraEvents = true;
+	/** For dubbing sounds, empty for the one the system uses. */
+	public String microphone = "";
 
 	public static ClientOptions get() {
 		if (current == null) {

@@ -288,7 +288,7 @@ public final class FeastView {
 		var shape = level.getBlockState(pos).getCollisionShape(level, pos);
 		double top = shape.isEmpty() ? -1 : pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
 		if (top >= to.y && c.at.y >= top - 0.12) {
-			c.at = new Vec3(to.x, top + 0.004 + RANDOM.nextFloat() * 0.006, to.z);
+			c.at = new Vec3(to.x, top + 0.004 + RANDOM.nextFloat() * (CRUMBS.size() > 60 ? 0.035F : 0.006F), to.z);
 			c.down = c.age;
 			c.tilt = 0;
 			return false;
@@ -318,7 +318,7 @@ public final class FeastView {
 		for (int s = 0; s < SAUCES.length; s++) if ((extras & 1 << Doener.SAUCES + s) != 0) for (int i = 0; i < 3; i++) CRUMBS.add(new Crumb(mouth, fling(look), SAUCES[s], 0.03F, 0.03F, 0.03F, true));
 		// A piece of the paper comes off with every bite.
 		for (int i = 0; i < 2; i++) CRUMBS.add(new Crumb(mouth.add(0, -0.12, 0), fling(look).multiply(0.8, 0.5, 0.8), i == 0 ? 0xF4F2EC : 0xD8443A, 0.08F, 0.006F, 0.055F, false));
-		while (CRUMBS.size() > 260) CRUMBS.removeFirst();
+		while (CRUMBS.size() > 700) CRUMBS.removeFirst();
 	}
 
 	private static Vec3 fling(Vec3 look) {
@@ -358,6 +358,12 @@ public final class FeastView {
 		pose.popPose();
 	}
 
+	/** Something small that flies and stays on the ground for a while. What is wet becomes a stain. */
+	static void drop(Vec3 at, Vec3 speed, int colour, float size, boolean wet) {
+		CRUMBS.add(new Crumb(at, speed, colour, size, size, size, wet));
+		while (CRUMBS.size() > 700) CRUMBS.removeFirst();
+	}
+
 	private static float day(ClientLevel level) {
 		return Math.clamp((15 - level.getSkyDarken()) / 15F, 0.15F, 1);
 	}
@@ -365,9 +371,10 @@ public final class FeastView {
 	private static void cube(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer buffer, Vec3 at, float w, float h, float d, float turn, float tilt, int colour, float light) {
 		Vec3[] v = new Vec3[8];
 		for (int i = 0; i < 8; i++) v[i] = new Vec3((i & 1) == 0 ? -w / 2 : w / 2, (i & 2) == 0 ? 0 : h, (i & 4) == 0 ? -d / 2 : d / 2).xRot(tilt * Mth.DEG_TO_RAD).yRot(turn * Mth.DEG_TO_RAD).add(at);
+		Vec3 middle = v[0].add(v[7]).scale(0.5);
 		int[][] faces = {{2, 6, 7, 3}, {0, 1, 3, 2}, {4, 6, 7, 5}, {0, 2, 6, 4}, {1, 5, 7, 3}};
 		float[] shades = {1, 0.78F, 0.78F, 0.62F, 0.62F};
-		for (int i = 0; i < faces.length; i++) World3D.face(p, buffer, v[faces[i][0]], v[faces[i][1]], v[faces[i][2]], v[faces[i][3]], Style.mix(0xFF000000, 0xFF000000 | colour, shades[i] * light));
+		for (int i = 0; i < faces.length; i++) World3D.outside(p, buffer, middle, v[faces[i][0]], v[faces[i][1]], v[faces[i][2]], v[faces[i][3]], Style.mix(0xFF000000, 0xFF000000 | colour, shades[i] * light));
 	}
 
 	// ------------------------------------------------------------------ stand

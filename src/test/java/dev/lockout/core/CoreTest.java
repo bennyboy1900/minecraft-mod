@@ -1,5 +1,6 @@
 package dev.lockout.core;
 
+import dev.lockout.events.MogStats;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;

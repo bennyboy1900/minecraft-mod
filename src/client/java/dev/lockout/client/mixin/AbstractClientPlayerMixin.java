@@ -15,4 +15,10 @@ abstract class AbstractClientPlayerMixin {
 	private PlayerSkin lockout$hero(PlayerSkin real) {
 		return HeroView.skin((Player) (Object) this, dev.lockout.client.mole.MoleView.skin((Player) (Object) this, real));
 	}
+
+	/** Cramps change the speed again and again. The picture must not pump along. */
+	@ModifyReturnValue(method = "getFieldOfViewModifier", at = @At("RETURN"))
+	private float lockout$cramp(float lens) {
+		return (Object) this == net.minecraft.client.Minecraft.getInstance().player ? dev.lockout.client.events.SickView.lens(lens) : lens;
+	}
 }

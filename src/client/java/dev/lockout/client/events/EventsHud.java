@@ -370,7 +370,7 @@ public final class EventsHud {
 		// The picture changes behind a short blink.
 		List<Identifier> wanted = EventCamera.pictures();
 		// Pictures in several strengths come and go softly by themselves.
-		wanted.removeIf(p -> p.getPath().matches(".*_[1-4]|drone"));
+		wanted.removeIf(p -> p.getPath().matches(".*_[0-9]+|drone"));
 		if (!wanted.equals(pictures)) {
 			// Unannounced events change it without any sign.
 			boolean loud = EventView.live().stream().noneMatch(l -> l.def().quiet() && l.started() && ClientMatch.running - l.begin() < 40);
@@ -443,6 +443,8 @@ public final class EventsHud {
 			case "bunny_hop" -> HopView.draw(d);
 			case "arrow_rider" -> RideView.draw(d);
 			case "drone" -> DroneView.draw(d);
+			case "diseases" -> SickView.draw(d);
+			case "supersonic" -> SkyHud.draw(d);
 			case "rollercoaster" -> Coaster.draw(d, l);
 			case "musical_chairs" -> ChairsView.draw(d, l);
 			case "old_movie" -> movie(d, l);
@@ -451,7 +453,7 @@ public final class EventsHud {
 				if (t < 1) for (int i = 0; i < 9; i++) d.rect(d.width() / 2F - 90 + i * 20, d.height() - 21 - 10 * Mth.sin((float) Math.PI * Math.clamp(t * 1.6F - i * 0.07F, 0, 1)), 20, 20, Style.alpha(Style.GOLD, 0.5F * (1 - t)));
 			}
 			default -> {
-				if (!StrikeView.draw(d, l) && !GunView.draw(d, l) && !DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
+				if (!StrikeView.draw(d, l) && !GunView.draw(d, l) && !SniperView.draw(d, l) && !DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
 			}
 		}
 	}

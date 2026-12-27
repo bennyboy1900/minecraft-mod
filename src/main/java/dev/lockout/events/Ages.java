@@ -18,6 +18,12 @@ public final class Ages {
 			new Batch("2026-12-27", """
 					mog_battle"""),
 			new Batch("2026-12-27", """
+					diseases"""),
+			new Batch("2026-12-27", """
+					supersonic"""),
+			new Batch("2026-12-27", """
+					voice_over"""),
+			new Batch("2026-12-27", """
 					drone"""),
 			new Batch("2026-12-27", """
 					ragdoll"""),

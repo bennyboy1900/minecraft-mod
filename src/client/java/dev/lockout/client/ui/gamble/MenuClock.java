@@ -25,6 +25,11 @@ final class MenuClock {
 	}
 
 	static int seconds(CompoundTag menu) {
-		return menu == null ? 0 : (int) Math.max(0, (menu.getIntOr("left", 0) - (Util.getMillis() - at) / 50 + 19) / 20);
+		return (int) (ticks(menu) + 19) / 20;
+	}
+
+	/** Until the menu goes on or closes. */
+	static float ticks(CompoundTag menu) {
+		return menu == null ? 0 : Math.max(0, menu.getIntOr("left", 0) - (Util.getMillis() - at) / 50F);
 	}
 }

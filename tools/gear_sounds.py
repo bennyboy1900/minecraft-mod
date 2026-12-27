@@ -122,7 +122,7 @@ def main():
     folder = OUT / "sounds/gear"
     folder.mkdir(parents=True, exist_ok=True)
     path = OUT / "sounds.json"
-    events = {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("gear.")}
+    events = {k: v for k, v in json.loads(path.read_text()).items() if k not in {"gear." + n for n in SOUNDS}}
     for name, (make, loud) in SOUNDS.items():
         wave = make()
         wave = np.tanh(wave / np.abs(wave).max() * 1.5)
