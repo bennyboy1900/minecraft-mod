@@ -81,7 +81,7 @@ public final class ExoView {
 	private static final class Rig {
 		final Arm[] arms = new Arm[Exoskeleton.ARMS];
 		final float born;
-		float folded = -1, yaw, last, open, turn, work, seen = -100;
+		float folded = -1, yaw, last, open, work, seen = -100;
 		boolean walks, fights;
 		int heard;
 		Vec3 at, speed = Vec3.ZERO;
@@ -399,7 +399,6 @@ public final class ExoView {
 		int busy = 0;
 		for (Arm a : r.arms) if (a.task != Task.IDLE && a.task != Task.FOLD) busy++;
 		r.work += (busy / 8F - r.work) * (1 - (float) Math.exp(-dt * 0.12));
-		r.turn += dt * (0.05F + r.work * 0.35F);
 		Matrix4f back = back(r, e, partial, now, first);
 		float yaw = (first ? e.getViewYRot(partial) : Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot)) * Mth.DEG_TO_RAD;
 		Vec3 ahead = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw)), up = new Vec3(0, 1, 0);
@@ -760,11 +759,11 @@ public final class ExoView {
 			pose.scale(size, size, size);
 			float thick = state.chestEquipment.isEmpty() ? 0 : 1;
 			boolean alarm = r.fights;
-			float open = r.open, turn = r.turn, work = r.work;
+			float open = r.open, work = r.work;
 			out.submitCustomGeometry(pose, ExoModel.type(), (p, to) -> {
 				ExoModel.Mesh mesh = new ExoModel.Mesh(p, to);
 				mesh.light = light;
-				ExoModel.pack(mesh, g.time, open, turn, work, alarm, thick);
+				ExoModel.pack(mesh, g.time, open, work, alarm, thick);
 			});
 			pose.popPose();
 		}
