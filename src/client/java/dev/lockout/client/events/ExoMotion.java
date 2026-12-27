@@ -78,6 +78,8 @@ final class ExoMotion {
 	static void land() {
 		landing = true;
 		landed = 0;
+		surface = null;
+		hanging = false;
 		LocalPlayer p = Minecraft.getInstance().player;
 		if (!walks && !p.onGround() && !p.isInWater() && !p.isPassenger() && !p.getAbilities().flying) begin(p);
 	}
