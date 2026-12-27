@@ -78,7 +78,7 @@ Vor der Runde erklärt ein kurzer Film den Modus: mit euren eigenen Figuren, Kam
 
 An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und jede Event-Kategorie einzeln ein. **Tod beendet den Run** beendet das Spiel, sobald jemand stirbt.
 
-**Synchronsprecher** nimmt mit dem Mikrofon auf, aber nur zwischen „Aufnehmen“ und „Stopp“. Die Aufnahme geht an die Mitspieler und liegt bis zum Ende der Runde im Spielstand. Wie nah man dran war, rechnet `Likeness.java` aus. Welche Sounds drankommen, steht in `DubSounds.java`.
+**Synchronsprecher** gibt jedem drei Sounds nacheinander und nimmt mit dem Mikrofon auf, aber nur zwischen „Aufnehmen“ und „Stopp“. Die Aufnahme geht an die Mitspieler und liegt bis zum Ende der Runde im Spielstand. Wie nah man dran war, rechnet `Likeness.java` aus. Welche Sounds drankommen, steht in `DubSounds.java`.
 
 Am Ende zeigt eine Übersicht alle Spieler und das tödlichste Event. Dazu gibt es elf Titel wie Pechvogel, Glückspilz oder Boxsack mit den Zahlen aller Spieler, und eine Liste, wer wann woran und bei welchem Event gestorben ist.
 
