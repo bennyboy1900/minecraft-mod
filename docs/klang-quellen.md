@@ -80,7 +80,7 @@ Fahrtwind rechnet das Skript, Reifen, Nitro und Fehlzündungen kommen aus den np
 | 182785 | AUTO_50sCorvette_StartUpRev_01.wav | wellalbee1 |
 
 Husten, Niesen und alles andere aus dem Event Krankheiten kommt ebenfalls aus FSD50K, alles CC0. Geschnitten wird es von
-`tools/sick_sounds.py`. Das Zähneklappern ist gerechnet.
+`tools/sick_sounds.py`. Zähneklappern und Herzschlag sind gerechnet.
 
 | Nummer | Name | Von |
 |---|---|---|
@@ -105,3 +105,15 @@ Husten, Niesen und alles andere aus dem Event Krankheiten kommt ebenfalls aus FS
 | 249811 | Crunching Bones.wav | spookymodem |
 | 238495 | 5_Heavy_Breath.wav | mariiao2 |
 | 339182 | werderchile_tired-breath.wav | WerderChile |
+| 377337 | Zombie Breathing Groan | xSylviaMoonx |
+| 261336 | Slowmo Voice Growl.wav | Stereo Surgeon |
+| 432996 | Male Snore 2.wav | mattyharm |
+| 108525 | Super Slow Snore.wav | bsmacbride |
+| 344407, 344417, 344415 | Male Gasp 1, 2 und 4.wav | jawbutch |
+| 324518, 324523 | Fart 1.wav, Fart 5.wav | Adam_N |
+| 435242, 435255 | Farts_04.wav, Farts_29.wav | penetrermind |
+| 346679, 346681 | Sniffles_03.wav, Sniffles_07.wav | Adam_N |
+| 272031 | Male Sniff | aldenroth2 |
+| 50924 | Vocal Man Hit 'Ohhh'.aif | RutgerMuller |
+| 166124 | Groan_male.wav | Adam_N |
+| 103048 | Flies_Fighting.wav | Department64 |

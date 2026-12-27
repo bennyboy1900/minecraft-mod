@@ -7665,6 +7665,59 @@
 			"lockout:exo/blades"
 		]
 	},
+	"sick.growl": {
+		"sounds": [
+			"lockout:sick/growl_0",
+			"lockout:sick/growl_1",
+			"lockout:sick/growl_2"
+		]
+	},
+	"sick.snore": {
+		"sounds": [
+			"lockout:sick/snore_0",
+			"lockout:sick/snore_1",
+			"lockout:sick/snore_2"
+		]
+	},
+	"sick.hiccup": {
+		"sounds": [
+			"lockout:sick/hiccup_0",
+			"lockout:sick/hiccup_1",
+			"lockout:sick/hiccup_2"
+		]
+	},
+	"sick.gas": {
+		"sounds": [
+			"lockout:sick/gas_0",
+			"lockout:sick/gas_1",
+			"lockout:sick/gas_2",
+			"lockout:sick/gas_3"
+		]
+	},
+	"sick.sniff": {
+		"sounds": [
+			"lockout:sick/sniff_0",
+			"lockout:sick/sniff_1",
+			"lockout:sick/sniff_2"
+		]
+	},
+	"sick.ouch": {
+		"sounds": [
+			"lockout:sick/ouch_0",
+			"lockout:sick/ouch_1"
+		]
+	},
+	"sick.flies": {
+		"sounds": [
+			"lockout:sick/flies_0",
+			"lockout:sick/flies_1"
+		]
+	},
+	"sick.heart": {
+		"sounds": [
+			"lockout:sick/heart_0"
+		]
+	},
 	"gear.tsunami": {
 		"sounds": [
 			"lockout:gear/tsunami"

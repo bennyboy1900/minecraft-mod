@@ -80,7 +80,7 @@ public final class Tendril {
 		double dt = Math.min(ticks, STEP * 8) / steps;
 		for (int s = 0; s < steps && dt > 1e-6; s++) {
 			System.arraycopy(at, 0, old, 0, at.length);
-			double keep = Math.exp(-dt * 0.55), pull = 1 - Math.exp(-dt * 0.95);
+			double keep = Math.exp(-dt * 0.8), pull = 1 - Math.exp(-dt * 1.3);
 			for (int i = 3; i < at.length - 3; i++) {
 				speed[i] *= keep;
 				at[i] += speed[i] * dt;

@@ -68,6 +68,8 @@ public final class Trip {
 		/** Shines by itself, also at night. */
 		boolean bright;
 		float thick = 0.5F;
+		/** Something else than smoke. It stays upright. */
+		net.minecraft.resources.Identifier picture;
 
 		Puff(Vec3 at, Vec3 speed, int colour, float size, float turn, int life) {
 			this.at = last = at;
@@ -302,9 +304,9 @@ public final class Trip {
 			if (t >= 1) continue;
 			Vec3 at = p.last.lerp(p.at, partial);
 			float near = Math.clamp(((float) at.distanceTo(camera) - 0.35F) / 0.7F, 0, 1);
-			float size = p.size * (0.22F + 0.78F * (1 - (1 - t) * (1 - t))), seen = p.thick * Math.min(1, age / 3) * (p.thick > 0.5F ? Math.min(1, 2.2F * (1 - t)) : 1 - t) * near;
+			float size = p.size * (0.22F + 0.78F * (1 - (1 - t) * (1 - t))), seen = p.thick * (p.picture == null ? Math.min(1, age / 3) : 1) * (p.thick > 0.5F ? Math.min(1, 2.2F * (1 - t)) : 1 - t) * near;
 			if (seen < 0.02F) continue;
-			World3D.sprite(pose, out, camera, PUFF, at, size, p.turn + age * 0.008F, (int) (seen * 255) << 24 | p.colour & 0xFFFFFF, p.bright ? LightCoordsUtil.FULL_BRIGHT : LightCoordsUtil.getLightCoords(level, BlockPos.containing(at)));
+			World3D.sprite(pose, out, camera, p.picture == null ? PUFF : p.picture, at, size, p.picture == null ? p.turn + age * 0.008F : 0.25F * Mth.sin(age * 0.18F + p.turn), (int) (seen * 255) << 24 | p.colour & 0xFFFFFF, p.bright ? LightCoordsUtil.FULL_BRIGHT : LightCoordsUtil.getLightCoords(level, BlockPos.containing(at)));
 		}
 	}
 
@@ -378,6 +380,16 @@ public final class Trip {
 	static void puff(Vec3 at, Vec3 speed, int colour, float size, int life, float thick) {
 		Puff puff = new Puff(at, speed, colour, size, RANDOM.nextFloat() * 6.28F, life);
 		puff.thick = thick;
+		PUFFS.add(puff);
+		while (PUFFS.size() > 1600) PUFFS.removeFirst();
+	}
+
+	/** A little picture that floats away. */
+	static void picture(Vec3 at, Vec3 speed, net.minecraft.resources.Identifier id, float size, int life) {
+		Puff puff = new Puff(at, speed, 0xFFFFFFFF, size, RANDOM.nextFloat() * 6.28F, life);
+		puff.picture = id;
+		puff.bright = true;
+		puff.thick = 1;
 		PUFFS.add(puff);
 		while (PUFFS.size() > 1600) PUFFS.removeFirst();
 	}

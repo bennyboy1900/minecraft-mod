@@ -1491,7 +1491,7 @@ ragdoll|Ragdoll|Ragdoll|A hard fall and your body goes limp. Sneak to drop on pu
 e('''
 bunny_hop|Bunny Hop|Bunny Hop|Jump again right when you land. Every good jump is faster and higher than the last, soon right over the trees. Miss one and it's all gone.|Spring genau beim Landen wieder ab. Mit jedem guten Sprung wirst du schneller und höher, bald über ganze Wälder. Einmal verpasst, und der Schwung ist weg.
 arrow_rider|Arrow Rider|Pfeilreiter|Shoot your bow and you sit on the arrow. Steer with your eyes and jump off whenever you like. What it hits gets hurt, and you fly on. Arrows are free, and the bow is yours to keep.|Schieß mit deinem Bogen und du sitzt auf dem Pfeil. Lenk ihn mit der Maus und spring ab, wann du willst. Was er trifft, kriegt den Schaden, und du fliegst weiter. Pfeile sind gratis, den Bogen darfst du behalten.
-supersonic|Supersonic|Überschall|Jump twice and you fly. Keep the speed up and you grow jet wings, and at 400 km/h you turn into a flash of light in your own colour. Don't crash. The faster, the bigger the bang.|Spring zweimal und du fliegst. Gib Gas, dann wachsen dir Düsenflügel, und ab 400 km/h wirst du zum Lichtblitz in deiner eigenen Farbe. Flieg nirgends gegen. Je schneller, desto größer der Knall.
+supersonic|Supersonic|Überschall|Jump twice and you fly. Keep the speed up and you grow jet wings, and at 400 km/h you turn into a flash of light in your own colour. Sprint fires your boost, and flying low fills it up again. Don't crash. The faster, the bigger the bang.|Spring zweimal und du fliegst. Gib Gas, dann wachsen dir Düsenflügel, und ab 400 km/h wirst du zum Lichtblitz in deiner eigenen Farbe. Mit Sprinten zündest du den Schub, und im Tiefflug lädt er schneller. Flieg nirgends gegen. Je schneller, desto größer der Knall.
 drone|Drone|Drohne|Put on the goggles and fly off as a drone. Find villages, look into caves and drop TNT. Pull the mouse for flips and roll with left and right. Your body just stands there meanwhile, and your friends can mess with it.|Setz die Brille auf und flieg als Drohne los. Finde Dörfer, guck in Höhlen und wirf TNT ab. Mit der Maus machst du Flips, mit links und rechts Rollen. Dein Körper steht so lange einfach rum, und deine Freunde können Quatsch damit machen.
 exoskeleton|Exoskeleton|Exoskeleton|A backpack with eight robot arms. They go on building what you build, drill along with your pickaxe and fight with every weapon from your pockets. Tap sneak and they carry you along walls and ceilings.|Ein Rucksack mit acht Roboterarmen. Sie bauen weiter, was du baust, bohren mit deiner Spitzhacke mit und kämpfen mit allen Waffen aus deinen Taschen. Tipp kurz auf Schleichen, dann tragen sie dich an Wänden und Decken entlang.
 ''')
@@ -1566,12 +1566,13 @@ hold_on|Hold on|Festhalten
 sky_start|Twice: take off|Zweimal: abheben
 sky_gas|Faster|Gas geben
 sky_up|Straight up|Steil hoch
-sky_brake|Brake|Bremsen
+sky_boost|Boost|Schub
+sky_brake|Brake, tight curves|Bremsen, enge Kurven
 sky_drop|Stop flying|Fallen lassen
 goggles|Goggles on|Brille auf
 goggles_off|Goggles off|Brille ab
 exo_walk|Tap: arms carry you|Antippen: Arme tragen dich
-exo_swing|Swing where you look|Dahin schwingen, wo du hinschaust
+exo_swing|Climb and swing where you look|Klettern und schwingen, wohin du schaust
 exo_down|Tap: let go, hold: down|Antippen: loslassen, halten: runter
 exo_build|Hold: arms keep building|Halten: Arme bauen weiter
 exo_fight|Arms fight|Arme kämpfen lassen
@@ -1815,4 +1816,45 @@ tetanus|Tetanus|Tetanus
 tetanus.does|Short muscle cramps jerk you around and stop you in your tracks.|Kurze Muskelkrämpfe rucken an dir und halten dich fest.
 hiv|HIV/AIDS|HIV/AIDS
 hiv.does|Weakened immune system. Bad effects last longer and you heal more slowly.|Geschwächte Abwehr. Schlechte Effekte wirken länger, und du heilst langsamer.
+rabies|Rabies|Tollwut
+rabies.does|You hit harder and get hungry faster. At times you leap forward, and water scares you.|Du schlägst härter und wirst schneller hungrig. Manchmal springst du einfach los, und Wasser macht dir Angst.
+plague|Plague|Pest
+plague.does|You break down at times. Friends close by have to cough as well, so keep your distance.|Du brichst manchmal zusammen. Wer nah bei dir steht, muss mithusten, also halt Abstand.
+sleeping|Sleeping sickness|Schlafkrankheit
+sleeping.does|You nod off again and again. A hit wakes you up right away.|Du nickst immer wieder ein. Ein Treffer weckt dich sofort.
+hiccups|Hiccups|Schluckauf
+hiccups.does|Every few seconds a little hop. It interrupts you while eating and drinking.|Alle paar Sekunden ein kleiner Hüpfer. Beim Essen und Trinken kommt er dir dazwischen.
+measles|Measles|Masern
+measles.does|The sun blinds you. In caves, in the shade and at night you are much better off.|Die Sonne blendet dich. In Höhlen, im Schatten und nachts geht es dir viel besser.
+migraine|Migraine|Migräne
+migraine.does|Your head pounds and you see zigzags. Sprinting brings the next attack sooner.|Dein Kopf hämmert, und du siehst Zacken. Wer rennt, kriegt den nächsten Anfall früher.
+vertigo|Vertigo|Drehschwindel
+vertigo.does|Everything spins, and your feet carry you off to the side. Mind the edges.|Alles dreht sich, und deine Füße tragen dich zur Seite. Pass an Kanten auf.
+gas|Gas|Blähungen
+gas.does|Now and then it pushes you forward. Anybody behind you has to cough.|Ab und zu schiebt es dich nach vorne. Wer in der Nähe steht, muss husten.
+hayfever|Hay fever|Heuschnupfen
+hayfever.does|You sneeze yourself backward. Grass and flowers make it come more often.|Du niest dich nach hinten weg. Auf Gras und bei Blumen kommt es öfter.
+gout|Gout|Gicht
+gout.does|Your foot hurts and you hop on one leg. Every landing makes the next attack come sooner.|Dein Fuß tut weh, und du hüpfst auf einem Bein. Jede Landung bringt den nächsten Anfall näher.
+now.cough|Coughing fit!|Hustenanfall!
+now.sneeze|Achoo!|Hatschi!
+now.shiver|Chills|Schüttelfrost
+now.vomit|Throwing up!|Du musst dich übergeben!
+now.cramp|Stomach cramps|Bauchkrämpfe
+now.scratch|So itchy!|Das juckt!
+now.fever|Wave of fever|Fieberschub
+now.stiff|Stiff joints|Steife Gelenke
+now.yawn|So tired|So müde
+now.spasm|Muscle cramp!|Muskelkrampf!
+now.weak|Weak|Schwächeanfall
+now.lunge|Attack!|Angriff!
+now.collapse|You break down|Du brichst zusammen
+now.doze|Nodding off|Eingenickt
+now.hic|Hic!|Hicks!
+now.glare|Too bright!|Viel zu hell!
+now.throb|Throbbing head|Pochender Kopf
+now.spin|Everything spins|Alles dreht sich
+now.blow|Oops!|Ups!
+now.sneezes|Achoo! Achoo!|Hatschi! Hatschi!
+now.hop|My foot!|Mein Fuß!
 ''')

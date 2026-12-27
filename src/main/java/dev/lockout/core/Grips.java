@@ -13,7 +13,7 @@ public final class Grips {
 	/** Up to the first length an arm pushes with full strength, from the second on it only bends. */
 	private static final double STIFF = 4, LIMP = 7.5;
 	/** How fast the arms want to reach the speed they are asked for. */
-	private static final double GAIN = 0.17;
+	private static final double GAIN = 0.24;
 	private static final int ROUNDS = 14;
 
 	private Grips() {

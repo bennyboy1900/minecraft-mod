@@ -22,10 +22,18 @@ final class SkyClouds {
 	private record Puff(Vec3 at, double far, double wide, int picture, float alpha, float bright) {
 	}
 
+	private static float inside;
+
 	private SkyClouds() {
 	}
 
+	/** 0 to 1: how deep the camera is in a cloud. */
+	static float inside() {
+		return inside;
+	}
+
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float shown, ClientLevel level) {
+		inside = 0;
 		if (shown < 0.02F || level.dimension() != Level.OVERWORLD) return;
 		List<Puff> puffs = new ArrayList<>();
 		int cx = Mth.floor(camera.x / CELL), cy = Mth.floor(camera.y / CELL), cz = Mth.floor(camera.z / CELL);
@@ -41,6 +49,7 @@ final class SkyClouds {
 				Vec3 at = middle.add(r.nextGaussian() * 13, r.nextGaussian() * 3.5, r.nextGaussian() * 13);
 				double wide = 13 + r.nextDouble() * 19, far = at.distanceTo(camera);
 				int picture = r.nextInt(16);
+				inside = Math.max(inside, (float) Math.min(1, 1.3 - far / (wide * 0.75)));
 				// They come out of the distance, and right in front of the lens they are thin.
 				float alpha = shown * (float) (Math.clamp((FAR - far) / 60, 0, 1) * Math.clamp((far - 4) / (wide * 1.1), 0, 1));
 				if (alpha > 0.01F) puffs.add(new Puff(at, far, wide, picture, alpha * 0.9F, 0.9F + 0.1F * r.nextFloat()));

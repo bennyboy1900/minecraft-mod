@@ -40,7 +40,7 @@ final class Sick extends Run {
 		int since, next, awake;
 		/** Ticks of running that are left. */
 		double breath;
-		boolean winded;
+		boolean winded, stood = true;
 		double speed = 1, jump = 1, dig = 1, hit = 1;
 		int told = -1;
 		/** How long every bad effect was still going to last when it was last looked at. */
@@ -54,7 +54,7 @@ final class Sick extends Run {
 	}
 
 	private final Map<UUID, Patient> patients = new HashMap<>();
-	/** Everybody draws from the same pile, so nobody has what somebody else has until all ten are gone. */
+	/** Everybody draws from the same pile, so nobody has what somebody else has until all of them are gone. */
 	private final List<Disease> pile = new ArrayList<>();
 
 	static List<EventDef> list() {
@@ -141,6 +141,39 @@ final class Sick extends Run {
 		showAll("sick_symptom", tag);
 	}
 
+	/** Has woken up or been torn out of it: everybody else sees that too. */
+	private void free(ServerPlayer p, Patient patient) {
+		rest(patient);
+		CompoundTag tag = new CompoundTag();
+		tag.putString("who", p.getUUID().toString());
+		showAll("sick_free", tag);
+	}
+
+	/** Everybody else nearby who is not busy already has to cough. */
+	private void infect(ServerPlayer p, double near) {
+		for (ServerPlayer other : players()) {
+			Patient patient = patients.get(other.getUUID());
+			if (other == p || patient == null || patient.now != null || other.level() != p.level() || other.distanceTo(p) > near || !other.hasLineOfSight(p)) continue;
+			begin(other, patient, Symptom.COUGH);
+		}
+	}
+
+	private Symptom next(ServerPlayer p, Patient patient) {
+		// In the shade there is nothing that could blind anybody.
+		if (patient.disease == Disease.MEASLES && !sunny(p)) return Symptom.COUGH;
+		return choose(patient.disease.symptoms);
+	}
+
+	private static boolean sunny(ServerPlayer p) {
+		ServerLevel level = p.level();
+		return level.isBrightOutside() && level.canSeeSky(p.blockPosition().above()) && !level.isRainingAt(p.blockPosition().above());
+	}
+
+	private static boolean meadow(ServerPlayer p) {
+		var at = p.blockPosition();
+		return p.level().getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) || p.level().getBlockState(at).is(net.minecraft.tags.BlockTags.FLOWERS);
+	}
+
 	private void rest(Patient patient) {
 		Disease d = patient.disease;
 		patient.now = null;
@@ -155,7 +188,7 @@ final class Sick extends Run {
 		if (patient.now != null && age >= patient.now.ticks) rest(patient);
 		// One that began now would be cut off by the end.
 		else if (patient.now == null && time >= patient.next && left() > 30) {
-			Symptom s = choose(patient.disease.symptoms);
+			Symptom s = next(p, patient);
 			if (safe(p, s)) begin(p, patient, s);
 		}
 		if (patient.now != null) attack(p, patient, time - patient.since);
@@ -163,6 +196,12 @@ final class Sick extends Run {
 		// Hunger that comes on top, whatever is done. The rest is in exhaustion().
 		if (patient.disease == Disease.SALMONELLA && every(20)) p.causeFoodExhaustion((float) (0.07 * Disease.strength(patient.level)));
 		if (patient.disease == Disease.HIV) worsen(p, patient);
+		if (patient.disease == Disease.MIGRAINE && p.isSprinting() && time % 2 == 0) patient.next--;
+		if (patient.disease == Disease.HAYFEVER && meadow(p)) patient.next--;
+		if (patient.disease == Disease.GOUT) {
+			if (p.onGround() && !patient.stood) patient.next -= 30;
+			patient.stood = p.onGround();
+		}
 		body(p, patient);
 	}
 
@@ -182,9 +221,40 @@ final class Sick extends Run {
 				Vec3 jerk = new Vec3(Math.cos(angle) * far, 0, Math.sin(angle) * far);
 				if (p.onGround() && ground(p, jerk)) push(p, jerk);
 			}
+			case COUGH -> {
+				if (age == Disease.COUGHS[1] && patient.disease == Disease.PLAGUE) infect(p, 5);
+			}
+			case COLLAPSE -> {
+				if (age == 30) infect(p, 5);
+			}
+			case LUNGE -> {
+				if (age == Disease.LEAPS) leap(p, 0.62 + 0.12 * patient.level, 0.26, false);
+			}
+			case BLOW -> {
+				if (age != Disease.BLOWS) return;
+				leap(p, 0.3 + 0.12 * patient.level, 0.2, false);
+				infect(p, 4);
+			}
+			case SNEEZES -> {
+				for (int at : Disease.ALLERGY) if (age == at) leap(p, 0.2 + 0.07 * patient.level, 0.08, true);
+			}
+			case HIC -> {
+				if (age != 2) return;
+				if (p.onGround() && time >= patient.awake) push(p, new Vec3(0, 0.2 + 0.05 * patient.level, 0));
+				// Nobody can swallow anything like this.
+				if (p.isUsingItem() && p.getUseItem().has(net.minecraft.core.component.DataComponents.CONSUMABLE)) p.stopUsingItem();
+			}
 			default -> {
 			}
 		}
+	}
+
+	/** Forward or backward off the ground, but never where there is nothing to land on. */
+	private void leap(ServerPlayer p, double fast, double up, boolean back) {
+		Vec3 way = Vec3.directionFromRotation(0, p.getYRot()).scale(back ? -1 : 1);
+		if (!p.onGround() || time < patients.get(p.getUUID()).awake || p.isPassenger()) return;
+		for (int i = 1; i <= (int) Math.ceil(fast * 6); i++) if (!ground(p, way.scale(i / 9.0))) return;
+		push(p, way.scale(fast).add(0, up, 0));
 	}
 
 	/** Whether there is something to stand on where the jerk leads, and nothing that burns. */
@@ -226,6 +296,9 @@ final class Sick extends Run {
 		int level = patient.level;
 		double speed = Disease.weaker(d.speed, level);
 		if (s != null) speed *= Disease.weaker(s.speed(time - patient.since), level);
+		// The fear of water.
+		if (d == Disease.RABIES && time >= patient.awake && p.isInWaterOrRain()) speed *= Disease.weaker(0.7, level);
+		if (d == Disease.MEASLES && sunny(p)) speed *= Disease.weaker(0.94, level);
 		double jump = s != null && s.holds ? 0 : 1, dig = 1, hit = 1;
 		if (d == Disease.FLU) dig = Disease.weaker(0.88, level);
 		if (d == Disease.MONO) dig = Disease.weaker(0.82, level);
@@ -268,7 +341,7 @@ final class Sick extends Run {
 	@Override
 	protected float exhaustion(ServerPlayer p, float amount) {
 		Patient patient = patients.get(p.getUUID());
-		return patient == null || patient.disease != Disease.SALMONELLA ? amount : amount * (float) (1 + 1.4 * Disease.strength(patient.level));
+		return patient == null || patient.disease != Disease.SALMONELLA && patient.disease != Disease.RABIES ? amount : amount * (float) (1 + (patient.disease == Disease.RABIES ? 0.5 : 1.4) * Disease.strength(patient.level));
 	}
 
 	@Override
@@ -277,13 +350,17 @@ final class Sick extends Run {
 		if (patient == null) return amount;
 		double left = patient.disease == Disease.FLU ? 0.75 : 1;
 		if (patient.now == Symptom.WEAK) left = 0.7;
+		// At least one good thing about it.
+		if (patient.disease == Disease.RABIES) return amount * (1.15F + 0.1F * patient.level);
 		return amount * (float) Disease.weaker(left, patient.level);
 	}
 
 	@Override
 	protected void hurt(ServerPlayer p, DamageSource source, float amount) {
 		Patient patient = patients.get(p.getUUID());
-		if (patient != null && source.getEntity() != null) patient.awake = time + ADRENALINE;
+		if (patient == null || source.getEntity() == null) return;
+		patient.awake = time + ADRENALINE;
+		if (patient.now != null && patient.now.holds) free(p, patient);
 	}
 
 	@Override

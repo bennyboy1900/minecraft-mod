@@ -2,7 +2,7 @@
 """The sounds of the event "Diseases": cuts, fades and levels real recordings into assets/lockout/sounds/sick/.
 
 All of them are CC0 clips of the data set FSD50K (https://huggingface.co/datasets/Fhrozen/FSD50k, clips/dev/<number>.wav or
-clips/eval/<number>.wav); who recorded what is written down in docs/klang-quellen.md. Only the chattering teeth are calculated.
+clips/eval/<number>.wav); who recorded what is written down in docs/klang-quellen.md. Only the chattering teeth and the heartbeat are calculated.
 
 Usage: python3 tools/sick_sounds.py <folder with the .wav files>     (needs numpy and ffmpeg)
 """
@@ -34,6 +34,13 @@ SOUNDS = {
     "scratch": [[C(409608, 0, 0.55, 1, 1.1), C(409608, 0.6, 1.3, 1, 1.25, 0.55), C(409608, 0, 0.55, 1, 1.2, 1.15)]],
     "crack": [[C(395423, 0, 0.5)], [C(249811, 0.9, 1.8, 1, 1.15)]],
     "breath": [[C(238495, 0, 1.4)], [C(238495, 2.7, 4.2)], [C(339182, 0, 1.8)]],
+    "growl": [[C(377337, 1.3, 2.9, 1, 1.05)], [C(261336, 0.2, 1.1, 1, 0.95)], [C(377337, 3.2, 4.7, 1, 1.1)]],
+    "snore": [[C(432996, 0.15, 1.6)], [C(108525, 0.25, 1.3)], [C(432996, 5.35, 6.0, 1, 0.85)]],
+    "hiccup": [[C(344407, 0.08, 0.3, 1, 1.7)], [C(344417, 0.0, 0.26, 1, 1.55)], [C(344415, 0.08, 0.36, 1, 1.75)]],
+    "gas": [[C(324518, 0, 0.45)], [C(324523, 0.55, 1.1)], [C(435242, 0, 1.2)], [C(435255, 0, 0.7)]],
+    "sniff": [[C(346679, 0, 0.7)], [C(346681, 0.2, 1.2)], [C(272031, 0, 0.8)]],
+    "ouch": [[C(50924, 0, 0.36)], [C(166124, 0.4, 1.3)]],
+    "flies": [[C(103048, 7.4, 9.6)], [C(103048, 0, 1.9)]],
 }
 
 
@@ -71,11 +78,22 @@ def teeth():
     return out
 
 
+def heart():
+    """Two dull beats and a pause, three times, with a thin high tone above them: what somebody hears whose head hurts."""
+    t = np.arange(int(2.9 * RATE)) / RATE
+    out = np.sin(2 * np.pi * 6100 * t) * 0.045 * np.sin(np.pi * t / 2.9)
+    for beat in (0.05, 0.98, 1.91):
+        for at, loud in ((beat, 1), (beat + 0.27, 0.7)):
+            u = np.clip(t - at, 0, None)
+            out += loud * (t >= at) * np.sin(2 * np.pi * (58 * u + 2.2 * (1 - np.exp(-u * 30)))) * np.exp(-u * 17) * np.minimum(1, u * 300)
+    return out
+
+
 def main(folder):
     path = OUT / "sounds.json"
     events = {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("sick.")}
     (OUT / "sounds/sick").mkdir(parents=True, exist_ok=True)
-    waves = {name: [mix([read(folder, layer) for layer in version]) for version in versions] for name, versions in SOUNDS.items()} | {"teeth": [teeth()]}
+    waves = {name: [mix([read(folder, layer) for layer in version]) for version in versions] for name, versions in SOUNDS.items()} | {"teeth": [teeth()], "heart": [heart()]}
     for name, versions in waves.items():
         for i, wave in enumerate(versions):
             # As loud as its loudest tenth of a second, then softly limited.

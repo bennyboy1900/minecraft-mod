@@ -784,6 +784,9 @@ V['sick_fever'] = '''void main() {
     col += vec3(0.16, 0.07, 0.01) * bright * STRENGTH;
     float rim = smoothstep(0.45, 1.02, edge() + 0.05 * beat + (noise(texCoord * 6.0 + t * 0.25) - 0.5) * 0.15);
     col = mix(col, vec3(0.66, 0.13, 0.04), rim * (0.56 + 0.16 * beat) * STRENGTH);
+    /* Veins that swell with every beat. */
+    float vein = 1.0 - smoothstep(0.0, 0.055, abs(noise(texCoord * vec2(9.0, 6.0) + noise(texCoord * 17.0) * 0.7) - 0.5));
+    col = mix(col, vec3(0.42, 0.02, 0.03), vein * smoothstep(0.6, 1.05, edge()) * (0.35 + 0.35 * beat) * STRENGTH);
     fragColor = vec4(col, 1.0);
 }
 '''
@@ -814,9 +817,84 @@ V['sick_weak'] = '''void main() {
     fragColor = vec4(col, 1.0);
 }
 '''
+V['sick_glare'] = '''void main() {
+    /* Far too much light: everything bright runs, and the sun leaves spots behind. */
+    float t = seconds();
+    vec3 c = look(texCoord).rgb, bloom = vec3(0.0);
+    for (int i = 0; i < 20; i++) {
+        float a = float(i) * 2.4, r = sqrt(float(i) + 0.5) * 0.0145;
+        vec3 s = look(texCoord + vec2(cos(a), sin(a) * OutSize.x / OutSize.y) * r).rgb;
+        bloom += s * smoothstep(0.35, 0.95, luma(s));
+    }
+    bloom /= 20.0;
+    vec3 hot = c * (1.0 + 0.45 * STRENGTH) + bloom * vec3(1.25, 1.12, 0.8) * (1.1 + 0.12 * sin(t * 2.0));
+    hot = mix(hot, vec3(1.0, 0.96, 0.82), 0.18 * STRENGTH * smoothstep(0.0, 1.0, texCoord.y));
+    fragColor = vec4(mix(c, min(hot, vec3(1.0)), STRENGTH), 1.0);
+}
+'''
+V['sick_aura'] = '''void main() {
+    /* What many people see before the pain comes: a ring of shimmering zigzags that grows around a blind spot. */
+    float t = seconds();
+    vec2 c = (texCoord - vec2(0.56, 0.53)) * vec2(OutSize.x / OutSize.y, 1.0);
+    float a = atan(c.y, c.x), r = length(c);
+    float zig = abs(fract(a * 3.5 + floor(t * 5.0) * 0.13) - 0.5) * 2.0;
+    float ring = 0.40 + 0.10 * sin(t * 0.35) + 0.065 * zig;
+    float line = smoothstep(0.034, 0.012, abs(r - ring)) * smoothstep(-0.6, 0.5, cos(a - 0.5 - t * 0.12));
+    float inner = smoothstep(0.022, 0.008, abs(r - ring + 0.045)) * smoothstep(-0.3, 0.6, cos(a - 0.5 - t * 0.12));
+    vec2 uv = texCoord + vec2(cos(a), sin(a)) * line * 0.02 * STRENGTH;
+    float d = 0.0055 * STRENGTH * (0.3 + edge());
+    vec3 col = vec3(look(uv + vec2(d, 0.0)).r, look(uv).g, look(uv - vec2(d, 0.0)).b);
+    float flick = step(0.5, fract(a * 7.0 + t * 6.0));
+    vec3 shine = 0.55 + 0.45 * cos(vec3(0.0, 2.1, 4.2) + a * 5.0 + t * 7.0);
+    col = mix(col, mix(vec3(0.05), shine * 1.15, flick), line * 0.72 * STRENGTH);
+    col = mix(col, vec3(1.0), inner * 0.4 * STRENGTH);
+    col = mix(col, vec3(luma(col)), 0.25 * STRENGTH);
+    col = mix(col, vec3(0.26, 0.03, 0.12), smoothstep(0.5, 1.05, edge()) * 0.75 * STRENGTH);
+    fragColor = vec4(col, 1.0);
+}
+'''
+V['sick_tears'] = '''void main() {
+    /* Watery eyes: the picture swims at the bottom, and drops run down. */
+    float t = seconds();
+    vec2 uv = texCoord;
+    float low = smoothstep(0.75, 0.0, texCoord.y);
+    uv += vec2(sin(texCoord.y * 26.0 + t * 1.7) + sin(texCoord.x * 19.0 - t * 1.1), cos(texCoord.x * 23.0 + t * 1.4)) * 0.0042 * low * STRENGTH;
+    float wet = 0.0;
+    for (int i = 0; i < 6; i++) {
+        float k = float(i), x = fract(hash(vec2(k, 3.0)) + floor(t * 0.16 + k * 0.37) * 0.31), y = 1.1 - fract(t * 0.16 + k * 0.37) * 1.4;
+        vec2 p = (texCoord - vec2(x + 0.006 * sin(y * 30.0 + k), y)) * vec2(OutSize.x / OutSize.y, 1.0);
+        float drop = smoothstep(0.030, 0.0, length(p * vec2(1.0, 0.7))), trail = smoothstep(0.011, 0.0, abs(p.x)) * step(0.0, p.y) * smoothstep(0.32, 0.0, p.y);
+        uv -= p * (drop * 1.4 + trail * 0.5) * STRENGTH;
+        wet += drop + trail * 0.35;
+    }
+    vec3 col = look(uv).rgb, soft = vec3(0.0);
+    for (int i = 0; i < 6; i++) { float a = float(i) * 1.047; soft += look(uv + vec2(cos(a), sin(a)) * 0.0042 * (0.25 + low)).rgb; }
+    col = mix(col, soft / 6.0, 0.7 * STRENGTH);
+    col += vec3(0.10, 0.12, 0.13) * wet * STRENGTH;
+    col = mix(col, vec3(0.86, 0.36, 0.34), smoothstep(0.62, 1.1, edge()) * 0.4 * STRENGTH);
+    fragColor = vec4(col, 1.0);
+}
+'''
+V['sick_spin'] = '''void main() {
+    /* Turned around the middle by a few different angles at once. */
+    float t = seconds(), wide = OutSize.x / OutSize.y;
+    vec2 c = (texCoord - 0.5) * vec2(wide, 1.0);
+    float r = length(c);
+    vec3 col = vec3(0.0);
+    for (int i = 0; i < 9; i++) {
+        float a = (float(i) / 8.0 - 0.5) * 0.15 * STRENGTH * smoothstep(0.05, 0.9, r) + 0.05 * STRENGTH * sin(t * 1.1 + r * 5.0) * r;
+        vec2 p = mat2(cos(a), sin(a), -sin(a), cos(a)) * c;
+        col += look(p / vec2(wide, 1.0) + 0.5).rgb;
+    }
+    col /= 9.0;
+    vec3 twin = look(texCoord + vec2(sin(t * 0.9), 0.4 * cos(t * 0.7)) * 0.024 * STRENGTH).rgb;
+    col = mix(col, twin, 0.32 * STRENGTH);
+    fragColor = vec4(mix(col, col * vec3(0.90, 1.02, 1.06), STRENGTH) * (1.0 - 0.42 * STRENGTH * smoothstep(0.55, 1.05, edge())), 1.0);
+}
+'''
 for name, body in V.items():
     # What builds up slowly has finer steps.
-    steps = 12 if name in ('joint', 'tipsy', 'lsd', 'shrooms', 'energy', 'crash', 'warp', 'sick_green', 'sick_fever', 'sick_chill', 'sick_weak') else 4
+    steps = 12 if name in ('joint', 'tipsy', 'lsd', 'shrooms', 'energy', 'crash', 'warp', 'sick_green', 'sick_fever', 'sick_chill', 'sick_weak', 'sick_glare', 'sick_aura', 'sick_tears', 'sick_spin') else 4
     for i in range(1, steps + 1): S[f'{name}_{i}'] = f'#define STRENGTH {round(i / steps, 3)}\n' + body
 for name, body in S.items():
     with open(f'{ROOT}/shaders/post/{name}.fsh', 'w') as f: f.write(HEAD + body)
