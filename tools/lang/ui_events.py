@@ -1866,6 +1866,57 @@ now.sneezes|Achoo! Achoo!|Hatschi! Hatschi!
 now.hop|My foot!|Mein Fuß!
 ''')
 e('''
+nanobots|Nanobots|Nanobots|720 tiny robots do what you say. Press the nanobot key to give them orders.|720 winzige Roboter hören auf dich. Mit der Nanobot-Taste gibst du ihnen Befehle.
+''')
+x('event.lockout.nanobots.','''
+menu|Command the nanobots|Nanobots steuern
+hud|NANOBOTS|NANOBOTS
+task.mine|Mining|Bergbau
+task.wood|Wood|Holz
+task.food|Food|Essen
+task.hunt|Hunt|Jagen
+task.find|Find item|Item suchen
+task.defend|Defense|Schutz
+task.recall|Recall|Rückruf
+task.idle|With you|Bei dir
+task.armor|Armor|Rüstung
+prey.monsters|Monsters|Monster
+prey.animals|Animals|Tiere
+prey.both|Both|Beides
+doing.waiting|ready|bereit
+doing.searching|searching|sucht
+doing.moving|on the way|unterwegs
+doing.working|working|arbeitet
+doing.carrying|carrying it to you|bringt es dir
+doing.nothing|nothing found here|hier nichts gefunden
+doing.guarding|protecting you|passt auf dich auf
+doing.covering|covering you|schützt dich
+groups|Groups|Gruppen
+group|Group %s|Gruppe %s
+all|All groups|Alle Gruppen
+choose|All bots|Alle Bots
+back|Back|Zurück
+tip.none|Pick a job. With several groups, pick the group first.|Such eine Aufgabe aus. Bei mehreren Gruppen erst die Gruppe anklicken.
+tip.mine|Digs out ores and brings them to you|Baut Erze ab und bringt sie dir
+tip.wood|Fells whole trees and brings the wood|Fällt ganze Bäume und bringt das Holz
+tip.food|Harvests fields and berries, hunts animals if there are none|Erntet Felder und Beeren, sonst werden Tiere gejagt
+tip.hunt|Chases what you choose and brings the loot|Jagt, was du willst, und bringt die Beute
+tip.find|Looks for one item in the area|Sucht ein bestimmtes Item in der Gegend
+tip.defend|Stays with you, blocks arrows and pushes attackers away|Bleibt bei dir, wehrt Pfeile ab und stößt Angreifer weg
+tip.recall|Everybody back to you|Alle zurück zu dir
+tip.search|Marked in blue: already seen nearby|Blau markiert: schon in der Nähe gesehen
+find|Find item|Item suchen
+search|Search...|Suchen...
+scanning|The bots are still looking around...|Die Bots schauen sich noch um...
+unknown|No such item|So ein Item gibt es nicht
+meters|%s blocks away|%s Blöcke entfernt
+not_seen|not seen nearby|in der Nähe nicht gesehen
+''')
+x('lockout.events.hint.','''
+nano|command the nanobots|Nanobots steuern
+''')
+L['key.lockout.swarm']=('Command nanobots (Random Events)','Nanobots steuern (Random Events)')
+e('''
 gene_lab|Gene Lab|Genlabor|A doctor appears in front of you. Sit down on his chair and pick a new gene. It stays until the end.|Vor dir taucht ein Doktor auf. Setz dich auf seinen Stuhl und such dir ein neues Gen aus. Es bleibt bis zum Ende.
 ''')
 x('event.lockout.gene_lab.','''

@@ -71,8 +71,26 @@ final class Forever {
 	void broken(ServerPlayer player, BlockPos pos, BlockState state) {
 		ItemStack axe = player.getMainHandItem();
 		if (felling || player.isShiftKeyDown() || !axe.has(Marks.FELLING) || !state.is(BlockTags.LOGS)) return;
+		cut(player, axe, pos, state, player.getLookAngle());
+	}
+
+	/** Lets the tree above this log fall, if it is one. The log itself is up to the caller. */
+	boolean cut(ServerPlayer player, ItemStack axe, BlockPos pos, BlockState state, Vec3 look) {
 		ServerLevel level = player.level();
 		Set<BlockPos> logs = new HashSet<>();
+		Set<BlockPos> leaves = new HashSet<>();
+		if (!tree(level, pos, logs, leaves)) return false;
+		felling = true;
+		try {
+			fell(player, axe, pos, state, logs, leaves, look);
+		} finally {
+			felling = false;
+		}
+		return true;
+	}
+
+	/** Collects what hangs on this log. @return false if a wall or a pillar is all that it is */
+	static boolean tree(ServerLevel level, BlockPos pos, Set<BlockPos> logs, Set<BlockPos> leaves) {
 		ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(pos));
 		while (!next.isEmpty() && logs.size() < 220) {
 			BlockPos at = next.poll();
@@ -83,7 +101,6 @@ final class Forever {
 			}
 		}
 		// A wall of a log house has no leaves. Trees have plenty.
-		Set<BlockPos> leaves = new HashSet<>();
 		ArrayDeque<BlockPos> crown = new ArrayDeque<>(logs);
 		crown.add(pos);
 		java.util.Map<BlockPos, Integer> depth = new java.util.HashMap<>();
@@ -105,23 +122,17 @@ final class Forever {
 				crown.add(n);
 			}
 		}
-		if (leaves.size() < 5 || logs.isEmpty() && leaves.size() < 12) return;
-		felling = true;
-		try {
-			fell(player, axe, pos, state, logs, leaves);
-		} finally {
-			felling = false;
-		}
+		return leaves.size() >= 5 && (!logs.isEmpty() || leaves.size() >= 12);
 	}
 
-	private void fell(ServerPlayer player, ItemStack axe, BlockPos foot, BlockState wood, Set<BlockPos> logs, Set<BlockPos> leaves) {
+	private void fell(ServerPlayer player, ItemStack axe, BlockPos foot, BlockState wood, Set<BlockPos> logs, Set<BlockPos> leaves, Vec3 towards) {
 		ServerLevel level = player.level();
 		Trunk t = new Trunk();
 		t.level = level;
 		t.owner = player;
 		t.wood = wood;
 		t.foot = Vec3.atBottomCenterOf(foot);
-		Vec3 look = player.getLookAngle().multiply(1, 0, 1);
+		Vec3 look = towards.multiply(1, 0, 1);
 		t.way = look.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : look.normalize();
 		List<Integer> spots = new ArrayList<>(), states = new ArrayList<>();
 		List<BlockPos> all = new ArrayList<>(logs);

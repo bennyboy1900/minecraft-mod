@@ -156,6 +156,34 @@ cue("gene.work", [L("mob/warden/heartbeat_1", 0.5, 0.9, 16 + i * 19) for i in ra
 cue("gene.done", L("block/beacon/power1", 0.4, 1.3), tune("iron_xylophone", [(0, 7), (2, 12), (4, 16), (6, 19), (8, 24)], 0.45), L("mob/pufferfish/blow_up1", 0.4, 1.3), L(ORB, 0.3, 1.2, 6))
 cue("gene.wake", tune("harp2", [(0, 7), (5, 12), (10, 14), (16, 19)], 0.45), L("block/beacon/deactivate", 0.2, 1.4))
 cue("gene.poof", L("mob/evocation_illager/cast1", 0.3, 1.7), L("random/pop", 0.8, 0.8), L("random/fizz", 0.3, 1.3), tune("bell", [(2, 19), (4, 24)], 0.35))
+
+# Nanobots: chains, copper and the joints of the copper golem. Many small things of metal, never one big one.
+STEPS = "mob/coppergolem/regular/step1 mob/coppergolem/regular/step3 mob/coppergolem/regular/step5 mob/coppergolem/regular/step7 mob/coppergolem/regular/step9 block/chain/step1 block/chain/step2 block/chain/step4 mob/silverfish/step1 mob/silverfish/step3"
+LINKS = "block/chain/break1 block/chain/break2 block/chain/break3 block/chain/break4"
+SPIN = "mob/coppergolem/regular/spin1 mob/coppergolem/regular/spin2 mob/coppergolem/regular/spin4 mob/coppergolem/regular/spin6"
+
+
+def rattle(count, start=0, low=0.15, high=0.4, pitch=1.4, every=1):
+    """Lots of little legs, louder and higher towards the end."""
+    return [L(STEPS, low + (high - low) * i / max(1, count - 1), pitch + 0.04 * i + 0.11 * (i * 5 % 4), start + i * every) for i in range(count)]
+
+
+cue("nano.burst", L("block/heavy_core/break2", 0.7, 0.9), L(LINKS, 0.8, 0.8), L("block/copper_statue/break1", 0.6, 1.1, 1), rattle(14, 2, 0.4, 0.1), tune("bit", [(0, 7), (2, 14), (4, 19)], 0.14))
+cue("nano.gather", L(SPIN, 0.6, 0.8), rattle(30, 0, 0.1, 0.5, 1.0), L("block/beacon/activate", 0.25, 1.7), tune("bit", [(t, 7 + t // 3) for t in range(6, 34, 4)], 0.13), L("block/smithing_table/smithing_table1", 0.5, 1.4, 22))
+cue("nano.end", L("item/trident/return2", 0.6, 0.7), L("block/heavy_core/break1", 0.9, 0.7, 5), L("block/beacon/deactivate", 0.45, 1.5, 3), L("fireworks/blast1", 0.35, 1.5, 6), rattle(10, 7, 0.35, 0.05), tune("bit", [(6, 24), (9, 19), (12, 12)], 0.14))
+cue("nano.order", tune("bit", [(0, 12), (2, 19)], 0.2), L(SPIN, 0.4, 1.5), L("block/copper_bulb/toggle", 0.4, 1.7, 1))
+cue("nano.assemble", rattle(9, 0, 0.2, 0.55, 1.2), L("block/copper_grate/step2 block/copper_grate/step4", 0.7, 1.1, 4), L("item/armor/equip_chain1 item/armor/equip_chain4", 0.6, 1.2, 7), L("block/smithing_table/smithing_table1 block/smithing_table/smithing_table3", 0.4, 1.4, 11))
+cue("nano.strike", L("block/netherite/break1 block/netherite/break3", 0.5, 1.4), L("block/copper/step1 block/copper/step4", 0.5, 0.8), L(LINKS, 0.3, 1.6, 1))
+cue("nano.chop", L("item/axe/strip1 item/axe/strip2 item/axe/strip3 item/axe/strip4", 0.9, 0.7), L("block/heavy_core/step1 block/heavy_core/step3", 0.6, 0.9), L(LINKS, 0.3, 1.5, 1))
+cue("nano.slash", L("entity/player/attack/sweep2 entity/player/attack/sweep5", 0.5, 1.3), L("block/chain/step3 block/chain/step6", 0.6, 1.4))
+cue("nano.grab", L("mob/coppergolem/item_no_drop", 0.6, 1.2), L("item/armor/equip_chain2 item/armor/equip_chain5", 0.4, 1.6, 1))
+cue("nano.clank", L("item/shield/block1 item/shield/block4", 0.5, 1.5), L(LINKS, 0.6, 1.2), L("block/copper_statue/hit1 block/copper_statue/hit3", 0.5, 1.3))
+cue("nano.alarm", tune("bit", [(0, 14), (2, 8), (4, 14), (6, 8)], 0.2), L(SPIN, 0.6, 1.8), rattle(10, 0, 0.5, 0.3, 1.5))
+cue("nano.armor", rattle(22, 0, 0.3, 0.5, 0.9), L("item/armor/equip_chain4", 0.6, 0.9, 4), L("item/armor/equip_iron2", 0.6, 0.9, 11), L("item/armor/equip_netherite2", 0.8, 0.9, 19), L("block/copper_trapdoor/toggle2", 0.6, 1.3, 23), tune("bit", [(23, 12), (24, 19)], 0.16))
+cue("nano.armor_off", L("block/copper_trapdoor/toggle1", 0.6, 1.1), L("item/armor/equip_chain5", 0.6, 0.9, 2), rattle(14, 2, 0.45, 0.12, 1.2))
+cue("nano.menu", L(SPIN, 0.4, 1.4), L("block/copper_grate/step1", 0.5, 1.5, 1), tune("bit", [(0, 12), (1, 17), (2, 19)], 0.13))
+cue("nano.pick", L("block/copper_bulb/toggle", 0.6, 1.5), tune("bit", [(0, 14), (1, 21)], 0.17))
+cue("nano.hover", L("block/chain/step2 block/chain/step5", 0.25, 1.9))
 # Mog Battle. The cowbell of the winner is the one every video with a chiselled jaw has.
 PHONK = [(0, 9), (2, 9), (3, 12), (5, 9), (6, 16), (8, 14), (10, 12), (11, 9), (13, 7), (14, 12)]
 cue("mog.asked", L("item/armor/equip_netherite1", 0.6, 1.1), tune("cow_bell", [(0, 9), (2, 12), (4, 16)], 0.6), tune("bd", [(0, 6), (4, 6)], 0.7))
@@ -322,6 +350,9 @@ def write():
     events["gear.wind"] = {"sounds": ["minecraft:item/elytra/elytra_loop"]}
     # Rotors: a small, angry bee.
     events["gear.drone"] = {"sounds": [{"name": "minecraft:entity.bee.loop_aggressive", "type": "event"}]}
+    # Nanobots: their feet, and a drill that is made of them.
+    events["gear.nano_step"] = {"sounds": [{"name": "minecraft:" + f, "volume": v, "pitch": p} for f, v, p in [(x, 0.6 if "silverfish" in x else 1.0, q) for x in STEPS.split() for q in (1.3, 1.7)]]}
+    events["gear.nano_drill"] = {"sounds": ["minecraft:minecart/base"]}
     # Chosen by Ben for everybody who falls to pieces in the world of bricks.
     events["event.brick_death"] = {"sounds": ["lockout:event/brick_death"]}
     path.write_text(json.dumps(events, indent="\t", ensure_ascii=False) + "\n")

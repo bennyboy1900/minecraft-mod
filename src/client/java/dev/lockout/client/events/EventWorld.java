@@ -128,6 +128,7 @@ public final class EventWorld {
 		TsunamiView.clear();
 		SickView.clear();
 		GeneView.clear();
+		NanoView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -157,6 +158,7 @@ public final class EventWorld {
 		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (SickView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (GeneView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (NanoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (RagdollView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -297,6 +299,7 @@ public final class EventWorld {
 		DuoView.tick(level);
 		SickView.tick(level);
 		GeneView.tick(level);
+		NanoView.tick(level);
 		StrikeView.tick(level, now);
 		TornadoView.tick(level);
 		TsunamiView.tick(level);
@@ -358,6 +361,7 @@ public final class EventWorld {
 		ScooterView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		TornadoView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		TsunamiView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		NanoView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;

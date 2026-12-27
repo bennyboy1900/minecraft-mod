@@ -386,6 +386,7 @@ public final class EventsHud {
 	private static void extras(Draw d, EventView.Live l) {
 		switch (l.id()) {
 			case "quiz" -> quiz(d, l);
+			case "nanobots" -> NanoView.draw(d, l);
 			case "disco_floor" -> {
 				String color = l.data().getStringOr("color", "");
 				int left = l.data().getIntOr("change", 0) - ClientMatch.running;

@@ -152,6 +152,9 @@ public final class Sounds {
 	public static final SoundEvent MUSIC_AUCTION = register("music.auction");
 	public static final SoundEvent MUSIC_CEREMONY = register("music.ceremony");
 
+	/** The robots of the nanobots event. */
+	private static final Map<String, SoundEvent> NANO = family("nano.", "burst", "gather", "end", "order", "assemble", "strike", "chop", "slash", "grab", "clank", "alarm", "armor", "armor_off", "menu", "pick", "hover");
+
 	private Sounds() {
 	}
 
@@ -170,6 +173,10 @@ public final class Sounds {
 
 	public static SoundEvent entrance(String animation) {
 		return ENTRANCES.getOrDefault(animation, ENTRANCES.get("ender"));
+	}
+
+	public static SoundEvent nano(String name) {
+		return NANO.get(name);
 	}
 
 	static void init() {

@@ -167,6 +167,7 @@ public final class EventKeys {
 				else if (c != null && c.phase() < dev.lockout.events.GeneLab.WORKS) list.add(new Hint(sneak, "gene_up"));
 			}
 			case "supersonic" -> SkyView.hints(list);
+			case "nanobots" -> NanoView.hints(list);
 			case "drone" -> DroneView.hints(list);
 			case "exoskeleton" -> ExoView.hints(list);
 			case "phoenix" -> list.add(new Hint(jump, "wings"));

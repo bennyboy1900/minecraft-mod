@@ -30,6 +30,7 @@ public final class Huds {
 		HudElementRegistry.addFirst(Lockout.id("blind"), guarded(g -> dev.lockout.client.events.PiggyView.blind(new Draw(g))));
 		// Below hearts and hotbar, so nobody loses sight of them.
 		HudElementRegistry.addFirst(Lockout.id("lids"), guarded(g -> dev.lockout.client.events.SickView.lids(new Draw(g))));
+		HudElementRegistry.addFirst(Lockout.id("nano_visor"), guarded(g -> dev.lockout.client.events.NanoArmor.visor(new Draw(g))));
 		HudElementRegistry.addFirst(Lockout.id("sleep"), guarded(g -> dev.lockout.client.events.GeneView.lids(new Draw(g))));
 		HudElementRegistry.addLast(Lockout.id("auction"), guarded(AuctionHud::draw));
 		HudElementRegistry.addLast(Lockout.id("game"), guarded(g -> {

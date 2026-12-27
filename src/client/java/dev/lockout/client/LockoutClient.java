@@ -63,6 +63,7 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.events.DroneView.init();
 		dev.lockout.client.events.SickView.init();
 		dev.lockout.client.events.GeneView.init();
+		dev.lockout.client.events.NanoView.init();
 		dev.lockout.client.ui.GeneStrand.init();
 		dev.lockout.client.events.ExoView.init();
 		dev.lockout.client.events.DuoView.init();
@@ -198,6 +199,7 @@ public class LockoutClient implements ClientModInitializer {
 			dev.lockout.client.events.CarView.keys(client);
 			dev.lockout.client.events.RacerView.keys(client);
 			dev.lockout.client.events.SniperView.keys(client);
+			dev.lockout.client.events.NanoView.keys(client);
 			while (Keys.SKILL.consumeClick()) {
 				if (hero) dev.lockout.client.events.HeroMotion.tapped(false);
 				else ClientMatch.send("event", "skill", 0);

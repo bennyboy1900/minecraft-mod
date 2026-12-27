@@ -338,7 +338,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** These say themselves how long they take. */
-	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "mog_battle", "gene_lab");
+	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "mog_battle", "gene_lab", "nanobots");
 
 	/** Nothing else happens for this long, so that there is time to play in peace. */
 	private static final int GAMBLING = 120 * 20;
