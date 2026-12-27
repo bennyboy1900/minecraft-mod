@@ -233,6 +233,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Zwei Clients auf einem eigenen Server: nebeneinander bis 500 km/h mit verschiedenen Farben, der andere ist mit Flügeln und Streifen zu sehen, Frontalzusammenstoß mit zusammen 402 km/h
 - Im Dauertest auf der Oberfläche, zusammen mit No Limit und Pfeilreiter
 - Neues Aussehen (Flügel, Licht, Wolken, Kamera, Anzeige): allein und mit zwei Clients angesehen, Kamera in allen drei Ansichten der F5-Taste
+- Neues Fluggefühl allein geflogen: Kurven mit Schräglage, Schub, Bremskurve, Sturzflug bis 500 km/h, Tiefflug neben einer Wand. Den Schub eines Mitspielers hat noch niemand gesehen
 - Nicht geprüft: Essential, Klang, mehr als zwei Spieler gleichzeitig am Himmel, Shaderpacks, echte Grafikkarten
 
 ## Automatische Tests
