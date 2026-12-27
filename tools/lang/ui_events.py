@@ -502,6 +502,8 @@ synthwave|Synthwave|Synthwave|Neon like in the eighties.|Neon wie in den Achtzig
 thermal|Thermal Camera|Wärmebild|You see heat, even through walls.|Du siehst Wärme, auch durch Wände.
 ''')
 x('event.lockout.','''
+tsunami.ride|You rode the tsunami!|Du hast den Tsunami geritten!
+tsunami.dry|You stayed dry!|Du bist trocken geblieben!
 tornado.eye|You rode the tornado!|Du hast den Tornado geritten!
 hamster_ball.strike|Ten knocked over. Strike!|Zehn umgekegelt. Strike!
 cannonball.bull|Bullseye! Only %s m off|Volltreffer! Nur %s m daneben
@@ -565,7 +567,7 @@ lag.name3|Player404|Spieler404
 ''')
 e('''
 boulder|Rolling Stone|Felsbrocken|A giant rock is rolling at you. It's bad at turning.|Ein riesiger Felsen rollt auf dich zu. Kurven kann er nicht so gut.
-tsunami|Tsunami|Tsunami|A giant wave is rolling in and takes everything light with it. Get 10 blocks up, into a house or into a boat.|Eine Riesenwelle kommt und reißt alles Leichte mit. Rette dich 10 Blöcke hoch, in ein Haus oder in ein Boot.
+tsunami|Tsunami|Tsunami|A giant wave rolls over the land and takes everything with it. Swim up and ride on its crest, or get somewhere really high.|Eine Riesenwelle rollt über das Land und reißt alles mit. Schwimm nach oben und reite auf dem Kamm, oder rette dich weit nach oben.
 crumbling_floor|The Floor Is Crumbling|Der Boden bröckelt|The ground under your feet breaks away. Jump out in time or you end up at the bottom.|Der Boden bricht unter deinen Füßen weg. Spring rechtzeitig raus, sonst bist du ganz unten.
 spikes|Spikes|Stacheln|Spikes shoot out of the ground. Get out of the red circles.|Stacheln schießen aus dem Boden. Raus aus den roten Kreisen.
 arrow_rain|Arrow Rain|Pfeilhagel|Three waves of arrows from above. Get under a roof.|Drei Wellen Pfeile von oben. Ab unters Dach.

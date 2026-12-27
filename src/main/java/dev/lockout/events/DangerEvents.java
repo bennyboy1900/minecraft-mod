@@ -41,7 +41,7 @@ public final class DangerEvents {
 	static List<EventDef> world() {
 		Group g = new Group("world");
 		g.add("boulder", "cobblestone", "bad", 5, 26, 1.1, "place push", s -> s.outside() && s.sameLevel() && s.grounded(), Boulder::new);
-		g.add("tsunami", "water_bucket", "bad", 8, 16, 1, "sky place push", s -> s.outside() && s.sameLevel() && s.grounded(), Tsunami::new);
+		g.add("tsunami", "water_bucket", "mixed", 10, 50, 1, "sky weather place push gravity bend", s -> s.outside() && s.sameLevel() && s.grounded(), Tsunami::new);
 		g.add("crumbling_floor", "suspicious_gravel", "bad", 5, 32, 1.1, "blocks ground floor", s -> s.grounded() && !s.end() && !s.nether(), CrumblingFloor::new);
 		g.add("spikes", "pointed_dripstone", "bad", 5, 30, 1, "place", s -> s.grounded(), Spikes::new);
 		g.add("arrow_rain", "arrow", "bad", 5, 27, 1, "sky", Scene::anyOutside, ArrowRain::new);

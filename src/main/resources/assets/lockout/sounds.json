@@ -7717,5 +7717,15 @@
 		"sounds": [
 			"lockout:sick/heart_0"
 		]
+	},
+	"gear.tsunami": {
+		"sounds": [
+			"lockout:gear/tsunami"
+		]
+	},
+	"gear.siren": {
+		"sounds": [
+			"lockout:gear/siren"
+		]
 	}
 }

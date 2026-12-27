@@ -34,7 +34,7 @@ python3 tools/make_sick.py      # Icons der Krankheiten und Windpocken, braucht 
 python3 tools/sick_sounds.py     # Husten, Niesen und Co., siehe klang-quellen.md
 python3 tools/make_stands.py     # Markisen, Schilder und Menütafeln der Stände
 python3 tools/make_logo.py       # Logo und Icon, braucht Pillow
-python3 tools/make_storm.py     # Rauch, Wolken und Klang des Tornados, braucht Pillow
+python3 tools/make_storm.py     # Rauch, Gischt und Klang von Tornado und Tsunami, braucht Pillow
 python3 tools/make_racers.py     # Modelle und Texturen der Sportwagen, braucht Pillow
 python3 tools/make_exo.py        # Metall vom Exoskeleton, braucht Pillow
 python3 tools/exo_sounds.py      # Klänge vom Exoskeleton, braucht numpy und ffmpeg
@@ -51,7 +51,7 @@ python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ei
 
 Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner gelegt werden. Mit `-Pjoin=localhost:25565` tritt es stattdessen einem Server bei, ein zweiter Client braucht dazu einen eigenen Namen: `-Pname2=Zweiter`. In einer Welt mit Cheats helfen außerdem `/lockout event <name>`, `/lockout sick <krankheit> <stärke 1-3>`, `/lockout claim <feld>` und `/lockout time <sekunden>`.
 
-`bots 3` lässt in einer eigenen Welt drei Mitspieler dazukommen, die herumstehen, sterben und wiederkommen. So lassen sich Ergebnisseiten allein ansehen.
+`sorted on` schaltet „Verbesserte Transparenz“ ein. `bots 3` lässt in einer eigenen Welt drei Mitspieler dazukommen, die herumstehen, sterben und wiederkommen. So lassen sich Ergebnisseiten allein ansehen.
 
 Ohne Bildschirm (`xvfb-run`) hilft `SDL_VIDEO_FORCE_EGL=1`, wenn das Fenster nicht aufgeht.
 
