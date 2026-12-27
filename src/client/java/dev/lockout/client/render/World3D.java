@@ -176,7 +176,16 @@ public final class World3D {
 
 	/** Many glowing faces at once. Far cheaper than each on its own, so this is the way for everything that has hundreds of them. */
 	public static void lights(PoseStack pose, SubmitNodeCollector out, Vec3 camera, java.util.function.Consumer<Lights> draw) {
-		out.order(30).submitCustomGeometry(pose, Glow.TYPE, (p, buffer) -> draw.accept((a, b, c, d, ab, cd) -> {
+		faces(pose, out, camera, 30, Glow.TYPE, draw);
+	}
+
+	/** Like {@link #lights}, but it covers what is behind it. Light on a bright sky is always white, so whatever needs its own colour gets it from here. */
+	public static void tints(PoseStack pose, SubmitNodeCollector out, Vec3 camera, int order, java.util.function.Consumer<Lights> draw) {
+		faces(pose, out, camera, order, Glow.TINT, draw);
+	}
+
+	private static void faces(PoseStack pose, SubmitNodeCollector out, Vec3 camera, int order, net.minecraft.client.renderer.rendertype.RenderType type, java.util.function.Consumer<Lights> draw) {
+		out.order(order).submitCustomGeometry(pose, type, (p, buffer) -> draw.accept((a, b, c, d, ab, cd) -> {
 			Vec3 u = a.subtract(camera), v = b.subtract(camera), w = c.subtract(camera), x = d.subtract(camera);
 			corner(p, buffer, u, ab);
 			corner(p, buffer, v, ab);

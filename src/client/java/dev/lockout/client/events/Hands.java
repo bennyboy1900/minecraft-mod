@@ -111,7 +111,7 @@ public final class Hands {
 
 	/** Attack and use belong to somebody or something else at the moment. */
 	private static boolean busy() {
-		return DroneView.busy() || CrewView.stone() || CrewView.role() > 0 || PiggyView.rides() || TossView.helpless() || TossView.lifts() || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying() || HeroHud.choosing() || HeroHud.aiming() || DuoView.locked();
+		return SkyView.flying() || DroneView.busy() || CrewView.stone() || CrewView.role() > 0 || PiggyView.rides() || TossView.helpless() || TossView.lifts() || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying() || HeroHud.choosing() || HeroHud.aiming() || DuoView.locked();
 	}
 
 	/** Somebody else has hit, and with one for all everybody hits. */
