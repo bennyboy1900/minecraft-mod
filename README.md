@@ -8,7 +8,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | --- | --- |
 | **LOCKOUT Auktion** | Teams ersteigern Fähigkeiten und bezahlen mit Handicaps. Danach geht es auf die Karte. |
 | **LOCKOUT Klassisch** | Direkt auf die Karte: Wer eine Aufgabe zuerst schafft, sperrt das Feld für alle anderen. |
-| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 351 Events. |
+| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 352 Events. |
 | **Death Swap** | Alle paar Minuten steht jeder dort, wo eben noch ein anderer war. Bau Fallen und überleb die der anderen. |
 | **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
 | **Force** | Alle bekommen gleichzeitig dieselbe zufällige Quest. Wer sie zuerst schafft, holt den Punkt, und sofort kommt die nächste. |
@@ -77,6 +77,8 @@ Vor der Runde erklärt ein kurzer Film den Modus: mit euren eigenen Figuren, Kam
 ## Random Events: Einstellungen
 
 An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und jede Event-Kategorie einzeln ein. **Tod beendet den Run** beendet das Spiel, sobald jemand stirbt.
+
+**Synchronsprecher** nimmt mit dem Mikrofon auf, aber nur zwischen „Aufnehmen“ und „Stopp“. Die Aufnahme geht an die Mitspieler und liegt bis zum Ende der Runde im Spielstand. Welche Sounds drankommen, steht in `DubSounds.java`.
 
 Am Ende zeigt eine Übersicht alle Spieler und das tödlichste Event. Dazu gibt es elf Titel wie Pechvogel, Glückspilz oder Boxsack mit den Zahlen aller Spieler, und eine Liste, wer wann woran und bei welchem Event gestorben ist.
 

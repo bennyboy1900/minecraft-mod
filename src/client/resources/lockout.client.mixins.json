@@ -31,6 +31,7 @@
 		"PlayerModelMixin",
 		"RenderSectionRegionMixin",
 		"ShaderManagerMixin",
+		"SoundBufferLibraryMixin",
 		"SoundEngineMixin",
 		"SoundManagerAccessor",
 		"SpriteContentsAccessor",

@@ -31,6 +31,7 @@ abstract class Parlour extends Run {
 	static List<EventDef> rules() {
 		Catalog.Group g = new Catalog.Group("rules");
 		g.add("rule_vote", "writable_book", "mixed", 3, 120, 1.3, "card health mobs gravity speed", s -> true, RuleVote::new);
+		g.add("voice_over", "note_block", "mixed", 3, 60, 1.3, "sound", s -> true, VoiceOver::new);
 		g.add("bans", "barrier", "bad", 3, 120, 1.3, "card input sneak swing mining", Scene::group, Bans::new);
 		return g.list;
 	}
