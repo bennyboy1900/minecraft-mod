@@ -809,4 +809,51 @@ def two(shader, first, target):
 effect = {'targets': {'swap': {}, 'album': ALBUM, 'work': {'width': 3200, 'height': 1800}}, 'passes': [two('lockout:post/delay_store', 'minecraft:main', 'work'), step('minecraft:post/blit', 'work', 'album', blit),
     two('lockout:post/delay_show', 'minecraft:main', 'swap'), step('minecraft:post/blit', 'swap', 'minecraft:main', blit)]}
 with open(f'{ROOT}/post_effect/delay.json', 'w') as f: json.dump(effect, f, indent='\t')
-print(len(S) + 1, 'effects')
+# Light that runs over its edges and a smear towards the edges of the picture. The light is taken out of a small copy, so it reaches far and costs little.
+FAST = {'fast_light': ('In', """void main() {
+    vec2 px = 1.0 / InSize;
+    vec3 c = (look(texCoord + px).rgb + look(texCoord - px).rgb + look(texCoord + px * vec2(1, -1)).rgb + look(texCoord + px * vec2(-1, 1)).rgb) * 0.25;
+    fragColor = vec4(c * smoothstep(0.78, 1.0, max(c.r, max(c.g, c.b))) * smoothstep(0.62, 0.95, luma(c) + 0.35 * (max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)))), 1.0);
+}
+""")}
+for name, way in (('fast_wide', 'vec2(1, 0)'), ('fast_high', 'vec2(0, 1)')):
+    FAST[name] = ('In', f"""void main() {{
+    vec3 sum = vec3(0.0);
+    float total = 0.0;
+    for (int i = -14; i <= 14; i++) {{
+        float w = exp(-float(i * i) / 60.0);
+        sum += look(texCoord + {way} * float(i) * 1.5 / InSize).rgb * w;
+        total += w;
+    }}
+    fragColor = vec4(sum / total, 1.0);
+}}
+""")
+for name, (_, body) in FAST.items():
+    with open(f'{ROOT}/shaders/post/{name}.fsh', 'w') as f: f.write(HEAD + body)
+for i in range(1, 11):
+    strength = i / 10
+    with open(f'{ROOT}/shaders/post/fast_{i}.fsh', 'w') as f: f.write(HEAD.replace('uniform sampler2D InSampler;', 'uniform sampler2D InSampler;\nuniform sampler2D LightSampler;').replace('vec2 InSize;', 'vec2 InSize;\n    vec2 LightSize;') + f"""#define STRENGTH {strength}
+""" + """void main() {
+    vec2 c = texCoord - 0.5;
+    float r = length(c * vec2(OutSize.x / OutSize.y, 1.0));
+    float reach = 0.15 * STRENGTH * smoothstep(0.16, 0.95, r);
+    float jump = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < 16; i++) sum += look(texCoord - c * reach * (float(i) + jump) / 16.0).rgb;
+    vec3 col = sum / 16.0;
+    vec3 light = texture(LightSampler, texCoord).rgb;
+    col = 1.0 - (1.0 - clamp(col, 0.0, 1.0)) * (1.0 - clamp(light * (0.25 + 0.45 * STRENGTH), 0.0, 1.0));
+    float g = luma(col);
+    col = mix(vec3(g), col, 1.0 + 0.16 * STRENGTH);
+    col *= 1.0 - 0.3 * STRENGTH * smoothstep(0.55, 1.1, r);
+    fragColor = vec4(col, 1.0);
+}
+""")
+    last = step(f'lockout:post/fast_{i}', 'minecraft:main', 'swap', None)
+    last['inputs'] = [{'sampler_name': 'In', 'target': 'minecraft:main'}, {'sampler_name': 'Light', 'target': 'one', 'bilinear': True}]
+    small = {'width': 480, 'height': 270}
+    first = step('lockout:post/fast_light', 'minecraft:main', 'one', None)
+    first['inputs'][0]['bilinear'] = True
+    effect = {'targets': {'swap': {}, 'one': small, 'two': small}, 'passes': [first, step('lockout:post/fast_wide', 'one', 'two', None), step('lockout:post/fast_high', 'two', 'one', None), last, step('minecraft:post/blit', 'swap', 'minecraft:main', blit)]}
+    with open(f'{ROOT}/post_effect/fast_{i}.json', 'w') as f: json.dump(effect, f, indent='\t')
+print(len(S) + 11, 'effects')

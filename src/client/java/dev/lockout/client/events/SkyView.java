@@ -1,13 +1,14 @@
 package dev.lockout.client.events;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.lockout.Lockout;
 import dev.lockout.client.CameraRig;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
+import dev.lockout.client.render.JetWings;
+import dev.lockout.client.render.SkyLight;
 import dev.lockout.client.render.World3D;
 import dev.lockout.core.Flight;
 import dev.lockout.events.Phase;
@@ -21,7 +22,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,6 +37,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -50,7 +51,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Consumer;
 
 /** Supersonic: how somebody flies, because players move themselves in Minecraft, and the wings, trails and flashes around them. */
 public final class SkyView {
@@ -68,11 +68,13 @@ public final class SkyView {
 	private static Input raw = Input.EMPTY;
 	// ---- the own picture
 	private static float mix, shown, rolled, zoomed, punch, dusk, reached = -100;
-	private static Vec3 lag;
+	private static float cover, ground, lensYaw, lensPitch, hangYaw, hangPitch;
+	/** The own speed as the camera has noticed it, and as it will notice it soon. */
+	private static Vec3 slow, fast;
 
-	private record Step(Vec3 at, Vec3 side, float when, int form) {
+	private record Step(Vec3 at, Vec3 side, float when, int form, double run) {
 		float life() {
-			return form == Flight.BOLT ? 38 : form == Flight.JETS ? 24 : 9;
+			return form == Flight.BOLT ? 38 : form == Flight.JETS ? 30 : 10;
 		}
 	}
 
@@ -106,16 +108,16 @@ public final class SkyView {
 		flying = false;
 		FLYERS.clear();
 		BURSTS.clear();
-		mix = shown = rolled = zoomed = punch = dusk = 0;
+		mix = shown = rolled = zoomed = punch = dusk = cover = ground = 0;
 		reached = -100;
-		lag = null;
+		slow = null;
 	}
 
 	/** After a crash nothing is left of the flight. */
 	static void halt() {
 		flying = false;
 		mix = 0;
-		lag = null;
+		slow = null;
 		LocalPlayer p = Minecraft.getInstance().player;
 		if (p != null) {
 			FLYERS.remove(p.getId());
@@ -128,7 +130,7 @@ public final class SkyView {
 	}
 
 	static boolean any() {
-		return flying || mix > 0.001F || dusk > 0.001F || Math.abs(rolled) > 0.02F || zoomed > 0.002F || punch > 0.002F;
+		return flying || mix > 0.001F || dusk > 0.001F || cover > 0.001F || Math.abs(rolled) > 0.02F || zoomed > 0.002F || punch > 0.002F;
 	}
 
 	static int form() {
@@ -443,7 +445,8 @@ public final class SkyView {
 		f.lean += (Math.clamp(turn * 7 * (float) f.way.horizontalDistance(), -65, 65) - f.lean) * 0.25F;
 		f.flat += (Style.easeInOut((float) (f.pace - 0.15) / 0.7F) - f.flat) * 0.3F;
 		f.wings = Mth.approach(f.wings, f.form >= Flight.JETS ? 1 : 0, 0.11F);
-		f.trail.addFirst(new Step(p.position().add(0, 0.9, 0), across(f.way), now, f.form));
+		Vec3 here = p.position().add(0, 0.9, 0);
+		f.trail.addFirst(new Step(here, across(f.way), now, f.form, f.trail.isEmpty() ? 0 : f.trail.getFirst().run + here.distanceTo(f.trail.getFirst().at)));
 		while (f.trail.size() > 40) f.trail.removeLast();
 		f.trail.removeIf(s -> now > s.when + s.life());
 		int id = p.getId();
@@ -556,11 +559,10 @@ public final class SkyView {
 	}
 
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
-		if (dusk > 0.01F) night(pose, out, camera, color(Minecraft.getInstance().player));
-		for (Burst b : BURSTS) burst(pose, out, camera, b, now);
-		if (FLYERS.isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
-		boolean inside = client.options.getCameraType().isFirstPerson() && mix < 0.3F;
+		SkyClouds.render(pose, out, camera, hidden(), client.level);
+		if (dusk > 0.01F) night(pose, out, camera, color(client.player));
+		for (Burst b : BURSTS) burst(pose, out, camera, b, now);
 		FLYERS.forEach((id, f) -> {
 			if (!(client.level.getEntity(id) instanceof Player p)) return;
 			boolean mine = p == client.player;
@@ -568,19 +570,20 @@ public final class SkyView {
 			int color = color(p);
 			Look l = look(f, partial, now, p.tickCount + partial);
 			Matrix4f frame = frame(feet, camera, l);
-			List<Step> trail = List.copyOf(f.trail);
-			World3D.tints(pose, out, camera, 20, to -> trail(to, camera, trail, middle, color, now, false));
-			World3D.lights(pose, out, camera, to -> trail(to, camera, trail, middle, color, now, true));
-			if (f.form == Flight.BOLT) bolt(pose, out, camera, middle, f, color, now, mine && inside);
-			else if (!(mine && inside)) {
-				if (l.wings > 0.01F) {
-					int light = LightCoordsUtil.getLightCoords(client.level, BlockPos.containing(middle));
-					pose.pushPose();
-					pose.mulPose(frame);
-					out.submitCustomGeometry(pose, World3D.solid(), (q, to) -> wings(q, to, l.wings, color, light));
-					pose.popPose();
-					flames(pose, out, camera, frame, f, l.wings, color, now);
-				} else aura(pose, out, camera, middle, f, color, now);
+			trail(pose, out, camera, List.copyOf(f.trail), middle, color, now);
+			if (f.form == Flight.BOLT) bolt(pose, out, camera, middle, f, color, now);
+			else if (l.wings > 0.01F) {
+				int light = LightCoordsUtil.getLightCoords(client.level, BlockPos.containing(middle));
+				float heat = (float) Flight.heat(f.form, f.pace);
+				pose.pushPose();
+				pose.mulPose(frame);
+				out.submitCustomGeometry(pose, World3D.solid(), (q, to) -> JetWings.draw(q, to, l.wings, Math.clamp(f.lean / 45, -1, 1), heat, color, light));
+				pose.popPose();
+				flames(pose, out, camera, frame, f, l.wings, color, now);
+			} else {
+				float beat = 1 + 0.08F * Mth.sin(now * 0.4F);
+				Vec3 at = middle.subtract(f.way.scale(0.6 * Math.min(1, f.pace)));
+				SkyLight.HAZE.draw(pose, out, camera, 20, to -> to.sheet(at, SkyLight.screen(1.5 * beat, 0), SkyLight.screen(0, 1.5 * beat), Style.alpha(color, 0.38F)));
 			}
 			if (mine) {
 				if (shown > 1.6F) lines(pose, out, camera, now, color);
@@ -591,273 +594,212 @@ public final class SkyView {
 		});
 	}
 
-	// ---- jet wings
-
-	private static void wings(PoseStack.Pose p, VertexConsumer to, float open, int color, int light) {
-		int metal = 0xB9C2CE, dark = 0x4A515C, deep = 0x262A31;
-		float u = Style.easeBack(open);
-		box(p, to, -3, 13.5F, 2, 3, 23, 4.6F, dark, light);
-		box(p, to, -1, 14.5F, 4.6F, 1, 22, 5.2F, color, LightCoordsUtil.FULL_BRIGHT);
-		for (int s = -1; s <= 1; s += 2) {
-			// Engine: out of the pack to the side, with a dark mouth in front and a glowing one behind.
-			float x = s * (2 + 4.2F * u), z = 4.6F;
-			box(p, to, Math.min(s * 2, x), 17, 3.4F, Math.max(s * 2, x), 20, 4.6F, dark, light);
-			box(p, to, x - 2, 12.5F, z - 2, x + 2, 22, z + 2, metal, light);
-			box(p, to, x - 2.3F, 20.2F, z - 2.3F, x + 2.3F, 21.6F, z + 2.3F, color, LightCoordsUtil.FULL_BRIGHT);
-			box(p, to, x - 1.5F, 22, z - 1.5F, x + 1.5F, 22.4F, z + 1.5F, deep, light);
-			box(p, to, x - 1.6F, 10.8F, z - 1.6F, x + 1.6F, 12.5F, z + 1.6F, dark, light);
-			box(p, to, x - 1.2F, 10.6F, z - 1.2F, x + 1.2F, 10.9F, z + 1.2F, 0xFFFFFF, LightCoordsUtil.FULL_BRIGHT);
-			// Wing: swept back, thinner towards the tip, pushed out piece by piece.
-			int pieces = 7;
-			for (int i = 0; i < pieces; i++) {
-				float own = Math.clamp(open * 1.8F - i * 0.13F, 0, 1);
-				if (own <= 0) continue;
-				float wide = 2.5F * own, a = x + s * (1.8F + i * 2.5F * Math.min(1, u)), b = a + s * wide, front = 20 - i * 1.35F, back = 14 - i * 0.75F;
-				float left = Math.min(a, b), right = Math.max(a, b);
-				box(p, to, left, back, z - 0.35F, right, front, z + 0.35F, i % 2 == 0 ? metal : 0xA7B1BE, light);
-				box(p, to, left, front, z - 0.45F, right, front + 0.7F, z + 0.45F, color, LightCoordsUtil.FULL_BRIGHT);
-				box(p, to, left, back - 0.9F, z - 0.25F, right, back, z + 0.25F, dark, light);
-				if (i == pieces - 1) box(p, to, s > 0 ? right - 0.5F : left, back - 2.4F, z - 0.6F, s > 0 ? right : left + 0.5F, front + 0.8F, z + 2.8F, color, LightCoordsUtil.FULL_BRIGHT);
-			}
-		}
-	}
-
-	private static void box(PoseStack.Pose p, VertexConsumer to, float x0, float y0, float z0, float x1, float y1, float z1, int color, int light) {
-		side(p, to, light, color, 0, -1, 0, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
-		side(p, to, light, color, 0, 1, 0, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0);
-		side(p, to, light, color, 0, 0, -1, x0, y1, z0, x1, y1, z0, x1, y0, z0, x0, y0, z0);
-		side(p, to, light, color, 0, 0, 1, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
-		side(p, to, light, color, -1, 0, 0, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
-		side(p, to, light, color, 1, 0, 0, x1, y1, z0, x1, y1, z1, x1, y0, z1, x1, y0, z0);
-	}
-
-	/** One face, seen from outside. */
-	private static void side(PoseStack.Pose p, VertexConsumer to, int light, int color, float nx, float ny, float nz, float... c) {
-		for (int i = 0; i < 12; i += 3) to.addVertex(p, c[i], c[i + 1], c[i + 2]).setColor(0xFF000000 | color).setUv(0.5F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p, nx, ny, nz);
-	}
-
-	/** Fire out of both engines: white inside, coloured outside, with the bright knots that real ones have. */
+	/** Fire out of both engines, and shortly before the flash a star that is about to be born in front of the head. */
 	private static void flames(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Matrix4f frame, Flyer f, float open, int color, float now) {
-		float u = Style.easeBack(open), heat = (float) Flight.heat(f.form, f.pace);
+		float heat = (float) Flight.heat(f.form, f.pace), lit = Style.easeInOut(Math.clamp(open * 2 - 1, 0, 1));
+		if (lit <= 0) return;
+		Vec3 back = spot(frame, camera, 0, 0, 0).subtract(spot(frame, camera, 0, 16, 0)).normalize();
+		double far = (1.6 + f.pace * 1.15 + heat * 2.5) * lit;
 		for (int s = -1; s <= 1; s += 2) {
-			float x = s * (2 + 4.2F * u);
-			Vec3 from = spot(frame, camera, x, 10.8F, 4.6F), back = spot(frame, camera, x, -5.2F, 4.6F).subtract(from);
-			double far = (1.1 + f.pace * 0.75) * open * (1 + 0.1 * Math.sin(now * 5.3 + s));
-			World3D.tints(pose, out, camera, 21, to -> {
-				World3D.ray(to, camera, from, from.add(back.scale(far * 1.5)), 0.32 + heat * 0.2, Style.alpha(color, 0.7F), Style.alpha(color, 0));
-				World3D.ray(to, camera, from, from.add(back.scale(far)), 0.2, color, Style.alpha(color, 0));
-			});
-			World3D.lights(pose, out, camera, to -> {
-				World3D.ray(to, camera, from, from.add(back.scale(far * 0.6)), 0.11, 0xFFFFFFFF, 0x00FFFFFF);
-			});
-			World3D.flare(pose, out, camera, from, 0.42F * open + heat * 0.4F, Style.alpha(0xFFFFFFFF, 0.8F * open), Style.alpha(color, 0));
-			for (int k = 1; k <= 4; k++) World3D.flare(pose, out, camera, from.add(back.scale(far * k * 0.17)), 0.17F * open * (1.2F - k * 0.15F), Style.alpha(0xFFFFFFFF, 0.75F - k * 0.12F), Style.alpha(color, 0));
+			Vector3f n = JetWings.nozzle(s, open);
+			Vec3 from = spot(frame, camera, n.x, n.y, n.z), end = from.add(back.scale(far * (1 + 0.05 * Math.sin(now * 5.3 + s))));
+			Vec3 side = end.subtract(from).cross(from.subtract(camera));
+			if (side.lengthSqr() > 1e-6) {
+				Vec3 wide = side.normalize().scale(0.24 + 0.05 * f.pace + 0.2 * heat);
+				SkyLight.FIRE.draw(pose, out, camera, 22, to -> to.quad(from.subtract(wide), from.add(wide), end.add(wide), end.subtract(wide), 0, -1, 1, 1, color, color));
+			}
+			glow(pose, out, camera, from.add(back.scale(0.06)), 0.42 * lit + heat * 0.35, Style.alpha(color, 0.9F));
 		}
-		if (heat <= 0) return;
-		// Shortly before the flash the air in front begins to glow, and sparks run over the body.
-		Vec3 middle = spot(frame, camera, 0, 15.4F, 0);
-		World3D.flare(pose, out, camera, middle.add(f.way.scale(0.9)), 0.8F + heat * 1.8F, Style.alpha(0xFFFFFFFF, heat * 0.5F), Style.alpha(color, 0));
-		for (boolean core : new boolean[]{false, true}) layer(pose, out, camera, core, to -> sparks(to, camera, middle, f.way, 3 + (int) (heat * 8), 0.6 + heat * 0.5, color, now, heat, core));
+		if (heat <= 0 || EventView.calm()) return;
+		// It flares up again and again, each time brighter.
+		float beat = heat * (0.55F + 0.45F * (float) Math.pow(0.5 + 0.5 * Math.sin(now * (0.5 + heat * 0.9)), 2));
+		Vec3 nose = spot(frame, camera, 0, 27, 0);
+		star(pose, out, camera, nose, 0.55 + 2.2 * beat, 3.5 * beat, 7 * beat, color, beat);
+		cone(pose, out, camera, nose.add(back.scale(0.5)), f.way, 0.9 + heat * 1.3, 0.5F * heat, now);
 	}
 
-	private static void layer(PoseStack pose, SubmitNodeCollector out, Vec3 camera, boolean core, Consumer<World3D.Lights> draw) {
-		if (core) World3D.lights(pose, out, camera, draw);
-		else World3D.tints(pose, out, camera, 21, draw);
+	private static void glow(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, double wide, int color) {
+		SkyLight.GLOW.draw(pose, out, camera, 24, to -> to.sheet(at, SkyLight.screen(wide, 0), SkyLight.screen(0, wide), color));
 	}
 
-	/** Round spot that faces the camera, for layers that take in many of them. */
-	private static void disc(World3D.Lights to, Vec3 at, Vec3 right, Vec3 up, double radius, int inner, int outer) {
-		int parts = 28;
-		for (int i = 0; i < parts; i++) {
-			double a = Math.PI * 2 * i / parts, b = Math.PI * 2 * (i + 1) / parts;
-			to.quad(at, at, at.add(right.scale(Math.cos(b) * radius)).add(up.scale(Math.sin(b) * radius)), at.add(right.scale(Math.cos(a) * radius)).add(up.scale(Math.sin(a) * radius)), inner, outer);
-		}
+	/** A light so bright that the lens throws rays: one up and down, a longer one to the sides. */
+	private static void star(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, double wide, double high, double broad, int color, float alpha) {
+		int c = Style.alpha(color, Math.min(1, alpha));
+		Vec3 right = SkyLight.screen(1, 0), up = SkyLight.screen(0, 1);
+		SkyLight.HAZE.draw(pose, out, camera, 23, to -> {
+			to.sheet(at, right.scale(wide * 2.6), up.scale(wide * 2.6), Style.alpha(color, 0.42F * Math.min(1, alpha)));
+			to.sheet(at, right.scale(broad * 1.5), up.scale(wide * 0.9), Style.alpha(color, 0.4F * Math.min(1, alpha)));
+		});
+		glow(pose, out, camera, at, wide, c);
+		SkyLight.RAY.draw(pose, out, camera, 25, to -> {
+			to.sheet(at, right.scale(broad), up.scale(wide * 0.3), c);
+			to.quad(at.subtract(up.scale(high)).subtract(right.scale(wide * 0.3)), at.subtract(up.scale(high)).add(right.scale(wide * 0.3)), at.add(up.scale(high)).add(right.scale(wide * 0.3)), at.add(up.scale(high)).subtract(right.scale(wide * 0.3)), -1, -1, 1, 1, c, c);
+		});
 	}
 
-	private static Vec3 screen(float x, float y) {
-		Vector3f v = new Vector3f(x, y, 0).rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
-		return new Vec3(v.x, v.y, v.z);
-	}
-
-	/** The world around a flash of light sinks into the night: the further away, the darker. */
-	private static void night(PoseStack pose, SubmitNodeCollector out, Vec3 camera, int color) {
-		int dark = Style.alpha(Style.mix(0xFF05070F, color, 0.16F), 0.19F * dusk);
-		World3D.tints(pose, out, camera, 10, to -> {
-			for (int shell = 0; shell < 5; shell++) {
-				double wide = 14 * Math.pow(1.6, shell);
-				int rows = 8, parts = 16;
-				for (int row = 0; row < rows; row++) for (int i = 0; i < parts; i++)
-					to.quad(ball(camera, i, row, wide), ball(camera, i + 1, row, wide), ball(camera, i + 1, row + 1, wide), ball(camera, i, row + 1, wide), dark, dark);
+	/** The cone of vapour around everything that breaks through the sound. */
+	private static void cone(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, Vec3 way, double wide, float alpha, float now) {
+		Vec3 u = across(way), v = u.cross(way).normalize();
+		int c = Style.alpha(0xFFFFFFFF, alpha);
+		SkyLight.VAPOUR.draw(pose, out, camera, 21, to -> {
+			int parts = 32;
+			for (int i = 0; i < parts; i++) {
+				double p = Math.PI * 2 * i / parts, q = Math.PI * 2 * (i + 1) / parts;
+				Vec3 one = u.scale(Math.cos(p)).add(v.scale(Math.sin(p))), two = u.scale(Math.cos(q)).add(v.scale(Math.sin(q))), back = at.subtract(way.scale(wide * 1.1));
+				to.quad(at.add(one.scale(wide * 0.35)), back.add(one.scale(wide * 1.25)), back.add(two.scale(wide * 1.25)), at.add(two.scale(wide * 0.35)), i, -1, i + 1, 1, c, c);
 			}
 		});
 	}
 
-	private static Vec3 ball(Vec3 middle, int part, int row, double wide) {
-		double turn = Math.PI * 2 * part / 16, lift = Math.PI * row / 8 - Math.PI / 2;
-		return middle.add(Math.cos(turn) * Math.cos(lift) * wide, Math.sin(lift) * wide, Math.sin(turn) * Math.cos(lift) * wide);
-	}
-
-	/** Lightning around the flyer, a new picture every two ticks. */
-	private static void sparks(World3D.Lights to, Vec3 camera, Vec3 middle, Vec3 way, int count, double wide, int color, float now, float alpha, boolean core) {
-		Vec3 u = across(way), v = u.cross(way).normalize();
-		for (int i = 0; i < count; i++) {
-			RandomSource r = RandomSource.create((long) (now / 2) * 31 + i * 977L);
-			double a = r.nextDouble() * Math.PI * 2;
-			Vec3 from = middle.add(u.scale(Math.cos(a) * wide * 0.5)).add(v.scale(Math.sin(a) * wide * 0.5)).add(way.scale(r.nextDouble() - 0.3));
-			for (int k = 0; k < 5; k++) {
-				Vec3 next = from.add(u.scale(Math.cos(a) * wide * 0.25)).add(v.scale(Math.sin(a) * wide * 0.25)).subtract(way.scale(0.35 + wide * 0.2)).add(r.nextGaussian() * 0.2 * wide, r.nextGaussian() * 0.2 * wide, r.nextGaussian() * 0.2 * wide);
-				int c = Style.alpha(core ? 0xFFFFFFFF : color, alpha);
-				World3D.ray(to, camera, from, next, core ? 0.03 : 0.1, c, c);
-				from = next;
+	/** The world around a flash of light sinks into the night, only the horizon keeps its colour. */
+	private static void night(PoseStack pose, SubmitNodeCollector out, Vec3 camera, int color) {
+		int deep = Style.mix(0xFF010208, color, 0.08F), rim = Style.mix(0xFF050818, color, 0.36F);
+		World3D.tints(pose, out, camera, 10, to -> {
+			for (int shell = 0; shell < 5; shell++) {
+				double wide = 14 * Math.pow(1.6, shell);
+				for (int row = 0; row < 24; row++) {
+					double low = Math.PI * row / 24 - Math.PI / 2, high = Math.PI * (row + 1) / 24 - Math.PI / 2;
+					int a = shade(deep, rim, low), b = shade(deep, rim, high);
+					for (int i = 0; i < 20; i++) {
+						double p = Math.PI * 2 * i / 20, q = Math.PI * 2 * (i + 1) / 20;
+						to.quad(ball(camera, p, low, wide), ball(camera, q, low, wide), ball(camera, q, high, wide), ball(camera, p, high, wide), a, b);
+					}
+				}
 			}
-		}
+		});
 	}
 
-	/** Bare hands: a soft shine in the own colour, so that everybody can be told apart from the first moment on. */
-	private static void aura(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 middle, Flyer f, int color, float now) {
-		float beat = 1 + 0.12F * Mth.sin(now * 0.4F);
-		Vec3 at = middle.subtract(f.way.scale(0.5 * Math.min(1, f.pace)));
-		World3D.tints(pose, out, camera, 20, to -> disc(to, at, screen(1, 0), screen(0, 1), 1.3 * beat, Style.alpha(color, 0.5F), Style.alpha(color, 0)));
+	private static int shade(int deep, int rim, double lift) {
+		return Style.alpha(Style.mix(deep, rim, (float) Math.exp(-lift * lift * 9)), Mth.lerp(ground, 0.37F, 0.1F) * dusk);
+	}
+
+	private static Vec3 ball(Vec3 middle, double turn, double lift, double wide) {
+		return middle.add(Math.cos(turn) * Math.cos(lift) * wide, Math.sin(lift) * wide, Math.sin(turn) * Math.cos(lift) * wide);
 	}
 
 	// ---- trails
 
-	/** @param core the white inside, which is light; the coloured outside covers the sky behind it */
-	private static void trail(World3D.Lights to, Vec3 camera, List<Step> steps, Vec3 middle, int color, float now, boolean core) {
-		Vec3 before = middle;
-		float when = now;
-		for (int i = 0; i < steps.size(); i++) {
-			Step s = steps.get(i);
-			Vec3 at = s.at;
-			if (at.distanceToSqr(before) > 1e-4 && at.distanceTo(before) < 24) {
-				float a = Math.max(0, 1 - (now - when) / s.life()), b = Math.max(0, 1 - (now - s.when) / s.life());
-				switch (s.form) {
-					case Flight.BOLT -> beam(to, camera, before, at, a, b, i, color, now, core);
-					case Flight.JETS -> {
-						for (int k = -1; k <= 1; k += 2) {
-							Vec3 engine = s.side.scale(k * 0.4), tip = s.side.scale(k * 1.45);
-							if (core) World3D.ray(to, camera, before.add(engine), at.add(engine), 0.05, Style.alpha(0xFFFFFFFF, 0.8F * a * a), Style.alpha(0xFFFFFFFF, 0.8F * b * b));
-							else {
-								World3D.ray(to, camera, before.add(engine), at.add(engine), 0.2, Style.alpha(color, 0.9F * a), Style.alpha(color, 0.9F * b));
-								World3D.ray(to, camera, before.add(tip), at.add(tip), 0.06, Style.alpha(color, 0.8F * a), Style.alpha(color, 0.8F * b));
-							}
-						}
-					}
-					default -> {
-						if (!core) World3D.ray(to, camera, before, at, 0.32, Style.alpha(color, 0.6F * a), Style.alpha(color, 0.6F * b));
-					}
-				}
-			}
-			before = at;
-			when = s.when;
+	private static void trail(PoseStack pose, SubmitNodeCollector out, Vec3 camera, List<Step> steps, Vec3 middle, int color, float now) {
+		if (steps.isEmpty()) return;
+		int from = 0;
+		// Every form has its own trail, and where it changes the next one begins.
+		while (from < steps.size()) {
+			int form = steps.get(from).form, end = from;
+			while (end + 1 < steps.size() && steps.get(end + 1).form == form) end++;
+			List<Step> part = steps.subList(from, Math.min(steps.size(), end + 2));
+			boolean first = from == 0;
+			if (form == Flight.BOLT) {
+				strip(pose, out, camera, SkyLight.HAZE, 19, part, middle, now, first, 0, 0, a -> 2.4 + (1 - a) * 2.5, a -> Style.alpha(color, 0.4F * a));
+				strip(pose, out, camera, SkyLight.STREAM, 20, part, middle, now, first, 0, 0, a -> 1.1 + (1 - a) * 1.5, a -> Style.alpha(color, a * a));
+				strip(pose, out, camera, SkyLight.STREAM, 21, part, middle, now, first, 0, 0, a -> 0.3 + (1 - a) * 0.5, a -> Style.alpha(Style.mix(color, 0xFFFFFFFF, 0.65F), a * a));
+			} else if (form == Flight.JETS) for (int s = -1; s <= 1; s += 2) {
+				strip(pose, out, camera, SkyLight.VAPOUR, 18, part, middle, now, first, s * 1.33, 0.12, a -> 0.035 + (1 - a) * 0.22, a -> Style.alpha(0xFFFFFFFF, 0.45F * a * a * Math.min(1, (1 - a) * 9)));
+				strip(pose, out, camera, SkyLight.STREAM, 19, part, middle, now, first, s * 0.32, 0.12, a -> 0.16 + (1 - a) * 0.5, a -> Style.alpha(color, 0.5F * a * a * Math.min(1, (1 - a) * 5)));
+			} else strip(pose, out, camera, SkyLight.VAPOUR, 19, part, middle, now, first, 0, 0, a -> 0.25 + (1 - a) * 0.3, a -> Style.alpha(color, 0.5F * a));
+			from = end + 1;
 		}
 	}
 
-	/** The way of the light: a white core in a coloured stream, and two threads that wind around it. */
-	private static void beam(World3D.Lights to, Vec3 camera, Vec3 from, Vec3 end, float a, float b, int index, int color, float now, boolean core) {
-		float a2 = a * a, b2 = b * b;
-		if (core) {
-			World3D.ray(to, camera, from, end, 0.5, Style.alpha(color, 0.45F * a), Style.alpha(color, 0.45F * b));
-			World3D.ray(to, camera, from, end, 0.17, Style.alpha(0xFFFFFFFF, a2), Style.alpha(0xFFFFFFFF, b2));
-		} else {
-			World3D.ray(to, camera, from, end, 1.1, Style.alpha(color, 0.6F * a2), Style.alpha(color, 0.6F * b2));
-			World3D.ray(to, camera, from, end, 0.5, Style.alpha(color, a), Style.alpha(color, b));
+	/** An old trail does not break off, it thins out towards the place where the new one begins. */
+	private static int fade(int color, float share) {
+		return Style.alpha(color, (color >>> 24) / 255F * Math.min(1, share));
+	}
+
+	private interface Wide {
+		double at(float life);
+	}
+
+	private interface Tone {
+		int at(float life);
+	}
+
+	/** @param side how far beside the way, up how far above it */
+	private static void strip(PoseStack pose, SubmitNodeCollector out, Vec3 camera, SkyLight kind, int order, List<Step> steps, Vec3 middle, float now, boolean first, double side, double up, Wide wide, Tone tone) {
+		List<SkyLight.Knot> knots = new ArrayList<>();
+		Vec3 before = middle;
+		boolean flat = kind == SkyLight.HAZE;
+		for (int i = first ? -1 : 0; i < steps.size(); i++) {
+			Step s = steps.get(Math.max(0, i));
+			Vec3 at = i < 0 ? middle : s.at;
+			if (i > 0 && at.distanceTo(before) > 24) break;
+			// The picture runs a little behind the last tick, so the newest step can already lie ahead of the body.
+			if (i == 0 && first && (at.distanceToSqr(before) < 0.01 || steps.size() > 1 && at.subtract(before).dot(at.subtract(steps.get(1).at)) > 0)) continue;
+			float life = i < 0 ? 1 : Math.clamp(1 - (now - s.when) / s.life(), 0, 1);
+			double gone = i < 0 ? steps.getFirst().run : s.run;
+			knots.add(new SkyLight.Knot(at.add(s.side.scale(side)).add(0, up, 0), wide.at(life), flat ? 0 : (float) (gone % 4096), first ? tone.at(life) : fade(tone.at(life), i / 5F)));
+			before = at;
 		}
-		Vec3 way = end.subtract(from).normalize(), u = across(way), v = u.cross(way).normalize();
-		int turns = 6;
-		int s = core ? 0 : 1;
-		for (int k = 0; k < turns; k++) {
-			double p = k / (double) turns, q = (k + 1) / (double) turns, w1 = (index + p) * 2.1 - now * 0.5 + s * Math.PI, w2 = (index + q) * 2.1 - now * 0.5 + s * Math.PI;
-			float fade = Mth.lerp((float) p, a, b);
-			double r = 0.75 + (1 - fade) * 1.3;
-			World3D.ray(to, camera, from.lerp(end, p).add(u.scale(Math.cos(w1) * r)).add(v.scale(Math.sin(w1) * r)), from.lerp(end, q).add(u.scale(Math.cos(w2) * r)).add(v.scale(Math.sin(w2) * r)), 0.07,
-					Style.alpha(s == 0 ? 0xFFFFFFFF : color, fade * 0.8F), Style.alpha(s == 0 ? 0xFFFFFFFF : color, fade * 0.8F));
-		}
+		kind.draw(pose, out, camera, order, to -> SkyLight.ribbon(to, camera, knots));
 	}
 
 	// ---- the flash of light
 
-	private static void bolt(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, Flyer f, int color, float now, boolean inside) {
-		if (inside) return;
-		float grow = Style.easeBack(Math.min(1, (now - f.since) / 8)), beat = 1 + 0.1F * Mth.sin(now * 1.9F) + 0.06F * Mth.sin(now * 4.7F);
+	private static void bolt(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, Flyer f, int color, float now) {
+		float age = now - f.since, grow = Style.easeOut(Math.clamp(age / 5, 0, 1)), birth = (float) Math.exp(-age * 0.16), beat = EventView.calm() ? 1 : 1 + 0.05F * Mth.sin(now * 1.9F) + 0.04F * Mth.sin(now * 4.7F);
 		// From far away it has to be seen as well, like a star.
-		float size = (float) Math.max(1, at.distanceTo(camera) * 0.045) * grow * beat;
-		Vec3 right = screen(1, 0), up = screen(0, 1);
-		for (boolean core : new boolean[]{false, true}) layer(pose, out, camera, core, to -> {
-			if (core) {
-				disc(to, at, right, up, 2.2 * size, Style.alpha(color, 0.5F), Style.alpha(color, 0));
-				disc(to, at, right, up, 0.75 * size, 0xFFFFFFFF, Style.alpha(color, 0));
-			} else {
-				disc(to, at, right, up, 2.8 * size, Style.alpha(color, 0.6F), Style.alpha(color, 0));
-				disc(to, at, right, up, 1.2 * size, color, Style.alpha(color, 0));
-			}
-			// Four long rays like in a lens, and shorter ones that turn slowly between them.
-			for (int i = 0; i < 4; i++) {
-				Vec3 ray = (i < 2 ? up : right).scale((i % 2 == 0 ? 1 : -1) * size * (i < 2 ? 7.5 : 5.5));
-				if (core) World3D.ray(to, camera, at, at.add(ray.scale(0.8)), 0.08 * size, 0xFFFFFFFF, 0x00FFFFFF);
-				else World3D.ray(to, camera, at, at.add(ray), 0.26 * size, color, Style.alpha(color, 0));
-			}
-			if (!core) for (int i = 0; i < 8; i++) {
-				double a = Math.PI * 2 * i / 8 + now * 0.07, far = size * (1.5 + Math.abs(Math.sin(now * 0.6 + i * 2.7)) * 1.4);
-				World3D.ray(to, camera, at, at.add(right.scale(Math.cos(a) * far)).add(up.scale(Math.sin(a) * far)), 0.12 * size, color, Style.alpha(color, 0));
-			}
-			sparks(to, camera, at, f.way, 7, 1.3, color, now, 1, core);
-		});
+		double far = at.distanceTo(camera), size = Math.max(1, far * 0.07) * grow * beat;
+		star(pose, out, camera, at, (2.3 + birth * 4) * size, (6 + birth * 22) * size, (11 + birth * 34) * size, color, 1);
+		// A band of light over the whole horizon, as if the air itself was burning.
+		SkyLight.HAZE.draw(pose, out, camera, 18, to -> to.sheet(at, SkyLight.screen(far * 2.4, 0), SkyLight.screen(0, far * 0.34), Style.alpha(color, 0.34F * grow)));
+		cone(pose, out, camera, at.add(f.way.scale(1.3 * size)), f.way, 1.5 * size, 0.22F, now);
 	}
 
-	/** Rings of pressed air across the way, a flash, and rays in all directions. */
+	/** The moment itself: a bubble of pressed air that races away, a cone of vapour, and for the light a star over the whole picture. */
 	private static void burst(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Burst b, float now) {
 		float age = now - b.when, t = age / b.life();
 		if (t < 0 || t > 1) return;
-		boolean light = b.form == Flight.BOLT;
-		float fade = 1 - t, grow = Style.easeOut(t), big = light ? 1 : b.form == Flight.JETS ? 0.38F : 0.18F;
-		Vec3 u = across(b.way), v = u.cross(b.way).normalize();
-		World3D.tints(pose, out, camera, 21, to -> {
-			int rings = light ? 5 : 2;
-			for (int ring = 0; ring < rings; ring++) {
-				double wide = (1 + grow * 26 * big) * (1 - ring * 0.17), thick = 0.4 + 2.6 * big;
-				Vec3 middle = b.at.subtract(b.way.scale(ring * 2.2 * big - grow * 2 * big));
-				int c = Style.alpha(ring % 2 == 0 ? b.color : 0xFFFFFFFF, fade * fade * 0.85F);
-				for (int i = 0; i < 40; i++) {
-					double p = Math.PI * 2 * i / 40, q = Math.PI * 2 * (i + 1) / 40;
-					Vec3 one = u.scale(Math.cos(p)).add(v.scale(Math.sin(p))), two = u.scale(Math.cos(q)).add(v.scale(Math.sin(q)));
-					Vec3 back = middle.subtract(b.way.scale(thick * 0.5));
-					to.quad(middle.add(one.scale(wide)), middle.add(two.scale(wide)), back.add(two.scale(Math.max(0, wide - thick))), back.add(one.scale(Math.max(0, wide - thick))), c, Style.alpha(c, 0));
+		boolean light = b.form == Flight.BOLT, jets = b.form == Flight.JETS;
+		float grow = Style.easeOut(t), fade = (1 - t) * (1 - t);
+		if (light || jets) {
+			double wide = light ? 2 + grow * 46 : 1 + grow * 9;
+			int c = Style.alpha(Style.mix(b.color, 0xFFFFFFFF, light ? 0.15F : 0.5F), fade * (light ? 0.95F : 0.6F));
+			SkyLight.BUBBLE.draw(pose, out, camera, 17, to -> {
+				int rows = 18, parts = 32;
+				for (int row = 0; row < rows; row++) for (int i = 0; i < parts; i++) {
+					double l0 = Math.PI * row / rows - Math.PI / 2, l1 = Math.PI * (row + 1) / rows - Math.PI / 2, p = Math.PI * 2 * i / parts, q = Math.PI * 2 * (i + 1) / parts;
+					// One colour per side of a face, so the edge comes from the angle to the camera.
+					bubble(to, camera, b.at, wide, p, q, l0, l1, c);
 				}
-			}
-			if (b.form == Flight.FREE) return;
-			RandomSource r = RandomSource.create((long) (b.when * 100));
-			for (int i = 0; i < (light ? 46 : 16); i++) {
-				Vec3 dir = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
-				double far = grow * (8 + r.nextDouble() * 26) * big;
-				World3D.ray(to, camera, b.at.add(dir.scale(far * 0.55)), b.at.add(dir.scale(far)), 0.05 + 0.16 * big, Style.alpha(b.color, 0), Style.alpha(i % 3 == 0 ? 0xFFFFFFFF : b.color, fade));
-			}
-		});
-		float blink = Math.max(0, 1 - age / (light ? 11 : 6));
-		World3D.flare(pose, out, camera, b.at, (light ? 12 : 2.2F) * blink, Style.alpha(0xFFFFFFFF, (light ? 0.85F : 0.6F) * blink), Style.alpha(b.color, 0));
+			});
+		}
+		cone(pose, out, camera, b.at.add(b.way.scale(jets || light ? 1.5 : 0)), b.way, (light ? 3 + grow * 16 : jets ? 1.4 + grow * 5 : 0.6 + grow * 1.8), fade * 0.8F, now);
+		float blink = Math.max(0, 1 - age / (light ? 9 : 6));
+		if (blink > 0 && b.form != Flight.FREE) star(pose, out, camera, b.at, (light ? 7 : 1.8) * blink, (light ? 30 : 5) * blink, (light ? 44 : 9) * blink, b.color, blink);
 	}
 
-	/** Lines that shoot past, more and longer the faster it gets. */
+	private static void bubble(SkyLight.Faces to, Vec3 camera, Vec3 middle, double wide, double p, double q, double low, double high, int color) {
+		Vec3 a = ball(middle, p, low, wide), b = ball(middle, q, low, wide), c = ball(middle, q, high, wide), d = ball(middle, p, high, wide);
+		float bottom = edge(camera, middle, a.add(b).scale(0.5)), top = edge(camera, middle, c.add(d).scale(0.5));
+		to.quad(a, b, c, d, bottom, 0, top, 0, color, color);
+	}
+
+	/** 1 where one looks along the skin of the bubble. */
+	private static float edge(Vec3 camera, Vec3 middle, Vec3 at) {
+		return 1 - (float) Math.abs(at.subtract(middle).normalize().dot(at.subtract(camera).normalize()));
+	}
+
+	/** Fine lines that shoot past, more and longer the faster it gets. */
 	private static void lines(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, int color) {
 		if (EventView.calm()) return;
 		Vec3 dir = way, u = across(dir), v = u.cross(dir).normalize();
-		int count = (int) Math.min(90, (shown - 1.4F) * 20);
-		float alpha = Math.min(0.75F, (shown - 1.5F) * 0.3F);
-		World3D.tints(pose, out, camera, 19, to -> {
+		int count = (int) Math.min(46, (shown - 1.4F) * 11), c = Style.mix(color, 0xFFFFFFFF, form == Flight.BOLT ? 0.45F : 0.9F);
+		float alpha = Math.min(0.5F, (shown - 1.5F) * 0.16F);
+		SkyLight.RAY.draw(pose, out, camera, 26, to -> {
 			for (int i = 0; i < count; i++) {
-				double angle = i * 2.399963, r = 4.5 + i * 7 % 13 * 0.7, pass = Mth.frac(now * (0.05 + shown * 0.022) + i * 0.618);
-				Vec3 at = camera.add(u.scale(Math.cos(angle) * r)).add(v.scale(Math.sin(angle) * r)).add(dir.scale(34 - pass * 46));
-				float soft = alpha * (float) Math.min(1, Math.min(pass, 1 - pass) * 6);
-				int c = i % 3 == 0 || form != Flight.BOLT && i % 3 == 1 ? 0xFFFFFFFF : color;
-				World3D.ray(to, camera, at, at.add(dir.scale(1.5 + shown * 1.6)), 0.035, Style.alpha(c, soft), Style.alpha(c, 0));
+				double angle = i * 2.399963, r = 5 + i * 7 % 13 * 0.9, pass = Mth.frac(now * (0.05 + shown * 0.022) + i * 0.618);
+				Vec3 at = camera.add(u.scale(Math.cos(angle) * r)).add(v.scale(Math.sin(angle) * r)).add(dir.scale(44 - pass * 56)), end = at.add(dir.scale(2 + shown * 2.2)), side = dir.cross(at.subtract(camera));
+				if (side.lengthSqr() < 1e-4) continue;
+				side = side.normalize().scale(0.06);
+				int tone = Style.alpha(c, alpha * (float) Math.min(1, Math.min(pass, 1 - pass) * 5));
+				to.quad(at.subtract(side), at.add(side), end.add(side), end.subtract(side), -1, -1, 1, 1, tone, tone);
 			}
 		});
 	}
 
 	static void pictures(List<Identifier> list) {
 		if (!flying || EventView.calm()) return;
-		int tear = Math.min(9, Math.round((shown - 1.9F) * 1.7F));
-		if (tear > 0) list.add(Lockout.id("warp_" + tear));
+		int fast = Math.min(10, Math.round((shown - 0.8F) * 1.6F));
+		if (fast > 0) list.add(Lockout.id("fast_" + fast));
 	}
 
 	// ------------------------------------------------------------------ camera
@@ -867,11 +809,15 @@ public final class SkyView {
 		LocalPlayer p = Minecraft.getInstance().player;
 		Flyer f = flying && p != null ? FLYERS.get(p.getId()) : null;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-		float lean = f == null || calm ? 0 : Mth.lerp(partial, f.leanO, f.lean) * 0.2F, wide = f == null ? 0 : (float) Math.max(0, pace - 0.8) * (calm ? 0.015F : 0.062F);
+		float lean = f == null || calm ? 0 : Mth.lerp(partial, f.leanO, f.lean) * 0.2F, wide = f == null ? 0 : (float) Math.max(0, pace - 0.8) * (calm ? 0.012F : 0.042F);
 		rolled += (lean - rolled) * (1 - (float) Math.exp(-seconds * 7));
 		zoomed += (wide - zoomed) * (1 - (float) Math.exp(-seconds * 4));
 		punch *= (float) Math.exp(-seconds * 2.6);
 		dusk = Mth.approach(dusk, form() == Flight.BOLT ? 1 : 0, seconds * 1.8F);
+		cover = Mth.approach(cover, flying ? 1 : 0, seconds * 0.7F);
+		// Close to the ground one has to see it.
+		float above = p == null ? 200 : (float) p.getY() - p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ());
+		ground += (Math.clamp((130 - above) / 70, 0, 1) - ground) * (1 - (float) Math.exp(-seconds * 3));
 		shown += ((flying ? (float) pace : 0) - shown) * (1 - (float) Math.exp(-seconds * 8));
 		mix = calm ? flying ? 1 : 0 : Mth.approach(mix, flying ? 1 : 0, seconds * 2.6F);
 	}
@@ -884,23 +830,53 @@ public final class SkyView {
 		return 1 + zoomed + (EventView.calm() ? 0 : punch * 0.35F);
 	}
 
-	/** Behind the flyer and a bit to the left, so that neither the body nor its light covers the way ahead. */
+	/** How much of the game's own clouds has made room for the soft ones. */
+	public static float hidden() {
+		return EventView.calm() ? flying ? 1 : 0 : cover;
+	}
+
+	/**
+	 * Far behind the flyer, in every perspective of the F5 key. The camera hangs on a rubber band: it turns later than the head,
+	 * and it falls back when the flyer speeds up and comes close again when they brake.
+	 */
 	static CameraRig.Shot shot(LocalPlayer p, float seconds, float partial) {
 		Minecraft client = Minecraft.getInstance();
-		if (mix < 0.01F || !ClientOptions.get().cameraEvents || !client.options.getCameraType().isFirstPerson()) {
-			lag = null;
+		if (mix < 0.01F || !ClientOptions.get().cameraEvents) {
+			slow = null;
 			return null;
 		}
-		Vec3 eye = p.getEyePosition(partial), look = p.getViewVector(partial), body = p.getPosition(partial).add(0, 0.9, 0), right = Vec3.directionFromRotation(0, p.getViewYRot(partial) + 90);
-		Vec3 up = right.cross(look).normalize();
-		boolean light = flying && form == Flight.BOLT;
-		double back = 3.9 + shown * 0.42 + punch * 5;
-		Vec3 goal = look.scale(-back).add(right.scale(light ? -2 : -1.6)).add(up.scale(light ? 1.1 : 0.7));
-		// It swings after the mouse a little, that makes every curve feel heavy.
-		lag = lag == null || EventView.calm() ? goal : lag.lerp(goal, 1 - Math.exp(-seconds * 9));
-		Vec3 at = body.add(lag);
+		var type = client.options.getCameraType();
+		boolean front = type.isMirrored(), calm = EventView.calm(), light = flying && form == Flight.BOLT;
+		float yaw = p.getViewYRot(partial) + (front ? 180 : 0), pitch = p.getViewXRot(partial) * (front ? -1 : 1);
+		Vec3 eye = p.getEyePosition(partial), body = p.getPosition(partial).add(0, 0.9, 0), going = flying ? way.scale(pace) : p.getDeltaMovement();
+		if (slow == null || calm) {
+			slow = fast = going;
+			lensYaw = hangYaw = yaw;
+			lensPitch = hangPitch = pitch;
+		}
+		// The lens follows the head a moment later, and the place of the camera later still. So in every curve the flyer slides to the side.
+		float lens = calm ? 1 : 1 - (float) Math.exp(-seconds * 8), hang = calm ? 1 : 1 - (float) Math.exp(-seconds * 3.6);
+		lensYaw += Mth.wrapDegrees(yaw - lensYaw) * lens;
+		lensPitch += (pitch - lensPitch) * lens;
+		hangYaw += Mth.wrapDegrees(yaw - hangYaw) * hang;
+		hangPitch += (pitch - hangPitch) * hang;
+		// Never so late that the flyer leaves the picture.
+		hangYaw = lensYaw + Math.clamp(Mth.wrapDegrees(hangYaw - lensYaw), -26, 26);
+		hangPitch = lensPitch + Math.clamp(hangPitch - lensPitch, -16, 16);
+		fast = fast.lerp(going, 1 - Math.exp(-seconds * 9));
+		slow = slow.lerp(going, 1 - Math.exp(-seconds * 1.5));
+		Vec3 pull = slow.subtract(fast).scale(2.2);
+		if (pull.length() > 6) pull = pull.normalize().scale(6);
+		Vec3 right = Vec3.directionFromRotation(0, lensYaw + 90), up = right.cross(Vec3.directionFromRotation(lensPitch, lensYaw)).normalize();
+		double back = 7 + shown * 0.75 + punch * 6;
+		// From a little above one sees the wings.
+		float over = front ? 0 : 11 * Mth.cos((float) Math.toRadians(lensPitch));
+		Vec3 at = body.subtract(Vec3.directionFromRotation(hangPitch + over, hangYaw).scale(back)).add(right.scale(front ? 0 : light ? -2.6 : -1.5)).add(up.scale(light ? 0.7 : 0.2)).add(pull);
+		// Where the camera of the game would be: there it begins and ends.
+		if (!type.isFirstPerson()) eye = eye.subtract(Vec3.directionFromRotation(pitch, yaw).scale(4));
 		var hit = client.level.clip(new ClipContext(body, at, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p));
 		if (hit.getType() != HitResult.Type.MISS) at = hit.getLocation().lerp(body, 0.12);
-		return new CameraRig.Shot(eye.lerp(at, Style.easeInOut(mix)).add(EventCamera.offset(partial)), p.getViewYRot(partial), p.getViewXRot(partial), client.options.fov().get());
+		float t = Style.easeInOut(mix);
+		return new CameraRig.Shot(eye.lerp(at, t).add(EventCamera.offset(partial)), yaw + Mth.wrapDegrees(lensYaw - yaw) * t, Mth.lerp(t, pitch, lensPitch + over * 1.1F), client.options.fov().get());
 	}
 }

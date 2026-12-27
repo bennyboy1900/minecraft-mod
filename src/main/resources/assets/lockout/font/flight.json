@@ -1,0 +1,15 @@
+{
+	"providers": [
+		{
+			"type": "ttf",
+			"file": "lockout:rajdhani.ttf",
+			"size": 12,
+			"oversample": 8,
+			"shift": [0, 0]
+		},
+		{
+			"type": "reference",
+			"id": "minecraft:default"
+		}
+	]
+}
