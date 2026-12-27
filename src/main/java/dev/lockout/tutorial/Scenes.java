@@ -825,6 +825,7 @@ final class Scenes {
 	private void stalls() {
 		String[] colors = {"red", "yellow", "light_blue"};
 		String[][] goods = {{"melon", "pumpkin", "hay_block"}, {"gold_block", "diamond_block", "emerald_block"}, {"oak_log", "bookshelf", "honeycomb_block"}};
+		String[] shelves = {"composter[level=8]", "gold_ore", "chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_2_occupied=true,slot_4_occupied=true]"};
 		for (int i = 0; i < 3; i++) {
 			int x = (i - 1) * 6;
 			f.blocks.box(x - 2, -1, -8, x + 2, -1, -4, "spruce_planks");
@@ -832,10 +833,16 @@ final class Scenes {
 				f.blocks.box(x + side, 0, -5, x + side, 2, -5, "spruce_fence");
 				f.blocks.box(x + side, 0, -8, x + side, 2, -8, "spruce_fence");
 			}
+			// A wall with shelves behind the keeper, and a counter with a worktop.
+			f.blocks.box(x - 1, 0, -8, x + 1, 2, -8, "stripped_spruce_log");
+			f.blocks.set(x - 1, 1, -8, shelves[i]);
+			f.blocks.set(x + 1, 1, -8, shelves[i]);
 			f.blocks.box(x - 2, 0, -5, x + 2, 0, -5, "barrel[facing=up]");
 			for (int k = 0; k < 3; k++) f.blocks.set(x - 1 + k, 0, -5, goods[i][k]);
 			for (int dx = -2; dx <= 2; dx++) f.blocks.box(x + dx, 3, -8, x + dx, 3, -4, dx % 2 == 0 ? colors[i] + "_wool" : "white_wool");
-			f.blocks.set(x, 2, -6, "lantern[hanging=true]");
+			// The roof is higher in the middle, and a lamp hangs on each side of the customers.
+			for (int dx = -1; dx <= 1; dx++) f.blocks.box(x + dx, 4, -7, x + dx, 4, -5, dx == 0 ? colors[i] + "_wool" : "white_wool");
+			for (int side : new int[]{-1, 1}) f.blocks.set(x + side, 2, -6, "lantern[hanging=true]");
 			var keeper = f.mob(EntityTypes.VILLAGER, x, 0, -6.6, SOUTH);
 			mobs.add(keeper);
 		}

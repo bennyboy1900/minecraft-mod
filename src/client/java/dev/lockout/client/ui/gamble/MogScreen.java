@@ -80,7 +80,7 @@ public final class MogScreen extends BaseScreen {
 	private final List<Bit> bits = new ArrayList<>();
 	private CompoundTag battle = new CompoundTag();
 	private float scale = 1, left, top, t = -1, before = -1;
-	private long shaken = -10000, flashed = -10000, landed = -10000;
+	private long shaken = -10000, flashed = -10000;
 	private Side dragged;
 	private boolean picked;
 	private int chosen = -1;
@@ -170,7 +170,6 @@ public final class MogScreen extends BaseScreen {
 			if (!passed(at + LAND)) continue;
 			int best = alone() ? mine.scores[i] : Math.max(mine.scores[i], theirs.scores[i]);
 			play(Sounds.MOG_SCORE, 0.8F + 0.045F * i + 0.002F * best, 0.9F);
-			landed = Util.getMillis();
 			land(mine, i, alone() ? mine.scores[i] >= 55 : mine.scores[i] >= theirs.scores[i]);
 			if (!alone()) land(theirs, i, theirs.scores[i] >= mine.scores[i]);
 			Side ahead = alone() || mine.scores[i] >= theirs.scores[i] ? mine : theirs;
@@ -192,7 +191,7 @@ public final class MogScreen extends BaseScreen {
 			shaken = Util.getMillis();
 			Side worst = won() ? theirs : mine, winner = won() ? mine : theirs;
 			if (worst.portrait != null) {
-				worst.portrait.kick(-5, 420, 9);
+				worst.portrait.kick(420, 9);
 				worst.portrait.ring(RED);
 			}
 			if (winner.portrait != null) winner.portrait.ring(GOLD);
@@ -240,9 +239,7 @@ public final class MogScreen extends BaseScreen {
 		boolean calm = EventView.calm();
 		float in = calm ? 1 : Style.easeBack(age / 0.3F), shake = (Util.getMillis() - shaken) / 450F;
 		float dx = shake < 1 && !calm ? Mth.sin(shake * 34) * 6 * (1 - shake) : 0, dy = shake < 1 && !calm ? Mth.cos(shake * 41) * 4 * (1 - shake) : 0;
-		// Every score gives the whole picture a little push.
-		float push = (Util.getMillis() - landed) / 220F, punch = push < 1 && !calm ? 1 + 0.014F * (1 - push) * (1 - push) : 1;
-		d.at(width / 2F + dx, height / 2F + dy, Math.max(0.05F, in) * punch, () -> d.at(-W * scale / 2, -H * scale / 2, scale, this::content));
+		d.at(width / 2F + dx, height / 2F + dy, Math.max(0.05F, in), () -> d.at(-W * scale / 2, -H * scale / 2, scale, this::content));
 	}
 
 	private void content() {
@@ -341,9 +338,7 @@ public final class MogScreen extends BaseScreen {
 
 	private void backdrop(Side s, float x, float y, float h, boolean best, boolean calm) {
 		float cx = x + WIDE / 2, cy = y + h * 0.52F;
-		// The wall is far away, it moves less than the head does.
-		float drift = s.portrait == null || calm ? 0 : Mth.positiveModulo(s.portrait.drift(), 14);
-		for (float gx = x + (WIDE / 2) % 14 + drift - 14; gx < x + WIDE; gx += 14) MogPortrait.fill(d, gx, y, 1, h, 0xFF10202B);
+		for (float gx = x + (WIDE / 2) % 14; gx < x + WIDE; gx += 14) d.rect(gx, y, 1, h, 0xFF10202B);
 		for (float gy = y + 8; gy < y + h; gy += 14) d.rect(x, gy, WIDE, 1, 0xFF10202B);
 		int glow = best ? 0xFF7A5A14 : t >= VERDICT && !alone() ? 0xFF4B1216 : 0xFF15512C;
 		boolean aura = cue() == 6;

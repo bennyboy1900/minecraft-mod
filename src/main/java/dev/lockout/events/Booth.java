@@ -3,6 +3,7 @@ package dev.lockout.events;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -19,6 +20,8 @@ import java.util.UUID;
 
 /** Somebody comes along with something to sell. Finds the place for it in front of the players, and gives the land back afterwards. */
 abstract class Booth extends Run {
+	/** The height of the middle of the menus. */
+	static final double MENU = 2.92;
 	/** How many blocks behind the counter still belong to it. */
 	private final int back;
 	protected final Map<UUID, Stand> stands = new HashMap<>();
@@ -117,6 +120,44 @@ abstract class Booth extends Run {
 
 	void put(Stand stand, BlockPos pos, BlockState state) {
 		if (match.temp.put(stand.level, pos, state, left() + 100)) stand.blocks.add(pos);
+	}
+
+	/** Leaves and the like that would hang in front of the sign above the roof. */
+	void clearSign(Stand stand, Site site) {
+		for (int x = -2; x <= 2; x++) for (int z = 0; z <= 2; z++) for (int y = z == 2 ? 3 : 5; y <= 5; y++) {
+			BlockPos pos = site.at(x, y, z);
+			BlockState there = stand.level.getBlockState(pos);
+			if (!there.isAir() && !there.hasBlockEntity()) put(stand, pos, state("air"));
+		}
+	}
+
+	/** Something from {@link Decor} at this place of the stand, turned towards the customers. */
+	static Decor.Piece piece(Site site, String model, double x, double y, double z, double size, boolean bright, int... colours) {
+		return new Decor.Piece(model, site.point(x, y, z), site.front().toYRot(), size, bright, colours);
+	}
+
+	/** The cloth over the heads of the customers. It hangs on the front edge of the roof. */
+	static Decor.Piece awning(Site site, int one, int two) {
+		return piece(site, "stand_awning", 0, 3.89, 1.385, 1.77, false, one, two);
+	}
+
+	/** The title and the list of a menu that hangs on the back wall, written on its board. */
+	void menu(ServerLevel level, Site site, double x, Component title, List<Component> lines, double size, boolean left) {
+		float yaw = site.front().toYRot();
+		adopt(Decor.text(level, title, site.point(x, MENU + 0.655, -1.42), yaw, 0, 0.64, 200, false));
+		// The list has the middle of the room below the title.
+		double high = lines.size() * size * 0.25;
+		adopt(Decor.text(level, Decor.lines(lines), site.point(x, MENU - 0.16 - high / 2, -1.42), yaw, 0, size, (int) (1.2 / 0.025 / size), left));
+	}
+
+	/** A board on the ground in front of the counter, a little turned towards the middle. */
+	void easel(ServerLevel level, Site site, double x, double z, double size, List<Component> text, double letters) {
+		float yaw = site.front().toYRot() + (x < 0 ? -14 : 14);
+		adopt(Decor.spawn(level, new Decor.Piece("stand_easel", site.point(x, size / 2, z), yaw, size, false)));
+		Vec3 ahead = Vec3.directionFromRotation(0, yaw);
+		// The lower on the board, the further it stands out.
+		double low = size * 0.58 - text.size() * letters * 0.125, out = size * (0.06 + (1.06 - low / size) * Math.sin(Math.toRadians(11)));
+		adopt(Decor.text(level, Decor.lines(text), site.point(x, low, z).add(ahead.scale(out)), yaw, 11, letters, (int) (0.6 * size / 0.025 / letters), false));
 	}
 
 	void speak(Entity seller, String line) {
