@@ -11,7 +11,7 @@ class FlightTest {
 		double pace = Flight.START;
 		int ticks = 0;
 		while (pace < goal && ticks < 2000) {
-			pace = Flight.next(pace, true, false, climb);
+			pace = Flight.next(pace, true, false, false, 0, climb);
 			ticks++;
 		}
 		return ticks;
@@ -20,7 +20,7 @@ class FlightTest {
 	@Test
 	void wingsAfterSecondsThenLight() {
 		int wings = ticksTo(Flight.WINGS, 1), light = ticksTo(Flight.LIGHT, 1);
-		assertTrue(wings > 40 && wings < 80, "wings after " + wings);
+		assertTrue(wings > 30 && wings < 80, "wings after " + wings);
 		assertTrue(light > 140 && light < 220, "light after " + light);
 		assertTrue(ticksTo(Flight.LIGHT, -1) < light, "down is faster than up");
 	}
@@ -28,11 +28,11 @@ class FlightTest {
 	@Test
 	void neverFasterThan500() {
 		double pace = 0;
-		for (int i = 0; i < 2000; i++) pace = Flight.next(pace, true, false, -1);
+		for (int i = 0; i < 2000; i++) pace = Flight.next(pace, true, false, false, 0, -1);
 		assertEquals(500, Pace.shown(pace));
-		for (int i = 0; i < 2000; i++) pace = Flight.next(pace, false, false, -1);
+		for (int i = 0; i < 2000; i++) pace = Flight.next(pace, false, false, false, 0, -1);
 		assertTrue(pace <= Flight.FASTEST);
-		for (int i = 0; i < 200; i++) pace = Flight.next(pace, true, true, 0);
+		for (int i = 0; i < 200; i++) pace = Flight.next(pace, true, true, false, 0, 0);
 		assertEquals(0, pace);
 	}
 
@@ -58,5 +58,21 @@ class FlightTest {
 	@Test
 	void everybodyHasAnotherColour() {
 		assertEquals(Flight.COLORS.length, Arrays.stream(Flight.COLORS).distinct().count());
+	}
+
+	@Test
+	void boostSlidesAndDives() {
+		assertTrue(Flight.next(3, true, false, true, 0, 0) - 3 > 2 * (Flight.next(3, true, false, false, 0, 0) - 3), "boost is worth it");
+		assertEquals(Flight.FASTEST, Flight.next(Flight.FASTEST, true, false, true, 0, -1));
+		assertTrue(Flight.next(4, false, true, false, 1, 0) > Flight.next(4, false, true, false, 0, 0), "a slide keeps speed");
+		assertTrue(Flight.next(2, false, false, false, 0, -1) > 2 && Flight.next(2, false, false, false, 0, 1) < 2, "height turns into speed and back");
+		assertTrue(Flight.turn(4, true) > Flight.turn(4, false));
+		assertEquals(0, Flight.sling(4));
+		assertTrue(Flight.sling(12) > 0 && Flight.sling(500) <= 1.1);
+		double fuel = 1;
+		int ticks = 0;
+		for (; fuel > 0; ticks++) fuel = Flight.fuel(fuel, true, false);
+		assertTrue(ticks > 40 && ticks < 50, "empty after " + ticks);
+		assertTrue(Flight.fuel(0, false, true) > Flight.fuel(0, false, false));
 	}
 }

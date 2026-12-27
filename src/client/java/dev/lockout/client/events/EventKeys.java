@@ -163,6 +163,7 @@ public final class EventKeys {
 			}
 			case "supersonic" -> SkyView.hints(list);
 			case "drone" -> DroneView.hints(list);
+			case "exoskeleton" -> ExoView.hints(list);
 			case "phoenix" -> list.add(new Hint(jump, "wings"));
 			case "multi_jump" -> list.add(new Hint(jump, "again"));
 			case "chain_strike" -> list.add(new Hint(hit, "chain"));

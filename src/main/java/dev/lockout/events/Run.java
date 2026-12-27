@@ -253,6 +253,10 @@ public abstract class Run {
 		return true;
 	}
 
+	/** A player has put a block somewhere. @param face the side that was clicked */
+	protected void placed(ServerPlayer player, BlockPos pos, ItemStack stack, net.minecraft.core.Direction face) {
+	}
+
 	protected int experience(ServerPlayer player, int amount) {
 		return amount;
 	}

@@ -51,6 +51,8 @@ denselben Paketen.
 Die Klänge von E-Scooter, Feuerlöscher und Presslufthammer (`sounds/gear/`) rechnet `tools/gear_sounds.py` selbst aus, es sind keine
 Aufnahmen.
 
+Die Klänge vom Exoskeleton (`sounds/exo/`) rechnet `tools/exo_sounds.py` auf dieselbe Weise aus.
+
 Die Klänge von „High Five“ und „Selber essen verboten“ (`sounds/duo/`) mischt `tools/duo_sounds.py` aus den zwei npm-Paketen der Superhelden.
 
 Die Klänge vom „Goofy Pack“ (`sounds/goofy/`) macht `tools/goofy_sounds.py`. Die Memes (Metal Pipe, Vine Boom, Bruh, Tim Gioh und so

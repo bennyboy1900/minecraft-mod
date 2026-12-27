@@ -57,6 +57,10 @@ final class SkyHud {
 		d.rect(left, y, WIDE, 1, Style.alpha(0xFFFFFFFF, 0.35F));
 		d.rect(left, y - 0.5F, WIDE * full, 2, color);
 		d.rect(left + WIDE * full - 1, y - 2, 2, 5, white);
+		// The boost right below it. It blinks when it is full enough to fire again.
+		float fuel = SkyView.fuel();
+		d.rect(left - 1, y + 3.5F, WIDE + 2, 3, 0x55060A12);
+		d.rect(left, y + 4.5F, WIDE * fuel, 1, SkyView.boosts() ? 0xFFFFFFFF : Style.alpha(fuel >= 1 ? 0xFFFFFFFF : color, fuel < 0.12F ? 0.35F : 0.85F));
 		for (double mark : new double[]{Flight.WINGS, Flight.LIGHT}) {
 			boolean reached = shown >= mark;
 			d.rect(left + WIDE * (float) (mark / Flight.FASTEST) - 0.5F, y - 3, 1, 7, reached ? color : Style.alpha(0xFFFFFFFF, 0.55F));

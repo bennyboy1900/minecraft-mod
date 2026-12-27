@@ -5,7 +5,7 @@ public final class Flight {
 	/** On the ground, flying with bare hands, with jet wings, and as a flash of light. */
 	public static final int OFF = 0, FREE = 1, JETS = 2, BOLT = 3;
 	/** Blocks per tick: the first leap, the wings, the flash, and 500 km/h. More than that no host can load. */
-	public static final double START = 0.85, WINGS = 150 / Pace.KMH, LIGHT = 400 / Pace.KMH, FASTEST = 500 / Pace.KMH;
+	public static final double START = 1.1, WINGS = 150 / Pace.KMH, LIGHT = 400 / Pace.KMH, FASTEST = 500 / Pace.KMH;
 	/** Up to here a wall is only a wall and the ground is only the ground. */
 	public static final double SOFT = 1.0;
 	/** Hitting something flatter than this only scrapes along. */
@@ -17,15 +17,29 @@ public final class Flight {
 	}
 
 	/**
-	 * Speed after one more tick.
+	 * Speed after one more tick. Diving is what makes one fast, and climbing takes a part of it away again.
 	 *
+	 * @param sharp 0 to 1, how hard somebody pulls into a curve while braking: then they slide around it and keep their speed
 	 * @param climb -1 straight down, 1 straight up
 	 */
-	public static double next(double pace, boolean gas, boolean brake, double climb) {
-		if (brake) return pace < 0.05 ? 0 : pace * 0.94;
-		if (!gas) return pace < 0.02 ? 0 : Math.min(FASTEST, pace * 0.985 - Math.min(0, climb) * 0.01);
-		double push = pace < WINGS ? 0.024 : 0.031;
-		return Math.min(FASTEST, pace + push - climb * (climb > 0 ? 0.003 : 0.012));
+	public static double next(double pace, boolean gas, boolean brake, boolean boost, double sharp, double climb) {
+		double fall = -climb * (climb > 0 ? 0.01 : 0.042);
+		if (brake) return pace < 0.05 ? 0 : Math.min(FASTEST, pace * (0.945 + 0.04 * sharp));
+		if (boost) return Math.min(FASTEST, pace + 0.085 + fall);
+		if (!gas) return pace < 0.02 ? 0 : Math.clamp(pace * 0.99 + fall, 0, FASTEST);
+		// The first moments throw one forward, and with the wings it pulls again.
+		double push = pace < WINGS ? 0.026 + 0.03 * Math.pow(1 - pace / WINGS, 1.5) : 0.036;
+		return Math.min(FASTEST, pace + push + fall);
+	}
+
+	/** What is left in the boost after one more tick, from 0 to 1. Close to things and in a dive it fills up quicker. */
+	public static double fuel(double fuel, boolean boost, boolean daring) {
+		return Math.clamp(fuel + (boost ? -1 / 45.0 : daring ? 1 / 45.0 : 1 / 130.0), 0, 1);
+	}
+
+	/** The kick after a slide, for so many ticks of it. A short tap on the brake gives nothing. */
+	public static double sling(int ticks) {
+		return ticks < 6 ? 0 : Math.min(1.1, (ticks - 5) * 0.055);
 	}
 
 	/** What somebody is at this speed. Nobody falls back at once for being a little slower. */
@@ -40,9 +54,9 @@ public final class Flight {
 		return form == BOLT ? 0 : Math.clamp((pace - LIGHT * 0.68) / (LIGHT * 0.32), 0, 1);
 	}
 
-	/** Degrees per tick. The faster, the wider the curves. */
-	public static double turn(double pace) {
-		return 13 - 9 * Math.min(1, pace / FASTEST);
+	/** Degrees per tick. The faster, the wider the curves, but whoever brakes gets around much tighter. */
+	public static double turn(double pace, boolean brake) {
+		return (13 - 8.5 * Math.min(1, pace / FASTEST)) * (brake ? 1.9 : 1);
 	}
 
 	/**

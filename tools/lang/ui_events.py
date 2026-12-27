@@ -1489,8 +1489,9 @@ ragdoll|Ragdoll|Ragdoll|A hard fall and your body goes limp. Sneak to drop on pu
 e('''
 bunny_hop|Bunny Hop|Bunny Hop|Jump again right when you land. Every good jump is faster and higher than the last, soon right over the trees. Miss one and it's all gone.|Spring genau beim Landen wieder ab. Mit jedem guten Sprung wirst du schneller und höher, bald über ganze Wälder. Einmal verpasst, und der Schwung ist weg.
 arrow_rider|Arrow Rider|Pfeilreiter|Shoot your bow and you sit on the arrow. Steer with your eyes and jump off whenever you like. What it hits gets hurt, and you fly on. Arrows are free, and the bow is yours to keep.|Schieß mit deinem Bogen und du sitzt auf dem Pfeil. Lenk ihn mit der Maus und spring ab, wann du willst. Was er trifft, kriegt den Schaden, und du fliegst weiter. Pfeile sind gratis, den Bogen darfst du behalten.
-supersonic|Supersonic|Überschall|Jump twice and you fly. Keep the speed up and you grow jet wings, and at 400 km/h you turn into a flash of light in your own colour. Don't crash. The faster, the bigger the bang.|Spring zweimal und du fliegst. Gib Gas, dann wachsen dir Düsenflügel, und ab 400 km/h wirst du zum Lichtblitz in deiner eigenen Farbe. Flieg nirgends gegen. Je schneller, desto größer der Knall.
+supersonic|Supersonic|Überschall|Jump twice and you fly. Keep the speed up and you grow jet wings, and at 400 km/h you turn into a flash of light in your own colour. Sprint fires your boost, and flying low fills it up again. Don't crash. The faster, the bigger the bang.|Spring zweimal und du fliegst. Gib Gas, dann wachsen dir Düsenflügel, und ab 400 km/h wirst du zum Lichtblitz in deiner eigenen Farbe. Mit Sprinten zündest du den Schub, und im Tiefflug lädt er schneller. Flieg nirgends gegen. Je schneller, desto größer der Knall.
 drone|Drone|Drohne|Put on the goggles and fly off as a drone. Find villages, look into caves and drop TNT. Pull the mouse for flips and roll with left and right. Your body just stands there meanwhile, and your friends can mess with it.|Setz die Brille auf und flieg als Drohne los. Finde Dörfer, guck in Höhlen und wirf TNT ab. Mit der Maus machst du Flips, mit links und rechts Rollen. Dein Körper steht so lange einfach rum, und deine Freunde können Quatsch damit machen.
+exoskeleton|Exoskeleton|Exoskeleton|A backpack with eight robot arms. They go on building what you build, drill along with your pickaxe and fight with every weapon from your pockets. Tap sneak and they carry you along walls and ceilings.|Ein Rucksack mit acht Roboterarmen. Sie bauen weiter, was du baust, bohren mit deiner Spitzhacke mit und kämpfen mit allen Waffen aus deinen Taschen. Tipp kurz auf Schleichen, dann tragen sie dich an Wänden und Decken entlang.
 ''')
 x('event.lockout.','''
 bunny_hop.perfect|PERFECT|PERFEKT
@@ -1498,6 +1499,10 @@ bunny_hop.good|Good|Gut
 bunny_hop.missed|Missed!|Verpasst!
 bunny_hop.how|Jump right when you land|Spring genau beim Landen ab
 arrow_rider.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
+exoskeleton.on|The arms are yours. Build, dig, fight, climb!|Die Arme gehören dir. Bauen, bohren, kämpfen, klettern!
+exoskeleton.off|The arms go back in|Die Arme fahren ein
+exoskeleton.worn|Your pickaxe is nearly broken, the drills stop|Deine Spitzhacke ist fast kaputt, die Bohrer halten an
+exoskeleton.nobody|Nobody here to fight|Hier ist niemand zum Kämpfen
 supersonic.free|FREE FLIGHT|FREIFLUG
 supersonic.jets|SUPERSONIC|ÜBERSCHALL
 supersonic.overload|OVERLOAD|ÜBERLADUNG
@@ -1559,10 +1564,17 @@ hold_on|Hold on|Festhalten
 sky_start|Twice: take off|Zweimal: abheben
 sky_gas|Faster|Gas geben
 sky_up|Straight up|Steil hoch
-sky_brake|Brake|Bremsen
+sky_boost|Boost|Schub
+sky_brake|Brake, tight curves|Bremsen, enge Kurven
 sky_drop|Stop flying|Fallen lassen
 goggles|Goggles on|Brille auf
 goggles_off|Goggles off|Brille ab
+exo_walk|Tap: arms carry you|Antippen: Arme tragen dich
+exo_swing|Climb and swing where you look|Klettern und schwingen, wohin du schaust
+exo_down|Tap: let go, hold: down|Antippen: loslassen, halten: runter
+exo_build|Hold: arms keep building|Halten: Arme bauen weiter
+exo_fight|Arms fight|Arme kämpfen lassen
+exo_peace|Put weapons away|Waffen wegstecken
 drone_gas|Throttle|Gas
 drone_roll|Roll|Rolle
 drone_flip|Flip|Flip

@@ -72,6 +72,9 @@ public final class SniperView {
 	private static final List<Shot> SHOTS = new ArrayList<>();
 	private static final Identifier SCOPE = Lockout.id("textures/gui/scope.png");
 	/** See tools/make_sniper.py: height of the bolt, middle of the scope, end of the barrel. */
+	private static final Identifier CARTRIDGE = Lockout.id("textures/gui/cartridge.png");
+	/** How high a cartridge is next to the hotbar, and how far it is to the next one */
+	private static final float TALL = 14, STEP = 6;
 	private static final float BORE = 2.6F, SIGHT = 7, MUZZLE = 35.6F;
 	private static final float TRACE = 16, FLASH = 1.8F;
 	/** From here on the scope fills the picture. */
@@ -549,6 +552,39 @@ public final class SniperView {
 		list.add(new EventKeys.Hint(Keys.ABILITY_1, "reload"));
 	}
 
+	/** The cartridges next to the hotbar. The empty case leaves together with the real one, and the new magazine fills up one after the other. */
+	private static void ammo(Draw d, Sniper.Magazine m, float x, float bottom) {
+		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), load = m.loading < 0 ? -1 : m.loading + partial, since = m.since + partial;
+		for (int i = 0; i < Sniper.ROUNDS; i++) {
+			float at = x + (i + 0.5F) * STEP;
+			round(d, 2, at, bottom, 0, 1);
+			if (load >= 0) {
+				// What is left falls out with the old magazine.
+				float out = Math.clamp((load - 9.5F) / 5, 0, 1), in = Math.clamp((load - 28 - i * 2.2F) / 5, 0, 1);
+				if (i < m.rounds && out < 1) round(d, 0, at, bottom + 10 * out * out, 0, 1 - out);
+				if (in > 0) round(d, 0, at, bottom - 8 * (EventView.calm() ? 0 : 1 - Style.easeBack(in)), 0, Math.min(1, in * 2.5F));
+			} else if (i < m.rounds) round(d, 0, at, bottom, 0, 1);
+			else if (i == m.rounds && since < Sniper.BOLT + Sniper.REST) {
+				float t = m.bolt < 0 ? 0 : Math.max(0, m.bolt + partial - 10.4F);
+				if (t < 12) round(d, 1, at + 1.5F * t, bottom - 3.4F * t + 0.27F * t * t, 0.22F * t, Math.min(1, (12 - t) / 5));
+			}
+		}
+		if (load >= 0) {
+			float wide = Sniper.ROUNDS * STEP - 1;
+			d.rect(x + 0.5F, bottom - TALL - 4, wide, 2, 0x90000000);
+			d.rect(x + 0.5F, bottom - TALL - 4, wide * Math.min(1, load / Sniper.RELOAD), 2, Style.GOLD);
+		}
+	}
+
+	/** @param kind 0 for a cartridge, 1 for an empty case, 2 for the shadow of a missing one */
+	private static void round(Draw d, int kind, float x, float bottom, float turn, float alpha) {
+		d.at(x, bottom - TALL / 2, 1, () -> {
+			d.g.pose().rotate(turn);
+			d.g.pose().translate(-3.5F, -8);
+			d.g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, CARTRIDGE, 0, 0, 7 * kind, 0, 7, 16, 21, 16, Style.alpha(0xFFFFFFFF, alpha));
+		});
+	}
+
 	/** @return true if the event has its sign here */
 	static boolean draw(Draw d, EventView.Live l) {
 		if (!l.id().equals("sniper")) return false;
@@ -556,16 +592,7 @@ public final class SniperView {
 		if (CameraRig.onStage() || p == null || p.isSpectator()) return true;
 		float cx = d.width() / 2F, cy = d.height() / 2F;
 		if (holds(p)) {
-			Sniper.Magazine m = gun(p).magazine;
-			// Next to the hotbar, one cartridge for each shot.
-			float x = cx + 98, y = d.height() - 20;
-			d.rect(x, y, Sniper.ROUNDS * 7 + 5, 17, 0x90000000);
-			for (int i = 0; i < Sniper.ROUNDS; i++) {
-				boolean full = i < m.rounds;
-				d.rect(x + 3 + i * 7, y + 6, 5, 8, full ? 0xFFD9A441 : 0xFF33343A);
-				d.rect(x + 4 + i * 7, y + 3, 3, 3, full ? 0xFFC0703C : 0xFF33343A);
-			}
-			if (m.loading >= 0) d.rect(x, y - 3, (Sniper.ROUNDS * 7 + 5) * Math.min(1, m.loading / (float) Sniper.RELOAD), 2, Style.GOLD);
+			ammo(d, gun(p).magazine, d.width() / 2 + 97, d.height() - 4);
 		}
 		float age = EventView.now() - hitSince;
 		if (age >= 0 && age < 9) {

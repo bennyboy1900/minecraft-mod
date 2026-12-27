@@ -428,6 +428,27 @@ def rim(size=1024):
     return Image.fromarray(a, 'RGBA')
 
 
+# A pixel here is a pixel of the hotbar: a cartridge, and what is left of one after the shot
+CARTRIDGE = ('..b..', '.abd.', '.abd.', '.abd.', '.ccd.', '.efh.', 'effgh', 'effgh', 'effgh', 'effgh', 'effgh', 'fgghh', '.hhi.', 'effgh')
+CARTRIDGE_COLORS = {'a': 'f5a878', 'b': 'd07a48', 'c': 'a35431', 'd': '86412a', 'e': 'fff2a0', 'f': 'f0c040', 'g': 'cf9028', 'h': '935e18', 'i': '5c380e'}
+
+
+def cartridges():
+    """For the display next to the hotbar, with a black edge like the hearts: a cartridge, the empty case of one, and the shadow where one is missing."""
+    wide, high = len(CARTRIDGE[0]) + 2, len(CARTRIDGE) + 2
+    sheet = Image.new('RGBA', (wide * 3, high))
+    for kind, first in enumerate((0, 5, 0)):
+        there = {(x + 1, y + 1): c for y, row in enumerate(CARTRIDGE) if y >= first for x, c in enumerate(row) if c != '.'}
+        for x, y in there:
+            for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if (x + i, y + j) not in there:
+                    sheet.putpixel((kind * wide + x + i, y + j), (0, 0, 0, 255))
+        for (x, y), c in there.items():
+            color = tuple(int(k) for k in rgb(CARTRIDGE_COLORS[c]))
+            sheet.putpixel((kind * wide + x, y), (40, 40, 44, 190) if kind == 2 else (58, 36, 14, 255) if kind == 1 and y == first + 1 else (*color, 255))
+    return sheet
+
+
 def main():
     parts = [body(), bolt(), magazine(), cartridge('round', True), cartridge('casing', False), glass()]
     (OUT / 'guns').mkdir(exist_ok=True)
@@ -443,6 +464,7 @@ def main():
     (OUT / 'textures/gui').mkdir(exist_ok=True)
     rim().save(OUT / 'textures/gui/scope.png')
     (OUT / 'textures/gui/scope.png.mcmeta').write_text('{\n\t"texture": {\n\t\t"blur": true\n\t}\n}\n')
+    cartridges().save(OUT / 'textures/gui/cartridge.png')
     if len(sys.argv) > 1:
         to = Path(sys.argv[1])
         to.mkdir(parents=True, exist_ok=True)
