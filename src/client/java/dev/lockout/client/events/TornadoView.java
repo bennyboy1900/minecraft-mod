@@ -11,8 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -54,45 +52,6 @@ public final class TornadoView {
 		}
 	}
 
-	private static final class Roar extends AbstractTickableSoundInstance {
-		Roar() {
-			super(HardwareView.sound("gear.tornado"), SoundSource.WEATHER, SoundInstance.createUnseededRandom());
-			looping = true;
-			attenuation = Attenuation.NONE;
-			volume = 0.01F;
-			move();
-		}
-
-		private void move() {
-			LocalPlayer player = Minecraft.getInstance().player;
-			if (foot == null || player == null) return;
-			// Without the usual limit of 16 blocks, but it still comes from the right side.
-			Vec3 ear = player.getEyePosition(), to = foot.add(0, 12, 0).subtract(ear);
-			Vec3 from = ear.add(to.scale(Math.min(1, 8 / Math.max(1, to.length()))));
-			x = from.x;
-			y = from.y;
-			z = from.z;
-		}
-
-		@Override
-		public boolean canStartSilent() {
-			return true;
-		}
-
-		@Override
-		public void tick() {
-			LocalPlayer player = Minecraft.getInstance().player;
-			if (foot == null || player == null) {
-				stop();
-				return;
-			}
-			move();
-			float near = (float) Math.clamp(1 - foot.subtract(player.position()).horizontalDistance() / 120, 0, 1);
-			volume += (Math.max(0.01F, near * near * grow) - volume) * 0.15F;
-			pitch = 0.9F + 0.15F * near;
-		}
-	}
-
 	private static final RandomSource RANDOM = RandomSource.create();
 	private static final int MOST = 170;
 	private static final List<Flyer> FLYERS = new ArrayList<>();
@@ -100,11 +59,13 @@ public final class TornadoView {
 	private static String level = "";
 	/** Ticks as on the server, going on after the end. */
 	private static double time;
-	private static float gloom, gloomBefore, grow, growBefore, flash;
+	private static float gloom, gloomBefore, grow, growBefore;
+	/** 1 in the moment of a lightning. */
+	static float flash;
 	private static int free;
 	private static int dust = 0xFF8A7A62;
 	private static ItemStack crumb = ItemStack.EMPTY;
-	private static Roar roar;
+	private static StormRoar roar;
 
 	private TornadoView() {
 	}
@@ -123,12 +84,15 @@ public final class TornadoView {
 	}
 
 	/** How dark the sky is, 0 to 1. */
-	public static float gloom() {
+	static float gloom() {
 		return here() ? Style.easeInOut(Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), gloomBefore, gloom)) : 0;
 	}
 
-	public static float flash() {
-		return EventView.calm() ? flash * 0.25F : flash;
+	private static StormRoar.Now roaring() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (foot == null || player == null) return null;
+		float near = (float) Math.clamp(1 - foot.subtract(player.position()).horizontalDistance() / 120, 0, 1);
+		return new StormRoar.Now(foot.add(0, 12, 0), near * near * grow, 0.9F + 0.15F * near);
 	}
 
 	static boolean accept(String what, CompoundTag tag, Vec3 at) {
@@ -193,7 +157,7 @@ public final class TornadoView {
 			flash = 1;
 			world.playLocalSound(foot.x, foot.y + 60, foot.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 6, 0.6F + RANDOM.nextFloat() * 0.25F, true);
 		}
-		if (roar == null || roar.isStopped() || !client.getSoundManager().isActive(roar) && ClientMatch.running % 40 == 0) client.getSoundManager().play(roar = new Roar());
+		if (roar == null || roar.isStopped() || !client.getSoundManager().isActive(roar) && ClientMatch.running % 40 == 0) client.getSoundManager().play(roar = new StormRoar("gear.tornado", TornadoView::roaring));
 		ground(world);
 		FLYERS.removeIf(f -> !fly(world, f));
 		if (grow > 0.9F) dirt(world);
@@ -269,7 +233,7 @@ public final class TornadoView {
 		float down = Style.easeInOut(Mth.lerp(partial, growBefore, grow));
 		var probe = client.gameRenderer.mainCamera().attributeProbe();
 		float day = Math.clamp(probe.getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, partial), 0.12F, 1);
-		Storm.draw(pose, out, camera, new Storm.Look(at, now, down, gloom(), flash(), day, dust));
+		Storm.draw(pose, out, camera, new Storm.Look(at, now, down, gloom(), StormSky.flash(), day, dust));
 		for (Flyer f : FLYERS) {
 			Vec3 p = f.before.lerp(f.at, partial);
 			block(pose, out, camera, client.level, p, f.look, 1, (f.age + partial) * f.yaw, (f.age + partial) * f.pitch);
@@ -285,7 +249,7 @@ public final class TornadoView {
 		}
 	}
 
-	private static void block(PoseStack pose, SubmitNodeCollector out, Vec3 camera, ClientLevel world, Vec3 at, ItemStack what, float size, float yaw, float pitch) {
+	static void block(PoseStack pose, SubmitNodeCollector out, Vec3 camera, ClientLevel world, Vec3 at, ItemStack what, float size, float yaw, float pitch) {
 		if (size < 0.02F) return;
 		pose.pushPose();
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);

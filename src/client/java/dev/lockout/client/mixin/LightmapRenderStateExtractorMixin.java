@@ -57,10 +57,10 @@ abstract class LightmapRenderStateExtractorMixin {
 			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.55F * night);
 			return;
 		}
-		float storm = dev.lockout.client.events.TornadoView.gloom();
+		float storm = dev.lockout.client.events.StormSky.gloom();
 		if (storm > 0) {
 			// Less daylight, and what is left of it is cold. Lightning brings it back for a moment.
-			state.skyFactor *= 1 - 0.42F * storm * (1 - dev.lockout.client.events.TornadoView.flash());
+			state.skyFactor *= 1 - 0.42F * storm * (1 - dev.lockout.client.events.StormSky.flash());
 			state.skyLightColor = new Vector3f(state.skyLightColor).mul(1 - 0.12F * storm, 1 - 0.05F * storm, 1);
 		}
 		if (!TutorialClient.active()) return;

@@ -14,7 +14,23 @@ public enum Disease {
 	MONO("mono", 0xB98CF8, 0.92, 76, 200, 330, Symptom.YAWN),
 	TETANUS("tetanus", 0xC8A8DC, 0.97, 0, 110, 220, Symptom.SPASM),
 	/** Has hardly anything of its own. It makes everything else worse, and catches a little of what the others have. */
-	HIV("hiv", 0xE8483E, 1, 0, 240, 380, Symptom.WEAK, Symptom.COUGH, Symptom.SHIVER, Symptom.CRAMP);
+	HIV("hiv", 0xE8483E, 1, 0, 240, 380, Symptom.WEAK, Symptom.COUGH, Symptom.SHIVER, Symptom.CRAMP),
+	/** Hits harder, but fears water, and now and then it leaps at whatever is in front of it. */
+	RABIES("rabies", 0xC8443C, 1, 0, 150, 260, Symptom.LUNGE),
+	/** Whoever stands close by has to cough as well. */
+	PLAGUE("plague", 0x9C8AA8, 0.95, 0, 200, 320, Symptom.COLLAPSE, Symptom.COUGH),
+	SLEEPING("sleeping", 0x7CA4F0, 0.95, 0, 220, 360, Symptom.DOZE, Symptom.DOZE, Symptom.YAWN),
+	HICCUPS("hiccups", 0x58D0E4, 1, 0, 45, 100, Symptom.HIC),
+	/** Only bad under the open sky by day. */
+	MEASLES("measles", 0xF0A030, 1, 0, 150, 260, Symptom.GLARE),
+	/** Running brings the next attack closer. */
+	MIGRAINE("migraine", 0xD070E0, 0.97, 0, 260, 400, Symptom.THROB),
+	VERTIGO("vertigo", 0x50B8E8, 0.97, 0, 160, 280, Symptom.SPIN),
+	GAS("gas", 0xA8CC3C, 0.97, 0, 130, 240, Symptom.BLOW),
+	/** Meadows and flowers make it much worse. */
+	HAYFEVER("hayfever", 0xF8D048, 1, 0, 170, 280, Symptom.SNEEZES),
+	/** Every landing hurts the foot, so jumping brings the next attack closer. */
+	GOUT("gout", 0xF07048, 0.93, 0, 200, 320, Symptom.HOP);
 
 	/** One attack. It never hurts by itself. */
 	public enum Symptom {
@@ -28,7 +44,17 @@ public enum Disease {
 		STIFF(70, 0.45, true),
 		YAWN(54, 0.75, false),
 		SPASM(28, 0.12, true),
-		WEAK(60, 0.75, false);
+		WEAK(60, 0.75, false),
+		LUNGE(44, 0.8, false),
+		COLLAPSE(66, 0.12, true),
+		DOZE(72, 0.08, true),
+		HIC(14, 1, false),
+		GLARE(76, 0.7, false),
+		THROB(130, 0.65, false),
+		SPIN(130, 0.85, false),
+		BLOW(36, 0.7, false),
+		SNEEZES(64, 0.75, false),
+		HOP(64, 0.5, true);
 
 		public final int ticks;
 		/** What is left of the speed at medium strength. */
@@ -61,6 +87,9 @@ public enum Disease {
 	/** Ticks of the animations at which something bursts out. */
 	public static final int[] COUGHS = {4, 13, 22};
 	public static final int SNEEZES = 13;
+	/** The three of somebody with hay fever. */
+	public static final int[] ALLERGY = {12, 30, 50};
+	public static final int LEAPS = 18, BLOWS = 12;
 	public static final int VOMITS = 14, VOMITED = 36;
 
 	Disease(String id, int colour, double speed, int breath, int least, int most, Symptom... symptoms) {

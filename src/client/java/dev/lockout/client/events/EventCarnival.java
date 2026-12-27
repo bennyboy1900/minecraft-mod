@@ -105,8 +105,8 @@ final class EventCarnival {
 	static boolean render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, float now, float partial) {
 		CompoundTag data = live.data();
 		switch (live.id()) {
-			case "tornado" -> {
-				// TornadoView draws it, also while it still fades away.
+			case "tornado", "tsunami" -> {
+				// TornadoView and TsunamiView draw them, also while they still fade away.
 			}
 			case "volcano" -> {
 				Vec3 at = EventView.point(data.getCompoundOrEmpty("volcano"));

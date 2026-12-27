@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The smoke of the tornado as two textures and its roar as an ogg file. Needs Pillow, numpy and ffmpeg.
+"""Smoke, spray and water of the tornado and the tsunami as textures, and what one hears of them as ogg files. Needs Pillow, numpy and ffmpeg.
 
     python3 tools/make_storm.py
 """
@@ -67,19 +67,65 @@ def slow(seconds, waves):
     return sum(np.sin(2 * np.pi * (k * x + R.random())) for k in waves) / len(waves)
 
 
+def save(name, wave):
+    wave = (wave / np.abs(wave).max() * 0.92).astype(np.float32)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-i", "-", "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "4", str(OUT / f"sounds/gear/{name}.ogg")], input=wave.tobytes(), check=True)
+
+
 def roar():
     """Like a goods train that never ends: a rumble one feels, the roar over it and a howl on top."""
     s = 8
     wave = band(s, 28, 85) * (1 + 0.35 * slow(s, (3, 7, 11))) + band(s, 90, 420) * 0.85 * (1 + 0.4 * slow(s, (5, 9, 17, 23)))
     wave += band(s, 420, 1500) * 0.4 * (1 + 0.6 * slow(s, (2, 5, 13))) + band(s, 610, 760) * 0.22 * (1 + slow(s, (3, 4, 9)))
-    wave = np.tanh(wave / np.abs(wave).max() * 1.9)
-    wave = (wave / np.abs(wave).max() * 0.92).astype(np.float32)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-i", "-", "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "4", str(OUT / "sounds/gear/tornado.ogg")], input=wave.tobytes(), check=True)
+    save("tornado", np.tanh(wave / np.abs(wave).max() * 1.9))
+
+
+def surf():
+    """The tsunami: a deep rumble, and the hiss of white water that swells over it again and again."""
+    s = 9
+    wave = band(s, 25, 90) * 1.1 * (1 + 0.3 * slow(s, (2, 5, 9))) + band(s, 120, 700) * 0.7 * (1 + 0.45 * slow(s, (3, 7, 12)))
+    wave += band(s, 900, 6500) * 0.5 * (1 + 0.6 * slow(s, (4, 7, 11))) + band(s, 300, 1400) * 0.4 * (1 + 0.8 * slow(s, (5, 13, 19)))
+    save("tsunami", np.tanh(wave / np.abs(wave).max() * 1.8))
+
+
+def siren():
+    """Howls up and down once, far away between houses."""
+    s = 5
+    x = np.arange(s * RATE) / RATE
+    tone = 235 + 225 * np.clip(np.minimum(x / 1.6, (s - 0.4 - x) / 2.1), 0, 1) ** 0.6
+    turn = 2 * np.pi * np.cumsum(tone) / RATE
+    wave = sum(np.sin(turn * k + k) / k ** 1.25 for k in range(1, 8)) + 0.6 * np.sin(turn * 1.2)
+    wave *= np.clip(np.minimum(x / 0.5, (s - 0.2 - x) / 1.1), 0, 1)
+    for late, loud in ((0.13, 0.45), (0.31, 0.35), (0.52, 0.25)):
+        n = int(late * RATE)
+        wave[n:] += wave[:-n] * loud
+    f = np.fft.rfft(wave)
+    f /= 1 + (np.fft.rfftfreq(len(wave), 1 / RATE) / 1500) ** 2
+    save("siren", np.fft.irfft(f, len(wave)) * np.clip((s - x) / 0.3, 0, 1))
+
+
+def water():
+    """A cloud of spray with soft edges, and the skin of the wave for everybody who can not have its shader."""
+    folder = OUT / "textures/event"
+    half = (np.arange(128) + 0.5) / 64 - 1
+    far = np.hypot(half[:, None], half[None, :])
+    puff = even(smoke(5, 5))[::2, ::2]
+    alpha = np.clip((1 - far) * 1.9, 0, 1) ** 1.4 * np.clip(puff * 2 - 0.35 - 0.35 * far, 0, 1)
+    grey = 205 + 50 * puff
+    Image.fromarray(np.dstack([grey, grey, grey, alpha * 255]).astype(np.uint8), "RGBA").save(folder / "storm_puff.png")
+    skin = 0.5 * even(smoke(4, 3, 5, True)) + 0.5 * even(smoke(9, 3, 4, True))
+    foam = np.clip(skin * 3.4 - 1.9, 0, 1)[..., None]
+    color = np.array([196, 206, 210]) * (0.7 + 0.6 * skin[..., None]) * (1 - foam) + 252 * foam
+    Image.fromarray(np.clip(color, 0, 255).astype(np.uint8), "RGB").save(folder / "storm_water.png")
 
 
 pictures()
 roar()
+surf()
+siren()
+water()
 path = OUT / "sounds.json"
 events = json.loads(path.read_text())
-events["gear.tornado"] = {"sounds": ["lockout:gear/tornado"]}
+for sound in ("tornado", "tsunami", "siren"):
+    events["gear." + sound] = {"sounds": ["lockout:gear/" + sound]}
 path.write_text(json.dumps(events, indent="\t", ensure_ascii=False) + "\n")

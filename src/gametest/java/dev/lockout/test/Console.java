@@ -161,6 +161,7 @@ final class Console {
 				}, 2400);
 				context.takeScreenshot(a[1] + "_" + a[2]);
 			}
+			case "sorted" -> context.runOnClient(client -> client.options.improvedTransparency().set(a[1].equals("on")));
 			case "bare" -> dev.lockout.client.tutorial.TutorialClient.bare = a[1].equals("on");
 			// record <folder> <frames per second> <first shot>: every picture of the trailer, however long one takes. Only in a world of its own.
 			case "record" -> {

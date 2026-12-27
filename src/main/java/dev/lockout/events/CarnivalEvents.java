@@ -18,7 +18,6 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
 import net.minecraft.util.Mth;
 
@@ -63,10 +62,8 @@ final class CarnivalEvents {
 
 	/** Comes down from the clouds and wanders after the players. It takes along whatever is loose. Whoever rides it all the way up gets something for it. */
 	private static final class Tornado extends Run {
-		/** So long a hole stays at most. When the storm is over they close sooner. */
-		private static final int BACK = 20 * 90;
 		private final Map<UUID, Integer> thrown = new HashMap<>();
-		private final List<BlockPos> holes = new ArrayList<>();
+		private Debris debris;
 		private ServerLevel level;
 		private Vec3 at;
 		private double way;
@@ -169,39 +166,13 @@ final class CarnivalEvents {
 
 		/** Blocks one by one out of the ground, from trees and from roofs. They all come back later. */
 		private void rip() {
-			ListTag gone = new ListTag();
-			for (int i = 0; i < 9 && gone.size() < 2; i++) {
+			if (debris == null) debris = new Debris(match, level);
+			for (int i = 0; i < 9 && debris.fresh() < 2; i++) {
 				double angle = random.nextDouble() * Math.PI * 2, far = Math.sqrt(random.nextDouble()) * (Twister.radius(8) + 3.5);
-				int x = Mth.floor(at.x + Math.sin(angle) * far), z = Mth.floor(at.z + Math.cos(angle) * far);
-				// From above, as the wind does it: leaves before trunks, roofs before floors.
-				int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
-				if (Math.abs(y - at.y) > 24) continue;
-				BlockPos pos = new BlockPos(x, y, z);
-				BlockState state = level.getBlockState(pos);
-				// Never deeper than two blocks.
-				if (!loose(state, pos) || match.temp.contains(level, pos.above()) && match.temp.contains(level, pos.above(2))) continue;
-				place(level, pos, Blocks.AIR.defaultBlockState(), BACK);
-				if (!level.getBlockState(pos).isAir()) continue;
-				holes.add(pos);
-				CompoundTag tag = new CompoundTag();
-				tag.putInt("x", x);
-				tag.putInt("y", y);
-				tag.putInt("z", z);
-				tag.putInt("block", Block.getId(state));
-				gone.add(tag);
+				debris.rip(Mth.floor(at.x + Math.sin(angle) * far), Mth.floor(at.z + Math.cos(angle) * far), at.y, 24);
 			}
-			if (gone.isEmpty()) return;
-			CompoundTag tag = new CompoundTag();
-			tag.put("blocks", gone);
-			showAll("tornado_rip", tag);
-		}
-
-		private boolean loose(BlockState state, BlockPos pos) {
-			if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity()) return false;
-			float hard = state.getDestroySpeed(level, pos);
-			if (hard < 0 || hard > 3) return false;
-			// Doors, beds and tall flowers have two halves.
-			return state.is(BlockTags.LEAVES) || state.isCollisionShapeFullBlock(level, pos) || state.canBeReplaced() && !(state.getBlock() instanceof DoublePlantBlock) || state.is(BlockTags.SMALL_FLOWERS);
+			CompoundTag news = debris.news();
+			if (news != null) showAll("tornado_rip", news);
 		}
 
 		@Override
@@ -212,8 +183,7 @@ final class CarnivalEvents {
 		@Override
 		protected void stop() {
 			each(p -> softLanding(p, 240));
-			// Now everything grows back piece by piece.
-			for (BlockPos pos : holes) match.temp.until(level, pos, 100 + random.nextInt(400));
+			if (debris != null) debris.heal(random);
 		}
 	}
 

@@ -61,6 +61,7 @@ abstract class LivingEntityRendererMixin {
 	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 1, shift = At.Shift.AFTER))
 	private void lockout$crawl(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state, @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack pose, @Local(argsOnly = true) net.minecraft.client.renderer.state.level.CameraRenderState camera) {
 		dev.lockout.client.events.RagdollView.pose(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, pose, camera.pos);
+		dev.lockout.client.events.SickView.pose(state, pose);
 		dev.lockout.client.events.CrawlView.pose(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, pose);
 	}
 
