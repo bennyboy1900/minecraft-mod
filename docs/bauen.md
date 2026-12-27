@@ -40,6 +40,7 @@ python3 tools/make_logo.py       # Logo und Icon, braucht Pillow
 python3 tools/make_storm.py     # Rauch, Gischt und Klang von Tornado und Tsunami, braucht Pillow
 python3 tools/make_racers.py     # Modelle und Texturen der Sportwagen, braucht Pillow
 python3 tools/make_exo.py        # Metall vom Exoskeleton, braucht Pillow
+python3 tools/make_nanobots.py   # Haut, Sichtfeld und Symbole der Nanobots, braucht Pillow
 python3 tools/exo_sounds.py      # Klänge vom Exoskeleton, braucht numpy und ffmpeg
 python3 tools/racer_sounds.py    # Motoren der Sportwagen, siehe klang-quellen.md
 python3 tools/sounds.py          # Klänge und Musik

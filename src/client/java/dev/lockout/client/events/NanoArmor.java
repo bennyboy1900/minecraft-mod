@@ -122,7 +122,7 @@ public final class NanoArmor {
 			case 2 -> p.box(limb, -4, 0, -2, 8, 12, 4, off + 0.05F, 0.34F, 0.68F, true);
 			case 3 -> p.box(limb, p.look.slim ? -2 : -3, -2, -2, p.look.slim ? 3 : 4, 12, 4, off, 0.42F, 0.76F, false);
 			case 4 -> p.box(limb, -1, -2, -2, p.look.slim ? 3 : 4, 12, 4, off, 0.42F, 0.76F, false);
-			default -> p.box(limb, -4, -8, -4, 8, 8, 8, off + 0.1F, 0.7F, 0.97F, true);
+			default -> p.box(limb, -4, -8, -4, 8, 8, 8, off + 0.1F, 0.7F, 0.89F, true);
 		}
 	}
 
@@ -160,7 +160,7 @@ public final class NanoArmor {
 					float jolt = Math.max(0, 1 - (look.time - look.hit) / 8);
 					float lift = 0.32F + 0.34F * luck + 0.1F * Mth.sin(look.time * 0.21F + luck * 50) + jolt * 0.5F * hash(seed + 5) + (1 - grown) * 2.4F;
 					float slit = hash(seed + 3) > 0.8F ? 1 : 0;
-					plate(side, x, y, z, w, h, t, off, cx, cy, cw * 0.49F * (0.3F + 0.7F * grown), ch * 0.5F * (0.3F + 0.7F * grown), lift, luck, slit);
+					plate(side, x, y, z, w, h, t, off, cx, cy, cw * 0.51F * (0.3F + 0.7F * grown), ch * 0.51F * (0.3F + 0.7F * grown), lift, luck, slit);
 				}
 			}
 			if (limb == 2 && look.cover > 0.62F) heart(off + 0.55F);

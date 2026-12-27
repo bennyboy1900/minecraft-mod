@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
@@ -354,7 +355,15 @@ public final class Nanobots extends Run {
 		if (state.isAir() || state.hasBlockEntity() || !state.getFluidState().isEmpty() || s.level.dimension() == Lockout.STAGE || match.temp.contains(s.level, pos) || !s.level.getWorldBorder().isWithinBounds(pos)) return false;
 		float hardness = state.getDestroySpeed(s.level, pos);
 		if (hardness < 0 || hardness > 50) return false;
-		for (Direction d : Direction.values()) if (d != Direction.DOWN && !s.level.getFluidState(pos.relative(d)).isEmpty()) return false;
+		// On the bottom of a lake is fine, but nobody gets a leak in the ceiling, and lava stays where it is.
+		boolean wet = false, dry = false;
+		for (Direction d : Direction.values()) {
+			BlockState beside = s.level.getBlockState(pos.relative(d));
+			if (beside.getFluidState().is(FluidTags.LAVA) && d != Direction.DOWN) return false;
+			if (d != Direction.DOWN && !beside.getFluidState().isEmpty()) wet = true;
+			else if (beside.isAir()) dry = true;
+		}
+		if (wet && dry) return false;
 		// Nobody loses the ground under the feet.
 		for (ServerPlayer p : s.level.players()) if (pos.getY() < p.getY() && p.getY() - pos.getY() < 4 && Math.abs(pos.getX() + 0.5 - p.getX()) < 1.4 && Math.abs(pos.getZ() + 0.5 - p.getZ()) < 1.4) return false;
 		return true;

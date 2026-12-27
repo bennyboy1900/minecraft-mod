@@ -572,7 +572,10 @@ final class NanoSwarm {
 			float jab = Math.max(0, 1 - (now - rammed) / 7), turn = now * 0.075F + squads.indexOf(q) * 0.7F;
 			f.turn.identity().rotateY(turn);
 			float bulge = 1 + 0.45F * jab * jab;
-			f.turn.scale(bulge, 1, bulge);
+			// In front of the own eyes they stay further away and low enough to look over them.
+			Minecraft client = Minecraft.getInstance();
+			boolean own = this == NanoView.own() && client.options.getCameraType().isFirstPerson();
+			f.turn.scale(own ? bulge * 1.4F : bulge, own ? 0.68F : 1, own ? bulge * 1.4F : bulge);
 			f.x = f.hx = to.x;
 			f.y = f.hy = to.y + 0.05 * Mth.sin(now * 0.12F);
 			f.z = f.hz = to.z;
@@ -733,7 +736,7 @@ final class NanoSwarm {
 			}
 			p.set((float) (wx - camera.x), (float) (wy - camera.y), (float) (wz - camera.z));
 			float far = p.lengthSquared();
-			if (far > 90 * 90 || inside && far < 0.5F && q.form == Form.ARMOR) continue;
+			if (far > 90 * 90 || far < 0.35F || inside && far < 0.5F && q.form == Form.ARMOR) continue;
 			// In the distance every second one is enough, as long as it is bigger.
 			if (far > 34 * 34) {
 				if (i % 2 == 1) continue;

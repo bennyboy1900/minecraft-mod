@@ -84,7 +84,7 @@ public final class NanoView {
 		return HITS.getOrDefault(player, -100F);
 	}
 
-	private static NanoSwarm own() {
+	static NanoSwarm own() {
 		LocalPlayer p = Minecraft.getInstance().player;
 		NanoSwarm s = p == null ? null : SWARMS.get(p.getId());
 		return s == null || s.ended >= 0 || s.squads.isEmpty() ? null : s;
@@ -351,11 +351,17 @@ public final class NanoView {
 	private static final float WIDTH = 138;
 
 	/** Top right, like on the drawing: the time, the size of the swarm, and one line for every group. */
+	/** How many notices of the game hang in the corner, and where the panel is on its way below them. */
+	public static int toasts;
+	private static float low = 5;
+
 	static void draw(Draw d, EventView.Live l) {
 		NanoSwarm s = own();
 		if (s == null) return;
+		float under = Math.max(Minecraft.getInstance().player.getActiveEffects().isEmpty() ? 5 : 58, toasts * 32 + (toasts > 0 ? 4 : 0));
+		low += (under - low) * 0.25F;
 		int rows = s.squads.size(), left = Math.max(0, l.end() - (int) EventView.now());
-		float w = WIDTH, h = 30 + rows * 15, x = Math.round(d.width() - w - 5), y = Minecraft.getInstance().player.getActiveEffects().isEmpty() ? 5 : 54;
+		float w = WIDTH, h = 30 + rows * 15, x = Math.round(d.width() - w - 5), y = low;
 		panel(d, x, y, w, h, s.danger > 0 ? 0xFFFF6B5E : 0xFFAEB4BD);
 		icon(d, "swarm", x + 12, y + 10.5F, 13, 0xFFFFFFFF);
 		d.text(Component.translatable("event.lockout.nanobots.hud"), x + 21, y + 7, 0.95F, 0xFFFFFFFF);
