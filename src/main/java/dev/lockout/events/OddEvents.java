@@ -85,7 +85,7 @@ final class OddEvents {
 		protected void tick() {
 			if (!every(10)) return;
 			for (ServerPlayer p : players()) for (Mob mob : mobs(p.level(), p.position(), 48)) {
-				if (!seen.add(mob) || mob instanceof EnderDragon || isChanged(mob)) continue;
+				if (!seen.add(mob) || mob instanceof EnderDragon || mob.getType() == Trader.DOCTOR || isChanged(mob)) continue;
 				boolean before = mob.isBaby();
 				if (!before) {
 					mob.setBaby(true);
