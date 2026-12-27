@@ -93,6 +93,8 @@ public final class Settings {
 		def("event_lives", "events", "totem_of_undying", "endless", "endless", "10", "5", "3", "1");
 		toggle("event_death_ends", "events", "skeleton_skull", false);
 		toggle("event_camera", "events", "spyglass", true);
+		def("disease_time", "events", "fermented_spider_eye", "90", "30", "60", "90", "120", "180");
+		def("disease_strength", "events", "poisonous_potato", "random", "random", "mild", "medium", "severe");
 		String[] eventIcons = {"feather", "armor_stand", "lever", "target", "grass_block", "chest", "spyglass", "creeper_head",
 				"player_head", "writable_book", "nether_star"};
 		for (int i = 0; i < EVENT_CATEGORIES.size(); i++) {
@@ -291,7 +293,7 @@ public final class Settings {
 	 * exist already, and waits for the next round.
 	 */
 	private static final Set<String> LIVE = Set.of("time_limit", "scoring", "keep_inventory", "pvp", "world_border", "sudden_death", "bid_time", "weather", "nether", "rejoin_grace",
-			"event_interval", "event_intensity", "event_goal", "event_specials", "event_lives", "event_death_ends", "event_camera",
+			"event_interval", "event_intensity", "event_goal", "event_specials", "event_lives", "event_death_ends", "event_camera", "disease_time", "disease_strength",
 			"swap_interval", "swap_clock", "swap_limit", "swap_abilities", "swap_slots",
 			"market_time", "market_events", "market_orders", "market_shop", "market_rivalry", "market_board", "market_death", "market_wealth",
 			"force_time", "force_pace", "force_curve", "force_skip", "force_decider",

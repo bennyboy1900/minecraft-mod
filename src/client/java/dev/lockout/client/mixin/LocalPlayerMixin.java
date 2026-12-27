@@ -23,7 +23,7 @@ abstract class LocalPlayerMixin {
 
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "isSprintingPossible", at = @At("RETURN"))
 	private boolean lockout$walkOnly(boolean original) {
-		return original && !dev.lockout.client.events.CouncilView.banned("sprint");
+		return original && !dev.lockout.client.events.CouncilView.banned("sprint") && !dev.lockout.client.events.SickView.breathless();
 	}
 
 	/** Whoever digs through stone is not pushed out of it. */

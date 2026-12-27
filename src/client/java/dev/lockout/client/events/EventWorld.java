@@ -122,6 +122,8 @@ public final class EventWorld {
 		BangView.clear();
 		CouncilView.clear();
 		DuoView.clear();
+		TornadoView.clear();
+		SickView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -135,6 +137,7 @@ public final class EventWorld {
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
 		if (dev.lockout.client.ui.gamble.GambleScreen.accept(tag.getStringOr("what", ""), tag)) return;
+		if (TornadoView.accept(tag.getStringOr("what", ""), tag, at)) return;
 		if (CouncilView.accept(tag.getStringOr("what", ""))) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HardwareView.accept(tag.getStringOr("what", ""), tag) || GunView.accept(tag.getStringOr("what", ""), tag, at, now) || SniperView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -146,6 +149,7 @@ public final class EventWorld {
 		if (SurfView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (SkyView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
+		if (SickView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (RagdollView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -224,6 +228,7 @@ public final class EventWorld {
 		Bodies.tick();
 		Morphs.tick();
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) {
+			TornadoView.clear();
 			if (ufo != null || !METEORS.isEmpty() || !CHUTES.isEmpty() || !SHADOWS.isEmpty()) clear();
 			return;
 		}
@@ -281,7 +286,9 @@ public final class EventWorld {
 		FeastView.tick(level);
 		BangView.tick(level, now);
 		DuoView.tick(level);
+		SickView.tick(level);
 		StrikeView.tick(level, now);
+		TornadoView.tick(level);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -337,6 +344,7 @@ public final class EventWorld {
 		SkyView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		DroneView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		ScooterView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		TornadoView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;

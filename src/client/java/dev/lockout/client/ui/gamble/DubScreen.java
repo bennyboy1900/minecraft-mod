@@ -27,11 +27,13 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-/** A small studio in grey: above the original, below the own voice. In the end everybody hears what the others have made of it. */
+/** A small studio in grey: above the original, below the own voice, and that three times in a row. In the end everybody hears what the others have made of it. */
 public final class DubScreen extends BaseScreen {
 	private static final String EVENT = "voice_over";
 	private static final int BACK = 0xFF3A3C42, BOARD = 0xFF4B4E56, HOLE = 0xFF25262A, EDGE = 0xFF6C707A, TEXT = 0xFFF6F7F8, GREY = 0xFFB9BCC4, LIGHT = 0xFFD9DBE0, BLUE = 0xFF8FD3F4, AMBER = 0xFFF4C464, RED = 0xFFFF5B57, GREEN = 0xFF7BDC86;
@@ -54,6 +56,9 @@ public final class DubScreen extends BaseScreen {
 	private long verdictAt;
 	private boolean told;
 	private boolean sent;
+	/** Which of the sounds it is, and how close the earlier ones were, below 0 if nobody knows. */
+	private int step;
+	private final Map<Integer, Float> results = new HashMap<>();
 	private String trouble = "";
 	private List<String> devices = List.of();
 	private SoundInstance playing;
@@ -98,6 +103,14 @@ public final class DubScreen extends BaseScreen {
 		}
 		String mine = menu.getStringOr("sound", "");
 		if (!mine.equals(sound)) {
+			// The next one, from the top.
+			if (mic != null) mic.stop();
+			mic = null;
+			silence();
+			drop();
+			trouble = "";
+			sent = heard = false;
+			step = menu.getIntOr("step", 0);
 			sound = mine;
 			original = DubView.original(mine);
 		}
@@ -193,6 +206,7 @@ public final class DubScreen extends BaseScreen {
 	private void send() {
 		if (packed == null || !ClientPlayNetworking.canSend(DubPayload.TYPE)) return;
 		sent = true;
+		if (likeness != null && likeness.isDone() && !likeness.isCompletedExceptionally()) results.put(step, likeness.join());
 		silence();
 		ClientPlayNetworking.send(new DubPayload("", "", packed));
 		UiSounds.play(Sounds.GAMBLE_INSERT, 1.1F, 0.8F);
@@ -273,9 +287,23 @@ public final class DubScreen extends BaseScreen {
 			lastSecond = seconds;
 			d.item("clock", W - 42, 15, 12);
 			d.text(Component.literal(Style.time(seconds * 20)), W - 32, 11, 1, seconds <= 10 ? RED : GREY);
+			steps(menu);
 			studio(menu);
 		}
 		seats(menu, show);
+	}
+
+	/** One box for each sound. What is through shows how close it was. */
+	private void steps(CompoundTag menu) {
+		int each = menu.getIntOr("each", 1);
+		float w = 25, x = W - 52 - each * (w + 3);
+		for (int i = 0; i < each; i++, x += w + 3) {
+			boolean through = i < step || i == step && sent, now = i == step && !through;
+			float result = through ? results.getOrDefault(i, -1F) : -1;
+			d.round(x, 8, w, 14, 2, now ? LIGHT : BOARD);
+			Component text = Component.literal(result >= 0 ? Math.round(result * 100) + "%" : String.valueOf(i + 1));
+			d.fittedCentered(text, x + w / 2, 11.5F, 0.9F, w - 3, now ? 0xFF1B1C1F : result >= 0 ? verdict(result) : through ? GREEN : GREY);
+		}
 	}
 
 	private void heading(String sound, Component text, float y) {
@@ -312,7 +340,9 @@ public final class DubScreen extends BaseScreen {
 		boolean rolling = live && mic.state() == Microphone.State.RECORDING;
 		Component hint;
 		int color = GREY;
-		if (!asking) hint = word(sent || packed != null ? "hint.waiting" : "hint.passed", missing(menu));
+		boolean last = step >= menu.getIntOr("each", 1) - 1;
+		if (!asking && !last && sent) hint = Component.empty();
+		else if (!asking) hint = word(sent || packed != null ? "hint.waiting" : "hint.passed", missing(menu));
 		else if (live) {
 			hint = word(rolling ? "hint.recording" : "hint.opening");
 			color = rolling ? AMBER : GREY;
@@ -332,7 +362,7 @@ public final class DubScreen extends BaseScreen {
 			if (live) button("stop", word("stop"), WAVE_X, y, WAVE_W, RED, this::toggle);
 			else if (take != null) {
 				button("again", word("again"), WAVE_X, y, 96, 0xFF7C808B, this::toggle);
-				button("send", word("send"), WAVE_X + 102, y, WAVE_W - 102, GREEN, this::send);
+				button("send", word(last ? "send" : "next"), WAVE_X + 102, y, WAVE_W - 102, GREEN, this::send);
 			} else if (trouble.isEmpty()) button("record", word("record"), WAVE_X, y, WAVE_W, LIGHT, this::toggle);
 			else {
 				button("record", word("record"), WAVE_X, y, WAVE_W - 102, LIGHT, this::toggle);
@@ -424,6 +454,8 @@ public final class DubScreen extends BaseScreen {
 			if (on) d.rect(cx - 8, 218, 16, 16, show ? AMBER : GREEN);
 			d.face(s.getStringOr("id", ""), cx - 7, 219, 14);
 			if (!on) d.rect(cx - 7, 219, 14, 14, Style.alpha(BACK, 0.45F));
+			int each = menu.getIntOr("each", 1);
+			for (int i = 0; i < each && !show; i++) d.rect(cx - each * 2.5F + i * 5 + 0.5F, 235.5F, 4, 1.5F, i < s.getIntOr("through", 0) ? GREEN : EDGE);
 			x += step;
 		}
 	}

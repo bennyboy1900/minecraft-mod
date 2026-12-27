@@ -6,7 +6,7 @@ def x(p,rows):
         L[p+k]=(a,b)
 x('event.lockout.','''
 voice_over|Voice-Over|Synchronsprecher
-voice_over.desc|Everybody dubs a sound of the game with their own voice. That's how it sounds for all of you until the round ends.|Jeder spricht einen Sound aus dem Spiel selbst nach. So klingt er dann für alle bis zum Ende der Runde.
+voice_over.desc|Everybody dubs three sounds of the game with their own voice. That's how they sound for all of you until the round ends.|Jeder spricht drei Sounds aus dem Spiel selbst nach. So klingen sie dann für alle bis zum Ende der Runde.
 ''')
 x('event.lockout.voice_over.','''
 original|Original|Original
@@ -23,6 +23,7 @@ accurate|%s%% accurate|%s%% accurate
 record|Record|Aufnehmen
 stop|Stop|Stopp
 again|Again|Nochmal
+next|Next sound|Nächster Sound
 send|Done|Fertig
 pass|Without me|Ohne mich
 mic|Microphone: %s|Mikrofon: %s

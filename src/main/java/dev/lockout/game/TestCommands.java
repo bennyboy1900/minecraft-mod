@@ -100,6 +100,8 @@ final class TestCommands {
 					.executes(c -> lockout(c.getSource(), (m, p) -> m.testTask(IntegerArgument.getInteger(c, "field") - 1, StringArgument.getString(c, "task")))))));
 			root.then(test("event").then(word("event", EventsMode::ids).executes(c -> run(c.getSource(), (m, p) ->
 					m.mode() instanceof EventsMode events && events.trigger(StringArgument.getString(c, "event"))))));
+			root.then(test("sick").then(word("disease", EventsMode::diseases).then(Commands.argument("strength", IntegerArgument.integer(1, 3)).executes(c -> run(c.getSource(), (m, p) ->
+					m.mode() instanceof EventsMode events && events.infect(p, StringArgument.getString(c, "disease"), IntegerArgument.getInteger(c, "strength")))))));
 			root.then(test("pillars")
 					.then(pillars("toy", () -> dev.lockout.pillars.Toy.ALL.stream().map(dev.lockout.pillars.Toy::id).toList(), (mode, p, id) -> p.getInventory().add(dev.lockout.pillars.Toy.of(id).stack())))
 					.then(pillars("skill", () -> dev.lockout.pillars.Skills.ALL.stream().map(dev.lockout.pillars.Skills.Skill::id).toList(), (mode, p, id) -> mode.skills().set(p, id))));

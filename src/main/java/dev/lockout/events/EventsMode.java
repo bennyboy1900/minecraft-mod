@@ -335,7 +335,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** These say themselves how long they take. */
-	private static final Set<String> EXACT = Set.of("betting", "bans", "drone");
+	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases");
 
 	/** Nothing else happens for this long, so that there is time to play in peace. */
 	private static final int GAMBLING = 120 * 20;
@@ -476,6 +476,17 @@ public final class EventsMode extends Mode {
 		});
 		launch(def);
 		return true;
+	}
+
+	public static List<String> diseases() {
+		return java.util.Arrays.stream(Disease.values()).map(d -> d.id).toList();
+	}
+
+	/** For tests: exactly this disease. Starts the event if nobody is ill yet. */
+	public boolean infect(ServerPlayer p, String disease, int strength) {
+		if (active.stream().noneMatch(a -> a.run instanceof Sick) && !trigger("diseases")) return false;
+		for (Active a : active) for (Disease d : Disease.values()) if (a.run instanceof Sick sick && a.started && d.id.equals(disease)) return sick.infect(p, d, strength);
+		return false;
 	}
 
 	Rooms rooms() {

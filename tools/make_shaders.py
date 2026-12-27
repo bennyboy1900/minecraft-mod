@@ -750,9 +750,73 @@ for side, rows, name in ((2, 1, 2), (2, 2, 4), (3, 3, 9)):
     fragColor = vec4((look(at + px * vec2(1.0, 1.0)).rgb + look(at + px * vec2(-1.0, 1.0)).rgb + look(at + px * vec2(1.0, -1.0)).rgb + look(at - px).rgb) * 0.25, 1.0);
 }}
 '''
+V['sick_green'] = '''void main() {
+    float t = seconds(), s = STRENGTH * STRENGTH * 0.6 + STRENGTH * 0.4;
+    vec2 c = texCoord - 0.5;
+    /* The picture rises and sinks like the stomach, and swims in slow waves. */
+    vec2 uv = texCoord - c * (0.02 + 0.018 * sin(t * 1.5)) * s;
+    uv += vec2(sin(t * 1.2 + texCoord.y * 6.5) + 0.4 * sin(t * 2.1 + texCoord.y * 15.0), cos(t * 1.0 + texCoord.x * 5.5)) * 0.0085 * s;
+    float d = 0.007 * s * edge();
+    vec3 a = look(uv).rgb, b = look(uv + vec2(sin(t * 0.8), cos(t * 0.65)) * 0.013 * s).rgb;
+    vec3 col = mix(a, vec3(a.r, b.g, b.b), 0.45 * s);
+    col.r = mix(col.r, look(uv + vec2(d, 0.0)).r, 0.5);
+    float grey = luma(col);
+    vec3 bile = mix(vec3(0.03, 0.10, 0.02), vec3(0.78, 1.0, 0.42), smoothstep(0.0, 0.95, grey));
+    col = mix(col, bile, 0.52 * STRENGTH);
+    float cloud = noise(vec2(texCoord.x * 5.0 + t * 0.12, texCoord.y * 4.0 - t * 0.2)) * 0.6 + noise(texCoord * 11.0 - t * 0.17) * 0.4;
+    float rim = smoothstep(0.42, 1.0, edge() + (cloud - 0.5) * 0.32) * (0.85 + 0.15 * sin(t * 1.5));
+    col = mix(col, vec3(0.20, 0.38, 0.07) * (0.55 + 0.6 * cloud), rim * 0.78 * STRENGTH);
+    fragColor = vec4(col, 1.0);
+}
+'''
+V['sick_fever'] = '''void main() {
+    float t = seconds();
+    /* Hot air, and the blood behind the eyes. */
+    vec2 heat = vec2(noise(vec2(texCoord.x * 18.0, texCoord.y * 12.0 - t * 1.7)), noise(vec2(texCoord.x * 15.0 + 7.0, texCoord.y * 14.0 - t * 1.4))) - 0.5;
+    vec2 uv = texCoord + heat * 0.009 * STRENGTH;
+    float beat = pow(0.5 + 0.5 * sin(t * 5.6), 3.0);
+    vec2 c = texCoord - 0.5;
+    vec3 col = vec3(0.0);
+    for (int i = 0; i < 5; i++) col += look(uv - c * float(i) * 0.0058 * edge() * STRENGTH).rgb;
+    col /= 5.0;
+    float bright = smoothstep(0.5, 1.0, luma(col));
+    col = mix(col, col * vec3(1.16, 0.92, 0.78) + vec3(0.07, 0.015, 0.0), STRENGTH);
+    col += vec3(0.16, 0.07, 0.01) * bright * STRENGTH;
+    float rim = smoothstep(0.45, 1.02, edge() + 0.05 * beat + (noise(texCoord * 6.0 + t * 0.25) - 0.5) * 0.15);
+    col = mix(col, vec3(0.66, 0.13, 0.04), rim * (0.56 + 0.16 * beat) * STRENGTH);
+    fragColor = vec4(col, 1.0);
+}
+'''
+V['sick_chill'] = '''void main() {
+    float t = seconds();
+    vec2 uv = texCoord + vec2(sin(t * 46.0), cos(t * 39.0)) * 0.0008 * STRENGTH;
+    vec3 col = look(uv).rgb;
+    float grey = luma(col);
+    col = mix(col, mix(vec3(grey), col, 0.62) * vec3(0.88, 0.98, 1.14), STRENGTH);
+    float e = edge(), ice = noise(texCoord * vec2(26.0, 16.0)) * 0.55 + noise(texCoord * vec2(61.0, 38.0)) * 0.45;
+    float rim = smoothstep(0.62, 1.05, e + (ice - 0.5) * 0.34);
+    col = mix(col, vec3(0.74, 0.88, 1.0), rim * 0.55 * STRENGTH);
+    fragColor = vec4(col, 1.0);
+}
+'''
+V['sick_weak'] = '''void main() {
+    float t = seconds();
+    vec2 px = 1.0 / OutSize;
+    float far = 0.6 + 2.2 * edge();
+    vec3 sharp = look(texCoord).rgb, soft = vec3(0.0);
+    for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854; soft += look(texCoord + vec2(cos(a), sin(a)) * px * far * 2.4 * STRENGTH).rgb; }
+    vec3 col = mix(sharp, soft / 8.0, 0.8 * STRENGTH);
+    col = mix(col, vec3(luma(col)) * vec3(0.96, 0.94, 1.06), 0.55 * STRENGTH);
+    /* Heavy lids from above and below. */
+    float lid = abs(texCoord.y - 0.5) * 2.0 + pow(abs(texCoord.x - 0.5) * 2.0, 2.0) * 0.28;
+    float heavy = 0.05 * sin(t * 0.9);
+    col *= 1.0 - 0.8 * STRENGTH * smoothstep(0.72 - heavy, 1.18, lid);
+    fragColor = vec4(col, 1.0);
+}
+'''
 for name, body in V.items():
     # What builds up slowly has finer steps.
-    steps = 12 if name in ('joint', 'tipsy', 'lsd', 'shrooms', 'energy', 'crash', 'warp') else 4
+    steps = 12 if name in ('joint', 'tipsy', 'lsd', 'shrooms', 'energy', 'crash', 'warp', 'sick_green', 'sick_fever', 'sick_chill', 'sick_weak') else 4
     for i in range(1, steps + 1): S[f'{name}_{i}'] = f'#define STRENGTH {round(i / steps, 3)}\n' + body
 for name, body in S.items():
     with open(f'{ROOT}/shaders/post/{name}.fsh', 'w') as f: f.write(HEAD + body)

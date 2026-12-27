@@ -442,6 +442,7 @@ public final class EventsHud {
 			case "bunny_hop" -> HopView.draw(d);
 			case "arrow_rider" -> RideView.draw(d);
 			case "drone" -> DroneView.draw(d);
+			case "diseases" -> SickView.draw(d);
 			case "supersonic" -> SkyHud.draw(d);
 			case "rollercoaster" -> Coaster.draw(d, l);
 			case "musical_chairs" -> ChairsView.draw(d, l);
