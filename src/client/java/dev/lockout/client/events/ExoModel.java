@@ -19,8 +19,8 @@ final class ExoModel {
 	private static final int STEEL = 0, ARMOUR = 1, HOSE = 2, RING = 3, DRILL = 4, CYAN = 5, HAZARD = 6, VENT = 7, CLAW = 8, STRAP = 9, GEAR = 10, AMBER = 11, COPPER = 12, WHITE = 13, SOOT = 14, BIT = 15;
 	private static final int BRIGHT = LightCoordsUtil.FULL_BRIGHT;
 	private static final float PX = 1 / 16F;
-	/** One armour shell every this many blocks. */
-	private static final double SHELL = 0.36;
+	/** One collar every this many blocks. */
+	private static final double COLLAR = 0.8;
 
 	private ExoModel() {
 	}
@@ -84,7 +84,7 @@ final class ExoModel {
 
 	static Vector3f way(int arm) {
 		int row = arm / 2;
-		return new Vector3f(arm % 2 == 0 ? -0.75F : 0.75F, new float[]{-0.7F, -0.25F, 0.15F, 0.5F}[row], 0.5F).normalize();
+		return new Vector3f((arm % 2 == 0 ? -1 : 1) * new float[]{0.4F, 0.65F, 0.8F, 0.8F}[row], new float[]{-1, -0.75F, -0.3F, 0.05F}[row], new float[]{0.35F, 0.4F, 0.5F, 0.5F}[row]).normalize();
 	}
 
 	/**
@@ -133,8 +133,8 @@ final class ExoModel {
 			Vector3f at = port(i);
 			float s = Math.signum(at.x);
 			g.m = new Matrix4f(all).translate(at.x * PX, at.y * PX, at.z * PX);
-			g.box(-0.55, -1.15, -1.15, 0.55, 1.15, 1.15, COPPER);
-			g.box(s * 0.5 - 0.2, -0.85, -0.85, s * 0.5 + 0.2, 0.85, 0.85, SOOT);
+			g.box(-0.45, -0.95, -0.95, 0.45, 0.95, 0.95, CLAW);
+			g.box(s * 0.5 - 0.2, -0.7, -0.7, s * 0.5 + 0.2, 0.7, 0.7, SOOT);
 			g.lamp(-0.6, -1.3, 1.1, 0.6, -0.95, 1.35, lamp, open > 0.5F ? pulse : 0);
 			// The lid folds up on its hinge.
 			g.m.translate(s * 0.6F * PX, -1.1F * PX, 0).rotateZ(-s * open * 2.1F);
@@ -175,6 +175,15 @@ final class ExoModel {
 		Line(Tendril t, Vec3 from) {
 			Vec3[] j = new Vec3[Tendril.JOINTS];
 			for (int i = 0; i < j.length; i++) j[i] = new Vec3(t.x(i) - from.x, t.y(i) - from.y, t.z(i) - from.z);
+			// What still shakes in single joints is not seen: a hose has no corners.
+			for (int k = 0; k < 4; k++) {
+				Vec3 before = j[0];
+				for (int i = 1; i < j.length - 1; i++) {
+					Vec3 now = j[i];
+					j[i] = now.scale(0.5).add(before.add(j[i + 1]).scale(0.25));
+					before = now;
+				}
+			}
 			for (int i = 0; i < N; i++) {
 				int a = Math.min(i / 3, j.length - 2);
 				double u = i / 3.0 - a;
@@ -226,7 +235,7 @@ final class ExoModel {
 		Vector3f[] old = null;
 		Vector3f n = new Vector3f();
 		for (int i = 0; i < Line.N; i++) {
-			float t = (float) (line.far[i] / whole), r = (1.05F - 0.3F * t) * PX * size;
+			float t = (float) (line.far[i] / whole), r = thick(t) * PX * size;
 			Matrix4f m = basis(line.at[i], line.ahead[i], line.up[i]);
 			Vector3f[] now = new Vector3f[4];
 			for (int k = 0; k < 4; k++) now[k] = m.transformPosition(new Vector3f(k == 0 || k == 3 ? -r : r, 0, k < 2 ? -r : r));
@@ -245,24 +254,20 @@ final class ExoModel {
 			}
 			old = now;
 		}
-		// Shells sit at a fixed distance from the hand. An arm that gets longer pushes new ones out of the backpack.
-		int count = 0;
-		for (double back = 0.2; back < whole - 0.02; back += SHELL, count++) {
+		// A narrow collar now and then, at a fixed distance from the hand. An arm that gets longer pushes new ones out of the backpack.
+		for (double back = COLLAR; back < whole - 0.1; back += COLLAR) {
 			double at = whole - back;
-			float t = (float) (at / whole), s = size * (1.12F - 0.27F * t) * (float) Math.min(1, at / 0.25);
-			g.m = line.frame(at).scale(s);
+			float t = (float) (at / whole);
+			double r = thick(t) + 0.13;
+			g.m = line.frame(at).scale(size);
 			g.light = light(lights, t);
-			boolean big = count % 4 == 3;
-			double l = big ? 1.5 : 1.95;
-			g.box(-1.35, -l, -1.35, 1.35, l, 1.35, big ? COPPER : STEEL);
-			g.box(-1.05, -l + 0.35, 1.2, 1.05, l - 0.35, 1.85, big ? WHITE : ARMOUR);
-			if (!big) {
-				g.box(-1.6, l - 0.5, -1.6, 1.6, l + 0.15, 1.6, RING);
-				continue;
-			}
-			float run = (float) Math.pow(0.5 + 0.5 * Math.sin(time * 0.3 - at * 1.7), 4);
-			g.lamp(-1.5, -0.35, -0.7, 1.5, 0.35, 0.7, alarm ? AMBER : CYAN, 0.15F + run * (0.5F + effort * 0.5F));
+			g.box(-r, -0.3, -r, r, 0.3, r, STEEL);
 		}
+	}
+
+	/** Half as wide as the hose is, in pixels: a little thinner towards the hand. */
+	private static float thick(float t) {
+		return 0.62F - 0.17F * t;
 	}
 
 	private static int light(int[] lights, float t) {
@@ -273,41 +278,37 @@ final class ExoModel {
 
 	/** The joint every tool sits on. */
 	private static void wrist(Mesh g, boolean alarm) {
-		g.box(-1.25, -1.5, -1.25, 1.25, 0.6, 1.25, STEEL);
-		g.box(-1.6, -0.6, -1.6, 1.6, 0, 1.6, COPPER);
-		g.lamp(-1.35, -1, -1.35, 1.35, -0.75, 1.35, alarm ? AMBER : CYAN, 0.8F);
+		g.box(-0.8, -1.1, -0.8, 0.8, 0.3, 0.8, STEEL);
+		g.lamp(-0.86, -0.55, -0.86, 0.86, -0.3, 0.86, alarm ? AMBER : CYAN, 0.7F);
 	}
 
 	/** @param open 0 for a fist, 1 for fingers wide apart */
 	static void claw(Mesh g, Matrix4f hand, float size, float open, float turn, boolean alarm) {
 		if (size <= 0.01F) return;
-		Matrix4f all = g.m = new Matrix4f(hand).scale(size * 1.15F);
+		Matrix4f all = g.m = new Matrix4f(hand).scale(size);
 		wrist(g, alarm);
 		all.rotateY(turn);
-		g.box(-1.55, 0.5, -1.55, 1.55, 1.7, 1.55, ARMOUR);
-		g.lamp(-0.6, 1.6, -0.6, 0.6, 1.95, 0.6, alarm ? AMBER : CYAN, 0.5F + 0.5F * open);
+		// A solid block with three short, strong fingers.
+		g.box(-1.25, 0.2, -1.25, 1.25, 1.9, 1.25, CLAW);
+		g.box(-1.35, 0.7, -1.35, 1.35, 1.1, 1.35, STEEL);
 		for (int i = 0; i < 3; i++) {
-			g.m = new Matrix4f(all).rotateY(i * Mth.TWO_PI / 3).translate(0, 1.2F * PX, 1.35F * PX).rotateX(0.12F + open * 0.95F);
-			g.box(-0.75, -0.55, -0.55, 0.75, 0.55, 0.55, RING);
-			g.box(-0.55, 0.2, -0.35, 0.55, 2.9, 0.45, CLAW);
-			g.box(-0.2, 0.4, 0.4, 0.2, 2.5, 0.75, STEEL);
-			g.m.translate(0, 2.8F * PX, 0).rotateX(-0.75F - open * 0.45F);
-			g.box(-0.65, -0.4, -0.45, 0.65, 0.4, 0.5, RING);
-			g.box(-0.5, 0.1, -0.3, 0.5, 1.7, 0.35, CLAW);
-			g.m.translate(0, 1.6F * PX, 0).rotateX(-0.4F);
-			g.box(-0.32, 0, -0.2, 0.32, 1.3, 0.25, STEEL);
+			g.m = new Matrix4f(all).rotateY(i * Mth.TWO_PI / 3).translate(0, 1.6F * PX, 1.05F * PX).rotateX(0.1F + open * 0.9F);
+			g.box(-0.5, 0, -0.35, 0.5, 2.3, 0.4, CLAW);
+			g.m.translate(0, 2.2F * PX, 0).rotateX(-0.7F - open * 0.45F);
+			g.box(-0.55, -0.3, -0.42, 0.55, 0.3, 0.47, STEEL);
+			g.box(-0.4, 0.1, -0.28, 0.4, 1.7, 0.32, CLAW);
 		}
 	}
 
 	/** A cone of plates, each a little further round than the one before, so that it winds itself into the stone. */
 	static void drill(Mesh g, Matrix4f hand, float size, float turn, boolean alarm) {
 		if (size <= 0.01F) return;
-		Matrix4f all = g.m = new Matrix4f(hand).scale(size * 1.25F);
+		Matrix4f all = g.m = new Matrix4f(hand).scale(size);
 		wrist(g, alarm);
-		g.box(-1.75, 0.1, -1.75, 1.75, 1.1, 1.75, HAZARD);
+		g.box(-1.4, 0.1, -1.4, 1.4, 1.1, 1.4, CLAW);
 		all.rotateY(turn);
 		for (int i = 0; i < 7; i++) {
-			double r = 3.3 - i * 0.45, y = 1.1 + i * 0.85;
+			double r = 2.9 - i * 0.39, y = 1.1 + i * 0.85;
 			g.m = new Matrix4f(all).rotateY(i * 0.42F);
 			g.box(-r, y, -r, r, y + 0.55, r, i % 2 == 0 ? DRILL : RING);
 			g.box(-r * 0.75, y + 0.55, -r * 0.75, r * 0.75, y + 0.85, r * 0.75, SOOT);

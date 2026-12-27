@@ -133,6 +133,8 @@ public final class Exoskeleton extends Run {
 		// fighting
 		boolean fights;
 		int calm;
+		/** One blow after the other: that hits harder than a heap of arms. */
+		int blow;
 		LivingEntity prey;
 		final Weapon[] weapons = new Weapon[ARMS];
 		/** When every arm has its hand free again. */
@@ -457,11 +459,15 @@ public final class Exoskeleton extends Run {
 			return;
 		}
 		if (!w.uses && plan.more <= 0) return;
-		for (int arm = 0; arm < (w.walks ? BUSY_LEGS.length : ARMS); arm++) {
+		if (stock(p, plan.kind) <= w.loads.size()) return;
+		BlockPos next = next(p, w, plan);
+		if (next == null) return;
+		double side = side(p, Vec3.atCenterOf(next));
+		// The arm on the side of the block goes first, so that they do not cross each other.
+		int most = w.walks ? BUSY_LEGS.length : ARMS;
+		for (int k = 0; k < most; k++) {
+			int arm = k * 2 % most + (k * 2 < most == side >= 0 ? 0 : 1);
 			if (!free(w, arm)) continue;
-			if (stock(p, plan.kind) <= w.loads.size()) return;
-			BlockPos next = next(p, w, plan);
-			if (next == null) return;
 			plan.more--;
 			w.free[arm] = time + CARRY + 2;
 			w.loads.add(new Load(arm, next, plan, time + CARRY));
@@ -605,7 +611,7 @@ public final class Exoskeleton extends Run {
 				else if (time - d.from >= SWING_OUT) grind(p, w, arm, d);
 			}
 			if (w.drills[arm] != null || w.free[arm] > time || w.weapons[arm] != null) continue;
-			BlockPos next = target(p, w, level);
+			BlockPos next = target(p, w, arm, level);
 			if (next == null) {
 				if (d != null) idle(p, arm);
 				continue;
@@ -658,7 +664,7 @@ public final class Exoskeleton extends Run {
 		return true;
 	}
 
-	private BlockPos target(ServerPlayer p, Wearer w, ServerLevel level) {
+	private BlockPos target(ServerPlayer p, Wearer w, int arm, ServerLevel level) {
 		BlockPos best = null;
 		double least = 99;
 		for (BlockPos pos : field(p, w)) {
@@ -668,7 +674,9 @@ public final class Exoskeleton extends Run {
 			if (level.getBlockState(before).isCollisionShapeFullBlock(level, before)) continue;
 			boolean taken = false;
 			for (Drill d : w.drills) taken |= d != null && d.pos.equals(pos);
-			double far = pos.distSqr(w.dig) + random.nextDouble() * 0.5;
+			// Right arms dig on the right, upper ones above.
+			Vec3 at = Vec3.atCenterOf(pos);
+			double far = pos.distSqr(w.dig) + random.nextDouble() * 0.5 - side(p, at) * (arm % 2 == 0 ? 0.9 : -0.9) - (at.y - p.getEyeY()) * (0.6 - arm / 2 * 0.4);
 			if (taken || far >= least) continue;
 			least = far;
 			best = pos;
@@ -746,6 +754,11 @@ public final class Exoskeleton extends Run {
 		CompoundTag tag = arm(p, arm);
 		item(tag, p, weapon.stack);
 		near(p, "exo_weapon", tag);
+	}
+
+	/** How far to the right of the player something is, seen from where they look. */
+	private static double side(ServerPlayer p, Vec3 at) {
+		return at.subtract(p.position()).dot(Vec3.directionFromRotation(0, p.getYRot() + 90));
 	}
 
 	/** Every weapon and every tool out of the pockets into an arm, the best ones first. */
@@ -835,9 +848,14 @@ public final class Exoskeleton extends Run {
 				arm.due = -1;
 				land(p, w, i, arm);
 			}
-			if (w.weapons[i] != arm || arm.due >= 0 || arm.ready > time || foes.isEmpty()) continue;
+			if (w.weapons[i] != arm || arm.due >= 0 || arm.ready > time || w.blow > time || foes.isEmpty()) continue;
 			// Half of the arms go for the chosen one, the others share the rest.
-			LivingEntity target = foes.size() == 1 || i % 2 == 0 ? foes.getFirst() : foes.get(1 + i / 2 % (foes.size() - 1));
+			LivingEntity target = foes.getFirst();
+			if (foes.size() > 1 && i / 2 % 2 == 1) {
+				double sign = i % 2 == 0 ? -1 : 1;
+				target = foes.subList(1, foes.size()).stream().min(Comparator.comparingDouble(e -> side(p, e.position()) * sign + gap(p, e) * 0.5)).get();
+			}
+			w.blow = time + 2;
 			arm.target = target;
 			arm.due = time + BLOW;
 			arm.ready = time + Math.max(STRIKE, (int) Math.round(arm.stack.isEmpty() ? STRIKE : 20 / speed(arm.stack)));

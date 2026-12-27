@@ -57,15 +57,15 @@ def glow(middle, edge):
 
 # 0 dark steel, 1 armour, 2 hose, 3 ring, 4 drill, 5 cyan light, 6 warning stripes, 7 vent
 tile(0, plate("2b2d38", "42455a", "191a22"))
-tile(1, plate("2f5a5c", "4f8a88", "1a3538", seam=7))
-tile(2, lambda x, y: rgb("33343c") if y % 4 == 0 else rgb("17181d") if y % 4 == 3 else rgb("26272e"))
+tile(1, plate("3b426f", "5c659c", "23284a", seam=7))
+tile(2, lambda x, y: rgb("24242b") if y % 8 == 0 else rgb("18181d"))
 tile(3, plate("7c8094", "b4b9cc", "4c4f60", bolts=False))
 tile(4, lambda x, y: rgb("c3c8cf") if (x + y * 2) % 8 < 2 else rgb("8a9099") if (x + y * 2) % 8 < 5 else rgb("43474f"))
 tile(5, glow("dffcff", "26c8e6"))
 tile(6, lambda x, y: rgb("e8a21c") if (x + y) // 3 % 2 else rgb("1d1d22"))
 tile(7, lambda x, y: rgb("0c0d12") if y % 3 == 1 else rgb("50546a") if y % 3 == 0 else rgb("2a2c38"))
 # 8 claw, 9 leather straps, 10 gears, 11 orange light, 12 copper, 13 light armour, 14 soot, 15 drill tip
-tile(8, plate("b0683c", "e29a62", "6e3b1f", bolts=False))
+tile(8, plate("4b5390", "7f89cc", "2a2f58", bolts=False))
 tile(9, lambda x, y: rgb("4a4d5c") if x in (1, 14) and y % 2 else rgb("23242c"))
 tile(10, lambda x, y: rgb("8d91a6") if (x // 2 + y // 2) % 2 else rgb("454858"))
 tile(11, glow("fff0c8", "ff8a1e"))

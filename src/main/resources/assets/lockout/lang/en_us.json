@@ -2750,7 +2750,7 @@
 	"lockout.events.hint.exo_down": "Tap: let go, hold: down",
 	"lockout.events.hint.exo_fight": "Arms fight",
 	"lockout.events.hint.exo_peace": "Put weapons away",
-	"lockout.events.hint.exo_swing": "Swing where you look",
+	"lockout.events.hint.exo_swing": "Climb and swing where you look",
 	"lockout.events.hint.exo_walk": "Tap: arms carry you",
 	"lockout.events.hint.faster": "Faster",
 	"lockout.events.hint.feed": "Feed a friend",
