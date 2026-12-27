@@ -76,6 +76,35 @@ class DollTest {
 		assertTrue(d.trunk.at.y < 62.5, "stuck at " + d.trunk.at);
 	}
 
+	/** One down, one ahead, for forty blocks. */
+	@Test
+	void rollsDownTheWholeMountain() {
+		Function<AABB, List<AABB>> mountain = in -> {
+			List<AABB> list = new java.util.ArrayList<>();
+			for (int x = (int) Math.floor(in.minX); x < in.maxX; x++) for (int z = (int) Math.floor(in.minZ); z < in.maxZ; z++) list.add(new AABB(x, -9, z, x + 1, top(x), z + 1));
+			return list;
+		};
+		for (int i = 0; i < 12; i++) {
+			Doll d = person(new Vector3d(0.5, 40, 0.5), new Quaterniond().rotationY(i * 0.6));
+			int moved = 0, ticks = 0;
+			double most = 0;
+			for (int still = 0; ticks < 700 && still < 40; ticks++) {
+				double x = d.trunk.at.x;
+				d.slope(new Vec3(d.grounded ? (top(x - 2) - top(x + 2)) / 4 : 0, 0, 0));
+				if (ticks == 0) d.spin(new Vec3(0, 0, -0.2));
+				d.tick(mountain, null);
+				most = Math.max(most, d.trunk.spin.length());
+				still = d.speed().length() < 0.05 ? still + 1 : 0;
+			}
+			System.out.println("mountain " + i + ": " + d.trunk.at + " after " + ticks + " spin " + most);
+			assertTrue(d.trunk.at.y < 2 && ticks < 700, "run " + i + " stuck at " + d.trunk.at + " after " + ticks);
+		}
+	}
+
+	private static double top(double x) {
+		return Math.clamp(40 - Math.floor(x), 0, 40);
+	}
+
 	@Test
 	void doesNotGoThroughWallsFast() {
 		for (int i = 0; i < 20; i++) {

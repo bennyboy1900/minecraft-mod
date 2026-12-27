@@ -2,10 +2,12 @@ package dev.lockout.events;
 
 import dev.lockout.mixin.EntityAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -22,9 +24,12 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
@@ -44,19 +49,22 @@ public final class Ragdoll extends Run {
 	private static final int LIE = 20;
 	/** Nobody can be knocked over again right after getting up. */
 	private static final int SAFE = 30;
+	/** How far around somebody the ground is looked at to tell where the mountain goes down. */
+	private static final int[] REACH = {1, 2, 3, 5, 7};
 
 	/** Somebody without any strength. */
 	public static final class Limp {
 		/** Only where the falling is really worked out. */
 		public Doll doll;
 		private final float width, height;
-		private Vec3 set = Vec3.ZERO;
+		private Vec3 set = Vec3.ZERO, left;
 
 		// Only for the server.
 		private LivingEntity body;
 		private EntityDimensions full;
 		private Vec3 last, room;
 		private int down, since;
+		private boolean brace;
 
 		private Limp(LivingEntity e) {
 			EntityDimensions usual = e.getDimensions(Pose.STANDING);
@@ -116,6 +124,8 @@ public final class Ragdoll extends Run {
 		Limp l = get(e);
 		if (l == null || l.doll == null) return false;
 		Doll doll = l.doll;
+		// Somebody has teleported the body away. The doll has to come along instead of pulling it back.
+		if (l.left != null && l.left.distanceToSqr(e.position()) > 1) doll.jump(e.position().subtract(l.left));
 		// Whatever has pushed somebody since the last tick goes on in the doll. What only slows down is not meant for it.
 		Vec3 now = e.getDeltaMovement(), more = now.subtract(l.set);
 		if (more.lengthSqr() > 0.0025 && now.length() > l.set.length() + 0.05) doll.push(more);
@@ -126,6 +136,7 @@ public final class Ragdoll extends Run {
 		// The doll fits through gaps that are too narrow for the game.
 		Vec3 left = goal.subtract(e.position());
 		if (left.lengthSqr() > 0.2) doll.carry(left.scale(-0.4));
+		l.left = e.position();
 		l.set = doll.speed();
 		e.setDeltaMovement(l.set);
 		return true;
@@ -133,7 +144,32 @@ public final class Ragdoll extends Run {
 
 	public static void tick(Doll doll, Entity e) {
 		Level level = e.level();
+		doll.slope(doll.grounded ? slope(level, e, doll.center()) : Vec3.ZERO);
 		doll.tick(space -> walls(level, e, space), pos -> water(level, pos));
+	}
+
+	/** How the ground lies around somebody, as if it was smooth: the way down, as long as it goes down per block. */
+	private static Vec3 slope(Level level, Entity e, Vec3 at) {
+		double x = 0, z = 0;
+		for (int r : REACH) for (int i = 0; i < 4; i++) {
+			int dx = i == 0 ? r : i == 1 ? -r : 0, dz = i == 2 ? r : i == 3 ? -r : 0;
+			double y = ground(level, e, at.add(dx, 0, dz)) - at.y;
+			x -= Integer.signum(dx) * y / r;
+			z -= Integer.signum(dz) * y / r;
+		}
+		return new Vec3(x, 0, z).scale(0.5 / REACH.length);
+	}
+
+	private static double ground(Level level, Entity e, Vec3 at) {
+		BlockPos.MutableBlockPos pos = BlockPos.containing(at).mutable().move(0, 4, 0);
+		for (int i = 0; i < 13; i++, pos.move(0, -1, 0)) {
+			BlockState state = level.getBlockState(pos);
+			// Trees stand in the way, but they are not the mountain.
+			if (state.isAir() || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) continue;
+			VoxelShape shape = state.getCollisionShape(level, pos, CollisionContext.of(e));
+			if (!shape.isEmpty()) return Math.min(at.y + 4, pos.getY() + shape.max(Direction.Axis.Y));
+		}
+		return at.y - 8;
 	}
 
 	private static List<AABB> walls(Level level, Entity e, AABB space) {
@@ -231,6 +267,7 @@ public final class Ragdoll extends Run {
 		SERVER.remove(e.getId());
 		risen.put(e.getUUID(), time);
 		if (e.isRemoved()) return;
+		e.resetFallDistance();
 		e.refreshDimensions();
 		showAll("ragdoll", tag(e, false));
 		if (!(e instanceof Mob) || !e.isAlive()) return;
@@ -260,8 +297,14 @@ public final class Ragdoll extends Run {
 			// The dead stay as they are until they vanish.
 			if (!e.isAlive()) continue;
 			if (l.doll != null && e.level().noBlockCollision(e, l.full.makeBoundingBox(at).deflate(0.02))) l.room = at;
-			boolean lies = went < 0.25 && (e.onGround() || e.isInWater() || e.isInLava() || l.doll != null && l.doll.grounded) || went < 0.06 && time - l.since > 5;
-			l.down = lies ? l.down + 1 : Math.max(0, l.down - 1);
+			// Nobody hits the short moment at which they touch the ground, so the key counts until then.
+			if (e instanceof ServerPlayer p && p.getLastClientInput().jump()) l.brace = true;
+			if (l.brace && time - l.since > 10 && !e.level().noBlockCollision(e, e.getBoundingBox().inflate(0.5))) {
+				rise(l);
+				continue;
+			}
+			boolean lies = went < 0.1 && (e.onGround() || e.isInWater() || e.isInLava() || l.doll != null && l.doll.grounded) || went < 0.06 && time - l.since > 5;
+			l.down = lies ? l.down + 1 : went > 0.2 ? 0 : Math.max(0, l.down - 1);
 			if (l.down >= LIE && !(e instanceof ServerPlayer p && p.isShiftKeyDown())) rise(l);
 			else if ((time - l.since) % 20 == 19) showAll("ragdoll", tag(e, true));
 		}
@@ -293,7 +336,8 @@ public final class Ragdoll extends Run {
 
 	@Override
 	protected void harmed(LivingEntity victim, DamageSource source, float taken) {
-		if (is(victim)) return;
+		// Whoever has just caught themselves on a slope may not go down again with the next step.
+		if (is(victim) || source.is(DamageTypeTags.IS_FALL) && time - risen.getOrDefault(victim.getUUID(), -SAFE) < SAFE) return;
 		double angle = random.nextDouble() * Math.PI * 2;
 		Vec3 spin = new Vec3(Math.cos(angle), 0, Math.sin(angle));
 		if (source.is(DamageTypeTags.IS_FALL)) {
@@ -304,6 +348,12 @@ public final class Ragdoll extends Run {
 			Vec3 from = source.getSourcePosition(), away = from == null ? Vec3.ZERO : victim.position().subtract(from).multiply(1, 0, 1).normalize();
 			limp(victim, away.scale(0.45).add(0, 0.4, 0), null, spin.scale(0.3));
 		}
+	}
+
+	/** A whole mountain is meant to be fun, so only the first fall counts in full. */
+	@Override
+	protected float harm(LivingEntity victim, DamageSource source, float amount) {
+		return source.is(DamageTypeTags.IS_FALL) && is(victim) ? amount * 0.15F : amount;
 	}
 
 	/** The blow itself has already thrown them. */

@@ -132,7 +132,7 @@ public final class EventCamera {
 		HardwareView.frame(seconds);
 		roll += HardwareView.roll(0);
 		zoom *= HardwareView.zoom(0) * DuoView.zoom();
-		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll() + SurfView.roll() + RideView.roll() + DroneView.roll() + DuoView.roll() + StrikeView.roll() + CrawlView.roll(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll() + SurfView.roll() + RideView.roll() + DroneView.roll() + RagdollView.roll() + DuoView.roll() + StrikeView.roll() + CrawlView.roll(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		zoom *= Rush.zoom() * HeroCamera.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom() * SurfView.zoom() * HopView.zoom() * RideView.zoom() * DroneView.zoom() * StrikeView.zoom();
 		// Slow walking looks through a telescope, running opens the view.
 		Vec3 v = client.player.getDeltaMovement();
