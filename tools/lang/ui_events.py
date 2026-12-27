@@ -1570,7 +1570,7 @@ sky_drop|Stop flying|Fallen lassen
 goggles|Goggles on|Brille auf
 goggles_off|Goggles off|Brille ab
 exo_walk|Tap: arms carry you|Antippen: Arme tragen dich
-exo_swing|Swing where you look|Dahin schwingen, wo du hinschaust
+exo_swing|Climb and swing where you look|Klettern und schwingen, wohin du schaust
 exo_down|Tap: let go, hold: down|Antippen: loslassen, halten: runter
 exo_build|Hold: arms keep building|Halten: Arme bauen weiter
 exo_fight|Arms fight|Arme kämpfen lassen

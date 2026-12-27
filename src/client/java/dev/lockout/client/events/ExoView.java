@@ -276,7 +276,7 @@ public final class ExoView {
 	private static void servo(Entity e, Rig r, float now, float pitch) {
 		if (now - r.noise < 2.5F) return;
 		r.noise = now;
-		HardwareView.play(e, "exo.servo", 0.28F, pitch + RANDOM.nextFloat() * 0.25F - 0.12F);
+		HardwareView.play(e, "exo.servo", 0.13F, pitch + RANDOM.nextFloat() * 0.25F - 0.12F);
 	}
 
 	/** Every new task begins where the hand is right now, and it gets there in a bow. */
@@ -288,7 +288,7 @@ public final class ExoView {
 		a.since = now;
 		a.way = Math.max(1, way);
 		a.arrived = a.hit = false;
-		a.bump = new Vec3(RANDOM.nextGaussian(), Math.abs(RANDOM.nextGaussian()) + 0.8, RANDOM.nextGaussian()).scale(0.22);
+		a.bump = new Vec3(RANDOM.nextGaussian() * 0.12, 0.45 + RANDOM.nextDouble() * 0.2, RANDOM.nextGaussian() * 0.12);
 	}
 
 	private static void fold(Entity e, Rig r, float now) {
@@ -343,7 +343,7 @@ public final class ExoView {
 				fold(p, r, now);
 				if (p == me) ExoMotion.stop();
 			}
-			HardwareView.loop(p, "exo.hum", 0.1F + r.work * 0.1F, () -> RIGS.get(p.getId()) == r && r.folded < 0);
+			HardwareView.loop(p, "exo.hum", 0.04F + r.work * 0.05F, () -> RIGS.get(p.getId()) == r && r.folded < 0);
 			boolean drills = false;
 			for (Arm a : r.arms) if (a.task == Task.DRILL && a.arrived) {
 				BlockPos pos = BlockPos.containing(a.goal.subtract(a.face.scale(0.5)));
@@ -360,8 +360,8 @@ public final class ExoView {
 				if (RANDOM.nextInt(9) == 0) level.addParticle(ParticleTypes.SMOKE, at.x, at.y, at.z, a.face.x * 0.05, 0.03, a.face.z * 0.05);
 			}
 			if (drills) {
-				HardwareView.loop(p, "exo.drill", 0.4F, () -> RIGS.get(p.getId()) == r && drilling(r));
-				if (p == me) EventCamera.shake(0.13F);
+				HardwareView.loop(p, "exo.drill", 0.28F, () -> RIGS.get(p.getId()) == r && drilling(r));
+				if (p == me) EventCamera.shake(0.05F);
 			}
 			return false;
 		});
@@ -404,7 +404,7 @@ public final class ExoView {
 		float yaw = (first ? e.getViewYRot(partial) : Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot)) * Mth.DEG_TO_RAD;
 		Vec3 ahead = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw)), up = new Vec3(0, 1, 0);
 		Vec3 middle = pos.add(0, e.getBbHeight() * 0.72, 0), eye = e.getEyePosition(partial), look = e.getViewVector(partial);
-		double[] avoid = {eye.x, eye.y, eye.z, first ? 0.7 : 0.45};
+		double[] avoid = {eye.x, eye.y, eye.z, first ? 0.85 : 0.5};
 		for (int i = 0; i < r.arms.length; i++) {
 			Arm a = r.arms[i];
 			Vector3f port = ExoModel.port(i).mul(1 / 16F), way = ExoModel.way(i);
@@ -412,7 +412,10 @@ public final class ExoView {
 			back.transformDirection(way).normalize();
 			Vec3 root = pos.add(port.x, port.y, port.z), out = new Vec3(way.x, way.y, way.z);
 			// Through the own eyes the arms bow forward first, where they can be seen.
-			if (first && a.task != Task.FOLD) out = ahead.scale(0.75).add(right.scale(i % 2 == 0 ? 0.6 : -0.6)).add(up.scale(0.5 - i / 2 * 0.4)).normalize();
+			if (first && a.task != Task.FOLD) out = ahead.scale(0.4).add(right.scale(i % 2 == 0 ? 0.6 : -0.6)).add(up.scale(0.8 - i / 2 * 0.35)).normalize();
+			// The hose already leaves the backpack the way it has to go. Tools and weapons reach over the shoulders in a high bow.
+			Vec3 bow = a.task == Task.GRIP ? a.goal.subtract(root).normalize().scale(0.9) : a.task == Task.IDLE || a.task == Task.FOLD ? Vec3.ZERO : new Vec3(0, first ? 0.3 : 0.8, 0);
+			out = out.add(bow).lengthSqr() < 0.05 ? out : out.add(bow).normalize();
 			// One arm after the other comes out of its hatch.
 			float grow = Math.clamp((age - 4 - i * 1.7F) / 10, 0, 1);
 			if (grow <= 0) {
@@ -438,7 +441,7 @@ public final class ExoView {
 					if (t >= a.way && !a.arrived) {
 						a.arrived = true;
 						if (e.distanceTo(Minecraft.getInstance().player) < 40) {
-							e.level().playLocalSound(goal.x, goal.y, goal.z, HardwareView.sound("exo.clank"), net.minecraft.sounds.SoundSource.PLAYERS, 0.45F, 0.9F + RANDOM.nextFloat() * 0.25F, false);
+							e.level().playLocalSound(goal.x, goal.y, goal.z, HardwareView.sound("exo.clank"), net.minecraft.sounds.SoundSource.PLAYERS, 0.18F, 0.9F + RANDOM.nextFloat() * 0.25F, false);
 							BlockState state = e.level().getBlockState(BlockPos.containing(a.goal.subtract(a.face.scale(0.3))));
 							if (!state.isAir()) for (int k = 0; k < 6; k++) e.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), goal.x, goal.y, goal.z, a.face.x * 0.15 + RANDOM.nextGaussian() * 0.1, 0.1 + a.face.y * 0.1, a.face.z * 0.15 + RANDOM.nextGaussian() * 0.1);
 						}
@@ -467,9 +470,10 @@ public final class ExoView {
 				}
 				case READY, STRIKE -> {
 					// Held high around the body like the feathers of a peacock, and pointing at whatever is in front.
-					double wide = first ? 1.45 + row * 0.14 : 0.95 + row * 0.3, sway = calm ? 0 : Math.sin(now * 0.13 + i * 1.3) * 0.07;
-					goal = middle.add(right.scale(s * wide)).add(up.scale((first ? 0.75 : 1.35) - row * 0.55 + sway)).add(ahead.scale(first ? 1.5 + row * 0.1 : 0.35 + row * 0.2)).subtract(r.speed.scale(0.5));
-					dir = up.scale(0.75 - row * 0.2).add(right.scale(s * (first ? 0.12 : 0.35))).add(ahead.scale(0.55)).normalize();
+					double wide = first ? 1.95 + row * 0.25 : 0.75 + row * 0.35, sway = calm ? 0 : Math.sin(now * 0.11 + i * 1.3) * 0.06;
+					goal = middle.add(right.scale(s * wide)).add(up.scale((first ? 1.25 : 2) - row * 0.42 + sway)).add(ahead.scale(first ? row < 2 ? 1.6 : 0.1 : 0.5 + row * 0.15)).subtract(r.speed.scale(0.5));
+					dir = up.scale(0.55 - row * 0.12).add(right.scale(s * 0.12)).add(ahead.scale(0.8)).normalize();
+					slack = 1.32;
 					side = right.scale(s);
 					open = 0.05F;
 					if (a.task == Task.STRIKE) {
@@ -504,7 +508,7 @@ public final class ExoView {
 						if (t >= blow && !a.hit) {
 							a.hit = true;
 							IMPACTS.add(new Impact(a.aim.subtract(to.scale(0.25)), now, a.kind == Exoskeleton.CHOP || a.kind == Exoskeleton.UPPERCUT));
-							if (e == Minecraft.getInstance().player) EventCamera.shake(0.24F);
+							if (e == Minecraft.getInstance().player) EventCamera.shake(0.1F);
 						}
 					}
 				}
@@ -515,14 +519,25 @@ public final class ExoView {
 					slack = 1.05;
 				}
 				default -> {
+					// Whoever has nothing to do is not in the way: the lower four wait inside the backpack.
+					if (row >= 2) {
+						goal = root.add(out.scale(0.04));
+						dir = out;
+						open = 0;
+						slack = 1.02;
+						break;
+					}
 					double wave = calm ? 0 : Math.sin(now * 0.09 + i * 1.7), wave2 = calm ? 0 : Math.cos(now * 0.071 + i * 2.3);
-					if (first) goal = middle.add(right.scale(s * (1.82 + (row == 1 || row == 2 ? 0.2 : 0) + wave * 0.05))).add(up.scale(1.05 - row * 0.62 + wave2 * 0.06)).add(ahead.scale(1.35 + row * 0.1));
-					else goal = middle.add(right.scale(s * (1.0 + (row == 1 || row == 2 ? 0.55 : 0.1) + wave * 0.09))).add(up.scale(1.25 - row * 0.62 + wave2 * 0.1)).add(ahead.scale(0.25 + row * 0.22 + wave * 0.08));
-					goal = goal.subtract(r.speed.scale(first ? 0.25 : 1.1));
-					dir = ahead.scale(0.9).add(right.scale(s * (first ? -0.1 : 0.35))).add(up.scale(0.35 - row * 0.2 + wave * 0.12)).normalize();
+					// The upper four bow over the shoulders and look ahead like the tail of a scorpion, the lower four rest close to the body.
+					boolean high = true;
+					double rest = r.walks ? 0.5 : 1;
+					if (first) goal = high ? middle.add(right.scale(s * (1.75 + row * 0.35 + wave * 0.04))).add(up.scale(1.15 - row * 0.75 + wave2 * 0.04)).add(ahead.scale(1.7)) : middle.add(right.scale(s * 0.75)).add(up.scale(-0.35 - row * 0.1)).add(ahead.scale(-0.35));
+					else goal = high ? middle.add(right.scale(s * (0.6 + row * 0.5 + wave * 0.04))).add(up.scale(1.2 - row * 0.4 + wave2 * 0.06)).add(ahead.scale(0.75 - row * 0.1)) : middle.add(right.scale(s * (0.85 + (row - 2) * 0.1 + wave * 0.03))).add(up.scale(0.05 - (row - 2) * 0.6 + wave2 * 0.04)).add(ahead.scale(0.35));
+					goal = goal.subtract(r.speed.scale(first ? 0.2 : 0.7 * rest));
+					dir = high ? ahead.scale(0.9).add(up.scale(-0.25 + wave * 0.08)).subtract(right.scale(s * 0.15)).normalize() : ahead.scale(0.7).add(up.scale(-0.45)).subtract(right.scale(s * 0.2)).normalize();
 					side = up;
 					open = 0.3F + 0.25F * (float) wave2;
-					slack = first ? 1.2 : 1.35;
+					slack = high ? 1.3 : 1.15;
 				}
 			}
 			if (side == null) side = up;
@@ -535,6 +550,12 @@ public final class ExoView {
 				dir = a.fromDir.lerp(dir, k);
 				side = a.fromSide.lerp(side, k);
 				dir = dir.lengthSqr() < 1e-4 ? out : dir.normalize();
+			}
+			if (a.task == Task.GRIP) {
+				// It flies straight ahead and only turns towards the wall when it takes hold.
+				Vec3 flight = goal.subtract(root).normalize();
+				dir = flight.lerp(a.face.scale(-1), 0.6 * Math.pow(Math.clamp(t / a.way, 0, 1), 4));
+				dir = dir.lengthSqr() < 0.01 ? flight : dir.normalize();
 			}
 			a.tip = goal;
 			a.dir = dir;
@@ -551,7 +572,9 @@ public final class ExoView {
 			a.open += (open - a.open) * (1 - (float) Math.exp(-dt * 0.55));
 			a.turn += dt * (a.task == Task.GRIP && t < a.way ? 0.25F : 0) + (a.task == Task.IDLE && !calm ? dt * 0.01F * Mth.sin(now * 0.05F + i) : 0);
 			double want = Math.max(0.3, root.distanceTo(goal) * slack + (a.task == Task.GRIP || a.task == Task.FOLD ? 0.05 : 0.25));
-			a.want += (float) ((want - a.want) * (1 - Math.exp(-dt * (a.task == Task.FOLD ? 1.2 : 0.5))));
+			// Never so much hose that it lies in loops.
+			a.want = (float) Math.min(a.want, root.distanceTo(goal) * 1.45 + 0.3);
+			a.want += (float) ((want - a.want) * (1 - Math.exp(-dt * (a.task == Task.FOLD ? 1.2 : 0.85))));
 			// A body in motion takes most of the arm with it.
 			if (a.task != Task.GRIP && moved.lengthSqr() <= 36) a.hose.shift(moved.x * 0.8, moved.y * 0.8, moved.z * 0.8);
 			// In front of the own eyes nothing may swing across the picture only because the head has turned.
@@ -584,6 +607,9 @@ public final class ExoView {
 				if (now - r.born < 4 + i * 1.7F) continue;
 				float size = Math.min(1, (now - r.born - 3.5F - i * 1.7F) / 3);
 				if (r.folded >= 0) size = Math.min(size, 1 - Math.clamp((gone - i * 1.6F - 12) / 3.5F, 0, 1));
+				// What is folded up inside the backpack has no hand outside of it.
+				if (a.task == Task.IDLE && i >= 4) size *= Math.clamp(1 - (now - a.since - a.way * 0.6F) / (a.way * 0.4F), 0, 1);
+				if (first) size *= 0.8F;
 				if (size > 0.01F) arm(pose, out, camera, client.level, r, a, size, now, p == client.player);
 			}
 		});
@@ -593,7 +619,7 @@ public final class ExoView {
 				float t = (now - i.when) / 6;
 				if (t < 0 || t >= 1) continue;
 				RandomSource random = RandomSource.create((long) (i.at.x * 991 + i.when * 13));
-				for (int k = 0; k < 9; k++) {
+				for (int k = 0; k < 5; k++) {
 					Vec3 way = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
 					double far = Style.easeOut(t) * (i.heavy ? 1.7 : 1.15);
 					World3D.ray(to, camera, i.at.add(way.scale(far * 0.45)), i.at.add(way.scale(far)), 0.05 * (1 - t), Style.alpha(0xFFFFF2D0, 1 - t), Style.alpha(AMBER, 0));
@@ -602,7 +628,7 @@ public final class ExoView {
 		});
 		for (Impact i : IMPACTS) {
 			float t = (now - i.when) / 4;
-			if (t >= 0 && t < 1) World3D.flare(pose, out, camera, i.at, (i.heavy ? 0.9F : 0.6F) * (0.4F + t * 0.6F), Style.alpha(0xFFFFE9B8, 0.8F * (1 - t)), Style.alpha(AMBER, 0));
+			if (t >= 0 && t < 1) World3D.flare(pose, out, camera, i.at, (i.heavy ? 0.5F : 0.35F) * (0.4F + t * 0.6F), Style.alpha(0xFFFFE9B8, 0.8F * (1 - t)), Style.alpha(AMBER, 0));
 		}
 	}
 
@@ -634,7 +660,7 @@ public final class ExoView {
 			if (tool == WEAPON) {
 				// Pictures of weapons lie from the lower left to the upper right. The claw has the lower end.
 				float s = 1.25F * grown;
-				pose.translate(0, 0.18F + 0.52F * s, 0);
+				pose.translate(0, 0.14F + 0.5F * s, 0);
 				pose.rotate(Axis.ZP.rotationDegrees(45));
 				pose.scale(s, s, s);
 			} else {
@@ -693,8 +719,8 @@ public final class ExoView {
 		double ahead = v.x * -Mth.sin(yaw) + v.z * Mth.cos(yaw), right = v.x * -Mth.cos(yaw) + v.z * -Mth.sin(yaw);
 		float k = g.rig.hand;
 		pose.translate(0, 1.25F, 0);
-		pose.rotate(Axis.XP.rotationDegrees((float) Math.clamp(-ahead * 48, -48, 35) * k));
-		pose.rotate(Axis.ZP.rotationDegrees((float) Math.clamp(-right * 40, -32, 32) * k));
+		pose.rotate(Axis.XP.rotationDegrees((float) Math.clamp(-ahead * 34, -26, 20) * k));
+		pose.rotate(Axis.ZP.rotationDegrees((float) Math.clamp(-right * 26, -18, 18) * k));
 		pose.translate(0, -1.25F, 0);
 	}
 
