@@ -231,7 +231,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Allein: abheben, Düsenflügel ab 150 km/h, rote zitternde Anzeige, Lichtblitz ab 400, 500 km/h gehalten, Crash an Land mit 390 km/h und unter Wasser mit 122
 - Zwei Clients auf einem eigenen Server: nebeneinander bis 500 km/h mit verschiedenen Farben, der andere ist mit Flügeln und Streifen zu sehen, Frontalzusammenstoß mit zusammen 402 km/h
 - Im Dauertest auf der Oberfläche, zusammen mit No Limit und Pfeilreiter
-- Nicht geprüft: Essential, Klang, mehr als zwei Spieler gleichzeitig am Himmel
+- Neues Aussehen (Flügel, Licht, Wolken, Kamera, Anzeige): allein und mit zwei Clients angesehen, Kamera in allen drei Ansichten der F5-Taste
+- Nicht geprüft: Essential, Klang, mehr als zwei Spieler gleichzeitig am Himmel, Shaderpacks, echte Grafikkarten
 
 ## Automatische Tests
 

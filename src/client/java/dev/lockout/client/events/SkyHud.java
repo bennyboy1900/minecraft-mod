@@ -1,5 +1,6 @@
 package dev.lockout.client.events;
 
+import dev.lockout.Lockout;
 import dev.lockout.client.Style;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.core.Flight;
@@ -7,17 +8,21 @@ import dev.lockout.core.Pace;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 
-/** The display of the flight event: a round gauge with the speed in it. It turns red and trembles before the flash. */
+import java.util.function.UnaryOperator;
+
+/** The display of the flight event: the speed over a thin line that fills up. It turns red and trembles before the flash. */
 final class SkyHud {
-	/** The gauge is open at the bottom. */
-	private static final float FROM = 140, SWEEP = 260, RADIUS = 25;
+	private static final float WIDE = 176;
+	private static final UnaryOperator<net.minecraft.network.chat.Style> FONT = style -> style.withFont(new FontDescription.Resource(Lockout.id("flight")));
 
 	private SkyHud() {
 	}
 
-	private static Component text(String key, Object... args) {
+	private static MutableComponent text(String key, Object... args) {
 		return Component.translatable("event.lockout.supersonic." + key, args);
 	}
 
@@ -28,58 +33,54 @@ final class SkyHud {
 		float now = EventView.now(), shown = SkyView.shown(), heat = SkyView.heat(), since = now - SkyView.reached();
 		int form = SkyView.form(), own = SkyView.color(p);
 		boolean light = form == Flight.BOLT;
-		if (light) Figures.edge(d, own, 0.45F * Math.min(1, since / 8));
+		if (light) Figures.edge(d, own, 0.22F * Math.min(1, since / 8));
 		else if (heat > 0) Figures.edge(d, 0xFFFF2A1E, heat * (0.4F + 0.2F * Mth.sin(now * 1.6F)));
 
-		int color = heat > 0 ? Style.mix(own, 0xFFFF2A1E, Math.min(1, heat * 1.6F)) : own, white = heat > 0 ? Style.mix(0xFFFFFFFF, 0xFFFF6A5E, heat) : 0xFFFFFFFF;
-		float wild = calm ? 0 : heat * heat * 4.5F + (light ? 0.7F : 0);
-		float x = d.width() / 2F + wild * Mth.sin(now * 7.3F), y = d.height() - 68 + wild * Mth.cos(now * 9.1F);
-		float pop = calm ? 1 : 1 + 0.14F * heat + 0.3F * Math.max(0, 1 - since / 7);
-		d.at(x, y, pop, () -> gauge(d, shown, color, white, heat, now));
+		int color = heat > 0 ? Style.mix(own, 0xFFFF2A1E, Math.min(1, heat * 1.6F)) : own, white = heat > 0 ? Style.mix(0xFFFFFFFF, 0xFFFF5A4C, heat) : 0xFFFFFFFF;
+		float wild = calm ? 0 : heat * heat * 4 + (light ? 0.5F : 0);
+		float x = d.width() / 2F + wild * Mth.sin(now * 7.3F), y = d.height() - 56 + wild * Mth.cos(now * 9.1F);
+		float pop = calm ? 1 : 1 + 0.22F * heat + 0.35F * Math.max(0, 1 - since / 7);
 
-		Component word = text(SkyView.loading() ? "loading" : heat > 0 ? "overload" : light ? "light" : form == Flight.JETS ? "jets" : "free");
-		float wide = d.font.width(word) * 0.8F + 12, top = y - 40 * pop;
-		if (heat <= 0 || calm || Mth.sin(now * (1 + heat * 1.5F)) > -0.4F) {
-			d.rect(x - wide / 2, top - 3, wide, 12, Style.alpha(0xFF0A0D14, 0.45F));
-			d.frame(x - wide / 2, top - 3, wide, 12, color);
-			d.centered(word, x, top, 0.8F, white);
+		// The speed in large letters. When it gets too much, its colours come apart.
+		Component kmh = Component.literal(Integer.toString(Pace.shown(shown))).withStyle(FONT);
+		if (wild > 0.4F && !light) {
+			d.centered(kmh, x - wild * 0.7F, y - 21 * pop, 1.9F * pop, Style.alpha(0xFFFF2A1E, 0.55F));
+			d.centered(kmh, x + wild * 0.7F, y - 21 * pop, 1.9F * pop, Style.alpha(0xFF35E0FF, 0.45F));
 		}
-		// Height on the right, like in a cockpit.
-		d.shadowed(text("height"), x + 38, y - 9, 0.7F, color);
-		d.shadowed(Component.literal(Math.round(p.getY()) + " m"), x + 38, y, 1.1F, white);
+		soft(d, kmh, x, y - 21 * pop, 1.9F * pop, white, 1);
+		float beside = d.font.width(kmh) * 0.95F * pop + 4;
+		d.shadowed(Component.literal("km/h").withStyle(FONT), x + beside, y - 13, 0.8F, Style.alpha(white, 0.75F));
+
+		// A thin line that fills up, with a mark for the wings and one for the light.
+		float left = x - WIDE / 2F, full = (float) Math.min(1, shown / Flight.FASTEST);
+		d.rect(left - 1, y - 1.5F, WIDE + 2, 4, 0x55060A12);
+		d.rect(left, y, WIDE, 1, Style.alpha(0xFFFFFFFF, 0.35F));
+		d.rect(left, y - 0.5F, WIDE * full, 2, color);
+		d.rect(left + WIDE * full - 1, y - 2, 2, 5, white);
+		for (double mark : new double[]{Flight.WINGS, Flight.LIGHT}) {
+			boolean reached = shown >= mark;
+			d.rect(left + WIDE * (float) (mark / Flight.FASTEST) - 0.5F, y - 3, 1, 7, reached ? color : Style.alpha(0xFFFFFFFF, 0.55F));
+		}
+
+		Component word = text(SkyView.loading() ? "loading" : heat > 0 ? "overload" : light ? "light" : form == Flight.JETS ? "jets" : "free").withStyle(FONT);
+		if (heat <= 0 || calm || Mth.sin(now * (1 + heat * 1.5F)) > -0.4F) d.shadowed(word, left, y - 12, 0.8F, color);
 		float climb = (float) p.getDeltaMovement().y;
-		if (Math.abs(climb) > 0.15F) d.shadowed(Component.literal(climb > 0 ? "▲" : "▼"), x + 31, y + 1, 0.8F, color);
+		Component height = Component.literal((climb > 0.15F ? "↑ " : climb < -0.15F ? "↓ " : "") + Math.round(p.getY()) + " m").withStyle(FONT);
+		d.shadowed(height, left + WIDE - d.font.width(height) * 0.8F, y - 12, 0.8F, Style.alpha(white, 0.9F));
 
-		if (since >= 0 && since < 30 && form >= Flight.JETS) {
-			float in = Style.easeBack(Math.min(1, since / 6)), gone = Math.min(1, (30 - since) / 8);
-			d.centeredShadowed(text(light ? "now_light" : "now_jets"), d.width() / 2F, d.height() * 0.36F, calm ? 2 : (light ? 1.2F : 0.9F) + 1.3F * in, Style.alpha(light ? own : 0xFFFFFFFF, Math.max(0.05F, gone)));
+		if (since >= 0 && since < 34 && form >= Flight.JETS) {
+			float in = calm ? 1 : Style.easeOut(Math.min(1, since / 9)), gone = Math.min(1, (34 - since) / 10), size = (light ? 2.6F : 2.1F) * (1.5F - 0.5F * in);
+			Component name = text(light ? "now_light" : "now_jets").withStyle(FONT);
+			float high = d.height() * 0.35F;
+			soft(d, name, d.width() / 2F, high, size, light ? Style.mix(own, 0xFFFFFFFF, 0.6F) : 0xFFFFFFFF, Math.max(0.05F, gone * in));
+			float line = d.font.width(name) * size * 0.5F * in + 18;
+			d.rect(d.width() / 2F - line, high + 12 * size, line * 2, 1, Style.alpha(own, gone * 0.9F));
 		}
 	}
 
-	private static void gauge(Draw d, float shown, int color, int white, float heat, float now) {
-		float full = (float) Math.min(1, shown / Flight.FASTEST), red = (float) (Flight.LIGHT * 0.68 / Flight.FASTEST), flash = (float) (Flight.LIGHT / Flight.FASTEST);
-		int parts = 52;
-		for (int i = 0; i <= parts; i++) {
-			float part = i / (float) parts;
-			boolean on = part <= full, danger = part >= red && part <= flash;
-			int c = on ? danger ? 0xFFFF3A2E : color : Style.alpha(danger ? 0xFFFF3A2E : 0xFFFFFFFF, danger ? 0.35F : 0.18F);
-			tick(d, part, RADIUS, on ? 5 : 3, 1.6F, c);
-			if (i % 13 == 0) tick(d, part, RADIUS - 6, 2, 1, Style.alpha(white, 0.7F));
-		}
-		tick(d, full, RADIUS - 5, 9, 1.6F, white);
-		String kmh = Integer.toString(Pace.shown(shown));
-		d.centeredShadowed(Component.literal(kmh), 0, -8, 1.7F, white);
-		d.centeredShadowed(Component.literal("km/h"), 0, 8, 0.65F, color);
-	}
-
-	/** One line of the circle, pointing at its middle. */
-	private static void tick(Draw d, float part, float radius, float length, float wide, int color) {
-		var pose = d.g.pose();
-		pose.pushMatrix();
-		pose.rotate((float) Math.toRadians(FROM + SWEEP * part));
-		pose.translate(radius, 0);
-		pose.scale(length / 10, wide / 10);
-		d.g.fill(0, -5, 10, 5, color);
-		pose.popMatrix();
+	/** Large letters with a thin shadow. The one of the game grows with them and makes them hard to read. */
+	private static void soft(Draw d, Component text, float x, float y, float size, int color, float alpha) {
+		d.centered(text, x + 0.8F, y + 0.8F, size, Style.alpha(0xFF05070C, 0.6F * alpha));
+		d.centered(text, x, y, size, Style.alpha(color, alpha));
 	}
 }

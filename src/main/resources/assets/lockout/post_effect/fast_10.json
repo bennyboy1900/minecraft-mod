@@ -1,0 +1,90 @@
+{
+	"targets": {
+		"swap": {},
+		"one": {
+			"width": 480,
+			"height": 270
+		},
+		"two": {
+			"width": 480,
+			"height": 270
+		}
+	},
+	"passes": [
+		{
+			"vertex_shader": "minecraft:core/screentriangle",
+			"fragment_shader": "lockout:post/fast_light",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "minecraft:main",
+					"bilinear": true
+				}
+			],
+			"output": "one"
+		},
+		{
+			"vertex_shader": "minecraft:core/screentriangle",
+			"fragment_shader": "lockout:post/fast_wide",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "one"
+				}
+			],
+			"output": "two"
+		},
+		{
+			"vertex_shader": "minecraft:core/screentriangle",
+			"fragment_shader": "lockout:post/fast_high",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "two"
+				}
+			],
+			"output": "one"
+		},
+		{
+			"vertex_shader": "minecraft:core/screentriangle",
+			"fragment_shader": "lockout:post/fast_10",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "minecraft:main"
+				},
+				{
+					"sampler_name": "Light",
+					"target": "one",
+					"bilinear": true
+				}
+			],
+			"output": "swap"
+		},
+		{
+			"vertex_shader": "minecraft:core/screentriangle",
+			"fragment_shader": "minecraft:post/blit",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "swap"
+				}
+			],
+			"output": "minecraft:main",
+			"uniforms": {
+				"BlitConfig": [
+					{
+						"name": "ColorModulate",
+						"type": "vec4",
+						"value": [
+							1.0,
+							1.0,
+							1.0,
+							1.0
+						]
+					}
+				]
+			}
+		}
+	]
+}
