@@ -179,8 +179,7 @@ final class MogPose {
 	}
 
 	/** Something hits, from outside of the pose. */
-	void kick(float zoom, float pitch, float squash) {
-		speed[ZOOM] += zoom;
+	void kick(float pitch, float squash) {
 		speed[PITCH] += pitch;
 		speed[SQUASH] += squash;
 	}
@@ -198,10 +197,8 @@ final class MogPose {
 			if (since < 0.11F || turn % 3 == 1 && since > 0.24F && since < 0.35F) shutRight = shutLeft = 1;
 		}
 		if (calm) return;
-		// Small quick looks, as if there was always something more interesting.
-		int look = (int) (age / 0.7F) * 7919 + seed;
-		yaw += ((look * 31 >>> 5) % 9 - 4) * 0.9F;
-		pitch += ((look * 17 >>> 7) % 7 - 3) * 0.6F;
+		// The head is never really still, but the eyes stay with the camera.
+		yaw += 1.6F * wave(age, 0.9F) + 0.8F * wave(age, 2.3F);
 		roll += 1.3F * wave(age, 1.3F) + 0.8F * wave(age, 2.9F);
 		lean += 0.8F * wave(age, 1.1F);
 		twist += 1.5F * wave(age, 1.3F);
@@ -219,7 +216,7 @@ final class MogPose {
 		if (ahead) {
 			// Chin up, one eyebrow up, and a look across.
 			pitch += (-13 + 8 * wave(t, 17)) * e;
-			yaw += rival * 17 * e;
+			yaw += rival * 5 * e;
 			shift += rival * 5 * e;
 			browRight = Mth.lerp(e, browRight, 12);
 			browLeft = Mth.lerp(e, browLeft, -26);
@@ -234,7 +231,7 @@ final class MogPose {
 		forward -= 3.5F * e;
 		shift -= rival * 7 * e;
 		pitch += -9 * e;
-		yaw += calm ? 0 : 15 * wave(t, 26) * e;
+		yaw += calm ? 0 : 5 * wave(t, 26) * e;
 		zoom *= 1 - 0.08F * e;
 		browRight = browLeft = Mth.lerp(e, browRight, 24);
 		liftRight = liftLeft = Mth.lerp(e, liftRight, 2.4F);
@@ -319,14 +316,36 @@ final class MogPose {
 			default -> lose(p, t, age, r, calm);
 		}
 		style(p, style, cue, t, age, r, calm);
+		// A jump around and a blow to the head go wherever they want.
+		boolean free = cue == 5 && t < 0.88F || cue == WIN && t < 0.8F || cue == LOSE && t < 0.7F;
+		if (!free) p.camera(cue, style == Style.FISH ? 24 : 0);
+		// The camera stands on a tripod. Only somebody who comes closer gets a little bigger.
+		p.zoom = 0.9F + 0.12F * (p.zoom - 1);
+		// No muscles, nothing holds the skull back.
+		if (style == Style.BONES && cue == WIN && t > 1.5F) p.yaw += spin(t, 1.5F);
 		return p;
 	}
 
-	/** Back to the camera, then a jump around, and a neck that cracks. */
+	/**
+	 * Who wants to be the most beautiful one looks into the camera. The body may turn away, the face stays where everybody can
+	 * see it.
+	 *
+	 * @param more degrees that somebody may look further to the side
+	 */
+	private void camera(int cue, float more) {
+		float most = (cue == TENSION ? 24 : cue == 1 || cue == 2 ? 20 : 13) + more;
+		float side = most * (float) Math.tanh((turn + yaw) * 0.6F / most);
+		turn = 24 * (float) Math.tanh(turn / 40);
+		if (more > 0) turn = side;
+		yaw = side - turn;
+		pitch = pitch < 0 ? -19 * (float) Math.tanh(-pitch / 24) : 15 * (float) Math.tanh(pitch / 20);
+		roll = 17 * (float) Math.tanh(roll / 22);
+	}
+
+	/** The head hangs down, then it comes up with a jump, and a neck cracks. */
 	private static void meet(MogPose p, float t, float r, int variant) {
 		if (t < 0.5F) {
-			p.turn = -r * 150;
-			p.pitch = 16;
+			p.pitch = 40;
 			p.zoom = 0.8F;
 			p.shut(1);
 			return;
@@ -362,7 +381,7 @@ final class MogPose {
 	private static void scan(MogPose p, float t, float r, int variant) {
 		p.brows(-16, -0.3F);
 		p.shut(0.35F);
-		switch ((beat(t, 0.42F, 6) + variant) % 6) {
+		switch ((beat(t, 0.62F, 6) + variant) % 6) {
 			case 0 -> {
 				p.pitch = -20;
 				p.zoom = 1.12F;
@@ -416,8 +435,8 @@ final class MogPose {
 			p.forward = 2.5F * in;
 		} else if (variant == 1) {
 			// Over the shoulder.
-			p.turn = -r * 95;
-			p.yaw = t < 0.25F ? 0 : r * 74;
+			p.turn = -r * 60;
+			p.yaw = r * 52;
 			p.pitch = -5;
 			p.roll = -r * 9;
 			p.shrug = 1.4F;
@@ -444,7 +463,7 @@ final class MogPose {
 			p.roll = first ? 8 : -8;
 		} else if (variant == 1) {
 			// Left, right, left, right.
-			float side = beat(t, 0.32F, 20) % 2 == 0 ? 1 : -1;
+			float side = beat(t, 0.6F, 20) % 2 == 0 ? 1 : -1;
 			p.yaw = side * 52;
 			p.roll = -side * 13;
 			p.twist = -side * 16;
@@ -453,7 +472,7 @@ final class MogPose {
 		} else {
 			// Both hands frame the face, first upright, then across.
 			boolean up = t < 0.6F;
-			p.arms(-138, 0, up ? 6 : 34, -138, 0, up ? -6 : -34);
+			p.arms(-138, 0, up ? 4 : 18, -138, 0, up ? -4 : -18);
 			p.roll = r * (up ? 15 : -15);
 			p.yaw = r * (up ? 20 : -20);
 			p.lean = -r * 5;
@@ -755,8 +774,7 @@ final class MogPose {
 			}
 			case BONES -> {
 				p.roll += shake * 2.2F * wave(age, 37);
-				// No muscles, nothing holds the skull back.
-				if (show || won && t > 1.5F) p.yaw += spin(t, show ? 1.1F : 1.5F);
+				if (show) p.lean += 9 * wave(t, 6);
 			}
 			case CREEPER -> {
 				p.special = show || won ? 0.5F + 0.5F * wave(t, 9) : cue == TENSION ? ramp(t, 0.2F, 2) : 0;

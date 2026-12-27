@@ -544,17 +544,12 @@ public final class MogPortrait {
 		reaction = 0;
 		this.ahead = ahead;
 		this.rival = rival;
-		if (ahead) pose.kick(1.6F, -40, 1.2F);
-		else pose.kick(-1.4F, -160, 2.2F);
+		if (ahead) pose.kick(-40, 1.2F);
+		else pose.kick(-160, 2.2F);
 	}
 
-	void kick(float zoom, float pitch, float squash) {
-		if (!EventView.calm()) pose.kick(zoom, pitch, squash);
-	}
-
-	/** What the background has to do to look far away. */
-	float drift() {
-		return (pose.turn + pose.yaw * 0.5F + dragYaw) * -0.16F - pose.shift * 0.5F;
+	void kick(float pitch, float squash) {
+		if (!EventView.calm()) pose.kick(pitch, squash);
 	}
 
 	/** Forgets what the mouse has done. */
@@ -578,17 +573,17 @@ public final class MogPortrait {
 		Face face = measure(state);
 		if (face == null) return;
 		Vector3f now = face.point(0, 0.5F, 0.5F);
-		// The camera follows the head, softly enough that a nod is still a nod.
-		middle.lerp(now, 1 - (float) Math.exp(-dt * 7));
+		// The camera stands still. It only gives way slowly when somebody holds the head somewhere else for good.
+		middle.lerp(now, 1 - (float) Math.exp(-dt * 0.5F));
 		if (middle.distance(now) > 3) middle.set(now);
-		float yaw = pose.turn + dragYaw, pitch = pose.bow + dragPitch, roll = pose.lean;
+		float yaw = pose.turn + dragYaw, pitch = pose.bow + dragPitch, roll = 0, lean = pose.lean * 0.7F * Mth.DEG_TO_RAD, feet = faceHeight * 1.4F;
 		if (!face.necked) {
 			yaw += pose.yaw;
 			pitch += pose.pitch;
 			roll += pose.roll;
 		}
 		float flat = pose.stretched();
-		Matrix4f view = new Matrix4f().rotateZ(Mth.PI).translate(0, pose.hop * PIXEL * faceHeight * 2, 0).rotateZ(roll * Mth.DEG_TO_RAD).rotateX(-pitch * Mth.DEG_TO_RAD).rotateY(yaw * Mth.DEG_TO_RAD + align)
+		Matrix4f view = new Matrix4f().rotateZ(Mth.PI).translate(0, pose.hop * PIXEL * faceHeight * 2, 0).translate(0, -feet, 0).rotateZ(lean).translate(0, feet, 0).rotateZ(roll * Mth.DEG_TO_RAD).rotateX(-pitch * Mth.DEG_TO_RAD).rotateY(yaw * Mth.DEG_TO_RAD + align)
 				.scale(1 + flat * 0.6F, 1 - flat, 1 + flat * 0.6F).translate(-middle.x, -middle.y, -middle.z);
 		scale = Math.min(h * 0.46F / faceHeight, w * 0.42F / faceWidth) * look.room * pose.zoom * closer;
 		cx = x + w / 2 + pose.shift * w / 100;
