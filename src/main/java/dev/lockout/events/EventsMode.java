@@ -82,6 +82,7 @@ public final class EventsMode extends Mode {
 	private final Vault vault;
 	private final ShieldSurf.Riders surf;
 	private final Chronicle chronicle;
+	private final Dubs dubs;
 	/** The event whose code is running right now. */
 	private Active acting;
 	/** The last event that is over, for those who are still falling because of it. */
@@ -123,6 +124,7 @@ public final class EventsMode extends Mode {
 		vault = new Vault(match);
 		surf = new ShieldSurf.Riders(match);
 		chronicle = new Chronicle(match);
+		dubs = new Dubs(match);
 	}
 
 	public static Collection<String> ids() {
@@ -173,6 +175,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public void tick(GameState state) {
 		if (!state.isPlaying()) return;
+		dubs.tick();
 		if (halted()) return;
 		int now = match.runningTicks();
 		soft.values().removeIf(until -> until < now);
@@ -248,7 +251,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "growing_tools");
+	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "sniper", "growing_tools");
 
 	private boolean running(String id) {
 		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));
@@ -519,6 +522,10 @@ public final class EventsMode extends Mode {
 		return bangs;
 	}
 
+	Dubs dubs() {
+		return dubs;
+	}
+
 	@Override
 	public void closing() {
 		regrowth.clear();
@@ -666,6 +673,13 @@ public final class EventsMode extends Mode {
 	public void picture(ServerPlayer player, byte[] image) {
 		if (match.isPlaying(player)) running((r, a) -> {
 			if (r instanceof CrewEvents.Split split) split.picture(player, image);
+		});
+	}
+
+	/** Somebody has dubbed the sound they were given. */
+	public void recording(ServerPlayer player, byte[] clip) {
+		if (match.isPlaying(player)) running((r, a) -> {
+			if (r instanceof VoiceOver event) event.record(player, clip);
 		});
 	}
 
@@ -992,6 +1006,7 @@ public final class EventsMode extends Mode {
 		tag.put("fortune", fortune.save());
 		tag.put("thefts", forever.save());
 		tag.put("deaths", chronicle.save());
+		tag.put("dubs", dubs.save());
 		tag.put("kept", forever.saveKept());
 		List<ItemStack> held = new ArrayList<>();
 		for (Active a : active) if (a.started && !a.over && a.run instanceof SharedBar bar) held.addAll(bar.held());
@@ -1012,6 +1027,7 @@ public final class EventsMode extends Mode {
 		fortune.load(tag.getCompoundOrEmpty("fortune"));
 		forever.load(tag.getListOrEmpty("thefts"));
 		chronicle.load(tag.getListOrEmpty("deaths"));
+		dubs.load(tag.getListOrEmpty("dubs"));
 		forever.loadKept(tag.getCompoundOrEmpty("kept"));
 		vault.load(tag.getCompoundOrEmpty("vault"));
 		picker = new EventPicker(match.roundSeed() + tag.getIntOr("happened", 0));

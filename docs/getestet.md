@@ -36,12 +36,14 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Random Events**
 - Ragdoll, allein und mit zwei Spielern auf einem eigenen Server: Sturz aus vier Blöcken, Schleichen, mit Shift liegen bleiben, aufstehen, zehn Mob-Arten aus der Höhe, Schwein, Eisengolem und Mitspieler umhauen (auch bei ausgeschaltetem PvP), im Wasser, in einem Schacht von einem Block Breite, einen echten Berg (127 Höhenblöcke) aus der Egoperspektive runter, denselben Weg von außen, einen gebauten Hang vom Mitspieler aus gesehen, Teleport im Fallen, mit Springen aufstehen, Tod im Liegen, Runde endet im Liegen. Nicht geprüft: wie die Klänge klingen, drei oder mehr Spieler, schlechte Verbindung, andere Mods.
+- Synchronsprecher, mit zwei Spielern auf einem eigenen Server und einer eingespielten Stimme statt eines echten Mikrofons: Original anhören, aufnehmen, anhören, abschicken, Vorführung. Am Tonausgang des zweiten Spielers nachgemessen, dass danach wirklich die Stimme statt des Sounds kommt, auch nach einem Neustart des Servers, und dass nach der Runde wieder das Original läuft. Zeit läuft ab mit fertiger Aufnahme, stilles Mikrofon, kein Mikrofon, Zombies daneben ohne Schaden. Die Prozentzahl: fremde Stimme 15 %, das Original selbst eingespielt 95 %, mit echten Nachahmungen nicht geeicht. Nicht geprüft: echte Mikrofone unter Windows und macOS, Simple Voice Chat oder Essential gleichzeitig, drei oder mehr Spieler.
 - Tastentipps unten links, allein angesehen: Ballon, Windbändiger, Bombenkommando, Portalkanone, Taktgeber, Mischpult, Wither, Enderman, E-Scooter, Silvester, Quizmaster, Kanonenkugel, Spider-Man, Iron Man und Batman. Der Chat rutscht nach oben und liegt nicht mehr darunter. Die Tipps der übrigen Events laufen über dieselbe Liste, sind aber nicht einzeln angesehen.
 - Von den ersten 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
 - 25 neue Events („?“, Der Mond fällt, Geisterzug, Bombenkommando und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
 - Alle 183 Events nacheinander ausgelöst, keins bricht mit einem Fehler ab
 - 13 weitere neue Events (Tornado, Vulkan, Hamsterkugel, Lebende Kanonenkugel, Maulwurfalarm, Talentshow, Steuerprüfer, Werbepause, Schlechte Verbindung, Ölgemälde, Matrix, Synthwave, Wärmebild) allein im Spiel angesehen
 - 26 weitere neue Events (Felsbrocken, Tsunami, Zone, Landhai, Scharfschütze, Loch in der Wand, Kuhkanone und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
+- Scharfschütze mit eigenem Gewehr, allein: schießen, Verschluss, Magazin wechseln, Zielfernrohr mit beiden Stufen, Headshot, den Schützen am Himmel abschießen, Gewehr am Ende weg. Nicht geprüft: mehrere Spieler, Modpack, Klang.
 - 31 weitere neue Events: Backrooms (Sturz, Truhen, Frosch, Herobrine, Ausgang und Rückweg), Achterbahn, Tung Tung Tung Sahur, Duell, Doppelgänger, Superangel, Dealer mit Handel und allen sechs Sachen sowie die neuen Perspektiven und Spielregeln allein angesehen
 - Der kleine Vaper, allein mit dem Modpack: herkommen, beleidigen, wegrennen (freies Feld mit Mauern und Wasser, Wald, Höhle), Vapen alle 5 Sekunden, einholen, Treffer, Tod mit Vape und Energydrink. Mit mehreren Spielern nicht geprüft.
 - Vape-Stand und Sorten, allein: Stand bauen (freies Feld und Wald), geschenkte Vape, kaufen, Effekte bis zum vierten Zug, Knockout beim fünften, Hairy Toenails, Creeper-Furz, Nasser Hund, Batteriesäure und Rainbow (Aura und Rauch von innen und außen). Die übrigen Sorten nicht einzeln benutzt, mit mehreren Spielern nicht geprüft.
@@ -223,6 +225,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nach dem Auseinanderrücken der Häuser: Wolle, Post, Probe, Milch, Funk und Gas noch einmal mit echten Klicks. Maskerade über die Grubentafel gestartet, Bots, eigener Spieler, Mord und Versammlung dabei angesehen, nach 30 Sekunden sehen alle wieder aus wie vorher. Mit mehreren echten Clients noch nicht
 - Grubentafel: Klicks in drei Blickrichtungen (vorher kamen sie nur in einer an)
 - Nicht geprüft: ganze Runden mit echten Menschen und ihre Balance, der Wasseraufzug nach unten, Klang (kein Tonausgang)
+
+**Überschall (27.12.2026)**
+- Allein: abheben, Düsenflügel ab 150 km/h, rote zitternde Anzeige, Lichtblitz ab 400, 500 km/h gehalten, Crash an Land mit 390 km/h und unter Wasser mit 122
+- Zwei Clients auf einem eigenen Server: nebeneinander bis 500 km/h mit verschiedenen Farben, der andere ist mit Flügeln und Streifen zu sehen, Frontalzusammenstoß mit zusammen 402 km/h
+- Im Dauertest auf der Oberfläche, zusammen mit No Limit und Pfeilreiter
+- Nicht geprüft: Essential, Klang, mehr als zwei Spieler gleichzeitig am Himmel
 
 ## Automatische Tests
 

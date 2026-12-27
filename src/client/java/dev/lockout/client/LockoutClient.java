@@ -76,6 +76,7 @@ public class LockoutClient implements ClientModInitializer {
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Cracker.TYPE, dev.lockout.client.render.CrackerRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.HomingArrow.TYPE, net.minecraft.client.renderer.entity.TippableArrowRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(dev.lockout.net.ScreenPayload.TYPE, (payload, context) -> dev.lockout.client.events.CrewView.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(dev.lockout.net.DubPayload.TYPE, (payload, context) -> dev.lockout.client.events.DubView.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> receive(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(LockoutClient::reset));
 		ClientTickEvents.START_CLIENT_TICK.register(LockoutClient::startTick);
@@ -125,6 +126,7 @@ public class LockoutClient implements ClientModInitializer {
 
 	private static void reset() {
 		ClientMatch.clear();
+		dev.lockout.client.events.DubView.clear();
 		resetVisuals();
 	}
 
@@ -188,6 +190,7 @@ public class LockoutClient implements ClientModInitializer {
 			dev.lockout.client.events.ScooterView.keys(client);
 			dev.lockout.client.events.CarView.keys(client);
 			dev.lockout.client.events.RacerView.keys(client);
+			dev.lockout.client.events.SniperView.keys(client);
 			while (Keys.SKILL.consumeClick()) {
 				if (hero) dev.lockout.client.events.HeroMotion.tapped(false);
 				else ClientMatch.send("event", "skill", 0);
@@ -226,6 +229,7 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.ui.SplitScreen.tick(client);
 		dev.lockout.client.ui.gamble.CouncilScreen.tick(client);
 		dev.lockout.client.ui.gamble.BetScreen.tick(client);
+		dev.lockout.client.ui.gamble.DubScreen.tick(client);
 		dev.lockout.client.events.CouncilView.tick(client);
 		dev.lockout.client.ui.PocketScreen.tick(client);
 		dev.lockout.client.ui.gamble.GambleScreen.tick(client);

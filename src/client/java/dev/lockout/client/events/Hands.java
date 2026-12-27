@@ -111,7 +111,7 @@ public final class Hands {
 
 	/** Attack and use belong to somebody or something else at the moment. */
 	private static boolean busy() {
-		return DroneView.busy() || CrewView.stone() || CrewView.role() > 0 || PiggyView.rides() || TossView.helpless() || TossView.lifts() || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying() || HeroHud.choosing() || HeroHud.aiming() || DuoView.locked();
+		return SkyView.flying() || DroneView.busy() || CrewView.stone() || CrewView.role() > 0 || PiggyView.rides() || TossView.helpless() || TossView.lifts() || swapped() || EventView.active("fruit_ninja") || EventView.active("time_rewind") || Trip.lying() || HeroHud.choosing() || HeroHud.aiming() || DuoView.locked();
 	}
 
 	/** Somebody else has hit, and with one for all everybody hits. */
@@ -293,6 +293,10 @@ public final class Hands {
 			if (clicked) GunView.trigger(Minecraft.getInstance().player);
 			return false;
 		}
+		if (SniperView.holds(Minecraft.getInstance().player)) {
+			if (clicked && attack) SniperView.trigger(Minecraft.getInstance().player);
+			return false;
+		}
 		if (clicked && attack && StrikeView.click()) return false;
 		if (clicked && gun() && EventView.active("portal_gun")) {
 			ClientMatch.send("event", "portal", attack ? 0 : 1);
@@ -315,7 +319,7 @@ public final class Hands {
 		if (worker != null && worker.getMainHandItem().is(dev.lockout.events.Hardware.JACKHAMMER) && !busy()) return !attack && (down || options.keyAttack.isDown());
 		if (swapped() || CrewView.role() == 0) return (keys & (attack ? ATTACK : USE)) != 0;
 		if (attack && StrikeView.holds()) return false;
-		if (busy() || gun() || GunView.shotgun(Minecraft.getInstance().player) || TempoView.held(Minecraft.getInstance().player) || MixerView.held(Minecraft.getInstance().player)) return false;
+		if (busy() || gun() || GunView.shotgun(Minecraft.getInstance().player) || SniperView.holds(Minecraft.getInstance().player) || TempoView.held(Minecraft.getInstance().player) || MixerView.held(Minecraft.getInstance().player)) return false;
 		// One click is enough for anything from the dealer, nobody has to hold the key until it is empty.
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (!attack && player != null && player.isUsingItem() && player.getUseItem().getItem() instanceof dev.lockout.events.Stuff.Treat) return true;

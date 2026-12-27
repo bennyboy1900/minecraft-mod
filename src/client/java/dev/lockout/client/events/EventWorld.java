@@ -112,6 +112,7 @@ public final class EventWorld {
 		SurfView.clear();
 		HopView.clear();
 		RideView.clear();
+		SkyView.clear();
 		DroneView.clear();
 		RagdollView.clear();
 		TwistHud.clear();
@@ -137,13 +138,14 @@ public final class EventWorld {
 		if (dev.lockout.client.ui.gamble.GambleScreen.accept(tag.getStringOr("what", ""), tag)) return;
 		if (CouncilView.accept(tag.getStringOr("what", ""))) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
-		if (HardwareView.accept(tag.getStringOr("what", ""), tag) || GunView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
+		if (HardwareView.accept(tag.getStringOr("what", ""), tag) || GunView.accept(tag.getStringOr("what", ""), tag, at, now) || SniperView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (FeastView.accept(tag.getStringOr("what", ""), tag) || BangView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (TempoView.accept(tag.getStringOr("what", ""), tag) || MixerView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (PercentView.accept(tag.getStringOr("what", ""), tag, at, now) || PiggyView.accept(tag.getStringOr("what", ""), tag, now) || TwistHud.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (TossView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (DuoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (SurfView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (SkyView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (SickView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (RagdollView.accept(tag.getStringOr("what", ""), tag)) return;
@@ -272,6 +274,7 @@ public final class EventWorld {
 		SurfView.tick(level);
 		HopView.tick(level);
 		RideView.tick(level);
+		SkyView.tick(level, now);
 		DroneView.tick(level);
 		RagdollView.tick(level);
 		TwistHud.tick();
@@ -316,6 +319,7 @@ public final class EventWorld {
 		Bending.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Slabs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		GunView.render(pose, out, camera, EventView.now());
+		SniperView.render(pose, out, camera, EventView.now());
 		HomingView.render(pose, out, camera, EventView.now());
 		BigTools.render(pose, out, camera, EventView.now());
 		StrikeView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
@@ -333,6 +337,7 @@ public final class EventWorld {
 		SurfView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		HopView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		RideView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		SkyView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		DroneView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		ScooterView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;

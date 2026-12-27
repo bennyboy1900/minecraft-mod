@@ -26,6 +26,7 @@ public final class Huds {
 
 	public static void init() {
 		HudElementRegistry.addFirst(Lockout.id("split"), guarded(g -> dev.lockout.client.events.CrewView.screens(new Draw(g))));
+		HudElementRegistry.addFirst(Lockout.id("scope"), guarded(g -> dev.lockout.client.events.SniperView.scope(new Draw(g))));
 		HudElementRegistry.addFirst(Lockout.id("blind"), guarded(g -> dev.lockout.client.events.PiggyView.blind(new Draw(g))));
 		HudElementRegistry.addLast(Lockout.id("auction"), guarded(AuctionHud::draw));
 		HudElementRegistry.addLast(Lockout.id("game"), guarded(g -> {
@@ -68,7 +69,7 @@ public final class Huds {
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, before -> graphics -> {
 			if (dev.lockout.client.mole.MoleHud.plain() && dev.lockout.client.mole.MoleHud.crossless()) return;
-			if (dev.lockout.client.events.DroneView.flying() || dev.lockout.client.events.CrewView.split() || dev.lockout.client.events.DuoView.filming()) return;
+			if (dev.lockout.client.events.DroneView.flying() || dev.lockout.client.events.SniperView.scoped() || dev.lockout.client.events.CrewView.split() || dev.lockout.client.events.DuoView.filming()) return;
 			if (!CameraRig.onStage() || ClientMatch.state == GameState.LOBBY) before.extractRenderState(graphics);
 		});
 	}

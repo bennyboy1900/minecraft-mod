@@ -7248,46 +7248,6 @@
 			"lockout:event/brick_death"
 		]
 	},
-	"gun.blast": {
-		"sounds": [
-			"lockout:gun/blast"
-		]
-	},
-	"gun.shot": {
-		"sounds": [
-			"lockout:gun/shot"
-		]
-	},
-	"gun.spin": {
-		"sounds": [
-			"lockout:gun/spin"
-		]
-	},
-	"gun.open": {
-		"sounds": [
-			"lockout:gun/open"
-		]
-	},
-	"gun.shell": {
-		"sounds": [
-			"lockout:gun/shell"
-		]
-	},
-	"gun.close": {
-		"sounds": [
-			"lockout:gun/close"
-		]
-	},
-	"gun.casing": {
-		"sounds": [
-			"lockout:gun/casing"
-		]
-	},
-	"gun.trick": {
-		"sounds": [
-			"lockout:gun/trick"
-		]
-	},
 	"racer.nitro": {
 		"sounds": [
 			"lockout:racer/nitro"
@@ -7500,6 +7460,91 @@
 	"sick.teeth": {
 		"sounds": [
 			"lockout:sick/teeth_0"
+		]
+	},
+	"gun.blast": {
+		"sounds": [
+			"lockout:gun/blast"
+		]
+	},
+	"gun.shot": {
+		"sounds": [
+			"lockout:gun/shot"
+		]
+	},
+	"gun.spin": {
+		"sounds": [
+			"lockout:gun/spin"
+		]
+	},
+	"gun.open": {
+		"sounds": [
+			"lockout:gun/open"
+		]
+	},
+	"gun.shell": {
+		"sounds": [
+			"lockout:gun/shell"
+		]
+	},
+	"gun.close": {
+		"sounds": [
+			"lockout:gun/close"
+		]
+	},
+	"gun.casing": {
+		"sounds": [
+			"lockout:gun/casing"
+		]
+	},
+	"gun.trick": {
+		"sounds": [
+			"lockout:gun/trick"
+		]
+	},
+	"gun.sniper": {
+		"sounds": [
+			"lockout:gun/sniper"
+		]
+	},
+	"gun.bolt_up": {
+		"sounds": [
+			"lockout:gun/bolt_up"
+		]
+	},
+	"gun.bolt_back": {
+		"sounds": [
+			"lockout:gun/bolt_back"
+		]
+	},
+	"gun.bolt_forward": {
+		"sounds": [
+			"lockout:gun/bolt_forward"
+		]
+	},
+	"gun.bolt_down": {
+		"sounds": [
+			"lockout:gun/bolt_down"
+		]
+	},
+	"gun.mag_out": {
+		"sounds": [
+			"lockout:gun/mag_out"
+		]
+	},
+	"gun.mag_in": {
+		"sounds": [
+			"lockout:gun/mag_in"
+		]
+	},
+	"gun.hit": {
+		"sounds": [
+			"lockout:gun/hit"
+		]
+	},
+	"gun.headshot": {
+		"sounds": [
+			"lockout:gun/headshot"
 		]
 	}
 }
