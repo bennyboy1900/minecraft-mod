@@ -95,6 +95,15 @@ public final class RagdollView {
 		float up = -1;
 		Vec3 last;
 
+		/** Undoes the turn the head has had at the beginning. */
+		Quaterniond straight;
+		final Quaternionf felt = new Quaternionf();
+
+		Doll.Part head() {
+			for (int i = 0; i < limbs.size(); i++) if (RagdollView.head(limbs.get(i).name)) return doll.limbs.get(i);
+			return doll.trunk;
+		}
+
 		boolean rising() {
 			return up >= 0;
 		}
@@ -103,10 +112,13 @@ public final class RagdollView {
 	private static final class Look {
 		final Body body;
 		final float partial, up, ground;
+		/** Seen through its own eyes, a head would only be in the way. */
+		final boolean headless;
 		/** Turn of every limb against the trunk. */
 		Quaternionf[] turns;
 
-		Look(Body body, float partial, float up, float ground) {
+		Look(Body body, float partial, float up, float ground, boolean headless) {
+			this.headless = headless;
 			this.body = body;
 			this.partial = partial;
 			this.up = up;
@@ -118,7 +130,7 @@ public final class RagdollView {
 	private static final Map<Integer, Body> BODIES = new HashMap<>();
 	private static final Map<Model<?>, Map<String, ModelPart>> PARTS = new WeakHashMap<>();
 	private static final RandomSource RANDOM = RandomSource.create();
-	private static float mix;
+	private static float mix, yaw, pitch, roll, wide;
 	private static Vec3 focus;
 
 	private RagdollView() {
@@ -150,7 +162,7 @@ public final class RagdollView {
 	static Input walk(Input in) {
 		Body b = own();
 		if (b == null || b.rising() && b.age - b.up > LOCKED) return in;
-		return new Input(false, false, false, false, false, !b.rising() && in.shift(), false);
+		return new Input(false, false, false, false, !b.rising() && in.jump(), !b.rising() && in.shift(), false);
 	}
 
 	// ------------------------------------------------------------------ what the server says
@@ -164,6 +176,8 @@ public final class RagdollView {
 		if (!tag.getBooleanOr("on", false)) {
 			if (b != null && !b.rising()) b.up = b.age;
 			Ragdoll.client(e, false, null);
+			// Feet in the ground, and the momentum is gone.
+			if (e == client.player && b != null) e.setDeltaMovement(e.getDeltaMovement().multiply(0.15, 0.5, 0.15));
 			return true;
 		}
 		if (b == null || b.rising()) {
@@ -294,7 +308,7 @@ public final class RagdollView {
 			Vector3f middle = l.box.middle(), rest = usual.transform(new Vector3f(middle));
 			float side = Math.signum(l.joint.x);
 			double cone;
-			if (head(l.name)) cone = 0.75;
+			if (head(l.name)) cone = 0.6;
 			else if (l.name.endsWith("_arm")) {
 				// Everywhere but through the own chest.
 				rest.set(side, 0.3F, -0.4F);
@@ -327,6 +341,8 @@ public final class RagdollView {
 		pose.scale(-1, -1, 1);
 		pose.translate(0, -1.501F, 0);
 		build(b, renderer.getModel(), state, new Matrix4f(pose.last().pose()), p.position());
+		b.straight = new Quaterniond(b.head().turn).conjugate();
+		focus = null;
 	}
 
 	// ------------------------------------------------------------------ every tick
@@ -355,6 +371,7 @@ public final class RagdollView {
 				Ragdoll.tick(b.doll, e);
 			}
 			thud(level, b, e == own);
+			if (b.doll.grounded && b.doll.speed().length() > 0.25) dust(level, b.doll.center().subtract(0, b.doll.low(), 0), 3, 0.05);
 			return false;
 		});
 	}
@@ -368,10 +385,13 @@ public final class RagdollView {
 		float loud = (float) Math.min(1, fast * 0.8);
 		level.playLocalSound(at.x, at.y, at.z, fast > 0.65 ? SoundEvents.GENERIC_BIG_FALL : SoundEvents.GENERIC_SMALL_FALL, SoundSource.PLAYERS, loud, 0.75F + RANDOM.nextFloat() * 0.3F, false);
 		if (own) EventCamera.shake((float) Math.min(0.8, fast * 0.5));
-		BlockPos pos = BlockPos.containing(at.x, at.y - 0.1, at.z);
-		BlockState state = level.getBlockState(pos);
+		dust(level, at, (int) Math.min(24, fast * 22), 0.1);
+	}
+
+	private static void dust(ClientLevel level, Vec3 at, int many, double wild) {
+		BlockState state = level.getBlockState(BlockPos.containing(at.x, at.y - 0.1, at.z));
 		if (state.isAir()) return;
-		for (int i = 0; i < Math.min(24, fast * 22); i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x + RANDOM.nextGaussian() * 0.2, at.y + 0.1, at.z + RANDOM.nextGaussian() * 0.2, RANDOM.nextGaussian() * 0.1, 0.1, RANDOM.nextGaussian() * 0.1);
+		for (int i = 0; i < many; i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x + RANDOM.nextGaussian() * 0.2, at.y + 0.1, at.z + RANDOM.nextGaussian() * 0.2, RANDOM.nextGaussian() * wild, 0.1, RANDOM.nextGaussian() * wild);
 	}
 
 	// ------------------------------------------------------------------ the picture
@@ -383,7 +403,7 @@ public final class RagdollView {
 			return;
 		}
 		float partial = Math.clamp(state.ageInTicks - entity.tickCount, 0, 1);
-		state.setData(LOOK, new Look(b, partial, b.rising() ? Math.clamp((b.age + partial - b.up) / RISE, 0, 1) : 0, (float) state.y));
+		state.setData(LOOK, new Look(b, partial, b.rising() ? Math.clamp((b.age + partial - b.up) / RISE, 0, 1) : 0, (float) state.y, entity == Minecraft.getInstance().player && eyes() && shows()));
 		if (state instanceof AvatarRenderState p) p.isCrouching = false;
 	}
 
@@ -463,37 +483,74 @@ public final class RagdollView {
 			Quaternionf own = new Quaternionf(limb.above).conjugate().mul(l.turns[i]);
 			Vector3f a = new Matrix3f().set(own).getEulerAnglesZYX(new Vector3f());
 			part.setRotation(a.x, a.y, a.z);
+			if (l.headless && head(limb.name)) part.xScale = part.yScale = part.zScale = 0;
 		}
 	}
 
 	// ------------------------------------------------------------------ camera
 
+	/** Through the eyes of the body that falls. Whoever wants a calm picture watches from behind instead. */
+	private static boolean eyes() {
+		return !EventView.calm();
+	}
+
 	static void frame(float seconds) {
+		Minecraft client = Minecraft.getInstance();
 		Body b = own();
-		boolean out = b != null && b.doll != null && (!b.rising() || b.age - b.up < RISE * 0.45F);
-		mix = EventView.calm() ? out ? 1 : 0 : Mth.approach(mix, out ? 1 : 0, seconds * 3.2F);
 		if (b == null || b.doll == null) {
-			if (mix <= 0) focus = null;
+			mix = 0;
+			focus = null;
+			roll = wide = 0;
 			return;
 		}
-		Vector3d at = b.doll.trunk.at(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
-		Vec3 now = new Vec3(at.x, at.y, at.z);
-		// Follows softly, so that not every tumble shakes the picture.
-		focus = focus == null || focus.distanceToSqr(now) > 36 ? now : focus.lerp(now, 1 - Math.exp(-seconds * 11));
+		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true), up = b.rising() ? Math.clamp((b.age + partial - b.up) / RISE, 0, 1) : 0;
+		LocalPlayer p = client.player;
+		if (!eyes()) {
+			mix = !b.rising() || up < 0.45F ? 1 : 0;
+			Vector3d at = b.doll.trunk.at(partial);
+			Vec3 now = new Vec3(at.x, at.y, at.z);
+			// Follows softly, so that not every tumble shakes the picture.
+			focus = focus == null || focus.distanceToSqr(now) > 36 ? now : focus.lerp(now, 1 - Math.exp(-seconds * 11));
+			return;
+		}
+		mix = 1 - Style.easeInOut(up);
+		Doll.Part head = b.head();
+		// How the head has turned since it has lost its strength. The mouse still looks around within that.
+		Quaternionf turned = new Quaternionf(head.turn(partial).mul(b.straight));
+		if (focus == null) b.felt.identity();
+		b.felt.slerp(turned, 1 - (float) Math.exp(-seconds * 18));
+		// Close behind the face, there the chest is not in the way all the time. In the model up and ahead are both negative.
+		Vector3d at = head.turn(partial).transform(new Vector3d(0, -0.4, -0.4).mul(head.half)).add(head.at(partial));
+		focus = new Vec3(at.x, at.y, at.z);
+		Quaternionf view = new Quaternionf().slerp(b.felt, mix).mul(new Quaternionf().rotationYXZ(Mth.PI - p.getViewYRot(partial) * Mth.DEG_TO_RAD, -p.getViewXRot(partial) * Mth.DEG_TO_RAD, 0));
+		Vector3f angles = view.getEulerAnglesYXZ(new Vector3f());
+		yaw = 180 - angles.y * Mth.RAD_TO_DEG;
+		pitch = -angles.x * Mth.RAD_TO_DEG;
+		roll = angles.z * Mth.RAD_TO_DEG;
+		wide += ((b.rising() ? 0 : (float) Math.min(14, b.doll.speed().length() * 14)) - wide) * (1 - (float) Math.exp(-seconds * 5));
 	}
 
-	/** On the way out of the head nobody wants to see it from inside. */
+	static float roll() {
+		return shows() ? roll : 0;
+	}
+
+	/** Right before the end nobody wants to see the own neck. */
 	static boolean inside() {
-		return mix < 0.4F;
+		return eyes() && mix < 0.75F;
 	}
 
-	/** From behind, where the mouse looks. Only there can somebody see how they fall. */
-	static CameraRig.Shot shot(LocalPlayer p, float partial) {
+	private static boolean shows() {
 		Minecraft client = Minecraft.getInstance();
-		if (mix < 0.01F || focus == null || !ClientOptions.get().cameraEvents || !client.options.getCameraType().isFirstPerson()) return null;
+		return mix > 0.001F && focus != null && ClientOptions.get().cameraEvents && client.options.getCameraType().isFirstPerson();
+	}
+
+	static CameraRig.Shot shot(LocalPlayer p, float partial) {
+		if (!shows()) return null;
+		Minecraft client = Minecraft.getInstance();
+		if (eyes()) return new CameraRig.Shot(p.getEyePosition(partial).lerp(focus, mix), yaw, pitch, client.options.fov().get() + wide);
 		Vec3 look = p.getViewVector(partial), from = focus.add(0, 0.35, 0), goal = from.subtract(look.scale(3.6 * Math.max(0.4, p.getScale()))).add(0, 0.35, 0);
 		var hit = client.level.clip(new ClipContext(from, goal, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p));
 		if (hit.getType() != HitResult.Type.MISS) goal = hit.getLocation().lerp(from, 0.12);
-		return new CameraRig.Shot(p.getEyePosition(partial).lerp(goal, Style.easeInOut(mix)), p.getViewYRot(partial), p.getViewXRot(partial), client.options.fov().get());
+		return new CameraRig.Shot(goal, p.getViewYRot(partial), p.getViewXRot(partial), client.options.fov().get());
 	}
 }

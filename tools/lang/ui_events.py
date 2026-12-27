@@ -1483,7 +1483,7 @@ key.mouse.right|Right click|Rechtsklick
 key.mouse.middle|Middle click|Mittelklick
 ''')
 e('''
-ragdoll|Ragdoll|Ragdoll|A hard fall and your body goes limp. Sneak to drop on purpose, and hit mobs or friends to send them flying. After a second on the ground everyone gets up again.|Bei Fallschaden wird dein Körper schlaff. Mit Schleichen lässt du dich selbst fallen, und mit einem Schlag haust du Mobs und Mitspieler um. Nach einer Sekunde am Boden steht jeder wieder auf.
+ragdoll|Ragdoll|Ragdoll|A hard fall and your body goes limp. Sneak to drop on purpose, and roll down a whole mountain. Hit mobs or friends to send them flying. After a second on the ground everyone gets up again, jump gets you up sooner.|Bei Fallschaden wird dein Körper schlaff. Mit Schleichen lässt du dich selbst fallen und kullerst ganze Berge runter. Mit einem Schlag haust du Mobs und Mitspieler um. Nach einer Sekunde am Boden steht jeder wieder auf, mit Springen geht es schneller.
 ''')
 e('''
 bunny_hop|Bunny Hop|Bunny Hop|Jump again right when you land. Every good jump is faster and higher than the last, soon right over the trees. Miss one and it's all gone.|Spring genau beim Landen wieder ab. Mit jedem guten Sprung wirst du schneller und höher, bald über ganze Wälder. Einmal verpasst, und der Schwung ist weg.
@@ -1538,6 +1538,7 @@ drone.osd.attacked|Your body is under attack!|Dein Körper wird angegriffen!
 x('lockout.events.hint.','''
 go_limp|Go limp|Fallen lassen
 stay_down|Hold: stay down|Halten: liegen bleiben
+get_up|Get up|Aufstehen
 knock_over|Knock over|Umhauen
 hop|When you land|Beim Landen
 jump_off|Jump off|Abspringen

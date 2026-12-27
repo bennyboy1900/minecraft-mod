@@ -16,10 +16,12 @@ import java.util.function.Function;
  */
 public final class Doll {
 	private static final double GRAVITY = 0.08, FASTEST = 4;
+	/** Nobody gets faster than this by rolling alone. */
+	private static final double FAST = 1.1;
 	/** Steps within one tick. Many small ones are what makes the joints stiff. */
 	private static final int STEPS = 12;
 	private static final double H = 1.0 / STEPS;
-	private static final double FRICTION = 0.65, BOUNCE = 0.18;
+	private static final double FRICTION = 0.6, SLIDING = 0.22, BOUNCE = 0.3;
 	/** How far something that is stuck in a wall gets out per step. */
 	private static final double FREE = 0.012;
 
@@ -124,6 +126,10 @@ public final class Doll {
 	public double impact;
 	public Vec3 impactAt = Vec3.ZERO;
 	private int age;
+	/** On a slope the ground holds nobody. */
+	private double friction = FRICTION;
+	private int calm;
+	private Vector3d mark;
 
 	public Doll(Vector3d at, Quaterniond turn, Vector3d half) {
 		trunk = new Part(at, turn, half, 1);
@@ -199,6 +205,33 @@ public final class Doll {
 	/** Moves everything without any speed. */
 	public void carry(Vec3 by) {
 		for (Part p : all) p.at.add(by.x, by.y, by.z);
+	}
+
+	/**
+	 * Mountains are made of steps, and a body would stay lying on every single one. So it gets the pull that a smooth slope
+	 * would have, and starts to roll. Whoever does not get anywhere for a while is left alone.
+	 *
+	 * @param down how far the ground goes down per block, in the direction in which it does
+	 */
+	public void slope(Vec3 down) {
+		if (mark == null || mark.distanceSquared(trunk.at) > 0.36) {
+			mark = new Vector3d(trunk.at);
+			calm = 0;
+		} else calm++;
+		double steep = Math.min(1.6, down.horizontalDistance());
+		friction = FRICTION;
+		if (steep < 0.25 || calm > 26) return;
+		friction = Math.max(SLIDING, FRICTION - (steep - 0.25) * 0.9);
+		Vec3 way = down.multiply(1, 0, 1).normalize();
+		double along = trunk.speed.x * way.x + trunk.speed.z * way.z, cos = 1 / Math.sqrt(1 + steep * steep);
+		double pull = GRAVITY * steep * cos * Math.clamp(1 - along / FAST, 0, 1);
+		push(new Vec3(way.x * cos, -steep * cos, way.z * cos).scale(pull));
+		// Caught behind an edge while the mountain still goes on: over it.
+		if (steep > 0.45 && calm % 7 == 6) push(new Vec3(way.x * 0.24, 0.3, way.z * 0.24));
+		// Head over heels, as fast as it goes down.
+		Vec3 axis = new Vec3(way.z, 0, -way.x);
+		double turns = trunk.spin.x * axis.x + trunk.spin.z * axis.z, wanted = Math.min(0.42, 0.12 + along * 0.7);
+		if (turns < wanted) spin(axis.scale(Math.min(0.09, (wanted - turns) * 0.35)));
 	}
 
 	/** Suddenly somewhere else. Nothing is drawn in between. */
@@ -334,7 +367,7 @@ public final class Doll {
 		double far = differ.length();
 		if (far < 1e-9) return;
 		Vector3d n = differ.div(far, new Vector3d());
-		double stiff = age < 4 ? 0.5 : 0.16, a = n.dot(p.lever(new Vector3d(n))), b = n.dot(trunk.lever(new Vector3d(n)));
+		double stiff = age < 4 ? 0.5 : 0.1, a = n.dot(p.lever(new Vector3d(n))), b = n.dot(trunk.lever(new Vector3d(n)));
 		Vector3d push = n.mul(-far * stiff * H / (a + b));
 		p.spin.add(p.lever(new Vector3d(push)));
 		trunk.spin.add(trunk.lever(push.negate()));
@@ -366,7 +399,7 @@ public final class Doll {
 			double far = slip.length();
 			if (far > 1e-9) {
 				Vector3d t = slip.div(far, new Vector3d());
-				p.shift(t.mul(-Math.min(far, FRICTION * deep) / p.gives(r, t)), r);
+				p.shift(t.mul(-Math.min(far, friction * deep) / p.gives(r, t)), r);
 			}
 			if (n.y > 0.5) grounded = true;
 			double fast = into / H;
