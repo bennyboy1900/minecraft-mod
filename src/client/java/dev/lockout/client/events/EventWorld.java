@@ -125,6 +125,7 @@ public final class EventWorld {
 		DuoView.clear();
 		MogView.clear();
 		TornadoView.clear();
+		TsunamiView.clear();
 		SickView.clear();
 	}
 
@@ -140,7 +141,7 @@ public final class EventWorld {
 		int ticks = tag.getIntOr("ticks", 20);
 		if (dev.lockout.client.ui.gamble.GambleScreen.accept(tag.getStringOr("what", ""), tag)) return;
 		if (MogView.accept(tag.getStringOr("what", ""))) return;
-		if (TornadoView.accept(tag.getStringOr("what", ""), tag, at)) return;
+		if (TornadoView.accept(tag.getStringOr("what", ""), tag, at) || TsunamiView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (CouncilView.accept(tag.getStringOr("what", ""))) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HardwareView.accept(tag.getStringOr("what", ""), tag) || GunView.accept(tag.getStringOr("what", ""), tag, at, now) || SniperView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -233,6 +234,7 @@ public final class EventWorld {
 		Morphs.tick();
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) {
 			TornadoView.clear();
+			TsunamiView.clear();
 			if (ufo != null || !METEORS.isEmpty() || !CHUTES.isEmpty() || !SHADOWS.isEmpty()) clear();
 			return;
 		}
@@ -294,6 +296,7 @@ public final class EventWorld {
 		SickView.tick(level);
 		StrikeView.tick(level, now);
 		TornadoView.tick(level);
+		TsunamiView.tick(level);
 	}
 
 	/** Particles around the own eyes that only make sense on this screen. */
@@ -351,6 +354,7 @@ public final class EventWorld {
 		DroneView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		ScooterView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		TornadoView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		TsunamiView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;

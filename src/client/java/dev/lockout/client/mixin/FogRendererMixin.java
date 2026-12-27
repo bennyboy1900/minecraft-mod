@@ -51,7 +51,17 @@ abstract class FogRendererMixin {
 			fog.color.lerp(new org.joml.Vector4f(0.025F, 0.022F, 0.05F, fog.color.w), dark);
 			return fog;
 		}
-		float storm = dev.lockout.client.events.TornadoView.gloom();
+		float sunk = dev.lockout.client.events.TsunamiView.under();
+		if (sunk > 0) {
+			// Brown and green, full of sand and air. One hardly sees the own hand in it.
+			float light = Math.max(0.12F, (fog.color.x + fog.color.y + fog.color.z) / 3);
+			fog.environmentalStart = fog.renderDistanceStart = net.minecraft.util.Mth.lerp(sunk, fog.renderDistanceStart, -3);
+			fog.environmentalEnd = fog.renderDistanceEnd = net.minecraft.util.Mth.lerp(sunk, Math.min(fog.renderDistanceEnd, 64), 17);
+			fog.skyEnd = fog.cloudEnd = 1;
+			fog.color.lerp(new org.joml.Vector4f(0.1F * light, 0.3F * light, 0.31F * light, fog.color.w), sunk);
+			return fog;
+		}
+		float storm = dev.lockout.client.events.StormSky.gloom();
 		if (storm > 0) {
 			// Grey from one end to the other. The clouds themselves are drawn over it.
 			float light = Math.max(0.05F, (fog.color.x + fog.color.y + fog.color.z) / 3);

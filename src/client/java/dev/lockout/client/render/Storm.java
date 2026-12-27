@@ -77,18 +77,24 @@ public final class Storm {
 	 * With improved transparency everything see-through is sorted in another way that only the shaders of the game know, and the
 	 * game crashes if one can not do it. So this asks what the frame is really drawn with, not what the options say by now.
 	 */
-	private static boolean works() {
+	static boolean works() {
 		return !Mirror.shaderPack() && !Minecraft.getInstance().gameRenderer.gameRenderState().optionsRenderState.improvedTransparency;
 	}
 
 	public static void draw(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Look look) {
+		sky(pose, out, camera, look);
 		if (!works()) {
-			paintedClouds(pose, out, camera, look);
 			paintedFunnel(pose, out, camera, look);
 			return;
 		}
-		if (look.gloom > 0.01F) out.order(20).submitCustomGeometry(pose, CLOUDS_TYPE, (p, buffer) -> clouds(p, buffer, camera, look));
 		if (look.grow > 0.01F && look.foot.subtract(camera).horizontalDistance() < 450) out.order(21).submitCustomGeometry(pose, FUNNEL_TYPE, (p, buffer) -> funnel(p, buffer, camera, look));
+	}
+
+	/** Only the clouds. They turn around the foot. */
+	public static void sky(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Look look) {
+		if (look.gloom <= 0.01F) return;
+		if (works()) out.order(20).submitCustomGeometry(pose, CLOUDS_TYPE, (p, buffer) -> clouds(p, buffer, camera, look));
+		else paintedClouds(pose, out, camera, look);
 	}
 
 	// ---- for the shaders
@@ -188,7 +194,6 @@ public final class Storm {
 	}
 
 	private static void paintedClouds(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Look look) {
-		if (look.gloom < 0.01F) return;
 		Vec3 foot = look.foot.subtract(camera);
 		out.order(20).submitCustomGeometry(pose, RenderTypes.entityTranslucent(SMOKE), (p, buffer) -> {
 			double[] far = {0, 24, 50, 90, 150, 240, 380};

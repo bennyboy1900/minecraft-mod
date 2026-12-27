@@ -7664,5 +7664,15 @@
 		"sounds": [
 			"lockout:exo/blades"
 		]
+	},
+	"gear.tsunami": {
+		"sounds": [
+			"lockout:gear/tsunami"
+		]
+	},
+	"gear.siren": {
+		"sounds": [
+			"lockout:gear/siren"
+		]
 	}
 }

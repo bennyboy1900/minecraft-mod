@@ -41,7 +41,7 @@ abstract class SkyRendererMixin {
 	/** Behind the clouds of a storm there is no sun and no star. */
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void lockout$storm(net.minecraft.client.multiplayer.ClientLevel level, float partial, net.minecraft.client.Camera camera, SkyRenderState state, CallbackInfo ci) {
-		float storm = dev.lockout.client.events.TornadoView.gloom();
+		float storm = dev.lockout.client.events.StormSky.gloom();
 		if (storm <= 0) return;
 		state.rainBrightness *= 1 - storm;
 		state.starBrightness *= 1 - storm;
