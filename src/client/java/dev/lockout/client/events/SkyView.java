@@ -61,13 +61,16 @@ public final class SkyView {
 	private static final RandomSource RANDOM = RandomSource.create();
 
 	// ---- the own flight
-	private static boolean flying, jumpHeld, sneakHeld;
-	private static int air, age, form, side, beep, waits;
-	private static double pace;
+	private static boolean flying, jumpHeld, sneakHeld, boost;
+	private static int air, age, form, side, beep, waits, slides, passed;
+	/** The boost from 0 to 1, and how low it is to the ground, 1 right above it. */
+	private static double pace, fuel = 1, low;
+	/** How the way is turning right now, and the push to the side that a roll gives. */
+	private static Vec3 turning = Vec3.ZERO, dash = Vec3.ZERO;
 	private static Vec3 way = new Vec3(0, 1, 0), last = Vec3.ZERO;
 	private static Input raw = Input.EMPTY;
 	// ---- the own picture
-	private static float mix, shown, rolled, zoomed, punch, dusk, reached = -100;
+	private static float push, thrust, mix, shown, rolled, zoomed, punch, dusk, reached = -100;
 	private static float cover, ground, lensYaw, lensPitch, hangYaw, hangPitch;
 	/** The own speed as the camera has noticed it, and as it will notice it soon. */
 	private static Vec3 slow, fast;
@@ -88,7 +91,8 @@ public final class SkyView {
 	/** How a flyer looks on every screen, calculated from what can be seen of them. */
 	private static final class Flyer {
 		int form = Flight.FREE, seen, rollSide = 1;
-		float since, rollSince = -100, yaw, yawO, pitch = -90, pitchO = -90, lean, leanO, flat, flatO, wings, wingsO;
+		boolean boost;
+		float fire, since, rollSince = -100, yaw, yawO, pitch = -90, pitchO = -90, lean, leanO, flat, flatO, wings, wingsO;
 		double pace;
 		Vec3 last, way = new Vec3(0, 1, 0);
 		final Deque<Step> trail = new ArrayDeque<>();
@@ -108,7 +112,7 @@ public final class SkyView {
 		flying = false;
 		FLYERS.clear();
 		BURSTS.clear();
-		mix = shown = rolled = zoomed = punch = dusk = cover = ground = 0;
+		push = thrust = mix = shown = rolled = zoomed = punch = dusk = cover = ground = 0;
 		reached = -100;
 		slow = null;
 	}
@@ -147,6 +151,15 @@ public final class SkyView {
 		return flying && waits > 42;
 	}
 
+	/** What is left of the boost, from 0 to 1. */
+	static float fuel() {
+		return (float) fuel;
+	}
+
+	static boolean boosts() {
+		return flying && boost;
+	}
+
 	static float heat() {
 		return flying ? (float) Flight.heat(form, pace) : 0;
 	}
@@ -162,12 +175,17 @@ public final class SkyView {
 	}
 
 	static boolean accept(String what, CompoundTag tag, float now) {
-		if (!what.equals("sky") && !what.equals("sky_roll")) return false;
+		if (!what.equals("sky") && !what.equals("sky_roll") && !what.equals("sky_boost")) return false;
 		Minecraft client = Minecraft.getInstance();
 		if (!(client.level.getEntity(tag.getIntOr("entity", -1)) instanceof Player p)) return true;
 		if (what.equals("sky_roll")) {
 			Flyer f = FLYERS.get(p.getId());
 			if (f != null) roll(f, tag.getIntOr("side", 1), now);
+			return true;
+		}
+		if (what.equals("sky_boost")) {
+			Flyer f = FLYERS.get(p.getId());
+			if (f != null) ignite(p, f, tag.getBooleanOr("on", false));
 			return true;
 		}
 		int next = tag.getIntOr("form", Flight.OFF);
@@ -233,6 +251,7 @@ public final class SkyView {
 			return;
 		}
 		list.add(new EventKeys.Hint(o.keyUp, "sky_gas"));
+		list.add(new EventKeys.Hint(o.keySprint, "sky_boost"));
 		list.add(new EventKeys.Hint(o.keyJump, "sky_up"));
 		list.add(new EventKeys.Hint(o.keyDown, "sky_brake"));
 		list.add(new EventKeys.Hint(o.keyShift, "sky_drop"));
@@ -248,7 +267,13 @@ public final class SkyView {
 		pace = Math.max(Flight.START, Math.min(2, p.getDeltaMovement().length()));
 		way = look.scale(0.25).add(0, 1, 0).normalize();
 		last = p.position();
-		punch = 0.25F;
+		punch = 0.6F;
+		boost = false;
+		fuel = 1;
+		slides = passed = 0;
+		turning = dash = Vec3.ZERO;
+		EventCamera.shake(0.9F);
+		HardwareView.play(p, "racer.launch", 0.7F, 1.3F);
 		p.stopFallFlying();
 		Phase.rustle(p, true);
 		FLYERS.remove(p.getId());
@@ -264,13 +289,13 @@ public final class SkyView {
 		flying = false;
 		FLYERS.remove(p.getId());
 		Phase.rustle(p, false);
-		p.setDeltaMovement(way.scale(Math.min(1.4, pace * keep)));
+		p.setDeltaMovement(way.scale(Math.min(1.4, pace * keep)).add(dash));
 		p.fallDistance = 0;
 		ClientMatch.send("event", "sky", Flight.OFF);
 	}
 
 	private static void set(LocalPlayer p) {
-		p.setDeltaMovement(way.scale(pace));
+		p.setDeltaMovement(way.scale(pace).add(dash));
 		p.setOnGround(false);
 		p.fallDistance = 0;
 	}
@@ -300,6 +325,7 @@ public final class SkyView {
 		last = at;
 		if (age > 2 && pace > 0.1 && went.dot(way) < pace * 0.8 && bump(p, went)) return;
 		steer(p, jump);
+		feel(p);
 		int next = Flight.form(form, pace);
 		// Slow only because the world is not there yet: that takes the light from nobody.
 		if (waits > 0 && form == Flight.BOLT && pace > 0.5) next = form;
@@ -343,12 +369,17 @@ public final class SkyView {
 		if (up) goal = ahead ? look.add(0, 1.3, 0) : look.scale(0.12).add(0, 1, 0);
 		if (age < LIFT) goal = goal.scale(0.3).add(0, 1, 0);
 		int turn = (raw.right() ? 1 : 0) - (raw.left() ? 1 : 0);
-		if (turn != 0) goal = goal.normalize().add(right.scale(turn * 0.45));
+		if (turn != 0) goal = goal.normalize().add(right.scale(turn * 0.35));
 		float now = EventView.now();
 		Flyer f = flyer(p);
-		if (turn != 0 && turn != side && now - f.rollSince > ROLL + 4) {
+		// A roll throws one to the side, past whatever comes.
+		dash = dash.scale(0.84);
+		if (dash.lengthSqr() < 1e-4) dash = Vec3.ZERO;
+		if (turn != 0 && turn != side && now - f.rollSince > ROLL) {
 			roll(f, turn, now);
-			play(p, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.35F, 1.7F);
+			dash = right.scale(turn * (0.7 + Math.min(0.6, pace * 0.15)));
+			HardwareView.play(p, "exo.whoosh", 0.8F, 1.1F);
+			EventCamera.shake(0.35F);
 			ClientMatch.send("event", "sky_roll", turn);
 		}
 		side = turn;
@@ -356,15 +387,49 @@ public final class SkyView {
 		double roof = p.level().getMaxY() + 330 - p.getY();
 		if (roof < 60 && goal.y > 0) goal = new Vec3(goal.x, goal.y * Math.max(0, roof / 60), goal.z).add(look.multiply(0.3, 0, 0.3));
 		goal = goal.lengthSqr() < 1e-4 ? way : goal.normalize();
-		double angle = Math.acos(Math.clamp(way.dot(goal), -1, 1));
-		if (angle > 0.001) {
-			double step = Math.min(angle * 0.28, Math.toRadians(Flight.turn(pace)));
-			Vec3 across = goal.subtract(way.scale(goal.dot(way)));
-			// Straight back has no side of its own.
-			across = across.lengthSqr() < 1e-6 ? right : across.normalize();
-			way = way.scale(Math.cos(step)).add(across.scale(Math.sin(step))).normalize();
+		boolean brake = raw.backward() && !up;
+		double angle = Math.acos(Math.clamp(way.dot(goal), -1, 1)), limit = Math.toRadians(Flight.turn(pace, brake)), step = Math.min(angle * 0.3, limit);
+		Vec3 across = goal.subtract(way.scale(goal.dot(way)));
+		// Straight back has no side of its own.
+		across = across.lengthSqr() < 1e-6 ? angle > 1 ? right : Vec3.ZERO : across.normalize();
+		// The body is heavy: a curve has to build up, and it swings out a little at the end.
+		turning = turning.subtract(way.scale(turning.dot(way))).lerp(across.scale(step), 0.4);
+		way = way.add(turning.scale(Math.tan(Math.min(0.6, turning.length())) / Math.max(1e-6, turning.length()))).normalize();
+		double sharp = Math.min(1, turning.length() / Math.toRadians(7));
+
+		boolean wants = raw.sprint() && !brake && fuel > (boost ? 0 : 0.12) && age >= LIFT;
+		if (wants != boost) {
+			boost = wants;
+			ignite(p, f, boost);
+			ClientMatch.send("event", "sky_boost", boost ? 1 : 0);
+			if (boost) {
+				punch = Math.max(punch, 0.55F);
+				EventCamera.shake(1.1F);
+				push = 1;
+			}
 		}
-		pace = Flight.next(pace, ahead || up || age < LIFT, raw.backward(), way.y);
+		low = near(p);
+		fuel = Flight.fuel(fuel, boost, pace > 1.6 && (low > 0 || way.y < -0.55 || passed > 0) || brake && sharp > 0.4);
+		// Sliding around a curve with the brake winds a spring, and letting go throws one out of it.
+		if (brake && pace > 1.2 && sharp > 0.25) {
+			slides++;
+			EventCamera.shake(0.25F + (float) Math.min(0.35, slides * 0.015));
+			if (slides % 5 == 1) HardwareView.play(p, "exo.whoosh", 0.35F, 0.6F + Math.min(0.8F, slides * 0.03F));
+		} else if (!brake) {
+			double kick = Flight.sling(slides);
+			if (kick > 0) {
+				pace = Math.min(Flight.FASTEST, pace + kick);
+				punch = Math.max(punch, 0.2F + (float) kick * 0.35F);
+				push = 1;
+				EventCamera.shake(0.6F + (float) kick * 0.6F);
+				HardwareView.play(p, "racer.launch", 0.9F, 1.1F + (float) kick * 0.3F);
+				BURSTS.add(new Burst(p.position().add(0, 0.9, 0), way, now, Flight.FREE, color(p)));
+			}
+			slides = 0;
+		}
+		double was = pace;
+		pace = Flight.next(pace, ahead || up || age < LIFT, brake, boost, sharp, way.y);
+		push += ((float) Math.clamp((pace - was) * 9, -1, 1) - push) * 0.25F;
 		if (p.isInWater() || p.isInLava()) pace *= 0.93;
 		// Faster than the world can load: slower for a moment, but whoever is light stays light.
 		boolean near = pace > 0.5 && !loaded(p, 3), far = pace > 1 && !loaded(p, 9);
@@ -372,6 +437,51 @@ public final class SkyView {
 		else if (far) pace = Math.min(pace, Math.max(Flight.LIGHT * 0.66, pace * 0.95));
 		else if (waits > 0 && form == Flight.BOLT && (ahead || up)) pace = Math.min(Flight.FASTEST, pace + 0.09);
 		waits = near || far ? 50 : Math.max(0, waits - 1);
+	}
+
+	/** 0 to 1: how close the ground or the water below is. */
+	private static double near(LocalPlayer p) {
+		Vec3 from = p.position();
+		var hit = p.level().clip(new ClipContext(from, from.add(0, -10, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, p));
+		return hit.getType() == HitResult.Type.MISS ? 0 : 1 - Math.min(1, from.distanceTo(hit.getLocation()) / 10);
+	}
+
+	/** What the air does to somebody: it trembles with the speed, close to the ground it rumbles, and what rushes past can be heard. */
+	private static void feel(LocalPlayer p) {
+		float fast = (float) (pace / Flight.FASTEST), rough = 0;
+		if (form >= Flight.JETS) rough = 0.05F + 0.12F * fast * fast;
+		if (boost) rough = Math.max(rough, 0.42F);
+		if (pace > 1.6 && low > 0) rough = Math.max(rough, 0.12F + 0.35F * (float) low * Math.min(1, fast * 1.5F));
+		if (way.y < -0.6 && pace > 2) rough = Math.max(rough, 0.1F + 0.25F * fast);
+		boolean cloud = SkyClouds.inside() > 0.35F && pace > 1.3;
+		if (cloud) rough = Math.max(rough, 0.3F);
+		if (cloud && age % 9 == 0) HardwareView.play(p, "exo.whoosh", 0.45F, 0.55F + RANDOM.nextFloat() * 0.2F);
+		if (rough > 0) EventCamera.shake(rough);
+		if (passed > 0) passed--;
+		if (pace < 1.8 || passed > 14 || age % 2 != 0) return;
+		// Walls, trees and rocks right beside the way.
+		Vec3 middle = p.position().add(0, 0.9, 0).add(way.scale(pace * 0.5)), u = across(way), v = u.cross(way).normalize();
+		for (Vec3 to : new Vec3[]{u, u.scale(-1), v, v.scale(-1)}) {
+			if (to.y < -0.7) continue;
+			if (p.level().clip(new ClipContext(middle, middle.add(to.scale(5)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS) continue;
+			passed = 26;
+			Vec3 at = middle.add(to.scale(3));
+			p.level().playLocalSound(at.x, at.y, at.z, HardwareView.sound("exo.whoosh"), SoundSource.PLAYERS, 1.2F, 0.8F + 0.5F * fast, false);
+			EventCamera.shake(0.55F);
+			return;
+		}
+	}
+
+	private static void ignite(Player p, Flyer f, boolean on) {
+		if (f.boost == on) return;
+		f.boost = on;
+		if (!on) {
+			HardwareView.play(p, "racer.blowoff", 0.6F, 0.8F);
+			return;
+		}
+		HardwareView.play(p, "racer.nitro", 1, 0.9F);
+		HardwareView.play(p, "hero.sonic", 0.5F, 1.3F);
+		BURSTS.add(new Burst(p.position().add(0, 0.9, 0), f.way, EventView.now(), f.form == Flight.FREE ? Flight.FREE : Flight.JETS, color(p)));
 	}
 
 	/** @return true if that was the end of the flight */
@@ -385,7 +495,8 @@ public final class SkyView {
 		else wall = Math.abs(lost.x) > Math.abs(lost.z) ? new Vec3(lost.x > 0 ? -1 : 1, 0, 0) : new Vec3(0, 0, lost.z > 0 ? -1 : 1);
 		double into = -way.dot(wall);
 		boolean floor = wall.y > 0.5;
-		if (pace < Flight.SOFT) {
+		// Nobody blows themselves up under a tree at the start.
+		if (pace < Flight.SOFT || age <= LIFT) {
 			if (floor && age > LIFT) {
 				play(p, SoundEvents.PLAYER_SMALL_FALL, 0.8F, 0.9F);
 				stop(p, 0.4);
@@ -442,8 +553,9 @@ public final class SkyView {
 		float wish = f.way.horizontalDistance() > 0.15 && f.pace > 0.15 ? (float) Math.toDegrees(Math.atan2(-f.way.x, f.way.z)) : p.getYRot(), turn = Mth.wrapDegrees(wish - f.yaw);
 		f.yaw += turn * 0.6F;
 		f.pitch += ((float) -Math.toDegrees(Math.asin(Math.clamp(f.way.y, -1, 1))) - f.pitch) * 0.6F;
-		f.lean += (Math.clamp(turn * 7 * (float) f.way.horizontalDistance(), -65, 65) - f.lean) * 0.25F;
+		f.lean += (Math.clamp(turn * 9.5F * (float) f.way.horizontalDistance(), -78, 78) - f.lean) * 0.3F;
 		f.flat += (Style.easeInOut((float) (f.pace - 0.15) / 0.7F) - f.flat) * 0.3F;
+		f.fire += ((f.boost ? 1 : 0) - f.fire) * 0.35F;
 		f.wings = Mth.approach(f.wings, f.form >= Flight.JETS ? 1 : 0, 0.11F);
 		Vec3 here = p.position().add(0, 0.9, 0);
 		f.trail.addFirst(new Step(here, across(f.way), now, f.form, f.trail.isEmpty() ? 0 : f.trail.getFirst().run + here.distanceTo(f.trail.getFirst().at)));
@@ -451,10 +563,10 @@ public final class SkyView {
 		f.trail.removeIf(s -> now > s.when + s.life());
 		int id = p.getId();
 		var wind = HardwareView.loop(p, "wind", (float) Math.min(1, 0.12 + f.pace * 0.2), () -> FLYERS.containsKey(id));
-		if (wind != null) wind.tone = 0.7F + (float) Math.min(1.1, f.pace * 0.17);
+		if (wind != null) wind.tone = 0.7F + (float) Math.min(1.1, f.pace * 0.17) + f.fire * 0.15F;
 		if (f.form >= Flight.JETS) {
 			var jet = HardwareView.loop(p, "hero.jet", (float) Math.min(1, 0.35 + f.pace * 0.1), () -> FLYERS.containsKey(id) && FLYERS.get(id).form >= Flight.JETS);
-			if (jet != null) jet.tone = 0.8F + (float) Math.min(1.1, f.pace * 0.17);
+			if (jet != null) jet.tone = 0.8F + (float) Math.min(1.1, f.pace * 0.17) + f.fire * 0.3F;
 		}
 		if (f.pace > 1.3) wake(level, p, f);
 	}
@@ -599,16 +711,16 @@ public final class SkyView {
 		float heat = (float) Flight.heat(f.form, f.pace), lit = Style.easeInOut(Math.clamp(open * 2 - 1, 0, 1));
 		if (lit <= 0) return;
 		Vec3 back = spot(frame, camera, 0, 0, 0).subtract(spot(frame, camera, 0, 16, 0)).normalize();
-		double far = (1.6 + f.pace * 1.15 + heat * 2.5) * lit;
+		double far = (1.6 + f.pace * 1.15 + heat * 2.5) * lit * (1 + f.fire * 0.9);
 		for (int s = -1; s <= 1; s += 2) {
 			Vector3f n = JetWings.nozzle(s, open);
 			Vec3 from = spot(frame, camera, n.x, n.y, n.z), end = from.add(back.scale(far * (1 + 0.05 * Math.sin(now * 5.3 + s))));
 			Vec3 side = end.subtract(from).cross(from.subtract(camera));
 			if (side.lengthSqr() > 1e-6) {
-				Vec3 wide = side.normalize().scale(0.24 + 0.05 * f.pace + 0.2 * heat);
+				Vec3 wide = side.normalize().scale(0.24 + 0.05 * f.pace + 0.2 * heat + 0.22 * f.fire);
 				SkyLight.FIRE.draw(pose, out, camera, 22, to -> to.quad(from.subtract(wide), from.add(wide), end.add(wide), end.subtract(wide), 0, -1, 1, 1, color, color));
 			}
-			glow(pose, out, camera, from.add(back.scale(0.06)), 0.42 * lit + heat * 0.35, Style.alpha(color, 0.9F));
+			glow(pose, out, camera, from.add(back.scale(0.06)), 0.42 * lit + heat * 0.35 + f.fire * 0.5, Style.alpha(color, 0.9F));
 		}
 		if (heat <= 0 || EventView.calm()) return;
 		// It flares up again and again, each time brighter.
@@ -809,7 +921,9 @@ public final class SkyView {
 		LocalPlayer p = Minecraft.getInstance().player;
 		Flyer f = flying && p != null ? FLYERS.get(p.getId()) : null;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-		float lean = f == null || calm ? 0 : Mth.lerp(partial, f.leanO, f.lean) * 0.2F, wide = f == null ? 0 : (float) Math.max(0, pace - 0.8) * (calm ? 0.012F : 0.042F);
+		float lean = f == null || calm ? 0 : Mth.lerp(partial, f.leanO, f.lean) * 0.34F, wide = f == null ? 0 : (float) Math.max(0, pace - 0.8) * (calm ? 0.012F : 0.04F) + (calm ? 0 : Math.max(-0.05F, thrust * 0.16F));
+		thrust += ((f == null ? 0 : push) - thrust) * (1 - (float) Math.exp(-seconds * 7));
+		if (f != null && !calm) lean += (float) (dash.dot(Vec3.directionFromRotation(0, p.getYRot() + 90)) * 9);
 		rolled += (lean - rolled) * (1 - (float) Math.exp(-seconds * 7));
 		zoomed += (wide - zoomed) * (1 - (float) Math.exp(-seconds * 4));
 		punch *= (float) Math.exp(-seconds * 2.6);
@@ -868,7 +982,7 @@ public final class SkyView {
 		Vec3 pull = slow.subtract(fast).scale(2.2);
 		if (pull.length() > 6) pull = pull.normalize().scale(6);
 		Vec3 right = Vec3.directionFromRotation(0, lensYaw + 90), up = right.cross(Vec3.directionFromRotation(lensPitch, lensYaw)).normalize();
-		double back = 7 + shown * 0.75 + punch * 6;
+		double back = 7 + shown * 0.55 + punch * 5 + thrust * 2.2;
 		// From a little above one sees the wings.
 		float over = front ? 0 : 11 * Mth.cos((float) Math.toRadians(lensPitch));
 		Vec3 at = body.subtract(Vec3.directionFromRotation(hangPitch + over, hangYaw).scale(back)).add(right.scale(front ? 0 : light ? -2.6 : -1.5)).add(up.scale(light ? 0.7 : 0.2)).add(pull);

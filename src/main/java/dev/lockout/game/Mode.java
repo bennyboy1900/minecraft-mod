@@ -297,6 +297,10 @@ public abstract class Mode {
 		return true;
 	}
 
+	/** A player has put a block somewhere. @param face the side that was clicked */
+	public void placed(ServerPlayer player, BlockPos pos, ItemStack stack, net.minecraft.core.Direction face) {
+	}
+
 	/** How well mobs see the player, 1 is normal. */
 	public double visibility(ServerPlayer player, Entity looker) {
 		return 1;

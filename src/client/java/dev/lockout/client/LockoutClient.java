@@ -62,6 +62,7 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.events.FeastView.init();
 		dev.lockout.client.events.DroneView.init();
 		dev.lockout.client.events.SickView.init();
+		dev.lockout.client.events.ExoView.init();
 		dev.lockout.client.events.DuoView.init();
 		dev.lockout.client.events.BangView.init();
 		dev.lockout.client.events.CouncilView.init();
