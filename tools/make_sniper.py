@@ -428,6 +428,45 @@ def rim(size=1024):
     return Image.fromarray(a, 'RGBA')
 
 
+def cartridges(wide=32, high=112):
+    """For the display next to the hotbar: a cartridge, the empty case of one, and the shadow where one is missing."""
+    fine = 6
+    # Radius from the tip down to the rim, as parts of the height and of half the width
+    shape = [(0.03, 0.03), (0.06, 0.13), (0.11, 0.24), (0.18, 0.36), (0.26, 0.45), (0.325, 0.48), (0.33, 0.55), (0.40, 0.56), (0.455, 0.80), (0.90, 0.86), (0.905, 0.70), (0.925, 0.70), (0.93, 0.90), (0.965, 0.90), (0.972, 0.84)]
+    y, x = np.mgrid[0:high * fine, 0:wide * fine]
+    v, u = (y + 0.5) / (high * fine), (x + 0.5) / (wide * fine) * 2 - 1
+    r = np.interp(v, *zip(*shape), left=0, right=0) * 0.86
+    inside = (np.abs(u) < r) & (v < shape[-1][0])
+    n = np.where(inside, u / np.maximum(r, 1e-6), 0)
+    # Polished metal: a dark edge, a hard bright stripe on the left, a soft light from the right, and the dark between them
+    light = 0.42 + 0.55 * np.sqrt(1 - n ** 2) - 0.22 * np.exp(-((n - 0.28) / 0.22) ** 2) + 0.28 * np.exp(-((n - 0.74) / 0.14) ** 2)
+    shine = np.exp(-((n + 0.42) / 0.13) ** 2)
+    colors = np.where((v < 0.328)[..., None], rgb('c8703c'), rgb('d8a53c'))
+    # The mouth of the case, the shoulder and the groove above the rim
+    light = light * np.where((v > 0.328) & (v < 0.342), 1.25, 1) * np.where((v > 0.40) & (v < 0.455), 1.12, 1) * np.where((v > 0.902) & (v < 0.928), 0.5, 1)
+    light = light * np.where((v > 0.316) & (v < 0.328), 0.6, 1) * (1.06 - 0.16 * v)
+    lit = np.clip(colors * light[..., None] + shine[..., None] * np.array([120, 108, 78]), 0, 255)
+
+    def cut(picture, mask):
+        im = Image.fromarray(np.dstack([picture, np.where(mask, 255, 0)]).astype(np.uint8), 'RGBA')
+        # Colour runs on under the edge, so that it does not get a dark seam when it is made smaller
+        small = np.asarray(im.convert('RGBa').resize((wide, high), Image.LANCZOS).convert('RGBA'))
+        return Image.fromarray(small, 'RGBA')
+    full = cut(lit, inside)
+    hollow = lit.copy()
+    hollow[(v > 0.328) & (v < 0.345)] = (40, 28, 16)
+    case = cut(hollow, inside & (v > 0.328))
+    rim = inside & ~((np.abs(u) < r - 0.11) & (v > 0.045) & (v < 0.955))
+    gone = np.dstack([np.where(rim, c, d) for c, d in ((128, 22), (130, 23), (140, 27))])
+    ghost = np.asarray(cut(gone, inside)).copy()
+    edge = np.asarray(cut(np.dstack([np.where(rim, 255, 0)] * 3), inside))[..., 0] / 255
+    ghost[..., 3] = (ghost[..., 3] * (0.55 + 0.25 * edge)).astype(np.uint8)
+    sheet = Image.new('RGBA', (wide * 3, high))
+    for i, im in enumerate((full, case, Image.fromarray(ghost, 'RGBA'))):
+        sheet.paste(im, (i * wide, 0))
+    return sheet
+
+
 def main():
     parts = [body(), bolt(), magazine(), cartridge('round', True), cartridge('casing', False), glass()]
     (OUT / 'guns').mkdir(exist_ok=True)
@@ -443,6 +482,8 @@ def main():
     (OUT / 'textures/gui').mkdir(exist_ok=True)
     rim().save(OUT / 'textures/gui/scope.png')
     (OUT / 'textures/gui/scope.png.mcmeta').write_text('{\n\t"texture": {\n\t\t"blur": true\n\t}\n}\n')
+    cartridges().save(OUT / 'textures/gui/cartridge.png')
+    (OUT / 'textures/gui/cartridge.png.mcmeta').write_text('{\n\t"texture": {\n\t\t"blur": true\n\t}\n}\n')
     if len(sys.argv) > 1:
         to = Path(sys.argv[1])
         to.mkdir(parents=True, exist_ok=True)
