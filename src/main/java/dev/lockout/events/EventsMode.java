@@ -493,11 +493,12 @@ public final class EventsMode extends Mode {
 	}
 
 	public static List<String> geneNames() {
-		return java.util.Arrays.stream(Gene.values()).map(g -> g.id).toList();
+		return java.util.stream.Stream.concat(java.util.Arrays.stream(Gene.values()).map(g -> g.id), java.util.stream.Stream.of("none")).toList();
 	}
 
-	/** For tests: this gene at once, without a doctor. */
+	/** For tests: this gene at once, without a doctor, or none at all. */
 	public boolean splice(ServerPlayer p, String gene) {
+		if (gene.equals("none")) return genes.forget(p);
 		for (Gene g : Gene.values()) if (g.id.equals(gene) && genes.fits(p, g)) {
 			genes.give(p, g);
 			return true;

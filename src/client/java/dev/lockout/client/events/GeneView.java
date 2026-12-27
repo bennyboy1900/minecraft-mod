@@ -39,6 +39,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -60,7 +61,9 @@ public final class GeneView {
 	/** How long the head still spins afterwards. */
 	private static final int DIZZY = 80;
 	/** Without one of these the skin stays as it is. */
-	private static final Set<Gene> BARE = Set.of(Gene.MOUSE, Gene.BIRD, Gene.BRAIN, Gene.OWL);
+	private static final Set<Gene> BARE = Set.of(Gene.MOUSE, Gene.BIRD, Gene.BRAIN, Gene.OWL, Gene.RHINO, Gene.HANDS, Gene.HEAD, Gene.LEGS, Gene.ARMS, Gene.EYE, Gene.CRYSTAL, Gene.PLANT, Gene.HORNS);
+	/** What shines through the skin, and gets brighter and darker. */
+	private static final Set<Gene> SHINES = Set.of(Gene.EMBER, Gene.GLOW);
 
 	/** One chair as the server describes it. */
 	public record Case(String who, int chair, int doctor, int phase, int since, Gene gene) {
@@ -210,23 +213,28 @@ public final class GeneView {
 		Look l = look(state);
 		if (l == null || !(model instanceof HumanoidModel<?> m)) return;
 		if (l.lies > 0) lie(m, l);
-		float strong = l.grown(Gene.MUSCLES), long_ = l.grown(Gene.GORILLA), neck = l.grown(Gene.GIRAFFE), clever = l.grown(Gene.BRAIN), heavy = l.grown(Gene.ELEPHANT) + l.grown(Gene.RHINO) * 0.6F, furry = l.grown(Gene.YETI);
-		float wide = 1 + 0.14F * strong + 0.08F * heavy + 0.05F * furry, arm = 1 + 0.26F * strong + 0.14F * long_ + 0.08F * heavy + 0.08F * furry, leg = 1 + 0.08F * strong + 0.1F * heavy + 0.06F * furry;
+		float strong = l.grown(Gene.MUSCLES), long_ = l.grown(Gene.GORILLA), neck = l.grown(Gene.GIRAFFE), clever = l.grown(Gene.BRAIN), heavy = l.grown(Gene.ELEPHANT) + l.grown(Gene.RHINO) * 0.6F;
+		float wide = 1 + 0.07F * strong + 0.03F * heavy, arm = 1 + 0.14F * strong + 0.06F * long_ + 0.03F * heavy, leg = 1 + 0.04F * strong + 0.04F * heavy;
 		m.body.xScale *= wide;
-		m.body.zScale *= 1 + 0.2F * strong + 0.16F * heavy + 0.08F * furry;
+		m.body.zScale *= 1 + 0.1F * strong + 0.05F * heavy;
 		for (int i = -1; i <= 1; i += 2) {
 			ModelPart a = i > 0 ? m.leftArm : m.rightArm, b = i > 0 ? m.leftLeg : m.rightLeg;
 			a.x += i * (4 * (wide - 1) + (arm - 1) * 1.6F);
 			a.xScale *= arm;
 			a.zScale *= arm;
-			a.yScale *= 1 + 0.27F * long_ + 0.03F * strong;
+			a.yScale *= 1 + 0.1F * long_ + 0.02F * strong;
 			// Whoever has such arms can not press them against the body.
-			a.zRot -= i * (0.13F * strong + 0.05F * long_ + 0.05F * furry);
+			a.zRot -= i * (0.07F * strong + 0.03F * long_);
 			b.xScale *= leg;
 			b.zScale *= leg;
 		}
 		m.head.y -= GeneBody.NECK * neck;
-		float head = 1 + 0.24F * clever;
+		// Everything else moves up, so the feet stay on the ground.
+		float tall = 0.2F * l.grown(Gene.LEGS), up = 12 * tall * (1 - l.lies);
+		m.leftLeg.yScale *= 1 + tall;
+		m.rightLeg.yScale *= 1 + tall;
+		for (ModelPart part : new ModelPart[]{m.head, m.body, m.leftArm, m.rightArm, m.leftLeg, m.rightLeg}) part.y -= up;
+		float head = 1 + 0.05F * clever + 0.27F * l.grown(Gene.HEAD);
 		m.head.xScale *= head;
 		m.head.yScale *= head;
 		m.head.zScale *= head;
@@ -256,8 +264,12 @@ public final class GeneView {
 		int order = 1;
 		for (var g : l.genes.entrySet()) {
 			if (BARE.contains(g.getKey()) || g.getValue() <= 0) continue;
-			out.order(order++).submitModel(player, body, pose, RenderTypes.entityTranslucent(hide(g.getKey())), light, OverlayTexture.NO_OVERLAY, Style.alpha(0xFFFFFFFF, Math.min(1, g.getValue())), null, 0);
+			out.order(order++).submitModel(player, body, pose, RenderTypes.entityTranslucent(hide(g.getKey())), SHINES.contains(g.getKey()) ? LightCoordsUtil.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, Style.alpha(0xFFFFFFFF, Math.min(1, g.getValue()) * shine(g.getKey(), l.mood.time())), null, 0);
 		}
+	}
+
+	private static float shine(Gene gene, float time) {
+		return gene == Gene.EMBER ? 0.82F + 0.18F * Mth.sin(time * 0.11F) : gene == Gene.GLOW ? 0.72F + 0.28F * Mth.sin(time * 0.07F) : 1;
 	}
 
 	private static Identifier hide(Gene gene) {
@@ -269,14 +281,62 @@ public final class GeneView {
 		static Flesh of(boolean slim, boolean clothes) {
 			int w = slim ? 3 : 4, over = clothes ? 16 : 0;
 			float more = clothes ? 0.25F : 0;
-			return new Flesh(bulge(40, 16 + over, slim ? -2 : -3, -2, -2, w, 6, 4, 0.62F + more), bulge(clothes ? 48 : 32, 48, -1, -2, -2, w, 6, 4, 0.62F + more),
-					bulge(16, 16 + over, -4, 0, -2.2F, 8, 5, 4, 0.75F + more), bulge(16, 16 + over, -3, -1.1F, -1, 6, 2, 3, 0.2F + more));
+			return new Flesh(bulge(40, 16 + over, slim ? -2 : -3, -2, -2, w, 6, 4, 0.3F + more), bulge(clothes ? 48 : 32, 48, -1, -2, -2, w, 6, 4, 0.3F + more),
+					bulge(16, 16 + over, -4, 0, -2.2F, 8, 5, 4, 0.34F + more), bulge(16, 16 + over, -3, -1.1F, -1, 6, 2, 3, 0.2F + more));
 		}
 
 		private static ModelPart bulge(int u, int v, float x, float y, float z, int w, int h, int d, float thick) {
 			MeshDefinition mesh = new MeshDefinition();
 			mesh.getRoot().addOrReplaceChild("bulge", CubeListBuilder.create().texOffs(u, v).addBox(x, y, z, w, h, d, new CubeDeformation(thick)), PartPose.ZERO);
 			return LayerDefinition.create(mesh, 64, 64).bakeRoot();
+		}
+	}
+
+	/** Hands that are far too big, and a second pair of arms. Cut out of the own skin as well. */
+	private record Limbs(List<ModelPart> hand, ModelPart arm) {
+		static Limbs of(boolean slim, boolean clothes, boolean left) {
+			int w = slim ? 3 : 4, u = left ? clothes ? 48 : 32 : 40, v = left ? 48 : clothes ? 32 : 16;
+			float x = left ? -1 : slim ? -2 : -3, more = clothes ? 0.25F : 0;
+			return new Limbs(List.of(Flesh.bulge(u, v + 6, x, 4, -2, w, 6, 4, 0.8F + more), Flesh.bulge(u, v + 11, x + (w - 2) / 2F, 5.4F, -4.1F, 2, 3, 2, 0.3F + more)),
+					Flesh.bulge(u, v, x, -2, -2, w, 12, 4, more));
+		}
+	}
+
+	private static final Limbs[] LIMBS = new Limbs[8];
+
+	private static Limbs limbs(AvatarRenderState body, boolean clothes, boolean left) {
+		boolean slim = body.skin.model() == PlayerModelType.SLIM;
+		int i = (slim ? 4 : 0) + (clothes ? 2 : 0) + (left ? 1 : 0);
+		if (LIMBS[i] == null) LIMBS[i] = Limbs.of(slim, clothes, left);
+		return LIMBS[i];
+	}
+
+	private static void own(ModelPart part, int order, PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState body) {
+		out.order(order).submitModelPart(part, pose, RenderTypes.entityTranslucent(body.skin.body().texturePath()), light, OverlayTexture.NO_OVERLAY, null);
+	}
+
+	private static void hands(boolean left, PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState body, float g) {
+		pose.pushPose();
+		// From the wrist on.
+		pose.translate(0, 0.4F, 0);
+		pose.scale(Mth.lerp(g, 0.75F, 1), Mth.lerp(g, 0.8F, 1), Mth.lerp(g, 0.75F, 1));
+		pose.translate(0, -0.4F, 0);
+		for (int i = 0; i < 2; i++) if (i == 0 || (left ? body.showLeftSleeve : body.showRightSleeve)) for (ModelPart part : limbs(body, i == 1, left).hand) own(part, i, pose, out, light, body);
+		pose.popPose();
+	}
+
+	/** They swing against the ones above them. */
+	private static void arms(PlayerModel model, PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState body, Look l, float g) {
+		for (int s = -1; s <= 1; s += 2) {
+			boolean left = s > 0;
+			ModelPart above = left ? model.leftArm : model.rightArm;
+			pose.pushPose();
+			pose.translate(s * 3.9F / 16, 6.4F / 16, 0.4F / 16);
+			pose.rotate(Axis.ZP.rotation(-s * (0.42F + 0.05F * Mth.sin(l.mood.time() * 0.06F))));
+			pose.rotate(Axis.XP.rotation(-0.22F - above.xRot * 0.55F + 0.05F * Mth.sin(l.mood.time() * 0.05F + s)));
+			pose.scale(0.8F * g, 0.8F * g, 0.8F * g);
+			for (int i = 0; i < 2; i++) if (i == 0 || (left ? body.showLeftSleeve : body.showRightSleeve)) own(limbs(body, i == 1, left).arm, i, pose, out, light, body);
+			pose.popPose();
 		}
 	}
 
@@ -311,10 +371,13 @@ public final class GeneView {
 				pose.pushPose();
 				part.translateAndRotate(pose);
 				l.genes.forEach((gene, g) -> {
-					if (g > 0 && GeneBody.grows(gene, bone)) out.submitCustomGeometry(pose, Pen.ink(), (p, buffer) -> GeneBody.draw(gene, bone, new Pen(p, buffer, light), g, l.mood));
+					if (g > 0 && GeneBody.grows(gene, bone)) out.submitCustomGeometry(pose, Pen.hide(), (p, buffer) -> GeneBody.draw(gene, bone, new Pen(p, buffer, light), g, l.mood));
 				});
 				float strong = l.grown(Gene.MUSCLES);
 				if (strong > 0) muscles(bone, pose, out, light, state, strong);
+				float big = l.grown(Gene.HANDS), more = l.grown(Gene.ARMS);
+				if (big > 0 && (bone == GeneBody.Bone.RIGHT_ARM || bone == GeneBody.Bone.LEFT_ARM)) hands(bone == GeneBody.Bone.LEFT_ARM, pose, out, light, state, big);
+				if (more > 0 && bone == GeneBody.Bone.BODY) arms(model, pose, out, light, state, l, more);
 				if (bone == GeneBody.Bone.HEAD && l.asleep) {
 					pose.scale(1.014F, 1.014F, 1.014F);
 					out.order(2).submitCustomGeometry(pose, RenderTypes.entityTranslucent(Lockout.id("textures/entity/ill_shut.png")), (p, buffer) -> FeastView.Face.face(p, buffer, light, 0xFFFFFFFF));
@@ -352,7 +415,7 @@ public final class GeneView {
 	/** Before it is drawn: as thick as the others see it, but not so thick that there is nothing else to see. */
 	public static void swell(ModelPart arm) {
 		Map<Gene, Integer> mine = ownGenes();
-		if (mine.containsKey(Gene.MUSCLES) || mine.containsKey(Gene.GORILLA)) arm.xScale = arm.zScale = mine.containsKey(Gene.MUSCLES) ? 1.22F : 1.1F;
+		if (mine.containsKey(Gene.MUSCLES) || mine.containsKey(Gene.GORILLA)) arm.xScale = arm.zScale = mine.containsKey(Gene.MUSCLES) ? 1.12F : 1.05F;
 	}
 
 	/** After it has been drawn: what lies over it and grows on it. */
@@ -363,14 +426,17 @@ public final class GeneView {
 			Gene gene = g.getKey();
 			float grown = GeneBody.grown(EventView.now() - g.getValue());
 			if (grown <= 0) continue;
-			if (!BARE.contains(gene)) out.order(order++).submitModelPart(arm, pose, RenderTypes.entityTranslucent(hide(gene)), light, OverlayTexture.NO_OVERLAY, null);
+			if (!BARE.contains(gene)) out.order(order++).submitModelPart(arm, pose, RenderTypes.entityTranslucent(hide(gene)), SHINES.contains(gene) ? LightCoordsUtil.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, null);
 			GeneBody.Bone bone = arm.getInitialPose().x() > 0 ? GeneBody.Bone.LEFT_ARM : GeneBody.Bone.RIGHT_ARM;
-			if (!GeneBody.grows(gene, bone) && gene != Gene.MUSCLES) continue;
+			if (!GeneBody.grows(gene, bone) && gene != Gene.MUSCLES && gene != Gene.HANDS) continue;
 			pose.pushPose();
 			arm.translateAndRotate(pose);
-			if (gene == Gene.MUSCLES) {
-				if (Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(player, 1) instanceof AvatarRenderState body) muscles(bone, pose, out, light, body, grown);
-			} else out.submitCustomGeometry(pose, Pen.ink(), (p, buffer) -> GeneBody.draw(gene, bone, new Pen(p, buffer, light), grown, new GeneBody.Mood(EventView.now(), 0, 0, false)));
+			if (gene == Gene.MUSCLES || gene == Gene.HANDS) {
+				if (Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(player, 1) instanceof AvatarRenderState body) {
+					if (gene == Gene.MUSCLES) muscles(bone, pose, out, light, body, grown);
+					else hands(bone == GeneBody.Bone.LEFT_ARM, pose, out, light, body, grown);
+				}
+			} else out.submitCustomGeometry(pose, Pen.hide(), (p, buffer) -> GeneBody.draw(gene, bone, new Pen(p, buffer, light), grown, new GeneBody.Mood(EventView.now(), 0, 0, false)));
 			pose.popPose();
 		}
 	}
@@ -441,13 +507,13 @@ public final class GeneView {
 		float t = c.age(), in = Math.min(Style.easeInOut((t - GeneLab.SHUT - 6) / 20), Style.easeInOut((GeneLab.OPENS - 4 - t) / 14));
 		if (in <= 0) return;
 		float cx = d.width() / 2F, cy = d.height() / 2F, turn = t * (EventView.calm() ? 0.03F : 0.09F), beat = 0.75F + 0.25F * Mth.sin(t * 0.33F);
-		int color = Style.mix(0xFF000000 | c.gene.color, 0xFFFFFFFF, 0.3F);
+		int color = 0xFF4CD87E;
 		for (int i = -13; i <= 13; i++) {
 			float a = turn + i * 0.42F, x = Mth.cos(a) * 21, z = Mth.sin(a), y = cy + i * 5, fade = in * beat * (1 - Math.abs(i) / 15F);
 			boolean new_ = Math.abs(i - (t - 40) * 0.5F + 13) < 3;
 			for (float r = -0.8F; r <= 0.8F; r += 0.2F) d.rect(cx + x * r, y, 2, 1, Style.alpha(new_ ? 0xFFFFFFFF : color, 0.6F * fade));
 			d.rect(cx + x - 2, y - 2, 4, 4, Style.alpha(new_ ? 0xFFFFFFFF : color, fade * (0.7F + 0.3F * z)));
-			d.rect(cx - x - 2, y - 2, 4, 4, Style.alpha(0xFFBFD4E0, fade * (0.7F - 0.3F * z)));
+			d.rect(cx - x - 2, y - 2, 4, 4, Style.alpha(0xFF1F9A58, fade * (0.7F - 0.3F * z)));
 		}
 	}
 

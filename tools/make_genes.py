@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Pictures of the event "Gene Lab": an icon for every gene, what the genes do to the skin (drawn over any player), and the grain of
-everything that grows on the body. The shapes themselves are in GeneBody.java.
+"""Pictures of the event "Gene Lab": what the genes do to the skin (drawn over any player), and what everything that grows on the body
+is made of. The shapes themselves are in GeneBody.java, the icons come from make_gene_icons.py.
 
 Usage: python3 tools/make_genes.py     (run from the repository root, needs Pillow)
 """
@@ -16,287 +16,6 @@ import make_sick as sick  # noqa: E402
 import make_stuff as stuff  # noqa: E402
 
 OUT = pathlib.Path("src/main/resources/assets/lockout/textures")
-
-
-class Icon(sick.Icon):
-    """Without a background, but with a dark line around it."""
-
-    def __init__(self):
-        super().__init__("000000")
-        self.im = Image.new("RGBA", (32, 32))
-
-    def done(self):
-        im = self.im.copy()
-        for y in range(32):
-            for x in range(32):
-                if self.im.getpixel((x, y))[3]:
-                    continue
-                if any(0 <= x + i < 32 and 0 <= y + j < 32 and self.im.getpixel((x + i, y + j))[3] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    im.putpixel((x, y), (22, 16, 24, 255))
-        return im
-
-
-def shades(c, light=1.25, dark=0.72):
-    n = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
-    return tuple("".join(f"{max(0, min(255, round(v * k))):02x}" for v in n) for k in (light, 1, dark))
-
-
-def eyes(i, *at, c="1a1418"):
-    for x, y in at:
-        i.box(c, x, y, 2, 3)
-        i.dot("ffffff", (x, y))
-
-
-def muscles():
-    i = Icon()
-    s = shades("e8a07c")
-    # An arm that shows what it has got.
-    i.blob(s, 9, 20, 7.5, 5.5)
-    i.blob(s, 12, 14.5, 6.5, 5.5)
-    i.blob(s, 20, 19, 6, 4, -0.5)
-    i.blob(s, 21, 11, 3.6, 7)
-    i.blob(s, 19, 5, 4.6, 3.8)
-    i.line(s[2], (15, 4), (18, 4))
-    i.line(s[2], (15, 6), (18, 6))
-    i.line(s[2], (8, 18), (12, 20), (16, 19))
-    i.line("fff0e0", (9, 11), (12, 10))
-    i.box("e4574a", 2, 22, 5, 5)
-    return i
-
-
-def cheetah():
-    i = Icon()
-    s = shades("f2b33d")
-    i.blob(s, 5, 6, 3.5, 3.5), i.blob(s, 22, 6, 3.5, 3.5)
-    i.box("5a3414", 4, 5, 2, 2), i.box("5a3414", 21, 5, 2, 2)
-    i.blob(s, 13.5, 14, 11.5, 11)
-    i.blob(("fff8e8", "fbe9c8", "e0c090"), 13.5, 20, 6, 4.5)
-    for x, y in ((7, 8), (11, 5), (15, 5), (19, 8), (13, 8), (4, 14), (22, 14), (5, 18), (21, 18)):
-        i.box("4a2c10", x, y, 2, 2)
-    eyes(i, (8, 12), (18, 12))
-    for x, d in ((9, -1), (18, 1)):
-        i.line("2a1808", (x, 15), (x, 18), (x - d, 21))
-    i.box("2a1808", 12, 17, 4, 2)
-    i.line("2a1808", (13, 19), (13, 21), (10, 22)), i.line("2a1808", (14, 21), (17, 22))
-    return i
-
-
-def frog():
-    i = Icon()
-    s = shades("6cc644")
-    i.blob(s, 13.5, 16, 12.5, 9.5)
-    i.blob(s, 6, 7, 4.6, 4.6), i.blob(s, 21, 7, 4.6, 4.6)
-    for x in (6, 21):
-        i.blob(("ffffff", "f6f2d0", "e0d8a0"), x, 7, 3, 3)
-        i.box("1a1418", x - 1, 6, 3, 2)
-    i.blob(("eef8c8", "dcf0a8", "b8d880"), 13.5, 21.5, 8, 3.4)
-    i.line("2e6a1c", (4, 16), (8, 19), (19, 19), (23, 16))
-    i.dot("2e6a1c", (12, 13), (15, 13))
-    i.dot("f08aa0", (5, 18), (6, 18), (21, 18), (22, 18))
-    return i
-
-
-def turtle():
-    i = Icon()
-    s, skin = shades("4e9a5b"), shades("a8cc6a")
-    i.blob(skin, 23, 17, 4.2, 3.6)
-    i.box("1a1418", 24, 16, 1, 2)
-    i.blob(skin, 6, 22, 3, 3.6), i.blob(skin, 17, 22, 3, 3.6), i.blob(skin, 1.8, 19, 2, 1.4)
-    i.blob(s, 11.5, 14, 10.5, 9)
-    i.box("d8c078", 2, 19, 19, 2)
-    for x, y in ((11, 9), (6, 14), (16, 14), (11, 15)):
-        i.line("2c5c38", (x - 2, y), (x - 1, y - 2), (x + 2, y - 2), (x + 3, y), (x + 2, y + 2), (x - 1, y + 2), (x - 2, y))
-    return i
-
-
-def shark():
-    i = Icon()
-    s = shades("5fa8d8")
-    i.rows(8, 1, {"a": s[1], "b": s[2], "l": s[0]}, "....la......", "...laab.....", "...laaab....", "..laaaab....", "..laaaaab...", ".laaaaaab...")
-    i.blob(s, 13, 14, 12.5, 7.5)
-    i.blob(("ffffff", "eef6fa", "c4d4de"), 13, 18, 10.5, 4)
-    i.rows(22, 6, {"a": s[1], "b": s[2]}, "....a", "...ab", "..aab", "..ab.", "..aa.", "..aab", "...ab")
-    i.box("1a1418", 5, 11, 2, 2)
-    for x in (12, 14, 16):
-        i.line(s[2], (x, 11), (x - 1, 15))
-    i.line("8a2430", (2, 17), (10, 17))
-    i.dot("ffffff", (3, 18), (5, 18), (7, 18), (9, 18))
-    i.rows(9, 20, {"a": s[1], "b": s[2]}, "aaab", ".aab", "..ab", "...b")
-    return i
-
-
-def gorilla():
-    i = Icon()
-    s, f = shades("4c3a34"), shades("a88474")
-    i.blob(s, 13.5, 13, 11.5, 12)
-    i.blob(s, 2.8, 14, 2.8, 3.6), i.blob(s, 24.2, 14, 2.8, 3.6)
-    i.blob(f, 13.5, 12, 8, 4.4)
-    i.blob(f, 13.5, 19, 8.2, 6)
-    i.box(s[2], 6, 8, 16, 2)
-    eyes(i, (8, 11), (18, 11))
-    i.box("3a2420", 11, 16, 2, 2), i.box("3a2420", 15, 16, 2, 2)
-    i.line("3a2420", (8, 21), (11, 22), (16, 22), (19, 21))
-    return i
-
-
-def mole():
-    i = Icon()
-    s, p = shades("5c4a50"), shades("f0a0a0")
-    i.blob(s, 13.5, 14, 10, 11.5)
-    i.blob(p, 13.5, 13, 4, 3)
-    i.blob(("ffd0d0", "f07888", "c05068"), 13.5, 11.5, 2.4, 1.8)
-    i.box("1a1418", 8, 8, 1, 2), i.box("1a1418", 18, 8, 1, 2)
-    i.box("ffffff", 12, 16, 3, 2)
-    for x, d in ((3, 1), (24, -1)):
-        i.blob(p, x, 19, 3.6, 4)
-        for k in (-2, 0, 2):
-            i.line("f4ecd8", (x + k, 21), (x + k, 25))
-    return i
-
-
-def elephant():
-    i = Icon()
-    s = shades("9aa7bd")
-    i.blob(s, 5, 11, 5.4, 8), i.blob(s, 22, 11, 5.4, 8)
-    i.blob(("f4c8d0", "e0a8b8", "c08898"), 5, 11.5, 2.8, 5), i.blob(("f4c8d0", "e0a8b8", "c08898"), 22, 11.5, 2.8, 5)
-    i.blob(s, 13.5, 10, 7.5, 9)
-    i.blob(s, 13.5, 18, 3, 6)
-    i.blob(s, 15.5, 24, 4, 2.6)
-    for y in (14, 17, 20):
-        i.line(s[2], (11, y), (15, y))
-    eyes(i, (9, 8), (17, 8))
-    i.line("fffbe8", (9, 16), (8, 20)), i.line("fffbe8", (18, 16), (19, 20))
-    i.line("e8dcb8", (10, 16), (9, 20)), i.line("e8dcb8", (17, 16), (18, 20))
-    return i
-
-
-def mouse():
-    i = Icon()
-    s, p = shades("b8aca4"), ("ffc8d0", "f0a0b0", "d08090")
-    i.blob(s, 6, 7, 5.6, 5.6), i.blob(s, 21, 7, 5.6, 5.6)
-    i.blob(p, 6, 7, 3.4, 3.4), i.blob(p, 21, 7, 3.4, 3.4)
-    i.blob(s, 13.5, 16, 9, 8.5)
-    eyes(i, (9, 13), (17, 13))
-    i.blob(p, 13.5, 19, 2, 1.5)
-    for x, d in ((9, -1), (18, 1)):
-        i.line("5a5050", (x, 19), (x + 6 * d, 17)), i.line("5a5050", (x, 21), (x + 6 * d, 22))
-    i.box("ffffff", 12, 22, 4, 2)
-    return i
-
-
-def giraffe():
-    i = Icon()
-    s = shades("f0c060")
-    i.box(s[1], 11, 12, 7, 16), i.box(s[2], 16, 12, 2, 16)
-    for x in (9, 15):
-        i.line("8a5a24", (x, 5), (x, 1)), i.box("5a3414", x - 1, 0, 3, 2)
-    i.blob(s, 12, 8, 6.5, 5)
-    i.blob(s, 20, 6, 3.4, 2)
-    i.blob(("fff0d0", "f4dca8", "d8b878"), 6, 11, 5.4, 3.6)
-    i.box("1a1418", 11, 6, 2, 3), i.dot("ffffff", (11, 6))
-    i.dot("5a3414", (3, 10), (6, 10)), i.line("8a5a24", (2, 13), (8, 13))
-    for x, y, w, h in ((12, 14, 3, 3), (16, 17, 2, 3), (11, 19, 3, 3), (15, 22, 3, 3), (11, 24, 3, 3), (14, 5, 3, 2)):
-        i.box("a8641e", x, y, w, h)
-    return i
-
-
-def bird():
-    i = Icon()
-    s = shades("8fd3f4")
-    # A wing.
-    for n, (dy, far) in enumerate(((0, 23), (5, 20), (10, 16), (15, 11))):
-        i.line(s[2], (4, 8 + dy), (far, 4 + dy))
-        for k in range(1, 5):
-            i.line(s[1] if k < 3 else s[0], (4, 8 + dy - k), (far + (2 if k < 3 else 0), 4 + dy - k))
-    i.blob(s, 5, 11, 4, 9)
-    i.line("ffffff", (3, 5), (2, 9), (2, 13))
-    i.line("5a98bc", (8, 20), (12, 18)), i.line("5a98bc", (8, 15), (17, 12)), i.line("5a98bc", (8, 10), (21, 7))
-    return i
-
-
-def yeti():
-    i = Icon()
-    s, f = ("ffffff", "e4eef6", "b0c4d8"), shades("7ea0c0")
-    for a in range(12):
-        i.blob(s, 13.5 + 10 * math.cos(a * math.pi / 6), 14 + 10 * math.sin(a * math.pi / 6), 3.6, 3.6)
-    i.blob(s, 13.5, 14, 11, 11)
-    i.blob(f, 13.5, 14, 6.5, 6)
-    for x, d in ((5, -1), (22, 1)):
-        i.line("d8c8a0", (x, 5), (x + 2 * d, 2), (x + 2 * d, 0)), i.line("b8a070", (x - d, 5), (x + d, 2), (x + d, 0))
-    eyes(i, (9, 12), (17, 12))
-    i.line("2c3c50", (9, 18), (18, 18)), i.dot("ffffff", (10, 17), (17, 17), (10, 16), (17, 16))
-    return i
-
-
-def scorpion():
-    i = Icon()
-    s = shades("a45bd6")
-    for x, y, r in ((10, 23, 4.4), (15, 22, 3.8), (19.5, 19, 3.4), (22, 14.5, 3.1), (21.5, 10, 2.9), (18.5, 6.5, 2.8)):
-        i.blob(s, x, y, r, r)
-        i.line(s[2], (round(x - r + 1), round(y + r / 2)), (round(x + r - 1), round(y + r / 2)))
-    i.blob(("e8c8ff", "c890f0", "8a48b8"), 13, 5.5, 3.6, 3.2)
-    i.line("f4ecd8", (10, 7), (8, 10), (8, 13)), i.line("d8c898", (11, 8), (9, 11))
-    i.box("8cf060", 7, 15, 2, 3), i.dot("d0ffb0", (7, 15)), i.dot("8cf060", (7, 14))
-    return i
-
-
-def brain():
-    i = Icon()
-    s = shades("f58bb8")
-    for x, y, a, b in ((8, 10, 6, 6), (18, 9, 7, 6), (13, 7, 7, 5), (7, 16, 5, 5), (19, 16, 6, 5), (13, 15, 7, 6)):
-        i.blob(s, x, y, a, b)
-    i.blob(("d06898", "b84c80", "943864"), 19, 22, 4.5, 2.6)
-    i.line(s[2], (13, 3), (13, 8), (14, 12), (13, 20))
-    for pts in (((4, 9), (7, 8), (9, 10), (7, 12)), ((5, 16), (8, 15), (10, 17)), ((17, 6), (20, 7), (19, 10), (22, 12)), ((16, 14), (19, 14), (21, 17)), ((8, 5), (11, 6))):
-        i.line(s[2], *pts)
-    return i
-
-
-def rhino():
-    i = Icon()
-    s = shades("8a95a5")
-    i.blob(s, 21, 4, 2.6, 3.6)
-    i.blob(s, 18, 13, 9, 9)
-    i.blob(s, 10, 17, 8.5, 6)
-    i.rows(1, 1, {"a": "fffbe8", "b": "e0d0a0", "c": "b8a070"}, "a.......", "ab......", ".ab.....", ".abc....", ".aabc...", "..abbc..", "..aabbc.", "...abbcc", "...aabbc", "....abbc", "....abbc")
-    i.line("e0d0a0", (11, 11), (12, 7)), i.line("b8a070", (12, 11), (13, 8))
-    eyes(i, (15, 11))
-    i.box("4a525e", 4, 16, 2, 2)
-    i.line("4a525e", (4, 21), (9, 21), (12, 19)), i.line(s[2], (20, 16), (23, 19)), i.line(s[2], (19, 19), (22, 22))
-    return i
-
-
-def owl():
-    i = Icon()
-    s = shades("9a7448")
-    i.rows(3, 1, {"a": s[1], "b": s[2]}, "a...", "aab.", "aaab", "aaaa")
-    i.rows(20, 1, {"a": s[1], "b": s[2]}, "...a", ".baa", "baaa", "aaaa")
-    i.blob(s, 13.5, 14, 11.5, 12)
-    for x in (8, 19):
-        i.blob(("fff8c0", "ffe04a", "e8a820"), x, 11, 5.4, 5.4)
-        i.blob(("302420", "14100e", "14100e"), x, 11, 2.8, 2.8)
-        i.dot("ffffff", (x - 1, 9), (x, 9))
-    i.box("f09030", 12, 14, 4, 2), i.box("d87820", 13, 16, 2, 2)
-    for x, y in ((9, 20), (13, 20), (17, 20), (11, 23), (15, 23)):
-        i.line("e8d0a0", (x, y), (x + 1, y + 1), (x + 2, y))
-    return i
-
-
-def axolotl():
-    i = Icon()
-    s, r = shades("ffb0cc"), ("ff90b0", "e84880", "b82860")
-    for d, x in ((-1, 6), (1, 21)):
-        for y, up in ((10, -6), (14, 0), (18, 5)):
-            i.line(r[1], (x, y), (x + 6 * d, y + up)), i.line(r[0], (x, y - 1), (x + 6 * d, y + up - 1))
-            i.line(r[2], (x, y + 1), (x + 4 * d, y + up // 2 + 1))
-    i.blob(s, 13.5, 14, 9.5, 8)
-    i.box("1a1418", 7, 13, 2, 3), i.box("1a1418", 18, 13, 2, 3), i.dot("ffffff", (7, 13), (18, 13))
-    i.line("c05080", (10, 18), (12, 19), (15, 19), (17, 18))
-    i.dot("ff80a8", (6, 17), (7, 17), (20, 17), (21, 17))
-    return i
-
-
-ICONS = {f.__name__: f for f in (muscles, cheetah, frog, turtle, shark, gorilla, mole, elephant, mouse, giraffe, bird, yeti, scorpion, brain, rhino, owl, axolotl)}
 
 
 class Hide:
@@ -334,77 +53,57 @@ def front(x, d, w):
     return d <= x < d + w
 
 
-def eye(n, x, y, d):
-    """Where most skins have their eyes."""
-    return n == 0 and 3 <= y <= 5 and d + 1 <= x <= d + 6
+
+def soft(edge0, edge1, x):
+    t = max(0, min(1, (x - edge0) / (edge1 - edge0)))
+    return t * t * (3 - 2 * t)
 
 
-def tint(seed, colour, alpha, belly=None, more=None):
+def limbs(seed, colour, dark, strong, start=5, legs=True, more=None):
+    """Only hands and feet, running out towards the body. The rest of the skin stays as it is."""
     s = Hide(seed)
 
     def paint(n, x, y, wide, h, d, w):
-        if eye(n, x, y, d):
+        ragged = 1.6 * math.sin(x * 2.1 + n) + 0.9 * math.sin(x * 4.7 + 2 * n)
+        k = soft(start + ragged, start + 5 + ragged, y)
+        if k <= 0.03:
             return None
-        if more:
-            c = more(s, n, x, y, wide, h, d, w)
-            if c:
-                return c
-        if belly and n == 1 and front(x, d, w) and d + 1 <= x < d + w - 1 and y > 0:
-            return s.tone(belly, alpha)
-        return s.tone(colour, alpha)
-    s.each(paint)
-    return s.im
-
-
-def blotches(seed, colour, alpha, many, size, ring=None):
-    """Spots of a big cat, or the plates of a giraffe."""
-    s = Hide(seed)
-    marks = {}
-    for n in range(6):
-        _, _, w, h, d = sick.BOXES[n]
-        wide, on = 2 * (w + d), {}
-        for _ in range(round(wide * h * many)):
-            x, y = s.rnd.randrange(wide), s.rnd.randrange(h)
-            a, b = s.rnd.choice(size)
-            spot = [((x + i) % wide, y + j) for i in range(a) for j in range(b) if y + j < h]
-            if any(((p + i) % wide, q + j) in on for p, q in spot for i in (-1, 0, 1) for j in (-1, 0, 1)):
-                continue
-            for p in spot:
-                on[p] = colour
-            if ring and a > 1 and b > 1:
-                on[spot[0]] = ring
-        marks[n] = on
-    return s, lambda n, x, y, d: None if eye(n, x, y, d) or (x, y) not in marks[n] else s.tone(marks[n][(x, y)], alpha)
+        c = more(s, n, x, y) if more else None
+        return s.tone(c or (dark if (x * 7 + y * 5) % 11 < 2 else colour), round(strong * k), 0.05)
+    s.each(paint, (2, 3, 4, 5) if legs else (2, 3))
+    return s
 
 
 def hide_cheetah():
-    s, spot = blotches(5, "4a2c10", 235, 0.5, [(1, 1), (2, 1), (1, 2), (2, 2)])
-
-    def paint(n, x, y, wide, h, d, w):
-        if n == 0 and x in (d + 2, d + 5) and y in (5, 6, 7):
-            return s.tone("2a1808", 235)
-        return spot(n, x, y, d) or (None if eye(n, x, y, d) else s.tone("f2b33d", 150))
-    s.each(paint)
-    return s.im
-
-
-def hide_giraffe():
-    s, spot = blotches(9, "a05c1c", 240, 1.6, [(3, 3), (2, 3), (3, 2), (2, 2)])
-    s.each(lambda n, x, y, wide, h, d, w: spot(n, x, y, d) or (None if eye(n, x, y, d) else s.tone("f4d48c", 165)))
+    """Spots without a costume: arms, shoulders and shins."""
+    s = Hide(5)
+    for n in (2, 3, 4, 5):
+        inner, over, w, h, d = sick.BOXES[n]
+        wide = 2 * (w + d)
+        for row in range(6):
+            for col in range(wide // 4):
+                x, y = (col * 4 + (row % 2) * 2 + s.rnd.randrange(2)) % wide, row * 2 + (0 if n < 4 else 1)
+                k = 1 - soft(5, 11, y) * 0.55 if n < 4 else soft(3, 9, y)
+                if k < 0.15:
+                    continue
+                for i, j, c, a in ((0, 0, "2c180a", 215), (1, 0, "4a2c10", 190), (0, 1, "8a5a24", 120)):
+                    if y + j < h:
+                        for ox, oy in (inner, over):
+                            s.im.putpixel((ox + (x + i) % wide, oy + d + y + j), s.tone(c, round(a * k)))
     return s.im
 
 
 def hide_muscles():
     """Only light and shadow: chest, six pack, shoulder blades and veins."""
     s = Hide(3)
-    dark, light = (40, 12, 8, 95), (255, 236, 214, 70)
+    dark, light = (40, 12, 8, 62), (255, 236, 214, 46)
 
     def paint(n, x, y, wide, h, d, w):
         if n == 1:
             a = x - d
             if 0 <= a < 8:
                 if a in (3, 4) and 1 <= y <= 10:
-                    return dark if a == 3 else (40, 12, 8, 60)
+                    return dark if a == 3 else (40, 12, 8, 34)
                 if y == 5 and a not in (0, 7) or y in (7, 9) and 1 < a < 6:
                     return dark
                 if y == 2 and a in (1, 2, 5, 6):
@@ -417,63 +116,86 @@ def hide_muscles():
                 return dark
             if y == 2 and x % 4 == 1:
                 return light
-            if x % 8 == 5 and y in (7, 8, 9):
-                return (70, 40, 110, 80)
         return None
     s.each(paint)
     return s.im
 
 
 def hide_shark():
-    def gills(s, n, x, y, wide, h, d, w):
-        if n == 0 and y in (5, 6) and x in (3, 5, 2 * d + w - 3, 2 * d + w - 5) or n == 1 and y in (1, 2, 3) and x < d and x % 2 == 0:
-            return (24, 48, 70, 255)
-        return s.tone("8cc4e8", 200) if (x + 2 * y) % 5 == 0 else None
-    return tint(12, "3f7ea8", 190, "eef4f8", gills)
+    s = limbs(12, "6fa0c0", "4c7c9e", 190)
+    # Gills on the neck.
+    for ox, oy in (sick.BOXES[0][0], sick.BOXES[0][1]):
+        for x in (2, 4, 6, 17, 19, 21):
+            for y, a in ((5, 130), (6, 215), (7, 160)):
+                s.im.putpixel((ox + x, oy + 8 + y), (28, 44, 62, a))
+    return s.im
 
 
-def hide_frog():
-    def warts(s, n, x, y, wide, h, d, w):
-        return s.tone("3c8a24", 225) if s.rnd.random() < 0.07 else None
-    return tint(13, "6cc644", 185, "e4f4b0", warts)
+def cracks(seed, limbs_, many):
+    """Lines that branch, as places on the skin with how bright they are."""
+    rnd, found = random.Random(seed), {}
+    for n in limbs_:
+        _, _, w, h, d = sick.BOXES[n]
+        wide = 2 * (w + d)
+        for _ in range(many):
+            x, y = rnd.randrange(wide), h - 1 - rnd.randrange(3) if n > 1 else rnd.randrange(h)
+            for step in range(rnd.randrange(6, 13)):
+                if 0 <= y < h:
+                    found[(n, x % wide, y)] = 1 - step / 16
+                if rnd.random() < 0.45:
+                    x += rnd.choice((-1, 1))
+                else:
+                    y -= 1 if n > 1 or rnd.random() < 0.6 else -1
+    return found
 
 
-def hide_gorilla():
-    """Fur up to the elbows and beyond, only on the arms and shoulders."""
-    s = Hide(14)
+def hide_ember():
+    s, lines = Hide(31), cracks(37, (1, 2, 3, 4, 5), 3)
 
     def paint(n, x, y, wide, h, d, w):
-        if n in (2, 3):
-            return s.tone("8a7468" if y >= 10 else "3c2c26" if (x * 3 + y) % 4 else "5a443a", 245, 0.16)
-        return s.tone("3c2c26", 235, 0.16) if n == 1 and y < 2 + (x * 5) % 3 else None
+        k = lines.get((n, x, y))
+        if k:
+            return s.tone("ffc850" if k > 0.95 else "ff8a2c" if k > 0.6 else "f0521c", round(150 + 105 * k), 0.03)
+        near = max((lines.get((n, (x + i) % wide, y + j), 0) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))), default=0)
+        return s.tone("7a1c08", round(120 * near)) if near else None
     s.each(paint)
     return s.im
 
 
-def hide_yeti():
-    s = Hide(15)
+def hide_glow():
+    """Rows of dots like on a fish from the deep sea."""
+    s, dots = Hide(33), {}
+    for n in (2, 3, 4, 5):
+        for x in range(1, 16, 4):
+            for y in range(1, 12, 2):
+                dots[(n, (x + (y // 2) % 2 * (1 if n % 2 else -1)) % 16, y)] = 0.55 + 0.45 * ((y // 2 + x // 4) % 3 == 0)
+    for y in range(1, 11, 2):
+        for x in (4 + 1, 4 + 6, 17, 22):
+            dots[(1, x + (1 if y > 5 and x in (5, 17) else -1 if y > 5 else 0), y)] = 0.7
+    for x, y in ((9, 6), (10, 7), (14, 6), (13, 7), (3, 5), (5, 4), (18, 4), (20, 5)):
+        dots[(0, x, y)] = 0.8
 
     def paint(n, x, y, wide, h, d, w):
-        if n == 0 and front(x, d, w) and y > 1 and 0 < x - d < 7:
-            return None if eye(n, x, y, d) else s.tone("8eb0cc", 150)
-        return s.tone("ffffff" if (x * 5 + y * 3) % 7 < 3 else "d4e4f0", 235, 0.05)
+        k = dots.get((n, x, y))
+        if k:
+            return s.tone("c8fff0" if k > 0.9 else "4cf0c0" if y % 4 < 2 else "48c8f8", round(255 * k), 0.02)
+        near = max((dots.get((n, (x + i) % wide, y + j), 0) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))), default=0)
+        return s.tone("1c9c90", round(75 * near)) if near else None
     s.each(paint)
-    return s.im
-
-
-def hide_mole():
-    s = Hide(16)
-    s.each(lambda n, x, y, wide, h, d, w: s.tone("f0a0a0", 235) if y >= 9 else s.tone("4c3c42", 235, 0.14) if y > 5 + x % 2 else None, (2, 3))
     return s.im
 
 
 HIDES = {
-    "muscles": hide_muscles, "cheetah": hide_cheetah, "frog": hide_frog, "shark": hide_shark, "gorilla": hide_gorilla, "mole": hide_mole, "giraffe": hide_giraffe, "yeti": hide_yeti,
-    "turtle": lambda: tint(17, "7fae52", 150, "e0cc84"),
-    "elephant": lambda: tint(18, "8e9ab0", 205, None, lambda s, n, x, y, wide, h, d, w: s.tone("727e94", 225) if y % 4 == 3 and s.rnd.random() < 0.6 else None),
-    "rhino": lambda: tint(19, "737e8e", 215, None, lambda s, n, x, y, wide, h, d, w: s.tone("566070", 235) if y % 5 == 4 or x % 9 == 0 else None),
-    "axolotl": lambda: tint(20, "ff9ec4", 150, "ffe0ec"),
-    "scorpion": lambda: tint(21, "7a3fb0", 120, None, lambda s, n, x, y, wide, h, d, w: s.tone("54208a", 200) if n in (1, 2, 3) and y % 3 == 2 else None),
+    "muscles": hide_muscles, "cheetah": hide_cheetah, "shark": hide_shark, "ember": hide_ember, "glow": hide_glow,
+    "frog": lambda: limbs(13, "7cc850", "4c9434", 205).im,
+    "turtle": lambda: limbs(17, "94a860", "66783c", 185).im,
+    "gorilla": lambda: limbs(14, "3a2c28", "241a18", 225, 6, False).im,
+    "mole": lambda: limbs(16, "eca4a4", "cc7c80", 225, 7, False).im,
+    "elephant": lambda: limbs(18, "98a2b4", "76808f", 185, 5, True, lambda s, n, x, y: "707a8c" if y % 3 == 2 and (x + y) % 4 else None).im,
+    "giraffe": lambda: limbs(9, "e8c480", "e8c480", 200, 6, True, lambda s, n, x, y: "965a24" if (x // 3 + y // 3) % 2 and x % 3 + y % 3 else None).im,
+    "yeti": lambda: limbs(15, "dce8f2", "b4c8dc", 205, 6).im,
+    "axolotl": lambda: limbs(20, "ffb0cc", "f088b0", 185).im,
+    "scorpion": lambda: limbs(21, "7a44ac", "52287c", 190, 5, False, lambda s, n, x, y: "3c1a60" if y % 3 == 0 else None).im,
 }
 
 
@@ -485,6 +207,275 @@ def grain():
         for y in range(32):
             v = round(238 + streak + rnd.uniform(-17, 17))
             im.putpixel((x, y), (v, v, v, 255))
+    return im
+
+
+# ---------------------------------------------------------------- what the shapes in GeneBody.java are made of
+
+TILE = 64
+
+
+def tile(paint):
+    """@param paint gets u and v between 0 and 1 and returns red, green, blue and alpha, all between 0 and 1. Two values are enough for grey and alpha."""
+    im = Image.new("RGBA", (TILE, TILE))
+    for y in range(TILE):
+        for x in range(TILE):
+            c = paint((x + 0.5) / TILE, (y + 0.5) / TILE)
+            c = (c[0],) * 3 + (c[1],) if len(c) == 2 else c
+            im.putpixel((x, y), tuple(round(255 * max(0, min(1, k))) for k in c[:3]) + (255 if c[3] > 0.5 else 0,))
+    return im
+
+
+def noise(seed):
+    """Smooth, between -1 and 1."""
+    rnd = random.Random(seed)
+    grid = [[rnd.uniform(-1, 1) for _ in range(64)] for _ in range(64)]
+
+    def at(x, y):
+        i, j = math.floor(x), math.floor(y)
+        a, b = soft(0, 1, x - i), soft(0, 1, y - j)
+        g = lambda p, q: grid[q % 64][p % 64]  # noqa: E731
+        return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b
+    return at
+
+
+def rgb(c, k=1.0):
+    return tuple(int(c[i:i + 2], 16) / 255 * k for i in (0, 2, 4)) + (1,)
+
+
+def blend(a, b, t):
+    return tuple(p + (q - p) * max(0, min(1, t)) for p, q in zip(a, b))
+
+
+def cells(seed, wide, high, wrap=False):
+    """For a place: how far it is to the edge of its cell, and which one that is."""
+    rnd = random.Random(seed)
+    dots = [((i + 0.5 + (j % 2) * 0.5 + rnd.uniform(-0.16, 0.16)) / wide, (j + 0.5 + rnd.uniform(-0.16, 0.16)) / high) for i in range(-1, wide + 1) for j in range(-1, high + 1)]
+
+    def at(u, v):
+        d = sorted((math.hypot((u - a) * wide, (v - b) * high), n) for n, (a, b) in enumerate(dots))
+        return d[1][0] - d[0][0], d[0][1]
+    return at
+
+
+def hair():
+    a, b = noise(41), noise(42)
+    return lambda u, v: (0.86 + 0.11 * a(u * 26, v * 5) + 0.07 * b(u * 48, v * 9), 1)
+
+
+def cat():
+    spots, a = cells(43, 4, 13), noise(44)
+
+    def paint(u, v):
+        fur = blend(rgb("d99a3e"), rgb("fbe6bc"), u * 0.75 + 0.1)
+        k = 0.92 + 0.1 * a(u * 22, v * 30)
+        edge, n = spots(u, v)
+        c = blend(fur, rgb("2c180a"), 1 if edge > 0.42 + 0.1 * (n % 3) and v < 0.72 else 0)
+        if v > 0.72:
+            c = rgb("26160c") if int((v - 0.72) * 25) % 2 == 0 and v < 0.93 else fur if v < 0.93 else rgb("f8f0e0")
+        return tuple(x * k for x in c[:3]) + (1,)
+    return paint
+
+
+def wrinkles():
+    a, b, c = noise(45), noise(46), noise(47)
+
+    def paint(u, v):
+        fold = abs(math.sin(math.pi * (v * 15 + 0.55 * a(u * 4, v * 7))))
+        return 0.9 - 0.3 * (1 - soft(0, 0.38, fold)) + 0.07 * b(u * 20, v * 20) - 0.12 * max(0, c(u * 9, v * 6) - 0.5), 1
+    return paint
+
+
+def horn():
+    a, b = noise(48), noise(49)
+
+    def paint(u, v):
+        ring = (v * 13 + 0.35 * a(u * 5, v * 6)) % 1
+        k = 0.8 + 0.2 * ring if v < 0.75 else 0.95
+        return k + 0.07 * b(u * 34, v * 3) - (0.2 if ring < 0.13 and v < 0.75 else 0), 1
+    return paint
+
+
+def shell():
+    """Seen from behind: five plates in the middle, four on each side, small ones around the edge."""
+    mid = [(0, -0.72), (0, -0.37), (0, 0), (0, 0.37), (0, 0.72)]
+    dots = [(x, y, 1.0) for x, y in mid] + [(s * 0.5, y, 1.0) for s in (-1, 1) for y in (-0.54, -0.18, 0.19, 0.55)]
+    dots += [(0.93 * math.cos(math.tau * i / 22), 0.93 * math.sin(math.tau * i / 22), 0.72) for i in range(22)]
+    a = noise(50)
+
+    def paint(u, v):
+        x, y = u * 2 - 1, v * 2 - 1
+        d = sorted((math.hypot(x - p, (y - q) * 1.05) / k, n) for n, (p, q, k) in enumerate(dots))
+        edge, (far, n) = d[1][0] - d[0][0], d[0]
+        k = soft(0, 0.09, edge)
+        rings = 0.5 + 0.5 * math.sin(edge * 42)
+        c = blend(rgb("7a9a48"), rgb("3c6c3a"), min(1, far * 2.6))
+        c = blend(c, rgb("b8b45c"), max(0, 1 - far * 5.5) * 0.65)
+        c = tuple(q * (0.9 + 0.13 * rings * k + 0.07 * a(u * 30, v * 30)) for q in c[:3]) + (1,)
+        return blend(rgb("1e3420"), c, k)
+    return paint
+
+
+def shark():
+    a, b = noise(51), noise(52)
+
+    def paint(u, v):
+        c = blend(rgb("5c86a4"), rgb("3a5c78"), v * 0.9)
+        c = blend(c, rgb("9cc0d4"), soft(0.72, 1, u) * 0.6)
+        c = blend(c, rgb("c4dce8"), soft(0.16, 0, u) * 0.35)
+        ray = 0.04 * math.sin((u * 0.8 + v * 0.35) * 46)
+        return tuple(q * (0.97 + 0.07 * a(u * 40, v * 40) + ray + 0.06 * b(u * 6, v * 6)) for q in c[:3]) + (1,)
+    return paint
+
+
+def feather():
+    a = noise(53)
+
+    def paint(u, v):
+        x = u * 2 - 1
+        wide = (0.94 * soft(-0.12, 0.2, v) * math.sqrt(max(0, 1 - soft(0.62, 1.02, v) ** 1.4)))
+        slit = math.sin((v * 1.0 - abs(x) * 0.32) * 78 + 2 * a(u * 3, v * 5))
+        ragged = wide * (0.94 + 0.05 * slit)
+        if abs(x) < 0.07:
+            return 1.0, 1 if v < 0.97 else 0
+        shade = 0.86 + 0.09 * slit - 0.12 * soft(0.2, 0.07, abs(x)) + 0.08 * (x < 0)
+        gap = a(3 + (x > 0) * 9, v * 11) > 0.72 and abs(x) > 0.5
+        return shade, 1 if abs(x) < ragged and not gap else 0
+    return paint
+
+
+def chitin():
+    a = noise(54)
+
+    def paint(u, v):
+        gloss = math.exp(-((u - 0.62) / 0.09) ** 2) * soft(0.08, 0.3, v) * soft(0.95, 0.7, v)
+        k = 0.72 + 0.2 * math.sin(math.pi * v) + 0.06 * a(u * 26, v * 26) - 0.35 * soft(0.88, 1, v) - 0.2 * soft(0.1, 0, v)
+        c = tuple(k * q for q in (1, 1, 1))
+        return tuple(q + 0.55 * gloss for q in c) + (1,)
+    return paint
+
+
+def brain_():
+    a, b, c = noise(55), noise(56), noise(57)
+
+    def paint(u, v):
+        x, y = u * 7 + 1.4 * a(u * 5, v * 5), v * 7 + 1.4 * b(u * 5, v * 5)
+        fold = abs(math.sin(math.pi * (x * 0.55 + 0.9 * math.sin(y * 0.9 + 1.2 * c(u * 4, v * 4)))))
+        k = soft(0.02, 0.5, fold)
+        out = blend(rgb("a8486c"), rgb("ffc4d4"), k)
+        return blend(out, rgb("fff0f4"), max(0, fold - 0.86) * 2.4)
+    return paint
+
+
+def iris(inner, outer, ring, pupil, white=None, size=0.86):
+    """A round eye. @param pupil how wide and how high"""
+    a, b = noise(58), noise(59)
+
+    def paint(u, v):
+        x, y = u * 2 - 1, v * 2 - 1
+        r, w = math.hypot(x, y), math.atan2(y, x)
+        if (x + 0.24) ** 2 + (y + 0.27) ** 2 < 0.021 or (x - 0.22) ** 2 + (y - 0.24) ** 2 < 0.006:
+            return rgb("ffffff")
+        if r > size:
+            if not white:
+                return rgb(ring, 0.8)
+            vein = abs(b(w * 3 + 9, r * 5)) < 0.05 and r > size + 0.12
+            return blend(rgb(white), rgb("d86a70"), 0.55 if vein else 0.25 * soft(size + 0.1, 1, r))
+        if abs(x / pupil[0]) ** 2.4 + abs(y / pupil[1]) ** 2.4 < 1:
+            return rgb("0a0810")
+        c = blend(rgb(inner), rgb(outer), soft(0.2, size, r))
+        c = tuple(q * (0.9 + 0.22 * a((w + 4) * 9, r * 3)) for q in c[:3]) + (1,)
+        return blend(c, rgb(ring), soft(size - 0.16, size - 0.02, r))
+    return paint
+
+
+def gill():
+    """Runs out to the right, threads up and down."""
+    a = noise(60)
+
+    def paint(u, v):
+        y = v * 2 - 1
+        high = (0.35 + 0.65 * math.sin(math.pi * min(1, u * 0.8 + 0.18))) * (1 - 0.12 * a(u * 30, 1))
+        thread = math.sin((u * 1.0 - abs(y) * 0.2) * 92)
+        there = abs(y) < high and (thread > -0.35 + 0.0 * u or abs(y) < 0.16)
+        c = blend(rgb("ff8cb4"), rgb("c81e60"), abs(y) / max(0.1, high))
+        return tuple(q * (0.95 + 0.12 * thread) for q in c[:3]) + (1 if there else 0,)
+    return paint
+
+
+def patches():
+    c, a = cells(61, 4, 3), noise(62)
+
+    def paint(u, v):
+        edge, n = c(u + 0.02 * a(u * 9, v * 9), v)
+        k = 0.93 + 0.09 * a(u * 40, v * 24)
+        return tuple(q * k for q in blend(rgb("f2dca8"), rgb(("9a5a24", "a8662c", "8a4c1c")[n % 3]), soft(0.13, 0.2, edge))[:3]) + (1,)
+    return paint
+
+
+def soft_():
+    a, b = noise(63), noise(64)
+    return lambda u, v: (0.93 + 0.05 * a(u * 8, v * 8) + 0.045 * b(u * 30, v * 30), 1)
+
+
+def crystal():
+    a, b = noise(65), noise(66)
+
+    def paint(u, v):
+        line = abs(((u * 1.3 + v * 0.8 + 0.2 * a(u * 3, v * 3)) * 3) % 1 - 0.5)
+        k = 0.82 + 0.14 * b(u * 4, v * 7) + (0.18 if line < 0.05 else 0)
+        rim = soft(0.1, 0, min(u, 1 - u)) * 0.35
+        return min(1, k + rim), 1
+    return paint
+
+
+def leaf():
+    a = noise(67)
+
+    def paint(u, v):
+        x, y = abs(u * 2 - 1), 1 - v
+        wide = 0.95 * math.sin(math.pi * min(1, max(0, 1 - y)) ** 0.8) ** 0.85
+        saw = 0.06 * abs(math.sin(y * 34))
+        vein = abs(((y - x * 0.5) * 7) % 1 - 0.5) > 0.43
+        k = 1.05 if x < 0.06 else 0.98 if vein else 0.84 + 0.08 * a(u * 22, v * 22)
+        return k, 1 if x < wide - saw or x < 0.07 and y > 0.5 else 0
+    # The sheet starts at its stem, so the picture stands on its head.
+    return lambda u, v: paint(u, 1 - v)
+
+
+def flower():
+    a = noise(68)
+
+    def paint(u, v):
+        x, y = u * 2 - 1, v * 2 - 1
+        r, w = math.hypot(x, y), math.atan2(y, x)
+        far = 0.56 + 0.4 * abs(math.cos(w * 2.5)) ** 0.6
+        k = 0.8 + 0.2 * soft(0.1, 0.7, r) + 0.05 * a((w + 4) * 14, r * 3) - 0.1 * soft(0.4, 0, abs(math.cos(w * 2.5)))
+        return k, 1 if r < far else 0
+    return paint
+
+
+SKINS = [hair, cat, wrinkles, horn, shell, shark, feather, chitin, brain_, lambda: iris("ffd84a", "e07a10", "2a1408", (0.4, 0.4)), lambda: iris("e8c84a", "b88a1c", "2c3a14", (0.62, 0.24)),
+         gill, patches, soft_, None, None, lambda: iris("d8a0ff", "6a28b8", "2a0c4c", (0.2, 0.2), "fbf4f0", 0.52), crystal, leaf, flower]
+
+
+def body():
+    """All of them in one picture, four in a row, in the order of Pen.Skin."""
+    im = Image.new("RGBA", (4 * TILE, 8 * TILE))
+    for n, skin in enumerate(SKINS):
+        if skin:
+            im.paste(tile(skin()), (n % 4 * TILE, n // 4 * TILE))
+    # Fur in eight layers: the further out, the fewer and the thinner the hairs.
+    rnd, a = random.Random(70), noise(71)
+    hairs = [[rnd.random() for _ in range(32)] for _ in range(32)]
+    for n in range(8):
+        for y in range(32):
+            for x in range(32):
+                clump = 0.5 + 0.5 * a(x / 3.2, y / 7)
+                there = n == 0 or hairs[y // 2][x] * 0.62 + clump * 0.5 > n / 8 * 1.0 + 0.1
+                if there:
+                    k = round(255 * (0.86 + 0.14 * hairs[y // 2][x]))
+                    im.putpixel((2 * TILE + n % 4 * 32 + x, 3 * TILE + n // 4 * 32 + y), (k, k, k, 255))
     return im
 
 
@@ -515,11 +506,9 @@ def syringe():
 
 def main():
     syringe()
-    (OUT / "gui/gene").mkdir(parents=True, exist_ok=True)
-    for name, draw in ICONS.items():
-        draw().done().save(OUT / f"gui/gene/{name}.png")
     for name, draw in HIDES.items():
         draw().save(OUT / f"entity/gene_{name}.png")
+    body().save(OUT / "entity/gene_body.png")
     grain().save(OUT / "entity/gene_grain.png")
 
 

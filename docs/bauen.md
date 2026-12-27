@@ -31,7 +31,8 @@ python3 tools/make_shaders.py    # Bildeffekte
 python3 tools/make_percent.py    # Ziffern für Prozent statt Herzen, braucht Pillow
 python3 tools/make_fat.py       # Schweiß und Dellen für fette Mobs, braucht Pillow
 python3 tools/make_sick.py      # Icons der Krankheiten und Windpocken, braucht Pillow
-python3 tools/make_genes.py     # Icons der Gene, Fell und Haut, Spritze, braucht Pillow
+python3 tools/make_genes.py     # Haut, Fell, Federn und Hörner der Gene, Spritze, braucht Pillow
+python3 tools/make_gene_icons.py # Icons der Gene, braucht Pillow und numpy
 python3 tools/sick_sounds.py     # Husten, Niesen und Co., siehe klang-quellen.md
 python3 tools/make_stands.py     # Markisen, Schilder und Menütafeln der Stände
 python3 tools/make_logo.py       # Logo und Icon, braucht Pillow

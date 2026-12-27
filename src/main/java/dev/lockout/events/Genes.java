@@ -52,6 +52,14 @@ public final class Genes {
 		if (player.isAlive() && player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
 	}
 
+	/** Back to how somebody was born. */
+	boolean forget(ServerPlayer player) {
+		remove(player);
+		all.remove(player.getUUID());
+		match.markDirty();
+		return true;
+	}
+
 	void remove(ServerPlayer player) {
 		for (Gene gene : Gene.values()) change(player, gene, false);
 	}
@@ -71,7 +79,7 @@ public final class Genes {
 		int now = match.runningTicks();
 		for (ServerPlayer player : match.playing()) {
 			if (!player.isAlive()) continue;
-			if (now % 40 == 0 && has(player, Gene.OWL)) sees(player);
+			if (now % 40 == 0 && of(player).keySet().stream().anyMatch(g -> g.touches(Gene.Stat.NIGHT))) sees(player);
 			if (now % HEALS == 0 && sum(player, Gene.Stat.HEAL) > 0 && player.getHealth() < player.getMaxHealth()) player.heal(1);
 		}
 	}

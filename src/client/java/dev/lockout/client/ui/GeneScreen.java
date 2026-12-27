@@ -30,7 +30,6 @@ public final class GeneScreen extends BaseScreen {
 	private static final float ICON = 24;
 
 	private final List<Gene> offer;
-	private final int[] colors;
 	private float scale = 1, left, top;
 	private float turn = 0.6F, pace = 1;
 	/** The icon under the mouse, and the last one that was. */
@@ -41,7 +40,6 @@ public final class GeneScreen extends BaseScreen {
 	private GeneScreen(List<Gene> offer) {
 		super(Component.translatable("event.lockout." + GeneLab.ID));
 		this.offer = offer;
-		colors = offer.stream().mapToInt(g -> g.color).toArray();
 	}
 
 	public static void open(int[] offer) {
@@ -126,7 +124,7 @@ public final class GeneScreen extends BaseScreen {
 		over = null;
 		// First the ones behind the strand, then the strand, then the ones in front of it. The one in front also gets the mouse.
 		for (int i : order) if (near(i, steps) < 0) icon(i, steps, x, y - high / 2, before);
-		GeneStrand.draw(d.g, x, y, RIGHT - LEFT - 4, high, turn, colors, before == null ? -1 : offer.indexOf(before), before == null ? 0 : 1);
+		GeneStrand.draw(d.g, x, y, RIGHT - LEFT - 4, high, turn, offer.size(), before == null ? -1 : offer.indexOf(before), before == null ? 0 : 1);
 		for (int i : order) if (near(i, steps) >= 0) icon(i, steps, x, y - high / 2, before);
 		if (over != before && over != null) {
 			UiSounds.play(Sounds.GENE_HOVER, 0.9F + 0.05F * offer.indexOf(over), 0.8F);
@@ -148,7 +146,8 @@ public final class GeneScreen extends BaseScreen {
 		if (in <= 0) return;
 		float o = widget("gene" + i, x - size / 2, y - size / 2, size, size, b -> take(gene));
 		if (hot("gene" + i)) over = gene;
-		int color = 0xFF000000 | gene.color;
+		// Green like the strand, until somebody looks at it.
+		int color = Style.mix(0xFF4CD87E, 0xFF000000 | gene.color, o);
 		float dim = 0.55F + 0.45F * (z + 1) / 2, bright = Math.max(dim, o);
 		d.at(x, y, Math.max(0.05F, in) * size / ICON * (1 + 0.22F * o), () -> {
 			float h = ICON / 2;

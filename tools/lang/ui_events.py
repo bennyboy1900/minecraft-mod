@@ -1911,37 +1911,57 @@ left|%s left|noch %s
 muscles|Muscle Mountain|Muskelberg
 muscles.look|Arms and chest swell up|Arme und Brust schwellen an
 cheetah|Cheetah Legs|Gepardenbeine
-cheetah.look|Spotted fur, round ears and a tail|Geflecktes Fell, runde Ohren und Schwanz
+cheetah.look|Spots on your arms, round ears and a tail|Flecken an den Armen, runde Ohren und Schwanz
 frog|Frog Thighs|Froschschenkel
-frog.look|Green skin and eyes on top of your head|Grüne Haut und Augen oben auf dem Kopf
+frog.look|Green hands and eyes on top of your head|Grüne Hände und Augen oben auf dem Kopf
 turtle|Turtle Shell|Schildkrötenpanzer
 turtle.look|A shell grows on your back|Auf deinem Rücken wächst ein Panzer
 shark|Shark Gills|Haikiemen
-shark.look|A fin on your back and grey-blue skin|Flosse am Rücken und graublaue Haut
+shark.look|Fins on your back and your arms|Flossen am Rücken und an den Armen
 gorilla|Gorilla Arms|Gorillaarme
-gorilla.look|Long, hairy arms|Lange, haarige Arme
+gorilla.look|Thick fur on your forearms|Dichtes Fell an den Unterarmen
 mole|Mole Claws|Maulwurfskrallen
-mole.look|Shovel hands with claws and a pink nose|Schaufelhände mit Krallen und rosa Nase
+mole.look|Curved claws and a pink nose|Gebogene Krallen und eine rosa Nase
 elephant|Elephant Heart|Elefantenherz
-elephant.look|Trunk, tusks and very big ears|Rüssel, Stoßzähne und sehr große Ohren
+elephant.look|Trunk, small tusks and big ears|Rüssel, kleine Stoßzähne und große Ohren
 mouse|Mouse Size|Mausgröße
 mouse.look|You shrink and grow ears and a tail|Du schrumpfst und bekommst Ohren und Schwanz
 giraffe|Giraffe Neck|Giraffenhals
-giraffe.look|A very long neck with a pattern|Ein sehr langer Hals mit Muster
+giraffe.look|A longer neck with a pattern|Ein längerer Hals mit Muster
 bird|Hollow Bones|Vogelknochen
-bird.look|Small wings and a beak|Kleine Flügel und ein Schnabel
+bird.look|Small wings of real feathers|Kleine Flügel aus echten Federn
 yeti|Yeti Fur|Yetifell
-yeti.look|Thick white fur and small horns|Dickes weißes Fell und kleine Hörner
+yeti.look|White fur on your shoulders and small horns|Weißes Fell an den Schultern und kleine Hörner
 scorpion|Scorpion Sting|Skorpionstachel
 scorpion.look|A tail with a sting above your head|Ein Schwanz mit Stachel über deinem Kopf
 brain|Mastermind|Superhirn
 brain.look|Your brain needs more room|Dein Gehirn braucht mehr Platz
 rhino|Rhino Skull|Nashornschädel
-rhino.look|Thick grey skin and a big horn|Dicke graue Haut und ein großes Horn
+rhino.look|A curved horn on your nose|Ein gebogenes Horn auf der Nase
 owl|Owl Eyes|Eulenaugen
-owl.look|Huge eyes that glow in the dark|Riesige Augen, die im Dunkeln leuchten
+owl.look|Amber eyes under feathered brows|Bernsteinaugen unter Federbrauen
 axolotl|Axolotl Blood|Axolotlblut
-axolotl.look|Feathery gills and pink skin|Federkiemen und rosa Haut
+axolotl.look|Feathery gills and a small tail|Federkiemen und ein kleiner Schwanz
+hands|Giant Hands|Riesenhände
+hands.look|Your hands grow to twice their size|Deine Hände werden doppelt so groß
+head|Big Head|Dickkopf
+head.look|Your head gets clearly bigger|Dein Kopf wird deutlich größer
+legs|Long Legs|Lange Beine
+legs.look|You stand taller than everybody else|Du überragst alle anderen
+arms|Four Arms|Vier Arme
+arms.look|A second pair of arms below your own|Ein zweites Paar Arme unter deinen eigenen
+eye|Third Eye|Drittes Auge
+eye.look|An eye on your forehead that looks around|Ein Auge auf der Stirn, das sich umschaut
+crystal|Crystal Skin|Kristallhaut
+crystal.look|Shining crystals break through your skin|Leuchtende Kristalle brechen durch deine Haut
+ember|Lava Blood|Lavablut
+ember.look|Glowing cracks run through your skin|Glühende Risse ziehen durch deine Haut
+glow|Glow Cells|Leuchtzellen
+glow.look|Patterns that pulse in the dark|Muster, die im Dunkeln pulsieren
+plant|Green Thumb|Pflanzengene
+plant.look|Leaves and flowers grow on you|Blätter und Blüten wachsen auf dir
+horns|Ram Horns|Widderhörner
+horns.look|Two heavy horns curl around your ears|Zwei schwere Hörner rollen sich um deine Ohren
 ''')
 x('lockout.gene.stat.','''
 damage.up|%s more damage|%s mehr Schaden

@@ -22,7 +22,7 @@ public enum Gene {
 	GORILLA("gorilla", 0xA06A45, plus(Stat.REACH, 1.25), plus(Stat.HIT_REACH, 0.6), minus(Stat.ATTACK_SPEED, 0.1)),
 	MOLE("mole", 0xD08B78, plus(Stat.DIG, 0.3), plus(Stat.SNEAK, 0.5), minus(Stat.HIT_REACH, 0.4)),
 	ELEPHANT("elephant", 0x9AA7BD, plus(Stat.HEARTS, 6), plus(Stat.STEADY, 0.2), minus(Stat.SPEED, 0.08), minus(Stat.HUNGER, 0.3)),
-	MOUSE("mouse", 0xC9B8A8, plus(Stat.SMALL, 0.28), plus(Stat.SPEED, 0.08), plus(Stat.SNEAK, 0.6), minus(Stat.HEARTS, 4)),
+	MOUSE("mouse", 0xC9B8A8, plus(Stat.SMALL, 0.2), plus(Stat.SPEED, 0.08), plus(Stat.SNEAK, 0.6), minus(Stat.HEARTS, 4)),
 	GIRAFFE("giraffe", 0xE8A84C, plus(Stat.STEP, 0.5), plus(Stat.REACH, 0.75), minus(Stat.ATTACK_SPEED, 0.08), minus(Stat.FALL, 0.2)),
 	BIRD("bird", 0x8FD3F4, plus(Stat.FALL, 0.5), plus(Stat.GLIDE, 0.2), minus(Stat.HEARTS, 2)),
 	YETI("yeti", 0xDDEBF5, plus(Stat.ARMOR, 2), plus(Stat.HEARTS, 2), minus(Stat.BURN, 1), minus(Stat.ATTACK_SPEED, 0.05)),
@@ -30,7 +30,18 @@ public enum Gene {
 	BRAIN("brain", 0xF58BB8, plus(Stat.WISDOM, 0.5), plus(Stat.DIG, 0.1), minus(Stat.DAMAGE, 0.12)),
 	RHINO("rhino", 0x8A95A5, plus(Stat.KNOCK, 0.9), plus(Stat.DAMAGE, 0.08), minus(Stat.ATTACK_SPEED, 0.08)),
 	OWL("owl", 0xF5D547, plus(Stat.NIGHT, 0), plus(Stat.FALL, 0.2), minus(Stat.DIG, 0.08)),
-	AXOLOTL("axolotl", 0xFF9EC4, plus(Stat.HEAL, 1), plus(Stat.BREATH, 2), minus(Stat.HEARTS, 2));
+	AXOLOTL("axolotl", 0xFF9EC4, plus(Stat.HEAL, 1), plus(Stat.BREATH, 2), minus(Stat.HEARTS, 2)),
+	// No animals from here on.
+	HANDS("hands", 0xE0A080, plus(Stat.DIG, 0.2), plus(Stat.KNOCK, 0.5), minus(Stat.ATTACK_SPEED, 0.08)),
+	HEAD("head", 0xF0B890, plus(Stat.STEADY, 0.25), plus(Stat.WISDOM, 0.3), minus(Stat.FALL, 0.25)),
+	LEGS("legs", 0x6F9BE0, plus(Stat.SPEED, 0.1), plus(Stat.STEP, 0.5), minus(Stat.SNEAK, 0.25), minus(Stat.STEADY, 0.15)),
+	ARMS("arms", 0xD88C6C, plus(Stat.ATTACK_SPEED, 0.15), plus(Stat.DIG, 0.15), minus(Stat.HUNGER, 0.25)),
+	EYE("eye", 0xB070F0, plus(Stat.HIT_REACH, 0.5), plus(Stat.WISDOM, 0.25), minus(Stat.HEARTS, 2)),
+	CRYSTAL("crystal", 0x6FE0F0, plus(Stat.ARMOR, 3), plus(Stat.DIG, 0.1), minus(Stat.SPEED, 0.05), minus(Stat.FALL, 0.15)),
+	EMBER("ember", 0xFF7A2C, plus(Stat.BURN, 0.7), plus(Stat.DAMAGE, 0.1), minus(Stat.HUNGER, 0.2)),
+	GLOW("glow", 0x4CF0C0, plus(Stat.NIGHT, 0), plus(Stat.SWIM, 0.35), minus(Stat.DAMAGE, 0.08)),
+	PLANT("plant", 0x6CC85A, plus(Stat.HEAL, 1), plus(Stat.HUNGER, 0.2), minus(Stat.BURN, 0.6)),
+	HORNS("horns", 0xC04848, plus(Stat.DAMAGE, 0.12), plus(Stat.BURN, 0.4), minus(Stat.HEARTS, 2));
 
 	/** How a value is written down. */
 	private enum Unit {
@@ -131,6 +142,11 @@ public enum Gene {
 	/** All of what it does to one thing, 0 if it leaves it alone. */
 	public double amount(Stat stat) {
 		return changes.stream().filter(c -> c.stat == stat).mapToDouble(Change::amount).sum();
+	}
+
+	/** Whether it does anything to this at all. */
+	boolean touches(Stat stat) {
+		return changes.stream().anyMatch(c -> c.stat == stat);
 	}
 
 	public static Gene of(int number) {
