@@ -8,6 +8,7 @@ import dev.lockout.client.Style;
 import dev.lockout.client.render.World3D;
 import dev.lockout.client.ui.DoenerScreen;
 import dev.lockout.events.Boeller;
+import dev.lockout.events.Decor;
 import dev.lockout.events.Doener;
 import dev.lockout.events.Stuff;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
@@ -415,6 +416,12 @@ public final class FeastView {
 			if (b.length < 4) continue;
 			World3D.block(pose, out, camera, new Vec3(Integer.parseInt(b[0]) + 0.5, Integer.parseInt(b[1]) + 0.5, Integer.parseInt(b[2]) + 0.5).add(high), b[3], 1, 1, 1, 0, 0);
 		}
+		if (left > -2) for (var part : stand.getListOrEmpty("pieces")) {
+			CompoundTag p = (CompoundTag) part;
+			Vec3 place = EventView.point(p).add(high);
+			model(pose, out, camera, place, Decor.stack(p.getStringOr("model", ""), p.getIntArray("colours").orElse(new int[0])), 180 - p.getFloatOr("yaw", 0), p.getFloatOr("size", 1), ItemDisplayContext.FIXED,
+					p.getBooleanOr("bright", false) ? LightCoordsUtil.FULL_BRIGHT : LightCoordsUtil.getLightCoords(Minecraft.getInstance().level, BlockPos.containing(place)));
+		}
 		if (left > 0) World3D.ring(pose, out, camera, at.add(0, -0.9, 0), 0, 3.6 * (1 - left / FALL) + 0.4, Style.alpha(0xFF000000, 0), Style.alpha(0xFFFF6A3C, 0.5F * (1 - left / FALL)));
 		if (spit == null) {
 			spit = new ItemStack(Items.STICK);
@@ -426,18 +433,18 @@ public final class FeastView {
 		int light = LightCoordsUtil.getLightCoords(Minecraft.getInstance().level, BlockPos.containing(at.add(0, 1.4, 0)));
 		// The heater glows at the meat, so it is never dark there.
 		light = LightCoordsUtil.pack(Math.max(12, LightCoordsUtil.block(light)), LightCoordsUtil.sky(light));
-		model(pose, out, camera, middle, grill, 180 - yaw, light);
-		model(pose, out, camera, middle, spit, now * 2.4F % 360, light);
+		model(pose, out, camera, middle, grill, 180 - yaw, SPIT, ItemDisplayContext.NONE, light);
+		model(pose, out, camera, middle, spit, now * 2.4F % 360, SPIT, ItemDisplayContext.NONE, light);
 	}
 
-	private static void model(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, ItemStack stack, float yaw, int light) {
+	private static void model(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, ItemStack stack, float yaw, float size, ItemDisplayContext context, int light) {
 		Minecraft client = Minecraft.getInstance();
 		ItemStackRenderState state = new ItemStackRenderState();
-		client.getItemModelResolver().updateForTopItem(state, stack, ItemDisplayContext.NONE, client.level, null, 0);
+		client.getItemModelResolver().updateForTopItem(state, stack, context, client.level, null, 0);
 		pose.pushPose();
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
 		pose.rotate(Axis.YP.rotationDegrees(yaw));
-		pose.scale(SPIT, SPIT, SPIT);
+		pose.scale(size, size, size);
 		state.submit(pose, out, light, OverlayTexture.NO_OVERLAY, 0);
 		pose.popPose();
 	}

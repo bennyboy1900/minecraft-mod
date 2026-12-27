@@ -1173,6 +1173,13 @@ silvester.dead|Not ... my Corsa ...|Nicht ... mein Corsa ...
 silvester.yours|His car is yours now. So is everything in the trunk.|Sein Auto gehört jetzt dir. Und alles im Kofferraum.
 ''')
 x('lockout.','''
+stand.vape.today|Fresh today|Heute frisch
+stand.vape.special|Specials|Spezial
+stand.vape.free0|First vape|Erste Vape
+stand.vape.free1|for free!|gratis!
+stand.doener.free0|First döner|Erster Döner
+stand.doener.free1|for free!|gratis!
+stand.boeller|100% legal!|100% legal!
 doener.title|DÖNER|DÖNER
 doener.motto|Build it yourself|Stell ihn dir zusammen
 doener.meat|Filling|Fleisch

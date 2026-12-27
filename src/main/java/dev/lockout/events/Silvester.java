@@ -222,6 +222,9 @@ final class Silvester extends Booth {
 			if (level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) put(stand, floor, road);
 			for (int y = 0; y <= 2; y++) if (!level.getBlockState(site.at(x, y, z)).isAir()) put(stand, site.at(x, y, z), air);
 		}
+		List<Component> names = new ArrayList<>(List.of(Component.translatable("lockout.stand.boeller").withColor(0xFFC83D)));
+		for (Boeller boeller : Boeller.ALL) names.add(Component.translatable("item.lockout." + boeller.kind.id).withColor(0xF4EFE6));
+		easel(level, site, 2, 0.9, 1.35, names, 0.4);
 		// A lamp in the boot, or nobody sees at midnight what they are buying.
 		put(stand, site.at(0, 2, 0), state("light"));
 		// Its front is where it is going to drive to, the open boot is for the customers.
