@@ -66,6 +66,11 @@ public abstract class BaseScreen extends Screen {
 		return Style.easeOut(value);
 	}
 
+	/** Whether the mouse is on this one, and on nothing that lies over it so far. */
+	protected boolean hot(String id) {
+		return drawing.equals(id);
+	}
+
 	/** A labelled button that reacts to hovering. */
 	protected void button(String id, Component label, float x, float y, float w, float h, int accent, Runnable action, Component... lines) {
 		float o = widget(id, x, y, w, h, b -> {

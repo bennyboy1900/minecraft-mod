@@ -1072,15 +1072,20 @@ public final class SickView {
 	/** The own eyelids, with a soft edge and rounder than the picture. */
 	public static void lids(Draw d) {
 		if (closed < 0.02F || CameraRig.onStage() || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
-		float w = d.width(), h = d.height(), wide = 5;
+		lids(d, closed);
+	}
+
+	/** @param closed 0 for wide awake, 1 for shut */
+	static void lids(Draw d, float closed) {
+		float w = d.width(), h = d.height(), wide = 5, low = 0.92F + 0.08F * Math.clamp((closed - 0.97F) / 0.03F, 0, 1);
 		for (float x = 0; x < w; x += wide) {
 			float side = (x + wide / 2) / w * 2 - 1, far = h * 0.5F * Math.clamp(closed * (1.02F + 0.2F * side * side), 0, 1.01F);
 			d.rect(x, 0, wide, far, 0xFF050304);
-			d.rect(x, h - far * 0.92F, wide, far, 0xFF050304);
+			d.rect(x, h - far * low, wide, far, 0xFF050304);
 			for (int i = 0; i < 9; i++) {
 				int soft = Style.alpha(0xFF0A0506, (1 - i / 9F) * Math.min(1, closed * 3) * 0.85F);
 				d.rect(x, far + i * 2, wide, 2, soft);
-				d.rect(x, h - far * 0.92F - i * 2 - 2, wide, 2, soft);
+				d.rect(x, h - far * low - i * 2 - 2, wide, 2, soft);
 			}
 		}
 	}

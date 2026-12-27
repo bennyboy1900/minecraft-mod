@@ -127,6 +127,7 @@ public final class EventWorld {
 		TornadoView.clear();
 		TsunamiView.clear();
 		SickView.clear();
+		GeneView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -155,6 +156,7 @@ public final class EventWorld {
 		if (SkyView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (SickView.accept(tag.getStringOr("what", ""), tag, now)) return;
+		if (GeneView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (RagdollView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -294,6 +296,7 @@ public final class EventWorld {
 		BangView.tick(level, now);
 		DuoView.tick(level);
 		SickView.tick(level);
+		GeneView.tick(level);
 		StrikeView.tick(level, now);
 		TornadoView.tick(level);
 		TsunamiView.tick(level);

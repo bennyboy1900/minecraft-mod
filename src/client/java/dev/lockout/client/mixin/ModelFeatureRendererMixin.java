@@ -33,6 +33,7 @@ abstract class ModelFeatureRendererMixin {
 		dev.lockout.client.events.CrawlView.model(submit.model(), submit.state());
 		dev.lockout.client.events.RagdollView.model(submit.model(), submit.state());
 		dev.lockout.client.events.FatView.model(submit.model(), submit.state());
+		dev.lockout.client.events.GeneView.model(submit.model(), submit.state());
 		dev.lockout.client.ui.gamble.MogPortrait.model(submit.model(), submit.state());
 	}
 

@@ -79,6 +79,7 @@ public final class EventsMode extends Mode {
 	private final Friends friends;
 	private final Regrowth regrowth;
 	private final Fortune fortune;
+	private final Genes genes;
 	private final Vault vault;
 	private final ShieldSurf.Riders surf;
 	private final Chronicle chronicle;
@@ -121,6 +122,7 @@ public final class EventsMode extends Mode {
 		friends = new Friends(match);
 		regrowth = new Regrowth(match);
 		fortune = new Fortune(match);
+		genes = new Genes(match);
 		vault = new Vault(match);
 		surf = new ShieldSurf.Riders(match);
 		chronicle = new Chronicle(match);
@@ -182,6 +184,7 @@ public final class EventsMode extends Mode {
 		feather.values().removeIf(until -> until < now);
 		forever.tick();
 		drugs.tick();
+		genes.tick();
 		hardware.tick();
 		feast.tick();
 		bangs.tick();
@@ -335,7 +338,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** These say themselves how long they take. */
-	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "mog_battle");
+	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "mog_battle", "gene_lab");
 
 	/** Nothing else happens for this long, so that there is time to play in peace. */
 	private static final int GAMBLING = 120 * 20;
@@ -489,6 +492,19 @@ public final class EventsMode extends Mode {
 		return false;
 	}
 
+	public static List<String> geneNames() {
+		return java.util.Arrays.stream(Gene.values()).map(g -> g.id).toList();
+	}
+
+	/** For tests: this gene at once, without a doctor. */
+	public boolean splice(ServerPlayer p, String gene) {
+		for (Gene g : Gene.values()) if (g.id.equals(gene) && genes.fits(p, g)) {
+			genes.give(p, g);
+			return true;
+		}
+		return false;
+	}
+
 	Rooms rooms() {
 		return rooms;
 	}
@@ -500,6 +516,10 @@ public final class EventsMode extends Mode {
 
 	Fortune fortune() {
 		return fortune;
+	}
+
+	Genes genes() {
+		return genes;
 	}
 
 	Vault vault() {
@@ -575,6 +595,7 @@ public final class EventsMode extends Mode {
 		if (!match.isPlaying(player)) return;
 		hearts(player);
 		fortune.apply(player);
+		genes.apply(player);
 		for (Active a : List.copyOf(active)) if (a.started && !a.over && !a.waits) guard(a, () -> a.run.join(player));
 	}
 
@@ -584,6 +605,7 @@ public final class EventsMode extends Mode {
 		Match.modifier(player, Attributes.MAX_HEALTH, "lost_hearts", 0, AttributeModifier.Operation.ADD_VALUE);
 		Match.modifier(player, Attributes.MAX_HEALTH, "stolen_hearts", 0, AttributeModifier.Operation.ADD_VALUE);
 		fortune.remove(player);
+		genes.remove(player);
 		forever.giveBack(player);
 	}
 
@@ -763,7 +785,10 @@ public final class EventsMode extends Mode {
 	public float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
 		float[] value = {amount};
 		running((r, a) -> value[0] = r.damageDealt(player, victim, source, value[0]));
-		if (source.getDirectEntity() == player && victim != player) friends.attack(player, victim);
+		if (source.getDirectEntity() == player && victim != player) {
+			friends.attack(player, victim);
+			genes.hit(player, victim);
+		}
 		return value[0];
 	}
 
@@ -932,14 +957,14 @@ public final class EventsMode extends Mode {
 	public int experience(ServerPlayer player, int amount) {
 		int[] value = {amount};
 		running((r, a) -> value[0] = r.experience(player, value[0]));
-		return value[0];
+		return genes.experience(player, value[0]);
 	}
 
 	@Override
 	public float exhaustion(ServerPlayer player, float amount) {
 		float[] value = {amount};
 		running((r, a) -> value[0] = r.exhaustion(player, value[0]));
-		return value[0];
+		return genes.exhaustion(player, value[0]);
 	}
 
 	@Override
@@ -971,6 +996,7 @@ public final class EventsMode extends Mode {
 		events.putBoolean("won", won);
 		if (snail != null) events.put("snail", snail.view());
 		drugs.write(events, viewer);
+		genes.write(events);
 		feast.write(events, viewer);
 		bangs.write(events, viewer);
 		ListTag list = new ListTag();
@@ -1009,6 +1035,7 @@ public final class EventsMode extends Mode {
 		tag.put("hearts", hearts);
 		tag.put("rooms", rooms.save());
 		tag.put("fortune", fortune.save());
+		tag.put("genes", genes.save());
 		tag.put("thefts", forever.save());
 		tag.put("deaths", chronicle.save());
 		tag.put("dubs", dubs.save());
@@ -1030,6 +1057,7 @@ public final class EventsMode extends Mode {
 		hearts.keySet().forEach(k -> lostHearts.put(UUID.fromString(k), hearts.getIntOr(k, 0)));
 		rooms.load(tag.getCompoundOrEmpty("rooms"));
 		fortune.load(tag.getCompoundOrEmpty("fortune"));
+		genes.load(tag.getCompoundOrEmpty("genes"));
 		forever.load(tag.getListOrEmpty("thefts"));
 		chronicle.load(tag.getListOrEmpty("deaths"));
 		dubs.load(tag.getListOrEmpty("dubs"));

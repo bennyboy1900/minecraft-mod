@@ -145,6 +145,17 @@ cue("gamble.climb", tune("pling", [(0, 12)], 0.22), L("note/hat", 0.15, 1.3))
 cue("gamble.boom", L("random/explode1 random/explode2", 0.6, 1), L("fireworks/largeblast1", 0.7, 0.8), L("random/glass1 random/glass2", 0.6, 0.8, 1), L("fireworks/twinkle1", 0.5, 0.8, 8), tune("trumpet_oxidized", [(6, 9), (10, 4)], 0.4))
 cue("gamble.cash", coins(0, 7, 0.75), L(ORB, 0.4, 1.3, 1), tune("bell", [(0, 16), (2, 19), (4, 24)], 0.55), L("random/levelup", 0.35, 1.4, 3))
 cue("gamble.mix", L("block/smithing_table/smithing_table1 block/smithing_table/smithing_table2 block/smithing_table/smithing_table3", 0.4, 1.3), L("item/trident/return1", 0.35, 0.8), tune("pling", [(i * 4, 4 + i * 2) for i in range(9)], 0.25))
+# Gene Lab: glass, bubbles and a beacon. The work takes exactly as long as the eyes are shut.
+cue("gene.appear", L("mob/evocation_illager/cast1", 0.35, 1.5), L("block/iron_trapdoor/open1", 0.6, 0.8, 2), L("block/iron_trapdoor/close1", 0.6, 0.7, 7), tune("bit", [(4, 7), (6, 12), (8, 14), (10, 19)], 0.22), L("item/bottle/fill1", 0.5, 1.2, 8))
+cue("gene.sit", L("item/armor/equip_leather1", 0.9, 0.8), L("tile/piston/in", 0.35, 0.7, 3), L("tile/piston/out", 0.3, 0.6, 14), tune("bit", [(22, 12), (24, 19)], 0.16))
+cue("gene.open", L("block/beacon/activate", 0.3, 1.5), tune("bit", [(0, 7), (2, 12), (4, 14), (6, 19), (8, 24)], 0.2), tune("iron_xylophone", [(1, 12), (5, 19), (9, 24)], 0.35))
+cue("gene.hover", L("note/bit", 0.12, 1.6), L("random/wood_click", 0.2, 1.9))
+cue("gene.pick", L("item/bottle/fill1", 0.6, 1.3), tune("iron_xylophone", [(0, 12), (2, 16), (4, 19)], 0.5), tune("bit", [(0, 12), (2, 19), (4, 24)], 0.2), L("block/beacon/power1", 0.3, 1.6, 2))
+cue("gene.work", [L("mob/warden/heartbeat_1", 0.5, 0.9, 16 + i * 19) for i in range(5)], [L("mob/sheep/shear", 0.45, 1.1 + 0.1 * (i % 3), t) for i, t in enumerate((22, 29, 47, 74, 80))],
+    [L("item/bottle/fill1 item/bottle/fill2", 0.4, 1 + 0.12 * i, 36 + i * 22) for i in range(3)], L("block/beacon/ambient", 0.35, 1.5, 12), L("block/beacon/ambient", 0.35, 1.7, 60), tune("bit", [(18 + i * 19, 19) for i in range(5)], 0.13), L("random/pop", 0.6, 0.7, 90))
+cue("gene.done", L("block/beacon/power1", 0.4, 1.3), tune("iron_xylophone", [(0, 7), (2, 12), (4, 16), (6, 19), (8, 24)], 0.45), L("mob/pufferfish/blow_up1", 0.4, 1.3), L(ORB, 0.3, 1.2, 6))
+cue("gene.wake", tune("harp2", [(0, 7), (5, 12), (10, 14), (16, 19)], 0.45), L("block/beacon/deactivate", 0.2, 1.4))
+cue("gene.poof", L("mob/evocation_illager/cast1", 0.3, 1.7), L("random/pop", 0.8, 0.8), L("random/fizz", 0.3, 1.3), tune("bell", [(2, 19), (4, 24)], 0.35))
 # Mog Battle. The cowbell of the winner is the one every video with a chiselled jaw has.
 PHONK = [(0, 9), (2, 9), (3, 12), (5, 9), (6, 16), (8, 14), (10, 12), (11, 9), (13, 7), (14, 12)]
 cue("mog.asked", L("item/armor/equip_netherite1", 0.6, 1.1), tune("cow_bell", [(0, 9), (2, 12), (4, 16)], 0.6), tune("bd", [(0, 6), (4, 6)], 0.7))
@@ -272,7 +283,7 @@ def write():
     path = OUT / "sounds.json"
     old = json.loads(path.read_text()) if path.exists() else {}
     # Voices belong to the tutorials, the heroes to hero_sounds.py, the machines to gear_sounds.py, duo_sounds.py has those of two friends. All are kept as they are.
-    events = {k: v for k, v in old.items() if k.startswith(("voice.", "hero.", "gear.", "doener.", "boeller.", "duo.", "exo."))}
+    events = {k: v for k, v in old.items() if k.startswith(("voice.", "hero.", "gear.", "doener.", "boeller.", "duo.", "exo.", "gun.", "car.", "racer.", "sick."))}
     lang = json.loads((OUT / "lang/en_us.json").read_text())
     cues, layers = {}, {}
     for name, parts in CUES.items():

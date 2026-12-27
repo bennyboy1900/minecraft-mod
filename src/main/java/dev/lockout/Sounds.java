@@ -73,6 +73,15 @@ public final class Sounds {
 	public static final SoundEvent GAMBLE_BOOM = register("gamble.boom");
 	public static final SoundEvent GAMBLE_CASH = register("gamble.cash");
 	public static final SoundEvent GAMBLE_MIX = register("gamble.mix");
+	public static final SoundEvent GENE_APPEAR = register("gene.appear");
+	public static final SoundEvent GENE_SIT = register("gene.sit");
+	public static final SoundEvent GENE_OPEN = register("gene.open");
+	public static final SoundEvent GENE_HOVER = register("gene.hover");
+	public static final SoundEvent GENE_PICK = register("gene.pick");
+	public static final SoundEvent GENE_WORK = register("gene.work");
+	public static final SoundEvent GENE_DONE = register("gene.done");
+	public static final SoundEvent GENE_WAKE = register("gene.wake");
+	public static final SoundEvent GENE_POOF = register("gene.poof");
 	public static final SoundEvent MOG_ASKED = register("mog.asked");
 	public static final SoundEvent MOG_START = register("mog.start");
 	public static final SoundEvent MOG_SCAN = register("mog.scan");

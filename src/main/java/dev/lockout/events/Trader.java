@@ -31,9 +31,9 @@ import java.util.function.Consumer;
 
 /** A man with something to sell. What he does when somebody talks to him is up to the event that has brought him. */
 public final class Trader extends PathfinderMob {
-	public static final EntityType<Trader> DOENERMANN = register("doenermann"), BOELLER_DEALER = register("boeller_dealer");
+	public static final EntityType<Trader> DOENERMANN = register("doenermann"), BOELLER_DEALER = register("boeller_dealer"), DOCTOR = register("gene_doctor");
 	/** What his arms do. */
-	public static final int NOTHING = 0, CUTS = 1, SERVES = 2, FREEZES = 3;
+	public static final int NOTHING = 0, CUTS = 1, SERVES = 2, FREEZES = 3, EXAMINES = 4, OPERATES = 5, CHEERS = 6;
 	private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Trader.class, EntityDataSerializers.INT);
 
 	Consumer<ServerPlayer> asked = p -> {
@@ -44,6 +44,8 @@ public final class Trader extends PathfinderMob {
 	};
 	/** Stands with his back to the people while he works. */
 	boolean busy;
+	/** For the picture: how far he is bent over somebody, 0 to 1. */
+	public float bend, bendBefore;
 	/** Can be hurt, but only by a player. */
 	boolean mortal;
 
@@ -58,6 +60,7 @@ public final class Trader extends PathfinderMob {
 
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(DOENERMANN, Mob.createMobAttributes());
+		FabricDefaultAttributeRegistry.register(DOCTOR, Mob.createMobAttributes());
 		FabricDefaultAttributeRegistry.register(BOELLER_DEALER, Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 24).add(Attributes.ATTACK_DAMAGE, 4).add(Attributes.MOVEMENT_SPEED, 0.31).add(Attributes.FOLLOW_RANGE, 40));
 	}
 
@@ -90,6 +93,13 @@ public final class Trader extends PathfinderMob {
 
 	void act(int act) {
 		entityData.set(ACT, act);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		bendBefore = bend;
+		bend += ((act() == EXAMINES || act() == OPERATES ? 1 : 0) - bend) * 0.2F;
 	}
 
 	/** All of him at once. */

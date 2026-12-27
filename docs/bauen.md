@@ -48,7 +48,7 @@ python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ei
 ./gradlew runClientGameTest -Pconsole=/tmp/konsole
 ```
 
-Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner gelegt werden. Mit `-Pjoin=localhost:25565` tritt es stattdessen einem Server bei, ein zweiter Client braucht dazu einen eigenen Namen: `-Pname2=Zweiter`. In einer Welt mit Cheats helfen außerdem `/lockout event <name>`, `/lockout sick <krankheit> <stärke 1-3>`, `/lockout claim <feld>` und `/lockout time <sekunden>`.
+Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner gelegt werden. Mit `-Pjoin=localhost:25565` tritt es stattdessen einem Server bei, ein zweiter Client braucht dazu einen eigenen Namen: `-Pname2=Zweiter`. In einer Welt mit Cheats helfen außerdem `/lockout event <name>`, `/lockout sick <krankheit> <stärke 1-3>`, `/lockout gene <gen>`, `/lockout claim <feld>` und `/lockout time <sekunden>`.
 
 `sorted on` schaltet „Verbesserte Transparenz“ ein. `bots 3` lässt in einer eigenen Welt drei Mitspieler dazukommen, die herumstehen, sterben und wiederkommen. So lassen sich Ergebnisseiten allein ansehen.
 

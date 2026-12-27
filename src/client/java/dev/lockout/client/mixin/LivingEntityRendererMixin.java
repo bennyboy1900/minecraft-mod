@@ -62,6 +62,7 @@ abstract class LivingEntityRendererMixin {
 	private void lockout$crawl(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state, @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack pose, @Local(argsOnly = true) net.minecraft.client.renderer.state.level.CameraRenderState camera) {
 		dev.lockout.client.events.RagdollView.pose(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, pose, camera.pos);
 		dev.lockout.client.events.SickView.pose(state, pose);
+		dev.lockout.client.events.GeneView.pose(state, pose);
 		dev.lockout.client.events.CrawlView.pose(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, pose);
 	}
 
@@ -90,6 +91,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.RagdollView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.GeneView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.ui.gamble.MogPortrait.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 
@@ -104,6 +106,7 @@ abstract class LivingEntityRendererMixin {
 			original.call(out, model, state, pose, type, light, overlay, ghost != 0 ? ghost : tint, mapping, outline);
 			if (ghost != 0) return;
 			dev.lockout.client.events.FatView.skin(living, model, pose, out, light);
+			dev.lockout.client.events.GeneView.skin(living, model, pose, out, light);
 			dev.lockout.client.events.SickView.skin(living, model, pose, out, light);
 		} else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
 	}

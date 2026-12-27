@@ -237,6 +237,11 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Neues Fluggefühl allein geflogen: Kurven mit Schräglage, Schub, Bremskurve, Sturzflug bis 500 km/h, Tiefflug neben einer Wand. Den Schub eines Mitspielers hat noch niemand gesehen
 - Nicht geprüft: Essential, Klang, mehr als zwei Spieler gleichzeitig am Himmel, Shaderpacks, echte Grafikkarten
 
+**Genlabor (27.12.2026)**
+- Allein in einer gebauten Szene: Doktor und Stuhl erscheinen, hinsetzen, Menü, Gen aussuchen, Operation in der eigenen Sicht und von außen, Aufwachen, Doktor verschwindet
+- Alle 17 Gene an Testspielern von vorne, hinten und der Seite angesehen, einige auch als eigener Arm
+- Nicht geprüft: zwei echte Clients, Klang, wie stark sich die Werte über einen ganzen Run anfühlen, Essential, Shaderpacks
+
 ## Automatische Tests
 
 `./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.

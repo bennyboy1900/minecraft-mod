@@ -102,6 +102,8 @@ final class TestCommands {
 					m.mode() instanceof EventsMode events && events.trigger(StringArgument.getString(c, "event"))))));
 			root.then(test("sick").then(word("disease", EventsMode::diseases).then(Commands.argument("strength", IntegerArgument.integer(1, 3)).executes(c -> run(c.getSource(), (m, p) ->
 					m.mode() instanceof EventsMode events && events.infect(p, StringArgument.getString(c, "disease"), IntegerArgument.getInteger(c, "strength")))))));
+			root.then(test("gene").then(word("gene", EventsMode::geneNames).executes(c -> run(c.getSource(), (m, p) ->
+					m.mode() instanceof EventsMode events && events.splice(p, StringArgument.getString(c, "gene"))))));
 			root.then(test("pillars")
 					.then(pillars("toy", () -> dev.lockout.pillars.Toy.ALL.stream().map(dev.lockout.pillars.Toy::id).toList(), (mode, p, id) -> p.getInventory().add(dev.lockout.pillars.Toy.of(id).stack())))
 					.then(pillars("skill", () -> dev.lockout.pillars.Skills.ALL.stream().map(dev.lockout.pillars.Skills.Skill::id).toList(), (mode, p, id) -> mode.skills().set(p, id))));

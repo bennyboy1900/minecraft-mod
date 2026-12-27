@@ -1,4 +1,4 @@
-"""Paints the two men with something to sell: the one at the döner spit and the one with the boot full of firecrackers. Drawn here, nobody else's skins are used.
+"""Paints the two men with something to sell, the one at the döner spit and the one with the boot full of firecrackers, and the doctor with the genes. Drawn here, nobody else's skins are used.
 
     python3 tools/make_traders.py
 """
@@ -127,5 +127,77 @@ def dealer():
     s.image.save(OUT / "boeller_dealer.png")
 
 
+def doctor():
+    s = skins.Skin(63)
+    skin, hair, white, glove, shirt, tie = rgb("ecc4a4"), rgb("dfe3e8"), rgb("f6f8fa"), rgb("38b8b0"), rgb("9cc8e0"), rgb("7a3fb0")
+    s.wrap("head", skin, noise=0.02)
+    # Round glasses that shine green, bushy brows, and a smile that is a little too wide.
+    key = {"b": shade(hair, 0.8), "r": rgb("2a2e38"), "g": rgb("9cffb0"), "l": rgb("3cd070"), "n": shade(skin, 0.86), "m": rgb("7a3a34"), "t": (252, 252, 252), "s": shade(skin, 0.8)}
+    art(s, "head", "front", ["bb....bb", "rrr..rrr", "rgrrrrgr", "rlrnnrlr", ".smttms.", "..smms.."], key, 2)
+    for side, x in (("right", 7), ("left", 0)):
+        for i in range(5):
+            s.dot("head", side, x - i if x else i, 4, rgb("2a2e38"))
+    for side in ("right", "left", "back"):
+        s.fill("head", side, hair, 2, 7 if side == "back" else 5, noise=0.12)
+    s.fill("head", "top", shade(skin, 0.98), noise=0.02)
+    # Bald on top, and the rest stands off to the sides.
+    for side in ("right", "left", "back"):
+        for x in range(8):
+            for y in range(1, 7):
+                if (x * 3 + y * 5 + len(side)) % 4 or y in (3, 4):
+                    s.dot("head", side, x, y, shade(hair, s.random.uniform(0.86, 1.08)), 1)
+    # The mirror on the forehead.
+    for side in AROUND:
+        for x in range(8):
+            s.dot("head", side, x, 1, rgb("3a3f4a"), 1)
+    for x, y, c in ((3, 0, "c8d4e0"), (4, 0, "ffffff"), (3, 1, "e8f0f8"), (4, 1, "aab8c8")):
+        s.dot("head", "front", x, y, rgb(c), 1)
+    # White coat over shirt and tie, with a stethoscope and pens in the pocket.
+    s.wrap("body", shirt, noise=0.02)
+    for y in range(12):
+        for x in (3, 4):
+            if y < 8:
+                s.dot("body", "front", x, y, shade(tie, 1.1 if (x + y) % 3 else 0.8))
+    s.wrap("body", white, layer=1, noise=0.02)
+    clear = lambda x, y: s.image.putpixel((s.place("body", "front", 1)[0] + x, s.place("body", "front", 1)[1] + y), (0, 0, 0, 0))
+    for y in range(12):
+        for x in (3, 4):
+            clear(x, y)
+        if y < 5:
+            clear(2, y), clear(5, y)
+        for x in (2, 5):
+            s.dot("body", "front", x, y, shade(white, 0.84), 1) if y >= 5 else None
+    for x, y in ((1, 0), (1, 1), (1, 2), (2, 3), (3, 4), (6, 0), (6, 1), (6, 2), (5, 3), (4, 4)):
+        s.dot("body", "front", x, y, rgb("2f3440"), 1)
+    s.dot("body", "front", 4, 5, rgb("2f3440"), 1), s.dot("body", "front", 4, 6, rgb("d0d8e0"), 1)
+    art(s, "body", "front", ["rb", "ww", "ww"], {"r": rgb("e0483c"), "b": rgb("3a78d8"), "w": shade(white, 0.88)}, 4, 1)
+    for y in (7, 9, 11):
+        s.dot("body", "front", 5, y, rgb("98a4b0"), 1)
+    for arm in ("right_arm", "left_arm"):
+        s.wrap(arm, white, 0, 10, noise=0.02)
+        s.wrap(arm, glove, 9, 12, noise=0.04)
+        s.fill(arm, "bottom", shade(glove, 0.85), noise=0.04)
+        for side in AROUND:
+            for x in range(4):
+                s.dot(arm, side, x, 8, shade(white, 0.84)), s.dot(arm, side, x, 9, shade(glove, 0.82))
+    # The coat reaches down to the knees.
+    for leg in ("right_leg", "left_leg"):
+        s.wrap(leg, rgb("4a5468"), noise=0.05)
+        s.wrap(leg, white, 0, 6, layer=1, noise=0.02)
+        for side in AROUND:
+            for x in range(4):
+                s.dot(leg, side, x, 5, shade(white, 0.86), 1)
+                s.dot(leg, side, x, 10, rgb("3cd070") if x % 2 else rgb("2fae5c")), s.dot(leg, side, x, 11, rgb("2a8a4a"))
+        s.fill(leg, "bottom", rgb("246a3c"))
+    u, v, _, _ = s.place("right_leg", "front", 1)
+    for y in range(6):
+        s.image.putpixel((u + 3, v + y), (0, 0, 0, 0))
+    u, v, _, _ = s.place("left_leg", "front", 1)
+    for y in range(6):
+        s.image.putpixel((u, v + y), (0, 0, 0, 0))
+    s.image.save(OUT / "gene_doctor.png")
+
+
 doenermann()
 dealer()
+doctor()

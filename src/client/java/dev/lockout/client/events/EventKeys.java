@@ -161,6 +161,11 @@ public final class EventKeys {
 				if (data.contains("asked")) list.add(new Hint(Keys.SKILL, "mog_accept"));
 				else if (!data.getBooleanOr("late", false)) list.add(new Hint(Keys.SKILL, "mog_self"));
 			}
+			case "gene_lab" -> {
+				GeneView.Case c = GeneView.own();
+				if (c != null && c.phase() == dev.lockout.events.GeneLab.WAITS) list.add(new Hint(use, "gene_sit"));
+				else if (c != null && c.phase() < dev.lockout.events.GeneLab.WORKS) list.add(new Hint(sneak, "gene_up"));
+			}
 			case "supersonic" -> SkyView.hints(list);
 			case "drone" -> DroneView.hints(list);
 			case "exoskeleton" -> ExoView.hints(list);

@@ -62,6 +62,8 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.events.FeastView.init();
 		dev.lockout.client.events.DroneView.init();
 		dev.lockout.client.events.SickView.init();
+		dev.lockout.client.events.GeneView.init();
+		dev.lockout.client.ui.GeneStrand.init();
 		dev.lockout.client.events.ExoView.init();
 		dev.lockout.client.events.DuoView.init();
 		dev.lockout.client.events.BangView.init();
@@ -74,6 +76,8 @@ public class LockoutClient implements ClientModInitializer {
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.VapeKid.TYPE, dev.lockout.client.render.VapeKidRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.VapeSeller.TYPE, dev.lockout.client.render.VapeSellerRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Trader.DOENERMANN, context -> new dev.lockout.client.render.TraderRenderer(context, "doenermann"));
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Trader.DOCTOR, context -> new dev.lockout.client.render.TraderRenderer(context, "gene_doctor"));
+		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.GeneChair.TYPE, dev.lockout.client.render.GeneChairRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Trader.BOELLER_DEALER, context -> new dev.lockout.client.render.TraderRenderer(context, "boeller_dealer"));
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Corsa.TYPE, dev.lockout.client.render.CorsaRenderer::new);
 		EntityRenderers.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, dev.lockout.events.Cracker.TYPE, dev.lockout.client.render.CrackerRenderer::new);

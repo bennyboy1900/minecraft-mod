@@ -1858,3 +1858,137 @@ now.blow|Oops!|Ups!
 now.sneezes|Achoo! Achoo!|Hatschi! Hatschi!
 now.hop|My foot!|Mein Fuß!
 ''')
+e('''
+gene_lab|Gene Lab|Genlabor|A doctor appears in front of you. Sit down on his chair and pick a new gene. It stays until the end.|Vor dir taucht ein Doktor auf. Setz dich auf seinen Stuhl und such dir ein neues Gen aus. Es bleibt bis zum Ende.
+''')
+x('event.lockout.gene_lab.','''
+hello0|Ah, fresh material! Please have a seat.|Ah, frisches Material! Bitte nehmen Sie Platz.
+hello1|The doctor will see you now. I am the doctor.|Der Nächste bitte! Der Nächste sind Sie.
+hello2|Just a tiny little gene. You won't feel a thing!|Nur ein klitzekleines Gen. Tut gar nicht weh!
+call0|The chair won't bite.|Der Stuhl beißt nicht.
+call1|All of my patients are still alive. Mostly.|Meine Patienten leben alle noch. Meistens.
+call2|Do you have an appointment? Never mind!|Haben Sie einen Termin? Ach, egal!
+bye|Last call! My shift is almost over.|Letzte Chance! Ich habe gleich Feierabend.
+sit0|Lean back and relax. Say aaah!|Zurücklehnen und entspannen. Sagen Sie mal Aaah!
+sit1|Let me have a look at you...|Dann schauen wir mal...
+queue|One at a time! You have a chair of your own.|Immer einer nach dem anderen! Sie haben einen eigenen Stuhl.
+work0|Excellent choice! Good night.|Ausgezeichnete Wahl! Gute Nacht.
+work1|Hold still. This has almost never gone wrong.|Stillhalten. Das ist fast noch nie schiefgegangen.
+work2|Scalpel! Oh, right, I'm alone.|Skalpell! Ach so, ich bin ja allein.
+no|Too scared? I'll wait a little.|Doch zu viel Angst? Ich warte noch ein bisschen.
+done0|Beautiful! No refunds.|Wunderschön! Umtausch ausgeschlossen.
+done1|It worked! I mean: of course it worked.|Es hat geklappt! Ich meine: natürlich hat es geklappt.
+done2|My masterpiece! Bye!|Mein Meisterwerk! Tschüss!
+not_yours|This chair is for somebody else|Dieser Stuhl ist für jemand anderen
+perfect|There is nothing left to improve about you|An dir gibt es nichts mehr zu verbessern
+''')
+x('entity.lockout.','''
+gene_doctor|Doctor|Doktor
+gene_chair|Doctor's Chair|Arztstuhl
+''')
+x('lockout.events.hint.','''
+gene_sit|sit down|hinsetzen
+gene_up|get up|aufstehen
+''')
+x('lockout.gene.','''
+title|GENE LAB|GENLABOR
+motto|Choose one gene. It stays until the end of the run.|Such dir ein Gen aus. Es bleibt bis zum Ende.
+hint|Hover over an icon|Fahr mit der Maus über ein Symbol
+hint.sub|The strand stops while you look|Der Strang hält an, solange du schaust
+take|Click to splice|Klicken zum Einpflanzen
+patient|PATIENT|PATIENT
+owned|Your genes|Deine Gene
+none|All original|Noch alles original
+cancel|Better not|Lieber nicht
+left|%s left|noch %s
+muscles|Muscle Mountain|Muskelberg
+muscles.look|Arms and chest swell up|Arme und Brust schwellen an
+cheetah|Cheetah Legs|Gepardenbeine
+cheetah.look|Spotted fur, round ears and a tail|Geflecktes Fell, runde Ohren und Schwanz
+frog|Frog Thighs|Froschschenkel
+frog.look|Green skin and eyes on top of your head|Grüne Haut und Augen oben auf dem Kopf
+turtle|Turtle Shell|Schildkrötenpanzer
+turtle.look|A shell grows on your back|Auf deinem Rücken wächst ein Panzer
+shark|Shark Gills|Haikiemen
+shark.look|A fin on your back and grey-blue skin|Flosse am Rücken und graublaue Haut
+gorilla|Gorilla Arms|Gorillaarme
+gorilla.look|Long, hairy arms|Lange, haarige Arme
+mole|Mole Claws|Maulwurfskrallen
+mole.look|Shovel hands with claws and a pink nose|Schaufelhände mit Krallen und rosa Nase
+elephant|Elephant Heart|Elefantenherz
+elephant.look|Trunk, tusks and very big ears|Rüssel, Stoßzähne und sehr große Ohren
+mouse|Mouse Size|Mausgröße
+mouse.look|You shrink and grow ears and a tail|Du schrumpfst und bekommst Ohren und Schwanz
+giraffe|Giraffe Neck|Giraffenhals
+giraffe.look|A very long neck with a pattern|Ein sehr langer Hals mit Muster
+bird|Hollow Bones|Vogelknochen
+bird.look|Small wings and a beak|Kleine Flügel und ein Schnabel
+yeti|Yeti Fur|Yetifell
+yeti.look|Thick white fur and small horns|Dickes weißes Fell und kleine Hörner
+scorpion|Scorpion Sting|Skorpionstachel
+scorpion.look|A tail with a sting above your head|Ein Schwanz mit Stachel über deinem Kopf
+brain|Mastermind|Superhirn
+brain.look|Your brain needs more room|Dein Gehirn braucht mehr Platz
+rhino|Rhino Skull|Nashornschädel
+rhino.look|Thick grey skin and a big horn|Dicke graue Haut und ein großes Horn
+owl|Owl Eyes|Eulenaugen
+owl.look|Huge eyes that glow in the dark|Riesige Augen, die im Dunkeln leuchten
+axolotl|Axolotl Blood|Axolotlblut
+axolotl.look|Feathery gills and pink skin|Federkiemen und rosa Haut
+''')
+x('lockout.gene.stat.','''
+damage.up|%s more damage|%s mehr Schaden
+damage.down|%s less damage|%s weniger Schaden
+knock.up|Your hits throw enemies back further|Deine Schläge werfen Gegner weiter weg
+knock.down|Your hits barely push anyone|Deine Schläge schubsen kaum
+attack_speed.up|%s faster attacks|%s schneller zuschlagen
+attack_speed.down|%s slower attacks|%s langsamer zuschlagen
+speed.up|%s faster on your feet|%s schneller laufen
+speed.down|%s slower on your feet|%s langsamer laufen
+jump.up|%s stronger jumps|%s mehr Sprungkraft
+jump.down|%s weaker jumps|%s weniger Sprungkraft
+safe_fall.up|Fall %s blocks further without damage|%s Blöcke tiefer fallen ohne Schaden
+safe_fall.down|Fall damage starts %s blocks earlier|Fallschaden schon %s Blöcke früher
+armor.up|%s armor points|%s Rüstungspunkte
+armor.down|%s armor points|%s Rüstungspunkte
+steady.up|%s less knockback for you|%s weniger Rückstoß für dich
+steady.down|%s more knockback for you|%s mehr Rückstoß für dich
+hearts.up|%s extra hearts|%s Herzen mehr
+hearts.up.one|%s extra heart|%s Herz mehr
+hearts.down|%s hearts less|%s Herzen weniger
+hearts.down.one|%s heart less|%s Herz weniger
+swim.up|Move much faster under water|Unter Wasser viel schneller
+swim.down|Slower under water|Unter Wasser langsamer
+breath.up|Hold your breath much longer|Viel länger die Luft anhalten
+breath.down|You run out of air sooner|Die Luft reicht kürzer
+wet_dig.up|Dig fast under water|Unter Wasser schnell abbauen
+wet_dig.down|Dig slowly under water|Unter Wasser langsam abbauen
+reach.up|Reach %s blocks further|%s Blöcke weiter greifen
+reach.down|Reach %s blocks less|%s Blöcke kürzer greifen
+hit_reach.up|Hit %s blocks further|%s Blöcke weiter schlagen
+hit_reach.down|Hit %s blocks less far|%s Blöcke kürzer schlagen
+dig.up|%s faster digging|%s schneller abbauen
+dig.down|%s slower digging|%s langsamer abbauen
+sneak.up|%s faster sneaking|%s schneller schleichen
+sneak.down|%s slower sneaking|%s langsamer schleichen
+step.up|Walk up blocks without jumping|Blöcke hochlaufen ohne zu springen
+step.down|Slabs become obstacles|Stufen werden zum Hindernis
+burn.up|Burn %s shorter|%s kürzer brennen
+burn.down|Burn %s longer|%s länger brennen
+fall.up|%s less fall damage|%s weniger Fallschaden
+fall.down|%s more fall damage|%s mehr Fallschaden
+glide.up|%s lighter: jump higher, fall slower|%s leichter: höher springen, langsamer fallen
+glide.down|%s heavier|%s schwerer
+small.up|%s smaller and harder to hit|%s kleiner und schwer zu treffen
+small.down|%s bigger and easy to hit|%s größer und leicht zu treffen
+hunger.up|Hungry %s slower|%s langsamer hungrig
+hunger.down|Hungry %s faster|%s schneller hungrig
+venom.up|%s of your hits poison|%s deiner Treffer vergiften
+venom.down|Poison hurts more|Gift tut mehr weh
+wisdom.up|%s more experience|%s mehr Erfahrung
+wisdom.down|%s less experience|%s weniger Erfahrung
+night.up|See in the dark|Im Dunkeln sehen
+night.down|See badly in the dark|Im Dunkeln schlecht sehen
+heal.up|Wounds slowly close by themselves|Wunden heilen langsam von selbst
+heal.down|Wounds heal slower|Wunden heilen langsamer
+''')
