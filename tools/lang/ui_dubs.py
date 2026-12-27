@@ -19,6 +19,7 @@ hint.silent|I heard nothing. Is that the right microphone?|Ich hab nichts gehör
 hint.no_mic|The microphone won't start. Try another one below.|Das Mikrofon geht nicht an. Probier unten ein anderes.
 hint.waiting|It's in. Waiting for the others: %s|Ist drin. Warte noch auf: %s
 hint.passed|You're sitting this one out. Waiting for: %s|Du setzt aus. Warte noch auf: %s
+accurate|%s%% accurate|%s%% accurate
 record|Record|Aufnehmen
 stop|Stop|Stopp
 again|Again|Nochmal
