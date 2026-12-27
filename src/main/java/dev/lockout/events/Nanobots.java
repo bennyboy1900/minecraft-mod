@@ -57,7 +57,7 @@ public final class Nanobots extends Run {
 
 	/** What a group can be at the moment. */
 	public enum Form {
-		SWARM, PICK, DRILL, AXE, SICKLE, CLAW, SWORD, SPEAR, HAMMER, SHIELD, ARMOR, SPHERE
+		SWARM, PICK, DRILL, AXE, SICKLE, CLAW, SWORD, SPEAR, HAMMER, SHIELD, ARMOR, SPHERE, WHEEL
 	}
 
 	/** What a group is up to, for the screen. */
@@ -109,7 +109,7 @@ public final class Nanobots extends Run {
 	/** What a kind of block or creature leaves behind, tried out once. */
 	private final Map<Block, Set<Item>> yields = new HashMap<>();
 	private final Map<EntityType<?>, Set<Item>> prey = new HashMap<>();
-	private boolean thought;
+	private int thoughts;
 
 	static List<EventDef> list() {
 		Group g = new Group("mechanics");
@@ -176,7 +176,7 @@ public final class Nanobots extends Run {
 
 	@Override
 	protected void tick() {
-		thought = false;
+		thoughts = 3200;
 		for (Swarm s : swarms.values()) {
 			if (!s.owner.isAlive() || s.owner.hasDisconnected()) {
 				send(s);
@@ -221,10 +221,11 @@ public final class Nanobots extends Run {
 		return random;
 	}
 
-	/** Looking for a way is expensive, so only one group may do it per tick. */
-	boolean mayThink() {
-		if (thought) return false;
-		return thought = true;
+	/** Looking for a way is expensive, so all groups share what may be thought about per tick. */
+	int thoughts() {
+		int some = Math.min(1300, thoughts);
+		thoughts -= some;
+		return some;
 	}
 
 	// ------------------------------------------------------------------ orders

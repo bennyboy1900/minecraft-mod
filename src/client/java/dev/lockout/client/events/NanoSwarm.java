@@ -66,6 +66,8 @@ final class NanoSwarm {
 		Vec3 chosenFor;
 		final Frame frame = new Frame();
 		double walked;
+		/** As a wheel: where it rolls to, how far it has turned, and how much it leans into the bend. */
+		float face, faceBefore, turned, turnedBefore, lean, leanBefore;
 
 		/** @param lag distance behind the head */
 		void behind(double lag, double[] out) {
@@ -234,6 +236,7 @@ final class NanoSwarm {
 			q.at = follow(q.at, q.goal, 0.5);
 			double step = q.at.distanceTo(q.before);
 			q.walked += step;
+			wheel(q);
 			q.pace += (Math.min(1, (float) step / 0.5F) - q.pace) * 0.2F;
 			q.lay(q.at);
 			q.grounded = !Float.isNaN(floor(level, q.at.x, q.at.y + 0.2, q.at.z, 1));
@@ -260,8 +263,29 @@ final class NanoSwarm {
 		fresh = false;
 	}
 
+	/** Several groups on the same way keep next to each other. */
+	private float lane(Squad q) {
+		return (squads.indexOf(q) - (squads.size() - 1) / 2F) * 0.55F;
+	}
+
+	private static void wheel(Squad q) {
+		q.faceBefore = q.face;
+		q.turnedBefore = q.turned;
+		q.leanBefore = q.lean;
+		double dx = q.at.x - q.before.x, dz = q.at.z - q.before.z;
+		float flat = (float) Math.sqrt(dx * dx + dz * dz), bend = 0;
+		if (flat > 0.05F) {
+			bend = Mth.wrapDegrees(((float) Mth.atan2(dx, dz) - q.face) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+			// It does not matter which way round it looks while it is not there yet.
+			q.face += bend * (q.form == Form.WHEEL ? 0.35F : 1);
+		}
+		q.turned += flat / Math.max(0.4F, q.size);
+		q.lean += (Math.clamp(bend * 0.9F, -0.55F, 0.55F) - q.lean) * 0.25F;
+	}
+
 	private float room(Squad q) {
 		return switch (q.form) {
+			case WHEEL -> Math.clamp((float) Math.pow(each() / 720.0, 0.38), 0.5F, 1) * 0.93F;
 			case SHIELD -> 1;
 			case SPHERE -> Math.clamp((float) Math.pow(each() / 360.0, 0.4), 0.7F, 1.25F);
 			default -> Math.clamp((float) Math.pow(each() / 240.0, 0.5), 0.86F, 1.72F);
@@ -278,7 +302,7 @@ final class NanoSwarm {
 		Vec3 across = new Vec3(seen.z, 0, -seen.x);
 		if (across.dot(direct) < 0) across = across.reverse();
 		q.size = room(q);
-		if (q.form == Form.DRILL || q.form == Form.SPEAR || q.form == Form.CLAW) return;
+		if (q.form == Form.DRILL || q.form == Form.SPEAR || q.form == Form.CLAW || q.form == Form.WHEEL) return;
 		for (Vec3 way : List.of(across.scale(0.94).add(seen.scale(0.34)), across.scale(-0.94).add(seen.scale(0.34)), seen.scale(0.8).add(across.scale(0.6)), seen.scale(0.8).add(across.scale(-0.6)), direct)) {
 			q.way = way;
 			if (free(level, aim.subtract(way.scale(1.1))) && free(level, aim.subtract(way.scale(2)))) return;
@@ -321,6 +345,8 @@ final class NanoSwarm {
 	private int tools(Squad q) {
 		return switch (q.form) {
 			case SPHERE, SHIELD, ARMOR -> each();
+			// Some do not get hold of it and run after it.
+			case WHEEL -> each() * 7 / 8;
 			default -> each() * 3 / 4;
 		};
 	}
@@ -328,7 +354,7 @@ final class NanoSwarm {
 	private int part(Squad q, int s) {
 		if (q.form == Form.SWARM) return LOOSE;
 		int t = tools(q);
-		return s < t ? TOOL : s < t + each() / 5 ? STALK : LOOSE;
+		return s < t ? TOOL : q.form == Form.WHEEL ? LOOSE : s < t + each() / 5 ? STALK : LOOSE;
 	}
 
 	private void step(ClientLevel level, int i, Squad q, float now, Vec3 feet, Entity body) {
@@ -365,7 +391,7 @@ final class NanoSwarm {
 		else grip[i] = Math.max(0, grip[i] - 0.25F);
 
 		double gx, gy, gz;
-		float pull = 0.13F, drag = 0.7F, most = 0.95F;
+		float pull = 0.13F, drag = 0.7F, most = 0.95F + 0.6F * q.pace;
 		boolean crawls = true;
 		if (ended >= 0) {
 			// All into one point, and the last ones pull the light in with them.
@@ -500,7 +526,7 @@ final class NanoSwarm {
 		double tx = spot[0], ty = spot[1], tz = spot[2];
 		q.behind(lag + 0.5, next);
 		double dx = tx - next[0], dz = tz - next[2], l = Math.sqrt(dx * dx + dz * dz);
-		float side = w * (0.34F + 0.3F * wide) * (1 - 0.45F * (float) (lag / 9)) + 0.12F * Mth.sin(now * 0.13F + u * 40);
+		float side = w * (0.34F + 0.3F * wide) * (1 - 0.45F * (float) (lag / 9)) + 0.12F * Mth.sin(now * 0.13F + u * 40) - lane(q) * Math.min(1, q.pace * 1.5F);
 		if (l > 0.05) {
 			tx += -dz / l * side;
 			tz += dx / l * side;
@@ -525,7 +551,13 @@ final class NanoSwarm {
 			tz = Mth.lerp(still, tz, cz + Mth.sin(a) * r);
 		}
 		float ground = floor(level, tx, ty + 0.3, tz, 1);
-		if (q.grounded && !Float.isNaN(ground) && Math.abs(ground - ty) < 2.6) {
+		if (Float.isNaN(ground) && still < 0.5F) {
+			// Something stands in the way: the stream parts and closes again behind it.
+			tx = spot[0];
+			tz = spot[2];
+			ground = floor(level, tx, ty + 0.3, tz, 1);
+		}
+		if (q.grounded && !Float.isNaN(ground) && Math.abs(ground - ty) < 0.8 + 1.8 * still) {
 			// Two or three on top of each other, and waves that run through the stream.
 			float pile = (s % 3) * 0.055F * (1 - Math.abs(w) * 0.6F);
 			float wave = q.pace * (1 - w * w) * (0.16F + 0.2F * Math.max(0, Mth.sin((float) lag * 1.7F - now * 0.42F)) + (lag < 1.6 ? 0.22F * (float) (1.6 - lag) * (s % 4) / 3 : 0)) * ((s % 5) / 4F);
@@ -536,10 +568,23 @@ final class NanoSwarm {
 		}
 		// On a wall, on a bridge or on a tower they hold on to each other.
 		q.behind(lag, spot);
-		float a = i * 2.4F + now * 0.05F, r = 0.09F + 0.17F * rb[i];
-		next[0] = spot[0] + Mth.cos(a) * r;
-		next[1] = spot[1] + Mth.sin(a * 1.3F) * r;
-		next[2] = spot[2] + Mth.sin(a) * r;
+		q.behind(lag + 0.5, next);
+		double ex = spot[0] - next[0], ey = spot[1] - next[1], ez = spot[2] - next[2], el = Math.sqrt(ex * ex + ey * ey + ez * ez);
+		if (el < 0.05) {
+			ey = 1;
+			el = Math.sqrt(ex * ex + 1 + ez * ez);
+		}
+		ex /= el;
+		ey /= el;
+		ez /= el;
+		// Two directions across the rope.
+		double fl = Math.sqrt(ex * ex + ez * ez), ux = fl < 0.1 ? 1 : -ez / fl, uz = fl < 0.1 ? 0 : ex / fl, vx = ey * uz, vy = ez * ux - ex * uz, vz = -ey * ux;
+		boolean falls = ey < -0.75 && q.pace > 0.3F;
+		// Three strands, braided. Downhill it is a waterfall instead.
+		float a = falls ? i * 2.4F : i % 3 * Mth.TWO_PI / 3 + (float) lag * 3.1F - now * 0.09F, r = falls ? 0.1F + 0.7F * rb[i] : (0.15F + 0.08F * wide) * (i % 7 == 0 ? 1.7F : 0.85F + 0.3F * rb[i]);
+		next[0] = spot[0] + (Mth.cos(a) * ux + Mth.sin(a) * vx) * r;
+		next[1] = spot[1] + Mth.sin(a) * vy * r;
+		next[2] = spot[2] + (Mth.cos(a) * uz + Mth.sin(a) * vz) * r;
 	}
 
 	// ------------------------------------------------------------------ tools
@@ -566,6 +611,15 @@ final class NanoSwarm {
 			f.x = f.hx = to.x;
 			f.y = f.hy = to.y;
 			f.z = f.hz = to.z;
+			return;
+		}
+		if (q.form == Form.WHEEL) {
+			float hop = 0.05F * q.pace * Math.abs(Mth.sin(now * 0.5F));
+			f.turn.identity().rotateY(Mth.lerp(partial, q.faceBefore, q.face)).rotateZ(-Mth.lerp(partial, q.leanBefore, q.lean)).rotateX(Mth.lerp(partial, q.turnedBefore, q.turned)).scale(s);
+			float lane = lane(q), face = Mth.lerp(partial, q.faceBefore, q.face);
+			f.x = f.hx = at.x + Mth.cos(face) * lane;
+			f.y = f.hy = at.y + s + 0.03 + hop;
+			f.z = f.hz = at.z - Mth.sin(face) * lane;
 			return;
 		}
 		if (q.form == Form.SHIELD) {
@@ -744,6 +798,11 @@ final class NanoSwarm {
 			}
 			int fine = far < 3.6F * 3.6F ? 2 : far < 13 * 13 ? 1 : 0;
 			float glow = 0.55F + 0.35F * Mth.sin(now * 0.15F + ra[i] * 30);
+			// Light that runs through the stream from the first to the last.
+			if (part == LOOSE && q.pace > 0.08F) {
+				float beat = Math.max(0, Mth.sin((float) Math.pow(ra[i], 0.8) * (1 + 7.5F * q.pace) * 1.5F - now * 0.5F));
+				glow = Math.min(1, glow * 0.75F + q.pace * beat * beat * beat);
+			}
 			float roll = rb[i] * 6;
 			if (fixed) {
 				int k = s * NanoForms.STRIDE;

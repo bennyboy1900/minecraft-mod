@@ -178,6 +178,23 @@ public final class NanoForms {
 					put(Mth.sin(turn) * 1.35F, 0.98F + y, Mth.cos(turn) * 1.35F, Mth.cos(turn) * -Mth.sin(a), Mth.cos(a), -Mth.sin(turn) * -Mth.sin(a), rim ? 1 : 0);
 				}
 			}
+			case WHEEL -> {
+				// It rolls along z. A tread of crossed bots, five bent spokes and a hub that glows.
+				int rim = count * 3 / 5, hub = count / 9, spokes = rest(count) - rim - hub;
+				for (int i = 0; i < rim; i++) {
+					int row = i % 5;
+					float a = (i / 5 + (row % 2) * 0.5F) / (rim / 5F) * Mth.TWO_PI, r = row == 0 || row == 4 ? 0.93F : row == 2 ? 0.86F : 1, x = (row - 2) * 0.085F;
+					put(x, Mth.cos(a) * r, Mth.sin(a) * r, row % 2 == 0 ? 0.5F * (row - 2) / 2 : 0, -Mth.sin(a), Mth.cos(a), row == 2 || i % 23 == 0 ? 1 : 0);
+				}
+				for (int i = 0; i < spokes; i++) {
+					float t = (i / 5 + 0.5F) / (spokes / 5F + 1), a = i % 5 * Mth.TWO_PI / 5 + 0.75F * t * t, r = 0.2F + 0.66F * t, b = i * GOLDEN, thick = 0.075F - 0.03F * t;
+					put(Mth.cos(b) * thick, Mth.cos(a) * r + Mth.sin(b) * thick * 0.7F, Mth.sin(a) * r + Mth.sin(b) * thick * 0.7F, 0, Mth.cos(a + 0.5F * t), Mth.sin(a + 0.5F * t), 0);
+				}
+				for (int i = 0; i < hub; i++) {
+					float a = i * GOLDEN, r = 0.12F + 0.08F * spread(i, A), side = i % 2 == 0 ? 1 : -1;
+					put(side * 0.13F, Mth.cos(a) * r, Mth.sin(a) * r, 0, -Mth.sin(a), Mth.cos(a), i % 3 == 0 ? 1 : 0);
+				}
+			}
 			case ARMOR -> {
 				for (int i = 0; i < count; i++) {
 					float t = (i + 0.5F) / count, a = i * GOLDEN, y = t * 1.85F;

@@ -1,135 +1,251 @@
 package dev.lockout.events;
 
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * How a swarm gets somewhere. It crawls along floors, walls and ceilings, squeezes through every gap, builds bridges and
- * towers out of itself where there is nothing to hold on to, and may dig if it has to.
+ * How a swarm gets somewhere. It rolls over floors, crawls along walls and ceilings, squeezes through every gap, pours down
+ * cliffs, builds bridges and towers out of itself where there is nothing to hold on to, and may dig if it has to. It looks at
+ * several goals at once and takes the one that is really the quickest to reach. Long ways are thought through over a few ticks.
  */
 final class NanoPath {
-	private static final int LIMIT = 3600;
-	private static final float SOLID = -1;
+	private static final int LIMIT = 14000;
 
-	/** @param steps blocks to pass, the first one is the start @param whole false if this only leads closer */
-	record Way(List<BlockPos> steps, boolean whole) {
+	/** What a block is to somebody that small. */
+	static final byte SOLID = 1, FLOOR = 2, WALL = 3, ROOF = 4, AIR = 5, WATER = 6, LEAVES = 7;
+
+	/** @param near how many blocks before it is close enough, 1 for the neighbours @param extra what speaks against it, in blocks of detour */
+	record Goal(BlockPos pos, double near, double extra) {
+	}
+
+	/** @param steps blocks to pass, the first one is the start @param goal which one it leads to, -1 if it only leads closer */
+	record Way(List<BlockPos> steps, int goal) {
 	}
 
 	private final ServerLevel level;
-	private final Predicate<BlockPos> dig;
+	private final List<Goal> goals;
+	/** What it costs to dig through a block, less than 0 if that is not allowed. */
+	private final Digger dig;
 	private final Long2IntOpenHashMap known = new Long2IntOpenHashMap();
-	private final long[] spots = new long[LIMIT * 8];
-	private final float[] cost = new float[LIMIT * 8];
-	private final int[] from = new int[LIMIT * 8];
-	private final boolean[] done = new boolean[LIMIT * 8];
+	private final Long2ByteOpenHashMap kinds = new Long2ByteOpenHashMap();
+	private long[] spots = new long[2048];
+	private float[] cost = new float[2048];
+	private int[] from = new int[2048];
+	private boolean[] done = new boolean[2048];
 	private int count;
 	private int[] heap = new int[1024];
 	private float[] rank = new float[1024];
 	private int size;
-	private final BlockPos.MutableBlockPos side = new BlockPos.MutableBlockPos();
+	private int seen;
+	/** The best goal so far, what it costs, and the place next to it. */
+	private int won = -1, end = -1;
+	private double price = 1e9;
+	/** The place that is closest to any goal. */
+	private int best;
+	private double closest, first;
+	private Way way;
+	private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(), to = new BlockPos.MutableBlockPos(), side = new BlockPos.MutableBlockPos();
 
-	private NanoPath(ServerLevel level, Predicate<BlockPos> dig) {
+	@FunctionalInterface
+	interface Digger {
+		Digger NEVER = pos -> -1;
+
+		float price(BlockPos pos);
+
+		static Digger of(ServerLevel level, Predicate<BlockPos> may, float dear) {
+			return pos -> may.test(pos) ? (2.5F + Math.max(0, level.getBlockState(pos).getDestroySpeed(level, pos)) * 1.3F) * dear : -1;
+		}
+	}
+
+	NanoPath(ServerLevel level, BlockPos start, List<Goal> goals, Digger dig) {
 		this.level = level;
+		this.goals = goals;
 		this.dig = dig;
 		known.defaultReturnValue(-1);
+		best = add(start.asLong(), 0, -1, start);
+		closest = first = away(start);
 	}
+
+	// ------------------------------------------------------------------ the world, seen from below
 
 	/** Whether something as small as a bot can be in this block. */
 	static boolean open(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		if (state.getFluidState().is(FluidTags.LAVA) || state.is(BlockTags.FIRE)) return false;
-		return state.is(BlockTags.LEAVES) || !state.isCollisionShapeFullBlock(level, pos) && !state.is(net.minecraft.world.level.block.Blocks.LAVA_CAULDRON);
+		return state.is(BlockTags.LEAVES) || !state.isCollisionShapeFullBlock(level, pos) && !state.is(Blocks.LAVA_CAULDRON);
 	}
 
-	/** Something to hold on to next to this block. */
-	static boolean held(ServerLevel level, BlockPos pos) {
+	private static boolean firm(ServerLevel level, BlockPos pos) {
+		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+	}
+
+	static byte kind(ServerLevel level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		if (!open(level, pos)) return SOLID;
+		if (state.is(BlockTags.LEAVES)) return LEAVES;
+		if (!state.getFluidState().isEmpty()) return WATER;
 		BlockPos.MutableBlockPos side = new BlockPos.MutableBlockPos();
-		if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return true;
-		for (Direction d : Direction.values()) {
-			side.setWithOffset(pos, d);
-			if (!level.getBlockState(side).getCollisionShape(level, side).isEmpty()) return true;
+		if (firm(level, pos) || firm(level, side.setWithOffset(pos, Direction.DOWN))) return FLOOR;
+		for (Direction d : Direction.Plane.HORIZONTAL) if (firm(level, side.setWithOffset(pos, d))) return WALL;
+		return firm(level, side.setWithOffset(pos, Direction.UP)) ? ROOF : AIR;
+	}
+
+	/** Whether the swarm can go straight across the floor from here to there, without following the blocks. */
+	static boolean straight(ServerLevel level, Vec3 a, BlockPos b) {
+		BlockPos start = BlockPos.containing(a);
+		if (start.getY() != b.getY()) return false;
+		double dx = b.getX() + 0.5 - a.x, dz = b.getZ() + 0.5 - a.z, l = Math.sqrt(dx * dx + dz * dz);
+		if (l < 0.01) return true;
+		double sx = -dz / l * 0.32, sz = dx / l * 0.32;
+		BlockPos.MutableBlockPos cell = new BlockPos.MutableBlockPos();
+		long last = Long.MIN_VALUE;
+		for (int s = -1; s <= 1; s += 2) for (double d = 0; d <= l; d += 0.3) {
+			cell.set(a.x + dx * d / l + sx * s, b.getY(), a.z + dz * d / l + sz * s);
+			if (cell.asLong() == last) continue;
+			last = cell.asLong();
+			if (kind(level, cell) != FLOOR) return false;
 		}
-		return false;
+		return true;
 	}
 
-	/** @param near how many blocks before the target is close enough, 1 for its neighbours */
-	static Way find(ServerLevel level, BlockPos start, BlockPos target, double near, Predicate<BlockPos> dig) {
-		return new NanoPath(level, dig).search(start, target, near);
+	private byte look(BlockPos pos) {
+		long key = pos.asLong();
+		byte k = kinds.get(key);
+		if (k != 0) return k;
+		k = !level.isInWorldBounds(pos) || !level.isLoaded(pos) ? SOLID : kind(level, pos);
+		// Nobody walks along the edge of lava without need.
+		if (k != SOLID) for (Direction d : Direction.values()) {
+			side.setWithOffset(pos, d);
+			if (level.isLoaded(side) && level.getFluidState(side).is(FluidTags.LAVA)) {
+				k = (byte) -k;
+				break;
+			}
+		}
+		kinds.put(key, k);
+		return k;
 	}
 
-	private Way search(BlockPos start, BlockPos target, double near) {
-		int best = add(start.asLong(), 0, -1, start, target);
-		double closest = Math.sqrt(start.distSqr(target)), first = closest;
-		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(), to = new BlockPos.MutableBlockPos();
-		int seen = 0;
-		while (size > 0 && seen++ < LIMIT) {
+	/** @param axes 1 straight, 2 around a corner @param down whether it goes down, up is less than 0 */
+	private float price(BlockPos pos, int axes, int down) {
+		byte k = look(pos);
+		float hot = k < 0 ? 4 : 0;
+		float step = switch (Math.abs(k)) {
+			case SOLID -> {
+				float p = axes == 1 ? dig.price(pos) : -1;
+				yield p < 0 ? -1 : 1 + p;
+			}
+			case FLOOR -> 1;
+			case WALL -> down > 0 ? 1 : 1.25F;
+			case ROOF -> 1.6F;
+			case WATER -> 1.4F;
+			case LEAVES -> 2;
+			// Down is a waterfall, along is a bridge, up is a tower.
+			default -> down > 0 ? axes == 1 ? 1 : 2.3F : down < 0 ? 3.4F : 2.3F;
+		};
+		return step < 0 ? -1 : (step + hot) * (axes == 1 ? 1 : 1.42F);
+	}
+
+	// ------------------------------------------------------------------ search
+
+	/** Blocks to the closest goal. */
+	private double away(BlockPos pos) {
+		double d = 1e9;
+		for (Goal g : goals) d = Math.min(d, Math.sqrt(pos.distSqr(g.pos)));
+		return d;
+	}
+
+	/** What it will cost at least from here on. */
+	private float guess(BlockPos pos) {
+		double d = 1e9;
+		for (Goal g : goals) d = Math.min(d, Math.max(0, Math.sqrt(pos.distSqr(g.pos)) - g.near) + g.extra);
+		return (float) d * 1.2F;
+	}
+
+	/** Goes on thinking for this many blocks. @return whether it has made up its mind */
+	boolean think(int blocks) {
+		while (blocks-- > 0) {
+			if (size == 0 || seen++ >= LIMIT || rank[0] >= price) {
+				way = won >= 0 ? new Way(back(end), won) : closest < first - 1.5 ? new Way(back(best), -1) : null;
+				return true;
+			}
 			int n = poll();
 			if (done[n]) continue;
 			done[n] = true;
 			at.set(spots[n]);
-			double far = Math.sqrt(at.distSqr(target));
+			for (int i = 0; i < goals.size(); i++) {
+				Goal g = goals.get(i);
+				if (cost[n] + g.extra >= price || at.distSqr(g.pos) > g.near * g.near + 0.01) continue;
+				price = cost[n] + g.extra;
+				won = i;
+				end = n;
+			}
+			double far = away(at);
 			if (far < closest) {
 				closest = far;
 				best = n;
 			}
-			if (far <= near + 0.01) return new Way(back(n), true);
 			for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
 				int axes = Math.abs(x) + Math.abs(y) + Math.abs(z);
 				if (axes == 0 || axes == 3) continue;
 				to.set(at.getX() + x, at.getY() + y, at.getZ() + z);
-				if (count >= spots.length - 1) break;
-				// Around a corner only if one of the two ways around it is free.
-				if (axes == 2 && !corner(at, x, y, z)) continue;
-				float step = price(to, axes == 1);
-				if (step < 0) continue;
-				step *= axes == 1 ? 1 : 1.42F;
 				long key = to.asLong();
 				int old = known.get(key);
+				if (old >= 0 && done[old]) continue;
+				// Around a corner only if one of the two ways around it is free.
+				if (axes == 2 && !corner(x, y, z)) continue;
+				float step = price(to, axes, -y);
+				if (step < 0) continue;
 				float total = cost[n] + step;
-				if (old >= 0) {
-					if (done[old] || cost[old] <= total) continue;
+				if (old < 0) add(key, total, n, to);
+				else if (total < cost[old]) {
 					cost[old] = total;
 					from[old] = n;
-					push(old, total + guess(to, target));
-				} else add(key, total, n, to, target);
+					push(old, total + guess(to));
+				}
 			}
 		}
-		return closest < first - 1.5 ? new Way(back(best), false) : null;
+		return false;
 	}
 
-	private boolean corner(BlockPos at, int x, int y, int z) {
-		boolean one = open(level, side.set(at.getX() + x, at.getY() + (x == 0 ? y : 0), at.getZ()));
-		return one || open(level, side.set(at.getX(), at.getY() + (x == 0 ? 0 : y), at.getZ() + z));
+	/** Null if there is none. */
+	Way way() {
+		return way;
 	}
 
-	private float price(BlockPos pos, boolean straight) {
-		if (!level.isInWorldBounds(pos) || !level.isLoaded(pos)) return SOLID;
-		if (!open(level, pos)) return straight && dig.test(pos) ? 5 : SOLID;
-		if (!level.getFluidState(pos).isEmpty()) return 1.6F;
-		return held(level, pos) ? 1 : 2.6F;
+	private final BlockPos.MutableBlockPos edge = new BlockPos.MutableBlockPos();
+
+	private boolean corner(int x, int y, int z) {
+		return Math.abs(look(edge.set(at.getX() + x, at.getY() + (x == 0 ? y : 0), at.getZ()))) != SOLID
+				|| Math.abs(look(edge.set(at.getX(), at.getY() + (x == 0 ? 0 : y), at.getZ() + z))) != SOLID;
 	}
 
-	private static float guess(BlockPos a, BlockPos b) {
-		return (float) Math.sqrt(a.distSqr(b)) * 1.15F;
-	}
-
-	private int add(long key, float total, int parent, BlockPos pos, BlockPos target) {
+	private int add(long key, float total, int parent, BlockPos pos) {
+		if (count == spots.length) {
+			spots = Arrays.copyOf(spots, count * 2);
+			cost = Arrays.copyOf(cost, count * 2);
+			from = Arrays.copyOf(from, count * 2);
+			done = Arrays.copyOf(done, count * 2);
+		}
 		int n = count++;
 		spots[n] = key;
 		cost[n] = total;
 		from[n] = parent;
 		known.put(key, n);
-		push(n, total + guess(pos, target));
+		push(n, total + guess(pos));
 		return n;
 	}
 
@@ -142,8 +258,8 @@ final class NanoPath {
 
 	private void push(int n, float r) {
 		if (size == heap.length) {
-			heap = java.util.Arrays.copyOf(heap, size * 2);
-			rank = java.util.Arrays.copyOf(rank, size * 2);
+			heap = Arrays.copyOf(heap, size * 2);
+			rank = Arrays.copyOf(rank, size * 2);
 		}
 		int i = size++;
 		while (i > 0) {

@@ -76,6 +76,19 @@ final class NanoSquad {
 			this.pos = pos;
 		}
 
+		BlockPos place() {
+			return mob != null ? mob.blockPosition() : pos;
+		}
+
+		/** From how many blocks away it can be done. */
+		double near() {
+			return switch (kind) {
+				case ORE, ROCK, BOX, BLOCK -> 1;
+				case MOB -> 2;
+				default -> 1.5;
+			};
+		}
+
 		Object key() {
 			return mob != null ? mob.getUUID() : pos;
 		}
@@ -105,6 +118,18 @@ final class NanoSquad {
 	private boolean bring;
 	private NanoPath.Way way;
 	private BlockPos wayTo;
+	/** A way that is still being thought about, and where it leads. */
+	private NanoPath plan;
+	private BlockPos planTo;
+	/** What could be done next, as long as it is not clear what is reached the quickest. */
+	private List<Job> offers;
+	/** Until when it makes no sense to look for work again. */
+	private int bored;
+	private double fast = 1;
+	private int rolled;
+	/** Until when they may dig their way back. */
+	private int shutIn;
+	private int ahead = -1;
 	private int step;
 	private int tries;
 	private BlockPos hole;
@@ -157,9 +182,17 @@ final class NanoSquad {
 		clearCracks();
 		shut();
 		job = null;
-		way = null;
+		stop();
+		bored = 0;
 		hole = null;
 		digging = 0;
+	}
+
+	private void stop() {
+		way = null;
+		plan = null;
+		offers = null;
+		ahead = -1;
 	}
 
 	/** Another group joins this one. */
@@ -213,15 +246,14 @@ final class NanoSquad {
 			wear(p);
 			return;
 		}
-		if (bring) {
-			bring(p);
-			return;
-		}
-		switch (task) {
+		if (bring) bring(p);
+		else switch (task) {
 			case IDLE, RECALL -> idle(p);
 			case DEFEND -> guard(p);
 			default -> work(p);
 		}
+		// A wheel that has come to rest falls apart.
+		if (form == Form.WHEEL && rolled != run.now()) form(Form.SWARM, at, -1, 0);
 	}
 
 	private void idle(ServerPlayer p) {
@@ -239,7 +271,12 @@ final class NanoSquad {
 		if (run.ending()) speed *= 1.9;
 		Vec3 feet = p.position();
 		if (at.distanceTo(feet) <= near + 0.5) return true;
-		int result = travel(p.blockPosition(), near, speed, pos -> false);
+		// Walled in somewhere: they dig, but only if there is no other way.
+		int result = travel(p.blockPosition(), near, speed, shutIn > run.now() ? NanoPath.Digger.of(swarm.level, pos -> run.digs(swarm, pos), 3) : NanoPath.Digger.NEVER);
+		if (result < 0 && shutIn <= run.now()) {
+			shutIn = run.now() + 200;
+			return false;
+		}
 		if (result < 0) {
 			Vec3 to = feet.subtract(at);
 			at = to.length() <= speed ? feet : at.add(to.normalize().scale(speed));
@@ -278,7 +315,7 @@ final class NanoSquad {
 
 	/** Back from a tool to a swarm, but not while it is only a step to the next one. */
 	private void loosen() {
-		if (form != Form.SWARM && ++free > 3) form(Form.SWARM, at, -1, 0);
+		if (form != Form.SWARM && form != Form.WHEEL && ++free > 3) form(Form.SWARM, at, -1, 0);
 	}
 
 	private void form(Form f, Vec3 to, int mob, int every) {
@@ -315,50 +352,135 @@ final class NanoSquad {
 	}
 
 	/** @return 1 there, 0 on the way, -1 if there is no way */
-	private int travel(BlockPos goal, double near, double speed, Predicate<BlockPos> dig) {
+	private int travel(BlockPos goal, double near, double speed, NanoPath.Digger dig) {
 		BlockPos here = BlockPos.containing(at);
 		if (here.distSqr(goal) <= near * near + 0.01) {
 			way = null;
+			plan = null;
 			tries = 0;
 			return 1;
 		}
 		double slack = Math.max(1.5, Math.sqrt(here.distSqr(goal)) / 5);
-		if (way == null || wayTo.distSqr(goal) > slack * slack) {
-			if (!run.mayThink()) return 0;
-			way = NanoPath.find(swarm.level, here, goal, near, dig);
-			wayTo = goal;
-			step = 1;
-			if (way == null) {
+		if (plan == null && (way == null || wayTo.distSqr(goal) > slack * slack)) {
+			plan = new NanoPath(swarm.level, here, List.of(new NanoPath.Goal(goal, near, 0)), dig);
+			planTo = goal;
+		}
+		// While they think about a better way they stay on the old one.
+		if (plan != null && plan.think(run.thoughts())) {
+			NanoPath.Way found = plan.way();
+			plan = null;
+			if (found == null) {
+				way = null;
 				tries = 0;
 				return -1;
 			}
+			set(found, planTo);
 		}
-		double left = speed;
-		while (left > 0 && step < way.steps().size()) {
-			BlockPos next = way.steps().get(step);
-			if (!NanoPath.open(swarm.level, next)) {
-				if (!dig.test(next)) way = null;
-				else bore(next);
-				return 0;
-			}
-			Vec3 to = hold(swarm.level, next);
-			double d = at.distanceTo(to);
-			if (d <= left) {
-				at = to;
-				left -= d;
-				step++;
-			} else {
-				at = at.add(to.subtract(at).scale(left / d));
-				left = 0;
-			}
-		}
-		if (step < way.steps().size()) return 0;
-		boolean whole = way.whole();
+		if (way == null) return 0;
+		walk(speed, dig);
+		if (way == null || step < way.steps().size()) return 0;
+		boolean whole = way.goal() >= 0;
 		way = null;
 		if (whole) return 0;
 		if (++tries < 4) return 0;
 		tries = 0;
 		return -1;
+	}
+
+	/** Takes a new way, from the place on it where the group is by now. */
+	private void set(NanoPath.Way found, BlockPos goal) {
+		way = found;
+		wayTo = goal;
+		step = 1;
+		double close = 1e9;
+		int here = 0;
+		for (int i = 0; i < Math.min(16, found.steps().size()); i++) {
+			double d = found.steps().get(i).distToCenterSqr(at);
+			if (d < close) {
+				close = d;
+				here = i;
+			}
+		}
+		if (close < 2) step = here + 1;
+	}
+
+	/** One tick along the way: straight across open floor, faster the longer it is free, down a cliff in one go. */
+	private void walk(double speed, NanoPath.Digger dig) {
+		ServerLevel level = swarm.level;
+		int free = runway();
+		boolean roll = form == Form.WHEEL ? free >= 2 : form == Form.SWARM && free >= 9;
+		if (roll) {
+			rolled = run.now();
+			form(Form.WHEEL, at, -1, 0);
+		}
+		// They need a moment to get going and slow down before the next corner.
+		double most = roll ? built() ? 2 : 1.4 : free >= 5 ? 1.35 : 1;
+		fast += Math.clamp(most - fast, -0.2, 0.09);
+		double left = 1;
+		while (left > 0.001 && step < way.steps().size()) {
+			BlockPos next = way.steps().get(step);
+			byte kind = NanoPath.kind(level, next);
+			if (kind == NanoPath.SOLID) {
+				if (dig.price(next) < 0) way = null;
+				else bore(next);
+				return;
+			}
+			// Over the open floor nobody follows the blocks.
+			if (kind == NanoPath.FLOOR && ahead != step) {
+				for (int far = Math.min(step + 12, way.steps().size() - 1); far > step; far--) if (NanoPath.straight(level, at, way.steps().get(far))) {
+					step = far;
+					next = way.steps().get(far);
+					break;
+				}
+				ahead = step;
+			}
+			Vec3 to = hold(level, next), by = to.subtract(at);
+			double pace = speed * switch (kind) {
+				case NanoPath.FLOOR -> fast;
+				case NanoPath.WATER -> 0.8;
+				case NanoPath.LEAVES -> 0.7;
+				case NanoPath.AIR -> by.y < -0.5 ? 2 : 0.75;
+				default -> by.y < -0.5 ? 1.7 : 0.95;
+			};
+			double d = by.length();
+			if (d <= pace * left) {
+				at = to;
+				left -= d / pace;
+				step++;
+			} else {
+				at = at.add(by.scale(pace * left / d));
+				left = 0;
+			}
+		}
+		if (form != Form.WHEEL) return;
+		target = at;
+		ram();
+	}
+
+	/** How many blocks of the way ahead are open floor with space above. */
+	private int runway() {
+		int n = 0;
+		BlockPos last = BlockPos.containing(at);
+		for (int i = step; i < Math.min(way.steps().size(), step + 28); i++) {
+			BlockPos b = way.steps().get(i);
+			if (Math.abs(b.getY() - last.getY()) > 1 || NanoPath.kind(swarm.level, b) != NanoPath.FLOOR || !NanoPath.open(swarm.level, b.above())) break;
+			n += (int) Math.round(Math.sqrt(b.distSqr(last)));
+			last = b;
+		}
+		return n;
+	}
+
+	/** Monsters should not stand in front of a wheel. */
+	private void ram() {
+		if (!built() || run.now() % 4 != 0) return;
+		for (Mob mob : Run.monsters(swarm.level, at, 1.7)) {
+			if (!wild(mob) || mob instanceof NeutralMob neutral && !neutral.isAngry() && mob.getTarget() == null) continue;
+			run.hit(swarm, mob, 5);
+			Vec3 push = mob.position().subtract(at).multiply(1, 0, 1);
+			mob.push((push.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : push.normalize()).scale(0.7).add(0, 0.4, 0));
+			run.spark(swarm, mob.getBoundingBox().getCenter());
+			Run.sound(swarm.level, at, Sounds.nano("clank"), 0.8F, 0.8F);
+		}
 	}
 
 	/** Through whatever is in the way, high enough for somebody to walk after them. */
@@ -392,10 +514,36 @@ final class NanoSquad {
 				bring = true;
 				return;
 			}
-			job = choose(p);
-			way = null;
-			tries = 0;
+			if (offers == null) {
+				offers = run.now() < bored ? List.of() : choose(p);
+				if (!offers.isEmpty()) {
+					way = null;
+					tries = 0;
+					ahead = -1;
+					plan = new NanoPath(swarm.level, BlockPos.containing(at), offers.stream().map(j -> new NanoPath.Goal(j.place(), j.near(), against(j))).toList(), digger(offers.getFirst()));
+				}
+			}
+			if (!offers.isEmpty()) {
+				loosen();
+				doing = Doing.SEARCHING;
+				if (!plan.think(run.thoughts())) return;
+				NanoPath.Way found = plan.way();
+				List<Job> all = offers;
+				plan = null;
+				offers = null;
+				if (found == null || found.goal() < 0 && found.steps().size() < 4) {
+					for (Job j : all) swarm.useless.put(j.key(), run.now() + 400);
+					return;
+				}
+				Job quick = all.get(Math.max(0, found.goal()));
+				// Another group has made up its mind faster: look for something else.
+				if (quick.mob == null ? claimed(quick.pos) : swarm.squads.stream().anyMatch(q -> q != this && q.job != null && q.job.mob == quick.mob)) return;
+				job = quick;
+				set(found, job.place());
+			}
 			if (job == null) {
+				offers = null;
+				if (run.now() >= bored) bored = run.now() + 8;
 				if (!load.isEmpty() || xp > 0) {
 					bring = true;
 					return;
@@ -410,7 +558,6 @@ final class NanoSquad {
 			finish();
 			return;
 		}
-		BlockPos goal = job.mob != null ? job.mob.blockPosition() : job.pos;
 		boolean there = switch (job.kind) {
 			case MOB -> at.distanceTo(job.mob.position()) < 2.6;
 			default -> job.strokes > 0 || job.until > 0;
@@ -418,12 +565,7 @@ final class NanoSquad {
 		if (!there) {
 			if (form == Form.DRILL && hole == null || form != Form.DRILL) loosen();
 			doing = Doing.MOVING;
-			boolean deep = job.kind == Kind.ORE || job.kind == Kind.ROCK || job.kind == Kind.BLOCK || job.kind == Kind.LOOT;
-			int result = travel(goal, switch (job.kind) {
-				case ORE, ROCK, BOX, BLOCK -> 1;
-				case MOB -> 2;
-				default -> 1.5;
-			}, job.kind == Kind.MOB ? SPEED * 1.15 : SPEED, deep ? pos -> run.digs(swarm, pos) : pos -> false);
+			int result = travel(job.mob != null ? meet(job.mob) : job.pos, job.near(), job.kind == Kind.MOB ? SPEED * 1.15 : SPEED, digger(job));
 			if (result < 0) {
 				swarm.useless.put(job.key(), run.now() + 400);
 				finish();
@@ -447,8 +589,32 @@ final class NanoSquad {
 	private void finish() {
 		clearCracks();
 		job = null;
-		way = null;
+		stop();
 		hole = null;
+	}
+
+	private NanoPath.Digger digger(Job j) {
+		return switch (j.kind) {
+			case ORE, ROCK, BLOCK, LOOT -> NanoPath.Digger.of(swarm.level, pos -> run.digs(swarm, pos), 1);
+			default -> NanoPath.Digger.NEVER;
+		};
+	}
+
+	/** Where a creature will be when they get there, and not where it is now. */
+	private BlockPos meet(Mob mob) {
+		Vec3 now = mob.position(), step = new Vec3(now.x - mob.xo, 0, now.z - mob.zo);
+		if (step.lengthSqr() < 0.0004) return mob.blockPosition();
+		BlockPos then = BlockPos.containing(now.add(step.scale(Math.min(16, at.distanceTo(now) / SPEED))));
+		return NanoPath.kind(swarm.level, then) == NanoPath.FLOOR ? then : mob.blockPosition();
+	}
+
+	/** Reasons to rather do something else, in blocks of detour: little value, far from the owner, close to another group. */
+	private double against(Job j) {
+		BlockPos pos = j.place();
+		double much = 0.4 * Math.sqrt(pos.distToCenterSqr(swarm.owner.position()));
+		if (j.kind == Kind.ORE) much += 9 * (3 - value(swarm.level.getBlockState(pos)));
+		for (NanoSquad q : swarm.squads) if (q != this && q.job != null && q.job.place().distSqr(pos) < 36) much += 7;
+		return much;
 	}
 
 	/** While there is nothing to find, the group swarms out around the owner, that looks better than standing around. */
@@ -456,7 +622,7 @@ final class NanoSquad {
 		if (way == null && run.now() % 50 != 0 && at.distanceTo(p.position()) < 14) return;
 		BlockPos goal = wayTo;
 		if (way == null) goal = at.distanceTo(p.position()) > 14 ? p.blockPosition() : Run.ground(swarm.level, p.getBlockX() + run.random().nextInt(17) - 8, p.getBlockZ() + run.random().nextInt(17) - 8, p.getBlockY(), 5, 6);
-		if (goal != null) travel(goal, 1, SPEED * 0.8, pos -> false);
+		if (goal != null) travel(goal, 1, SPEED * 0.8, NanoPath.Digger.NEVER);
 	}
 
 	private boolean valid(Job j) {
@@ -643,7 +809,7 @@ final class NanoSquad {
 		}
 		job.until = 1;
 		if (item.distanceToSqr(at) > 2.4 * 2.4) {
-			int result = travel(item.blockPosition(), 1.5, SPEED * 0.8, pos -> false);
+			int result = travel(item.blockPosition(), 1.5, SPEED * 0.8, NanoPath.Digger.NEVER);
 			if (result < 0) swarm.useless.put(item.getUUID(), run.now() + 4000);
 			if (form == Form.CLAW) form(Form.CLAW, item.position(), -1, 5);
 			return;
@@ -806,8 +972,15 @@ final class NanoSquad {
 		return Math.sqrt(pos.distToCenterSqr(at)) + 0.5 * Math.sqrt(pos.distToCenterSqr(swarm.owner.position()));
 	}
 
-	private BlockPos nearest(Collection<BlockPos> spots, Predicate<BlockPos> good) {
-		return spots.stream().filter(b -> !useless(b) && !claimed(b) && b.distToCenterSqr(swarm.owner.position()) < RANGE * RANGE).sorted(Comparator.comparingDouble(this::worth)).filter(good).findFirst().orElse(null);
+	/** How many things they compare before they set off. */
+	private static final int CHOICE = 12;
+
+	private List<BlockPos> nearest(Collection<BlockPos> spots, int most, Predicate<BlockPos> good) {
+		return spots.stream().filter(b -> !useless(b) && !claimed(b) && b.distToCenterSqr(swarm.owner.position()) < RANGE * RANGE).sorted(Comparator.comparingDouble(this::worth)).filter(good).limit(most).toList();
+	}
+
+	private static List<Job> jobs(Kind kind, List<BlockPos> spots) {
+		return spots.stream().map(b -> new Job(kind, b)).toList();
 	}
 
 	private boolean wanted(Mob mob) {
@@ -821,13 +994,12 @@ final class NanoSquad {
 		};
 	}
 
-	private Mob nearestMob(Predicate<Mob> good) {
+	private List<Job> prey(Predicate<Mob> good) {
 		return Run.mobs(swarm.level, swarm.owner.position(), 36).stream().filter(m -> !useless(m.getUUID()) && good.test(m) && swarm.squads.stream().noneMatch(q -> q != this && q.job != null && q.job.mob == m))
-				.min(Comparator.comparingDouble(m -> m.distanceToSqr(at) + m.distanceToSqr(swarm.owner))).orElse(null);
+				.sorted(Comparator.comparingDouble(m -> m.distanceToSqr(at) + m.distanceToSqr(swarm.owner))).limit(6).map(NanoSquad::hunt).toList();
 	}
 
-	private Job hunt(Mob mob) {
-		if (mob == null) return null;
+	private static Job hunt(Mob mob) {
 		Job j = new Job(Kind.MOB, mob.blockPosition());
 		j.mob = mob;
 		return j;
@@ -839,38 +1011,49 @@ final class NanoSquad {
 		return 1;
 	}
 
-	private Job choose(ServerPlayer p) {
+	/** What could be done next, more than one thing if possible. Which one it will be is decided by the way there. */
+	private List<Job> choose(ServerPlayer p) {
 		ServerLevel level = swarm.level;
 		NanoRadar.Finds finds = swarm.radar.finds();
 		switch (task) {
 			case MINE -> {
-				BlockPos ore = finds.ores.stream().filter(b -> !useless(b) && !claimed(b) && b.distToCenterSqr(p.position()) < RANGE * RANGE && Tracker.isOre(level.getBlockState(b)) && run.digs(swarm, b))
-						.min(Comparator.comparingDouble(b -> worth(b) / value(level.getBlockState(b)))).orElse(null);
-				if (ore != null) return new Job(Kind.ORE, ore);
-				if (!finds.whole) return null;
-				BlockPos rock = nearest(finds.rock, b -> run.digs(swarm, b));
-				return rock == null ? null : new Job(Kind.ROCK, rock);
+				List<BlockPos> ores = finds.ores.stream().filter(b -> !useless(b) && !claimed(b) && b.distToCenterSqr(p.position()) < RANGE * RANGE && Tracker.isOre(level.getBlockState(b)) && run.digs(swarm, b))
+						.sorted(Comparator.comparingDouble(b -> worth(b) / value(level.getBlockState(b)))).limit(CHOICE).toList();
+				if (!ores.isEmpty()) return jobs(Kind.ORE, ores);
+				return finds.whole ? jobs(Kind.ROCK, nearest(finds.rock, 6, b -> run.digs(swarm, b))) : List.of();
 			}
 			case WOOD -> {
-				BlockPos log = nearest(finds.logs, b -> level.getBlockState(b).is(BlockTags.LOGS) && !match(b));
-				return log == null ? null : trunk(log);
+				return trees(finds);
 			}
 			case FOOD -> {
-				ItemEntity lying = level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(p.position(), 50, 24, 50), e -> Nanobots.free(e) && e.getItem().has(DataComponents.FOOD) && !useless(e.getUUID()) && e.distanceTo(p) > 4).stream().findFirst().orElse(null);
-				if (lying != null) return new Job(Kind.LOOT, lying.blockPosition());
-				BlockPos crop = nearest(finds.crops, b -> NanoRadar.ripe(level.getBlockState(b)));
-				return crop != null ? new Job(Kind.CROP, crop) : hunt(nearestMob(m -> wild(m) && !m.isBaby() && EDIBLE.contains(m.getType())));
+				List<Job> all = new ArrayList<>(level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(p.position(), 50, 24, 50), e -> Nanobots.free(e) && e.getItem().has(DataComponents.FOOD) && !useless(e.getUUID()) && !useless(e.blockPosition()) && e.distanceTo(p) > 4)
+						.stream().limit(4).map(e -> new Job(Kind.LOOT, e.blockPosition())).toList());
+				if (!all.isEmpty()) return all;
+				all.addAll(jobs(Kind.CROP, nearest(finds.crops, CHOICE, b -> NanoRadar.ripe(level.getBlockState(b)))));
+				return !all.isEmpty() ? all : prey(m -> wild(m) && !m.isBaby() && EDIBLE.contains(m.getType()));
 			}
 			case HUNT -> {
-				return hunt(nearestMob(this::wanted));
+				return prey(this::wanted);
 			}
 			case FIND -> {
 				return find(p, finds);
 			}
 			default -> {
-				return null;
+				return List.of();
 			}
 		}
+	}
+
+	/** A few different trees. */
+	private List<Job> trees(NanoRadar.Finds finds) {
+		List<Job> all = new ArrayList<>();
+		for (BlockPos log : nearest(finds.logs, 60, b -> swarm.level.getBlockState(b).is(BlockTags.LOGS) && !match(b))) {
+			if (all.size() == 4) break;
+			if (useless(log) || all.stream().anyMatch(j -> Math.abs(j.pos.getX() - log.getX()) < 4 && Math.abs(j.pos.getZ() - log.getZ()) < 4)) continue;
+			Job tree = trunk(log);
+			if (tree != null && !claimed(tree.pos)) all.add(tree);
+		}
+		return all;
 	}
 
 	private boolean match(BlockPos pos) {
@@ -896,26 +1079,26 @@ final class NanoSquad {
 	}
 
 	/** Lying around, in a chest, in a block, in a creature. In this order. */
-	private Job find(ServerPlayer p, NanoRadar.Finds finds) {
-		if (wanted == null) return null;
+	private List<Job> find(ServerPlayer p, NanoRadar.Finds finds) {
+		if (wanted == null) return List.of();
 		ServerLevel level = swarm.level;
-		ItemEntity lying = level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(p.position(), 80, 48, 80), e -> Nanobots.free(e) && e.getItem().is(wanted) && !useless(e.getUUID())).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(at))).orElse(null);
-		if (lying != null) return new Job(Kind.LOOT, lying.blockPosition());
-		BlockPos box = nearest(finds.boxes, b -> level.getBlockEntity(b) instanceof RandomizableContainerBlockEntity c && c.getLootTable() == null && c.canOpen(p) && c.hasAnyOf(Set.of(wanted)));
-		if (box != null) return new Job(Kind.BOX, box);
+		List<Job> lying = level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(p.position(), 80, 48, 80), e -> Nanobots.free(e) && e.getItem().is(wanted) && !useless(e.getUUID()) && !useless(e.blockPosition())).stream()
+				.sorted(Comparator.comparingDouble(e -> e.distanceToSqr(at))).limit(6).map(e -> new Job(Kind.LOOT, e.blockPosition())).toList();
+		if (!lying.isEmpty()) return lying;
+		List<Job> boxes = jobs(Kind.BOX, nearest(finds.boxes, 6, b -> level.getBlockEntity(b) instanceof RandomizableContainerBlockEntity c && c.getLootTable() == null && c.canOpen(p) && c.hasAnyOf(Set.of(wanted))));
+		if (!boxes.isEmpty()) return boxes;
 		List<BlockPos> spots = new ArrayList<>(), built = new ArrayList<>();
 		finds.kinds.forEach((block, list) -> {
 			if (run.yields(block, wanted)) (block.asItem() == wanted && !Run.natural(block.defaultBlockState()) ? built : spots).addAll(list);
 		});
 		for (List<BlockPos> list : List.of(spots, built)) {
-			BlockPos block = nearest(list, b -> !level.getBlockState(b).isAir() && run.yields(level.getBlockState(b).getBlock(), wanted) && run.loose(swarm, b, level.getBlockState(b)));
-			if (block != null) return new Job(Kind.BLOCK, block);
+			List<Job> blocks = jobs(Kind.BLOCK, nearest(list, CHOICE, b -> !level.getBlockState(b).isAir() && run.yields(level.getBlockState(b).getBlock(), wanted) && run.loose(swarm, b, level.getBlockState(b))));
+			if (!blocks.isEmpty()) return blocks;
 		}
-		Mob mob = nearestMob(m -> wild(m) && run.yields(m, wanted));
-		if (mob != null) return hunt(mob);
+		List<Job> prey = prey(m -> wild(m) && run.yields(m, wanted));
+		if (!prey.isEmpty()) return prey;
 		// Nobody knows what is in the chests that have never been opened.
-		BlockPos secret = nearest(finds.boxes, b -> level.getBlockEntity(b) instanceof RandomizableContainerBlockEntity c && c.getLootTable() != null && c.canOpen(p));
-		return secret == null ? null : new Job(Kind.BOX, secret);
+		return jobs(Kind.BOX, nearest(finds.boxes, 6, b -> level.getBlockEntity(b) instanceof RandomizableContainerBlockEntity c && c.getLootTable() != null && c.canOpen(p)));
 	}
 
 	// ------------------------------------------------------------------ protection

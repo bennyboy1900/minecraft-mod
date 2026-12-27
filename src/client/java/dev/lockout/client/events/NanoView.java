@@ -276,7 +276,7 @@ public final class NanoView {
 			}
 			for (NanoSwarm.Squad q : s.squads) {
 				cargo(pose, out, camera, q, now, partial);
-				if (!q.tool() || q.form == Form.SHIELD || q.target == null) continue;
+				if (!q.tool() || q.form == Form.SHIELD || q.form == Form.WHEEL || q.target == null) continue;
 				// A little light where the work is done.
 				float on = Math.clamp((now - q.since) / Nanobots.BUILD, 0, 1);
 				Vec3 at = q.targetBefore.lerp(q.target, partial);
@@ -291,6 +291,8 @@ public final class NanoView {
 	private static void cargo(PoseStack pose, SubmitNodeCollector out, Vec3 camera, NanoSwarm.Squad q, float now, float partial) {
 		if (q.load.isEmpty() || q.form == Form.SPHERE) return;
 		Vec3 at = q.before.lerp(q.at, partial);
+		// In a wheel it hangs in the middle.
+		if (q.form == Form.WHEEL) at = new Vec3(q.frame.x, q.frame.y - 0.42, q.frame.z);
 		for (int i = 0; i < q.load.size(); i++) {
 			double a = i * 2.1 + q.walked * 0.12, r = q.load.size() == 1 ? 0 : 0.24;
 			float bob = 0.035F * Mth.sin(now * 0.45F + i * 2) + 0.05F * q.pace * Mth.sin(now * 0.9F + i);
