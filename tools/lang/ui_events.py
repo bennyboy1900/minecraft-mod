@@ -1485,6 +1485,7 @@ key.mouse.middle|Middle click|Mittelklick
 e('''
 bunny_hop|Bunny Hop|Bunny Hop|Jump again right when you land. Every good jump is faster and higher than the last, soon right over the trees. Miss one and it's all gone.|Spring genau beim Landen wieder ab. Mit jedem guten Sprung wirst du schneller und höher, bald über ganze Wälder. Einmal verpasst, und der Schwung ist weg.
 arrow_rider|Arrow Rider|Pfeilreiter|Shoot your bow and you sit on the arrow. Steer with your eyes and jump off whenever you like. What it hits gets hurt, and you fly on. Arrows are free, and the bow is yours to keep.|Schieß mit deinem Bogen und du sitzt auf dem Pfeil. Lenk ihn mit der Maus und spring ab, wann du willst. Was er trifft, kriegt den Schaden, und du fliegst weiter. Pfeile sind gratis, den Bogen darfst du behalten.
+drone|Drone|Drohne|Put on the goggles and fly off as a drone. Find villages, look into caves and drop TNT. Your body just stands there meanwhile, and your friends can mess with it.|Setz die Brille auf und flieg als Drohne los. Finde Dörfer, guck in Höhlen und wirf TNT ab. Dein Körper steht so lange einfach rum, und deine Freunde können Quatsch damit machen.
 ''')
 x('event.lockout.','''
 bunny_hop.perfect|PERFECT|PERFEKT
@@ -1492,12 +1493,57 @@ bunny_hop.good|Good|Gut
 bunny_hop.missed|Missed!|Verpasst!
 bunny_hop.how|Jump right when you land|Spring genau beim Landen ab
 arrow_rider.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
+drone.stand|Stand on the ground first|Stell dich dafür erst auf den Boden
+drone.danger|Something attacked your body, so you're back|Dein Körper wurde angegriffen, darum bist du wieder da
+drone.found|%s found this with the drone: %s at X %s, Z %s|%s hat mit der Drohne was gefunden: %s bei X %s, Z %s
+drone.place.village|Village|Dorf
+drone.place.pillager_outpost|Pillager outpost|Plünderer-Außenposten
+drone.place.desert_pyramid|Desert temple|Wüstentempel
+drone.place.jungle_pyramid|Jungle temple|Dschungeltempel
+drone.place.swamp_hut|Witch hut|Hexenhütte
+drone.place.igloo|Igloo|Iglu
+drone.place.mansion|Woodland mansion|Waldanwesen
+drone.place.monument|Ocean monument|Ozeanmonument
+drone.place.shipwreck|Shipwreck|Schiffswrack
+drone.place.ocean_ruin|Ocean ruin|Ozeanruine
+drone.place.ruined_portal|Ruined portal|Zerstörtes Portal
+drone.place.stronghold|Stronghold|Festung
+drone.place.trial_chambers|Trial chambers|Prüfungskammern
+drone.place.ancient_city|Ancient city|Antike Stätte
+drone.place.fortress|Nether fortress|Netherfestung
+drone.place.bastion_remnant|Bastion|Bastionsruine
+drone.place.end_city|End city|Endsiedlung
+drone.osd.speed|KM/H|KM/H
+drone.osd.height|HEIGHT|HÖHE
+drone.osd.home|HOME|HOME
+drone.osd.tnt|TNT|TNT
+drone.osd.signal|SIGNAL|SIGNAL
+drone.osd.night|NIGHT|NACHT
+drone.osd.rec|REC|REC
+drone.osd.weak|WEAK SIGNAL|SIGNAL SCHWACH
+drone.osd.loading|TERRAIN IS LOADING|GELÄNDE LÄDT
+drone.osd.battery|BATTERY LOW|AKKU SCHWACH
+drone.osd.empty|NO TNT LEFT|KEIN TNT MEHR
+drone.osd.lost|SIGNAL LOST|SIGNAL VERLOREN
+drone.osd.start|CONNECTING|VERBINDE
+drone.osd.place|FOUND: %s|ENTDECKT: %s
+drone.osd.carried|%s is carrying you away!|%s trägt dich weg!
+drone.osd.poked|%s is hitting your body!|%s haut auf deinen Körper!
+drone.osd.hat|You're wearing this now: %s|Du trägst jetzt: %s
+drone.osd.attacked|Your body is under attack!|Dein Körper wird angegriffen!
 ''')
 x('lockout.events.hint.','''
 hop|When you land|Beim Landen
 jump_off|Jump off|Abspringen
 shoot_off|Hold: ride off|Halten: losreiten
 hold_on|Hold on|Festhalten
+goggles|Goggles on|Brille auf
+goggles_off|Goggles off|Brille ab
+fly|Fly|Fliegen
+bomb|Drop TNT|TNT abwerfen
+drone_hat|Put on their head|Auf den Kopf setzen
+drone_carry|Carry|Wegtragen
+drone_toss|Throw off|Abwerfen
 climb|Hold: climb up|Halten: hochklettern
 pull_up|Hold: pull up|Halten: hochziehen
 pick_up|Lift|Hochheben

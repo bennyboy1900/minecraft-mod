@@ -76,4 +76,10 @@ abstract class GameRendererMixin {
 	private void lockout$hideHand(CallbackInfo ci) {
 		if (CameraRig.shot() != null || CameraRig.onStage() || dev.lockout.client.events.Morphs.armless() || dev.lockout.client.events.BackroomsView.inside() && !dev.lockout.client.events.BackroomsView.eating()) ci.cancel();
 	}
+
+	/** From up there nothing can be reached, so nothing gets a frame. */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldRenderBlockOutline", at = @At("RETURN"))
+	private boolean lockout$noFrame(boolean original) {
+		return original && !dev.lockout.client.events.DroneView.flying();
+	}
 }

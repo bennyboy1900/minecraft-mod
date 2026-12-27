@@ -50,6 +50,13 @@ abstract class LightmapRenderStateExtractorMixin {
 			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.75F);
 			return;
 		}
+		float night = dev.lockout.client.events.DroneView.night();
+		if (night > 0) {
+			// The camera of a drone finds its way through a cave.
+			state.brightness = Math.max(state.brightness, night);
+			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.55F * night);
+			return;
+		}
 		if (!TutorialClient.active()) return;
 		state.brightness = Math.max(state.brightness, 1);
 		state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, 0.3F);

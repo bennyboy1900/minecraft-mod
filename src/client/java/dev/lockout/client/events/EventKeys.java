@@ -152,6 +152,7 @@ public final class EventKeys {
 				if (RideView.riding()) list.add(new Hint(jump, "jump_off"));
 				else if (held.has(Marks.RIDING)) list.add(new Hint(use, "shoot_off"));
 			}
+			case "drone" -> DroneView.hints(list);
 			case "phoenix" -> list.add(new Hint(jump, "wings"));
 			case "multi_jump" -> list.add(new Hint(jump, "again"));
 			case "chain_strike" -> list.add(new Hint(hit, "chain"));

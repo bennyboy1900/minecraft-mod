@@ -321,6 +321,25 @@ S['bodycam'] = '''void main() {
     fragColor = vec4(c, 1.0);
 }
 '''
+# The camera of a drone: a very wide lens, crisp in the middle, and otherwise a clean picture.
+S['drone'] = '''void main() {
+    float aspect = OutSize.x / OutSize.y;
+    vec2 p = (texCoord - 0.5) * 2.0;
+    vec2 q = p * vec2(aspect, 1.0) / length(vec2(aspect, 1.0));
+    float r2 = dot(q, q);
+    vec2 uv = 0.5 + 0.5 * p * (0.5 + 0.5 * r2);
+    float d = 0.0022 * r2 * r2;
+    vec3 c = vec3(look(uv + q * d).r, look(uv).g, look(uv - q * d).b);
+    /* the middle is enlarged, so it gets its edges back */
+    vec2 px = 0.9 / OutSize;
+    vec3 soft = (look(uv + px).rgb + look(uv - px).rgb + look(uv + vec2(px.x, -px.y)).rgb + look(uv + vec2(-px.x, px.y)).rgb) * 0.25;
+    c = clamp(c + (c - soft) * 0.28, 0.0, 1.0);
+    float g = luma(c);
+    c = mix(vec3(g), c, 1.08);
+    c *= 1.0 - smoothstep(0.7, 1.05, sqrt(r2)) * 0.42;
+    fragColor = vec4(c, 1.0);
+}
+'''
 S['maps'] = '''void main() {
     vec3 c = look(texCoord).rgb;
     float g = luma(c);
@@ -415,6 +434,23 @@ V['fisheye'] = '''void main() {
     vec3 col = vec3(look(uv + c * d).r, look(uv).g, look(uv - c * d).b);
     col = mix(col, col * vec3(1.06, 1.0, 0.9), STRENGTH);
     fragColor = vec4(col * (1.0 - 0.75 * STRENGTH * smoothstep(0.55, 1.05, edge())), 1.0);
+}
+'''
+# A video signal that gets lost: torn lines first, snow at the end.
+V['drone_static'] = '''void main() {
+    float t = floor(seconds() * 24.0);
+    float row = floor(texCoord.y * 90.0);
+    float tear = step(1.0 - 0.32 * STRENGTH, hash(vec2(floor(texCoord.y * 14.0), t)));
+    float shift = (hash(vec2(row, t)) - 0.5) * (0.012 + 0.11 * tear) * STRENGTH * STRENGTH;
+    float split = 0.007 * STRENGTH;
+    vec2 uv = vec2(fract(texCoord.x + shift), texCoord.y);
+    vec3 c = vec3(look(uv + vec2(split, 0.0)).r, look(uv).g, look(uv - vec2(split, 0.0)).b);
+    vec2 cell = floor(texCoord * vec2(OutSize.x / OutSize.y, 1.0) * 260.0);
+    float snow = hash(cell + vec2(t * 7.0, t * 3.0));
+    float amount = clamp(STRENGTH * STRENGTH * 0.72 + tear * STRENGTH * 0.25 + step(0.985 - 0.03 * STRENGTH, snow) * 0.5 * STRENGTH, 0.0, 0.94);
+    float roll = smoothstep(0.12, 0.0, abs(fract(texCoord.y + seconds() * 0.35) - 0.5)) * 0.16 * STRENGTH;
+    c = mix(c, vec3(snow * 0.72), amount) + roll;
+    fragColor = vec4(c, 1.0);
 }
 '''
 V['only_red'] = '''void main() {

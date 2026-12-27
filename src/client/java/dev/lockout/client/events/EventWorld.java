@@ -112,6 +112,7 @@ public final class EventWorld {
 		SurfView.clear();
 		HopView.clear();
 		RideView.clear();
+		DroneView.clear();
 		TwistHud.clear();
 		HeroView.clear();
 		HardwareView.clear();
@@ -141,6 +142,7 @@ public final class EventWorld {
 		if (TossView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (DuoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (SurfView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -266,6 +268,7 @@ public final class EventWorld {
 		SurfView.tick(level);
 		HopView.tick(level);
 		RideView.tick(level);
+		DroneView.tick(level);
 		TwistHud.tick();
 		HeroView.tick(level, now);
 		HardwareView.tick(level);
@@ -324,6 +327,7 @@ public final class EventWorld {
 		SurfView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		HopView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		RideView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		DroneView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		ScooterView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();

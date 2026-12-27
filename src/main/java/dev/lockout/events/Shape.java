@@ -32,6 +32,7 @@ public final class Shape {
 			Map.entry("blaze", new Body(0.85F, 1.8F, 1.5F)),
 			Map.entry("wither", new Body(1.7F, 2.2F, 1.75F)),
 			Map.entry("sulfur", new Body(1.4F, 1.45F, 0.95F)),
+			Map.entry("drone", new Body(0.6F, 0.45F, 0.26F)),
 			// A skeleton that is still missing something.
 			Map.entry("skull", new Body(0.5F, 0.5F, 0.27F)),
 			Map.entry("bones", new Body(0.6F, 1.1F, 0.85F)));

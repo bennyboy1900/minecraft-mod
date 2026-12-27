@@ -297,6 +297,8 @@ def write():
         events[f"event.jerusalem_{i}"] = {"sounds": [{"name": f"lockout:event/jerusalem_{i}", "stream": True}]}
     # The wind around somebody who sits on an arrow.
     events["gear.wind"] = {"sounds": ["minecraft:item/elytra/elytra_loop"]}
+    # Rotors: a small, angry bee.
+    events["gear.drone"] = {"sounds": [{"name": "minecraft:entity.bee.loop_aggressive", "type": "event"}]}
     # Chosen by Ben for everybody who falls to pieces in the world of bricks.
     events["event.brick_death"] = {"sounds": ["lockout:event/brick_death"]}
     path.write_text(json.dumps(events, indent="\t", ensure_ascii=False) + "\n")

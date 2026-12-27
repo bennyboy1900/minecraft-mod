@@ -7230,6 +7230,14 @@
 			}
 		]
 	},
+	"gear.drone": {
+		"sounds": [
+			{
+				"name": "minecraft:entity.bee.loop_aggressive",
+				"type": "event"
+			}
+		]
+	},
 	"gear.wind": {
 		"sounds": [
 			"minecraft:item/elytra/elytra_loop"
