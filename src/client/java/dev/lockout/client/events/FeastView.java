@@ -70,6 +70,8 @@ public final class FeastView {
 		Vec3 at, last, speed;
 		float tilt;
 		int age, down = -1;
+		/** Runs in threads while it flies, and splashes when it lands. */
+		boolean runny;
 
 		Crumb(Vec3 at, Vec3 speed, int colour, float w, float h, float d, boolean wet) {
 			this.at = last = at;
@@ -85,7 +87,7 @@ public final class FeastView {
 	}
 
 	private static final RenderStateDataKey<Look> LOOK = RenderStateDataKey.create(() -> "lockout:feast");
-	private static final List<Crumb> CRUMBS = new ArrayList<>();
+	private static final List<Crumb> CRUMBS = new ArrayList<>(), SPLASHES = new ArrayList<>();
 	/** The last bite of everybody that has already left crumbs. */
 	private static final Map<Integer, Integer> BITTEN = new HashMap<>();
 	private static ItemStack spit, grill;
@@ -201,7 +203,7 @@ public final class FeastView {
 	}
 
 	/** What has not found its way into the mouth. */
-	private static final class Face extends RenderLayer<AvatarRenderState, PlayerModel> {
+	static final class Face extends RenderLayer<AvatarRenderState, PlayerModel> {
 		Face(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 			super(parent);
 		}
@@ -222,7 +224,7 @@ public final class FeastView {
 		}
 
 		/** Front and both cheeks of a head, with the places these have on any skin. */
-		private static void face(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int tint) {
+		static void face(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int tint) {
 			float s = 4 / 16F, t = 8 / 16F;
 			side(p, buffer, -s, -s, s, -s, t, 8, light, tint, 0, -1);
 			side(p, buffer, -s, s, -s, -s, t, 0, light, tint, -1, 0);
@@ -276,6 +278,8 @@ public final class FeastView {
 			}
 		}
 		CRUMBS.removeIf(c -> tick(level, c));
+		CRUMBS.addAll(SPLASHES);
+		SPLASHES.clear();
 	}
 
 	private static boolean tick(ClientLevel level, Crumb c) {
@@ -290,6 +294,10 @@ public final class FeastView {
 		if (top >= to.y && c.at.y >= top - 0.12) {
 			c.at = new Vec3(to.x, top + 0.004 + RANDOM.nextFloat() * (CRUMBS.size() > 60 ? 0.035F : 0.006F), to.z);
 			c.down = c.age;
+			if (c.runny && c.w > 0.03F && RANDOM.nextInt(3) == 0) for (int i = 0; i < 2; i++) {
+				Crumb drop = new Crumb(c.at.add(0, 0.03, 0), new Vec3(RANDOM.nextGaussian() * 0.05, 0.07 + RANDOM.nextFloat() * 0.07, RANDOM.nextGaussian() * 0.05), c.colour, 0.018F, 0.018F, 0.018F, true);
+				SPLASHES.add(drop);
+			}
 			c.tilt = 0;
 			return false;
 		}
@@ -352,7 +360,15 @@ public final class FeastView {
 					w = d = c.w * (1.5F + 1.3F * Math.min(1, (c.age + partial - c.down) / 4));
 					h = 0.008F;
 				}
-				cube(p, buffer, at, w * gone, h, d * gone, c.turn + (c.down < 0 ? c.age * 9 : 0), c.down < 0 ? c.tilt + c.age * 13 : 0, c.colour, light);
+				if (c.runny && c.down < 0) {
+					double fast = c.speed.length();
+					// Right in front of the own eyes a drop would fill half the picture.
+					float near = (float) Math.clamp((at.distanceTo(camera) - 0.2) / 1.2, 0.12, 1);
+					w *= near;
+					h *= near;
+					d *= near;
+					cube(p, buffer, at.subtract(0, h / 2, 0), w, h, d + (float) Math.min(fast * 0.75, w * 6), (float) Math.toDegrees(Math.atan2(c.speed.x, c.speed.z)), fast < 0.001 ? 0 : (float) Math.toDegrees(Math.asin(c.speed.y / fast)), c.colour, light);
+				} else cube(p, buffer, at, w * gone, h, d * gone, c.turn + (c.down < 0 ? c.age * 9 : 0), c.down < 0 ? c.tilt + c.age * 13 : 0, c.colour, light);
 			}
 		});
 		pose.popPose();
@@ -362,6 +378,14 @@ public final class FeastView {
 	static void drop(Vec3 at, Vec3 speed, int colour, float size, boolean wet) {
 		CRUMBS.add(new Crumb(at, speed, colour, size, size, size, wet));
 		while (CRUMBS.size() > 700) CRUMBS.removeFirst();
+	}
+
+	/** Thick liquid: threads in the air, splashes on the ground. */
+	static void pour(Vec3 at, Vec3 speed, int colour, float size) {
+		Crumb c = new Crumb(at, speed, colour, size, size, size, true);
+		c.runny = true;
+		CRUMBS.add(c);
+		while (CRUMBS.size() > 900) CRUMBS.removeFirst();
 	}
 
 	private static float day(ClientLevel level) {

@@ -1802,4 +1802,45 @@ tetanus|Tetanus|Tetanus
 tetanus.does|Short muscle cramps jerk you around and stop you in your tracks.|Kurze Muskelkrämpfe rucken an dir und halten dich fest.
 hiv|HIV/AIDS|HIV/AIDS
 hiv.does|Weakened immune system. Bad effects last longer and you heal more slowly.|Geschwächte Abwehr. Schlechte Effekte wirken länger, und du heilst langsamer.
+rabies|Rabies|Tollwut
+rabies.does|You hit harder and get hungry faster. At times you leap forward, and water scares you.|Du schlägst härter und wirst schneller hungrig. Manchmal springst du einfach los, und Wasser macht dir Angst.
+plague|Plague|Pest
+plague.does|You break down at times. Friends close by have to cough as well, so keep your distance.|Du brichst manchmal zusammen. Wer nah bei dir steht, muss mithusten, also halt Abstand.
+sleeping|Sleeping sickness|Schlafkrankheit
+sleeping.does|You nod off again and again. A hit wakes you up right away.|Du nickst immer wieder ein. Ein Treffer weckt dich sofort.
+hiccups|Hiccups|Schluckauf
+hiccups.does|Every few seconds a little hop. It interrupts you while eating and drinking.|Alle paar Sekunden ein kleiner Hüpfer. Beim Essen und Trinken kommt er dir dazwischen.
+measles|Measles|Masern
+measles.does|The sun blinds you. In caves, in the shade and at night you are much better off.|Die Sonne blendet dich. In Höhlen, im Schatten und nachts geht es dir viel besser.
+migraine|Migraine|Migräne
+migraine.does|Your head pounds and you see zigzags. Sprinting brings the next attack sooner.|Dein Kopf hämmert, und du siehst Zacken. Wer rennt, kriegt den nächsten Anfall früher.
+vertigo|Vertigo|Drehschwindel
+vertigo.does|Everything spins, and your feet carry you off to the side. Mind the edges.|Alles dreht sich, und deine Füße tragen dich zur Seite. Pass an Kanten auf.
+gas|Gas|Blähungen
+gas.does|Now and then it pushes you forward. Anybody behind you has to cough.|Ab und zu schiebt es dich nach vorne. Wer in der Nähe steht, muss husten.
+hayfever|Hay fever|Heuschnupfen
+hayfever.does|You sneeze yourself backward. Grass and flowers make it come more often.|Du niest dich nach hinten weg. Auf Gras und bei Blumen kommt es öfter.
+gout|Gout|Gicht
+gout.does|Your foot hurts and you hop on one leg. Every landing makes the next attack come sooner.|Dein Fuß tut weh, und du hüpfst auf einem Bein. Jede Landung bringt den nächsten Anfall näher.
+now.cough|Coughing fit!|Hustenanfall!
+now.sneeze|Achoo!|Hatschi!
+now.shiver|Chills|Schüttelfrost
+now.vomit|Throwing up!|Du musst dich übergeben!
+now.cramp|Stomach cramps|Bauchkrämpfe
+now.scratch|So itchy!|Das juckt!
+now.fever|Wave of fever|Fieberschub
+now.stiff|Stiff joints|Steife Gelenke
+now.yawn|So tired|So müde
+now.spasm|Muscle cramp!|Muskelkrampf!
+now.weak|Weak|Schwächeanfall
+now.lunge|Attack!|Angriff!
+now.collapse|You break down|Du brichst zusammen
+now.doze|Nodding off|Eingenickt
+now.hic|Hic!|Hicks!
+now.glare|Too bright!|Viel zu hell!
+now.throb|Throbbing head|Pochender Kopf
+now.spin|Everything spins|Alles dreht sich
+now.blow|Oops!|Ups!
+now.sneezes|Achoo! Achoo!|Hatschi! Hatschi!
+now.hop|My foot!|Mein Fuß!
 ''')

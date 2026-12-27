@@ -249,7 +249,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Ein kompletter Run bis zum Drachen am Stück und die Balance über eine ganze Runde
 - Wie die Events im Nether, im End und tief unter der Erde aussehen, bis auf die oben genannten
 
-- Krankheiten: alle zehn sind im Spiel einzeln angesehen, in der eigenen Sicht und bei Mitspielern, und der Dauertest läuft auch mit Sterben und Rausgehen durch. Husten, Niesen und Erbrechen hat noch niemand angehört, und wie fair es sich über 90 Sekunden anfühlt, ist nicht ausprobiert
+- Krankheiten: alle zwanzig sind im Spiel angesehen, die zehn neuen in der eigenen Sicht und bei Mitspielern. Husten, Niesen, Erbrechen und die neuen Klänge hat noch niemand angehört, und wie fair es sich über 90 Sekunden anfühlt, ist nicht ausprobiert. Mit echten Mitspielern lief es noch nicht, nur mit Testspielern
 - Mog Battle: im eigenen Spiel gegen Zombie (gewonnen, er stirbt), Enderman, Schleim, Wither und Enderdrachen (verloren kostet drei Herzen), Self-Scan, Überspringen und Drehen per Maus. Mit zwei echten Clients herausgefordert, angenommen, ein Item ausgesucht und einmal die Zeit ablaufen lassen. Die Porträts aller Mobs einzeln angesehen, ob Punkte und Augenbrauen im Gesicht sitzen. Dauertest einmal normal und einmal mit Chaos. Nicht geprüft: Klang (kein Tonausgang) und mehr als ein Battle gleichzeitig mit echten Spielern
 
 ## Bekannte Grenzen

@@ -334,6 +334,7 @@ public final class EventCamera {
 		RideView.move(player);
 		SkyView.move(player);
 		DroneView.move(player);
+		SickView.move(player);
 		HopView.move(player);
 		HeroMotion.loose(player);
 		HeroHud.tick(player);

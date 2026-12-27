@@ -7393,75 +7393,6 @@
 			"lockout:racer/chiron_start"
 		]
 	},
-	"sick.cough": {
-		"sounds": [
-			"lockout:sick/cough_0",
-			"lockout:sick/cough_1",
-			"lockout:sick/cough_2",
-			"lockout:sick/cough_3"
-		]
-	},
-	"sick.sneeze": {
-		"sounds": [
-			"lockout:sick/sneeze_0",
-			"lockout:sick/sneeze_1",
-			"lockout:sick/sneeze_2"
-		]
-	},
-	"sick.vomit": {
-		"sounds": [
-			"lockout:sick/vomit_0",
-			"lockout:sick/vomit_1"
-		]
-	},
-	"sick.gurgle": {
-		"sounds": [
-			"lockout:sick/gurgle_0",
-			"lockout:sick/gurgle_1",
-			"lockout:sick/gurgle_2"
-		]
-	},
-	"sick.groan": {
-		"sounds": [
-			"lockout:sick/groan_0",
-			"lockout:sick/groan_1"
-		]
-	},
-	"sick.yawn": {
-		"sounds": [
-			"lockout:sick/yawn_0",
-			"lockout:sick/yawn_1",
-			"lockout:sick/yawn_2"
-		]
-	},
-	"sick.mosquito": {
-		"sounds": [
-			"lockout:sick/mosquito_0"
-		]
-	},
-	"sick.scratch": {
-		"sounds": [
-			"lockout:sick/scratch_0"
-		]
-	},
-	"sick.crack": {
-		"sounds": [
-			"lockout:sick/crack_0",
-			"lockout:sick/crack_1"
-		]
-	},
-	"sick.breath": {
-		"sounds": [
-			"lockout:sick/breath_0",
-			"lockout:sick/breath_1",
-			"lockout:sick/breath_2"
-		]
-	},
-	"sick.teeth": {
-		"sounds": [
-			"lockout:sick/teeth_0"
-		]
-	},
 	"gun.blast": {
 		"sounds": [
 			"lockout:gun/blast"
@@ -7618,6 +7549,128 @@
 	"layer.note_bit": {
 		"sounds": [
 			"minecraft:note/bit"
+		]
+	},
+	"sick.cough": {
+		"sounds": [
+			"lockout:sick/cough_0",
+			"lockout:sick/cough_1",
+			"lockout:sick/cough_2",
+			"lockout:sick/cough_3"
+		]
+	},
+	"sick.sneeze": {
+		"sounds": [
+			"lockout:sick/sneeze_0",
+			"lockout:sick/sneeze_1",
+			"lockout:sick/sneeze_2"
+		]
+	},
+	"sick.vomit": {
+		"sounds": [
+			"lockout:sick/vomit_0",
+			"lockout:sick/vomit_1"
+		]
+	},
+	"sick.gurgle": {
+		"sounds": [
+			"lockout:sick/gurgle_0",
+			"lockout:sick/gurgle_1",
+			"lockout:sick/gurgle_2"
+		]
+	},
+	"sick.groan": {
+		"sounds": [
+			"lockout:sick/groan_0",
+			"lockout:sick/groan_1"
+		]
+	},
+	"sick.yawn": {
+		"sounds": [
+			"lockout:sick/yawn_0",
+			"lockout:sick/yawn_1",
+			"lockout:sick/yawn_2"
+		]
+	},
+	"sick.mosquito": {
+		"sounds": [
+			"lockout:sick/mosquito_0"
+		]
+	},
+	"sick.scratch": {
+		"sounds": [
+			"lockout:sick/scratch_0"
+		]
+	},
+	"sick.crack": {
+		"sounds": [
+			"lockout:sick/crack_0",
+			"lockout:sick/crack_1"
+		]
+	},
+	"sick.breath": {
+		"sounds": [
+			"lockout:sick/breath_0",
+			"lockout:sick/breath_1",
+			"lockout:sick/breath_2"
+		]
+	},
+	"sick.growl": {
+		"sounds": [
+			"lockout:sick/growl_0",
+			"lockout:sick/growl_1",
+			"lockout:sick/growl_2"
+		]
+	},
+	"sick.snore": {
+		"sounds": [
+			"lockout:sick/snore_0",
+			"lockout:sick/snore_1",
+			"lockout:sick/snore_2"
+		]
+	},
+	"sick.hiccup": {
+		"sounds": [
+			"lockout:sick/hiccup_0",
+			"lockout:sick/hiccup_1",
+			"lockout:sick/hiccup_2"
+		]
+	},
+	"sick.gas": {
+		"sounds": [
+			"lockout:sick/gas_0",
+			"lockout:sick/gas_1",
+			"lockout:sick/gas_2",
+			"lockout:sick/gas_3"
+		]
+	},
+	"sick.sniff": {
+		"sounds": [
+			"lockout:sick/sniff_0",
+			"lockout:sick/sniff_1",
+			"lockout:sick/sniff_2"
+		]
+	},
+	"sick.ouch": {
+		"sounds": [
+			"lockout:sick/ouch_0",
+			"lockout:sick/ouch_1"
+		]
+	},
+	"sick.flies": {
+		"sounds": [
+			"lockout:sick/flies_0",
+			"lockout:sick/flies_1"
+		]
+	},
+	"sick.teeth": {
+		"sounds": [
+			"lockout:sick/teeth_0"
+		]
+	},
+	"sick.heart": {
+		"sounds": [
+			"lockout:sick/heart_0"
 		]
 	}
 }

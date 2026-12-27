@@ -42,5 +42,8 @@ void main() {
     col += vec3(0.16, 0.07, 0.01) * bright * STRENGTH;
     float rim = smoothstep(0.45, 1.02, edge() + 0.05 * beat + (noise(texCoord * 6.0 + t * 0.25) - 0.5) * 0.15);
     col = mix(col, vec3(0.66, 0.13, 0.04), rim * (0.56 + 0.16 * beat) * STRENGTH);
+    /* Veins that swell with every beat. */
+    float vein = 1.0 - smoothstep(0.0, 0.055, abs(noise(texCoord * vec2(9.0, 6.0) + noise(texCoord * 17.0) * 0.7) - 0.5));
+    col = mix(col, vec3(0.42, 0.02, 0.03), vein * smoothstep(0.6, 1.05, edge()) * (0.35 + 0.35 * beat) * STRENGTH);
     fragColor = vec4(col, 1.0);
 }
