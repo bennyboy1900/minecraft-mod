@@ -941,6 +941,8 @@ final class NanoSquad {
 		}
 		if (cover == 0) {
 			if (!home(p, 1.2, 0.95)) return;
+			// Whatever they were carrying has arrived as well, and they need their hands free.
+			pocket(p);
 			Run.sound(p, Sounds.nano("armor"), 0.9F, 1);
 		}
 		at = p.position();
