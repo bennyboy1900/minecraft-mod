@@ -1845,7 +1845,7 @@
 	"event.lockout.top_down": "Bird's Eye",
 	"event.lockout.top_down.desc": "You see yourself from above.",
 	"event.lockout.tornado": "Tornado",
-	"event.lockout.tornado.desc": "A tornado is chasing you. Ride it to the top for loot.",
+	"event.lockout.tornado.desc": "A storm is coming. The tornado rips out blocks and pulls you up. There's loot at the top.",
 	"event.lockout.tornado.eye": "You rode the tornado!",
 	"event.lockout.total_darkness": "Total Darkness",
 	"event.lockout.total_darkness.desc": "It's completely dark. And you're not alone.",

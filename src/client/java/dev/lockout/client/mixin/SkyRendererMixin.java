@@ -38,6 +38,18 @@ abstract class SkyRendererMixin {
 		return LobbyRenderer.visible() || dev.lockout.client.mole.MoleView.here() ? DimensionType.Skybox.OVERWORLD : skybox;
 	}
 
+	/** Behind the clouds of a storm there is no sun and no star. */
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	private void lockout$storm(net.minecraft.client.multiplayer.ClientLevel level, float partial, net.minecraft.client.Camera camera, SkyRenderState state, CallbackInfo ci) {
+		float storm = dev.lockout.client.events.TornadoView.gloom();
+		if (storm <= 0) return;
+		state.rainBrightness *= 1 - storm;
+		state.starBrightness *= 1 - storm;
+		Vector4f dusk = new Vector4f(state.sunriseAndSunsetColor);
+		dusk.w *= 1 - storm;
+		state.sunriseAndSunsetColor = dusk;
+	}
+
 	@ModifyExpressionValue(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/SkyRenderState;skyColor:Lorg/joml/Vector3fc;"))
 	private Vector3fc lockout$haze(Vector3fc sky, SkyRenderState state, RenderPass pass, Vector4f fog) {
 		float haze = Warp.sky();

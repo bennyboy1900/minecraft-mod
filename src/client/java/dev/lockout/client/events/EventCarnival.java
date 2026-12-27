@@ -24,7 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Looks of the fairground events: tornado, volcano, hamster balls, cannon, moles, judges, tax notice and commercials. */
+/** Looks of the fairground events: volcano, hamster balls, cannon, moles, judges, tax notice and commercials. */
 final class EventCarnival {
 	private record Bomb(Vec3 from, Vec3 to, float at, int ticks) {
 	}
@@ -35,14 +35,12 @@ final class EventCarnival {
 	private record Gone(Mole mole, float at) {
 	}
 
-	private static final String[] DEBRIS = {"oak_leaves", "hay_block", "oak_planks", "dirt", "barrel", "cobblestone", "pumpkin", "oak_log", "white_wool", "crafting_table"};
 	private static final RandomSource RANDOM = RandomSource.create();
 	private static final List<Bomb> BOMBS = new ArrayList<>();
 	private static final Map<Integer, Mole> MOLES = new HashMap<>();
 	private static final List<Gone> GONE = new ArrayList<>();
 	/** Distance rolled and where a ball was last seen. */
 	private static final Map<Integer, double[]> ROLLED = new HashMap<>();
-	private static Vec3 funnel, funnelGoal;
 	private static CompoundTag spot;
 	private static float spotSince;
 	private static float lagSince = -1000;
@@ -56,17 +54,12 @@ final class EventCarnival {
 		MOLES.clear();
 		GONE.clear();
 		ROLLED.clear();
-		funnel = funnelGoal = null;
 		spot = null;
 		lagSince = -1000;
 	}
 
 	static boolean accept(String what, CompoundTag tag, Vec3 at, float now) {
 		switch (what) {
-			case "tornado" -> {
-				funnelGoal = at;
-				if (funnel == null || funnel.distanceTo(at) > 20) funnel = at;
-			}
 			case "lavabomb" -> BOMBS.add(new Bomb(new Vec3(tag.getDoubleOr("fx", 0), tag.getDoubleOr("fy", 0), tag.getDoubleOr("fz", 0)), at, now, tag.getIntOr("ticks", 40)));
 			case "mole" -> MOLES.put(tag.getIntOr("mole", 0), new Mole(at, tag.getIntOr("kind", 0), now, tag.getIntOr("ticks", 38)));
 			case "whacked" -> {
@@ -93,8 +86,6 @@ final class EventCarnival {
 		BOMBS.removeIf(b -> now > b.at + b.ticks);
 		MOLES.values().removeIf(m -> now > m.since + m.ticks);
 		GONE.removeIf(g -> now > g.at + 8);
-		if (funnelGoal != null && funnel != null) funnel = funnel.lerp(funnelGoal, 0.3);
-		if (EventView.get("tornado") == null) funnel = funnelGoal = null;
 		if (EventView.get("ad_break") == null) spot = null;
 		if (!EventView.active("hamster_ball")) ROLLED.clear();
 		else for (AbstractClientPlayer p : level.players()) {
@@ -115,8 +106,7 @@ final class EventCarnival {
 		CompoundTag data = live.data();
 		switch (live.id()) {
 			case "tornado" -> {
-				Vec3 at = funnel != null ? funnel : EventView.point(data.getCompoundOrEmpty("tornado"));
-				if (at != null) tornado(pose, out, camera, live, at, now);
+				// TornadoView draws it, also while it still fades away.
 			}
 			case "volcano" -> {
 				Vec3 at = EventView.point(data.getCompoundOrEmpty("volcano"));
@@ -143,45 +133,6 @@ final class EventCarnival {
 
 	private static Vec3 flat(double angle) {
 		return new Vec3(Math.sin(angle), 0, Math.cos(angle));
-	}
-
-	// ------------------------------------------------------------------ tornado
-
-	private static double width(double up) {
-		return 1.1 + up * 0.13 + up * up * 0.011;
-	}
-
-	/** Bends in the middle, so that it looks alive. */
-	private static Vec3 spine(Vec3 at, double up, float now) {
-		return at.add(Math.sin(now * 0.05 + up * 0.16) * up * 0.09, up, Math.cos(now * 0.043 + up * 0.13) * up * 0.09);
-	}
-
-	private static void tornado(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, Vec3 at, float now) {
-		float grow = live.started() ? Math.min(1, Style.easeOut(live.left() / 30F)) : 0.25F + 0.75F * Style.easeInOut(1 - (live.begin() - now) / (live.def().warning() * 20F));
-		double tall = 28 * grow;
-		int rings = 22, parts = 18;
-		for (int layer = 0; layer < 2; layer++) for (int i = 0; i < rings; i++) {
-			double a = tall * i / rings, b = tall * (i + 1) / rings;
-			Vec3 low = spine(at, a, now), high = spine(at, b, now);
-			double ra = width(a) * grow * (layer == 0 ? 1 : 0.6), rb = width(b) * grow * (layer == 0 ? 1 : 0.6);
-			double spin = -now * (0.34 - 0.007 * i) * (layer == 0 ? 1 : 1.5) + i * 0.5;
-			for (int k = 0; k < parts; k++) {
-				double one = spin + k * Math.PI * 2 / parts, two = spin + (k + 1) * Math.PI * 2 / parts;
-				// Bands of light and dark dust wind around it.
-				float shade = 0.5F + 0.5F * Mth.sin((float) (k * Math.PI * 4 / parts + i * 0.55));
-				float alpha = (layer == 0 ? 0.2F + 0.32F * shade : 0.5F) * grow * (1 - 0.45F * i / rings);
-				int color = Style.mix(0xFF5B554C, 0xFFCDC5B6, shade);
-				World3D.quad(pose, out, camera, low.add(flat(one).scale(ra)), low.add(flat(two).scale(ra)), high.add(flat(two).scale(rb)), high.add(flat(one).scale(rb)), Style.alpha(color, alpha), Style.alpha(color, alpha * 0.92F));
-			}
-		}
-		for (int i = 0; i < 26; i++) {
-			double up = (i * 7.3 + now * (0.16 + i % 5 * 0.03)) % Math.max(1, tall);
-			double r = (width(up) + 0.6 + i % 4 * 0.5) * grow;
-			Vec3 p = spine(at, up, now).add(flat(-now * (0.3 - up * 0.006) + i * 2.4).scale(r));
-			float size = (0.35F + i % 3 * 0.22F) * grow;
-			World3D.block(pose, out, camera, p, DEBRIS[i % DEBRIS.length], size, size, size, now * 11 + i * 40, now * 8 + i * 70);
-		}
-		World3D.ring(pose, out, camera, at.add(0, 0.2, 0), 0, 4.5 * grow, Style.alpha(0xFFB8AC98, 0.45F), 0);
 	}
 
 	// ------------------------------------------------------------------ volcano

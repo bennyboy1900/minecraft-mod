@@ -7432,5 +7432,10 @@
 		"sounds": [
 			"lockout:racer/chiron_start"
 		]
+	},
+	"gear.tornado": {
+		"sounds": [
+			"lockout:gear/tornado"
+		]
 	}
 }

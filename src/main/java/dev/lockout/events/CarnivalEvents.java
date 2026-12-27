@@ -18,7 +18,9 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.*;
+import net.minecraft.util.Mth;
 
 
 import java.util.*;
@@ -30,7 +32,7 @@ final class CarnivalEvents {
 
 	static List<EventDef> world() {
 		Group g = new Group("world");
-		g.add("tornado", "wind_charge", "mixed", 7, 45, 1, "push place gravity", s -> s.outside() && s.sameLevel() && s.grounded(), Tornado::new);
+		g.add("tornado", "wind_charge", "mixed", 10, 60, 1, "push place gravity sky weather bend", s -> s.outside() && s.sameLevel() && s.grounded(), Tornado::new);
 		g.add("volcano", "magma_block", "mixed", 6, 48, 1, "place blocks", s -> s.outside() && s.sameLevel() && s.grounded(), Volcano::new);
 		return g.list;
 	}
@@ -59,9 +61,12 @@ final class CarnivalEvents {
 
 	// ------------------------------------------------------------------ tornado
 
-	/** Wanders after the players. Whoever dares to ride it all the way up gets something for it. */
+	/** Comes down from the clouds and wanders after the players. It takes along whatever is loose. Whoever rides it all the way up gets something for it. */
 	private static final class Tornado extends Run {
-		static final double HEIGHT = 26;
+		/** So long a hole stays at most. When the storm is over they close sooner. */
+		private static final int BACK = 20 * 90;
+		private final Map<UUID, Integer> thrown = new HashMap<>();
+		private final List<BlockPos> holes = new ArrayList<>();
 		private ServerLevel level;
 		private Vec3 at;
 		private double way;
@@ -69,89 +74,146 @@ final class CarnivalEvents {
 		@Override
 		protected void warn(int left) {
 			if (at != null) return;
-			ServerPlayer p = players().getFirst();
+			ServerPlayer p = players().stream().filter(o -> o.level().canSeeSky(o.blockPosition().above())).findFirst().orElse(players().getFirst());
 			level = p.level();
-			way = random.nextDouble() * Math.PI * 2;
-			Vec3 far = p.position().add(Math.sin(way) * 34, 0, Math.cos(way) * 34);
-			at = new Vec3(far.x, surface(level, (int) far.x, (int) far.z), far.z);
-			data.put("tornado", at(at));
+			// Where the player looks, so that nobody misses how it comes down.
+			way = Math.toRadians(-p.getYRot()) + (random.nextDouble() - 0.5) * 0.9;
+			Vec3 far = p.position().add(Math.sin(way) * 62, 0, Math.cos(way) * 62);
+			at = new Vec3(far.x, floor(far.x, far.z, p.getY()), far.z);
+			way += Math.PI;
+			data.put("tornado", place());
 			match.markDirty();
-			each(o -> sound(o, SoundEvents.ELYTRA_FLYING, 0.5F, 0.5F));
+		}
+
+		/** Land that is not there yet has no height. */
+		private double floor(double x, double z, double known) {
+			BlockPos pos = BlockPos.containing(x, known, z);
+			return level.isLoaded(pos) ? surface(level, pos.getX(), pos.getZ()) : known;
+		}
+
+		private CompoundTag place() {
+			CompoundTag tag = at(at);
+			tag.putString("level", level.dimension().identifier().toString());
+			return tag;
 		}
 
 		@Override
 		protected void tick() {
 			if (at == null) warn(0);
-			List<ServerPlayer> near = players().stream().filter(p -> p.level() == level).toList();
+			List<ServerPlayer> near = players().stream().filter(p -> p.level() == level && !flying(p)).toList();
 			if (!near.isEmpty()) {
 				Vec3 to = near.stream().min(Comparator.comparingDouble(p -> p.position().distanceToSqr(at))).orElseThrow().position().subtract(at);
-				double wanted = Math.atan2(to.x, to.z) + Math.sin(time * 0.021) * 1.1;
+				double wanted = Math.atan2(to.x, to.z) + Math.sin(time * 0.021) * 0.9;
 				way += Math.clamp(Math.atan2(Math.sin(wanted - way), Math.cos(wanted - way)), -0.05, 0.05);
 			}
-			double pace = 0.17 + 0.05 * power;
+			double pace = 0.2 + 0.06 * power;
 			double x = at.x + Math.sin(way) * pace, z = at.z + Math.cos(way) * pace;
-			double ground = surface(level, (int) Math.floor(x), (int) Math.floor(z));
-			at = new Vec3(x, at.y + Math.clamp(ground - at.y, -0.5, 0.5), z);
-			if (every(3)) showAll("tornado", at(at));
-			if (every(6)) level.playSound(null, at.x, at.y + 4, at.z, SoundEvents.ELYTRA_FLYING, SoundSource.WEATHER, 1.2F, 0.6F);
-			if (every(2)) farParticles(level, dust(level.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z))), at.add(0, 0.4, 0), 14, 1.6, 0.4);
-			for (Entity e : level.getEntities((Entity) null, new AABB(at.x - 13, at.y - 4, at.z - 13, at.x + 13, at.y + HEIGHT + 2, at.z + 13))) {
-				if (e instanceof LivingEntity || e instanceof ItemEntity) spin(e);
+			double ground = floor(x, z, at.y);
+			at = new Vec3(x, at.y + Math.clamp(ground - at.y, -0.4, 0.4), z);
+			if (every(3)) showAll("tornado", place());
+			double wide = Twister.radius(Twister.EXIT) + Twister.REACH;
+			for (Entity e : level.getEntities((Entity) null, new AABB(at.x - wide, at.y - 5, at.z - wide, at.x + wide, at.y + Twister.HEIGHT, at.z + wide))) {
+				if (e instanceof ServerPlayer p) ride(p);
+				else if (e instanceof LivingEntity || e instanceof ItemEntity) carry(e);
 			}
-			if (every(5)) rip();
+			if (every(2)) rip();
 		}
 
-		private void spin(Entity e) {
-			if (e.isSpectator() || e instanceof ServerPlayer p && (!match.isPlaying(p) || p.getAbilities().flying)) return;
-			Vec3 in = at.subtract(e.position()).multiply(1, 0, 1);
-			double distance = Math.max(0.3, in.length()), up = e.getY() - at.y;
-			// The funnel is wider at the top.
-			double core = 2.4 + up * 0.14;
-			if (distance > core + 8) return;
-			Vec3 to = in.scale(1 / distance), round = new Vec3(to.z, 0, -to.x);
-			boolean inside = distance < core + 1.5;
-			// Sneaking behind cover is enough to stay on the ground.
-			double hold = e instanceof ServerPlayer p && p.isShiftKeyDown() && !inside ? 0.25 : 1;
-			Vec3 pull = to.scale(inside ? 0.09 : 0.055).add(round.scale(inside ? 0.13 : 0.03)).scale(hold);
-			if (inside) pull = pull.add(0, Math.max(0, Math.min(0.17, 0.42 - e.getDeltaMovement().y * 0.5)), 0);
-			e.fallDistance = 0;
-			if (e instanceof ServerPlayer p) {
-				if (up > HEIGHT - 5 && inside) {
-					launch(p, round.scale(1.3).add(to.scale(-0.7)).add(0, 0.9, 0));
-					softLanding(p, 200);
-					if (!hasWon(p)) {
-						say(p, "eye");
-						win(p, 2);
-					}
-					return;
-				}
-				if (inside) softLanding(p, 200);
-				if (every(2)) push(p, pull.scale(2));
-				if (inside && every(30)) hurtBy(p, p.damageSources().flyIntoWall(), 1.5 * power);
-			} else {
-				push(e, up > HEIGHT - 5 ? round.scale(0.8).add(0, 0.2, 0) : pull);
-			}
+		/** Has just been thrown out and is on the way down. */
+		private boolean flying(ServerPlayer p) {
+			return time - thrown.getOrDefault(p.getUUID(), -1000) < 100;
 		}
 
-		/** Leaves, flowers and grass go with it and come back later. */
+		/** The wind itself is done by the client of the player, see TornadoView. */
+		private void ride(ServerPlayer p) {
+			if (!match.isPlaying(p) || p.isSpectator() || p.getAbilities().flying || flying(p) || !Twister.inside(at, p.position(), time)) return;
+			p.fallDistance = 0;
+			if (p.isPassenger()) p.stopRiding();
+			softLanding(p, 240);
+			// Hit by something that flies around. Every hit also stops the player for a moment.
+			if (every(60)) hurtBy(p, p.damageSources().flyIntoWall(), 1.5 * power);
+			if (p.getY() - at.y < Twister.EXIT) return;
+			thrown.put(p.getUUID(), time);
+			show(p, "tornado_out", new CompoundTag());
+			launch(p, out(p).add(0, 0.7, 0));
+			sound(p, SoundEvents.WIND_CHARGE_BURST, 1.5F, 0.6F);
+			// The show goes on for the others and for everybody who wants to fly again, so this is no win that ends it.
+			if (count(p, 1) > 1) return;
+			say(p, "eye");
+			reward(p, 2);
+		}
+
+		private Vec3 out(Entity e) {
+			Vec3 round = Twister.round(at, e.position(), time);
+			return round.scale(1.2).add(new Vec3(-round.z, 0, round.x).scale(-0.8));
+		}
+
+		private void carry(Entity e) {
+			double up = e.getY() - at.y;
+			boolean inside = Twister.inside(at, e.position(), time);
+			if (inside && up > Twister.EXIT) {
+				e.setDeltaMovement(out(e).add(0, 0.4, 0));
+				e.needsSync = true;
+				// Cows and villagers sail down again.
+				if (e instanceof LivingEntity living && !(e instanceof net.minecraft.world.entity.monster.Enemy)) living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 400, 0, false, false));
+				return;
+			}
+			Vec3 pull = Twister.pull(at, e.position(), e.getDeltaMovement(), time, 0.8 + (e.getId() & 7) * 0.05, 1);
+			if (pull == Vec3.ZERO) return;
+			if (inside) {
+				e.fallDistance = 0;
+				if (e.isPassenger()) e.stopRiding();
+			}
+			push(e, pull);
+		}
+
+		/** Blocks one by one out of the ground, from trees and from roofs. They all come back later. */
 		private void rip() {
-			for (int i = 0; i < 14; i++) {
-				BlockPos pos = BlockPos.containing(at.x + random.nextGaussian() * 3, at.y + random.nextInt(7) - 1, at.z + random.nextGaussian() * 3);
+			ListTag gone = new ListTag();
+			for (int i = 0; i < 9 && gone.size() < 2; i++) {
+				double angle = random.nextDouble() * Math.PI * 2, far = Math.sqrt(random.nextDouble()) * (Twister.radius(8) + 3.5);
+				int x = Mth.floor(at.x + Math.sin(angle) * far), z = Mth.floor(at.z + Math.cos(angle) * far);
+				// From above, as the wind does it: leaves before trunks, roofs before floors.
+				int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+				if (Math.abs(y - at.y) > 24) continue;
+				BlockPos pos = new BlockPos(x, y, z);
 				BlockState state = level.getBlockState(pos);
-				if (state.isAir() || !state.getFluidState().isEmpty() || !state.is(BlockTags.LEAVES) && !state.canBeReplaced()) continue;
-				place(level, pos, Blocks.AIR.defaultBlockState(), 20 * 90);
-				particles(level, dust(state), Vec3.atCenterOf(pos), 10, 0.4, 0.3);
+				// Never deeper than two blocks.
+				if (!loose(state, pos) || match.temp.contains(level, pos.above()) && match.temp.contains(level, pos.above(2))) continue;
+				place(level, pos, Blocks.AIR.defaultBlockState(), BACK);
+				if (!level.getBlockState(pos).isAir()) continue;
+				holes.add(pos);
+				CompoundTag tag = new CompoundTag();
+				tag.putInt("x", x);
+				tag.putInt("y", y);
+				tag.putInt("z", z);
+				tag.putInt("block", Block.getId(state));
+				gone.add(tag);
 			}
+			if (gone.isEmpty()) return;
+			CompoundTag tag = new CompoundTag();
+			tag.put("blocks", gone);
+			showAll("tornado_rip", tag);
+		}
+
+		private boolean loose(BlockState state, BlockPos pos) {
+			if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity()) return false;
+			float hard = state.getDestroySpeed(level, pos);
+			if (hard < 0 || hard > 3) return false;
+			// Doors, beds and tall flowers have two halves.
+			return state.is(BlockTags.LEAVES) || state.isCollisionShapeFullBlock(level, pos) || state.canBeReplaced() && !(state.getBlock() instanceof DoublePlantBlock) || state.is(BlockTags.SMALL_FLOWERS);
 		}
 
 		@Override
 		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
-			return source.is(DamageTypeTags.IS_FALL) && at != null && player.position().distanceTo(at) < 60 ? amount * 0.2F : amount;
+			return source.is(DamageTypeTags.IS_FALL) && at != null && player.position().distanceTo(at) < 140 ? amount * 0.1F : amount;
 		}
 
 		@Override
 		protected void stop() {
-			each(p -> softLanding(p, 200));
+			each(p -> softLanding(p, 240));
+			// Now everything grows back piece by piece.
+			for (BlockPos pos : holes) match.temp.until(level, pos, 100 + random.nextInt(400));
 		}
 	}
 

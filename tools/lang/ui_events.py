@@ -487,7 +487,7 @@ death.attack.lockout.mistake|%1$s made one mistake too many|%1$s hat einen Fehle
 death.attack.lockout.mistake.player|%1$s made one mistake too many|%1$s hat einen Fehler zu viel gemacht
 ''')
 e('''
-tornado|Tornado|Tornado|A tornado is chasing you. Ride it to the top for loot.|Ein Tornado verfolgt dich. Ganz oben gibt's Loot.
+tornado|Tornado|Tornado|A storm is coming. The tornado rips out blocks and pulls you up. There's loot at the top.|Ein Sturm zieht auf. Der Tornado reißt Blöcke mit und zieht dich hoch. Ganz oben gibt's Loot.
 volcano|Volcano|Vulkan|A volcano grows and throws rocks. There's loot in them.|Ein Vulkan wächst und wirft mit Steinen. Da ist Loot drin.
 hamster_ball|Hamster Ball|Hamsterkugel|You're in a hamster ball. Roll everyone over.|Du bist in einer Hamsterkugel. Roll alles um.
 cannonball|Human Cannonball|Lebende Kanonenkugel|You're in a cannon. Aim at the target and sneak.|Du steckst in einer Kanone. Ziel auf die Scheibe und schleich.

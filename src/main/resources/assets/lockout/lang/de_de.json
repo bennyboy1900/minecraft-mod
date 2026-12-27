@@ -1845,7 +1845,7 @@
 	"event.lockout.top_down": "Vogelperspektive",
 	"event.lockout.top_down.desc": "Du siehst dich von oben.",
 	"event.lockout.tornado": "Tornado",
-	"event.lockout.tornado.desc": "Ein Tornado verfolgt dich. Ganz oben gibt's Loot.",
+	"event.lockout.tornado.desc": "Ein Sturm zieht auf. Der Tornado reißt Blöcke mit und zieht dich hoch. Ganz oben gibt's Loot.",
 	"event.lockout.tornado.eye": "Du hast den Tornado geritten!",
 	"event.lockout.total_darkness": "Totale Finsternis",
 	"event.lockout.total_darkness.desc": "Es ist stockdunkel. Und du bist nicht allein.",
