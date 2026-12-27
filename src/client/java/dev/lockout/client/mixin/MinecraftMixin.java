@@ -29,6 +29,12 @@ abstract class MinecraftMixin {
 		if (ClientMatch.present && client.gui.screen() == null && Keys.HOST_MENU.same(client.options.keyFriends)) cir.setReturnValue(false);
 	}
 
+	/** Whoever is challenged to a battle of looks is not saddled, milked or fed at the same time. */
+	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+	private void lockout$mog(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		if (dev.lockout.client.events.MogView.use()) ci.cancel();
+	}
+
 	/** Some events take the hands away, or give them to somebody else. */
 	@WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z"))
 	private boolean lockout$click(KeyMapping key, Operation<Boolean> original) {

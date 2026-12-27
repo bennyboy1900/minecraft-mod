@@ -5126,6 +5126,19 @@
 			"lockout:duo/five_4"
 		]
 	},
+	"gear.drone": {
+		"sounds": [
+			{
+				"name": "minecraft:entity.bee.loop_aggressive",
+				"type": "event"
+			}
+		]
+	},
+	"gear.wind": {
+		"sounds": [
+			"minecraft:item/elytra/elytra_loop"
+		]
+	},
 	"ui.hover": {
 		"sounds": [
 			"minecraft:entity/itemframe/rotate_item1",
@@ -5507,6 +5520,64 @@
 			"minecraft:block/smithing_table/smithing_table1",
 			"minecraft:block/smithing_table/smithing_table2",
 			"minecraft:block/smithing_table/smithing_table3"
+		]
+	},
+	"mog.asked": {
+		"subtitle": "subtitles.lockout.mog.asked",
+		"sounds": [
+			"minecraft:item/armor/equip_netherite1"
+		]
+	},
+	"mog.start": {
+		"subtitle": "subtitles.lockout.mog.start",
+		"sounds": [
+			"minecraft:item/trident/return1"
+		]
+	},
+	"mog.scan": {
+		"subtitle": "subtitles.lockout.mog.scan",
+		"sounds": [
+			"minecraft:block/beacon/power1"
+		]
+	},
+	"mog.roll": {
+		"sounds": [
+			"minecraft:random/wood_click"
+		]
+	},
+	"mog.score": {
+		"subtitle": "subtitles.lockout.mog.score",
+		"sounds": [
+			"minecraft:block/iron_trapdoor/close1"
+		]
+	},
+	"mog.tension": {
+		"subtitle": "subtitles.lockout.mog.tension",
+		"sounds": [
+			"minecraft:note/snare"
+		]
+	},
+	"mog.win": {
+		"subtitle": "subtitles.lockout.mog.win",
+		"sounds": [
+			"minecraft:item/mace/smash_ground1",
+			"minecraft:item/mace/smash_ground2",
+			"minecraft:item/mace/smash_ground3"
+		]
+	},
+	"mog.lose": {
+		"subtitle": "subtitles.lockout.mog.lose",
+		"sounds": [
+			"minecraft:ambient/weather/thunder1"
+		]
+	},
+	"mog.stamp": {
+		"subtitle": "subtitles.lockout.mog.stamp",
+		"sounds": [
+			"minecraft:item/shield/block1",
+			"minecraft:item/shield/block3",
+			"minecraft:item/shield/block4",
+			"minecraft:item/shield/block5"
 		]
 	},
 	"market.jackpot": {
@@ -5993,6 +6064,11 @@
 			"minecraft:block/beacon/power2"
 		]
 	},
+	"layer.beacon_power2": {
+		"sounds": [
+			"minecraft:block/beacon/power2"
+		]
+	},
 	"layer.bell_bell_use01_or_bell_use02": {
 		"sounds": [
 			"minecraft:block/bell/bell_use01",
@@ -6277,6 +6353,11 @@
 	"layer.note_bell": {
 		"sounds": [
 			"minecraft:note/bell"
+		]
+	},
+	"layer.note_bit": {
+		"sounds": [
+			"minecraft:note/bit"
 		]
 	},
 	"layer.note_cow_bell": {
@@ -7230,207 +7311,9 @@
 			}
 		]
 	},
-	"gear.drone": {
-		"sounds": [
-			{
-				"name": "minecraft:entity.bee.loop_aggressive",
-				"type": "event"
-			}
-		]
-	},
-	"gear.wind": {
-		"sounds": [
-			"minecraft:item/elytra/elytra_loop"
-		]
-	},
 	"event.brick_death": {
 		"sounds": [
 			"lockout:event/brick_death"
-		]
-	},
-	"gun.blast": {
-		"sounds": [
-			"lockout:gun/blast"
-		]
-	},
-	"gun.shot": {
-		"sounds": [
-			"lockout:gun/shot"
-		]
-	},
-	"gun.spin": {
-		"sounds": [
-			"lockout:gun/spin"
-		]
-	},
-	"gun.open": {
-		"sounds": [
-			"lockout:gun/open"
-		]
-	},
-	"gun.shell": {
-		"sounds": [
-			"lockout:gun/shell"
-		]
-	},
-	"gun.close": {
-		"sounds": [
-			"lockout:gun/close"
-		]
-	},
-	"gun.casing": {
-		"sounds": [
-			"lockout:gun/casing"
-		]
-	},
-	"gun.trick": {
-		"sounds": [
-			"lockout:gun/trick"
-		]
-	},
-	"racer.nitro": {
-		"sounds": [
-			"lockout:racer/nitro"
-		]
-	},
-	"racer.launch": {
-		"sounds": [
-			"lockout:racer/launch"
-		]
-	},
-	"racer.shift": {
-		"sounds": [
-			"lockout:racer/shift"
-		]
-	},
-	"racer.crackle": {
-		"sounds": [
-			"lockout:racer/crackle"
-		]
-	},
-	"racer.turbo": {
-		"sounds": [
-			"lockout:racer/turbo"
-		]
-	},
-	"racer.blowoff": {
-		"sounds": [
-			"lockout:racer/blowoff"
-		]
-	},
-	"racer.wind": {
-		"sounds": [
-			"lockout:racer/wind"
-		]
-	},
-	"racer.jet": {
-		"sounds": [
-			"lockout:racer/jet"
-		]
-	},
-	"racer.skid": {
-		"sounds": [
-			"lockout:racer/skid"
-		]
-	},
-	"racer.gt3_0": {
-		"sounds": [
-			"lockout:racer/gt3_0"
-		]
-	},
-	"racer.gt3_1": {
-		"sounds": [
-			"lockout:racer/gt3_1"
-		]
-	},
-	"racer.gt3_2": {
-		"sounds": [
-			"lockout:racer/gt3_2"
-		]
-	},
-	"racer.gt3_start": {
-		"sounds": [
-			"lockout:racer/gt3_start"
-		]
-	},
-	"racer.aventador_0": {
-		"sounds": [
-			"lockout:racer/aventador_0"
-		]
-	},
-	"racer.aventador_1": {
-		"sounds": [
-			"lockout:racer/aventador_1"
-		]
-	},
-	"racer.aventador_2": {
-		"sounds": [
-			"lockout:racer/aventador_2"
-		]
-	},
-	"racer.aventador_start": {
-		"sounds": [
-			"lockout:racer/aventador_start"
-		]
-	},
-	"racer.f40_0": {
-		"sounds": [
-			"lockout:racer/f40_0"
-		]
-	},
-	"racer.f40_1": {
-		"sounds": [
-			"lockout:racer/f40_1"
-		]
-	},
-	"racer.f40_2": {
-		"sounds": [
-			"lockout:racer/f40_2"
-		]
-	},
-	"racer.f40_start": {
-		"sounds": [
-			"lockout:racer/f40_start"
-		]
-	},
-	"racer.skyline_0": {
-		"sounds": [
-			"lockout:racer/skyline_0"
-		]
-	},
-	"racer.skyline_1": {
-		"sounds": [
-			"lockout:racer/skyline_1"
-		]
-	},
-	"racer.skyline_2": {
-		"sounds": [
-			"lockout:racer/skyline_2"
-		]
-	},
-	"racer.skyline_start": {
-		"sounds": [
-			"lockout:racer/skyline_start"
-		]
-	},
-	"racer.chiron_0": {
-		"sounds": [
-			"lockout:racer/chiron_0"
-		]
-	},
-	"racer.chiron_1": {
-		"sounds": [
-			"lockout:racer/chiron_1"
-		]
-	},
-	"racer.chiron_2": {
-		"sounds": [
-			"lockout:racer/chiron_2"
-		]
-	},
-	"racer.chiron_start": {
-		"sounds": [
-			"lockout:racer/chiron_start"
 		]
 	}
 }

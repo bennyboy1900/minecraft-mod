@@ -85,6 +85,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.RagdollView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.ui.gamble.MogPortrait.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 
 	/** In the body of a monster nothing of the player is drawn but the face. */

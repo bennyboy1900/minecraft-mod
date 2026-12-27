@@ -1698,3 +1698,65 @@ glutton.desc|Things eaten: %s|Gegessen: %s
 jumper|Bouncy Ball|Flummi
 jumper.desc|Jumps: %s|Sprünge: %s
 ''')
+e('''
+mog_battle|Mog Battle|Mog Battle|Sneak and right-click any mob or player. The better face wins, the other one gets hurt.|Schleichen und Rechtsklick auf Mobs oder Spieler. Das bessere Gesicht gewinnt, das andere leidet.
+''')
+x('event.lockout.mog_battle.','''
+late|Too late for another battle.|Zu spät für noch ein Battle.
+busy|%s is already in a battle.|%s ist schon in einem Battle.
+asked|You challenged %s.|Du hast %s herausgefordert.
+gone|Nobody is challenging you any more.|Niemand fordert dich mehr heraus.
+refused|%s didn't dare.|%s hat sich nicht getraut.
+news|%s mogged %s (%s to %s)|%s hat %s gemoggt (%s zu %s)
+aim|%s: Mog Battle|%s: Mog Battle
+wants|%s wants to mog you!|%s will dich moggen!
+accept|Accept|Annehmen
+disclaimer|Based on absolutely no science|Wissenschaftlich absolut wertlos
+no_signal|NO SIGNAL|KEIN SIGNAL
+winner|MOGGER|MOGGER
+scanned|SCANNED|GESCANNT
+mogged|MOGGED|MOGGED
+total|Total score|Gesamtwert
+wait|Chin up...|Kinn hoch...
+face|Mapping faces...|Gesichter werden vermessen...
+measuring|Measuring...|Messung läuft...
+analyse|Analyzing: %s|Analysiere: %s
+verdict|And the verdict is...|Und das Urteil lautet...
+done|Analysis complete|Analyse fertig
+end.win_mob|You mogged %s. It won't survive that.|Du hast %s gemoggt. Das überlebt es nicht.
+end.win_player|You mogged %s. Three hearts and one item.|Du hast %s gemoggt. Drei Herzen und ein Item.
+end.lose|%s mogged you. That costs three hearts.|%s hat dich gemoggt. Das kostet drei Herzen.
+skip|Skip (%s)|Überspringen (%s)
+go_on|Continue (%s)|Weiter (%s)
+choose|Take one item from %s|Nimm dir ein Item von %s
+chooses|%s is choosing one of your items|%s sucht sich eins deiner Items aus
+yours|You take this from %s|Das nimmst du %s weg
+gone_item|%s takes this from you|Das nimmt dir %s weg
+empty|%s has nothing worth taking.|Bei %s gibt es nichts zu holen.
+cat.tilt|Canthal Tilt|Canthal Tilt
+cat.cheekbones|Cheekbones|Wangenknochen
+cat.jawline|Jawline|Jawline
+cat.eyes|Eye Area|Augenpartie
+cat.symmetry|Facial Symmetry|Symmetrie
+cat.proportions|Proportions|Proportionen
+cat.aura|Aura|Aura
+tilt.low|LOW TILT|LOW TILT
+tilt.neutral|NEUTRAL TILT|NEUTRAL TILT
+tilt.positive|POSITIVE TILT|POSITIVE TILT
+rating.0|Sub 5|Sub 5
+rating.1|Normie|Normalo
+rating.2|High Tier Normie|High Tier Normie
+rating.3|Chadlite|Chadlite
+rating.4|Chad|Chad
+rating.5|Giga Chad|Giga Chad
+''')
+x('lockout.events.hint.','''
+mog|Mog Battle|Mog Battle
+mog_self|Scan yourself|Dich selbst scannen
+mog_accept|Accept battle|Battle annehmen
+''')
+x('','''
+death.attack.lockout.mogged|%1$s got mogged|%1$s wurde gemoggt
+death.attack.lockout.mogged.player|%1$s got mogged|%1$s wurde gemoggt
+''')
+for k,en,de in [('asked','Mog challenge','Mog-Herausforderung'),('start','Mog Battle begins','Mog Battle beginnt'),('scan','Face is scanned','Gesicht wird gescannt'),('score','Score lands','Wertung steht'),('tension','Drum roll','Trommelwirbel'),('win','Mogger celebrates','Mogger feiert'),('lose','Someone got mogged','Jemand wurde gemoggt'),('stamp','Stamp slams','Stempel knallt')]: L['subtitles.lockout.mog.'+k]=(en,de)

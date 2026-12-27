@@ -56,6 +56,7 @@ public class LockoutClient implements ClientModInitializer {
 		LobbyHud.init();
 		Huds.init();
 		dev.lockout.client.ui.gamble.Exhibit.init();
+		dev.lockout.client.ui.gamble.MogPortrait.init();
 		dev.lockout.client.events.HardwareView.init();
 		dev.lockout.client.events.TempoView.init();
 		dev.lockout.client.events.FeastView.init();
@@ -229,6 +230,7 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.events.CouncilView.tick(client);
 		dev.lockout.client.ui.PocketScreen.tick(client);
 		dev.lockout.client.ui.gamble.GambleScreen.tick(client);
+		dev.lockout.client.events.MogView.tick(client);
 		if (ClientMatch.state == GameState.AUCTION_INTRO && ClientMatch.stateTicks == 10 && ClientMatch.host && ClientOptions.get().skipIntro) ClientMatch.send("skip", 0);
 		if (ClientMatch.state != GameState.CEREMONY) {
 			resultShown = false;

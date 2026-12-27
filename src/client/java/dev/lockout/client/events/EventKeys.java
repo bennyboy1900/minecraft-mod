@@ -156,6 +156,11 @@ public final class EventKeys {
 				if (RideView.riding()) list.add(new Hint(jump, "jump_off"));
 				else if (held.has(Marks.RIDING)) list.add(new Hint(use, "shoot_off"));
 			}
+			case "mog_battle" -> {
+				if (!data.getBooleanOr("late", false)) list.add(new Hint(both(sneak, name(use)), "mog"));
+				if (data.contains("asked")) list.add(new Hint(Keys.SKILL, "mog_accept"));
+				else if (!data.getBooleanOr("late", false)) list.add(new Hint(Keys.SKILL, "mog_self"));
+			}
 			case "drone" -> DroneView.hints(list);
 			case "phoenix" -> list.add(new Hint(jump, "wings"));
 			case "multi_jump" -> list.add(new Hint(jump, "again"));

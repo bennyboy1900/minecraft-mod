@@ -73,6 +73,15 @@ public final class Sounds {
 	public static final SoundEvent GAMBLE_BOOM = register("gamble.boom");
 	public static final SoundEvent GAMBLE_CASH = register("gamble.cash");
 	public static final SoundEvent GAMBLE_MIX = register("gamble.mix");
+	public static final SoundEvent MOG_ASKED = register("mog.asked");
+	public static final SoundEvent MOG_START = register("mog.start");
+	public static final SoundEvent MOG_SCAN = register("mog.scan");
+	public static final SoundEvent MOG_ROLL = register("mog.roll");
+	public static final SoundEvent MOG_SCORE = register("mog.score");
+	public static final SoundEvent MOG_TENSION = register("mog.tension");
+	public static final SoundEvent MOG_WIN = register("mog.win");
+	public static final SoundEvent MOG_LOSE = register("mog.lose");
+	public static final SoundEvent MOG_STAMP = register("mog.stamp");
 	public static final SoundEvent MARKET_COIN = register("market.coin");
 	public static final SoundEvent MARKET_JACKPOT = register("market.jackpot");
 	public static final SoundEvent MARKET_BUY = register("market.buy");

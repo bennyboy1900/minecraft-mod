@@ -187,6 +187,7 @@ public final class EventsHud {
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
 		EventKeys.draw(d, folded + 2, list);
 		dev.lockout.client.ui.gamble.GambleScreen.hud(d);
+		MogView.hud(d);
 		slots(d);
 		marks(d);
 		EventCards.drawAlways(d);

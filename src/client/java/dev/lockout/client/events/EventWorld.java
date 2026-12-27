@@ -121,6 +121,7 @@ public final class EventWorld {
 		BangView.clear();
 		CouncilView.clear();
 		DuoView.clear();
+		MogView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -134,6 +135,7 @@ public final class EventWorld {
 		Vec3 at = EventView.point(tag);
 		int ticks = tag.getIntOr("ticks", 20);
 		if (dev.lockout.client.ui.gamble.GambleScreen.accept(tag.getStringOr("what", ""), tag)) return;
+		if (MogView.accept(tag.getStringOr("what", ""))) return;
 		if (CouncilView.accept(tag.getStringOr("what", ""))) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HardwareView.accept(tag.getStringOr("what", ""), tag) || GunView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
