@@ -1968,6 +1968,7 @@
 	"event.lockout.vertigo": "Höhenangst",
 	"event.lockout.vertigo.desc": "Deine Sicht zieht sich ständig lang.",
 	"event.lockout.voice_over": "Synchronsprecher",
+	"event.lockout.voice_over.accurate": "%s%% accurate",
 	"event.lockout.voice_over.again": "Nochmal",
 	"event.lockout.voice_over.as": "%1$s: %2$s",
 	"event.lockout.voice_over.desc": "Jeder spricht einen Sound aus dem Spiel selbst nach. So klingt er dann für alle bis zum Ende der Runde.",

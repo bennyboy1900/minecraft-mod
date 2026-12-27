@@ -1968,6 +1968,7 @@
 	"event.lockout.vertigo": "Vertigo",
 	"event.lockout.vertigo.desc": "Your view keeps stretching.",
 	"event.lockout.voice_over": "Voice-Over",
+	"event.lockout.voice_over.accurate": "%s%% accurate",
 	"event.lockout.voice_over.again": "Again",
 	"event.lockout.voice_over.as": "%1$s: %2$s",
 	"event.lockout.voice_over.desc": "Everybody dubs a sound of the game with their own voice. That's how it sounds for all of you until the round ends.",

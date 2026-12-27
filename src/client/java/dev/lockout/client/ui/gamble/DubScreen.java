@@ -12,6 +12,7 @@ import dev.lockout.client.ui.BaseScreen;
 import dev.lockout.client.ui.Panel;
 import dev.lockout.client.ui.UiSounds;
 import dev.lockout.core.Clip;
+import dev.lockout.core.Likeness;
 import dev.lockout.events.DubSounds;
 import dev.lockout.net.DubPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -28,6 +29,7 @@ import net.minecraft.util.Util;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 /** A small studio in grey: above the original, below the own voice. In the end everybody hears what the others have made of it. */
 public final class DubScreen extends BaseScreen {
@@ -46,6 +48,11 @@ public final class DubScreen extends BaseScreen {
 	/** What the others would hear. */
 	private DubView.Voice take;
 	private byte[] packed;
+	/** From 0 to 1, how close it is to the original. */
+	private CompletableFuture<Float> likeness;
+	/** The verdict only comes when one has heard oneself. */
+	private long verdictAt;
+	private boolean told;
 	private boolean sent;
 	private String trouble = "";
 	private List<String> devices = List.of();
@@ -100,6 +107,10 @@ public final class DubScreen extends BaseScreen {
 			listen(1);
 		}
 		if (mic != null && mic.over()) finished();
+		if (!told && accuracy() >= 0) {
+			told = true;
+			if (!sent) UiSounds.play(accuracy() >= 0.6F ? Sounds.GAMBLE_WIN : Sounds.GAMBLE_MEH, 1, 0.5F);
+		}
 		if (menu.getBooleanOr("show", false)) {
 			if (mic != null) mic.stop();
 			show(menu);
@@ -155,6 +166,8 @@ public final class DubScreen extends BaseScreen {
 		if (take != null) DubView.forget(take);
 		take = null;
 		packed = null;
+		likeness = null;
+		told = false;
 	}
 
 	private void finished() {
@@ -170,6 +183,11 @@ public final class DubScreen extends BaseScreen {
 		// Through the same squeezing as for everybody else, no surprises later.
 		take = DubView.voice(Clip.unpack(packed));
 		listen(2);
+		verdictAt = Util.getMillis() + (long) (take.seconds() * 1000) + 150;
+		if (original != null) {
+			short[] mine = take.pcm;
+			likeness = original.pcm().thenApplyAsync(theirs -> theirs.length == 0 ? -1F : Likeness.of(theirs, mine), Util.backgroundExecutor());
+		}
 	}
 
 	private void send() {
@@ -302,7 +320,13 @@ public final class DubScreen extends BaseScreen {
 			hint = word("hint." + trouble);
 			color = RED;
 		} else hint = word(take != null ? "hint.take" : "hint.start");
-		d.fittedCentered(hint, W / 2, 181, 1, WAVE_W, color);
+		if (accuracy() >= 0) {
+			// Counts up, and the colour goes along.
+			float t = EventView.calm() ? 1 : Style.easeOut((Util.getMillis() - verdictAt) / 900F), now = accuracy() * t;
+			float pop = EventView.calm() ? 1 : 1 + 0.18F * (1 - Style.easeInOut((Util.getMillis() - verdictAt - 700) / 300F));
+			d.at(W / 2, 184, pop, () -> d.centeredShadowed(word("accurate", Math.round(now * 100)), 0, -5, 1.3F, verdict(now)));
+			if (!asking) d.fittedCentered(hint, W / 2, 199, 1, WAVE_W, color);
+		} else d.fittedCentered(hint, W / 2, 181, 1, WAVE_W, color);
 		if (asking) {
 			float y = 193;
 			if (live) button("stop", word("stop"), WAVE_X, y, WAVE_W, RED, this::toggle);
@@ -330,6 +354,19 @@ public final class DubScreen extends BaseScreen {
 	/** The usual sign for: this can be played. */
 	private void arrow(float x, float y, int color) {
 		for (int i = 0; i < 5; i++) d.rect(x + i * 1.5F, y + i, 1.5F, 9 - 2 * i, color);
+	}
+
+	/** @return below 0 as long as there is nothing to say */
+	private float accuracy() {
+		return take == null || likeness == null || !likeness.isDone() || likeness.isCompletedExceptionally() || Util.getMillis() < verdictAt ? -1 : likeness.join();
+	}
+
+	/** From red over orange and yellow to green. */
+	private static int verdict(float value) {
+		int[] fade = {0xFFFF4A45, 0xFFFF9A3D, 0xFFFFE04A, 0xFF5BE36B};
+		float at = Math.clamp(value / 0.85F, 0, 1) * (fade.length - 1);
+		int i = Math.min((int) at, fade.length - 2);
+		return Style.mix(fade[i], fade[i + 1], at - i);
 	}
 
 	private static int missing(CompoundTag menu) {
