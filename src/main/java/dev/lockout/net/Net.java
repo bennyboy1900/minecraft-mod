@@ -15,6 +15,12 @@ public final class Net {
 		PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ScreenPayload.TYPE, ScreenPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ScreenPayload.TYPE, ScreenPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(DubPayload.TYPE, DubPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(DubPayload.TYPE, DubPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(DubPayload.TYPE, (payload, context) -> {
+			Match match = Match.of(context.server());
+			if (match != null && match.mode() instanceof dev.lockout.events.EventsMode events) events.recording(context.player(), payload.clip());
+		});
 		ServerPlayNetworking.registerGlobalReceiver(ScreenPayload.TYPE, (payload, context) -> {
 			Match match = Match.of(context.server());
 			if (match != null && match.mode() instanceof dev.lockout.events.EventsMode events) events.picture(context.player(), payload.image());
