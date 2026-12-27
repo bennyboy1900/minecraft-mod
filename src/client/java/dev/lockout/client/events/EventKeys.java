@@ -301,7 +301,7 @@ public final class EventKeys {
 	/** The key in its frame. @return how wide it is */
 	static float cap(Draw d, Component key, float x, float y, int high, float size, boolean ready) {
 		int w = Math.max(high, Math.round(d.font.width(key) * size) + 6);
-		d.rect(x, y, w, high, Style.PANEL);
+		d.plate(x, y, w, high, 1);
 		d.frame(x, y, w, high, ready ? Style.GOLD : Style.LINE);
 		d.centered(key, x + (w + size) / 2, y + (high - 7 * size) / 2, size, ready ? Style.WARM : Style.MUTED);
 		return w;
@@ -326,7 +326,7 @@ public final class EventKeys {
 		for (Tile t : tiles) {
 			y -= 21;
 			boolean ready = t.left <= 0 && t.lit;
-			d.rect(x, y, 21, 21, Style.PANEL);
+			d.plate(x, y, 21, 21, 1);
 			d.frame(x, y, 21, 21, ready ? Style.GOLD : Style.LINE);
 			d.item(t.icon, x + 10.5F, y + 10.5F, 16);
 			if (t.left > 0) d.rect(x + 1, y + 20 - 19 * t.left, 19, 19 * t.left, 0xB0101114);
@@ -375,7 +375,7 @@ public final class EventKeys {
 			Component name = Component.translatable("lockout.events.power." + power.name);
 			Wait wait = WAITS.get(power.id);
 			float part = wait == null ? 0 : Math.clamp(1 - (now - wait.from) / wait.ticks, 0, 1);
-			d.rect(x, y, 21, 21, Style.PANEL);
+			d.plate(x, y, 21, 21, 1);
 			d.frame(x, y, 21, 21, part > 0 ? Style.LINE : Style.GOLD);
 			d.item(power.icon, x + 10.5F, y + 10.5F, 16);
 			if (part > 0) d.rect(x + 1, y + 20 - 19 * part, 19, 19 * part, 0xB0101114);

@@ -268,7 +268,7 @@ public final class MixerView {
 		boolean calm = EventView.calm(), holds = held(Minecraft.getInstance().player);
 		float in = calm ? 1 : Style.easeBack((now - since) / 520F);
 		float cell = 40, w = cell * Mixer.SLIDERS + 4, h = 42, x = Math.max(d.width() / 2F - w / 2, LIST), center = x + w / 2, y = 5 - (1 - in) * 60;
-		d.rect(x, y, w, h, Style.PANEL);
+		d.plate(x, y, w, h, 1);
 		d.rect(x, y, w, 1.5F, Style.GOLD);
 		for (int i = 0; i < Mixer.SLIDERS; i++) {
 			Rule rule = RULES.get(i);

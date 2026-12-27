@@ -1406,7 +1406,7 @@ public final class SickView {
 		float w = Math.clamp(44 + d.font.width(name) * 0.95F, 104, 158), h = tired ? 46 : 38;
 		float slide = EventView.calm() ? 0 : (1 - Style.easeOut(begun / 9)) * (w + 10), x = right - w + slide;
 		float hot = Math.max(f == null ? 0 : hold(f.age(), 3, 8, f.symptom.ticks), 1 - (now - worse) / 24);
-		d.rect(x, y, w, h, Style.PANEL);
+		d.plate(x, y, w, h, 1);
 		d.rect(x, y, w, h, Style.alpha(colour, 0.22F * hot));
 		d.frame(x, y, w, h, Style.mix(Style.LINE, colour, 0.35F + 0.65F * hot));
 		float beat = EventView.calm() || hot <= 0 ? 0 : hot * Math.max(0, Mth.sin(now * 0.75F)) * 0.09F;
@@ -1461,7 +1461,7 @@ public final class SickView {
 			boolean open = EventsHud.details();
 			Component name = name(e.getValue().disease);
 			float w = open ? 34 + d.font.width(name) * 0.7F : 31, x = right - w;
-			d.rect(x, y, w, 15, Style.PANEL);
+			d.plate(x, y, w, 15, 1);
 			d.face(e.getKey(), x + 3, y + 3, 9);
 			icon(d, e.getValue().disease, x + 14, y - 0.5F, 16);
 			if (open) d.text(name, x + 31, y + 5, 0.7F, Style.WARM);

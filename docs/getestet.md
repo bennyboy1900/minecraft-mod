@@ -242,6 +242,11 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Alle 35 Gene mit den neuen Modellen an Testspielern von vorne, hinten und der Seite angesehen, einige auch als eigener Arm
 - Nicht geprüft: zwei echte Clients, Klang, wie stark sich die Werte über einen ganzen Run anfühlen, Essential, Shaderpacks
 
+**Durchgang durch Animationen und Anzeigen (27.12.2026)**
+- 257 Events nacheinander gestartet und in der eigenen Sicht und von hinten fotografiert. Einzelne Szenen zeigen nur die Vorwarnung, und die jüngsten rund hundert Events waren nicht dabei
+- Im Spiel angesehen: neue Anzeigen (Karten, Quiz, Slot Machine, Simon, Hütchen, Bombe, Tacho), Licht bei Nacht, Vampir, Mond, Krone, Magnet, lange Arme, Schlittschuhe, Federn, Flügelschuhe, Rucksack, Bulldozer, Eisbahn, Geysire, Erdbeben, Heilregen, Sturm und die eigenen Arme aller vierzehn Mob-Verwandlungen
+- Nicht geprüft: zwei echte Clients, echte Grafikkarte, Shaderpacks
+
 ## Automatische Tests
 
 `./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.

@@ -65,6 +65,10 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 		boolean blow = hand == InteractionHand.MAIN_HAND && playerState.avatarRenderState != null && dev.lockout.client.events.StrikeView.swings();
 		pose.pushPose();
 		dev.lockout.client.events.SickView.hand(pose, hand == InteractionHand.MAIN_HAND);
+		if (playerState.avatarRenderState != null && dev.lockout.client.events.BodyPowers.reach(pose, out, light, playerState.avatarRenderState, hand == InteractionHand.MAIN_HAND, attack, stack.isEmpty())) {
+			pose.popPose();
+			return;
+		}
 		if (blow) dev.lockout.client.events.StrikeView.blow(pose, playerState.avatarRenderState.mainArm == HumanoidArm.RIGHT ? 1 : -1);
 		original.call(playerState, state, partial, xRot, hand, blow ? 0F : attack, stack, blow ? 0F : inverseArmHeight, pose, out, light);
 		pose.popPose();

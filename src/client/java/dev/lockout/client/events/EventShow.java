@@ -266,6 +266,7 @@ public final class EventShow {
 		head += (goal - head) * (1 - (float) Math.exp(-seconds * (red ? 16 : 7)));
 		Vec3 ahead = flat(Math.toRadians(facing)), side = new Vec3(ahead.z, 0, -ahead.x);
 		float breath = 0.06F * Mth.sin(now * 0.07F);
+		World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 3.4, 0.6F * rise);
 		// Legs, coat, belt, arms on a pole.
 		for (int i = -1; i <= 1; i += 2) World3D.block(pose, out, camera, base.add(side.scale(i * 0.75)).add(0, 1.2, 0), "dark_oak_log", 0.8F, 2.4F, 0.8F, facing, 0);
 		World3D.block(pose, out, camera, base.add(0, 3.6 + breath, 0), "brown_wool", 3.2F, 2.6F, 1.9F, facing, 0);
@@ -383,6 +384,7 @@ public final class EventShow {
 		int index = live.data().getIntOr("at", 0);
 		float show = Math.min(Style.easeBack((now - live.begin() + 60) / 20), Style.easeOut(live.left() / 12F));
 		if (show <= 0) return;
+		World3D.shadow(pose, out, camera, at.add(0, 0.02, 0), 7 * show, 0.55F);
 		for (int key = 0; key < 5; key++) {
 			boolean next = live.started() && index < tune.length && tune[index] == key;
 			float since = now - KEYS[key], press = Math.max(0, 1 - since / 9);
@@ -390,6 +392,7 @@ public final class EventShow {
 			int flash = GOOD[key] ? 0xFF8CF0A0 : 0xFFFF6A5A;
 			float beat = 0.5F + 0.5F * Mth.sin(now * 0.3F);
 			int color = next ? Style.mix(0xFFFFD86A, 0xFFFFF2C4, beat) : 0xFFF2F0EA;
+			if (!next) color = World3D.tone(at.add(0, 1, 0), color);
 			if (press > 0) color = Style.mix(color, flash, press);
 			int parts = 8;
 			for (int i = 0; i < parts; i++) {
@@ -398,8 +401,8 @@ public final class EventShow {
 				Vec3 a1 = at.add(flat(a).scale(in)).add(0, y, 0), b1 = at.add(flat(b).scale(in)).add(0, y, 0), b2 = at.add(flat(b).scale(outer)).add(0, y, 0), a2 = at.add(flat(a).scale(outer)).add(0, y, 0);
 				World3D.quad(pose, out, camera, a1, b1, b2, a2, Style.mix(color, 0xFF000000, 0.12F), color);
 				Vec3 down = new Vec3(0, -0.2, 0);
-				World3D.quad(pose, out, camera, a2, b2, b2.add(down), a2.add(down), 0xFFB9B6AE, 0xFF8F8C85);
-				World3D.quad(pose, out, camera, a1, b1, b1.add(down), a1.add(down), 0xFFB9B6AE, 0xFF8F8C85);
+				World3D.quad(pose, out, camera, a2, b2, b2.add(down), a2.add(down), World3D.tone(at.add(0, 1, 0), 0xFFB9B6AE), World3D.tone(at.add(0, 1, 0), 0xFF8F8C85));
+				World3D.quad(pose, out, camera, a1, b1, b1.add(down), a1.add(down), World3D.tone(at.add(0, 1, 0), 0xFFB9B6AE), World3D.tone(at.add(0, 1, 0), 0xFF8F8C85));
 			}
 			Vec3 middle = at.add(flat(Math.toRadians(key * 72)).scale(3.9 * show));
 			World3D.label(pose, out, camera, middle.add(0, next ? 1.25 + 0.12 * beat : 0.75, 0), Component.literal(List.of("C", "D", "E", "F", "G").get(key)), next ? 0.055F : 0.03F, next ? GOLD : 0xFFD8D4CA);
@@ -417,6 +420,7 @@ public final class EventShow {
 		float left = live.left();
 		float pace = left > 300 ? 20 : left > 140 ? 10 : 5;
 		float lit = safe ? 0 : Math.max(0, 1 - (left % pace) / 5F);
+		World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 1.2, 0.55F);
 		for (int i = 0; i < 4; i++) World3D.block(pose, out, camera, at.add((i % 2 - 0.5) * 0.52, 0.5, (i / 2 - 0.5) * 0.52), "tnt", 0.5F, 1, 0.5F, 0, 0);
 		World3D.block(pose, out, camera, at.add(0, 0.5, 0), "black_concrete", 1.06F, 0.12F, 1.06F, 0, 0);
 		World3D.block(pose, out, camera, at.add(0, 1.08, 0), "iron_block", 0.5F, 0.18F, 0.34F, 25, 0);
@@ -445,6 +449,7 @@ public final class EventShow {
 		float rise = Math.min(Style.easeBack((now - live.begin() + 55) / 24), Style.easeOut(live.left() / 10F));
 		if (rise <= 0) return;
 		Vec3 base = at.add(0, -1.1 * (1 - rise), 0);
+		World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 1.35, 0.55F * Math.min(1, rise));
 		World3D.block(pose, out, camera, base.add(0, 0.1, 0), "polished_blackstone", 1.3F, 0.2F, 1.3F, 0, 0);
 		World3D.block(pose, out, camera, base.add(0, 0.5, 0), "polished_blackstone", 0.9F, 0.7F, 0.9F, 0, 0);
 		for (int i = 0; i < 8; i++) for (int k = 0; k < 4; k++) {
@@ -492,6 +497,7 @@ public final class EventShow {
 			}
 			if (ball.last != null) ball.roll += (float) Math.toDegrees(at.subtract(ball.last).horizontalDistance() / Math.max(0.3F, ball.size));
 			ball.last = at;
+			World3D.shadow(pose, out, camera, at.add(0, 0.03 - ball.size, 0), ball.size * 1.25, 0.6F);
 			snow(pose, out, camera, at, ball.size, yaw, ball.roll);
 			// What it has picked up on its way.
 			String[] stuck = {"oak_log", "grass_block", "cobblestone", "hay_block", "oak_leaves", "pumpkin"};
@@ -508,6 +514,7 @@ public final class EventShow {
 	private static void snow(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, float r, float yaw, float roll) {
 		int rows = 12, columns = 20;
 		double turn = Math.toRadians(roll), way = Math.toRadians(yaw);
+		int around = World3D.around(at.add(0, r * 0.5, 0));
 		pose.pushPose();
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
 		out.submitCustomGeometry(pose, World3D.solid(), (p, buffer) -> {
@@ -518,7 +525,7 @@ public final class EventShow {
 				float light = (float) Math.clamp(0.66 + 0.3 * middle.y + 0.1 * middle.x, 0, 1);
 				int shade = Style.mix(0xFFFFFFFF, 0xFFDCE8F2, Math.floorMod(i * 7919 + k * 104729, 13) / 12F);
 				int color = Style.mix(0xFF7F9DBD, shade, light);
-				World3D.face(p, buffer, a.scale(r), b.scale(r), c.scale(r), d.scale(r), color);
+				World3D.face(p, buffer, a.scale(r), b.scale(r), c.scale(r), d.scale(r), color, around);
 			}
 		});
 		pose.popPose();
@@ -543,6 +550,7 @@ public final class EventShow {
 			float hop = still < 3 ? Math.abs(Mth.sin(now * 0.55F)) * 0.22F : 0;
 			float yaw = (1 - snap) * -Mth.wrapDegrees(e.getViewYRot(partial));
 			float squash = 1 - 0.12F * (hop > 0 ? 1 - hop / 0.22F : 0);
+			if (snap < 0.99F) World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 0.85, 0.5F * (1 - snap) * (1 - hop));
 			String look = looks.getStringOr(key, "hay_block");
 			World3D.block(pose, out, camera, at.lerp(grid, snap).add(0, 0.5 * squash + hop, 0), look, 1 / squash, squash, 1 / squash, yaw, hop > 0 ? 7 * Mth.sin(now * 0.55F) : 0);
 			if (still < 14) for (int i = -1; i <= 1; i += 2) {
@@ -559,6 +567,8 @@ public final class EventShow {
 		double a = Mth.lerp(partial, lastAngle, angle);
 		float drop = Style.easeBack((now - live.begin() + 60) / 26);
 		Vec3 at = spot.add(Math.sin(a) * 1.6, 2.1 + (1 - Math.cos(a)) * 1.6 + 9 * (1 - drop), Math.sin(a * 0.7) * 0.6);
+		Vec3 floor = World3D.ground(at, 8);
+		if (floor != null) World3D.shadow(pose, out, camera, floor.add(0, 0.01, 0), 1.1, 0.45F);
 		float hurt = Math.max(0, 1 - (now - whacked) / 7);
 		float yaw = now * 0.7F + hurt * 60;
 		Vec3 ahead = flat(Math.toRadians(yaw)), side = new Vec3(ahead.z, 0, -ahead.x);

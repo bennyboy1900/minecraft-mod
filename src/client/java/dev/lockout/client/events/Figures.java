@@ -217,7 +217,7 @@ final class Figures {
 		d.at(mid, y + 5, 1.5F, () -> d.centeredShadowed(Component.literal("VS"), 0, -4, 1, Style.GOLD));
 		for (int side = -1; side <= 1; side += 2) {
 			float value = side < 0 ? mine : Math.min(1, theirs), x = side < 0 ? mid - 18 - wide : mid + 18;
-			d.rect(x - 1, y - 1, wide + 2, 12, 0xE0101217);
+			d.plate(x - 1, y - 1, wide + 2, 12, 1);
 			if (side > 0) d.rect(x, y, wide * Math.min(1, shown / 20), 10, 0xFFFFFFFF);
 			float w = wide * value;
 			int color = value < 0.3F ? Style.BAD : side < 0 ? Style.GOOD : 0xFFE06A4A;

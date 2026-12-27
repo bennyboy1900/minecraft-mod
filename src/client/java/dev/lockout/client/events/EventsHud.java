@@ -49,6 +49,8 @@ public final class EventsHud {
 	public static void clear() {
 		SEEN.clear();
 		PLACE.clear();
+		LAST.clear();
+		LEAVING.clear();
 		pictures = List.of();
 		spin = null;
 		toastSince = -10000;
@@ -156,6 +158,32 @@ public final class EventsHud {
 
 	private static float folded;
 
+	/** An event that has just ended slides out of the list instead of vanishing. */
+	private record Leaving(EventView.Live live, float y, long since) {
+	}
+
+	private static final int LEAVE = 380;
+	private static final Map<String, EventView.Live> LAST = new HashMap<>();
+	private static final List<Leaving> LEAVING = new java.util.ArrayList<>();
+
+	private static void leaving(Draw d, List<EventView.Live> live) {
+		long now = Util.getMillis();
+		LAST.forEach((id, l) -> {
+			if (live.stream().noneMatch(o -> o.id().equals(id)) && PLACE.containsKey(id)) LEAVING.add(new Leaving(l, PLACE.remove(id), now));
+		});
+		LAST.clear();
+		live.forEach(l -> LAST.put(l.id(), l));
+		LEAVING.removeIf(l -> now - l.since > LEAVE);
+		if (EventView.calm()) return;
+		for (Leaving l : LEAVING) {
+			float t = (now - l.since) / (float) LEAVE;
+			float x = LEFT - Style.easeInOut(t) * (WIDTH + 14);
+			d.plate(x, l.y, WIDTH, 24, color(l.live), 1 - t * 0.5F);
+			d.item(l.live.def().icon(), x + 14, l.y + 12, 15);
+			d.fitted(name(l.live), x + 26, l.y + 8, 0.9F, WIDTH - 34, Style.alpha(Style.MUTED, 1 - t * 0.6F));
+		}
+	}
+
 	public static void draw(GuiGraphicsExtractor g) {
 		if (!ClientMatch.state.isPlaying()) return;
 		Draw d = new Draw(g);
@@ -173,6 +201,7 @@ public final class EventsHud {
 			return;
 		}
 		timer(d);
+		leaving(d, live);
 		float y = 25;
 		folded = 25 + 26 * live.size() + (SEEN.isEmpty() ? 0 : 9) + (EventProps.snailDistance() == -1 || EventView.get("snail") != null ? 0 : 17);
 		for (EventView.Live l : live) {
@@ -189,6 +218,7 @@ public final class EventsHud {
 		dev.lockout.client.ui.gamble.GambleScreen.hud(d);
 		MogView.hud(d);
 		slots(d);
+		BodyPowers.draw(d);
 		marks(d);
 		EventCards.drawAlways(d);
 		toast(d);
@@ -207,7 +237,8 @@ public final class EventsHud {
 		int total = Math.max(1, events.getIntOr("interval", 1200));
 		boolean soon = left <= 100 && !paused;
 		float pulse = soon && !EventView.calm() ? 1 + 0.12F * (left % 20) / 20F : 1;
-		d.rect(LEFT, 5, WIDTH, 17, Style.PANEL);
+		d.plate(LEFT, 5, WIDTH, 17, 1);
+		if (soon) d.frame(LEFT, 5, WIDTH, 17, Style.alpha(Style.GOLD, 0.25F + 0.45F * (left % 20) / 20F));
 		d.item("clock", LEFT + 11, 13, 12);
 		d.fitted(Component.translatable("lockout.events.next"), LEFT + 22, 10, 0.8F, WIDTH - 62, Style.MUTED);
 		// Two bars, like on a player.
@@ -218,7 +249,7 @@ public final class EventsHud {
 		}
 		Component time = shown ? Component.literal(Style.time(left)) : Component.empty();
 		d.at(LEFT + WIDTH - 19, 13.5F, 1.1F * pulse, () -> d.g.text(d.font, time, -d.font.width(time) / 2, -4, soon ? Style.GOLD : Style.WARM, false));
-		d.bar(LEFT, 21, WIDTH, 1.5F, 1 - left / (float) total, soon ? Style.GOLD : 0xFF7A8090);
+		d.bar(LEFT + 1, 20, WIDTH - 2, 1.5F, 1 - (left - (paused ? 0 : EventView.now() - ClientMatch.running)) / total, soon ? Style.GOLD : 0xFF7A8090);
 		int lives = events.getIntOr("lives", -1);
 		for (int i = 0; i < Math.min(10, lives); i++) d.item("totem_of_undying", LEFT + WIDTH + 9 + i * 10, 13, 10);
 	}
@@ -229,8 +260,8 @@ public final class EventsHud {
 		if (distance == -1 || EventView.get("snail") != null) return;
 		boolean near = distance >= 0 && distance < 12;
 		boolean beat = near && ClientMatch.running / 5 % 2 == 0;
-		d.rect(LEFT, y, WIDTH, 15, beat ? 0xE0501418 : Style.PANEL);
-		d.rect(LEFT, y, 2.5F, 15, near ? Style.BAD : 0xFF78C060);
+		d.plate(LEFT, y, WIDTH, 15, near ? Style.BAD : 0xFF78C060, 1);
+		if (beat) d.rect(LEFT + 1, y + 1, WIDTH - 2, 13, 0x50D02028);
 		d.item("nautilus_shell", LEFT + 13, y + 7.5F, 11);
 		d.fitted(name("snail"), LEFT + 23, y + 4, 0.8F, 56, Style.WARM);
 		d.right(distance < 0 ? Component.translatable("event.lockout.snail.elsewhere") : Component.literal(distance + " m"), LEFT + WIDTH - 5, y + 4, 0.8F, near ? Style.BAD : Style.MUTED);
@@ -246,15 +277,18 @@ public final class EventsHud {
 		float w = Math.max(WIDTH, Math.min(190, d.width() * 0.42F));
 		Component text = text(l);
 		float h = d.font.split(text, (int) ((w - 14) / 0.8F)).size() * 8.5F + 7;
-		d.rect(LEFT, y, w, h, 0xF0101217);
-		d.rect(LEFT, y, 2.5F, h, color(l));
-		d.wrapped(text, LEFT + 8, y + 4, 0.8F, w - 14, Style.WARM, false);
+		float in = details() || EventView.calm() ? 1 : Math.min(Style.easeOut((Util.getMillis() - SEEN.get(l.id()) - 160) / 260F), Style.easeInOut((UNFOLDED - Util.getMillis() + SEEN.get(l.id())) / 260F));
+		if (in <= 0.02F) return 0;
+		float open = h * in;
+		d.plate(LEFT, y + 1, w, open, color(l), in);
+		if (in > 0.75F) d.wrapped(text, LEFT + 8, y + 5, 0.8F, w - 14, Style.alpha(Style.WARM, Math.max(0.05F, (in - 0.75F) * 4)), false);
+		h = open + 1;
 		return h;
 	}
 
 	/** Tells that there is more to read. */
 	private static void hint(Draw d, float y) {
-		if (!details()) d.fitted(Component.translatable("lockout.events.details", Minecraft.getInstance().options.keyPlayerList.getTranslatedKeyMessage()), LEFT + 2, y, 0.65F, WIDTH, Style.MUTED);
+		if (!details()) d.shadowed(Component.translatable("lockout.events.details", Minecraft.getInstance().options.keyPlayerList.getTranslatedKeyMessage()), LEFT + 2, y + 1, 0.65F, 0xFFD8DAE0);
 	}
 
 	/** Slides in from the left and shows what is still to come of the event. */
@@ -268,9 +302,19 @@ public final class EventsHud {
 		float x = LEFT - (1 - in) * (w + 8);
 		int color = color(l);
 		boolean started = l.started();
-		d.rect(x, shown, w, 24, Style.PANEL);
-		d.rect(x, shown, 2.5F, 24, color);
-		d.item(l.def().icon(), x + 14, shown + 11, 15);
+		d.plate(x, shown, w, 24, color, 1);
+		float fresh = 1 - (age - 160) / 700F;
+		if (fresh > 0 && fresh < 1 && !EventView.calm()) {
+			// A light runs over it once.
+			float at = (1 - fresh) * (w + 30) - 30;
+			for (int i = 0; i < 6; i++) {
+				float a = Math.max(1, at + i * 5), b = Math.min(w - 1, at + i * 5 + 5);
+				if (b > a) d.rect(x + a, shown + 1, b - a, 22, Style.alpha(0xFFFFFFFF, 0.13F * Mth.sin((i + 0.5F) / 6 * (float) Math.PI)));
+			}
+		}
+		float last = started && l.def().seconds() > 0 && l.left() < 100 && !EventView.calm() ? (l.left() % 20) / 20F : 0;
+		if (last > 0) d.frame(x, shown, w, 24, Style.alpha(color, 0.55F * last));
+		d.item(l.def().icon(), x + 14, shown + 11.5F, 15 * (1 + 0.5F * Math.max(0, 1 - age / 420F)));
 		d.fitted(name(l), x + 26, shown + 4, 0.9F, w - 54, Style.WARM);
 		int seconds = started ? (l.left() + 19) / 20 : (l.begin() - ClientMatch.running + 19) / 20;
 		// Ticks say nothing about time there.
@@ -287,7 +331,7 @@ public final class EventsHud {
 			else if (gauge != null) d.text(Component.translatable("lockout.events.distance", gauge[0]), x + 26, shown + 14, 0.75F, color);
 			else if (l.data().contains("holder")) d.fitted(Component.literal(l.data().getStringOr("holder", "")), x + 26, shown + 14, 0.8F, w - 32, color);
 		}
-		if (l.def().seconds() > 0) d.rect(x, shown + 23, w * (tempo ? Math.clamp(TempoView.part(), 0, 1) : started ? Math.clamp(l.left() / (float) Math.max(1, l.end() - l.begin()), 0, 1) : 1), 1, Style.alpha(color, 0.8F));
+		if (l.def().seconds() > 0) d.rect(x + 1, shown + 22.5F, (w - 2) * (tempo ? Math.clamp(TempoView.part(), 0, 1) : started ? Math.clamp((l.left() - EventView.now() + ClientMatch.running) / Math.max(1, l.end() - l.begin()), 0, 1) : 1), 1, Style.alpha(color, 0.9F));
 	}
 
 	// ------------------------------------------------------------------ announcement
@@ -341,17 +385,33 @@ public final class EventsHud {
 		d.g.pose().translate(cx, cy);
 		d.g.pose().rotate((float) Math.toRadians(lift));
 		d.g.pose().scale(scale, scale);
-		d.rect(-w / 2, -h / 2, w, h, 0xF0101217);
-		d.rect(-w / 2, -h / 2, w * Style.easeOut(age / 700F), 2, color);
-		d.rect(-w / 2, -h / 2, 40, h, Style.alpha(color, 0.18F));
+		d.plate(-w / 2, -h / 2, w, h, 1);
+		float wide = (w - 2) * Style.easeOut(age / 700F);
+		d.rect(-w / 2 + 1, -h / 2, wide, 2, color);
+		d.fade(-w / 2 + 1, -h / 2 + 2, wide, 9, Style.alpha(color, 0.22F), 0);
+		d.fade(-w / 2 + 1, -h / 2 + 2, 40, h - 3, Style.alpha(color, 0.34F), Style.alpha(color, 0.1F));
+		if (!calm) for (int i = 0; i < 8; i++) {
+			// Rays turn slowly behind the picture.
+			d.g.pose().pushMatrix();
+			d.g.pose().translate(-w / 2 + 21, 1);
+			d.g.pose().rotate((float) (age / 2600F + i * Math.PI / 4));
+			for (int k = 0; k < 4; k++) d.rect(-1 - k * 0.55F, 5 + k * 3.2F, 2 + k * 1.1F, 3.2F, Style.alpha(color, 0.3F * (1 - k / 4F)));
+			d.g.pose().popMatrix();
+		}
+		float sweep = (age - 380) / 620F;
+		if (!calm && sweep > 0 && sweep < 1) for (int i = 0; i < 9; i++) {
+			float a = Math.max(-w / 2 + 1, -w / 2 - 50 + sweep * (w + 50) + i * 6), b = Math.min(w / 2 - 1, -w / 2 - 44 + sweep * (w + 50) + i * 6);
+			if (b > a) d.rect(a, -h / 2 + 2, b - a, h - 3, Style.alpha(0xFFFFFFFF, 0.1F * Mth.sin((i + 0.5F) / 9 * (float) Math.PI)));
+		}
 		if (glow > 0) d.frame(-w / 2, -h / 2, w, h, Style.mix(color, 0xFFFFFFFF, 0.5F + 0.5F * Mth.sin(age / 120F)));
 		float pop = calm ? 1 : 1 + 0.35F * Math.max(0, 1 - age / 600F) + 0.04F * Mth.sin(age / 180F);
-		d.item(l.def().icon(), -w / 2 + 20, 0, 27 * pop);
+		d.item(l.def().icon(), -w / 2 + 21, 1, 27 * pop);
 		d.fitted(name, -w / 2 + 49, -h / 2 + 7, 1.4F, w - 58, l.def().mood().equals("bad") ? 0xFFFF7A66 : l.def().mood().equals("good") ? 0xFF8CF0A0 : Style.GOLD);
 		if (l.def().deadly()) {
 			Component deadly = Component.translatable("lockout.events.deadly");
 			float tw = d.font.width(deadly) * 0.8F + 18;
-			d.rect(w / 2 - tw, -h / 2 - 12, tw, 12, 0xFFB01E1E);
+			d.round(w / 2 - tw - 1, -h / 2 - 12, tw, 13, 1, 0xFF5A0C0E);
+			d.fade(w / 2 - tw, -h / 2 - 11, tw - 2, 11, 0xFFD8302C, 0xFF9A1618);
 			d.item("skeleton_skull", w / 2 - tw + 8, -h / 2 - 6, 10);
 			d.text(deadly, w / 2 - tw + 15, -h / 2 - 9, 0.8F, 0xFFFFFFFF);
 		}
@@ -359,7 +419,7 @@ public final class EventsHud {
 		float shown = calm ? 1 : Style.easeOut((age - 250) / 350F);
 		if (shown > 0) d.wrapped(text, -w / 2 + 49, -h / 2 + 22, 0.85F, w - 58, Style.alpha(Style.WARM, Math.max(0.05F, shown)), false);
 		int wait = l.begin() - ClientMatch.running;
-		if (wait > 0 && l.def().warning() > 0) d.bar(-w / 2, h / 2 - 2, w, 2, wait / (l.def().warning() * 20F), Style.BAD);
+		if (wait > 0 && l.def().warning() > 0) d.bar(-w / 2 + 1, h / 2 - 3, w - 2, 2, (l.begin() - EventView.now()) / (l.def().warning() * 20F), Style.BAD);
 		d.g.pose().popMatrix();
 	}
 
@@ -398,27 +458,24 @@ public final class EventsHud {
 					default -> 0xFF30A0E0;
 				};
 				float x = d.width() / 2F;
-				d.rect(x - 52, 28, 104, 24, tone);
-				d.frame(x - 52, 28, 104, 24, Style.WARM);
-				d.centeredShadowed(Component.translatable("event.lockout.disco_floor.stand"), x, 32, 0.8F, 0xFFFFFFFF);
-				d.bar(x - 46, 45, 92, 3, left / 80F, 0xFFFFFFFF);
+				float hurry = left < 30 && left > 0 && !EventView.calm() ? 1 + 0.07F * Math.abs(Mth.sin(EventView.now() * 0.5F)) : 1;
+				d.at(x, 40, hurry, () -> {
+					d.plate(-55, -13, 110, 27, 1);
+					d.fade(-53, -11, 106, 23, Style.mix(tone, 0xFFFFFFFF, 0.2F), Style.mix(tone, 0xFF000000, 0.25F));
+					d.rect(-53, -11, 106, 1, Style.mix(tone, 0xFFFFFFFF, 0.6F));
+					d.centeredShadowed(Component.translatable("event.lockout.disco_floor.stand"), 0, -7, 0.9F, 0xFFFFFFFF);
+					d.bar(-46, 5, 92, 3, (l.data().getIntOr("change", 0) - EventView.now()) / 80F, 0xFFFFFFFF);
+				});
 			}
 			case "scavenger" -> {
 				String item = l.data().getStringOr("item", "minecraft:stick");
 				float x = d.width() / 2F;
-				d.rect(x - 60, 28, 120, 28, Style.PANEL);
-				d.item(item.replace("minecraft:", ""), x - 44, 42, 20);
+				d.plate(x - 62, 27, 124, 30, Style.GOLD, 1);
+				d.item(item.replace("minecraft:", ""), x - 44, 42 + (EventView.calm() ? 0 : 1.2F * Mth.sin(Util.getMillis() / 300F)), 20);
 				d.text(Component.translatable("event.lockout.scavenger.bring"), x - 28, 32, 0.75F, Style.MUTED);
 				d.fitted(dev.lockout.client.ui.Panel.stack(item.replace("minecraft:", "")).getHoverName(), x - 28, 42, 0.95F, 84, Style.GOLD);
 			}
-			case "cursed_slot" -> {
-				int slot = l.data().getIntOr("slot", -1);
-				if (slot < 0 || CameraRig.onStage()) return;
-				float x = d.width() / 2F - 91 + slot * 20;
-				float a = 0.45F + 0.25F * Mth.sin(Util.getMillis() / 160F);
-				d.rect(x + 1, d.height() - 21, 20, 20, Style.alpha(0xFF6A1030, a));
-				d.item("wither_rose", x + 11, d.height() - 29 + 2 * Mth.sin(Util.getMillis() / 260F), 12);
-			}
+			case "cursed_slot" -> cursed(d, l);
 			case "only_forward" -> arrow(d);
 			case "fruit_ninja" -> FruitNinjaGame.draw(d, l);
 			case "bodycam" -> bodycam(d);
@@ -450,8 +507,8 @@ public final class EventsHud {
 			case "musical_chairs" -> ChairsView.draw(d, l);
 			case "old_movie" -> movie(d, l);
 			case "hotbar_shuffle" -> {
-				float t = (Util.getMillis() - shuffleSince) / 450F;
-				if (t < 1) for (int i = 0; i < 9; i++) d.rect(d.width() / 2F - 90 + i * 20, d.height() - 21 - 10 * Mth.sin((float) Math.PI * Math.clamp(t * 1.6F - i * 0.07F, 0, 1)), 20, 20, Style.alpha(Style.GOLD, 0.5F * (1 - t)));
+				float shake = BodyPowers.rattle(l);
+				if (shake != 0) for (int i = 0; i < 9; i++) d.frame(d.width() / 2F - 90 + i * 20 + shake * (i % 2 == 0 ? 1 : -1), d.height() - 21 + shake * 0.5F * (i % 3 - 1), 20, 20, Style.alpha(Style.GOLD, 0.6F * Math.abs(shake)));
 			}
 			default -> {
 				if (!StrikeView.draw(d, l) && !GunView.draw(d, l) && !SniperView.draw(d, l) && !DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
@@ -465,7 +522,7 @@ public final class EventsHud {
 		var ops = Minecraft.getInstance().level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
 		float x = d.width() / 2F - 90, y = 40;
 		d.centeredShadowed(Component.translatable("event.lockout.hotbar_control.theirs", l.data().getStringOr("holder", "")), d.width() / 2F, 28, 1, Style.GOLD);
-		d.rect(x - 2, y - 2, 184, 24, 0xE0101217);
+		d.plate(x - 3, y - 3, 186, 26, 1);
 		var bar = l.data().getListOrEmpty("bar");
 		int slot = l.data().getIntOr("slot", 0);
 		for (int i = 0; i < bar.size(); i++) {
@@ -475,7 +532,8 @@ public final class EventsHud {
 			d.g.item(stack, (int) x + i * 20 + 2, (int) y + 2);
 			d.g.itemDecorations(d.font, stack, (int) x + i * 20 + 2, (int) y + 2);
 		}
-		d.frame(x + slot * 20, y, 20, 20, Style.GOLD);
+		PLACE.put("#bar", Mth.lerp(0.35F, PLACE.getOrDefault("#bar", (float) slot), slot));
+		d.frame(x + PLACE.get("#bar") * 20, y, 20, 20, Style.GOLD);
 		d.centeredShadowed(Component.translatable("event.lockout.hotbar_control.yours", l.data().getStringOr("boss", "")), d.width() / 2F, d.height() - 74, 0.85F, Style.MUTED);
 	}
 
@@ -491,24 +549,56 @@ public final class EventsHud {
 		float x = d.width() / 2F - w / 2;
 		float y = d.height() * 0.42F;
 		Component text = Component.translatable("event.lockout.quiz.q" + question);
-		d.rect(x, y, w, 20, 0xF0101217);
-		d.rect(x, y, w, 2, Style.GOLD);
-		d.fittedCentered(text, d.width() / 2F, y + 7, 1, w - 14, Style.WARM);
+		boolean calm = EventView.calm();
+		float age = EventView.now() - l.begin();
+		float show = calm ? 1 : Style.easeBack(age / 9);
+		if (show <= 0.02F) return;
+		if (right >= 0 && ASKED != question) {
+			ASKED = question;
+			answered = Util.getMillis();
+		}
+		float told = right < 0 ? 0 : (Util.getMillis() - answered) / 1000F;
+		float shake = right >= 0 && !correct && !calm ? Mth.sin(told * 60) * 4 * Math.max(0, 1 - told * 2.5F) : 0;
+		float cx = d.width() / 2F + shake;
+		d.at(cx, y + 11, show, () -> {
+			d.plate(-w / 2, -11, w, 22, 1);
+			d.rect(-w / 2 + 1, -11, w - 2, 2, Style.GOLD);
+			d.fade(-w / 2 + 1, -9, w - 2, 7, Style.alpha(Style.GOLD, 0.2F), 0);
+			d.fittedCentered(text, 0, -3, 1, w - 14, Style.WARM);
+		});
 		float bw = (w - 8) / 3;
 		for (int i = 0; i < 3; i++) {
-			float bx = x + i * (bw + 4);
+			float in = calm ? 1 : Style.easeBack((age - 4 - i * 3) / 9);
+			if (in <= 0.02F) continue;
 			boolean chosen = selected == i;
-			int fill = right < 0 ? chosen ? 0xFF4A3F1C : 0xF0181A20 : i == right ? 0xFF1F6B38 : chosen ? 0xFF7A2020 : 0xF0181A20;
-			d.rect(bx, y + 24, bw, 26, fill);
-			d.frame(bx, y + 24, bw, 26, right < 0 ? chosen ? Style.GOLD : Style.LINE : i == right ? Style.GOOD : Style.LINE);
-			d.text(Component.literal(Integer.toString(i + 1)), bx + 5, y + 33, 1, chosen ? Style.GOLD : Style.MUTED);
-			d.fittedCentered(Component.translatable("event.lockout.quiz.q" + question + "." + order.charAt(i)), bx + bw / 2 + 5, y + 33, 0.9F, bw - 22, Style.WARM);
+			float raise = Mth.lerp(0.3F, LIFTS[i], chosen ? 1 : 0);
+			LIFTS[i] = raise;
+			boolean good = right == i, bad = right >= 0 && chosen && !good;
+			int tone = good ? Style.GOOD : bad ? Style.BAD : right < 0 && chosen ? Style.GOLD : 0;
+			float pop = good && !calm ? 0.08F * Math.max(0, 1 - told * 2) : 0;
+			int number = i;
+			d.at(x + shake + i * (bw + 4) + bw / 2, y + 39 - raise * 2, in * (1 + pop + raise * 0.02F), () -> {
+				d.plate(-bw / 2, -13, bw, 26, 1);
+				if (tone != 0) {
+					d.fade(-bw / 2 + 1, -12, bw - 2, 24, Style.alpha(tone, 0.4F), Style.alpha(tone, 0.14F));
+					d.frame(-bw / 2, -13, bw, 26, tone);
+				}
+				d.key(Component.literal(Integer.toString(number + 1)), -bw / 2 + 11, -6, 1, chosen, chosen ? Style.GOLD : 0xFF4A4F5C);
+				d.fittedCentered(Component.translatable("event.lockout.quiz.q" + question + "." + order.charAt(number)), 8, -3.5F, 0.9F, bw - 28, right >= 0 && !good && !chosen ? Style.MUTED : Style.WARM);
+			});
 		}
-		int left = l.left() - 50;
-		if (right < 0) d.bar(x, y + 53, w, 3, left / 270F, left < 100 ? Style.BAD : Style.GOLD);
-		else d.centeredShadowed(Component.translatable(correct ? "event.lockout.quiz.right" : "event.lockout.quiz.wrong"), d.width() / 2F, y + 56, 1.6F, correct ? Style.GOOD : Style.BAD);
+		float left = l.left() - 50 - EventView.now() + ClientMatch.running;
+		if (right < 0) d.bar(x, y + 56, w, 3, left / 270F, left < 100 ? Style.BAD : Style.GOLD);
+		else d.at(d.width() / 2F, y + 63, calm ? 1 : Style.easeBack(told * 4), () -> d.centeredShadowed(Component.translatable(correct ? "event.lockout.quiz.right" : "event.lockout.quiz.wrong"), 0, -6, 1.6F, correct ? Style.GOOD : Style.BAD));
 	}
 
+	private static final float[] LIFTS = new float[3];
+	private static int ASKED = -1;
+	private static long answered;
+
+private static final List<String> REEL = List.of("diamond", "gold_ingot", "apple", "tnt", "ender_pearl");
+
+	/** A real machine: cabinet, lamps all around, a lever that goes down, and reels that run out and snap in. */
 	private static void slots(Draw d) {
 		if (spin == null) return;
 		long age = Util.getMillis() - spinSince;
@@ -516,40 +606,145 @@ public final class EventsHud {
 			spin = null;
 			return;
 		}
+		boolean calm = EventView.calm();
 		float in = Math.min(Style.easeBack(age / 300F), Style.easeOut((4600 - age) / 250F));
-		List<String> all = List.of("diamond", "gold_ingot", "apple", "tnt", "ender_pearl");
 		String[] result = {spin.getStringOr("a", ""), spin.getStringOr("b", ""), spin.getStringOr("c", "")};
-		d.at(d.width() / 2F, d.height() * 0.62F, in, () -> {
-			d.rect(-62, -24, 124, 48, 0xFF7A1E2A);
-			d.rect(-62, -24, 124, 4, Style.GOLD);
-			d.rect(-62, 20, 124, 4, Style.GOLD);
+		boolean same = result[0].equals(result[1]) && result[1].equals(result[2]), over = age > 2400;
+		boolean win = same && over && !result[0].equals("tnt"), boom = same && over && !win;
+		// The third reel makes it exciting when the first two are alike.
+		boolean hope = age > 1700 && !over && result[0].equals(result[1]);
+		float shake = calm ? 0 : hope ? Mth.sin(age / 13F) * 0.8F : boom ? Mth.sin(age / 11F) * 2.5F : 0;
+		d.at(d.width() / 2F + shake, d.height() * 0.6F, in, () -> {
+			int red = boom && age / 100 % 2 == 0 ? 0xFFE03028 : 0xFF9A1E2C;
+			for (int i = 3; i > 0; i--) d.round(-70 - i, -38 - i + 2, 140 + 2 * i, 72 + 2 * i, 4, Style.alpha(0xFF000000, 0.09F));
+			d.round(-70, -38, 140, 72, 3, 0xFF4A0C16);
+			d.fade(-68, -36, 136, 68, Style.mix(red, 0xFFFFFFFF, 0.14F), Style.mix(red, 0xFF000000, 0.35F));
+			// Head with the name of the game in light.
+			d.round(-40, -48, 80, 15, 3, 0xFF6E4A10);
+			d.fade(-38, -46, 76, 11, 0xFFFFE08A, 0xFFE09A20);
+			d.fittedCentered(Component.translatable(win ? "event.lockout.trapped_blocks.jackpot" : "event.lockout.slot_machine"), 0, -44, 0.9F, 70, win && age / 120 % 2 == 0 ? 0xFFB01020 : 0xFF3A2206);
+			d.rect(-60, -26, 120, 40, 0xFFB57A1E);
+			d.rect(-59, -25, 118, 38, 0xFFFFD766);
+			d.rect(-57, -23, 114, 34, 0xFF1A0D08);
 			for (int i = 0; i < 3; i++) {
 				float x = -38 + i * 38;
-				d.rect(x - 16, -16, 32, 32, 0xFFF4EFE3);
+				d.rect(x - 17, -22, 34, 32, 0xFFF7F2E4);
 				int stop = 1000 + i * 700;
-				if (age >= stop) {
-					d.item(result[i], x, 0, 24 * (1 + 0.3F * Math.max(0, 1 - (age - stop) / 200F)));
-					continue;
+				float since = age - stop;
+				d.g.enableScissor((int) x - 17, -22, (int) x + 17, 10);
+				if (since >= 0) {
+					// Runs a little too far and is pulled back.
+					float over2 = calm ? 0 : Mth.sin(since / 48F) * 7 * (float) Math.exp(-since / 90F);
+					d.item(result[i], x, -6 + over2, 24);
+					d.item(REEL.get((i + 1) % 5), x, -36 + over2, 22);
+				} else {
+					// Slower and slower towards the stop.
+					float left = -since / 1000F, way = 330 * left + 40 * Math.min(left, 0.35F) * 1.2F;
+					int first = (int) (way / 30);
+					for (int k = -1; k <= 2; k++) {
+						float py = -6 - (way - (first + k) * 30);
+						if (py < -40 || py > 28) continue;
+						// Blurred by drawing it a few times on its way.
+						int n = first + k;
+						d.item(n == 0 ? result[i] : REEL.get(Math.floorMod(n + i * 2, 5)), x, py, 22);
+					}
+					for (int k = 0; k < 4; k++) d.rect(x - 15 + k * 8, -22, 4, 32, 0x22FFFFFF);
 				}
-				d.g.enableScissor((int) x - 16, -16, (int) x + 16, 16);
-				float roll = (age * 0.11F + i * 11) % 30;
-				int first = (int) ((age * 0.11F + i * 11) / 30);
-				for (int k = -1; k <= 1; k++) d.item(all.get(Math.floorMod(first - k, 5)), x, roll + k * 30 - 0, 22);
 				d.g.disableScissor();
+				d.fade(x - 17, -22, 34, 10, 0xB0301808, 0x00301808);
+				d.fade(x - 17, 0, 34, 10, 0x00301808, 0xB0301808);
+				if (since >= 0 && since < 200) d.rect(x - 17, -22, 34, 32, Style.alpha(0xFFFFFFFF, 0.7F * (1 - since / 200)));
 			}
-			boolean win = result[0].equals(result[1]) && result[1].equals(result[2]);
-			if (age > 2450 && win && !result[0].equals("tnt") && (age / 120) % 2 == 0) d.frame(-64, -26, 128, 52, Style.GOLD);
+			int line = win ? Style.GOLD : boom ? 0xFFFF3020 : 0x80D02030;
+			d.rect(-58, -6.5F, 116, 1, line);
+			// Lamps run around, all of them blink for a win.
+			int lamps = 26;
+			for (int i = 0; i < lamps; i++) {
+				float q = i / (float) lamps * 2 * (132 + 64), px, py;
+				if (q < 132) { px = -66 + q; py = -34; }
+				else if (q < 196) { px = 66; py = -34 + q - 132; }
+				else if (q < 328) { px = 66 - (q - 196); py = 30; }
+				else { px = -66; py = 30 - (q - 328); }
+				boolean on = win || hope ? age / 90 % 2 == i % 2 : (i + age / 80) % 4 == 0;
+				if (on) d.round(px - 2.5F, py - 2.5F, 5, 5, 1, 0x60FFE890);
+				d.rect(px - 1, py - 1, 2, 2, on ? 0xFFFFF6C0 : 0xFF7A5A18);
+			}
+			d.centered(Component.literal(over ? win ? "★ ★ ★" : boom ? "☠" : "–" : "● ● ●".substring(0, 1 + 2 * (int) (age / 250 % 3))), 0, 18, 1, win ? 0xFFFFE890 : 0xFFFFC8A0);
+			// The lever.
+			float pull = age < 220 ? Style.easeOut(age / 220F) : 1 - Style.easeBack((age - 220) / 420F);
+			d.rect(70, -6, 5, 12, 0xFF3A3E46);
+			float top = Mth.lerp(pull, -30, 22);
+			d.rect(75, Math.min(top, 0), 3, Math.abs(top), 0xFFB9BEC8);
+			d.rect(76, Math.min(top, 0), 1, Math.abs(top), 0xFFF0F2F6);
+			d.round(72, top - 5, 9, 9, 3, 0xFF7A1016);
+			d.round(73, top - 4, 7, 7, 2, 0xFFE8303A);
+			d.rect(74, top - 3, 2, 2, 0xFFFFB0B0);
+			if (win && !calm) for (int i = 0; i < 34; i++) {
+				// Coins fly out.
+				float t = (age - 2400) / 1000F - i * 0.022F;
+				if (t < 0 || t > 1.4F) continue;
+				float a = i * 2.4F, vx = Mth.sin(a) * (50 + i % 5 * 18), vy = -120 - i % 7 * 16;
+				float px = vx * t, py = 10 + vy * t + 170 * t * t, turn = Math.abs(Mth.cos(t * 14 + i));
+				d.rect(px - 3 * turn, py - 3, 6 * turn + 0.6F, 6, i % 3 == 0 ? 0xFFFFF0A0 : Style.GOLD);
+				d.rect(px - 1.5F * turn, py - 1.5F, 3 * turn, 3, 0xFFC88410);
+			}
 		});
 	}
 
-	private static void toast(Draw d) {
+private static void toast(Draw d) {
 		long age = Util.getMillis() - toastSince;
 		// These cards tell the result themselves.
 		if (age > 1900 || EventView.live().stream().anyMatch(l -> l.id().equals("shell_game") || l.id().equals("bomb") || l.id().equals("quiz"))) return;
-		float in = Math.min(Style.easeBack(age / 260F), Style.easeOut((1900 - age) / 260F));
+		boolean calm = EventView.calm();
+		float in = Math.min(calm ? 1 : Style.easeBack(age / 260F), Style.easeOut((1900 - age) / 260F));
 		int color = toastGood ? 0xFF8CF0A0 : 0xFFFF7A66;
 		Component text = Component.translatable(toastGood ? "lockout.events.success" : "lockout.events.failed");
-		d.at(d.width() / 2F, d.height() * 0.56F, Math.max(0.01F, in) * 1.6F, () -> d.g.text(d.font, text, -d.font.width(text) / 2, -4, color, true));
+		float w = d.font.width(text) + 26, shake = toastGood || calm ? 0 : Mth.sin(age / 16F) * 3 * Math.max(0, 1 - age / 420F);
+		d.at(d.width() / 2F + shake, d.height() * 0.58F, Math.max(0.01F, in) * 1.5F, () -> {
+			if (!calm) {
+				// Light opens to both sides.
+				float open = Style.easeOut(age / 500F) * (w / 2 + 34);
+				for (int i = 0; i < 8; i++) d.rect(-open * (8 - i) / 8, -0.5F, 2 * open * (8 - i) / 8, 1, Style.alpha(color, 0.13F));
+				if (toastGood) for (int i = 0; i < 18; i++) {
+					float t = Math.min(1, age / 800F), a = i * 0.349F, r = (w / 2 + 8 + i % 3 * 9) * Style.easeOut(t);
+					float s = 2.2F * (1 - t);
+					d.rect(Mth.cos(a) * r - s / 2, Mth.sin(a) * r * 0.42F - s / 2, s, s, i % 2 == 0 ? color : Style.GOLD);
+				}
+			}
+			d.plate(-w / 2, -8, w, 16, 1);
+			d.fade(-w / 2 + 1, -7, w - 2, 14, Style.alpha(color, 0.3F), Style.alpha(color, 0.08F));
+			d.frame(-w / 2, -8, w, 16, Style.alpha(color, 0.8F));
+			d.g.text(d.font, text, -d.font.width(text) / 2, -4, color, true);
+		});
+	}
+
+	/** Violet flames over the slot, chains across it, and a skull that opens its mouth when it bites. */
+	private static void cursed(Draw d, EventView.Live l) {
+		int slot = l.data().getIntOr("slot", -1);
+		if (slot < 0 || CameraRig.onStage()) return;
+		float now = EventView.now(), phase = Math.max(0, now - l.begin()) % 160, warn = Style.easeOut(phase / 40);
+		boolean bites = Minecraft.getInstance().player.getInventory().getSelectedSlot() == slot;
+		float x = d.width() / 2F - 90 + slot * 20, y = d.height() - 21, beat = 0.5F + 0.5F * Mth.sin(now * (bites ? 0.9F : 0.3F));
+		if (!EventView.calm() && phase < 40) x += Mth.sin(now * 2.7F) * (1 - warn) * 1.6F;
+		d.fade(x + 1, y + 1, 18, 18, Style.alpha(0xFF3A0A5A, 0.35F * warn), Style.alpha(0xFF9A2AE0, (0.55F + 0.25F * beat) * warn));
+		d.frame(x, y, 20, 20, Style.alpha(0xFFC05AFF, 0.45F + 0.5F * beat));
+		for (int i = 0; i < 10; i++) {
+			float t = (now * 0.05F + i * 0.37F) % 1, w = 3.4F * (1 - t), up = 17 * t * (0.5F + 0.5F * warn);
+			d.rect(x + 1.5F + i * 1.9F + Mth.sin(now * 0.25F + i * 2) * 1.6F - w / 2, y - up, w, w, Style.alpha(Style.mix(0xFFE9B0FF, 0xFF5A18A0, t), (1 - t) * 0.9F));
+		}
+		for (int side = -1; side <= 1; side += 2) for (int i = 0; i < 5; i++) {
+			float q = (i + 0.5F) / 5, cx = x + 1 + 18 * q, cy = y + 10 + side * (9 - 18 * q);
+			d.rect(cx - 1.6F, cy - 1.6F, 3.2F, 3.2F, 0xFF17131C);
+			d.rect(cx - 1, cy - 1, 2, 2, i % 2 == 0 ? 0xFF8C8799 : 0xFF625D70);
+		}
+		float sx = x + 10, sy = y - 13 + (EventView.calm() ? 0 : 1.4F * Mth.sin(now * 0.16F)), jaw = bites ? 1.6F * beat : 0.3F;
+		d.rect(sx - 5, sy - 5.5F, 10, 8, 0xFF17131C);
+		d.rect(sx - 3.6F, sy + 1 + jaw, 7.2F, 4, 0xFF17131C);
+		d.rect(sx - 4, sy - 4.5F, 8, 6, 0xFFEDE6DA);
+		d.rect(sx - 2.6F, sy + 1.4F + jaw, 5.2F, 2.6F, 0xFFCFC6B8);
+		for (int i = -1; i <= 1; i += 2) d.rect(sx + i * 2 - 1.1F, sy - 2.4F, 2.2F, 2.2F, bites ? 0xFFFF3050 : 0xFF8A20D0);
+		d.rect(sx - 0.5F, sy + 0.1F, 1, 1.1F, 0xFF3A2A40);
+		for (int i = 0; i < 3; i++) d.rect(sx - 1.9F + i * 1.5F, sy + 1.4F + jaw, 0.7F, 1.2F, 0xFF3A2A40);
 	}
 
 	private static void arrow(Draw d) {

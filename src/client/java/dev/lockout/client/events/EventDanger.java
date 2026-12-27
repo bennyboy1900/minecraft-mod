@@ -95,7 +95,7 @@ final class EventDanger {
 		double r = 3.2;
 		rolled += boulder.subtract(before).horizontalDistance() / r;
 		Vec3 at = boulder.add(0, r, 0);
-		int rows = 40, columns = 60;
+		int rows = 40, columns = 60, around = World3D.around(boulder.add(0, 1, 0));
 		float turn = (float) -rolled, way = (float) boulderWay;
 		Vec3[][] grid = new Vec3[rows + 1][columns + 1];
 		for (int i = 0; i <= rows; i++) for (int k = 0; k <= columns; k++) {
@@ -126,13 +126,13 @@ final class EventDanger {
 					for (int side = 0; side < 2; side++) for (int c = 0; c < 4; c++) {
 						int n = side == 0 ? c : 3 - c;
 						buffer.addVertex(p, (float) v[n].x, (float) v[n].y, (float) v[n].z).setColor(color).setUv(uv[n][0], uv[n][1])
-								.setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(net.minecraft.util.LightCoordsUtil.FULL_BRIGHT).setNormal(p, 0, 1, 0);
+								.setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(around).setNormal(p, 0, 1, 0);
 					}
 				}
 			});
 		}
 		pose.popPose();
-		World3D.ring(pose, out, camera, boulder.add(0, 0.06, 0), 0, 3, 0x90000000, 0x00000000);
+		World3D.shadow(pose, out, camera, boulder.add(0, 0.04, 0), 3.6, 0.7F);
 	}
 
 	// ------------------------------------------------------------------ walls
@@ -162,6 +162,7 @@ final class EventDanger {
 		double bottom = wall.kind == 2 ? 0.75 * in : 0, top = (wall.kind == 1 ? 1.62 : 2.6) * in;
 		panel(pose, out, camera, at, right, l, r, top, high, "white_concrete", yaw);
 		if (bottom > 0) panel(pose, out, camera, at, right, l, r, 0, bottom, "white_concrete", yaw);
+		for (int i = -5; i <= 5; i += 2) World3D.shadow(pose, out, camera, at.add(right.scale(i)).add(0, 0.05, 0), 1.3, 0.4F * in);
 		// Where the gap will pass, drawn on the ground.
 		Vec3 a = wall.middle.add(right.scale(l)).add(0, 0.08, 0), b = wall.middle.add(right.scale(r)).add(0, 0.08, 0);
 		int glow = wall.kind == 0 ? 0xFF40E0FF : wall.kind == 1 ? 0xFFFFA040 : 0xFFFF60E0;
@@ -175,7 +176,20 @@ final class EventDanger {
 
 	private static void panel(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, Vec3 right, double from, double to, double low, double high, String id, float yaw) {
 		if (to - from < 0.05 || high - low < 0.05) return;
-		World3D.block(pose, out, camera, at.add(right.scale((from + to) / 2)).add(0, (low + high) / 2, 0), id, (float) (to - from), (float) (high - low), 0.5F, yaw, 0);
+		// Cushions like those of a gym mat, every other one a bit further out, held by a white frame.
+		int wide = (int) Math.max(1, Math.round((to - from) / 1.05)), tall = (int) Math.max(1, Math.round((high - low) / 1.05));
+		double w = (to - from) / wide, h = (high - low) / tall;
+		String other = switch (id) {
+			case "yellow_concrete" -> "orange_concrete";
+			case "orange_concrete" -> "red_concrete";
+			case "pink_concrete" -> "magenta_concrete";
+			default -> "light_gray_concrete";
+		};
+		World3D.block(pose, out, camera, at.add(right.scale((from + to) / 2)).add(0, (low + high) / 2, 0), "white_concrete", (float) (to - from), (float) (high - low), 0.4F, yaw, 0);
+		for (int i = 0; i < wide; i++) for (int k = 0; k < tall; k++) {
+			boolean odd = (i + k) % 2 == 1;
+			World3D.block(pose, out, camera, at.add(right.scale(from + (i + 0.5) * w)).add(0, low + (k + 0.5) * h, 0), odd ? other : id, (float) (w - 0.1), (float) (h - 0.1), odd ? 0.5F : 0.6F, yaw, 0);
+		}
 	}
 
 	// ------------------------------------------------------------------ sniper

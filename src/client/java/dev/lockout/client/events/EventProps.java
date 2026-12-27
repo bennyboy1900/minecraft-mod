@@ -94,6 +94,7 @@ final class EventProps {
 			World3D.block(pose, out, camera, stalk.add(up.scale(0.14)), near ? "redstone_block" : "white_concrete", 0.1F, 0.1F, 0.1F, 180 - snailYaw, tilt);
 			World3D.block(pose, out, camera, stalk.add(up.scale(0.14)).add(front.scale(0.045)), "black_concrete", 0.055F, 0.055F, 0.03F, 180 - snailYaw, tilt);
 		}
+		if (!climbing) World3D.shadow(pose, out, camera, snail.add(0, 0.015, 0), 0.6, 0.5F);
 		World3D.ring(pose, out, camera, snail.add(0, 0.03, 0), 0.5, 0.75, near ? 0x90FF3030 : 0x5078E070, 0);
 	}
 

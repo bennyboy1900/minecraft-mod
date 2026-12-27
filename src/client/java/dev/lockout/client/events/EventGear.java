@@ -230,7 +230,7 @@ public final class EventGear {
 			float cx = x + i * 42;
 			boolean fresh = age > 330;
 			d.at(cx, y, in, () -> {
-				d.rect(-19, -19, 38, 38, 0xF0101217);
+				d.plate(-19, -19, 38, 38, 1);
 				String shown = fresh ? f.to : f.from;
 				float pop = fresh ? 1 + 0.5F * Math.max(0, 1 - (age - 330) / 260F) : 1 - 0.25F * Math.min(1, age / 330F);
 				if (!shown.isEmpty()) d.item(shown, 0, 0, 25 * pop);
@@ -316,7 +316,7 @@ public final class EventGear {
 		int shown = Math.min(rows.size(), Math.max(4, (d.height() - 90) / 15));
 		float h = 36 + shown * 15 + (rows.size() > shown ? 10 : 0);
 		float x = d.width() / 2F - 88 - w - 6, y = Math.max(6, d.height() / 2F - h / 2);
-		d.rect(x, y, w, h, 0xF0101217);
+		d.plate(x, y, w, h, 1);
 		d.rect(x, y, w, 2, color);
 		d.item("anvil", x + 11, y + 13, 14);
 		d.text(Component.literal(total + " kg"), x + 21, y + 9, 1.2F, color);

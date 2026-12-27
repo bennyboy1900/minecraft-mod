@@ -341,7 +341,7 @@ public final class HeroHud {
 	private static void reel(Draw d, HeroView.Figure f, float now, float w, float h) {
 		float at = drum(f, now), y = h * 0.56F, s = 40;
 		boolean done = f.since - now < Hero.REEL * 0.14F;
-		d.rect(w / 2 - 28, y - 56, 56, 112, Style.PANEL);
+		d.plate(w / 2 - 28, y - 56, 56, 112, 1);
 		int low = Mth.floor(at) - 1;
 		for (int i = low; i <= low + 3; i++) {
 			float off = i - at;

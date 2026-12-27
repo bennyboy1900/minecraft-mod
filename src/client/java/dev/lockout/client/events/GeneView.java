@@ -176,7 +176,7 @@ public final class GeneView {
 	public static void extract(Entity entity, EntityRenderState state) {
 		if (!(entity instanceof Player p) || !(state instanceof AvatarRenderState body)) return;
 		read();
-		Map<Gene, Integer> mine = CameraRig.onStage() ? Map.of() : GENES.getOrDefault(p.getUUID(), Map.of());
+		Map<Gene, Integer> mine = CameraRig.onStage() ? Map.of() : mirror ? GENES.getOrDefault(p.getUUID(), Map.of()) : with(p.getUUID());
 		boolean lies = !mirror && p.getVehicle() instanceof GeneChair;
 		if (mine.isEmpty() && !lies && tried == null) {
 			state.setData(LOOK, null);
@@ -459,7 +459,17 @@ public final class GeneView {
 	private static Map<Gene, Integer> ownGenes() {
 		LocalPlayer p = Minecraft.getInstance().player;
 		read();
-		return p == null || CameraRig.onStage() ? Map.of() : GENES.getOrDefault(p.getUUID(), Map.of());
+		return p == null || CameraRig.onStage() ? Map.of() : with(p.getUUID());
+	}
+
+	/** The own genes and those that an event lends for a while. */
+	private static Map<Gene, Integer> with(UUID who) {
+		Map<Gene, Integer> own = GENES.getOrDefault(who, Map.of());
+		if (!BodyPowers.lends()) return own;
+		Map<Gene, Integer> all = new EnumMap<>(Gene.class);
+		all.putAll(own);
+		BodyPowers.lend(all);
+		return all;
 	}
 
 	/** Before it is drawn: as thick as the others see it, but not so thick that there is nothing else to see. */

@@ -285,7 +285,7 @@ public final class TempoView {
 		float w = 112, h = 44, x = d.width() / 2F, y = 5 - (1 - in) * 56;
 		int color = color(shown);
 		float pop = calm ? 0 : Math.max(0, 1 - (now - turnedAt) / 260F);
-		d.rect(x - w / 2, y, w, h, Style.PANEL);
+		d.plate(x - w / 2, y, w, h, 1);
 		d.rect(x - w / 2, y, w, 1.5F, color);
 		Component by = Component.literal(who.isEmpty() ? "" : who + ":");
 		if (!who.isEmpty()) d.fittedCentered(by, x, y + 5, 0.8F, w - 12, Style.MUTED);

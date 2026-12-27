@@ -188,13 +188,14 @@ final class EventCarnival {
 		double turn = rolled[0];
 		// The ball rolls around the axis at right angles to the way.
 		Vec3 a = ahead.scale(Math.cos(turn)).add(up.scale(-Math.sin(turn))), b = ahead.scale(Math.sin(turn)).add(up.scale(Math.cos(turn)));
-		int slices = 14, rows = 8;
+		World3D.shadow(pose, out, camera, p.getPosition(partial).add(0, 0.03, 0), r * 0.95, own ? 0.25F : 0.4F);
+		int slices = 28, rows = 14;
 		for (int i = 0; i < rows; i++) for (int k = 0; k < slices; k++) {
 			double t1 = Math.PI * i / rows, t2 = Math.PI * (i + 1) / rows, f1 = Math.PI * 2 * k / slices, f2 = Math.PI * 2 * (k + 1) / slices;
 			Vec3[] c = new Vec3[4];
 			double[][] at = {{t1, f1}, {t2, f1}, {t2, f2}, {t1, f2}};
 			for (int j = 0; j < 4; j++) c[j] = middle.add(side.scale(Math.cos(at[j][0]) * r)).add(a.scale(Math.sin(at[j][0]) * Math.cos(at[j][1]) * r)).add(b.scale(Math.sin(at[j][0]) * Math.sin(at[j][1]) * r));
-			boolean stripe = k % 7 == 0, belt = i == 0 || i == rows - 1;
+			boolean stripe = k % 14 < 2, belt = i < 2 || i > rows - 3;
 			int color = belt ? 0xFFFF5FA2 : stripe ? 0xFFFFFFFF : 0xFF6FD8FF;
 			float alpha = belt || stripe ? 0.42F : 0.13F;
 			if (own) alpha *= 0.55F;
@@ -216,6 +217,7 @@ final class EventCarnival {
 		Vec3 look = player.getViewVector(partial), feet = player.getPosition(partial);
 		float yaw = -player.getViewYRot(partial), pitch = player.getViewXRot(partial);
 		Vec3 base = feet.add(0, 0.35, 0);
+		World3D.shadow(pose, out, camera, feet.add(0, 0.03, 0), 1.7, 0.5F);
 		for (int i = 0; i < 4; i++) World3D.block(pose, out, camera, base.add(look.scale(0.4 + i * 0.75)), i == 3 ? "gold_block" : "black_concrete", 1.25F - i * 0.06F, 1.25F - i * 0.06F, 0.78F, yaw, pitch);
 		// Same sums as the game does for a flying player: first friction of the ground, then of the air.
 		Vec3 pos = feet, motion = look.scale(3.6);
@@ -284,6 +286,7 @@ final class EventCarnival {
 			double angle = Math.toRadians(-judge.getYRot());
 			Vec3 ahead = flat(angle), at = judge.getPosition(partial);
 			float yaw = (float) Math.toDegrees(angle);
+			World3D.shadow(pose, out, camera, at.add(ahead.scale(0.85)).add(0, 0.03, 0), 1.25, 0.5F);
 			World3D.block(pose, out, camera, at.add(ahead.scale(0.85)).add(0, 0.5, 0), colors[i % 3], 1.7F, 1, 0.5F, yaw, 0);
 			World3D.block(pose, out, camera, at.add(ahead.scale(0.85)).add(0, 1.04, 0), "smooth_quartz", 1.8F, 0.1F, 0.7F, yaw, 0);
 			World3D.block(pose, out, camera, at.add(ahead.scale(1.0)).add(0, 1.18, 0), "red_concrete", 0.3F, 0.16F, 0.3F, yaw, 0);
@@ -377,7 +380,7 @@ final class EventCarnival {
 		d.fitted(Component.translatable("event.lockout.ad_break.t" + which), x + 76, y + 19, 1.5F, w - 82, 0xFFFFFFFF);
 		d.wrapped(Component.translatable("event.lockout.ad_break.d" + which), x + 76, y + 36, 0.85F, w - 84, 0xFFFFF4DC, false);
 		int skip = (int) Math.ceil((spot.getIntOr("skip", 100) - age) / 20), free = (int) Math.ceil((spot.getIntOr("ticks", 190) - age) / 20);
-		d.rect(x, y + h - 16, w, 16, 0xE0101217);
+		d.plate(x, y + h - 16, w, 16, 1);
 		d.fitted(Component.translatable("event.lockout.ad_break.free", Math.max(0, free)), x + 5, y + h - 11, 0.8F, w / 2 - 8, Style.WARM);
 		Component button = skip > 0 ? Component.translatable("event.lockout.ad_break.wait", skip) : Component.translatable("event.lockout.ad_break.skip");
 		float bw = w / 2 - 6;

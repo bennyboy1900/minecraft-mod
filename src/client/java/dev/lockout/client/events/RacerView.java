@@ -234,7 +234,7 @@ public final class RacerView {
 		Racer r = own();
 		if (r == null) return;
 		float w = 122, h = 54, x = d.width() - w - 6, y = d.height() - h - (x < d.width() / 2F + 95 ? 28 : 6);
-		d.rect(x, y, w, h, Style.PANEL);
+		d.plate(x, y, w, h, 1);
 		int parts = 22, lit = Math.round(r.revs * parts);
 		boolean blinks = r.revs > 0.94F && r.tickCount % 4 < 2;
 		for (int i = 0; i < parts; i++) {

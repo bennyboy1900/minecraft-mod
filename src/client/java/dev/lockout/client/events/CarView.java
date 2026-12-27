@@ -147,7 +147,7 @@ public final class CarView {
 		if (c == null) return 0;
 		float w = 92, top = y - 34, health = c.health();
 		int color = health > 0.6F ? 0xFF5CE58B : health > 0.3F ? 0xFFFFC23D : 0xFFFF4B3D;
-		d.rect(x, top, w, 34, Style.PANEL);
+		d.plate(x, top, w, 34, 1);
 		d.rect(x, top, w, 1.5F, c.drifts() ? 0xFFFF9330 : color);
 		Component speed = Component.literal(Integer.toString((int) Math.round(c.pace * 72)));
 		d.text(speed, x + 6, top + 6, 1.7F, Style.WARM);

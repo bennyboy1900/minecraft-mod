@@ -409,7 +409,7 @@ public final class ScooterView {
 		Scooter s = own();
 		if (s == null) return 0;
 		float w = 92, h = 34, top = y - h;
-		d.rect(x, top, w, h, Style.PANEL);
+		d.plate(x, top, w, h, 1);
 		float full = s.battery();
 		int color = color(full), drift = Math.abs(s.drifting());
 		d.rect(x, top, w, 1.5F, drift > 1 ? SPARKS[drift] : color);

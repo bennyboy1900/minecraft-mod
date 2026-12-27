@@ -3,6 +3,7 @@ package dev.lockout.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.lockout.client.Style;
 import dev.lockout.client.ui.Panel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -19,7 +20,79 @@ import net.minecraft.world.phys.Vec3;
 
 /** Free floating things in the world. */
 public final class World3D {
+	/** Set while the props of the events are drawn: they stand in the world and get its light. Stages and walls light themselves. */
+	private static boolean lit;
+	private static final java.util.Set<String> SHINING = java.util.Set.of("jack_o_lantern", "sea_lantern", "glowstone", "redstone_block", "shroomlight", "magma_block", "beacon", "lava_bucket", "end_rod", "crying_obsidian", "amethyst_block",
+			"ochre_froglight", "verdant_froglight", "pearlescent_froglight", "torch", "lantern", "soul_lantern", "redstone_torch", "blaze_rod", "fire_charge", "nether_star");
+	private static final java.util.Map<Long, Integer> LIGHT = new java.util.HashMap<>();
+	private static long lightAt;
+
 	private World3D() {
+	}
+
+	public static void lit(boolean on) {
+		lit = on;
+	}
+
+	/** Light of the surroundings. Props often stand half in the ground, so the brightest of the neighbours counts. */
+	public static int around(Vec3 at) {
+		var level = Minecraft.getInstance().level;
+		if (level == null) return LightCoordsUtil.FULL_BRIGHT;
+		long time = level.getGameTime() / 4;
+		if (time != lightAt || LIGHT.size() > 4000) {
+			lightAt = time;
+			LIGHT.clear();
+		}
+		return LIGHT.computeIfAbsent(net.minecraft.core.BlockPos.containing(at).asLong(), key -> {
+			var pos = net.minecraft.core.BlockPos.of(key);
+			int sky = 0, block = 0;
+			for (int i = -1; i < 6; i++) {
+				var here = i < 0 ? pos : pos.relative(net.minecraft.core.Direction.from3DDataValue(i));
+				sky = Math.max(sky, level.getBrightness(net.minecraft.world.level.LightLayer.SKY, here));
+				block = Math.max(block, level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, here));
+			}
+			return LightCoordsUtil.pack(block, sky);
+		});
+	}
+
+	private static int light(Vec3 at, boolean shines) {
+		return lit && !shines ? around(at) : LightCoordsUtil.FULL_BRIGHT;
+	}
+
+	/** A colour as it looks in the light of a place, for faces that do not know about light. */
+	public static int tone(Vec3 at, int color) {
+		if (!lit) return color;
+		var level = Minecraft.getInstance().level;
+		int light = around(at), sky = Math.max(0, LightCoordsUtil.sky(light) - level.getSkyDarken()), block = LightCoordsUtil.block(light);
+		float k = Math.max(sky, block) / 15F;
+		return Style.alpha(Style.mix(Style.mix(0xFF000000, color, 0.16F), color, k * k * 0.4F + k * 0.6F), (color >>> 24) / 255F);
+	}
+
+	/** Soft dark spot below something, so that it stands on the ground instead of hanging in front of it. */
+	public static void shadow(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, double radius, float strength) {
+		if (strength <= 0.01F || radius <= 0 || at.distanceTo(camera) > 90) return;
+		tints(pose, out, camera, -1, to -> {
+			int parts = 20;
+			for (int ring = 0; ring < 3; ring++) {
+				double r0 = radius * ring / 3, r1 = radius * (ring + 1) / 3;
+				int c0 = Style.alpha(0xFF000000, strength * (1 - ring / 3F) * (1 - ring / 6F)), c1 = Style.alpha(0xFF000000, strength * (1 - (ring + 1) / 3F) * (1 - (ring + 1) / 6F));
+				for (int i = 0; i < parts; i++) {
+					double a = Math.PI * 2 * i / parts, b = Math.PI * 2 * (i + 1) / parts;
+					to.quad(at.add(Math.cos(a) * r0, 0, Math.sin(a) * r0), at.add(Math.cos(b) * r0, 0, Math.sin(b) * r0), at.add(Math.cos(b) * r1, 0, Math.sin(b) * r1), at.add(Math.cos(a) * r1, 0, Math.sin(a) * r1), c0, c1);
+				}
+			}
+		});
+	}
+
+	/** Height of the ground below a point, for shadows of things that hang or fly. */
+	public static Vec3 ground(Vec3 at, double deep) {
+		var level = Minecraft.getInstance().level;
+		for (double y = 0; y < deep; y += 0.5) {
+			var pos = net.minecraft.core.BlockPos.containing(at.x, at.y - y, at.z);
+			var shape = level.getBlockState(pos).getCollisionShape(level, pos);
+			if (!shape.isEmpty() && pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y) <= at.y + 0.3) return new Vec3(at.x, pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y) + 0.02, at.z);
+		}
+		return null;
 	}
 
 	public static void item(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, ItemStack stack, float size, float spin) {
@@ -31,7 +104,7 @@ public final class World3D {
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
 		pose.rotate(Axis.YP.rotationDegrees(spin));
 		pose.scale(size, size, size);
-		state.submit(pose, out, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+		state.submit(pose, out, light(at, false), OverlayTexture.NO_OVERLAY, 0);
 		pose.popPose();
 	}
 
@@ -46,7 +119,7 @@ public final class World3D {
 		pose.rotate(Axis.YP.rotationDegrees(yaw));
 		pose.rotate(Axis.XP.rotationDegrees(pitch));
 		pose.scale(sx, sy, sz);
-		state.submit(pose, out, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+		state.submit(pose, out, light(at, SHINING.contains(id)), OverlayTexture.NO_OVERLAY, 0);
 		pose.popPose();
 	}
 
@@ -71,10 +144,14 @@ public final class World3D {
 
 	/** One face for {@link #solid()}, visible from both sides. */
 	public static void face(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer buffer, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {
+		face(p, buffer, a, b, c, d, color, LightCoordsUtil.FULL_BRIGHT);
+	}
+
+	public static void face(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer buffer, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color, int light) {
 		Vec3[] v = {a, b, c, d};
 		for (int side = 0; side < 2; side++) for (int i = 0; i < 4; i++) {
 			Vec3 at = v[side == 0 ? i : 3 - i];
-			buffer.addVertex(p, (float) at.x, (float) at.y, (float) at.z).setColor(color | 0xFF000000).setUv(0.5F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(p, 0, 1, 0);
+			buffer.addVertex(p, (float) at.x, (float) at.y, (float) at.z).setColor(color | 0xFF000000).setUv(0.5F, 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p, 0, 1, 0);
 		}
 	}
 
@@ -180,6 +257,11 @@ public final class World3D {
 	public interface Lights {
 		/** The first two corners get one colour, the last two the other. */
 		void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ab, int cd);
+
+		/** A colour of its own in every corner. */
+		default void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ca, int cb, int cc, int cd) {
+			quad(a, b, c, d, ca, cd);
+		}
 	}
 
 	/** Many glowing faces at once. Far cheaper than each on its own, so this is the way for everything that has hundreds of them. */
@@ -193,16 +275,24 @@ public final class World3D {
 	}
 
 	private static void faces(PoseStack pose, SubmitNodeCollector out, Vec3 camera, int order, net.minecraft.client.renderer.rendertype.RenderType type, java.util.function.Consumer<Lights> draw) {
-		out.order(order).submitCustomGeometry(pose, type, (p, buffer) -> draw.accept((a, b, c, d, ab, cd) -> {
-			Vec3 u = a.subtract(camera), v = b.subtract(camera), w = c.subtract(camera), x = d.subtract(camera);
-			corner(p, buffer, u, ab);
-			corner(p, buffer, v, ab);
-			corner(p, buffer, w, cd);
-			corner(p, buffer, x, cd);
-			corner(p, buffer, x, cd);
-			corner(p, buffer, w, cd);
-			corner(p, buffer, v, ab);
-			corner(p, buffer, u, ab);
+		out.order(order).submitCustomGeometry(pose, type, (p, buffer) -> draw.accept(new Lights() {
+			@Override
+			public void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ab, int cd) {
+				quad(a, b, c, d, ab, ab, cd, cd);
+			}
+
+			@Override
+			public void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ca, int cb, int cc, int cd) {
+				Vec3 u = a.subtract(camera), v = b.subtract(camera), w = c.subtract(camera), x = d.subtract(camera);
+				corner(p, buffer, u, ca);
+				corner(p, buffer, v, cb);
+				corner(p, buffer, w, cc);
+				corner(p, buffer, x, cd);
+				corner(p, buffer, x, cd);
+				corner(p, buffer, w, cc);
+				corner(p, buffer, v, cb);
+				corner(p, buffer, u, ca);
+			}
 		}));
 	}
 

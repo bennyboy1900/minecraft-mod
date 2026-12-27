@@ -63,6 +63,7 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.events.DroneView.init();
 		dev.lockout.client.events.SickView.init();
 		dev.lockout.client.events.GeneView.init();
+		dev.lockout.client.events.BodyPowers.init();
 		dev.lockout.client.events.NanoView.init();
 		dev.lockout.client.ui.GeneStrand.init();
 		dev.lockout.client.events.ExoView.init();
@@ -119,7 +120,9 @@ public class LockoutClient implements ClientModInitializer {
 			QuizView.render(context.poseStack(), context.submitNodeCollector(), context.levelState().cameraRenderState, seconds);
 			dev.lockout.client.mole.MoleView.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
 			WorldEffects.render(context.poseStack(), context.submitNodeCollector(), camera);
+			dev.lockout.client.render.World3D.lit(true);
 			EventWorld.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
+			dev.lockout.client.render.World3D.lit(false);
 		});
 	}
 

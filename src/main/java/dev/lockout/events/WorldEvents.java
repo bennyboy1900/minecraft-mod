@@ -400,7 +400,12 @@ final class WorldEvents {
 			if (left() > 60 && every((int) (14 / Math.sqrt(power)))) {
 				ServerPlayer p = choose(players());
 				BlockPos spot = spot(p, random.nextInt(3) == 0 ? 0 : 3, 12);
-				if (spot != null) vents.add(new Vent(p.level(), spot, time + 36));
+				if (spot != null) {
+					vents.add(new Vent(p.level(), spot, time + 36));
+					CompoundTag tag = at(center(spot));
+					tag.putInt("ticks", 36);
+					showAll("geyser_vent", tag);
+				}
 			}
 			for (Vent v : List.copyOf(vents)) {
 				Vec3 at = center(v.pos);
@@ -416,7 +421,7 @@ final class WorldEvents {
 					continue;
 				}
 				if (left == 0) sound(v.level, at, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 2, 0.7F);
-				for (int y = 0; y < 9; y++) farParticles(v.level, y % 2 == 0 ? ParticleTypes.SPLASH : ParticleTypes.CLOUD, at.add(0, y * 0.9, 0), 5, 0.25, 0.12);
+				for (int y = 0; y < 9; y++) farParticles(v.level, y == 8 && left % 2 == 0 ? ParticleTypes.CLOUD : ParticleTypes.SPLASH, at.add(0, y * 1.05, 0), y == 8 ? 2 : 5, 0.35, 0.12);
 				if (left != 0 && left != -5) continue;
 				for (Entity e : v.level.getEntities((Entity) null, AABB.ofSize(at.add(0, 2, 0), 2.2, 5, 2.2))) {
 					if (e instanceof ServerPlayer p && !match.isPlaying(p)) continue;

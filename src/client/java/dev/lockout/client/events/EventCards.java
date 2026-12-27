@@ -163,8 +163,7 @@ final class EventCards {
 		int color = n < 3 ? 0xFFFFB03A : n < 5 ? 0xFFFF7A3A : 0xFFFF4040;
 		d.at(d.width() / 2F, d.height() - 104, Math.max(0.01F, in), () -> {
 			float w = Math.max(96, d.font.width(Component.translatable("lockout.events.next_mistake")) * 0.8F + 52);
-			d.rect(-w / 2, -9, w, 18, 0xF0181012);
-			d.rect(-w / 2, 8, w, 1, color);
+			d.plate(-w / 2, -9, w, 18, color, 1);
 			// One notch for every mistake so far.
 			for (int i = 0; i < Math.min(n, 12); i++) d.rect(-w / 2 + 3 + i * 5, -12, 4, 2, color);
 			d.text(Component.translatable("lockout.events.next_mistake"), -w / 2 + 6, -3, 0.8F, Style.WARM);
@@ -219,9 +218,10 @@ final class EventCards {
 		boolean speaks = age < 16 && (int) age / 3 % 2 == 0;
 		d.at(d.width() / 2F, 58, Math.max(0.01F, in), () -> {
 			float w = 190;
-			d.rect(-w / 2, -26, w, 52, 0xF0101217);
-			d.rect(-w / 2, -26, w, 2, color);
-			d.rect(-w / 2, -24, 50, 50, Style.alpha(color, 0.16F));
+			d.plate(-w / 2, -26, w, 52, 1);
+			d.rect(-w / 2 + 1, -26, w - 2, 2, color);
+			d.fade(-w / 2 + 1, -24, 50, 49, Style.alpha(color, 0.32F), Style.alpha(color, 0.08F));
+			d.fade(-w / 2 + 51, -24, w - 52, 9, Style.alpha(color, 0.16F), 0);
 			d.at(-w / 2 + 25, 2, 1.4F, () -> d.g.blit(GuiPipeline.TEXTURED, SIMON, -16, -16, (state == 2 ? 2 : speaks ? 0 : 1) * 32, 0, 32, 32, 96, 32));
 			float middle = -w / 2 + 50 + (w - 50) / 2;
 			// The whole trick: the first line is only there when Simon says so.
@@ -247,9 +247,10 @@ final class EventCards {
 		d.g.blit(GuiPipeline.TEXTURED, SIGNS, -22, -22, (limit == 7 ? 0 : limit == 17 ? 1 : 2) * 44, 0, 44, 44, 132, 44);
 		d.g.pose().popMatrix();
 		int color = fast ? age < 34 ? 0xFFFFB03A : Style.BAD : Style.GOOD;
-		d.rect(x - 30, 58, 60, 17, 0xF0101217);
-		d.rect(x - 30, 58, 60, 1, color);
-		d.centered(Component.literal(Math.round(speed) + " km/h"), x, 63, 1, color);
+		d.plate(x - 32, 57, 64, 18, 1);
+		d.rect(x - 31, 57, 62, 1, color);
+		if (limit > 0) d.bar(x - 28, 71, 56, 2, (float) (speed / (limit * 1.5)), color);
+		d.centered(Component.literal(Math.round(speed) + " km/h"), x, 61, 1, color);
 	}
 
 	/** A picture taken from the roadside. Nobody ever looks good on these. */
@@ -290,9 +291,13 @@ final class EventCards {
 		int end = data.getIntOr("shuffled", 0), right = data.getIntOr("right", -1), prize = data.getIntOr("prize", 0);
 		float t = EventView.now() - l.begin();
 		float cy = d.height() * 0.56F, gap = 58, cx = d.width() / 2F;
-		d.rect(cx - 104, cy - 34, 208, 68, 0xE0143020);
-		d.frame(cx - 104, cy - 34, 208, 68, 0xFF8A5A28);
-		d.frame(cx - 103, cy - 33, 206, 66, 0xFF5A3818);
+		// A table with a wooden edge and a lamp above it.
+		for (int i = 4; i > 0; i--) d.round(cx - 108 - i, cy - 36 - i, 216 + 2 * i, 74 + 2 * i, 4, Style.alpha(0xFF000000, 0.08F));
+		d.round(cx - 108, cy - 38, 216, 76, 3, 0xFF3A220E);
+		d.fade(cx - 106, cy - 36, 212, 72, 0xFFA66E36, 0xFF6E4420);
+		d.rect(cx - 103, cy - 33, 206, 66, 0xFF2C1808);
+		d.fade(cx - 102, cy - 32, 204, 64, 0xFF1E6A44, 0xFF0D3822);
+		for (int i = 0; i < 6; i++) d.rect(cx - 80 + i * 10, cy - 32, 160 - i * 20, 64, 0x07FFF0B0);
 		float[] x = {-1, 0, 1};
 		float[] lift = new float[3];
 		float[] front = new float[3];
@@ -326,13 +331,14 @@ final class EventCards {
 			boolean hot = choose && at[Math.clamp(mine, 0, 2)] == c && mine >= 0;
 			float px = cx + x[c] * gap, py = cy + 2 + front[c] * 9 - lift[c] * 30;
 			d.at(px, py, 1 + front[c] * 0.12F, () -> {
-				if (hot) d.rect(-23, 23, 46, 3, Style.GOLD);
+				for (int i = 0; i < 3; i++) d.round(-19 + i * 2, 17 + i, 38 - i * 4, 7 - i * 2, 2, 0x30000000);
+				if (hot) d.rect(-23, 24, 46, 2, Style.GOLD);
 				d.g.blit(GuiPipeline.TEXTURED, CUP, -20, -22, 0, 0, 40, 44, 40, 44);
 			});
 		}
 		if (choose) {
-			for (int i = 0; i < 3; i++) d.centeredShadowed(Component.literal(Integer.toString(i + 1)), cx + (i - 1) * gap, cy + 39, 1.2F, mine == i ? Style.GOLD : Style.WARM);
-			d.bar(cx - 104, cy + 52, 208, 3, 1 - (t - end) / 90, Style.GOLD);
+			for (int i = 0; i < 3; i++) d.key(Component.literal(Integer.toString(i + 1)), cx + (i - 1) * gap, cy + 40, 1.1F, mine == i, mine == i ? Style.GOLD : 0xFF4A4F5C);
+			d.bar(cx - 104, cy + 56, 208, 3, 1 - (t - end) / 90, Style.GOLD);
 		}
 		String text = t < 40 ? "watch" : t < end ? "" : right < 0 ? "choose" : data.getBooleanOr("correct", false) ? "right" : "wrong";
 		if (!text.isEmpty()) d.centeredShadowed(Component.translatable("event.lockout.shell_game." + text), cx, cy - 50, 1.2F, text.equals("right") ? Style.GOOD : text.equals("wrong") ? Style.BAD : Style.GOLD);
@@ -366,7 +372,7 @@ final class EventCards {
 		float jitter = !judged && left < 100 && !EventView.calm() ? Mth.sin(Util.getMillis() / 14F) * (1 - left / 100) * 1.6F : 0;
 		float x = d.width() / 2F - w / 2 + jitter, y = Math.min(d.height() * 0.4F, d.height() - h - 64);
 		int edge = judged ? good ? Style.GOOD : Style.BAD : left % 20 < 10 ? LED : 0xFF6A1A16;
-		d.rect(x, y, w, h, 0xF5181A1E);
+		d.plate(x, y, w, h, 1);
 		d.frame(x, y, w, h, edge);
 		// The left side is the charge: four sticks, two straps and the clock.
 		for (int i = 0; i < 4; i++) {
@@ -389,7 +395,7 @@ final class EventCards {
 			boolean chosen = mine == i;
 			int color = wire(wires[i]);
 			if (chosen) d.rect(wx - 2, wy - 8, ww + 8, 18, 0x30FFC83D);
-			d.text(Component.literal(Integer.toString(i + 1)), wx + 1, wy - 3, 1, chosen ? Style.GOLD : Style.MUTED);
+			d.key(Component.literal(Integer.toString(i + 1)), wx + 3, wy - 5, 0.9F, chosen, chosen ? Style.GOLD : 0xFF4A4F5C);
 			d.rect(wx + 10, wy - 4, 5, 9, 0xFF8A9099);
 			d.rect(wx + ww - 2, wy - 4, 5, 9, 0xFF8A9099);
 			boolean cut = judged && chosen;
@@ -442,7 +448,7 @@ final class EventCards {
 		float w = Math.min(d.width() - 30, 300);
 		float x = d.width() / 2F - w / 2, y = d.height() - 100;
 		int rows = d.font.split(text, (int) (w - 16)).size();
-		d.rect(x, y - rows * 10, w, 14 + rows * 10, Style.alpha(0xFF08080A, 0.78F * out));
+		d.plate(x, y - rows * 10, w, 14 + rows * 10, Style.GOLD, out);
 		d.text(Component.translatable("event.lockout.narrator.who"), x + 8, y - rows * 10 + 3, 0.7F, Style.alpha(Style.GOLD, Math.max(0.05F, out)));
 		d.wrapped(Component.literal(shown), x + 8, y - rows * 10 + 11, 1, w - 16, Style.alpha(0xFFF4EFE3, Math.max(0.05F, out)), false);
 	}

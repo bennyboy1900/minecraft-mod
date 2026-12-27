@@ -126,7 +126,7 @@ final class TwistHud {
 		if (SWAPS.isEmpty()) return;
 		int n = Math.min(6, SWAPS.size());
 		float w = 122, x = d.width() - w - 5, y = d.height() * 0.3F;
-		d.rect(x, y, w, 14 + n * 18, Style.PANEL);
+		d.plate(x, y, w, 14 + n * 18, 1);
 		d.rect(x, y, w, 1, 0xFFB8C0D0);
 		d.fitted(Component.translatable("event.lockout.mixed_recipes.found", SWAPS.size()), x + 5, y + 4, 0.8F, w - 10, Style.MUTED);
 		for (int i = 0; i < n; i++) {

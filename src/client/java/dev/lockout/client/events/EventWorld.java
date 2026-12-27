@@ -128,6 +128,8 @@ public final class EventWorld {
 		TsunamiView.clear();
 		SickView.clear();
 		GeneView.clear();
+		BodyPowers.clear();
+		Ground3D.clear();
 		NanoView.clear();
 	}
 
@@ -208,6 +210,7 @@ public final class EventWorld {
 				if (player != null) POPPED.put(player.getId(), now);
 			}
 			case "meteor" -> METEORS.add(new Meteor(at, at.add(RANDOM.nextInt(40) - 20, 60, RANDOM.nextInt(40) - 20), now, ticks));
+			case "geyser_vent" -> Ground3D.vent(at, now + ticks);
 			case "foot" -> FEET.add(new Timed(at, now, ticks, tag.getDoubleOr("yaw", 0), ""));
 			case "egg" -> EGGS.add(new Egg(EventView.point(tag.getCompoundOrEmpty("from")), at, tag.getDoubleOr("arc", 4), now, ticks, tag.getIntOr("rest", 20)));
 			case "debris" -> DEBRIS.add(new Timed(at, now, 70, RANDOM.nextFloat() * 6, BuiltInRegistries.BLOCK.getKey(Block.stateById(tag.getIntOr("block", 1)).getBlock()).toString()));
@@ -264,6 +267,7 @@ public final class EventWorld {
 		}
 		weather(level, now);
 		EventShow.tick(level);
+		BodyPowers.tick(level);
 		EventCarnival.tick(level);
 		EventDanger.tick();
 		EventGear.tick(level, now);
@@ -349,6 +353,7 @@ public final class EventWorld {
 		CrewView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		DreamView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		Morphs.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		BodyPowers.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		HeroEffects.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		HeroHud.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		FoamView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
@@ -397,6 +402,7 @@ public final class EventWorld {
 			float t = (now - p.at) / p.ticks;
 			World3D.ring(pose, out, camera, p.pos.add(0, 0.2, 0), t * 17, t * 17 + 2.2, Style.alpha(0xFF8A6BFF, 0), Style.alpha(0xFF8A6BFF, 0.9F * (1 - t)));
 		}
+		Ground3D.render(pose, out, camera, now);
 		CHUTES.keySet().forEach(id -> chute(pose, out, camera, level.getEntity(id), partial));
 		if (ufo != null) ufo(pose, out, camera, now, seconds);
 	}
@@ -450,6 +456,7 @@ public final class EventWorld {
 		}
 		// Falls in the last third, rests for a moment, lifts off again.
 		float up = t < 0.62F ? 46 : t < 1 ? 46 * (1 - Style.easeInOut((t - 0.62F) / 0.38F) * Style.easeInOut((t - 0.62F) / 0.38F)) : Math.max(0, now - foot.at - foot.ticks - 6) * 3;
+		World3D.shadow(pose, out, camera, foot.pos.add(0, 0.05, 0), 5.5, 0.65F * Math.min(1, t) * Math.max(0, 1 - Math.max(0, now - foot.at - foot.ticks - 6) / 8));
 		if (t < 0.6F) return;
 		Vec3 at = foot.pos.add(0, up, 0);
 		Vec3 ahead = new Vec3(Math.sin(foot.yaw), 0, Math.cos(foot.yaw));
@@ -468,6 +475,7 @@ public final class EventWorld {
 		if (rest >= 1) return;
 		float t = Math.min(1, fly);
 		Vec3 at = egg.from.lerp(egg.to, t).add(0, 4 * egg.arc * t * (1 - t) + 0.95, 0);
+		World3D.shadow(pose, out, camera, egg.to.add(0, 0.04, 0), 1.3, 0.55F * t);
 		World3D.ring(pose, out, camera, egg.to.add(0, 0.1, 0), 5.1, 5.5, Style.alpha(0xFFFF4020, 0.45F + 0.5F * rest), 0x30FF4020);
 		World3D.ring(pose, out, camera, egg.to.add(0, 0.09, 0), 0, 5.3 * t, 0x00FF4020, Style.alpha(0xFFFF4020, 0.18F + 0.3F * rest));
 		// Tumbles in the air, rocks on the ground.
@@ -554,6 +562,7 @@ public final class EventWorld {
 		double r = live.data().getDoubleOr("radius", 9);
 		float age = now - live.begin();
 		World3D.ring(pose, out, camera, at.add(0, 0.07, 0), r - 0.2, r, 0xC0FF5030, 0xC0FF5030);
+		World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 0.8, 0.5F);
 		World3D.block(pose, out, camera, at.add(0, 0.5, 0), "polished_blackstone", 0.7F, 1, 0.7F, now * 3, 0);
 		World3D.block(pose, out, camera, at.add(0, 1.05, 0), "redstone_block", 0.4F, 0.2F, 0.4F, now * 3, 0);
 		if (age < 0) {
@@ -584,23 +593,47 @@ public final class EventWorld {
 			beacon(pose, out, camera, at, live, now);
 			return;
 		}
-		Vec3 crate = at.add(Math.sin(now / 24) * 0.8, left * 0.27 + 0.5, Math.cos(now / 31) * 0.8);
-		World3D.block(pose, out, camera, crate, "barrel", 1, 1, 1, now * 0.8F, 0);
-		canopy(pose, out, camera, crate.add(0, 0.5, 0), 2.1, 2.7, 0xFFE8483C, 0xFFF4EFE3);
+		double high = left * 0.27;
+		// It swings below the parachute like a pendulum.
+		float swing = 9 * Mth.sin(now * 0.07F) * (float) Math.min(1, high / 4), yaw = now * 0.8F;
+		Vec3 top = at.add(Math.sin(now / 24) * 0.8, high + 4.2, Math.cos(now / 31) * 0.8);
+		Vec3 crate = top.add(Math.sin(Math.toRadians(swing)) * 3.4, -3.5, 0);
+		World3D.block(pose, out, camera, crate, "spruce_planks", 1.5F, 1.3F, 1.5F, yaw, swing * 0.7F);
+		for (int i = -1; i <= 1; i += 2) World3D.block(pose, out, camera, crate.add(0, i * 0.58, 0), "stripped_dark_oak_log", 1.6F, 0.2F, 1.6F, yaw, swing * 0.7F);
+		World3D.block(pose, out, camera, crate, "red_wool", 1.56F, 1.36F, 0.24F, yaw, swing * 0.7F);
+		World3D.block(pose, out, camera, crate, "red_wool", 0.24F, 1.36F, 1.56F, yaw, swing * 0.7F);
+		canopy(pose, out, camera, crate.add(0, 0.7, 0), 2.9, 3.6, 0xFFE8483C, 0xFFF4EFE3);
+		World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 3.2, (float) (0.6 / (1 + high * 0.06)));
 		World3D.ring(pose, out, camera, at.add(0, 0.1, 0), 1.5, 1.8, Style.alpha(GOLD, 0.7F), 0);
+		column(pose, out, camera, at, 0.32, 0.1, 40, GOLD, 0.35F);
 	}
 
+	/** Every panel bulges a little and the whole thing breathes, like cloth full of air. */
 	private static void canopy(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, double r, double height, int first, int second) {
-		int parts = 12;
+		int parts = 12, rows = 6;
+		float now = EventView.now();
+		double breath = 1 + 0.03 * Math.sin(now * 0.18);
 		for (int i = 0; i < parts; i++) {
-			double a = i * Math.PI * 2 / parts, b = (i + 1) * Math.PI * 2 / parts;
-			Vec3 da = new Vec3(Math.sin(a), 0, Math.cos(a)), db = new Vec3(Math.sin(b), 0, Math.cos(b));
-			int color = i % 2 == 0 ? first : second;
-			Vec3 top = at.add(0, height + r * 0.55, 0);
-			World3D.quad(pose, out, camera, at.add(da.scale(r)).add(0, height, 0), at.add(db.scale(r)).add(0, height, 0), at.add(db.scale(r * 0.7)).add(0, height + r * 0.4, 0), at.add(da.scale(r * 0.7)).add(0, height + r * 0.4, 0), Style.mix(color, 0xFF000000, 0.18F), color);
-			World3D.quad(pose, out, camera, at.add(da.scale(r * 0.7)).add(0, height + r * 0.4, 0), at.add(db.scale(r * 0.7)).add(0, height + r * 0.4, 0), top, top, color, Style.mix(color, 0xFFFFFFFF, 0.2F));
-			if (i % 3 == 0) line(pose, out, camera, at, at.add(da.scale(r)).add(0, height, 0), 0.018, 0xFFD8D2C4);
+			int color = World3D.tone(at, i % 2 == 0 ? first : second);
+			for (int half = 0; half < 2; half++) {
+				double a = (i + half * 0.5) * Math.PI * 2 / parts, b = a + Math.PI / parts;
+				for (int k = 0; k < rows; k++) {
+					Vec3 a0 = cloth(a, k / (double) rows, half == 0 ? 0 : 1, r * breath), b0 = cloth(b, k / (double) rows, half == 0 ? 1 : 0, r * breath);
+					Vec3 a1 = cloth(a, (k + 1) / (double) rows, half == 0 ? 0 : 1, r * breath), b1 = cloth(b, (k + 1) / (double) rows, half == 0 ? 1 : 0, r * breath);
+					float side = 0.86F + 0.14F * (float) Math.sin(a + 0.7);
+					World3D.quad(pose, out, camera, at.add(a0).add(0, height, 0), at.add(b0).add(0, height, 0), at.add(b1).add(0, height, 0), at.add(a1).add(0, height, 0),
+							Style.mix(0xFF000000, color, side * (0.72F + 0.28F * k / rows)), Style.mix(0xFF000000, color, side * (0.72F + 0.28F * (k + 1) / rows)));
+				}
+			}
+			double a = i * Math.PI * 2 / parts;
+			line(pose, out, camera, at, at.add(cloth(a, 0, 0, r * breath)).add(0, height, 0), 0.016, World3D.tone(at, 0xFFD8D2C4));
 		}
+	}
+
+	/** @param up 0 at the seam, 1 at the top */
+	private static Vec3 cloth(double angle, double up, int middle, double r) {
+		double bend = up * Math.PI / 2, out = Math.cos(bend) * (1 + middle * 0.06), flutter = up == 0 ? 0.04 * Math.sin(angle * 5 + EventView.now() * 0.5) + middle * 0.12 : 0;
+		return new Vec3(Math.sin(angle) * out * r, (Math.sin(bend) * 0.62 + flutter) * r, Math.cos(angle) * out * r);
 	}
 
 	static void line(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 a, Vec3 b, double width, int color) {
@@ -618,6 +651,7 @@ public final class EventWorld {
 		int look = Math.floorMod(Mth.floor(at.x) * 7 + Mth.floor(at.z) * 3, 4);
 		String paper = List.of("red_concrete", "lime_concrete", "light_blue_concrete", "purple_concrete").get(look);
 		String ribbon = List.of("white_concrete", "red_concrete", "yellow_concrete", "gold_block").get(look);
+		World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 0.85, 0.5F);
 		// Every few seconds one of them cannot wait.
 		float jump = Math.max(0, Mth.sin(now * 0.21F + look * 2)) > 0.93F ? Math.abs(Mth.sin(now * 1.2F)) * 0.12F : 0;
 		Vec3 p = at.add(0, jump, 0);
@@ -635,6 +669,12 @@ public final class EventWorld {
 		Entity e = level.getEntity(live.data().getIntOr("holderId", -1));
 		if (e == null || !live.started()) return;
 		boolean potato = live.id().equals("hot_potato");
+		if (!potato && e instanceof net.minecraft.world.entity.player.Player) {
+			// The crown itself sits on the head, see BodyPowers.
+			Vec3 feet = e.getPosition(partial);
+			World3D.ring(pose, out, camera, feet.add(0, 0.08, 0), 1.4, 1.9, Style.alpha(GOLD, 0.6F), 0);
+			return;
+		}
 		Vec3 at = e.getPosition(partial).add(0, e.getBbHeight() + (potato ? 0.85 : 0.55) + Math.sin(now * 0.12) * 0.06, 0);
 		int[] fuse = EventView.gauge("hot_potato");
 		float heat = potato && fuse != null ? 1 - fuse[0] / 200F : 0;
@@ -647,12 +687,32 @@ public final class EventWorld {
 		Vec3 feet = p.getPosition(partial);
 		Vec3 hand = feet.add(Vec3.directionFromRotation(0, p.getViewYRot(partial) + 60).scale(0.45)).add(0, p.getBbHeight() * 0.62, 0);
 		Vec3 at = feet.add(Math.sin(now * 0.05) * 0.25, 4.1 + Math.sin(now * 0.08) * 0.1, Math.cos(now * 0.06) * 0.25);
-		String color = List.of("red_concrete", "yellow_concrete", "light_blue_concrete", "lime_concrete", "magenta_concrete").get(Math.floorMod(p.getId(), 5));
-		World3D.block(pose, out, camera, at, color, 1.2F, 1.5F, 1.2F, now, 0);
-		World3D.block(pose, out, camera, at, color, 1.5F, 1.1F, 0.9F, now, 0);
-		World3D.block(pose, out, camera, at, color, 0.9F, 1.1F, 1.5F, now, 0);
-		World3D.block(pose, out, camera, at.add(0, -0.85, 0), color, 0.3F, 0.25F, 0.3F, now + 45, 0);
+		int paint = World3D.tone(at, BALLOONS[Math.floorMod(p.getId(), BALLOONS.length)]);
+		// Leans against its way, like a balloon on a string does.
+		Vec3 lean = p.getDeltaMovement().multiply(-0.8, 0, -0.8);
+		int rows = 12, columns = 16;
+		for (int i = 0; i < rows; i++) for (int k = 0; k < columns; k++) {
+			Vec3 a0 = rubber(i, k, rows, columns, now), a1 = rubber(i, k + 1, rows, columns, now), b0 = rubber(i + 1, k, rows, columns, now), b1 = rubber(i + 1, k + 1, rows, columns, now);
+			Vec3 n = a0.add(b1).normalize();
+			float light = (float) Math.clamp(0.7 + 0.3 * n.y + 0.1 * n.x, 0.45, 1);
+			// The window that every balloon mirrors.
+			boolean shine = i > 1 && i < 5 && k > 1 && k < 4;
+			int c = shine ? Style.mix(paint, 0xFFFFFFFF, 0.65F) : Style.mix(0xFF000000, paint, light);
+			World3D.quad(pose, out, camera, at.add(a0).add(lean.scale(1 + a0.y)), at.add(a1).add(lean.scale(1 + a1.y)), at.add(b1).add(lean.scale(1 + b1.y)), at.add(b0).add(lean.scale(1 + b0.y)), c, c);
+		}
+		for (int i = 0; i < 4; i++) {
+			double a = i * Math.PI / 2, b = a + Math.PI / 2;
+			World3D.quad(pose, out, camera, at.add(Math.sin(a) * 0.14, -1.12, Math.cos(a) * 0.14), at.add(Math.sin(b) * 0.14, -1.12, Math.cos(b) * 0.14), at.add(0, -0.92, 0), at.add(0, -0.92, 0), Style.mix(paint, 0xFF000000, 0.35F), Style.mix(paint, 0xFF000000, 0.2F));
+		}
 		line(pose, out, camera, hand, at.add(0, -0.95, 0), feet.distanceToSqr(camera) < 4 ? 0.003 : 0.015, 0xFFF4EFE3);
+	}
+
+	private static final int[] BALLOONS = {0xFFF0342E, 0xFFFFC21E, 0xFF38A8F5, 0xFF62D23A, 0xFFE64AC0};
+
+	/** Round at the top, narrow at the knot. */
+	private static Vec3 rubber(int i, int k, int rows, int columns, float now) {
+		double a = Math.PI * i / rows, b = 2 * Math.PI * k / columns, y = Math.cos(a), wide = Math.sin(a) * (0.82 + 0.14 * y) * (1 + 0.015 * Math.sin(now * 0.3));
+		return new Vec3(Math.sin(b) * wide, y > 0 ? y * 0.92 : y * 1.02, Math.cos(b) * wide);
 	}
 
 	private static void smith(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Minecraft client, float now, float partial) {
@@ -660,8 +720,31 @@ public final class EventWorld {
 		float swing = Math.clamp((now - strike) / 24F, 0, 1);
 		// The hammer rises slowly and comes down fast.
 		float lift = swing < 0.75F ? Style.easeInOut(swing / 0.75F) : 1 - Style.easeInOut((swing - 0.75F) * 4);
+		float yaw = client.player.getViewYRot(partial);
+		World3D.shadow(pose, out, camera, at.add(0, 0.02, 0), 0.95, 0.55F);
 		World3D.block(pose, out, camera, at.add(0, 0.5, 0), "anvil", 1, 1, 1, client.player.getViewYRot(partial), 0);
-		World3D.item(pose, out, camera, at.add(0, 1.35 + lift * 0.9, 0), new ItemStack(net.minecraft.world.item.Items.MACE), 1.3F, -client.player.getViewYRot(partial));
+		// It turns around the end of its handle, which somebody invisible holds next to the anvil.
+		Vec3 side = Vec3.directionFromRotation(0, yaw + 90);
+		float turn = -52 + lift * 74 + (swing < 0.12F ? 9 * Mth.sin(swing * 60) * (1 - swing / 0.12F) : 0);
+		pose.pushPose();
+		Vec3 grip = at.add(side.scale(-0.95)).add(0, 1.02 + lift * 0.42, 0);
+		pose.translate(grip.x - camera.x, grip.y - camera.y, grip.z - camera.z);
+		pose.rotate(com.mojang.math.Axis.YP.rotationDegrees(-yaw));
+		pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(turn));
+		World3D.part(pose, out, new ItemStack(net.minecraft.world.item.Items.MACE), -0.62F, 0.62F, 0, 1.35F, 1.35F, 1.35F, World3D.around(grip));
+		pose.popPose();
+		if (swing < 0.3F) {
+			float t = swing / 0.3F;
+			World3D.flare(pose, out, camera, at.add(0, 1.12, 0), 0.9F * (1 - t), Style.alpha(0xFFFFF0B0, 0.9F * (1 - t)), 0x00FF8A20);
+			World3D.lights(pose, out, camera, to -> {
+				// Sparks fly off in arcs.
+				for (int i = 0; i < 22; i++) {
+					double a = i * 2.4 + strike, v = 1.4 + i % 5 * 0.5, up = 1.7 + i % 4 * 0.55, q = t * 0.75, p = Math.max(0, q - 0.07);
+					Vec3 one = at.add(Math.sin(a) * v * p, 1.08 + up * p - 3.4 * p * p, Math.cos(a) * v * p), two = at.add(Math.sin(a) * v * q, 1.08 + up * q - 3.4 * q * q, Math.cos(a) * v * q);
+					World3D.ray(to, camera, one, two, 0.025, Style.alpha(0xFFFF8A20, 0.3F * (1 - t)), Style.alpha(0xFFFFE8A0, 1 - t));
+				}
+			});
+		}
 		if (swing < 0.2F) World3D.ring(pose, out, camera, at.add(0, 1.05, 0), swing * 6, swing * 6 + 0.4, Style.alpha(0xFFFFB040, 1 - swing * 5), 0);
 	}
 
@@ -694,6 +777,8 @@ public final class EventWorld {
 			boolean on = (i + (int) (now / 4)) % 3 == 0;
 			World3D.block(pose, out, camera, at.add(Math.sin(a) * 5.3, 0, Math.cos(a) * 5.3), on ? "sea_lantern" : "red_concrete", 0.5F, 0.5F, 0.5F, spin, 0);
 		}
+		Vec3 floor = World3D.ground(at.add(0, -1, 0), 40);
+		if (floor != null) World3D.shadow(pose, out, camera, floor.add(0, 0.02, 0), 7, 0.45F);
 		if (!ufoBeam) return;
 		for (int i = 0; i < 24; i++) {
 			double a = i * Math.PI / 12, b = (i + 1) * Math.PI / 12;

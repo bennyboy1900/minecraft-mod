@@ -16,5 +16,6 @@ abstract class PlayerModelMixin {
 	@Inject(method = "translateToHand(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"))
 	private void lockout$elbow(AvatarRenderState state, HumanoidArm arm, PoseStack pose, CallbackInfo ci) {
 		HeroView.elbow(state, arm, pose);
+		dev.lockout.client.events.BodyPowers.hand(state, arm, pose);
 	}
 }
