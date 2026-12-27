@@ -239,7 +239,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Genlabor (27.12.2026)**
 - Allein in einer gebauten Szene: Doktor und Stuhl erscheinen, hinsetzen, Menü, Gen aussuchen, Operation in der eigenen Sicht und von außen, Aufwachen, Doktor verschwindet
-- Alle 27 Gene mit den neuen Modellen an Testspielern von vorne, hinten und der Seite angesehen, einige auch als eigener Arm
+- Alle 35 Gene mit den neuen Modellen an Testspielern von vorne, hinten und der Seite angesehen, einige auch als eigener Arm
 - Nicht geprüft: zwei echte Clients, Klang, wie stark sich die Werte über einen ganzen Run anfühlen, Essential, Shaderpacks
 
 ## Automatische Tests

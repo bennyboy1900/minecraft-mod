@@ -50,6 +50,6 @@ class GeneTest {
 			assertTrue(Math.abs(gene.amount(Gene.Stat.SPEED)) <= 0.15, gene.id);
 			assertTrue(Math.abs(gene.amount(Gene.Stat.HEARTS)) <= 6, gene.id);
 		}
-		assertEquals(27, ids.size());
+		assertEquals(35, ids.size());
 	}
 }

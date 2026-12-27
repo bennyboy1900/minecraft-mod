@@ -93,34 +93,6 @@ def hide_cheetah():
     return s.im
 
 
-def hide_muscles():
-    """Only light and shadow: chest, six pack, shoulder blades and veins."""
-    s = Hide(3)
-    dark, light = (40, 12, 8, 62), (255, 236, 214, 46)
-
-    def paint(n, x, y, wide, h, d, w):
-        if n == 1:
-            a = x - d
-            if 0 <= a < 8:
-                if a in (3, 4) and 1 <= y <= 10:
-                    return dark if a == 3 else (40, 12, 8, 34)
-                if y == 5 and a not in (0, 7) or y in (7, 9) and 1 < a < 6:
-                    return dark
-                if y == 2 and a in (1, 2, 5, 6):
-                    return light
-            b = x - 2 * d - 8
-            if 0 <= b < 8 and (y == 4 and b not in (3, 4) or b in (3, 4) and y < 10):
-                return dark
-        if n in (2, 3):
-            if y == 6:
-                return dark
-            if y == 2 and x % 4 == 1:
-                return light
-        return None
-    s.each(paint)
-    return s.im
-
-
 def hide_shark():
     s = limbs(12, "6fa0c0", "4c7c9e", 190)
     # Gills on the neck.
@@ -186,7 +158,7 @@ def hide_glow():
 
 
 HIDES = {
-    "muscles": hide_muscles, "cheetah": hide_cheetah, "shark": hide_shark, "ember": hide_ember, "glow": hide_glow,
+    "cheetah": hide_cheetah, "shark": hide_shark, "ember": hide_ember, "glow": hide_glow,
     "frog": lambda: limbs(13, "7cc850", "4c9434", 205).im,
     "turtle": lambda: limbs(17, "94a860", "66783c", 185).im,
     "gorilla": lambda: limbs(14, "3a2c28", "241a18", 225, 6, False).im,
@@ -455,8 +427,79 @@ def flower():
     return paint
 
 
+def wing():
+    """Skin between the fingers of a dragon: veins that branch, and light that shines through."""
+    a, b = noise(71), noise(72)
+
+    def paint(u, v):
+        vein = abs(a(u * 5 + 0.6 * b(u * 4, v * 4), v * 5))
+        fine = abs(b(u * 13 + 9, v * 13))
+        k = 0.86 + 0.1 * b(u * 5, v * 5) - 0.34 * soft(0.07, 0, vein) - 0.13 * soft(0.09, 0, fine) + 0.05 * math.sin(v * 60 + 3 * a(u * 6, v * 2))
+        return k, 1
+    return paint
+
+
+def scales():
+    a = noise(73)
+
+    def paint(u, v):
+        best = 0
+        for row in range(-1, 14):
+            for col in range(-1, 9):
+                x, y = u * 8 - col - 0.5 * (row % 2), v * 12 - row
+                if 0 <= y < 1.7 and (x / 0.62) ** 2 + ((y - 0.4) / 1.15) ** 2 < 1:
+                    best = 0.62 + 0.36 * y / 1.5 - 0.3 * soft(0.72, 1, (x / 0.62) ** 2 + ((y - 0.4) / 1.15) ** 2) + (0.12 if abs(x) < 0.07 else 0)
+        return max(0.3, best) + 0.05 * a(u * 30, v * 30), 1
+    return paint
+
+
+def suckers():
+    """Two rows of them along one side, spots on the other."""
+    a, b = noise(74), noise(75)
+
+    def paint(u, v):
+        c = blend(rgb("ffffff"), rgb("ffd8e8"), soft(0.62, 0.8, u))
+        k = 0.88 + 0.07 * a(u * 9, v * 30) + 0.05 * b(u * 30, v * 60)
+        if u < 0.55 and b(u * 6 + 3, v * 22) > 0.42:
+            k *= 0.68
+        x, y = (u - 0.86) / 0.105, (v * 17 % 1 - 0.5) / 0.4
+        r = math.hypot(x, y)
+        if r < 1:
+            c = rgb("ffe8f0") if r > 0.55 else rgb("a85880")
+            k = 0.82 + 0.25 * soft(0.55, 0.8, r) if r > 0.55 else 0.75 + 0.3 * r
+        return tuple(q * k for q in c[:3]) + (1,)
+    return paint
+
+
+def metal():
+    """Brushed steel with seams and rivets."""
+    a = noise(76)
+
+    def paint(u, v):
+        k = 0.8 + 0.06 * a(u * 3, v * 60) + 0.1 * math.sin(u * math.pi * 2) + 0.12 * math.exp(-((u - 0.4) / 0.08) ** 2)
+        seam = min(abs(v * 3 % 1 - 0.5), 9)
+        k -= 0.42 * soft(0.03, 0.012, seam)
+        k += 0.15 * soft(0.02, 0.0, abs(seam - 0.045))
+        x, y = (u * 4 % 1 - 0.5) / 0.13, ((v * 3 + 0.36) % 1 - 0.5) / 0.1
+        r = math.hypot(x, y)
+        if r < 1:
+            k = 0.95 - 0.35 * soft(0.6, 1, r) + 0.1 * (x + y < -0.5)
+        return k, 1
+    return paint
+
+
+def bone():
+    a, b = noise(77), noise(78)
+
+    def paint(u, v):
+        crack = abs(a(u * 5, v * 16))
+        k = 0.92 + 0.07 * b(u * 9, v * 14) - 0.22 * soft(0.05, 0, crack) - 0.25 * (b(u * 30, v * 40) > 0.72)
+        return tuple(q * k for q in blend(rgb("fffaf0"), rgb("e4d2ac"), 0.5 + 0.7 * a(u * 4 + 7, v * 6))[:3]) + (1,)
+    return paint
+
+
 SKINS = [hair, cat, wrinkles, horn, shell, shark, feather, chitin, brain_, lambda: iris("ffd84a", "e07a10", "2a1408", (0.4, 0.4)), lambda: iris("e8c84a", "b88a1c", "2c3a14", (0.62, 0.24)),
-         gill, patches, soft_, None, None, lambda: iris("d8a0ff", "6a28b8", "2a0c4c", (0.2, 0.2), "fbf4f0", 0.52), crystal, leaf, flower]
+         gill, patches, soft_, None, None, lambda: iris("d8a0ff", "6a28b8", "2a0c4c", (0.2, 0.2), "fbf4f0", 0.52), crystal, leaf, flower, wing, scales, suckers, metal, bone]
 
 
 def body():

@@ -112,6 +112,10 @@ public final class FatView {
 	}
 
 	/** After the game has put arms and legs in place. */
+	static boolean is(Object state) {
+		return look(state) != null;
+	}
+
 	public static void model(Model<?> model, Object state) {
 		Look look = look(state);
 		if (look != null) FatBody.of(model.root()).spread(look.mood);

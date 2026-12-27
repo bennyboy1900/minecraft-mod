@@ -25,13 +25,15 @@ final class GeneBody {
 	static boolean grows(Gene gene, Bone bone) {
 		return switch (gene) {
 			case MUSCLES, HANDS, HEAD, LEGS, ARMS, EMBER, GLOW -> false;
-			case FROG, ELEPHANT, BRAIN, RHINO, OWL, EYE, HORNS -> bone == Bone.HEAD;
-			case TURTLE, BIRD, SCORPION -> bone == Bone.BODY;
+			case FROG, ELEPHANT, BRAIN, RHINO, OWL, EYE, HORNS, ANTLERS, STORM -> bone == Bone.HEAD;
+			case TURTLE, BIRD, SCORPION, DRAGON, TENTACLES, SPIDER -> bone == Bone.BODY;
 			case GORILLA -> arm(bone);
 			case MOLE -> bone == Bone.HEAD || arm(bone);
 			case SHARK -> bone == Bone.BODY || arm(bone);
 			case CRYSTAL -> bone == Bone.BODY || arm(bone);
 			case PLANT -> bone == Bone.HEAD || bone == Bone.LEFT_ARM;
+			case METAL -> bone == Bone.RIGHT_ARM;
+			case BONES -> bone == Bone.BODY || arm(bone);
 			case YETI -> true;
 			default -> bone == Bone.HEAD || bone == Bone.BODY;
 		};
@@ -65,6 +67,14 @@ final class GeneBody {
 			case HORNS -> horns(p, g);
 			case CRYSTAL -> crystal(bone, p, g, m, side);
 			case PLANT -> plant(bone, p, g, m);
+			case DRAGON -> dragon(p, g, m);
+			case TENTACLES -> tentacles(p, g, m);
+			case METAL -> metal(p, g, m);
+			case SPIDER -> spider(p, g, m);
+			case ANTLERS -> antlers(p, g);
+			case FOX -> fox(bone, p, g, m);
+			case BONES -> bones(bone, p, g, side);
+			case STORM -> storm(p, g, m);
 			default -> {
 			}
 		}
@@ -471,6 +481,235 @@ final class GeneBody {
 			leaf(p, 1.1F, 1.7F, 0.4F, dark, light);
 			p.pop();
 		}
+	}
+
+	/** A bent line through a few places. */
+	private static Vector3f[] through(int steps, Vector3f... at) {
+		Vector3f[] line = new Vector3f[steps + 1];
+		for (int i = 0; i <= steps; i++) {
+			float u = (float) i / steps * (at.length - 1);
+			int k = Math.min(at.length - 2, (int) u);
+			Vector3f a = at[Math.max(0, k - 1)], b = at[k], c = at[k + 1], d = at[Math.min(at.length - 1, k + 2)];
+			line[i] = new Vector3f(Mth.catmullrom(u - k, a.x, b.x, c.x, d.x), Mth.catmullrom(u - k, a.y, b.y, c.y, d.y), Mth.catmullrom(u - k, a.z, b.z, c.z, d.z));
+		}
+		return line;
+	}
+
+	private static Vector3f v(float x, float y, float z) {
+		return new Vector3f(x, y, z);
+	}
+
+	private static void dragon(Pen p, float g, Mood m) {
+		// Folded on the ground, spread and beating in the air.
+		float open = m.air, beat = m.air * Mth.sin(m.time * 0.62F), breath = sway(m, 0.055F, 0.035F);
+		float[][] shut = {{6.4F, 1.6F}, {5.5F, 5.4F}, {3.9F, 7.6F}, {1.9F, 8.2F}}, wide = {{11.6F, -4.4F}, {11, 1.6F}, {8, 5.4F}, {4, 7}};
+		int dark = 0x6A1420, red = 0xD04030;
+		for (int i = -1; i <= 1; i += 2) {
+			int side = i;
+			p.push().move(i * 1.2F, 2.6F, 2).size(g * (1.12F + 0.28F * open)).turn(0, -i * (0.72F - 0.45F * open + breath), -i * 0.42F * beat);
+			Vector3f root = v(0, 0, 0), elbow = v(i * Mth.lerp(open, 1.7F, 2.6F), Mth.lerp(open, -2.6F, -2.2F), 0.5F), wrist = v(i * Mth.lerp(open, 3.6F, 5.4F), Mth.lerp(open, -4.6F, -4.4F), 0.2F), anchor = v(i * 0.3F, 5, 0.1F);
+			Vector3f[][] bones = new Vector3f[5][];
+			for (int f = 0; f < 4; f++) {
+				float x = Mth.lerp(open, shut[f][0], wide[f][0]), y = Mth.lerp(open, shut[f][1], wide[f][1]);
+				Vector3f middle = new Vector3f(wrist).lerp(v(i * x, y, 0), 0.5F).add(i * 0.65F, -0.45F, -0.35F);
+				bones[f] = through(10, wrist, middle, v(i * x, y, 0.5F));
+				p.tube(Skin.HORN, bones[f], t -> 0.3F * (1 - 0.72F * t), 1, fade(0x7A2028, 0x3A1014));
+			}
+			bones[4] = through(10, new Vector3f(root).lerp(elbow, 0.35F), new Vector3f(anchor).mul(0.55F).add(i * 0.35F, 0, 0), anchor);
+			for (int f = 0; f < 4; f++) {
+				Vector3f[] a = bones[f], b = bones[f + 1];
+				p.sheet(Skin.WING, 9, 10, (u, v) -> {
+					float w = v * (1 - (0.2F - 0.06F * open) * Mth.sin(u * Mth.PI)) * 10;
+					int k = Math.min(9, (int) w);
+					Vector3f left = new Vector3f(a[k]).lerp(a[k + 1], w - k), right = new Vector3f(b[k]).lerp(b[k + 1], w - k);
+					return left.lerp(right, u).add(0, 0, 0.75F * Mth.sin(u * Mth.PI) * Mth.sin(Math.min(1, v * 1.2F) * Mth.HALF_PI) * (1 + 0.6F * beat));
+				}, (u, v) -> Pen.mix(Pen.mix(dark, red, 0.25F + 0.75F * v), 0xF08050, 0.45F * Mth.sin(u * Mth.PI) * v));
+			}
+			p.tube(Skin.SCALES, through(16, root, elbow, wrist), t -> 0.82F - 0.36F * t + 0.1F * Mth.sin(t * Mth.PI * 2), 1, fade(0x8E2028, 0xC03830));
+			// The claw on top.
+			p.push().move(wrist.x, wrist.y, wrist.z).tube(Skin.HORN, line(7, 1.7F, t -> 2.7F + 0.7F * t, t -> side * 0.5F), t -> 0.34F * (1 - 0.9F * t), 1, fade(0xE0D0B0, IVORY)).pop();
+			p.pop();
+		}
+		// Spikes down the back.
+		for (int i = 0; i < 5; i++) p.push().move(0, 1.4F + i * 2.1F, 1.9F).size(g).tube(Skin.HORN, line(6, 1.9F - 0.16F * i, t -> 1.35F - 0.9F * t, t -> 0), t -> 0.62F * (1 - 0.92F * t), 0.7F, fade(0x7A2028, IVORY)).pop();
+	}
+
+	private static void tentacles(Pen p, float g, Mood m) {
+		float[][] from = {{-1.7F, 3}, {1.7F, 3}, {-1.5F, 7}, {1.5F, 7}};
+		for (int i = 0; i < 4; i++) {
+			int n = i, side = i % 2 == 0 ? -1 : 1;
+			boolean up = i < 2;
+			float beat = m.time * 0.055F + i * 1.7F;
+			Vector3f[] arm = line(30, up ? 14.5F : 12.5F, t -> (up ? 1.95F : 1.1F) + (up ? 0.9F : -0.2F) * t + (0.35F + 0.8F * t) * Mth.sin(beat - t * 3.6F) + (up ? -2.3F : 1.9F) * t * t * t, t -> side * (0.75F + 0.35F * Mth.sin(beat * 0.8F - t * 2.6F + n) - 0.5F * t));
+			p.push().move(from[i][0], from[i][1], 1.6F).size(g);
+			p.tube(Skin.SUCKERS, arm, t -> 1.12F * (float) Math.pow(1 - 0.93F * t, 0.8), 0.95F, (u, v) -> Pen.mix(0x5A3CB4, 0xC890F0, v * 0.9F)).pop();
+		}
+	}
+
+	/** The upper and the lower arm. The hand is added by {@link GeneView}. */
+	private static void metal(Pen p, float g, Mood m) {
+		int steel = 0xC8D4E0, dark = 0x3C4654, light = Pen.mix(0x38C8F0, 0xC8FAFF, 0.4F + 0.4F * Mth.sin(m.time * 0.12F));
+		p.move(-1, 0, 0).size(Math.min(1.05F, g));
+		p.orb(Skin.METAL, 0, 0.1F, 0, 2.75F, 2.7F, 2.7F, 2, 1.95F, (u, v) -> v > 0.84F ? 0xD84038 : steel);
+		p.tube(Skin.METAL, line(8, 5, t -> 0, t -> 0), t -> 1.25F, 1, (u, v) -> dark);
+		for (int i = 0; i < 6; i++) {
+			float a = Mth.TWO_PI * i / 6 + 0.3F, x = Mth.cos(a) * 1.55F, z = Mth.sin(a) * 1.55F;
+			p.tube(Skin.METAL, new Vector3f[]{v(x, 0.5F, z), v(x * 1.06F, 2, z * 1.06F), v(x, 4.6F, z)}, t -> t < 0.5F ? 0.5F : 0.34F, 1, (u, v) -> v < 0.5F ? steel : 0xF0F4F8);
+		}
+		p.push().move(0, 4.4F, 0);
+		p.orb(Skin.METAL, 0, 0, 0, 1.75F, 1.35F, 1.75F, 2, Mth.PI, (u, v) -> dark);
+		for (int i = -1; i <= 1; i += 2) p.orb(Skin.METAL, i * 1.35F, 0, 0, 0.75F, 1.05F, 1.05F, 0, Mth.PI, (u, v) -> steel);
+		p.pop();
+		Curve shell = t -> 1.55F + 0.85F * Mth.sin(Math.min(1, t * 1.9F) * Mth.HALF_PI) - 0.85F * t * t;
+		p.push().move(0, 4.9F, 0).tube(Skin.METAL, line(14, 4.1F, t -> 0, t -> 0), shell, 0.98F, (u, v) -> v < 0.13F ? 0xD84038 : steel).pop();
+		p.glow(true);
+		for (float y : new float[]{5.7F, 8.5F}) {
+			float r = shell.at((y - 4.9F) / 4.1F) + 0.02F;
+			Vector3f[] ring = new Vector3f[25];
+			for (int k = 0; k < 25; k++) ring[k] = v(Mth.cos(k * Mth.TWO_PI / 24) * r, y, Mth.sin(k * Mth.TWO_PI / 24) * r * 0.98F);
+			p.tube(Skin.SOFT, ring, t -> 0.13F, 1, (u, v) -> light);
+		}
+		for (int i = 0; i < 4; i++) {
+			float a = Mth.HALF_PI * i + 0.78F;
+			Vector3f[] stripe = new Vector3f[9];
+			for (int k = 0; k < 9; k++) {
+				float y = 5.7F + 2.8F * k / 8, r = shell.at((y - 4.9F) / 4.1F) + 0.02F;
+				stripe[k] = v(Mth.cos(a) * r, y, Mth.sin(a) * r);
+			}
+			p.tube(Skin.SOFT, stripe, t -> 0.1F, 1, (u, v) -> light);
+		}
+		p.orb(Skin.SOFT, -2.55F, 0.2F, 0, 0.35F, 0.75F, 0.75F, 0, Mth.PI, (u, v) -> light).glow(false);
+	}
+
+	private static void spider(Pen p, float g, Mood m) {
+		int black = 0x2A2028, red = 0xB02838;
+		for (int i = 0; i < 4; i++) {
+			int side = i % 2 == 0 ? -1 : 1;
+			boolean up = i < 2;
+			float step = Mth.sin(m.time * (0.07F + 0.35F * Math.min(1, m.step)) + i * 1.9F) * (0.25F + 0.9F * Math.min(1, m.step)), lift = up ? -5.6F : -2.4F;
+			Vector3f hip = v(0, 0, 0), knee = v(side * (up ? 5.4F : 6.6F), lift + 0.5F * step, 3.4F), foot = v(side * (up ? 11 : 12), lift + 5.4F - 0.4F * step, 3 - step), end = v(side * (up ? 11.6F : 12.6F), up ? 6.6F : 11, 1.2F - 1.6F * step);
+			p.push().move(side * 1.2F, up ? 3.2F : 6.4F, 1.6F).size(g);
+			Curve fat = t -> 0.42F + 0.42F * Mth.sin(Mth.PI * (float) Math.pow(t, 0.7));
+			p.tube(Skin.CHITIN, through(10, hip, new Vector3f(hip).lerp(knee, 0.5F).add(0, -0.7F, 0.3F), knee), t -> fat.at(t) * 1.15F, 1, fade(black, red));
+			p.tube(Skin.CHITIN, through(9, knee, new Vector3f(knee).lerp(foot, 0.5F).add(side * 0.7F, -0.4F, 0), foot), t -> fat.at(t) * 0.85F, 1, fade(black, 0x702030));
+			p.tube(Skin.HORN, through(9, foot, new Vector3f(foot).lerp(end, 0.5F).add(side * 0.35F, 0, 0), end), t -> 0.42F * (1 - 0.9F * t), 1, fade(0x503040, 0x181018));
+			p.orb(Skin.CHITIN, knee.x, knee.y, knee.z, 0.66F, 0.66F, 0.66F, 2, Mth.PI, (u, v) -> red).orb(Skin.CHITIN, foot.x, foot.y, foot.z, 0.5F, 0.5F, 0.5F, 2, Mth.PI, (u, v) -> red);
+			// Bristles.
+			for (int k = 1; k < 7; k++) {
+				Vector3f at = new Vector3f(knee).lerp(foot, k / 7F).add(side * 0.55F * Mth.sin(k * Mth.PI / 7), -0.32F * Mth.sin(k * Mth.PI / 7), 0);
+				p.tube(Skin.SOFT, new Vector3f[]{at, new Vector3f(at).add(side * 0.55F, -0.75F, k % 2 == 0 ? 0.5F : -0.5F)}, t -> 0.07F * (1 - 0.8F * t), 1, (u, v) -> 0x4A3038);
+			}
+			p.pop();
+		}
+		p.orb(Skin.CHITIN, 0, 4.8F, 1.7F, 2.1F * Math.min(1, g), 3.2F * Math.min(1, g), 1.1F * Math.min(1, g), 1, Mth.HALF_PI, (u, v) -> Pen.mix(red, black, v * 1.4F));
+	}
+
+	private static void antlers(Pen p, float g) {
+		Pen.Shade tip = fade(0x9A7048, 0xF4E8CC);
+		for (int i = -1; i <= 1; i += 2) {
+			p.push().move(i * 2.2F, -7.7F, -0.6F).size(g);
+			Vector3f[] beam = through(24, v(0, 0, 0), v(i * 1.7F, -2.6F, 1.2F), v(i * 4.6F, -5, 1.7F), v(i * 5.9F, -8.2F, 0.4F), v(i * 5, -11, -1.2F));
+			p.tube(Skin.HORN, beam, t -> 0.78F * (float) Math.pow(1 - 0.92F * t, 0.7), 1, (u, v) -> Pen.mix(0x5A3C26, 0xE8D4B0, v * v));
+			// The rough ring at the bottom.
+			p.orb(Skin.BONE, 0, -0.1F, 0, 1.1F, 0.5F, 1.1F, 2, Mth.PI, (u, v) -> 0x8A6444);
+			int[] from = {3, 9, 14, 18};
+			float[][] to = {{0.5F, -1.9F, -3.4F}, {0.2F, -3.3F, -2.3F}, {2.3F, -2.7F, 0.6F}, {1.9F, -2, 0.9F}};
+			for (int k = 0; k < 4; k++) {
+				Vector3f a = beam[from[k]], b = new Vector3f(a).add(i * to[k][0], to[k][1], to[k][2]), c = new Vector3f(a).lerp(b, 0.5F).add(i * 0.35F, 0.55F, -0.15F);
+				float r = 0.5F - 0.05F * k;
+				p.tube(Skin.HORN, through(9, a, c, b), t -> r * (float) Math.pow(1 - 0.94F * t, 0.75), 1, tip);
+			}
+			p.pop();
+		}
+	}
+
+	private static void fox(Bone bone, Pen p, float g, Mood m) {
+		if (bone == Bone.HEAD) {
+			for (int i = -1; i <= 1; i += 2) {
+				float twitch = Mth.sin(m.time * 0.027F + i * 2) > 0.95F ? 0.22F * Mth.sin(m.time * 1.4F) : 0;
+				p.push().move(i * 2.6F, -7.8F, -0.5F).size(g).turn(0, -i * (0.35F + twitch), i * 0.2F);
+				ear(p, 3.3F, 4.2F, 0.9F, 0.8F, GeneBody::leaf, 0xE8772C, 0x2A1810, 0xFFF0DC);
+				p.pop();
+			}
+			return;
+		}
+		p.move(0, 10.8F, 1.6F).size(g);
+		Vector3f[] line = line(26, 14.5F, t -> 1.05F + 0.25F * t + 1.1F * t * t + sway(m, 0.05F, 0.06F), t -> 0.42F * Mth.sin(m.time * 0.08F - t * 2.2F) * (0.3F + t));
+		Curve fat = t -> 0.5F + 1.75F * (float) Math.pow(Mth.sin(Mth.PI * (float) Math.pow(Math.min(1, t * 0.98F), 1.25)), 0.8);
+		Pen.Shade fur = (u, v) -> v < 0.7F ? Pen.mix(0xC85A1C, 0xF59440, v * 1.4F) : Pen.mix(0xF59440, 0xFFFAF0, (v - 0.7F) * 12);
+		p.tube(Skin.HAIR, line, t -> fat.at(t) * 0.82F, 1, fur);
+		// Hair over hair, always pointing to the tip.
+		for (int k = 1; k < 25; k++) {
+			float t = k / 26F, r = fat.at(t) * 0.8F;
+			Vector3f way = new Vector3f(line[k + 1]).sub(line[k - 1]).normalize(), across = new Vector3f(1, 0, 0).sub(new Vector3f(way).mul(way.x)).normalize(), up = new Vector3f(way).cross(across);
+			for (int j = 0; j < 9; j++) {
+				float a = Mth.TWO_PI * (j + 0.5F * (k % 2)) / 9 + 0.35F * Mth.sin(k * 4.1F + j * 2.3F), c = Mth.cos(a), s = Mth.sin(a), long_ = 1.9F + 0.5F * Mth.sin(k * 2.7F + j * 5.1F);
+				Vector3f out = new Vector3f(across).mul(c).add(new Vector3f(up).mul(s)), flat = new Vector3f(across).mul(-s).add(new Vector3f(up).mul(c)), foot = new Vector3f(out).mul(r * 0.9F).add(line[k]);
+				int tone = fur.at(0, t + 0.03F * Mth.sin(j * 3 + k));
+				p.sheet(Skin.HAIR, 2, 3, (u, v) -> {
+					float x = (u * 2 - 1) * 0.62F * (1 - v * v * 0.95F);
+					return new Vector3f(flat).mul(x).add(new Vector3f(way).mul(v * long_)).add(new Vector3f(out).mul(0.55F * Mth.sin(v * 2.4F) - 0.15F * Math.abs(u * 2 - 1))).add(foot);
+				}, (u, v) -> Pen.mix(tone, WHITE, 0.16F * v));
+			}
+		}
+	}
+
+	private static void bones(Bone bone, Pen p, float g, float side) {
+		if (bone != Bone.BODY) {
+			// A plate on the shoulder with three spikes.
+			p.move(side * 1.1F, -1.3F, 0).size(g);
+			p.push().turn(0, 0, side * 0.35F).orb(Skin.BONE, 0, 0.5F, 0, 2.75F, 2.2F, 2.75F, 2, 1.35F, (u, v) -> Pen.mix(WHITE, 0xC8B48C, v * v * v));
+			for (int i = -1; i <= 1; i++) p.tube(Skin.HORN, new Vector3f[]{v(side * 0.5F, -1.2F, i * 1.35F), v(side * 0.9F, -2.6F, i * 1.7F), v(side * 1.6F, i == 0 ? -4 : -3.4F, i * 1.95F)}, t -> 0.55F * (1 - 0.92F * t), 1, fade(0xC8B48C, WHITE));
+			p.pop();
+			return;
+		}
+		p.move(0, 0.2F, 0);
+		float big = Math.min(1.06F, 0.8F + 0.2F * g);
+		p.size(big);
+		// Breastbone, spine and six pairs of ribs that run around to them.
+		p.tube(Skin.BONE, through(14, v(0, 0.9F, -2.75F), v(0, 3.6F, -3.05F), v(0, 6.6F, -2.8F)), t -> 0.75F - 0.3F * t, 0.55F, (u, v) -> WHITE);
+		for (int i = -1; i <= 1; i += 2) {
+			for (int r = 0; r < 6; r++) {
+				float y = 1.1F + r * 1.42F, reach = r < 4 ? 0.35F : r == 4 ? 1.9F : 3, wide = 4.75F - (r == 0 ? 0.35F : 0) - Math.max(0, r - 3) * 0.12F, drop = 0.9F + 0.18F * r;
+				Vector3f[] rib = through(26, v(i * 0.4F, y - 0.5F, 2.7F), v(i * 2.8F, y - 0.35F, 2.95F), v(i * wide, y + drop * 0.35F, 1.3F), v(i * wide, y + drop * 0.8F, -1.2F), v(i * Math.max(reach, 3), y + drop, -2.75F), v(i * reach, y + drop * (r < 4 ? 0.62F : 1), -3));
+				float thick = 0.56F - 0.03F * r;
+				p.tube(Skin.BONE, rib, t -> thick * (0.82F + 0.25F * Mth.sin(t * Mth.PI)), 0.8F, (u, v) -> Pen.mix(0xD8C49C, WHITE, 0.3F + 1.2F * Mth.sin(v * Mth.PI)));
+			}
+			// Collarbones.
+			p.tube(Skin.BONE, through(10, v(i * 0.5F, 0.9F, -2.8F), v(i * 2.2F, 0.35F, -2.75F), v(i * 4, 0, -1.7F)), t -> 0.46F + 0.12F * t, 1, (u, v) -> WHITE);
+		}
+		for (int i = 0; i < 9; i++) {
+			float y = 0.3F + i * 1.22F;
+			p.orb(Skin.BONE, 0, y, 2.6F, 0.95F, 0.56F, 0.75F, 1, 2, (u, v) -> Pen.mix(WHITE, 0xC8B48C, v * v));
+			p.tube(Skin.BONE, new Vector3f[]{v(0, y, 3), v(0, y + 0.35F, 3.7F), v(0, y + 0.85F, 4.2F)}, t -> 0.38F * (1 - 0.75F * t), 1, fade(0xE8D8B4, WHITE));
+		}
+	}
+
+	private static void storm(Pen p, float g, Mood m) {
+		int deep = 0x2A6CE0, light = 0x8CE4FF;
+		p.glow(true);
+		for (int i = 0; i < 46; i++) {
+			// Evenly spread over the top of the head, like the seeds of a sunflower.
+			float r = Mth.sqrt((i + 0.5F) / 46), a = i * 2.39996F, x = Math.clamp(Mth.cos(a) * r * 1.2F, -1, 1), z = Math.clamp(Mth.sin(a) * r * 1.2F, -1, 1), high = 4.6F - 1.7F * r + 0.8F * Mth.sin(i * 4.7F), shake = 0.12F * Mth.sin(m.time * 0.9F + i * 2.1F);
+			Vector3f way = v(x * 0.75F, -1, z * 0.75F + 0.12F).normalize(high), knick = v(z, 0, -x).mul(0.5F * Mth.sin(i * 3.3F) + shake);
+			p.push().move(x * 3.8F, -7.7F + 0.5F * r * r, z * 3.8F).size(g);
+			p.tube(Skin.HAIR, new Vector3f[]{v(0, 0.4F, 0), new Vector3f(way).mul(0.33F).add(knick), new Vector3f(way).mul(0.6F).sub(new Vector3f(knick).mul(0.8F)), new Vector3f(way).add(new Vector3f(knick).mul(0.5F))}, t -> 0.85F * (float) Math.pow(1 - 0.95F * t, 0.85), 0.8F, (u, v) -> v < 0.55F ? Pen.mix(deep, light, v * 1.8F) : Pen.mix(light, WHITE, (v - 0.55F) * 2.2F)).pop();
+		}
+		// Sparks that jump from one tip to another, somewhere else every few moments.
+		int beat = Mth.floor(m.time / 3);
+		if (g > 0.9F) for (int i = 0; i < 3; i++) {
+			int seed = beat * 7 + i * 31;
+			if (Mth.sin(seed * 1.7F) < -0.1F) continue;
+			float a = seed * 2.4F, b = a + 1.2F + 0.8F * Mth.sin(seed);
+			Vector3f from = v(Mth.cos(a) * 4.6F, -10.5F + Mth.sin(seed * 3.1F), Mth.sin(a) * 4.6F), to = v(Mth.cos(b) * 5.2F, -9 + 2.5F * Mth.sin(seed * 5.3F), Mth.sin(b) * 5.2F);
+			Vector3f[] arc = new Vector3f[8];
+			for (int k = 0; k < 8; k++) {
+				float in = k == 0 || k == 7 ? 0 : 0.6F;
+				arc[k] = new Vector3f(from).lerp(to, k / 7F).add(in * Mth.sin(seed * 9 + k * 5.1F), in * Mth.sin(seed * 4 + k * 7.7F) - 1.1F * Mth.sin(k / 7F * Mth.PI), in * Mth.sin(seed * 6 + k * 3.9F));
+			}
+			p.tube(Skin.SOFT, arc, t -> 0.13F, 1, (u, v) -> 0xE8FBFF);
+		}
+		p.glow(false);
 	}
 
 	/** Overshoots a little, like everything that has waited for this. */

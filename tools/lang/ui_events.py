@@ -1909,7 +1909,7 @@ none|All original|Noch alles original
 cancel|Better not|Lieber nicht
 left|%s left|noch %s
 muscles|Muscle Mountain|Muskelberg
-muscles.look|Arms and chest swell up|Arme und Brust schwellen an
+muscles.look|Bulging biceps, a six pack and thick veins|Fetter Bizeps, Sixpack und dicke Adern
 cheetah|Cheetah Legs|Gepardenbeine
 cheetah.look|Spots on your arms, round ears and a tail|Flecken an den Armen, runde Ohren und Schwanz
 frog|Frog Thighs|Froschschenkel
@@ -1943,7 +1943,7 @@ owl.look|Amber eyes under feathered brows|Bernsteinaugen unter Federbrauen
 axolotl|Axolotl Blood|Axolotlblut
 axolotl.look|Feathery gills and a small tail|Federkiemen und ein kleiner Schwanz
 hands|Giant Hands|Riesenhände
-hands.look|Your hands grow to twice their size|Deine Hände werden doppelt so groß
+hands.look|Huge hands with real fingers|Riesige Hände mit echten Fingern
 head|Big Head|Dickkopf
 head.look|Your head gets clearly bigger|Dein Kopf wird deutlich größer
 legs|Long Legs|Lange Beine
@@ -1962,6 +1962,22 @@ plant|Green Thumb|Pflanzengene
 plant.look|Leaves and flowers grow on you|Blätter und Blüten wachsen auf dir
 horns|Ram Horns|Widderhörner
 horns.look|Two heavy horns curl around your ears|Zwei schwere Hörner rollen sich um deine Ohren
+dragon|Dragon Wings|Drachenflügel
+dragon.look|Leathery wings that open in the air|Lederflügel, die sich in der Luft öffnen
+tentacles|Tentacles|Tentakel
+tentacles.look|Four tentacles writhe on your back|Vier Tentakel schlängeln sich an deinem Rücken
+metal|Metal Arm|Metallarm
+metal.look|Your right arm is all steel and light|Dein rechter Arm ist aus Stahl und leuchtet
+spider|Spider Legs|Spinnenbeine
+spider.look|Four long legs grow out of your back|Vier lange Beine wachsen aus deinem Rücken
+antlers|Antlers|Hirschgeweih
+antlers.look|Mighty antlers with many tips|Ein mächtiges Geweih mit vielen Enden
+fox|Fox Tail|Fuchsschwanz
+fox.look|A bushy tail and pointed ears|Ein buschiger Schwanz und spitze Ohren
+bones|Bone Armor|Knochenpanzer
+bones.look|Your ribs grow around the outside|Deine Rippen wachsen außen um dich herum
+storm|Lightning Hair|Blitzhaare
+storm.look|Your hair stands up and throws sparks|Deine Haare stehen hoch und sprühen Funken
 ''')
 x('lockout.gene.stat.','''
 damage.up|%s more damage|%s mehr Schaden

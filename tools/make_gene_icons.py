@@ -662,7 +662,160 @@ def horns():
     return c
 
 
-ICONS = [muscles, cheetah, frog, turtle, shark, gorilla, mole, elephant, mouse, giraffe, bird, yeti, scorpion, brain, rhino, owl, axolotl, hands, head, legs, arms, eye, crystal, ember, glow, plant, horns]
+def dragon():
+    c = Clay(-6, 4, 0.98, (0, 0.0))
+    wrist = (-0.34, 0.66, 0.1)
+    tips = [(0.92, 0.66, -0.05), (0.96, 0.02, -0.05), (0.62, -0.56, 0), (0.08, -0.88, 0.02), (-0.62, -0.7, 0.06)]
+
+    def skin(p, base):
+        r = np.hypot(p[:, 0] - wrist[0], p[:, 1] - wrist[1])
+        k = np.clip(r / 1.5, 0, 1)[:, None]
+        w = np.arctan2(p[:, 1] - wrist[1], p[:, 0] - wrist[0])
+        vein = (np.abs(np.sin(w * 13 + np.sin(r * 9))) < 0.09)[:, None]
+        return (rgb("7c1420") * (1 - k) + rgb("f0603c") * k) * np.where(vein, 0.62, 1)
+
+    # Membrane: a thin sheet, cut out in arcs between the fingers.
+    def sheet(p):
+        x, y, z = p[:, 0], p[:, 1], p[:, 2]
+        best = np.full(len(p), -9.0)
+        inside = np.full(len(p), 9.0)
+        for a, b in zip(tips[:-1], tips[1:]):
+            tri = np.array([wrist[:2], a[:2], b[:2]])
+            d = np.full(len(p), -9.0)
+            for i in range(3):
+                q, r = tri[i], tri[(i + 1) % 3]
+                e = r - q
+                n = np.array([-e[1], e[0]]) / np.hypot(*e)
+                d = np.maximum(d, (x - q[0]) * n[0] + (y - q[1]) * n[1])
+            mid = (np.array(a[:2]) + np.array(b[:2])) / 2
+            out = mid + (mid - np.array(wrist[:2])) * 0.16
+            half = np.hypot(a[0] - b[0], a[1] - b[1]) / 2
+            d = np.maximum(d, half * 0.92 - np.hypot(x - out[0], y - out[1]))
+            inside = np.minimum(inside, d)
+        return np.maximum(inside, np.abs(z - 0.02 - 0.05 * np.sin(x * 5)) - 0.03) * 0.7
+    c.add(sheet, "c83028", shine=0.35, paint=skin)
+    for t in tips:
+        m = [(wrist[i] + t[i]) / 2 for i in range(3)]
+        c.rope([(*wrist, 0.065), (m[0] + 0.03, m[1] + 0.05, 0.12, 0.05), (*t, 0.014)], "8a1c24", shine=0.6)
+    c.rope([(-0.92, -0.78, 0.08, 0.15), (-0.8, -0.1, 0.12, 0.125), (*wrist, 0.1)], "a82830", shine=0.6, paint=bands((0.2, 1, 0), 0.1, "6c1820", 0.3))
+    c.rope([(-0.36, 0.7, 0.1, 0.08), (-0.5, 0.88, 0.14, 0.05), (-0.46, 1.02, 0.18, 0.01)], "f4e4c0", shine=0.7)
+    return c
+
+
+def tentacles():
+    c = Clay(-6, 6, 0.96, (0, 0.02))
+
+    def arm(foot, lean, high, r, side, curl, colour, z):
+        """Straight up in a bow, then rolled up at the end."""
+        pts, x, y, a = [], foot, -0.98, math.radians(90 + lean)
+        for k in range(40):
+            t = k / 39
+            pts.append((x, y, z + 0.05 * math.sin(t * 6), r * (1 - t) ** 0.72 + 0.014))
+            a += math.radians(side * (-lean * side * 0.05 + (1.5 if t < 0.45 else curl * (0.6 + t))))
+            x, y = x + math.cos(a) * high / 39, y + math.sin(a) * high / 39
+        c.rope(pts, colour, shine=0.9, paint=dots([(p[0] + side * p[3] * 0.5, p[1], p[2] + p[3] * 0.8) for p in pts[2:26:5]], "5434a4", 0.05))
+        for k in range(2, 34, 3):
+            (px, py, pz, w), (qx, qy, _, _) = pts[k], pts[k + 1]
+            n = math.hypot(qx - px, qy - py)
+            ox, oy = -side * -(qy - py) / n * -1, -side * (qx - px) / n * -1
+            c.ball((px + ox * w * 0.62, py + oy * w * 0.62, pz + w * 0.66), (w * 0.38, w * 0.38, w * 0.26), "ffd8ea", shine=0.7).ball((px + ox * w * 0.68, py + oy * w * 0.68, pz + w * 0.88), (w * 0.19, w * 0.19, w * 0.1), "a8487c")
+    arm(-0.05, 26, 3.1, 0.27, -1, 13, "9468ec", 0.0)
+    arm(-0.4, 24, 1.5, 0.16, 1, 14, "7c54d8", 0.16)
+    arm(0.42, -26, 1.35, 0.15, -1, 14, "7c54d8", 0.2)
+    c.ball((0, -1.04, 0.1), (0.66, 0.18, 0.4), "5c38b0", melt=0.08, shine=0.6)
+    return c
+
+
+def metal():
+    c, s, d = Clay(-10, 6, 1.0, (0.04, 0.02)), "b8c6d6", "3c4656"
+    c.block((0, -0.3, 0), (0.36, 0.34, 0.2), s, edge=0.1, shine=1.0)
+    c.block((0, -0.32, 0.2), (0.22, 0.2, 0.04), d, edge=0.03, shine=0.7).ball((0, -0.32, 0.25), (0.11, 0.11, 0.05), "50e0ff", glow=0.9)
+    for x, y in ((-0.28, 0.42), (-0.09, 0.62), (0.1, 0.6), (0.29, 0.4)):
+        for k in range(3):
+            a, b = 0.04 + (y - 0.04) * k / 3, 0.04 + (y - 0.04) * (k + 0.8) / 3
+            c.block((x * (1 + 0.08 * k), (a + b) / 2, 0.04 + 0.03 * k), (0.078, (b - a) / 2, 0.085), s, edge=0.035, shine=1.0)
+            c.ball((x * (1 + 0.08 * k), a - 0.02, 0.04 + 0.03 * k), (0.06, 0.05, 0.075), d, shine=0.6)
+    for k, (x, y) in enumerate(((-0.46, -0.34), (-0.6, -0.12), (-0.66, 0.1))):
+        c.block((x, y, 0.14), (0.085, 0.115, 0.09), s, edge=0.035, rot=(0, 0, 28 - 14 * k), shine=1.0)
+    c.block((0, -0.68, 0), (0.25, 0.06, 0.17), d, edge=0.04).block((0, -0.9, 0), (0.33, 0.17, 0.22), "d84438", edge=0.07, shine=0.9).block((0, -0.77, 0), (0.35, 0.025, 0.24), "f0f4f8", edge=0.02, shine=1.0)
+    for x in (-0.26, 0.26):
+        c.ball((x, -0.52, 0.2), 0.04, "f0f4f8", shine=1.0).ball((x, -0.1, 0.2), 0.04, "f0f4f8", shine=1.0)
+    return c
+
+
+def spider():
+    c = Clay(0, 14, 1.0, (0, 0.02))
+    b = "3a2a34"
+    c.ball((0, 0.14, -0.12), (0.4, 0.42, 0.36), b, shine=0.9, paint=dots([(0, 0.32, 0.18), (0, 0.12, 0.26), (0.1, 0.4, 0.12), (-0.1, 0.4, 0.12), (0.09, 0.04, 0.24), (-0.09, 0.04, 0.24)], "f03848", 0.085))
+    c.ball((0, -0.3, 0.12), (0.27, 0.24, 0.25), b, shine=0.9)
+    for i, (kx, ky, fx, fy) in enumerate(((0.56, 0.72, 0.92, 0.5), (0.7, 0.38, 1.0, 0.02), (0.68, 0.0, 0.98, -0.5), (0.5, -0.24, 0.66, -0.92))):
+        c.rope([(0.2, -0.18 + 0.04 * (1.5 - i), 0.06, 0.06), (kx, ky, 0.22, 0.075), (fx, fy, 0.06, 0.02)], b, twin=True, shine=0.9, paint=bands((0.5, 0.6, 0), 0.34, "b03044", 0.3))
+        c.ball((kx, ky, 0.22), 0.09, "c83848", twin=True, shine=0.9)
+    for x, y, r in ((0.07, -0.26, 0.055), (0.17, -0.2, 0.045), (0.06, -0.14, 0.035), (0.14, -0.33, 0.035)):
+        c.ball((x, y, 0.36 - x * 0.35), r, "ff4c50", twin=True, glow=0.6, shine=1.0)
+    c.rope([(0.07, -0.46, 0.3, 0.05), (0.06, -0.62, 0.34, 0.012)], "f0e0d0", twin=True, shine=0.8)
+    return c
+
+
+def antlers():
+    c, s, h = Clay(-10, 4, 0.98, (0, -0.06)), "b07c4c", "e8d0a4"
+    for pts in ([(0.16, 0.02, 0, 0.085), (0.4, 0.26, 0, 0.08), (0.66, 0.5, 0.02, 0.07), (0.72, 0.84, 0.06, 0.05), (0.6, 1.12, 0.1, 0.012)], [(0.36, 0.22, 0, 0.06), (0.3, 0.44, 0.14, 0.045), (0.34, 0.66, 0.2, 0.01)], [(0.58, 0.44, 0.02, 0.06), (0.48, 0.66, 0.1, 0.045), (0.46, 0.92, 0.14, 0.01)], [(0.7, 0.62, 0.03, 0.055), (0.88, 0.76, 0.06, 0.04), (0.96, 0.98, 0.08, 0.01)]):
+        c.rope(pts, h, twin=True, melt=0.04, shine=0.5, paint=bands((0.6, 1, 0.3), 0.09, "c4a070", 0.25))
+    c.ball((0, -0.12, 0), (0.34, 0.34, 0.34), s, paint=fluff("986840", 30)).ball((0, -0.46, 0.3), (0.2, 0.3, 0.3), "d8b080", melt=0.18)
+    c.ball((0.46, -0.06, -0.04), (0.25, 0.1, 0.07), s, twin=True, rot=(0, 20, 14)).ball((0.46, -0.07, 0.01), (0.16, 0.055, 0.04), "f0c0ac", twin=True, rot=(0, 20, 14))
+    eyes(c, 0.22, -0.16, 0.26, 0.075)
+    c.ball((0, -0.56, 0.58), (0.12, 0.085, 0.07), "2c1c18", shine=1.0)
+    c.rope([(0, -0.68, 0.55, 0.012), (0.1, -0.7, 0.5, 0.012)], "6c4830", twin=True)
+    return c
+
+
+def fox():
+    c, s = Clay(-16, 6, 1.0, (0, -0.02)), "f08434"
+    c.rope([(0.44, 0.34, -0.06, 0.24), (0.56, 0.66, -0.06, 0.14), (0.62, 0.92, -0.06, 0.02)], s, twin=True, paint=lambda p, base: np.where((p[:, 1] > 0.68)[:, None], rgb("2c1a14"), base)).rope([(0.44, 0.4, 0.1, 0.13), (0.55, 0.68, 0.05, 0.05)], "ffe8d0", twin=True)
+    c.ball((0, 0, 0), (0.66, 0.56, 0.52), s, paint=fluff("e0702c", 30)).rope([(0.4, -0.12, 0.2, 0.24), (0.74, -0.28, 0.1, 0.03)], "fff4e6", twin=True, melt=0.1)
+    c.ball((0, -0.22, 0.44), (0.26, 0.2, 0.36), "fff4e6", melt=0.14).ball((0, -0.06, 0.44), (0.13, 0.13, 0.36), s, melt=0.1)
+    c.ball((0, -0.14, 0.82), (0.095, 0.075, 0.07), "1c1214", shine=1.0)
+    eyes(c, 0.27, 0.06, 0.44, 0.09, "f0b030")
+    c.rope([(0, -0.3, 0.74, 0.014), (0.14, -0.31, 0.66, 0.014)], "8c4c2c", twin=True)
+    return c
+
+
+def bones():
+    c, s = Clay(-16, 8, 1.0, (0, 0.02)), "f2ead6"
+    c.rope([(0, 0.56, 0.42, 0.09), (0, 0.1, 0.5, 0.085), (0, -0.2, 0.46, 0.05)], s, shine=0.5)
+    for y in range(9):
+        c.ball((0, 0.86 - y * 0.21, -0.28), (0.12, 0.085, 0.12), "dccfae")
+    for r in range(5):
+        y, w = 0.56 - r * 0.24, (0.56, 0.68, 0.74, 0.74, 0.66)[r]
+        reach = 0.04 if r < 3 else 0.2 + 0.16 * (r - 3)
+        pts = [(0.06, y + 0.14, -0.3, 0.06)]
+        for k in range(9):
+            a = math.radians(-50 + k * (128 if r < 3 else 116) / 8)
+            pts.append((w * math.cos(a) if k < 8 else reach, y - 0.02 - 0.03 * k + (0.07 if k == 8 and r < 3 else 0), 0.46 * math.sin(a), 0.07 - 0.003 * k))
+        c.rope(pts, s, twin=True, shine=0.5)
+    c.rope([(0.06, 0.66, 0.42, 0.06), (0.4, 0.78, 0.26, 0.05), (0.74, 0.74, 0.04, 0.075)], s, twin=True, shine=0.5)
+    return c
+
+
+def storm():
+    c = Clay(-12, 4, 1.0, (0, 0.06))
+
+    def hot(p, base):
+        k = np.clip((p[:, 1] - 0.1) / 0.75, 0, 1)[:, None]
+        return rgb("2c78f0") * (1 - k) + rgb("c8f6ff") * k
+    c.block((0, -0.42, 0), (0.44, 0.42, 0.4), "e8b08c", edge=0.2)
+    c.ball((0.17, -0.42, 0.38), (0.085, 0.09, 0.05), "ffffff", twin=True, shine=0.6).ball((0.17, -0.42, 0.42), (0.045, 0.055, 0.03), "2c8cf0", twin=True, glow=0.5)
+    c.rope([(0.08, -0.26, 0.4, 0.028), (0.28, -0.22, 0.36, 0.028)], "2450a8", twin=True).rope([(0, -0.66, 0.39, 0.02), (0.16, -0.62, 0.37, 0.02)], "8c4034", twin=True)
+    for x, z, tx, ty, r in ((0, -0.1, 0.02, 1.0, 0.2), (-0.24, -0.05, -0.42, 0.92, 0.18), (0.24, -0.05, 0.44, 0.88, 0.18), (-0.4, 0, -0.84, 0.58, 0.16), (0.4, 0, 0.86, 0.54, 0.16), (-0.13, 0.26, -0.22, 0.66, 0.15), (0.14, 0.26, 0.24, 0.62, 0.15), (-0.34, 0.2, -0.6, 0.36, 0.13), (0.34, 0.2, 0.62, 0.34, 0.13)):
+        mx, my = x + (tx - x) * 0.5, -0.06 + (ty + 0.06) * 0.5
+        k = 0.075 if tx > 0 else -0.075
+        c.rope([(x, -0.08, z, r), (mx + k, my, z * 1.2, r * 0.62), (mx - k * 0.3, my + 0.06, z * 1.2, r * 0.56), (tx, ty, z * 1.3, 0.012)], "58b8ff", melt=0.03, glow=0.45, shine=0.8, paint=hot)
+    for s in (-1, 1):
+        c.rope([(s * 0.66, -0.1, 0.2, 0.03), (s * 0.82, -0.26, 0.2, 0.03), (s * 0.7, -0.32, 0.2, 0.03), (s * 0.88, -0.58, 0.2, 0.008)], "fff4a0", glow=1)
+    return c
+
+
+ICONS = [muscles, cheetah, frog, turtle, shark, gorilla, mole, elephant, mouse, giraffe, bird, yeti, scorpion, brain, rhino, owl, axolotl, hands, head, legs, arms, eye, crystal, ember, glow, plant, horns, dragon, tentacles, metal, spider, antlers, fox, bones, storm]
 
 
 def draw(icon):

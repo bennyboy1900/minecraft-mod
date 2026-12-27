@@ -34,7 +34,7 @@ public final class Pen {
 
 	/** What something that grows is made of. One square each of the picture that tools/make_genes.py paints. */
 	enum Skin {
-		HAIR, CAT, WRINKLES, HORN, SHELL, SHARK, FEATHER, CHITIN, BRAIN, OWL_EYE, FROG_EYE, GILL, PATCHES, SOFT, FUR, MORE_FUR, EYE, CRYSTAL, LEAF, FLOWER;
+		HAIR, CAT, WRINKLES, HORN, SHELL, SHARK, FEATHER, CHITIN, BRAIN, OWL_EYE, FROG_EYE, GILL, PATCHES, SOFT, FUR, MORE_FUR, EYE, CRYSTAL, LEAF, FLOWER, WING, SCALES, SUCKERS, METAL, BONE;
 
 		float u(float u) {
 			return (ordinal() % 4 + 0.01F + 0.98F * u) / 4;
@@ -42,6 +42,10 @@ public final class Pen {
 
 		float v(float v) {
 			return (ordinal() / 4 + 0.01F + 0.98F * v) / 8;
+		}
+
+		long at(float u, float v) {
+			return Flesh.at(u(u), v(v));
 		}
 	}
 

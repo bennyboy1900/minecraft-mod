@@ -41,7 +41,15 @@ public enum Gene {
 	EMBER("ember", 0xFF7A2C, plus(Stat.BURN, 0.7), plus(Stat.DAMAGE, 0.1), minus(Stat.HUNGER, 0.2)),
 	GLOW("glow", 0x4CF0C0, plus(Stat.NIGHT, 0), plus(Stat.SWIM, 0.35), minus(Stat.DAMAGE, 0.08)),
 	PLANT("plant", 0x6CC85A, plus(Stat.HEAL, 1), plus(Stat.HUNGER, 0.2), minus(Stat.BURN, 0.6)),
-	HORNS("horns", 0xC04848, plus(Stat.DAMAGE, 0.12), plus(Stat.BURN, 0.4), minus(Stat.HEARTS, 2));
+	HORNS("horns", 0xC04848, plus(Stat.DAMAGE, 0.12), plus(Stat.BURN, 0.4), minus(Stat.HEARTS, 2)),
+	DRAGON("dragon", 0xD8433C, plus(Stat.GLIDE, 0.2), plus(Stat.BURN, 0.5), minus(Stat.HUNGER, 0.25)),
+	TENTACLES("tentacles", 0x8A6AE0, plus(Stat.REACH, 1), plus(Stat.SWIM, 0.4), minus(Stat.SPEED, 0.05)),
+	METAL("metal", 0xB8C8D8, plus(Stat.DAMAGE, 0.15), plus(Stat.DIG, 0.12), minus(Stat.ATTACK_SPEED, 0.07)),
+	SPIDER("spider", 0xB03448, plus(Stat.STEP, 0.5), plus(Stat.SNEAK, 0.5), plus(Stat.SAFE_FALL, 2), minus(Stat.HEARTS, 2)),
+	ANTLERS("antlers", 0xC0946A, plus(Stat.KNOCK, 0.6), plus(Stat.SPEED, 0.07), minus(Stat.SNEAK, 0.25)),
+	FOX("fox", 0xF58A38, plus(Stat.SPEED, 0.08), plus(Stat.JUMP, 0.12), minus(Stat.DAMAGE, 0.08)),
+	BONES("bones", 0xE8E0CC, plus(Stat.ARMOR, 3), plus(Stat.STEADY, 0.15), minus(Stat.JUMP, 0.1)),
+	STORM("storm", 0x6CD0FF, plus(Stat.ATTACK_SPEED, 0.12), plus(Stat.SPEED, 0.06), minus(Stat.HUNGER, 0.25));
 
 	/** How a value is written down. */
 	private enum Unit {
