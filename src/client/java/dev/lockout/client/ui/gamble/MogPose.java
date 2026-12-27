@@ -724,13 +724,14 @@ final class MogPose {
 			return;
 		}
 		float sob = Math.max(0, wave(t, 11)), no = wave(t, 3.1F);
-		p.pitch = 15 - 8 * sob;
+		p.pitch = 11 - 9 * sob;
 		p.roll = -r * 12;
 		p.yaw = -r * 6 + 15 * no;
 		p.turn = -r * 12;
-		p.hop = -1.6F + 0.8F * sob;
+		// High enough that nobody misses the tears behind the stamp.
+		p.hop = 1.5F + 0.6F * sob;
 		p.shrug = 2.2F * sob;
-		p.zoom = 0.88F;
+		p.zoom = 0.8F;
 		p.brows(30, 1);
 		p.shut(0.75F);
 		p.jaw = 0.4F + 0.5F * sob;

@@ -318,7 +318,7 @@ public final class MogScreen extends BaseScreen {
 			d.centered(word("no_signal"), x + WIDE / 2, y + h / 2, 1, Util.getMillis() / 400 % 2 == 0 ? GREY : 0xFF44596A);
 		}
 		scan(x, y, h, cue, since);
-		if (beaten > 0) d.rect(x + 1, y + 1, WIDE - 2, h - 2, Style.alpha(0xFF1A0507, 0.5F * beaten));
+		if (beaten > 0) d.rect(x + 1, y + 1, WIDE - 2, h - 2, Style.alpha(0xFF1A0507, 0.3F * beaten));
 		// Name and mark.
 		d.g.nextStratum();
 		d.g.fillGradient((int) x + 1, (int) y + 1, (int) (x + WIDE) - 1, (int) y + 20, 0xF00B141B, 0x000B141B);
@@ -330,7 +330,7 @@ public final class MogScreen extends BaseScreen {
 		else if (t >= FIRST + LAND) d.right(Component.literal(one(sofar(s))), x + WIDE - 8, y + 7, 1.15F, 0xFF5E7888);
 		if (over) d.fitted(rating(s.total()), x + 9, y + 18, 0.8F, WIDE - 60, Style.alpha(best ? GOLD : GREY, landed));
 		if (best) ribbon(s, y + h - 24);
-		if (beaten > 0) stamp(x + WIDE / 2, y + h * 0.76F, calm);
+		if (beaten > 0) stamp(x + WIDE / 2, y + h * 0.81F, calm);
 		corners(x + 4, y + 4, WIDE - 8, h - 8, accent, calm ? 0 : 1.2F * Mth.sin(age * 3));
 		d.g.disableScissor();
 	}
