@@ -66,6 +66,17 @@ abstract class LivingEntityMixin {
 		return Shape.measure((LivingEntity) (Object) this, pose, original);
 	}
 
+	/** Without any strength nobody thinks, walks or jumps. */
+	@ModifyReturnValue(method = "isImmobile", at = @At("RETURN"))
+	private boolean lockout$limp(boolean original) {
+		return original || dev.lockout.events.Ragdoll.still((LivingEntity) (Object) this);
+	}
+
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;travel(Lnet/minecraft/world/phys/Vec3;)V"))
+	private void lockout$fall(LivingEntity self, Vec3 input, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+		if (!dev.lockout.events.Ragdoll.travel(self)) original.call(self, input);
+	}
+
 	/** Jumping always leads away from the ground, wherever that is. */
 	@Inject(method = "jumpFromGround", at = @At("TAIL"))
 	private void lockout$jump(CallbackInfo ci) {

@@ -58,7 +58,8 @@ abstract class LivingEntityRendererMixin {
 
 	/** From here on everything is drawn in the pixels of the model, whatever the size of the creature. */
 	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 1, shift = At.Shift.AFTER))
-	private void lockout$crawl(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state, @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack pose) {
+	private void lockout$crawl(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state, @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack pose, @Local(argsOnly = true) net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+		dev.lockout.client.events.RagdollView.pose(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, pose, camera.pos);
 		dev.lockout.client.events.CrawlView.pose(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, pose);
 	}
 
@@ -82,6 +83,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.RideView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DroneView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.CrawlView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.RagdollView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
 

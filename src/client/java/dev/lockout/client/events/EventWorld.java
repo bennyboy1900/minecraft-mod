@@ -113,6 +113,7 @@ public final class EventWorld {
 		HopView.clear();
 		RideView.clear();
 		DroneView.clear();
+		RagdollView.clear();
 		TwistHud.clear();
 		HeroView.clear();
 		HardwareView.clear();
@@ -143,6 +144,7 @@ public final class EventWorld {
 		if (DuoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (SurfView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
+		if (RagdollView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -269,6 +271,7 @@ public final class EventWorld {
 		HopView.tick(level);
 		RideView.tick(level);
 		DroneView.tick(level);
+		RagdollView.tick(level);
 		TwistHud.tick();
 		HeroView.tick(level, now);
 		HardwareView.tick(level);
