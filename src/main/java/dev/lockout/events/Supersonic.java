@@ -137,6 +137,13 @@ final class Supersonic extends Impact {
 	@Override
 	protected void action(ServerPlayer p, String what, int value) {
 		if (what.equals("sky")) form(p, value);
+		else if (what.equals("sky_boost")) {
+			if (!flyers.containsKey(p.getUUID())) return;
+			CompoundTag tag = new CompoundTag();
+			tag.putInt("entity", p.getId());
+			tag.putBoolean("on", value > 0);
+			for (ServerPlayer o : match.online()) if (o != p) show(o, "sky_boost", tag.copy());
+		}
 		else if (what.equals("sky_roll")) {
 			if (!flyers.containsKey(p.getUUID())) return;
 			CompoundTag tag = new CompoundTag();
