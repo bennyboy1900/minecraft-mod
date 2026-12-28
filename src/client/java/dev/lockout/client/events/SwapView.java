@@ -178,7 +178,7 @@ public final class SwapView {
 	private static Vec3 body(Entity e, int slot, float partial) {
 		Vec3 at = e.getPosition(partial);
 		// The own body is right below the eyes: what comes goes into the chest and does not cover the view.
-		if (own(e)) return at.add(0, Math.min(MIDDLE[slot] / 16 * 0.94, 0.95), 0);
+		if (own(e)) return at.add(0, 0.35 + MIDDLE[slot] / 16 * 0.3, 0);
 		return at.add(0, MIDDLE[slot] / 16 * 0.94 * e.getBbHeight() / 1.9, 0);
 	}
 
@@ -204,11 +204,17 @@ public final class SwapView {
 		float tumble = EventView.calm() ? 0 : Mth.sin(k * Mth.PI) * (slot == 0 ? 0.5F : 1);
 		pose.rotate(Axis.XP.rotationDegrees(tumble * (22 + slot * 9)));
 		pose.rotate(Axis.ZP.rotationDegrees(tumble * side * 18));
-		pose.scale(-0.9375F, -0.9375F, 0.9375F);
+		// Close to the own eyes a chestplate would be the whole picture.
+		float size = 0.9375F * (own(a) || own(b) ? near(at, camera) : 1);
+		pose.scale(-size, -size, size);
 		pose.translate(0, -(24 - MIDDLE[slot]) / 16, 0);
 		HumanoidRenderState state = new HumanoidRenderState();
 		painter.renderLayers(slot == 2 ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS : EquipmentClientInfo.LayerType.HUMANOID, worn.assetId().get(), models.get(SLOTS[slot]), state, stack, pose, out, World3D.around(at), 0);
 		pose.popPose();
+	}
+
+	private static float near(Vec3 at, Vec3 camera) {
+		return (float) Math.clamp((at.distanceTo(camera) - 0.35) / 2.2, 0.18, 1);
 	}
 
 	/** Both streams go around each other like cars on a road. */
@@ -217,8 +223,8 @@ public final class SwapView {
 		Vec3 aside = way.lengthSqr() < 0.01 ? Vec3.ZERO : way.normalize().yRot(Mth.HALF_PI).scale(-Math.min(0.75, 0.35 + way.length() * 0.12));
 		double bow = Math.sin(k * Math.PI);
 		// A helmet is lifted off and put on from above, never through the face.
-		if (slot == 0) return from.lerp(to, Style.easeInOut(Math.clamp((k - 0.22F) / 0.56F, 0, 1))).add(aside.scale(bow * 0.6)).add(0, Math.pow(bow, 0.55) * 0.62, 0);
-		return from.lerp(to, k).add(aside.scale(bow)).add(0, bow * (0.3 + Math.min(0.5, way.length() * 0.06)), 0);
+		if (slot == 0 && !own(a) && !own(b)) return from.lerp(to, Style.easeInOut(Math.clamp((k - 0.22F) / 0.56F, 0, 1))).add(aside.scale(bow * 0.6)).add(0, Math.pow(bow, 0.55) * 0.62, 0);
+		return from.lerp(to, k).add(aside.scale(bow)).add(0, bow * (own(a) || own(b) ? 0.12 : 0.3 + Math.min(0.5, way.length() * 0.06)), 0);
 	}
 
 	// ------------------------------------------------------------------ hearts
@@ -262,7 +268,7 @@ public final class SwapView {
 			float k = Style.easeInOut(t);
 			Vec3 at = path(a, b, 1, k, side, partial).add(0, Math.sin(i * 2.4) * 0.12 * Math.sin(k * Math.PI), 0);
 			// Right in front of the own eyes they would be as big as a door.
-			float size = 0.3F * Math.min(1, Math.min(t, 1 - t) * 7) * (float) Math.clamp((at.distanceTo(camera) - 0.35) / 2.2, 0.18, 1);
+			float size = 0.3F * Math.min(1, Math.min(t, 1 - t) * 7) * near(at, camera);
 			boolean half = i == count - 1 && Mth.ceil(points) % 2 == 1;
 			World3D.sprite(pose, out, camera, half ? HALF : FULL, at, size, Mth.sin(since * 0.5F + i) * 0.25F, 0xFFFFFFFF, LightCoordsUtil.FULL_BRIGHT);
 		}

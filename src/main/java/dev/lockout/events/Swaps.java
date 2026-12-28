@@ -13,7 +13,7 @@ import java.util.Map;
 /** Three events in which something changes places: the armour, the hearts, or who hunts whom. */
 abstract class Swaps extends Run {
 	/** Two who have just swapped do not swap back with the same swing. */
-	private static final int PAUSE = 8;
+	private static final int PAUSE = 13;
 
 	private record Pair(LivingEntity from, LivingEntity to) {
 	}
