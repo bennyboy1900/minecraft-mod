@@ -85,7 +85,7 @@ Am Ende zeigt eine Übersicht alle Spieler und das tödlichste Event. Dazu gibt 
 
 ### Event-Review
 
-In den Einstellungen von Random Events steht unten der bunte Knopf **Alle Events testen**, an der Wand in der Lobby unten rechts. Er fragt den Host nach einem Passwort. Danach kommen alle Events nacheinander, zuerst die, die noch niemand gesehen hat.
+In den Einstellungen von Random Events steht unten der Knopf **Alle Events testen**, an der Wand in der Lobby unten rechts. Er fragt den Host nach einem Passwort. Danach kommen alle Events nacheinander, zuerst die, die noch niemand gesehen hat.
 
 - **N** (Weiter) bricht das laufende Event sofort ab und startet das nächste. Sonst läuft es in voller Länge, und das nächste kommt acht Sekunden danach.
 - **M** öffnet das Menü: Notizfeld zum Event, Pause, Nochmal, Zurück, Neuer Ort, Übersicht aller Notizen und alle Custom Items. Strg+Enter im Notizfeld heißt Weiter. Wer im Menü ist, bekommt keinen Schaden, und das nächste Event wartet.

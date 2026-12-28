@@ -26,7 +26,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
 import java.io.IOException;
@@ -35,8 +34,8 @@ import java.util.Optional;
 
 /** The review as one player sees it: the notes of everybody, the two keys, and what stands in the corners meanwhile. */
 public final class ReviewClient {
-	/** Colours nothing else in the mod has, so that everybody sees at once what belongs to the review. */
-	public static final int ACCENT = 0xFFB86BFF, SECOND = 0xFFFF5C9E;
+	/** Two greys, so that nothing of the review stands out. */
+	public static final int ACCENT = 0xFF868B98, SECOND = 0xFFB4B8C2;
 	private static Notebook book = new Notebook(null);
 	/** Whoever plays in the world of somebody else keeps a copy of all notes on their own computer. */
 	private static Notebook copy;
@@ -270,35 +269,24 @@ public final class ReviewClient {
 		d.shadowed(label, x + w + 4, y + 2.6F, d.fit(label, 0.8F, Math.max(30, room - w - 4)), 0xFFFFFFFF);
 	}
 
-	/** From violet to pink. */
+	/** From the darker grey to the lighter one. */
 	public static void gradient(Draw d, float x, float y, float w, float h, float alpha) {
 		if (w <= 0) return;
 		int parts = Math.clamp((int) (w / 6), 1, 48);
 		for (int i = 0; i < parts; i++) d.rect(x + w * i / parts, y, w / parts, h, Style.alpha(Style.mix(ACCENT, SECOND, (i + 0.5F) / parts), alpha));
 	}
 
-	/** The button nobody can miss. */
+	/** The big button, for what is pressed most. */
 	public static void big(Draw d, Component label, Component below, float x, float y, float w, float h, float over) {
-		float calm = EventView.calm() ? 0 : 1;
-		for (int i = 3; i > 0; i--) d.round(x - i, y - i, w + 2 * i, h + 2 * i, 2, Style.alpha(Style.mix(ACCENT, SECOND, 0.5F), (0.05F + 0.09F * over) * 1.2F));
-		gradient(d, x, y, w, h, 1);
-		d.fade(x, y, w, h, 0x28FFFFFF, 0x38000000);
-		d.rect(x, y, w, h, Style.alpha(0xFFFFFFFF, 0.14F * over));
-		// A light runs over it every few seconds.
-		float at = (Util.getMillis() % 3600) / 900F;
-		if (at < 1 && calm > 0) {
-			for (int i = 0; i < 14; i++) {
-				float sx = x + at * (w + 42) - 42 + i * 3, from = Math.max(x, sx), to = Math.min(x + w, sx + 3);
-				d.rect(from, y, to - from, h, Style.alpha(0xFFFFFFFF, 0.16F * Mth.sin((i + 0.5F) / 14 * Mth.PI)));
-			}
-		}
-		d.frame(x, y, w, h, Style.alpha(0xFFFFFFFF, 0.3F + 0.6F * over));
+		d.rect(x, y, w, h, Style.mix(0xFF3E424C, 0xFF565B67, over));
+		d.fade(x, y, w, h, 0x10FFFFFF, 0x20000000);
+		d.frame(x, y, w, h, Style.mix(ACCENT, 0xFFFFFFFF, 0.6F * over));
 		float size = Math.min(h > 26 ? 1.6F : 1.2F, (w - 16) / d.font.width(label));
 		float ty = y + h / 2 - 4 * size - (below == null ? 0 : 4);
 		d.centeredShadowed(label, x + w / 2, ty, size, 0xFFFFFFFF);
 		if (below != null) {
 			float s = d.fit(below, 0.7F, w - 12);
-			d.centered(below, x + w / 2, ty + 9 * size + 1, s, 0xE0FFFFFF);
+			d.centered(below, x + w / 2, ty + 9 * size + 1, s, 0xFFC4C7CF);
 		}
 	}
 

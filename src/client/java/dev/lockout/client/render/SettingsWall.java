@@ -324,14 +324,12 @@ final class SettingsWall {
 					ClientMatch.ready ? Style.GOOD : Style.WARM, 3);
 		}
 		if ("events".equals(open)) {
-			int color = dev.lockout.client.review.ReviewClient.ACCENT;
 			float r = p.widget("review", 422, 160, 112, 18, d -> {
 				UiSounds.click();
 				ClientMatch.send("review_ask", "", 0);
 			}, Component.translatable("lockout.review.open"), Component.translatable(ClientMatch.host ? "lockout.review.open.desc" : "lockout.wall.host_hint"));
-			p.rect(422, 160, 112, 18, Style.mix(Style.mix(color, 0xFF000000, 0.35F), color, r), 1);
-			p.frame(422, 160, 112, 18, 1.2F, Style.mix(color, 0xFFFFFFFF, r), 2);
-			p.fittedCentered(Component.translatable("lockout.review.open"), 478, 165, 1, 104, 0xFFFFFFFF, 3);
+			p.card(422, 160, 112, 18, r, Style.MUTED);
+			p.fittedCentered(Component.translatable("lockout.review.open"), 478, 165, 1, 104, Style.mix(Style.MUTED, Style.WARM, r), 3);
 		}
 		long players = ClientMatch.teams.stream().mapToLong(t -> t.members().size()).sum();
 		long readyCount = ClientMatch.teams.stream().flatMap(t -> t.members().stream()).filter(ClientMatch.Member::ready).count();

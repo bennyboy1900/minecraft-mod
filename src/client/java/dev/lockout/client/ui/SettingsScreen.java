@@ -164,7 +164,7 @@ public final class SettingsScreen extends BaseScreen {
 				cw -= rail;
 				listTop = played(cx, listTop, cw);
 				if (shown.equals("events") && !running()) {
-					listEnd -= 29;
+					listEnd -= 19;
 					review(cx, listEnd + 4, cw - 6);
 				}
 			}
@@ -175,11 +175,8 @@ public final class SettingsScreen extends BaseScreen {
 
 	/** The way to all events one after the other. */
 	private void review(float x, float y, float w) {
-		float over = widget("review", x, y, w, 25, b -> {
-			UiSounds.click();
-			ClientMatch.send("review_ask", "", 0);
-		});
-		dev.lockout.client.review.ReviewClient.big(d, Component.translatable("lockout.review.open"), Component.translatable(ClientMatch.host ? "lockout.review.open.desc" : "lockout.error.host_only"), x, y, w, 25, over);
+		button("review", Component.translatable("lockout.review.open"), x, y, w, 15, Style.LINE, () -> ClientMatch.send("review_ask", "", 0),
+				Component.translatable(ClientMatch.host ? "lockout.review.open.desc" : "lockout.error.host_only"));
 	}
 
 	/** All modes, big enough to choose from. */
