@@ -254,6 +254,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Alle 367 Events auf einem Server ohne Bild mit drei Testspielern nach fünf Sekunden abgebrochen. Vier Ticks später war nichts mehr übrig: keine Effekte, Mobs, geliehenen Items, Regeln oder Größen
 - Mit zwei echten Clients: falsches und richtiges Passwort, gleichzeitig schreiben, Notizen des anderen sofort sehen, Weiter per Knopf und Taste, weiterschreiben, während der Host schon weiter ist, Pause, Zurück, Event aus der Liste starten, Menü über dem Fenster eines Events, Item holen, Beenden. Danach waren die Einstellungen des Hosts wieder da
 - Server mitten im Review neu gestartet: Notizen, Fortschritt und Review sind noch da
+- Mit den Mods aus dem Modpack (ohne Essential) gestartet, Event angespielt, Notiz geschrieben, weitergeschaltet
 - Nicht geprüft: Klang, echte Grafikkarte, Essential, mehr als zwei echte Spieler, alle Events in voller Länge am Stück
 
 ## Automatische Tests
