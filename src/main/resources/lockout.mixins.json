@@ -30,6 +30,7 @@
 		"LevelMixin",
 		"LiquidBlockMixin",
 		"LivingEntityMixin",
+		"MobMixin",
 		"PlayerMixin",
 		"ProjectileUtilMixin",
 		"ProjectileWeaponItemMixin",

@@ -686,13 +686,16 @@ public abstract class Run {
 	/** A few more monsters than usual, close enough to be found. They vanish with the event. */
 	protected void reinforce(ServerPlayer p, int most, int more) {
 		ServerLevel level = p.level();
-		if (level.getDifficulty() == Difficulty.PEACEFUL || Rooms.inside(p.position()) && level.dimension() == Lockout.STAGE) return;
-		int there = monsters(level, p.position(), 36).size();
-		if (there >= most) return;
-		List<EntityType<? extends Mob>> kinds = level.dimension() == Level.NETHER ? List.of(EntityTypes.WITHER_SKELETON, EntityTypes.MAGMA_CUBE, EntityTypes.HOGLIN, EntityTypes.BLAZE)
+		reinforce(p, most - monsters(level, p.position(), 36).size(), more, level.dimension() == Level.NETHER ? List.of(EntityTypes.WITHER_SKELETON, EntityTypes.MAGMA_CUBE, EntityTypes.HOGLIN, EntityTypes.BLAZE)
 				: level.dimension() == Level.END ? List.of(EntityTypes.ENDERMITE, EntityTypes.SKELETON, EntityTypes.HUSK)
-				: List.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.SKELETON, EntityTypes.SPIDER, EntityTypes.PILLAGER, EntityTypes.HUSK);
-		int count = Math.min(most - there, more);
+				: List.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.SKELETON, EntityTypes.SPIDER, EntityTypes.PILLAGER, EntityTypes.HUSK));
+	}
+
+	/** @param missing how many there should be in addition, and at most this many at once come */
+	protected void reinforce(ServerPlayer p, int missing, int more, List<EntityType<? extends Mob>> kinds) {
+		ServerLevel level = p.level();
+		if (level.getDifficulty() == Difficulty.PEACEFUL || Rooms.inside(p.position()) && level.dimension() == Lockout.STAGE) return;
+		int count = Math.min(missing, more);
 		for (int i = 0; i < count; i++) {
 			BlockPos spot = spot(p, 9, 20);
 			if (spot == null) continue;

@@ -45,6 +45,13 @@ abstract class LivingEntityRendererMixin {
 		return state.outlineColor == EventBends.DANGER ? 0xFFFF4A38 : stone != 0 ? stone : tint;
 	}
 
+	/** A pig with the inside of a creeper. */
+	@ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getWhiteOverlayProgress(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)F"))
+	private float lockout$fuse(float white, @Local(argsOnly = true) LivingEntityRenderState state) {
+		return Math.max(white, dev.lockout.client.events.SwapView.flash(state));
+	}
+
 	private static final String SUBMIT = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V";
 
 	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;setupRotations(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", shift = At.Shift.AFTER))
@@ -56,6 +63,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.ChainView.pose(state, pose);
 		dev.lockout.client.events.ExoView.pose(state, pose);
 		dev.lockout.client.events.BodyPowers.pose(state, pose);
+		dev.lockout.client.events.SwapView.pose(state, pose);
 	}
 
 	/** From here on everything is drawn in the pixels of the model, whatever the size of the creature. */
@@ -93,6 +101,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.RagdollView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.BodyPowers.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.SwapView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.GeneView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.ui.gamble.MogPortrait.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
