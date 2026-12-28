@@ -23,6 +23,7 @@ abstract class AvatarRendererMixin {
 		if (!dev.lockout.client.events.GeneView.replaced(arm) && !FatView.hand(arm, pose, out, type, light)) original.call(out, arm, pose, type, light, overlay, mapping);
 		var spots = dev.lockout.client.events.SickView.spots();
 		if (spots != null) out.submitModelPart(arm, pose, net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(spots), light, overlay, null);
+		dev.lockout.client.events.StatView.hand(arm, pose, out, light);
 		dev.lockout.client.events.GeneView.hand(arm, pose, out, light);
 		dev.lockout.client.events.NanoArmor.hand(arm, pose, out, light);
 	}

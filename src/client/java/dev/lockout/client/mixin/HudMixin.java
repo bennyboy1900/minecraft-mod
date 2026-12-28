@@ -43,4 +43,17 @@ abstract class HudMixin {
 	private ItemStack lockout$name(Inventory inventory, Operation<ItemStack> original) {
 		return Forget.hand(original.call(inventory));
 	}
+
+	/** Hearts that pound, and new ones that jump into their place. */
+	@WrapOperation(method = "extractHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractHeart(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Hud$HeartType;IIZZZ)V"), require = 0)
+	private void lockout$heart(@org.spongepowered.asm.mixin.injection.Coerce Object hud, GuiGraphicsExtractor g, @org.spongepowered.asm.mixin.injection.Coerce Object type, int x, int y, boolean hardcore, boolean blinks, boolean half, Operation<Void> original,
+			@com.llamalad7.mixinextras.sugar.Local(name = "containerIndex") int index) {
+		dev.lockout.client.events.StatView.heart(index);
+		dev.lockout.client.events.StatView.heart(g, x, y, () -> original.call(hud, g, type, x, y, hardcore, blinks, half));
+	}
+
+	@WrapOperation(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;I)V"), require = 0)
+	private void lockout$level(GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, int level, Operation<Void> original) {
+		dev.lockout.client.events.StatView.level(g, () -> original.call(g, font, level));
+	}
 }

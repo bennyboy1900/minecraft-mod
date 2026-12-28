@@ -198,6 +198,7 @@ public final class EventsHud {
 		DreamView.overlay(d);
 		overlays(d);
 		DroneView.cover(d);
+		StatView.cover(d);
 		HeroHud.draw(d);
 		Trip.draw(d);
 		BangView.draw(d);

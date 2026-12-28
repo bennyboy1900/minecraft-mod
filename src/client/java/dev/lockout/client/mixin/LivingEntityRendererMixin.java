@@ -56,6 +56,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.ChainView.pose(state, pose);
 		dev.lockout.client.events.ExoView.pose(state, pose);
 		dev.lockout.client.events.BodyPowers.pose(state, pose);
+		dev.lockout.client.events.StatView.pose(state, pose);
 	}
 
 	/** From here on everything is drawn in the pixels of the model, whatever the size of the creature. */
@@ -93,6 +94,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.RagdollView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.BodyPowers.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.StatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.GeneView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.ui.gamble.MogPortrait.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
@@ -111,6 +113,7 @@ abstract class LivingEntityRendererMixin {
 			dev.lockout.client.events.GeneView.skin(living, model, pose, out, light);
 			dev.lockout.client.events.BodyPowers.skin(living, model, pose, out, light);
 			dev.lockout.client.events.SickView.skin(living, model, pose, out, light);
+			dev.lockout.client.events.StatView.skin(living, model, pose, out, light);
 		} else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
 	}
 

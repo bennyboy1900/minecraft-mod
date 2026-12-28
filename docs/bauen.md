@@ -42,6 +42,7 @@ python3 tools/make_racers.py     # Modelle und Texturen der Sportwagen, braucht 
 python3 tools/make_snail.py      # Modell und Haut der Schnecke, braucht Pillow und numpy
 python3 tools/make_exo.py        # Metall vom Exoskeleton, braucht Pillow
 python3 tools/make_hunter.py     # Haut des Hunters, braucht Pillow
+python3 tools/make_veins.py      # Adern für „Kurz vor knapp“, braucht Pillow
 python3 tools/make_nanobots.py   # Haut, Sichtfeld und Symbole der Nanobots, braucht Pillow
 python3 tools/exo_sounds.py      # Klänge vom Exoskeleton, braucht numpy und ffmpeg
 python3 tools/racer_sounds.py    # Motoren der Sportwagen, siehe klang-quellen.md

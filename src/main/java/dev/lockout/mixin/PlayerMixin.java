@@ -50,4 +50,10 @@ abstract class PlayerMixin {
 	private net.minecraft.world.entity.Pose lockout$squeeze(net.minecraft.world.entity.Pose pose) {
 		return dev.lockout.events.Shape.gap((Player) (Object) this) ? net.minecraft.world.entity.Pose.SWIMMING : dev.lockout.events.Crawl.pose((Player) (Object) this, pose);
 	}
+
+	/** One heart for every heart of damage buries the whole view when an event makes a blow ten times as strong. */
+	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "damageStatsAndHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;sendParticles(Lnet/minecraft/core/particles/ParticleOptions;DDDIDDDD)I"), index = 4, require = 0)
+	private int lockout$hearts(int count) {
+		return Math.min(count, 6);
+	}
 }
