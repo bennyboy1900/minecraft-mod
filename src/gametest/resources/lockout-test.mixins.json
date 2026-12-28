@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "dev.lockout.test.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["MinecraftMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -22,6 +22,7 @@ import java.util.Locale;
 final class SoundLog implements SoundEventListener {
 	private final Path folder;
 	private final List<String> lines = new ArrayList<>();
+	private final List<SoundInstance> loops = new ArrayList<>();
 	private int tick;
 
 	SoundLog(Path folder) {
@@ -34,15 +35,30 @@ final class SoundLog implements SoundEventListener {
 		var camera = Minecraft.getInstance().gameRenderer.mainCamera();
 		Vec3 at = camera.position();
 		lines.add(String.format(Locale.ROOT, "ear %d %.3f %.3f %.3f %.2f", tick, at.x, at.y, at.z, camera.yRot()));
+		// What goes on and on changes all the time.
+		for (int i = 0; i < loops.size(); i++) {
+			SoundInstance s = loops.get(i);
+			boolean over = s instanceof net.minecraft.client.resources.sounds.TickableSoundInstance t && t.isStopped();
+			lines.add(String.format(Locale.ROOT, "loop %d %d %s %.4f %.4f %.1f %.3f %.3f %.3f", tick, i, name(s), over ? 0 : volume(s), Math.clamp(s.getPitch(), 0.5F, 2), 16F, s.getX(), s.getY(), s.getZ()));
+		}
+	}
+
+	private static String name(SoundInstance sound) {
+		return sound.getSound().getPath().toString().replace(':', '_').replace('/', '_');
+	}
+
+	private static float volume(SoundInstance sound) {
+		return Math.clamp(sound.getVolume(), 0, 1) * Minecraft.getInstance().options.getSoundSourceVolume(sound.getSource());
 	}
 
 	@Override
 	public void onPlaySound(SoundInstance sound, WeighedSoundEvents event, float range, boolean loaded) {
 		var file = sound.getSound().getPath();
-		String name = file.toString().replace(':', '_').replace('/', '_');
-		float volume = Math.clamp(sound.getVolume(), 0, 1) * Minecraft.getInstance().options.getSoundSourceVolume(sound.getSource());
+		String name = name(sound);
+		float volume = volume(sound);
 		boolean everywhere = sound.isRelative() || Float.isInfinite(range);
-		lines.add(String.format(Locale.ROOT, "play %d %s %s %.4f %.4f %.1f %.3f %.3f %.3f", tick, sound.getIdentifier(), name, volume, Math.clamp(sound.getPitch(), 0.5F, 2),
+		if (sound.isLooping() && sound instanceof net.minecraft.client.resources.sounds.TickableSoundInstance) loops.add(sound);
+		else lines.add(String.format(Locale.ROOT, "play %d %s %s %.4f %.4f %.1f %.3f %.3f %.3f", tick, sound.getIdentifier(), name, volume, Math.clamp(sound.getPitch(), 0.5F, 2),
 				everywhere ? 0 : range, sound.getX(), sound.getY(), sound.getZ()));
 		Path copy = folder.resolve(name);
 		if (Files.exists(copy)) return;
