@@ -556,13 +556,16 @@ final class Human {
 				return;
 			}
 			// A window or a fence between the two: he sees him but has to find a way around.
-			if (detour > 0) detour--;
-			else if (sees && far > 3.1 && far < 4.4 && body.horizontalCollision && retreat == 0) {
-				if (++barred > 14) {
+			boolean below = foe.getY() - body.getY() > 1.1;
+			if (detour > 0) detour = !below && sees && far < 3 ? 0 : detour - 1;
+			else if (sees && far < 4.4 && body.horizontalCollision && retreat == 0 && (far > 3.1 || below && body.onGround())) {
+				// Hopping at a wall that is too high counts for more.
+				barred += below ? 8 : 1;
+				if (barred > 14) {
 					barred = 0;
 					detour = 90;
 				}
-			} else if (far < 3 || time % 4 == 0 && barred > 0) barred = Math.max(0, barred - 1);
+			} else if (time % 4 == 0 && barred > 0) barred--;
 			if (detour == 0 && sees && far < 4.4 && Math.abs(foe.getY() - body.getY()) < 2.4 || retreat > 0 && far < 14) {
 				fight(foe, far, sees);
 				return;
@@ -932,7 +935,7 @@ final class Human {
 
 	private boolean takes(BlockPos pos) {
 		BlockState s = level().getBlockState(pos);
-		return Run.natural(s) || s.is(material.getBlock());
+		return Run.natural(s) && !s.is(net.minecraft.tags.BlockTags.LEAVES) && s.isCollisionShapeFullBlock(level(), pos) || s.is(material.getBlock());
 	}
 
 	/** Digs up what lies around, like everybody who has run out of blocks. */
@@ -947,9 +950,9 @@ final class Human {
 			double least = 1e9;
 			for (BlockPos p : BlockPos.betweenClosed(feet.offset(-3, -1, -3), feet.offset(3, 2, 3))) {
 				BlockState s = level().getBlockState(p);
-				if (!takes(p) || s.getDestroySpeed(level(), p) > 3 || !empty(p.above()) || new AABB(p).inflate(0.1, 0.6, 0.1).intersects(body.getBoundingBox())) continue;
-				double d = Vec3.atCenterOf(p).distanceTo(body.getEyePosition()) + digTime(p, s) * 0.02;
-				if (d >= least || d > 4.4) continue;
+				if (!takes(p) || s.getDestroySpeed(level(), p) > 3 || !empty(p.above()) || !floor(p.below()) || new AABB(p).inflate(0.1, 0.6, 0.1).intersects(body.getBoundingBox())) continue;
+				double d = Vec3.atCenterOf(p).distanceTo(body.getEyePosition()) + digTime(p, s) * 0.02 - Vec3.atCenterOf(p).subtract(body.getEyePosition()).normalize().dot(body.getLookAngle()) * 1.5;
+				if (d >= least || Vec3.atCenterOf(p).distanceTo(body.getEyePosition()) > 4.4) continue;
 				least = d;
 				source = p.immutable();
 			}
@@ -962,6 +965,7 @@ final class Human {
 			return false;
 		}
 		mine(source, level().getBlockState(source));
+		quick = true;
 		doing = "gather";
 		return true;
 	}
@@ -1279,7 +1283,7 @@ final class Human {
 		if (stage != crack) level().destroyBlockProgress(body.getId(), pos, crack = Math.min(9, stage));
 		if (progress < 1) return;
 		stopMining();
-		if (s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || s.is(net.minecraft.tags.BlockTags.DIRT) || s.is(Blocks.NETHERRACK) || s.is(material.getBlock())) blocks = Math.min(256, blocks + 1);
+		if (takes(pos)) blocks = Math.min(256, blocks + 1);
 		hands.take(level(), pos);
 	}
 
@@ -1416,7 +1420,7 @@ final class Human {
 		if (pos.distanceTo(camp) > 5) {
 			camp = pos;
 			camped = time;
-		} else if (!wants && breaking == null) camped += 10;
+		} else if (!wants && (breaking == null || doing.equals("gather"))) camped += 10;
 		boolean circles = time - camped > 240;
 		if (stuck < 40 && !circles) return;
 		stuck = 0;

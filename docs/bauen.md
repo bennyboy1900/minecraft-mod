@@ -41,6 +41,7 @@ python3 tools/make_storm.py     # Rauch, Gischt und Klang von Tornado und Tsunam
 python3 tools/make_racers.py     # Modelle und Texturen der Sportwagen, braucht Pillow
 python3 tools/make_snail.py      # Modell und Haut der Schnecke, braucht Pillow und numpy
 python3 tools/make_exo.py        # Metall vom Exoskeleton, braucht Pillow
+python3 tools/make_hunter.py     # Haut des Hunters, braucht Pillow
 python3 tools/make_nanobots.py   # Haut, Sichtfeld und Symbole der Nanobots, braucht Pillow
 python3 tools/exo_sounds.py      # Klänge vom Exoskeleton, braucht numpy und ffmpeg
 python3 tools/racer_sounds.py    # Motoren der Sportwagen, siehe klang-quellen.md
@@ -75,6 +76,15 @@ printf 'set mode quiz\nset tutorial always\nbare on\nact start\nrecord /tmp/film
 python3 tools/film_sound.py /tmp/film /tmp/film/ton.wav
 ffmpeg -framerate 30 -i /tmp/film/%05d.png -i /tmp/film/ton.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac trailer.mp4
 ```
+
+## Hindernisläufe für die Bots
+
+```bash
+./gradlew runEventSweep -Plab=/tmp/lab.txt -PlabOnly=bridge,tower,wild*
+```
+
+Schickt die Bots (`Human`) ohne Bild durch gebaute Strecken und echtes Gelände und schreibt auf, wie sie durchkommen. Ohne `-PlabOnly` laufen alle. Mit `LAB_PATH=1` steht jeder Tick im Bericht.
+Bei den Strecken heißt `FAIL` manchmal nur, dass das Ziel schon tot war. Vorher `eula.txt` und `server.properties` in `build/run/eventSweep` anlegen und die alte Welt dort löschen.
 
 ## Dauertest der Events
 

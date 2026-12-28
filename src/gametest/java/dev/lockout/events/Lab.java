@@ -152,6 +152,25 @@ public final class Lab implements ModInitializer {
 			fill(l, o, 0, -2, 0, 10, 0, 20, Blocks.DIRT);
 			fill(l, o, 17, 0, 0, 30, 0, 20, Blocks.STONE);
 		}, h -> h.blocks = 0));
+		for (int i = 0; i < 4; i++) courses.add(new Course("thin" + i, new Vec3(2.5, 1, 6.5), new Vec3(30.5, 5, 6.5), 1200, null, (l, o) -> {
+			fill(l, o, 0, -1, 0, 12, 0, 12, Blocks.GRASS_BLOCK);
+			fill(l, o, 21, -1, 0, 36, 0, 12, Blocks.GRASS_BLOCK);
+			fill(l, o, 28, 1, 3, 33, 4, 9, Blocks.STONE_BRICKS);
+		}, h -> h.blocks = 0));
+		courses.add(new Course("hedge", new Vec3(10.5, 1, 10.5), new Vec3(11.8, 4, 10.6), 500, null, (l, o) -> {
+			fill(l, o, 0, 0, 0, 30, 0, 20, Blocks.DIRT);
+			for (BlockPos p : BlockPos.betweenClosed(o.offset(8, 1, 8), o.offset(14, 3, 13))) l.setBlock(p, Blocks.BIRCH_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 18);
+			fill(l, o, 10, 1, 10, 10, 2, 10, Blocks.AIR);
+		}, h -> h.dig = !Boolean.getBoolean("x")));
+		// Two up to somebody who stands back from the edge: only his arms get there.
+		add("ledge", new Vec3(5.5, 1, 10.5), new Vec3(8.9, 3, 10.5), 400, (l, o) -> {
+			fill(l, o, 0, 0, 0, 30, 0, 20, Blocks.DIRT);
+			fill(l, o, 7, 1, 6, 14, 2, 14, Blocks.STONE_BRICKS);
+		});
+		add("hill", new Vec3(5.5, 1, 10.5), new Vec3(7.2, 4, 10.6), 500, (l, o) -> {
+			fill(l, o, 0, 0, 0, 30, 0, 20, Blocks.DIRT);
+			fill(l, o, 7, 1, 6, 14, 3, 14, Blocks.DIRT);
+		});
 		for (int i = 0; i < 10; i++) add("duel" + i, a, new Vec3(18.5, 1, 10.5), 2400, (l, o) -> fill(l, o, 0, 0, 0, 40, 0, 20, Blocks.STONE));
 		add("duel_edge", a, new Vec3(12.5, 1, 10.5), 2400, (l, o) -> {
 			fill(l, o, 0, -20, 0, 20, -20, 20, Blocks.STONE);
@@ -241,7 +260,7 @@ public final class Lab implements ModInitializer {
 			say(row.toString());
 		}
 		if (path() && ticks % 10 == 0) say("      " + human.way());
-		boolean over = fight ? !body.isAlive() || !mark.isAlive() : body.distanceTo(mark) < 2.4 || !body.isAlive();
+		boolean over = fight ? !body.isAlive() || !mark.isAlive() : body.distanceTo(mark) < 2.4 && (!c.name.equals("ledge") || body.getY() > o.getY() + 2.9 && body.onGround()) || !body.isAlive();
 		if (!wild && (body.getY() < o.getY() - 40 || mark.getY() < o.getY() - 40)) over = true;
 		if (!over && ticks < c.most) return;
 		boolean ok = over && (fight || body.isAlive() && (wild || body.getY() > o.getY() - 40));

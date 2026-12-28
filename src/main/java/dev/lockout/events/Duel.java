@@ -46,7 +46,9 @@ final class Duel extends Run {
 			human.strength = 0.8;
 			human.boxes = 1;
 			human.limit = (victim, amount) -> victim instanceof ServerPlayer p ? spare(p, amount) : amount;
-			human.build = false;
+			// Without blocks in his pockets he starts with a little dirt, or he would never get up to anybody.
+			human.material = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
+			human.blocks = 16;
 			pack();
 		}
 
@@ -78,11 +80,10 @@ final class Duel extends Run {
 				if (s.has(DataComponents.FOOD)) human.food.add(copy.copy());
 				if (s.getItem() instanceof BlockItem b) {
 					BlockState state = b.getBlock().defaultBlockState();
-					if (!state.hasBlockEntity() && state.isCollisionShapeFullBlock(owner.level(), BlockPos.ZERO) && s.getCount() > most) {
+					if (!state.hasBlockEntity() && !(b.getBlock() instanceof net.minecraft.world.level.block.FallingBlock) && state.isCollisionShapeFullBlock(owner.level(), BlockPos.ZERO) && s.getCount() > most) {
 						most = s.getCount();
-						human.build = true;
 						human.material = state;
-						human.blocks = most;
+						human.blocks = Math.max(16, most);
 					}
 				}
 			}
