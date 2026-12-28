@@ -5,6 +5,7 @@ import dev.lockout.client.CameraRig;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
+import dev.lockout.client.review.ReviewClient;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.client.ui.UiSounds;
 import net.minecraft.client.Minecraft;
@@ -247,6 +248,10 @@ public final class EventsHud {
 
 	/** Top left: when the next event comes. Everything that still runs hangs below it. */
 	private static void timer(Draw d) {
+		if (ReviewClient.on()) {
+			ReviewClient.plate(d, LEFT, 5, WIDTH);
+			return;
+		}
 		CompoundTag events = ClientMatch.raw.getCompoundOrEmpty("events");
 		boolean paused = events.contains("paused");
 		int left = Math.max(0, paused ? events.getIntOr("paused", 0) : events.getIntOr("next", 0) - ClientMatch.running);

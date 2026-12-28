@@ -77,6 +77,12 @@ public final class Match {
 	public final dev.lockout.mole.Ground town;
 	/** What the host has lined up for Random Events. */
 	public final dev.lockout.events.EventQueue eventQueue = new dev.lockout.events.EventQueue(this);
+	/** The review of all random events and its notes. */
+	public final dev.lockout.events.ReviewDesk reviews = new dev.lockout.events.ReviewDesk(this);
+	/** The round that begins is a review. */
+	private boolean reviewing;
+	/** Everybody goes to another place as soon as it is loaded. */
+	private boolean relocating;
 	final Set<net.minecraft.core.GlobalPos> markedBlocks = new java.util.HashSet<>();
 	private GameState state = GameState.LOBBY;
 	private final Parkour parkour = new Parkour(this);
@@ -147,6 +153,7 @@ public final class Match {
 			if (of(server) == null) return;
 			of(server).temp.restoreAll();
 			if (of(server).mode != null) of(server).mode.closing();
+			of(server).reviews.save();
 			of(server).endTutorial();
 		});
 		Protection.init();
@@ -271,6 +278,7 @@ public final class Match {
 
 	private void tick() {
 		stateTicks++;
+		reviews.tick();
 		if (!halted) temp.tick();
 		grounds.tick();
 		town.tick();
@@ -286,6 +294,7 @@ public final class Match {
 		if (!halted && (state == GameState.RUNNING || state == GameState.SUDDEN_DEATH)) runningTicks++;
 		if (state == GameState.TUTORIAL && tutorial.tick()) beginRound();
 		if (!untold.isEmpty() && --tellIn <= 0) tellChanges();
+		if (relocating && state.isPlaying() && spawns.ready()) arrive();
 		if (mode != null) mode.tick(state);
 		if (timer == 0) timeUp();
 		if (state == GameState.WORLD_PREPARATION && stateTicks > 30 && (mode.ownsPlace() ? mode.placeReady() : spawns.ready())) {
@@ -373,6 +382,64 @@ public final class Match {
 			return;
 		}
 		beginRound();
+	}
+
+	/** All random events one by one. What the host has set for real rounds is back afterwards. */
+	public void startReview(ServerPlayer host) {
+		if (state != GameState.LOBBY) return;
+		draftForReview();
+		reviewing = true;
+		start(host, false);
+		// Nobody was there to play.
+		if (state == GameState.LOBBY) {
+			settings.copy(planned);
+			planned = null;
+		}
+		reviewing = false;
+		dirty = true;
+	}
+
+	private void draftForReview() {
+		planned = new Settings();
+		planned.copy(settings);
+		dev.lockout.events.ReviewDesk.prepare(settings);
+	}
+
+	public boolean reviewing() {
+		return reviewing;
+	}
+
+	/** Straight back to the lobby, without winners and statistics. */
+	public void leaveReview() {
+		go(GameState.RESET, -1);
+	}
+
+	/** Brings everybody to fresh ground, for when the old one is full of holes. */
+	public void relocate() {
+		if (!state.isPlaying() || relocating || mode.ownsPlace()) return;
+		relocating = true;
+		spawns.choose(server.overworld().getRandom().nextLong(), 1, "same", mode.distance(round), mode.distance(round + 1) + 600);
+		dirty = true;
+	}
+
+	public boolean relocating() {
+		return relocating;
+	}
+
+	private void arrive() {
+		relocating = false;
+		teamSpawns = spawns.positions(teams.length);
+		for (ServerPlayer player : playing()) {
+			player.stopRiding();
+			toSpawn(player, data(player));
+		}
+		spawns.release();
+		dirty = true;
+	}
+
+	/** Time of day in the overworld. */
+	public void setTime(int ticks) {
+		server.overworld().clockManager().setTotalTicks(clock(), ticks);
 	}
 
 	private boolean wantsTrailer() {
@@ -507,6 +574,14 @@ public final class Match {
 		player.teleportTo(server.overworld(), pos.x, pos.y, pos.z, Set.of(), data.team * 45F, 0, true);
 	}
 
+	/** Out of a fall into the void. If there is no ground left at the start either, everybody moves on to a new place. */
+	public void rescue(ServerPlayer player) {
+		if (teamSpawns.isEmpty()) return;
+		toSpawn(player, data(player));
+		BlockPos at = spawnOf(player);
+		if (server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) <= server.overworld().getMinY()) relocate();
+	}
+
 	public BlockPos spawnOf(ServerPlayer player) {
 		return teamSpawns.isEmpty() ? BlockPos.ZERO : teamSpawns.get(teamSpawnIndex(data(player)));
 	}
@@ -573,13 +648,15 @@ public final class Match {
 	 * alive, but counts as dead for the whole next round.
 	 */
 	private void revive() {
-		for (ServerPlayer player : List.copyOf(online())) {
-			if (player.isAlive()) continue;
-			// Something may have healed the body. The game would then see nobody to bring back, and they would miss the podium.
-			player.setHealth(0);
-			player.connection.handleClientCommand(new net.minecraft.network.protocol.game.ServerboundClientCommandPacket(
-					net.minecraft.network.protocol.game.ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
-		}
+		for (ServerPlayer player : List.copyOf(online())) if (!player.isAlive()) revive(player);
+	}
+
+	/** Brings a dead player back without waiting for them to press the button. */
+	public void revive(ServerPlayer player) {
+		// Something may have healed the body. The game would then see nobody to bring back, and they would miss the podium.
+		player.setHealth(0);
+		player.connection.handleClientCommand(new net.minecraft.network.protocol.game.ServerboundClientCommandPacket(
+				net.minecraft.network.protocol.game.ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
 	}
 
 	private void ceremony() {
@@ -609,6 +686,7 @@ public final class Match {
 		if (mode != null) mode.end();
 		mode = null;
 		repeatSeed = null;
+		relocating = false;
 		spawns.release();
 		server.overworld().getWorldBorder().setSize(net.minecraft.world.level.border.WorldBorder.MAX_SIZE);
 		clearBots();
@@ -1057,6 +1135,10 @@ public final class Match {
 		if (action.action().startsWith("queue_")) {
 			// Leaves no trace for anybody else, not even a new snapshot.
 			if (host && eventQueue.usable()) eventQueue.onAction(player, action);
+			return;
+		}
+		if (action.action().startsWith("review_")) {
+			if (!interrupted) reviews.onAction(player, action);
 			return;
 		}
 		switch (action.action()) {

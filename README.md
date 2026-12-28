@@ -33,6 +33,7 @@ Mit Freunden spielen, auch über Essential: [docs/multiplayer.md](docs/multiplay
 | Z | In Lucky Pillars: Fähigkeit einsetzen |
 | V | Ausrüstung aller Teams |
 | R, G, H | Drei aktive Fähigkeiten, in LOCKOUT ist H der strategische Bonus |
+| N, M | Event-Review: weiter zum nächsten Event, Menü mit Notizen und Items |
 | O | Spielmenü: fortsetzen, überspringen, abbrechen, persönliche Optionen |
 
 Das Kürzel für die Sprachausgabe (Narrator) liegt mit dieser Mod nicht mehr auf Strg+B. Unter „Steuerung“ lässt es sich frei belegen, am Anfang ist es leer.
@@ -81,6 +82,16 @@ An der Wand stellst du Abstand, Intensität, Ziel, Leben, seltene Specials und j
 **Synchronsprecher** gibt jedem drei Sounds nacheinander und nimmt mit dem Mikrofon auf, aber nur zwischen „Aufnehmen“ und „Stopp“. Die Aufnahme geht an die Mitspieler und liegt bis zum Ende der Runde im Spielstand. Wie nah man dran war, rechnet `Likeness.java` aus. Welche Sounds drankommen, steht in `DubSounds.java`.
 
 Am Ende zeigt eine Übersicht alle Spieler und das tödlichste Event. Dazu gibt es elf Titel wie Pechvogel, Glückspilz oder Boxsack mit den Zahlen aller Spieler, und eine Liste, wer wann woran und bei welchem Event gestorben ist.
+
+### Event-Review
+
+In den Einstellungen von Random Events steht unten der bunte Knopf **Alle Events testen**, an der Wand in der Lobby unten rechts. Er fragt den Host nach einem Passwort. Danach kommen alle Events nacheinander, zuerst die, die noch niemand gesehen hat.
+
+- **N** (Weiter) bricht das laufende Event sofort ab und startet das nächste. Sonst läuft es in voller Länge, und das nächste kommt acht Sekunden danach.
+- **M** öffnet das Menü: Notizfeld zum Event, Pause, Nochmal, Zurück, Neuer Ort, Übersicht aller Notizen und alle Custom Items. Strg+Enter im Notizfeld heißt Weiter. Wer im Menü ist, bekommt keinen Schaden, und das nächste Event wartet.
+- Schreiben und Items holen darf jeder Mitspieler, weiterschalten nur der Host.
+- Gespeichert wird von allein, im Minecraft-Ordner unter `rambazamba-review/`: `notizen.md` zum Lesen, `notizen.json` für das Spiel. Der Ordner gehört zu keiner Welt, beim nächsten Mal geht es dort weiter. Wer bei jemand anderem mitspielt, bekommt eine Kopie.
+- Was der Host sonst eingestellt hat, gilt im Review nicht und ist danach wieder da.
 
 ## Death Swap
 

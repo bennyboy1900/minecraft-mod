@@ -250,6 +250,12 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Schatten unter den anderen Sachen, die vom Himmel fallen (Creeper, Hühner, Items, Fische, Pfeile), laufen über denselben Code und sind nicht einzeln angesehen
 - Nicht geprüft: zwei echte Clients, echte Grafikkarte, Shaderpacks
 
+**Event-Review (28.12.2026)**
+- Alle 367 Events auf einem Server ohne Bild mit drei Testspielern nach fünf Sekunden abgebrochen. Vier Ticks später war nichts mehr übrig: keine Effekte, Mobs, geliehenen Items, Regeln oder Größen
+- Mit zwei echten Clients: falsches und richtiges Passwort, gleichzeitig schreiben, Notizen des anderen sofort sehen, Weiter per Knopf und Taste, weiterschreiben, während der Host schon weiter ist, Pause, Zurück, Event aus der Liste starten, Menü über dem Fenster eines Events, Item holen, Beenden. Danach waren die Einstellungen des Hosts wieder da
+- Server mitten im Review neu gestartet: Notizen, Fortschritt und Review sind noch da
+- Nicht geprüft: Klang, echte Grafikkarte, Essential, mehr als zwei echte Spieler, alle Events in voller Länge am Stück
+
 ## Automatische Tests
 
 `./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.

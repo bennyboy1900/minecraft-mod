@@ -78,6 +78,8 @@ public final class Sweep implements ModInitializer {
 	private final boolean chaos = Boolean.getBoolean("lockout.sweep.chaos");
 	private final int part = Integer.getInteger("lockout.sweep.part", 0), parts = Integer.getInteger("lockout.sweep.parts", 1), count = Integer.getInteger("lockout.sweep.players", 3);
 	private final String only = System.getProperty("lockout.sweep.only", "");
+	/** After so many ticks of the event itself it is cut off like in the review, and nothing may be left a moment later. */
+	private final int cut = Integer.getInteger("lockout.sweep.cut", 0);
 	private final RandomSource random = RandomSource.create(Long.getLong("lockout.sweep.seed", 1));
 	private final List<Bot> bots = new ArrayList<>();
 	private final java.util.Set<ServerPlayer> dead = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
@@ -137,6 +139,12 @@ public final class Sweep implements ModInitializer {
 			return;
 		}
 		boolean over = !active(mode).contains(current());
+		if (cut > 0 && (over || ticks > cut + dev.lockout.events.Catalog.ALL.get(current()).warning() * 20)) {
+			ran = ticks + " ticks" + (over ? "" : ", cut off");
+			wipe(mode);
+			wait = 4;
+			return;
+		}
 		if (over || closing || ticks > MOST_TICKS || Util.getMillis() - began > MOST_MILLIS) {
 			ran = ticks + " ticks" + (over ? "" : ", cut short");
 			mode.trigger("none");
@@ -155,9 +163,24 @@ public final class Sweep implements ModInitializer {
 		match.settings.set("event_specials", "off");
 		match.settings.set("event_camera", "off");
 		dev.lockout.core.Settings.EVENT_CATEGORIES.stream().filter(c -> !List.of("camera", "special").contains(c)).forEach(c -> match.settings.set("ev_" + c, "off"));
-		match.onAction(bots.getFirst().player(), new ActionPayload("start", "", 0));
+		if (cut > 0) match.startReview(bots.getFirst().player());
+		else match.onAction(bots.getFirst().player(), new ActionPayload("start", "", 0));
 		say("# start " + place + (chaos ? " with chaos, " : ", ") + ids.size() + " events, state " + match.state());
 		wait = 20;
+	}
+
+	/** What "next" does in the review, without the next event. */
+	private static void wipe(EventsMode mode) {
+		try {
+			Field held = EventsMode.class.getDeclaredField("review");
+			held.setAccessible(true);
+			Object review = held.get(mode);
+			var clear = review.getClass().getDeclaredMethod("clear");
+			clear.setAccessible(true);
+			clear.invoke(review);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	private String current() {
@@ -189,6 +212,16 @@ public final class Sweep implements ModInitializer {
 			player.removeAllEffects();
 			player.clearFire();
 			toHome(server, player);
+		}
+		if (cut > 0) {
+			// The review itself would go on by itself.
+			Object review = read(mode, "review");
+			write(review, "searching", -1);
+			try {
+				field(review.getClass(), "done").setBoolean(review, true);
+			} catch (IllegalAccessException e) {
+				throw new IllegalStateException(e);
+			}
 		}
 		rules = rules(server);
 		pockets = pockets();

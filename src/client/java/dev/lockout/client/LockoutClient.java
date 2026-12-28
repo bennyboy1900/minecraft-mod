@@ -138,6 +138,7 @@ public class LockoutClient implements ClientModInitializer {
 	private static void reset() {
 		ClientMatch.clear();
 		dev.lockout.client.events.DubView.clear();
+		dev.lockout.client.review.ReviewClient.clear();
 		resetVisuals();
 	}
 
@@ -165,6 +166,7 @@ public class LockoutClient implements ClientModInitializer {
 
 	/** Our clicks and keys are taken out of the queue before the game sees them. */
 	private static void startTick(Minecraft client) {
+		dev.lockout.client.review.ReviewClient.tick(client);
 		if (client.player != null && ClientMatch.present && ClientMatch.isEvents()) {
 			dev.lockout.client.events.Hands.before(client.player);
 			dev.lockout.client.events.EventCamera.before(client.player);
@@ -238,6 +240,8 @@ public class LockoutClient implements ClientModInitializer {
 
 	/** The statistics open once by themselves, after the winners had their moment. */
 	private static void screens(Minecraft client) {
+		// Whoever is writing down what they think of an event is not interrupted by its windows. They open afterwards.
+		if (client.gui.screen() instanceof dev.lockout.client.review.ReviewScreen) return;
 		dev.lockout.client.ui.SplitScreen.tick(client);
 		dev.lockout.client.ui.gamble.CouncilScreen.tick(client);
 		dev.lockout.client.ui.gamble.BetScreen.tick(client);

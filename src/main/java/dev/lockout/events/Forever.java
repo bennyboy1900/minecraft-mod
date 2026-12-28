@@ -384,6 +384,12 @@ final class Forever {
 		tag.keySet().forEach(k -> ItemStack.CODEC.parse(ops, tag.get(k)).result().ifPresent(s -> kept.put(java.util.UUID.fromString(k), s)));
 	}
 
+	/** Everybody has their own hearts again, and nobody hears about it. */
+	void clear() {
+		thefts.clear();
+		match.online().forEach(this::hearts);
+	}
+
 	/** Whoever took from this one or gave to him has the normal hearts again. */
 	void died(ServerPlayer player) {
 		java.util.UUID id = player.getUUID();

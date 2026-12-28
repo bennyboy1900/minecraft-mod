@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class KeyboardHandlerMixin {
 	@Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
 	private void lockout$quiz(long window, int action, KeyEvent event, CallbackInfo ci) {
-		if (QuizInput.key(event.key(), action)) ci.cancel();
+		if (QuizInput.key(event.key(), action) || dev.lockout.client.review.ReviewClient.key(event, action)) ci.cancel();
 	}
 
 	/** The second question for the control key in this method belongs to the narrator. */

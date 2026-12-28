@@ -112,6 +112,8 @@ public final class EventsMode extends Mode {
 	private boolean ended;
 	/** Nobody is on their feet. */
 	private boolean down;
+	/** Set if all events are gone through one by one instead of coming by chance. */
+	private Review review;
 	/** When each queued event last suited the situation. */
 	private final Map<String, Integer> suited = new HashMap<>();
 
@@ -159,6 +161,7 @@ public final class EventsMode extends Mode {
 	public void begin() {
 		picker = new EventPicker(match.roundSeed());
 		lives = match.settings.get("event_lives").equals("endless") ? -1 : match.settings.getInt("event_lives");
+		if (match.reviewing()) review = new Review(this, match);
 		match.prepareWorld();
 		match.go(GameState.WORLD_PREPARATION, -1);
 	}
@@ -238,6 +241,11 @@ public final class EventsMode extends Mode {
 		if (snail != null && match.state().isPlaying()) snail.tick();
 		if (match.state().isPlaying()) hunt();
 		if (active.removeIf(a -> a.over)) match.markDirty();
+		if (review != null) {
+			next = now + 20 * 60;
+			review.tick();
+			return;
+		}
 		if (next - now <= PATIENCE && now % 2 == 0) for (String id : match.eventQueue.ids()) if (possible(Catalog.ALL.get(id))) suited.put(id, now);
 		if (now >= next && !alone()) {
 			gap = 0;
@@ -299,6 +307,7 @@ public final class EventsMode extends Mode {
 			// It has found no place and given up. Most of them are not ready for a single tick then.
 			if (a.def.seconds() > 0 && a.run.length <= 0) {
 				close(a);
+				if (review != null) review.failed(a.def.id());
 				return;
 			}
 			a.run.each(a.run::join);
@@ -356,6 +365,7 @@ public final class EventsMode extends Mode {
 	 * shorter or needs its own time keeps it.
 	 */
 	private int length(EventDef def, int begin) {
+		if (review != null) return def.seconds() * 20;
 		int usual = def.seconds() * 20, step = Math.max(1, match.settings.getInt("event_interval") * 20);
 		if (usual == 0 || EXACT.contains(def.id()) || ALONE.contains(def.id()) || gambling(def)) return usual;
 		int rounds = Math.max(0, Math.round((begin + usual - next) / (float) step)), fitting = next + rounds * step - begin - LAST;
@@ -506,6 +516,40 @@ public final class EventsMode extends Mode {
 		});
 		launch(def);
 		return true;
+	}
+
+	Review review() {
+		return review;
+	}
+
+	/** Whether this event is announced or running. */
+	boolean pending(String id) {
+		return active.stream().anyMatch(a -> !a.over && a.def.id().equals(id));
+	}
+
+	/** Takes back everything events have done to the players and to each other, also what is meant to stay for the rest of a run. */
+	void wipe() {
+		endAll();
+		hunted = false;
+		lostHearts.clear();
+		fortune.clear();
+		forever.clear();
+		for (ServerPlayer player : match.online()) {
+			genes.forget(player);
+			hearts(player);
+			forever.giveBack(player);
+			returnTools(player);
+			Forever.clean(player);
+			Surge.calm(player);
+			HomingBow.calm(player);
+			GatlingBow.calm(player);
+			SwapBow.calm(player);
+			ArrowRide.calm(player);
+		}
+		vault.tick();
+		WorldEvents.normalClock(match.server);
+		match.server.tickRateManager().setFrozen(false);
+		match.server.tickRateManager().setTickRate(20);
 	}
 
 	public static List<String> diseases() {
@@ -798,6 +842,10 @@ public final class EventsMode extends Mode {
 	/** The host has seen enough. Without a dragon to beat this is the regular end. */
 	@Override
 	public void endRun() {
+		if (review != null) {
+			match.leaveReview();
+			return;
+		}
 		boolean endless = match.settings.get("event_goal").equals("endless");
 		match.finish(won || endless ? team() : null);
 	}
@@ -813,6 +861,8 @@ public final class EventsMode extends Mode {
 
 	@Override
 	public float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+		// Nobody dies while writing down what they think.
+		if (review != null && review.reads(player)) return 0;
 		if (untouchable.contains(player.getUUID())) return amount;
 		if (match.halted()) return 0;
 		if (Friends.is(source.getEntity())) return 0;
@@ -1035,7 +1085,8 @@ public final class EventsMode extends Mode {
 		CompoundTag events = new CompoundTag();
 		events.putInt("next", next);
 		// The countdown stands still.
-		if (alone() || down || match.halted()) events.putInt("paused", next - match.runningTicks());
+		if (review != null) review.write(events);
+		if (alone() || down || match.halted() || review != null) events.putInt("paused", next - match.runningTicks());
 		events.putInt("interval", Math.max(gap, match.settings.getInt("event_interval") * 20));
 		events.putInt("lives", lives);
 		events.putInt("happened", happened);
@@ -1073,6 +1124,7 @@ public final class EventsMode extends Mode {
 		tag.putInt("lives", lives);
 		tag.putInt("sinceSpecial", sinceSpecial);
 		tag.putBoolean("won", won);
+		tag.putBoolean("review", review != null);
 		CompoundTag seen = new CompoundTag();
 		picker.history().forEach(seen::putInt);
 		tag.put("seen", seen);
@@ -1120,6 +1172,7 @@ public final class EventsMode extends Mode {
 		lives = tag.getIntOr("lives", -1);
 		sinceSpecial = tag.getIntOr("sinceSpecial", 0);
 		won = tag.getBooleanOr("won", false);
+		if (tag.getBooleanOr("review", false)) review = new Review(this, match);
 		CompoundTag seen = tag.getCompoundOrEmpty("seen");
 		Map<String, Integer> history = new HashMap<>();
 		seen.keySet().forEach(k -> history.put(k, seen.getIntOr(k, 0)));

@@ -49,6 +49,13 @@ final class ShieldSurf extends Run {
 		particles(p.level(), ParticleTypes.WAX_OFF, p.position().add(0, 1, 0), 24, 0.5, 4);
 	}
 
+	/** One that slides, without the event. */
+	static ItemStack shield() {
+		ItemStack shield = new ItemStack(Items.SHIELD);
+		bless(shield);
+		return shield;
+	}
+
 	private static boolean bless(ItemStack stack) {
 		if (!stack.is(Items.SHIELD) || Marks.borrowed(stack) || Marks.locked(stack)) return false;
 		if (stack.has(Marks.SURF)) return true;

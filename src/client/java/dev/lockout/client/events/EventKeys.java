@@ -4,6 +4,7 @@ import dev.lockout.client.CameraRig;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Keys;
 import dev.lockout.client.Style;
+import dev.lockout.client.review.ReviewClient;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.events.Boeller;
 import dev.lockout.events.Corsa;
@@ -371,6 +372,7 @@ public final class EventKeys {
 		LocalPlayer p = Minecraft.getInstance().player;
 		float room = d.width() / 2F - 91 - 4 - x - (p.getOffhandItem().isEmpty() || p.getMainArm() == HumanoidArm.LEFT ? 0 : 29);
 		quiet(p);
+		if (ReviewClient.on()) floor -= ReviewClient.hints(d, x, floor, room);
 		float y = floor;
 		for (Power power : powers()) {
 			y -= 21;

@@ -87,6 +87,11 @@ public final class Fortune {
 		if (player.isAlive() && player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
 	}
 
+	void clear() {
+		match.online().forEach(this::remove);
+		all.clear();
+	}
+
 	void remove(ServerPlayer player) {
 		for (Stat stat : Stat.values()) Match.modifier(player, stat.attribute(), "fortune_" + stat.id, 0, stat.operation);
 	}

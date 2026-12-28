@@ -97,5 +97,6 @@ Startet einen Server ohne Bild und lässt jedes Event einmal laufen, so schnell 
 - `-PsweepPlace=` `surface`, `cave`, `nether` oder `end`
 - `-PsweepChaos=true` Mitten im Event sterben, vom Server gehen, wiederkommen und die Dimension wechseln
 - `-PsweepOnly=boulder,tornado` nur diese Events
+- `-PsweepCut=100` jedes Event nach so vielen Ticks abbrechen wie mit „Weiter“ im Event-Review; 4 Ticks später darf nichts übrig sein
 - `-PsweepPlayers=5` mehr Spieler, `-PsweepSeed=7` anderer Zufall
 - `-PsweepPart=0 -PsweepParts=3` nur jedes dritte Event, für mehrere Server nebeneinander

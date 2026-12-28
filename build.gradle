@@ -81,7 +81,7 @@ loom.runs {
 		if (project.hasProperty('lab')) vmArg "-Dlockout.lab=${project.property('lab')}"
 		if (project.hasProperty('labOnly')) vmArg "-Dlockout.lab.only=${project.property('labOnly')}"
 		// place: surface, cave, nether or end. chaos: true for deaths, leaving and other dimensions in the middle. only: names with commas.
-		['place', 'chaos', 'part', 'parts', 'players', 'only', 'seed'].each { name ->
+		['place', 'chaos', 'part', 'parts', 'players', 'only', 'seed', 'cut'].each { name ->
 			def given = project.findProperty('sweep' + name.capitalize())
 			if (given != null) vmArg "-Dlockout.sweep.${name}=${given}"
 		}

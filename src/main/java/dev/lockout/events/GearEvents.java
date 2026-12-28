@@ -257,13 +257,18 @@ final class GearEvents {
 
 		private boolean bless(ItemStack stack) {
 			if (!own(stack) || !BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith(kind)) return false;
-			if (stack.has(mark)) return true;
-			stack.set(mark, true);
-			var lore = stack.getOrDefault(DataComponents.LORE, net.minecraft.world.item.component.ItemLore.EMPTY);
-			stack.set(DataComponents.LORE, lore.withLineAdded(Component.translatable("event.lockout." + def.id() + ".lore")
-					.withStyle(s -> s.withItalic(false).withColor(mark == Marks.SMELTING ? 0xFFA64D : 0x8CF0A0))));
+			if (!stack.has(mark)) mark(stack, mark, def.id());
 			return true;
 		}
+	}
+
+	/** @param event the one that gives such things away, its text says what they can do */
+	static ItemStack mark(ItemStack stack, net.minecraft.core.component.DataComponentType<Boolean> mark, String event) {
+		stack.set(mark, true);
+		var lore = stack.getOrDefault(DataComponents.LORE, net.minecraft.world.item.component.ItemLore.EMPTY);
+		stack.set(DataComponents.LORE, lore.withLineAdded(Component.translatable("event.lockout." + event + ".lore")
+				.withStyle(s -> s.withItalic(false).withColor(mark == Marks.SMELTING ? 0xFFA64D : 0x8CF0A0))));
+		return stack;
 	}
 
 	private static final class DoubleCraft extends Run {
