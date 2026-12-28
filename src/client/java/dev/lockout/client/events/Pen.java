@@ -166,6 +166,37 @@ public final class Pen {
 		return this;
 	}
 
+	/** Something turned on a lathe around the y axis: from row to row {radius, height}, each with its own colour. */
+	Pen lathe(float[][] rows, int[] colors, int around) {
+		for (int j = 0; j + 1 < rows.length; j++) {
+			float r0 = rows[j][0], y0 = rows[j][1], r1 = rows[j + 1][0], y1 = rows[j + 1][1];
+			float slope = (float) Math.atan2(r0 - r1, y1 - y0), flat = Mth.cos(slope), up = Mth.sin(slope);
+			for (int i = 0; i < around; i++) {
+				float a = Mth.TWO_PI * i / around, b = Mth.TWO_PI * (i + 1) / around;
+				Vector3f na = at.transformDirection(new Vector3f(Mth.cos(a) * flat, up, Mth.sin(a) * flat)).normalize(), nb = at.transformDirection(new Vector3f(Mth.cos(b) * flat, up, Mth.sin(b) * flat)).normalize();
+				vertex(at.transformPosition(new Vector3f(Mth.cos(a) * r0, y0, Mth.sin(a) * r0)), 0, 0, na, colors[j]);
+				vertex(at.transformPosition(new Vector3f(Mth.cos(a) * r1, y1, Mth.sin(a) * r1)), 0, 0.06F, na, colors[j]);
+				vertex(at.transformPosition(new Vector3f(Mth.cos(b) * r1, y1, Mth.sin(b) * r1)), 0.06F, 0.06F, nb, colors[j]);
+				vertex(at.transformPosition(new Vector3f(Mth.cos(b) * r0, y0, Mth.sin(b) * r0)), 0.06F, 0, nb, colors[j]);
+			}
+		}
+		return this;
+	}
+
+	/** A ring that lies flat around the pen. The colour depends on the place along it and around the tube. */
+	Pen ring(float radius, float thick, int parts, Shade shade) {
+		int around = 7;
+		for (int i = 0; i < parts; i++) for (int j = 0; j < around; j++) {
+			int color = shade.at((float) i / parts, (float) j / around);
+			for (int[] c : new int[][]{{0, 0}, {0, 1}, {1, 1}, {1, 0}}) {
+				float a = Mth.TWO_PI * (i + c[0]) / parts, b = Mth.TWO_PI * (j + c[1]) / around, out = Mth.cos(b);
+				Vector3f n = at.transformDirection(new Vector3f(Mth.cos(a) * out, Mth.sin(b), Mth.sin(a) * out)).normalize();
+				vertex(at.transformPosition(new Vector3f(Mth.cos(a) * (radius + out * thick), Mth.sin(b) * thick, Mth.sin(a) * (radius + out * thick))), c[0] * 0.05F, c[1] * 0.05F, n, color);
+			}
+		}
+		return this;
+	}
+
 	/** The part of a square that is used: from, to, from, to. */
 	private static final float[] ALL = {0, 1, 0, 1};
 

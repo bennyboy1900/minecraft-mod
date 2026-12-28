@@ -32,6 +32,8 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 		// So has whoever carries a friend.
 		else if (playerState.avatarRenderState != null && dev.lockout.client.events.TossView.arms(pose, out, playerState.avatarRenderState)) ci.cancel();
 		else if (playerState.avatarRenderState != null && dev.lockout.client.events.SickView.arms(pose, out, playerState.avatarRenderState)) ci.cancel();
+		// The hand with the yo-yo is there as well, whatever the other one does.
+		else if (playerState.avatarRenderState != null) dev.lockout.client.events.ToyView.arm(pose, out, playerState.avatarRenderState);
 	}
 
 	@org.spongepowered.asm.mixin.Shadow
@@ -94,7 +96,7 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void lockout$board(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partial, float xRot, InteractionHand hand, float attack, ItemStack stack,
 			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
-		if (dev.lockout.client.events.SurfView.hides(hand)) ci.cancel();
+		if (dev.lockout.client.events.SurfView.hides(hand) || dev.lockout.client.events.ToyView.hides(hand == InteractionHand.MAIN_HAND)) ci.cancel();
 	}
 
 	/** The mixing desk is held so that it can be read. */

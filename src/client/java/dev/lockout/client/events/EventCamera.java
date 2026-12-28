@@ -103,7 +103,7 @@ public final class EventCamera {
 		MixerView.frame(seconds);
 		SickView.frame(seconds);
 		GeneView.frame(seconds);
-		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !SickView.any() && !GeneView.any() && !Trip.any() && !BangView.any() && !HeroView.any() && !HardwareView.any() && !SurfView.any() && !RideView.any() && !SkyView.any() && !DroneView.any() && !ExoView.any() && !RagdollView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
+		if (!ClientMatch.present || !ClientMatch.isEvents() || client.player == null || EventView.live().isEmpty() && !SickView.any() && !GeneView.any() && !Trip.any() && !BangView.any() && !HeroView.any() && !HardwareView.any() && !SurfView.any() && !ToyView.any() && !RideView.any() && !SkyView.any() && !DroneView.any() && !ExoView.any() && !RagdollView.any() && shake < 0.01F && Math.abs(kick) < 0.01F && flip < 0.001F) {
 			reset();
 			return;
 		}
@@ -130,6 +130,7 @@ public final class EventCamera {
 		Slides.frame(seconds);
 		SurfView.frame(seconds);
 		HopView.frame(seconds);
+		ToyView.frame(seconds);
 		RideView.frame(seconds);
 		SkyView.frame(seconds);
 		DroneView.frame(seconds);
@@ -138,8 +139,8 @@ public final class EventCamera {
 		HardwareView.frame(seconds);
 		roll += HardwareView.roll(0);
 		zoom *= HardwareView.zoom(0) * DuoView.zoom();
-		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll() + SurfView.roll() + RideView.roll() + SkyView.roll() + DroneView.roll() + ExoMotion.roll() + RagdollView.roll() + DuoView.roll() + StrikeView.roll() + SickView.roll() + GeneView.roll() + TsunamiView.roll() + CrawlView.roll(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
-		zoom *= Rush.zoom() * HeroCamera.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom() * SurfView.zoom() * HopView.zoom() * RideView.zoom() * SkyView.zoom() * DroneView.zoom() * StrikeView.zoom() * SickView.zoom() * GeneView.zoom();
+		roll += Rush.roll() + HeroCamera.roll() + Slides.roll() + Sonic.roll() + SurfView.roll() + ToyView.roll() + RideView.roll() + SkyView.roll() + DroneView.roll() + ExoMotion.roll() + RagdollView.roll() + DuoView.roll() + StrikeView.roll() + SickView.roll() + GeneView.roll() + TsunamiView.roll() + CrawlView.roll(client.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		zoom *= Rush.zoom() * HeroCamera.zoom() * Coaster.zoom() * Slides.zoom() * Bending.zoom() * SurfView.zoom() * ToyView.zoom() * HopView.zoom() * RideView.zoom() * SkyView.zoom() * DroneView.zoom() * StrikeView.zoom() * SickView.zoom() * GeneView.zoom();
 		// Slow walking looks through a telescope, running opens the view.
 		Vec3 v = client.player.getDeltaMovement();
 		pace = Mth.lerp(1 - (float) Math.exp(-seconds * 3.5F), pace, (float) Math.min(1.2, (v.horizontalDistance() + Math.max(0, Math.abs(v.y) - 0.1) * 0.6) / 0.28));
@@ -206,7 +207,7 @@ public final class EventCamera {
 		y += HeroView.rise(player, partial) + SurfView.up(player, partial) + HopView.dip();
 		float now = EventView.now();
 		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
-		Vec3 machine = HardwareView.offset(player, partial).add(DuoView.lean()).add(StrikeView.offset(player, partial)).add(SickView.offset()).add(GeneView.offset()).add(0, y, 0);
+		Vec3 machine = HardwareView.offset(player, partial).add(ToyView.offset(player, partial)).add(DuoView.lean()).add(StrikeView.offset(player, partial)).add(SickView.offset()).add(GeneView.offset()).add(0, y, 0);
 		if (force < 0.01F) return machine;
 		return machine.add(Math.sin(now * 3.3) * 0.09 * force, Math.sin(now * 4.7) * 0.1 * force, Math.cos(now * 3.9) * 0.09 * force);
 	}
@@ -341,6 +342,7 @@ public final class EventCamera {
 		SickView.move(player);
 		ExoMotion.move(player);
 		HopView.move(player);
+		ToyView.move(player);
 		HeroMotion.loose(player);
 		HeroHud.tick(player);
 		Echo.tick(player);
@@ -408,7 +410,7 @@ public final class EventCamera {
 	/** Keys as the event wants them. */
 	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
-		var in = ExoMotion.walk(RagdollView.walk(DroneView.walk(SkyView.walk(RideView.walk(SurfView.walk(HeroMotion.walk(BangView.stagger(Trip.stagger(Hands.walk(raw))))))))));
+		var in = ExoMotion.walk(RagdollView.walk(DroneView.walk(SkyView.walk(RideView.walk(SurfView.walk(ToyView.walk(HeroMotion.walk(BangView.stagger(Trip.stagger(Hands.walk(raw)))))))))));
 		if (Figures.stare() >= 0 || RailgunView.locked() || Coaster.riding() || DuoView.locked() || BackroomsView.frozen() || Minecraft.getInstance().player != null && Bodies.tumbles(Minecraft.getInstance().player.getId())) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());

@@ -54,6 +54,7 @@ abstract class EntityRenderDispatcherMixin {
 		dev.lockout.client.events.ChainView.extract(entity, original);
 		dev.lockout.client.events.DuoView.extract(entity, original);
 		dev.lockout.client.events.SurfView.extract(entity, original);
+		dev.lockout.client.events.ToyView.extract(entity, original);
 		dev.lockout.client.events.RideView.extract(entity, original);
 		dev.lockout.client.events.SkyView.extract(entity, original);
 		dev.lockout.client.events.DroneView.extract(entity, original);

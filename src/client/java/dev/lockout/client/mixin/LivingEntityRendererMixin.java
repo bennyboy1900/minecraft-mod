@@ -55,6 +55,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.TossView.pose(state, pose);
 		dev.lockout.client.events.ChainView.pose(state, pose);
 		dev.lockout.client.events.ExoView.pose(state, pose);
+		dev.lockout.client.events.ToyView.pose(state, pose);
 		dev.lockout.client.events.BodyPowers.pose(state, pose);
 	}
 
@@ -84,6 +85,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.DuoView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.StrikeView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.SurfView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.ToyView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.RideView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.SkyView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DroneView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
@@ -111,6 +113,7 @@ abstract class LivingEntityRendererMixin {
 			dev.lockout.client.events.GeneView.skin(living, model, pose, out, light);
 			dev.lockout.client.events.BodyPowers.skin(living, model, pose, out, light);
 			dev.lockout.client.events.SickView.skin(living, model, pose, out, light);
+			dev.lockout.client.events.ToyView.skin(living, model, pose, out, light);
 		} else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
 	}
 

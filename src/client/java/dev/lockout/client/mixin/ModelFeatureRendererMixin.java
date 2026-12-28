@@ -25,6 +25,7 @@ abstract class ModelFeatureRendererMixin {
 		dev.lockout.client.events.ChainView.model(submit.model(), submit.state());
 		dev.lockout.client.events.DuoView.model(submit.model(), submit.state());
 		dev.lockout.client.events.SurfView.model(submit.model(), submit.state());
+		dev.lockout.client.events.ToyView.model(submit.model(), submit.state());
 		dev.lockout.client.events.RideView.model(submit.model(), submit.state());
 		dev.lockout.client.events.SkyView.model(submit.model(), submit.state());
 		dev.lockout.client.events.DroneView.model(submit.model(), submit.state());

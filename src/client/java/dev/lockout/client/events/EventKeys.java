@@ -151,6 +151,7 @@ public final class EventKeys {
 				list.add(new Hint(sneak, RagdollView.limp() ? "stay_down" : "go_limp"));
 				list.add(RagdollView.limp() ? new Hint(jump, "get_up") : new Hint(hit, "knock_over"));
 			}
+			case "yo_yo", "pogo", "hula_hoop" -> ToyView.hints(list, l.id());
 			case "bunny_hop" -> list.add(new Hint(jump, "hop"));
 			case "arrow_rider" -> {
 				if (RideView.riding()) list.add(new Hint(jump, "jump_off"));
