@@ -10,29 +10,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** The snail, portals and doomed chunks. */
+/** Portals and doomed chunks. */
 final class EventProps {
-	private static Vec3 snail;
-	private static Vec3 snailGoal;
-	private static float snailYaw;
-	private static float snailGoalYaw;
-	private static boolean climbing;
-	private static String snailLevel = "";
-
 	private EventProps() {
-	}
-
-	static void clear() {
-		snail = null;
-		snailGoal = null;
-	}
-
-	static void moved(CompoundTag tag) {
-		snailGoal = EventView.point(tag);
-		snailGoalYaw = tag.getFloatOr("yaw", 0);
-		climbing = tag.getBooleanOr("climb", false);
-		snailLevel = tag.getStringOr("level", "");
-		if (snail == null || snail.distanceTo(snailGoal) > 6) snail = snailGoal;
 	}
 
 	private static CompoundTag hunter;
@@ -60,67 +40,17 @@ final class EventProps {
 		return tag == null ? 0 : tag.getFloatOr("health", 20);
 	}
 
-	/** -1 if there is none, -2 if it is in another world. */
-	static int snailDistance() {
-		CompoundTag events = ClientMatch.raw.getCompoundOrEmpty("events");
-		if (!events.contains("snail")) {
-			clear();
-			return -1;
-		}
-		if (snailGoal == null) moved(events.getCompoundOrEmpty("snail"));
-		return here(snailLevel) ? (int) snailGoal.distanceTo(Minecraft.getInstance().player.position()) : -2;
-	}
-
 	private static boolean here(String level) {
 		return Minecraft.getInstance().level.dimension().identifier().toString().equals(level);
 	}
 
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds, float now) {
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) return;
-		if (snailDistance() >= 0) {
-			snail = snail.lerp(snailGoal, 1 - Math.exp(-seconds * 6));
-			snailYaw += Mth.wrapDegrees(snailGoalYaw - snailYaw) * (float) (1 - Math.exp(-seconds * 4));
-			if (snail.distanceTo(camera) < 140) snail(pose, out, camera, now);
-		}
+		SnailView.render(pose, out, camera, seconds, now);
 		EventView.Live gun = EventView.get("portal_gun");
 		if (gun != null) gun.data().getListOrEmpty("portals").forEach(t -> portal(pose, out, camera, (CompoundTag) t, now));
 		EventView.Live delete = EventView.get("chunk_delete");
 		if (delete != null && !delete.started()) delete.data().getListOrEmpty("chunks").forEach(t -> walls(pose, out, camera, (CompoundTag) t, delete.begin() - now));
-	}
-
-	/** Small, slow, polite. */
-	private static void snail(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now) {
-		double yaw = Math.toRadians(-snailYaw);
-		Vec3 ahead = new Vec3(Math.sin(yaw), 0, Math.cos(yaw));
-		Vec3 side = new Vec3(ahead.z, 0, -ahead.x);
-		// The body stretches and gathers with every step.
-		float wave = Mth.sin(now * 0.25F);
-		float length = 0.86F + 0.1F * wave;
-		float tilt = climbing ? -70 : 0;
-		Vec3 up = climbing ? new Vec3(0, 0.34, 0).subtract(ahead.scale(0.2)) : new Vec3(0, 1, 0);
-		Vec3 front = climbing ? new Vec3(0, 1, 0) : ahead;
-		Vec3 back = climbing ? ahead.scale(-1) : new Vec3(0, 1, 0);
-		if (climbing) up = back;
-		Vec3 base = snail.add(up.scale(0.02));
-		World3D.block(pose, out, camera, base.add(up.scale(0.09)), "yellow_terracotta", 0.34F, 0.17F, length, 180 - snailYaw, tilt);
-		World3D.block(pose, out, camera, base.add(up.scale(0.06)).add(front.scale(-length * 0.52)), "yellow_terracotta", 0.2F, 0.1F, 0.24F, 180 - snailYaw, tilt);
-		World3D.block(pose, out, camera, base.add(up.scale(0.2)).add(front.scale(length * 0.42)), "yellow_terracotta", 0.26F, 0.24F, 0.24F, 180 - snailYaw, tilt);
-		// Three discs, each smaller and turned a bit further, make the shell.
-		Vec3 shell = base.add(up.scale(0.4)).add(front.scale(-0.08));
-		float roll = 6 * wave;
-		World3D.block(pose, out, camera, shell, "brown_terracotta", 0.32F, 0.5F, 0.52F, 180 - snailYaw, tilt + roll);
-		World3D.block(pose, out, camera, shell, "orange_terracotta", 0.36F, 0.36F, 0.38F, 180 - snailYaw, tilt + roll + 22);
-		World3D.block(pose, out, camera, shell, "brown_terracotta", 0.4F, 0.22F, 0.22F, 180 - snailYaw, tilt + roll + 45);
-		World3D.block(pose, out, camera, shell, "orange_terracotta", 0.43F, 0.1F, 0.1F, 180 - snailYaw, tilt + roll);
-		boolean near = snail.distanceTo(Minecraft.getInstance().player.position()) < 9;
-		for (int i = -1; i <= 1; i += 2) {
-			Vec3 stalk = base.add(front.scale(length * 0.46)).add(side.scale(i * 0.08)).add(up.scale(0.42 + 0.02 * Mth.sin(now * 0.3F + i)));
-			World3D.block(pose, out, camera, stalk, "yellow_terracotta", 0.045F, 0.24F, 0.045F, 180 - snailYaw, tilt);
-			World3D.block(pose, out, camera, stalk.add(up.scale(0.14)), near ? "redstone_block" : "white_concrete", 0.1F, 0.1F, 0.1F, 180 - snailYaw, tilt);
-			World3D.block(pose, out, camera, stalk.add(up.scale(0.14)).add(front.scale(0.045)), "black_concrete", 0.055F, 0.055F, 0.03F, 180 - snailYaw, tilt);
-		}
-		if (!climbing) World3D.shadow(pose, out, camera, snail.add(0, 0.015, 0), 0.6, 0.5F);
-		World3D.ring(pose, out, camera, snail.add(0, 0.03, 0), 0.5, 0.75, near ? 0x90FF3030 : 0x5078E070, 0);
 	}
 
 	/** An oval of light with a slow whirl inside. */

@@ -216,7 +216,7 @@ public final class EventsHud {
 		timer(d);
 		leaving(d, live);
 		float y = 25;
-		folded = 25 + 26 * live.size() + (SEEN.isEmpty() ? 0 : 9) + (EventProps.snailDistance() == -1 || EventView.get("snail") != null ? 0 : 17) + (EventProps.hunterDistance() == -1 ? 0 : 17);
+		folded = 25 + 26 * live.size() + (SEEN.isEmpty() ? 0 : 9) + (SnailView.distance() == -1 || EventView.get("snail") != null ? 0 : 17) + (EventProps.hunterDistance() == -1 ? 0 : 17);
 		for (EventView.Live l : live) {
 			chip(d, l, y);
 			boolean open = details() || instant(l) && Util.getMillis() - SEEN.get(l.id()) < UNFOLDED;
@@ -225,7 +225,7 @@ public final class EventsHud {
 		if (!SEEN.isEmpty()) hint(d, y);
 		float row = y + (SEEN.isEmpty() || details() ? 0 : 9);
 		snail(d, row);
-		hunter(d, row + (EventProps.snailDistance() == -1 || EventView.get("snail") != null ? 0 : 17));
+		hunter(d, row + (SnailView.distance() == -1 || EventView.get("snail") != null ? 0 : 17));
 		float list = y + 2;
 		if (!details()) live.stream().filter(l -> !instant(l) && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
@@ -272,7 +272,7 @@ public final class EventsHud {
 
 	/** Belongs to nobody's list of events any more, but it is still out there. */
 	private static void snail(Draw d, float y) {
-		int distance = EventProps.snailDistance();
+		int distance = SnailView.distance();
 		if (distance == -1 || EventView.get("snail") != null) return;
 		boolean near = distance >= 0 && distance < 12;
 		boolean beat = near && ClientMatch.running / 5 % 2 == 0;

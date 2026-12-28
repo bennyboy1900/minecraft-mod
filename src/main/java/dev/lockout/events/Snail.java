@@ -96,7 +96,7 @@ final class Snail {
 		if (age % 50 == 0) level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.HOSTILE, 0.5F, 0.5F);
 		if (grace > 0) return;
 		for (ServerPlayer p : List.copyOf(match.playing())) {
-			if (p.level() != level || !p.isAlive() || p.isCreative()) continue;
+			if (p.level() != level || !p.isAlive() || p.isCreative() || p.isSpectator()) continue;
 			if (!p.getBoundingBox().inflate(0.12).intersects(AABB.ofSize(pos.add(0, 0.3, 0), 0.7, 0.6, 0.7))) continue;
 			grace = 200;
 			level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.HOSTILE, 1, 0.6F);

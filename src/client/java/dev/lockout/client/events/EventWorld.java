@@ -73,7 +73,7 @@ public final class EventWorld {
 		ufo = null;
 		ufoGoal = null;
 		strike = -100;
-		EventProps.clear();
+		SnailView.clear();
 		Hands.clear();
 		Echo.clear();
 		FruitNinjaGame.clear();
@@ -189,7 +189,7 @@ public final class EventWorld {
 				if (tag.getStringOr("what", "").equals("released")) Hands.clear();
 				else Hands.accept(tag.getStringOr("what", ""), tag);
 			}
-			case "snail" -> EventProps.moved(tag);
+			case "snail" -> SnailView.moved(tag);
 			case "hunter_at" -> EventProps.hunted(tag);
 			case "bag_shake" -> {
 				EventCamera.kick(RANDOM.nextBoolean() ? 5 : -5);

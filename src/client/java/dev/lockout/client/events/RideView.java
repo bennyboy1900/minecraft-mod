@@ -489,18 +489,21 @@ public final class RideView {
 
 	/** On the way out of the head nobody wants to see it from inside. */
 	static boolean inside() {
-		return mix < 0.45F;
+		return mix < 0.45F && Minecraft.getInstance().options.getCameraType().isFirstPerson();
 	}
 
 	/** Close behind the small rider. The look goes where the mouse goes, the arrow comes after. */
 	static CameraRig.Shot shot(LocalPlayer p, float partial) {
 		Minecraft client = Minecraft.getInstance();
-		if (mix < 0.01F || !ClientOptions.get().cameraEvents || !client.options.getCameraType().isFirstPerson()) return null;
-		Vec3 eye = p.getEyePosition(partial), look = p.getViewVector(partial), head = p.getPosition(partial).add(0, 0.55, 0);
-		Vec3 goal = head.subtract(look.scale(2.1 + Math.min(1, zoomed * 1.5))).add(0, 0.3, 0);
+		boolean own = client.options.getCameraType().isFirstPerson(), front = client.options.getCameraType().isMirrored();
+		if (mix < 0.01F || own && !ClientOptions.get().cameraEvents) return null;
+		Vec3 eye = p.getEyePosition(partial), look = p.getViewVector(partial).scale(front ? -1 : 1), head = p.getPosition(partial).add(0, 0.55, 0);
+		// The usual four blocks of the other views end in the middle of the feathers.
+		if (!own) eye = eye.subtract(look.scale(4));
+		Vec3 goal = own ? head.subtract(look.scale(2.1 + Math.min(1, zoomed * 1.5))).add(0, 0.3, 0) : head.subtract(look.scale(6)).add(0, 1.9, 0);
 		var hit = client.level.clip(new ClipContext(head, goal, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p));
 		if (hit.getType() != HitResult.Type.MISS && !client.level.getBlockState(hit.getBlockPos()).is(BlockTags.LEAVES)) goal = hit.getLocation().lerp(head, 0.12);
-		return new CameraRig.Shot(eye.lerp(goal, Style.easeInOut(mix)), p.getViewYRot(partial), p.getViewXRot(partial), client.options.fov().get());
+		return new CameraRig.Shot(eye.lerp(goal, Style.easeInOut(mix)), p.getViewYRot(partial) + (front ? 180 : 0), p.getViewXRot(partial) * (front ? -1 : 1), client.options.fov().get());
 	}
 
 	// ------------------------------------------------------------------ display

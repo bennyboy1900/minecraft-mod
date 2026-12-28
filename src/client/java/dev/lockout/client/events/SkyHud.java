@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 
 import java.util.function.UnaryOperator;
@@ -20,10 +19,6 @@ final class SkyHud {
 	private static final UnaryOperator<net.minecraft.network.chat.Style> FONT = style -> style.withFont(new FontDescription.Resource(Lockout.id("flight")));
 
 	private SkyHud() {
-	}
-
-	private static MutableComponent text(String key, Object... args) {
-		return Component.translatable("event.lockout.supersonic." + key, args);
 	}
 
 	static void draw(Draw d) {
@@ -66,20 +61,11 @@ final class SkyHud {
 			d.rect(left + WIDE * (float) (mark / Flight.FASTEST) - 0.5F, y - 3, 1, 7, reached ? color : Style.alpha(0xFFFFFFFF, 0.55F));
 		}
 
-		Component word = text(SkyView.loading() ? "loading" : heat > 0 ? "overload" : light ? "light" : form == Flight.JETS ? "jets" : "free").withStyle(FONT);
-		if (heat <= 0 || calm || Mth.sin(now * (1 + heat * 1.5F)) > -0.4F) d.shadowed(word, left, y - 12, 0.8F, color);
+		// No word for the stage: the speed, the colour and the wings say it. Only a standstill needs a reason.
+		if (SkyView.loading()) d.shadowed(Component.translatable("event.lockout.supersonic.loading").withStyle(FONT), left, y - 12, 0.8F, color);
 		float climb = (float) p.getDeltaMovement().y;
 		Component height = Component.literal((climb > 0.15F ? "↑ " : climb < -0.15F ? "↓ " : "") + Math.round(p.getY()) + " m").withStyle(FONT);
 		d.shadowed(height, left + WIDE - d.font.width(height) * 0.8F, y - 12, 0.8F, Style.alpha(white, 0.9F));
-
-		if (since >= 0 && since < 34 && form >= Flight.JETS) {
-			float in = calm ? 1 : Style.easeOut(Math.min(1, since / 9)), gone = Math.min(1, (34 - since) / 10), size = (light ? 2.6F : 2.1F) * (1.5F - 0.5F * in);
-			Component name = text(light ? "now_light" : "now_jets").withStyle(FONT);
-			float high = d.height() * 0.35F;
-			soft(d, name, d.width() / 2F, high, size, light ? Style.mix(own, 0xFFFFFFFF, 0.6F) : 0xFFFFFFFF, Math.max(0.05F, gone * in));
-			float line = d.font.width(name) * size * 0.5F * in + 18;
-			d.rect(d.width() / 2F - line, high + 12 * size, line * 2, 1, Style.alpha(own, gone * 0.9F));
-		}
 	}
 
 	/** Large letters with a thin shadow. The one of the game grows with them and makes them hard to read. */
