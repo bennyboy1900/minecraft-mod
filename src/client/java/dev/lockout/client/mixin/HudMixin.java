@@ -5,13 +5,16 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import dev.lockout.client.events.Forget;
+import dev.lockout.client.events.HeroHud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /** Slots of the hotbar that have been forgotten look empty. */
 @Mixin(Hud.class)
@@ -27,6 +30,12 @@ abstract class HudMixin {
 	@WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0))
 	private void lockout$slot(Hud hud, GuiGraphicsExtractor g, int x, int y, Player player, ItemStack stack, int seed, Operation<Void> original, @Share("slot") LocalIntRef index) {
 		Forget.draw(g, index.get(), x, y, () -> original.call(hud, g, x, y, player, stack, seed));
+	}
+
+	/** Superheroes have their own one. */
+	@ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"), index = 1, require = 0)
+	private Identifier lockout$hero(Identifier sprite) {
+		return HeroHud.hotbar(sprite);
 	}
 
 	/** No name above the hotbar either. It appears as soon as the item is back, as if it had just been picked. */

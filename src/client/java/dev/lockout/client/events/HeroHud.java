@@ -242,8 +242,60 @@ public final class HeroHud {
 
 	// ------------------------------------------------------------------ on the screen
 
-	private static Identifier rim(Hero hero) {
-		return Lockout.id("textures/gui/hero/" + hero.key() + ".png");
+	private static void piece(Draw d, Hero hero, int x, int y, int u, int v, int w, int h) {
+		if (w > 0 && h > 0) d.g.blit(GuiPipeline.TEXTURED, Lockout.id("textures/gui/hero/frame_" + hero.key() + ".png"), x, y, u, v, w, h, w, h, 256, 288, 0xFFFFFFFF);
+	}
+
+	/** Around the whole screen, below hearts and hotbar. Nothing is stretched, the edges repeat between the corners. It comes in from outside, and a bit further while something great happens. */
+	public static void frame(Draw d) {
+		HeroView.Figure f = HeroView.own();
+		float now = EventView.now();
+		if (!ClientMatch.isEvents() || f == null || f.hero == null || CameraRig.onStage() || HeroView.lottery() && now < f.since) return;
+		float in = f.grown(now);
+		if (in <= 0) return;
+		Hero hero = f.hero;
+		int out = Math.round((EventView.calm() ? 0 : 60 * (1 - Style.easeOut(in))) + 4 * (1 - rim)), x = -out, y = -out, w = d.width() + 2 * out, h = d.height() + 2 * out, mid = w / 2, half = h / 2, right = x + w, low = y + h;
+		for (int at = 96; at < mid; at += 32) {
+			int part = Math.min(32, mid - at);
+			piece(d, hero, x + at, y, 192, 0, part, 24);
+			piece(d, hero, x + at, low - 24, 192, 24, part, 24);
+			piece(d, hero, right - at - part, y, 224 - part, 0, part, 24);
+			piece(d, hero, right - at - part, low - 24, 224 - part, 24, part, 24);
+		}
+		for (int at = 96; at < half; at += 32) {
+			int part = Math.min(32, half - at);
+			piece(d, hero, x, y + at, 192, 48, 24, part);
+			piece(d, hero, right - 24, y + at, 216, 48, 24, part);
+			piece(d, hero, x, low - at - part, 192, 80 - part, 24, part);
+			piece(d, hero, right - 24, low - at - part, 216, 80 - part, 24, part);
+		}
+		piece(d, hero, x, y, 0, 0, 96, 96);
+		piece(d, hero, right - 96, y, 96, 0, 96, 96);
+		piece(d, hero, x, low - 96, 0, 96, 96, 96);
+		piece(d, hero, right - 96, low - 96, 96, 96, 96, 96);
+		piece(d, hero, x, y + half - 24, 0, 240, 24, 48);
+		piece(d, hero, right - 24, y + half - 24, 24, 240, 24, 48);
+		piece(d, hero, x + mid - 64, y, 0, 192, 128, 48);
+		piece(d, hero, x + mid - 64, low - 48, 128, 192, 128, 48);
+	}
+
+	/** The hotbar in the colours of the own hero, or the one of the game. */
+	public static Identifier hotbar(Identifier real) {
+		Hero hero = HeroView.hero();
+		if (hero == null || !ClientMatch.isEvents()) return real;
+		return switch (real.getPath()) {
+			case "hud/hotbar" -> Lockout.id("hero/" + hero.key() + "_hotbar");
+			case "hud/hotbar_selection" -> Lockout.id("hero/" + hero.key() + "_selection");
+			case "hud/hotbar_offhand_left" -> Lockout.id("hero/" + hero.key() + "_left");
+			case "hud/hotbar_offhand_right" -> Lockout.id("hero/" + hero.key() + "_right");
+			default -> real;
+		};
+	}
+
+	/** The same for the window of the inventory. */
+	public static Identifier inventory(Identifier real) {
+		Hero hero = HeroView.hero();
+		return hero == null || !ClientMatch.isEvents() ? real : Lockout.id("textures/gui/hero/inventory_" + hero.key() + ".png");
 	}
 
 	static void draw(Draw d) {
@@ -260,12 +312,9 @@ public final class HeroHud {
 		float in = f.grown(now);
 		if (in <= 0) return;
 		boolean night = now < f.nightUntil, strong = now < ulti + 60 || night || now < f.fireUntil || now < f.frozenUntil || HeroCamera.filming();
-		float full = HeroView.energy() >= Hero.FULL ? 0.12F + (calm ? 0 : 0.08F * Mth.sin(now * 0.2F)) : 0;
-		rim = Mth.lerp(0.06F, rim, strong ? 1 : 0.24F + full);
+		rim = Mth.lerp(0.06F, rim, strong ? 1 : 0);
 		if (night) d.rect(0, 0, w, h, 0x24101830);
 		if (now < f.frozenUntil) d.rect(0, 0, w, h, 0x14FFE070);
-		int iw = d.width(), ih = d.height();
-		d.g.blit(GuiPipeline.TEXTURED, rim(f.hero), 0, 0, 0, 0, iw, ih, 480, 270, 480, 270, Style.alpha(0xFFFFFFFF, in * rim));
 		if (HeroView.hero() == null || CameraRig.onStage()) return;
 		if (now < sensed + 16 && danger != null) sense(d, player, now, w, h);
 		if (aiming()) {

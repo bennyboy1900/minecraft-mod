@@ -1,4 +1,4 @@
-"""Draws the superheroes: skins, capes, the order in which each skin grows over the old one, and the edge of the screen.
+"""Draws the superheroes: skins, capes, and the order in which each skin grows over the old one. The frames are in make_hero_frames.py.
 
     python3 tools/make_heroes.py
 
@@ -14,7 +14,6 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKINS = ROOT / "src/main/resources/assets/lockout/textures/entity/hero"
-EDGES = ROOT / "src/main/resources/assets/lockout/textures/gui/hero"
 # top left corner of the unfolded box, width, height, depth
 PARTS = {"head": (0, 0, 8, 8, 8), "body": (16, 16, 8, 12, 4), "right_arm": (40, 16, 4, 12, 4), "right_leg": (0, 16, 4, 12, 4),
          "left_leg": (16, 48, 4, 12, 4), "left_arm": (32, 48, 4, 12, 4)}
@@ -383,111 +382,6 @@ def cape(name, color, dark, line):
     Image.fromarray(out, "RGBA").save(SKINS / f"{name}_cape.png")
 
 
-# ---------------------------------------------------------------- the edge of the screen
-def edge(name):
-    """What the mask lets one see. Transparent in the middle, drawn at half of full HD."""
-    w, h = 480, 270
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    u, v = (xx + 0.5) / w * 2 - 1, (yy + 0.5) / h * 2 - 1
-    rgb, a = np.zeros((h, w, 3), dtype=np.float32), np.zeros((h, w), dtype=np.float32)
-    far = np.sqrt((u * 0.96) ** 2 + (v * 0.96) ** 2)
-    rect = np.maximum(np.abs(u), np.abs(v))
-    random = np.random.default_rng(4)
-
-    def lay(color, alpha):
-        nonlocal rgb, a
-        alpha = np.clip(alpha, 0, 1)
-        rgb = rgb * (1 - alpha[..., None]) + np.array(color, dtype=np.float32) * alpha[..., None]
-        a = 1 - (1 - a) * (1 - alpha)
-
-    def smooth(x, low, high):
-        t = np.clip((x - low) / (high - low), 0, 1)
-        return t * t * (3 - 2 * t)
-
-    def band(x, width):
-        return np.clip(1 - np.abs(x) / width, 0, 1)
-
-    if name == "spider":
-        # two big lenses that nearly meet in the middle, with a thread pattern in the cloth around them
-        lens = ((np.abs(u) - 0.47) / 0.6) ** 2 + ((v + 0.05 - 0.1 * (np.abs(u) - 0.5)) / 0.99) ** 2
-        cloth = smooth(lens, 1.0, 1.05)
-        lay((110, 12, 18), cloth * 0.75)
-        angle = np.arctan2(v, u)
-        threads = np.maximum(band(np.sin(angle * 11), 0.08), band(np.sin(far * 26 + 0.5 * np.cos(angle * 22)), 0.14))
-        lay((30, 2, 6), cloth * threads * 0.7)
-        lay((8, 8, 12), band(lens - 1.0, 0.09) * 0.95)
-        lay((210, 230, 255), band(lens - 0.93, 0.03) * 0.25)
-    elif name == "iron":
-        # the slits of the mask from inside, warm light on the metal, thin lines
-        top, low = -0.9 + 0.1 * np.abs(u) ** 3 - 0.05 * (np.abs(u) < 0.12), 0.92 - 0.12 * np.abs(u) ** 4
-        metal = np.maximum(np.maximum(smooth(top - v, 0, 0.02), smooth(v - low, 0, 0.02)), smooth(np.abs(u) + 0.05 * v ** 2, 0.955, 0.965))
-        lay((46, 14, 12), metal * 0.86)
-        lay((255, 184, 70), np.maximum(band(top - v, 0.05), band(v - low, 0.05)) * 0.35)
-        lay((120, 226, 255), smooth(rect, 0.7, 1.05) * (1 - metal) * 0.16)
-        for r, k in ((0.86, 0.35), (0.8, 0.2)):
-            arc = band(np.sqrt((u * 1.0) ** 2 + (v * 0.8) ** 2) - r, 0.006) * (np.abs(v) < 0.5) * (np.abs(u) > 0.5)
-            lay((130, 230, 255), arc * (np.sin(np.arctan2(v, u) * 60) > -0.4) * k)
-    elif name == "hulk":
-        lay((30, 90, 20), smooth(far, 0.86, 1.36) * 0.5)
-        for i in range(26):
-            # veins from the edge inwards
-            t = random.random() * 2 * math.pi
-            x, y, d = math.cos(t) * 1.12, math.sin(t) * 1.12, t + math.pi + random.normal(0, 0.5)
-            for k in range(26):
-                d += random.normal(0, 0.28)
-                x += math.cos(d) * 0.014
-                y += math.sin(d) * 0.02
-                lay((90, 200, 50), np.exp(-(((u - x) / 0.007) ** 2 + ((v - y) / 0.012) ** 2)) * 0.45 * (1 - k / 28))
-    elif name == "flash":
-        lay((180, 16, 22), smooth(far, 0.94, 1.4) * 0.45)
-        for i in range(18):
-            side = 1 if i % 2 else -1
-            y, x = -0.95 + 1.9 * (i // 2) / 8 + random.normal(0, 0.05), 1.02
-            for k in range(5):
-                nx, ny = x - 0.03 - random.random() * 0.03, y + random.normal(0, 0.06)
-                for s in np.linspace(0, 1, 12):
-                    px, py = side * (x + (nx - x) * s), y + (ny - y) * s
-                    lay((255, 224, 90), np.exp(-(((u - px) / 0.004) ** 2 + ((v - py) / 0.007) ** 2)) * 0.5)
-                x, y = nx, ny
-    elif name == "batman":
-        # the cowl: two brows and dark cheeks
-        brow = v - (-0.98 + 0.34 * (np.abs(u) - 0.42) ** 2 * (np.abs(u) < 0.42) * 0 + 0.5 * smooth(np.abs(u), 0.55, 1.05) + 0.12 * (1 - smooth(np.abs(u), 0, 0.2)))
-        cheek = (0.99 - 0.42 * smooth(np.abs(u), 0.6, 1.05)) - v
-        lay((8, 9, 14), np.maximum(smooth(-brow, -0.04, 0.05), smooth(-cheek, -0.04, 0.05)) * 0.9)
-        lay((10, 12, 22), smooth(far, 0.86, 1.4) * 0.5)
-        lay((90, 110, 150), np.maximum(band(brow - 0.05, 0.02), band(cheek - 0.05, 0.02)) * 0.18)
-    elif name == "superman":
-        lay((30, 74, 190), smooth(np.maximum(np.abs(u) * 0.98, 0), 0.86, 1.06) * 0.32)
-        lay((255, 236, 170), smooth(-v, 0.86, 1.08) * 0.28)
-        lay((190, 20, 30), smooth(v, 0.88, 1.1) * 0.4)
-    elif name == "ant":
-        # a round helmet with a red glass
-        ring = np.sqrt((u / 1.1) ** 2 + (v / 1.08) ** 2)
-        lay((190, 40, 26), smooth(ring, 0.78, 1.04) * 0.2)
-        lay((60, 64, 74), smooth(ring, 1.0, 1.015) * 0.94)
-        lay((186, 192, 204), band(ring - 1.03, 0.012) * 0.7)
-        lay((14, 14, 18), band(ring - 1.0, 0.012) * 0.9)
-        for t in np.linspace(0, 2 * math.pi, 20, endpoint=False):
-            lay((24, 24, 30), np.exp(-(((u - math.cos(t) * 1.18) / 0.012) ** 2 + ((v - math.sin(t) * 1.15) / 0.02) ** 2)) * 0.9)
-    elif name == "venom":
-        # it drips from above and there are teeth
-        drip = np.zeros(w, dtype=np.float32)
-        x = np.linspace(-1, 1, w)
-        for i in range(24):
-            c0, wide, deep = random.random() * 2 - 1, 0.02 + random.random() * 0.035, 0.05 + random.random() * 0.22 * (0.25 + 0.75 * 1)
-            drip = np.maximum(drip, deep * np.exp(-((x - c0) / wide) ** 4))
-        drip = drip * (0.35 + 0.65 * np.abs(x)) + 0.045 + 0.1 * np.abs(x) ** 4
-        low = 0.04 + 0.13 * np.abs(x) ** 3 + 0.02 * np.sin(x * 21)
-        top, bottom = (v + 1) - drip[None, :], (1 - v) - low[None, :]
-        side = 0.985 - 0.03 * np.sin(v * 9) - 0.02 * np.sin(v * 23 + 1) - np.abs(u)
-        slime = np.maximum(np.maximum(smooth(-top, -0.01, 0.01), smooth(-bottom, -0.01, 0.01)), smooth(-side, -0.008, 0.008))
-        lay((10, 10, 16), slime * 0.94)
-        lay((150, 166, 200), np.maximum(band(top + 0.03, 0.012), band(bottom + 0.03, 0.012)) * slime * 0.5)
-    EDGES.mkdir(parents=True, exist_ok=True)
-    out = np.dstack([np.where(a[..., None] > 0, rgb / np.maximum(a[..., None], 1e-4), 0) if False else rgb / np.maximum(a[..., None], 1e-3), a * 255])
-    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA").save(EDGES / f"{name}.png")
-
-
 HEROES = {"spider": spider, "iron": iron, "hulk": hulk, "flash": flash, "batman": batman, "superman": superman, "ant": ant, "venom": venom}
 
 
@@ -496,7 +390,6 @@ def main():
     for name in names:
         HEROES[name]()
         order(name)
-        edge(name)
     cape("batman", (26, 28, 38), (40, 44, 60), (14, 14, 20))
     cape("superman", (198, 26, 32), (150, 16, 24), None)
 
