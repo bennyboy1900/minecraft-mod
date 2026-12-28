@@ -601,6 +601,24 @@ public abstract class Run {
 		match.temp.put(level, pos, state, ticks);
 	}
 
+	/** For somebody who builds and digs. Everything he changes grows back. */
+	Human.Hands hands() {
+		return new Human.Hands() {
+			@Override
+			public void put(ServerLevel level, BlockPos pos, BlockState state) {
+				place(level, pos, state, 900);
+			}
+
+			@Override
+			public void take(ServerLevel level, BlockPos pos) {
+				BlockState state = level.getBlockState(pos);
+				particles(level, dust(state), Vec3.atCenterOf(pos), 24, 0.3, 0.05);
+				state.getSounds(level).breakSound().ifPresent(s -> sound(level, Vec3.atCenterOf(pos), s, 1, 0.8F));
+				place(level, pos, Blocks.AIR.defaultBlockState(), 900);
+			}
+		};
+	}
+
 	/** Lowest free block above ground near a height, or null when there is only air, water, lava or stone. */
 	protected static BlockPos ground(ServerLevel level, int x, int z, int near, int up, int down) {
 		for (int y = near + up; y >= near - down; y--) {

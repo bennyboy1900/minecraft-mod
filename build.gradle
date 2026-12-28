@@ -78,6 +78,8 @@ loom.runs {
 		source sourceSets.gametest
 		runDir "build/run/eventSweep${project.findProperty('sweepPart') ?: ''}"
 		if (project.hasProperty('sweep')) vmArg "-Dlockout.sweep=${project.property('sweep')}"
+		if (project.hasProperty('lab')) vmArg "-Dlockout.lab=${project.property('lab')}"
+		if (project.hasProperty('labOnly')) vmArg "-Dlockout.lab.only=${project.property('labOnly')}"
 		// place: surface, cave, nether or end. chaos: true for deaths, leaving and other dimensions in the middle. only: names with commas.
 		['place', 'chaos', 'part', 'parts', 'players', 'only', 'seed'].each { name ->
 			def given = project.findProperty('sweep' + name.capitalize())

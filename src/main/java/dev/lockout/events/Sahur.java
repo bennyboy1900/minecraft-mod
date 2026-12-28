@@ -58,6 +58,28 @@ public final class Sahur extends Avatar {
 	}
 
 	@Override
+	protected Vec3 maybeBackOffFromEdge(Vec3 delta, net.minecraft.world.entity.MoverType type) {
+		return Legs.hold(this, delta, type);
+	}
+
+	@Override
+	protected float getFlyingSpeed() {
+		return Legs.air(this);
+	}
+
+	@Override
+	public void travel(Vec3 input) {
+		Legs.swim(this);
+		super.travel(input);
+	}
+
+	/** He lands on his feet, whatever the height. */
+	@Override
+	public boolean causeFallDamage(double distance, float factor, DamageSource source) {
+		return false;
+	}
+
+	@Override
 	public boolean isPushable() {
 		return false;
 	}
@@ -70,12 +92,11 @@ public final class Sahur extends Avatar {
 
 		private final Set<UUID> caught = new HashSet<>();
 		private Sahur sahur;
-		private Bot bot;
+		private Human human;
 		private ServerPlayer target;
 		private int hit = -1;
 		private int rest;
 		private int lost;
-		private int wet;
 
 		@Override
 		protected void start() {
@@ -99,11 +120,14 @@ public final class Sahur extends Avatar {
 				s.setYBodyRot(yaw);
 			});
 			if (sahur == null) return;
-			bot = new Bot(this, sahur);
-			bot.dig = true;
-			bot.material = Blocks.SPRUCE_PLANKS.defaultBlockState();
-			bot.drop = 40;
-			bot.digging = 5;
+			human = new Human(sahur, hands(), random);
+			human.fixed = true;
+			human.fights = false;
+			human.material = Blocks.SPRUCE_PLANKS.defaultBlockState();
+			human.blocks = Integer.MAX_VALUE;
+			human.drop = 40;
+			human.digging = 2.5;
+			human.bucket = near.level().dimension() != Level.NETHER;
 			match.markDirty();
 		}
 
@@ -133,9 +157,8 @@ public final class Sahur extends Avatar {
 			sahur.fallDistance = 0;
 			sahur.setAirSupply(300);
 			if (time < STARE) {
-				bot.stay();
-				if (target != null) bot.look(target.getEyePosition());
-				bot.tick();
+				human.target = null;
+				if (target != null) human.stare(target.getEyePosition());
 				// Tung. Tung. Tung.
 				if (time == 14 || time == 26 || time == 38) each(p -> {
 					sound(p, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 2, 0.55F);
@@ -152,8 +175,8 @@ public final class Sahur extends Avatar {
 				target = pick();
 				if (target == null) {
 					if (players().stream().allMatch(p -> caught.contains(p.getUUID()))) endNow();
-					bot.stay();
-					bot.tick();
+					human.target = null;
+					human.tick();
 					return;
 				}
 				if (before != target) match.markDirty();
@@ -170,26 +193,10 @@ public final class Sahur extends Avatar {
 			Vec3 to = target.position();
 			double far = to.distanceTo(sahur.position());
 			// A little slower than somebody who sprints. He gets impatient over time.
-			bot.speed = 0.121 + 0.012 * time / length + (far > 26 ? 0.03 : 0);
-			if (sahur.isOnFire() || sahur.isInLava()) {
-				sahur.clearFire();
-				bot.quench(sahur.blockPosition());
-				bot.quench(sahur.blockPosition().below());
-				if (time > wet) {
-					// Carries a bucket, like everybody who has burned once.
-					wet = time + 60;
-					BlockPos feet = sahur.blockPosition();
-					bot.swing();
-					sound(sahur, SoundEvents.BUCKET_EMPTY, 1, 1);
-					sound(sahur, SoundEvents.FIRE_EXTINGUISH, 0.8F, 1.3F);
-					particles(level, ParticleTypes.SPLASH, sahur.position().add(0, 0.8, 0), 40, 0.4, 0.2);
-					particles(level, ParticleTypes.CLOUD, sahur.position().add(0, 1, 0), 12, 0.3, 0.04);
-					if (level.getBlockState(feet).isAir() && level.dimension() != Level.NETHER) place(level, feet, Blocks.WATER.defaultBlockState(), 14);
-				}
-			}
-			bot.go(to, 1.5);
-			if (far < 9 && bot.sees(target)) bot.look(target.getEyePosition());
-			bot.tick();
+			double pace = 0.93 + 0.09 * time / length + (far > 26 ? 0.22 : 0);
+			sahur.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.1 * pace);
+			human.target = target;
+			human.tick();
 			strike(level, far);
 			if (every(4)) particles(level, dust(Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState()), sahur.position().add(0, 0.2, 0), 2, 0.2, 0);
 			int beat = far < 12 ? 24 : 40;
@@ -198,7 +205,7 @@ public final class Sahur extends Avatar {
 
 		private void strike(ServerLevel level, double far) {
 			if (rest > 0) rest--;
-			if (hit < 0 && rest == 0 && far < REACH - 0.3 && bot.sees(target)) {
+			if (hit < 0 && rest == 0 && far < REACH - 0.3 && human.sees(target)) {
 				hit = 6;
 				sahur.swing(InteractionHand.MAIN_HAND, new SwingAnimation(SwingAnimationType.WHACK, 14), true);
 				sound(sahur, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.6F);

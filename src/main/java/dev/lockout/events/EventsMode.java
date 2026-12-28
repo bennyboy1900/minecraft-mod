@@ -98,6 +98,9 @@ public final class EventsMode extends Mode {
 	/** Last ticks of an event that nobody misses. */
 	private static final int NEARLY = 160;
 	private Snail snail;
+	private Hunter hunter;
+	/** Dead is dead: in this run nobody sends another one by himself. */
+	private boolean hunted;
 	private EventPicker picker;
 	private int next = FIRST;
 	/** From one event to the next, 0 while that is just the setting. */
@@ -211,6 +214,7 @@ public final class EventsMode extends Mode {
 			clearFor(null);
 			active.forEach(a -> a.begin++);
 			if (snail != null) snail.tick();
+			hunt();
 			next = Math.max(next + 1, now + 40);
 			if (!down) match.markDirty();
 			down = true;
@@ -232,6 +236,7 @@ public final class EventsMode extends Mode {
 			else guard(a, () -> advance(a, now));
 		}
 		if (snail != null && match.state().isPlaying()) snail.tick();
+		if (match.state().isPlaying()) hunt();
 		if (active.removeIf(a -> a.over)) match.markDirty();
 		if (next - now <= PATIENCE && now % 2 == 0) for (String id : match.eventQueue.ids()) if (possible(Catalog.ALL.get(id))) suited.put(id, now);
 		if (now >= next && !alone()) {
@@ -240,6 +245,20 @@ public final class EventsMode extends Mode {
 			fire();
 			match.markDirty();
 		}
+	}
+
+	/** A mistake in the hunter ends the hunter and not the round. */
+	private void hunt() {
+		if (hunter == null) return;
+		try {
+			if (hunter.tick()) return;
+			hunted = true;
+		} catch (RuntimeException e) {
+			Lockout.LOGGER.error("The hunter failed and is gone", e);
+			hunter.remove();
+		}
+		hunter = null;
+		match.markDirty();
 	}
 
 	/** Everybody sits at the menu of an event. Until they are through, nothing at all happens. */
@@ -392,6 +411,7 @@ public final class EventsMode extends Mode {
 	private String culprit(DamageSource source) {
 		if (acting != null) return acting.def.id();
 		if (source.typeHolder().is(Lockout.id("snail"))) return "snail";
+		if (hunter != null && (hunter.owns(source.getEntity()) || hunter.owns(source.getDirectEntity()))) return "hunter";
 		for (Active a : active) if (a.run.owns(source.getDirectEntity()) || a.run.owns(source.getEntity())) return a.def.id();
 		if (source.is(DamageTypeTags.IS_FALL) && !before.isEmpty() && match.runningTicks() - beforeEnd <= AFTERMATH) return before;
 		return active.stream().filter(a -> a.started && !a.over && !a.waits)
@@ -434,13 +454,13 @@ public final class EventsMode extends Mode {
 	/** Whether the situation allows the event, apart from others that are still running. */
 	boolean possible(EventDef def) {
 		Scene scene = new Scene(match.playing().stream().filter(LivingEntity::isAlive).toList(), match.settings);
-		return !scene.players().isEmpty() && !(snail != null && def.id().equals("snail")) && def.when().test(scene);
+		return !scene.players().isEmpty() && !(snail != null && def.id().equals("snail")) && !(hunter != null && def.id().equals("hunter")) && def.when().test(scene);
 	}
 
 	private List<EventPicker.Entry> eligible(Scene scene, boolean special) {
 		List<EventPicker.Entry> list = new ArrayList<>();
 		for (EventDef def : Catalog.ALL.values()) {
-			if (def.special() != special || snail != null && def.id().equals("snail")) continue;
+			if (def.special() != special || snail != null && def.id().equals("snail") || (hunter != null || hunted) && def.id().equals("hunter")) continue;
 			if (def.category().equals("camera") ? !match.settings.on("event_camera") : !special && !match.settings.on("ev_" + def.category())) continue;
 			if (fits(def) && def.when().test(scene)) list.add(def.entry());
 		}
@@ -474,6 +494,7 @@ public final class EventsMode extends Mode {
 			active.forEach(this::close);
 			active.clear();
 			snail = null;
+			dismiss();
 			match.markDirty();
 			return true;
 		}
@@ -575,6 +596,7 @@ public final class EventsMode extends Mode {
 		soft.clear();
 		feather.clear();
 		snail = null;
+		dismiss();
 		regrowth.clear();
 		history.clear();
 		match.halt(false);
@@ -633,6 +655,22 @@ public final class EventsMode extends Mode {
 	void release(Snail snail) {
 		this.snail = snail;
 		match.markDirty();
+	}
+
+	void release(Hunter hunter) {
+		dismiss();
+		this.hunter = hunter;
+		match.markDirty();
+	}
+
+	private void dismiss() {
+		if (hunter != null) hunter.remove();
+		hunter = null;
+	}
+
+	/** For the tests. */
+	Hunter hunter() {
+		return hunter;
 	}
 
 	TimeEvents.History history() {
@@ -1003,6 +1041,7 @@ public final class EventsMode extends Mode {
 		events.putInt("happened", happened);
 		events.putBoolean("won", won);
 		if (snail != null) events.put("snail", snail.view());
+		if (hunter != null) events.put("hunter", hunter.view());
 		drugs.write(events, viewer);
 		genes.write(events);
 		feast.write(events, viewer);
@@ -1038,6 +1077,8 @@ public final class EventsMode extends Mode {
 		picker.history().forEach(seen::putInt);
 		tag.put("seen", seen);
 		if (snail != null) tag.put("snail", snail.save());
+		if (hunter != null) tag.put("hunter", hunter.save());
+		tag.putBoolean("hunted", hunted);
 		CompoundTag hearts = new CompoundTag();
 		lostHearts.forEach((id, n) -> hearts.putInt(id.toString(), n));
 		tag.put("hearts", hearts);
@@ -1061,6 +1102,8 @@ public final class EventsMode extends Mode {
 		match.server.tickRateManager().setFrozen(false);
 		match.server.tickRateManager().setTickRate(20);
 		tag.getCompound("snail").ifPresent(t -> snail = Snail.load(this, match, t));
+		tag.getCompound("hunter").ifPresent(t -> hunter = Hunter.load(this, match, t));
+		hunted = tag.getBooleanOr("hunted", false);
 		CompoundTag hearts = tag.getCompoundOrEmpty("hearts");
 		hearts.keySet().forEach(k -> lostHearts.put(UUID.fromString(k), hearts.getIntOr(k, 0)));
 		rooms.load(tag.getCompoundOrEmpty("rooms"));

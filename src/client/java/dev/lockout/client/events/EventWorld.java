@@ -190,6 +190,7 @@ public final class EventWorld {
 				else Hands.accept(tag.getStringOr("what", ""), tag);
 			}
 			case "snail" -> EventProps.moved(tag);
+			case "hunter_at" -> EventProps.hunted(tag);
 			case "bag_shake" -> {
 				EventCamera.kick(RANDOM.nextBoolean() ? 5 : -5);
 				EventCamera.shake(0.7F);

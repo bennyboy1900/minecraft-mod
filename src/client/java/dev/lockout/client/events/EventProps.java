@@ -35,6 +35,31 @@ final class EventProps {
 		if (snail == null || snail.distanceTo(snailGoal) > 6) snail = snailGoal;
 	}
 
+	private static CompoundTag hunter;
+
+	static void hunted(CompoundTag tag) {
+		hunter = tag;
+	}
+
+	private static CompoundTag hunter() {
+		CompoundTag events = ClientMatch.raw.getCompoundOrEmpty("events");
+		if (!events.contains("hunter")) hunter = null;
+		return !events.contains("hunter") ? null : hunter == null ? events.getCompoundOrEmpty("hunter") : hunter;
+	}
+
+	/** In blocks, -1 without a hunter, -2 while he is in another world and -3 while he is still on his way. */
+	static int hunterDistance() {
+		CompoundTag tag = hunter();
+		if (tag == null) return -1;
+		if (tag.getBooleanOr("away", false)) return -3;
+		return here(tag.getStringOr("level", "")) ? (int) EventView.point(tag).distanceTo(Minecraft.getInstance().player.position()) : -2;
+	}
+
+	static float hunterHealth() {
+		CompoundTag tag = hunter();
+		return tag == null ? 0 : tag.getFloatOr("health", 20);
+	}
+
 	/** -1 if there is none, -2 if it is in another world. */
 	static int snailDistance() {
 		CompoundTag events = ClientMatch.raw.getCompoundOrEmpty("events");

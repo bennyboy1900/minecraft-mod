@@ -216,14 +216,16 @@ public final class EventsHud {
 		timer(d);
 		leaving(d, live);
 		float y = 25;
-		folded = 25 + 26 * live.size() + (SEEN.isEmpty() ? 0 : 9) + (EventProps.snailDistance() == -1 || EventView.get("snail") != null ? 0 : 17);
+		folded = 25 + 26 * live.size() + (SEEN.isEmpty() ? 0 : 9) + (EventProps.snailDistance() == -1 || EventView.get("snail") != null ? 0 : 17) + (EventProps.hunterDistance() == -1 ? 0 : 17);
 		for (EventView.Live l : live) {
 			chip(d, l, y);
 			boolean open = details() || instant(l) && Util.getMillis() - SEEN.get(l.id()) < UNFOLDED;
 			y += 26 + (open ? describe(d, l, y + 24) + 2 : 0);
 		}
 		if (!SEEN.isEmpty()) hint(d, y);
-		snail(d, y + (SEEN.isEmpty() || details() ? 0 : 9));
+		float row = y + (SEEN.isEmpty() || details() ? 0 : 9);
+		snail(d, row);
+		hunter(d, row + (EventProps.snailDistance() == -1 || EventView.get("snail") != null ? 0 : 17));
 		float list = y + 2;
 		if (!details()) live.stream().filter(l -> !instant(l) && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
@@ -279,6 +281,20 @@ public final class EventsHud {
 		d.item("nautilus_shell", LEFT + 13, y + 7.5F, 11);
 		d.fitted(name("snail"), LEFT + 23, y + 4, 0.8F, 56, Style.WARM);
 		d.right(distance < 0 ? Component.translatable("event.lockout.snail.elsewhere") : Component.literal(distance + " m"), LEFT + WIDTH - 5, y + 4, 0.8F, near ? Style.BAD : Style.MUTED);
+	}
+
+	/** Like the snail he stays when his event is over, until somebody kills him. */
+	private static void hunter(Draw d, float y) {
+		int distance = EventProps.hunterDistance();
+		if (distance == -1) return;
+		boolean near = distance >= 0 && distance < 16;
+		d.plate(LEFT, y, WIDTH, 15, near ? Style.BAD : 0xFFC0604A, 1);
+		d.item("compass", LEFT + 13, y + 7.5F, 11);
+		d.fitted(Component.translatable("event.lockout.hunter.name"), LEFT + 23, y + 4, 0.8F, 40, Style.WARM);
+		Component where = distance == -3 ? Component.translatable("event.lockout.hunter.away") : distance < 0 ? Component.translatable("event.lockout.snail.elsewhere") : Component.literal(distance + " m");
+		d.right(where, LEFT + WIDTH - 5, y + 4, 0.8F, near ? Style.BAD : Style.MUTED);
+		// How much of him is left.
+		d.bar(LEFT + 1, y + 13, WIDTH - 2, 1.5F, EventProps.hunterHealth() / 20, Style.BAD);
 	}
 
 	/** The descriptions stay out of the way until somebody holds the key of the player list. */

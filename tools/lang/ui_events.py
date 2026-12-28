@@ -247,10 +247,20 @@ player_repulsion|Player Repulsion|Abstoßung|You push each other away.|Ihr stoß
 random_pov|Friend Cam|Freundeskamera|You see through someone else's eyes.|Du guckst durch die Augen von jemand anderem.
 teleport_chaos|Teleport Chaos|Teleport-Chaos|Everyone gets teleported somewhere.|Alle werden irgendwohin teleportiert.
 snail|The Snail|Die Schnecke|A snail is after you. If it touches you, you're dead. It never stops.|Eine Schnecke verfolgt dich. Berührt sie dich, bist du tot. Sie hört nie auf.
+hunter|The Hunter|Der Hunter|Someone is after you and plays like a real player. He builds, digs and fights. Kill him or he never stops.|Jemand ist hinter dir her und spielt wie ein echter Spieler. Er baut, gräbt und kämpft. Töte ihn, sonst hört er nie auf.
 ''')
 x('event.lockout.','''
 snail.followed|The snail has followed you.|Die Schnecke ist dir gefolgt.
 snail.elsewhere|other world|andere Welt
+hunter.name|Hunter|Hunter
+hunter.away|on his way|unterwegs
+hunter.killed|%s killed the Hunter. He's gone for good.|%s hat den Hunter getötet. Er kommt nicht wieder.
+hunter.died|The Hunter is dead. He's gone for good.|Der Hunter ist tot. Er kommt nicht wieder.
+hunter.win1|gg|gg
+hunter.win2|too easy|zu einfach
+hunter.lose1|lag|lag
+hunter.lose2|I wasn't even trying|hab eh nicht richtig gespielt
+hunter.lose3|gg|gg
 portal_gun.no_place|No room for a portal here|Hier passt kein Portal hin
 two_in_one.legs|You walk, %s looks and hits (%s)|Du läufst, %s guckt und schlägt (%s)
 two_in_one.eyes|You look and hit, %s walks (%s)|Du guckst und schlägst, %s läuft (%s)
