@@ -245,7 +245,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 **Durchgang durch Animationen und Anzeigen (27.12.2026)**
 - 257 Events nacheinander gestartet und in der eigenen Sicht und von hinten fotografiert. Zweiter Teil am 28.12.: die 106 jüngsten und 27 seltene Events, bei denen zuerst nur die Vorwarnung auf dem Bild war
 - Im Spiel angesehen: neue Anzeigen (Karten, Quiz, Slot Machine, Simon, Hütchen, Bombe, Tacho), Licht bei Nacht, Vampir, Mond, Krone, Magnet, lange Arme, Schlittschuhe, Federn, Flügelschuhe, Rucksack, Bulldozer, Eisbahn, Geysire, Erdbeben, Heilregen, Sturm und die eigenen Arme aller vierzehn Mob-Verwandlungen
-- Zweiter Teil, im Spiel angesehen: Schatten unter fallenden Ambossen, Hasenohren, Baseballkappe, Schutzblase, Lichtspur beim Rennen, Lautstärke-Anzeige, Sprungsteuer mit XP und ohne
+- Zweiter Teil, im Spiel angesehen: Schatten unter fallenden Ambossen, Hasenohren, Baseballkappe, Schutzblase, Lichtspur beim Rennen, Sprungsteuer mit XP und ohne
 - Mit zwei Testspielern auf dem Server: Wärmekreise bei Körperwärme, Marionetten-Fäden bei WASD-Tausch, Maustausch und Körpertausch, Kette, „Blind und festgeklebt“, Split or Steal
 - Schatten unter den anderen Sachen, die vom Himmel fallen (Creeper, Hühner, Items, Fische, Pfeile), laufen über denselben Code und sind nicht einzeln angesehen
 - Nicht geprüft: zwei echte Clients, echte Grafikkarte, Shaderpacks
