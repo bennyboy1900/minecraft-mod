@@ -20,5 +20,11 @@ abstract class ItemInHandLayerMixin {
 	@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
 	private void lockout$big(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack pose, SubmitNodeCollector out, int light, CallbackInfo ci) {
 		if (state instanceof AvatarRenderState avatar && arm == state.mainArm) BigTools.held(pose, avatar.id, stack);
+		dev.lockout.client.events.HabitView.heat(state instanceof AvatarRenderState avatar && arm == state.mainArm ? avatar.id : -1);
+	}
+
+	@Inject(method = "submitArmWithItem", at = @At("TAIL"))
+	private void lockout$cold(CallbackInfo ci) {
+		dev.lockout.client.events.HabitView.heat(-1);
 	}
 }

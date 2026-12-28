@@ -70,7 +70,12 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 			return;
 		}
 		if (blow) dev.lockout.client.events.StrikeView.blow(pose, playerState.avatarRenderState.mainArm == HumanoidArm.RIGHT ? 1 : -1);
+		if (playerState.avatarRenderState != null) {
+			dev.lockout.client.events.HabitView.arm(pose, hand == InteractionHand.MAIN_HAND, (playerState.avatarRenderState.mainArm == HumanoidArm.RIGHT) == (hand == InteractionHand.MAIN_HAND) ? 1 : -1);
+			dev.lockout.client.events.HabitView.heat(hand == InteractionHand.MAIN_HAND ? playerState.avatarRenderState.id : -1);
+		}
 		original.call(playerState, state, partial, xRot, hand, blow ? 0F : attack, stack, blow ? 0F : inverseArmHeight, pose, out, light);
+		dev.lockout.client.events.HabitView.heat(-1);
 		pose.popPose();
 	}
 

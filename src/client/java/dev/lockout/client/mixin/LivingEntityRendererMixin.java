@@ -70,7 +70,7 @@ abstract class LivingEntityRendererMixin {
 
 	/** Things in the hand and on the head hang on the same limbs. */
 	@Inject(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER))
-	private void lockout$limbs(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state) {
+	private void lockout$limbs(CallbackInfo ci, @Local(argsOnly = true) LivingEntityRenderState state, @Local(argsOnly = true) com.mojang.blaze3d.vertex.PoseStack pose, @Local(argsOnly = true) net.minecraft.client.renderer.SubmitNodeCollector out) {
 		dev.lockout.client.events.Bending.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.DreamView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.TempoView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
@@ -95,8 +95,10 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.BodyPowers.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.StatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.HabitView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.GeneView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.ui.gamble.MogPortrait.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.HabitView.wear(state, ((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), pose, out);
 	}
 
 	/** In the body of a monster nothing of the player is drawn but the face. */
@@ -114,6 +116,7 @@ abstract class LivingEntityRendererMixin {
 			dev.lockout.client.events.BodyPowers.skin(living, model, pose, out, light);
 			dev.lockout.client.events.SickView.skin(living, model, pose, out, light);
 			dev.lockout.client.events.StatView.skin(living, model, pose, out, light);
+			dev.lockout.client.events.HabitView.skin(living, model, pose, out, light);
 		} else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
 	}
 

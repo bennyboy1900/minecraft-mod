@@ -24,6 +24,7 @@
 		"HudMixin",
 		"InventoryScreenMixin",
 		"ItemInHandLayerMixin",
+		"ItemLayerMixin",
 		"KeyboardHandlerMixin",
 		"KeyboardInputMixin",
 		"LevelExtractorMixin",

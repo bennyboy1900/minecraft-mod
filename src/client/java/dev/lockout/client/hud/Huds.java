@@ -34,6 +34,7 @@ public final class Huds {
 		// The game darkens the edges of the screen in the shade. The frame lies on top of that.
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Lockout.id("hero_frame"), guarded(g -> dev.lockout.client.events.HeroHud.frame(new Draw(g))));
 		HudElementRegistry.addFirst(Lockout.id("nano_visor"), guarded(g -> dev.lockout.client.events.NanoArmor.visor(new Draw(g))));
+		HudElementRegistry.addFirst(Lockout.id("habits"), guarded(g -> dev.lockout.client.events.HabitView.cover(new Draw(g))));
 		HudElementRegistry.addFirst(Lockout.id("sleep"), guarded(g -> dev.lockout.client.events.GeneView.lids(new Draw(g))));
 		HudElementRegistry.addLast(Lockout.id("auction"), guarded(AuctionHud::draw));
 		HudElementRegistry.addLast(Lockout.id("game"), guarded(g -> {

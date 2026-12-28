@@ -132,6 +132,7 @@ public final class EventWorld {
 		Ground3D.clear();
 		NanoView.clear();
 		StatView.clear();
+		HabitView.clear();
 	}
 
 	public static boolean isShadow(int entity) {
@@ -160,6 +161,7 @@ public final class EventWorld {
 		if (SkyView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (StatView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
+		if (HabitView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (SickView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (GeneView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (SayView.accept(tag.getStringOr("what", ""), tag)) return;
@@ -311,6 +313,7 @@ public final class EventWorld {
 		NanoView.tick(level);
 		StrikeView.tick(level, now);
 		StatView.tick(level, now);
+		HabitView.tick(level, now);
 		TornadoView.tick(level);
 		TsunamiView.tick(level);
 	}
@@ -353,6 +356,7 @@ public final class EventWorld {
 		BigTools.render(pose, out, camera, EventView.now());
 		StrikeView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		StatView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		HabitView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		VirusView.render(pose, out, camera, EventView.now());
 		DeepView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		PercentView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));

@@ -30,6 +30,7 @@ abstract class HudMixin {
 	@WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V", ordinal = 0))
 	private void lockout$slot(Hud hud, GuiGraphicsExtractor g, int x, int y, Player player, ItemStack stack, int seed, Operation<Void> original, @Share("slot") LocalIntRef index) {
 		Forget.draw(g, index.get(), x, y, () -> original.call(hud, g, x, y, player, stack, seed));
+		dev.lockout.client.events.HabitView.slot(g, x, y, stack);
 	}
 
 	/** Superheroes have their own one. */
