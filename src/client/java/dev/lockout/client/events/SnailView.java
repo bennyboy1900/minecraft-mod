@@ -119,7 +119,7 @@ final class SnailView {
 		Vec3 ahead = new Vec3(Math.sin(turn), 0, Math.cos(turn)), side = new Vec3(ahead.z, 0, -ahead.x);
 		Vec3 here = at.add(ahead.scale(-0.2 * (1 - lean) + 0.4 * lean)).add(0, 0.022 * (1 - lean), 0);
 		// Nothing to smear on while it falls or swims.
-		boolean holds = lean > 0.5F || World3D.ground(here, 0.3) != null;
+		boolean holds = lean > 0.5F || World3D.ground(here, 0.6) != null;
 		if (holds && (TRAIL.isEmpty() || TRAIL.getLast().at.distanceTo(here) > 0.2)) TRAIL.add(new Slime(here, side, now));
 		// A game that was halted or loaded again starts its clock somewhere else.
 		TRAIL.removeIf(s -> now - s.born > DRY || s.born > now + 1);
