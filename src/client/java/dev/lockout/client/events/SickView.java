@@ -119,6 +119,7 @@ public final class SickView {
 		PATIENTS.clear();
 		FITS.clear();
 		read = null;
+		Forget.clear();
 		breath = breathShown = 1;
 		winded = false;
 		worse = -100;
@@ -299,6 +300,7 @@ public final class SickView {
 			case FLU, NORO, SLEEPING -> 0.12F;
 			case MALARIA, MIGRAINE, HIV, LYME, GOUT -> 0.09F;
 			case COVID, VERTIGO, MEASLES, HAYFEVER -> 0.06F;
+			case DEMENTIA -> 0.12F;
 			case TETANUS -> -0.05F;
 			case POX, HICCUPS, GAS -> 0.02F;
 		};
@@ -326,6 +328,7 @@ public final class SickView {
 			case BLOW -> 0.34F * hold(age, 8, 4, Disease.BLOWS + 1) - 0.24F * jolt(age, Disease.BLOWS - 1, 18);
 			case SNEEZES -> 0.06F * hold(age, 6, 8, s.ticks) - 0.2F * drawn(age) + 0.5F * blasts(age);
 			case HOP -> 0.42F * hold(age, 8, 12, s.ticks);
+			case FORGET -> -0.05F * hold(age, 10, 12, s.ticks);
 		};
 	}
 
@@ -564,6 +567,15 @@ public final class SickView {
 				TempoView.bend(player.leftArm, TempoView.aim(new Vector3f(-0.42F, 0.68F, -0.6F), new Vector3f(1, 0, 0), 1), in * (0.55F + 0.45F * (1 - h)));
 				head(player, in * 0.8F, 0.45F - 0.5F * jolt(age % 20, 9, 8), 0.1F * Mth.sin(age * 0.3F));
 			}
+			case FORGET -> {
+				float think = hold(age, 9, 11, s.ticks), rub = EventView.calm() ? 0 : Mth.sin(age * 1.1F) * hold(age - 10, 4, 6, 34);
+				// One hand scratches the back of the head, the other one is held out empty.
+				TempoView.bend(off, TempoView.aim(new Vector3f((-0.12F + 0.07F * rub) * side, -0.86F, 0.1F + 0.06F * rub), new Vector3f(side, 0, 0.3F), side), think);
+				TempoView.bend(main, TempoView.aim(new Vector3f(0.45F * side, 0.42F - 0.08F * jolt(age, 26, 14), -0.72F), new Vector3f(0, 1, -0.2F), -side), think * 0.9F);
+				head(player, think, -0.2F, 0.16F * side);
+				// Looks for it on one side, then on the other.
+				player.head.yRot += 0.6F * Mth.sin(age * 0.16F) * think;
+			}
 		}
 	}
 
@@ -728,7 +740,7 @@ public final class SickView {
 			case MALARIA -> "hot";
 			case FLU -> "cold";
 			case PLAGUE -> "grey";
-			case LYME, MONO, SLEEPING -> "tired";
+			case LYME, MONO, SLEEPING, DEMENTIA -> "tired";
 			case HAYFEVER -> "nose";
 			case RABIES -> "foam";
 			case POX, HICCUPS, MEASLES, GAS, GOUT -> "";
@@ -757,6 +769,7 @@ public final class SickView {
 			case SPIN -> "wide open";
 			case BLOW -> age < Disease.BLOWS ? "shut teeth" : "wide";
 			case HOP -> hop(age) < 0.4F ? "shut teeth" : "squint";
+			case FORGET -> age < 26 ? "squint" : "wide";
 		};
 	}
 
@@ -849,6 +862,11 @@ public final class SickView {
 				for (int i = -1; i <= 1; i += 2) limb(pose, out, body, i, new Vector3f(i * 12, -5, -2), new Vector3f(3 + i * 2.6F, -9.2F - 0.8F * h, -13.5F), new Vector3f(i, 0.4F, 0), in);
 				return in > 0.02F;
 			}
+			case FORGET -> {
+				// Taps against the forehead.
+				float in = hold(age, 9, 11, ticks), tap = EventView.calm() ? 0 : Math.max(0, Mth.sin(age * 0.9F));
+				limb(pose, out, body, side, new Vector3f(side * 17, -6, -6), new Vector3f(side * (9.5F - 1.2F * tap), 5.2F, -12), new Vector3f(side, 0.2F, 0.2F), in);
+			}
 			default -> {
 			}
 		}
@@ -928,6 +946,7 @@ public final class SickView {
 			case BLOW -> 9 * hold(age, 7, 3, Disease.BLOWS) - 9 * jolt(age, Disease.BLOWS, 16);
 			case SNEEZES -> -10 * drawn(age) + 17 * blasts(age);
 			case HOP -> 14 * hold(age, 8, 10, f.symptom.ticks);
+			case FORGET -> -5 * hold(age, 10, 14, f.symptom.ticks);
 			default -> 0;
 		};
 		pitch = NOD.follow(pitch, seconds, 260, 24);
@@ -980,6 +999,7 @@ public final class SickView {
 				// The lids fall, open once more, and then it is dark for a moment.
 				case DOZE -> wantClosed = age < 26 ? 0.75F * Math.abs(Mth.sin(age * 0.24F)) : 0.97F * hold(age - 20, 8, 7, f.symptom.ticks - 20);
 				case LUNGE -> wantFever = Math.max(wantFever, 0.7F * in);
+				case FORGET -> wantWeak = Math.max(wantWeak, 0.35F * in);
 				default -> {
 				}
 			}
@@ -1022,6 +1042,7 @@ public final class SickView {
 			case THROB -> beat(age) * 0.7F;
 			case LUNGE -> Mth.sin(age * 0.5F) * 2 * in;
 			case HOP -> Mth.sin(age * Mth.PI / 10) * 2.2F * in;
+			case FORGET -> Mth.sin(age * 0.16F) * 2.6F * in;
 			case HIC, GLARE, BLOW, SNEEZE, SCRATCH -> 0;
 		};
 	}
@@ -1098,6 +1119,9 @@ public final class SickView {
 	// ------------------------------------------------------------------ every tick: sounds and particles
 
 	static void tick(ClientLevel level) {
+		Patient me = own();
+		if (me != null && me.disease == Disease.DEMENTIA) Forget.tick(me.level);
+		else Forget.heal();
 		if (!on()) {
 			FITS.clear();
 			return;
@@ -1279,6 +1303,14 @@ public final class SickView {
 				if (age % 7 == 0) Trip.picture(foot.add(RANDOM.nextGaussian() * 0.18, 0.1 + RANDOM.nextDouble() * 0.15, RANDOM.nextGaussian() * 0.18), new Vec3(0, 0.02, 0), sign("bolt"), 0.1F, 11);
 				if (age % 6 == 0) Trip.shine(foot, new Vec3(0, 0.01, 0), 0xFF5038, 0.2F, 10);
 				if (age % 10 == 0 && age > 5) for (int i = 0; i < 4; i++) Trip.puff(p.position().add(RANDOM.nextGaussian() * 0.15, 0.05, RANDOM.nextGaussian() * 0.15), new Vec3(RANDOM.nextGaussian() * 0.04, 0.01, RANDOM.nextGaussian() * 0.04), 0xB8A890, 0.18F, 12, 0.4F);
+			}
+			case FORGET -> {
+				if (age == 6) p.level().playLocalSound(p.getX(), p.getEyeY(), p.getZ(), net.minecraft.sounds.SoundEvents.VILLAGER_AMBIENT, SoundSource.PLAYERS, 0.6F, voice * 0.86F, false);
+				if (p == Minecraft.getInstance().player) for (int i = 0; i <= sick.level; i++) if (age == Disease.SLIPS[i]) Forget.lose(sick.level);
+				if (!first(p) && age > 8 && age < 50 && age % 12 == 0) {
+					double a = RANDOM.nextDouble() * Math.PI * 2;
+					Trip.picture(p.getEyePosition().add(Math.cos(a) * 0.3, 0.45, Math.sin(a) * 0.3), new Vec3(Math.cos(a) * 0.012, 0.035, Math.sin(a) * 0.012), sign("what"), 0.15F, 26);
+				}
 			}
 		}
 	}

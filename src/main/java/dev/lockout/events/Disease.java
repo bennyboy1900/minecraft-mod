@@ -30,7 +30,9 @@ public enum Disease {
 	/** Meadows and flowers make it much worse. */
 	HAYFEVER("hayfever", 0xF8D048, 1, 0, 170, 280, Symptom.SNEEZES),
 	/** Every landing hurts the foot, so jumping brings the next attack closer. */
-	GOUT("gout", 0xF07048, 0.93, 0, 200, 320, Symptom.HOP);
+	GOUT("gout", 0xF07048, 0.93, 0, 200, 320, Symptom.HOP),
+	/** Slots of the own inventory look empty until somebody clicks on them. All of that happens on the client of whoever has it. */
+	DEMENTIA("dementia", 0x48C8B0, 1, 0, 110, 190, Symptom.FORGET);
 
 	/** One attack. It never hurts by itself. */
 	public enum Symptom {
@@ -54,7 +56,8 @@ public enum Disease {
 		SPIN(130, 0.85, false),
 		BLOW(36, 0.7, false),
 		SNEEZES(64, 0.75, false),
-		HOP(64, 0.5, true);
+		HOP(64, 0.5, true),
+		FORGET(62, 0.6, false);
 
 		public final int ticks;
 		/** What is left of the speed at medium strength. */
@@ -91,6 +94,8 @@ public enum Disease {
 	public static final int[] ALLERGY = {12, 30, 50};
 	public static final int LEAPS = 18, BLOWS = 12;
 	public static final int VOMITS = 14, VOMITED = 36;
+	/** Ticks at which another slot is gone. A mild case ends after the second one. */
+	public static final int[] SLIPS = {14, 24, 34, 44};
 
 	Disease(String id, int colour, double speed, int breath, int least, int most, Symptom... symptoms) {
 		this.id = id;

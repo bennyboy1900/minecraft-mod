@@ -503,8 +503,35 @@ def gout():
     return i
 
 
+def dementia():
+    """A brain of which pieces come off and fly away, like slots that turn empty."""
+    i = Icon("0e2426")
+    i.rows(1, 6, {"a": "ffc8d0", "b": "f098a8", "c": "c06478", "d": "8c4058"},
+           "     aaaaa  aa         ",
+           "   aabbbbcabbbb        ",
+           "  abbcbbbcbbbbbb       ",
+           " abbbcbbccbbcbbbb      ",
+           " abccbbbcbbbcbbb       ",
+           "abbbbbbcbbbccbb        ",
+           "abcbbccbbbbcbbbbb      ",
+           "abcbbcbbbccbbbbbc      ",
+           "abbccbbbccbbbccb       ",
+           "cbbbbbbbcbbbccbbbc     ",
+           " cbccbbccbbbcbbbcc     ",
+           " ccbccbcbbcbbbccd      ",
+           "  dccbbccbbbccdd       ",
+           "    dddcccccdd         ",
+           "        dbbcd          ",
+           "         bbc           ",
+           "         dbc           ")
+    for x, y, n, c in ((18, 11, 3, "f098a8"), (21, 6, 3, "c06478"), (18, 3, 2, "c06478"), (25, 9, 2, "8c4058"), (24, 2, 2, "5c3448"), (21, 15, 2, "8c4058")):
+        i.box(c, x, y, n, n)
+    i.rows(21, 18, {"q": "7cf0dc"}, " qqq ", "q   q", "    q", "  qq ", "  q  ", "     ", "  q  ")
+    return i
+
+
 ICONS = dict(covid=covid, flu=flu, noro=noro, salmonella=salmonella, pox=pox, malaria=malaria, lyme=lyme, mono=mono, tetanus=tetanus, hiv=hiv,
-             rabies=rabies, plague=plague, sleeping=sleeping, hiccups=hiccups, measles=measles, migraine=migraine, vertigo=vertigo, gas=gas, hayfever=hayfever, gout=gout)
+             rabies=rabies, plague=plague, sleeping=sleeping, hiccups=hiccups, measles=measles, migraine=migraine, vertigo=vertigo, gas=gas, hayfever=hayfever, gout=gout, dementia=dementia)
 
 # Every box of the body with its second layer: corner of the inner one, corner of the outer one, width, height, depth.
 BOXES = [((0, 0), (32, 0), 8, 8, 8), ((16, 16), (16, 32), 8, 12, 4), ((40, 16), (40, 32), 4, 12, 4), ((32, 48), (48, 48), 4, 12, 4), ((0, 16), (0, 32), 4, 12, 4), ((16, 48), (0, 48), 4, 12, 4)]
@@ -621,6 +648,7 @@ SIGNS = {
     "z": ("6c9cf0", "e8f2ff", ["########", "########", "     ###", "    ### ", "   ###  ", "  ###   ", "########", "########"]),
     "star": ("e09018", "fff070", ["   ##   ", "   ##   ", "########", " ###### ", "  ####  ", " ###### ", " ##  ## ", " #    # "]),
     "bolt": ("c82c20", "ffe060", ["    ### ", "   ###  ", "  ###   ", " ###### ", "   ###  ", "  ###   ", " ###    ", " #      "]),
+    "what": ("187868", "90ffe8", ["  ####  ", " ##  ## ", "     ## ", "    ##  ", "   ##   ", "   ##   ", "        ", "   ##   "]),
     "fly": ("20202a", "14141a", ["##    ##", "###  ###", " ###### ", "  ####  ", "  ####  ", "  ####  ", "   ##   ", "        "]),
 }
 

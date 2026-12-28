@@ -1846,6 +1846,8 @@ hayfever|Hay fever|Heuschnupfen
 hayfever.does|You sneeze yourself backward. Grass and flowers make it come more often.|Du niest dich nach hinten weg. Auf Gras und bei Blumen kommt es öfter.
 gout|Gout|Gicht
 gout.does|Your foot hurts and you hop on one leg. Every landing makes the next attack come sooner.|Dein Fuß tut weh, und du hüpfst auf einem Bein. Jede Landung bringt den nächsten Anfall näher.
+dementia|Dementia|Demenz
+dementia.does|You forget what you have. Slots suddenly look empty, until you click on them.|Du vergisst, was du dabeihast. Slots sehen plötzlich leer aus, bis du draufklickst.
 now.cough|Coughing fit!|Hustenanfall!
 now.sneeze|Achoo!|Hatschi!
 now.shiver|Chills|Schüttelfrost
@@ -1867,6 +1869,7 @@ now.spin|Everything spins|Alles dreht sich
 now.blow|Oops!|Ups!
 now.sneezes|Achoo! Achoo!|Hatschi! Hatschi!
 now.hop|My foot!|Mein Fuß!
+now.forget|Where did I put it?|Wo hab ich das bloß?
 ''')
 e('''
 nanobots|Nanobots|Nanobots|720 tiny robots do what you say. Press the nanobot key to give them orders.|720 winzige Roboter hören auf dich. Mit der Nanobot-Taste gibst du ihnen Befehle.
