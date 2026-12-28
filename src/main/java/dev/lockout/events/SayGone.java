@@ -3,6 +3,7 @@ package dev.lockout.events;
 import dev.lockout.Lockout;
 import dev.lockout.core.Spoken;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -146,9 +147,6 @@ final class SayGone extends Parlour {
 			for (List<Integer> phrase : option) any |= remove(player, phrase, places.values());
 			if (any) return;
 		}
-		CompoundTag tag = new CompoundTag();
-		tag.putString("word", spoken().shown(options.getFirst().getFirst()));
-		show(player, "say_miss", tag);
 	}
 
 	private boolean remove(ServerPlayer player, List<Integer> phrase, Collection<ServerPlayer> places) {
@@ -235,6 +233,8 @@ final class SayGone extends Parlour {
 			// Whoever does not save themselves dies, unless the host wants it calm.
 			if (match.settings.get("event_intensity").equals("calm")) softLanding(wave.player, 200);
 			show(wave.player, "shake", new CompoundTag());
+			// One crack for the whole wave, not one for every block.
+			wave.level.getBlockState(wave.spots.getFirst().pos).getSounds(wave.level).breakSound().ifPresent(s -> sound(wave.player, s, 1, 0.8F));
 		}
 		double reach = wave.spots.getFirst().order + (time - wave.begin + 1) * 28.0 / WAVE;
 		int from = wave.done, end = Math.min(wave.spots.size(), from + most);
@@ -260,9 +260,21 @@ final class SayGone extends Parlour {
 			BlockPos other = pos.relative(BedBlock.getConnectedDirection(state));
 			if (wave.level.getBlockState(other).is(state.getBlock())) wave.level.setBlock(other, Blocks.AIR.defaultBlockState(), QUIET | Block.UPDATE_KNOWN_SHAPE, Block.UPDATE_LIMIT);
 		}
-		wave.level.setBlock(pos, left, still ? QUIET | Block.UPDATE_KNOWN_SHAPE : QUIET, Block.UPDATE_LIMIT);
+		wave.level.setBlock(pos, left, QUIET | Block.UPDATE_KNOWN_SHAPE, Block.UPDATE_LIMIT);
+		if (!still) {
+			for (Direction side : Direction.values()) lonely(wave.level, pos.relative(side), 0);
+			left.updateNeighbourShapes(wave.level, pos, QUIET, Block.UPDATE_LIMIT);
+		}
 		List<Dust> dust = dirty.computeIfAbsent(wave, w -> new ArrayList<>());
 		if (dust.size() < 64) dust.add(new Dust(pos, state));
+	}
+
+	/** Flowers and torches that have lost their hold go silently. Otherwise each of them would crack by itself. */
+	private static void lonely(ServerLevel level, BlockPos pos, int depth) {
+		BlockState state = level.getBlockState(pos);
+		if (state.isAir() || state.getBlock() instanceof LiquidBlock || depth > 32 || state.canSurvive(level, pos)) return;
+		level.setBlock(pos, state.getFluidState().createLegacyBlock(), QUIET | Block.UPDATE_KNOWN_SHAPE, Block.UPDATE_LIMIT);
+		for (Direction side : Direction.values()) lonely(level, pos.relative(side), depth + 1);
 	}
 
 	private record Dust(BlockPos pos, BlockState state) {
@@ -274,16 +286,11 @@ final class SayGone extends Parlour {
 	private void dress(Wave wave, int from, int count) {
 		List<Dust> dust = dirty.remove(wave);
 		if (dust == null) return;
-		int age = time - wave.begin;
 		for (int i = 0; i < Math.min(10, dust.size()); i++) {
 			Dust d = dust.get(random.nextInt(dust.size()));
 			Vec3 at = Vec3.atCenterOf(d.pos);
 			if (!(d.state.getBlock() instanceof LiquidBlock)) particles(wave.level, dust(d.state), at, 14, 0.3, 0.12);
 			particles(wave.level, net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, at, 3, 0.3, 0.03);
-		}
-		if (age % 2 == 0) {
-			Dust d = dust.getFirst();
-			d.state.getSounds(wave.level).breakSound().ifPresent(s -> sound(wave.level, Vec3.atCenterOf(d.pos), s, 1, 0.7F + Math.min(0.8F, age * 0.03F)));
 		}
 	}
 
