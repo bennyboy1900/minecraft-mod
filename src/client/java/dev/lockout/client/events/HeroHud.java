@@ -253,7 +253,8 @@ public final class HeroHud {
 		float now = EventView.now(), w = d.width(), h = d.height();
 		boolean calm = EventView.calm();
 		if (HeroView.lottery() && now < f.since) {
-			reel(d, f, now, w, h);
+			// From outside the drum turns above the own head.
+			if (Minecraft.getInstance().options.getCameraType().isFirstPerson()) reel(d, f, now, w, h);
 			return;
 		}
 		float in = f.grown(now);

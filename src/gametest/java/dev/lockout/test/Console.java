@@ -199,7 +199,15 @@ final class Console {
 				int rate = Integer.parseInt(a[2]), ticks = Integer.parseInt(a[3]), count = 0;
 				Path to = Path.of(a[1]);
 				SoundLog sound = new SoundLog(to);
-				Filmer film = new Filmer(to);
+				Filmer film = new Filmer(to, rate);
+				Clock clock = new Clock();
+				// New chunks fade in by the clock, and a clock that is held turns them black.
+				context.runOnClient(client -> {
+					client.options.chunkSectionFadeInTime().set(0.0);
+					client.options.prioritizeChunkUpdates().set(net.minecraft.client.PrioritizeChunkUpdates.NEARBY);
+				});
+				String[] aim = {""};
+				float[] hurry = {0.3F, 0};
 				context.runOnClient(client -> client.getSoundManager().addListener(sound));
 				float[] turn = {0, 0, 0, 0, 0, -1};
 				for (int tick = 0; tick < ticks; tick++) {
@@ -207,8 +215,14 @@ final class Console {
 						String[] step = a[i].split(":", 2);
 						if (Integer.parseInt(step[0]) != tick) continue;
 						String[] command = step[1].split("\\*");
-						if (!command[0].equals("turn")) execute(command);
+						if (command[0].equals("aim")) {
+							// aim*zombie*0.3: keeps looking at the nearest one, the number says how fast. aim*off ends it.
+							aim[0] = command[1].equals("off") ? "" : command[1];
+							hurry[0] = command.length > 2 ? Float.parseFloat(command[2]) : 0.3F;
+							hurry[1] = command.length > 3 ? Float.parseFloat(command[3]) : 0;
+						} else if (!command[0].equals("turn")) execute(command);
 						else {
+							aim[0] = "";
 							float yaw = Float.parseFloat(command[1]), pitch = Float.parseFloat(command[2]), start = tick, long_ = Float.parseFloat(command[3]);
 							context.runOnClient(client -> {
 								turn[0] = client.player.getYRot();
@@ -222,7 +236,9 @@ final class Console {
 					}
 					for (; count * 20.0 / rate < tick + 1 - 1e-6; count++) {
 						float after = (float) (count * 20.0 / rate - tick), now = tick + after;
+						clock.hold(now);
 						context.runOnClient(client -> {
+							if (!aim[0].isEmpty()) follow(client, aim[0], 1 - (float) Math.pow(1 - hurry[0], 20.0 / rate), hurry[1], after);
 							if (turn[5] > 0) {
 								float k = Math.clamp((now - turn[4]) / turn[5], 0, 1);
 								k = k * k * (3 - 2 * k);
@@ -235,14 +251,65 @@ final class Console {
 					}
 					int now = tick;
 					context.runOnClient(client -> sound.tick(now));
+					clock.hold(tick + 1);
+					clock.run();
 					context.waitTick();
 				}
+				clock.close();
 				context.runOnClient(client -> client.getSoundManager().removeListener(sound));
 				sound.save();
 				context.waitTicks(3);
 				film.close();
 				return count + " pictures";
 			}
+			// rest on|off: nothing is drawn in between, so that waiting takes no time.
+			case "rest" -> Rest.on = a[1].equals("on");
+			// alone: no event of its own accord for the next five minutes.
+			case "alone" -> world.getServer().runOnServer(server -> {
+				try {
+					var match = dev.lockout.game.Match.of(server);
+					var next = match.mode().getClass().getDeclaredField("next");
+					next.setAccessible(true);
+					next.setInt(match.mode(), match.runningTicks() + 6000);
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(e);
+				}
+			});
+			// green: clicks for a thrown friend if the needle is in the green right now.
+			case "green" -> context.runOnClient(client -> {
+				try {
+					var view = Class.forName("dev.lockout.client.events.TossView");
+					var next = view.getDeclaredField("next");
+					var runs = view.getDeclaredField("runs");
+					next.setAccessible(true);
+					runs.setAccessible(true);
+					int step = next.getInt(null);
+					if (step < 1 || step > dev.lockout.core.Toss.MOST) return;
+					if (!dev.lockout.core.Toss.hit(step, dev.lockout.core.Toss.needle(step, dev.lockout.client.events.EventView.now() - runs.getFloat(null)))) return;
+					var click = view.getDeclaredMethod("click", boolean.class);
+					click.setAccessible(true);
+					click.invoke(null, true);
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(e);
+				}
+			});
+			// full: the ulti of every hero is ready.
+			case "full" -> world.getServer().runOnServer(server -> {
+				try {
+					var mode = dev.lockout.game.Match.of(server).mode();
+					for (Object live : (List<?>) field(mode, "active")) {
+						Object run = field(live, "run");
+						if (run != null && run.getClass().getSimpleName().equals("Heroes"))
+							for (Object kit : ((java.util.Map<?, ?>) field(run, "kits")).values()) {
+								var energy = kit.getClass().getSuperclass().getDeclaredField("energy");
+								energy.setAccessible(true);
+								energy.setInt(kit, 1000);
+							}
+					}
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(e);
+				}
+			});
 			// Writes every sound that starts with these letters into the log.
 			case "listen" -> context.runOnClient(client -> client.getSoundManager().addListener((sound, events, range, loaded) -> {
 				if (sound.getIdentifier().toString().startsWith(a[1])) System.out.println("HEARD " + sound.getIdentifier() + " as " + sound.getSound().getLocation() + " at " + sound.getVolume());
@@ -300,6 +367,27 @@ final class Console {
 	private KeyMapping key(String name) {
 		return context.computeOnClient(client -> Arrays.stream(client.options.keyMappings)
 				.filter(k -> k.getName().equals(name) || k.getName().equals("key." + name) || k.getName().equals("key.hotbar." + name)).findFirst().orElseThrow());
+	}
+
+	private static Object field(Object of, String name) throws ReflectiveOperationException {
+		var field = of.getClass().getDeclaredField(name);
+		field.setAccessible(true);
+		return field.get(of);
+	}
+
+	/** Turns the head a part of the way towards the nearest one of a kind that is still alive. */
+	private static void follow(net.minecraft.client.Minecraft client, String word, float part, float up, float partial) {
+		net.minecraft.world.entity.Entity best = null;
+		for (var e : client.level.entitiesForRendering()) {
+			if (e == client.player || e instanceof net.minecraft.world.entity.LivingEntity living && !living.isAlive()) continue;
+			if (!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().contains(word)) continue;
+			if (best == null || e.distanceTo(client.player) < best.distanceTo(client.player)) best = e;
+		}
+		if (best == null) return;
+		var way = best.getPosition(partial).add(0, best.getBbHeight() * 0.6 + up, 0).subtract(client.player.getEyePosition(partial));
+		float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z)), pitch = (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
+		client.player.setYRot(client.player.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - client.player.getYRot()) * part);
+		client.player.setXRot(client.player.getXRot() + (pitch - client.player.getXRot()) * part);
 	}
 
 	private static String find(net.minecraft.client.Minecraft client, String word, int range) {

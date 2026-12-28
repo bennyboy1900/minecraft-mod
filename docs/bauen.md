@@ -62,7 +62,9 @@ Ohne Bildschirm (`xvfb-run`) hilft `SDL_VIDEO_FORCE_EGL=1`, wenn das Fenster nic
 
 `as Alex rail*0*40` lässt einen dieser Mitspieler etwas tun, hier mit der Orbital Railgun schießen (Sternchen stehen für Leerzeichen).
 `clip <ordner> <bilder pro sekunde> <ticks> <tick:befehl*mit*sternen> …` filmt das laufende Spiel flüssig, egal wie lange ein Bild dauert, zum
-Beispiel `clip /tmp/clip 30 200 10:turn*90*5*25 15:hold*attack 80:release*attack`. Den Ton dazu setzt `tools/film_sound.py` zusammen.
+Beispiel `clip /tmp/clip 30 200 10:turn*90*5*25 15:hold*attack 80:release*attack`. Es entsteht `video.mp4` im Ordner (braucht `ffmpeg`), den Ton dazu setzt `tools/film_sound.py` zusammen.
+Dabei helfen `aim*husk*0.3` (schaut dem nächsten nach, `aim*off` beendet das), `full` (Ulti der Helden bereit), `alone` (fünf Minuten kein weiteres Event)
+und `rest on` (zeichnet beim Warten nichts, geht viel schneller).
 
 `climb 0 68` läuft in der Lobby den Parcours wirklich ab, nur mit Tasten und Maus. Dafür vorher auf das Startfeld stellen.
 
