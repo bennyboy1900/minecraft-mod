@@ -210,6 +210,7 @@ public final class EventWorld {
 				if (player != null) POPPED.put(player.getId(), now);
 			}
 			case "meteor" -> METEORS.add(new Meteor(at, at.add(RANDOM.nextInt(40) - 20, 60, RANDOM.nextInt(40) - 20), now, ticks));
+			case "toll" -> EventsHud.toll(tag);
 			case "geyser_vent" -> Ground3D.vent(at, now + ticks);
 			case "foot" -> FEET.add(new Timed(at, now, ticks, tag.getDoubleOr("yaw", 0), ""));
 			case "egg" -> EGGS.add(new Egg(EventView.point(tag.getCompoundOrEmpty("from")), at, tag.getDoubleOr("arc", 4), now, ticks, tag.getIntOr("rest", 20)));

@@ -21,6 +21,8 @@ final class Ground3D {
 	}
 
 	private static final List<Vent> VENTS = new ArrayList<>();
+	/** In these something heavy comes down from the sky. */
+	private static final List<String> RAINS = List.of("anvil_rain", "creeper_rain", "chicken_rain", "item_rain", "fish_rain", "food_drop", "earthquake", "arrow_rain", "tnt_snake", "jackpot_drops");
 	private static final List<Crack> CRACKS = new ArrayList<>();
 	private static Vec3 middle;
 	private static float torn;
@@ -42,11 +44,31 @@ final class Ground3D {
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now) {
 		VENTS.removeIf(v -> now > v.bursts + 22);
 		for (Vent v : VENTS) jet(pose, out, camera, v, now);
+		for (String id : RAINS) if (EventView.active(id)) {
+			falling(pose, out, camera);
+			break;
+		}
 		EventView.Live quake = EventView.get("earthquake");
 		if (quake == null || !quake.started()) {
 			CRACKS.clear();
 			middle = null;
 		} else cracks(pose, out, camera, quake, now);
+	}
+
+	/** A shadow that gets smaller and darker the closer it is, so everybody can see where to step aside. */
+	private static void falling(PoseStack pose, SubmitNodeCollector out, Vec3 camera) {
+		var client = Minecraft.getInstance();
+		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		int count = 0;
+		for (var e : client.level.entitiesForRendering()) {
+			if (e.onGround() || e instanceof net.minecraft.world.entity.player.Player || e.distanceToSqr(camera) > 48 * 48 || e.yo - e.getY() < 0.05) continue;
+			Vec3 at = e.getPosition(partial), floor = World3D.ground(at, 40);
+			if (floor == null || at.y - floor.y < 0.8) continue;
+			double high = at.y - floor.y;
+			boolean anvil = e instanceof net.minecraft.world.entity.item.FallingBlockEntity;
+			World3D.shadow(pose, out, camera, floor.add(0, 0.01, 0), (anvil ? 0.95 : Math.max(0.4, e.getBbWidth())) * (1 + high * 0.03), (float) Math.clamp((anvil ? 0.85 : 0.65) - high * 0.018, 0.15, 0.85));
+			if (++count > 60) return;
+		}
 	}
 
 	/** First a puddle that boils, then a column that shoots up, falls over at the top and collapses. */

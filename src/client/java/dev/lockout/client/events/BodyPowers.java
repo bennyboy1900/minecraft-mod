@@ -50,14 +50,14 @@ public final class BodyPowers {
 	/** What a player looks like because of the events that run, as grown parts of the gene doctor. */
 	private static final Map<String, Gene> GROWN = Map.of("spider", Gene.SPIDER, "frog", Gene.FROG, "speed_boost", Gene.CHEETAH, "force_fists", Gene.HANDS, "glass_bones", Gene.BONES, "thunder_hands", Gene.STORM);
 	/** Everybody in these is made of rubber. */
-	private static final List<String> SPRINGY = List.of("frog", "super_jump", "multi_jump", "hiccups", "bouncy", "moon", "gravity_pulse", "jupiter");
+	private static final List<String> SPRINGY = List.of("frog", "super_jump", "multi_jump", "hiccups", "bouncy", "moon", "gravity_pulse", "jupiter", "bunny_hop");
 
 	/** @param reach how far an arm stretches at a blow, in blocks */
 	private record Look(float squash, float crouch, boolean arms, List<String> worn, float reach, float time) {
 	}
 
 	/** Things that sit on the body while an event runs. The crown belongs to one player only. */
-	private static final List<String> WORN = List.of("magnet", "vampire", "moon", "jupiter", "bouncy", "ice_rink", "super_jump", "multi_jump", "player_magnet", "bulldozer", "heavy_load");
+	private static final List<String> WORN = List.of("magnet", "vampire", "moon", "jupiter", "bouncy", "ice_rink", "super_jump", "multi_jump", "player_magnet", "bulldozer", "heavy_load", "home_run", "bunny_hop");
 
 	private static final class Body {
 		private float squash, before, speed, crouch, crouchBefore, reach = 5;
@@ -91,6 +91,7 @@ public final class BodyPowers {
 		BODIES.clear();
 		GUSTS.clear();
 		ICE.clear();
+		TRAILS.clear();
 		iceAt = -100;
 		MOVED.clear();
 		shuffled = -100;
@@ -158,6 +159,14 @@ public final class BodyPowers {
 			}
 			b.swung = swings;
 		}
+		if (on("sonic") || on("speed_boost") || on("no_limit")) {
+			for (AbstractClientPlayer p : level.players()) {
+				var way = TRAILS.computeIfAbsent(p.getId(), i -> new java.util.ArrayDeque<>());
+				if (!way.isEmpty() && way.getFirst().distanceTo(p.position()) > 8) way.clear();
+				way.addFirst(p.position());
+				while (way.size() > 14) way.removeLast();
+			}
+		} else TRAILS.clear();
 		heatBefore = heat;
 		int[] gauge = on("hot_hand") ? EventView.gauge("hot_hand") : null;
 		heat += ((gauge == null ? 0 : gauge[0] / 100F) - heat) * 0.3F;
@@ -285,6 +294,11 @@ public final class BodyPowers {
 				on(m.body, pose, out, light, pen -> blade(pen, l.time, Math.min(1, state.walkAnimationSpeed)));
 				on(m.head, pose, out, light, BodyPowers::helmet);
 			}
+			case "bunny_hop" -> {
+				on(m.head, pose, out, light, pen -> ears(pen, l.time, l.squash));
+				on(m.body, pose, out, light, pen -> pen.ball(0, 10.6F, 3.4F, 1.9F, 0xFFF7F3EE).ball(0.6F, 10.1F, 4.2F, 1.3F, 0xFFFFFFFF));
+			}
+			case "home_run" -> on(m.head, pose, out, light, BodyPowers::cap);
 			case "heavy_load" -> on(m.body, pose, out, light, pen -> backpack(pen, l.time, Math.min(1, state.walkAnimationSpeed)));
 			case "crown" -> on(m.head, pose, out, light, pen -> crown(pen, l.time));
 			case "jupiter", "bouncy", "ice_rink", "super_jump", "multi_jump" -> {
@@ -439,6 +453,32 @@ public final class BodyPowers {
 		pen.box(-1.5F, 5.8F, -1.5F, 1.5F, 6.4F, 1.5F, 0xFF3C4048);
 		pen.pop();
 		pen.pop();
+	}
+
+	/** Long ears that lag behind every hop. */
+	private static void ears(Pen pen, float time, float squash) {
+		for (int i = -1; i <= 1; i += 2) {
+			pen.push().move(i * 2.1F, -7.6F, 0.4F).turn(-0.12F - squash * 1.1F + 0.04F * Mth.sin(time * 0.17F + i), 0, i * 0.14F);
+			for (int k = 0; k < 4; k++) {
+				float w = k == 0 ? 1.1F : k == 3 ? 0.9F : 1.4F;
+				pen.box(-w, -2.4F, -0.5F, w, 0.1F, 0.5F, 0xFFF4EDE4);
+				pen.box(-w * 0.55F, -2.4F, -0.62F, w * 0.55F, 0.1F, -0.45F, 0xFFF3A9B5);
+				pen.move(0, -2.3F, 0).turn(-squash * 0.7F - (i < 0 && k == 1 ? 0.35F : 0), 0, 0);
+			}
+			pen.pop();
+		}
+	}
+
+	/** For the pros at the plate. */
+	private static void cap(Pen pen) {
+		int blue = 0xFF2350B8, dark = 0xFF1A3C8C;
+		pen.box(-4.5F, -8.8F, -4.5F, 4.5F, -6.3F, 4.5F, blue);
+		pen.box(-3.9F, -9.6F, -3.9F, 3.9F, -8.8F, 3.9F, blue);
+		pen.box(-0.7F, -10.1F, -0.7F, 0.7F, -9.6F, 0.7F, 0xFFD8302C);
+		pen.box(-4, -6.9F, -8, 4, -6.3F, -4.4F, 0xFFD8302C);
+		pen.box(-4.55F, -6.8F, -4.6F, 4.55F, -6.2F, 4.6F, dark);
+		pen.box(-1.5F, -8.6F, -4.75F, 1.5F, -8, -4.5F, 0xFFF5F5F5);
+		pen.box(-0.4F, -8, -4.75F, 0.4F, -6.9F, -4.5F, 0xFFF5F5F5);
 	}
 
 	private static void helmet(Pen pen) {
@@ -616,10 +656,81 @@ public final class BodyPowers {
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
 		for (Gust g : GUSTS) gust(pose, out, camera, g, now);
 		if (on("magnet")) field(pose, out, camera, now, partial);
+		if (!TRAILS.isEmpty()) trails(pose, out, camera, partial);
 		if (on("wind_storm")) wind(pose, out, camera, now);
 		if (on("ice_rink")) ice(pose, out, camera, now);
+		if (on("player_repulsion")) shove(pose, out, camera, now, partial);
+		for (String id : List.of("legs_swap", "mouse_swap", "body_swap")) if (on(id)) puppets(id, pose, out, camera, now, partial);
+		if (on("together")) hearth(pose, out, camera, now, partial);
 		if (on("healing_rain")) balm(pose, out, camera, now);
 		if (on("shared_health") || on("shared_damage")) bond(pose, out, camera, now, partial);
+	}
+
+	/** Whoever is steered hangs on the strings of a puppeteer's cross, and one more string leads to the hand that steers. */
+	private static void puppets(String id, PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
+		var client = Minecraft.getInstance();
+		var data = EventView.get(id).data();
+		if (!data.contains("drive")) return;
+		String boss = data.getStringOr("boss", "");
+		if (client.level.getEntity(data.getIntOr("drive", -1)) instanceof AbstractClientPlayer mine) puppet(id, client.player, mine, pose, out, camera, now, partial);
+		for (AbstractClientPlayer p : client.level.players())
+			if (p != client.player && p.getGameProfile().name().equals(boss)) puppet(id, p, client.player, pose, out, camera, now, partial);
+	}
+
+	private static void puppet(String id, AbstractClientPlayer hand, AbstractClientPlayer doll, PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
+		if (hand.isSpectator() || doll.isSpectator() || !doll.isAlive() || doll.distanceToSqr(camera) > 60 * 60) return;
+		float yaw = Mth.rotLerp(partial, doll.yBodyRotO, doll.yBodyRot), size = doll.getBbHeight() / 1.8F;
+		boolean inside = doll.getEyePosition(partial).distanceToSqr(camera) < 0.4;
+		Vec3 feet = doll.getPosition(partial), ahead = Vec3.directionFromRotation(0, yaw), side = ahead.cross(new Vec3(0, 1, 0));
+		float swing = 0.09F * Mth.sin(now * 0.13F) + 0.25F * Mth.sin(now * 0.7F) * (float) Math.min(1, doll.getKnownMovement().horizontalDistance() * 6);
+		Vec3 cross = feet.add(0, 3.1 * size + 0.05 * Mth.sin(now * 0.1F), 0);
+		Vec3 left = side.scale(0.62).add(0, swing, 0), front = ahead.scale(0.5).add(0, 0, 0);
+		if (!inside) {
+			World3D.block(pose, out, camera, cross, "spruce_planks", 1.4F, 0.09F, 0.14F, yaw, 0);
+			World3D.block(pose, out, camera, cross.add(0, 0.08, 0), "spruce_planks", 0.14F, 0.09F, 1.1F, yaw, 0);
+		}
+		Vec3 palm = hand.getPosition(partial).add(0, hand.getBbHeight() * 0.62, 0).add(Vec3.directionFromRotation(0, Mth.rotLerp(partial, hand.yBodyRotO, hand.yBodyRot)).scale(0.35));
+		World3D.tints(pose, out, camera, 28, to -> {
+			int thread = World3D.tone(cross, 0xFFF1EADC);
+			if (!inside) {
+				if (!id.equals("mouse_swap")) for (int i = -1; i <= 1; i += 2) World3D.ray(to, camera, cross.add(left.scale(i)), feet.add(side.scale(0.13 * i * size)).add(ahead.scale(0.16)).add(0, 0.35 * size, 0), 0.028, thread, thread);
+				if (!id.equals("legs_swap")) for (int i = -1; i <= 1; i += 2) World3D.ray(to, camera, cross.add(front.scale(i)), feet.add(ahead.scale(0.22 * i * size)).add(0, 1.84 * size, 0), 0.028, thread, thread);
+				if (id.equals("body_swap")) for (int i = -1; i <= 1; i += 2) World3D.ray(to, camera, cross.add(left.scale(i)), feet.add(side.scale(0.4 * i * size)).add(0, 0.85 * size, 0), 0.028, thread, thread);
+			}
+			double far = cross.distanceTo(palm);
+			if (inside || far > 70) return;
+			Vec3 last = cross;
+			for (int k = 1; k <= 20; k++) {
+				double q = k / 20.0;
+				Vec3 at = cross.lerp(palm, q).add(0, -Math.sin(q * Math.PI) * Math.min(1, far * 0.06), 0);
+				// What the hand does runs along the string.
+				float pulse = (float) Math.exp(-Math.pow((1 - q - now % 26 / 26) * 8, 2));
+				int color = Style.mix(thread, 0xFFFFC83D, pulse);
+				// Right in front of the eyes it would be a beam.
+				float a = Math.clamp((float) last.distanceTo(camera) - 0.7F, 0, 1), b = Math.clamp((float) at.distanceTo(camera) - 0.7F, 0, 1);
+				World3D.ray(to, camera, last, at, 0.03 + 0.05 * pulse, Style.alpha(color, a), Style.alpha(color, b));
+				last = at;
+			}
+		});
+	}
+
+	/** Half the distance that keeps warm, around everybody: where two circles touch, both glow. */
+	private static void hearth(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
+		var all = Minecraft.getInstance().level.players().stream().filter(p -> !p.isSpectator() && p.isAlive()).toList();
+		for (AbstractClientPlayer p : all) {
+			Vec3 at = p.getPosition(partial), floor = World3D.ground(at, 8);
+			if (floor == null || at.distanceToSqr(camera) > 60 * 60) continue;
+			boolean warm = all.size() < 2 || all.stream().anyMatch(o -> o != p && o.distanceTo(p) < 7);
+			int inner = warm ? 0xFFFFB23D : 0xFF7FD4FF, edge = warm ? 0xFFFF6A1E : 0xFFCDEFFF;
+			float beat = 0.5F + 0.5F * Mth.sin(now * (warm ? 0.16F : 0.5F));
+			Vec3 low = floor.add(0, 0.05, 0);
+			World3D.ring(pose, out, camera, low, 0, 3.4, Style.alpha(inner, warm ? 0.05F : 0.02F), Style.alpha(inner, warm ? 0.2F + 0.08F * beat : 0.1F));
+			World3D.ring(pose, out, camera, low.add(0, 0.01, 0), 3.4, 3.55, Style.alpha(edge, 0.55F + 0.35F * beat), Style.alpha(edge, 0.55F + 0.35F * beat));
+			if (warm && !EventView.calm()) {
+				float q = now / 34 % 1;
+				World3D.ring(pose, out, camera, low.add(0, 0.02, 0), 3.4 * q, 3.4 * q + 0.35, Style.alpha(edge, 0), Style.alpha(inner, 0.5F * (1 - q)));
+			}
+		}
 	}
 
 	/** Rings of air that open on their way, and streaks between them. */
@@ -688,6 +799,66 @@ public final class BodyPowers {
 		});
 	}
 
+	/** Ribbons of light that hang in the air behind whoever runs. */
+	private static void trails(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float partial) {
+		LocalPlayer own = Minecraft.getInstance().player;
+		boolean eyes = Minecraft.getInstance().options.getCameraType().isFirstPerson(), fast = on("sonic");
+		World3D.tints(pose, out, camera, 28, to -> TRAILS.forEach((id, way) -> {
+			if (!(Minecraft.getInstance().level.getEntity(id) instanceof AbstractClientPlayer p) || p.isSpectator() || p == own && eyes) return;
+			int[] colors = fast ? new int[]{0xFF2F7CFF, 0xFF6FE0FF, 0xFFFFFFFF} : new int[]{0xFFF6A821, 0xFFFFD86A, 0xFFFF7A1E};
+			for (int line = 0; line < 5; line++) {
+				double high = p.getBbHeight() * (0.14 + line * 0.19);
+				Vec3 last = p.getPosition(partial).add(0, high, 0);
+				int k = 0;
+				for (Vec3 at : way) {
+					Vec3 next = at.add(0, high, 0);
+					float a = 0.75F * (1 - k / 14F), b = 0.75F * (1 - (k + 1) / 14F);
+					if (next.distanceToSqr(last) > 1e-4) World3D.ray(to, camera, last, next, 0.13 * (1 - k / 16.0), Style.alpha(colors[line % 3], a), Style.alpha(colors[line % 3], b));
+					last = next;
+					k++;
+				}
+			}
+		}));
+	}
+
+	/** Everybody is in a bubble that throws off waves. The closer somebody else is, the harder it glows. */
+	private static void shove(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
+		List<AbstractClientPlayer> all = Minecraft.getInstance().level.players();
+		boolean eyes = Minecraft.getInstance().options.getCameraType().isFirstPerson();
+		World3D.lights(pose, out, camera, to -> {
+			for (AbstractClientPlayer p : all) {
+				if (p.isSpectator()) continue;
+				double near = 99;
+				for (AbstractClientPlayer o : all) if (o != p && !o.isSpectator()) near = Math.min(near, o.distanceTo(p));
+				float strong = (float) Math.clamp(1.2 - near / 8, 0.35, 1);
+				Vec3 feet = p.getPosition(partial).add(0, 0.06, 0), mid = feet.add(0, p.getBbHeight() * 0.5, 0);
+				for (int wave = 0; wave < 3; wave++) {
+					float t = (now / 26 + wave / 3F) % 1;
+					double r = 0.6 + 2.6 * t;
+					for (int i = 0; i < 28; i++) {
+						Vec3 a = new Vec3(Math.sin(i * Math.PI / 14), 0, Math.cos(i * Math.PI / 14)), b = new Vec3(Math.sin((i + 1) * Math.PI / 14), 0, Math.cos((i + 1) * Math.PI / 14));
+						to.quad(feet.add(a.scale(r - 0.5)), feet.add(b.scale(r - 0.5)), feet.add(b.scale(r)), feet.add(a.scale(r)), 0, Style.alpha(0xFF7CF0B0, strong * (1 - t)));
+					}
+				}
+				if (eyes && p == Minecraft.getInstance().player) continue;
+				int rows = 8, columns = 18;
+				for (int j = 0; j < rows; j++) for (int i = 0; i < columns; i++) {
+					double a0 = Math.PI * j / rows, a1 = Math.PI * (j + 1) / rows, b0 = Math.PI * 2 * i / columns, b1 = Math.PI * 2 * (i + 1) / columns;
+					Vec3[] c = {dome(a0, b0), dome(a0, b1), dome(a1, b1), dome(a1, b0)};
+					// Only the rim can be seen, like with a soap bubble.
+					Vec3 look = mid.subtract(camera).normalize();
+					float rim = (float) Math.pow(1 - Math.abs(c[0].add(c[2]).normalize().dot(look)), 2.5);
+					int color = Style.alpha(0xFF7CF0B0, 0.55F * rim * strong);
+					to.quad(mid.add(c[0]), mid.add(c[1]), mid.add(c[2]), mid.add(c[3]), color, color);
+				}
+			}
+		});
+	}
+
+	private static Vec3 dome(double a, double b) {
+		return new Vec3(Math.sin(a) * Math.cos(b) * 1.25, Math.cos(a) * 1.35, Math.sin(a) * Math.sin(b) * 1.25);
+	}
+
 	/** Warm green drops that open to rings of light, with a small cross rising now and then. */
 	private static void balm(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now) {
 		ClientLevel level = Minecraft.getInstance().level;
@@ -730,6 +901,7 @@ public final class BodyPowers {
 		return v - Math.floor(v);
 	}
 
+	private static final Map<Integer, java.util.ArrayDeque<Vec3>> TRAILS = new HashMap<>();
 	private static final Map<Long, Double> ICE = new HashMap<>();
 	private static float iceAt = -100;
 	private static net.minecraft.core.BlockPos iceMiddle = net.minecraft.core.BlockPos.ZERO;

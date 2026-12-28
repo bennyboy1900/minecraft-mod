@@ -126,7 +126,8 @@ thief.back|The fox had second thoughts. Your items are back.|Der Fuchs hat es si
 thief.name|Sticky Paws|Langpfote
 hot_potato.yours|You have it! Touch someone!|Du hast sie! Berühre jemanden!
 race.place|Place %s!|Platz %s!
-jump_tax.paid|Jump tax paid: %s|Sprungsteuer bezahlt: %s
+jump_tax.xp|-%s XP|-%s XP
+jump_tax.blood|Broke! Paid in blood|Pleite! Mit Blut bezahlt
 ufo.probe|Thank you for taking part in our study.|Danke für die Teilnahme an unserer Studie.
 black_market.name|A Friend of a Friend|Ein Freund eines Freundes
 creeper_party.guest|Party Guest|Partygast

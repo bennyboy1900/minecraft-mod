@@ -467,6 +467,8 @@ public final class EventsHud {
 					d.bar(-46, 5, 92, 3, (l.data().getIntOr("change", 0) - EventView.now()) / 80F, 0xFFFFFFFF);
 				});
 			}
+			case "silence" -> hush(d);
+			case "jump_tax" -> bill(d);
 			case "scavenger" -> {
 				String item = l.data().getStringOr("item", "minecraft:stick");
 				float x = d.width() / 2F;
@@ -487,12 +489,12 @@ public final class EventsHud {
 			case "betting" -> CouncilView.bets(d, l);
 			case "mixer" -> MixerView.draw(d);
 			case "body_swap", "random_pov" -> {
-				if (l.data().contains("holder")) d.centeredShadowed(Component.translatable("event.lockout." + l.id() + ".whose", l.data().getStringOr("holder", "")), d.width() / 2F, 30, 1.1F, Style.GOLD);
+				if (l.data().contains("holder")) d.centeredShadowed(Component.translatable("event.lockout." + l.id() + ".whose", l.data().getStringOr("holder", "")), d.width() / 2F, 50, 1.1F, Style.GOLD);
 			}
 			case "legs_swap" -> {
 				if (!l.data().contains("boss")) return;
-				d.centeredShadowed(Component.translatable("event.lockout.legs_swap.boss", l.data().getStringOr("boss", "")), d.width() / 2F, 28, 1.1F, Style.GOLD);
-				d.centeredShadowed(Component.translatable("event.lockout.legs_swap.you", l.data().getStringOr("holder", "")), d.width() / 2F, 41, 0.9F, Style.WARM);
+				d.centeredShadowed(Component.translatable("event.lockout.legs_swap.boss", l.data().getStringOr("boss", "")), d.width() / 2F, 48, 1.1F, Style.GOLD);
+				d.centeredShadowed(Component.translatable("event.lockout.legs_swap.you", l.data().getStringOr("holder", "")), d.width() / 2F, 61, 0.9F, Style.WARM);
 			}
 			case "hotbar_control" -> remoteBar(d, l);
 			case "sahur", "self_duel", "super_rod" -> Figures.draw(d, l);
@@ -716,6 +718,51 @@ private static void toast(Draw d) {
 			d.frame(-w / 2, -8, w, 16, Style.alpha(color, 0.8F));
 			d.g.text(d.font, text, -d.font.width(text) / 2, -4, color, true);
 		});
+	}
+
+	private static float tollAt = -100;
+	private static int toll;
+	private static boolean tollBlood;
+
+	static void toll(CompoundTag tag) {
+		tollAt = EventView.now();
+		toll = tag.getIntOr("amount", 1);
+		tollBlood = tag.getBooleanOr("blood", false);
+	}
+
+	/** What the jump cost breaks out of the bar it was taken from and drops off the screen. */
+	private static void bill(Draw d) {
+		float t = EventView.now() - tollAt;
+		if (t < 0 || t > 26 || CameraRig.onStage()) return;
+		float x = tollBlood ? d.width() / 2F - 50 : d.width() / 2F, y = d.height() - (tollBlood ? 36 : 28), out = Math.clamp((26 - t) / 8, 0, 1);
+		if (!EventView.calm()) for (int i = 0; i < 9; i++) {
+			float side = (i - 4) * 2.1F, up = 3.2F + i * 37 % 5 * 0.5F, turn = Math.abs(Mth.cos(t * 0.5F + i));
+			float cx = x + side * t, cy = y - up * t + 0.24F * t * t;
+			int color = tollBlood ? 0xFFE0322E : 0xFF7DF02A;
+			d.rect(cx - 2.5F * turn - 0.5F, cy - 3, 5 * turn + 1, 6, Style.alpha(Style.mix(color, 0xFF000000, 0.5F), out));
+			d.rect(cx - 1.7F * turn, cy - 2.2F, 3.4F * turn, 4.4F, Style.alpha(color, out));
+		}
+		float pop = Style.easeBack(Math.clamp(t / 5, 0, 1)), rise = 20 + 12 * Style.easeOut(Math.clamp(t / 16, 0, 1));
+		d.at(x, y - rise, 1.5F * pop, () -> d.centeredShadowed(Component.translatable("event.lockout.jump_tax." + (tollBlood ? "blood" : "xp"), toll), 0, -4, 1, Style.alpha(tollBlood ? 0xFFFF6A5E : 0xFFB6FF6A, out)));
+	}
+
+	/** The warden's ear: a line of sound that gets wilder and redder the more there is to hear. */
+	private static void hush(Draw d) {
+		int[] gauge = EventView.gauge("silence");
+		if (CameraRig.onStage()) return;
+		float now = EventView.now(), loud = gauge == null || gauge[1] == 0 ? 0 : Math.clamp(gauge[0] / (float) gauge[1], 0, 1);
+		int color = loud < 0.5F ? Style.mix(0xFF39D6C8, 0xFFFFC83D, loud * 2) : Style.mix(0xFFFFC83D, 0xFFFF3A2E, loud * 2 - 1);
+		float x = d.width() / 2F, shake = loud > 0.75F && !EventView.calm() ? Mth.sin(now * 3.3F) * (loud - 0.75F) * 6 : 0;
+		x += shake;
+		d.plate(x - 74, 27, 148, 28, color, 1);
+		d.item("sculk_sensor", x - 59, 41, 18);
+		int bars = 34;
+		for (int i = 0; i < bars; i++) {
+			float q = i / (bars - 1F), swell = 0.35F + 0.65F * Mth.sin(q * Mth.PI);
+			float wave = Math.abs(Mth.sin(now * 0.55F + i * 0.9F) * 0.6F + Mth.sin(now * 0.31F - i * 1.7F) * 0.4F);
+			float high = 1.5F + 20 * loud * wave * swell;
+			d.rect(x - 45 + i * 3.4F, 41 - high / 2, 2, high, Style.alpha(color, 0.55F + 0.45F * wave));
+		}
 	}
 
 	/** Violet flames over the slot, chains across it, and a skull that opens its mouth when it bites. */

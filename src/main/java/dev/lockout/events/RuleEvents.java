@@ -47,11 +47,15 @@ final class RuleEvents {
 		protected void stat(ServerPlayer player, Stat<?> stat, int amount) {
 			if (stat != Stats.CUSTOM.get(Stats.JUMP)) return;
 			int bill = 1 + count(player, 1) / 4;
-			say(player, "paid", bill);
 			sound(player, named("block.chain.hit"), 1, 1.6F);
 			particles(player.level(), ParticleTypes.WAX_OFF, player.position(), 6, 0.3, 0.1);
-			if (player.experienceLevel >= 1 || player.totalExperience >= bill * 3) player.giveExperiencePoints(-bill * 3);
-			else punish(player, 1, 0.5);
+			boolean blood = player.experienceLevel < 1 && player.totalExperience < bill * 3;
+			CompoundTag tag = new CompoundTag();
+			tag.putInt("amount", blood ? 1 : bill * 3);
+			tag.putBoolean("blood", blood);
+			show(player, "toll", tag);
+			if (blood) punish(player, 1, 0.5);
+			else player.giveExperiencePoints(-bill * 3);
 		}
 
 		@Override
