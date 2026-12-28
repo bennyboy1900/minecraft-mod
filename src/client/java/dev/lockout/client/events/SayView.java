@@ -1,12 +1,10 @@
 package dev.lockout.client.events;
 
-import dev.lockout.Sounds;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
 import dev.lockout.client.speech.Listener;
 import dev.lockout.client.ui.Draw;
-import dev.lockout.client.ui.UiSounds;
 import dev.lockout.client.ui.gamble.MicScreen;
 import dev.lockout.core.Spoken;
 import net.minecraft.client.Minecraft;
@@ -25,7 +23,7 @@ public final class SayView {
 	public static final String ID = "say_gone";
 	/** Longest text of a packet, without the word in front. */
 	private static final int ROOM = 58;
-	private static final int STAYS = 1300, FALLS = 1100, OWN = 2600, BEST = 7000;
+	private static final int STAYS = 1300, FALLS = 1100, BEST = 7000;
 	private static final int MOST = 3;
 
 	private record Word(String who, String name, String text, String block, int count, long since, int seed) {
@@ -33,9 +31,7 @@ public final class SayView {
 
 	private static final List<Word> WORDS = new ArrayList<>();
 	private static List<CompoundTag> best = List.of();
-	private static long bestSince, goSince = -10000, ownSince = -10000;
-	private static String own = "";
-	private static boolean missed;
+	private static long bestSince, goSince = -10000;
 	private static boolean mute;
 
 	private SayView() {
@@ -63,7 +59,6 @@ public final class SayView {
 		EventView.Live l = plays ? EventView.get(ID) : null;
 		if (l == null || !l.started()) {
 			mute = false;
-			own = "";
 			Listener.stop();
 			return;
 		}
@@ -72,9 +67,6 @@ public final class SayView {
 		Listener.start(ClientOptions.get().microphone);
 		if (menu(l) || veiled(l) || l.left() <= 0) return;
 		for (Listener.Utterance u; (u = Listener.current().next()) != null; ) {
-			own = u.text();
-			missed = false;
-			ownSince = Util.getMillis();
 			String packed = Spoken.pack(u.options(), ROOM);
 			if (!packed.isEmpty() && client.player.isAlive()) ClientMatch.send("event", "say " + packed, 0);
 		}
@@ -85,16 +77,6 @@ public final class SayView {
 			case "say_word" -> {
 				WORDS.add(new Word(tag.getStringOr("who", ""), tag.getStringOr("name", ""), tag.getStringOr("word", ""), tag.getStringOr("block", "stone"), tag.getIntOr("count", 0), Util.getMillis(), (int) System.nanoTime()));
 				while (WORDS.size() > MOST) WORDS.removeFirst();
-				// It was meant that way, whatever the ears wrote down at first.
-				var me = Minecraft.getInstance().player;
-				if (me != null && me.getUUID().toString().equals(tag.getStringOr("who", ""))) own = tag.getStringOr("word", "");
-				UiSounds.play(Sounds.GAMBLE_BOOM, 1.3F, 0.55F);
-			}
-			case "say_miss" -> {
-				own = tag.getStringOr("word", "");
-				missed = true;
-				ownSince = Util.getMillis();
-				UiSounds.play(Sounds.DENY, 1, 0.4F);
 			}
 			case "say_go" -> goSince = Util.getMillis();
 			case "say_end" -> {
@@ -111,7 +93,6 @@ public final class SayView {
 	static void clear() {
 		WORDS.clear();
 		best = List.of();
-		own = "";
 		mute = false;
 		Listener.stop();
 	}
@@ -138,7 +119,7 @@ public final class SayView {
 		if (l == null || !l.started() || menu(l) || veiled(l) || ClientMatch.team < 0) return;
 		float go = (now - goSince) / 1400F;
 		if (go < 1) d.at(d.width() / 2F, d.height() * 0.42F, EventView.calm() ? 1.6F : 2.2F * Style.easeBack(Math.min(1, go * 5)), () -> d.centeredShadowed(word("go"), 0, -4, 1, Style.alpha(0xFFFF7A66, Math.max(0.05F, Math.min(1, (1 - go) * 4)))));
-		mine(d, now);
+		trouble(d);
 	}
 
 	/** Slams in, gets struck through, and falls apart letter by letter. */
@@ -181,30 +162,11 @@ public final class SayView {
 		return ((h ^ h >>> 16) & 0xFFFF) / 65535F;
 	}
 
-	/** Above the hotbar: whether the microphone hears something and what it has understood. */
-	private static void mine(Draw d, long now) {
+	/** Only when it does not work. Otherwise nobody would find out. */
+	private static void trouble(Draw d) {
 		Listener ear = Listener.current();
-		float x = d.width() / 2F, y = d.height() - 78;
-		if (mute) {
-			d.centeredShadowed(word("mute"), x, y, 0.8F, Style.MUTED);
-			return;
-		}
-		if (ear == null) return;
-		if (ear.broken() || Listener.files() == Listener.Files.FAILED) {
-			d.centeredShadowed(word(ear.broken() ? "mic.broken" : "deaf"), x, y, 0.8F, Style.BAD);
-			return;
-		}
-		if (!ear.able()) {
-			d.centeredShadowed(word("mic.loading", Math.round(Listener.progress() * 100)), x, y, 0.8F, Style.MUTED);
-			return;
-		}
-		float level = ear.level();
-		for (int i = -3; i <= 3; i++) {
-			float high = 1 + level * (10 - Math.abs(i) * 2) * (EventView.calm() ? 1 : 0.7F + 0.3F * Mth.sin(now / 60F + i * 1.7F));
-			d.rect(x + i * 4 - 1, y + 4 - high, 2, high * 2, ear.speaking() ? 0xFFB57BFF : Style.alpha(0xFFFFFFFF, 0.55F));
-		}
-		float age = (now - ownSince) / (float) OWN;
-		if (age < 1 && !own.isEmpty()) d.fittedCentered(missed ? word("miss", own) : Component.literal("„" + own + "“"), x, y - 14, 0.85F, d.width() * 0.6F, Style.alpha(missed ? 0xFFFFA08A : Style.WARM, Math.max(0.05F, Math.min(1, (1 - age) * 4))));
+		if (mute || ear == null || !ear.broken() && Listener.files() != Listener.Files.FAILED) return;
+		d.centeredShadowed(word(ear.broken() ? "mic.broken" : "deaf"), d.width() / 2F, d.height() - 78, 0.8F, Style.BAD);
 	}
 
 	private static void winners(Draw d, long now) {

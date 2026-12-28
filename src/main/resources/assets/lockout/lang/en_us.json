@@ -1766,8 +1766,6 @@
 	"event.lockout.say_gone.mic.soon": "Here we go ...",
 	"event.lockout.say_gone.mic.title": "Set up your microphone",
 	"event.lockout.say_gone.mic.waiting": "Ready. Waiting for the others: %s",
-	"event.lockout.say_gone.miss": "No %s in any chunk",
-	"event.lockout.say_gone.mute": "You're without a microphone",
 	"event.lockout.say_gone.t0": "???",
 	"event.lockout.scavenger": "Bring Me That",
 	"event.lockout.scavenger.bring": "Hold this",

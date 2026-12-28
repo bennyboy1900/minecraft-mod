@@ -1766,8 +1766,6 @@
 	"event.lockout.say_gone.mic.soon": "Es geht los ...",
 	"event.lockout.say_gone.mic.title": "Mikrofon einstellen",
 	"event.lockout.say_gone.mic.waiting": "Bereit. Warte noch auf: %s",
-	"event.lockout.say_gone.miss": "%s gibt's in keinem Chunk",
-	"event.lockout.say_gone.mute": "Du bist ohne Mikrofon dabei",
 	"event.lockout.say_gone.t0": "???",
 	"event.lockout.scavenger": "Bring mir das",
 	"event.lockout.scavenger.bring": "Halte das",
