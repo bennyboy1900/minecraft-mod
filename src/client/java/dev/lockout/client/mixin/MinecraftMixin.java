@@ -35,6 +35,17 @@ abstract class MinecraftMixin {
 		if (dev.lockout.client.events.MogView.use()) ci.cancel();
 	}
 
+	/** A click brings back what the hand is holding. */
+	@Inject(method = "startUseItem", at = @At("HEAD"))
+	private void lockout$remember(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		dev.lockout.client.events.Forget.use();
+	}
+
+	@Inject(method = "startAttack", at = @At("HEAD"))
+	private void lockout$rememberToo(CallbackInfoReturnable<Boolean> cir) {
+		dev.lockout.client.events.Forget.use();
+	}
+
 	/** Some events take the hands away, or give them to somebody else. */
 	@WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z"))
 	private boolean lockout$click(KeyMapping key, Operation<Boolean> original) {

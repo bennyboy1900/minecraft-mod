@@ -26,4 +26,10 @@ abstract class AvatarRendererMixin {
 		dev.lockout.client.events.GeneView.hand(arm, pose, out, light);
 		dev.lockout.client.events.NanoArmor.hand(arm, pose, out, light);
 	}
+
+	@WrapOperation(method = "getArmPose(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/world/entity/HumanoidArm;)Lnet/minecraft/client/model/HumanoidModel$ArmPose;",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Avatar;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;", ordinal = 0))
+	private static net.minecraft.world.item.ItemStack lockout$forgotten(net.minecraft.world.entity.Avatar avatar, net.minecraft.world.InteractionHand hand, Operation<net.minecraft.world.item.ItemStack> original) {
+		return dev.lockout.client.events.Forget.held(avatar, original.call(avatar, hand));
+	}
 }
