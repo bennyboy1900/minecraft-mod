@@ -148,7 +148,7 @@ public final class EventWorld {
 		if (TornadoView.accept(tag.getStringOr("what", ""), tag, at) || TsunamiView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (CouncilView.accept(tag.getStringOr("what", ""))) return;
 		if (HeroView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
-		if (HardwareView.accept(tag.getStringOr("what", ""), tag) || GunView.accept(tag.getStringOr("what", ""), tag, at, now) || SniperView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
+		if (HardwareView.accept(tag.getStringOr("what", ""), tag) || GunView.accept(tag.getStringOr("what", ""), tag, at, now) || SniperView.accept(tag.getStringOr("what", ""), tag, at, now) || RailgunView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (FeastView.accept(tag.getStringOr("what", ""), tag) || BangView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (TempoView.accept(tag.getStringOr("what", ""), tag) || MixerView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (PercentView.accept(tag.getStringOr("what", ""), tag, at, now) || PiggyView.accept(tag.getStringOr("what", ""), tag, now) || TwistHud.accept(tag.getStringOr("what", ""), tag, now)) return;

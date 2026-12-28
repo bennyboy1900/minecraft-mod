@@ -150,6 +150,12 @@ final class Console {
 			case "count" -> world.getServer().runOnServer(server -> dev.lockout.game.Match.of(server).players().stream().filter(p -> p.name.equals(a[1])).forEach(p -> p.count(a[2], Integer.parseInt(a[3]))));
 			// bots <count>: more players in a world of one's own.
 			case "bots" -> world.getServer().runOnServer(server -> Sweep.company(server, Integer.parseInt(a[1])));
+			// as <name> <target> <value>: what the game of another player would send, with * for spaces. They take what the event gave them in their hand first.
+			case "as" -> world.getServer().runOnServer(server -> {
+				var p = server.getPlayerList().getPlayerByName(a[1]);
+				for (int i = 0; i < 9; i++) if (dev.lockout.game.Marks.lent(p.getInventory().getItem(i))) p.getInventory().setSelectedSlot(i);
+				dev.lockout.game.Match.of(server).onAction(p, new ActionPayload("event", a[2].replace('*', ' '), a.length > 3 ? Integer.parseInt(a[3]) : 0));
+			});
 			case "until" -> {
 				return "after " + context.waitFor(client -> ClientMatch.state == GameState.valueOf(a[1]), a.length > 2 ? Integer.parseInt(a[2]) : 2000);
 			}

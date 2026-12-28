@@ -8248,5 +8248,75 @@
 		"sounds": [
 			"lockout:event/brick_death"
 		]
+	},
+	"rail.scope_on": {
+		"sounds": [
+			"lockout:rail/scope_on"
+		]
+	},
+	"rail.scope_off": {
+		"sounds": [
+			"lockout:rail/scope_off"
+		]
+	},
+	"rail.fire": {
+		"sounds": [
+			"lockout:rail/fire"
+		]
+	},
+	"rail.fly": {
+		"sounds": [
+			"lockout:rail/fly"
+		]
+	},
+	"rail.rise": {
+		"sounds": [
+			"lockout:rail/rise"
+		]
+	},
+	"rail.space": {
+		"sounds": [
+			"lockout:rail/space"
+		]
+	},
+	"rail.load": {
+		"sounds": [
+			"lockout:rail/load"
+		]
+	},
+	"rail.shoot": {
+		"sounds": [
+			"lockout:rail/shoot"
+		]
+	},
+	"rail.alarm": {
+		"sounds": [
+			"lockout:rail/alarm"
+		]
+	},
+	"rail.gather": {
+		"sounds": [
+			"lockout:rail/gather"
+		]
+	},
+	"rail.suck": {
+		"sounds": [
+			"lockout:rail/suck"
+		]
+	},
+	"rail.hit": {
+		"sounds": [
+			"lockout:rail/hit"
+		]
+	},
+	"rail.beam": {
+		"sounds": [
+			"lockout:rail/beam"
+		]
+	},
+	"rail.end": {
+		"sounds": [
+			"lockout:rail/end"
+		]
 	}
 }

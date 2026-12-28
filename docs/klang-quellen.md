@@ -117,3 +117,5 @@ Husten, Niesen und alles andere aus dem Event Krankheiten kommt ebenfalls aus FS
 | 50924 | Vocal Man Hit 'Ohhh'.aif | RutgerMuller |
 | 166124 | Groan_male.wav | Adam_N |
 | 103048 | Flies_Fighting.wav | Department64 |
+
+Die Klänge der Orbital Railgun (`sounds/rail/`) mischt `tools/rail_sounds.py` aus denselben beiden CC0-Paketen wie die der Superhelden.

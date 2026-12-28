@@ -57,6 +57,8 @@ public final class Marks {
 	public static final Item SHOTGUN = item("shotgun");
 	/** Five shots, a bolt and a scope. */
 	public static final Item SNIPER = item("sniper");
+	/** Tells a station in space where to shoot. */
+	public static final Item RAILGUN = item("railgun");
 	/** Held for as long as the bubble may grow, and nobody gets slower by chewing. */
 	public static final Item BUBBLEGUM = gum();
 
@@ -123,7 +125,7 @@ public final class Marks {
 
 	/** Belongs to an event for everybody and stays with its player. */
 	public static boolean lent(ItemStack stack) {
-		return stack.is(TEMPO_WATCH) || stack.is(MIXER) || stack.is(SHOTGUN) || stack.is(SNIPER);
+		return stack.is(TEMPO_WATCH) || stack.is(MIXER) || stack.is(SHOTGUN) || stack.is(SNIPER) || stack.is(RAILGUN);
 	}
 
 	/** Has to find its way back when an event ends, so it stays in the pockets: no chest, no anvil, no grid. */

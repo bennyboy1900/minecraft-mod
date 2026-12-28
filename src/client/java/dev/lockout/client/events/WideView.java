@@ -24,7 +24,7 @@ public final class WideView {
 	}
 
 	private static boolean on() {
-		return ClientMatch.present && ClientMatch.isEvents() && ClientMatch.state.isPlaying() && EventView.active("wide") && !dev.lockout.client.CameraRig.onStage();
+		return ClientMatch.present && ClientMatch.isEvents() && ClientMatch.state.isPlaying() && EventView.active("wide") && !RailgunView.filming() && !dev.lockout.client.CameraRig.onStage();
 	}
 
 	static void tick() {

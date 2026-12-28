@@ -27,6 +27,7 @@ public final class Huds {
 	public static void init() {
 		HudElementRegistry.addFirst(Lockout.id("split"), guarded(g -> dev.lockout.client.events.CrewView.screens(new Draw(g))));
 		HudElementRegistry.addFirst(Lockout.id("scope"), guarded(g -> dev.lockout.client.events.SniperView.scope(new Draw(g))));
+		HudElementRegistry.addFirst(Lockout.id("railgun"), guarded(g -> dev.lockout.client.events.RailgunView.scope(new Draw(g))));
 		HudElementRegistry.addFirst(Lockout.id("blind"), guarded(g -> dev.lockout.client.events.PiggyView.blind(new Draw(g))));
 		// Below hearts and hotbar, so nobody loses sight of them.
 		HudElementRegistry.addFirst(Lockout.id("lids"), guarded(g -> dev.lockout.client.events.SickView.lids(new Draw(g))));
@@ -52,11 +53,11 @@ public final class Huds {
 				VanillaHudElements.SPECTATOR_MENU, VanillaHudElements.SPECTATOR_TOOLTIP)) {
 			HudElementRegistry.replaceElement(id, before -> (graphics) -> {
 				if (dev.lockout.client.mole.MoleHud.plain() && (dev.lockout.client.mole.MoleHud.bare() || !id.equals(VanillaHudElements.HOTBAR) && !id.equals(VanillaHudElements.HELD_ITEM_TOOLTIP))) return;
-				if (!CameraRig.onStage() && !dev.lockout.client.events.DroneView.flying() && !dev.lockout.client.events.DuoView.filming() && !(dev.lockout.client.events.BackroomsView.inside() && HANDS.contains(id))) before.extractRenderState(graphics);
+				if (!CameraRig.onStage() && !dev.lockout.client.events.DroneView.flying() && !dev.lockout.client.events.DuoView.filming() && !dev.lockout.client.events.RailgunView.filming() && !(dev.lockout.client.events.BackroomsView.inside() && HANDS.contains(id))) before.extractRenderState(graphics);
 			});
 		}
 		HudElementRegistry.replaceElement(VanillaHudElements.CHAT, before -> graphics -> {
-			if (dev.lockout.client.events.DuoView.filming()) return;
+			if (dev.lockout.client.events.DuoView.filming() || dev.lockout.client.events.RailgunView.filming()) return;
 			// Makes room for the keys of the events.
 			graphics.pose().pushMatrix();
 			graphics.pose().translate(0, -dev.lockout.client.events.EventKeys.lift());
@@ -65,6 +66,7 @@ public final class Huds {
 		});
 		// The wither on the quiz stage is a guest, not a boss.
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, before -> graphics -> {
+			if (dev.lockout.client.events.RailgunView.filming()) return;
 			if (!ClientMatch.present || !ClientMatch.settings.get("mode").equals("quiz")) before.extractRenderState(graphics);
 		});
 		// While events run, the key shows what they do instead.
@@ -73,7 +75,7 @@ public final class Huds {
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, before -> graphics -> {
 			if (dev.lockout.client.mole.MoleHud.plain() && dev.lockout.client.mole.MoleHud.crossless()) return;
-			if (dev.lockout.client.events.DroneView.flying() || dev.lockout.client.events.SniperView.scoped() || dev.lockout.client.events.CrewView.split() || dev.lockout.client.events.DuoView.filming()) return;
+			if (dev.lockout.client.events.DroneView.flying() || dev.lockout.client.events.SniperView.scoped() || dev.lockout.client.events.RailgunView.scoped() || dev.lockout.client.events.RailgunView.filming() || dev.lockout.client.events.CrewView.split() || dev.lockout.client.events.DuoView.filming()) return;
 			if (!CameraRig.onStage() || ClientMatch.state == GameState.LOBBY) before.extractRenderState(graphics);
 		});
 	}

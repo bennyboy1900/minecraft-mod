@@ -215,11 +215,13 @@ public final class EventCamera {
 	public static CameraRig.Shot shot(float seconds) {
 		Minecraft client = Minecraft.getInstance();
 		hidden = -1;
-		if (!ClientMatch.isEvents() || EventView.live().isEmpty() && !Trip.lying() && !RideView.any() && !SkyView.any() && !RagdollView.any()) {
+		if (!ClientMatch.isEvents() || EventView.live().isEmpty() && !Trip.lying() && !RailgunView.filming() && !RideView.any() && !SkyView.any() && !RagdollView.any()) {
 			height = 0;
 			return null;
 		}
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		CameraRig.Shot space = RailgunView.shot(client.player);
+		if (space != null) return space;
 		CameraRig.Shot floor = Trip.floor(client.player, partial);
 		if (floor != null) return floor;
 		CameraRig.Shot five = DuoView.shot(client.player);
@@ -310,7 +312,7 @@ public final class EventCamera {
 
 	/** No haze in a flat world. */
 	public static boolean clear() {
-		return ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && EventView.active("flat_world");
+		return ClientMatch.present && ClientMatch.isEvents() && (RailgunView.filming() || ClientOptions.get().cameraEvents && EventView.active("flat_world"));
 	}
 
 	/** Before the game moves the player. */
@@ -407,7 +409,7 @@ public final class EventCamera {
 	public static net.minecraft.world.entity.player.Input keys(net.minecraft.world.entity.player.Input raw) {
 		if (!ClientMatch.present || !ClientMatch.isEvents()) return raw;
 		var in = ExoMotion.walk(RagdollView.walk(DroneView.walk(SkyView.walk(RideView.walk(SurfView.walk(HeroMotion.walk(BangView.stagger(Trip.stagger(Hands.walk(raw))))))))));
-		if (Figures.stare() >= 0 || Coaster.riding() || DuoView.locked() || BackroomsView.frozen() || Minecraft.getInstance().player != null && Bodies.tumbles(Minecraft.getInstance().player.getId())) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
+		if (Figures.stare() >= 0 || RailgunView.locked() || Coaster.riding() || DuoView.locked() || BackroomsView.frozen() || Minecraft.getInstance().player != null && Bodies.tumbles(Minecraft.getInstance().player.getId())) return new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
 		boolean f = in.forward(), b = in.backward(), l = in.left(), r = in.right();
 		if (EventView.active("mirror_controls")) return new net.minecraft.world.entity.player.Input(b, f, r, l, in.jump(), in.shift(), in.sprint());
 		if (EventView.active("only_forward")) return new net.minecraft.world.entity.player.Input(f, false, false, false, in.jump(), in.shift(), in.sprint());

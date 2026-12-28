@@ -278,7 +278,7 @@ public final class Hands {
 		if (clicked && attack && PiggyView.rides()) PiggyView.point();
 		if (clicked && TossView.click(attack)) return false;
 		if (DroneView.click(attack, clicked)) return false;
-		if (busy()) return false;
+		if (busy() || RailgunView.filming()) return false;
 		if (TempoView.held(Minecraft.getInstance().player)) {
 			if (clicked) TempoView.click(attack);
 			return false;
@@ -295,6 +295,10 @@ public final class Hands {
 		}
 		if (SniperView.holds(Minecraft.getInstance().player)) {
 			if (clicked && attack) SniperView.trigger(Minecraft.getInstance().player);
+			return false;
+		}
+		if (CyberGun.held(Minecraft.getInstance().player) != null) {
+			if (clicked && attack) RailgunView.trigger(Minecraft.getInstance().player);
 			return false;
 		}
 		if (clicked && attack && StrikeView.click()) return false;
@@ -319,7 +323,7 @@ public final class Hands {
 		if (worker != null && worker.getMainHandItem().is(dev.lockout.events.Hardware.JACKHAMMER) && !busy()) return !attack && (down || options.keyAttack.isDown());
 		if (swapped() || CrewView.role() == 0) return (keys & (attack ? ATTACK : USE)) != 0;
 		if (attack && StrikeView.holds()) return false;
-		if (busy() || gun() || GunView.shotgun(Minecraft.getInstance().player) || SniperView.holds(Minecraft.getInstance().player) || TempoView.held(Minecraft.getInstance().player) || MixerView.held(Minecraft.getInstance().player)) return false;
+		if (busy() || gun() || GunView.shotgun(Minecraft.getInstance().player) || SniperView.holds(Minecraft.getInstance().player) || CyberGun.held(Minecraft.getInstance().player) != null || RailgunView.filming() || TempoView.held(Minecraft.getInstance().player) || MixerView.held(Minecraft.getInstance().player)) return false;
 		// One click is enough for anything from the dealer, nobody has to hold the key until it is empty.
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (!attack && player != null && player.isUsingItem() && player.getUseItem().getItem() instanceof dev.lockout.events.Stuff.Treat) return true;
