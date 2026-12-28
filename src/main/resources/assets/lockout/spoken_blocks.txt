@@ -1,0 +1,252 @@
+# Everything people say for blocks. One line for each meaning:
+#   which blocks | English | German
+# "deep slate>Deepslate" is heard as the first and shown as the second.
+# A block is described by the words of its id: "dirt" is every id with that word, "a b" needs both, "a/b" one of them,
+# "!a" must not be there, "=a_b" is exactly this block, "@name" one of the groups below.
+# Phrases are separated by commas. All words have to be in the dictionaries of the speech models, so what is missing there is
+# written the way it sounds. Several meanings right after another only mean what fits all of them: "red" + "wool".
+
+@wood = oak/spruce/birch/jungle/acacia/mangrove/cherry/poplar/crimson/warped/bamboo
+@stemmed = @wood !leaves !sapling !propagule !roots !fungus !nylium !vines !wart !sprouts !potted
+@flower = allium/bluet/cornflower/dandelion/lilac/lily/orchid/peony/petals/poppy/tulip/daisy/sunflower/torchflower/rose/eyeblossom/blossom/wildflowers/flower !pot !chorus !pad
+@small = @flower !potted
+
+# ground
+dirt/=farmland/=mud/=podzol | dirt, soil, earth, ground | erde, dreck, dörrt>Dirt, boden, matsch erde>Matsch, erd>Erde, dreckig, earth, ground
+=grass_block/grass/seagrass/fern | grass>Grass, lawn, grass block, fern | gras, see gras>Seegras, see krass>Seegras, rasen, wiese, gras block>Grasblock, farn, grass>Grass, fern, grass block, lawn
+farmland | farm land, farmland | ackerboden, acker, ackerland, feld, farm land
+path | path, dirt path, grass path | weg, pfad, trampelpfad
+podzol | pod>Podzol | pod soll>Podsol
+mycelium | mycelium | myzel, pilz boden>Myzel
+mud/muddy | mud, muddy | schlamm, matsch, muddy
+gravel | gravel | kies, schotter, kiesel, splitt
+=sand/=red_sand/=suspicious_sand | sand, beach | sand, strand
+sandstone | sandstone, sand stone>Sandstone | sandstein, sand stone>Sandstone
+clay | clay | ton, lehm, clay
+snow | snow, snowy | schnee, schnee block>Schneeblock, snowy
+ice/icicle | ice, ice block | eis, eisblock, eiszapfen, ice, ice block
+moss/mossy | moss, mossy, mosque>Moss | moos, moss
+leaf/leaves | leaves, leaf, foliage | blätter, laub, blatt, leaf
+roots/rooted | roots, root | wurzel, wurzeln, roots
+
+# rock
+stone | stone, stones, rock, rocks | stein, steine, felsen, fels, stone, gestein, rock, rocks, stones
+cobblestone/cobbled | cobblestone, cobble, cobbles, cobble stone>Cobblestone | bruch stein>Bruchstein, pflasterstein, kopfsteinpflaster, pflastersteine
+deepslate | deep slate>Deepslate, slate, deep state>Deepslate | schiefer, tiefen schiefer>Tiefenschiefer, tief schiefer>Tiefenschiefer
+andesite | andes site>Andesite, and a site>Andesite, andy site>Andesite, andes>Andesite | anden>Andesit, an sitt>Andesit
+diorite | dior right>Diorite, die right>Diorite, dior>Diorite | dior>Diorite, dio ritt>Diorit
+granite | granite | granit, granite
+tuff | tough>Tuff, tuff | tuff, tuffstein
+calcite | cal site>Calcite, calcite | kalk, kalkstein
+basalt | basalt | basalt
+blackstone | black stone>Blackstone | schwarz stein>Schwarzstein, black stone>Blackstone
+dripstone | drip stone>Dripstone, stalagmite, stalactites | tropf stein>Tropfstein, tropfsteine, stalaktiten, stalagmiten
+bedrock | bedrock, bed rock>Bedrock | grund gestein>Grundgestein, bed rock>Bedrock, urgestein
+obsidian | obsidian | obsidian
+amethyst | amethyst | amethyst
+prismarine | prism marine>Prismarine, prism>Prismarine | prisma
+purpur | purpura>Purpur | purpur
+cinnabar | cinnabar | zinnober
+sulfur | sulfur, sulphur | schwefel, sulphur
+resin | resin | harz
+bricks/brick | brick, bricks | ziegel, ziegelsteine, ziegelstein, backstein, backsteine
+
+# ore
+ore | ore, ores | erz, erze
+diamond | diamond, diamonds | diamant, diamanten, dia, diamond, diamonds
+gold/golden | gold, golden | gold, golden
+iron | iron | eisen, iron
+coal | coal | kohle, steinkohle
+copper | copper | kupfer, copper
+redstone | redstone, red stone>Redstone | rot stein>Redstone, red stone>Redstone, retten>Redstone
+lapis | lap is>Lapis, lapis | lapislazuli
+emerald | emerald, emeralds | smaragd, smaragde
+quartz | quartz | quarz, quartz
+debris/netherite | debris, ancient debris, nether right>Netherite, another right>Netherite | schrott, antiker schrott, netto ritt>Netherit
+raw | raw | roh
+
+# water and fire
+water/bubble_column | water, ocean, sea | wasser, meer, ozean, see, fluss, ocean, sea, water
+lava/magma | lava, magma | lava, magma
+fire | fire, flame, flames | feuer, flammen, fire, flame
+campfire | campfire, camp fire | lagerfeuer, camp fire
+torch | torch, torches | fackel, fackeln, torch
+lantern | lantern, lanterns | laterne, laternen
+glowstone/froglight/shroomlight | glow stone>Glowstone | leucht stein>Leuchtstein, glüh stein>Glowstone
+candle | candle, candles | kerze, kerzen
+cobweb | web, spider web, cobweb, cobwebs | spinnennetz, spinnweben, netz, spinnen netz>Spinnennetz
+
+# trees and wood
+@wood/log/leaves/sapling | tree, trees, forest, woods | baum, bäume, wald, forest, tree, woods
+@stemmed | wood, wooden, timber | holz, hölzer, hölzern, wood
+log | log, logs, trunk | stamm, baumstamm, stämme, baumstämme, log, logs, trunk
+planks | plank, planks, board, boards | bretter, brett, planken, holzbretter, board, boards
+sapling/propagule | sapling, saplings | setzling, setzlinge
+oak !dark !pale | oak | eiche, eichen, eichenholz, oak
+dark oak | dark oak | dunkle eiche, schwarz eiche, dark oak
+pale oak | pale oak | blass eiche>Blasseiche, pale oak
+spruce | spruce | fichte, fichten, fichtenholz
+birch | birch | birke, birken, birkenholz, birch
+jungle | jungle | dschungel, tropenholz, urwald, tropen holz, jungle
+acacia | acacia, a cation>Acacia | akazie, akazien
+mangrove | mangrove, mangroves | mangroven, mangrove
+cherry | cherry, cherries | kirsche, kirsch, kirschbaum, kirschen
+poplar | poplar, popular>Poplar | pappel, pappeln
+crimson | crimson | karmin>Karmesin, crimson
+warped | warped | wirr
+bamboo | bamboo | bambus
+stripped | stripped | entrindet
+
+# plants
+@small | flower, flowers | blume, blumen, blüte, blüten
+tulip | tulip, tulips | tulpe, tulpen
+rose/poppy | rose, roses, poppy | rose, rosen, mohn, roses
+dandelion | dandelion | löwenzahn
+sunflower | sunflower, sunflowers | sonnenblume, sonnenblumen
+lily | lily | lilie, seerose, seerosen, lily
+bush/shrub | bush, bushes, shrub | busch, strauch, büsche, bush
+cactus | cactus | kaktus, kakteen
+cane | sugar cane, sugarcane, cane | zuckerrohr, zucker rohr>Zuckerrohr, cane, sugar cane
+vine/vines | vine, vines | ranken, ranke, liane, lianen
+mushroom/fungus | mushroom, mushrooms, fungus | pilz, pilze, champignons, mushroom
+kelp | kelp, seaweed, sea weed | seetang, tang, algen, alge, kelp
+coral | coral, corals, reef | koralle, korallen, riff, coral
+sponge | sponge | schwamm, schwämme
+azalea | azalea | azalee, azaleen
+wheat/hay | wheat, hay, hay bale | weizen, heu, stroh, strohballen, getreide, hay
+carrots | carrot, carrots | karotte, karotten, möhre, möhren
+potatoes | potato, potatoes | kartoffel, kartoffeln
+beetroots | beetroot, beets | rote bete, rüben, rote beete, beets
+melon | melon, melons, watermelon | melone, melonen, wassermelone
+pumpkin/jack | pumpkin, pumpkins | kürbis, kürbisse, pumpkin
+berry | berry, berries | beeren, beere, berry
+cocoa | cocoa | kakao
+
+# things
+chest | chest, chests | truhe, truhen, kiste, kisten, chess>Chest
+barrel | barrel, barrels | fass, fässer, tonne, barrel
+shulker | shall care>Shulker, sulk her>Shulker | schulter kiste>Shulkerkiste
+bed !=bedrock | bed, beds | bett, betten, bed, beds
+furnace/smoker | furnace, oven, stove | ofen, öfen, schmelzofen, oven, stove
+crafting | crafting table, workbench, crafting | werkbank
+table | table | tisch, table
+door !trapdoor | door, doors | tür, türen, tor, türe, door, doors
+trapdoor | trap door>Trapdoor, trapdoor | falltür, falltüren, trap door>Trapdoor
+gate | gate, fence gate | gatter, zaun tor>Zauntor
+fence | fence, fences | zaun, zäune
+wall !torch !sign !banner !fan !head !skull | wall, walls | mauer, mauern, wall, walls
+stairs | stairs, stair | treppe, treppen
+slab | slab, slabs | stufe, stufen, halbe stufe, platte, platten
+glass | glass, window, windows | glas, fenster, scheibe, scheiben, glass, windows
+wool | wool | wolle
+carpet | carpet, carpets, rug | teppich, teppiche, carpet
+bookshelf/lectern | book, books, bookshelf, book shelf>Bookshelf | buch, bücher, bücherregal, book, book shelf>Bookshelf, books
+shelf | shelf, shelves | regal, regale, shelf
+ladder | ladder, ladders | leiter, leitern, ladder
+rail | rail, rails, track, tracks | schiene, schienen, gleis, gleise, rail
+sign | sign, signs | schild, schilder, sign, signs
+banner | banner, banners, flag | banner, flagge, fahne, banners
+bell | bell | glocke
+anvil | anvil | amboss, anvil
+cauldron | cauldron, kettle | kessel, kettle
+brewing | brewing stand, brewing | brau stand>Braustand
+enchanting | enchanting table, enchanting | zauber tisch>Zaubertisch, zauberer tisch>Zaubertisch
+beacon | beacon | leuchtfeuer, bacon>Beacon
+hopper | hopper | trichter, hopper
+piston | piston, pistons | kolben
+dispenser/dropper | dispenser, dropper | werfer, spender
+observer | observer | beobachter
+lever | lever | hebel, schalter
+button | button, buttons | knopf, knöpfe, button, buttons
+plate | pressure plate, pressure plates | druckplatte, druckplatten
+tnt | t n t>TNT, dynamite, tea and tea>TNT | t n t>TNT, dynamit, sprengstoff, dynamite
+spawner | spawn, spawning | käfig
+bars | bars, iron bars | gitter, eisengitter, bars, iron bars
+chain | chain, chains | kette, ketten, chain
+pot/potted | pot, flower pot | topf, blumentopf, krug
+cake | cake | kuchen, torte
+jukebox/note | juke box>Jukebox, jukebox, note block, music | plattenspieler, noten block, musik, note block
+composter | compost | kompost
+hive/beehive/nest | bee, bees, beehive, hive, nest | biene, bienen, bienenstock, nest, bienen nest
+honey/honeycomb | honey | honig, honey
+slime | slime | schleim
+egg | egg, eggs | ei, eier, egg, eggs
+skull/head | skull, head | schädel, kopf, head
+bone | bone, bones | knochen, bone, bones
+scaffolding | scaffolding, scaffold | gerüst
+concrete | concrete | beton
+terracotta | terra cotta>Terracotta, terracotta | keramik, terrakotta
+powder | powder | pulver
+sculk | skull k>Sculk, skulk>Sculk | skulptur>Sculk
+dead | dead | tot, tote, toter, dead
+suspicious | suspicious | verdächtig
+lamp/bulb | lamp, lamps, light bulb | lampe, lampen, lamp
+target | target | zielscheibe, target
+end !portal !gateway | end stone, end | end stein>Endstein, ende, end stone
+
+stonecutter | stone cutter>Stonecutter | stein säge>Steinsäge, säge
+grindstone | grindstone, grind stone | schleif stein>Schleifstein, grind stone
+loom | loom | webstuhl
+lodestone | load stone>Lodestone | leit stein>Leitstein, load stone>Lodestone
+anchor | anchor | anker
+comparator | comparator | vergleich>Komparator
+repeater | repeater | verstärker
+rod | lightning rod, rod | blitzableiter, stab
+pitcher | pitcher | kannen pflanze
+pickle | pickle, sea pickle | gurke, see gurke
+tripwire | trip wire>Tripwire | stolper draht>Stolperdraht, haken
+dripleaf | drip leaf>Dripleaf | tropf blatt>Tropfblatt
+lichen | lichen | flechte
+chorus | chorus | chor, chorus
+vault | vault | tresor
+frogspawn | frog spawn | laich, frosch laich>Froschlaich
+ghast | ghost>Ghast | geist>Ghast
+crafter | crafter | handwerker>Werker
+heart | heart | herz, heart
+detector !rail | daylight detector, sensor | tageslicht sensor
+
+# nether
+netherrack | nether rack>Netherrack, another rack>Netherrack, net a rack>Netherrack | netter rock>Netherrack, netter rack>Netherrack, netto rack>Netherrack
+nether | nether | netter>Nether, näher>Nether
+soul | soul, soul sand | seelen, seele, seelen sand>Seelensand, soul sand
+wart | wart, warts | warzen, warze
+nylium | nile>Nylium | nil>Nylium
+portal !end | portal, portals | portal, portale
+
+# colours
+white | white | weiß, weiße, weißer, weißes, white
+black | black | schwarz, schwarze, schwarzer, schwarzes, black
+red | red | rot, rote, roter, rotes, red
+blue !light | blue | blau, blaue, blauer, blaues, blue
+light blue | light blue | hellblau, hellblaue
+green/lime | green | grün, grüne, grüner, grünes, green
+lime | lime | hellgrün, hellgrüne
+yellow | yellow | gelb, gelbe, gelber, gelbes, yellow
+orange | orange | orange, orangene
+pink | pink | pink, rosa, pinke
+purple | purple | lila, violett, purple
+magenta | magenta | magenta
+cyan | cyan, turquoise | türkis, türkise, turquoise
+brown | brown | braun, braune, brauner, braunes, brown
+gray | gray, grey | grau, graue, grauer, graues, gray, grey
+
+# Other things people say. Whoever says these means no block, and nothing gets mistaken for one.
+~en a about again against ah all also always am an and anything are around at away back bad be because been before behind between big block blocks bro but bye came can can't
+~en close come comes coming cool could crazy dead did didn't die died do does doesn't don't done down dude dying eight event every everybody exactly fall falling fast fell
+~en five food for four from front funny game get getting give go god goes going gone good got great guys had has have he hear heart hearts hello help her here hey hi him his
+~en how hundred hungry i i'm if in is it it's jump jumping just know left less let let's life listen look looking make making man many maybe me microphone more much must my
+~en need never new next nice nine no not nothing now of off oh ok okay on one only or our out over play please really right run running said saw say saying says see seeing
+~en seven she should since six slow small so someone something sorry still stop stupid take ten thanks that that's the their them then there these they think this those
+~en thought three through to totally two uh um under until up us very voice wait want was watch we went were what what's when where which who why will with without won't word
+~en would wow yeah yes you you're your zombie
+~de ab aber acht achtung ah alle allen alles als also alter am an auch auf aus bei bin bis bist bitte block blöcke blöd boah brauche brauchst bruder chunk da danke dann darf
+~de das dass dein deine dem den denke denn der des dich die diese diesen dieser dieses digger ding dir doch dort drei du dumm durch echt egal ein eine einem einen einer
+~de einfach eins er es essen etwas euch euer event ey fall falle fallen fällt fünf für ganz geben gefallen gegangen gegen geh gehe gehen gehst geht geil gekommen gemacht
+~de genau gerade gesagt gesehen gestorben gib gibt glaub glaube gleich groß guck gut hab habe haben haha hallo halt hast hat hatte herz herzen heute hey hi hier hilfe hinten
+~de hinter hoch hundert hunger hä hör hören ich ihm ihn ihnen ihr im immer in ist ja jetzt kann kannst kein keine keinen klein komm komme kommen kommst kommt komplett konnte
+~de krass kurz können könnte langsam lass lassen lauf laufen leben leute links los lustig mach mache machen machst macht mal mann mehr mein meine meinen mich mikrofon minute
+~de mir mit moment morgen muss musst müssen nach natürlich neben nee nehmen nein neu neue neun nicht nichts nie nimm noch nur ob oben oder oh ohne okay pass rauf raus rechts
+~de reden rein renn rennen runter sache sag sage sagen sagst sagt schau schlecht schnell schon sechs seh sehe sehen sehr seid sein seine seit sekunde sich sie sieben siehst
+~de sieht sind skelett so soll sollen sollst sorry spiel spielen sprechen spring springen sterbe sterben stimme stirbt stopp super tot total tschüss um und uns unser unten
+~de unter verrückt viel vielleicht vier vom von vor vorne wann war waren warte warten warum was weg weil weiß weißt welche welcher wem wen wenig wenn wer werde werden wie
+~de wieder wieso will willst wir wird wirklich wissen wo woher wohin wollen wollte wort wurde wäre zehn zeit zombie zu zum zur zurück zwei zwischen äh ähm über
