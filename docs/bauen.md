@@ -60,6 +60,8 @@ Startet das Spiel und führt Skripte aus, die als Datei `in` in den Ordner geleg
 Ohne Bildschirm (`xvfb-run`) hilft `SDL_VIDEO_FORCE_EGL=1`, wenn das Fenster nicht aufgeht.
 
 `as Alex rail*0*40` lässt einen dieser Mitspieler etwas tun, hier mit der Orbital Railgun schießen (Sternchen stehen für Leerzeichen).
+`clip <ordner> <bilder pro sekunde> <ticks> <tick:befehl*mit*sternen> …` filmt das laufende Spiel flüssig, egal wie lange ein Bild dauert, zum
+Beispiel `clip /tmp/clip 30 200 10:turn*90*5*25 15:hold*attack 80:release*attack`. Den Ton dazu setzt `tools/film_sound.py` zusammen.
 
 `climb 0 68` läuft in der Lobby den Parcours wirklich ab, nur mit Tasten und Maus. Dafür vorher auf das Startfeld stellen.
 

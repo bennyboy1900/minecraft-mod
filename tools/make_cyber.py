@@ -1,8 +1,8 @@
-"""The weapons from the future: the remote for the railgun in orbit. Real faces, built like the rifle in make_sniper.py.
+"""The weapons from the future: the remote for the railgun in orbit, and the prism. Real faces, built like the rifle in make_sniper.py.
 
     python3 tools/make_cyber.py [folder for a preview]
 
-Writes guns/railgun.bin and the picture for the slot. The parts and what the game does with them stand in RailgunView.
+Writes guns/<name>.bin and the picture for the slot. The parts and what the game does with them stand in RailgunView and PrismView.
 """
 import math
 import struct
@@ -178,6 +178,116 @@ def dish():
     return b
 
 
+PINK, PINK_HOT, CYAN, CYAN_HOT, VIOLET, NIGHT, NIGHT_EDGE = 'ff2fb4', 'ffd0f2', '22e6ff', 'd4fbff', '8a4bff', '1b1c26', '34364a'
+# The middle of the glass, where the light goes through
+GLASS = 24.5
+
+
+def prism_body():
+    """Short and heavy: everything stands around the piece of glass at the front."""
+    b = Part('body', 21)
+    b.plate([(12.5, -1.0), (6.6, -2.2), (2.6, -2.0), (2.0, -1.5), (-2.0, -1.5), (-3.2, -5.9), (-4.1, -6.7), (-6.6, -6.4), (-7.0, -5.5), (-5.8, -1.6), (-9.0, -1.2), (-11.0, -3.6), (-13.8, -3.8), (-14.6, -2.8), (-14.6, 3.0),
+             (-12.8, 5.0), (-6.4, 5.4), (-2.0, 6.4), (6.8, 6.4), (12.5, 4.8)], 1.7, 0.5, NIGHT)
+    # Plates on both sides, cut like the wing of a jet
+    for s in (1, -1):
+        for outline, x, c in (([(-11.6, 3.6), (-6.0, 4.2), (-1.6, 5.2), (1.4, 5.2), (-1.0, 2.4), (-7.0, 1.2), (-11.6, 1.2)], 1.95, NIGHT_EDGE),
+                              ([(3.0, 5.2), (6.6, 5.2), (11.8, 3.8), (11.8, 2.8), (4.6, 2.8)], 1.95, NIGHT_EDGE),
+                              ([(3.6, 0.6), (11.8, 0.6), (11.8, -0.2), (6.4, -1.2), (2.4, -1.0)], 1.95, NIGHT_EDGE)):
+            q = Part('plate', 3)
+            q.plate(outline, 0.3, 0.12, c, 1.35)
+            b.faces += [(k, g, f + np.array([s * x, 0, 0])) for k, g, f in q.faces]
+    b.box(-1.4, -3.8, -15.6, 1.4, 3.2, -14.4, RUBBER, 0.4)
+    for i in range(5):
+        y, z = -2.6 - i * 0.75, -4.2 - i * 0.3
+        b.decal([(z + 1.1, y), (z - 1.0, y + 0.1), (z - 1.05, y - 0.25), (z + 1.0, y - 0.35)], 1.71, HOLE)
+    b.plate([(-0.2, -1.2), (0.35, -1.2), (0.6, -2.2), (1.0, -3.0), (0.6, -3.1), (0.05, -2.4)], 0.26, 0.06, PINK)
+    b.plate([(-2.2, -1.4), (-2.7, -3.6), (-2.0, -4.0), (2.2, -3.9), (3.0, -3.2), (3.0, -1.6), (2.5, -1.6), (2.4, -3.0), (1.9, -3.45), (-1.9, -3.5), (-1.7, -1.4)], 0.4, 0.1, STEEL)
+    # Handle in front
+    b.plate([(8.2, -1.4), (11.6, -1.0), (11.0, -4.8), (10.2, -5.6), (8.6, -5.4), (8.0, -4.4)], 0.95, 0.3, RUBBER)
+    # Neck: the light is made in here and leaves through the lens
+    b.tube([(12.0, 2.5), (14.2, 2.5), (15.0, 1.9), (17.6, 1.6)], NIGHT_EDGE, y=BORE, n=8, edge=1.3)
+    b.hollow(0, 17.6, 1.6, 1.1, 1.4, STEEL, BORE, 8, True)
+    # Three arms that hold the glass without touching it
+    for k in range(3):
+        a = math.pi / 2 + k * math.tau / 3
+        c, s = math.cos(a), math.sin(a)
+        at = lambda r, z, side=0.0: (c * r - s * side, BORE + s * r, z) if abs(c) < 0.01 else (c * r - s * side, BORE + s * r + c * side, z)
+        pts = [(2.0, 13.4, 0.75), (4.6, 18.2, 0.8), (5.1, 23.0, 0.7), (4.4, 28.6, 0.5), (3.0, 31.6, 0.22)]
+        rings = []
+        for r, z, w in pts:
+            rings.append([at(r - w, z, w), at(r + w, z, w * 0.8), at(r + w, z, -w * 0.8), at(r - w, z, -w)][::-1])
+        b.ring(rings, [NIGHT, NIGHT_EDGE, NIGHT_EDGE, SHELL], edge=1.15)
+    # Pipes for whatever keeps it cold
+    for s in (1, -1):
+        pts = [(s * 1.8, 5.6, -8.8), (s * 2.5, 6.3, -4.4), (s * 2.5, 6.6, 2.0), (s * 1.9, 5.8, 9.4)]
+        for a, c in zip(pts, pts[1:]):
+            b.rod(a, c, 0.36, STEEL if s > 0 else 'b06a35', 8)
+    b.box(-0.9, 6.2, -1.6, 0.9, 7.0, 6.4, NIGHT_EDGE, 0.3)
+    # Sight: a frame without glass
+    b.plate([(1.0, 7.0), (2.4, 7.0), (2.0, 10.0), (1.2, 10.0)], 1.9, 0.2, NIGHT)
+    return b
+
+
+def prism_glow():
+    b = Part('glow', 22)
+    side = lambda pts, x, c: [b.quad(*[(s * x, y, z) for z, y in (pts if s < 0 else pts[::-1])], c, 1, True) for s in (1, -1)]
+    # Lines of light along the plates: pink behind, blue in front
+    side([(-11.4, 0.75), (-6.9, 0.75), (-6.9, 1.05), (-11.4, 1.05)], 2.0, PINK)
+    side([(-6.9, 0.75), (-0.8, 1.95), (-0.8, 2.25), (-6.9, 1.05)], 2.0, PINK)
+    side([(-0.8, 1.95), (1.8, 4.9), (1.8, 5.3), (-0.8, 2.25)], 2.0, PINK)
+    side([(3.4, 2.1), (11.8, 2.1), (11.8, 2.45), (3.7, 2.45)], 2.0, CYAN)
+    side([(3.0, 0.9), (11.8, 0.9), (11.8, 1.2), (2.9, 1.2)], 2.0, CYAN)
+    side([(-13.6, -2.8), (-11.3, -2.6), (-11.0, -2.2), (-13.6, -2.3)], 1.72, PINK)
+    # Core that one sees between the plates
+    for i in range(4):
+        z = 4.6 + i * 1.8
+        side([(z, 1.35), (z + 1.2, 1.35), (z + 1.2, 1.95), (z, 1.95)], 1.75, CYAN_HOT)
+    # The lens
+    r = 1.1 / math.cos(math.pi / 8)
+    ring = [(math.cos((k + 0.5) * math.tau / 8) * r, BORE + math.sin((k + 0.5) * math.tau / 8) * r, 16.9) for k in range(8)]
+    for k in range(0, 8, 2):
+        b.quad((0, BORE, 16.9), ring[k], ring[(k + 1) % 8], ring[(k + 2) % 8], PINK_HOT, 1, True)
+    # Marks of the sight, and the insides of the arms
+    for x in (-1.6, 1.6):
+        b.box(x - 0.1, 7.6, 1.02, x + 0.1, 9.4, 1.1, CYAN)
+    b.box(-0.12, 9.7, 1.02, 0.12, 9.94, 1.14, PINK)
+    for k in range(3):
+        a = math.pi / 2 + k * math.tau / 3
+        c, s = math.cos(a), math.sin(a)
+        for (r0, z0), (r1, z1) in (((3.74, 18.4), (4.34, 23.0)), ((4.34, 23.0), (3.86, 28.4))):
+            w = 0.24
+            p = [(c * r0 - s * w, BORE + s * r0 + c * w, z0), (c * r0 + s * w, BORE + s * r0 - c * w, z0), (c * r1 + s * w, BORE + s * r1 - c * w, z1), (c * r1 - s * w, BORE + s * r1 + c * w, z1)]
+            b.quad(*p, CYAN if k else PINK, 1, True)
+            b.quad(*p[::-1], CYAN if k else PINK, 1, True)
+    b.faces = [(np.clip(np.array(c), 0, 255), True, f) for c, _, f in b.faces]
+    return b
+
+
+def prism_glass():
+    """Two pyramids, one on the other, three-sided. Origin in its middle."""
+    b = Part('glass', 23)
+    r, h = 2.7, 4.6
+    ring = [(math.cos(math.pi / 2 + k * math.tau / 3) * r, math.sin(math.pi / 2 + k * math.tau / 3) * r, 0) for k in range(3)]
+    for k, (one, two) in enumerate(((PINK, CYAN), (CYAN, VIOLET), (VIOLET, PINK))):
+        a, c = np.array(ring[k]), np.array(ring[(k + 1) % 3])
+        for tip, color in ((np.array((0, 0, h)), one), (np.array((0, 0, -h)), two)):
+            m = (a + c) / 2
+            pts = ((a, m), (m, c)) if tip[2] > 0 else ((m, a), (c, m))
+            for i, (u, v) in enumerate(pts):
+                b.quad(tip, tip * 0.5 + u * 0.5, (u + v) / 2, tip * 0.5 + v * 0.5, CYAN_HOT if i else color, 1, True)
+                b.quad(tip * 0.5 + u * 0.5, u, (u + v) / 2, (u + v) / 2, color, 1, True)
+                b.quad(tip * 0.5 + v * 0.5, (u + v) / 2, v, v, color, 1, True)
+    return b
+
+
+def prism_vents():
+    """Flaps on the back that open when it gets hot. Origin at their joint, one of them, the game mirrors it."""
+    b = Part('vent', 24)
+    b.plate([(-4.6, 0.0), (-0.2, 0.0), (-0.6, 1.1), (-4.0, 1.7)], 0.28, 0.1, SHELL)
+    b.decal([(-3.6, 0.45), (-1.2, 0.45), (-1.3, 0.75), (-3.5, 0.75)], 0.29, 'ff7a2a')
+    return b
+
+
 def moved(p, by):
     q = Part(p.name, 1)
     q.faces = [(c, g, f + np.array(by)) for c, g, f in p.faces]
@@ -216,6 +326,8 @@ def main():
     to = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     parts = [railgun_body(), railgun_glow(), railgun_drum(), dish()]
     write('railgun', parts, parts[:3] + [moved(parts[3], (0, 7.2, -5))], to)
+    parts = [prism_body(), prism_glow(), prism_glass(), prism_vents()]
+    write('prism', parts, parts[:2] + [moved(parts[2], (0, BORE, GLASS)), moved(parts[3], (1.2, 4.6, -7)), moved(parts[3], (-1.2, 4.6, -7))], to)
 
 
 if __name__ == '__main__':

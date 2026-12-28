@@ -8264,29 +8264,9 @@
 			"lockout:rail/fire"
 		]
 	},
-	"rail.fly": {
+	"rail.film": {
 		"sounds": [
-			"lockout:rail/fly"
-		]
-	},
-	"rail.rise": {
-		"sounds": [
-			"lockout:rail/rise"
-		]
-	},
-	"rail.space": {
-		"sounds": [
-			"lockout:rail/space"
-		]
-	},
-	"rail.load": {
-		"sounds": [
-			"lockout:rail/load"
-		]
-	},
-	"rail.shoot": {
-		"sounds": [
-			"lockout:rail/shoot"
+			"lockout:rail/film"
 		]
 	},
 	"rail.alarm": {
@@ -8299,24 +8279,44 @@
 			"lockout:rail/gather"
 		]
 	},
-	"rail.suck": {
-		"sounds": [
-			"lockout:rail/suck"
-		]
-	},
 	"rail.hit": {
 		"sounds": [
 			"lockout:rail/hit"
 		]
 	},
-	"rail.beam": {
+	"prism.on": {
 		"sounds": [
-			"lockout:rail/beam"
+			"lockout:prism/on"
 		]
 	},
-	"rail.end": {
+	"prism.off": {
 		"sounds": [
-			"lockout:rail/end"
+			"lockout:prism/off"
+		]
+	},
+	"prism.loop": {
+		"sounds": [
+			"lockout:prism/loop"
+		]
+	},
+	"prism.rage": {
+		"sounds": [
+			"lockout:prism/rage"
+		]
+	},
+	"prism.wild": {
+		"sounds": [
+			"lockout:prism/wild"
+		]
+	},
+	"prism.hot": {
+		"sounds": [
+			"lockout:prism/hot"
+		]
+	},
+	"prism.gone": {
+		"sounds": [
+			"lockout:prism/gone"
 		]
 	}
 }

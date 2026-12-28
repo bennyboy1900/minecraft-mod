@@ -19,7 +19,7 @@ public final class Catalog {
 			"doppelganger", "vape_kid", "cow_cannon", "big_dig", "bulldozer", "item_rain", "mob_tower");
 	static final Set<String> DEADLY = Set.of("rift", "lava_floor", "bomb", "minefield", "falling_moon", "ghost_train", "snail", "mlg", "waterdrop", "anvil_rain", "tnt_snake",
 			"meteor_shower", "chunk_delete", "statue", "kaiju_chicken", "titan", "volcano", "pig_boss", "boulder", "tsunami",
-			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "railgun", "land_shark", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit", "trapped_blocks", "sahur", "self_duel", "backrooms", "be_wither", "percent");
+			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "railgun", "prism", "land_shark", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit", "trapped_blocks", "sahur", "self_duel", "backrooms", "be_wither", "percent");
 
 	static {
 		for (List<EventDef> group : List.of(PhysicsEvents.list(), BodyEvents.list(), MechanicsEvents.list(), ChallengeEvents.list(), WorldEvents.list(),

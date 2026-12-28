@@ -22,11 +22,13 @@ def load(path, pitch):
 
 def main(folder, out):
 	folder = pathlib.Path(folder) / 'sound'
-	ears, plays = {}, []
+	ears, plays, loops = {}, [], {}
 	for line in (folder / 'list.txt').read_text().splitlines():
 		kind, *rest = line.split()
 		if kind == 'ear':
 			ears[int(rest[0])] = np.array([float(v) for v in rest[1:]])
+		elif kind == 'loop':
+			loops.setdefault((rest[1], rest[2]), {})[int(rest[0])] = [float(v) for v in rest[3:]]
 		else:
 			# What the list calls tick 5 is heard at the end of it.
 			plays.append([int(rest[0]) + 1, *rest[1:]])
@@ -72,8 +74,29 @@ def main(folder, out):
 		if 'quiz.crowd' in event:
 			data = data * duck[start:start + len(data), None]
 		mix[start:start + len(data)] += data.astype(np.float32)
-	fade = RATE // 2
+	# What goes round and round changes its pitch and loudness from tick to tick.
+	for (_, name), steps in loops.items():
+		data = sound(name, 1.0).mean(axis=1)
+		at, before = 0.0, (0.0, 0.0)
+		for tick in sorted(steps):
+			volume, pitch, reach, x, y, z = steps[tick]
+			ex, ey, ez, yaw = ears[min(tick, max(ears))]
+			way = np.array([x - ex, y - ey, z - ez])
+			far = np.linalg.norm(way)
+			a = np.radians(yaw)
+			side = (way[0] * -np.cos(a) + way[2] * -np.sin(a)) / max(far, 1) * 0.7
+			gain = volume * max(0.0, 1 - far / reach)
+			now = (gain * np.sqrt(1 - side), gain * np.sqrt(1 + side))
+			index = (at + np.arange(TICK) * pitch) % len(data)
+			low = index.astype(int)
+			part = data[low] * (1 - index % 1) + data[(low + 1) % len(data)] * (index % 1)
+			start = tick * TICK
+			for c in (0, 1):
+				mix[start:start + TICK, c] += (part * np.linspace(before[c], now[c], TICK))[:max(0, total - start)]
+			at, before = at + TICK * pitch, now
+	fade = min(total, RATE // 2)
 	mix[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)[:, None]
+	mix /= max(1.0, float(np.abs(mix).max()))
 	subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(RATE), '-ac', '2', '-i', '-', out], input=mix.tobytes(), check=True)
 	print(len(plays), 'sounds,', total / RATE, 'seconds, peak', float(np.abs(mix).max()))
 

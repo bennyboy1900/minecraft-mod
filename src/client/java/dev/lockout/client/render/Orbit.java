@@ -39,33 +39,33 @@ import java.nio.ByteOrder;
 
 /**
  * The film of the orbital railgun: up from the place that gets hit, through the clouds, until the world is a ball, then
- * back behind the station that shoots at it. Everything here is drawn into pictures of its own, the game is not touched.
+ * back behind the station that aims at it and loads. One does not see it shoot: the light goes on loading on the ground. Everything here is drawn into pictures of its own, the game is not touched.
  *
  * One unit is one block and the origin is the target. East is right, north is up as long as the camera looks down.
  */
 public final class Orbit {
 	/** In ticks: the camera starts to rise, is nearly there, stands still behind the station. */
-	public static final float RISE = 20, SPACE = 72, BEHIND = 122;
-	/** The station loads, shoots, the beam arrives, white, over. */
-	public static final float LOAD = 106, FIRE = 150, ARRIVE = 153, FLASH = 176, END = 180;
+	public static final float RISE = 20, SPACE = 72, BEHIND = 116;
+	/** The station loads, the camera looks closer, everything gets bright, over. The same as {@link dev.lockout.events.Strikes#BACK}. */
+	public static final float LOAD = 92, CLOSE = 126, FLASH = 143, END = 150;
 	private static final double HIGH = 13000, FIRST = 14, LATER = HIGH * 0.62, RADIUS = 8000;
 	private static final double SIDE = -84, NORTH = -84, ABOVE = HIGH + 205;
 	private static final float FOV = 66;
-	private static final int SHADOW = 2048, UNIFORMS = 16 * 14 + 64 * 3 + 16;
+	private static final int SHADOW = 2048, UNIFORMS = 16 * 13 + 64 * 3 + 16;
 
-	private static final RenderPassLayout HDR = RenderPassLayout.simple("lockout_orbit", GpuFormat.RGBA16_FLOAT);
+	static final RenderPassLayout HDR = RenderPassLayout.simple("lockout_orbit", GpuFormat.RGBA16_FLOAT);
 	private static final RenderPassLayout HDR_DEPTH = RenderPassLayout.simple("lockout_orbit_depth", GpuFormat.RGBA16_FLOAT, GpuFormat.D32_FLOAT);
 	private static final BindGroupLayout FRAME = BindGroupLayout.builder().withUniform("Orbit", UniformType.UNIFORM_BUFFER).build();
 	private static final VertexFormat FACES = VertexFormat.builder(0).addAttribute("Position", GpuFormat.RGB32_FLOAT).addAttribute("Color", GpuFormat.RGBA8_UNORM).addAttribute("Normal", GpuFormat.RGBA8_SNORM).build();
 
-	private static final RenderPipeline SKY = full("orbit_space", FRAME, samplers("MapSampler")).build();
-	private static final RenderPipeline STATION = station("orbit_station").withBindGroupLayout(samplers("ShadowSampler")).withColorTargetState(ColorTargetState.DEFAULT).build();
+	private static final RenderPipeline SKY = full("orbit_space", FRAME, Bloom.samplers("MapSampler")).build();
+	private static final RenderPipeline STATION = station("orbit_station").withBindGroupLayout(Bloom.samplers("ShadowSampler")).withColorTargetState(ColorTargetState.DEFAULT).build();
 	private static final RenderPipeline DARK = station("orbit_shadow").withShaderDefine("SHADOW").build();
-	private static final RenderPipeline JOIN = full("orbit_join", samplers("InSampler")).withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_ALPHA))).build();
-	private static final RenderPipeline BRIGHT = full("orbit_glow", samplers("InSampler")).withShaderDefine("STEP", 0).build();
-	private static final RenderPipeline ACROSS = full("orbit_glow", "_across", samplers("InSampler")).withShaderDefine("STEP", 1).withShaderDefine("ACROSS").build();
-	private static final RenderPipeline DOWN = full("orbit_glow", "_down", samplers("InSampler")).withShaderDefine("STEP", 1).build();
-	private static final RenderPipeline LAST = full("orbit_final", FRAME, samplers("InSampler", "NearSampler", "FarSampler", "WorldSampler")).build();
+	private static final RenderPipeline JOIN = full("orbit_join", Bloom.samplers("InSampler")).withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_ALPHA))).build();
+	static final RenderPipeline BRIGHT = full("orbit_glow", Bloom.samplers("InSampler")).withShaderDefine("STEP", 0).build();
+	static final RenderPipeline ACROSS = full("orbit_glow", "_across", Bloom.samplers("InSampler")).withShaderDefine("STEP", 1).withShaderDefine("ACROSS").build();
+	static final RenderPipeline DOWN = full("orbit_glow", "_down", Bloom.samplers("InSampler")).withShaderDefine("STEP", 1).build();
+	private static final RenderPipeline LAST = full("orbit_final", FRAME, Bloom.samplers("InSampler", "NearSampler", "FarSampler", "WorldSampler")).build();
 
 	/** A picture to draw into. */
 	static final class Sheet {
@@ -96,12 +96,6 @@ public final class Orbit {
 	private static int mapX, mapZ, kind;
 
 	private Orbit() {
-	}
-
-	private static BindGroupLayout samplers(String... names) {
-		var all = BindGroupLayout.builder();
-		for (String name : names) all.withUniform(name, UniformType.COMBINED_IMAGE_SAMPLER);
-		return all.build();
 	}
 
 	static RenderPipeline.Builder full(String shader, BindGroupLayout... layouts) {
@@ -247,7 +241,7 @@ public final class Orbit {
 
 	// ------------------------------------------------------------------ drawing
 
-	private static void pass(String name, RenderPassLayout layout, GpuTextureView to, RenderPipeline pipeline, java.util.function.Consumer<RenderPass> with) {
+	static void pass(String name, RenderPassLayout layout, GpuTextureView to, RenderPipeline pipeline, java.util.function.Consumer<RenderPass> with) {
 		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Lockout " + name, layout, to)) {
 			pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
 			RenderSystem.bindDefaultUniforms(pass);
@@ -256,7 +250,7 @@ public final class Orbit {
 		}
 	}
 
-	private static void look(RenderPass pass, String name, GpuTextureView view) {
+	static void look(RenderPass pass, String name, GpuTextureView view) {
 		pass.setUniform(name, view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 	}
 
@@ -275,13 +269,21 @@ public final class Orbit {
 
 		// The camera
 		double m = smooth((t - SPACE + 6) / (BEHIND - SPACE)), out = ease((t - 60) / 22), late = Math.max(0, t - 96), drift = late * late / (late + 16);
-		double jolt = calm ? 0 : ease((t - FIRE) / 2) * 0.55 * Math.exp(-(t - FIRE) * 0.05) + ease((t - LOAD) / 40) * (t < FIRE ? 0.12 : 0);
+		double jolt = calm ? 0 : ease((t - LOAD) / 50) * 0.16;
 		Vector3d eye = new Vector3d(-26 * out * (1 - m) + SIDE * m - 0.10 * drift, h - 0.62 * drift, -22 * out * (1 - m) + NORTH * m - 0.06 * drift);
 		eye.add(Math.sin(t * 5.3) * jolt, Math.sin(t * 4.1) * jolt, Math.cos(t * 6.7) * jolt);
 		Vector3d look = new Vector3d(0, -1, 0.02).mul(1 - m).add(new Vector3d(-34, HIGH, -52).sub(SIDE, ABOVE, NORTH).normalize().mul(m)).normalize();
 		look.add(Math.sin(t * 6.1) * jolt * 0.006, 0, Math.cos(t * 7.3) * jolt * 0.006).normalize();
 		Vector3d right = new Vector3d(look).cross(0, 0, -1).normalize(), up = new Vector3d(right).cross(look), back = new Vector3d(look).negate();
-		double high = Math.tan(Math.toRadians(FOV) / 2), wide = high * main.width / main.height;
+		double close = smooth((t - CLOSE) / (END + 4 - CLOSE));
+		if (close > 0) {
+			// It looks into the light, closer and closer.
+			look.lerp(new Vector3d(0, HIGH - 130, 0).sub(eye).normalize(), close * 0.85).normalize();
+			right.set(look).cross(0, 0, -1).normalize();
+			up.set(right).cross(look);
+			back.set(look).negate();
+		}
+		double high = Math.tan(Math.toRadians(FOV) / 2) * (1 - 0.62 * close), wide = high * main.width / main.height;
 
 		// The same from the station: z is where it shoots, straight down. x goes west and y north.
 		Vector3d se = station(eye.x, eye.y - HIGH, eye.z), sr = station(right), su = station(up), sb = station(back);
@@ -294,7 +296,7 @@ public final class Orbit {
 		Matrix4f light = rows(new Vector3d(lu).div(q), 0, new Vector3d(lv).div(q), 0, new Vector3d(ss).div(2 * q), 0.5, new Vector4f(0, 0, 0, 1));
 		Matrix4f ring = new Matrix4f().rotateZ((float) (t * 0.006));
 
-		double load = ease((t - LOAD) / 42), fire = ease((t - FIRE) / 2) * (t < FLASH ? 1 : Math.max(0, 1 - (t - FLASH) / 3));
+		double load = ease((t - LOAD) / 44), full = ease((t - CLOSE) / (END - CLOSE));
 		Vector3d muzzle = new Vector3d(-eye.x, HIGH - 130 - eye.y, -eye.z);
 		if (frame == null) frame = new MappableRingBuffer(() -> "Lockout orbit", 130, UNIFORMS);
 		frame.rotate();
@@ -308,10 +310,9 @@ public final class Orbit {
 			put(b, sun, day);
 			b.putVec4((float) (x - mapX), (float) (z - mapZ), (float) OrbitMap.SCALE, (float) OrbitMap.STRETCH);
 			double cloud = Math.min(330, Math.max(roof * 1.5, 30));
-			b.putVec4(share, (float) (Math.exp(-Math.pow((h - cloud) / (cloud * 0.52), 2)) * 1.1), (float) load, (float) fire);
-			b.putVec4(t > ARRIVE ? (float) (t - ARRIVE) / 20 : -1, (float) flash, (float) ease((t - 4) / 10), calm || t > SPACE + 12 ? 0 : (float) Math.clamp(rate / h / 0.16, 0, 1));
-			put(b, muzzle, fire > 0 ? HIGH - 130 : -1);
-			put(b, new Vector3d(0, -1, 0), main.width);
+			b.putVec4(share, (float) (Math.exp(-Math.pow((h - cloud) / (cloud * 0.52), 2)) * 1.1), (float) load, (float) full);
+			b.putVec4(0, (float) flash, (float) ease((t - 4) / 10), calm || t > SPACE + 12 ? 0 : (float) Math.clamp(rate / h / 0.16, 0, 1));
+			put(b, muzzle, main.width);
 			b.putMat4f(view).putMat4f(ring).putMat4f(light);
 			put(b, se, kind);
 		}

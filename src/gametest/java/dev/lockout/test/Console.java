@@ -194,6 +194,55 @@ final class Console {
 				film.close();
 				return count + " pictures of " + tick + " ticks";
 			}
+			// clip <folder> <frames per second> <ticks> <tick:command*with*stars> ...: films the running game, however long a picture takes. "turn yaw pitch ticks" looks somewhere smoothly.
+			case "clip" -> {
+				int rate = Integer.parseInt(a[2]), ticks = Integer.parseInt(a[3]), count = 0;
+				Path to = Path.of(a[1]);
+				SoundLog sound = new SoundLog(to);
+				Filmer film = new Filmer(to);
+				context.runOnClient(client -> client.getSoundManager().addListener(sound));
+				float[] turn = {0, 0, 0, 0, 0, -1};
+				for (int tick = 0; tick < ticks; tick++) {
+					for (int i = 4; i < a.length; i++) {
+						String[] step = a[i].split(":", 2);
+						if (Integer.parseInt(step[0]) != tick) continue;
+						String[] command = step[1].split("\\*");
+						if (!command[0].equals("turn")) execute(command);
+						else {
+							float yaw = Float.parseFloat(command[1]), pitch = Float.parseFloat(command[2]), start = tick, long_ = Float.parseFloat(command[3]);
+							context.runOnClient(client -> {
+								turn[0] = client.player.getYRot();
+								turn[1] = client.player.getXRot();
+								turn[2] = net.minecraft.util.Mth.wrapDegrees(yaw - turn[0]);
+								turn[3] = pitch - turn[1];
+								turn[4] = start;
+								turn[5] = long_;
+							});
+						}
+					}
+					for (; count * 20.0 / rate < tick + 1 - 1e-6; count++) {
+						float after = (float) (count * 20.0 / rate - tick), now = tick + after;
+						context.runOnClient(client -> {
+							if (turn[5] > 0) {
+								float k = Math.clamp((now - turn[4]) / turn[5], 0, 1);
+								k = k * k * (3 - 2 * k);
+								client.player.setYRot(turn[0] + turn[2] * k);
+								client.player.setXRot(turn[1] + turn[3] * k);
+								if (k >= 1) turn[5] = -1;
+							}
+							film.shoot(client, after);
+						});
+					}
+					int now = tick;
+					context.runOnClient(client -> sound.tick(now));
+					context.waitTick();
+				}
+				context.runOnClient(client -> client.getSoundManager().removeListener(sound));
+				sound.save();
+				context.waitTicks(3);
+				film.close();
+				return count + " pictures";
+			}
 			// Writes every sound that starts with these letters into the log.
 			case "listen" -> context.runOnClient(client -> client.getSoundManager().addListener((sound, events, range, loaded) -> {
 				if (sound.getIdentifier().toString().startsWith(a[1])) System.out.println("HEARD " + sound.getIdentifier() + " as " + sound.getSound().getLocation() + " at " + sound.getVolume());

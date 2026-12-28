@@ -68,6 +68,7 @@ abstract class GameRendererMixin {
 		} finally {
 			camera.viewRotationMatrix.set(before);
 		}
+		dev.lockout.client.events.PrismView.picture(lockout$projection, new Matrix4f(camera.projectionMatrix), view, camera.pos);
 		dev.lockout.client.events.RailgunView.picture(lockout$projection, new Matrix4f(camera.projectionMatrix), view, camera.pos);
 	}
 

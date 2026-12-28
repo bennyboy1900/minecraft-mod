@@ -49,7 +49,7 @@ void main() {
     vec3 n = normalize(facing), v = normalize(StationEye.xyz - place), a = abs(flat_);
     vec2 uv = a.z > a.x && a.z > a.y ? self.xy : a.y > a.x ? self.zx : self.zy;
     /* round bodies: the seams run around them */
-    float far = length(StationEye.xyz - place), pixel = far * Right.w * 2.0 / Aim.w;
+    float far = length(StationEye.xyz - place), pixel = far * Right.w * 2.0 / Muzzle.w;
     vec3 base = tone.rgb * tone.rgb;
     float rough = 0.55, metal = 0.2, sky = tone.a;
     vec3 glow = vec3(0.0);
@@ -114,8 +114,8 @@ void main() {
         /* it runs forward along the rails, faster and brighter the more is stored */
         float charge = Show.z, run = smoothstep(0.0, 0.25, charge * 1.3 - (self.z + 10.0) / 150.0);
         float wave = pow(0.5 + 0.5 * sin(self.z * 0.16 - Back.w * (5.0 + 26.0 * charge)), 5.0);
-        glow = vec3(0.09, 1.0, 0.24) * (0.30 + run * (1.5 + 2.6 * wave) + 9.0 * Show.w);
-        glow += vec3(0.5, 1.0, 0.6) * (run * charge * charge * 1.4 + 5.0 * Show.w);
+        glow = vec3(0.09, 1.0, 0.24) * (0.30 + run * (1.5 + 2.6 * wave) + 3.0 * Show.w);
+        glow += vec3(0.5, 1.0, 0.6) * (run * charge * charge * 1.4 + 2.0 * Show.w);
         base = vec3(0.02, 0.06, 0.03);
     } else if (kind == 5) {
         glow = vec3(1.0, 0.70, 0.34) * 2.1 * tone.r * (0.6 + 0.7 * hash(floor(self.zx * 0.7)));
@@ -141,11 +141,11 @@ void main() {
     col += mix(cold, vec3(1.0), rim) * earth * smoothstep(0.75, 1.0, r.z) * (1.0 - rough) * 1.0 * sky;
     col += (dull + cold * 0.4) * vec3(0.030, 0.036, 0.055) * sky;
     /* green light of the weapon on everything around it */
-    float power = Show.z * Show.z * 1.2 + Show.w * 11.0;
+    float power = Show.z * Show.z * 1.2 + Show.w * 5.0;
     vec3 to = vec3(0.0, 0.0, clamp(place.z, 24.0, 132.0)) - place;
     float d2 = dot(to, to);
     col += (dull + cold * 0.6) * vec3(0.12, 1.0, 0.30) * power * max(dot(n, normalize(to)) * 0.75 + 0.25, 0.0) * 160.0 / (60.0 + d2) * (0.35 + 0.65 * sky);
     vec3 end = vec3(0.0, 0.0, 142.0) - place;
-    col += (dull + cold) * vec3(0.2, 1.0, 0.4) * Show.w * 14.0 * max(dot(n, normalize(end)), 0.0) * 500.0 / (300.0 + dot(end, end));
+    col += (dull + cold) * vec3(0.2, 1.0, 0.4) * Show.w * 6.0 * max(dot(n, normalize(end)), 0.0) * 500.0 / (300.0 + dot(end, end));
     fragColor = vec4(min(col + glow, vec3(40.0)), 1.0);
 }

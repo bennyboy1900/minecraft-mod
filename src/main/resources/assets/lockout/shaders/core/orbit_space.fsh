@@ -89,7 +89,7 @@ vec3 stars(vec3 d) {
     /* thin green and violet fog far away */
     sum += vec3(0.004, 0.017, 0.013) * pow(fog(d * 2.6 + 90.0, 4) * 1.5, 4.0);
     sum += vec3(0.012, 0.005, 0.020) * pow(fog(d * 2.1 + 30.0, 4) * 1.5, 4.0);
-    float pixel = Right.w * 2.0 / Aim.w;
+    float pixel = Right.w * 2.0 / Muzzle.w;
     for (int i = 0; i < 3; i++) {
         float cells = i == 0 ? 22.0 : i == 1 ? 60.0 : 130.0;
         vec2 g = f * cells, id = floor(g);
@@ -139,43 +139,35 @@ vec3 air(vec3 rd, float b) {
     return c * day;
 }
 
-vec3 beam(vec3 rd, float far) {
-    vec3 load = vec3(0.0);
-    if (Show.z > 0.0) {
-        /* what gathers in front of the barrel, with sparks that fall into it */
-        float dist = length(Muzzle.xyz), r = length(cross(rd, Muzzle.xyz)), power = Show.z * Show.z * (0.8 + 0.2 * sin(Back.w * 60.0));
-        if (dot(rd, Muzzle.xyz) > 0.0) {
-            vec3 q = (rd * dist - Muzzle.xyz) / 40.0;
-            float turn = atan(dot(q, Up.xyz), dot(q, Right.xyz));
-            float spikes = pow(noise(vec2(turn * 5.0, r * 0.05 + Back.w * 7.0)), 3.0);
-            load = vec3(0.7, 1.0, 0.78) * exp(-r * r / (14.0 * power + 0.5)) * 9.0 * power;
-            load += vec3(0.10, 1.0, 0.28) * power * (1.6 * exp(-r / 7.0) + 0.30 * exp(-r / 26.0) + spikes * 1.5 * exp(-r / 22.0));
-        }
+/* What gathers in front of the barrel: a ball, and six arms of light that turn and fall into it. The same comes down on the ground, see core/strike_light. */
+vec3 charge(vec3 rd) {
+    if (Show.z <= 0.0 || dot(rd, Muzzle.xyz) <= 0.0) return vec3(0.0);
+    float dist = length(Muzzle.xyz), r = length(cross(rd, Muzzle.xyz)), time = Back.w, pixel = dist * Right.w * 2.0 / Muzzle.w;
+    float ball = (5.5 * Show.z + 6.5 * Show.w) * (1.0 + 0.04 * sin(time * 47.0) * Show.z), out_ = max(r - ball, 0.0);
+    vec3 q = rd * dist - Muzzle.xyz;
+    float turn = atan(dot(q, Up.xyz), dot(q, Right.xyz)) / 6.2831853;
+    /* turquoise with a hot middle and a green rim */
+    float q2 = clamp(r / max(ball, 0.01), 0.0, 1.0), body = 1.0 - smoothstep(ball - pixel, ball + pixel, r);
+    vec3 c = (mix(vec3(3.4, 4.0, 3.6), vec3(0.9, 1.7, 1.6), smoothstep(0.0, 0.8, q2)) + vec3(0.1, 1.0, 0.25) * pow(q2, 6.0) * 2.0) * body;
+    c += vec3(0.10, 1.0, 0.28) * Show.z * (1.5 * exp(-out_ / 4.0) + 0.30 * exp(-out_ / 22.0)) * (1.0 - body);
+    /* the arms */
+    float wide = 30.0 + 70.0 * Show.z, fade = Show.z * smoothstep(wide, wide * 0.25, r) * (1.0 - body);
+    float arm = abs(fract(turn * 6.0 + pow(r + 4.0, 0.6) * 0.22 + time * 0.55) - 0.5) / 6.0 * 6.2831853 * r;
+    float run = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(r * 0.22 + time * 24.0), 3.0);
+    c += (vec3(0.75, 1.0, 0.8) * exp(-pow(arm / max(0.45, pixel), 2.0)) * 2.2 + vec3(0.1, 1.0, 0.28) * exp(-arm / 2.2) * 0.55) * fade * run;
+    /* rings that shrink into it, faster and faster */
+    for (int i = 0; i < 2; i++) {
+        float k = fract(time * (0.9 + 0.9 * Show.z) + float(i) * 0.5), ring = ball + wide * (1.0 - k) * (1.0 - k);
+        c += vec3(0.35, 1.0, 0.5) * exp(-pow((r - ring) / max(0.5, pixel), 2.0)) * k * Show.z * 1.3;
     }
-    if (Show.w <= 0.0 || Muzzle.w <= 0.0) return load;
-    /* the shortest way between the look and the beam */
-    vec3 w = -Muzzle.xyz, d = Aim.xyz;
-    float a = dot(rd, d), e = dot(d, w), f = dot(rd, w), den = max(1.0 - a * a, 1e-6);
-    float s = (a * e - f) / den, k = clamp((e - a * f) / den, 0.0, Muzzle.w);
-    s = max(dot(Muzzle.xyz + d * k, rd), 0.0);
-    if (s > far) return load;
-    float r = length(rd * s - Muzzle.xyz - d * k);
-    float thin = max(1.0, s * Right.w * 2.0 / Aim.w / 1.1);
-    float wide = 3.0 * Show.w * max(1.0, thin);
-    float pulse = 0.85 + 0.15 * sin(k * 0.05 - Back.w * 90.0);
-    /* rings of light run along it */
-    float knots = pow(0.5 + 0.5 * sin(k * 0.012 - Back.w * 34.0), 12.0);
-    float q = r / wide;
-    vec3 c = vec3(0.75, 1.0, 0.8) * exp(-q * q * 1.3) * 9.0 + vec3(0.12, 1.0, 0.28) * (exp(-q * 0.8) * 2.2 + 0.35 / (1.0 + q * q * 0.05)) * pulse;
-    c += vec3(0.3, 1.0, 0.45) * knots * exp(-q * 0.35) * 1.6;
-    return c * Show.w + load;
+    return c;
 }
 
 void main() {
     vec3 rd = lockout_ray(texCoord), oc = -Centre.xyz;
     float R = Centre.w, b = dot(oc, rd);
     float root = b * b - Eye.w;
-    float pixel = Right.w * 2.0 / Aim.w;
+    float pixel = Right.w * 2.0 / Muzzle.w;
     vec3 col;
     float far = 1e9;
     if (root > 0.0 && b < 0.0) {
@@ -245,17 +237,6 @@ void main() {
             col = mix(col, white, c0 * 0.94 * seen);
         }
 
-        /* The beam has arrived: light under the clouds, and a ring that runs around the world. */
-        if (Hit.x >= 0.0) {
-            float d = length(m), age = Hit.x;
-            float ring = age * 5200.0 * (1.0 - 0.22 * age);
-            float w = 90.0 + age * 260.0;
-            col += vec3(0.16, 1.0, 0.34) * exp(-pow((d - ring) / w, 2.0)) * 2.6 / (1.0 + age * 2.4);
-            col += vec3(0.16, 1.0, 0.34) * exp(-pow((d - ring * 0.55) / w, 2.0)) * 1.1 / (1.0 + age * 3.0);
-            col += vec3(0.5, 1.0, 0.6) * exp(-d / (190.0 + 420.0 * min(age * 3.0, 1.0))) * 7.0;
-            col += vec3(0.10, 0.9, 0.25) * exp(-d / (900.0 + 1700.0 * min(age, 1.0))) * 0.8;
-        }
-
         /* Air between the ground and the eye. */
         float haze = pow(1.0 - facing, 3.2) * smoothstep(400.0, 9000.0, t);
         vec3 blue = mix(vec3(0.30, 0.60, 1.0), vec3(1.0, 0.5, 0.25), exp(-pow(dot(n, Sun.xyz) * 5.0, 2.0)) * 0.55);
@@ -276,6 +257,6 @@ void main() {
         float f = clamp(Show.y * (0.55 + 0.75 * streak), 0.0, 1.0);
         col = mix(col, (StationEye.w > 1.5 ? vec3(0.20, 0.14, 0.26) : StationEye.w > 0.5 ? vec3(0.30, 0.12, 0.09) : vec3(0.94, 0.97, 1.0)) * mix(0.25, 1.05, Sun.w), f);
     }
-    col += beam(rd, far);
+    col += charge(rd);
     fragColor = vec4(min(col, vec3(60.0)), 1.0);
 }

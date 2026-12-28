@@ -44,6 +44,8 @@ abstract class CyberGun {
 	private final Item item;
 	private final String name;
 	private final RenderStateDataKey<Hold> key;
+	/** Where the end of the barrel is in front of the own eyes, in blocks. */
+	final Vector3f tip = new Vector3f(0.3F, -0.3F, -1);
 	private final Map<Integer, Float> shots = new HashMap<>();
 
 	CyberGun(String name, Item item, Vector3f right, Vector3f left, Vector3f muzzle) {
@@ -155,6 +157,7 @@ abstract class CyberGun {
 		at.add(0, 0.9F * kick, 4.6F * kick);
 		dir.add(0, 0.2F * kick, 0);
 		Matrix4f gun = place(at, dir, up, size);
+		gun.transformPosition(muzzle, tip).add(0, -lowered * 12.8F, 0).div(16);
 		int light = body.lightCoords;
 		pose.pushPose();
 		pose.translate(0, -lowered * 0.8F, 0);
@@ -225,7 +228,7 @@ abstract class CyberGun {
 	}
 
 	static List<CyberGun> all() {
-		return List.of(RailgunView.GUN);
+		return List.of(RailgunView.GUN, PrismView.GUN);
 	}
 
 	static CyberGun held(Player p) {

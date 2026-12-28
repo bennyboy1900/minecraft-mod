@@ -298,7 +298,7 @@ public final class Hands {
 			return false;
 		}
 		if (CyberGun.held(Minecraft.getInstance().player) != null) {
-			if (clicked && attack) RailgunView.trigger(Minecraft.getInstance().player);
+			if (clicked && attack && RailgunView.GUN.holds(Minecraft.getInstance().player)) RailgunView.trigger(Minecraft.getInstance().player);
 			return false;
 		}
 		if (clicked && attack && StrikeView.click()) return false;
