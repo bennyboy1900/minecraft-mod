@@ -217,9 +217,9 @@ public final class RailgunView {
 			if (kind != 0) {
 				// These have no heights in their noise. Lava and nothing are where the waves of the biome say so.
 				double wave = sea(OrbitMap.place(o % size, o / size) + tag.getIntOr("x", 0), OrbitMap.place(o / size, o % size) + tag.getIntOr("z", 0));
-				boolean gap = kind == 1 ? wave < -0.25 : names[b].endsWith("the_end") || names[b].endsWith("small_end_islands") ? wave < 0.55 : wave < -0.5;
+				boolean gap = kind == 1 ? wave < -0.12 : names[b].endsWith("the_end") || names[b].endsWith("small_end_islands") ? wave < 0.55 : wave < -0.5;
 				c = ground[b];
-				high = gap ? 128 + 20 : 128 + 34 + (int) (wave * 12);
+				high = gap ? 128 + 20 : 128 + 34 + (int) ((wave + 0.12) * 60);
 			} else if (y < 63) c = water[b];
 			else {
 				c = ground[b];
@@ -233,11 +233,31 @@ public final class RailgunView {
 	}
 
 	private static double sea(double x, double z) {
-		return 0.5 * Math.sin(x / 170 + 1.7 * Math.sin(z / 230)) + 0.35 * Math.sin(z / 120 + 1.3 * Math.sin(x / 190)) + 0.25 * Math.sin((x + z) / 61);
+		double sum = 0, much = 0.34;
+		for (double size = 5200; size > 60; size /= 2.3) {
+			sum += much * soft(x / size + size, z / size - size);
+			much *= 0.8;
+			double turned = x * 0.8 - z * 0.6;
+			z = x * 0.6 + z * 0.8;
+			x = turned;
+		}
+		return sum;
+	}
+
+	private static double soft(double x, double z) {
+		int i = Mth.floor(x), j = Mth.floor(z);
+		double u = Mth.smoothstep((float) (x - i)), v = Mth.smoothstep((float) (z - j));
+		return Mth.lerp2(u, v, dot(i, j), dot(i + 1, j), dot(i, j + 1), dot(i + 1, j + 1));
+	}
+
+	/** Always the same number from -1 to 1 for the same place. */
+	private static double dot(int i, int j) {
+		long h = (i * 0x9E3779B97F4A7C15L ^ j * 0xC2B2AE3D27D4EB4FL) * 0x165667B19E3779F9L;
+		return ((h ^ h >>> 29) & 0xFFFF) / 32767.5 - 1;
 	}
 
 	private static int ground(String name, Biome biome, int kind) {
-		if (kind == 1) return name.contains("crimson") ? 0x8E1E22 : name.contains("warped") ? 0x1F7F78 : name.contains("soul") ? 0x6B5646 : name.contains("basalt") ? 0x55525C : 0x74302C;
+		if (kind == 1) return name.contains("crimson") ? 0x6E1A1E : name.contains("warped") ? 0x20504E : name.contains("soul") ? 0x4E4036 : name.contains("basalt") ? 0x3E3C44 : 0x5C2826;
 		if (kind == 2) return 0xDDDFA5;
 		if (name.contains("badlands")) return 0xC2683A;
 		if (name.contains("desert") || name.contains("beach") && !name.contains("snowy")) return 0xE0D2A0;

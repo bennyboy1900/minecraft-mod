@@ -212,7 +212,7 @@ void main() {
         } else if (wet && StationEye.w > 0.5) {
             /* seas of lava, with a crust on them */
             float crust = fbm(m / max(foot * 3.0, 26.0) + Back.w * 0.05, 4);
-            col = mix(vec3(1.0, 0.24, 0.03) * 1.5, vec3(0.16, 0.03, 0.01), smoothstep(0.42, 0.66, crust)) * (0.8 + 0.4 * smoothstep(40.0, 63.0, h));
+            col = mix(vec3(1.0, 0.17, 0.02) * 1.25, vec3(0.13, 0.02, 0.008), smoothstep(0.34, 0.58, crust)) * (0.8 + 0.4 * smoothstep(40.0, 63.0, h));
         } else if (wet) {
             float deep = clamp((63.0 - h) / 42.0, 0.0, 1.0);
             vec3 shallow = mix(c * 0.75, vec3(0.03, 0.27, 0.33), 0.5);

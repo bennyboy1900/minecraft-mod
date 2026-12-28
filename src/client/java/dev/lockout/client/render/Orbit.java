@@ -110,7 +110,9 @@ public final class Orbit {
 
 	/** One triangle over the whole picture */
 	private static RenderPipeline.Builder full(String shader, String more, BindGroupLayout... layouts) {
-		var b = RenderPipeline.builder().withLocation(Lockout.id("pipeline/" + shader + more)).withVertexShader("core/screentriangle").withFragmentShader(Lockout.id("core/" + shader)).withPrimitiveTopology(PrimitiveTopology.TRIANGLES);
+		var b = RenderPipeline.builder().withLocation(Lockout.id("pipeline/" + shader + more)).withVertexShader("core/screentriangle").withFragmentShader(Lockout.id("core/" + shader)).withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+				// OpenGL paints without this, Vulkan does not.
+				.withColorTargetState(ColorTargetState.DEFAULT);
 		for (BindGroupLayout layout : layouts) b.withBindGroupLayout(layout);
 		return b;
 	}
