@@ -196,7 +196,7 @@ public final class EventsHud {
 		List<EventView.Live> live = EventView.live();
 		SEEN.keySet().removeIf(id -> live.stream().noneMatch(l -> l.id().equals(id)));
 		live.forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
-		if (DuoView.filming()) {
+		if (DuoView.filming() || RailgunView.filming()) {
 			for (EventView.Live l : live) if (l.started()) DuoView.draw(d, l);
 			return;
 		}
@@ -513,7 +513,7 @@ public final class EventsHud {
 				if (shake != 0) for (int i = 0; i < 9; i++) d.frame(d.width() / 2F - 90 + i * 20 + shake * (i % 2 == 0 ? 1 : -1), d.height() - 21 + shake * 0.5F * (i % 3 - 1), 20, 20, Style.alpha(Style.GOLD, 0.6F * Math.abs(shake)));
 			}
 			default -> {
-				if (!StrikeView.draw(d, l) && !GunView.draw(d, l) && !SniperView.draw(d, l) && !DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
+				if (!StrikeView.draw(d, l) && !GunView.draw(d, l) && !SniperView.draw(d, l) && !RailgunView.draw(d, l) && !DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
 			}
 		}
 	}

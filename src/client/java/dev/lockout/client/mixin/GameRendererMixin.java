@@ -33,6 +33,8 @@ abstract class GameRendererMixin {
 	private List<Identifier> requestedPostEffects;
 	@Unique
 	private long lockout$last;
+	@Unique
+	private final Matrix4f lockout$projection = new Matrix4f();
 
 	@Inject(method = "update", at = @At("HEAD"))
 	private void lockout$frame(DeltaTracker deltaTracker, CallbackInfo ci) {
@@ -52,18 +54,21 @@ abstract class GameRendererMixin {
 	/** Before the matrix goes to the graphics card. Sodium takes its copy from the same one. */
 	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ProjectionMatrixBuffer;getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;", ordinal = 0))
 	private void lockout$bend(CallbackInfo ci, @Local(ordinal = 0) Matrix4f projection) {
+		lockout$projection.set(projection);
 		Warp.projection(projection);
 	}
 
 	@WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;render(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Z)V"))
 	private void lockout$world(LevelRenderer level, GraphicsResourceAllocator pool, boolean outline, CameraRenderState camera, GpuBufferSlice fog, boolean depth, Operation<Void> original) {
 		Matrix4f before = new Matrix4f(camera.viewRotationMatrix);
+		Matrix4f view = new Matrix4f(before);
 		Warp.view(camera.viewRotationMatrix, camera.pos);
 		try {
 			original.call(level, pool, outline, camera, fog, depth);
 		} finally {
 			camera.viewRotationMatrix.set(before);
 		}
+		dev.lockout.client.events.RailgunView.picture(lockout$projection, new Matrix4f(camera.projectionMatrix), view, camera.pos);
 	}
 
 	/** The world is finished, nothing lies on top of it yet. */

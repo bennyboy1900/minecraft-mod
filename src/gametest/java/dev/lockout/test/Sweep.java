@@ -64,7 +64,7 @@ public final class Sweep implements ModInitializer {
 	/** What the client may send during an event. */
 	private static final String[] ACTIONS = {"air", "bet_back", "bet_pass", "bet_place", "bomb", "chair_pick", "crash", "defend", "dig", "doener", "doener_ask", "doener_no", "flap", "gene", "gene", "gene_no",
 			"hero_belt", "legs", "mime", "mixer0", "mixer3", "mog", "mog", "mog_pick", "mog_skip", "out", "point", "portal", "ray", "scooter_bell", "skill", "slice", "slot", "steal", "tempo", "vote", "wall", "hands 20.0 -10.0",
-			"swing", "sneak", "sneak", "jump", "answer", "g_bet", "g_out", "ban", "up", "down", "drift", "horn", "charge", "beam", "ulti", "shotgun 20.0 80.0", "shotgun x y", "sniper 20.0 -20.0", "sniper x y", "sniper_load", "nonsense",
+			"swing", "sneak", "sneak", "jump", "answer", "g_bet", "g_out", "ban", "up", "down", "drift", "horn", "charge", "beam", "ulti", "shotgun 20.0 80.0", "shotgun x y", "rail 0.0 40.0", "rail x y", "sniper 20.0 -20.0", "sniper x y", "sniper_load", "nonsense",
 			"nano_task", "nano_task", "nano_task", "nano_groups", "nano_look", "nano_find:minecraft:diamond", "nano_find:minecraft:porkchop", "nano_find:nonsense"};
 
 	record Bot(String name, EmbeddedChannel channel, Connection connection, ServerPlayer[] first, float[] walk, double[] fall) {

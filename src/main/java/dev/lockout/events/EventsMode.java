@@ -75,6 +75,7 @@ public final class EventsMode extends Mode {
 	private final Hardware.Work hardware;
 	private final Feast feast;
 	private final Bangs bangs;
+	private final Strikes strikes = new Strikes();
 	private final Rooms rooms;
 	private final Friends friends;
 	private final Regrowth regrowth;
@@ -188,6 +189,7 @@ public final class EventsMode extends Mode {
 		hardware.tick();
 		feast.tick();
 		bangs.tick();
+		strikes.tick();
 		friends.tick();
 		regrowth.tick();
 		surf.tick();
@@ -254,7 +256,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "sniper", "growing_tools");
+	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "sniper", "growing_tools", "railgun");
 
 	private boolean running(String id) {
 		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));
@@ -313,6 +315,10 @@ public final class EventsMode extends Mode {
 		}
 	}
 
+	Strikes strikes() {
+		return strikes;
+	}
+
 	Hardware.Work hardware() {
 		return hardware;
 	}
@@ -338,7 +344,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** These say themselves how long they take. */
-	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "mog_battle", "gene_lab", "nanobots");
+	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "mog_battle", "gene_lab", "nanobots", "railgun");
 
 	/** Nothing else happens for this long, so that there is time to play in peace. */
 	private static final int GAMBLING = 120 * 20;
@@ -560,6 +566,7 @@ public final class EventsMode extends Mode {
 		drugs.clear();
 		feast.clear();
 		bangs.clear();
+		strikes.clear();
 		friends.clear();
 		surf.clear();
 		Phase.clear(false);

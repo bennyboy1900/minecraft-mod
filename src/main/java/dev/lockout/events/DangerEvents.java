@@ -53,6 +53,7 @@ public final class DangerEvents {
 		Group g = new Group("challenge");
 		g.add("hole_wall", "bricks", "bad", 5, 30, 1.2, "place push sneak", s -> s.grounded() && s.sameLevel() && (!s.group() || s.close(12)) && ChallengeEvents.LaserRope.flat(s.players().getFirst()), HoleWall::new);
 		g.add("sniper", "lockout:sniper", "mixed", 5, 75, 1.2, "sky hotbar", s -> s.outside() && s.grounded(), Sniper::new);
+		g.add("railgun", "lockout:railgun", "mixed", 5, 60, 1.2, "sky hotbar", s -> s.grounded(), Railgun::new);
 		g.add("land_shark", "tropical_fish", "bad", 5, 40, 1.1, "ground mobs", s -> s.grounded() && s.sameLevel() && !s.end(), LandShark::new);
 		return g.list;
 	}

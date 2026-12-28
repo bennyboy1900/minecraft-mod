@@ -24,7 +24,7 @@ abstract class MouseHandlerMixin {
 	@WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
 	private void lockout$turn(LocalPlayer player, double x, double y, Operation<Void> original) {
 		if (Hands.mouse(x, y)) return;
-		float way = EventCamera.turn() * dev.lockout.client.events.SniperView.mouse();
+		float way = EventCamera.turn() * dev.lockout.client.events.SniperView.mouse() * dev.lockout.client.events.RailgunView.mouse();
 		if (dev.lockout.client.events.DroneView.mouse(x * way, y * way)) return;
 		original.call(player, dev.lockout.client.events.CouncilView.turn(x * way), y * way);
 		dev.lockout.client.events.CouncilView.look(player);
