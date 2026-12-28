@@ -481,7 +481,6 @@ public final class EventsHud {
 					d.bar(-46, 5, 92, 3, (l.data().getIntOr("change", 0) - EventView.now()) / 80F, 0xFFFFFFFF);
 				});
 			}
-			case "silence" -> hush(d);
 			case "jump_tax" -> bill(d);
 			case "scavenger" -> {
 				String item = l.data().getStringOr("item", "minecraft:stick");
@@ -758,25 +757,6 @@ private static void toast(Draw d) {
 		}
 		float pop = Style.easeBack(Math.clamp(t / 5, 0, 1)), rise = 20 + 12 * Style.easeOut(Math.clamp(t / 16, 0, 1));
 		d.at(x, y - rise, 1.5F * pop, () -> d.centeredShadowed(Component.translatable("event.lockout.jump_tax." + (tollBlood ? "blood" : "xp"), toll), 0, -4, 1, Style.alpha(tollBlood ? 0xFFFF6A5E : 0xFFB6FF6A, out)));
-	}
-
-	/** The warden's ear: a line of sound that gets wilder and redder the more there is to hear. */
-	private static void hush(Draw d) {
-		int[] gauge = EventView.gauge("silence");
-		if (CameraRig.onStage()) return;
-		float now = EventView.now(), loud = gauge == null || gauge[1] == 0 ? 0 : Math.clamp(gauge[0] / (float) gauge[1], 0, 1);
-		int color = loud < 0.5F ? Style.mix(0xFF39D6C8, 0xFFFFC83D, loud * 2) : Style.mix(0xFFFFC83D, 0xFFFF3A2E, loud * 2 - 1);
-		float x = d.width() / 2F, shake = loud > 0.75F && !EventView.calm() ? Mth.sin(now * 3.3F) * (loud - 0.75F) * 6 : 0;
-		x += shake;
-		d.plate(x - 74, 27, 148, 28, color, 1);
-		d.item("sculk_sensor", x - 59, 41, 18);
-		int bars = 34;
-		for (int i = 0; i < bars; i++) {
-			float q = i / (bars - 1F), swell = 0.35F + 0.65F * Mth.sin(q * Mth.PI);
-			float wave = Math.abs(Mth.sin(now * 0.55F + i * 0.9F) * 0.6F + Mth.sin(now * 0.31F - i * 1.7F) * 0.4F);
-			float high = 1.5F + 20 * loud * wave * swell;
-			d.rect(x - 45 + i * 3.4F, 41 - high / 2, 2, high, Style.alpha(color, 0.55F + 0.45F * wave));
-		}
 	}
 
 	/** Violet flames over the slot, chains across it, and a skull that opens its mouth when it bites. */
