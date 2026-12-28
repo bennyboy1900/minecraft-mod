@@ -27,8 +27,8 @@ class SpokenTest {
 
 	@Test
 	void germanAndEnglishMeanTheSame() {
-		for (String word : List.of("erde", "dreck")) assertEquals(List.of(List.of("dirt", "coarse_dirt")), found("de", word));
-		assertEquals(List.of(List.of("dirt", "coarse_dirt")), found("en", "dirt"));
+		for (String word : List.of("erde", "dreck")) assertEquals(List.of(List.of("dirt", "coarse_dirt", "grass_block")), found("de", word));
+		assertEquals(List.of(List.of("dirt", "coarse_dirt", "grass_block")), found("en", "dirt"));
 		assertEquals(found("en", "stone"), found("de", "stein"));
 		assertFalse(found("de", "stein").getFirst().contains("sandstone"));
 		assertEquals(List.of(List.of("diamond_ore", "deepslate_diamond_ore")), found("de", "diamant"));
