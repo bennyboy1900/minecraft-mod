@@ -51,6 +51,8 @@ public final class EventsHud {
 		PLACE.clear();
 		LAST.clear();
 		LEAVING.clear();
+		VEILED.clear();
+		SayView.clear();
 		pictures = List.of();
 		spin = null;
 		toastSince = -10000;
@@ -152,6 +154,12 @@ public final class EventsHud {
 		return l.data().contains("variant") ? Component.translatable("event.lockout." + l.id() + (l.data().getBooleanOr("fooled", false) ? ".fooled" : ".t" + l.data().getIntOr("variant", 0))) : name(l.id());
 	}
 
+	private static final java.util.Set<String> VEILED = new java.util.HashSet<>();
+
+	private static String icon(EventView.Live l) {
+		return SayView.veiled(l) ? "ender_eye" : l.def().icon();
+	}
+
 	private static Component text(EventView.Live l) {
 		return Component.translatable("event.lockout." + l.id() + (l.data().contains("variant") ? l.data().getBooleanOr("fooled", false) ? ".fooled.desc" : ".d" + l.data().getIntOr("variant", 0) : ".desc"));
 	}
@@ -179,7 +187,7 @@ public final class EventsHud {
 			float t = (now - l.since) / (float) LEAVE;
 			float x = LEFT - Style.easeInOut(t) * (WIDTH + 14);
 			d.plate(x, l.y, WIDTH, 24, color(l.live), 1 - t * 0.5F);
-			d.item(l.live.def().icon(), x + 14, l.y + 12, 15);
+			d.item(icon(l.live), x + 14, l.y + 12, 15);
 			d.fitted(name(l.live), x + 26, l.y + 8, 0.9F, WIDTH - 34, Style.alpha(Style.MUTED, 1 - t * 0.6F));
 		}
 	}
@@ -195,6 +203,11 @@ public final class EventsHud {
 		BangView.draw(d);
 		List<EventView.Live> live = EventView.live();
 		SEEN.keySet().removeIf(id -> live.stream().noneMatch(l -> l.id().equals(id)));
+		for (EventView.Live l : live) {
+			// Once it shows its true name it is introduced like a new one.
+			if (SayView.veiled(l)) VEILED.add(l.id());
+			else if (VEILED.remove(l.id())) SEEN.remove(l.id());
+		}
 		live.forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
 		if (DuoView.filming() || RailgunView.filming()) {
 			for (EventView.Live l : live) if (l.started()) DuoView.draw(d, l);
@@ -221,6 +234,7 @@ public final class EventsHud {
 		BodyPowers.draw(d);
 		marks(d);
 		EventCards.drawAlways(d);
+		SayView.draw(d);
 		toast(d);
 	}
 
@@ -314,7 +328,7 @@ public final class EventsHud {
 		}
 		float last = started && l.def().seconds() > 0 && l.left() < 100 && !EventView.calm() ? (l.left() % 20) / 20F : 0;
 		if (last > 0) d.frame(x, shown, w, 24, Style.alpha(color, 0.55F * last));
-		d.item(l.def().icon(), x + 14, shown + 11.5F, 15 * (1 + 0.5F * Math.max(0, 1 - age / 420F)));
+		d.item(icon(l), x + 14, shown + 11.5F, 15 * (1 + 0.5F * Math.max(0, 1 - age / 420F)));
 		d.fitted(name(l), x + 26, shown + 4, 0.9F, w - 54, Style.WARM);
 		int seconds = started ? (l.left() + 19) / 20 : (l.begin() - ClientMatch.running + 19) / 20;
 		// Ticks say nothing about time there.
@@ -405,9 +419,9 @@ public final class EventsHud {
 		}
 		if (glow > 0) d.frame(-w / 2, -h / 2, w, h, Style.mix(color, 0xFFFFFFFF, 0.5F + 0.5F * Mth.sin(age / 120F)));
 		float pop = calm ? 1 : 1 + 0.35F * Math.max(0, 1 - age / 600F) + 0.04F * Mth.sin(age / 180F);
-		d.item(l.def().icon(), -w / 2 + 21, 1, 27 * pop);
-		d.fitted(name, -w / 2 + 49, -h / 2 + 7, 1.4F, w - 58, l.def().mood().equals("bad") ? 0xFFFF7A66 : l.def().mood().equals("good") ? 0xFF8CF0A0 : Style.GOLD);
-		if (l.def().deadly()) {
+		d.item(icon(l), -w / 2 + 21, 1, 27 * pop);
+		d.fitted(name, -w / 2 + 49, -h / 2 + 7, 1.4F, w - 58, l.def().mood().equals("bad") && !SayView.veiled(l) ? 0xFFFF7A66 : l.def().mood().equals("good") ? 0xFF8CF0A0 : Style.GOLD);
+		if (l.def().deadly() && !SayView.veiled(l)) {
 			Component deadly = Component.translatable("lockout.events.deadly");
 			float tw = d.font.width(deadly) * 0.8F + 18;
 			d.round(w / 2 - tw - 1, -h / 2 - 12, tw, 13, 1, 0xFF5A0C0E);
@@ -467,7 +481,6 @@ public final class EventsHud {
 					d.bar(-46, 5, 92, 3, (l.data().getIntOr("change", 0) - EventView.now()) / 80F, 0xFFFFFFFF);
 				});
 			}
-			case "silence" -> hush(d);
 			case "jump_tax" -> bill(d);
 			case "scavenger" -> {
 				String item = l.data().getStringOr("item", "minecraft:stick");
@@ -744,25 +757,6 @@ private static void toast(Draw d) {
 		}
 		float pop = Style.easeBack(Math.clamp(t / 5, 0, 1)), rise = 20 + 12 * Style.easeOut(Math.clamp(t / 16, 0, 1));
 		d.at(x, y - rise, 1.5F * pop, () -> d.centeredShadowed(Component.translatable("event.lockout.jump_tax." + (tollBlood ? "blood" : "xp"), toll), 0, -4, 1, Style.alpha(tollBlood ? 0xFFFF6A5E : 0xFFB6FF6A, out)));
-	}
-
-	/** The warden's ear: a line of sound that gets wilder and redder the more there is to hear. */
-	private static void hush(Draw d) {
-		int[] gauge = EventView.gauge("silence");
-		if (CameraRig.onStage()) return;
-		float now = EventView.now(), loud = gauge == null || gauge[1] == 0 ? 0 : Math.clamp(gauge[0] / (float) gauge[1], 0, 1);
-		int color = loud < 0.5F ? Style.mix(0xFF39D6C8, 0xFFFFC83D, loud * 2) : Style.mix(0xFFFFC83D, 0xFFFF3A2E, loud * 2 - 1);
-		float x = d.width() / 2F, shake = loud > 0.75F && !EventView.calm() ? Mth.sin(now * 3.3F) * (loud - 0.75F) * 6 : 0;
-		x += shake;
-		d.plate(x - 74, 27, 148, 28, color, 1);
-		d.item("sculk_sensor", x - 59, 41, 18);
-		int bars = 34;
-		for (int i = 0; i < bars; i++) {
-			float q = i / (bars - 1F), swell = 0.35F + 0.65F * Mth.sin(q * Mth.PI);
-			float wave = Math.abs(Mth.sin(now * 0.55F + i * 0.9F) * 0.6F + Mth.sin(now * 0.31F - i * 1.7F) * 0.4F);
-			float high = 1.5F + 20 * loud * wave * swell;
-			d.rect(x - 45 + i * 3.4F, 41 - high / 2, 2, high, Style.alpha(color, 0.55F + 0.45F * wave));
-		}
 	}
 
 	/** Violet flames over the slot, chains across it, and a skull that opens its mouth when it bites. */

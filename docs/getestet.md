@@ -245,7 +245,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 **Durchgang durch Animationen und Anzeigen (27.12.2026)**
 - 257 Events nacheinander gestartet und in der eigenen Sicht und von hinten fotografiert. Zweiter Teil am 28.12.: die 106 jüngsten und 27 seltene Events, bei denen zuerst nur die Vorwarnung auf dem Bild war
 - Im Spiel angesehen: neue Anzeigen (Karten, Quiz, Slot Machine, Simon, Hütchen, Bombe, Tacho), Licht bei Nacht, Vampir, Mond, Krone, Magnet, lange Arme, Schlittschuhe, Federn, Flügelschuhe, Rucksack, Bulldozer, Eisbahn, Geysire, Erdbeben, Heilregen, Sturm und die eigenen Arme aller vierzehn Mob-Verwandlungen
-- Zweiter Teil, im Spiel angesehen: Schatten unter fallenden Ambossen, Hasenohren, Baseballkappe, Schutzblase, Lichtspur beim Rennen, Lautstärke-Anzeige, Sprungsteuer mit XP und ohne
+- Zweiter Teil, im Spiel angesehen: Schatten unter fallenden Ambossen, Hasenohren, Baseballkappe, Schutzblase, Lichtspur beim Rennen, Sprungsteuer mit XP und ohne
 - Mit zwei Testspielern auf dem Server: Wärmekreise bei Körperwärme, Marionetten-Fäden bei WASD-Tausch, Maustausch und Körpertausch, Kette, „Blind und festgeklebt“, Split or Steal
 - Schatten unter den anderen Sachen, die vom Himmel fallen (Creeper, Hühner, Items, Fische, Pfeile), laufen über denselben Code und sind nicht einzeln angesehen
 - Nicht geprüft: zwei echte Clients, echte Grafikkarte, Shaderpacks
@@ -271,6 +271,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nanobots, neue Wegfindung: Rad auf freier Fläche, Brücke über einen Graben, Kette über eine Mauer, Umweg um unerreichbares Erz, vier Gruppen mit verschiedenen Zielen, Rammen beim Jagen, Holz, Essen, Rückruf in eine Grube, Höhle und Nether im eigenen Spiel angesehen, die letzten beiden mit den Mods aus dem Modpack und Vulkan. Danach nicht noch einmal zu zweit gespielt
 - Orbital Railgun: im eigenen Spiel den ganzen Schuss angesehen (Fernrohr, Flug, Station, Einschlag, Krater) in Oberwelt, Nether und End, einen zweiten Schuss in denselben Krater und die Sicht eines Mitspielers, für den ein Testspieler schoss. Dauertest an der Oberfläche, in der Höhle und im Nether, auch mit Sterben und Verlassen mittendrin. Mit den Mods aus dem Modpack (ohne Essential), OpenGL und Vulkan. Nicht geprüft: Klang mit Ohren, echte Grafikkarte, zwei echte Clients. Photon ließ sich ohne Grafikkarte nicht starten, mit Shaderpack ist es also offen
 - Orbital Railgun, zweite Fassung (oben nur noch aufladen, neues Licht, neue Klänge) und Prisma: beide im eigenen Spiel von vorne bis hinten als Video angesehen. Prisma im Dauertest an der Oberfläche, in der Höhle und im Nether, auch mit Sterben und Verlassen mittendrin. Nicht geprüft: Klang mit Ohren, echte Grafikkarte, zwei echte Clients, Prisma im End
+- Alles, was du sagst, ist weg: im eigenen Spiel mit künstlichem Mikrofon und künstlicher Stimme: Download, Mikrofon-Fenster, Enthüllung, Kiste, Erde, Gras, Stein, Wasser, Truhe, „Stone“, ein Block mitten im Satz, normales Gerede ohne Treffer, zweiter Spieler in einem anderen Chunk (Testspieler), Sturz ohne Schutz tödlich, Rangliste am Ende. Nicht geprüft: echte Stimmen und Mikrofone, Windows, zwei echte Clients, Discord nebenbei. Mit dem Modpack (ohne Essential) lief eine Runde mit dem Event.
 
 ## Bekannte Grenzen
 

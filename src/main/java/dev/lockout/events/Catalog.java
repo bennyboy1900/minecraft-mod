@@ -19,7 +19,7 @@ public final class Catalog {
 			"doppelganger", "vape_kid", "cow_cannon", "big_dig", "bulldozer", "item_rain", "mob_tower");
 	static final Set<String> DEADLY = Set.of("rift", "lava_floor", "bomb", "minefield", "falling_moon", "ghost_train", "snail", "mlg", "waterdrop", "anvil_rain", "tnt_snake",
 			"meteor_shower", "chunk_delete", "statue", "kaiju_chicken", "titan", "volcano", "pig_boss", "boulder", "tsunami",
-			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "railgun", "prism", "land_shark", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit", "trapped_blocks", "sahur", "self_duel", "backrooms", "be_wither", "percent");
+			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "railgun", "prism", "land_shark", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit", "trapped_blocks", "sahur", "self_duel", "backrooms", "be_wither", "percent", "say_gone");
 
 	static {
 		for (List<EventDef> group : List.of(PhysicsEvents.list(), BodyEvents.list(), MechanicsEvents.list(), ChallengeEvents.list(), WorldEvents.list(),
@@ -28,7 +28,7 @@ public final class Catalog {
 				CarnivalEvents.world(), CarnivalEvents.body(), CarnivalEvents.challenges(), CarnivalEvents.rules(),
 				DangerEvents.world(), DangerEvents.challenges(), PowerEvents.mechanics(), PowerEvents.loot(), PowerEvents.mobs(), PowerEvents.rules(),
 				ViewEvents.list(), GearEvents.loot(), GearEvents.mechanics(), GearEvents.rules(), OddEvents.mechanics(), OddEvents.rules(), OddEvents.mobs(), Dealer.list(), Machine.events(), GroundEvents.list(), DreamEvents.world(), DreamEvents.mechanics(), CrewEvents.list(), Dealer.figures(),
-				BagEvents.list(), SizeEvents.list(), RushEvents.list(), MobForms.list(), WonderEvents.world(), WonderEvents.mechanics(), WonderEvents.heroes(), Gamble.list(), VapeSeller.list(), DoenerStand.list(), Nanobots.list(), Silvester.list(), Parlour.multiplayer(), Parlour.rules(), Hardware.list(), FriendEvents.list(), Regrowth.list(), HitEvents.list(), ShieldSurf.list(), Crawl.list(), HighFive.list(), Guns.list(), GrowingTools.list(), ChainStrike.list(), BunnyHop.list(), ArrowRide.list(), Drone.list(), Exoskeleton.list(), MogBattle.list(), GeneLab.list(), Supersonic.list(), SportsCars.list(), Ragdoll.list(), Sick.list())) {
+				BagEvents.list(), SizeEvents.list(), RushEvents.list(), MobForms.list(), WonderEvents.world(), WonderEvents.mechanics(), WonderEvents.heroes(), Gamble.list(), VapeSeller.list(), DoenerStand.list(), Nanobots.list(), SayGone.list(), Silvester.list(), Parlour.multiplayer(), Parlour.rules(), Hardware.list(), FriendEvents.list(), Regrowth.list(), HitEvents.list(), ShieldSurf.list(), Crawl.list(), HighFive.list(), Guns.list(), GrowingTools.list(), ChainStrike.list(), BunnyHop.list(), ArrowRide.list(), Drone.list(), Exoskeleton.list(), MogBattle.list(), GeneLab.list(), Supersonic.list(), SportsCars.list(), Ragdoll.list(), Sick.list())) {
 			for (EventDef def : group) if (ALL.put(def.id(), def) != null) throw new IllegalStateException("Event " + def.id() + " exists twice");
 		}
 	}
