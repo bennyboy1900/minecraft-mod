@@ -118,4 +118,36 @@ Husten, Niesen und alles andere aus dem Event Krankheiten kommt ebenfalls aus FS
 | 166124 | Groan_male.wav | Adam_N |
 | 103048 | Flies_Fighting.wav | Department64 |
 
-Die Klänge der Orbital Railgun (`sounds/rail/`) mischt `tools/rail_sounds.py` aus denselben beiden CC0-Paketen wie die der Superhelden.
+Die Klänge der Orbital Railgun (`sounds/rail/`) und vom Prisma (`sounds/prism/`) mischt `tools/cyber_sounds.py` aus echten Aufnahmen.
+Alle sind CC0-Clips aus [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k), dazu kommen ein paar Klänge aus denselben beiden
+CC0-Paketen wie bei den Superhelden:
+
+| Aufnahme | Titel | Von |
+|---|---|---|
+| 162260 | Railgun - Extremely LOUD Cannon | qubodup |
+| 155790 | shipboard_railgun.mp3 | roper1911 |
+| 182050 | Sonic Boom | qubodup |
+| 186907 | Lightning_direct_hit-Rowy101.wav | Rowy101 |
+| 251759 | BOOMING PUNCHY EXPLOSION - close, big SCHOEPS MK41.wav | misosound |
+| 366086 | Huge Explosion Part 3 - Long Crash | benjaminharveydesign |
+| 366088 | Huge Explosion Part 2 - Impact | benjaminharveydesign |
+| 366090 | Tectonic Plates Collide | benjaminharveydesign |
+| 367622 | Explosion with Debris.wav | FxKid2 |
+| 110818 | HUGE Explosion.mp3 | TristanLuigi |
+| 237974 | Large Rocket Engine | Zovex |
+| 189446 | Jet Plane Flyby.flac | qubodup |
+| 162417 | Jet Plane Wind Noise Loop of a KC-135 Stratotanker 1.flac | qubodup |
+| 121942 | implosion_near.WAV | Klerrp |
+| 121941 | implosion_far.WAV | Klerrp |
+| 341609 | Electricity 1 | PureAudioNinja |
+| 341612 | Electricity 4 | PureAudioNinja |
+| 396240 | Welding_Electric Sparks.wav | weaveofkev |
+| 262510 | Gym Lights Powering Up | OBXJohn |
+| 328359 | Machine2.wav | lupalenzuela |
+| 350602 | Ship_Hit_Shields.wav | Lambich |
+| 413220 | Energy explosion 1 | ihitokage |
+| 256222 | Wine Glass Sustained Note Bb3 | spectral9 |
+| 396536 | Glass Bowed 04.wav | SinewaveLab |
+| 411481 | singing bowl - single strike 4 | s-light |
+| 349905 | Slow Motion Glass Shatter | benjaminharveydesign |
+| 71274 | Dull Decompression Punch Impact Explodes 96kHz | qubodup |

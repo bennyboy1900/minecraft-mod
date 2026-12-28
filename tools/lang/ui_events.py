@@ -575,6 +575,7 @@ arrow_rain|Arrow Rain|Pfeilhagel|Three waves of arrows from above. Get under a r
 thunderstorm|Lightning Storm|Blitzgewitter|Lightning strikes where the red circles are.|Blitze schlagen in die roten Kreise ein.
 hole_wall|Hole in the Wall|Loch in der Wand|Walls are coming. Get through the hole: walk, sneak or jump.|Wände kommen auf dich zu. Ab durchs Loch: laufen, schleichen oder springen.
 sniper|Sniper|Scharfschütze|You get a sniper rifle with a scope. But somebody in the sky has one too. If his laser stops on you, move! Or shoot him down.|Du kriegst eine Sniper mit Zielfernrohr. Aber am Himmel sitzt einer, der auch eine hat. Bleibt sein Laser auf dir stehen: weg da! Oder hol ihn runter.
+prism|Prism Laser|Prisma|Your laser bounces off every wall. Hold it down long enough and it goes nuts.|Dein Laser prallt von jeder Wand ab. Halte ihn lange genug und er dreht komplett durch.
 railgun|Orbital Railgun|Orbital Railgun|You are now in charge of a railgun in space. Aim, shoot, get away.|Dir gehört jetzt eine Railgun im Weltall. Zielen, abdrücken, wegrennen.
 land_shark|Land Shark|Landhai|A shark swims through the ground. You're safe on planks.|Ein Hai schwimmt durch den Boden. Auf Brettern bist du sicher.
 tnt_throw|TNT Hands|TNT-Hände|Every punch throws TNT. Don't blow yourself up.|Jeder Schlag wirft TNT. Spreng dich nicht selbst.

@@ -138,6 +138,7 @@ public final class HardwareView {
 		SniperView.clear();
 		CyberGun.all().forEach(CyberGun::clear);
 		RailgunView.clear();
+		PrismView.clear();
 		RacerView.clear();
 	}
 
@@ -578,6 +579,7 @@ public final class HardwareView {
 		GunView.tick(level);
 		SniperView.tick(level);
 		RailgunView.tick(level);
+		PrismView.tick(level);
 		RacerView.tick(level);
 	}
 
@@ -637,7 +639,7 @@ public final class HardwareView {
 
 	static boolean any() {
 		LocalPlayer p = Minecraft.getInstance().player;
-		return p != null && (jam > 0 || GunView.any() || SniperView.any() || RailgunView.any() || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null || RacerView.own() != null);
+		return p != null && (jam > 0 || GunView.any() || SniperView.any() || RailgunView.any() || PrismView.any() || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null || RacerView.own() != null);
 	}
 
 	static void frame(float seconds) {
@@ -645,6 +647,7 @@ public final class HardwareView {
 		CarView.frame(seconds);
 		SniperView.frame(seconds);
 		RailgunView.frame(seconds);
+		PrismView.frame(seconds);
 		RacerView.frame(seconds);
 	}
 
@@ -653,7 +656,7 @@ public final class HardwareView {
 	}
 
 	static float zoom(float partial) {
-		return ScooterView.zoom(partial) * CarView.zoom() * RacerView.zoom() * SniperView.zoom() * RailgunView.zoom();
+		return ScooterView.zoom(partial) * CarView.zoom() * RacerView.zoom() * SniperView.zoom() * RailgunView.zoom() * PrismView.zoom();
 	}
 
 	/** The knocking of the hammer, felt in the head. */

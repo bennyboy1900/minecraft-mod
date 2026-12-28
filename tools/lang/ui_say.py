@@ -12,8 +12,6 @@ x('event.lockout.say_gone.','''
 t0|???|???
 d0|You'll need your microphone in a second. That's all you get to know.|Gleich brauchst du dein Mikrofon. Mehr verraten wir nicht.
 go|Watch your mouth!|Pass auf, was du sagst!
-miss|No %s in any chunk|%s gibt's in keinem Chunk
-mute|You're without a microphone|Du bist ohne Mikrofon dabei
 deaf|Speech recognition is missing|Spracherkennung fehlt
 best|Talked away the most|Am meisten weggeredet
 mic.title|Set up your microphone|Mikrofon einstellen

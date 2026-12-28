@@ -10,10 +10,9 @@ layout(std140) uniform Orbit {
     vec4 Centre;    /* of the planet, seen from the eye. w: radius */
     vec4 Sun;       /* w: how bright the day is down there */
     vec4 Map;       /* xy: from the middle of the map to the origin, z: size of the fine part, w: stretch */
-    vec4 Show;      /* x: planet over world, y: clouds around the camera, z: charge, w: fire */
-    vec4 Hit;       /* x: seconds since the beam arrived, y: flash, z: bars above and below, w: speed of the camera */
-    vec4 Muzzle;    /* seen from the eye. w: length of the beam */
-    vec4 Aim;       /* where the beam goes, w: how wide the picture is in pixels */
+    vec4 Show;      /* x: planet over world, y: clouds around the camera, z: charge, w: how close it is to breaking loose */
+    vec4 Hit;       /* x: nothing, y: flash, z: bars above and below, w: speed of the camera */
+    vec4 Muzzle;    /* seen from the eye. w: how wide the picture is in pixels */
     mat4 View;      /* station to picture */
     mat4 Ring;      /* turn of the ring */
     mat4 Light;     /* station to shadow */

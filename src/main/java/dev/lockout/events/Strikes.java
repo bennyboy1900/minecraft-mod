@@ -25,7 +25,7 @@ import java.util.List;
 /** What the orbital railgun has been told to hit. A beam that is on its way still arrives when the event is over. */
 public final class Strikes {
 	/** Ticks from the trigger: the shooter is back in their own eyes, the beam arrives, one can shoot again. Same on the client. */
-	public static final int BACK = 180, HIT = 250, READY = 262;
+	public static final int BACK = 150, HIT = 222, READY = 234;
 	/** Radius of the hole, and as far as the ring in the scope it kills or nearly does. */
 	public static final int CRATER = 14, REACH = 20;
 	private static final int DEEP = 11, SHAFT = 4, DIG = 9;

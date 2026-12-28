@@ -94,7 +94,7 @@ def main(folder, out):
 			for c in (0, 1):
 				mix[start:start + TICK, c] += (part * np.linspace(before[c], now[c], TICK))[:max(0, total - start)]
 			at, before = at + TICK * pitch, now
-	fade = RATE // 2
+	fade = min(total, RATE // 2)
 	mix[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)[:, None]
 	mix /= max(1.0, float(np.abs(mix).max()))
 	subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(RATE), '-ac', '2', '-i', '-', out], input=mix.tobytes(), check=True)

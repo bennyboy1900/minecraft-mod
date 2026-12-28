@@ -308,8 +308,9 @@ public final class RailgunView {
 	private record Cue(float at, String sound, float loud, float pitch) {
 	}
 
-	private static final List<Cue> FILM = List.of(new Cue(3, "rail.fly", 1, 1), new Cue(Orbit.RISE - 1, "rail.rise", 1, 1), new Cue(80, "rail.space", 1, 1), new Cue(Orbit.LOAD, "rail.load", 1, 1), new Cue(Orbit.FIRE - 1, "rail.shoot", 1, 1));
-	private static final List<Cue> PLACE = List.of(new Cue(-Strikes.HIT + 4, "rail.alarm", 0.9F, 1), new Cue(-69, "rail.gather", 1, 1), new Cue(-12, "rail.suck", 1, 1), new Cue(-0.4F, "rail.hit", 1.6F, 1), new Cue(1, "rail.beam", 1.2F, 1), new Cue(44, "rail.end", 1, 1));
+	/** The film has one sound from the beginning to the end, in stereo. It fits {@link Orbit#RISE}, {@link Orbit#LOAD} and {@link Orbit#END}, and the ground goes on with the same notes. */
+	private static final List<Cue> FILM = List.of(new Cue(0, "rail.film", 1, 1));
+	private static final List<Cue> PLACE = List.of(new Cue(-Strikes.HIT + 1, "rail.alarm", 0.9F, 1), new Cue(-71, "rail.gather", 1, 1), new Cue(-0.4F, "rail.hit", 1.8F, 1));
 
 	private static int passed(float t, List<Cue> cues) {
 		int i = 0;
@@ -420,7 +421,7 @@ public final class RailgunView {
 		float now = EventView.now(), w = d.width(), h = d.height();
 		if (film != null) {
 			float back = now - film.start - Orbit.END;
-			if (back >= 0 && back < 14) d.rect(0, 0, w, h, Style.alpha(0xFFCCFFDB, (1 - back / 14) * (EventView.calm() ? 0.5F : 1)));
+			if (back >= 0 && back < 12) d.rect(0, 0, w, h, Style.alpha(0xFFCCFFDB, (1 - back / 12) * (1 - back / 12) * (EventView.calm() ? 0.5F : 1)));
 		}
 		if (!scoped() || aim < 0.9F) return;
 		boolean good = target != null;
