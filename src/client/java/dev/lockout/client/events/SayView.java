@@ -85,6 +85,9 @@ public final class SayView {
 			case "say_word" -> {
 				WORDS.add(new Word(tag.getStringOr("who", ""), tag.getStringOr("name", ""), tag.getStringOr("word", ""), tag.getStringOr("block", "stone"), tag.getIntOr("count", 0), Util.getMillis(), (int) System.nanoTime()));
 				while (WORDS.size() > MOST) WORDS.removeFirst();
+				// It was meant that way, whatever the ears wrote down at first.
+				var me = Minecraft.getInstance().player;
+				if (me != null && me.getUUID().toString().equals(tag.getStringOr("who", ""))) own = tag.getStringOr("word", "");
 				UiSounds.play(Sounds.GAMBLE_BOOM, 1.3F, 0.55F);
 			}
 			case "say_miss" -> {

@@ -196,8 +196,8 @@ public final class MicScreen extends BaseScreen {
 		d.rect(X, y, INNER, 40, speaking ? VIOLET : EDGE);
 		d.rect(X + 1, y + 1, INNER - 2, 38, HOLE);
 		for (int i = 0; i < BARS; i++) {
-			float high = 1 + wave[i] * 14;
-			d.rect(X + 6 + i * 5.75F, y + 16 - high, 4, high * 2, Style.mix(0xFF4B3E60, wave[i] > 0.45F ? GREEN : VIOLET, Math.min(1, wave[i] * 2.2F)));
+			float high = 1 + wave[i] * 11.5F;
+			d.rect(X + 6 + i * 5.75F, y + 15 - high, 4, high * 2, Style.mix(0xFF4B3E60, wave[i] > 0.45F ? GREEN : VIOLET, Math.min(1, wave[i] * 2.2F)));
 		}
 		Component line;
 		int color = GREY;

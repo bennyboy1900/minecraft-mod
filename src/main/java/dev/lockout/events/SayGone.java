@@ -75,7 +75,6 @@ final class SayGone extends Parlour {
 	private final List<Wave> waves = new ArrayList<>();
 	/** The first time the ground goes nobody dies of it. After that everybody knows. */
 	private final Set<UUID> fallen = new HashSet<>();
-	private final Set<UUID> deaf = new HashSet<>();
 	private final Map<UUID, Integer> last = new HashMap<>();
 	private final Map<UUID, Integer> gone = new LinkedHashMap<>();
 	private final Map<UUID, String> names = new HashMap<>();
@@ -128,12 +127,9 @@ final class SayGone extends Parlour {
 
 	@Override
 	protected void action(ServerPlayer player, String what, int value) {
-		if (what.equals("mic_ready") && asking() && player.isAlive()) {
-			deaf.remove(player.getUUID());
-			done(player, true);
-		} else if (what.equals("mic_pass") && asking() && player.isAlive()) {
-			deaf.add(player.getUUID());
-			done(player, true);
+		// Without a microphone one only sits and watches what the others say.
+		if (what.equals("mic_ready") || what.equals("mic_pass")) {
+			if (asking() && player.isAlive()) done(player, true);
 		} else if (what.startsWith("say ") && !halts() && time >= GRACE && left() > BREATH && player.isAlive()) say(player, what.substring(4));
 	}
 
@@ -179,9 +175,17 @@ final class SayGone extends Parlour {
 		tag.putString("who", player.getUUID().toString());
 		tag.putString("word", spoken().shown(phrase));
 		tag.putInt("count", count);
-		counts.entrySet().stream().max(Map.Entry.comparingByValue()).ifPresent(e -> tag.putString("block", BuiltInRegistries.BLOCK.getKey(e.getKey()).getPath()));
+		counts.entrySet().stream().max(Map.Entry.comparingByValue()).ifPresent(e -> tag.putString("block", picture(e.getKey())));
 		for (ServerPlayer p : match.online()) show(p, "say_word", tag.copy());
 		return true;
+	}
+
+	/** The item that shows a block. Not every block has one. */
+	private static String picture(Block block) {
+		if (block == Blocks.WATER || block == Blocks.BUBBLE_COLUMN) return "water_bucket";
+		if (block == Blocks.LAVA) return "lava_bucket";
+		var item = block.asItem();
+		return item == net.minecraft.world.item.Items.AIR ? "goat_horn" : BuiltInRegistries.ITEM.getKey(item).getPath();
 	}
 
 	private static boolean fits(BlockState state, Set<Block> blocks) {
@@ -230,8 +234,9 @@ final class SayGone extends Parlour {
 
 	private int advance(Wave wave, int most) {
 		if (time == wave.begin) {
-			BlockPos floor = under(wave.player);
-			if (wave.spots.stream().limit(400).anyMatch(s -> s.pos.equals(floor)) && fallen.add(wave.player.getUUID())) softLanding(wave.player, 200);
+			BlockPos feet = wave.player.blockPosition();
+			// Also when jumping, or on the edge of a block.
+			if (wave.spots.stream().limit(400).anyMatch(s -> s.pos.getY() < feet.getY() && s.pos.getY() >= feet.getY() - 4 && Math.abs(s.pos.getX() - feet.getX()) < 2 && Math.abs(s.pos.getZ() - feet.getZ()) < 2) && fallen.add(wave.player.getUUID())) softLanding(wave.player, 200);
 			show(wave.player, "shake", new CompoundTag());
 		}
 		double reach = wave.spots.getFirst().order + (time - wave.begin + 1) * 28.0 / WAVE;

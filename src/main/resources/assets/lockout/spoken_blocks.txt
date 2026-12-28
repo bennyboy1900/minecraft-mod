@@ -12,7 +12,7 @@
 @small = @flower !potted
 
 # ground
-dirt/=farmland/=mud/=podzol | dirt, soil, earth, ground | erde, dreck, dörrt>Dirt, boden, matsch erde>Matsch, erd>Erde, dreckig, earth, ground
+dirt/=grass_block/=dirt_path/=farmland/=mud/=podzol | dirt, soil, earth, ground | erde, dreck, dörrt>Dirt, boden, matsch erde>Matsch, erd>Erde, dreckig, earth, ground
 =grass_block/grass/seagrass/fern | grass>Grass, lawn, grass block, fern | gras, see gras>Seegras, see krass>Seegras, rasen, wiese, gras block>Grasblock, farn, grass>Grass, fern, grass block, lawn
 farmland | farm land, farmland | ackerboden, acker, ackerland, feld, farm land
 path | path, dirt path, grass path | weg, pfad, trampelpfad
@@ -30,7 +30,7 @@ leaf/leaves | leaves, leaf, foliage | blätter, laub, blatt, leaf
 roots/rooted | roots, root | wurzel, wurzeln, roots
 
 # rock
-stone | stone, stones, rock, rocks | stein, steine, felsen, fels, stone, gestein, rock, rocks, stones
+stone | stone, stones>Stone, rock, rocks>Rock | stein, steine, felsen, fels, stone, gestein, rock, rocks>Rock, stones>Stone
 cobblestone/cobbled | cobblestone, cobble, cobbles, cobble stone>Cobblestone | bruch stein>Bruchstein, pflasterstein, kopfsteinpflaster, pflastersteine
 deepslate | deep slate>Deepslate, slate, deep state>Deepslate | schiefer, tiefen schiefer>Tiefenschiefer, tief schiefer>Tiefenschiefer
 andesite | andes site>Andesite, and a site>Andesite, andy site>Andesite, andes>Andesite | anden>Andesit, an sitt>Andesit
