@@ -73,8 +73,6 @@ final class SayGone extends Parlour {
 	}
 
 	private final List<Wave> waves = new ArrayList<>();
-	/** The first time the ground goes nobody dies of it. After that everybody knows. */
-	private final Set<UUID> fallen = new HashSet<>();
 	private final Map<UUID, Integer> last = new HashMap<>();
 	private final Map<UUID, Integer> gone = new LinkedHashMap<>();
 	private final Map<UUID, String> names = new HashMap<>();
@@ -234,9 +232,8 @@ final class SayGone extends Parlour {
 
 	private int advance(Wave wave, int most) {
 		if (time == wave.begin) {
-			BlockPos feet = wave.player.blockPosition();
-			// Also when jumping, or on the edge of a block.
-			if (wave.spots.stream().limit(400).anyMatch(s -> s.pos.getY() < feet.getY() && s.pos.getY() >= feet.getY() - 4 && Math.abs(s.pos.getX() - feet.getX()) < 2 && Math.abs(s.pos.getZ() - feet.getZ()) < 2) && fallen.add(wave.player.getUUID())) softLanding(wave.player, 200);
+			// Whoever does not save themselves dies, unless the host wants it calm.
+			if (match.settings.get("event_intensity").equals("calm")) softLanding(wave.player, 200);
 			show(wave.player, "shake", new CompoundTag());
 		}
 		double reach = wave.spots.getFirst().order + (time - wave.begin + 1) * 28.0 / WAVE;
