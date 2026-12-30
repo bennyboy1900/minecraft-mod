@@ -468,7 +468,7 @@ public final class Human {
 			quick = true;
 			// Whoever has blocks builds himself out of it.
 			BlockPos under = body.blockPosition().below();
-			if (blocks > 0 && body.isInLava() && level().getFluidState(under).is(FluidTags.LAVA) && time % 3 == 0) {
+			if (blocks > 0 && level().getFluidState(under).is(FluidTags.LAVA) && time % (skill > 1 ? 2 : 3) == 0) {
 				hold(new ItemStack(material.getBlock()));
 				put(under);
 			}
@@ -2331,6 +2331,10 @@ public final class Human {
 			return;
 		}
 		BlockState low = level().getBlockState(from);
+		if (dig && level().getBlockState(from.below()).is(Blocks.POINTED_DRIPSTONE)) {
+			mine(from.below(), level().getBlockState(from.below()));
+			return;
+		}
 		if (dig && !low.isAir() && !low.canBeReplaced() && Route.top(level(), from, low) < 0.95 && low.getDestroySpeed(level(), from) >= 0 && !low.hasBlockEntity()) {
 			// Snow up to the knees: nothing goes in there until it is gone.
 			mine(from, low);
@@ -2415,6 +2419,12 @@ public final class Human {
 		Vec3 at = Vec3.atCenterOf(pos);
 		if (!pos.equals(breaking)) {
 			stopMining();
+			if (hot(pos)) {
+				bad.put(pos.immutable(), time + 900);
+				path = List.of();
+				lost += 20;
+				return;
+			}
 			breaking = pos.immutable();
 		}
 		look(at);
@@ -2441,13 +2451,20 @@ public final class Human {
 	}
 
 	/** Nobody saws off the branch he sits on, at least not over a hole. Steps aside first, if there is anywhere to step. */
+	/** Behind this one there is lava, and it would come right at him. */
+	private boolean hot(BlockPos pos) {
+		if (!nether() || pos.distSqr(body.blockPosition()) > 9 || body.isInLava()) return false;
+		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) if (level().getFluidState(pos.relative(d)).is(FluidTags.LAVA)) return true;
+		return false;
+	}
+
 	private int sawn, sawing;
 
 	private boolean saws(BlockPos pos) {
 		if (!body.onGround() || pos.getY() != body.blockPosition().getY() - 1 || !new AABB(pos).inflate(0, 0.1, 0).intersects(body.getBoundingBox())) return false;
 		BlockPos deep = pos.below();
 		boolean hot = false;
-		int most = skill > 0 ? 9 : 4;
+		int most = nether() ? 60 : skill > 0 ? 9 : 4;
 		for (int i = 0; i < most && !hot; i++, deep = deep.below()) {
 			if (level().getFluidState(deep).is(net.minecraft.tags.FluidTags.LAVA)) hot = true;
 			else if (floor(deep) && i < 4 || !level().getFluidState(deep).isEmpty()) return false;

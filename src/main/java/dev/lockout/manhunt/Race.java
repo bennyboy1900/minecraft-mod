@@ -67,11 +67,38 @@ public final class Race extends ShowMode {
 			double far = 4000;
 			if (strong != null) for (var c : strong) far = Math.min(far, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(at)));
 			far = Math.max(far, 500) + Math.sqrt(at.distSqr(from)) * 0.1;
+			if (far + fort(level, at) * 4 >= least) continue;
+			far += fort(level, at) * 4;
 			if (far >= least) continue;
 			least = far;
 			best = new BlockPos(at.getX() + 44, 64, at.getZ() + 20);
 		}
 		return best;
+	}
+
+	/** How far it is over there from the portal to the next fortress, more or less. */
+	private static double fort(ServerLevel level, BlockPos at) {
+		ServerLevel nether = level.getServer().getLevel(Level.NETHER);
+		if (nether == null) return 0;
+		var set = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.NETHER_COMPLEXES).value();
+		if (!(set.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread)) return 0;
+		long seed = nether.getChunkSource().getGeneratorState().getLevelSeed();
+		int all = set.structures().stream().mapToInt(net.minecraft.world.level.levelgen.structure.StructureSet.StructureSelectionEntry::weight).sum();
+		BlockPos in = new BlockPos(at.getX() / 8, 64, at.getZ() / 8);
+		double least = 600;
+		for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+			var c = spread.getPotentialStructureChunk(seed, (in.getX() >> 4) + i * spread.spacing(), (in.getZ() >> 4) + j * spread.spacing());
+			var random = new net.minecraft.world.level.levelgen.WorldgenRandom(new net.minecraft.world.level.levelgen.LegacyRandomSource(0));
+			random.setLargeFeatureSeed(seed, c.x(), c.z());
+			int roll = random.nextInt(all);
+			for (var e : set.structures()) {
+				roll -= e.weight();
+				if (roll >= 0) continue;
+				if (e.structure().is(net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS)) least = Math.min(least, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(in)));
+				break;
+			}
+		}
+		return Math.max(least, 70);
 	}
 
 	/** Whoever is furthest at the moment, in short words for a camera: tick, body, nobody, parts of the way, what he does, what he wants, where, which world, how many times he died, name, health. */

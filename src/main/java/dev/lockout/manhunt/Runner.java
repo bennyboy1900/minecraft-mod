@@ -522,6 +522,15 @@ final class Runner extends Agent {
 			// One trip, one fire, and he stays beside it.
 			if (s.baked != null) {
 				t = s.collect();
+				if (t == Survivor.WAIT && s.oven != null && s.oven.closerThan(body.blockPosition(), 24)) {
+					// Nobody stares into the fire while there is something else to do right beside it.
+					if (s.blocks() < stones()) {
+						Survivor.Task more = s.mine("cobble", Survivor.COBBLE, pack.count(Survivor.COBBLE.is()) + 12);
+						if (more != Survivor.NONE) return more;
+					}
+					Survivor.Task meat = s.meals() < 9 && tried("side") < 10 ? s.food(11) : null;
+					if (meat != null) return meat;
+				}
 				if (t != Survivor.NONE) return t == Survivor.WAIT ? s.linger() : t;
 			}
 			int raw = pack.count(Survivor.RAW_IRON.is());

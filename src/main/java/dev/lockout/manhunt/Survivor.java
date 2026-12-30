@@ -615,6 +615,8 @@ final class Survivor {
 			double way = Eyes.way(me, pos);
 			if (stone || ore) {
 				if (!Eyes.safe(level, pos) || !stone && !Eyes.dry(level, pos)) return -1;
+				// Nobody digs away what he stands on when there may be a sea of fire below.
+				if (stone && level.dimension() == Level.NETHER && pos.getY() < me.getY() && Math.abs(pos.getX() - me.getX()) < 2 && Math.abs(pos.getZ() - me.getZ()) < 2) return way + 30;
 				// What is open can be seen from a cave. What is not, somebody only finds when he digs right past it.
 				if (!Eyes.open(level, pos)) return ore ? way < (agent.steadfast() ? 24 : 14) ? way + 6 : -1 : way + 4;
 				if (stone && !level.getFluidState(pos.above()).isEmpty()) return way + 25;
