@@ -1157,7 +1157,7 @@ final class Runner extends Agent {
 		aside = null;
 		if (level.dimension() == Level.NETHER) {
 			split("nether");
-			log("brings meals " + survivor.meals() + " armour " + body.getArmorValue() + " blocks " + survivor.blocks() + " picks " + picks() + " off " + body.getOffhandItem());
+			log("brings meals " + survivor.meals() + " armour " + (body == null ? "?" : body.getArmorValue() + " off " + body.getOffhandItem()) + " blocks " + survivor.blocks() + " picks " + picks());
 		}
 		if (level.dimension() == Level.END) split("end");
 		if (level.dimension() == Level.OVERWORLD) {
@@ -2221,8 +2221,10 @@ final class Runner extends Agent {
 	@Override
 	void die() {
 		log("DIED at " + BlockPos.containing(pos).toShortString() + " " + level.dimension().identifier().getPath());
+		boolean gone = body != null && (body.isInLava() || level.getFluidState(BlockPos.containing(pos)).is(net.minecraft.tags.FluidTags.LAVA));
 		super.die();
-		
+		// What fell into the lava nobody has to go back for.
+		if (gone) grave = null;
 		through = false;
 		aside = null;
 		rush = ready = false;

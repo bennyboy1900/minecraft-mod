@@ -273,6 +273,10 @@ final class Console {
 			case "scene" -> {
 				return scene(a);
 			}
+			// speedrun <folder> <frames per second> <most ticks>: films the highlights of a running race of bots, whoever is in front, until it is over.
+			case "speedrun" -> {
+				return speedrun(a);
+			}
 			// rest on|off: nothing is drawn in between, so that waiting takes no time.
 			case "rest" -> Rest.on = a[1].equals("on");
 			// alone: no event of its own accord for the next five minutes.
@@ -508,6 +512,89 @@ final class Console {
 		return log.toString();
 	}
 
+	/** What is worth a picture, how often and for how long. The first one that fits counts. */
+	private static final String[][] HIGHLIGHTS = {
+			{"mlg", "mlg|clutch.*|steer|splash", ".*", "6", "60"}, {"bed", ".*", "bed!", "14", "90"}, {"crystal", "stand", "dragon", "5", "60"}, {"tower", "pillar", "dragon", "3", "110"}, {"dragon", ".*", "dragon", "3", "120"},
+			{"god", "god.*|bridge", ".*", "4", "100"}, {"leap", "leap", ".*", "2", "50"}, {"portal", ".*", "frame", "3", "200"}, {"through", "push", ".*", "6", "70"}, {"blaze", "fight|guard|hunt", "blaze", "5", "140"}, {"blaze2", ".*", "blaze", "2", "100"},
+			{"tall", "fight|stand|hunt", "tall", "5", "130"}, {"cage", ".*", "cage|wait", "2", "80"}, {"hide", "hide", ".*", "2", "100"}, {"frames", ".*", "frames", "2", "160"}, {"eyes", ".*", "throw|eyes|measure", "3", "110"},
+			{"fight", "fight|guard", ".*", "4", "90"}, {"sail", "row|sail", ".*", "2", "90"}, {"bed2", ".*", "beds|grab|sheep|village", "3", "100"}, {"wood", ".*", "wood", "2", "90"}, {"craft", "craft", ".*", "3", "50"}, {"iron", "mine", "iron|raw_iron|search", "3", "80"}, {"oven", ".*", "oven", "1", "60"}, {"lava", ".*", "lava|water|bucket", "3", "90"}, {"fortress", ".*", "fortress", "4", "100"}, {"warped", ".*", "warped|tall", "2", "90"}, {"deep", ".*", "stronghold|room|dig", "3", "100"}};
+
+	private String speedrun(String[] a) {
+		int rate = Integer.parseInt(a[2]), most = Integer.parseInt(a[3]), clips = 0, last = 0;
+		int[] who = {-1};
+		var used = new java.util.HashMap<String, Integer>();
+		StringBuilder log = new StringBuilder();
+		look = () -> {
+			String[][] to = new String[1][];
+			world.getServer().runOnServer(server -> {
+				if (dev.lockout.game.Match.of(server).mode() instanceof dev.lockout.manhunt.Race r) to[0] = r.lead(who[0]);
+			});
+			return to[0];
+		};
+		face = true;
+		dev.lockout.client.show.ShowView.bare = true;
+		String[] now = look.get();
+		String parts = "";
+		Rest.on = true;
+		hurry(200);
+		int waited = 0;
+		while (now != null && Integer.parseInt(now[0]) < most) {
+			who[0] = Integer.parseInt(now[10]);
+			if (waited++ % 4 == 0 && !now[4].equals("away")) near(now);
+			String key = null;
+			int ticks = 0, tick = Integer.parseInt(now[0]);
+			boolean fresh = !now[12].equals(parts);
+			if (!now[4].equals("away")) for (String[] h : HIGHLIGHTS) {
+				if (!now[4].matches(h[1]) || !now[5].matches(h[2]) || used.getOrDefault(h[0], 0) >= Integer.parseInt(h[3]) || used.getOrDefault(h[0] + "@", -9999) > tick - (h[0].matches("bed|mlg|through") ? 0 : 300)) continue;
+				key = h[0];
+				ticks = Integer.parseInt(h[4]);
+				break;
+			}
+			if (key == null && fresh) {
+				key = "split";
+				ticks = 70;
+			}
+			if (key != null) {
+				parts = now[12];
+				used.merge(key, 1, Integer::sum);
+				hurry(20);
+				world.getServer().runOnServer(server -> ((dev.lockout.manhunt.Race) dev.lockout.game.Match.of(server).mode()).still(true));
+				near(now);
+				Rest.on = false;
+				context.waitTicks(4);
+				try {
+					world.getConnection().waitForChunksRender(100);
+				} catch (Throwable e) {
+					// Not all of them, then.
+				}
+				world.getServer().runOnServer(server -> ((dev.lockout.manhunt.Race) dev.lockout.game.Match.of(server).mode()).still(false));
+				String line = String.format("%03d %s %s %s %s %s %s%n", clips, key, now[0], now[4].replace(' ', '_'), now[5], now[10], now[12]);
+				shots(Path.of(a[1] + String.format("/%03d", clips++)), rate, ticks, key.equals("dragon") || key.equals("bed") ? 9 : 5.5, key.equals("bed") ? 4 : 2.2);
+				try {
+					java.nio.file.Files.writeString(Path.of(a[1] + "/list.txt"), line, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+				} catch (java.io.IOException e) {
+					throw new java.io.UncheckedIOException(e);
+				}
+				Rest.on = true;
+				hurry(200);
+				String[] then = look.get();
+				if (then != null) used.put(key + "@", Integer.parseInt(then[0]));
+			}
+			context.waitTicks(3);
+			now = look.get();
+			if (now != null && now[12].contains("done")) break;
+		}
+		hurry(20);
+		Rest.on = false;
+		face = false;
+		look = this::now;
+		return clips + " clips, " + (now == null ? "over" : String.join(" ", now));
+	}
+
+	private java.util.function.Supplier<String[]> look = this::now;
+	/** With everything the game shows on the screen, too. */
+	private boolean face;
+
 	private void still(boolean on) {
 		world.getServer().runOnServer(server -> {
 			server.tickRateManager().setFrozen(on);
@@ -548,7 +635,7 @@ final class Console {
 			client.options.chunkSectionFadeInTime().set(0.0);
 			client.options.prioritizeChunkUpdates().set(net.minecraft.client.PrioritizeChunkUpdates.NEARBY);
 			client.getSoundManager().addListener(sound);
-			if (!client.gui.hud.isHidden()) client.gui.hud.toggle();
+			if (client.gui.hud.isHidden() == face) client.gui.hud.toggle();
 			client.gui.setScreen(null);
 			client.gui.toastManager().clear();
 		});
@@ -556,7 +643,9 @@ final class Console {
 		int count = 0;
 		// The first pictures are for the camera to arrive and the world to load.
 		for (int tick = -8; tick < ticks; tick++) {
-			String[] now = now();
+			String[] seen = look.get();
+			if (seen == null) break;
+			String[] now = seen;
 			if (tick < 0) context.runOnClient(client -> {
 				client.gui.toastManager().clear();
 				eye.look(client, Integer.parseInt(now[1]), Integer.parseInt(now[2]), 1, 1);

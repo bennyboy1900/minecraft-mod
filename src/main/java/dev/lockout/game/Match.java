@@ -512,6 +512,7 @@ public final class Match {
 		int min = mode.distance(round);
 		spawns.choose(regionSeed(), Math.max(1, (int) activeTeams().stream().filter(t -> !t.bot).count()),
 				mode.spawnType() != null ? mode.spawnType() : mode.versus() ? settings.get("spawn_type") : "same", min, mode.distance(round + 1));
+		spawns.move(mode.start(server.overworld(), spawns.center()));
 	}
 
 	private void placeEveryone() {

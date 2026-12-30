@@ -73,6 +73,11 @@ public abstract class Mode {
 		return 2500 + round * 1500;
 	}
 
+	/** @return where a round begins, for a mode that is picky about it. The region has been chosen already. */
+	public BlockPos start(net.minecraft.server.level.ServerLevel level, BlockPos chosen) {
+		return chosen;
+	}
+
 	/** True when the mode builds its own place instead of using the survival world. The next four methods are only for those. */
 	public boolean ownsPlace() {
 		return false;

@@ -188,6 +188,7 @@ public final class Sprint implements ModInitializer {
 					var b = biomes.getNoiseBiome(o.getX() >> 2, 16, o.getZ() >> 2);
 					if (!b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER) && !b.is(BiomeTags.IS_BEACH)) break;
 				}
+				if (STAGE.equals("fresh")) o = Race.roll(level, o);
 				all.add(new One(server, o, Integer.parseInt(levels[i])));
 				level.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(o), 5);
 			}

@@ -1087,6 +1087,8 @@ final class Survivor {
 	/** Raw meat goes into the furnace while he is there anyway. */
 	Task cook() {
 		Predicate<ItemStack> raw = s -> s.is(Items.BEEF) || s.is(Items.PORKCHOP) || s.is(Items.MUTTON) || s.is(Items.CHICKEN);
+		// Nobody walks back half a mountain for a chop.
+		if (baked != null && baked != Items.IRON_INGOT && agent.steadfast() && (oven == null || !oven.closerThan(here(), 26))) baked = null;
 		if (baked != null && baked != Items.IRON_INGOT) return collect() == WAIT ? null : collect();
 		if (baked != null || pack.count(raw) < 3 || !stands(oven, Blocks.FURNACE, 24)) return null;
 		return smelt(raw, Items.COOKED_BEEF, "food");
@@ -1095,7 +1097,7 @@ final class Survivor {
 	Task water() {
 		if (pack.count(Items.WATER_BUCKET) > 0 || pack.count(Items.BUCKET) == 0 || time < since.getOrDefault("water", -1)) return null;
 		BlockPos me = here();
-		BlockPos at = Eyes.find(level(), me, 4, 16, 40, s -> s.is(Blocks.WATER) && s.getFluidState().isSource(), (p, s) -> skip.containsKey(p) || !level().getBlockState(p.above()).isAir() ? -1 : Eyes.way(me, p));
+		BlockPos at = Eyes.find(level(), me, agent.steadfast() ? 6 : 4, 24, 40, s -> s.is(Blocks.WATER) && s.getFluidState().isSource(), (p, s) -> skip.containsKey(p) || !level().getBlockState(p.above()).isAir() ? -1 : Eyes.way(me, p) + (p.getY() < me.getY() - 7 && !level().canSeeSky(p.above()) ? 60 : 0));
 		if (at == null) {
 			since.put("water", time + 900);
 			return null;

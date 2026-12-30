@@ -166,6 +166,14 @@ Zu zweit bis zu acht, oder allein gegen Bots.
 - **Gegen Bots**: Alle rennen zusammen vor 1 bis 10 Bots weg. Sie hacken Holz, bauen Werkzeug, suchen Eisen und gehen dann jagen, auch durch Nether und End. Wer stirbt, kommt wieder und holt seine Sachen. Sechs Sorten: Blitzer, Kontrolleur, Hausmeister, Finanzamt, TÜV und Praktikant.
 - Wer raus ist, schaut zu: Zahl drücken springt zu jemandem, nochmal drücken schaut durch seine Augen, die Inventartaste zeigt alle. Weiter als 100 Blöcke kommt man nicht weg.
 
+## Fun-Extras
+
+Unten in der Ecke der Einstellungen, neben dem Schleimball. Hier spielen nur Bots, ihr schaut zu und mischt euch ein.
+
+- **Bot-Speedrun**: 1 bis 10 Runner spielen Minecraft durch, so schnell sie können: Portal aus einem Lavasee, Fahrten durch den Nether, Betten gegen den Drachen. Wer mag, lässt Hunter auf sie los. Stufe, Sorte und Ausrüstung gehen für jeden Bot einzeln.
+- **Bot-Schlacht**: Rot gegen Blau, bis zu 500 gegen 500. Erst Schonzeit zum Buddeln und Ausrüsten, dann Krieg. Karten: Ameisenglas (nur einen Block dick, man sieht alles), Insel, Schlucht, Himmelsinseln, Kolosseum, echte Welt. Zehn Sorten vom Fallenbauer bis zum Maulwurf, fünf Taktiken.
+- **Zuschauen**: Die Hotbar ist voll mit Werkzeugen: Inventare ansehen, Sachen fallen lassen, Blitz, TNT und Meteore, Mobs, Segen und Fluch, Events, Zeit anhalten oder beschleunigen. Rechtsklick auf einen Bot zeigt Taschen, Rolle, Werte und Plan.
+
 ## Weitere Seiten
 
 - [Selbst bauen](docs/bauen.md)

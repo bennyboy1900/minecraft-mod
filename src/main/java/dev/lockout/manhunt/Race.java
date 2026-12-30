@@ -37,6 +37,58 @@ public final class Race extends ShowMode {
 	/** What the runner calls a part of the way, and what it is called on the screen. */
 	private static final Map<String, String> SPLITS = Map.of("tools", "tools", "iron", "iron", "portal", "portal", "nether", "nether", "rods", "rods", "room", "strong", "end", "end", "dragon", "dragon");
 
+	/** People who do this seriously restart until there is a village next to them. This does the same, only faster. */
+	@Override
+	public BlockPos start(ServerLevel level, BlockPos chosen) {
+		return roll(level, chosen);
+	}
+
+	/** Only looks at the map of the world, nothing has to be built for it. A village with trees around, and a stronghold that is not at the other end of the world. */
+	static BlockPos roll(ServerLevel level, BlockPos from) {
+		var source = level.getChunkSource();
+		var state = source.getGeneratorState();
+		var biomes = source.getGenerator().getBiomeSource().createUncachedResolver(source.randomState());
+		var sets = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
+		if (!(sets.getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.VILLAGES).value().placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread)) return from;
+		List<net.minecraft.world.level.ChunkPos> strong = sets.getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.STRONGHOLDS).value().placement() instanceof net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement rings ? state.getRingPositionsFor(rings) : null;
+		BlockPos best = from;
+		double least = 1e9;
+		for (int i = -5; i <= 5; i++) for (int j = -5; j <= 5; j++) {
+			BlockPos at = spread.getPotentialStructureChunk(state.getLevelSeed(), (from.getX() >> 4) + i * spread.spacing(), (from.getZ() >> 4) + j * spread.spacing()).getMiddleBlockPosition(64);
+			var b = biomes.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2);
+			if (!b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_PLAINS) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_SAVANNA) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_TAIGA)) continue;
+			int wood = 0, bad = 0;
+			for (int x = -96; x <= 96; x += 24) for (int z = -96; z <= 96; z += 24) {
+				b = biomes.getNoiseBiome(at.getX() + x >> 2, 18, at.getZ() + z >> 2);
+				if (b.is(net.minecraft.tags.BiomeTags.IS_FOREST) || b.is(net.minecraft.tags.BiomeTags.IS_TAIGA) || b.is(net.minecraft.tags.BiomeTags.IS_SAVANNA)) wood++;
+				if (b.is(net.minecraft.world.level.biome.Biomes.DESERT) || b.is(net.minecraft.tags.BiomeTags.IS_BADLANDS) || b.is(net.minecraft.tags.BiomeTags.IS_OCEAN)) bad++;
+			}
+			if (wood < 6 || bad > 16) continue;
+			double far = 4000;
+			if (strong != null) for (var c : strong) far = Math.min(far, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(at)));
+			far = Math.max(far, 500) + Math.sqrt(at.distSqr(from)) * 0.1;
+			if (far >= least) continue;
+			least = far;
+			best = new BlockPos(at.getX() + 44, 64, at.getZ() + 20);
+		}
+		return best;
+	}
+
+	/** Whoever is furthest at the moment, in short words for a camera: tick, body, nobody, parts of the way, what he does, what he wants, where, which world, how many times he died, name, health. */
+	public String[] lead(int before) {
+		Racer best = null;
+		for (Racer r : all) if (r.team == RUN && !r.out && (best == null || r.splits.size() > best.splits.size() || r.id == before && r.splits.size() == best.splits.size())) best = r;
+		if (best == null) return null;
+		Agent a = best.agent;
+		boolean there = a.body != null;
+		return new String[]{"" + match.runningTicks(), "" + (there ? a.body.getId() : -1), "-1", "" + best.splits.size(), there ? a.human.doing : "away", a.state(), "" + a.pos.x, "" + a.pos.y, "" + a.pos.z, a.level.dimension().identifier().toString(), "" + best.id, there ? "" + (int) a.body.getHealth() : "0", String.join(",", best.splits.keySet())};
+	}
+
+	/** Stops everything for as long as a camera needs to arrive. */
+	public void still(boolean on) {
+		pace(on ? 0 : 3);
+	}
+
 	/** One of them, the way the people who watch see him. */
 	private final class Racer implements Star {
 		private final int id, team;

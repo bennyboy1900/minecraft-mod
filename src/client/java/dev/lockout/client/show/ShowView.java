@@ -230,6 +230,8 @@ public final class ShowView {
 		if (!end.isEmpty() && (!on() || ClientMatch.state == GameState.LOBBY)) clear();
 	}
 
+	/** Only what belongs into a video. */
+	public static boolean bare;
 	private static int hands;
 
 	/** Flies after whomever somebody follows, until he takes over himself. */
@@ -317,7 +319,7 @@ public final class ShowView {
 		if (race()) RaceHud.draw(d);
 		else score(d);
 		feed(d);
-		if (!watching() || Minecraft.getInstance().gui.screen() != null) return;
+		if (bare || !watching() || Minecraft.getInstance().gui.screen() != null) return;
 		follows(d);
 		hotbar(d);
 	}

@@ -101,6 +101,17 @@ Die Umgebungsvariable `LEVEL` (0 easy bis 3 brutal) stellt die Stufe ein. `DUEL=
 
 Das erste lässt alle sechs Sorten mit nichts anfangen und schreibt auf, wie weit sie kommen. Heißt die Datei etwas mit `chase`, jagen sie stattdessen Testspieler. Mehrere Läufe gleichzeitig gehen mit `-PsweepPart=A` und eigenem Port in `build/run/eventSweepA/server.properties`.
 
+Speedrunner und Bot-Schlacht (Fun-Extras), auch ohne Bild:
+
+```bash
+STAGE=fresh LEVELS=3,2 SHIFT=40 ./gradlew runEventSweep -Ptrial=/tmp/sprint.txt -PtrialTicks=60000
+BATTLE=bt_map=ant,bt_r_size=100,bt_b_size=10 EVENTS=400:meteors ./gradlew runEventSweep -Ptrial=/tmp/battle.txt -PtrialTicks=3000
+```
+
+Der Dateiname entscheidet: `sprint` lässt je Zahl in `LEVELS` einen Speedrunner los, `battle` eine ganze Schlacht. `STAGE` ist der Anfang: `fresh`, `portal`, `nether`, `fort`, `tall`, `strong` (alle Augen dabei) oder `end`. `SHIFT` sucht andere Orte. `BATTLE` nimmt alle Einstellungen, die mit `bt_` anfangen, `EVENTS` löst zu einem Tick etwas aus, `ONE=0/12` schreibt einen einzelnen Bot mit. Dazu gehört in `server.properties` `level-type=lockout\\:lockout`.
+
+`speedrun <ordner> <bilder/s> <höchstens so viele ticks>` filmt in der Testkonsole die Höhepunkte eines laufenden Bot-Speedruns: Was vorne passiert, bekommt je nach Art ein paar kurze Clips, dazwischen läuft das Spiel ohne Bild so schnell es geht. `list.txt` im Ordner sagt, was auf welchem Clip ist.
+
 ## Dauertest der Events
 
 ```bash

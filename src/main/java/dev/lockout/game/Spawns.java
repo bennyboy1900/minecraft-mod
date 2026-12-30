@@ -88,6 +88,17 @@ final class Spawns {
 		Lockout.LOGGER.info("Next round starts around {} {} (area score {})", center.getX(), center.getZ(), bestScore);
 	}
 
+	/** Everybody together somewhere else in the same region. */
+	void move(BlockPos to) {
+		if (to.equals(center)) return;
+		release();
+		center = to;
+		ChunkPos area = ChunkPos.containing(to);
+		areas.add(area);
+		level.getChunkSource().addTicketWithRadius(TicketType.FORCED, area, RADIUS + 1);
+		Lockout.LOGGER.info("Next round starts around {} {} instead", to.getX(), to.getZ());
+	}
+
 	private double biomeScore(NoiseBiomeResolver biomes, int x, int z) {
 		double score = 0;
 		int samples = 0;
