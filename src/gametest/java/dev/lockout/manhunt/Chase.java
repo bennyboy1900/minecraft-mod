@@ -46,6 +46,7 @@ public final class Chase implements ModInitializer {
 		final BlockPos home;
 		ServerPlayer runner;
 		Agent agent;
+		final List<Agent> others = new ArrayList<>();
 		Vec3 last, entry, hold;
 		int hits, first = -1, had;
 		final StringBuilder trace = new StringBuilder();
@@ -63,6 +64,12 @@ public final class Chase implements ModInitializer {
 
 		public List<ServerPlayer> watchers() {
 			return List.of(runner);
+		}
+
+		public List<Agent> mates() {
+			List<Agent> all = new ArrayList<>(others);
+			all.add(agent);
+			return all;
 		}
 
 		public Vec3 last(ServerPlayer p, Level level) {
@@ -122,10 +129,76 @@ public final class Chase implements ModInitializer {
 			BlockPos start = ground(0, 0);
 			agent = new Agent(this, kind, 1, w, Vec3.atBottomCenterOf(start));
 			agent.logger = s -> trace.append(' ').append(ticks).append(':').append(s);
+			equip(agent);
+			had = agent.pack.count(s -> true);
+			scene(w, start);
+		}
+
+		void equip(Agent agent) {
 			for (var i : List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.IRON_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_HELMET),
 					new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.IRON_INGOT, 4), new ItemStack(Items.CRAFTING_TABLE))) agent.pack.add(i);
-			had = agent.pack.count(s -> true);
+		}
+
+		/** A flat place with nothing on it. */
+		BlockPos flat(ServerLevel w, int dx, int half) {
+			BlockPos b = ground(dx, 0);
+			for (int x = -half; x <= half; x++) for (int z = -half; z <= half; z++) for (int y = -5; y < 12; y++) w.setBlock(b.offset(x, y, z), y < 0 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+			return b;
+		}
+
+		void scene(ServerLevel w, BlockPos start) {
 			switch (course) {
+				case "house" -> {
+					BlockPos b = flat(w, 40, 8);
+					for (int x = -3; x <= 3; x++) for (int y = 0; y <= 3; y++) for (int z = -3; z <= 3; z++) if (Math.abs(x) == 3 || Math.abs(z) == 3 || y == 3) w.setBlock(b.offset(x, y, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+					var door = Blocks.OAK_DOOR.defaultBlockState();
+					w.setBlock(b.offset(3, 0, 0), door, 18);
+					w.setBlock(b.offset(3, 1, 0), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 18);
+					stand(w, Vec3.atBottomCenterOf(b));
+				}
+				case "boat", "sea" -> {
+					BlockPos b = flat(w, 40, 16);
+					for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) for (int y = -4; y < 0; y++) w.setBlock(b.offset(x, y, z), Blocks.WATER.defaultBlockState(), 2);
+					if (course.equals("sea")) w.setBlock(b.above(2), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+					stand(w, Vec3.atBottomCenterOf(course.equals("sea") ? b.above(3) : b));
+				}
+				case "moat" -> {
+					BlockPos b = flat(w, 40, 8);
+					for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) if (Math.max(Math.abs(x), Math.abs(z)) > 2) w.setBlock(b.offset(x, -1, z), Blocks.LAVA.defaultBlockState(), 2);
+					stand(w, Vec3.atBottomCenterOf(b));
+				}
+				case "web" -> {
+					BlockPos b = flat(w, 40, 8);
+					for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) for (int y = 0; y < 2; y++) if (Math.max(Math.abs(x), Math.abs(z)) > 1) w.setBlock(b.offset(x, y, z), Blocks.COBWEB.defaultBlockState(), 2);
+					stand(w, Vec3.atBottomCenterOf(b));
+				}
+				case "crawl" -> {
+					BlockPos b = flat(w, 40, 8);
+					for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) for (int y = 0; y < 3; y++) if (z != 0 || y > 0) w.setBlock(b.offset(x, y, z), Blocks.STONE.defaultBlockState(), 2);
+					stand(w, Vec3.atBottomCenterOf(b));
+				}
+				case "pit" -> {
+					BlockPos b = flat(w, 0, 6), deep = b.below(12);
+					for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int y = -1; y < 12; y++) w.setBlock(deep.offset(x, y, z), x == 0 && z == 0 && y >= 0 ? Blocks.AIR.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+					agent.pack.take(Agent::builds, 999);
+					agent.pos = Vec3.atBottomCenterOf(deep);
+					stand(w, Vec3.atBottomCenterOf(b.offset(4, 0, 0)));
+				}
+				case "beasts", "creeper" -> {
+					BlockPos b = flat(w, 40, 14);
+					stand(w, Vec3.atBottomCenterOf(b));
+				}
+				case "gang" -> {
+					for (int i = 1; i < 4; i++) {
+						Agent a = new Agent(this, Kind.values()[i], i + 1, w, Vec3.atBottomCenterOf(ground(-5, i * 6)));
+						a.logger = t -> {
+						};
+						equip(a);
+						others.add(a);
+					}
+					stand(w, Vec3.atBottomCenterOf(ground(45, 0)));
+				}
+				case "kite", "circle", "reload", "drop" -> stand(w, Vec3.atBottomCenterOf(flat(w, 40, 14)));
 				case "tower" -> {
 					BlockPos b = ground(70, 0);
 					for (int y = 0; y < 14; y++) w.setBlock(b.above(y), Blocks.COBBLESTONE.defaultBlockState(), 3);
@@ -242,14 +315,78 @@ public final class Chase implements ModInitializer {
 						runner.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
 					}
 				}
+				case "boat" -> {
+					if (!runner.isPassenger() && ticks % 40 == 5) {
+						var boat = net.minecraft.world.entity.EntityTypes.OAK_BOAT.create(world(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+						boat.setPos(hold.x, hold.y - 0.1, hold.z);
+						world().addFreshEntity(boat);
+						runner.startRiding(boat);
+					}
+				}
+				case "beasts" -> {
+					if (ticks == 60) {
+						world().getServer().getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set midnight");
+						for (int i = 0; i < 5; i++) {
+							var type = i < 3 ? net.minecraft.world.entity.EntityTypes.ZOMBIE : net.minecraft.world.entity.EntityTypes.SKELETON;
+							type.spawn(world(), BlockPos.containing(hold).offset(-8 + i, 0, i * 3 - 6), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+						}
+					}
+				}
+				case "creeper" -> {
+					if (ticks % 160 == 60 && far < 30) {
+						var c = net.minecraft.world.entity.EntityTypes.CREEPER.spawn(world(), agent.body.blockPosition().offset(4, 0, 2), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+						if (c != null) c.setTarget(agent.body);
+					}
+				}
+				case "kite" -> {
+					// Runs backwards in front of him and shoots.
+					if (far < 9) {
+						Vec3 d = runner.position().subtract(agent.body.position()).multiply(1, 0, 1).normalize().scale(0.22);
+						move(d);
+					}
+					if (ticks % 30 == 1) {
+						runner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+						runner.getInventory().add(new ItemStack(Items.ARROW, 4));
+						runner.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+					}
+					if (ticks % 30 == 24) runner.releaseUsingItem();
+				}
+				case "drop" -> {
+					if (ticks % 140 == 20) {
+						trace.append(' ').append(ticks).append(":drop from hp ").append(agent.body.getHealth());
+						agent.body.teleportTo(hold.x - 5, hold.y + 16, hold.z);
+					}
+				}
+				case "circle" -> {
+					if (far < 12) move(new Vec3(Math.cos(ticks * 0.05), 0, Math.sin(ticks * 0.05)).scale(0.27));
+				}
 				default -> {
 				}
 			}
 		}
 
+		private void move(Vec3 by) {
+			Vec3 to = hold.add(by);
+			ServerLevel w = world();
+			w.getChunk((int) Math.floor(to.x) >> 4, (int) Math.floor(to.z) >> 4);
+			hold = new Vec3(to.x, w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(to.x), (int) Math.floor(to.z)), to.z);
+		}
+
 		void tick() {
 			if (ticks == 3 || agent.deaths > 0 && !course.equals("loot") && !course.equals("bow") && ticks % 200 == 0 && agent.in()) agent.set();
+			if (course.equals("reload") && ticks % 150 == 149) {
+				// Out of the world and back in, as after closing it.
+				var tag = agent.save(server.registryAccess());
+				var logger = agent.logger;
+				agent.remove();
+				agent = Agent.load(this, tag, server);
+				agent.logger = logger;
+			}
 			agent.tick();
+			for (Agent a : others) {
+				if (ticks == 3) a.set();
+				a.tick();
+			}
 			if (course.equals("loot") && ticks == 60 && agent.body != null) {
 				agent.body.hurtServer(agent.level, agent.body.damageSources().genericKill(), 1000);
 			}
@@ -271,14 +408,19 @@ public final class Chase implements ModInitializer {
 				double y = w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(to.x), (int) Math.floor(to.z));
 				hold = new Vec3(to.x, y, to.z);
 			}
-			if (runner.position().distanceTo(hold) > 0.6) runner.teleportTo(hold.x, hold.y, hold.z);
+			if (!runner.isPassenger() && runner.position().distanceTo(hold) > (course.equals("kite") || course.equals("circle") ? 0.05 : 0.6)) runner.teleportTo(hold.x, hold.y, hold.z);
 			if (agent.body == null) {
 				if (ticks % 100 == 0) trace.append(' ').append(ticks).append(":away");
 				return;
 			}
 			var b = agent.body;
 			String only = System.getenv("TRACE");
-			if (only != null && only.equals(course) && ticks % 10 == 0) trace.append("\n    . ").append(ticks).append(' ').append(agent.human.doing).append(' ').append(agent.human.mood()).append(' ').append(b.position()).append(" vs ").append(runner.position());
+			if (only != null && only.contains(course) && ticks % 10 == 0) trace.append("\n    . ").append(ticks).append(' ').append(agent.human.doing).append(' ').append(agent.human.mood()).append(' ').append(b.position()).append(" in ").append(b.level().getBlockState(b.blockPosition())).append(" on ").append(b.level().getBlockState(b.blockPosition().below())).append(" over ").append(b.level().getBlockState(b.blockPosition().above(2))).append(b.onGround()).append(" vs ").append(runner.position());
+			if (only != null && only.contains(course) && ticks == 150) {
+				for (var v : b.level().getCollisions(b, b.getBoundingBox().inflate(0.2, 1, 0.2))) trace.append("\n    # ").append(v.bounds());
+				for (int y = -1; y < 5; y++) trace.append("\n    # ").append(b.blockPosition().above(y).toShortString()).append(b.level().getBlockState(b.blockPosition().above(y)));
+				trace.append("\n    # box ").append(b.getBoundingBox()).append(" ").append(b.level().getBlockState(net.minecraft.core.BlockPos.containing(b.position())));
+			}
 			String line = ticks + " " + agent.human.doing + " " + agent.state() + String.format(" %.1f %.1f %.1f", b.getX(), b.getY(), b.getZ()) + " hp " + b.getHealth() + " blocks " + agent.human.blocks + " lost " + agent.human.lost + " " + agent.human.mood() + " " + (agent.human.way().length() > 120 ? agent.human.way().substring(0, 120) : agent.human.way());
 			if (ticks % 5 == 0) recent.add(line);
 			if (recent.size() > 24) recent.removeFirst();

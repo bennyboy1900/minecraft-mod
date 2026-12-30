@@ -360,6 +360,7 @@ final class Agent {
 		human.vines = false;
 		human.patience = 1200;
 		human.clumsy = kind.clumsy * (lv == 0 ? 1.45 : lv == 2 ? 0.7 : 1);
+		human.slips = human.clumsy;
 		human.strength = lv == 0 ? 0.7 : lv == 2 ? 1 : 0.9;
 		dawdle = lv == 0 ? 14 : lv == 2 ? 0 : 5;
 		following = portal = riding = 0;
