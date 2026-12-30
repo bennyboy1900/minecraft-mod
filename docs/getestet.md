@@ -262,7 +262,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Bots ohne Bild: 18 Bots auf drei Welten von nichts bis Eisen (etwa 5 Minuten), Turm, Weglaufen, eingegraben, durch das Netherportal, ins End mit Drache, eigene Sachen nach dem Tod zurückgeholt
 - Bots gegen starke Spielzüge, ohne Bild gegen gesteuerte Testspieler: Turm und schwebende Insel ohne eigene Blöcke (abbauen, dann rüber), Bogen, TNT von oben, vom Turm schlagen, Obsidian-Box, Lücke zwischen zwei Brücken, ohne Blöcke am Brückenende, bewachtes und gelöschtes Netherportal, hohes Ufer
 - Bots mit Bild gegen einen Spieler auf einer Plattform
-- Nicht geprüft: eine ganze Runde mit echten Menschen, Balance, Boote, Speichern und Laden mitten in der Runde
+- Weitere Lagen ohne Bild: Holzhaus mit Tür, Boot, Plattform über Wasser, Lavagraben, Spinnweben, Kriechtunnel, tiefe Grube, Zombies und Skelette nachts, Creeper, vier Bots zusammen, Bogen im Rückwärtslaufen, im Kreis laufen, tiefer Fall, ein Bot mitten in der Jagd gespeichert und geladen
+- Bots machen absichtlich Fehler: Wassereimer manchmal zu spät, selten ein Ausrutscher beim Brückenbauen, Schrecksekunde bei Explosionen
+- Nicht geprüft: eine ganze Runde mit echten Menschen, Balance, eine ganze gespeicherte Runde wieder laden
 
 ## Automatische Tests
 

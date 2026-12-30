@@ -231,6 +231,8 @@ final class Route {
 		BlockPos up = at.above(), down = at.below();
 		double head = enter(at.above(2));
 		if (wet) reach(n, up, head + (water(up) ? SWIM : 5), Move.SWIM);
+		// From the bottom of the sea one can build as well.
+		if (wet && skill.build && end.getY() > at.getY() && (solid(down) || n.move == Move.PILLAR)) reach(n, up, head + PILLAR + 5, Move.PILLAR);
 		else if (state(at).is(BlockTags.CLIMBABLE)) reach(n, up, head + 8.5, Move.CLIMB);
 		else if (skill.build && end.getY() > at.getY() && (solid(down) || n.move == Move.BRIDGE || n.move == Move.PILLAR)) reach(n, up, head + PILLAR, Move.PILLAR);
 		if (water(down)) reach(n, down, enter(down) + SWIM, Move.SWIM);

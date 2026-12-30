@@ -83,6 +83,11 @@ public final class Human {
 	public int patience = 400;
 	/** How far off his aim is, and how often he does not take a chance. */
 	public double clumsy = 1;
+	/** How often something goes wrong for him that is not about aiming: late with the water, a finger off the shift key. 0 is never. */
+	public double slips;
+	private int stumble, fell = -9, alarm = -1, alarmed = -9;
+	private boolean late;
+	private double nerve = 0.45;
 	private BlockPos edge;
 	private int peek;
 	private final RandomSource random;
@@ -171,6 +176,19 @@ public final class Human {
 	private int stubborn;
 	private int covering;
 	private boolean breached;
+	private int stood;
+
+	/** One block out of a wall is a window, a door takes two. The other half of the hole he has just made. */
+	private BlockPos window() {
+		if (hole == null || !hole.closerThan(body.blockPosition(), 3) || !empty(hole)) return null;
+		for (int y = -1; y <= 1; y += 2) {
+			BlockPos other = hole.above(y);
+			int up = other.getY() - stood;
+			if (up >= 0 && up < 2 && !empty(other)) return other;
+		}
+		return null;
+	}
+
 	private BlockPos hole;
 	/** When an arrow hit him last, and until when he does not hide again. */
 	private int shot = -1000;
@@ -285,6 +303,7 @@ public final class Human {
 		if (soaked > 0) soaked--;
 		if (body instanceof Puppet p && soaked == 0 && scoop == null) p.caught = false;
 		stomach();
+		if (body.onGround()) stood = body.blockPosition().getY();
 		if (target != null) {
 			seen.addLast(target.position());
 			while (seen.size() > 5) seen.removeFirst();
@@ -418,6 +437,12 @@ public final class Human {
 			}
 		}
 		if (from == null) return false;
+		if (slips > 0) {
+			// It takes a moment until it has sunk in.
+			if (alarmed < time - 10) alarm = time + 4 + (int) (random.nextInt(9) * slips);
+			alarmed = time;
+			if (time < alarm) return false;
+		}
 		doing = "bang";
 		away(from);
 		return true;
@@ -494,9 +519,13 @@ public final class Human {
 		BlockPos head = BlockPos.containing(body.getEyePosition());
 		if (upward.isEmpty()) {
 			// Shut in: through the ceiling.
-			BlockState lid = level().getBlockState(head.above());
 			jump = true;
-			if (dig && Route.top(level(), head.above(), lid) > 0 && lid.getDestroySpeed(level(), head.above()) >= 0) mine(head.above(), lid);
+			BlockPos lid = null;
+			// Or whatever else it is that his head and his shoulders are stuck under.
+			for (BlockPos p : BlockPos.betweenClosed(body.getBoundingBox().expandTowards(0, 0.4, 0))) if (p.getY() > head.getY() && Route.top(level(), p, level().getBlockState(p)) > 0 && level().getBlockState(p).getDestroySpeed(level(), p) >= 0) lid = p.immutable();
+			if (dig && lid != null) mine(lid, level().getBlockState(lid));
+			else dir = Vec3.atBottomCenterOf(head).subtract(body.position()).multiply(1, 0, 1);
+			if (dir != null && dir.length() < 0.08) dir = null;
 			doing = "air";
 			return true;
 		}
@@ -598,6 +627,8 @@ public final class Human {
 		if (to == null) return false;
 		double high = body.getY() - to.getY();
 		if (body.fallDistance + high < (body.getHealth() > 13 ? 4.6 : 3.6)) return false;
+		if (fell < time - 2) late = random.nextDouble() < slips * Math.min(0.26, 0.05 + (body.fallDistance + high) * 0.006);
+		fell = time;
 		doing = "mlg";
 		hold(new ItemStack(nether() ? Items.TWISTING_VINES : Items.WATER_BUCKET));
 		quick = true;
@@ -606,7 +637,10 @@ public final class Human {
 		look(high > 14 ? middle : new Vec3(body.getX(), to.getY() - 1, body.getZ()));
 		if (body.position().subtract(middle).horizontalDistance() > 0.2 && high > 1) dir = middle.subtract(body.position());
 		double next = (down - 0.08) * 0.98;
-		if (high <= 2.9 && body.getXRot() > 55 || high + next <= 0.3) splash(to);
+		if (late) {
+			// He clicks, only a moment too late. That happens to the best.
+			if (high + next <= 0.3) swing();
+		} else if (high <= 2.9 && body.getXRot() > 55 || high + next <= 0.3) splash(to);
 		return true;
 	}
 
@@ -717,7 +751,9 @@ public final class Human {
 		double far = foe.distanceTo(body);
 		boolean sees = sees(foe);
 		if (fights) {
-			boolean weak = body.getHealth() < body.getMaxHealth() * 0.45, peckish = hungry < 15 || body.getHealth() < body.getMaxHealth() * 0.75;
+			// Some days he runs early, some days he thinks he can still win this.
+			if (slips > 0 && time % 500 == 0) nerve = 0.22 + random.nextDouble() * 0.33;
+			boolean weak = body.getHealth() < body.getMaxHealth() * nerve, peckish = hungry < 15 || body.getHealth() < body.getMaxHealth() * 0.75;
 			if (!food.isEmpty() && inside == 0 && body.onGround()) {
 				if ((weak || peckish && full == 0) && sees && far > 6 && time - shot < 140 && time > hidden && blocks > 2) {
 					// Nobody eats in front of a bow. Two blocks in between do.
@@ -766,7 +802,8 @@ public final class Human {
 					detour = 60;
 				}
 			} else if (gap > 0) gap--;
-			if (detour == 0 && sees && far < 4.4 && Math.abs(foe.getY() - body.getY()) < 2.4 || retreat > 0 && far < 14) {
+			boolean window = far > 2.6 && retreat == 0 && dig && window() != null;
+			if (detour == 0 && !window && sees && far < 4.4 && Math.abs(foe.getY() - body.getY()) < 2.4 || retreat > 0 && far < 14) {
 				fight(foe, far, sees);
 				return;
 			}
@@ -1232,7 +1269,9 @@ public final class Human {
 			else if (body.horizontalCollision && dir != null) {
 				// Nobody jumps over a wall without knowing what is behind it.
 				Vec3 on = dir.multiply(1, 0, 1).normalize();
-				jump |= safe(pos.add(on.scale(0.9))) && safe(pos.add(on.scale(1.7)));
+				boolean open = safe(pos.add(on.scale(0.9))) && safe(pos.add(on.scale(1.7)));
+				for (int i = 0; open && i < 8; i++) open = safe(pos.add(new Vec3(1.1, 0, 0).yRot(i * Mth.PI / 4)));
+				jump |= open;
 			}
 		}
 	}
@@ -1327,18 +1366,12 @@ public final class Human {
 
 	/** Somebody has walled himself in and there is no way around: then straight through, however long that takes. */
 	private boolean breach(LivingEntity foe) {
-		if (stubborn == 0 && !body.horizontalCollision && !breached || !dig || foe.distanceTo(body) > 5 || !body.onGround() && !body.isInWater()) {
+		if (stubborn == 0 && !body.horizontalCollision && !breached && window() == null || !dig || foe.distanceTo(body) > 5 || !body.onGround() && !body.isInWater() && window() == null) {
 			breached = false;
 			return false;
 		}
-		BlockPos in = breaking, rest = null;
+		BlockPos in = breaking, rest = window();
 		Vec3 eye = body.getEyePosition();
-		// One block out of a wall is a window. A door takes two.
-		if (hole != null && hole.closerThan(body.blockPosition(), 3) && level().getBlockState(hole).isAir()) for (int y = -1; y <= 1; y += 2) {
-			BlockPos other = hole.above(y);
-			int up = other.getY() - body.blockPosition().getY();
-			if (up >= 0 && up < 2 && !empty(other)) rest = other;
-		}
 		if (rest == null && sees(foe)) {
 			breached = false;
 			return false;
@@ -1501,6 +1534,12 @@ public final class Human {
 			return;
 		}
 		if (clear(now, from)) return;
+		BlockPos lid = body.blockPosition().above();
+		if (dig && now.move() != Route.Move.WALK && body.getBbHeight() < 1 && !body.isInWater() && !empty(lid) && level().getBlockState(lid).getDestroySpeed(level(), lid) >= 0) {
+			// On his belly under something. Nobody jumps from there.
+			mine(lid, level().getBlockState(lid));
+			return;
+		}
 		stopMining();
 		switch (now.move()) {
 			case WALK -> {
@@ -1708,6 +1747,14 @@ public final class Human {
 		boolean bare = !floor(next.below());
 		// Up again right after the click and down in time for the next edge.
 		sneak = bare ? along > 0.08 || !turned : along > 1.02;
+		if (stumble == 0 && bare && turned && along > 0.4 && random.nextDouble() < slips * 0.0007) stumble = 7;
+		if (stumble > 0) {
+			// Off the shift key for a moment.
+			stumble--;
+			sneak = false;
+			dir = axis;
+			return;
+		}
 		if (turned || along < -0.2) dir = axis.add(across.scale(Math.clamp(-off * 2.4, -1, 1)));
 		if (bare && turned && along >= 0.56 && body.getXRot() > 64 && body.getXRot() < 89 && click == 0 && Math.abs(off) < 0.75) {
 			put(next.below());
@@ -1815,6 +1862,7 @@ public final class Human {
 			dir = at.subtract(body.position());
 			return;
 		}
+		if (saws(pos)) return;
 		hold(tool(s));
 		// The crosshair has to be there first.
 		Vec3 to = at.subtract(body.getEyePosition()).normalize();
@@ -1832,6 +1880,23 @@ public final class Human {
 		hands.take(level(), pos);
 	}
 
+	/** Nobody saws off the branch he sits on, at least not over a hole. Steps aside first, if there is anywhere to step. */
+	private boolean saws(BlockPos pos) {
+		if (!body.onGround() || pos.getY() != body.blockPosition().getY() - 1 || !new AABB(pos).inflate(0, 0.1, 0).intersects(body.getBoundingBox())) return false;
+		BlockPos deep = pos.below();
+		for (int i = 0; i < 4; i++, deep = deep.below()) if (floor(deep)) return false;
+		Vec3 best = null;
+		for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 0, 2))) {
+			Vec3 at = Vec3.atBottomCenterOf(p.above());
+			if (p.equals(pos) || !floor(p) || !empty(p.above()) || !empty(p.above(2)) || !straight(body.position(), at)) continue;
+			if (best == null || at.distanceTo(body.position()) < best.distanceTo(body.position())) best = at;
+		}
+		if (best == null) return false;
+		dir = best.subtract(body.position());
+		sneak = true;
+		return true;
+	}
+
 	public void stopMining() {
 		if (breaking != null) level().destroyBlockProgress(body.getId(), breaking, -1);
 		breaking = null;
@@ -1846,7 +1911,6 @@ public final class Human {
 		return top > 0.4 && top <= 1.01;
 	}
 
-	/** Can one run in a straight line on this height? */
 	/** Nothing in the way, neither a wall nor a hole. */
 	public boolean straight(Vec3 to) {
 		return straight(body.position(), to);
