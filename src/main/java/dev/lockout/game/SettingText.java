@@ -10,7 +10,13 @@ public final class SettingText {
 	private SettingText() {
 	}
 
+	/** Settings that exist once for every bot share their words. */
+	public static Component about(Settings.Def def) {
+		return Component.translatable("lockout.setting." + (def.id().matches("sr_[rh]\\d+_.*") ? def.id().replaceAll("\\d", "") : def.id()) + ".desc");
+	}
+
 	public static Component name(Settings.Def def) {
+		if (def.id().matches("sr_[rh]\\d+_.*")) return Component.translatable("lockout.setting.sr_" + def.id().charAt(3) + "_" + def.id().substring(def.id().lastIndexOf('_') + 1), def.id().replaceAll("\\D", ""));
 		return Component.translatable("lockout.setting." + def.id());
 	}
 
@@ -20,14 +26,22 @@ public final class SettingText {
 		if (def.id().equals("seed") && value.equals("custom")) return Component.literal(seed);
 		if (def.id().equals("board_size")) return Component.literal(value + " × " + value);
 		if (def.id().startsWith("cat_")) return Component.translatable("lockout.unit.percent", value);
-		if (!(value.equals("0") && def.id().startsWith("mh_")) && value.chars().allMatch(Character::isDigit)) {
+		if (def.id().matches("sr_[rh]\\d+_.*") || def.id().matches("bt_[rb]_.*") || def.id().endsWith("level")) {
+			String shared = def.id().substring(def.id().lastIndexOf('_') + 1);
+			if (shared.equals("size")) return Component.literal(value);
+			if (shared.equals("level") || shared.equals("hlevel")) return Component.translatable("lockout.extras.level." + value);
+			if (shared.equals("gear")) return Component.translatable("lockout.extras.gear." + value);
+			if (shared.equals("tactic")) return Component.translatable("lockout.show.plan." + value);
+			if (shared.equals("kind")) return Component.translatable("lockout.show.role." + value);
+		}
+		if (!(value.equals("0") && (def.id().startsWith("mh_") || def.id().equals("sr_hunters") || def.id().equals("sr_start") || def.id().equals("bt_prep"))) && value.chars().allMatch(Character::isDigit)) {
 			return switch (def.id()) {
-				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time", "force_time", "pl_time", "mh_limit" -> Component.translatable("lockout.option.minutes", value);
+				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time", "force_time", "pl_time", "mh_limit", "sr_limit", "bt_limit" -> Component.translatable("lockout.option.minutes", value);
 				case "market_start" -> Component.translatable("lockout.option.coins", value);
 				case "market_death", "pl_custom_rate", "pl_double", "pl_cooldown", "pl_knockback", "qz_time", "qz_crowd" -> Component.translatable("lockout.unit.percent", value);
 				case "swap_interval", "market_events" -> Component.literal(String.format("%d:%02d", Integer.parseInt(value) / 60, Integer.parseInt(value) % 60));
-				case "pl_height", "pl_width", "pl_spacing", "pl_limit", "mh_leash" -> Component.translatable("lockout.option.blocks", value);
-				case "bid_time", "event_interval", "disease_time", "pl_interval", "pl_rotate", "mh_start", "mh_respawn" -> Component.translatable("lockout.option.seconds", value);
+				case "pl_height", "pl_width", "pl_spacing", "pl_limit", "mh_leash", "bt_distance" -> Component.translatable("lockout.option.blocks", value);
+				case "bid_time", "event_interval", "disease_time", "pl_interval", "pl_rotate", "mh_start", "mh_respawn", "sr_start", "sr_respawn", "bt_prep" -> Component.translatable("lockout.option.seconds", value);
 				default -> Component.literal(value);
 			};
 		}

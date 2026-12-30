@@ -44,6 +44,7 @@ public final class Huds {
 			else if (ClientMatch.is("force")) ForceHud.draw(g);
 			else if (ClientMatch.is("quiz")) dev.lockout.client.quiz.QuizHud.draw(g);
 			else if (ClientMatch.is("manhunt")) dev.lockout.client.manhunt.ManhuntView.draw(g);
+			else if (dev.lockout.client.show.ShowView.on()) dev.lockout.client.show.ShowView.draw(g);
 			else if (ClientMatch.is("mole")) dev.lockout.client.mole.MoleHud.draw(g);
 			else GameHud.draw(g);
 		}));
@@ -55,7 +56,7 @@ public final class Huds {
 				VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS,
 				VanillaHudElements.SPECTATOR_MENU, VanillaHudElements.SPECTATOR_TOOLTIP)) {
 			HudElementRegistry.replaceElement(id, before -> (graphics) -> {
-				if (id.equals(VanillaHudElements.HOTBAR) && dev.lockout.client.manhunt.ManhuntView.watching()) return;
+				if (id.equals(VanillaHudElements.HOTBAR) && dev.lockout.client.manhunt.ManhuntView.watching() || dev.lockout.client.show.ShowView.watching()) return;
 				if (dev.lockout.client.mole.MoleHud.plain() && (dev.lockout.client.mole.MoleHud.bare() || !id.equals(VanillaHudElements.HOTBAR) && !id.equals(VanillaHudElements.HELD_ITEM_TOOLTIP))) return;
 				if (!CameraRig.onStage() && !dev.lockout.client.events.DroneView.flying() && !dev.lockout.client.events.DuoView.filming() && !dev.lockout.client.events.RailgunView.filming() && !(dev.lockout.client.events.BackroomsView.inside() && HANDS.contains(id))) before.extractRenderState(graphics);
 			});

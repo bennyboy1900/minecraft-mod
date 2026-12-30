@@ -120,6 +120,8 @@ class Agent {
 	Vec3 pos;
 	int dawdle;
 	int deaths;
+	/** Who got him the last time. */
+	LivingEntity lastBy;
 	float health = 20;
 	int age;
 	/** Ticks until he is in the world again. */
@@ -1195,7 +1197,7 @@ class Agent {
 
 	void die() {
 		var random = level.getRandom();
-		LivingEntity by = body.getKillCredit();
+		LivingEntity by = lastBy = body.getKillCredit();
 		Component how = body.getCombatTracker().getDeathMessage();
 		List<ItemStack> drops = new ArrayList<>(pack.items);
 		for (EquipmentSlot s : ARMOR) drops.add(body.getItemBySlot(s).copy());

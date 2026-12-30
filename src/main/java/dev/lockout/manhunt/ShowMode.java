@@ -50,6 +50,8 @@ public abstract class ShowMode extends Mode {
 	/** Everything that was ever in the feed, for the tests. */
 	final List<String> said = new ArrayList<>();
 	int pace = 3;
+	/** Ticks that went by while everything stood still. */
+	int stopped;
 	/** Ticks since it is over, or -1. */
 	int curtain = -1;
 	private CompoundTag last = new CompoundTag();
@@ -119,7 +121,8 @@ public abstract class ShowMode extends Mode {
 			}
 		}
 		fate.tick();
-		if (!paused()) play();
+		if (paused()) stopped++;
+		else play();
 		int now = match.server.getTickCount();
 		if (now % 10 == 0) for (ServerPlayer p : match.online()) report(p);
 		if (now % 20 == 5) for (ServerPlayer p : match.online()) if (lists.contains(p.getUUID())) roster(p);
@@ -269,6 +272,13 @@ public abstract class ShowMode extends Mode {
 		tag.putInt("pace", pace);
 		tag.putInt("star", stars.getOrDefault(p.getUUID(), -1));
 		tag.putBoolean("inside", p.getCamera() != p);
+		Star with = star(stars.getOrDefault(p.getUUID(), -1));
+		if (with != null) {
+			CompoundTag t = new CompoundTag();
+			brief(t, with);
+			t.putString("state", with.state());
+			tag.put("followed", t);
+		}
 		tell(tag);
 		match.effect(p, "show", tag);
 	}

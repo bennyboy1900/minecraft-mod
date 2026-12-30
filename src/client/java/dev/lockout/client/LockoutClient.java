@@ -106,6 +106,7 @@ public class LockoutClient implements ClientModInitializer {
 			QuizView.tick();
 			dev.lockout.client.mole.MoleView.tick();
 			dev.lockout.client.manhunt.ManhuntView.tick();
+			dev.lockout.client.show.ShowView.tick();
 			MarketClient.tick();
 			if (ClientMatch.present) Movement.tick(client.player);
 			screens(client);
@@ -120,6 +121,7 @@ public class LockoutClient implements ClientModInitializer {
 			PillarsView.render(context.poseStack(), context.submitNodeCollector(), camera);
 			QuizView.render(context.poseStack(), context.submitNodeCollector(), context.levelState().cameraRenderState, seconds);
 			dev.lockout.client.mole.MoleView.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
+			dev.lockout.client.show.ShowView.render(context.poseStack(), context.submitNodeCollector(), camera);
 			WorldEffects.render(context.poseStack(), context.submitNodeCollector(), camera);
 			dev.lockout.client.render.World3D.lit(true);
 			EventWorld.render(context.poseStack(), context.submitNodeCollector(), camera, seconds);
@@ -157,6 +159,7 @@ public class LockoutClient implements ClientModInitializer {
 		QuizView.clear();
 		dev.lockout.client.mole.MoleView.clear();
 		dev.lockout.client.manhunt.ManhuntView.clear();
+		dev.lockout.client.show.ShowView.clear();
 		MarketHud.clear();
 		EventView.clear();
 		EventWorld.clear();
@@ -178,6 +181,7 @@ public class LockoutClient implements ClientModInitializer {
 		QuizInput.keys(client);
 		dev.lockout.client.mole.MoleView.keys(client);
 		dev.lockout.client.manhunt.ManhuntView.keys(client);
+		dev.lockout.client.show.ShowView.keys(client);
 		if (LobbyRenderer.aimed()) {
 			while (client.options.keyUse.consumeClick()) LobbyRenderer.click(1);
 			while (client.options.keyAttack.consumeClick()) LobbyRenderer.click(-1);

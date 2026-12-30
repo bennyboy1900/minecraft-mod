@@ -38,6 +38,8 @@ public final class SettingsScreen extends BaseScreen {
 	/** Mode whose settings are shown, not necessarily the one that is played. Null while all modes are to choose from. */
 	private String shown;
 	private String pointedCard;
+	/** Whether the little corner with the extras is open. */
+	private boolean extras;
 	private EditBox search;
 	private String wanted = "";
 	private float scroll;
@@ -132,7 +134,7 @@ public final class SettingsScreen extends BaseScreen {
 	}
 
 	private static Component about(Settings.Def def) {
-		return Component.translatable("lockout.setting." + def.id() + ".desc");
+		return SettingText.about(def);
 	}
 
 	// ------------------------------------------------------------------ drawing
@@ -179,9 +181,28 @@ public final class SettingsScreen extends BaseScreen {
 				Component.translatable(ClientMatch.host ? "lockout.review.open.desc" : "lockout.error.host_only"));
 	}
 
+	/** Nothing to shout about: a few things to play around with, for whoever finds them. */
+	private void corner(float x, float y) {
+		boolean played = Modes.extra(ClientMatch.settings.get("mode")) || Modes.extra(ClientMatch.planned.get("mode"));
+		float o = widget("extras", x, y, 56, 12, b -> {
+			UiSounds.click();
+			extras = !extras;
+		}, Component.translatable(extras ? "lockout.settings.all" : "lockout.extras.desc"));
+		Component label = Component.translatable(extras ? "lockout.extras.back" : "lockout.extras");
+		d.item(extras ? "arrow" : "slime_ball", x + 5, y + 6, 8 + 2 * o);
+		d.fitted(label, x + 12, y + 2.5F, 0.75F, 44, played && !extras ? Style.GOOD : Style.mix(Style.MUTED, Style.WARM, o));
+	}
+
 	/** All modes, big enough to choose from. */
 	private void overview(float x, float y, float w, float h) {
-		List<String> cards = Modes.cards();
+		List<String> cards = extras ? Settings.EXTRAS : Modes.cards();
+		if (extras) {
+			// Two cards do not have to fill the whole screen.
+			float part = Math.min(w, h * 2.2F);
+			x += (w - part) / 2;
+			w = part;
+			h *= 0.8F;
+		}
 		for (int i = 0; i < cards.size(); i++) {
 			String card = cards.get(i);
 			Modes.Spot s = Modes.spot(i, cards.size(), x, y, w, h, 5);
@@ -211,10 +232,11 @@ public final class SettingsScreen extends BaseScreen {
 
 	/** Every mode as a small picture, with the way back to all of them on top. */
 	private void strip(float x, float y, float w, float bottom) {
-		List<String> cards = Modes.cards();
+		List<String> cards = Modes.extra(shown) ? Settings.EXTRAS : Modes.cards();
 		float pitch = Math.min(23, (bottom - y) / (cards.size() + 1)), h = pitch - 2;
 		float o = widget("overview", x, y, w, h, b -> {
 			UiSounds.click();
+			extras = Modes.extra(shown);
 			show(null);
 			search.setValue("");
 		}, Component.translatable("lockout.settings.all"));
@@ -490,6 +512,8 @@ public final class SettingsScreen extends BaseScreen {
 		d.rect(x, y, w, h, Style.PANEL);
 		if (shown == null && wanted.isBlank()) {
 			button("personal", Component.translatable("lockout.options"), x + w - 98, y + h / 2 - 7.5F, 92, 15, Style.WARM, () -> minecraft.gui.setScreen(new OptionsScreen(this)));
+			corner(x + w - 98 - 60, y + h / 2 - 6);
+			w -= 62;
 			if (pointedCard == null) d.fitted(Component.translatable("lockout.settings.pick_hint"), x + 6, y + h / 2 - 4, 0.85F, w - 112, Style.MUTED);
 			else {
 				d.fitted(Modes.name(pointedCard), x + 6, y + 3, 0.95F, w - 112, Style.GOLD);

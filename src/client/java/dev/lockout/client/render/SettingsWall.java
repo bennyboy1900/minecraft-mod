@@ -234,7 +234,7 @@ final class SettingsWall {
 					pulled = category;
 					pulledTo = ClientMatch.settings.getInt(def.id());
 				} else ClientMatch.send("share", category, percent);
-			}, SettingText.name(def), Component.translatable("lockout.setting." + def.id() + ".desc"),
+			}, SettingText.name(def), SettingText.about(def),
 					Component.translatable(ClientMatch.host ? "lockout.wall.slide_hint" : "lockout.wall.host_hint").withColor(Style.MUTED));
 			if (held) h = 1;
 			p.card(bx, by, cw, high, h, Style.GOLD);
@@ -265,8 +265,8 @@ final class SettingsWall {
 		String before = SHOWN.put(def.id(), value);
 		if (before != null && !before.equals(value)) FLASH.put(def.id(), 1F);
 		float flash = FLASH.getOrDefault(def.id(), 0F);
-		float h = p.widget(def.id(), x, y, w, high, d -> click(def, d), Component.translatable("lockout.setting." + def.id()),
-				Component.translatable("lockout.setting." + def.id() + ".desc"),
+		float h = p.widget(def.id(), x, y, w, high, d -> click(def, d), SettingText.name(def),
+				SettingText.about(def),
 				Component.translatable(ClientMatch.host ? "lockout.wall.click_hint" : "lockout.wall.host_hint").withColor(Style.MUTED));
 		p.card(x, y, w, high, h, Style.GOLD);
 		p.item(def.icon(), x + 8, y + high / 2, Math.min(11, high * 0.75F) + 2 * h, 3);
@@ -278,7 +278,7 @@ final class SettingsWall {
 		if (h > 0.05F && ClientMatch.host) {
 			p.text(Component.literal(">"), x + w - 6, line, size, Style.alpha(Style.GOLD, h), 3);
 		}
-		p.fitted(Component.translatable("lockout.setting." + def.id()), x + 17, line, size, w * 0.6F - 16, Style.mix(0xFFD2CFC6, Style.WARM, h), 3);
+		p.fitted(SettingText.name(def), x + 17, line, size, w * 0.6F - 16, Style.mix(0xFFD2CFC6, Style.WARM, h), 3);
 	}
 
 	static void click(Settings.Def def, int direction) {

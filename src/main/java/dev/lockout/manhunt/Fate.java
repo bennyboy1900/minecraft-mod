@@ -126,13 +126,13 @@ final class Fate {
 		String what = colon < 0 ? tool : tool.substring(0, colon), rest = colon < 0 ? "" : tool.substring(colon + 1);
 		ServerLevel level = p.level();
 		Star star = pointed(p);
-		if (star != null && !List.of("hand", "bless", "curse", "event").contains(what)) {
+		if (star != null && !List.of("hand", "bless", "curse", "event", "bolt", "tnt", "anvil", "meteor", "drop").contains(what)) {
 			CompoundTag tag = new CompoundTag();
 			tag.putInt("id", star.id());
 			show.match().effect(p, "show_open", tag);
 			return;
 		}
-		Vec3 at = aim(p);
+		Vec3 at = star == null ? aim(p) : star.at();
 		switch (what) {
 			case "chest" -> {
 				CompoundTag tag = new CompoundTag();
@@ -145,6 +145,13 @@ final class Fate {
 				ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(id));
 				if (stack.isEmpty()) return;
 				stack.setCount(Math.clamp(value, 1, stack.getMaxStackSize()));
+				if (star != null) {
+					// Straight into his pockets.
+					star.give(stack);
+					level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x, at.y + 1, at.z, 10, 0.3, 0.5, 0.3, 0);
+					sound(level, at, SoundEvents.ITEM_PICKUP, 1, 1.2F);
+					return;
+				}
 				ItemEntity item = new ItemEntity(level, at.x, at.y + 0.3, at.z, stack, 0, 0.1, 0);
 				item.setPickUpDelay(10);
 				item.setGlowingTag(true);

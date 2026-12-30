@@ -243,7 +243,7 @@ public final class War extends ShowMode {
 	// ------------------------------------------------------------------ one tick
 
 	int time() {
-		return match.runningTicks() - prep;
+		return match.runningTicks() - prep - stopped;
 	}
 
 	/** The truce is over. */

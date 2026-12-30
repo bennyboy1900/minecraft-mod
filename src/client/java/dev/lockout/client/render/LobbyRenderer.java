@@ -20,6 +20,7 @@ import dev.lockout.core.MarketDef;
 import dev.lockout.core.ObjectiveDef;
 import dev.lockout.core.RewardDef;
 import dev.lockout.core.Settings;
+import dev.lockout.game.SettingText;
 import dev.lockout.game.ObjectiveText;
 import dev.lockout.world.Stage;
 import net.minecraft.client.Minecraft;
@@ -169,6 +170,8 @@ public final class LobbyRenderer {
 		else if (ClientMatch.is("quiz")) quizPreview(BOARD);
 		else if (ClientMatch.is("mole")) dev.lockout.client.mole.TownMap.preview(BOARD);
 		else if (ClientMatch.is("manhunt")) manhuntPreview(BOARD);
+		else if (ClientMatch.is("battle")) battlePreview(BOARD);
+		else if (ClientMatch.is("speedrun")) speedrunPreview(BOARD);
 		else if (ClientMatch.is("swap")) swapPreview(BOARD);
 		else if (ClientMatch.is("market")) marketPreview(BOARD);
 		else if (ClientMatch.is("force")) forcePreview(BOARD);
@@ -479,6 +482,52 @@ public final class LobbyRenderer {
 		for (int i = 1; i <= 5; i++) p.fitted(Component.translatable("lockout.wall.manhunt_" + now + "." + i), 14, 74 + (i - 1) * 16, 0.95F, 192, Style.WARM, 2);
 	}
 
+	private static void head(Panel p, String skin, float x, float y, float size) {
+		ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+		head.set(DataComponents.PROFILE, dev.lockout.events.Faces.skin(skin));
+		p.item(head, x, y, size, 3);
+	}
+
+	/** Who meets whom, and everybody who may be among them. */
+	private static void battlePreview(Panel p) {
+		p.rect(0, 0, p.width, p.height, Style.INK, 0);
+		p.centered(Component.translatable("lockout.mode.battle"), 110, 6, 1.4F, Style.GOLD, 2);
+		for (int i = 0; i < 2; i++) {
+			String side = i == 0 ? "r" : "b";
+			int color = i == 0 ? 0xFFFF6A5C : 0xFF6AB4FF;
+			float x = i == 0 ? 12 : 122;
+			p.card(x, 24, 86, 34, 0, color);
+			p.rect(x, 24, 86, 2, color, 3);
+			p.centered(Component.literal(ClientMatch.settings.get("bt_" + side + "_size")), x + 43, 29, 1.6F, color, 3);
+			p.fittedCentered(SettingText.value(Settings.def("bt_" + side + "_level"), ClientMatch.settings.get("bt_" + side + "_level"), ""), x + 43, 46, 0.8F, 80, Style.WARM, 3);
+		}
+		p.centered(Component.literal("VS"), 110, 36, 1.1F, Style.GOLD, 3);
+		for (int i = 0; i < Settings.TROOPS.size(); i++) {
+			String kind = Settings.TROOPS.get(i);
+			float x = 12 + i % 5 * 40, y = 64 + i / 5 * 48;
+			float h = p.widget("troop_" + kind, x, y, 36, 44, null, Component.translatable("lockout.show.role." + kind), Component.translatable("lockout.show.role." + kind + ".desc"));
+			p.card(x, y, 36, 44, h, i < 5 ? 0xFFFF6A5C : 0xFF6AB4FF);
+			head(p, "tr_" + kind + (i < 5 ? "_red" : "_blue"), x + 18, y + 19, 22 + 4 * h);
+			p.fittedCentered(Component.translatable("lockout.show.role." + kind), x + 18, y + 35, 0.6F, 34, Style.WARM, 3);
+		}
+	}
+
+	/** The way from the first tree to the dragon. */
+	private static void speedrunPreview(Panel p) {
+		p.rect(0, 0, p.width, p.height, Style.INK, 0);
+		p.centered(Component.translatable("lockout.mode.speedrun"), 110, 6, 1.4F, Style.GOLD, 2);
+		List<String> way = List.of("start", "portal", "rods", "strong", "dragon");
+		String[] icons = {"iron_pickaxe", "obsidian", "blaze_rod", "ender_eye", "dragon_head"};
+		int now = (int) (time / 3) % way.size();
+		for (int i = 0; i < way.size(); i++) {
+			float y = 24 + i * 26;
+			p.rect(12, y, 196, 23, i == now ? 0xFF24384A : Style.CARD, 1);
+			p.item(icons[i], 25, y + 11.5F, i == now ? 17 : 14, 3);
+			p.fitted(Component.translatable("lockout.show.plan." + way.get(i)), 40, y + 3, 0.85F, 164, i == now ? 0xFF5CC8FF : Style.WARM, 3);
+			p.fitted(Component.translatable("lockout.show.plan." + way.get(i) + ".desc"), 40, y + 13, 0.65F, 164, Style.MUTED, 3);
+		}
+	}
+
 	/** Everything that can turn up after a swap; the heads show what the mode is about. */
 	private static void swapPreview(Panel p) {
 		p.rect(0, 0, p.width, p.height, Style.INK, 0);
@@ -613,6 +662,17 @@ public final class LobbyRenderer {
 			World3D.item(pose, out, camera, Stage.SHOWCASE.add(0, 0.9 + Mth.sin(time * 1.6F) * 0.12, 0), stack, 1.9F * Math.max(0.01F, bots ? Style.easeBack(Math.min(time % 5 * 2, (5 - time % 5) * 4)) : 1), time * 50);
 			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.5, 0), Component.translatable(bots ? "lockout.manhunt.bot." + kind : "lockout.mode.manhunt"), 0.035F, 0xFFE8663C);
 			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable(bots ? "lockout.manhunt.bot." + kind + ".desc" : "lockout.mode.manhunt.short"), 0.013F, Style.MUTED);
+			return;
+		}
+		if (ClientMatch.is("battle") || ClientMatch.is("speedrun")) {
+			boolean battle = ClientMatch.is("battle");
+			int n = (int) (time / 5);
+			String kind = battle ? Settings.TROOPS.get(n % Settings.TROOPS.size()) : "runner";
+			ItemStack stack = new ItemStack(battle ? Items.PLAYER_HEAD : Items.ENDER_EYE);
+			if (battle) stack.set(DataComponents.PROFILE, dev.lockout.events.Faces.skin("tr_" + kind + (n % 2 == 0 ? "_red" : "_blue")));
+			World3D.item(pose, out, camera, Stage.SHOWCASE.add(0, 0.9 + Mth.sin(time * 1.6F) * 0.12, 0), stack, 1.9F * Math.max(0.01F, battle ? Style.easeBack(Math.min(time % 5 * 2, (5 - time % 5) * 4)) : 1), time * 50);
+			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.5, 0), Component.translatable("lockout.show.role." + kind), 0.035F, battle ? 0xFFFF5C48 : 0xFF5CC8FF);
+			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable("lockout.show.role." + kind + ".desc"), 0.013F, Style.MUTED);
 			return;
 		}
 		if (ClientMatch.is("force")) {

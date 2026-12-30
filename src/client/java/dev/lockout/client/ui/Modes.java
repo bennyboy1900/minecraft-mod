@@ -17,7 +17,7 @@ import java.util.Map;
  * tools/make_modes.py and maybe a colour.
  */
 public final class Modes {
-	private static final Map<String, Integer> COLORS = Map.of("lockout", 0xFFFFC830, "events", 0xFFA054F0, "swap", 0xFF34D0C4, "market", 0xFF54C84A, "force", 0xFFEC403A, "pillars", 0xFFFF9A3C, "quiz", 0xFF388CFF, "mole", 0xFFFF5C9E, "manhunt", 0xFFE8663C);
+	private static final Map<String, Integer> COLORS = Map.ofEntries(Map.entry("speedrun", 0xFF5CC8FF), Map.entry("battle", 0xFFFF5C48), Map.entry("lockout", 0xFFFFC830), Map.entry("events", 0xFFA054F0), Map.entry("swap", 0xFF34D0C4), Map.entry("market", 0xFF54C84A), Map.entry("force", 0xFFEC403A), Map.entry("pillars", 0xFFFF9A3C), Map.entry("quiz", 0xFF388CFF), Map.entry("mole", 0xFFFF5C9E), Map.entry("manhunt", 0xFFE8663C));
 	/** The way LOCKOUT was last played or looked at, so that its card leads back there. */
 	private static String variant = "auction";
 
@@ -26,7 +26,11 @@ public final class Modes {
 
 	/** One entry per card. */
 	public static List<String> cards() {
-		return Settings.def("mode").options().stream().map(Modes::card).distinct().toList();
+		return Settings.def("mode").options().stream().filter(m -> !Settings.EXTRAS.contains(m)).map(Modes::card).distinct().toList();
+	}
+
+	public static boolean extra(String card) {
+		return card != null && Settings.EXTRAS.contains(card);
 	}
 
 	public static String card(String mode) {
@@ -88,6 +92,11 @@ public final class Modes {
 			case "pillars_items" -> "bundle";
 			case "pillars_powers" -> "blaze_powder";
 			case "pillars_rules" -> "totem_of_undying";
+			case "speedrun_runners" -> "leather_boots";
+			case "speedrun_hunters" -> "compass";
+			case "battle_red" -> "redstone";
+			case "battle_blue" -> "lapis_lazuli";
+			case "show" -> "spyglass";
 			case "manhunt_rules" -> "compass";
 			case "manhunt_bots" -> "armor_stand";
 			case "mole_roles" -> "netherite_shovel";
