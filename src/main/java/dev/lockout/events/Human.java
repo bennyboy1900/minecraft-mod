@@ -797,7 +797,7 @@ public final class Human {
 			at = then.add(then.subtract(first).scale(0.8));
 		}
 		if (time % 7 == 0) slip = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.7, random.nextGaussian()).scale(clumsy).scale(0.09 + 0.35 * foe.getKnownMovement().horizontalDistance());
-		double y = Math.clamp(body.getEyeY() - 0.15, foe.getY() + 0.4, foe.getY() + foe.getBbHeight() - 0.25);
+		double y = Math.clamp(body.getEyeY() - 0.15, foe.getY() + Math.min(0.4, foe.getBbHeight() * 0.4), foe.getY() + Math.max(foe.getBbHeight() - 0.25, foe.getBbHeight() * 0.5));
 		return new Vec3(at.x, y, at.z).add(slip);
 	}
 

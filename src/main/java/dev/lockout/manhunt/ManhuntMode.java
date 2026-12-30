@@ -276,7 +276,15 @@ public final class ManhuntMode extends Mode {
 		if (!state.isPlaying() || over || match.halted()) return;
 		int now = match.runningTicks();
 		for (ServerPlayer p : match.participants()) remember(p, now);
-		for (Agent a : List.copyOf(agents)) a.tick();
+		for (Agent a : List.copyOf(agents)) {
+			try {
+				a.tick();
+			} catch (RuntimeException e) {
+				// One confused bot is no reason to end the round for everybody.
+				dev.lockout.Lockout.LOGGER.error("A bot of Manhunt stumbled", e);
+				if (a.human != null) a.human.forget();
+			}
+		}
 		if (now % 20 == 0) {
 			missing();
 			if (decided()) return;
