@@ -226,7 +226,34 @@ public final class ShowView {
 		fresh.removeIf(f -> f[1] > 160);
 		if (!end.isEmpty()) ended++;
 		shown = data.isEmpty() ? 0 : shown + 1;
+		glide();
 		if (!end.isEmpty() && (!on() || ClientMatch.state == GameState.LOBBY)) clear();
+	}
+
+	private static int hands;
+
+	/** Flies after whomever somebody follows, until he takes over himself. */
+	private static void glide() {
+		Minecraft client = Minecraft.getInstance();
+		if (!on() || client.player == null || client.level == null || client.getCameraEntity() != client.player || data.getIntOr("star", -1) < 0) return;
+		var o = client.options;
+		if (o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown() || o.keyJump.isDown() || o.keyShift.isDown()) hands = 60;
+		if (hands > 0) {
+			hands--;
+			return;
+		}
+		Entity to = client.level.getEntity(data.getCompoundOrEmpty("followed").getIntOr("body", -1));
+		if (to == null) return;
+		Vec3 gap = to.getEyePosition().subtract(client.player.getEyePosition());
+		double flat = gap.horizontalDistance(), want = 7.5;
+		Vec3 way = flat < 0.1 ? Vec3.ZERO : gap.multiply(1, 0, 1).normalize().scale(flat > want ? flat - want : 0);
+		double up = gap.y + 3.2;
+		Vec3 pull = way.add(0, Math.abs(up) > 1 ? up : 0, 0).scale(0.12);
+		if (pull.length() < 0.03) return;
+		client.player.setDeltaMovement(client.player.getDeltaMovement().scale(0.6).add(pull.scale(0.4)));
+		// Looks after him as well, but only when he is about to run out of the picture.
+		float yaw = (float) Math.toDegrees(Math.atan2(-gap.x, gap.z)), off = net.minecraft.util.Mth.wrapDegrees(yaw - client.player.getYRot());
+		if (Math.abs(off) > 14) client.player.setYRot(client.player.getYRot() + (off - Math.signum(off) * 14) * 0.12F);
 	}
 
 	static String icon(int slot) {

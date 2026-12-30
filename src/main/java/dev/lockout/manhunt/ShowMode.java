@@ -137,7 +137,7 @@ public abstract class ShowMode extends Mode {
 		if (id == null) return;
 		Star s = star(id);
 		if (s == null || s.out() || s.body() == null) return;
-		if (s.body().level() != p.level()) {
+		if (s.body().level() != p.level() || p.getCamera() == p && this instanceof Race && s.body().distanceTo(p) > 60) {
 			boolean inside = p.getCamera() != p;
 			go(p, s, false);
 			if (inside) p.setCamera(s.body());
@@ -277,6 +277,7 @@ public abstract class ShowMode extends Mode {
 			CompoundTag t = new CompoundTag();
 			brief(t, with);
 			t.putString("state", with.state());
+			if (with.body() != null) t.putInt("body", with.body().getId());
 			tag.put("followed", t);
 		}
 		tell(tag);

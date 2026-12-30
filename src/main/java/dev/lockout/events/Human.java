@@ -732,7 +732,7 @@ public final class Human {
 				BlockPos p = new BlockPos(x, y, z);
 				if (best != null && y < best.getY()) break;
 				BlockState s = level().getBlockState(p);
-				if (s.getFluidState().is(FluidTags.WATER)) return null;
+				if (Route.carries(s)) return null;
 				if (Route.top(level(), p, s) == 0) continue;
 				if (best == null || p.above().getY() > best.getY()) best = p.above();
 				break;
@@ -2135,9 +2135,14 @@ public final class Human {
 		}
 	}
 
+	private int edged;
+
 	/** A look over the edge first: nobody jumps into something he has not seen. @return true while he looks */
 	private boolean peeks(BlockPos from, Vec3 down) {
-		if (!from.equals(edge)) {
+		// Half over the edge he stands in the next block already. That is still the same edge.
+		boolean same = edge != null && (from.equals(edge) || from.distManhattan(edge) < 3 && time - edged < 40);
+		edged = time;
+		if (!same) {
 			edge = from.immutable();
 			peek = skill > 1 ? 7 : skill > 0 ? 9 + random.nextInt(6) : 16 + random.nextInt(18);
 		}
@@ -2436,6 +2441,8 @@ public final class Human {
 	}
 
 	/** Nobody saws off the branch he sits on, at least not over a hole. Steps aside first, if there is anywhere to step. */
+	private int sawn, sawing;
+
 	private boolean saws(BlockPos pos) {
 		if (!body.onGround() || pos.getY() != body.blockPosition().getY() - 1 || !new AABB(pos).inflate(0, 0.1, 0).intersects(body.getBoundingBox())) return false;
 		BlockPos deep = pos.below();
@@ -2452,6 +2459,10 @@ public final class Human {
 			if (p.equals(pos) || !floor(p) || !empty(p.above()) || !empty(p.above(2)) || !straight(body.position(), at)) continue;
 			if (best == null || at.distanceTo(body.position()) < best.distanceTo(body.position())) best = at;
 		}
+		// Back and forth for ages, and still the same stone.
+		sawn = time - sawing < 12 ? sawn + 1 : 0;
+		sawing = time;
+		if (sawn > 70 && !hot) return false;
 		if (best == null) {
 			if (!hot && !nether()) return false;
 			// There is nowhere to step to, and down there is nothing good.

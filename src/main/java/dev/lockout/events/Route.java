@@ -258,12 +258,18 @@ final class Route {
 		}
 	}
 
+	/** Deep enough to jump into it from anywhere. */
+	static boolean carries(BlockState s) {
+		return s.getFluidState().is(FluidTags.WATER) && s.getFluidState().getAmount() >= 6;
+	}
+
 	private void fall(Node n, BlockPos to, double body) {
 		BlockPos.MutableBlockPos p = to.below().mutable();
-		for (int h = 1; h <= (skill.water ? 40 : skill.drop); h++, p.move(Direction.DOWN)) {
+		for (int h = 1; h <= (skill.water ? 50 : skill.drop); h++, p.move(Direction.DOWN)) {
 			BlockState s = state(p);
 			if (s.getFluidState().is(FluidTags.WATER)) {
-				reach(n, p.immutable(), body + RUN + 4 + h * 1.3, Move.DROP);
+				// A puddle catches nobody who comes from up there. That costs the bucket as well.
+				reach(n, p.immutable(), body + RUN + 4 + h * 1.3 + (h > skill.drop && !carries(s) ? 30 : 0), Move.DROP);
 				return;
 			}
 			if (nasty(s) || enter(p) != 0) return;

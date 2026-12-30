@@ -277,7 +277,7 @@ final class Runner extends Agent {
 	/** Too many of them, too little left: walls all around, a lid, and something to eat. */
 	private boolean refuge() {
 		if (hidden == 0) {
-			boolean near = level.dimension() != Level.END && body.getHealth() < (skill() > 0 ? 10 : 7) && body.onGround() && !through && human.blocks > 8 && age > laid
+			boolean near = level.dimension() != Level.END && body.getHealth() < (skill() > 0 ? body.isOnFire() && level.dimension() == Level.NETHER ? 15 : level.dimension() == Level.NETHER ? 12 : 10 : 7) && body.onGround() && !through && human.blocks > 8 && age > laid
 					&& !level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(16, 8, 16), m -> m.getTarget() == body && m.isAlive() && human.sees(m)).isEmpty();
 			if (!near) return false;
 			hidden = 1;
@@ -439,7 +439,7 @@ final class Runner extends Agent {
 	}
 
 	private boolean fit() {
-		return survivor.blocks() > 20 && survivor.meals() > 2;
+		return survivor.blocks() > 20 && survivor.meals() > (tried("thin") > 16 ? 2 : 6);
 	}
 
 	private Survivor.Task overworld() {
@@ -499,7 +499,8 @@ final class Runner extends Agent {
 		boolean shield = body.getOffhandItem().is(Items.SHIELD) || pack.count(Survivor.SHIELD.is()) > 0;
 		int buckets = pack.count(Survivor.BUCKET.is());
 		if (pack.count(Survivor.IRON_PICK.is()) == 0) need += 3;
-		if (buckets < 2 && !again) need += 3 * (2 - buckets);
+		int want = again ? 1 : 2;
+		if (buckets < want) need += 3 * (want - buckets);
 		if (pack.count(Survivor.LIGHTER.is()) == 0 && !plain && !again) need++;
 		if (!shield) need++;
 		if (pack.count(Survivor.IRON_SWORD.is()) == 0 && skill() < 2) need += 2;
@@ -508,7 +509,7 @@ final class Runner extends Agent {
 			int iron = has(Items.IRON_INGOT);
 			if (bare) need += 8;
 			if (pack.count(Survivor.IRON_PICK.is()) == 0 && iron >= 3) return s.obtain(Survivor.IRON_PICK, 1);
-			if (buckets < 2 && !again && iron >= 3) return s.obtain(Survivor.BUCKET, buckets + 1);
+			if (buckets < want && iron >= 3) return s.obtain(Survivor.BUCKET, buckets + 1);
 			if (!shield && iron >= 1) return s.obtain(Survivor.SHIELD, 1);
 			if (pack.count(Survivor.LIGHTER.is()) == 0 && !again && iron >= 1) {
 				t = s.obtain(Survivor.LIGHTER, 1);
@@ -547,7 +548,7 @@ final class Runner extends Agent {
 		split("armour");
 		t = s.cook();
 		if (t != null && t != Survivor.WAIT && t != Survivor.NONE) return t;
-		if (has(Items.WATER_BUCKET) == 0 && !again) {
+		if (has(Items.WATER_BUCKET) == 0 && (!again || tried("wet") < 6)) {
 			t = s.water();
 			return t != null ? t : s.search(false);
 		}
@@ -556,8 +557,8 @@ final class Runner extends Agent {
 			if (t != Survivor.NONE) return t;
 		}
 		// Whoever runs out of food over there stays there.
-		if (s.meals() < 7 && tried("fill") < 14) {
-			t = s.food(9);
+		if (s.meals() < 9 && tried("fill") < 16) {
+			t = s.food(11);
 			return t != null ? t : s.search(false);
 		}
 		t = spare(360);
@@ -1154,7 +1155,10 @@ final class Runner extends Agent {
 		survivor.drop();
 		through = false;
 		aside = null;
-		if (level.dimension() == Level.NETHER) split("nether");
+		if (level.dimension() == Level.NETHER) {
+			split("nether");
+			log("brings meals " + survivor.meals() + " armour " + body.getArmorValue() + " blocks " + survivor.blocks() + " picks " + picks() + " off " + body.getOffhandItem());
+		}
 		if (level.dimension() == Level.END) split("end");
 		if (level.dimension() == Level.OVERWORLD) {
 			if (from.dimension() == Level.END) finish();
@@ -1194,6 +1198,14 @@ final class Runner extends Agent {
 	private Survivor.Task nether() {
 		Survivor.Task pick = spare(60);
 		if (pick != null) return pick;
+		// Nothing left to eat, and half dead. Back home before that gets worse.
+		if (survivor.meals() == 0 && body.getHealth() < 14 && human.hungry < 18 && !gates.getOrDefault(Level.NETHER, List.of()).isEmpty() && tried("home") < 6) {
+			log("home for supper");
+			tries.remove("fill");
+			tries.remove("thin");
+			BlockPos gate = gate();
+			return gate != null ? enter(gate) : trek("back", gates.get(Level.NETHER).getLast(), 4, 20 * 60 * 4);
+		}
 		if (has(Items.BLAZE_ROD) + powder() / 2 >= 3) split("rods");
 		if (eyes() >= 13 || has(Items.ENDER_EYE) == 0 && has(Items.ENDER_PEARL) >= PEARLS && powder() >= PEARLS - 1 || spentTime() && eyes() >= 12) return leaveNether();
 		if (survivor.blocks() < 20) {
@@ -1670,6 +1682,11 @@ final class Runner extends Agent {
 		BlockPos frame = Eyes.find(level, me, 1, 10, 10, s -> s.is(Blocks.END_PORTAL_FRAME) && !s.getValue(EndPortalFrameBlock.HAS_EYE), (p, s) -> Eyes.way(me, p));
 		if (frame == null) return null;
 		split("room");
+		// The towers over there are high, and there is nothing quick to dig.
+		if (skill() > 0 && has(Items.ENDER_EYE) > 0 && survivor.blocks() < 150 && picks() > 160 && tried("stock") < 5) {
+			Survivor.Task t = survivor.mine("cobble", Survivor.RUBBLE, 160);
+			if (t != Survivor.NONE) return t;
+		}
 		if (has(Items.ENDER_EYE) == 0) {
 			// One short. Back he goes, and that hurts.
 			log("short");
@@ -1783,7 +1800,7 @@ final class Runner extends Agent {
 			Vec3 to = new Vec3(0.5 + Math.sin(a) * r, top.getY() - 3, 0.5 + Math.cos(a) * r);
 			if (pos.subtract(to).horizontalDistance() > 2.5 || Math.abs(pos.y - to.y) > 3) human.travel(ground(to), 1.5);
 			else human.steady();
-			human.look(dragon.position());
+			eye(dragon.position());
 			return false;
 		}
 
@@ -1796,12 +1813,25 @@ final class Runner extends Agent {
 		private boolean climb() {
 			if (lamp != null && (lamp.isRemoved() || climbed++ > 1500)) {
 				if (!lamp.isRemoved()) spared.add(lamp.getId());
-				else log("crystal gone");
+				else {
+					log("crystal gone");
+					down = true;
+				}
 				lamp = null;
 			}
+			if (down && salvage()) return true;
+			down = false;
+			Vec3 land = ground(pos.scale(Math.max(0.3, 1 - 9 / Math.max(10, pos.multiply(1, 0, 1).length()))));
+			if (lamp == null && pos.y > podium().getY() + 9 && ++drop < 500) {
+				// First of all back to the ground, whatever comes next.
+				human.travel(land, 6);
+				return true;
+			}
+			drop = 0;
 			if (lamp == null) {
 				double least = 1e9;
-				climbed = 0;
+				climbed = stale = trenched = 0;
+				gap = 1e9;
 				for (EndCrystal c : level.getEntitiesOfClass(EndCrystal.class, new AABB(-60, 40, -60, 60, 130, 60))) {
 					double d = c.position().subtract(pos).horizontalDistance() + Math.max(0, c.getY() - pos.y);
 					if (d >= least || spared.contains(c.getId())) continue;
@@ -1819,13 +1849,45 @@ final class Runner extends Agent {
 			}
 			int high = ledge.getY() - body.blockPosition().getY();
 			if (human.blocks < Math.min(high + 3, 50) && picks() > 20 && high > 3 && body.onGround()) {
-				if (rubble == null || rubble.tick()) rubble = survivor.mine("rubble", Survivor.RUBBLE, 60);
-				if (rubble != Survivor.NONE) return true;
-				rubble = null;
+				if (pos.y > podium().getY() + 6 && !down) {
+					// Halfway up, and nothing left to stand on.
+					down = true;
+					return true;
+				}
+				digging = true;
+			}
+			if (digging) {
+				if (human.blocks < Math.min(high + 12, 64) && picks() > 20 && trench()) return true;
+				digging = false;
+				trenched = 0;
 			}
 			Vec3 to = Vec3.atBottomCenterOf(ledge);
-			if (pos.distanceTo(to) > 0.45) {
+			if (pos.distanceTo(to) > (stale > 40 ? 1.05 : 0.45)) {
 				human.journey = true;
+				if (pos.distanceTo(to) < gap - 0.4) {
+					gap = pos.distanceTo(to);
+					stale = 0;
+				} else stale++;
+				if (stale > 340 || stale > 60 && gap > 25 && stale > 500) {
+					StringBuilder map = new StringBuilder("no way up " + gap + " to " + ledge.toShortString() + " from " + pos + "\n");
+					for (int y = 3; y >= -2; y--) {
+						for (int z = -3; z < 4; z++) {
+							for (int x = -4; x < 5; x++) {
+								BlockState b = level.getBlockState(body.blockPosition().offset(x, y, z));
+								map.append(b.isAir() ? '.' : b.is(Blocks.OBSIDIAN) ? 'O' : b.is(Blocks.IRON_BARS) ? '#' : b.is(Blocks.BEDROCK) ? 'B' : 's');
+							}
+							map.append(' ');
+						}
+						map.append('\n');
+					}
+					log(map.toString());
+					climbed = 9999;
+				}
+				if (stale % 160 > 80 && gap < 5) {
+					// One stone higher, then it looks different.
+					human.travel(new Vec3(pos.x, Math.max(pos.y, ledge.getY()) + 1, pos.z), 0.3);
+					return true;
+				}
 				Vec3 shaft = below(), foot = ground(shaft);
 				boolean wide = ledge.getY() == lamp.getBlockY();
 				if (pos.y < ledge.getY() - (wide ? 0.3 : 5)) human.travel(pos.subtract(shaft).horizontalDistance() > 1.2 && pos.y < ledge.getY() - 5 ? foot : wide ? shaft : shaft.add(0, -2, 0), 0.4);
@@ -1869,7 +1931,68 @@ final class Runner extends Agent {
 			return true;
 		}
 
-		private Survivor.Task rubble;
+		private boolean down, digging;
+		private int trenched, spins, stale, drop;
+		private double gap;
+		private Direction along;
+
+		/** Down on his own tower, and every stone of it goes back into his pockets. */
+		private boolean salvage() {
+			BlockPos under = body.blockPosition().below();
+			if (!body.onGround()) return true;
+			BlockState s = level.getBlockState(under);
+			boolean own = Agent.builds(new ItemStack(s.getBlock())) && Agent.builds(new ItemStack(level.getBlockState(under.below()).getBlock()));
+			if (!own || picks() < 30 || survivor.blocks() > 150) return false;
+			int ground = 0;
+			for (Direction d : Direction.Plane.HORIZONTAL) if (human.floor(under.relative(d)) && !level.getBlockState(under.relative(d)).is(Blocks.OBSIDIAN)) ground++;
+			if (ground > 1) return false;
+			human.fetch(under);
+			return true;
+		}
+
+		/** Two deep and straight on: nobody gets more stone in less time. */
+		private boolean trench() {
+			BlockPos me = body.blockPosition();
+			if (trenched++ > 1400) return false;
+			if (along == null || trenched % 500 == 0) along = Direction.getApproximateNearest(-pos.x, 0, -pos.z);
+			if (!body.onGround()) return true;
+			BlockPos front = me.relative(along), head = front.above();
+			boolean low = human.floor(front), high = human.floor(head);
+			if (trenched % 100 == 0) log("trench " + along + " at " + pos + " front " + level.getBlockState(front) + " head " + level.getBlockState(head) + " below " + level.getBlockState(front.below()) + " own " + level.getBlockState(me.below()) + " " + human.mood());
+			if (!human.floor(me.below())) {
+				// With one foot over the edge.
+				human.dir(Vec3.atBottomCenterOf(me).subtract(pos));
+				return true;
+			}
+			if (!low && !high && human.floor(front.below())) {
+				if (!human.floor(me.below(2)) || !human.floor(me.below(3)) || !human.floor(me.below(4))) {
+					// Thin ice.
+					human.travel(ground(new Vec3(pos.x * 0.7, pos.y, pos.z * 0.7)), 2);
+					return true;
+				}
+				if (!human.floor(front.relative(along)) && Math.abs(pos.y - me.getY()) < 0.1) {
+					human.fetch(me.below());
+					return true;
+				}
+				human.dir(Vec3.atBottomCenterOf(front).subtract(pos));
+				return true;
+			}
+			spins = human.floor(front.below()) ? 0 : spins + 1;
+			if (spins > 6) {
+				// Still up on something.
+				if (spins > 60) spins = 0;
+				Vec3 in = pos.scale(Math.max(0.3, 1 - 5 / Math.max(6, pos.multiply(1, 0, 1).length())));
+				human.travel(ground(in), 1);
+				return true;
+			}
+			if (!human.floor(front.below()) || !Agent.builds(new ItemStack(level.getBlockState(low ? front : head).getBlock())) || Math.sqrt(front.getX() * front.getX() + front.getZ() * front.getZ()) < 8) {
+				along = along.getClockWise();
+				return trenched % 40 != 39;
+			}
+			human.fetch(high ? head : front);
+			return true;
+		}
+
 
 		/** Where to stand: right beside the tower with the eyes just over the edge, or on top of a wide one behind a stone. */
 		private BlockPos side(EndCrystal c) {
@@ -1894,6 +2017,11 @@ final class Runner extends Agent {
 			int r = 1;
 			while (r < 8 && !level.getBlockState(BlockPos.containing(Vec3.atCenterOf(mid).add(way.scale(r))).below(4)).isAir()) r++;
 			return Vec3.atBottomCenterOf(BlockPos.containing(Vec3.atCenterOf(mid).add(way.scale(r))).atY(ledge.getY()));
+		}
+
+		/** Eyes on something, unless he needs them for his pickaxe. */
+		private void eye(Vec3 at) {
+			if (!human.doing.equals("gather") && !human.doing.equals("mine")) human.look(at);
 		}
 
 		private Vec3 ground(Vec3 at) {
@@ -1946,8 +2074,8 @@ final class Runner extends Agent {
 					}
 					if (pos.distanceTo(to) > 0.8) human.travel(to, 0.5);
 					else human.steady();
-					human.look(mouth);
-					if (age % 10 == 0) log(String.format("near %.1f %.1f %.1f of %.1f %.1f %.1f she %.1f %.1f %.1f", pos.x, pos.y, pos.z, mouth.x, mouth.y, mouth.z, dragon.getX(), dragon.getY(), dragon.getZ()));
+					eye(mouth);
+					if (age % 10 == 0 || age - boom < 40) log(String.format(phase + " speed " + (int) (speed * 100) + " near %.1f %.1f %.1f of %.1f %.1f %.1f she %.1f %.1f %.1f", pos.x, pos.y, pos.z, mouth.x, mouth.y, mouth.z, dragon.getX(), dragon.getY(), dragon.getZ()));
 					return false;
 				}
 				step = wait = 0;
@@ -1983,6 +2111,11 @@ final class Runner extends Agent {
 			BlockPos f = foot;
 			foot = null;
 			if (!lies) return false;
+			// Straight after the last one she does not feel it.
+			if (dragon.hurtTime > 1 && age - boom < 10) {
+				foot = f;
+				return false;
+			}
 			if (human.pain(at) > body.getHealth() - 1) {
 				// Better a lost bed than a lost run.
 				log("too close");
@@ -1991,6 +2124,7 @@ final class Runner extends Agent {
 				return false;
 			}
 			human.swing();
+			boom = age;
 			level.removeBlock(f, false);
 			level.removeBlock(head, false);
 			float before = dragon.getHealth();
@@ -2000,6 +2134,7 @@ final class Runner extends Agent {
 		}
 
 		private Vec3 lately;
+		private int boom = -99;
 		private int covers, laid;
 
 		/** One stone after the other between himself and the bed, until it does not hurt much. @return true while he is at it */
@@ -2051,7 +2186,7 @@ final class Runner extends Agent {
 				BlockPos h = p.relative(d);
 				double reach = Vec3.atCenterOf(p).distanceTo(eye), hers = Vec3.atCenterOf(h).distanceTo(mouth), own = Vec3.atCenterOf(h).distanceTo(pos);
 				if (reach > 4.4 || hers > 3 || own < 2.3) continue;
-				double worth = own * 1.1 - hers * 2.2;
+				double worth = own * 0.6 - hers * 2.6;
 				if (worth <= most || !free(p) || !free(h) || eaten(dragon, p) || eaten(dragon, h)) continue;
 				most = worth;
 				foot = p.immutable();
@@ -2068,7 +2203,7 @@ final class Runner extends Agent {
 			Vec3 under = ground(mouth);
 			// What the beds have torn out he has to fill up again to reach her.
 			if (off.length() > 1.6 || body.getEyeY() < mouth.y - 3) human.travel(new Vec3(under.x, Math.max(under.y, mouth.y - 3.6), under.z), 0.8);
-			human.look(mouth);
+			eye(mouth);
 			if (body.getEyePosition().distanceTo(mouth) > 3.8) {
 				if (body.onGround() && off.length() < 2) human.hop();
 				return false;
