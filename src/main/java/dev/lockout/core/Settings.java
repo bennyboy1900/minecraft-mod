@@ -292,7 +292,7 @@ public final class Settings {
 		def("mh_leash", "manhunt_rules", "lead", "100", "50", "100", "200", "off");
 
 		def("mh_bots", "manhunt_bots", "armor_stand", "3", IntStream.rangeClosed(1, 10).mapToObj(Integer::toString).toArray(String[]::new));
-		def("mh_level", "manhunt_bots", "iron_sword", "normal", "easy", "normal", "hard");
+		def("mh_level", "manhunt_bots", "iron_sword", "normal", "easy", "normal", "hard", "brutal");
 		def("mh_kind", "manhunt_bots", "name_tag", "mixed", Stream.concat(Stream.of("mixed"), MANHUNT_KINDS.stream()).toArray(String[]::new));
 
 		preset("mh_normal");

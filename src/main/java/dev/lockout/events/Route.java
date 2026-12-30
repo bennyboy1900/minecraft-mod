@@ -29,7 +29,7 @@ import java.util.function.Predicate;
 final class Route {
 	static final double NEVER = 1e9;
 	private static final Direction[] SIDES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
-	private static final double RUN = 3.6, SWIM = 7.5, BRIDGE = 13, PILLAR = 15;
+	private static final double RUN = 3.6, SWIM = 7.5, PILLAR = 15;
 	private static final int NODES = 2600;
 
 	/** How one gets to the place, seen from the one before. */
@@ -39,7 +39,7 @@ final class Route {
 	}
 
 	/** What the body and its pockets allow. */
-	record Skill(boolean dig, boolean build, int drop, boolean water, int patience, java.util.function.ToDoubleBiFunction<BlockPos, BlockState> digging, Predicate<BlockPos> bad) {
+	record Skill(boolean dig, boolean build, int drop, boolean water, int patience, java.util.function.ToDoubleBiFunction<BlockPos, BlockState> digging, Predicate<BlockPos> bad, double bridge) {
 	}
 
 	private static final class Node {
@@ -49,6 +49,8 @@ final class Route {
 		double cost = NEVER;
 		double guess;
 		boolean done;
+		/** Stands on something he has only just built up. */
+		boolean raised;
 
 		Node(BlockPos pos) {
 			this.pos = pos;
@@ -194,6 +196,7 @@ final class Route {
 		n.cost = from.cost + cost;
 		n.from = from;
 		n.move = move;
+		n.raised = move == Move.PILLAR || move == Move.BRIDGE && from.raised;
 		n.guess = guess(to);
 		open.add(new Open(n, n.cost + n.guess * 1.4));
 	}
@@ -212,7 +215,7 @@ final class Route {
 					reach(n, to, body + RUN + (state(under).is(Blocks.SOUL_SAND) ? 4 : 0), Move.WALK);
 				} else {
 					// Over water one swims, everything else gets a bridge.
-					if (skill.build && !wet && (state(under).canBeReplaced()) && (solid(at.below()) || n.move == Move.BRIDGE || n.move == Move.PILLAR)) reach(n, to, body + BRIDGE + (n.move == Move.BRIDGE ? 0 : 14), Move.BRIDGE);
+					if (skill.build && !wet && (state(under).canBeReplaced()) && (solid(at.below()) || n.move == Move.BRIDGE || n.move == Move.PILLAR)) reach(n, to, body + (n.raised ? Math.max(13, skill.bridge) : skill.bridge) + (n.move == Move.BRIDGE ? 0 : skill.bridge + 1), Move.BRIDGE);
 					if (!lava(under)) fall(n, to, body);
 					if (body == 0 && !wet && solid(at.below())) leap(n, i);
 				}

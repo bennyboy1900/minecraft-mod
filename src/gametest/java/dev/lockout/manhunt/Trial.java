@@ -25,6 +25,8 @@ import java.util.List;
 /** Lets every kind of hunter start with nothing in the real world. gradlew runEventSweep -Ptrial=report.txt writes down how far they get. */
 public final class Trial implements ModInitializer {
 	private static final int MOST = Integer.getInteger("lockout.trial.ticks", 9000);
+	/** 0 to 3, from easy to brutal. */
+	private static final int LEVEL = Integer.parseInt(java.util.Objects.requireNonNullElse(System.getenv("LEVEL"), "1"));
 	private final String report = System.getProperty("lockout.trial");
 	private final List<One> all = new ArrayList<>();
 	private int ticks = -200;
@@ -77,7 +79,7 @@ public final class Trial implements ModInitializer {
 
 		@Override
 		public int level() {
-			return 1;
+			return LEVEL;
 		}
 
 		@Override

@@ -85,6 +85,23 @@ public final class Human {
 	public double clumsy = 1;
 	/** How often something goes wrong for him that is not about aiming: late with the water, a finger off the shift key. 0 is never. */
 	public double slips;
+	/** -1 for a beginner, 0 for somebody who plays now and then, 1 for somebody who is good at it, 2 for somebody who does nothing else. */
+	public int skill;
+	/** Away from the others of his crew, so that they come from all sides. */
+	public Vec3 spread = Vec3.ZERO;
+	/** Has a lighter with him. */
+	public boolean flint;
+	public ItemStack flintstone = ItemStack.EMPTY;
+	private boolean crits;
+	private int laid;
+	/** The bucket he has just thrown into the air on his way down. */
+	private net.minecraft.world.entity.item.ItemEntity toss;
+	private int tossed, airtime;
+	private boolean showed;
+	private int stunned, pearled, burned;
+	/** The place next to a tower from which he goes over to the one on top of it. */
+	private BlockPos perch;
+	private int perched;
 	private int stumble, fell = -9, alarm = -1, alarmed = -9;
 	private boolean late;
 	private double nerve = 0.45;
@@ -220,6 +237,9 @@ public final class Human {
 	private int shots;
 	private int eating = -1;
 	private ItemStack meal = ItemStack.EMPTY;
+	private int aimed;
+	/** The top of his own tower, when there is nothing else to dig up. */
+	private BlockPos pile;
 	private final Deque<BlockPos> walls = new ArrayDeque<>();
 	private int pause;
 	private int inside;
@@ -242,6 +262,15 @@ public final class Human {
 		this.hands = hands;
 		this.random = random;
 		before = body.getHealth();
+	}
+
+	/** Sets how good he is all at once. 0 easy, 1 normal, 2 hard, 3 brutal. */
+	public void level(int level, double clumsy) {
+		skill = level - 1;
+		this.clumsy = clumsy * new double[]{1.6, 1, 0.5, 0.2}[level];
+		slips = clumsy * new double[]{1.9, 1, 0.4, 0.08}[level];
+		strength = new double[]{0.65, 0.9, 1, 1}[level];
+		digging = level == 0 ? 0.85 : 1;
 	}
 
 	/** For the tests: the next steps. */
@@ -332,7 +361,7 @@ public final class Human {
 			path = List.of();
 		}
 		if (random.nextInt(4) == 0) side = -side;
-		if (random.nextInt(9) == 0) think = 3 + random.nextInt(5);
+		if (skill < 1 && random.nextInt(skill < 0 ? 5 : 9) == 0) think = 3 + random.nextInt(skill < 0 ? 12 : 5);
 		// Nobody goes on chewing while somebody hits him, at least not always.
 		if (eating > 12 && target != null && target.distanceTo(body) < 4 && random.nextInt(3) == 0) {
 			body.stopUsingItem();
@@ -383,6 +412,7 @@ public final class Human {
 			return true;
 		}
 		if (falling()) return true;
+		snatch();
 		if (powder()) return true;
 		if (body.isInLava()) escape = 16;
 		if (escape > 0) {
@@ -421,11 +451,15 @@ public final class Human {
 	private boolean bang() {
 		Vec3 from = null;
 		LivingEntity foe = target;
+		int fuse = 99;
 		for (var e : level().getEntities(body, body.getBoundingBox().inflate(6.5, 4, 6.5))) {
-			boolean soon = e instanceof net.minecraft.world.entity.item.PrimedTnt t && t.getFuse() < 60 || e instanceof net.minecraft.world.entity.monster.Creeper c && c.getSwellDir() > 0 && c.distanceTo(body) < 5.5
+			boolean soon = e instanceof net.minecraft.world.entity.item.PrimedTnt t && t.getFuse() < (skill > 1 ? 36 : skill > 0 ? 46 : 60) || e instanceof net.minecraft.world.entity.monster.Creeper c && c.getSwellDir() > 0 && c.distanceTo(body) < 5.5
 					|| e instanceof net.minecraft.world.entity.vehicle.minecart.MinecartTNT m && m.isPrimed()
 					|| e instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal && foe != null && foe.distanceTo(e) < 6 && Math.abs(e.getY() - body.getY()) < 3;
-			if (soon && (from == null || e.position().distanceTo(body.position()) < from.distanceTo(body.position()))) from = e.position();
+			if (soon && (from == null || e.position().distanceTo(body.position()) < from.distanceTo(body.position()))) {
+				from = e.position();
+				fuse = e instanceof net.minecraft.world.entity.item.PrimedTnt t ? t.getFuse() : 99;
+			}
 		}
 		// A bed outside of the overworld is a bomb, and so is an anchor inside of it.
 		if (from == null && foe != null && foe.level() == body.level() && foe.distanceTo(body) < 6) {
@@ -439,11 +473,19 @@ public final class Human {
 		if (from == null) return false;
 		if (slips > 0) {
 			// It takes a moment until it has sunk in.
-			if (alarmed < time - 10) alarm = time + 4 + (int) (random.nextInt(9) * slips);
+			if (alarmed < time - 10) alarm = time + (skill > 1 ? 1 : skill > 0 ? 3 : 4) + (int) (random.nextInt(9) * slips);
 			alarmed = time;
 			if (time < alarm) return false;
 		}
 		doing = "bang";
+		if (skill > 0 && fuse < 12 && body.getOffhandItem().is(Items.SHIELD) && !body.isInWater()) {
+			// Too late to run. A shield stops this too, if one looks at it.
+			if (!body.isUsingItem()) body.startUsingItem(InteractionHand.OFF_HAND);
+			path = List.of();
+			quick = true;
+			look(from.add(0, 0.5, 0));
+			return true;
+		}
 		away(from);
 		return true;
 	}
@@ -458,6 +500,17 @@ public final class Human {
 			if (!safe(body.position().add(way.scale(2.5)))) continue;
 			dir = way;
 			break;
+		}
+		if (dir == null && skill > 0) {
+			// On his own bridge: back the way he came.
+			double most = 0.2;
+			for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+				Vec3 way = side.getUnitVec3(), middle = Vec3.atBottomCenterOf(body.blockPosition());
+				double good = way.dot(away) + 1.2;
+				if (good <= most || !floor(body.blockPosition().relative(side).below()) || !floor(body.blockPosition().relative(side, 2).below())) continue;
+				most = good;
+				dir = middle.add(way.scale(1.5)).subtract(body.position());
+			}
 		}
 		if (dir == null) dir = away;
 		look(body.getEyePosition().add(dir.scale(5)));
@@ -628,8 +681,15 @@ public final class Human {
 		double high = body.getY() - to.getY();
 		if (body.fallDistance + high < (body.getHealth() > 13 ? 4.6 : 3.6)) return false;
 		if (fell < time - 2) late = random.nextDouble() < slips * Math.min(0.26, 0.05 + (body.fallDistance + high) * 0.006);
+		if (fell < time - 2) showed = false;
 		fell = time;
 		doing = "mlg";
+		if (show(high, down)) {
+			quick = brave = true;
+			Vec3 middle = Vec3.atBottomCenterOf(to);
+			if (body.position().subtract(middle).horizontalDistance() > 0.2) dir = middle.subtract(body.position());
+			return true;
+		}
 		hold(new ItemStack(nether() ? Items.TWISTING_VINES : Items.WATER_BUCKET));
 		quick = true;
 		brave = true;
@@ -642,6 +702,64 @@ public final class Human {
 			if (high + next <= 0.3) swing();
 		} else if (high <= 2.9 && body.getXRot() > 55 || high + next <= 0.3) splash(to);
 		return true;
+	}
+
+	/** Whoever has time on the way down throws the bucket up, catches it again and lands with it all the same. @return true while it is in the air */
+	private boolean show(double high, double down) {
+		if (toss != null) {
+			if (!toss.isAlive()) toss = null;
+			else if (++tossed >= airtime || high < 5) snatch();
+			else {
+				double now = tossed / (double) airtime, next = (tossed + 1) / (double) airtime, tall = airtime > 13 ? 2.6 : 1.7;
+				Vec3 hand = body.position().add(body.getLookAngle().multiply(1, 0, 1).normalize().scale(0.55)).add(0, 1.1 + Math.sin(Math.PI * next) * tall, 0);
+				// Where he will be one tick later. The game pulls it down a little by itself.
+				toss.setDeltaMovement(hand.add(body.getDeltaMovement()).subtract(toss.position()).add(0, 0.04, 0));
+				toss.needsSync = true;
+				look(hand);
+				hold(ItemStack.EMPTY);
+				return true;
+			}
+			return false;
+		}
+		if (skill < 2 || showed || nether() || late || purse != null && !bucket) return false;
+		// Counts how long he still has.
+		int ticks = 0;
+		for (double v = down, way = 0; ticks < 40; ticks++) {
+			v = (v - 0.08) * 0.98;
+			way -= v;
+			if (way > high - 4.5) break;
+		}
+		if (ticks < 9) return false;
+		showed = true;
+		airtime = Math.min(18, ticks);
+		tossed = 0;
+		toss = new net.minecraft.world.entity.item.ItemEntity(level(), body.getX(), body.getY() + 1.2, body.getZ(), new ItemStack(Items.WATER_BUCKET), 0, down + 0.3, 0);
+		toss.setNeverPickUp();
+		toss.noPhysics = true;
+		level().addFreshEntity(toss);
+		noise(body.blockPosition(), SoundEvents.SNOWBALL_THROW, 0.6F, 0.8F);
+		swing();
+		hold(ItemStack.EMPTY);
+		return true;
+	}
+
+	private void snatch() {
+		if (toss == null) return;
+		if (toss.isAlive()) {
+			if (body.isAlive()) {
+				body.take(toss, 1);
+				noise(body.blockPosition(), SoundEvents.ITEM_PICKUP, 0.4F, 1.4F);
+			}
+			toss.discard();
+		}
+		toss = null;
+	}
+
+	/** Leaves the world. */
+	public void quit() {
+		stopMining();
+		if (toss != null) toss.discard();
+		toss = null;
 	}
 
 	/** Has something with him that catches a fall in this world. */
@@ -752,16 +870,21 @@ public final class Human {
 		boolean sees = sees(foe);
 		if (fights) {
 			// Some days he runs early, some days he thinks he can still win this.
-			if (slips > 0 && time % 500 == 0) nerve = 0.22 + random.nextDouble() * 0.33;
+			if (slips > 0 && time % 500 == 0) nerve = skill > 0 ? 0.4 : 0.22 + random.nextDouble() * 0.33;
 			boolean weak = body.getHealth() < body.getMaxHealth() * nerve, peckish = hungry < 15 || body.getHealth() < body.getMaxHealth() * 0.75;
 			if (!food.isEmpty() && inside == 0 && body.onGround()) {
-				if ((weak || peckish && full == 0) && sees && far > 6 && time - shot < 140 && time > hidden && blocks > 2) {
+				if ((weak || peckish && full == 0) && sees && far > (skill > 0 ? 3.5 : 6) && (time - shot < 140 || skill > 0 && aims(foe)) && time > hidden && blocks > 2) {
 					// Nobody eats in front of a bow. Two blocks in between do.
-					hidden = time + 60;
+					hidden = time + (skill > 0 ? 25 : 60);
 					Vec3 to = foe.position().subtract(body.position());
 					net.minecraft.core.Direction front = net.minecraft.core.Direction.getApproximateNearest(to.x, 0, to.z);
 					for (int y = 0; y < 2; y++) if (level().getBlockState(body.blockPosition().relative(front).above(y)).canBeReplaced()) walls.add(body.blockPosition().relative(front).above(y));
-					pause = 3;
+					if (skill > 0) {
+						// And one beside it, for the one who runs around it.
+						BlockPos beside = body.blockPosition().relative(to.dot(front.getClockWise().getUnitVec3()) > 0 ? front.getClockWise() : front.getCounterClockWise());
+						for (int y = 0; y < 2; y++) if (level().getBlockState(beside.above(y)).canBeReplaced()) walls.add(beside.above(y));
+					}
+					pause = skill > 0 ? 1 : 3;
 					if (!walls.isEmpty()) return;
 				}
 				if (weak && boxes > 0 && blocks > 9 && far < 10) {
@@ -774,12 +897,12 @@ public final class Human {
 				}
 			}
 			if (weak && !food.isEmpty() && retreat == 0 && random.nextInt(14) == 0) retreat = 24 + random.nextInt(20);
-			if (!bow.isEmpty() && arrows > 0 && sees && far > 8 && far < 36 && time > shots && (Math.abs(foe.getY() - body.getY()) > 3 || random.nextInt(50) == 0) && body.onGround()) {
+			if (!bow.isEmpty() && arrows > 0 && sees && far > 8 && far < 36 && time > shots && (Math.abs(foe.getY() - body.getY()) > 3 || random.nextInt(skill > 1 ? 8 : skill > 0 ? 22 : 50) == 0) && body.onGround() && (skill < 1 || free(foe))) {
 				draw = 0;
 				shoot(far);
 				return;
 			}
-			if (pearls > 0 && sees && far > 14 && far < 40 && body.onGround() && random.nextInt(70) == 0) {
+			if (pearls > 0 && sees && far > 14 && far < (skill > 0 ? 52 : 40) && body.onGround() && (skill < 1 ? random.nextInt(70) == 0 : time > pearled && body.getHealth() > 9 && random.nextInt(skill > 1 ? 8 : 30) == 0)) {
 				pearl(foe, far);
 				return;
 			}
@@ -859,7 +982,7 @@ public final class Human {
 		if (foe != null) {
 			if (far < 24) look(eyes(foe));
 			// Backs off while chewing.
-			if (inside <= 0 && far < 10) dir = body.position().subtract(foe.position());
+			if (inside <= 0 && far < 10 && (skill < 1 || far < 5 || sees(foe))) dir = body.position().subtract(foe.position());
 			else if (inside <= 0 && far > 20) dir = foe.position().subtract(body.position());
 		}
 		if (--eating > 0) return;
@@ -889,7 +1012,7 @@ public final class Human {
 	private void wall(boolean hurt) {
 		doing = "wall";
 		BlockPos next = walls.getFirst();
-		if (hurt && random.nextInt(5) < 2 || body.distanceToSqr(Vec3.atBottomCenterOf(next)) > 9 || blocks <= 0) {
+		if (hurt && random.nextInt(skill > 1 ? 12 : 5) < (skill > 0 ? 1 : 2) || body.distanceToSqr(Vec3.atBottomCenterOf(next)) > 9 || blocks <= 0) {
 			walls.clear();
 			retreat = 12;
 			return;
@@ -905,7 +1028,7 @@ public final class Human {
 		if (blocked && pause > -20) return;
 		walls.removeFirst();
 		if (!blocked) put(next);
-		pause = walls.isEmpty() ? 0 : walls.getFirst().getX() == next.getX() && walls.getFirst().getZ() == next.getZ() ? 3 + random.nextInt(3) : 5 + random.nextInt(5);
+		pause = walls.isEmpty() ? 0 : walls.getFirst().getX() == next.getX() && walls.getFirst().getZ() == next.getZ() ? skill > 0 ? 2 : 3 + random.nextInt(3) : skill > 0 ? 3 : 5 + random.nextInt(5);
 		if (!walls.isEmpty()) return;
 		inside = 160;
 		if (!food.isEmpty()) bite();
@@ -920,8 +1043,9 @@ public final class Human {
 	/** Where he thinks the other one is. His eyes and hands are a few ticks behind, and he guesses the rest. */
 	private Vec3 aim(LivingEntity foe) {
 		Vec3 at = foe.position();
-		if (foe == target && seen.size() == 5) {
-			Vec3 then = seen.stream().skip(2).findFirst().orElse(at), first = seen.getFirst();
+		if (skill > 1) at = at.add(foe.getKnownMovement().multiply(1, 0, 1).scale(0.5));
+		else if (foe == target && seen.size() == 5) {
+			Vec3 then = seen.stream().skip(skill > 0 ? 3 : 2).findFirst().orElse(at), first = seen.getFirst();
 			at = then.add(then.subtract(first).scale(0.8));
 		}
 		if (time % 7 == 0) slip = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.7, random.nextGaussian()).scale(clumsy).scale(0.09 + 0.35 * foe.getKnownMovement().horizontalDistance());
@@ -973,7 +1097,17 @@ public final class Human {
 		quick = true;
 		look(aim(foe));
 		shield(foe, far);
-		if (lava && far < 4 && far > 2.2 && foe.onGround() && random.nextInt(60) == 0 && level().getBlockState(foe.blockPosition()).canBeReplaced()) {
+		if (skill > 0 && flint && block == 0 && time > burned && far < 4 && far > 1.8 && foe.onGround() && !foe.isOnFire() && !foe.isInWater() && charge < 0.6 && random.nextInt(skill > 1 ? 14 : 50) == 0 && level().getBlockState(foe.blockPosition()).isAir() && floor(foe.blockPosition().below())) {
+			// Something warm for the feet.
+			burned = time + 200;
+			hold(new ItemStack(Items.FLINT_AND_STEEL));
+			hands.put(level(), foe.blockPosition(), net.minecraft.world.level.block.BaseFireBlock.getState(level(), foe.blockPosition()));
+			if (purse != null) purse.wear(flintstone, 1);
+			noise(foe.blockPosition(), SoundEvents.FLINTANDSTEEL_USE, 1, 1);
+			swing();
+			return;
+		}
+		if (lava && far < 4 && far > 2.2 && foe.onGround() && random.nextInt(skill > 1 ? 9 : skill > 0 ? 26 : 60) == 0 && level().getBlockState(foe.blockPosition()).canBeReplaced()) {
 			lava = false;
 			used(Items.LAVA_BUCKET, 1);
 			used(Items.BUCKET, -1);
@@ -985,14 +1119,26 @@ public final class Human {
 			return;
 		}
 		if (random.nextInt(22) == 0) side = -side;
-		if (random.nextInt(260) == 0) think = 4 + random.nextInt(6);
+		if (skill < 1 && random.nextInt(skill < 0 ? 120 : 260) == 0) think = 4 + random.nextInt(skill < 0 ? 14 : 6);
 		if (tap > 0) tap--;
 		double flat = way.length();
 		// In while the blow is ready, out while it is not.
 		double forward = tap > 0 ? 0 : flat > 2.7 ? 1 : charge > 0.75 ? flat > 1.6 ? 1 : 0 : flat < 2.3 ? -1 : 0;
-		dir = to.scale(forward).add(around.scale(flat > 4 ? 0.2 : 0.75));
+		// With nothing behind the other one a push is worth more than any blow.
+		boolean brink = skill > 0 && !foe.isInWater() && !safe(foe.position().add(to.scale(1.8)));
+		// Stays just out of reach until his own blow is ready.
+		if (skill > 0 && tap == 0) forward = brink || charge > (skill > 1 ? 0.62 : 0.7) || flat > 3.7 ? flat > 1.4 ? 1 : 0 : flat < 3.2 ? -1 : 0;
+		dir = to.scale(forward).add(around.scale(flat > 4 || brink ? 0.2 : 0.75)).add(skill > 0 && !brink ? spread : Vec3.ZERO);
 		sprint = forward > 0 && block == 0;
 		double down = body.getDeltaMovement().y;
+		if (skill > 0) {
+			double left = delay() - (time - lastHit);
+			if (body.onGround()) {
+				if (body.horizontalCollision && foe.getY() > body.getY() - 0.5) jump = true;
+				// Up now means coming down right when the arm is ready again.
+				else if (crits && !brink && block == 0 && flat < 3.7 && left < 7 && left > -3) jump = true;
+			}
+		} else
 		if (body.onGround()) {
 			if (body.horizontalCollision && foe.getY() > body.getY() - 0.5) jump = true;
 			else if (flat < 3.6 && charge > 0.5 && charge < 1.3 && random.nextInt(9) == 0) jump = true;
@@ -1011,6 +1157,9 @@ public final class Human {
 		}
 		if (random.nextDouble() < 0.33 * clumsy) return;
 		hit(foe, falls, with);
+		// Knocking him back again and again keeps him from striking at all. The heavy blow is for whoever looks away or is nearly done.
+		boolean easy = foe.getHealth() < 1.5 * (1 + damage(with)) * 0.7 || foe.getLookAngle().dot(body.getEyePosition().subtract(foe.getEyePosition()).normalize()) < 0.3;
+		crits = skill > 1 ? easy || random.nextInt(8) == 0 : random.nextBoolean();
 	}
 
 	/** Whether his crosshair is on the other one. */
@@ -1023,7 +1172,7 @@ public final class Human {
 	private void hit(LivingEntity foe, boolean crit, ItemStack weapon) {
 		boolean rush = body.isSprinting() && !crit;
 		swing();
-		lastHit = time + random.nextInt(4);
+		lastHit = time + (skill > 1 ? 0 : random.nextInt(skill > 0 ? 2 : 4));
 		DamageSource source = body.damageSources().mobAttack(body);
 		float amount = (float) (1 + damage(weapon)) * (crit ? 1.5F : 1);
 		amount = EnchantmentHelper.modifyDamage(level(), weapon, foe, source, amount);
@@ -1038,13 +1187,30 @@ public final class Human {
 			if (crit) level().sendParticles(ParticleTypes.CRIT, foe.getX(), foe.getY() + 1.2, foe.getZ(), 14, 0.3, 0.4, 0.3, 0.3);
 		} else noise(foe.blockPosition(), SoundEvents.PLAYER_ATTACK_NODAMAGE, 1, 1);
 		// Lets go of W for a moment, so that the next blow throws again.
-		tap = rush ? 2 + random.nextInt(4) : 0;
+		tap = rush ? skill > 0 ? 2 : 2 + random.nextInt(4) : 0;
 	}
 
 	private void shield(LivingEntity foe, double far) {
 		if (block > 0) {
+			if (skill > 0 && !body.isUsingItem()) {
+				// An axe. That arm is good for nothing for a while, as with every player.
+				stunned = time + 100;
+				block = 0;
+				return;
+			}
 			if (--block == 0) body.stopUsingItem();
 			return;
+		}
+		if (time < stunned) return;
+		if (skill > 0 && body.getOffhandItem().is(Items.SHIELD)) {
+			double left = delay() - (time - lastHit);
+			boolean strikes = far < 4.2 && !foe.getMainHandItem().is(ItemTags.AXES) && (!(foe instanceof net.minecraft.world.entity.player.Player p) || p.getAttackStrengthScale(0) > 0.7) && foe.getLookAngle().dot(body.getEyePosition().subtract(foe.getEyePosition()).normalize()) > 0.8;
+			// Up while the other one is about to strike and he himself cannot yet, down in time for his own blow.
+			if (left > 6 && strikes && body.onGround() && random.nextInt(skill > 1 ? 3 : 6) == 0) {
+				body.startUsingItem(InteractionHand.OFF_HAND);
+				block = (int) left;
+				return;
+			}
 		}
 		if (!body.getOffhandItem().is(Items.SHIELD) || (time - lastHit) / delay() > 0.7) return;
 		boolean shot = foe.isUsingItem() && foe.getUseItem().getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem;
@@ -1067,26 +1233,34 @@ public final class Human {
 			body.startUsingItem(InteractionHand.MAIN_HAND);
 		}
 		double flight = far / 2.7;
-		Vec3 at = eyes(foe).add(foe.getKnownMovement().multiply(1, 0, 1).scale(flight * 0.8)).add(0, -0.35 + flight * flight * 0.026, 0);
+		Vec3 at = eyes(foe).add(foe.getKnownMovement().multiply(1, 0, 1).scale(flight * (skill > 0 ? 1 : 0.8))).add(0, -0.35 + flight * flight * 0.026, 0);
 		look(at);
 		if (far > 12) dir = foe.position().subtract(body.position());
-		if (++draw < 24) return;
+		if (++draw < (skill > 0 ? 21 : 24)) return;
 		if (!sees(foe) && draw < 60) return;
 		draw = -1;
 		body.stopUsingItem();
 		arrows--;
 		used(Items.ARROW, 1);
 		if (purse != null) purse.wear(bow, 1);
-		shots = time + 40 + random.nextInt(90);
+		shots = time + (skill > 1 ? 6 : skill > 0 ? 20 : 40) + random.nextInt(skill > 1 ? 16 : skill > 0 ? 50 : 90);
 		ItemStack ammo = new ItemStack(Items.ARROW);
 		var arrow = ((ArrowItem) Items.ARROW).createArrow(level(), ammo, body, bow);
 		arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
 		Vec3 aim = body.getLookAngle();
-		Projectile.spawnProjectileUsingShoot(arrow, level(), ammo, aim.x, aim.y, aim.z, 2.8F, 2.5F);
+		Projectile.spawnProjectileUsingShoot(arrow, level(), ammo, aim.x, aim.y, aim.z, 2.8F, skill > 1 ? 0.8F : skill > 0 ? 1.4F : skill < 0 ? 4 : 2.5F);
 		noise(body.blockPosition(), SoundEvents.ARROW_SHOOT, 1, 1);
 	}
 
+	/** Nobody of his own people in the line of fire. */
+	private boolean free(LivingEntity foe) {
+		Vec3 from = body.getEyePosition(), to = foe.getEyePosition();
+		for (Puppet p : level().getEntitiesOfClass(Puppet.class, new AABB(from, to).inflate(1), p -> p != body && p != foe && p.isAlive())) if (p.getBoundingBox().inflate(0.5).clip(from, to).isPresent()) return false;
+		return true;
+	}
+
 	private void pearl(LivingEntity foe, double far) {
+		pearled = time + 160;
 		pearls--;
 		used(Items.ENDER_PEARL, 1);
 		hold(new ItemStack(Items.ENDER_PEARL));
@@ -1203,6 +1377,7 @@ public final class Human {
 		wanted = 0;
 		edge = null;
 		roam = null;
+		perch = null;
 		tease = 0;
 		stubborn = 0;
 	}
@@ -1217,6 +1392,14 @@ public final class Human {
 			block = 0;
 		}
 		Vec3 pos = body.position();
+		if (skill > 0 && foe != null && touch == null) {
+			Vec3 beside = perch(foe);
+			if (beside != null) {
+				to = beside;
+				near = 0.3;
+				foe = null;
+			}
+		}
 		if (dodge > 0) {
 			// Tries something else, like everybody who hangs on a corner.
 			dodge--;
@@ -1276,6 +1459,48 @@ public final class Human {
 		}
 	}
 
+	/** Whoever climbs up right under somebody gets one on the head. So he goes up a few steps away, one higher, and comes over from there. */
+	private Vec3 perch(LivingEntity foe) {
+		double up = foe.getY() - body.getY(), flat = foe.position().subtract(body.position()).horizontalDistance();
+		if (perch != null) {
+			boolean gone = Vec3.atBottomCenterOf(perch).subtract(foe.position()).horizontalDistance() > 7 || Math.abs(perch.getY() - 1 - foe.getY()) > 2.5 || time > perched || bad.getOrDefault(perch, 0) > time;
+			boolean there = body.getY() > perch.getY() - 0.3;
+			if (gone || there) {
+				// From up there he goes straight over, and does not start all over again.
+				if (there) perched = time + 160;
+				perch = null;
+				path = List.of();
+			}
+			return perch == null ? null : Vec3.atBottomCenterOf(perch);
+		}
+		if (time < perched || up < 4 || flat > 9 || !build || !foe.onGround() || blocks < up + 8 || !body.onGround() || nether() && foe.getY() > 118) return null;
+		// Only for a tower or a roof. A hill one simply walks up.
+		BlockPos top = foe.blockPosition();
+		BlockPos best = null;
+		double least = 1e9;
+		for (int i = 0; i < 16; i++) {
+			double angle = i * Math.PI / 8;
+			BlockPos p = BlockPos.containing(foe.getX() + Math.sin(angle) * 4.3, body.getY(), foe.getZ() + Math.cos(angle) * 4.3);
+			boolean open = true;
+			for (int y = body.blockPosition().getY() + 2; y <= top.getY() + 3 && open; y++) open = level().getBlockState(p.atY(y)).isAir();
+			BlockPos on = null;
+			for (int y = 2; y >= -3 && on == null; y--) if (floor(p.above(y - 1)) && empty(p.above(y))) on = p.above(y);
+			if (!open || on == null) continue;
+			double d = Math.sqrt(on.distSqr(body.blockPosition())) + random.nextDouble();
+			if (d >= least) continue;
+			least = d;
+			best = p.atY(top.getY() + 1);
+		}
+		if (best == null) {
+			perched = time + 100;
+			return null;
+		}
+		perch = best;
+		perched = time + 200 + (int) (up * 20);
+		path = List.of();
+		return Vec3.atBottomCenterOf(perch);
+	}
+
 	private void plan(Vec3 to, double near, LivingEntity foe) {
 		planned = time;
 		plannedFor = to;
@@ -1292,7 +1517,7 @@ public final class Human {
 			}
 		} else if (body.getY() - start.getY() > 0.4 && floor(start)) start = start.above();
 		BlockPos end = BlockPos.containing(to);
-		var skill = new Route.Skill(dig, build && blocks > 0, drop, saves() && body.getHealth() > 6, patience * (1 + stubborn), this::digTime, p -> bad.getOrDefault(p, 0) > time);
+		var skill = new Route.Skill(dig, build && blocks > 0, drop, saves() && body.getHealth() > 6, patience * (1 + stubborn), this::digTime, p -> bad.getOrDefault(p, 0) > time, this.skill > 1 && blocks > 24 ? 5 : this.skill > 0 && blocks > 24 ? 9 : 13);
 		Vec3 eye = foe == null ? null : foe.getBoundingBox().getCenter();
 		List<Route.Step> old = step < path.size() ? path.subList(step, path.size()) : List.of();
 		Route route = Route.find(level(), start, end, skill, p -> {
@@ -1335,7 +1560,7 @@ public final class Human {
 
 	/** Makes fun of somebody, but not all the time. */
 	private void mock(LivingEntity foe) {
-		if (time < teased || foe.level() != body.level() || foe.distanceTo(body) > 45 || !sees(foe)) return;
+		if (time < teased || skill > 1 && random.nextInt(3) > 0 || foe.level() != body.level() || foe.distanceTo(body) > 45 || !sees(foe)) return;
 		tease = 34 + random.nextInt(40);
 		teased = time + 240 + random.nextInt(320);
 		manner = random.nextInt(4);
@@ -1397,9 +1622,14 @@ public final class Human {
 	/** Somebody draws a bow at him: shield up, and step by step closer behind it. Not for ever, or a bow would hold him in place. */
 	private boolean cover(LivingEntity foe) {
 		if (covering > 0) covering--;
-		else if (time < uncovered || !body.getOffhandItem().is(Items.SHIELD) || !body.onGround() || body.isInWater() || !aims(foe) || foe.getTicksUsingItem() < 9 || foe.distanceTo(body) < 5 || !sees(foe) || breaking != null) return false;
+		else if (time < uncovered || !body.getOffhandItem().is(Items.SHIELD) || !body.onGround() || body.isInWater() || !aims(foe) || foe.getTicksUsingItem() < (skill > 1 ? 13 : skill > 0 ? 7 : 9) || foe.distanceTo(body) < 5 || !sees(foe) || breaking != null) return false;
 		else covering = 45 + random.nextInt(25);
 		if (covering > 9 && !aims(foe)) covering = 9;
+		// The arrow is still on its way.
+		if (skill > 0 && !aims(foe) && covering < 9 && covering > 0 && aimed != 0) {
+			covering = Math.max(covering, Math.min(9, (int) (foe.distanceTo(body) / 2.4) + 3 - (time - aimed)));
+		}
+		if (aims(foe)) aimed = time;
 		if (covering <= 0 || !sees(foe)) {
 			covering = 0;
 			uncovered = time + 30 + random.nextInt(40);
@@ -1433,6 +1663,19 @@ public final class Human {
 			look(eyes(foe));
 			sneak = time % 80 / 2 % 2 == 0;
 			return true;
+		}
+		if (pile != null) {
+			Vec3 top = Vec3.atBottomCenterOf(pile.above());
+			if (time < barren && takes(pile) && body.position().distanceTo(top) > 0.4) {
+				int many = wanted;
+				wanted = 0;
+				travel(top, 0.3, null);
+				wanted = many;
+				doing = "gather";
+				return true;
+			}
+			pile = null;
+			source = null;
 		}
 		if (source != null && takes(source) && Vec3.atCenterOf(source).distanceTo(body.getEyePosition()) > 4.4 && time < barren) {
 			// On his way to a better place for this.
@@ -1502,6 +1745,15 @@ public final class Human {
 			least = d;
 			best = p;
 		}
+		if (best != null || skill < 0) return best;
+		// Nowhere to go: then the own tower, taken down from the top.
+		for (BlockPos p : BlockPos.betweenClosed(feet.offset(-32, -2, -32), feet.offset(32, 1, 32))) {
+			double d = Math.sqrt(p.distSqr(feet));
+			if (d >= least || !level().getBlockState(p).is(material.getBlock()) || !empty(p.above()) || !floor(p.below())) continue;
+			least = d;
+			best = p.immutable();
+			pile = best;
+		}
 		return best;
 	}
 
@@ -1525,8 +1777,8 @@ public final class Human {
 			path = List.of();
 			return;
 		}
-		boolean settled = now.move() != Route.Move.PILLAR && now.move() != Route.Move.BRIDGE && now.move() != Route.Move.LEAP && now.move() != Route.Move.DOWN || body.onGround();
-		if (flat < 0.45 && Math.abs(up) < (body.isInWater() ? 0.9 : 0.6) && settled && (now.move() != Route.Move.BRIDGE || floor(next.below()))) {
+		boolean settled = now.move() != Route.Move.PILLAR && now.move() != Route.Move.BRIDGE && now.move() != Route.Move.LEAP && now.move() != Route.Move.DOWN || body.onGround() || skill > 1 && now.move() == Route.Move.BRIDGE;
+		if (flat < 0.45 && Math.abs(up) < (body.isInWater() ? 0.9 : skill > 1 && now.move() == Route.Move.BRIDGE ? 1.4 : 0.6) && settled && (now.move() != Route.Move.BRIDGE || floor(next.below()))) {
 			step++;
 			stopMining();
 			if (step < path.size()) follow(foe);
@@ -1590,7 +1842,7 @@ public final class Human {
 	private boolean peeks(BlockPos from, Vec3 down) {
 		if (!from.equals(edge)) {
 			edge = from.immutable();
-			peek = 16 + random.nextInt(18);
+			peek = skill > 1 ? 7 : skill > 0 ? 9 + random.nextInt(6) : 16 + random.nextInt(18);
 		}
 		if (peek <= 0) return false;
 		peek--;
@@ -1684,15 +1936,15 @@ public final class Human {
 			sneak = true;
 			hopping = 0;
 		}
-		if (random.nextInt(130) == 0) hopping = 30 + random.nextInt(70);
+		if (skill > 1 || random.nextInt(skill > 0 ? 40 : 130) == 0) hopping = 30 + random.nextInt(70);
 		if (hopping > 0) hopping--;
-		if (hopping > 0 && far > 7 && body.onGround() && body.isSprinting() && room()) jump = true;
+		if (hopping > 0 && far > (skill > 0 ? 5 : 7) && body.onGround() && body.isSprinting() && room()) jump = true;
 	}
 
 	/** Somebody stands there with his back to him and suspects nothing. */
 	private boolean creeps(LivingEntity foe) {
 		double far = foe.distanceTo(body);
-		if (far < 3.4 || far > 12 || (body.getId() + time / 500) % 3 == 0 || foe.getKnownMovement().horizontalDistance() > 0.08 || foe.getLastHurtByMob() == body && foe.tickCount - foe.getLastHurtByMobTimestamp() < 200) return false;
+		if (far < 3.4 || far > 12 || skill < 1 && (body.getId() + time / 500) % 3 == 0 || foe.getKnownMovement().horizontalDistance() > 0.08 || foe.getLastHurtByMob() == body && foe.tickCount - foe.getLastHurtByMobTimestamp() < 200) return false;
 		return foe.getLookAngle().multiply(1, 0, 1).normalize().dot(body.position().subtract(foe.position()).multiply(1, 0, 1).normalize()) < -0.1;
 	}
 
@@ -1739,14 +1991,17 @@ public final class Human {
 		doing = "bridge";
 		brave = true;
 		hold(new ItemStack(material.getBlock()));
-		float back = yaw(axis.scale(-1));
+		// Those who can do it look back over one shoulder and never touch the shift key.
+		boolean god = skill > 1;
+		float back = yaw(axis.scale(-1)) + (god ? 45 : 0);
 		wishYaw = back;
 		wishPitch = along > 0.45 ? 80 : 76;
 		looking = true;
 		boolean turned = Math.abs(Mth.wrapDegrees(body.getYHeadRot() - back)) < 24;
 		boolean bare = !floor(next.below());
 		// Up again right after the click and down in time for the next edge.
-		sneak = bare ? along > 0.08 || !turned : along > 1.02;
+		sneak = bare ? along > (skill > 1 ? 0.5 : skill > 0 ? 0.36 : 0.08) || !turned : along > 1.02;
+		if (god) sneak = bare && (!turned && along > 0.1 || along > 0.66) || !bare && !turned;
 		if (stumble == 0 && bare && turned && along > 0.4 && random.nextDouble() < slips * 0.0007) stumble = 7;
 		if (stumble > 0) {
 			// Off the shift key for a moment.
@@ -1756,10 +2011,11 @@ public final class Human {
 			return;
 		}
 		if (turned || along < -0.2) dir = axis.add(across.scale(Math.clamp(-off * 2.4, -1, 1)));
-		if (bare && turned && along >= 0.56 && body.getXRot() > 64 && body.getXRot() < 89 && click == 0 && Math.abs(off) < 0.75) {
+		if (god && !bare && turned && body.onGround() && along < 0.4 && ++laid % 9 == 8 && body.getDeltaMovement().horizontalDistance() > 0.1) jump = true;
+		if (bare && turned && along >= (god ? 0.5 : 0.56) && body.getXRot() > 64 && body.getXRot() < 89 && (click == 0 || god) && Math.abs(off) < 0.75) {
 			put(next.below());
-			click = 3 + random.nextInt(3);
-			if (random.nextInt(24) == 0) think = 4 + random.nextInt(8);
+			click = god ? 0 : 3 + random.nextInt(skill > 0 ? 2 : 3);
+			if (skill < 1 && random.nextInt(24) == 0) think = 4 + random.nextInt(8);
 		}
 	}
 
@@ -1983,12 +2239,18 @@ public final class Human {
 
 	/** A hand on a mouse: starts slowly, is fast in the middle, overshoots a little and never rests completely. */
 	private void mouse() {
-		float yaw = body.getYHeadRot(), pitch = body.getXRot(), most = quick ? 48 : 30, gain = quick ? 0.5F : 0.36F;
+		float yaw = body.getYHeadRot(), pitch = body.getXRot(), most = quick ? 48 : 30, gain = quick ? 0.5F : 0.36F, wrist = 0.65F, shake = 1;
+		if (skill > 0) {
+			most *= skill > 1 ? 1.8F : 1.3F;
+			gain *= skill > 1 ? 1.45F : 1.2F;
+			wrist = skill > 1 ? 0.85F : 0.75F;
+			shake = skill > 1 ? 0.3F : 0.6F;
+		} else if (skill < 0) most *= 0.7F;
 		float left = looking ? Mth.wrapDegrees(wishYaw - yaw) : 0, down = looking ? wishPitch - pitch : 0;
-		turning += (Math.clamp(left * gain, -most, most) - turning) * 0.65F;
-		tilting += (Math.clamp(down * gain, -most, most) - tilting) * 0.65F;
-		shakeYaw = shakeYaw * 0.8F + (float) random.nextGaussian() * (0.12F + Math.abs(turning) * 0.03F);
-		shakePitch = shakePitch * 0.8F + (float) random.nextGaussian() * (0.08F + Math.abs(tilting) * 0.02F);
+		turning += (Math.clamp(left * gain, -most, most) - turning) * wrist;
+		tilting += (Math.clamp(down * gain, -most, most) - tilting) * wrist;
+		shakeYaw = shakeYaw * 0.8F + shake * (float) random.nextGaussian() * (0.12F + Math.abs(turning) * 0.03F);
+		shakePitch = shakePitch * 0.8F + shake * (float) random.nextGaussian() * (0.08F + Math.abs(tilting) * 0.02F);
 		yaw += turning + shakeYaw;
 		body.setYRot(yaw);
 		body.setYHeadRot(yaw);

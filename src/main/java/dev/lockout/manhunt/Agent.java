@@ -71,7 +71,7 @@ final class Agent {
 
 		ServerLevel world();
 
-		/** 0 easy, 1 normal, 2 hard */
+		/** 0 easy, 1 normal, 2 hard, 3 brutal */
 		int level();
 
 		/** Ticks until the dead come back. */
@@ -206,7 +206,7 @@ final class Agent {
 	private boolean useful(ItemStack s) {
 		return builds(s) || Pack.meal(s) > 0 || s.is(ItemTags.LOGS) || s.is(ItemTags.PLANKS) || s.is(Items.STICK) || s.isDamageableItem() || s.is(Items.RAW_IRON) || s.is(Items.IRON_INGOT) || s.is(Items.DIAMOND)
 				|| s.is(Items.COAL) || s.is(Items.CHARCOAL) || s.is(Items.FLINT) || s.is(Items.OBSIDIAN) || s.is(Items.ARROW) || s.is(Items.ENDER_PEARL) || s.is(Items.CRAFTING_TABLE) || s.is(Items.FURNACE)
-				|| s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET);
+				|| s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET) || s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.TOTEM_OF_UNDYING);
 	}
 
 	/** He is a part of what is in his pockets: whatever is there he can use, and nothing else. */
@@ -267,7 +267,9 @@ final class Agent {
 		human.bucket = pack.count(Items.WATER_BUCKET) > 0;
 		human.lava = pack.count(Items.LAVA_BUCKET) > 0;
 		human.boxes = age > boxed ? 1 : 0;
-		if (age > boxed && human.doing.equals("wall")) boxed = age + 20 * 90;
+		human.flintstone = crew.level() > 1 ? pack.first(s -> s.is(Items.FLINT_AND_STEEL)) : ItemStack.EMPTY;
+		human.flint = !human.flintstone.isEmpty();
+		if (age > boxed && human.doing.equals("wall")) boxed = age + 20 * (crew.level() == 3 ? 40 : 90);
 		human.food.clear();
 		for (ItemStack s : pack.items) if (Pack.meal(s) > 0) human.food.add(s.copy());
 		ItemStack best = ItemStack.EMPTY;
@@ -296,7 +298,15 @@ final class Agent {
 			human.swing();
 			return;
 		}
-		if (body.getOffhandItem().isEmpty()) {
+		if (body.getOffhandItem().isEmpty() || crew.level() > 1 && body.getHealth() < 9 && pack.count(Items.TOTEM_OF_UNDYING) > 0 && !body.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
+			ItemStack totem = crew.level() > 1 ? pack.first(s -> s.is(Items.TOTEM_OF_UNDYING)) : ItemStack.EMPTY;
+			if (!totem.isEmpty()) {
+				ItemStack old = body.getOffhandItem().copy();
+				pack.remove(totem);
+				body.setItemSlot(EquipmentSlot.OFFHAND, totem);
+				gain(old);
+				return;
+			}
 			ItemStack shield = pack.first(s -> s.is(Items.SHIELD));
 			if (shield.isEmpty()) return;
 			pack.remove(shield);
@@ -354,19 +364,36 @@ final class Agent {
 		body.setHealth(Math.max(1, health));
 		for (var e : wears.entrySet()) body.setItemSlot(e.getKey(), e.getValue().copy());
 		wears.clear();
-		int lv = crew.level();
 		human = new Human(body, hands, level.getRandom());
 		human.purse = purse;
 		human.vines = false;
 		human.patience = 1200;
-		human.clumsy = kind.clumsy * (lv == 0 ? 1.45 : lv == 2 ? 0.7 : 1);
-		human.slips = human.clumsy;
-		human.strength = lv == 0 ? 0.7 : lv == 2 ? 1 : 0.9;
-		dawdle = lv == 0 ? 14 : lv == 2 ? 0 : 5;
+		tune();
 		following = portal = riding = 0;
 		closest = 1e9;
 		gain = age;
 		equip();
+	}
+
+	/** As good as the round wants him to be, also in the middle of it. */
+	void tune() {
+		if (human == null) return;
+		int lv = crew.level();
+		human.level(lv, kind.clumsy);
+		dawdle = new int[]{20, 5, 0, 0}[lv];
+	}
+
+	/** How far he wants to get before he goes hunting. On brutal nobody comes in his shirt. */
+	int wants() {
+		return crew.level() == 3 ? Math.max(1, kind.wants) : kind.wants;
+	}
+
+	int stones() {
+		return crew.level() > 1 ? Math.max(64, kind.blocks) : kind.blocks;
+	}
+
+	int meals() {
+		return crew.level() == 3 ? Math.max(6, kind.meals) : crew.level() == 2 ? Math.max(3, kind.meals) : kind.meals;
 	}
 
 	/** Takes him out of the world for a while, with everything he has on. */
@@ -380,7 +407,7 @@ final class Agent {
 	}
 
 	void remove() {
-		if (human != null) human.stopMining();
+		if (human != null) human.quit();
 		if (body != null) body.discard();
 		for (Flying f : flying) if (f.item.isAlive()) f.item.setDefaultPickUpDelay();
 		flying.clear();
@@ -452,6 +479,12 @@ final class Agent {
 		human.target = null;
 		human.rival = ready ? prey : null;
 		decide();
+		if (human != null && crew.level() > 1) {
+			// All of them from the same side would be a queue.
+			Vec3 away = Vec3.ZERO;
+			for (Agent a : crew.mates()) if (a != this && a.body != null && a.level == level && a.pos.distanceTo(pos) < 5) away = away.add(pos.subtract(a.pos).multiply(1, 0, 1).scale(0.6 / Math.max(0.5, a.pos.distanceTo(pos))));
+			human.spread = away;
+		}
 		if (body != null) human.tick();
 	}
 
@@ -528,11 +561,11 @@ final class Agent {
 			return;
 		}
 		if (!ready) {
-			int limit = (int) (kind.patience * (crew.level() == 0 ? 1.4 : crew.level() == 2 ? 0.85 : 1) / Math.min(2, 1 + deaths * 0.4));
+			int limit = (int) ((crew.level() == 3 ? Math.max(20 * 360, kind.patience) : kind.patience) * (crew.level() == 0 ? 1.4 : crew.level() > 1 ? 0.85 : 1) / Math.min(2, 1 + deaths * 0.4));
 			if (age - since > limit && human.weapon != ItemStack.EMPTY || level.dimension() != Level.OVERWORLD) set();
 			else {
 				// Whoever has been beaten twice wants something better first.
-				work(Math.min(2, kind.wants + (age > 20 * 1200 ? 1 : 0) + (deaths > 1 ? 1 : 0)));
+				work(Math.min(2, wants() + (age > 20 * 1200 ? 1 : 0) + (deaths > 1 ? 1 : 0)));
 				return;
 			}
 		}
@@ -649,9 +682,10 @@ final class Agent {
 		}
 		// Everybody comes from another side, and to where the other one will be.
 		Vec3 to = at.subtract(pos).multiply(1, 0, 1).normalize(), side = new Vec3(-to.z, 0, to.x);
-		double wide = Math.min(34, far * 0.35) * (number % 3 - 1);
+		double wide = Math.min(34, far * 0.35) * ((crew.level() > 1 ? crew.mates().indexOf(this) + 1 : number) % 3 - 1);
 		Vec3 lead = prey.getKnownMovement().multiply(1, 0, 1).scale(Math.min(60, far) * 1.2);
-		if (lead.length() > 28) lead = lead.normalize().scale(28);
+		double most = crew.level() > 1 ? 44 : 28;
+		if (lead.length() > most) lead = lead.normalize().scale(most);
 		Vec3 goal = at.add(side.scale(wide)).add(lead);
 		if (far > 60 && level.hasChunkAt(BlockPos.containing(goal)) && !level.dimensionType().hasCeiling()) {
 			int x = (int) Math.floor(goal.x), z = (int) Math.floor(goal.z), y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -831,7 +865,7 @@ final class Agent {
 		pack.items.clear();
 		wears.clear();
 		for (EquipmentSlot s : EquipmentSlot.values()) if (!body.getItemBySlot(s).isEmpty()) body.setItemSlot(s, ItemStack.EMPTY);
-		if (human != null) human.stopMining();
+		if (human != null) human.quit();
 		survivor.drop();
 		deaths++;
 		// A body stays for a second, as every dead body does.

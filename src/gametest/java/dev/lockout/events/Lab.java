@@ -171,7 +171,7 @@ public final class Lab implements ModInitializer {
 			fill(l, o, 0, 0, 0, 30, 0, 20, Blocks.DIRT);
 			fill(l, o, 7, 1, 6, 14, 3, 14, Blocks.DIRT);
 		});
-		for (int i = 0; i < 10; i++) add("duel" + i, a, new Vec3(18.5, 1, 10.5), 2400, (l, o) -> fill(l, o, 0, 0, 0, 40, 0, 20, Blocks.STONE));
+		for (int i = 0; i < (System.getenv("DUEL") == null ? 10 : 24); i++) add("duel" + i, a, new Vec3(18.5, 1, 10.5), 2400, (l, o) -> fill(l, o, 0, 0, 0, 40, 0, 20, Blocks.STONE));
 		add("duel_edge", a, new Vec3(12.5, 1, 10.5), 2400, (l, o) -> {
 			fill(l, o, 0, -20, 0, 20, -20, 20, Blocks.STONE);
 			fill(l, o, 3, 0, 6, 15, 0, 15, Blocks.STONE);
@@ -328,6 +328,14 @@ public final class Lab implements ModInitializer {
 		((Puppet) human.body).tough = c.name.equals("in_lava");
 		c.setup.accept(human);
 		foe = c.name.startsWith("duel") ? other : null;
+		if (foe != null && System.getenv("DUEL") != null) {
+			// DUEL=3,1: brutal against normal.
+			String[] levels = System.getenv("DUEL").split(",");
+			human.level(Integer.parseInt(levels[0]), 1);
+			other.level(Integer.parseInt(levels[1]), 1);
+			for (Human h : List.of(human, other)) h.body.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+		}
+		if (foe == null && System.getenv("LEVEL") != null) human.level(Integer.parseInt(System.getenv("LEVEL")), 1);
 		human.target = mark;
 		other.target = human.body;
 		trace = new StringBuilder();

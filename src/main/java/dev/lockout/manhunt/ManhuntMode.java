@@ -249,6 +249,7 @@ public final class ManhuntMode extends Mode {
 	public void onSetting(String id, String old) {
 		if (id.equals("mh_keep")) match.server.getGameRules().set(GameRules.KEEP_INVENTORY, match.settings.on(id), match.server);
 		if (id.equals("mh_hearts")) match.participants().forEach(p -> hearts(p, match.data(p)));
+		if (id.equals("mh_level")) agents.forEach(Agent::tune);
 		if (id.equals("mh_bots") && bots) {
 			int most = match.settings.getInt(id);
 			while (agents.size() > most) agents.removeLast().remove();

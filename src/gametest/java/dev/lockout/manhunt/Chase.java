@@ -36,6 +36,8 @@ import java.util.Set;
 public final class Chase implements ModInitializer {
 	private static final int MOST = Integer.getInteger("lockout.trial.ticks", 3000);
 	private static final List<String> COURSES = List.of(java.util.Objects.requireNonNullElse(System.getenv("CHASE"), "tower,flee,nether,relight,end,loot,deep").split(","));
+	/** 0 to 3, from easy to brutal. */
+	private static final int LEVEL = Integer.parseInt(java.util.Objects.requireNonNullElse(System.getenv("LEVEL"), "1"));
 	private final String report = System.getProperty("lockout.trial");
 	private final List<One> all = new ArrayList<>();
 	private int ticks = -200;
@@ -143,7 +145,7 @@ public final class Chase implements ModInitializer {
 		}
 
 		public int level() {
-			return 1;
+			return LEVEL;
 		}
 
 		public int wait(Agent a) {

@@ -128,6 +128,11 @@ final class Survivor {
 	private static final Thing IRON_PICK = made("gear", pick(Blocks.DIAMOND_ORE), k -> Items.IRON_PICKAXE, 1, true, p(STICK, 2), p(IRON, 3));
 	private static final Thing LIGHTER = made("gear", s -> s.is(Items.FLINT_AND_STEEL), k -> Items.FLINT_AND_STEEL, 1, false, p(FLINT, 1), p(IRON, 1));
 	private static final Thing DIAMOND_SWORD = made("gear", sword(6), k -> Items.DIAMOND_SWORD, 1, true, p(STICK, 1), p(DIAMOND, 2));
+	private static final Thing SPARE = made("gear", s -> s.is(Items.BUCKET) || s.is(Items.LAVA_BUCKET), k -> Items.BUCKET, 1, true, p(IRON, 3));
+	private static final Thing STRING = raw("string", s -> s.is(Items.STRING));
+	private static final Thing FEATHER = raw("feather", s -> s.is(Items.FEATHER));
+	private static final Thing BOW = made("gear", s -> s.is(Items.BOW), k -> Items.BOW, 1, true, p(STICK, 3), p(STRING, 3));
+	private static final Thing ARROW = made("gear", s -> s.is(Items.ARROW), k -> Items.ARROW, 4, true, p(FLINT, 1), p(STICK, 1), p(FEATHER, 1));
 	private static final Item[] IRONS = {Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_HELMET, Items.IRON_BOOTS};
 	private static final Item[] GEMS = {Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_HELMET, Items.DIAMOND_BOOTS};
 	private static final int[] COSTS = {8, 7, 5, 4};
@@ -226,7 +231,6 @@ final class Survivor {
 		if (loot != null) return loot;
 		boolean waiting = false, lacking = false;
 		int bronze = 1;
-		Kind kind = agent.kind;
 		// The pickaxe goes first, then everything else that one table makes possible.
 		Object[][] wishes = {{WOOD_PICK, 1}, {STONE_PICK, 1}, {STONE_SWORD, 1}, {STONE_AXE, 1}};
 		for (Object[] w : wishes) {
@@ -234,11 +238,11 @@ final class Survivor {
 			if (t == NONE) lacking = true;
 			else if (t != null) return t;
 		}
-		if (blocks() < kind.blocks && !lacking) {
-			Task t = mine("cobble", COBBLE, pack.count(COBBLE.is) + Math.min(24, kind.blocks - blocks()));
+		if (blocks() < agent.stones() && !lacking) {
+			Task t = mine("cobble", COBBLE, pack.count(COBBLE.is) + Math.min(24, agent.stones() - blocks()));
 			if (t != NONE) return t;
 		}
-		Task food = food(kind.meals);
+		Task food = food(agent.meals());
 		if (food != null) return food;
 		if (lacking) return search(false);
 		if (stage < bronze) return null;
@@ -248,12 +252,87 @@ final class Survivor {
 		if (t == null) t = cook();
 		if (t == null) t = armor(IRONS, IRON, 1);
 		if (t == null) t = obtain(IRON_SWORD, 1);
+		if (t == null && agent.crew.level() > 1) t = extras();
 		if (t == null && stage > 1) t = obtain(DIAMOND_SWORD, 1);
 		if (t == null && stage > 1) t = armor(GEMS, DIAMOND, 2);
 		if (t == WAIT) waiting = true;
 		else if (t == NONE) return search(true);
 		else if (t != null) return t;
 		return waiting ? linger() : null;
+	}
+
+	/** What only those take along who have done this a thousand times. None of it is worth a long search. */
+	private Task extras() {
+		Task t = null;
+		if (pack.count(Items.WATER_BUCKET) > 0 && pack.count(Items.LAVA_BUCKET) == 0) t = lava();
+		if (t == null && pack.count(LIGHTER.is) == 0) t = obtain(LIGHTER, 1);
+		if (t == null || t == NONE || t == WAIT) t = pack.count(Items.BOW) == 0 && pack.count(Items.STRING) >= 3 ? obtain(BOW, 1) : null;
+		if (t == null && pack.count(Items.BOW) > 0 && pack.count(Items.ARROW) < 12 && pack.count(Items.FEATHER) > 0) t = obtain(ARROW, pack.count(Items.ARROW) + 1);
+		if (t == null || t == NONE) t = prowl();
+		return t == NONE || t == WAIT ? null : t;
+	}
+
+	/** Things that shoot or jump have what one needs for a bow, and the tall ones have pearls. */
+	private Task prowl() {
+		if (time < since.getOrDefault("prowl", -1) || agent.health() < 14 || !agent.body.getOffhandItem().is(Items.SHIELD)) return null;
+		boolean bow = pack.count(Items.BOW) == 0, tall = agent.crew.level() == 3 && pack.count(Items.ENDER_PEARL) < 3 && agent.wears(net.minecraft.world.entity.EquipmentSlot.CHEST) > 5;
+		LivingEntity best = null;
+		for (var m : level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, agent.body.getBoundingBox().inflate(24, 6, 24), m -> m.isAlive() && human().sees(m))) {
+			if (!(bow && (m instanceof net.minecraft.world.entity.monster.spider.Spider || m instanceof net.minecraft.world.entity.monster.skeleton.Skeleton) || tall && m instanceof net.minecraft.world.entity.monster.Enderman)) continue;
+			if (best == null || m.distanceTo(agent.body) < best.distanceTo(agent.body)) best = m;
+		}
+		since.put("prowl", time + (best == null ? 60 : 500));
+		if (best == null) return null;
+		LivingEntity prey = best;
+		Task t = new Task("prowl") {
+			@Override
+			boolean tick() {
+				if (prey.isAlive() && !prey.isRemoved() && agent.health() > 8 && prey.level() == level()) return false;
+				Task drops = loot(7);
+				if (drops != null) order(drops);
+				return true;
+			}
+
+			@Override
+			LivingEntity victim() {
+				return prey.isAlive() ? prey : null;
+			}
+		};
+		t.most = 500;
+		return t;
+	}
+
+	/** A second bucket, and something hot in it. */
+	private Task lava() {
+		if (time < since.getOrDefault("lava", -1)) return null;
+		BlockPos me = here();
+		BlockPos at = Eyes.find(level(), me, 4, 24, 32, s -> s.is(Blocks.LAVA) && s.getFluidState().isSource(), (p, s) -> skip.containsKey(p) || !level().getBlockState(p.above()).isAir() ? -1 : Eyes.way(me, p));
+		if (at == null) {
+			since.put("lava", time + 600);
+			return null;
+		}
+		Task bucket = obtain(SPARE, 1);
+		if (bucket != null) return bucket;
+		Task t = new Task("lava") {
+			int still;
+
+			@Override
+			boolean tick() {
+				if (age > most - 2) skip.put(at, time + 6000);
+				if (!level().getFluidState(at).is(FluidTags.LAVA)) return true;
+				if (!human().approach(at)) return false;
+				human().hold(new ItemStack(Items.BUCKET));
+				if (still++ < 7) return false;
+				level().setBlock(at, Blocks.AIR.defaultBlockState(), 3);
+				human().noise(at, SoundEvents.BUCKET_FILL_LAVA, 1, 1);
+				human().swing();
+				pack.take(s -> s.is(Items.BUCKET), 1);
+				agent.gain(new ItemStack(Items.LAVA_BUCKET));
+				return true;
+			}
+		};
+		t.most = 500;
+		return t;
 	}
 
 	/** Pickaxe, shield, bucket and sword come out of one go at the furnace. */
@@ -673,7 +752,7 @@ final class Survivor {
 
 	/** Nothing to do but to wait for the furnace: digs a few more stones, or looks into the fire. */
 	private Task linger() {
-		Task meat = food(agent.kind.meals + 4);
+		Task meat = food(agent.meals() + 4);
 		if (meat != null) return meat;
 		if (pack.count(STONE_PICK.is) > 0 && pack.count(RAW_IRON.is) < 16) {
 			Task t = mine("iron", RAW_IRON, pack.count(RAW_IRON.is) + 4);
@@ -782,6 +861,7 @@ final class Survivor {
 	// ------------------------------------------------------------------ what lies around
 
 	private boolean wanted(ItemStack s) {
+		if (agent.crew.level() > 1 && (s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.FLINT) || s.is(Items.TOTEM_OF_UNDYING))) return pack.count(s.getItem()) < 16;
 		if (Pack.meal(s) > 0) return meals() < 24;
 		if (s.is(ItemTags.LOGS)) return pack.count(LOG.is) < 16;
 		for (var slot : Agent.ARMOR) if (Pack.armor(s, slot) > agent.wears(slot)) return true;
