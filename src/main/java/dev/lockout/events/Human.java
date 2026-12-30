@@ -758,6 +758,14 @@ public final class Human {
 					detour = 90;
 				}
 			} else if (time % 4 == 0 && barred > 0) barred--;
+			// Almost there, and one block of nothing in between: that one gets bridged too.
+			Vec3 on = foe.position().subtract(body.position()).multiply(1, 0, 1).normalize();
+			if (detour == 0 && sees && far > 2.7 && far < 4.4 && body.onGround() && !safe(body.position().add(on.scale(0.9)))) {
+				if (++gap > 24) {
+					gap = 0;
+					detour = 60;
+				}
+			} else if (gap > 0) gap--;
 			if (detour == 0 && sees && far < 4.4 && Math.abs(foe.getY() - body.getY()) < 2.4 || retreat > 0 && far < 14) {
 				fight(foe, far, sees);
 				return;
@@ -1075,7 +1083,7 @@ public final class Human {
 		return false;
 	}
 
-	private int groping;
+	private int groping, gap;
 
 	/** The first thing between an eye and a place. Leaves do not count, they are gone with one more click. */
 	private BlockPos first(Vec3 eye, Vec3 at) {
@@ -1211,6 +1219,8 @@ public final class Human {
 			return;
 		}
 		boolean over = step >= path.size();
+		// Left over from something else he was digging at. He would wait for it for ever.
+		if (over && breaking != null) stopMining();
 		boolean free = body.onGround() || body.isInWater() || body.onClimbable();
 		double far = pos.distanceTo(to), moved = plannedFor.distanceTo(to);
 		if (free && breaking == null && (over ? time - planned > 7 : time - planned > 15 && moved > 1.4 + far * 0.12 || time - planned > 200)) plan(to, near, foe);
@@ -1394,7 +1404,10 @@ public final class Human {
 		if (source != null && takes(source) && Vec3.atCenterOf(source).distanceTo(body.getEyePosition()) > 4.4 && time < barren) {
 			// On his way to a better place for this.
 			fetch(source);
-			if (lost > 60) source = null;
+			if (lost > 60) {
+				bad.put(source, time + 600);
+				source = null;
+			}
 			doing = "gather";
 			return true;
 		}
@@ -1422,7 +1435,7 @@ public final class Human {
 				return false;
 			}
 			// The walk there counts, but not for ever.
-			barren = time + 220;
+			barren = time + 220 + (int) (Math.sqrt(source.distSqr(body.blockPosition())) * 14);
 			doing = "gather";
 			return true;
 		}
@@ -1443,6 +1456,18 @@ public final class Human {
 			if (d >= least || !floor(p.below())) continue;
 			least = d;
 			best = p.immutable();
+		}
+		if (best != null || level().dimensionType().hasCeiling()) return best;
+		// At the end of a bridge, or on a roof: back down to where there is earth.
+		for (int x = -48; x <= 48; x += 3) for (int z = -48; z <= 48; z += 3) {
+			int ax = feet.getX() + x, az = feet.getZ() + z;
+			if (!level().hasChunk(ax >> 4, az >> 4)) continue;
+			BlockPos p = new BlockPos(ax, level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ax, az) - 1, az);
+			if (!takes(p) || !empty(p.above()) || !floor(p.below()) || bad.getOrDefault(p, 0) > time) continue;
+			double d = Math.sqrt(x * x + z * z) + Math.abs(p.getY() - feet.getY()) * 0.6;
+			if (d >= least) continue;
+			least = d;
+			best = p;
 		}
 		return best;
 	}

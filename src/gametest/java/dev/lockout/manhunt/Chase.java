@@ -144,6 +144,24 @@ public final class Chase implements ModInitializer {
 					for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.setBlock(b.offset(x, -1, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
 					stand(w, Vec3.atBottomCenterOf(b));
 				}
+				case "ledge" -> {
+					// At the end of his own bridge, high up, and out of blocks.
+					agent.pack.take(Agent::builds, 999);
+					BlockPos b = start.above(25), far = b.offset(55, 0, 0);
+					for (int y = 0; y < 25; y++) w.setBlock(start.above(y), Blocks.COBBLESTONE.defaultBlockState(), 3);
+					for (int x = 0; x <= 14; x++) w.setBlock(b.offset(x, -1, 0), Blocks.COBBLESTONE.defaultBlockState(), 3);
+					agent.pos = Vec3.atBottomCenterOf(b.offset(14, 0, 0));
+					for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.setBlock(far.offset(x, -1, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+					stand(w, Vec3.atBottomCenterOf(far));
+				}
+				case "gap" -> {
+					// Face to face, high up, with a hole in between that is just too wide for a sword.
+					BlockPos b = start.above(25), far = b.offset(4, 0, 0);
+					for (int x = -6; x <= 0; x++) w.setBlock(b.offset(x, -1, 0), Blocks.COBBLESTONE.defaultBlockState(), 3);
+					for (int x = 0; x <= 3; x++) w.setBlock(far.offset(x, -1, 0), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+					agent.pos = Vec3.atBottomCenterOf(b);
+					stand(w, Vec3.atBottomCenterOf(far));
+				}
 				case "bow", "guard" -> stand(w, Vec3.atBottomCenterOf(ground(45, 0)));
 				case "box" -> {
 					BlockPos b = ground(40, 0);
