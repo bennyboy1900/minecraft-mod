@@ -18,7 +18,7 @@ public final class WatchHeads extends BaseScreen {
 	@Override
 	protected void draw() {
 		List<CompoundTag> stars = ManhuntView.list("stars");
-		int columns = Math.clamp(stars.size(), 1, Math.min(5, (width - 20) / 84));
+		int columns = Math.clamp(stars.size(), 1, Math.clamp((width - 20) / 84, 1, 5));
 		int rows = (stars.size() + columns - 1) / Math.max(1, columns);
 		float cw = 84, ch = 58, x = width / 2F - columns * cw / 2, y = Math.max(34, height / 2F - rows * ch / 2);
 		d.centered(title, width / 2F, y - 22, 1.5F, Style.GOLD);

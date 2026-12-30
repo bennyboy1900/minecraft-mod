@@ -113,7 +113,7 @@ public final class Trial implements ModInitializer {
 			if (only != null && only.equals(agent.kind.id) && ticks % 10 == 0) Trial.this.say(ticks + " " + agent.human.doing + " " + agent.state() + " " + agent.body.position() + " pitch " + (int) agent.body.getXRot() + " hand " + agent.body.getMainHandItem() + " blocks " + agent.human.blocks + " " + agent.human.way());
 			if (ticks % 200 == 0) {
 				String here = agent.human.doing + "@" + agent.body.blockPosition().toShortString().replace(" ", "");
-				if (here.equals(doing)) trace.append(" STILL(").append(here).append(")");
+				if (here.equals(doing)) trace.append(" STILL(").append(here).append(")\n      ").append(recent.peekLast()).append(" ").append(agent.human.mood()).append("\n      ");
 				doing = here;
 			}
 		}

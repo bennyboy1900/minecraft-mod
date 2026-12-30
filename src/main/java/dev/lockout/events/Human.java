@@ -136,6 +136,8 @@ public final class Human {
 
 	// ---- on the way
 	public LivingEntity target;
+	/** Whom he is after while he runs an errand. */
+	public LivingEntity rival;
 	private Vec3 goal;
 	private double near;
 	private List<Route.Step> path = List.of();
@@ -156,6 +158,24 @@ public final class Human {
 	private boolean runUp;
 	private int wanted;
 	private BlockPos source;
+	/** No block to be had around here until then. */
+	private int barren;
+	/** Ticks left of making fun of somebody he cannot get at, how he does it, and when he may again. */
+	private int tease;
+	private int manner;
+	private int teased;
+	/** Nothing works: walks around and tries from there. */
+	private Vec3 roam;
+	private int roaming;
+	/** How often in a row there was no way. With every time he is willing to dig longer. */
+	private int stubborn;
+	private int covering;
+	private boolean breached;
+	private BlockPos hole;
+	/** When an arrow hit him last, and until when he does not hide again. */
+	private int shot = -1000;
+	private int hidden;
+	private int uncovered;
 	private int escape;
 	private boolean gasping;
 	private Vec3 lungs = Vec3.ZERO;
@@ -211,6 +231,11 @@ public final class Human {
 		return path.subList(Math.min(step, path.size()), Math.min(step + 4, path.size())).toString();
 	}
 
+	/** For the tests: what is on his mind. */
+	public String mood() {
+		return "detour " + detour + " barred " + barred + " stubborn " + stubborn + " wanted " + wanted + " dodge " + dodge + (roam == null ? "" : " roams") + (foe() != null && sees(foe()) ? " sees" : "") + (body.horizontalCollision ? " bumps" : "");
+	}
+
 	public ServerLevel level() {
 		return (ServerLevel) body.level();
 	}
@@ -246,7 +271,7 @@ public final class Human {
 	}
 
 	public boolean sees(LivingEntity other) {
-		return other.level() == body.level() && body.hasLineOfSight(other);
+		return other != null && other.level() == body.level() && body.hasLineOfSight(other);
 	}
 
 	// ------------------------------------------------------------------ one tick
@@ -278,6 +303,14 @@ public final class Human {
 		if (body.getLastHurtByMob() instanceof Mob m && m.isAlive() && m != target && m.distanceTo(body) < 12) {
 			mad = m;
 			angry = 100;
+		}
+		tease = 0;
+		if (body.getLastDamageSource() != null && body.getLastDamageSource().is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) shot = time;
+		if (target != null && body.getLastHurtByMob() == target && (doing.equals("pillar") || doing.equals("bridge") || target.getY() - body.getY() > 1.1)) {
+			// Somebody stands up there and knocks him down. Next time from another side.
+			BlockPos here = body.blockPosition();
+			for (BlockPos p : BlockPos.betweenClosed(here.offset(0, -1, 0), here.offset(0, 3, 0))) bad.put(p.immutable(), time + 300);
+			path = List.of();
 		}
 		if (random.nextInt(4) == 0) side = -side;
 		if (random.nextInt(9) == 0) think = 3 + random.nextInt(5);
@@ -341,6 +374,12 @@ public final class Human {
 			// Only a toe in it: one steps aside. Up to the knees in it one jumps.
 			jump = body.horizontalCollision || level().getFluidState(body.blockPosition()).is(FluidTags.LAVA) || !body.onGround();
 			quick = true;
+			// Whoever has blocks builds himself out of it.
+			BlockPos under = body.blockPosition().below();
+			if (blocks > 0 && body.isInLava() && level().getFluidState(under).is(FluidTags.LAVA) && time % 3 == 0) {
+				hold(new ItemStack(material.getBlock()));
+				put(under);
+			}
 			Vec3 out = shore();
 			if (out != null) {
 				dir = out.subtract(body.position());
@@ -356,7 +395,49 @@ public final class Human {
 			return true;
 		}
 		if (breathe()) return true;
-		return fumes();
+		return fumes() || bang();
+	}
+
+	/** Whatever is about to blow up: away from it. */
+	private boolean bang() {
+		Vec3 from = null;
+		LivingEntity foe = target;
+		for (var e : level().getEntities(body, body.getBoundingBox().inflate(6.5, 4, 6.5))) {
+			boolean soon = e instanceof net.minecraft.world.entity.item.PrimedTnt t && t.getFuse() < 60 || e instanceof net.minecraft.world.entity.monster.Creeper c && c.getSwellDir() > 0 && c.distanceTo(body) < 5.5
+					|| e instanceof net.minecraft.world.entity.vehicle.minecart.MinecartTNT m && m.isPrimed()
+					|| e instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal && foe != null && foe.distanceTo(e) < 6 && Math.abs(e.getY() - body.getY()) < 3;
+			if (soon && (from == null || e.position().distanceTo(body.position()) < from.distanceTo(body.position()))) from = e.position();
+		}
+		// A bed outside of the overworld is a bomb, and so is an anchor inside of it.
+		if (from == null && foe != null && foe.level() == body.level() && foe.distanceTo(body) < 6) {
+			boolean over = level().dimension() == Level.OVERWORLD;
+			for (BlockPos p : BlockPos.betweenClosed(foe.blockPosition().offset(-3, -2, -3), foe.blockPosition().offset(3, 2, 3))) {
+				BlockState b = level().getBlockState(p);
+				if (!(!over && b.is(net.minecraft.tags.BlockTags.BEDS)) && !(!nether() && b.is(Blocks.RESPAWN_ANCHOR))) continue;
+				if (Vec3.atCenterOf(p).distanceTo(body.position()) < 6) from = Vec3.atCenterOf(p);
+			}
+		}
+		if (from == null) return false;
+		doing = "bang";
+		away(from);
+		return true;
+	}
+
+	/** Runs, but not over an edge. */
+	private void away(Vec3 from) {
+		path = List.of();
+		stopMining();
+		Vec3 out = body.position().subtract(from).multiply(1, 0, 1), away = out.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : out.normalize();
+		for (int turn : new int[]{0, 40, -40, 80, -80, 130, -130, 180}) {
+			Vec3 way = away.yRot((float) Math.toRadians(turn));
+			if (!safe(body.position().add(way.scale(2.5)))) continue;
+			dir = way;
+			break;
+		}
+		if (dir == null) dir = away;
+		look(body.getEyePosition().add(dir.scale(5)));
+		sprint = true;
+		jump = body.horizontalCollision || body.isInWater();
 	}
 
 	/** Nobody stays in the breath of a dragon, or walks into it because somebody waits on the other side. */
@@ -369,19 +450,7 @@ public final class Human {
 		}
 		if (worst == null) return false;
 		doing = "fumes";
-		path = List.of();
-		stopMining();
-		Vec3 out = body.position().subtract(worst.position()).multiply(1, 0, 1), away = out.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : out.normalize();
-		for (int turn : new int[]{0, 40, -40, 80, -80, 130, -130, 180}) {
-			Vec3 way = away.yRot((float) Math.toRadians(turn));
-			if (!safe(body.position().add(way.scale(2.5)))) continue;
-			dir = way;
-			break;
-		}
-		if (dir == null) dir = away;
-		look(body.getEyePosition().add(dir.scale(5)));
-		sprint = true;
-		jump = body.horizontalCollision;
+		away(worst.position());
 		return true;
 	}
 
@@ -408,7 +477,8 @@ public final class Human {
 		if (gasping && air >= body.getMaxAirSupply() - 40) gasping = false;
 		if (body.isUnderWater() && !gasping && time % 5 == 0 && air < 200) {
 			upward = surface();
-			gasping = air < 50 + upward.size() * 9;
+			// Shut in, it takes a while to dig a way up.
+			gasping = air < (upward.isEmpty() ? 200 : 50 + upward.size() * 9);
 		}
 		if (!gasping) return false;
 		doing = "air";
@@ -437,7 +507,10 @@ public final class Human {
 		} else trapped++;
 		if (trapped > 24 && dig) {
 			// His shoulders are wider than the gap. Whatever is in the way goes.
-			for (BlockPos p : List.of(upward.getFirst(), upward.getFirst().below(), head.above(), next, next.below())) {
+			List<BlockPos> way = new ArrayList<>(List.of(upward.getFirst(), upward.getFirst().below(), head.above(), next, next.below()));
+			Vec3 on = Vec3.atCenterOf(next).subtract(body.position()).multiply(1, 0, 1);
+			for (BlockPos p : BlockPos.betweenClosed(body.getBoundingBox().expandTowards(on.lengthSqr() < 0.01 ? new Vec3(0, 0.4, 0) : on.normalize().scale(0.3).add(0, 0.2, 0)))) way.add(p.immutable());
+			for (BlockPos p : way) {
 				BlockState s = level().getBlockState(p);
 				if (Route.top(level(), p, s) == 0 || s.getDestroySpeed(level(), p) < 0) continue;
 				mine(p, s);
@@ -449,7 +522,8 @@ public final class Human {
 		// First into the middle of the shaft, then up.
 		dir = Vec3.atCenterOf(trapped > 8 && upward.getFirst().getY() > head.getY() ? head : next).subtract(body.position()).multiply(1, 0, 1);
 		if (dir.length() < 0.08) dir = null;
-		jump = next.getY() >= head.getY();
+		// Hanging on an edge with his feet he comes up a little, every other second.
+		jump = next.getY() >= head.getY() || trapped > 8 && trapped % 40 < 24;
 		look(Vec3.atCenterOf(upward.get(Math.min(3, upward.size() - 1))).add(0, 0.5, 0));
 		return true;
 	}
@@ -645,6 +719,15 @@ public final class Human {
 		if (fights) {
 			boolean weak = body.getHealth() < body.getMaxHealth() * 0.45, peckish = hungry < 15 || body.getHealth() < body.getMaxHealth() * 0.75;
 			if (!food.isEmpty() && inside == 0 && body.onGround()) {
+				if ((weak || peckish && full == 0) && sees && far > 6 && time - shot < 140 && time > hidden && blocks > 2) {
+					// Nobody eats in front of a bow. Two blocks in between do.
+					hidden = time + 60;
+					Vec3 to = foe.position().subtract(body.position());
+					net.minecraft.core.Direction front = net.minecraft.core.Direction.getApproximateNearest(to.x, 0, to.z);
+					for (int y = 0; y < 2; y++) if (level().getBlockState(body.blockPosition().relative(front).above(y)).canBeReplaced()) walls.add(body.blockPosition().relative(front).above(y));
+					pause = 3;
+					if (!walls.isEmpty()) return;
+				}
 				if (weak && boxes > 0 && blocks > 9 && far < 10) {
 					boxIn(foe);
 					return;
@@ -797,7 +880,7 @@ public final class Human {
 			at = then.add(then.subtract(first).scale(0.8));
 		}
 		if (time % 7 == 0) slip = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.7, random.nextGaussian()).scale(clumsy).scale(0.09 + 0.35 * foe.getKnownMovement().horizontalDistance());
-		double y = Math.clamp(body.getEyeY() - 0.15, foe.getY() + 0.4, foe.getY() + foe.getBbHeight() - 0.25);
+		double y = Math.clamp(body.getEyeY() - 0.15, foe.getY() + Math.min(0.4, foe.getBbHeight() * 0.4), foe.getY() + Math.max(foe.getBbHeight() - 0.25, foe.getBbHeight() * 0.5));
 		return new Vec3(at.x, y, at.z).add(slip);
 	}
 
@@ -822,7 +905,9 @@ public final class Human {
 		doing = retreat > 0 ? "retreat" : "fight";
 		path = List.of();
 		stopMining();
-		hold(weapon);
+		// An axe is the answer to a shield.
+		ItemStack with = foe.isBlocking() && !axe.isEmpty() ? axe : weapon;
+		hold(with);
 		Vec3 way = foe.position().subtract(body.position()).multiply(1, 0, 1), to = way.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : way.normalize();
 		Vec3 around = new Vec3(-to.z * side, 0, to.x * side);
 		double charge = (time - lastHit) / delay();
@@ -880,7 +965,7 @@ public final class Human {
 			return;
 		}
 		if (random.nextDouble() < 0.33 * clumsy) return;
-		hit(foe, falls);
+		hit(foe, falls, with);
 	}
 
 	/** Whether his crosshair is on the other one. */
@@ -890,7 +975,7 @@ public final class Human {
 		return box.contains(eye) || box.clip(eye, end).isPresent();
 	}
 
-	private void hit(LivingEntity foe, boolean crit) {
+	private void hit(LivingEntity foe, boolean crit, ItemStack weapon) {
 		boolean rush = body.isSprinting() && !crit;
 		swing();
 		lastHit = time + random.nextInt(4);
@@ -984,8 +1069,13 @@ public final class Human {
 		Vec3 at = Vec3.atCenterOf(pos);
 		if (eye.distanceTo(at) > reach) return false;
 		BlockPos first = first(eye, at);
-		return first == null || first.equals(pos);
+		if (first == null || first.equals(pos)) return true;
+		// The middle is hidden, a corner of it may not be.
+		for (var d : net.minecraft.core.Direction.values()) if (pos.equals(first(eye, at.add(d.getStepX() * 0.42, d.getStepY() * 0.42, d.getStepZ() * 0.42)))) return true;
+		return false;
 	}
+
+	private int groping;
 
 	/** The first thing between an eye and a place. Leaves do not count, they are gone with one more click. */
 	private BlockPos first(Vec3 eye, Vec3 at) {
@@ -999,6 +1089,14 @@ public final class Human {
 			path = List.of();
 			look(Vec3.atCenterOf(pos));
 			return true;
+		}
+		Vec3 eye = body.getEyePosition(), at = Vec3.atCenterOf(pos);
+		groping = step >= path.size() && eye.distanceTo(at) <= 4.4 ? groping + 1 : 0;
+		BlockPos front = groping > 30 && dig ? first(eye, at) : null;
+		if (front != null && !front.equals(pos) && !level().getBlockState(front).hasBlockEntity() && digTime(front, level().getBlockState(front)) < 300) {
+			// Right next to it and still something in between.
+			mine(front, level().getBlockState(front));
+			return false;
 		}
 		touch = pos;
 		travel(Vec3.atBottomCenterOf(pos), 0, null);
@@ -1059,10 +1157,16 @@ public final class Human {
 		source = null;
 		wanted = 0;
 		edge = null;
+		roam = null;
+		tease = 0;
+		stubborn = 0;
 	}
 
 	private void travel(Vec3 to, double near, LivingEntity foe) {
 		doing = "travel";
+		LivingEntity other = foe != null ? foe : rival != null && rival.isAlive() && rival.level() == body.level() ? rival : null;
+		if (foe != null && cover(foe)) return;
+		if (foe != null && touch == null && breach(foe)) return;
 		if (block > 0 || body.isUsingItem()) {
 			body.stopUsingItem();
 			block = 0;
@@ -1077,12 +1181,33 @@ public final class Human {
 			jump = body.onGround() && dodge % 9 == 0 && safe(pos.add(dir.multiply(1, 0, 1).normalize().scale(3)));
 			return;
 		}
-		if (wanted > 0 && gather()) return;
+		if (touch == null) {
+			if (tease > 0) {
+				if (other != null && tease(other)) return;
+				tease = 0;
+			}
+			if (wanted > 0 && gather(other)) return;
+			if (roam != null) {
+				if (--roaming <= 0 || step >= path.size() && time - planned > 12 && planned > 0 && !straight(pos, roam) && !body.isInWater() && roaming < 100 || foe == null || roam.distanceTo(pos) < 1.6 || foe.distanceTo(body) < 3 && sees(foe)) {
+					roam = null;
+					path = List.of();
+				} else {
+					to = roam;
+					foe = null;
+				}
+			}
+		}
 		if (touch == null && Math.abs(to.y - pos.y) < 0.6 && !body.isInWater() && straight(pos, to)) {
 			path = List.of();
 			stopMining();
 			rest();
 			run(to, foe);
+			if (foe != null && aims(foe) && dir != null) {
+				// Nobody runs in a straight line at a bow.
+				if (time % 11 == 0) side = -side;
+				Vec3 d = dir.multiply(1, 0, 1).normalize(), zig = d.add(new Vec3(-d.z * side, 0, d.x * side).scale(0.8));
+				if (safe(pos.add(zig.normalize().scale(1.5)))) dir = zig;
+			}
 			return;
 		}
 		boolean over = step >= path.size();
@@ -1094,7 +1219,11 @@ public final class Human {
 			rest();
 			run(to, foe);
 			if (body.isInWater()) swim(to);
-			else jump |= body.horizontalCollision;
+			else if (body.horizontalCollision && dir != null) {
+				// Nobody jumps over a wall without knowing what is behind it.
+				Vec3 on = dir.multiply(1, 0, 1).normalize();
+				jump |= safe(pos.add(on.scale(0.9))) && safe(pos.add(on.scale(1.7)));
+			}
 		}
 	}
 
@@ -1114,7 +1243,7 @@ public final class Human {
 			}
 		} else if (body.getY() - start.getY() > 0.4 && floor(start)) start = start.above();
 		BlockPos end = BlockPos.containing(to);
-		var skill = new Route.Skill(dig, build && blocks > 0, drop, saves() && body.getHealth() > 6, patience, this::digTime, p -> bad.getOrDefault(p, 0) > time);
+		var skill = new Route.Skill(dig, build && blocks > 0, drop, saves() && body.getHealth() > 6, patience * (1 + stubborn), this::digTime, p -> bad.getOrDefault(p, 0) > time);
 		Vec3 eye = foe == null ? null : foe.getBoundingBox().getCenter();
 		List<Route.Step> old = step < path.size() ? path.subList(step, path.size()) : List.of();
 		Route route = Route.find(level(), start, end, skill, p -> {
@@ -1126,16 +1255,121 @@ public final class Human {
 			return eye != null && fights && Math.abs(at.y - to.y) < 1.6 && at.subtract(to).horizontalDistance() < 2.2 && level().clip(new net.minecraft.world.level.ClipContext(at.add(0, 1.62, 0), eye, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
 		}, old);
 		path = route.steps;
-		// Without blocks he does not get there.
-		if (!route.arrived && build && blocks < 8 && dig) digging((int) Math.clamp(to.y - body.getY() + 10, 12, 40));
+		int need = 0;
+		for (Route.Step s : path) if (s.move() == Route.Move.BRIDGE || s.move() == Route.Move.PILLAR) need++;
+		double high = to.y - body.getY();
+		if (!route.arrived && build && high > 3) need = (int) Math.max(need, Math.min(high, 120) + 4);
+		if (route.arrived) stubborn = 0;
+		if (touch == null && dig && build && need > blocks) want(need + 8, foe != null ? foe : rival);
+		else if (!route.arrived && foe != null && roam == null && foe.distanceTo(body) < 32 && path.size() < 3 && body.onGround()) {
+			// Really no way. Lets him know, gets something to build with and tries from somewhere else.
+			stubborn = Math.min(5, stubborn + 1);
+			mock(foe);
+			if (blocks < 24 && dig && build) want(32, foe);
+			double angle = random.nextDouble() * Math.PI * 2, wide = 5 + random.nextInt(6);
+			Vec3 there = new Vec3(foe.getX() + Math.sin(angle) * wide, body.getY(), foe.getZ() + Math.cos(angle) * wide);
+			BlockPos feet = BlockPos.containing(there);
+			for (int y = 3; y >= -3 && roam == null; y--) if (floor(feet.above(y - 1)) && empty(feet.above(y)) && empty(feet.above(y + 1)) && level().getFluidState(feet.above(y)).isEmpty() && !Route.nasty(level().getBlockState(feet.above(y)))) roam = Vec3.atBottomCenterOf(feet.above(y));
+			roaming = 120;
+		}
 		origin = start.immutable();
 		step = 0;
 		runUp = false;
 	}
 
 	/** Wants to have that many blocks before he goes on. */
-	private void digging(int many) {
-		wanted = many;
+	private void want(int many, LivingEntity foe) {
+		if (time < barren) return;
+		wanted = Math.min(many, 160);
+		if (foe != null) mock(foe);
+	}
+
+	/** Makes fun of somebody, but not all the time. */
+	private void mock(LivingEntity foe) {
+		if (time < teased || foe.level() != body.level() || foe.distanceTo(body) > 45 || !sees(foe)) return;
+		tease = 34 + random.nextInt(40);
+		teased = time + 240 + random.nextInt(320);
+		manner = random.nextInt(4);
+	}
+
+	/** Stands there, looks him in the eye and ducks. Everybody knows what that means. */
+	private boolean tease(LivingEntity foe) {
+		if (--tease <= 0 || !sees(foe) || !body.onGround() && manner != 2 || foe.distanceTo(body) < 3 || body.isInWater()) return false;
+		doing = "tease";
+		stopMining();
+		quick = true;
+		look(eyes(foe));
+		// A breath first, then in bursts, the way fingers do it.
+		int t = tease % 26;
+		if (t < 19) switch (manner) {
+			case 1 -> {
+				sneak = t / 5 % 2 == 0;
+				if (t % 7 == 0) swing();
+			}
+			case 2 -> {
+				jump = t > 13 && body.onGround();
+				sneak = t < 11 && t / 2 % 2 == 0;
+			}
+			default -> sneak = t / (manner == 0 ? 2 : 3) % 2 == 0;
+		}
+		return true;
+	}
+
+	/** Somebody has walled himself in and there is no way around: then straight through, however long that takes. */
+	private boolean breach(LivingEntity foe) {
+		if (stubborn == 0 && !body.horizontalCollision && !breached || !dig || foe.distanceTo(body) > 5 || !body.onGround() && !body.isInWater()) {
+			breached = false;
+			return false;
+		}
+		BlockPos in = breaking, rest = null;
+		Vec3 eye = body.getEyePosition();
+		// One block out of a wall is a window. A door takes two.
+		if (hole != null && hole.closerThan(body.blockPosition(), 3) && level().getBlockState(hole).isAir()) for (int y = -1; y <= 1; y += 2) {
+			BlockPos other = hole.above(y);
+			int up = other.getY() - body.blockPosition().getY();
+			if (up >= 0 && up < 2 && !empty(other)) rest = other;
+		}
+		if (rest == null && sees(foe)) {
+			breached = false;
+			return false;
+		}
+		if (in == null || !doing.equals("breach") && !breached || Vec3.atCenterOf(in).distanceTo(eye) > 4.4 || level().getBlockState(in).isAir()) in = rest != null ? rest : first(eye, foe.getBoundingBox().getCenter());
+		breached = false;
+		if (in == null || Vec3.atCenterOf(in).distanceTo(eye) > 4.4) return false;
+		BlockState s = level().getBlockState(in);
+		if (s.hasBlockEntity() || digTime(in, s) > 2600) return false;
+		path = List.of();
+		mine(in, s);
+		if (level().getBlockState(in).isAir()) hole = in.immutable();
+		doing = "breach";
+		breached = true;
+		if (body.isInWater()) jump = body.getEyeY() < in.getY();
+		return true;
+	}
+
+	private static boolean aims(LivingEntity foe) {
+		return foe.isUsingItem() && (foe.getUseItem().getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem || foe.getUseItem().is(Items.TRIDENT));
+	}
+
+	/** Somebody draws a bow at him: shield up, and step by step closer behind it. Not for ever, or a bow would hold him in place. */
+	private boolean cover(LivingEntity foe) {
+		if (covering > 0) covering--;
+		else if (time < uncovered || !body.getOffhandItem().is(Items.SHIELD) || !body.onGround() || body.isInWater() || !aims(foe) || foe.getTicksUsingItem() < 9 || foe.distanceTo(body) < 5 || !sees(foe) || breaking != null) return false;
+		else covering = 45 + random.nextInt(25);
+		if (covering > 9 && !aims(foe)) covering = 9;
+		if (covering <= 0 || !sees(foe)) {
+			covering = 0;
+			uncovered = time + 30 + random.nextInt(40);
+			body.stopUsingItem();
+			return false;
+		}
+		doing = "cover";
+		if (!body.isUsingItem()) body.startUsingItem(InteractionHand.OFF_HAND);
+		quick = true;
+		look(eyes(foe));
+		Vec3 to = foe.position().subtract(body.position());
+		if (safe(body.position().add(to.multiply(1, 0, 1).normalize().scale(1.2)))) dir = to;
+		return true;
 	}
 
 	private boolean takes(BlockPos pos) {
@@ -1144,10 +1378,25 @@ public final class Human {
 	}
 
 	/** Digs up what lies around, like everybody who has run out of blocks. */
-	private boolean gather() {
+	private boolean gather(LivingEntity foe) {
 		if (blocks >= wanted || !body.onGround()) {
 			wanted = blocks >= wanted ? 0 : wanted;
 			return false;
+		}
+		if (foe != null && time % 80 < 10 && foe.distanceTo(body) < 45 && sees(foe)) {
+			// Looks up in between: still there?
+			doing = "gather";
+			quick = true;
+			look(eyes(foe));
+			sneak = time % 80 / 2 % 2 == 0;
+			return true;
+		}
+		if (source != null && takes(source) && Vec3.atCenterOf(source).distanceTo(body.getEyePosition()) > 4.4 && time < barren) {
+			// On his way to a better place for this.
+			fetch(source);
+			if (lost > 60) source = null;
+			doing = "gather";
+			return true;
 		}
 		if (source == null || !takes(source) || Vec3.atCenterOf(source).distanceTo(body.getEyePosition()) > 4.4) {
 			source = null;
@@ -1166,13 +1415,36 @@ public final class Human {
 		BlockPos under = body.blockPosition().below();
 		if (source == null && level().getBlockState(under).is(material.getBlock()) && floor(under.below())) source = under;
 		if (source == null) {
-			wanted = 0;
-			return false;
+			source = quarry();
+			if (source == null) {
+				wanted = 0;
+				barren = time + 160;
+				return false;
+			}
+			// The walk there counts, but not for ever.
+			barren = time + 220;
+			doing = "gather";
+			return true;
 		}
 		mine(source, level().getBlockState(source));
 		quick = true;
 		doing = "gather";
 		return true;
+	}
+
+	/** The nearest place with something to dig up, a few steps away. */
+	private BlockPos quarry() {
+		BlockPos feet = body.blockPosition(), best = null;
+		double least = 1e9;
+		for (BlockPos p : BlockPos.betweenClosed(feet.offset(-12, -5, -12), feet.offset(12, 5, 12))) {
+			if (!level().hasChunkAt(p) || !takes(p) || !empty(p.above()) || bad.getOrDefault(p, 0) > time) continue;
+			BlockState s = level().getBlockState(p);
+			double d = Math.sqrt(p.distSqr(feet)) + Math.abs(p.getY() - feet.getY()) * 1.5 + digTime(p, s) * 0.08;
+			if (d >= least || !floor(p.below())) continue;
+			least = d;
+			best = p.immutable();
+		}
+		return best;
 	}
 
 	private BlockPos from() {
@@ -1343,13 +1615,27 @@ public final class Human {
 			int glance = (time + body.getId() * 37) % 230;
 			if (glance < 12 && far > 6) wishYaw += (time + body.getId() * 37) / 230 % 2 == 0 ? 32 : -32;
 		}
+		if (foe != null && creeps(foe)) {
+			sprint = false;
+			sneak = true;
+			hopping = 0;
+		}
 		if (random.nextInt(130) == 0) hopping = 30 + random.nextInt(70);
 		if (hopping > 0) hopping--;
 		if (hopping > 0 && far > 7 && body.onGround() && body.isSprinting() && room()) jump = true;
 	}
 
+	/** Somebody stands there with his back to him and suspects nothing. */
+	private boolean creeps(LivingEntity foe) {
+		double far = foe.distanceTo(body);
+		if (far < 3.4 || far > 12 || (body.getId() + time / 500) % 3 == 0 || foe.getKnownMovement().horizontalDistance() > 0.08 || foe.getLastHurtByMob() == body && foe.tickCount - foe.getLastHurtByMobTimestamp() < 200) return false;
+		return foe.getLookAngle().multiply(1, 0, 1).normalize().dot(body.position().subtract(foe.position()).multiply(1, 0, 1).normalize()) < -0.1;
+	}
+
 	private boolean room() {
-		Vec3 ahead = body.position().add(body.getDeltaMovement().multiply(1, 0, 1).normalize().scale(2.5));
+		Vec3 run = body.getDeltaMovement().multiply(1, 0, 1).normalize(), ahead = body.position().add(run.scale(2.5));
+		// Nobody jumps towards a hole.
+		for (double i = 1.5; i < 6; i += 1.5) if (!safe(body.position().add(run.scale(i)))) return false;
 		return empty(body.blockPosition().above(2)) && empty(BlockPos.containing(ahead).above(2));
 	}
 
@@ -1413,7 +1699,7 @@ public final class Human {
 			return;
 		}
 		BlockState low = level().getBlockState(from);
-		if (dig && !low.isAir() && !low.canBeReplaced() && !floor(from) && low.getDestroySpeed(level(), from) >= 0 && !low.hasBlockEntity()) {
+		if (dig && !low.isAir() && !low.canBeReplaced() && Route.top(level(), from, low) < 0.95 && low.getDestroySpeed(level(), from) >= 0 && !low.hasBlockEntity()) {
 			// Snow up to the knees: nothing goes in there until it is gone.
 			mine(from, low);
 			return;
@@ -1536,6 +1822,11 @@ public final class Human {
 	}
 
 	/** Can one run in a straight line on this height? */
+	/** Nothing in the way, neither a wall nor a hole. */
+	public boolean straight(Vec3 to) {
+		return straight(body.position(), to);
+	}
+
 	private boolean straight(Vec3 from, Vec3 to) {
 		Vec3 way = to.subtract(from).multiply(1, 0, 1);
 		double far = way.length();
@@ -1640,6 +1931,11 @@ public final class Human {
 	/** Notices that he gets nowhere. Hopping on the spot does not count, and neither does running in circles. */
 	private void watch() {
 		if (time % 10 != 0) return;
+		if (breached) {
+			camped = time;
+			lost = 0;
+			return;
+		}
 		boolean wants = switch (doing) {
 			case "travel", "bridge", "pillar", "leap", "swim" -> true;
 			default -> false;

@@ -131,6 +131,25 @@ public final class Chase implements ModInitializer {
 					for (int y = 0; y < 14; y++) w.setBlock(b.above(y), Blocks.COBBLESTONE.defaultBlockState(), 3);
 					stand(w, Vec3.atBottomCenterOf(b.above(14)));
 				}
+				case "bare", "knock", "tnt" -> {
+					// Fourteen blocks up, and nothing in his pockets to build with.
+					if (course.equals("bare")) agent.pack.take(Agent::builds, 999);
+					BlockPos b = ground(40, 0);
+					for (int y = 0; y < 14; y++) w.setBlock(b.above(y), Blocks.COBBLESTONE.defaultBlockState(), 3);
+					stand(w, Vec3.atBottomCenterOf(b.above(14)));
+				}
+				case "island" -> {
+					agent.pack.take(Agent::builds, 999);
+					BlockPos b = ground(40, 0).above(9);
+					for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.setBlock(b.offset(x, -1, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+					stand(w, Vec3.atBottomCenterOf(b));
+				}
+				case "bow", "guard" -> stand(w, Vec3.atBottomCenterOf(ground(45, 0)));
+				case "box" -> {
+					BlockPos b = ground(40, 0);
+					for (int x = -2; x <= 2; x++) for (int y = -1; y <= 3; y++) for (int z = -2; z <= 2; z++) w.setBlock(b.offset(x, y, z), Math.abs(x) == 2 || Math.abs(z) == 2 || y == -1 || y == 3 ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+					stand(w, Vec3.atBottomCenterOf(b));
+				}
 				case "deep" -> {
 					BlockPos b = ground(40, 0).below(24);
 					for (int y = 0; y < 2; y++) w.setBlock(b.above(y), Blocks.AIR.defaultBlockState(), 3);
@@ -166,8 +185,52 @@ public final class Chase implements ModInitializer {
 			}
 		}
 
+		final java.util.TreeMap<String, Integer> did = new java.util.TreeMap<>();
+		float lowest = 20;
+
+		/** What good players do to somebody who comes for them. */
+		void play() {
+			if (agent.body == null) return;
+			did.merge(agent.human.doing, 1, Integer::sum);
+			lowest = Math.min(lowest, agent.body.getHealth());
+			double far = agent.body.distanceTo(runner);
+			runner.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, agent.body.getEyePosition().add(0, far * far * 0.0022, 0));
+			switch (course) {
+				case "knock" -> {
+					if (ticks % 12 == 0 && far < 3.4) {
+						runner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+						runner.setSprinting(true);
+						runner.attack(agent.body);
+					}
+				}
+				case "tnt" -> {
+					if (ticks % 70 == 0 && far < 16) {
+						var t = new net.minecraft.world.entity.item.PrimedTnt(world(), agent.body.getX() + 1, agent.body.getY() + 3, agent.body.getZ(), runner);
+						t.setFuse(45);
+						world().addFreshEntity(t);
+					}
+				}
+				case "bow" -> {
+					if (ticks % 40 == 1) {
+						runner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+						runner.getInventory().add(new ItemStack(Items.ARROW, 4));
+						runner.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+					}
+					if (ticks % 40 == 26) runner.releaseUsingItem();
+				}
+				case "guard" -> {
+					if (!runner.isUsingItem() && !runner.getCooldowns().isOnCooldown(new ItemStack(Items.SHIELD))) {
+						runner.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+						runner.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+					}
+				}
+				default -> {
+				}
+			}
+		}
+
 		void tick() {
-			if (ticks == 3 || agent.deaths > 0 && !course.equals("loot") && ticks % 200 == 0 && agent.in()) agent.set();
+			if (ticks == 3 || agent.deaths > 0 && !course.equals("loot") && !course.equals("bow") && ticks % 200 == 0 && agent.in()) agent.set();
 			agent.tick();
 			if (course.equals("loot") && ticks == 60 && agent.body != null) {
 				agent.body.hurtServer(agent.level, agent.body.damageSources().genericKill(), 1000);
@@ -177,7 +240,8 @@ public final class Chase implements ModInitializer {
 				if (first < 0) first = ticks;
 				trace.append(' ').append(ticks).append(String.format(":HIT %.1f by %s", runner.getMaxHealth() - runner.getHealth(), runner.getLastDamageSource() == null ? "?" : runner.getLastDamageSource().getMsgId()));
 			}
-			if (runner.isDeadOrDying()) runner = server.getPlayerList().getPlayerByName(runner.getScoreboardName());
+			if (runner.isDeadOrDying() || runner.isRemoved()) runner = server.getPlayerList().getPlayerByName(runner.getScoreboardName());
+			play();
 			runner.setHealth(runner.getMaxHealth());
 			runner.getFoodData().setFoodLevel(20);
 			runner.clearFire();
@@ -195,7 +259,9 @@ public final class Chase implements ModInitializer {
 				return;
 			}
 			var b = agent.body;
-			String line = ticks + " " + agent.human.doing + " " + agent.state() + String.format(" %.1f %.1f %.1f", b.getX(), b.getY(), b.getZ()) + " hp " + b.getHealth() + " blocks " + agent.human.blocks + " lost " + agent.human.lost + " " + (agent.human.way().length() > 120 ? agent.human.way().substring(0, 120) : agent.human.way());
+			String only = System.getenv("TRACE");
+			if (only != null && only.equals(course) && ticks % 10 == 0) trace.append("\n    . ").append(ticks).append(' ').append(agent.human.doing).append(' ').append(agent.human.mood()).append(' ').append(b.position()).append(" vs ").append(runner.position());
+			String line = ticks + " " + agent.human.doing + " " + agent.state() + String.format(" %.1f %.1f %.1f", b.getX(), b.getY(), b.getZ()) + " hp " + b.getHealth() + " blocks " + agent.human.blocks + " lost " + agent.human.lost + " " + agent.human.mood() + " " + (agent.human.way().length() > 120 ? agent.human.way().substring(0, 120) : agent.human.way());
 			if (ticks % 5 == 0) recent.add(line);
 			if (recent.size() > 24) recent.removeFirst();
 			if (ticks % 100 == 0) trace.append("\n    ").append(line).append(b.level() == runner.level() ? " dist " + (int) b.distanceTo(runner) : " other world");
@@ -224,7 +290,10 @@ public final class Chase implements ModInitializer {
 			Sweep.company(server, COURSES.size());
 		}
 		if (ticks == -1 && !all.stream().allMatch(o -> level.isPositionEntityTicking(o.home.offset(50, 0, 40)) && level.isPositionEntityTicking(o.home.offset(-40, 0, -40)))) return;
-		if (++ticks < 0) return;
+		if (++ticks < 0) {
+			server.getPlayerList().getPlayers().forEach(p -> p.setHealth(20));
+			return;
+		}
 		if (ticks == 0) {
 			var players = server.getPlayerList().getPlayers();
 			for (int i = 0; i < all.size(); i++) {
@@ -241,7 +310,7 @@ public final class Chase implements ModInitializer {
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
-		for (One one : all) say("== " + one.course + " " + one.agent.kind.id + " hits " + one.hits + " first " + one.first + " deaths " + one.agent.deaths + (one.course.equals("loot") ? " had " + one.had + " has " + one.agent.pack.count(s -> true) + " " + one.agent.pack.items : "") + " until " + ticks + "\n  " + one.trace);
+		for (One one : all) say("== " + one.course + " " + one.agent.kind.id + " hits " + one.hits + " first " + one.first + " deaths " + one.agent.deaths + (one.course.equals("loot") ? " had " + one.had + " has " + one.agent.pack.count(s -> true) + " " + one.agent.pack.items : "") + " lowest " + one.lowest + " " + one.did + " until " + ticks + "\n  " + one.trace);
 		if (ticks < MOST) return;
 		ticks = Integer.MIN_VALUE;
 		server.halt(false);

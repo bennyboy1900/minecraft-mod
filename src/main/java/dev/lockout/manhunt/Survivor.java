@@ -190,6 +190,9 @@ final class Survivor {
 		return agent.body.blockPosition();
 	}
 
+	/** The stage of somebody who has started long ago and only needs one thing. */
+	static final int ERRAND = 9;
+
 	/** One tick of whatever is on. @return false when there is nothing left to do */
 	boolean tick(int stage) {
 		time++;
@@ -201,7 +204,8 @@ final class Survivor {
 			}
 			drop();
 		}
-		if (task == null) {
+		// On the hunt he does only what he was sent for.
+		if (task == null && stage < ERRAND) {
 			task = next(stage);
 			if (task != null) agent.log(task.name);
 		}

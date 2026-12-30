@@ -260,7 +260,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 **Manhunt (30.12.2026)**
 - Im Spiel, mit stillstehenden Testspielern: Lobby, Start aller drei Spielarten, Kompass (nah, 250 Blöcke, Nether, Rechtsklick), Tod, Zuschauen mit Köpfen und durch fremde Augen, 100-Block-Grenze, Sieg durch toten Drachen, Niederlage, Ergebnisseite
 - Bots ohne Bild: 18 Bots auf drei Welten von nichts bis Eisen (etwa 5 Minuten), Turm, Weglaufen, eingegraben, durch das Netherportal, ins End mit Drache, eigene Sachen nach dem Tod zurückgeholt
-- Nicht geprüft: eine ganze Runde mit echten Menschen, Balance, Speichern und Laden mitten in der Runde
+- Bots gegen starke Spielzüge, ohne Bild gegen gesteuerte Testspieler: Turm und schwebende Insel ohne eigene Blöcke (abbauen, dann rüber), Bogen, TNT von oben, vom Turm schlagen, Obsidian-Box, bewachtes und gelöschtes Netherportal, hohes Ufer
+- Bots mit Bild gegen einen Spieler auf einer Plattform
+- Nicht geprüft: eine ganze Runde mit echten Menschen, Balance, Boote, Speichern und Laden mitten in der Runde
 
 ## Automatische Tests
 

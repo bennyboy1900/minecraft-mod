@@ -79,6 +79,11 @@ final class Agent {
 
 		void say(Agent agent, String what);
 
+		/** All of them, himself included. */
+		default List<Agent> mates() {
+			return List.of();
+		}
+
 		void died(Agent agent, LivingEntity by, Component how);
 	}
 
@@ -124,6 +129,8 @@ final class Agent {
 	private int boxed;
 	private int spoke = -1200;
 	private int upgraded;
+	/** Ticks he has held back for the others. */
+	private int waited;
 	private final List<Flying> flying = new ArrayList<>();
 	/** For the tests. */
 	java.util.function.Consumer<String> logger;
@@ -264,7 +271,7 @@ final class Agent {
 		human.food.clear();
 		for (ItemStack s : pack.items) if (Pack.meal(s) > 0) human.food.add(s.copy());
 		ItemStack best = ItemStack.EMPTY;
-		int blocks = 0, most = 0;
+		int most = 0;
 		for (ItemStack s : pack.items) {
 			if (!builds(s)) continue;
 			int n = pack.count(s.getItem());
@@ -274,8 +281,7 @@ final class Agent {
 			}
 		}
 		if (best.getItem() instanceof BlockItem b) human.material = b.getBlock().defaultBlockState();
-		blocks = most;
-		human.blocks = blocks;
+		human.blocks = pack.count(Agent::builds);
 	}
 
 	private void dress() {
@@ -439,10 +445,11 @@ final class Agent {
 		boat();
 		collect();
 		equip();
-		if (age % 30 == 0 && engaged == 0) dress();
+		if (age % 30 == 0 && (engaged == 0 || prey == null || prey.level() != level || prey.distanceTo(body) > 9)) dress();
 		if (age % 10 == 0) beasts();
 		human.chore = null;
 		human.target = null;
+		human.rival = ready ? prey : null;
 		decide();
 		if (body != null) human.tick();
 	}
@@ -520,10 +527,11 @@ final class Agent {
 			return;
 		}
 		if (!ready) {
-			int limit = (int) (kind.patience * (crew.level() == 0 ? 1.4 : crew.level() == 2 ? 0.85 : 1) / Math.min(3, 1 + deaths));
+			int limit = (int) (kind.patience * (crew.level() == 0 ? 1.4 : crew.level() == 2 ? 0.85 : 1) / Math.min(2, 1 + deaths * 0.4));
 			if (age - since > limit && human.weapon != ItemStack.EMPTY || level.dimension() != Level.OVERWORLD) set();
 			else {
-				work(Math.min(2, kind.wants + (age > 20 * 1200 ? 1 : 0)));
+				// Whoever has been beaten twice wants something better first.
+				work(Math.min(2, kind.wants + (age > 20 * 1200 ? 1 : 0) + (deaths > 1 ? 1 : 0)));
 				return;
 			}
 		}
@@ -533,7 +541,7 @@ final class Agent {
 		}
 		if (survivor.task() != null) {
 			// Finishes what the hunt needs.
-			chore(9, false);
+			chore(Survivor.ERRAND, false);
 			return;
 		}
 		if (!same) follow();
@@ -620,6 +628,20 @@ final class Agent {
 				return;
 			}
 		}
+		if (far < 62 && far > 24 && waited < 20 * 20 && human.lost < 60 && prey.getArmorValue() > body.getArmorValue() && !human.sees(prey)) {
+			// Better not alone. Somebody else is on his way.
+			Agent friend = null;
+			for (Agent a : crew.mates()) if (a != this && a.in() && a.ready && a.level == level && a.pos.distanceTo(at) > far + 12 && a.pos.distanceTo(at) < 170 && (friend == null || a.pos.distanceTo(at) < friend.pos.distanceTo(at))) friend = a;
+			if (friend != null) {
+				waited++;
+				Vec3 with = friend.pos;
+				if (with.distanceTo(pos) > 14) human.chore = () -> {
+					if (!human.snack()) human.travel(with, 8);
+				};
+				return;
+			}
+		}
+		if (far > 120) waited = 0;
 		if (far < 34) {
 			human.target = prey;
 			return;
@@ -695,13 +717,13 @@ final class Agent {
 			return;
 		}
 		BlockPos gate = age % 10 == 0 || portal != 0 || far < 12 ? Eyes.find(level, BlockPos.containing(exit), 1, 6, 8, Agent::gate, (p, s) -> Eyes.way(BlockPos.containing(exit), p)) : null;
-		if (gate != null && Vec3.atBottomCenterOf(gate).distanceTo(pos) < 2.6) {
+		if (gate != null && (Vec3.atBottomCenterOf(gate).distanceTo(pos) < 0.9 || Vec3.atBottomCenterOf(gate).distanceTo(pos) < 2.6 && human.straight(Vec3.atBottomCenterOf(gate)))) {
 			Vec3 in = Vec3.atBottomCenterOf(gate);
 			human.chore = () -> human.push(in);
 			return;
 		}
 		if (far > 5 || gate != null) {
-			walk(gate != null ? Vec3.atBottomCenterOf(gate) : exit, gate != null ? 1.2 : 3);
+			walk(gate != null ? Vec3.atBottomCenterOf(gate) : exit, gate != null ? 0.6 : 3);
 			return;
 		}
 		light(exit);
@@ -825,6 +847,7 @@ final class Agent {
 		pos = crew.home();
 		scatter = 5;
 		ready = false;
+		waited = 0;
 		since = age + away;
 	}
 

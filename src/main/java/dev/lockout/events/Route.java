@@ -217,8 +217,8 @@ final class Route {
 					if (body == 0 && !wet && solid(at.below())) leap(n, i);
 				}
 			}
-			// One up. Fences are too high.
-			if (solid(to) && !nasty(state(to))) {
+			// One up. Fences are too high, and so is a bank that stands a block out of the water.
+			if ((wet || !water(at.below()) || solid(at.below())) && solid(to) && !nasty(state(to))) {
 				double high = enter(at.above(2)) + enter(to.above()) + enter(to.above(2));
 				if (high < NEVER) reach(n, to.above(), high + RUN + 4, Move.UP);
 			}
@@ -235,7 +235,7 @@ final class Route {
 		else if (skill.build && end.getY() > at.getY() && (solid(down) || n.move == Move.BRIDGE || n.move == Move.PILLAR)) reach(n, up, head + PILLAR, Move.PILLAR);
 		if (water(down)) reach(n, down, enter(down) + SWIM, Move.SWIM);
 		else if (state(down).is(BlockTags.CLIMBABLE)) reach(n, down, 7, Move.CLIMB);
-		else if (skill.dig && end.getY() < at.getY() && solid(down) && !lava(down.below())) {
+		else if (skill.dig && !wet && end.getY() < at.getY() && solid(down) && !lava(down.below())) {
 			// Looks before he digs: nobody wants to open the roof of a cave right under his feet.
 			int air = 0;
 			for (BlockPos p = down.below(); air <= skill.drop && enter(p) == 0 && !solid(p); p = p.below()) air++;
