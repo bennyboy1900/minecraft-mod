@@ -2439,14 +2439,28 @@ public final class Human {
 	private boolean saws(BlockPos pos) {
 		if (!body.onGround() || pos.getY() != body.blockPosition().getY() - 1 || !new AABB(pos).inflate(0, 0.1, 0).intersects(body.getBoundingBox())) return false;
 		BlockPos deep = pos.below();
-		for (int i = 0; i < 4; i++, deep = deep.below()) if (floor(deep)) return false;
+		boolean hot = false;
+		int most = skill > 0 ? 9 : 4;
+		for (int i = 0; i < most && !hot; i++, deep = deep.below()) {
+			if (level().getFluidState(deep).is(net.minecraft.tags.FluidTags.LAVA)) hot = true;
+			else if (floor(deep) && i < 4 || !level().getFluidState(deep).isEmpty()) return false;
+			else if (floor(deep)) break;
+		}
 		Vec3 best = null;
 		for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 0, 2))) {
 			Vec3 at = Vec3.atBottomCenterOf(p.above());
 			if (p.equals(pos) || !floor(p) || !empty(p.above()) || !empty(p.above(2)) || !straight(body.position(), at)) continue;
 			if (best == null || at.distanceTo(body.position()) < best.distanceTo(body.position())) best = at;
 		}
-		if (best == null) return false;
+		if (best == null) {
+			if (!hot && !nether()) return false;
+			// There is nowhere to step to, and down there is nothing good.
+			stopMining();
+			bad.put(pos.immutable(), time + 900);
+			path = List.of();
+			lost += 20;
+			return true;
+		}
 		dir = best.subtract(body.position());
 		sneak = true;
 		return true;

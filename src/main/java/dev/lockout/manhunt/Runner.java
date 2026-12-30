@@ -231,6 +231,20 @@ final class Runner extends Agent {
 			detour = level.dimension() == Level.OVERWORLD && level.getRandom().nextBoolean() ? up() : survivor.search(false);
 			rooted = age;
 		}
+		if (engaged > 0 || level.dimension() == Level.END || List.of("oven", "wait", "obsidian").contains(state()) || field.distanceTo(pos) > 22 || Math.abs(goods() - crop) > 12) {
+			field = pos;
+			crop = goods();
+			sown = age;
+		} else if (age - sown > 2400) {
+			// Two minutes in the same hole. Enough.
+			log("rooted wide " + state());
+			sown = age;
+			grave = null;
+			if (survivor.task() != null) survivor.task().missed();
+			survivor.drop();
+			relocate(30);
+			return;
+		}
 		if (human.gasped > 260) {
 			// Up and down in the same water, and never at the bottom.
 			log("drenched " + state());
@@ -404,7 +418,7 @@ final class Runner extends Agent {
 
 	private Survivor.Task grave() {
 		BlockPos at = grave.pos();
-		if (age - buried > 20 * 290) grave = null;
+		if (age - buried > 20 * 290 || grave.dimension() == Level.NETHER && at.getY() < 34) grave = null;
 		if (grave == null || grave.dimension() != level.dimension()) return null;
 		grave = null;
 		if (!at.closerThan(body.blockPosition(), 400)) return null;
@@ -593,6 +607,8 @@ final class Runner extends Agent {
 	private int wealth;
 	private Vec3 rut = Vec3.ZERO;
 	private int ruts, rooted, holes;
+	private Vec3 field = Vec3.ZERO;
+	private int crop, sown;
 
 	private int goods() {
 		return pack.count(x -> true);
