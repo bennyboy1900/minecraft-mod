@@ -297,10 +297,13 @@ public final class MogScreen extends BaseScreen {
 		backdrop(s, x, y, h, best, calm);
 		if (s.portrait != null) {
 			int pose = cue == MogPose.WIN && !best ? MogPose.LOSE : cue;
-			int variant = Math.floorMod(battle.getIntOr("begun", 0) * 31 + cue * 7 + (s == mine ? 0 : 1), 3);
-			MogPose aim = MogPose.aim(s.portrait.style(), pose, since, age, alone() ? 0 : s.rival, variant, calm);
-			boolean frozen = cue == 4 && since > 0.5F && since < LAND / 20F;
-			if (s.portrait.step(aim, step(), age + (s == mine ? 0 : 0.8F), frozen)) {
+			int number = battle.getIntOr("begun", 0);
+			// Both players have to see the same, although everybody sees oneself on the left.
+			boolean first = alone() || s.tag.getIntOr("entity", 0) < (s == mine ? theirs : mine).tag.getIntOr("entity", 0);
+			MogPose.Temper temper = MogPose.Temper.of(number, first);
+			MogPose aim = MogPose.aim(s.portrait.style(), temper, number, pose, since, age, alone() ? 0 : s.rival, calm);
+			boolean frozen = cue == 4 && temper.own(since) > 0.5F && since < LAND / 20F;
+			if (s.portrait.step(aim, temper, step(), age + (s == mine ? 0 : 0.8F), frozen)) {
 				float fire = calm ? 0 : best ? 1 : cue == 6 ? s.scores[6] / 100F : cue == MogPose.TENSION ? 0.5F : 0;
 				d.g.nextStratum();
 				s.portrait.burn(d, step(), fire, best || s.scores[6] >= 80 ? GOLD : GREEN, y + h);

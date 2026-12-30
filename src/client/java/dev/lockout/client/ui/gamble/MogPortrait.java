@@ -520,7 +520,7 @@ public final class MogPortrait {
 	}
 
 	/** Once per picture, before anything is drawn. @return false if there is nothing to see */
-	boolean step(MogPose aim, float dt, float age, boolean frozen) {
+	boolean step(MogPose aim, MogPose.Temper temper, float dt, float age, boolean frozen) {
 		if (middle == null) {
 			// Straight and still, to find out how big the head is and where it looks.
 			Face still = measure(state(new MogPose()));
@@ -533,9 +533,9 @@ public final class MogPortrait {
 		}
 		boolean calm = EventView.calm();
 		reaction += dt;
-		aim.react(reaction, ahead, rival, calm);
+		aim.react(temper, reaction, ahead, rival, calm);
 		if (!frozen) aim.alive(style, age, entity.getId() * 37 & 1023, calm);
-		pose.follow(aim, dt, style == MogPose.Style.HEAVY || style == MogPose.Style.BOSS ? 0.8F : style == MogPose.Style.BIRD || style == MogPose.Style.CRAWLER ? 1.3F : 1, calm);
+		pose.follow(aim, dt, temper.spring * (style == MogPose.Style.HEAVY || style == MogPose.Style.BOSS ? 0.8F : style == MogPose.Style.BIRD || style == MogPose.Style.CRAWLER ? 1.3F : 1), calm);
 		return true;
 	}
 

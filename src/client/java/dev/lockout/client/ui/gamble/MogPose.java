@@ -4,6 +4,7 @@ import net.minecraft.util.Mth;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.SplittableRandom;
 
 /**
  * How somebody holds the face into the camera. Every moment of a battle has poses of its own, and every kind of creature
@@ -15,6 +16,44 @@ final class MogPose {
 
 	enum Style {
 		HUMAN, UNDEAD, BONES, CREEPER, ENDER, CRAWLER, BEAST, HORSE, BIRD, JELLY, FLYER, HEAVY, VILLAGER, FISH, CAT, BOSS
+	}
+
+	/** What kind of a person somebody is in this battle. Two who meet are never the same, so they never move the same way. */
+	enum Temper {
+		/** Takes its time and leans back. */
+		COOL(0.2F, 0.85F, 0.8F),
+		/** Can not stand still and is always the first. */
+		WILD(0, 1.15F, 1.25F),
+		/** Hardly moves and looks down on everybody. */
+		PROUD(0.12F, 0.95F, 0.9F),
+		/** Ducks, lurks and rubs its hands. */
+		SLY(0.27F, 1.05F, 1.08F);
+
+		/** Seconds it takes to begin, how fast it goes through its poses, and how fast it gets from one into the other. */
+		final float delay, pace, spring;
+
+		Temper(float delay, float pace, float spring) {
+			this.delay = delay;
+			this.pace = pace;
+			this.spring = spring;
+		}
+
+		/** @param first one of the two, everybody who watches has to pick the same one */
+		static Temper of(int battle, boolean first) {
+			SplittableRandom dice = new SplittableRandom(battle);
+			int one = dice.nextInt(4), other = (one + 1 + dice.nextInt(3)) % 4;
+			return values()[first ? one : other];
+		}
+
+		/** Seconds in the pose instead of seconds in the category. Below zero it has not begun. */
+		float own(float t) {
+			return (t - delay) * pace;
+		}
+
+		/** Which of the four ways to strike a pose. Different for different tempers. */
+		private int variant(int battle, int cue) {
+			return Math.floorMod(ordinal() + battle * 31 + cue * 7, 4);
+		}
 	}
 
 	private static final Map<String, Style> STYLES = new HashMap<>();
@@ -205,39 +244,95 @@ final class MogPose {
 	}
 
 	/**
-	 * The moment after a score.
+	 * The moment after a score. Everybody is glad in their own way, and everybody takes it badly in their own way.
 	 *
 	 * @param t     seconds since then
 	 * @param ahead whether it was the better one
 	 */
-	void react(float t, boolean ahead, float rival, boolean calm) {
+	void react(Temper temper, float t, boolean ahead, float rival, boolean calm) {
 		float e = 1 - ramp(t, 0.45F, 0.25F);
 		if (e <= 0) return;
 		if (ahead) {
-			// Chin up, one eyebrow up, and a look across.
-			pitch += (-13 + 8 * wave(t, 17)) * e;
-			yaw += rival * 5 * e;
-			shift += rival * 5 * e;
-			browRight = Mth.lerp(e, browRight, 12);
-			browLeft = Mth.lerp(e, browLeft, -26);
-			liftRight = Mth.lerp(e, liftRight, 1.7F);
-			liftLeft = Mth.lerp(e, liftLeft, -0.5F);
-			shutLeft = Math.max(shutLeft, 0.4F * e);
 			wag = Math.max(wag, e);
 			flap = Math.max(flap, 0.7F * e);
+			switch (temper) {
+				case COOL -> {
+					// One slow nod. Of course.
+					pitch += (-12 + 20 * Mth.sin(ramp(t, 0.1F, 0.4F) * Mth.PI)) * e;
+					shut(Mth.lerp(e, shutRight, 0.55F));
+					brows(Mth.lerp(e, browRight, -4), Mth.lerp(e, liftRight, 0.8F));
+				}
+				case WILD -> {
+					// Laughs out loud.
+					pitch += (-12 + 9 * wave(t, 24)) * e;
+					hop += calm ? 0 : 2.2F * Math.abs(wave(t, 13)) * e;
+					roll += 9 * wave(t, 12) * e;
+					brows(Mth.lerp(e, browRight, 8), Mth.lerp(e, liftRight, 1.8F));
+					jaw = Math.max(jaw, 0.9F * e);
+				}
+				case PROUD -> {
+					// Not worth a look.
+					pitch -= 15 * e;
+					yaw -= rival * 16 * e;
+					roll -= rival * 6 * e;
+					shut(Mth.lerp(e, shutRight, 1));
+					brows(Mth.lerp(e, browRight, 6), Mth.lerp(e, liftRight, 1.5F));
+				}
+				case SLY -> {
+					// One eyebrow up, and a look across.
+					yaw += rival * 14 * e;
+					shift += rival * 6 * e;
+					roll += rival * 8 * e;
+					browRight = Mth.lerp(e, browRight, 12);
+					browLeft = Mth.lerp(e, browLeft, -26);
+					liftRight = Mth.lerp(e, liftRight, 1.7F);
+					liftLeft = Mth.lerp(e, liftLeft, -0.5F);
+					shutLeft = Math.max(shutLeft, 0.4F * e);
+				}
+			}
 			return;
 		}
-		// Did that really just happen?
-		forward -= 3.5F * e;
-		shift -= rival * 7 * e;
-		pitch += -9 * e;
-		yaw += calm ? 0 : 5 * wave(t, 26) * e;
-		zoom *= 1 - 0.08F * e;
-		browRight = browLeft = Mth.lerp(e, browRight, 24);
-		liftRight = liftLeft = Mth.lerp(e, liftRight, 2.4F);
-		shutRight = shutLeft = 0;
-		jaw = Math.max(jaw, e);
-		shrug += 1.6F * e;
+		switch (temper) {
+			case COOL -> {
+				// Leans back and does not believe a word.
+				forward -= 3 * e;
+				pitch -= 6 * e;
+				roll += rival * 13 * e;
+				browRight = Mth.lerp(e, browRight, 18);
+				browLeft = Mth.lerp(e, browLeft, -10);
+				liftRight = Mth.lerp(e, liftRight, 2.4F);
+				liftLeft = Mth.lerp(e, liftLeft, -0.4F);
+			}
+			case WILD -> {
+				// Did that really just happen?
+				forward -= 3.5F * e;
+				shift -= rival * 9 * e;
+				pitch -= 9 * e;
+				yaw += calm ? 0 : 7 * wave(t, 26) * e;
+				brows(Mth.lerp(e, browRight, 24), Mth.lerp(e, liftRight, 2.4F));
+				shut(0);
+				jaw = Math.max(jaw, e);
+				shrug += 1.8F * e;
+			}
+			case PROUD -> {
+				// Offended.
+				yaw -= rival * 20 * e;
+				pitch -= 11 * e;
+				shift -= rival * 4 * e;
+				shut(Mth.lerp(e, shutRight, 0.6F));
+				brows(Mth.lerp(e, browRight, -22), Mth.lerp(e, liftRight, 0.8F));
+				jaw = Math.max(jaw, 0.25F * e);
+			}
+			case SLY -> {
+				// Ducks and shakes the head.
+				pitch += 12 * e;
+				hop -= 1.8F * e;
+				yaw += calm ? 0 : 13 * wave(t, 15) * e;
+				shut(Mth.lerp(e, shutRight, 0.7F));
+				brows(Mth.lerp(e, browRight, -26), Mth.lerp(e, liftRight, -0.8F));
+				shrug += 1.6F * e;
+			}
+		}
 	}
 
 	private static float near(float angle, float goal) {
@@ -292,9 +387,16 @@ final class MogPose {
 	 * @param t       seconds since it began
 	 * @param age     seconds on the screen
 	 * @param rival   1 if the other one is to the right, -1 if to the left, 0 if there is nobody
-	 * @param variant which of the poses for this moment
+	 * @param battle  the same number for everybody who sees this battle
 	 */
-	static MogPose aim(Style style, int cue, float t, float age, float rival, int variant, boolean calm) {
+	static MogPose aim(Style style, Temper temper, int battle, int cue, float t, float age, float rival, boolean calm) {
+		if (cue < TENSION) {
+			// Not both at the same moment: who has not begun yet is still busy with the pose before.
+			float own = temper.own(t);
+			if (own < 0 && cue > MEET) return aim(style, temper, battle, cue - 1, cue == SCAN ? 2.2F : cue == 0 ? 2.5F : 1.6F, age, rival, calm);
+			t = Math.max(0, own);
+		}
+		int variant = temper.variant(battle, cue);
 		MogPose p = new MogPose();
 		if (style == Style.HEAVY || style == Style.BOSS) t *= 0.7F;
 		if (style == Style.CRAWLER || style == Style.BIRD) t *= 1.35F;
@@ -316,6 +418,7 @@ final class MogPose {
 			default -> lose(p, t, age, r, calm);
 		}
 		style(p, style, cue, t, age, r, calm);
+		if (cue < TENSION) p.posture(temper, cue, age, r, calm);
 		// A jump around and a blow to the head go wherever they want.
 		boolean free = cue == 5 && t < 0.88F || cue == WIN && t < 0.8F || cue == LOSE && t < 0.7F;
 		if (!free) p.camera(cue, style == Style.FISH ? 24 : 0);
@@ -324,6 +427,52 @@ final class MogPose {
 		// No muscles, nothing holds the skull back.
 		if (style == Style.BONES && cue == WIN && t > 1.5F) p.yaw += spin(t, 1.5F);
 		return p;
+	}
+
+	/** How somebody stands there, whatever the pose is. Ends when the two of them stare at each other. */
+	private void posture(Temper temper, int cue, float age, float r, boolean calm) {
+		boolean idle = arms == 0 && cue != MEET;
+		float move = calm ? 0 : 1;
+		switch (temper) {
+			case COOL -> {
+				pitch -= 6;
+				forward -= 1;
+				lean -= r * 4;
+				roll += move * 4 * wave(age, 1.6F);
+				browLeft += 14;
+				liftLeft += 0.9F;
+				// Arms crossed.
+				if (idle) arms(-52, -48, 0, -60, 52, 0);
+			}
+			case WILD -> {
+				hop += move * 1.3F * Math.abs(wave(age, 5.6F));
+				roll += move * 6 * wave(age, 5.6F);
+				twist += move * 9 * wave(age, 5.6F);
+				jaw = Math.max(jaw, 0.22F);
+				// Fists up, ready to go.
+				if (idle) arms(-74 + 12 * wave(age, 11.2F), 6, 0, -74 - 12 * wave(age, 11.2F), -6, 0);
+			}
+			case PROUD -> {
+				pitch -= 9;
+				turn -= r * 16;
+				yaw -= r * 5;
+				up += 0.5F;
+				shut(Math.max(shutRight, 0.35F));
+				// One hand on the hip, the other one behind the back.
+				if (idle) arms(18, 0, 42, 34, 0, -6);
+			}
+			case SLY -> {
+				pitch += 8;
+				forward += 1.4F;
+				hop -= 0.7F;
+				roll += r * 8;
+				shrug += 0.9F;
+				browRight -= 6;
+				browLeft -= 6;
+				// Rubs its hands.
+				if (idle) arms(-62 + 7 * wave(age, 9), -34, 0, -62 - 7 * wave(age, 9), 34, 0);
+			}
+		}
 	}
 
 	/**
@@ -342,46 +491,96 @@ final class MogPose {
 		roll = 17 * (float) Math.tanh(roll / 22);
 	}
 
-	/** The head hangs down, then it comes up with a jump, and a neck cracks. */
+	/** Everybody has an entrance of their own. */
 	private static void meet(MogPose p, float t, float r, int variant) {
-		if (t < 0.5F) {
-			p.pitch = 40;
-			p.zoom = 0.8F;
-			p.shut(1);
-			return;
-		}
-		p.turn = r * 24;
-		p.yaw = r * 32;
-		p.pitch = -8;
 		p.brows(-24, -0.7F);
 		p.shut(0.4F);
-		if (t < 0.85F) {
-			p.hop = 3;
-			p.zoom = 1.12F;
-			p.arms(-20, 60, -20, -60);
-		} else if (t < 1.35F) {
-			// Left, crack. Right, crack.
-			p.roll = t < 1.1F ? 27 : -27;
-			p.yaw = r * 10;
-			p.shrug = 1.5F;
-			p.arms(-30, -45, -10, -30, 45, 10);
+		if (variant == 0) {
+			// The head hangs down, comes up with a jump, a neck cracks, and the collar gets straightened.
+			if (t < 0.4F) {
+				p.pitch = 40;
+				p.zoom = 0.8F;
+				p.shut(1);
+				return;
+			}
+			p.turn = r * 24;
+			p.pitch = -8;
+			if (t < 0.7F) {
+				p.hop = 3;
+				p.yaw = r * 32;
+				p.arms(-20, 60, -20, -60);
+			} else if (t < 1.2F) {
+				p.roll = t < 0.95F ? 27 : -27;
+				p.yaw = r * 10;
+				p.shrug = 1.5F;
+				p.arms(-30, -45, -10, -30, 45, 10);
+			} else {
+				p.yaw = r * 32;
+				p.arms(-62 + 6 * wave(t, 16), -34, -8, -62 - 6 * wave(t, 16), 34, 8);
+				p.pitch = -14;
+				p.forward = 1.5F;
+			}
 		} else if (variant == 1) {
-			p.point(r, 8 * wave(t, 14));
-			p.forward = 2;
-			p.shift = r * 5;
+			// Strolls in from the side, and greets with the chin.
+			float in = Mth.sin(ramp(t, 0, 0.8F) * Mth.HALF_PI);
+			p.shift = -r * 75 * (1 - in);
+			p.lean = -r * 10 * (1 - in);
+			p.turn = r * 34 * (1 - in);
+			p.hop = in < 1 ? 1.4F * Math.abs(wave(t, 11)) : 0;
+			p.arms(in < 1 ? 26 * wave(t, 11) : 14, 6, in < 1 ? -26 * wave(t, 11) : 14, -6);
+			if (t > 1) {
+				p.pitch = t < 1.25F || t > 1.5F && t < 1.75F ? -26 : 2;
+				p.yaw = r * 18;
+				p.brows(4, 1.5F);
+			}
+		} else if (variant == 2) {
+			// Falls into the picture, and points at the other one right away.
+			if (t < 0.28F) {
+				p.hop = 24 * (1 - t / 0.28F);
+				p.arms(-165, 25, -165, -25);
+				p.brows(10, 2);
+				p.shut(0);
+			} else if (t < 0.6F) {
+				p.squash = 0.3F;
+				p.hop = -2.5F;
+				p.pitch = 24;
+				p.arms(40, 40, 40, -40);
+			} else {
+				p.point(r, 9 * wave(t, 14));
+				p.forward = 2;
+				p.shift = r * 5;
+				p.yaw = r * 26;
+				p.roll = -r * 7;
+			}
 		} else {
-			// Puts the collar straight.
-			p.arms(-62 + 6 * wave(t, 16), -34, -8, -62 - 6 * wave(t, 16), 34, 8);
-			p.pitch = -14;
-			p.forward = 1.5F;
+			// Rises from below, eyes shut, and wipes the dust off both shoulders.
+			float in = Mth.sin(ramp(t, 0, 0.75F) * Mth.HALF_PI);
+			p.hop = -13 * (1 - in);
+			p.pitch = 12 - 22 * in;
+			p.shut(t < 0.9F ? 1 : 0.35F);
+			if (t < 0.9F) p.arms(8, 8, 8, -8);
+			else if (t < 1.5F) {
+				p.arms(-78 + 14 * wave(t, 20), -70, 0, 10, 0, -10);
+				p.yaw = -20;
+				p.roll = -6;
+			} else {
+				p.arms(10, 0, 10, -78 + 14 * wave(t, 20), 70, 0);
+				p.yaw = 20;
+				p.roll = 6;
+			}
 		}
 	}
+
+	/** Which pictures everybody shows, and how long each of them stays. No two show the same one at the same time. */
+	private static final int[][] SHOOTING = {{0, 5, 3, 1}, {6, 1, 7, 2, 8}, {2, 9, 4, 0}, {8, 3, 9, 6, 5}};
+	private static final float[] HOLD = {0.62F, 0.48F, 0.7F, 0.53F};
 
 	/** One picture after the other, like at a shooting. */
 	private static void scan(MogPose p, float t, float r, int variant) {
 		p.brows(-16, -0.3F);
 		p.shut(0.35F);
-		switch ((beat(t, 0.62F, 6) + variant) % 6) {
+		int[] pictures = SHOOTING[variant];
+		switch (pictures[beat(t, HOLD[variant], pictures.length)]) {
 			case 0 -> {
 				p.pitch = -20;
 				p.zoom = 1.12F;
@@ -413,11 +612,40 @@ final class MogPose {
 				p.lean = r * 7;
 				p.arms(-178, 0, -38, 8, 0, -16);
 			}
-			default -> {
+			case 5 -> {
 				p.point(r, 6 * wave(t, 18));
 				p.yaw = r * 30;
 				p.twist = r * 14;
 				p.shift = r * 4;
+			}
+			case 6 -> {
+				// Seen in short videos.
+				p.arms(4, 5, -72 - 6 * wave(t, 6), 14);
+				p.pitch = 4;
+				p.yaw = -r * 14;
+			}
+			case 7 -> {
+				// Both arms up, look at those muscles.
+				p.arms(-20, 118, -20, -118);
+				p.twist = 10 * wave(t, 8);
+				p.pitch = -10;
+				p.jaw = 0.5F;
+			}
+			case 8 -> {
+				// Thinks, very deeply.
+				p.arms(-102, -20, 0, -44, 52, 0);
+				p.pitch = 9;
+				p.roll = -9;
+				p.yaw = -14;
+				p.liftLeft = 1.8F;
+			}
+			default -> {
+				// Shoulders, left and right.
+				p.twist = 24 * wave(t, 10);
+				p.lean = 6 * wave(t, 10);
+				p.shrug = 1.2F * Math.abs(wave(t, 10));
+				p.roll = -8 * wave(t, 10);
+				p.arms(10, 14, 10, -14);
 			}
 		}
 	}
@@ -440,6 +668,12 @@ final class MogPose {
 			p.pitch = -5;
 			p.roll = -r * 9;
 			p.shrug = 1.4F;
+		} else if (variant == 2) {
+			// Comes up from below, inch by inch.
+			p.hop = -5 + 5 * in;
+			p.pitch = 22 - 24 * in;
+			p.zoom = 1.6F - 0.3F * in;
+			p.roll = 4 * wave(t, 6);
 		} else {
 			// Draws the line from the eye up to the temple.
 			p.roll = t < 0.7F ? -r * 12 : r * 12;
@@ -469,6 +703,14 @@ final class MogPose {
 			p.twist = -side * 16;
 			p.shift = side * 3;
 			p.hop = 1;
+		} else if (variant == 2) {
+			// Chin on the shoulder, then slowly around to the other one.
+			float way = -Mth.cos(ramp(t, 0.1F, 1.2F) * Mth.PI);
+			p.yaw = r * 44 * way;
+			p.turn = -r * 20 * way;
+			p.pitch = 7 - 12 * (1 - way * way);
+			p.shrug = 1.3F * way * way;
+			p.shut(0.6F);
 		} else {
 			// Both hands frame the face, first upright, then across.
 			boolean up = t < 0.6F;
@@ -496,6 +738,15 @@ final class MogPose {
 			p.yaw = 52 * Mth.sin(-1.3F + 3 * t);
 			p.turn = 12 * Mth.sin(-1.3F + 3 * t);
 			p.arms(20, 48, 20, -48);
+		} else if (variant == 2) {
+			// Bites the air, with the chin pushed forward.
+			float bite = Math.max(0, wave(t, 10));
+			p.pitch = -14 - 12 * bite;
+			p.forward = 3 - 1.5F * bite;
+			p.jaw = 0.9F * bite;
+			p.stretch = 0.06F + 0.12F * bite;
+			p.roll = r * 10;
+			p.arms(-20, 30, -20, -30);
 		} else {
 			// A hand strokes the chin.
 			p.turn = -r * 34;
@@ -505,14 +756,40 @@ final class MogPose {
 		}
 	}
 
-	/** Eyes: a wave runs through the eyebrows, then a wink. */
+	/** Eyes: some let the eyebrows dance, some stare, and most of them wink. */
 	private static void eyes(MogPose p, float t, float r, int variant) {
 		p.zoom = 1.45F;
 		p.pitch = 5;
-		if (t > 0.95F) {
-			boolean right = variant != 1;
-			p.shutRight = right && t < 1.3F ? 1 : 0;
-			p.shutLeft = !right && t < 1.3F ? 1 : 0;
+		p.shut(0);
+		if (variant == 2) {
+			// Wide open, closer and closer, then narrow all of a sudden.
+			float in = ramp(t, 0, 0.8F);
+			p.forward = 4 * in;
+			p.pitch = 9 * in;
+			p.yaw = r * 5;
+			if (t < 0.85F) p.brows(8, 2.3F);
+			else {
+				p.brows(-30, -1);
+				p.shut(0.65F);
+			}
+			return;
+		}
+		if (variant == 3) {
+			// A look to the left, a look to the right, and two slow blinks.
+			float side = t < 0.4F ? -1 : t < 0.8F ? 1 : 0;
+			p.yaw = side * 30;
+			p.roll = -side * 6;
+			p.brows(-6, side == 0 ? 1.2F : 0.3F);
+			p.shut(side != 0 ? 0.3F : t % 0.4F < 0.17F ? 1 : 0.2F);
+			p.pitch = side == 0 ? -7 : 3;
+			return;
+		}
+		if (t > (variant == 0 ? 0.95F : 0.6F)) {
+			boolean right = variant == 0;
+			// The second one winks twice.
+			boolean shut = right ? t < 1.3F : t < 0.8F || t > 0.95F && t < 1.15F;
+			p.shutRight = right && shut ? 1 : 0;
+			p.shutLeft = !right && shut ? 1 : 0;
 			p.browRight = right ? 10 : -20;
 			p.browLeft = right ? -20 : 10;
 			p.liftRight = right ? -1.1F : 1.6F;
@@ -520,40 +797,51 @@ final class MogPose {
 			p.roll = right ? 13 : -13;
 			p.yaw = r * 14;
 			p.zoom = 1.6F;
-			p.point(r, 0);
+			if (right) p.point(r, 0);
 			return;
 		}
-		if (variant == 2 && t < 0.4F) {
-			// Wide open.
-			p.brows(8, 2.2F);
-			p.shut(0);
-			p.forward = 3;
-			return;
-		}
-		boolean first = beat(t, 0.19F, 99) % 2 == 0;
-		p.shut(0);
+		boolean first = beat(t, variant == 0 ? 0.19F : 0.3F, 99) % 2 == 0;
 		p.browRight = first ? 16 : -28;
 		p.browLeft = first ? -28 : 16;
 		p.liftRight = first ? 2.1F : -0.8F;
 		p.liftLeft = first ? -0.8F : 2.1F;
 		p.roll = first ? 7 : -7;
-		p.yaw = (variant == 0 ? 0 : variant == 1 ? r : -r) * 18;
+		p.yaw = variant == 0 ? 0 : -r * 18;
 	}
 
-	/** Symmetry: shakes itself into place and freezes. */
+	/** Symmetry: gets everything into place, everybody in another way, and freezes. */
 	private static void symmetry(MogPose p, float t, int variant) {
 		p.brows(-16, -0.2F);
 		p.zoom = 1.28F;
-		if (t < 0.22F) p.roll = variant == 1 ? -28 : 28;
-		else if (t < 0.44F) p.roll = variant == 1 ? 28 : -28;
-		else if (variant == 2) {
+		if (t < 0.44F) {
+			float side = t < 0.22F ? 1 : -1;
+			switch (variant) {
+				case 0 -> p.roll = side * 28;
+				case 1 -> p.yaw = side * 50;
+				case 2 -> p.pitch = side * 26;
+				default -> {
+					p.lean = side * 10;
+					p.shift = side * 8;
+				}
+			}
+			return;
+		}
+		p.shut(0.4F);
+		switch (variant) {
+			case 0 -> {
+				p.arms(-16, 74, -16, -74);
+				p.pitch = -4;
+			}
+			// Palms together in the middle.
+			case 1 -> p.arms(-82, -32, 0, -82, 32, 0);
 			// The hands show where the middle is.
-			p.arms(-150, 0, -14, -150, 0, 14);
-			p.shut(0.4F);
-		} else {
-			p.arms(-16, 74, -16, -74);
-			p.shut(0.4F);
-			p.pitch = -4;
+			case 2 -> p.arms(-150, 0, -14, -150, 0, 14);
+			default -> {
+				// Stands like a statue.
+				p.arms(0, 0, 0, 0);
+				p.pitch = -9;
+				p.shut(1);
+			}
 		}
 	}
 
@@ -562,6 +850,18 @@ final class MogPose {
 		p.zoom = 0.72F;
 		p.pitch = -9;
 		p.brows(-14, 0.3F);
+		p.flap = 1;
+		if (variant == 3) {
+			// Does not jump. Shows itself from head to toe, one hand after the other.
+			float down = ramp(t, 0.1F, 0.9F);
+			p.turn = r * 22 * wave(t, 5);
+			p.yaw = -r * 14 * wave(t, 5);
+			p.lean = 9 * wave(t, 5);
+			p.arms(-150 + 150 * down, 30 + 14 * wave(t, 5), -150 + 150 * down, -30 + 14 * wave(t, 5));
+			p.pitch = down < 1 ? 8 : -14;
+			p.paw = down;
+			return;
+		}
 		if (t < 0.18F) {
 			p.squash = 0.24F;
 			p.hop = -2;
@@ -569,14 +869,13 @@ final class MogPose {
 			return;
 		}
 		float spin = Mth.sin(ramp(t, 0.18F, 0.7F) * Mth.HALF_PI);
-		p.turn = spin < 1 ? r * 360 * spin : r * 16;
+		p.turn = spin < 1 ? (variant == 1 ? -r : r) * 360 * spin : r * 16;
 		p.hop = 4.5F * Mth.sin(ramp(t, 0.18F, 0.55F) * Mth.PI);
 		if (spin < 1) p.arms(-10, 95, -10, -95);
 		else if (variant == 0) p.arms(18, 48, 18, -48);
 		else if (variant == 1) p.arms(-170, -30, 18, -48);
 		else p.arms(-90, -78, -16, -90, 78, 16);
 		if (spin >= 1) p.twist = 7 * wave(t, 9);
-		p.flap = 1;
 		p.paw = spin >= 1 ? 1 : 0;
 	}
 
@@ -590,10 +889,18 @@ final class MogPose {
 		p.zoom = burst ? 0.92F : 0.84F;
 		p.brows(-26, -0.6F);
 		if (!burst) {
-			p.hop = 3 * in;
-			p.pitch = 14 - 32 * in;
 			p.shut(1);
-			p.arms(-14, 24 + 66 * in, -14, -24 - 66 * in);
+			if (variant % 2 == 0) {
+				p.hop = 3 * in;
+				p.pitch = 14 - 32 * in;
+				p.arms(-14, 24 + 66 * in, -14, -24 - 66 * in);
+			} else {
+				// Gathers all of it between the hands first, deep down.
+				p.hop = -1.2F * in;
+				p.pitch = 4 + 12 * in;
+				p.squash = 0.08F * in;
+				p.arms(-20 - 40 * in, -44 * in, 0, -20 - 40 * in, 44 * in, 0);
+			}
 			if (!calm) {
 				p.roll = 2.6F * in * wave(age, 47);
 				p.shift = 0.8F * in * wave(age, 39);
@@ -612,6 +919,13 @@ final class MogPose {
 			p.arms(0, 92, 0, -92);
 			p.pitch = -10;
 			p.yaw = r * 20;
+		} else if (variant == 3) {
+			// Lets go of it, right at the other one.
+			p.arms(-92, r * 26, 0, -92, r * 26, 0);
+			p.shift = -r * 5;
+			p.forward = 2;
+			p.yaw = r * 24;
+			p.pitch = -4;
 		} else {
 			// Dabs at the other one.
 			p.arms(-105, 0, r * 66, -122, 0, r * 44);
@@ -694,6 +1008,12 @@ final class MogPose {
 			p.turn = 26 * wave(beat, 1.9F);
 			p.yaw = 18 * wave(beat, 1.9F);
 			p.roll = 11 * step;
+		} else if (variant == 3) {
+			// Runs on the spot, fists first.
+			p.arms(-95 + 45 * step, -10, 0, -95 - 45 * step, 10, 0);
+			p.twist = -16 * step;
+			p.roll = 7 * step;
+			p.yaw = 10 * wave(beat, 1.9F);
 		} else {
 			// Points at the other one and laughs.
 			p.point(r, 16 * step);
@@ -858,8 +1178,6 @@ final class MogPose {
 				p.roll += 5 * wave(age, 1.3F);
 			}
 			default -> {
-				// People can do everything they have seen in short videos.
-				if (cue == SCAN) p.arms(4, 5, -72 - 6 * wave(t, 6), 14);
 			}
 		}
 	}
