@@ -78,6 +78,7 @@ public final class Hooks {
 				if (inside.isEmpty()) item.discard();
 				else item.setItem(inside);
 			}
+			if (entity instanceof ItemEntity item && item.getItem().has(Marks.TRACKER)) item.discard();
 			if (Run.orphan(entity)) entity.discard();
 			else dev.lockout.events.MogBattle.wake(entity);
 		});

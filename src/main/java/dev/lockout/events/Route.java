@@ -39,7 +39,7 @@ final class Route {
 	}
 
 	/** What the body and its pockets allow. */
-	record Skill(boolean dig, boolean build, int drop, boolean water, java.util.function.ToDoubleBiFunction<BlockPos, BlockState> digging, Predicate<BlockPos> bad) {
+	record Skill(boolean dig, boolean build, int drop, boolean water, int patience, java.util.function.ToDoubleBiFunction<BlockPos, BlockState> digging, Predicate<BlockPos> bad) {
 	}
 
 	private static final class Node {
@@ -173,7 +173,7 @@ final class Route {
 		boolean flood = false;
 		for (Direction d : Direction.values()) if (d != Direction.DOWN && water(pos.relative(d))) flood = true;
 		double ticks = skill.digging.applyAsDouble(pos, s) + (flood ? 30 : 0);
-		return ticks > 400 ? NEVER : ticks + 5 + (state(pos.above()).getBlock() instanceof net.minecraft.world.level.block.FallingBlock ? 15 : 0);
+		return ticks > skill.patience ? NEVER : ticks + 5 + (state(pos.above()).getBlock() instanceof net.minecraft.world.level.block.FallingBlock ? 15 : 0);
 	}
 
 	private double guess(BlockPos a) {

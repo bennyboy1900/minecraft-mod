@@ -15,6 +15,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | **Lucky Pillars** | Jeder steht auf seiner eigenen Säule und bekommt alle paar Sekunden ein zufälliges Item. Wer als Letzter oben ist, gewinnt. |
 | **Quiz** | Eine ganze Gameshow mit Rainer Zufall: Fragen, große Klappe, Experimente, Minispiele und ein Finale. Auch für Leute, die nicht kämpfen wollen. |
 | **Maulwurf** | Nachtschicht in einer Bergbaustadt: Alle arbeiten, aber einer von euch ist ein Maulwurf. Findet ihn, bevor er euch findet. |
+| **Manhunt** | Einer rennt zum Drachen, die anderen jagen. Oder alle zusammen gegen Bots vom Ordnungsamt, die genau wie ihr mit nichts anfangen. |
 
 ## Schnellstart
 
@@ -155,6 +156,15 @@ Ab einem Spieler, gedacht für vier und mehr. Bis sechs füllen Lehrlinge auf, d
 - **R** tötet oder meldet eine Leiche, **G** gräbt, **H** ist die Spezialfähigkeit. Die Tasten sind dieselben wie bei den Events und lassen sich ändern
 - **Sondertouren:** Durch die Mine fahren Loren, in die man einsteigen kann. Im See geht es mit Blasen nach unten und wieder nach oben, und zwei Bücherregale sind Türen
 - **Finale:** Kann niemand mehr rausgewählt werden, hält der Förderkorb am Turm. Wer hineinkommt, rettet die Kumpel
+
+## Manhunt
+
+Zu zweit bis zu acht, oder allein gegen Bots.
+
+- **Normal**: Ein Runner mit einem Leben muss den Drachen töten. Die Hunter kommen immer wieder und haben einen Kompass, der ungefähr zu ihm zeigt. Ist er in einer anderen Welt, sagt der Kompass das und zeigt zum Portal.
+- **Balanced**: mehr Herzen für den Runner, Kompass nur alle 30 Sekunden, tote Hunter warten, 8 Sekunden Schutz nach einem Portal.
+- **Gegen Bots**: Alle rennen zusammen vor 1 bis 10 Bots weg. Sie hacken Holz, bauen Werkzeug, suchen Eisen und gehen dann jagen, auch durch Nether und End. Wer stirbt, kommt wieder und holt seine Sachen. Sechs Sorten: Blitzer, Kontrolleur, Hausmeister, Finanzamt, TÜV und Praktikant.
+- Wer raus ist, schaut zu: Zahl drücken springt zu jemandem, nochmal drücken schaut durch seine Augen, die Inventartaste zeigt alle. Weiter als 100 Blöcke kommt man nicht weg.
 
 ## Weitere Seiten
 

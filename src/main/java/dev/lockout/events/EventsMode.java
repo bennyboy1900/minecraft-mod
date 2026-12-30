@@ -832,6 +832,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** The end of a run: the dragon falls. */
+	@Override
 	public void dragonDefeated() {
 		if (won || !match.state().isPlaying()) return;
 		won = true;

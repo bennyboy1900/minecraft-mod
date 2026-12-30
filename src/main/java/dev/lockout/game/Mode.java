@@ -32,6 +32,7 @@ public abstract class Mode {
 			case "force" -> new dev.lockout.force.ForceMode(match);
 			case "pillars" -> new dev.lockout.pillars.PillarsMode(match);
 			case "quiz" -> new dev.lockout.quiz.QuizMode(match);
+			case "manhunt" -> new dev.lockout.manhunt.ManhuntMode(match);
 			case "mole" -> new dev.lockout.mole.MoleMode(match);
 			default -> new LockoutMode(match);
 		};
@@ -54,6 +55,15 @@ public abstract class Mode {
 	/** False when everybody plays together against the game. */
 	public boolean versus() {
 		return true;
+	}
+
+	/** Where the teams begin, or null for what the host has set. */
+	public String spawnType() {
+		return null;
+	}
+
+	/** The dragon is dead, whoever or whatever it was. */
+	public void dragonDefeated() {
 	}
 
 	/** Blocks between the world centre and the area of this round. Every round moves further out. */

@@ -168,6 +168,7 @@ public final class LobbyRenderer {
 		else if (ClientMatch.is("pillars")) pillarsPreview(BOARD);
 		else if (ClientMatch.is("quiz")) quizPreview(BOARD);
 		else if (ClientMatch.is("mole")) dev.lockout.client.mole.TownMap.preview(BOARD);
+		else if (ClientMatch.is("manhunt")) manhuntPreview(BOARD);
 		else if (ClientMatch.is("swap")) swapPreview(BOARD);
 		else if (ClientMatch.is("market")) marketPreview(BOARD);
 		else if (ClientMatch.is("force")) forcePreview(BOARD);
@@ -444,6 +445,40 @@ public final class LobbyRenderer {
 		}
 	}
 
+	/** The three ways to play, and below them either the rules or the people from the order office. */
+	private static void manhuntPreview(Panel p) {
+		p.rect(0, 0, p.width, p.height, Style.INK, 0);
+		p.centered(Component.translatable("lockout.mode.manhunt"), 110, 6, 1.4F, Style.GOLD, 2);
+		Settings.Def def = Settings.def("mh_variant");
+		String now = ClientMatch.settings.get(def.id());
+		String[] icons = {"compass", "golden_apple", "armor_stand"};
+		for (int i = 0; i < 3; i++) {
+			String id = def.options().get(i);
+			int index = i;
+			float x = 12 + i * 67, h = p.widget("variant_" + id, x, 24, 62, 40, d -> {
+				if (ClientMatch.host) ClientMatch.send("option", def.id(), index);
+			}, Component.translatable("lockout.option.mh_variant." + id), Component.translatable("lockout.option.mh_variant." + id + ".desc"));
+			p.card(x, 24, 62, 40, h, Style.GOLD);
+			if (id.equals(now)) p.frame(x, 24, 62, 40, 1, Style.GOLD, 4);
+			p.item(icons[i], x + 31, 39 + Mth.sin(time * 2 + i) * 1.2F, 18 + 4 * h, 3);
+			p.fittedCentered(Component.translatable("lockout.option.mh_variant." + id), x + 31, 54, 0.75F, 58, id.equals(now) ? Style.GOLD : Style.MUTED, 3);
+		}
+		if (now.equals("bots")) {
+			for (int i = 0; i < Settings.MANHUNT_KINDS.size(); i++) {
+				String kind = Settings.MANHUNT_KINDS.get(i);
+				float x = 12 + i % 3 * 67, y = 70 + i / 3 * 46;
+				float h = p.widget("kind_" + kind, x, y, 62, 43, null, Component.translatable("lockout.manhunt.bot." + kind), Component.translatable("lockout.manhunt.bot." + kind + ".desc"));
+				p.card(x, y, 62, 43, h, 0xFFFF5A3C);
+				ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+				head.set(DataComponents.PROFILE, dev.lockout.events.Faces.skin("amt_" + kind));
+				p.item(head, x + 31, y + 18, 24 + 4 * h, 3);
+				p.fittedCentered(Component.translatable("lockout.manhunt.bot." + kind), x + 31, y + 34, 0.7F, 58, Style.WARM, 3);
+			}
+			return;
+		}
+		for (int i = 1; i <= 5; i++) p.fitted(Component.translatable("lockout.wall.manhunt_" + now + "." + i), 14, 74 + (i - 1) * 16, 0.95F, 192, Style.WARM, 2);
+	}
+
 	/** Everything that can turn up after a swap; the heads show what the mode is about. */
 	private static void swapPreview(Panel p) {
 		p.rect(0, 0, p.width, p.height, Style.INK, 0);
@@ -568,6 +603,16 @@ public final class LobbyRenderer {
 			World3D.item(pose, out, camera, Stage.SHOWCASE.add(0, 0.9 + Mth.sin(time * 1.6F) * 0.12, 0), Panel.stack(offer.icon()), size, time * 50);
 			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.5, 0), Component.translatable("shop.lockout." + offer.id()), 0.035F, Style.GOLD);
 			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable("shop.lockout." + offer.id() + ".desc"), 0.013F, Style.MUTED);
+			return;
+		}
+		if (ClientMatch.is("manhunt")) {
+			boolean bots = ClientMatch.settings.get("mh_variant").equals("bots");
+			String kind = Settings.MANHUNT_KINDS.get((int) (time / 5) % Settings.MANHUNT_KINDS.size());
+			ItemStack stack = new ItemStack(bots ? Items.PLAYER_HEAD : Items.COMPASS);
+			if (bots) stack.set(DataComponents.PROFILE, dev.lockout.events.Faces.skin("amt_" + kind));
+			World3D.item(pose, out, camera, Stage.SHOWCASE.add(0, 0.9 + Mth.sin(time * 1.6F) * 0.12, 0), stack, 1.9F * Math.max(0.01F, bots ? Style.easeBack(Math.min(time % 5 * 2, (5 - time % 5) * 4)) : 1), time * 50);
+			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.5, 0), Component.translatable(bots ? "lockout.manhunt.bot." + kind : "lockout.mode.manhunt"), 0.035F, 0xFFE8663C);
+			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable(bots ? "lockout.manhunt.bot." + kind + ".desc" : "lockout.mode.manhunt.short"), 0.013F, Style.MUTED);
 			return;
 		}
 		if (ClientMatch.is("force")) {

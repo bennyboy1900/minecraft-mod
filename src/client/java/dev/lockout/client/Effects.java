@@ -52,6 +52,9 @@ final class Effects {
 			case "power" -> dev.lockout.client.render.PowerView.accept(tag);
 			case "pillars" -> dev.lockout.client.pillars.PillarsView.accept(tag);
 			case "quiz" -> dev.lockout.client.quiz.QuizView.accept(tag);
+			case "manhunt" -> dev.lockout.client.manhunt.ManhuntView.accept(tag);
+			case "manhunt_role" -> dev.lockout.client.manhunt.ManhuntView.role(tag);
+			case "manhunt_caught" -> dev.lockout.client.manhunt.ManhuntView.caught(tag);
 			case "mole" -> dev.lockout.client.mole.MoleView.accept(tag);
 			case "invsee_pick" -> dev.lockout.client.ui.InvseeScreen.pick(tag);
 			case "invsee" -> dev.lockout.client.ui.InvseeScreen.view(tag);

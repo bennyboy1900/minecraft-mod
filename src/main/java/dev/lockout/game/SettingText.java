@@ -20,14 +20,14 @@ public final class SettingText {
 		if (def.id().equals("seed") && value.equals("custom")) return Component.literal(seed);
 		if (def.id().equals("board_size")) return Component.literal(value + " × " + value);
 		if (def.id().startsWith("cat_")) return Component.translatable("lockout.unit.percent", value);
-		if (value.chars().allMatch(Character::isDigit)) {
+		if (!(value.equals("0") && def.id().startsWith("mh_")) && value.chars().allMatch(Character::isDigit)) {
 			return switch (def.id()) {
-				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time", "force_time", "pl_time" -> Component.translatable("lockout.option.minutes", value);
+				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time", "force_time", "pl_time", "mh_limit" -> Component.translatable("lockout.option.minutes", value);
 				case "market_start" -> Component.translatable("lockout.option.coins", value);
 				case "market_death", "pl_custom_rate", "pl_double", "pl_cooldown", "pl_knockback", "qz_time", "qz_crowd" -> Component.translatable("lockout.unit.percent", value);
 				case "swap_interval", "market_events" -> Component.literal(String.format("%d:%02d", Integer.parseInt(value) / 60, Integer.parseInt(value) % 60));
-				case "pl_height", "pl_width", "pl_spacing", "pl_limit" -> Component.translatable("lockout.option.blocks", value);
-				case "bid_time", "event_interval", "disease_time", "pl_interval", "pl_rotate" -> Component.translatable("lockout.option.seconds", value);
+				case "pl_height", "pl_width", "pl_spacing", "pl_limit", "mh_leash" -> Component.translatable("lockout.option.blocks", value);
+				case "bid_time", "event_interval", "disease_time", "pl_interval", "pl_rotate", "mh_start", "mh_respawn" -> Component.translatable("lockout.option.seconds", value);
 				default -> Component.literal(value);
 			};
 		}

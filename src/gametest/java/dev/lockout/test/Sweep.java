@@ -381,7 +381,7 @@ public final class Sweep implements ModInitializer {
 	}
 
 	/** Players for the console who only stand around, fall and come back to life. */
-	static void company(MinecraftServer server, int count) {
+	public static void company(MinecraftServer server, int count) {
 		List<Bot> all = new ArrayList<>();
 		for (int i = 0; i < count; i++) all.add(join(server, List.of("Alex", "Steve", "Efe", "Kai", "Zuri", "Noor", "Sunny").get(i % 7)));
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -475,7 +475,7 @@ public final class Sweep implements ModInitializer {
 
 	/** Players move themselves in their own game. Here a plain walk with gravity does. */
 	private static void move(Bot bot, ServerPlayer p) {
-		if (p.isPassenger() || p.isSpectator() || match(p).data(p).team < 0) return;
+		if (p.isPassenger() || p.isSpectator() || match(p) != null && match(p).data(p).team < 0) return;
 		double angle = Math.toRadians(-p.getYRot());
 		bot.fall[0] = p.isNoGravity() ? 0 : p.isInWater() ? 0.05 : Math.max(-3, (bot.fall[0] - p.getAttributeValue(Attributes.GRAVITY)) * 0.98);
 		Vec3 before = p.position();

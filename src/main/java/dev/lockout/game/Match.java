@@ -443,6 +443,8 @@ public final class Match {
 	}
 
 	private boolean wantsTrailer() {
+		// There is no film about it yet.
+		if (modeId.equals("manhunt")) return false;
 		String kind = Scripts.trailer(settings);
 		if (settings.get("tutorial").equals("off") || settings.get("tutorial").equals("once") && seenTrailers.contains(kind)) return false;
 		if (!seenTrailers.contains(kind)) seenTrailers += kind + " ";
@@ -508,7 +510,7 @@ public final class Match {
 		}
 		int min = mode.distance(round);
 		spawns.choose(regionSeed(), Math.max(1, (int) activeTeams().stream().filter(t -> !t.bot).count()),
-				mode.versus() ? settings.get("spawn_type") : "same", min, mode.distance(round + 1));
+				mode.spawnType() != null ? mode.spawnType() : mode.versus() ? settings.get("spawn_type") : "same", min, mode.distance(round + 1));
 	}
 
 	private void placeEveryone() {
@@ -635,7 +637,7 @@ public final class Match {
 	/** Ends the round early with the current standing. */
 	boolean endNow() {
 		if (!state.isPlaying() || interrupted) return false;
-		if (modeId.equals("events")) mode.endRun();
+		if (modeId.equals("events") || modeId.equals("manhunt")) mode.endRun();
 		else if (state == GameState.RUNNING) mode.timeUp(state);
 		// Nobody asked for a decider any more.
 		if (state == GameState.SUDDEN_DEATH) finish(null);
@@ -799,6 +801,13 @@ public final class Match {
 		data.team = team;
 		teams[team].members.add(data.id);
 		if (teams[team].captain == null) teams[team].captain = data.id;
+	}
+
+	/** A mode that hands out its own sides puts everybody where they belong, and back again at the end. */
+	public void regroup(PlayerData data, int team) {
+		if (team == PlayerData.SPECTATOR) leaveTeam(data);
+		else if (data.team != team) joinTeam(data, team);
+		dirty = true;
 	}
 
 	private void leaveTeam(PlayerData data) {

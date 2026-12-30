@@ -111,6 +111,11 @@ final class TestCommands {
 					.executes(c -> run(c.getSource(), (m, p) -> m.mode() instanceof dev.lockout.mole.MoleMode mole && m.state() == GameState.RUNNING && mole.test(p, StringArgument.getString(c, "what"), "")))
 					.then(word("detail", List::of).executes(c -> run(c.getSource(), (m, p) -> m.mode() instanceof dev.lockout.mole.MoleMode mole && m.state() == GameState.RUNNING
 							&& mole.test(p, StringArgument.getString(c, "what"), StringArgument.getString(c, "detail")))))));
+			root.then(test("manhunt").executes(c -> run(c.getSource(), (m, p) -> {
+				if (!(m.mode() instanceof dev.lockout.manhunt.ManhuntMode mode)) return false;
+				mode.bots().forEach(line -> c.getSource().sendSystemMessage(Component.literal(line)));
+				return true;
+			})));
 			root.then(test("quiz")
 					.then(Commands.literal("check").executes(c -> dev.lockout.quiz.Check.run(dev.lockout.quiz.Bank.of(c.getSource().getServer())).size()))
 					.then(Commands.literal("play").then(word("format", dev.lockout.quiz.Tour::formats)

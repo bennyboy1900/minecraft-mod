@@ -36,6 +36,8 @@ public final class Settings {
 	public static final List<String> PILLAR_KINDS = List.of("blocks", "weapons", "armor", "tools", "food", "projectiles", "redstone", "potions", "eggs", "enchanted", "buckets", "decoration", "transport", "rare");
 	/** What moles can break. */
 	public static final List<String> MOLE_SABOTAGES = List.of("lights", "boiler", "gas", "radio", "doors", "rocks", "masks");
+	/** The people of the public order office who hunt when there is nobody else. */
+	public static final List<String> MANHUNT_KINDS = List.of("blitzer", "kontrolleur", "hausmeister", "finanzamt", "tuev", "praktikant");
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
 	/** Formats of the quiz show and the picture on their switch. */
@@ -44,7 +46,7 @@ public final class Settings {
 	public static final List<String> QUIZ_FAMILIES = List.of("knowledge", "stage", "bids", "lab", "arena", "screen", "special");
 
 	static {
-		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "quiz", "mole");
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "quiz", "mole", "manhunt");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
 
 		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
@@ -132,6 +134,7 @@ public final class Settings {
 		pillars();
 		quiz();
 		mole();
+		manhunt();
 
 		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
 		preset("standard", "board_size", "5", "time_limit", "35", "auctions", "5", "difficulty", "mixed");
@@ -272,6 +275,37 @@ public final class Settings {
 		preset("mo_quick", "mo_quests", "2", "mo_effort", "light", "mo_kill", "20", "mo_talk", "15", "mo_vote", "30", "mo_time", "10");
 	}
 
+	/** One runs, the others hunt. The way to play sets everything that belongs to it, and all of that can still be changed. */
+	private static void manhunt() {
+		def("mh_variant", "manhunt", "compass", "normal", "normal", "balanced", "bots");
+
+		def("mh_runners", "manhunt_rules", "leather_boots", "1", "1", "2", "3", "4", "team");
+		def("mh_start", "manhunt_rules", "clock", "30", "0", "15", "30", "60", "120", "180");
+		def("mh_lives", "manhunt_rules", "totem_of_undying", "1", "1", "2", "3", "5");
+		def("mh_limit", "manhunt_rules", "sunflower", "off", "off", "30", "45", "60", "90", "120", "180");
+		def("mh_compass", "manhunt_rules", "compass", "live", "live", "pulse", "click");
+		def("mh_respawn", "manhunt_rules", "recovery_compass", "0", "0", "10", "20", "30", "60");
+		toggle("mh_hearts", "manhunt_rules", "golden_apple", false);
+		toggle("mh_portal", "manhunt_rules", "obsidian", false);
+		toggle("mh_heart", "manhunt_rules", "sculk_sensor", false);
+		toggle("mh_keep", "manhunt_rules", "chest", false);
+		def("mh_leash", "manhunt_rules", "lead", "100", "50", "100", "200", "off");
+
+		def("mh_bots", "manhunt_bots", "armor_stand", "3", IntStream.rangeClosed(1, 10).mapToObj(Integer::toString).toArray(String[]::new));
+		def("mh_level", "manhunt_bots", "iron_sword", "normal", "easy", "normal", "hard");
+		def("mh_kind", "manhunt_bots", "name_tag", "mixed", Stream.concat(Stream.of("mixed"), MANHUNT_KINDS.stream()).toArray(String[]::new));
+
+		preset("mh_normal");
+		preset("mh_balanced", "mh_start", "60", "mh_compass", "pulse", "mh_respawn", "20", "mh_hearts", "on", "mh_portal", "on", "mh_heart", "on");
+		preset("mh_bots", "mh_start", "60", "mh_respawn", "30", "mh_heart", "on");
+	}
+
+	/** The leash and the bots have nothing to do with the way to play. */
+	private void applyManhunt(String option) {
+		Map<String, String> preset = PRESETS.get("mh_" + option);
+		for (Def def : DEFS.values()) if (def.group().equals("manhunt_rules") && !def.id().equals("mh_leash")) values.put(def.id(), def.options().indexOf(preset.getOrDefault(def.id(), def.fallback())));
+	}
+
 	private void applyMole(String option) {
 		if (option.equals("custom")) return;
 		Map<String, String> preset = PRESETS.get("mo_" + option);
@@ -300,7 +334,8 @@ public final class Settings {
 			"pl_limit", "pl_border", "pl_border_speed", "pl_pace", "pl_interval", "pl_spread", "pl_same", "pl_double", "pl_custom", "pl_custom_rate", "pl_custom_max", "pl_abilities", "pl_rotate", "pl_cooldown",
 			"pl_time", "pl_sudden", "pl_fall", "pl_regen", "pl_hunger", "pl_knockback", "pl_friendly",
 			"qz_pace", "qz_level", "qz_topics", "qz_time", "qz_finale", "qz_joker", "qz_mobs", "qz_pvp", "qz_skill", "qz_talk", "qz_voice", "qz_camera", "qz_crowd", "qz_eco",
-			"mo_kill", "mo_reach", "mo_burrow", "mo_special", "mo_finale", "mo_bar", "mo_ghosts", "mo_time", "mo_talk", "mo_vote", "mo_secret", "mo_reveal", "mo_bell_wait", "mo_sab_wait");
+			"mo_kill", "mo_reach", "mo_burrow", "mo_special", "mo_finale", "mo_bar", "mo_ghosts", "mo_time", "mo_talk", "mo_vote", "mo_secret", "mo_reveal", "mo_bell_wait", "mo_sab_wait",
+			"mh_limit", "mh_compass", "mh_respawn", "mh_hearts", "mh_portal", "mh_heart", "mh_keep", "mh_leash", "mh_bots", "mh_level");
 
 	public static boolean live(String id) {
 		return LIVE.contains(id) || id.startsWith("ev_") || id.startsWith("plk_") || id.startsWith("force_") || id.startsWith("mo_s_");
@@ -312,12 +347,14 @@ public final class Settings {
 		List<String> ids = group.equals("game") ? switch (mode) {
 			case "events" -> List.of("keep_inventory", "pvp", "world_border");
 			case "swap", "market", "force" -> List.of("keep_inventory", "pvp", "spawn_type", "world_border");
+			case "manhunt" -> List.of("world_border");
 			default -> List.of();
 		} : switch (mode) {
 			case "events" -> List.of("seed", "start_time", "weather", "rejoin_grace", "end", "tutorial");
 			case "swap" -> List.of("seed", "start_time", "weather", "nether", "end", "rejoin_grace", "tutorial");
 			case "market" -> List.of("seed", "start_time", "weather", "nether", "end", "structures", "tutorial");
 			case "force" -> List.of("seed", "start_time", "weather", "nether", "structures", "rejoin_grace", "tutorial");
+			case "manhunt" -> List.of("seed", "start_time", "weather", "rejoin_grace");
 			default -> List.of("tutorial");
 		};
 		return group(group).stream().filter(d -> ids.contains(d.id())).toList();
@@ -351,6 +388,10 @@ public final class Settings {
 			case "mole" -> {
 				all.put("presets", List.of(def("mo_preset")));
 				for (String tab : List.of("mole_roles", "mole_quests", "mole_meetings", "mole_sabotage")) all.put(tab, group(tab));
+			}
+			case "manhunt" -> {
+				all.put("presets", List.of(def("mh_variant")));
+				for (String tab : List.of("manhunt_rules", "manhunt_bots")) all.put(tab, group(tab));
 			}
 			default -> all.put(mode, group(mode));
 		}
@@ -448,6 +489,7 @@ public final class Settings {
 		} else if (def(id).group().startsWith("mole_")) {
 			values.put("mo_preset", def("mo_preset").options().indexOf("custom"));
 		}
+		if (id.equals("mh_variant")) applyManhunt(option);
 		if (id.equals("pl_preset")) {
 			applyPillars(option);
 		} else if (def(id).group().startsWith("pillars") && !id.equals("pl_map")) {
@@ -498,6 +540,8 @@ public final class Settings {
 			case "pl_custom_rate", "pl_custom_max" -> on("pl_custom");
 			case "pl_assign", "pl_cooldown" -> on("pl_abilities");
 			case "pl_rotate" -> on("pl_abilities") && get("pl_assign").equals("rotate");
+			case "mh_runners", "mh_compass", "mh_hearts" -> !get("mh_variant").equals("bots");
+			case "mh_bots", "mh_level", "mh_kind" -> get("mh_variant").equals("bots");
 			default -> true;
 		};
 	}

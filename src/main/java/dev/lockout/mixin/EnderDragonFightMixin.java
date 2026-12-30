@@ -1,6 +1,5 @@
 package dev.lockout.mixin;
 
-import dev.lockout.events.EventsMode;
 import dev.lockout.game.Match;
 import dev.lockout.world.DragonFight;
 import net.minecraft.server.level.ServerLevel;
@@ -39,7 +38,7 @@ abstract class EnderDragonFightMixin implements DragonFight.Renewable {
 	@Inject(method = "setDragonKilled", at = @At("HEAD"))
 	private void lockout$defeated(EnderDragon dragon, CallbackInfo ci) {
 		Match match = Match.of(level.getServer());
-		if (match != null && dragon.getUUID().equals(dragonUUID) && match.mode() instanceof EventsMode events) events.dragonDefeated();
+		if (match != null && dragon.getUUID().equals(dragonUUID) && match.mode() != null) match.mode().dragonDefeated();
 	}
 
 	@Inject(method = "createNewDragon", at = @At("RETURN"))

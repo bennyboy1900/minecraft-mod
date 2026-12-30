@@ -224,6 +224,8 @@ public final class Announcements {
 		}
 		// The airship counts down by itself.
 		if (ticks <= 0 || dev.lockout.client.mole.MoleView.gathering()) return;
+		// First who somebody is, then how long they have to wait.
+		if (late && ClientMatch.is("manhunt") && ClientMatch.running < 80) return;
 		int number = (ticks + 19) / 20;
 		float phase = 1 - (ticks % 20 == 0 ? 20 : ticks % 20) / 20F;
 		float size = 6 * (1.25F - 0.25F * Style.easeOut(phase * 3));

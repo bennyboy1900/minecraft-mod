@@ -257,6 +257,11 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Mit den Mods aus dem Modpack (ohne Essential) gestartet, Event angespielt, Notiz geschrieben, weitergeschaltet
 - Nicht geprüft: Klang, echte Grafikkarte, Essential, mehr als zwei echte Spieler, alle Events in voller Länge am Stück
 
+**Manhunt (30.12.2026)**
+- Im Spiel, mit stillstehenden Testspielern: Lobby, Start aller drei Spielarten, Kompass (nah, 250 Blöcke, Nether, Rechtsklick), Tod, Zuschauen mit Köpfen und durch fremde Augen, 100-Block-Grenze, Sieg durch toten Drachen, Niederlage, Ergebnisseite
+- Bots ohne Bild: 18 Bots auf drei Welten von nichts bis Eisen (etwa 5 Minuten), Turm, Weglaufen, eingegraben, durch das Netherportal, ins End mit Drache, eigene Sachen nach dem Tod zurückgeholt
+- Nicht geprüft: eine ganze Runde mit echten Menschen, Balance, Speichern und Laden mitten in der Runde
+
 ## Automatische Tests
 
 `./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.

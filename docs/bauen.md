@@ -86,6 +86,15 @@ ffmpeg -framerate 30 -i /tmp/film/%05d.png -i /tmp/film/ton.wav -c:v libx264 -cr
 Schickt die Bots (`Human`) ohne Bild durch gebaute Strecken und echtes Gelände und schreibt auf, wie sie durchkommen. Ohne `-PlabOnly` laufen alle. Mit `LAB_PATH=1` steht jeder Tick im Bericht.
 Bei den Strecken heißt `FAIL` manchmal nur, dass das Ziel schon tot war. Vorher `eula.txt` und `server.properties` in `build/run/eventSweep` anlegen und die alte Welt dort löschen.
 
+## Bots von Manhunt
+
+```bash
+./gradlew runEventSweep -Ptrial=/tmp/trial.txt -PtrialTicks=6000
+CHASE=tower,nether,end ./gradlew runEventSweep -Ptrial=/tmp/chase.txt -PtrialTicks=2000
+```
+
+Das erste lässt alle sechs Sorten mit nichts anfangen und schreibt auf, wie weit sie kommen. Heißt die Datei etwas mit `chase`, jagen sie stattdessen Testspieler. Mehrere Läufe gleichzeitig gehen mit `-PsweepPart=A` und eigenem Port in `build/run/eventSweepA/server.properties`.
+
 ## Dauertest der Events
 
 ```bash

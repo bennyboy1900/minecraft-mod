@@ -105,6 +105,7 @@ public class LockoutClient implements ClientModInitializer {
 			PillarsView.tick();
 			QuizView.tick();
 			dev.lockout.client.mole.MoleView.tick();
+			dev.lockout.client.manhunt.ManhuntView.tick();
 			MarketClient.tick();
 			if (ClientMatch.present) Movement.tick(client.player);
 			screens(client);
@@ -155,6 +156,7 @@ public class LockoutClient implements ClientModInitializer {
 		PillarsView.clear();
 		QuizView.clear();
 		dev.lockout.client.mole.MoleView.clear();
+		dev.lockout.client.manhunt.ManhuntView.clear();
 		MarketHud.clear();
 		EventView.clear();
 		EventWorld.clear();
@@ -175,6 +177,7 @@ public class LockoutClient implements ClientModInitializer {
 		TutorialClient.keys(client);
 		QuizInput.keys(client);
 		dev.lockout.client.mole.MoleView.keys(client);
+		dev.lockout.client.manhunt.ManhuntView.keys(client);
 		if (LobbyRenderer.aimed()) {
 			while (client.options.keyUse.consumeClick()) LobbyRenderer.click(1);
 			while (client.options.keyAttack.consumeClick()) LobbyRenderer.click(-1);

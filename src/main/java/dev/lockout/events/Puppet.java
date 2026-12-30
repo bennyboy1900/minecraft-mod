@@ -1,5 +1,7 @@
 package dev.lockout.events;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -10,23 +12,46 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * A mannequin with the legs and the health of a player. The clients only ever see a mannequin, so nothing has to be
  * registered for it.
  */
-final class Puppet extends Mannequin {
+public final class Puppet extends Mannequin {
 	/** Only players can kill him. What the world does to him leaves him one heart. */
-	boolean tough;
+	public boolean tough;
 	/** A fall that was caught with a bucket. */
-	boolean caught;
+	public boolean caught;
 
-	Puppet(ServerLevel level) {
+	public Puppet(ServerLevel level) {
 		super(EntityTypes.MANNEQUIN, level);
 		getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
 		getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.1);
 		setHealth(20);
+	}
+
+	/** A mannequin through a portal comes out as a plain mannequin. Whoever is in charge of him takes him through. */
+	@Override
+	public boolean canUsePortal(boolean passenger) {
+		return false;
+	}
+
+	/** Puts one more person into the world. */
+	public static Puppet spawn(ServerLevel level, Vec3 pos, float yaw, ResolvableProfile face, Component name) {
+		Puppet body = new Puppet(level);
+		body.snapTo(pos.x, pos.y, pos.z, yaw, 0);
+		body.setYHeadRot(yaw);
+		body.setYBodyRot(yaw);
+		body.setComponent(DataComponents.PROFILE, face);
+		body.setCustomName(name);
+		body.setCustomNameVisible(true);
+		body.setHideDescription(true);
+		body.addTag(Run.TAG);
+		Run.guard(body);
+		level.addFreshEntity(body);
+		return body;
 	}
 
 	@Override

@@ -7,13 +7,13 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.item.component.ResolvableProfile;
 
 /** Skins that come with the mod. */
-final class Faces {
+public final class Faces {
 	static final ResolvableProfile HUNTER = skin("hunter");
 
 	private Faces() {
 	}
 
-	private static ResolvableProfile skin(String name) {
+	public static ResolvableProfile skin(String name) {
 		// With a name and a number nobody asks the servers of the game who that is.
 		JsonObject json = new JsonObject();
 		json.addProperty("name", Character.toUpperCase(name.charAt(0)) + name.substring(1));
