@@ -67,6 +67,8 @@ Beispiel `clip /tmp/clip 30 200 10:turn*90*5*25 15:hold*attack 80:release*attack
 Dabei helfen `aim*husk*0.3` (schaut dem nächsten nach, `aim*off` beendet das), `full` (Ulti der Helden bereit), `alone` (fünf Minuten kein weiteres Event)
 und `rest on` (zeichnet beim Warten nichts, geht viel schneller).
 
+Bots filmen: `site <x> <z>` sucht eine flache Wiese, `scene <ordner> <bilder/s> <strecke> <bot> <x> <y> <z> <wann@ticks@abstand@höhe> …` spielt dort eine Strecke aus `Chase` und filmt den Bot von außen (`<ordner>_0`, `_1`, …). `wann`: `t100` ab diesem Tick, `d20` höchstens so weit weg, `p9` so nah am Portal, `s:grave` was er vorhat, sonst was er gerade tut (`pillar`, `bridge`, `tease`, …). Vorher eine Manhunt-Runde starten und mit `bots 1` jemanden dazuholen, den er jagt.
+
 `climb 0 68` läuft in der Lobby den Parcours wirklich ab, nur mit Tasten und Maus. Dafür vorher auf das Startfeld stellen.
 
 `record <ordner> <bilder pro sekunde> <erste szene>` nimmt den Trailer der laufenden Runde Bild für Bild auf, egal wie langsam der Rechner ist. Das geht nur in einer eigenen Welt, nicht auf einem Server. `bare on` lässt vorher die Untertitel weg. Die Liste der Klänge landet daneben, `python3 tools/film_sound.py <ordner> ton.wav` mischt daraus die Tonspur. So ist der Trailer vom Quiz entstanden:

@@ -262,6 +262,17 @@ final class Console {
 				film.close();
 				return count + " pictures";
 			}
+			// site <x> <z>: the nearest flat meadow, for scenes.
+			case "site" -> {
+				String[] found = new String[1];
+				world.getServer().runOnServer(server -> found[0] = site(server.overworld(), Integer.parseInt(a[1]), Integer.parseInt(a[2])));
+				return found[0];
+			}
+			case "cut" -> world.getServer().runOnServer(server -> dev.lockout.manhunt.Chase.cut());
+			// scene <folder> <frames per second> <course> <kind> <x> <y> <z> <when@ticks@distance> ...: films a bot on one of the courses of Chase from the outside.
+			case "scene" -> {
+				return scene(a);
+			}
 			// rest on|off: nothing is drawn in between, so that waiting takes no time.
 			case "rest" -> Rest.on = a[1].equals("on");
 			// alone: no event of its own accord for the next five minutes.
@@ -414,5 +425,262 @@ final class Console {
 			return (pos.getX() + 0.5) + " " + pos.getY() + " " + (pos.getZ() + 0.5) + " " + target.x + " " + target.y + " " + target.z;
 		}
 		return "none of " + all.size();
+	}
+
+	private static String site(net.minecraft.server.level.ServerLevel level, int x, int z) {
+		var make = level.getChunkSource().getGenerator();
+		var random = level.getChunkSource().randomState();
+		var biomes = make.getBiomeSource().createUncachedResolver(random);
+		String best = "none";
+		int least = 999;
+		for (int n = 0; n < 6000 && least > 4; n++) {
+			int px = x + n % 80 * 100, pz = z + n / 80 * 100;
+			var biome = biomes.getNoiseBiome(px >> 2, 18, pz >> 2);
+			if (!biome.is(net.minecraft.world.level.biome.Biomes.PLAINS) && !biome.is(net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS) && !biome.is(net.minecraft.world.level.biome.Biomes.MEADOW)) continue;
+			int low = 999, high = -999;
+			for (int i = -1; i <= 3 && high - low < least; i++) for (int j = -1; j <= 1; j++) {
+				int y = make.getFirstFreeHeight(px + i * 20, pz + j * 20, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+				if (y < 64) y = 900;
+				low = Math.min(low, y);
+				high = Math.max(high, y);
+			}
+			if (high - low >= least) continue;
+			least = high - low;
+			best = px + " " + low + " " + pz + " (" + least + ")";
+		}
+		return best;
+	}
+
+	private String[] now() {
+		String[][] to = new String[1][];
+		world.getServer().runOnServer(server -> to[0] = dev.lockout.manhunt.Chase.now());
+		return to[0];
+	}
+
+	private String scene(String[] a) {
+		int rate = Integer.parseInt(a[2]);
+		var spot = new net.minecraft.core.BlockPos(Integer.parseInt(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]));
+		Rest.on = true;
+		world.getServer().runOnServer(server -> {
+			var me = server.getPlayerList().getPlayers().getFirst();
+			me.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+			me.teleportTo(server.overworld(), spot.getX(), spot.getY() + 6, spot.getZ(), java.util.Set.of(), 0, 30, true);
+		});
+		Rest.on = false;
+		context.waitTicks(10);
+		world.getConnection().waitForChunksRender();
+		Rest.on = true;
+		world.getServer().runOnServer(server -> {
+			var me = server.getPlayerList().getPlayers().getFirst();
+			var runner = server.getPlayerList().getPlayers().stream().filter(p -> p != me).findFirst().orElseThrow();
+			dev.lockout.manhunt.Chase.film(server, a[3], a[4], runner, spot);
+		});
+		StringBuilder log = new StringBuilder();
+		for (int i = 8; i < a.length; i++) {
+			String[] part = a[i].split("@");
+			String[] now = now();
+			int waited = 0;
+			// Nobody is watching, so he may hurry.
+			hurry(200);
+			for (; waited < 2600 && !fits(part[0], now); waited += 4) {
+				if (waited % 16 == 0) near(now);
+				context.waitTicks(4);
+				now = now();
+			}
+			hurry(20);
+			if (waited >= 2600) {
+				log.append(part[0]).append(" never came, he does ").append(now[4]).append(' ').append(now[5]).append(" far ").append(now[3]).append("; ");
+				continue;
+			}
+			// Everything stands still until the camera sees the place.
+			still(true);
+			near(now);
+			Rest.on = false;
+			context.waitTicks(4);
+			world.getConnection().waitForChunksRender();
+			still(false);
+			Path to = Path.of(a[1] + "_" + (i - 8));
+			log.append(shots(to, rate, Integer.parseInt(part[1]), part.length > 2 ? Double.parseDouble(part[2]) : 6, part.length > 3 ? Double.parseDouble(part[3]) : 2.2)).append(" from ").append(now[0]).append("; ");
+			Rest.on = true;
+		}
+		world.getServer().runOnServer(server -> dev.lockout.manhunt.Chase.cut());
+		Rest.on = false;
+		return log.toString();
+	}
+
+	private void still(boolean on) {
+		world.getServer().runOnServer(server -> {
+			server.tickRateManager().setFrozen(on);
+			dev.lockout.manhunt.Chase.still = on;
+		});
+	}
+
+	private void hurry(float rate) {
+		// The clock of the computer itself, because the client never does more than 20 ticks in what it takes for a second.
+		long from = System.nanoTime(), then = net.minecraft.util.Util.getNanos();
+		net.minecraft.util.Util.setTimeSource(() -> then + (long) ((System.nanoTime() - from) * (rate / 20.0)));
+	}
+
+	/** t100: from that tick on. d20: at most that far apart. p9: that close to the portal. s:wood: wants that. h3: after so many hits. x1: after so many deaths. Anything else is what he does. */
+	private static boolean fits(String when, String[] now) {
+		for (String w : when.split("&")) {
+			boolean ok = w.matches("t\\d+") ? Integer.parseInt(now[0]) >= Integer.parseInt(w.substring(1)) : w.matches("d\\d+") ? Double.parseDouble(now[3]) <= Integer.parseInt(w.substring(1))
+					: w.matches("p\\d+") ? Double.parseDouble(now[12]) <= Integer.parseInt(w.substring(1)) : w.matches("h\\d+") ? Integer.parseInt(now[10]) >= Integer.parseInt(w.substring(1)) : w.matches("x\\d+") ? Integer.parseInt(now[11]) >= Integer.parseInt(w.substring(1)) && !now[4].equals("away")
+					: w.startsWith("s:") ? now[5].equals(w.substring(2)) : java.util.List.of(w.split("\\|")).contains(now[4]);
+			if (!ok) return false;
+		}
+		return true;
+	}
+
+	/** The camera has to be around, or its client knows nothing of him. */
+	private void near(String[] now) {
+		world.getServer().runOnServer(server -> {
+			var me = server.getPlayerList().getPlayers().getFirst();
+			for (var level : server.getAllLevels()) if (level.dimension().identifier().toString().equals(now[9])) me.teleportTo(level, Double.parseDouble(now[6]) + 3, Double.parseDouble(now[7]) + 3, Double.parseDouble(now[8]) + 3, java.util.Set.of(), 135, 30, true);
+		});
+	}
+
+	private String shots(Path to, int rate, int ticks, double far, double up) {
+		SoundLog sound = new SoundLog(to);
+		Filmer film = new Filmer(to, rate);
+		Clock clock = new Clock();
+		context.runOnClient(client -> {
+			client.options.chunkSectionFadeInTime().set(0.0);
+			client.options.prioritizeChunkUpdates().set(net.minecraft.client.PrioritizeChunkUpdates.NEARBY);
+			client.getSoundManager().addListener(sound);
+			if (!client.gui.hud.isHidden()) client.gui.hud.toggle();
+			client.gui.setScreen(null);
+			client.gui.toastManager().clear();
+		});
+		Eye eye = new Eye(far, up);
+		int count = 0;
+		// The first pictures are for the camera to arrive and the world to load.
+		for (int tick = -8; tick < ticks; tick++) {
+			String[] now = now();
+			if (tick < 0) context.runOnClient(client -> {
+				client.gui.toastManager().clear();
+				eye.look(client, Integer.parseInt(now[1]), Integer.parseInt(now[2]), 1, 1);
+			});
+			for (; count * 20.0 / rate < tick + 1 - 1e-6; count++) {
+				float after = (float) (count * 20.0 / rate - tick);
+				clock.hold(tick + after);
+				context.runOnClient(client -> {
+					eye.look(client, Integer.parseInt(now[1]), Integer.parseInt(now[2]), after, 20F / rate);
+					film.shoot(client, after);
+				});
+			}
+			int t = tick;
+			if (t >= 0) {
+				context.runOnClient(client -> sound.tick(t));
+				clock.hold(tick + 1);
+			}
+			clock.run();
+			context.waitTick();
+		}
+		clock.close();
+		context.runOnClient(client -> client.getSoundManager().removeListener(sound));
+		sound.save();
+		context.waitTicks(2);
+		film.close();
+		return count + " pictures";
+	}
+
+	/** Somebody with a camera who walks along beside the two of them. */
+	private static final class Eye {
+		private final double far, up;
+		private net.minecraft.world.phys.Vec3 at, on, last;
+		private double angle, wish;
+		private int hidden;
+		private boolean snapped;
+
+		Eye(double far, double up) {
+			this.far = far;
+			this.up = up;
+		}
+
+		private static net.minecraft.world.phys.Vec3 free(net.minecraft.client.Minecraft client, net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to) {
+			var hit = client.level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, client.player));
+			if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return to;
+			var way = hit.getLocation().subtract(from);
+			return from.add(way.scale(Math.max(0, 1 - 0.35 / Math.max(0.36, way.length()))));
+		}
+
+		private static boolean air(net.minecraft.client.Minecraft client, net.minecraft.world.phys.Vec3 at) {
+			for (int i = 0; i < 8; i++) {
+				var pos = net.minecraft.core.BlockPos.containing(at.add(i % 2 * 0.4 - 0.2, i / 2 % 2 * 0.4 - 0.2, i / 4 * 0.4 - 0.2));
+				if (!client.level.getBlockState(pos).getCollisionShape(client.level, pos).isEmpty()) return false;
+			}
+			return true;
+		}
+
+		private net.minecraft.world.phys.Vec3 place(net.minecraft.world.phys.Vec3 on, double angle) {
+			return on.add(Math.cos(angle) * far, up, Math.sin(angle) * far);
+		}
+
+		void look(net.minecraft.client.Minecraft client, int bot, int runner, float partial, float step) {
+			var b = client.level.getEntity(bot);
+			var r = client.level.getEntity(runner);
+			if (b != null) last = b.getPosition(partial).add(0, 1.3, 0);
+			if (last == null) return;
+			// Dead. What is left lies on the ground.
+			if (b == null && r != null) last = new net.minecraft.world.phys.Vec3(last.x, Math.min(last.y, r.getY() + 1), last.z);
+			var want = last;
+			boolean both = r != null && r.getPosition(partial).distanceTo(last) < 16;
+			if (both) want = last.lerp(r.getPosition(partial).add(0, 1.3, 0), 0.35);
+			boolean first = at == null;
+			if (first || on.distanceTo(want) > 30 || ++hidden * step > 14) {
+				// The best place to stand: free sight on him and on the other one, seen from the side.
+				double best = -1e9, line = r == null ? 0 : Math.atan2(r.getZ() - last.z, r.getX() - last.x);
+				for (int i = 0; i < 16; i++) {
+					double test = i * Math.PI / 8;
+					var c = place(want, test);
+					double score = free(client, last, c).distanceTo(last) * 2 - Math.abs(Math.cos(test - line)) * 3.5;
+					if (both) score += free(client, r.getEyePosition(), c).distanceTo(c) < 0.5 ? 4 : 0;
+					if (!first) score -= Math.abs(Math.IEEEremainder(test - angle, Math.PI * 2)) * 0.8;
+					if (score <= best) continue;
+					best = score;
+					wish = test;
+				}
+				if (first || on.distanceTo(want) > 30) {
+					angle = wish;
+					on = want;
+					at = null;
+				}
+				hidden = 0;
+			}
+			if (at == null) angle = wish;
+			angle += Math.IEEEremainder(wish - angle, Math.PI * 2) * (1 - Math.pow(0.93, step)) + 0.0025 * step;
+			wish += 0.0025 * step;
+			on = on.lerp(want, 1 - Math.pow(0.8, step));
+			var there = place(on, angle);
+			var to = free(client, last, there);
+			boolean open = to.distanceTo(there) < 0.5;
+			// Right in his face: quickly somewhere else.
+			if (!open && !air(client, there) && to.distanceTo(last) < 3) {
+				hidden += 1000;
+				if (at != null && !snapped) {
+					snapped = true;
+					at = null;
+					look(client, bot, runner, partial, step);
+					return;
+				}
+			}
+			snapped = false;
+			// A wall between them for a moment is fine, a camera in his face is not.
+			if (!open && air(client, there) && (hidden * step < 12 || to.distanceTo(last) < 3)) to = there;
+			at = at == null ? to : at.lerp(to, 1 - Math.pow(0.84, step));
+			if (!air(client, at)) at = free(client, last, at);
+			if (open) hidden = 0;
+			var way = on.subtract(at);
+			float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z)), pitch = (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
+			var me = client.player;
+			me.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			me.setPos(at.x, at.y - me.getEyeHeight(), at.z);
+			me.setOldPosAndRot();
+			me.setYRot(yaw);
+			me.setXRot(pitch);
+			me.setYHeadRot(yaw);
+			me.setOldPosAndRot();
+		}
 	}
 }

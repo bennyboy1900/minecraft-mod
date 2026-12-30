@@ -40,6 +40,60 @@ public final class Chase implements ModInitializer {
 	private final List<One> all = new ArrayList<>();
 	private int ticks = -200;
 
+	// ------------------------------------------------------------------ for films, see Console "scene"
+
+	private static Chase film;
+	private static boolean listens, filming;
+	public static boolean still;
+
+	/** Puts one of the courses into a running game. */
+	public static void film(MinecraftServer server, String course, String kind, ServerPlayer runner, BlockPos spot) {
+		cut();
+		filming = true;
+		Chase c = new Chase();
+		One one = c.new One(server, course, spot);
+		one.runner = runner;
+		runner.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		runner.getInventory().clearContent();
+		// He has to be there until the last scene.
+		runner.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+		runner.setHealth(1000);
+		runner.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+		runner.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+		server.overworld().getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(spot), 7);
+		c.all.add(one);
+		c.ticks = 0;
+		one.begin(Kind.of(kind));
+		film = c;
+		if (listens) return;
+		listens = true;
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			if (film == null || still) return;
+			film.ticks++;
+			film.all.getFirst().tick();
+		});
+	}
+
+	public static void cut() {
+		if (film == null) return;
+		One one = film.all.getFirst();
+		film = null;
+		one.agent.remove();
+		one.others.forEach(Agent::remove);
+		one.runner.stopRiding();
+		one.runner.stopUsingItem();
+	}
+
+	/** tick, id of the bot, id of the runner, distance, what he does, what he wants, x, y, z */
+	public static String[] now() {
+		One one = film.all.getFirst();
+		var b = one.agent.body;
+		Vec3 at = b == null ? one.agent.pos : b.position();
+		boolean same = one.agent.level == one.runner.level();
+		return new String[]{"" + film.ticks, "" + (b == null ? -1 : b.getId()), "" + one.runner.getId(), "" + (same ? at.distanceTo(one.runner.position()) : 1e6), b == null ? "away" : one.agent.human.doing, one.agent.state(),
+				"" + at.x, "" + at.y, "" + at.z, one.agent.level.dimension().identifier().toString(), "" + one.hits, "" + one.agent.deaths, "" + (one.last == null ? 1e6 : at.distanceTo(one.last))};
+	}
+
 	private final class One implements Agent.Crew {
 		final String course;
 		final MinecraftServer server;
@@ -129,20 +183,24 @@ public final class Chase implements ModInitializer {
 			BlockPos start = ground(0, 0);
 			agent = new Agent(this, kind, 1, w, Vec3.atBottomCenterOf(start));
 			agent.logger = s -> trace.append(' ').append(ticks).append(':').append(s);
-			equip(agent);
+			if (!course.equals("fresh")) equip(agent);
+			if (filming && course.equals("relight")) agent.pack.add(new ItemStack(Items.FLINT_AND_STEEL));
 			had = agent.pack.count(s -> true);
 			scene(w, start);
 		}
 
 		void equip(Agent agent) {
 			for (var i : List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.IRON_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_HELMET),
-					new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.IRON_INGOT, 4), new ItemStack(Items.CRAFTING_TABLE))) agent.pack.add(i);
+					new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.IRON_INGOT, 4), new ItemStack(Items.CRAFTING_TABLE))) {
+				// The faces are the best part of a film.
+				if (!filming || !i.is(Items.IRON_HELMET)) agent.pack.add(i);
+			}
 		}
 
 		/** A flat place with nothing on it. */
 		BlockPos flat(ServerLevel w, int dx, int half) {
 			BlockPos b = ground(dx, 0);
-			for (int x = -half; x <= half; x++) for (int z = -half; z <= half; z++) for (int y = -5; y < 12; y++) w.setBlock(b.offset(x, y, z), y < 0 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+			for (int x = -half; x <= half; x++) for (int z = -half; z <= half; z++) for (int y = -5; y < 12; y++) w.setBlock(b.offset(x, y, z), y < 0 ? (!filming ? Blocks.STONE : y == -1 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
 			return b;
 		}
 
@@ -150,12 +208,13 @@ public final class Chase implements ModInitializer {
 			switch (course) {
 				case "house" -> {
 					BlockPos b = flat(w, 40, 8);
-					for (int x = -3; x <= 3; x++) for (int y = 0; y <= 3; y++) for (int z = -3; z <= 3; z++) if (Math.abs(x) == 3 || Math.abs(z) == 3 || y == 3) w.setBlock(b.offset(x, y, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+					for (int x = -3; x <= 3; x++) for (int y = 0; y <= 3; y++) for (int z = -3; z <= 3; z++) if (Math.abs(x) == 3 || Math.abs(z) == 3 || y == 3) w.setBlock(b.offset(x, y, z), (filming && y == 3 && Math.max(Math.abs(x), Math.abs(z)) < 3 ? Blocks.GLASS : Blocks.OAK_PLANKS).defaultBlockState(), 3);
 					var door = Blocks.OAK_DOOR.defaultBlockState();
 					w.setBlock(b.offset(3, 0, 0), door, 18);
 					w.setBlock(b.offset(3, 1, 0), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 18);
 					stand(w, Vec3.atBottomCenterOf(b));
 				}
+				case "fresh" -> stand(w, Vec3.atBottomCenterOf(ground(100, 0)));
 				case "boat", "sea" -> {
 					BlockPos b = flat(w, 40, 16);
 					for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) for (int y = -4; y < 0; y++) w.setBlock(b.offset(x, y, z), Blocks.WATER.defaultBlockState(), 2);
@@ -198,7 +257,7 @@ public final class Chase implements ModInitializer {
 					}
 					stand(w, Vec3.atBottomCenterOf(ground(45, 0)));
 				}
-				case "kite", "circle", "reload", "drop" -> stand(w, Vec3.atBottomCenterOf(flat(w, 40, 14)));
+				case "kite", "circle", "reload", "drop", "fail", "sneak" -> stand(w, Vec3.atBottomCenterOf(flat(w, 40, 14)));
 				case "tower" -> {
 					BlockPos b = ground(70, 0);
 					for (int y = 0; y < 14; y++) w.setBlock(b.above(y), Blocks.COBBLESTONE.defaultBlockState(), 3);
@@ -226,6 +285,15 @@ public final class Chase implements ModInitializer {
 					agent.pos = Vec3.atBottomCenterOf(b.offset(14, 0, 0));
 					for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.setBlock(far.offset(x, -1, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
 					stand(w, Vec3.atBottomCenterOf(far));
+				}
+				case "slip" -> {
+					BlockPos b = ground(0, 0), top = b.above(14);
+					for (int y = 0; y < 14; y++) {
+						w.setBlock(b.above(y), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+						w.setBlock(b.offset(18, y, 0), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+					}
+					agent.pos = Vec3.atBottomCenterOf(top);
+					stand(w, Vec3.atBottomCenterOf(top.offset(18, 0, 0)));
 				}
 				case "gap" -> {
 					// Face to face, high up, with a hole in between that is just too wide for a sword.
@@ -285,7 +353,8 @@ public final class Chase implements ModInitializer {
 			did.merge(agent.human.doing, 1, Integer::sum);
 			lowest = Math.min(lowest, agent.body.getHealth());
 			double far = agent.body.distanceTo(runner);
-			runner.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, agent.body.getEyePosition().add(0, far * far * 0.0022, 0));
+			if (course.equals("sneak")) runner.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, runner.getEyePosition().add(runner.position().subtract(home.getX(), runner.getY(), home.getZ())));
+			else runner.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, agent.body.getEyePosition().add(0, far * far * 0.0022, 0));
 			switch (course) {
 				case "knock" -> {
 					if (ticks % 12 == 0 && far < 3.4) {
@@ -351,6 +420,11 @@ public final class Chase implements ModInitializer {
 					}
 					if (ticks % 30 == 24) runner.releaseUsingItem();
 				}
+				case "fail" -> {
+					agent.human.slips = 100;
+					if (ticks == 90) agent.body.teleportTo(hold.x - 5, hold.y + 26, hold.z);
+				}
+				case "slip" -> agent.human.slips = agent.human.doing.equals("bridge") && far < 14 ? 40 : 0;
 				case "drop" -> {
 					if (ticks % 140 == 20) {
 						trace.append(' ').append(ticks).append(":drop from hp ").append(agent.body.getHealth());
@@ -373,7 +447,7 @@ public final class Chase implements ModInitializer {
 		}
 
 		void tick() {
-			if (ticks == 3 || agent.deaths > 0 && !course.equals("loot") && !course.equals("bow") && ticks % 200 == 0 && agent.in()) agent.set();
+			if (ticks == 3 && !course.equals("fresh") || agent.deaths > 0 && !course.equals("loot") && !course.equals("bow") && ticks % 200 == 0 && agent.in()) agent.set();
 			if (course.equals("reload") && ticks % 150 == 149) {
 				// Out of the world and back in, as after closing it.
 				var tag = agent.save(server.registryAccess());
@@ -408,7 +482,7 @@ public final class Chase implements ModInitializer {
 				double y = w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(to.x), (int) Math.floor(to.z));
 				hold = new Vec3(to.x, y, to.z);
 			}
-			if (!runner.isPassenger() && runner.position().distanceTo(hold) > (course.equals("kite") || course.equals("circle") ? 0.05 : 0.6)) runner.teleportTo(hold.x, hold.y, hold.z);
+			if (!runner.isPassenger() && runner.position().distanceTo(hold) > (filming || course.equals("kite") || course.equals("circle") ? 0.05 : 0.6)) runner.teleportTo(hold.x, hold.y, hold.z);
 			if (agent.body == null) {
 				if (ticks % 100 == 0) trace.append(' ').append(ticks).append(":away");
 				return;
