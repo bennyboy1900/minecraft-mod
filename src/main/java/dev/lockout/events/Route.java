@@ -39,7 +39,7 @@ final class Route {
 	}
 
 	/** What the body and its pockets allow. */
-	record Skill(boolean dig, boolean build, int drop, boolean water, int patience, java.util.function.ToDoubleBiFunction<BlockPos, BlockState> digging, Predicate<BlockPos> bad, double bridge, int under) {
+	record Skill(boolean dig, boolean build, int drop, boolean water, int patience, java.util.function.ToDoubleBiFunction<BlockPos, BlockState> digging, Predicate<BlockPos> bad, double bridge, int under, boolean dry) {
 	}
 
 	private static final class Node {
@@ -177,7 +177,7 @@ final class Route {
 		for (Direction d : Direction.values()) if (d != Direction.DOWN && lava(pos.relative(d))) return NEVER;
 		boolean flood = false;
 		for (Direction d : Direction.values()) if (d != Direction.DOWN && water(pos.relative(d))) flood = true;
-		double ticks = skill.digging.applyAsDouble(pos, s) + (flood ? 30 : 0);
+		double ticks = skill.digging.applyAsDouble(pos, s) + (flood ? skill.dry ? 90 : 30 : 0);
 		return ticks > skill.patience ? NEVER : ticks + 5 + (state(pos.above()).getBlock() instanceof net.minecraft.world.level.block.FallingBlock ? 15 : 0);
 	}
 
@@ -192,10 +192,10 @@ final class Route {
 		if (move != Move.BRIDGE) for (Direction d : SIDES) if (nasty(state(to.relative(d))) || lava(to.relative(d).below())) cost += 5;
 		int under = 0;
 		if (move == Move.SWIM && water(to.above())) {
-			cost += 2.5;
+			cost += skill.dry ? 14 : 2.5;
 			under = from.under + 1;
 			// That far nobody holds his breath.
-			if (under > 22) return;
+			if (under > (skill.dry ? 15 : 22)) return;
 		}
 		Node n = known.computeIfAbsent(to.asLong(), k -> new Node(to.immutable()));
 		// Bends in a bridge are a nuisance.

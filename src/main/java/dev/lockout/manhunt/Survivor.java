@@ -616,7 +616,7 @@ final class Survivor {
 			if (stone || ore) {
 				if (!Eyes.safe(level, pos) || !stone && !Eyes.dry(level, pos)) return -1;
 				// What is open can be seen from a cave. What is not, somebody only finds when he digs right past it.
-				if (!Eyes.open(level, pos)) return ore ? way < 14 ? way + 6 : -1 : way + 4;
+				if (!Eyes.open(level, pos)) return ore ? way < (agent.steadfast() ? 24 : 14) ? way + 6 : -1 : way + 4;
 				if (stone && !level.getFluidState(pos.above()).isEmpty()) return way + 25;
 			}
 			if (thing == OBSIDIAN && !Eyes.safe(level, pos) && !Eyes.state(level, pos.above()).getFluidState().is(FluidTags.WATER)) return -1;

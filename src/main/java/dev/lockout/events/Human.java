@@ -310,7 +310,7 @@ public final class Human {
 
 	/** For the tests: what is on his mind. */
 	public String mood() {
-		return "detour " + detour + " barred " + barred + " stubborn " + stubborn + " wanted " + wanted + " dodge " + dodge + (roam == null ? "" : " roams") + (foe() != null && sees(foe()) ? " sees" : "") + (body.horizontalCollision ? " bumps" : "") + (breaking == null ? "" : " breaks " + breaking.toShortString() + " " + level().getBlockState(breaking).getBlock().getDescriptionId() + " " + (int) (progress * 100) + "%");
+		return "gasped " + gasped + " time " + time + " detour " + detour + " barred " + barred + " stubborn " + stubborn + " wanted " + wanted + " dodge " + dodge + (roam == null ? "" : " roams") + (foe() != null && sees(foe()) ? " sees" : "") + (body.horizontalCollision ? " bumps" : "") + (breaking == null ? "" : " breaks " + breaking.toShortString() + " " + level().getBlockState(breaking).getBlock().getDescriptionId() + " " + (int) (progress * 100) + "%");
 	}
 
 	public ServerLevel level() {
@@ -608,6 +608,11 @@ public final class Human {
 		return false;
 	}
 
+	/** Ticks spent on nothing but coming up for air, until somebody sets it back. */
+	public int gasped;
+	/** Rather goes round than through the water. */
+	public boolean dry;
+
 	/** Watches his air and goes up in time, by the shortest way through the water. Stays up until his lungs are full again. */
 	private boolean breathe() {
 		if (!body.isInWater()) {
@@ -622,6 +627,7 @@ public final class Human {
 			gasping = air < (upward.isEmpty() ? 200 : 50 + upward.size() * 9);
 		}
 		if (!gasping) return false;
+		gasped++;
 		doing = "air";
 		think = 0;
 		path = List.of();
@@ -1669,8 +1675,9 @@ public final class Human {
 			dodge--;
 			Vec3 d = to.subtract(pos).multiply(1, 0, 1).normalize();
 			dir = new Vec3(-d.z * side, 0, d.x * side).add(d.scale(dodge % 14 < 7 ? 0.4 : -0.6));
+			if (nether() && !safe(pos.add(dir.normalize().scale(1.6)))) dir = null;
 			look(body.getEyePosition().add(d));
-			jump = body.onGround() && dodge % 9 == 0 && safe(pos.add(dir.multiply(1, 0, 1).normalize().scale(3)));
+			jump = body.onGround() && dir != null && dodge % 9 == 0 && safe(pos.add(dir.multiply(1, 0, 1).normalize().scale(3)));
 			return;
 		}
 		if (touch == null) {
@@ -1711,6 +1718,8 @@ public final class Human {
 		if (step < path.size()) follow(foe);
 		else {
 			rest();
+			// Without a way to go there is only lava to run into.
+			if (nether() && !body.isInWater() && !safe(pos.add(to.subtract(pos).multiply(1, 0, 1).normalize().scale(1.6)))) return;
 			run(to, foe);
 			if (body.isInWater()) swim(to);
 			else if (body.horizontalCollision && dir != null) {
@@ -1781,7 +1790,7 @@ public final class Human {
 			}
 		} else if (body.getY() - start.getY() > 0.4 && floor(start)) start = start.above();
 		BlockPos end = BlockPos.containing(to);
-		var skill = new Route.Skill(dig, build && blocks > 0, drop, (saves() || tricks.sure()) && body.getHealth() > 6, patience * (1 + stubborn), this::digTime, p -> bad.getOrDefault(p, 0) > time, journey && touch == null ? 15 : this.skill > 1 && blocks > 24 ? 5 : this.skill > 0 && blocks > 24 ? 9 : 13, body.isUnderWater() ? (body.getMaxAirSupply() - body.getAirSupply()) / 13 : 0);
+		var skill = new Route.Skill(dig, build && blocks > 0, drop, (saves() || tricks.sure()) && body.getHealth() > 6, patience * (1 + stubborn), this::digTime, p -> bad.getOrDefault(p, 0) > time, journey && touch == null ? 15 : this.skill > 1 && blocks > 24 ? 5 : this.skill > 0 && blocks > 24 ? 9 : 13, body.isUnderWater() ? (body.getMaxAirSupply() - body.getAirSupply()) / 13 : 0, dry);
 		Vec3 eye = foe == null ? null : foe.getBoundingBox().getCenter();
 		List<Route.Step> old = step < path.size() ? path.subList(step, path.size()) : List.of();
 		Route route = Route.find(level(), start, end, skill, p -> {

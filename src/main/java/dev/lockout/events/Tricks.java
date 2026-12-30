@@ -836,7 +836,7 @@ final class Tricks {
 			Vec3 to = new Vec3(Mth.lerp(x / 2.0, b.minX, b.maxX), Mth.lerp(y / 4.0, b.minY, b.maxY), Mth.lerp(z / 2.0, b.minZ, b.maxZ)), from = at, way = to.subtract(at).normalize();
 			all++;
 			if (stone != null && new AABB(stone).clip(at, to).isPresent()) continue;
-			for (int i = 0; i < 4; i++) {
+			for (int i = 0; i < 12; i++) {
 				var in = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, h.body));
 				if (in.getType() == HitResult.Type.MISS) {
 					seen++;
