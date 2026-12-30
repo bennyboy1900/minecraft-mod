@@ -1263,7 +1263,7 @@ final class Runner extends Agent {
 	/** Nothing in front of his feet for a long way down. */
 	private boolean abyss() {
 		BlockPos front = BlockPos.containing(pos.add(Vec3.directionFromRotation(0, body.getYRot()).scale(1.2)));
-		for (BlockPos from : List.of(front, body.blockPosition())) {
+		for (BlockPos from : List.of(front, body.blockPosition(), BlockPos.containing(pos.add(body.getDeltaMovement().multiply(1, 0, 1).normalize().scale(1.2))))) {
 			boolean deep = true;
 			for (int i = 1; i < 6 && deep; i++) deep = !human.floor(from.below(i));
 			if (deep) return true;

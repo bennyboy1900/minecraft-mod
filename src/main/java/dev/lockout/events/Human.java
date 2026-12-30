@@ -372,6 +372,14 @@ public final class Human {
 		if (hurt) hurt();
 		if (!reflex() && !busy(hurt)) act();
 		fear();
+		if (purse != null && !sneak && !jump && body.onGround() && !body.isInLava() && !doing.equals("lava") && !doing.equals("peek") && (!brave || doing.equals("mine") || doing.equals("bridge")) && stumble == 0) {
+			// Half over a deep hole already: whatever else he is up to, the shift key goes down.
+			Vec3 now = body.position();
+			if (!below(now) || !below(now.add(body.getDeltaMovement().multiply(1.3, 0, 1.3)))) {
+				sneak = true;
+				sprint = false;
+			}
+		}
 		mouse();
 		keys();
 		watch();
