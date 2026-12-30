@@ -52,7 +52,8 @@ final class MogPose {
 
 		/** Which of the four ways to strike a pose. Different for different tempers. */
 		private int variant(int battle, int cue) {
-			return Math.floorMod(ordinal() + battle * 31 + cue * 7, 4);
+			// Rolled for every moment, so that no two battles run off the same way.
+			return (ordinal() + new SplittableRandom(battle * 31L + cue).nextInt(4)) % 4;
 		}
 	}
 
