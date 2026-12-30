@@ -498,8 +498,16 @@ public final class LobbyRenderer {
 			float x = i == 0 ? 12 : 122;
 			p.card(x, 24, 86, 34, 0, color);
 			p.rect(x, 24, 86, 2, color, 3);
-			p.centered(Component.literal(ClientMatch.settings.get("bt_" + side + "_size")), x + 43, 29, 1.6F, color, 3);
-			p.fittedCentered(SettingText.value(Settings.def("bt_" + side + "_level"), ClientMatch.settings.get("bt_" + side + "_level"), ""), x + 43, 46, 0.8F, 80, Style.WARM, 3);
+			int bots = ClientMatch.settings.getInt("bt_" + side + "_size"), all = bots;
+			String beast = "none";
+			for (int k = 3; k > 0; k--) if (!ClientMatch.settings.get("bt_" + side + "_beast" + k).equals("none")) {
+				beast = ClientMatch.settings.get("bt_" + side + "_beast" + k);
+				all += ClientMatch.settings.getInt("bt_" + side + "_count" + k);
+			}
+			Component who = bots > 0 ? SettingText.value(Settings.def("bt_" + side + "_level"), ClientMatch.settings.get("bt_" + side + "_level"), "") : beast.equals("none") ? Component.translatable("lockout.show.nobody") : Component.translatable("entity.minecraft." + beast);
+			if (bots > 0 && !beast.equals("none")) who = who.copy().append(" + ").append(Component.translatable("entity.minecraft." + beast));
+			p.centered(Component.literal(Integer.toString(all)), x + 43, 29, 1.6F, color, 3);
+			p.fittedCentered(who, x + 43, 46, 0.8F, 80, Style.WARM, 3);
 		}
 		p.centered(Component.literal("VS"), 110, 36, 1.1F, Style.GOLD, 3);
 		for (int i = 0; i < Settings.TROOPS.size(); i++) {

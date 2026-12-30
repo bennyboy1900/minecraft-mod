@@ -515,6 +515,17 @@ public final class Match {
 		spawns.move(mode.start(server.overworld(), spawns.center()));
 	}
 
+	private CompoundTag bag() {
+		CompoundTag tag = new CompoundTag();
+		settings.bag().forEach(tag::putInt);
+		return tag;
+	}
+
+	/** Sets the time of day of the real world. */
+	public void clock(int ticks) {
+		server.overworld().clockManager().setTotalTicks(clock(), ticks);
+	}
+
 	private void placeEveryone() {
 		if (mode.ownsPlace()) {
 			mode.setUp();
@@ -1178,6 +1189,15 @@ public final class Match {
 				else settings.ban(action.target(), action.value() > 0);
 				if (pillars) mode.onSetting("banned", "");
 			}
+			case "bag" -> {
+				if (action.target().length() > 80 || action.target().isEmpty() || !mayEdit(player)) return;
+				if (action.target().endsWith(":*")) settings.unpack(action.target().charAt(0));
+				else {
+					var id = net.minecraft.resources.Identifier.tryParse(action.target().substring(action.target().indexOf(':') + 1));
+					if (id != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id)) settings.bag(action.target(), action.value());
+				}
+				sound(Sounds.CHANGE, 0.4F, 1);
+			}
 			case "share" -> {
 				if (!Settings.CATEGORIES.contains(action.target()) || !mayEdit(player)) return;
 				edit(player, List.of(), s -> s.share(action.target(), action.value()));
@@ -1377,6 +1397,7 @@ public final class Match {
 			shared.putBoolean("codex", codexOpen);
 			shared.put("parkour", parkour.save());
 		}
+		if (state == GameState.LOBBY || modeId.equals("battle")) shared.put("bag", bag());
 		ListTag banned = new ListTag();
 		if (state == GameState.LOBBY || modeId.equals("pillars")) settings.banned().forEach(id -> banned.add(net.minecraft.nbt.StringTag.valueOf(id)));
 		for (ServerPlayer player : online()) {
@@ -1425,6 +1446,7 @@ public final class Match {
 		tag.putBoolean("codex", codexOpen);
 		tag.put("parkour", parkour.save());
 		tag.put("eventQueue", eventQueue.save());
+		tag.put("bag", bag());
 		ListTag banned = new ListTag();
 		settings.banned().forEach(id -> banned.add(net.minecraft.nbt.StringTag.valueOf(id)));
 		tag.put("banned", banned);
@@ -1475,6 +1497,8 @@ public final class Match {
 		codexOpen = tag.getBooleanOr("codex", true);
 		parkour.load(tag.getListOrEmpty("parkour"));
 		eventQueue.load(tag.getListOrEmpty("eventQueue"));
+		CompoundTag bag = tag.getCompoundOrEmpty("bag");
+		for (String id : bag.keySet()) settings.bag(id, bag.getIntOr(id, 0));
 		tag.getListOrEmpty("banned").forEach(t -> t.asString().ifPresent(id -> settings.ban(id, true)));
 		tag.getListOrEmpty("operators").forEach(t -> t.asString().ifPresent(id -> operators.add(UUID.fromString(id))));
 		String saved = tag.getStringOr("state", "");

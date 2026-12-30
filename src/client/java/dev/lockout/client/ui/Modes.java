@@ -96,6 +96,8 @@ public final class Modes {
 			case "speedrun_hunters" -> "compass";
 			case "battle_red" -> "redstone";
 			case "battle_blue" -> "lapis_lazuli";
+			case "battle_place" -> "filled_map";
+			case "battle_red_kit", "battle_blue_kit" -> "chest";
 			case "show" -> "spyglass";
 			case "manhunt_rules" -> "compass";
 			case "manhunt_bots" -> "armor_stand";

@@ -266,6 +266,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Bots machen absichtlich Fehler: Wassereimer manchmal zu spät, selten ein Ausrutscher beim Brückenbauen, Schrecksekunde bei Explosionen
 - Vier Stufen: Zweikämpfe zwischen den Stufen (jede gewinnt klar gegen die darunter), alle Jagdstrecken auf Brutal, einige auf Schwer, Vorbereitung von nichts an auf Easy, Normal und Brutal. Mit Bild auf Brutal: Godbridge (34 Blöcke in etwa 8 Sekunden) und Wassereimer hochwerfen, fangen, landen
 - Tricks und Strategien (30.12., abends), ohne Bild auf Easy bis Brutal gegen gesteuerte Testspieler: Boot-, Slime-, Heu-, Leiter- und Perlen-Clutch, Rettung über dem Abgrund, Speer gegen Fallende, Sturzangriff, Angel, Schild austricksen, Perlen vorausahnen, Bettbombe im Nether, Creeper mit dem Schild abwehren, selbst gebautes Boot, Verfolgung ab dem ersten Tick zu Land, übers Meer und zum Portal. Mit Bild: Boot-Clutch, Speer, Bettbombe, Ruderjagd, Creeper
+- Fun-Extras, Speedrunner ohne Bild in echten Welten: Vorbereitung, Portal bauen, Festung und Lohen, Endermen, Stronghold und Drachenkampf (mit Betten) auf Schwer und Brutal, einzeln und am Stück
+- Fun-Extras, Schlacht: ohne Bild 100 gegen 100 und 500 gegen 500 (etwa 12 bis 15 ms je Tick), Ameisenglas, Insel, Schlucht, Himmel, Kolosseum, mit und ohne Vorbereitungszeit. Mit Bild: Kolosseum 100 gegen 100, Insel, Ereignisse, halbe und fünffache Geschwindigkeit, Liste aller Bots und Taschen
+- Fun-Extras, nicht geprüft: mehrere Zuschauer gleichzeitig, 500 gegen 500 mit Bild, ob die Teams fair sind
 - Nicht geprüft: Hinterhalt am Portal (Plan AHEAD), ob Pläne über eine ganze Runde sinnvoll wechseln, Schafe und Wolle für Betten nur in der Vorbereitung ohne Gegner
 - Nicht geprüft: Schwer und Brutal gegen echte Menschen, Umschalten der Stufe mitten in der Runde
 - Nicht geprüft: eine ganze Runde mit echten Menschen, Balance, eine ganze gespeicherte Runde wieder laden

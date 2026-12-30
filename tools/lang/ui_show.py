@@ -75,16 +75,6 @@ bt_map|Map|Map|The ant farm is one block wide: you see them fight underground.|D
 bt_distance|Distance|Abstand|So far apart the armies start.|So weit starten die Armeen auseinander.
 bt_prep|Preparation|Vorbereitung|So long nobody can hurt anybody. They dig, craft and build traps.|So lange kann keiner keinem wehtun. Sie buddeln, craften und bauen Fallen.
 bt_limit|Time limit|Zeitlimit|Then the bigger army has won.|Dann hat die größere Armee gewonnen.
-bt_r_size|Size|Größe|How many fight for Red.|Wie viele für Rot kämpfen.
-bt_r_level|Level|Stufe|How good they are.|Wie gut sie sind.
-bt_r_kind|Kind|Typ|All the same, or a bit of everything.|Alle gleich oder von allem etwas.
-bt_r_gear|Starts with|Startausrüstung|What everybody has from the start.|Was jeder von Anfang an dabei hat.
-bt_r_tactic|Plan|Plan|What the army has agreed on.|Worauf sich die Armee geeinigt hat.
-bt_b_size|Size|Größe|How many fight for Blue.|Wie viele für Blau kämpfen.
-bt_b_level|Level|Stufe|How good they are.|Wie gut sie sind.
-bt_b_kind|Kind|Typ|All the same, or a bit of everything.|Alle gleich oder von allem etwas.
-bt_b_gear|Starts with|Startausrüstung|What everybody has from the start.|Was jeder von Anfang an dabei hat.
-bt_b_tactic|Plan|Plan|What the army has agreed on.|Worauf sich die Armee geeinigt hat.
 sh_meddle|Everybody may meddle|Alle dürfen eingreifen|Off: only the host has the tools.|Aus: Nur der Host hat die Werkzeuge.
 ''')
 s('show.role.','''
@@ -291,4 +281,140 @@ bounty|Bounty on %s|Kopfgeld auf %s
 bounty_paid|%s gets the bounty|%s kassiert das Kopfgeld
 split|%s: %s after %s|%s: %s nach %s
 out|%s is out|%s ist raus
+''')
+
+a('show.role.beast.desc','Fights the way it always does. Only now it has a team.','Kämpft wie immer. Nur hat es jetzt ein Team.')
+a('show.plan.beast','Instinct','Instinkt')
+a('show.plan.beast.desc','See enemy, bite enemy.','Gegner sehen, Gegner beißen.')
+m('','''
+group.battle_place|World|Welt
+group.battle_place.desc|Where they fight and what the place is like.|Wo sie kämpfen und wie es da aussieht.
+group.battle_red_kit|Red: equipment|Rot: Ausrüstung
+group.battle_red_kit.desc|What the red bots start with.|Womit die roten Bots starten.
+group.battle_blue_kit|Blue: equipment|Blau: Ausrüstung
+group.battle_blue_kit.desc|What the blue bots start with.|Womit die blauen Bots starten.
+kit|Bag for %s|Tasche für %s
+kit.open|Pack a bag|Tasche packen
+kit.open.desc|Any item of the game, for every bot of this team|Jedes Item aus dem Spiel, für jeden Bot im Team
+kit.empty|Still empty. Click on something below.|Noch leer. Klick unten was an.
+kit.how|Left click: one more. Right click: one less. Shift: a whole stack.|Linksklick: eins mehr. Rechtsklick: eins weniger. Shift: ganzer Stack.
+kit.clear|Empty it|Ausleeren
+extras.beast.none|None|Keins
+extras.weapon.standard|From the base kit|Aus dem Grundpaket
+extras.armor.standard|From the base kit|Aus dem Grundpaket
+extras.armor.none|None|Keine
+extras.armor.leather|Leather|Leder
+extras.armor.golden|Gold|Gold
+extras.armor.chainmail|Chain mail|Kette
+extras.armor.iron|Iron|Eisen
+extras.armor.diamond|Diamond|Diamant
+extras.armor.netherite|Netherite|Netherit
+extras.spells.none|None|Keine
+extras.spells.good|Good|Gut
+extras.spells.most|Maximum|Maximal
+extras.off.standard|From the base kit|Aus dem Grundpaket
+extras.off.none|Empty|Leer
+extras.off.shield|Shield|Schild
+extras.off.totem|Totem|Totem
+option.bt_preset.standard|Classic|Klassisch
+option.bt_preset.standard.desc|20 against 20, a minute to dig.|20 gegen 20, eine Minute zum Buddeln.
+option.bt_preset.hundred|100 vs 10|100 gegen 10
+option.bt_preset.hundred.desc|100 easy ones against 10 brutal ones.|100 leichte gegen 10 brutale.
+option.bt_preset.wardens|Wardens|Wardens
+option.bt_preset.wardens.desc|3 wardens against 30 iron golems.|3 Wardens gegen 30 Eisengolems.
+option.bt_preset.maces|Only maces|Nur Maces
+option.bt_preset.maces.desc|Everybody has a mace and wind charges. Look up.|Alle haben eine Mace und Windkugeln. Schau nach oben.
+option.bt_preset.apocalypse|Apocalypse|Apokalypse
+option.bt_preset.apocalypse.desc|20 bots dig in, then 210 undead and creepers come.|20 Bots verschanzen sich, dann kommen 210 Untote und Creeper.
+option.bt_preset.raid|Raid|Überfall
+option.bt_preset.raid.desc|20 bots and 3 golems against pillagers and ravagers.|20 Bots und 3 Golems gegen Plünderer und Verwüster.
+option.bt_preset.goliath|Goliath|Goliath
+option.bt_preset.goliath.desc|One giant against 50 dwarfs.|Ein Riese gegen 50 Zwerge.
+option.bt_preset.withers|2 withers|2 Wither
+option.bt_preset.withers.desc|50 bots in netherite against 2 withers.|50 Bots in Netherit gegen 2 Wither.
+option.bt_preset.farm|Farm|Bauernhof
+option.bt_preset.farm.desc|100 chickens against 15 wolves. Not a mistake.|100 Hühner gegen 15 Wölfe. Kein Versehen.
+option.bt_preset.custom|Your own|Eigene
+option.bt_preset.custom.desc|Whatever you have set below.|Das, was du unten eingestellt hast.
+option.bt_regen.off|Off|Aus
+option.bt_regen.normal|Normal|Normal
+option.bt_regen.fast|Fast|Schnell
+option.bt_respawn.0|At once|Sofort
+option.bt_events.off|Off|Aus
+option.bt_glow.off|Nobody|Keiner
+option.bt_glow.beasts|Mobs|Mobs
+option.bt_glow.all|Everybody|Alle
+option.bt_look.random|Random|Zufällig
+option.bt_look.meadow|Meadow|Wiese
+option.bt_look.desert|Desert|Wüste
+option.bt_look.snow|Snow|Schnee
+option.bt_look.nether|Nether|Nether
+option.bt_look.mushroom|Mushrooms|Pilze
+option.bt_biome.random|Random|Zufällig
+option.bt_biome.plains|Plains|Ebene
+option.bt_biome.forest|Forest|Wald
+option.bt_biome.desert|Desert|Wüste
+option.bt_biome.savanna|Savanna|Savanne
+option.bt_biome.jungle|Jungle|Dschungel
+option.bt_biome.badlands|Badlands|Tafelberge
+option.bt_biome.taiga|Taiga|Taiga
+option.bt_biome.snowy|Snow|Schnee
+option.bt_biome.mountain|Mountains|Berge
+option.bt_rich.none|None|Keine
+option.bt_rich.normal|Normal|Normal
+option.bt_rich.rich|Lots|Viele
+option.bt_rich.absurd|Absurdly many|Absurd viele
+option.bt_time.day|Morning|Morgen
+option.bt_time.noon|Noon|Mittag
+option.bt_time.sunset|Sunset|Sonnenuntergang
+option.bt_time.night|Night|Nacht
+option.bt_weather.clear|Clear|Klar
+option.bt_weather.rain|Rain|Regen
+option.bt_weather.thunder|Thunder|Gewitter
+''')
+s('setting.','''
+bt_preset|Fight|Kampf|Ready-made fights. Change something and it is your own.|Fertige Kämpfe. Änderst du was, ist es dein eigener.
+bt_regen|Healing|Heilung|How fast wounds close by themselves.|Wie schnell Wunden von selbst heilen.
+bt_respawn|Respawn after|Respawn nach|Only with more than one life.|Nur mit mehr als einem Leben.
+bt_loot|Dead ones drop things|Tote lassen was fallen|Whoever is there first gets it.|Wer zuerst da ist, kriegt es.
+bt_break|Blocks can break|Blöcke gehen kaputt|Creepers, withers and hungry mobs take the place apart.|Creeper, Wither und hungrige Mobs nehmen die Map auseinander.
+bt_events|Random events|Zufallsevents|So often something happens: meteors, TNT, giants.|So oft passiert irgendwas: Meteore, TNT, Riesen.
+bt_glow|Glowing in team colour|Leuchten in Teamfarbe|So you can tell the mobs apart.|Damit man die Mobs auseinanderhält.
+bt_look|Landscape|Landschaft|What the map is made of.|Woraus die Map besteht.
+bt_biome|Biome|Biom|Where in the real world they meet.|Wo in der echten Welt sie sich treffen.
+bt_extent|Size of the map|Größe der Map|How much room there is around the armies.|Wie viel Platz um die Armeen herum ist.
+bt_rich|Ores and chests|Erze und Kisten|How much there is to get.|Wie viel es zu holen gibt.
+bt_time|Time of day|Tageszeit|Only in the real world.|Nur in der echten Welt.
+bt_weather|Weather|Wetter|Only in the real world.|Nur in der echten Welt.
+bt_gravity|Gravity|Schwerkraft|Below 100 percent everybody jumps higher and falls softer.|Unter 100 Prozent springen alle höher und fallen weicher.
+bt_x_size|Bots|Bots|0 means: only mobs.|0 heißt: nur Mobs.
+bt_x_level|Level of the bots|Stufe der Bots|How good they are.|Wie gut sie sind.
+bt_x_kind|Kind of bots|Bot-Typ|All the same, or a bit of everything.|Alle gleich oder von allem etwas.
+bt_x_tactic|Plan|Plan|What the bots have agreed on.|Worauf sich die Bots geeinigt haben.
+bt_x_beast1|Mobs|Mobs|They fight for this team and go for the others.|Kämpfen für dieses Team und gehen auf die anderen los.
+bt_x_beast2|More mobs|Noch mehr Mobs|They fight for this team and go for the others.|Kämpfen für dieses Team und gehen auf die anderen los.
+bt_x_beast3|And more mobs|Und noch mehr|They fight for this team and go for the others.|Kämpfen für dieses Team und gehen auf die anderen los.
+bt_x_count1|How many|Wie viele|How many of them.|So viele davon.
+bt_x_count2|How many|Wie viele|How many of them.|So viele davon.
+bt_x_count3|How many|Wie viele|How many of them.|So viele davon.
+bt_x_lives|Lives each|Leben pro Kopf|Whoever has one left comes back.|Wer noch eins hat, kommt wieder.
+bt_x_life|Health|Lebenspunkte|For bots and mobs of this team.|Für Bots und Mobs in diesem Team.
+bt_x_power|Damage|Schaden|How hard this team hits.|Wie hart dieses Team zuschlägt.
+bt_x_speed|Speed|Tempo|How fast they run.|Wie schnell sie rennen.
+bt_x_scale|Body size|Körpergröße|From dwarf to giant. In the ant farm there is no room for giants.|Vom Zwerg bis zum Riesen. Im Ameisenglas ist für Riesen kein Platz.
+bt_x_gear|Base kit|Grundpaket|Everything below comes on top or replaces parts of it.|Alles darunter kommt dazu oder ersetzt Teile davon.
+bt_x_weapon|Weapon|Waffe|This one and no other.|Diese und keine andere.
+bt_x_armor|Armour|Rüstung|A full set for everybody.|Ein ganzes Set für jeden.
+bt_x_spells|Enchantments|Verzauberungen|On everything they start with.|Auf allem, womit sie starten.
+bt_x_off|Other hand|Zweite Hand|Shield, totem or nothing.|Schild, Totem oder nichts.
+bt_x_arrows|Bow and arrows|Bogen und Pfeile|How many arrows.|Wie viele Pfeile.
+bt_x_gapple|Golden apples|Goldene Äpfel|For everybody.|Für jeden.
+bt_x_napple|Enchanted golden apples|Verzauberte Goldäpfel|For everybody.|Für jeden.
+bt_x_totem|Totems|Totems|For everybody.|Für jeden.
+bt_x_pearl|Ender pearls|Enderperlen|For everybody.|Für jeden.
+bt_x_wind|Wind charges|Windkugeln|With a mace there are always at least 16.|Mit Mace gibt es immer mindestens 16.
+bt_x_tnt|TNT|TNT|For everybody, with a lighter.|Für jeden, mit Feuerzeug.
+bt_x_food|Steaks|Steaks|For everybody.|Für jeden.
+bt_x_blocks|Blocks|Blöcke|For building.|Zum Bauen.
+bt_x_lava|Lava buckets|Lavaeimer|For everybody.|Für jeden.
 ''')

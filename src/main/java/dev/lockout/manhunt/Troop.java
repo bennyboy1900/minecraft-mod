@@ -44,7 +44,7 @@ import java.util.List;
  * steps than a {@link Human}: one look at the blocks around him instead of a search for a way. Whoever fights in front
  * of an audience gets the big head for as long as somebody looks.
  */
-final class Troop implements Star {
+class Troop implements Star {
 	private static final double[] AIM = {0.55, 0.75, 0.9, 0.98}, SLOW = {1.5, 1.2, 1.05, 1}, LOOK = {14, 24, 40, 80};
 	private static final int SMELT = 200;
 
@@ -53,13 +53,16 @@ final class Troop implements Star {
 	final Role role;
 	final Pack pack = new Pack();
 	private final RandomSource random;
-	Puppet body;
-	private Vec3 pos;
-	int kills, dug;
+	/** Null while he is gone. */
+	LivingEntity body;
+	private Puppet me;
+	Vec3 pos = Vec3.ZERO;
+	int kills, dug, deaths;
 	double dealt;
 	boolean dead;
 	Troop foe;
-	private int age, struck = -99, busy, strafe = 1, eating = -1, draw = -1, tap, guard, stunned, side, blink, cast, sprung = -1, trapped;
+	int age;
+	private int struck = -99, busy, strafe = 1, eating = -1, draw = -1, tap, guard, stunned, side, blink, cast, sprung = -1, trapped;
 	private ItemStack weapon = ItemStack.EMPTY, pick = ItemStack.EMPTY, axe = ItemStack.EMPTY, shovel = ItemStack.EMPTY, bow = ItemStack.EMPTY, mace = ItemStack.EMPTY;
 	private int stones, arrows;
 	private BlockState stone = Blocks.COBBLESTONE.defaultBlockState();
@@ -134,7 +137,7 @@ final class Troop implements Star {
 
 	@Override
 	public String state() {
-		return dead ? "dead" : doing;
+		return dead || body == null ? "dead" : doing;
 	}
 
 	@Override
@@ -149,7 +152,7 @@ final class Troop implements Star {
 
 	@Override
 	public int deaths() {
-		return dead ? 1 : 0;
+		return deaths;
 	}
 
 	@Override
@@ -202,9 +205,9 @@ final class Troop implements Star {
 
 	void enter(Vec3 at, boolean named) {
 		pos = at;
-		body = Puppet.spawn(world(), at, team == 0 ? -90 : 90, war.face(this), name());
+		body = me = Puppet.spawn(world(), at, team == 0 ? -90 : 90, war.face(this), name());
 		body.setCustomNameVisible(named);
-		body.troop = true;
+		me.troop = true;
 		for (ItemStack s : role.bag()) pack.add(s);
 		sort();
 		dress();
@@ -221,8 +224,32 @@ final class Troop implements Star {
 		body = null;
 	}
 
-	private void die() {
-		dead = true;
+	/** Lives he has left, and the ticks until he is back. */
+	int lives, away;
+
+	/** @return true while he is gone. Afterwards he starts again with what everybody has at the beginning */
+	boolean waits() {
+		if (away > 0 && --away == 0) {
+			foe = null;
+			good = null;
+			at = oven = null;
+			base = breaking = null;
+			eating = draw = sprung = -1;
+			busy = guard = tap = 0;
+			inside.clear();
+			pack.items.clear();
+			war.equip(this);
+			war.join(this);
+		}
+		return away > 0 || body == null;
+	}
+
+	boolean left() {
+		return alive() || away > 0;
+	}
+
+	void die() {
+		dead = lives <= 0;
 		doing = "dead";
 		pos = body.position();
 		if (human != null) human.quit();
@@ -238,10 +265,16 @@ final class Troop implements Star {
 		pack.add(body.getOffhandItem().copy());
 		for (EquipmentSlot s : EquipmentSlot.values()) if (!body.getItemBySlot(s).isEmpty()) body.setItemSlot(s, ItemStack.EMPTY);
 		war.fallen(this, killer, body.getCombatTracker().getDeathMessage());
+		deaths++;
+		if (dead) return;
+		lives--;
+		away = Math.max(1, war.back());
+		body = null;
 	}
 
 	/** What he leaves behind, the best of it first. */
 	void spill(int most) {
+		if (!war.loot()) return;
 		pack.items.sort(java.util.Comparator.comparingDouble(s -> -worth(s)));
 		for (ItemStack s : pack.items) {
 			if (most-- <= 0 || worth(s) < 1) break;
@@ -253,6 +286,7 @@ final class Troop implements Star {
 
 	/** Takes the best of what somebody had, without a mess on the ground. */
 	void inherit(Troop from) {
+		if (!war.loot()) return;
 		int most = 5;
 		for (ItemStack s : from.pack.items) if (most > 0 && worth(s) >= 4) {
 			pack.add(s.copy());
@@ -288,7 +322,8 @@ final class Troop implements Star {
 	}
 
 	void sort() {
-		weapon = pack.best(s -> s.is(Items.MACE) || s.is(Items.TRIDENT) ? 0 : s.is(ItemTags.SWORDS) ? Human.damage(s) + 1.5 + s.getEnchantments().size() : s.is(ItemTags.AXES) ? Human.damage(s) * 0.6 : 0);
+		weapon = war.fond(team) == null ? ItemStack.EMPTY : pack.first(s -> s.is(war.fond(team)));
+		if (weapon.isEmpty()) weapon = pack.best(s -> s.is(Items.MACE) || s.is(Items.TRIDENT) ? 0 : s.is(ItemTags.SWORDS) ? Human.damage(s) + 1.5 + s.getEnchantments().size() : s.is(ItemTags.AXES) ? Human.damage(s) * 0.6 : 0);
 		pick = pack.best(s -> s.is(ItemTags.PICKAXES) ? s.getDestroySpeed(Blocks.STONE.defaultBlockState()) : 0);
 		axe = pack.best(s -> s.is(ItemTags.AXES) ? s.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()) : 0);
 		shovel = pack.best(s -> s.is(ItemTags.SHOVELS) ? s.getDestroySpeed(Blocks.DIRT.defaultBlockState()) : 0);
@@ -339,7 +374,7 @@ final class Troop implements Star {
 	// ------------------------------------------------------------------ one tick
 
 	void tick() {
-		if (dead || body == null) return;
+		if (dead || waits()) return;
 		age++;
 		if (body.isDeadOrDying() || body.isRemoved()) {
 			die();
@@ -363,9 +398,10 @@ final class Troop implements Star {
 			dress();
 			gather();
 		}
-		if (body.getHealth() < body.getMaxHealth() && age % 60 == 0) body.heal(1);
+		if (body.getHealth() < body.getMaxHealth() && war.healing() > 0 && age % war.healing() == 0) body.heal(1);
 		boolean fights = war.open() && foe != null && foe.alive();
-		double far = fights ? foe.pos.distanceTo(pos) : 1e9;
+		// Nobody has to stand in the middle of a giant to hit it.
+		double far = fights ? Math.max(0.5, foe.pos.distanceTo(pos) - Math.max(0, foe.body.getBbWidth() / 2 - 0.3)) : 1e9;
 		if (big(fights, far)) return;
 		if (tap > 0) tap--;
 		if (dodge > 0) dodge--;
@@ -417,11 +453,11 @@ final class Troop implements Star {
 
 	/** Somebody watches this fight from close up, so he gives everything he has. */
 	private boolean big(boolean fights, double far) {
-		boolean wants = fights && far < 13 && sprung < 0 && eating < 0 && draw < 0 && war.stage(this) && role != Role.MEDIC && !(role == Role.WRECKER && !mace.isEmpty());
+		boolean wants = fights && far < 13 && sprung < 0 && eating < 0 && draw < 0 && war.stage(this) && role != Role.MEDIC && !(!mace.isEmpty() && (role == Role.WRECKER || has(Items.WIND_CHARGE) > 0));
 		if (human == null) {
 			if (!wants || war.heads() <= 0) return false;
 			calm();
-			human = new Human(body, war.hands(this), random);
+			human = new Human(me, war.hands(this), random);
 			human.level(skill, role == Role.NINJA ? 0.8 : 1);
 			human.purse = purse;
 			human.vines = false;
@@ -727,7 +763,7 @@ final class Troop implements Star {
 			boolean lava = hot(n.below(deep + 1)), water = !lava && !world().getFluidState(n.below(deep + 1)).isEmpty();
 			int most = d.y < -2 ? body.getHealth() > 12 ? 7 : 4 : 3;
 			if (!lava && (water || deep <= most || has(Items.WATER_BUCKET) > 0 && skill > 1 && d.y < -5)) {
-				if (deep > 5 && !water) body.caught = true;
+				if (deep > 5 && !water) me.caught = true;
 				press(straight, 1, 0, true);
 				return false;
 			}
@@ -1354,7 +1390,7 @@ final class Troop implements Star {
 		hold(mace);
 		if (foe == null || !foe.alive()) {
 			if (body.onGround() || sprung > 80) sprung = -1;
-			else body.caught = true;
+			else me.caught = true;
 			return;
 		}
 		Vec3 d = foe.pos.subtract(pos);

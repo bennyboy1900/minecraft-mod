@@ -397,6 +397,13 @@ public final class SettingsScreen extends BaseScreen {
 			if (inside) button("bans", label, x + w - 90, y, 90, 14, Style.BAD, () -> minecraft.gui.setScreen(new BanScreen(this)), Component.translatable("lockout.group.pillars_bans.desc"));
 			else d.fittedCentered(label, x + w - 45, y + 3, 1, 80, Style.WARM);
 			d.rect(after, y + 7, x + w - 96 - after, 1, Style.LINE);
+		} else if (s.id.endsWith("_kit")) {
+			char side = s.id.contains("red") ? 'r' : 'b';
+			int things = KitScreen.bag(side).size();
+			Component label = Component.translatable("lockout.kit.open").append(things > 0 ? " (" + things + ")" : "");
+			if (inside) button("kit" + side, label, x + w - 104, y, 104, 14, Style.GOLD, () -> minecraft.gui.setScreen(new KitScreen(side, this)), Component.translatable("lockout.kit.open.desc"));
+			else d.fittedCentered(label, x + w - 52, y + 3, 1, 94, Style.WARM);
+			d.rect(after, y + 7, x + w - 110 - after, 1, Style.LINE);
 		} else if (s.id.equals("objectives") && ClientMatch.host) {
 			if (inside) button("even", Component.translatable("lockout.settings.even"), x + w - 90, y, 90, 14, Style.GOLD, () -> ClientMatch.send("share_even", 0));
 			d.rect(after, y + 7, x + w - 96 - after, 1, Style.LINE);
@@ -442,11 +449,16 @@ public final class SettingsScreen extends BaseScreen {
 		boolean toggle = def.options().equals(List.of("off", "on")), share = def.id().startsWith("cat_");
 		boolean over = inside && d.g.mouseX() >= x && d.g.mouseX() < x + w && d.g.mouseY() >= y && d.g.mouseY() < y + h;
 		if (over) pointed = def;
-		float o = !inside ? 0 : widget("row_" + def.id(), x, y, w, h, b -> click(def, b));
+		float o = !inside ? 0 : widget("row_" + def.id(), x, y, w, h, b -> {
+			if (PickScreen.picks(def) && ClientMatch.host) {
+				UiSounds.click();
+				minecraft.gui.setScreen(new PickScreen(def, this));
+			} else click(def, b);
+		});
 		d.rect(x, y, w, h, Style.mix(Style.CARD, Style.CARD_HOVER, o));
 		d.rect(x, y, w, h, Style.alpha(Style.GOLD, lit * 0.25F));
 		if (running()) d.rect(x, y, 2, h, instant(def) ? Style.GOOD : LATER);
-		d.item(def.icon(), x + 11, mid, 11 + 2 * o);
+		d.item(PickScreen.picks(def) ? PickScreen.icon(def, value) : def.icon(), x + 11, mid, 11 + 2 * o);
 
 		if (share) {
 			slider(def, x, y, w, h, o);

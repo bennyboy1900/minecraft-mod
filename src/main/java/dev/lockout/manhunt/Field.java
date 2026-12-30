@@ -66,6 +66,8 @@ final class Field {
 	final BlockPos mid;
 	/** Every block of ore gives that many times what it usually does, so that there is enough for everybody. */
 	final int rich;
+	/** Nothing in the ground at all. */
+	private final boolean poor;
 	final Map<Good, List<BlockPos>> goods = new EnumMap<>(Good.class);
 	private final Painter painter;
 	private final ArrayDeque<Runnable> steps = new ArrayDeque<>();
@@ -76,15 +78,17 @@ final class Field {
 	private int[] heights;
 	int low, high;
 
-	Field(ServerLevel stage, ServerLevel world, String map, long seed, int fighters, int distance, BlockPos home) {
+	Field(ServerLevel stage, ServerLevel world, String map, long seed, int fighters, int distance, BlockPos home, String theme, double extent, String wealth) {
 		this.map = map;
 		random = new Random(seed);
 		level = map.equals("world") ? world : stage;
 		flat = map.equals("ant");
 		half = Math.max(4, distance / 2);
 		// In a world without a second way everybody stands behind somebody, so it has to be longer.
-		reach = map.equals("world") ? half + 64 : flat ? Math.clamp(half + 36 + fighters / 4, 60, 260) : Math.clamp(half + 26 + (int) (Math.sqrt(fighters) * 2.2), 44, 130);
-		rich = Math.clamp(1 + fighters / 40, 1, 6);
+		int most = flat ? 260 : 130, usual = flat ? Math.clamp(half + 36 + fighters / 4, 60, most) : Math.clamp(half + 26 + (int) (Math.sqrt(fighters) * 2.2), 44, most);
+		reach = map.equals("world") ? half + 64 : Math.clamp((int) (usual * extent), half + 20, Math.max(half + 20, flat ? 400 : 200));
+		poor = wealth.equals("none");
+		rich = Math.clamp(1 + fighters / 40, 1, 6) * (wealth.equals("rich") ? 3 : wealth.equals("absurd") ? 10 : 1);
 		mid = map.equals("world") ? home : new BlockPos(0, GROUND, Z);
 		painter = new Painter(level, BlockPos.ZERO);
 		low = map.equals("world") ? level.getMinY() : flat ? GROUND - 62 : 20;
@@ -95,6 +99,7 @@ final class Field {
 		java.util.Collections.shuffle(numbers, random);
 		for (int i = 0; i < 512; i++) perm[i] = numbers.get(i & 255);
 		look = LOOKS.get(random.nextInt(LOOKS.size()));
+		for (Look l : LOOKS) if (l.id.equals(theme)) look = l;
 		if (map.equals("world")) scan();
 		else {
 			wipe(look.biome);
@@ -212,6 +217,7 @@ final class Field {
 
 	/** What lies in the rock at that depth, or null. In lumps, not as salt and pepper. */
 	private Good ore(int x, int y, int z, int below) {
+		if (poor) return null;
 		double lump = noise(x * 0.42 + 40, y * 0.42, z * 0.42 + 9), kind = noise(x * 0.17 - 60, y * 0.17, z * 0.17);
 		if (lump < 0.4) return null;
 		if (below > 34 && kind > 0.12) return Good.DIAMOND;
@@ -233,6 +239,7 @@ final class Field {
 	}
 
 	private void chest(int x, int y, int z, int tier) {
+		if (poor) return;
 		set(x, y, z, "chest");
 		goods.get(Good.CHEST).add(at(x, y, z));
 		if (level.getBlockEntity(at(x, y, z)) instanceof Container c) fill(c, random, tier);

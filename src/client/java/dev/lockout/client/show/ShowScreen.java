@@ -183,7 +183,7 @@ public final class ShowScreen extends BaseScreen {
 	}
 
 	private static Component role(String id) {
-		return ShowView.t("role." + id);
+		return ShowView.role(id);
 	}
 
 	private static Component state(Row r) {
@@ -206,7 +206,7 @@ public final class ShowScreen extends BaseScreen {
 		d.fitted(ShowView.read(s, "name"), x + 41, y + 8, 1, w - 70, Style.WARM);
 		stars(s.getIntOr("skill", 0), x + w - 27, y + 8);
 		String role = s.getStringOr("role", "");
-		d.wrapped(ShowView.t("role." + role + ".desc"), x + 41, y + 19, 0.65F, w - 47, Style.MUTED, false);
+		d.wrapped(ShowView.t(role.startsWith("mob:") ? "role.beast.desc" : "role." + role + ".desc"), x + 41, y + 19, 0.65F, w - 47, Style.MUTED, false);
 
 		float life = s.getFloatOr("life", 0), most = Math.max(1, s.getFloatOr("most", 20)), hp = s.getFloatOr("hp", 0);
 		d.bar(x + 7, y + 41, w - 14, 9, out ? 0 : hp, color);

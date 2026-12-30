@@ -22,6 +22,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -114,9 +115,13 @@ public final class War extends ShowMode {
 		if (field != null) return;
 		String map = match.settings.get("bt_map");
 		if (map.equals("random")) map = List.of("ant", "ant", "island", "canyon", "sky", "colosseum").get(random.nextInt(6));
-		sizes[0] = match.settings.getInt("bt_r_size");
-		sizes[1] = match.settings.getInt("bt_b_size");
-		field = new Field(match.server.getLevel(Lockout.STAGE), match.server.overworld(), map, seed, sizes[0] + sizes[1], match.settings.getInt("bt_distance"), map.equals("world") ? land(round) : BlockPos.ZERO);
+		for (int i = 0; i < 2; i++) {
+			String side = i == 0 ? "bt_r_" : "bt_b_";
+			bots[i] = sizes[i] = match.settings.getInt(side + "size");
+			for (int k = 1; k <= 3; k++) if (!match.settings.get(side + "beast" + k).equals("none")) sizes[i] += match.settings.getInt(side + "count" + k);
+		}
+		field = new Field(match.server.getLevel(Lockout.STAGE), match.server.overworld(), map, seed, sizes[0] + sizes[1], match.settings.getInt("bt_distance"), map.equals("world") ? land(round) : BlockPos.ZERO,
+				match.settings.get("bt_look"), match.settings.getInt("bt_extent") / 100.0, match.settings.get("bt_rich"));
 		for (int i = 0; i < 2; i++) {
 			String wish = match.settings.get(i == 0 ? "bt_r_tactic" : "bt_b_tactic");
 			tactics[i] = wish.equals("random") ? Tactic.values()[random.nextInt(Tactic.values().length)] : Tactic.valueOf(wish.toUpperCase(java.util.Locale.ROOT));
@@ -128,6 +133,20 @@ public final class War extends ShowMode {
 		ServerLevel w = match.server.overworld();
 		var biomes = w.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(w.getChunkSource().randomState());
 		BlockPos o = new BlockPos(3000 + round * 700, 64, -2500 - random.nextInt(3000));
+		String wish = match.settings.get("bt_biome");
+		if (!wish.equals("random")) {
+			// First with big steps to where that kind of land is.
+			BlockPos p = o;
+			search:
+			for (int ring = 0; ring < 60; ring++) for (int k = 0; k < Math.max(1, ring * 6); k++) {
+				double turn = k * Math.PI * 2 / Math.max(1, ring * 6);
+				p = o.offset((int) (Math.cos(turn) * ring * 128), 0, (int) (Math.sin(turn) * ring * 128));
+				int hits = 0;
+				for (int dx = -40; dx <= 40; dx += 40) for (int dz = -40; dz <= 40; dz += 40) if (suits(biomes.getNoiseBiome(p.getX() + dx >> 2, 18, p.getZ() + dz >> 2), wish)) hits++;
+				if (hits < 9) continue;
+				return p;
+			}
+		}
 		for (int t = 0; t < 120; t++, o = o.offset(56, 0, 24)) {
 			boolean wet = false;
 			for (int dx = -48; dx <= 48; dx += 48) for (int dz = -48; dz <= 48; dz += 48) {
@@ -137,6 +156,18 @@ public final class War extends ShowMode {
 			if (!wet) break;
 		}
 		return o;
+	}
+
+	private static boolean suits(Holder<net.minecraft.world.level.biome.Biome> b, String wish) {
+		String id = b.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+		return switch (wish) {
+			case "plains" -> id.endsWith("plains") && !id.startsWith("snowy") || id.equals("meadow");
+			case "forest" -> id.endsWith("forest") || id.equals("cherry_grove");
+			case "taiga" -> id.endsWith("taiga");
+			case "snowy" -> id.startsWith("snowy") || id.startsWith("frozen") && !id.contains("ocean") && !id.contains("river") || id.equals("ice_spikes");
+			case "mountain" -> id.endsWith("peaks") || id.startsWith("windswept") || id.equals("grove") || id.endsWith("slopes");
+			default -> id.contains(wish);
+		};
 	}
 
 	@Override
@@ -169,19 +200,184 @@ public final class War extends ShowMode {
 		trims = new ArmorTrim[2];
 		for (int i = 0; i < 2; i++) trims[i] = new ArmorTrim(materials.getOrThrow(ResourceKey.create(Registries.TRIM_MATERIAL, Identifier.withDefaultNamespace(i == 0 ? "redstone" : "lapis"))), patterns.getOrThrow(ResourceKey.create(Registries.TRIM_PATTERN, Identifier.withDefaultNamespace(i == 0 ? "sentry" : "coast"))));
 		GameRules rules = match.server.getGameRules();
-		rules.set(GameRules.MOB_GRIEFING, true, match.server);
+		breaks = match.settings.on("bt_break");
+		loot = match.settings.on("bt_loot");
+		healing = switch (match.settings.get("bt_regen")) {
+			case "off" -> 0;
+			case "fast" -> 15;
+			default -> 60;
+		};
+		back = match.settings.getInt("bt_respawn") * 20;
+		weird = match.settings.get("bt_events").equals("off") ? 0 : match.settings.getInt("bt_events") * 20;
+		rules.set(GameRules.MOB_GRIEFING, breaks, match.server);
+		if (field.map.equals("world")) {
+			String sky = match.settings.get("bt_weather");
+			match.server.setWeatherParameters(sky.equals("clear") ? 24000 : 0, sky.equals("clear") ? 0 : 24000, !sky.equals("clear"), sky.equals("thunder"));
+			match.clock(switch (match.settings.get("bt_time")) {
+				case "noon" -> 6000;
+				case "sunset" -> 12200;
+				case "night" -> 14000;
+				default -> 1000;
+			});
+		}
 		rules.set(GameRules.TNT_EXPLODES, true, match.server);
 		rules.set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, match.server);
 		for (int team = 0; team < 2; team++) {
-			String side = team == 0 ? "r" : "b", level = match.settings.get("bt_" + side + "_level"), kind = match.settings.get("bt_" + side + "_kind"), gear = match.settings.get("bt_" + side + "_gear");
-			List<Role> roles = kind.equals("mixed") ? Role.army(sizes[team], random) : java.util.Collections.nCopies(sizes[team], Role.of(kind));
-			for (int i = 0; i < sizes[team]; i++) {
+			String side = team == 0 ? "bt_r_" : "bt_b_", level = match.settings.get(side + "level"), kind = match.settings.get(side + "kind");
+			fond[team] = match.settings.get(side + "weapon").equals("standard") ? null : item(match.settings.get(side + "weapon"));
+			power[team] = match.settings.getInt(side + "power") / 100F;
+			int lives = match.settings.getInt(side + "lives") - 1, number = 0;
+			// The creatures stand in front, that is what they are for.
+			for (int k = 1; k <= 3; k++) {
+				String beast = match.settings.get(side + "beast" + k);
+				if (!beast.equals("none")) for (int i = match.settings.getInt(side + "count" + k); i > 0; i--) all.add(new Beast(this, all.size(), team, number++, beast));
+			}
+			List<Role> roles = kind.equals("mixed") ? Role.army(bots[team], random) : java.util.Collections.nCopies(bots[team], Role.of(kind));
+			for (int i = 0; i < bots[team]; i++) {
 				int skill = level.equals("mixed") ? random.nextInt(4) : List.of("easy", "normal", "hard", "brutal").indexOf(level);
-				Troop t = new Troop(this, all.size(), team, i, roles.get(i), skill);
-				for (ItemStack s : kit(gear)) t.pack.add(s);
-				all.add(t);
+				all.add(new Troop(this, all.size(), team, number++, roles.get(i), skill));
+			}
+			for (Troop t : all) if (t.team == team) {
+				t.lives = lives;
+				equip(t);
 			}
 		}
+	}
+
+	private static net.minecraft.world.item.Item item(String id) {
+		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id));
+	}
+
+	/** Fills his pockets with what his army starts with. */
+	void equip(Troop t) {
+		if (t instanceof Beast) return;
+		String side = t.team == 0 ? "bt_r_" : "bt_b_";
+		var set = match.settings;
+		List<ItemStack> list = kit(set.get(side + "gear"));
+		if (fond[t.team] != null) {
+			list.removeIf(s -> s.is(net.minecraft.tags.ItemTags.SWORDS) || s.is(Items.MACE));
+			list.add(new ItemStack(fond[t.team]));
+		}
+		String armor = set.get(side + "armor"), off = set.get(side + "off");
+		if (!armor.equals("standard")) {
+			list.removeIf(s -> Agent.ARMOR.stream().anyMatch(slot -> Pack.armor(s, slot) > 0));
+			if (!armor.equals("none")) for (String part : List.of("helmet", "chestplate", "leggings", "boots")) list.add(new ItemStack(item(armor + "_" + part)));
+		}
+		if (!off.equals("standard")) {
+			list.removeIf(s -> s.is(Items.SHIELD) || off.equals("none") && s.is(Items.TOTEM_OF_UNDYING));
+			if (off.equals("shield")) list.add(new ItemStack(Items.SHIELD));
+			if (off.equals("totem")) list.add(new ItemStack(Items.TOTEM_OF_UNDYING));
+		}
+		int wind = set.getInt(side + "wind");
+		// A mace without a way up is only a heavy stick.
+		if (wind == 0 && fond[t.team] == Items.MACE) wind = 16;
+		add(list, Items.WIND_CHARGE, wind);
+		add(list, Items.GOLDEN_APPLE, set.getInt(side + "gapple"));
+		add(list, Items.ENCHANTED_GOLDEN_APPLE, set.getInt(side + "napple"));
+		add(list, Items.TOTEM_OF_UNDYING, set.getInt(side + "totem"));
+		add(list, Items.ENDER_PEARL, set.getInt(side + "pearl"));
+		add(list, Items.TNT, set.getInt(side + "tnt"));
+		if (set.getInt(side + "tnt") > 0) add(list, Items.FLINT_AND_STEEL, 1);
+		add(list, Items.COOKED_BEEF, set.getInt(side + "food"));
+		add(list, Items.COBBLESTONE, set.getInt(side + "blocks"));
+		add(list, Items.LAVA_BUCKET, set.getInt(side + "lava"));
+		if (set.getInt(side + "arrows") > 0) {
+			if (list.stream().noneMatch(s -> s.is(Items.BOW))) add(list, Items.BOW, 1);
+			add(list, Items.ARROW, set.getInt(side + "arrows"));
+		}
+		set.bag().forEach((what, n) -> {
+			if (what.charAt(0) == (t.team == 0 ? 'r' : 'b')) add(list, item(what.substring(2)), n);
+		});
+		String spells = set.get(side + "spells");
+		if (!spells.equals("none")) for (ItemStack s : list) enchant(s, spells.equals("most"));
+		for (ItemStack s : list) t.pack.add(s);
+	}
+
+	private static void add(List<ItemStack> list, net.minecraft.world.item.Item what, int n) {
+		int most = new ItemStack(what).getMaxStackSize();
+		for (; n > 0; n -= most) list.add(new ItemStack(what, Math.min(n, most)));
+	}
+
+	private void enchant(ItemStack s, boolean most) {
+		var book = match.server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+		if (s.is(net.minecraft.tags.ItemTags.SWORDS) || s.is(net.minecraft.tags.ItemTags.AXES)) s.enchant(book.getOrThrow(Enchantments.SHARPNESS), most ? 5 : 2);
+		if (s.is(net.minecraft.tags.ItemTags.SWORDS) && most) s.enchant(book.getOrThrow(Enchantments.FIRE_ASPECT), 2);
+		if (s.is(Items.MACE)) {
+			s.enchant(book.getOrThrow(Enchantments.DENSITY), most ? 5 : 2);
+			if (most) s.enchant(book.getOrThrow(Enchantments.WIND_BURST), 1);
+		}
+		if (s.is(Items.BOW)) s.enchant(book.getOrThrow(Enchantments.POWER), most ? 5 : 2);
+		if (s.is(Items.TRIDENT)) s.enchant(book.getOrThrow(Enchantments.IMPALING), most ? 5 : 2);
+		if (Agent.ARMOR.stream().anyMatch(slot -> Pack.armor(s, slot) > 0)) s.enchant(book.getOrThrow(Enchantments.PROTECTION), most ? 4 : 2);
+		if (s.is(net.minecraft.tags.ItemTags.FOOT_ARMOR)) s.enchant(book.getOrThrow(Enchantments.FEATHER_FALLING), most ? 4 : 2);
+		if (s.isDamageableItem()) s.enchant(book.getOrThrow(Enchantments.UNBREAKING), most ? 3 : 1);
+	}
+
+	/** Puts somebody at his place, for the first time or once more. */
+	void join(Troop t) {
+		t.enter(field.spawn(t.team, t.number, sizes[t.team]), all.size() <= 24);
+		bodies.put(t.body, t);
+		match.server.getScoreboard().addPlayerToTeam(t.body.getScoreboardName(), side(t.team));
+		String side = t.team == 0 ? "bt_r_" : "bt_b_", glow = match.settings.get("bt_glow");
+		scale(t, Attributes.MAX_HEALTH, match.settings.getInt(side + "life"));
+		scale(t, Attributes.MOVEMENT_SPEED, match.settings.getInt(side + "speed"));
+		scale(t, Attributes.FLYING_SPEED, match.settings.getInt(side + "speed"));
+		scale(t, Attributes.GRAVITY, match.settings.getInt("bt_gravity"));
+		int size = match.settings.getInt(side + "scale");
+		// Behind glass nobody can get any wider.
+		scale(t, Attributes.SCALE, field.flat ? Math.min(size, t instanceof Beast ? 100 : 145) : size);
+		if (size > 100) t.body.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(0.6 * size / 100);
+		t.body.setHealth(t.body.getMaxHealth());
+		if (glow.equals("all") || glow.equals("beasts") && t instanceof Beast) t.body.setGlowingTag(true);
+	}
+
+	private static void scale(Troop t, Holder<net.minecraft.world.entity.ai.attributes.Attribute> what, int percent) {
+		var a = t.body.getAttribute(what);
+		if (a != null && percent != 100) a.setBaseValue(a.getBaseValue() * percent / 100);
+	}
+
+	private final net.minecraft.world.item.Item[] fond = new net.minecraft.world.item.Item[2];
+	private final float[] power = {1, 1};
+	private final int[] bots = new int[2];
+	private boolean breaks = true, loot = true;
+	private int healing = 60, back, weird;
+
+	/** The weapon everybody in that army was given, and no other will do. */
+	net.minecraft.world.item.Item fond(int team) {
+		return fond[team];
+	}
+
+	boolean breaks() {
+		return breaks;
+	}
+
+	boolean loot() {
+		return loot;
+	}
+
+	/** Ticks for half a heart, 0 for never. */
+	int healing() {
+		return healing;
+	}
+
+	int back() {
+		return back;
+	}
+
+	/** Somebody for a creature that sees nobody. */
+	Troop prey(Troop t) {
+		Troop best = null;
+		double least = 1e9;
+		for (int i = 0; i < 24; i++) {
+			Troop o = all.get((t.id * 31 + i * 17 + match.runningTicks() / 200) % all.size());
+			if (o.team == t.team || !o.alive()) continue;
+			double d = o.pos.distanceTo(t.pos);
+			if (d >= least) continue;
+			least = d;
+			best = o;
+		}
+		if (best == null) for (Troop o : all) if (o.team != t.team && o.alive()) return o;
+		return best;
 	}
 
 	/** What everybody has with him from the start. */
@@ -213,15 +409,10 @@ public final class War extends ShowMode {
 		// Whoever has fallen down while everybody was waiting gets his seat back.
 		if (state == GameState.COUNTDOWN || state == GameState.RUNNING) for (ServerPlayer p : match.online()) arrive(p, match.data(p));
 		if (state == GameState.RUNNING) {
-			PlayerTeam[] sides = {side(0), side(1)};
-			for (Troop t : all) {
-				if (t.body == null) t.enter(field.spawn(t.team, t.number, sizes[t.team]), all.size() <= 24);
-				bodies.put(t.body, t);
-				match.server.getScoreboard().addPlayerToTeam(t.body.getScoreboardName(), sides[t.team]);
-			}
+			for (Troop t : all) if (t.body == null) join(t);
 			spawned = all.size();
 			news("clock", prep > 0 ? "lockout.show.news.prep" : "lockout.show.news.go", prep / 20);
-			for (int i = 0; i < 2; i++) news(i == 0 ? "redstone" : "lapis_lazuli", "lockout.show.news.tactic", side(i).getDisplayName(), Component.translatable("lockout.show.plan." + tactics[i].id));
+			for (int i = 0; i < 2; i++) if (bots[i] > 0) news(i == 0 ? "redstone" : "lapis_lazuli", "lockout.show.news.tactic", side(i).getDisplayName(), Component.translatable("lockout.show.plan." + tactics[i].id));
 		}
 	}
 
@@ -265,6 +456,7 @@ public final class War extends ShowMode {
 			match.effect("show_go", new CompoundTag());
 		}
 		if (match.runningTicks() % 5 == 0) sweep();
+		if (weird > 0 && time() > 0 && curtain < 0 && time() % weird == 0) fate.event(null, Fate.EVENTS.get(random.nextInt(Fate.EVENTS.size())));
 		long start = System.nanoTime();
 		for (int i = 0; i < all.size(); i++) {
 			Troop t = all.get(i);
@@ -302,7 +494,7 @@ public final class War extends ShowMode {
 			Tactic was = tactics[team];
 			if (time() > 20 * 90 + switched && was == Tactic.WALL || time() > 20 * 240 && was == Tactic.HOARD || alive[team] > alive[1 - team] * 2 && was != Tactic.STORM) tactics[team] = Tactic.STORM;
 			else if (alive[team] * 2 < alive[1 - team] && was == Tactic.STORM && time() - switched > 20 * 60 && alive[team] > 3) tactics[team] = Tactic.WALL;
-			if (tactics[team] == was) continue;
+			if (tactics[team] == was || bots[team] == 0) continue;
 			switched = time();
 			news(team == 0 ? "redstone" : "lapis_lazuli", "lockout.show.news.tactic", side(team).getDisplayName(), Component.translatable("lockout.show.plan." + tactics[team].id));
 		}
@@ -312,7 +504,7 @@ public final class War extends ShowMode {
 
 	private int[] alive() {
 		int[] alive = new int[2];
-		for (Troop t : all) if (t.alive()) alive[t.team]++;
+		for (Troop t : all) if (t.left()) alive[t.team]++;
 		return alive;
 	}
 
@@ -333,10 +525,13 @@ public final class War extends ShowMode {
 		Troop v = bodies.get(victim);
 		if (v == null) return amount;
 		if (source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD) || source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) return amount;
-		if (time() < 0 || curtain >= 0) return 0;
+		if (time() < 0 || curtain >= 0 || v instanceof Beast && source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) return 0;
 		Troop by = bodies.get(source.getEntity());
 		if (by == null) return amount;
-		return by != v && (by.team == v.team || fate.truce()) ? 0 : amount;
+		if (by != v && (by.team == v.team || fate.truce())) return 0;
+		amount *= power[by.team];
+		if (by instanceof Beast) by.dealt += Math.min(amount, v.body.getHealth());
+		return amount;
 	}
 
 	// ------------------------------------------------------------------ what soldiers ask

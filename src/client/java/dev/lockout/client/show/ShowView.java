@@ -145,7 +145,18 @@ public final class ShowView {
 		return team == 0 ? RED : BLUE;
 	}
 
+	/** What somebody is: a kind of bot, or a creature of the game. */
+	static Component role(String id) {
+		return id.startsWith("mob:") ? Component.translatable("entity.minecraft." + id.substring(4)) : t("role." + id);
+	}
+
 	static void face(Draw d, String skin, float x, float y, int size, int color) {
+		if (skin.startsWith("mob:")) {
+			// A creature has no head to cut out, but it has an egg.
+			String kind = skin.substring(4);
+			d.item(kind.equals("giant") ? "zombie_head" : kind + "_spawn_egg", Math.round(x) + size / 2F, Math.round(y) + size / 2F, size);
+			return;
+		}
 		PlayerFaceExtractor.extractRenderState(d.g, Lockout.id("textures/entity/" + skin + ".png"), Math.round(x), Math.round(y), size, true, false, color);
 	}
 

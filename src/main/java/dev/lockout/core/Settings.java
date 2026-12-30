@@ -42,6 +42,9 @@ public final class Settings {
 	public static final List<String> EXTRAS = List.of("speedrun", "battle");
 	public static final List<String> TROOPS = List.of("soldier", "trapper", "mole", "sniper", "wrecker", "blaster", "bouncer", "medic", "ninja", "bather");
 	public static final int CUSTOM_BOTS = 10;
+	/** Creatures that can fight in an army. */
+	public static final List<String> BEASTS = List.of("zombie", "husk", "drowned", "zombified_piglin", "skeleton", "stray", "bogged", "wither_skeleton", "creeper", "spider", "cave_spider", "silverfish", "endermite", "enderman", "slime", "magma_cube", "blaze", "breeze", "ghast",
+			"piglin_brute", "hoglin", "zoglin", "pillager", "vindicator", "evoker", "witch", "ravager", "warden", "wither", "giant", "iron_golem", "snow_golem", "wolf", "polar_bear", "panda", "bee", "goat", "llama", "villager", "cow", "pig", "sheep", "chicken");
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
 	/** Formats of the quiz show and the picture on their switch. */
@@ -300,19 +303,69 @@ public final class Settings {
 			def("sr_h" + i + "_kind", "speedrun_hunters", "name_tag", "mixed", Stream.concat(Stream.of("mixed"), MANHUNT_KINDS.stream()).toArray(String[]::new));
 			def("sr_h" + i + "_gear", "speedrun_hunters", "chest", "none", gears);
 		}
-		def("bt_map", "battle", "filled_map", "random", "random", "ant", "island", "canyon", "sky", "colosseum", "world");
+		def("bt_preset", "battle_presets", "book", "standard", "standard", "hundred", "wardens", "maces", "apocalypse", "raid", "goliath", "withers", "farm", "custom");
 		def("bt_distance", "battle", "lead", "60", "10", "20", "40", "60", "80", "120", "200");
 		def("bt_prep", "battle", "clock", "60", "0", "15", "30", "60", "120", "180", "300", "600");
 		def("bt_limit", "battle", "sunflower", "off", "off", "3", "5", "10", "15", "20", "30");
+		def("bt_regen", "battle", "golden_carrot", "normal", "off", "normal", "fast");
+		def("bt_respawn", "battle", "recovery_compass", "5", "0", "5", "10", "20", "30");
+		toggle("bt_loot", "battle", "chest", true);
+		toggle("bt_break", "battle", "tnt", true);
+		def("bt_events", "battle", "firework_rocket", "off", "off", "120", "60", "30", "15");
+		def("bt_glow", "battle", "glow_ink_sac", "beasts", "off", "beasts", "all");
+		def("bt_map", "battle_place", "filled_map", "random", "random", "ant", "island", "canyon", "sky", "colosseum", "world");
+		def("bt_look", "battle_place", "grass_block", "random", "random", "meadow", "desert", "snow", "nether", "mushroom");
+		def("bt_biome", "battle_place", "oak_sapling", "random", "random", "plains", "forest", "desert", "savanna", "jungle", "badlands", "taiga", "snowy", "mountain");
+		def("bt_extent", "battle_place", "map", "100", "50", "75", "100", "150", "200", "300");
+		def("bt_rich", "battle_place", "diamond_ore", "normal", "none", "normal", "rich", "absurd");
+		def("bt_time", "battle_place", "clock", "day", "day", "noon", "sunset", "night");
+		def("bt_weather", "battle_place", "water_bucket", "clear", "clear", "rain", "thunder");
+		def("bt_gravity", "battle_place", "feather", "100", "25", "50", "75", "100", "150", "200");
+		String[] beasts = Stream.concat(Stream.of("none"), BEASTS.stream()).toArray(String[]::new);
+		String[] few = {"0", "1", "2", "3", "5", "8", "16", "32", "64"}, swords = {"standard", "wooden_sword", "stone_sword", "iron_sword", "diamond_sword", "netherite_sword", "stone_axe", "iron_axe", "diamond_axe", "netherite_axe", "mace", "trident"};
 		for (String side : List.of("r", "b")) {
 			String group = side.equals("r") ? "battle_red" : "battle_blue";
-			def("bt_" + side + "_size", group, "player_head", "20", "1", "2", "3", "5", "10", "15", "20", "30", "50", "75", "100", "150", "200", "300", "400", "500");
+			def("bt_" + side + "_size", group, "player_head", "20", "0", "1", "2", "3", "5", "10", "15", "20", "30", "50", "75", "100", "150", "200", "300", "400", "500");
 			def("bt_" + side + "_level", group, "iron_sword", "normal", "easy", "normal", "hard", "brutal", "mixed");
 			def("bt_" + side + "_kind", group, "name_tag", "mixed", Stream.concat(Stream.of("mixed"), TROOPS.stream()).toArray(String[]::new));
 			def("bt_" + side + "_gear", group, "chest", "stone", "none", "stone", "iron", "diamond", "op");
 			def("bt_" + side + "_tactic", group, "compass", "random", "random", "storm", "wall", "pincer", "hoard", "vault");
+			for (int i = 1; i <= 3; i++) {
+				def("bt_" + side + "_beast" + i, group, "zombie_spawn_egg", "none", beasts);
+				def("bt_" + side + "_count" + i, group, "spawner", "5", "1", "2", "3", "5", "10", "15", "20", "30", "50", "75", "100", "150", "200", "300");
+			}
+			def("bt_" + side + "_lives", group, "totem_of_undying", "1", "1", "2", "3", "5", "10");
+			def("bt_" + side + "_life", group, "golden_apple", "100", "10", "25", "50", "75", "100", "150", "200", "300", "500", "1000");
+			def("bt_" + side + "_power", group, "blaze_powder", "100", "25", "50", "75", "100", "150", "200", "300", "500", "1000");
+			def("bt_" + side + "_speed", group, "sugar", "100", "50", "75", "100", "125", "150", "200", "300");
+			def("bt_" + side + "_scale", group, "slime_ball", "100", "25", "50", "75", "100", "150", "200", "300", "500");
+			String kit = group + "_kit";
+			def("bt_" + side + "_weapon", kit, "mace", "standard", swords);
+			def("bt_" + side + "_armor", kit, "iron_chestplate", "standard", "standard", "none", "leather", "golden", "chainmail", "iron", "diamond", "netherite");
+			def("bt_" + side + "_spells", kit, "enchanted_book", "none", "none", "good", "most");
+			def("bt_" + side + "_off", kit, "shield", "standard", "standard", "none", "shield", "totem");
+			def("bt_" + side + "_arrows", kit, "bow", "0", few);
+			def("bt_" + side + "_gapple", kit, "golden_apple", "0", few);
+			def("bt_" + side + "_napple", kit, "enchanted_golden_apple", "0", few);
+			def("bt_" + side + "_totem", kit, "totem_of_undying", "0", few);
+			def("bt_" + side + "_pearl", kit, "ender_pearl", "0", few);
+			def("bt_" + side + "_wind", kit, "wind_charge", "0", few);
+			def("bt_" + side + "_tnt", kit, "tnt", "0", few);
+			def("bt_" + side + "_food", kit, "cooked_beef", "0", few);
+			def("bt_" + side + "_blocks", kit, "cobblestone", "0", few);
+			def("bt_" + side + "_lava", kit, "lava_bucket", "0", "0", "1", "2", "3");
 		}
 		toggle("sh_meddle", "show", "blaze_rod", true);
+		String[] red = {"bt_r_size", "0", "bt_b_size", "0", "bt_prep", "0"};
+		preset("bt_standard");
+		preset("bt_hundred", "bt_r_size", "100", "bt_r_level", "easy", "bt_b_size", "10", "bt_b_level", "brutal", "bt_b_gear", "iron");
+		battle("bt_wardens", red, "bt_r_beast1", "warden", "bt_r_count1", "3", "bt_b_beast1", "iron_golem", "bt_b_count1", "30", "bt_map", "colosseum", "bt_distance", "40");
+		preset("bt_maces", "bt_r_gear", "diamond", "bt_b_gear", "diamond", "bt_r_weapon", "mace", "bt_b_weapon", "mace", "bt_r_wind", "32", "bt_b_wind", "32", "bt_r_level", "hard", "bt_b_level", "hard", "bt_prep", "0", "bt_map", "colosseum", "bt_distance", "40");
+		preset("bt_apocalypse", "bt_r_size", "20", "bt_r_level", "hard", "bt_r_gear", "iron", "bt_r_tactic", "wall", "bt_b_size", "0", "bt_b_beast1", "zombie", "bt_b_count1", "150", "bt_b_beast2", "husk", "bt_b_count2", "50", "bt_b_beast3", "creeper", "bt_b_count3", "10", "bt_map", "island", "bt_look", "meadow");
+		preset("bt_raid", "bt_r_size", "20", "bt_r_beast1", "iron_golem", "bt_r_count1", "3", "bt_r_gear", "iron", "bt_b_size", "0", "bt_b_beast1", "pillager", "bt_b_count1", "20", "bt_b_beast2", "vindicator", "bt_b_count2", "15", "bt_b_beast3", "ravager", "bt_b_count3", "3", "bt_prep", "30", "bt_map", "island", "bt_look", "meadow");
+		preset("bt_goliath", "bt_r_size", "1", "bt_r_level", "brutal", "bt_r_gear", "diamond", "bt_r_kind", "soldier", "bt_r_scale", "300", "bt_r_life", "1000", "bt_r_power", "300", "bt_b_size", "50", "bt_b_level", "easy", "bt_b_scale", "50", "bt_prep", "0", "bt_map", "colosseum", "bt_distance", "40");
+		preset("bt_withers", "bt_r_size", "50", "bt_r_level", "hard", "bt_r_gear", "op", "bt_b_size", "0", "bt_b_beast1", "wither", "bt_b_count1", "2", "bt_b_life", "300", "bt_prep", "0", "bt_map", "canyon");
+		battle("bt_farm", red, "bt_r_beast1", "chicken", "bt_r_count1", "100", "bt_b_beast1", "wolf", "bt_b_count1", "15", "bt_map", "colosseum", "bt_distance", "20");
 	}
 
 	/** One runs, the others hunt. The way to play sets everything that belongs to it, and all of that can still be changed. */
@@ -338,6 +391,16 @@ public final class Settings {
 		preset("mh_normal");
 		preset("mh_balanced", "mh_start", "60", "mh_compass", "pulse", "mh_respawn", "20", "mh_hearts", "on", "mh_portal", "on", "mh_heart", "on");
 		preset("mh_bots", "mh_start", "5", "mh_respawn", "30", "mh_heart", "on");
+	}
+
+	private static void battle(String id, String[] first, String... rest) {
+		preset(id, Stream.concat(Stream.of(first), Stream.of(rest)).toArray(String[]::new));
+	}
+
+	private void applyBattle(String option) {
+		Map<String, String> preset = PRESETS.get("bt_" + option);
+		if (preset == null) return;
+		for (Def def : DEFS.values()) if (def.id().startsWith("bt_") && !def.id().equals("bt_preset")) values.put(def.id(), def.options().indexOf(preset.getOrDefault(def.id(), def.fallback())));
 	}
 
 	/** The leash and the bots have nothing to do with the way to play. */
@@ -439,7 +502,8 @@ public final class Settings {
 				for (String tab : List.of("speedrun", "speedrun_runners", "speedrun_hunters", "show")) all.put(tab, group(tab));
 			}
 			case "battle" -> {
-				for (String tab : List.of("battle", "battle_red", "battle_blue", "show")) all.put(tab, group(tab));
+				all.put("presets", List.of(def("bt_preset")));
+				for (String tab : List.of("battle", "battle_place", "battle_red", "battle_red_kit", "battle_blue", "battle_blue_kit", "show")) all.put(tab, group(tab));
 			}
 			default -> all.put(mode, group(mode));
 		}
@@ -458,6 +522,25 @@ public final class Settings {
 	/** Single items, own items, abilities and events the host has crossed out on the pillars. */
 	private final Set<String> banned = new TreeSet<>();
 	private long customSeed;
+	/** What the armies of a battle get on top of everything else: "r:diamond_sword" and how many. */
+	private final Map<String, Integer> bag = new LinkedHashMap<>();
+	public static final int BAG = 27;
+
+	public Map<String, Integer> bag() {
+		return bag;
+	}
+
+	/** @param what the side and the item, like b:tnt */
+	public void bag(String what, int count) {
+		if (!what.matches("[rb]:[a-z0-9_/.]{1,60}")) return;
+		if (count <= 0) bag.remove(what);
+		else if (bag.containsKey(what) || bag.keySet().stream().filter(k -> k.charAt(0) == what.charAt(0)).count() < BAG) bag.put(what, Math.min(count, 999));
+	}
+
+	/** Everything out again on one side. */
+	public void unpack(char side) {
+		bag.keySet().removeIf(k -> k.charAt(0) == side);
+	}
 
 	public Settings() {
 		DEFS.values().forEach(d -> values.put(d.id(), d.fallbackIndex()));
@@ -538,6 +621,8 @@ public final class Settings {
 			values.put("mo_preset", def("mo_preset").options().indexOf("custom"));
 		}
 		if (id.equals("mh_variant")) applyManhunt(option);
+		if (id.equals("bt_preset")) applyBattle(option);
+		else if (id.startsWith("bt_")) values.put("bt_preset", def("bt_preset").options().indexOf("custom"));
 		if (id.equals("pl_preset")) {
 			applyPillars(option);
 		} else if (def(id).group().startsWith("pillars") && !id.equals("pl_map")) {
@@ -581,6 +666,13 @@ public final class Settings {
 
 	/** Settings that do nothing right now stay off the wall. */
 	public boolean relevant(String id) {
+		if (id.matches("bt_[rb]_.*")) {
+			String side = id.substring(0, 5), what = id.substring(5);
+			if (what.startsWith("beast")) return what.equals("beast1") || !get(side + "beast" + (what.charAt(5) - '1')).equals("none") || !get(id).equals("none");
+			if (what.startsWith("count")) return !get(side + "beast" + what.charAt(5)).equals("none");
+			boolean bots = getInt(side + "size") > 0;
+			return bots || List.of("size", "lives", "life", "power", "speed", "scale").contains(what);
+		}
 		if (id.matches("sr_[rh]\\d+_.*")) return Integer.parseInt(id.substring(4, id.lastIndexOf('_'))) <= getInt(id.charAt(3) == 'r' ? "sr_runners" : "sr_hunters");
 		return switch (id) {
 			case "pl_pace" -> !List.of("classic", "sky_ruins", "clockwork", "abyss", "deep_ocean", "greenhouse").contains(get("pl_map"));
@@ -590,6 +682,10 @@ public final class Settings {
 			case "pl_assign", "pl_cooldown" -> on("pl_abilities");
 			case "pl_rotate" -> on("pl_abilities") && get("pl_assign").equals("rotate");
 			case "mh_runners", "mh_compass", "mh_hearts" -> !get("mh_variant").equals("bots");
+			case "bt_look" -> !List.of("world", "colosseum").contains(get("bt_map"));
+			case "bt_biome", "bt_time", "bt_weather" -> get("bt_map").equals("world");
+			case "bt_extent" -> !get("bt_map").equals("world");
+			case "bt_respawn" -> getInt("bt_r_lives") > 1 || getInt("bt_b_lives") > 1;
 			case "sr_hlevel", "sr_start" -> getInt("sr_hunters") > 0;
 			case "mh_bots", "mh_level", "mh_kind" -> get("mh_variant").equals("bots");
 			default -> true;
