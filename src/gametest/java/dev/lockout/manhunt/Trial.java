@@ -123,7 +123,7 @@ public final class Trial implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (report != null && !report.contains("chase") && !report.contains("sprint")) ServerTickEvents.END_SERVER_TICK.register(this::tick);
+		if (report != null && !report.contains("chase") && !report.contains("sprint") && !report.contains("battle")) ServerTickEvents.END_SERVER_TICK.register(this::tick);
 	}
 
 	private void tick(MinecraftServer server) {

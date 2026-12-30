@@ -47,6 +47,8 @@ public abstract class ShowMode extends Mode {
 	private final Map<UUID, Integer> stars = new HashMap<>();
 	private final ArrayDeque<CompoundTag> feed = new ArrayDeque<>();
 	private int fed;
+	/** Everything that was ever in the feed, for the tests. */
+	final List<String> said = new ArrayList<>();
 	int pace = 3;
 	/** Ticks since it is over, or -1. */
 	int curtain = -1;
@@ -215,6 +217,7 @@ public abstract class ShowMode extends Mode {
 		t.putString("icon", icon);
 		ComponentSerialization.CODEC.encodeStart(match.server.registryAccess().createSerializationContext(NbtOps.INSTANCE), text).result().ifPresent(x -> t.put("text", x));
 		feed.addLast(t);
+		if (said.size() < 400) said.add(match.runningTicks() + " " + text.getString());
 		while (feed.size() > 6) feed.removeFirst();
 	}
 

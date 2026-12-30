@@ -38,6 +38,10 @@ public final class Settings {
 	public static final List<String> MOLE_SABOTAGES = List.of("lights", "boiler", "gas", "radio", "doors", "rocks", "masks");
 	/** The people of the public order office who hunt when there is nobody else. */
 	public static final List<String> MANHUNT_KINDS = List.of("blitzer", "kontrolleur", "hausmeister", "finanzamt", "tuev", "praktikant");
+	/** Modes that are not on the wall but in a corner of the menu. */
+	public static final List<String> EXTRAS = List.of("speedrun", "battle");
+	public static final List<String> TROOPS = List.of("soldier", "trapper", "mole", "sniper", "wrecker", "blaster", "bouncer", "medic", "ninja", "bather");
+	public static final int CUSTOM_BOTS = 10;
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
 	/** Formats of the quiz show and the picture on their switch. */
@@ -275,11 +279,6 @@ public final class Settings {
 		preset("mo_chaos", "mo_kill", "15", "mo_reach", "long", "mo_sab_wait", "15", "mo_guard", "on", "mo_bell", "2", "mo_talk", "15", "mo_vote", "30");
 		preset("mo_quick", "mo_quests", "2", "mo_effort", "light", "mo_kill", "20", "mo_talk", "15", "mo_vote", "30", "mo_time", "10");
 	}
-
-	/** Modes that are not on the wall but in a corner of the menu. */
-	public static final List<String> EXTRAS = List.of("speedrun", "battle");
-	public static final List<String> TROOPS = List.of("soldier", "trapper", "mole", "sniper", "wrecker", "blaster", "bouncer", "medic", "ninja", "bather");
-	public static final int CUSTOM_BOTS = 10;
 
 	/** Bots play, people watch. */
 	private static void extras() {

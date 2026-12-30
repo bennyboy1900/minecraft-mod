@@ -1,0 +1,126 @@
+package dev.lockout.manhunt;
+
+import dev.lockout.core.GameState;
+import dev.lockout.game.Match;
+import dev.lockout.net.ActionPayload;
+import dev.lockout.test.Sweep;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.MinecraftServer;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TreeMap;
+
+/**
+ * Two armies, and somebody who watches. gradlew runEventSweep -Ptrial=battle.txt, BATTLE=bt_map=ant,bt_r_size=10 for
+ * the settings, EVENTS=tick:id,... for what happens to them.
+ */
+public final class Brawl implements ModInitializer {
+	private static final int MOST = Integer.getInteger("lockout.trial.ticks", 12000);
+	private final String report = System.getProperty("lockout.trial");
+	private int ticks, wait, done;
+	private boolean ended;
+	private long start, cost, longest, brain;
+
+	@Override
+	public void onInitialize() {
+		if (report == null || !report.contains("battle")) return;
+		ServerTickEvents.START_SERVER_TICK.register(s -> start = System.nanoTime());
+		ServerTickEvents.END_SERVER_TICK.register(this::tick);
+	}
+
+	private void tick(MinecraftServer server) {
+		long took = System.nanoTime() - start;
+		Match match = Match.of(server);
+		if (match == null || done > 0 && ++done < 40) return;
+		if (done > 0) {
+			server.halt(false);
+			return;
+		}
+		if (ticks == 0 && wait == 0) {
+			Sweep.company(server, 1);
+			match.settings.set("mode", "battle");
+			match.settings.set("tutorial", "off");
+			for (String s : Objects.requireNonNullElse(System.getenv("BATTLE"), "").split(",")) if (s.contains("=")) match.settings.set(s.substring(0, s.indexOf('=')), s.substring(s.indexOf('=') + 1));
+		}
+		if (match.state() == GameState.LOBBY && !ended) {
+			if (++wait % 60 == 0 && !match.online().isEmpty()) match.onAction(match.online().getFirst(), new ActionPayload("start", "", 0));
+			if (wait > 2000) finish(match, "never started");
+			return;
+		}
+		if (!(match.mode() instanceof War war) || !match.state().isPlaying()) {
+			if (++wait % 100 == 0) say("  waiting in " + match.state() + (match.mode() instanceof War w && w.field() != null ? " " + w.field().progress() : ""));
+			if (ended || wait > 6000) finish(match, "stopped");
+			return;
+		}
+		if (ticks == 0) {
+			server.tickRateManager().requestGameToSprint(1000000);
+			say("== " + System.getenv("BATTLE") + " map " + war.field().map + " " + war.field().look() + " plans " + war.tactic(0) + " " + war.tactic(1));
+		}
+		ticks++;
+		cost += took;
+		brain += war.cost() * 1000L;
+		longest = Math.max(longest, took);
+		for (String e : Objects.requireNonNullElse(System.getenv("EVENTS"), "").split(",")) if (e.startsWith(ticks + ":")) war.fate.event(match.online().getFirst(), e.substring(e.indexOf(':') + 1));
+		if (ticks % Integer.parseInt(Objects.requireNonNullElse(System.getenv("EVERY"), "400")) == 0) {
+			line(war, ticks);
+			cost = brain = longest = 0;
+		}
+		if (war.curtain == 40) {
+			line(war, ticks);
+			for (Star s : war.stars().stream().sorted(java.util.Comparator.comparingInt((Star s) -> -s.kills())).limit(5).toList()) say("  top " + s.team() + " " + s.role() + " kills " + s.kills() + " hp " + s.health());
+			finish(match, "over");
+		}
+		if (ticks >= MOST) finish(match, "time");
+	}
+
+	private void line(War war, int ticks) {
+		int every = Math.max(1, ticks % 400 == 0 ? 400 : ticks % 400);
+		StringBuilder b = new StringBuilder(String.format("%6d %5.1f ms (brain %.1f, worst %.0f)", ticks, cost / 1e6 / every, brain / 1e6 / every, longest / 1e6));
+		for (int team = 0; team < 2; team++) {
+			Map<String, Integer> states = new TreeMap<>();
+			Map<String, Integer> gear = new TreeMap<>();
+			int alive = 0, kills = 0;
+			double hp = 0, worth = 0;
+			for (Troop t : war.stars()) {
+				if (t.team != team) continue;
+				kills += t.kills();
+				if (!t.alive()) continue;
+				alive++;
+				hp += t.health();
+				worth += t.gear();
+				states.merge(t.state(), 1, Integer::sum);
+				gear.merge(t.worn(net.minecraft.world.entity.EquipmentSlot.MAINHAND).getItem().toString().replace("minecraft:", ""), 1, Integer::sum);
+				gear.merge(t.worn(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem().toString().replace("minecraft:", ""), 1, Integer::sum);
+			}
+			b.append(String.format("\n      %s %s alive %d kills %d hp %.2f gear %.2f %s %s", team == 0 ? "RED " : "BLUE", war.tactic(team), alive, kills, alive == 0 ? 0 : hp / alive, alive == 0 ? 0 : worth / alive, states, gear));
+		}
+		say(b.toString());
+		String one = System.getenv("ONE");
+		if (one != null) for (String o : one.split("/")) {
+			Troop t = war.stars().get(Integer.parseInt(o));
+			if (t.body != null) say("      #" + o + " " + t.role() + " " + t.state() + " at " + t.body.blockPosition().toShortString() + " hp " + t.body.getHealth() + " " + t.pack.items);
+		}
+	}
+
+	private void finish(Match match, String how) {
+		if (match.mode() instanceof War war) for (var t : war.said) say("  news " + t);
+		say("END " + how + " after " + ticks);
+		ended = true;
+		done = 1;
+		if (match.state().isPlaying()) match.leaveReview();
+	}
+
+	private void say(String line) {
+		try {
+			Files.writeString(Path.of(report), line + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+}

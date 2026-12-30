@@ -119,7 +119,7 @@ final class Troop implements Star {
 
 	@Override
 	public String face() {
-		return "troop_" + role.id + (team == 0 ? "_red" : "_blue");
+		return "tr_" + role.id + (team == 0 ? "_red" : "_blue");
 	}
 
 	@Override
