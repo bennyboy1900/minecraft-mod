@@ -39,7 +39,7 @@ final class Route {
 	}
 
 	/** What the body and its pockets allow. */
-	record Skill(boolean dig, boolean build, int drop, boolean water, int patience, java.util.function.ToDoubleBiFunction<BlockPos, BlockState> digging, Predicate<BlockPos> bad, double bridge) {
+	record Skill(boolean dig, boolean build, int drop, boolean water, int patience, java.util.function.ToDoubleBiFunction<BlockPos, BlockState> digging, Predicate<BlockPos> bad, double bridge, int under) {
 	}
 
 	private static final class Node {
@@ -51,6 +51,8 @@ final class Route {
 		boolean done;
 		/** Stands on something he has only just built up. */
 		boolean raised;
+		/** Blocks under water since the last breath. */
+		int under;
 
 		Node(BlockPos pos) {
 			this.pos = pos;
@@ -92,6 +94,7 @@ final class Route {
 	private List<Step> search(BlockPos start, Predicate<BlockPos> there) {
 		Node first = new Node(start), best = first;
 		first.cost = 0;
+		first.under = skill.under;
 		first.guess = guess(start);
 		known.put(start.asLong(), first);
 		open.add(new Open(first, first.guess));
@@ -187,7 +190,13 @@ final class Route {
 		if (from.cost + cost >= NEVER || !level.isInWorldBounds(to) || skill.bad.test(to)) return;
 		// Keeps his distance from lava, and does not swim deeper than he has to.
 		if (move != Move.BRIDGE) for (Direction d : SIDES) if (nasty(state(to.relative(d))) || lava(to.relative(d).below())) cost += 5;
-		if (move == Move.SWIM && water(to.above())) cost += 2.5;
+		int under = 0;
+		if (move == Move.SWIM && water(to.above())) {
+			cost += 2.5;
+			under = from.under + 1;
+			// That far nobody holds his breath.
+			if (under > 22) return;
+		}
 		Node n = known.computeIfAbsent(to.asLong(), k -> new Node(to.immutable()));
 		// Bends in a bridge are a nuisance.
 		if (move == Move.BRIDGE && from.from != null && from.move == Move.BRIDGE && (to.getX() - from.pos.getX() != from.pos.getX() - from.from.pos.getX() || to.getZ() - from.pos.getZ() != from.pos.getZ() - from.from.pos.getZ())) cost += 9;
@@ -195,6 +204,7 @@ final class Route {
 		if (n.done || from.cost + cost >= n.cost) return;
 		n.cost = from.cost + cost;
 		n.from = from;
+		n.under = under;
 		n.move = move;
 		n.raised = move == Move.PILLAR || move == Move.BRIDGE && from.raised;
 		n.guess = guess(to);
@@ -268,6 +278,8 @@ final class Route {
 
 	/** Over a hole of one or two blocks with a jump. */
 	private void leap(Node n, int side) {
+		// Nobody jumps over a lake of lava when a few stones do it as well.
+		if (skill.build && level.dimension() == net.minecraft.world.level.Level.NETHER) return;
 		BlockPos at = n.pos;
 		if (enter(at.above(2)) != 0) return;
 		for (int far = 2; far <= 3; far++) {

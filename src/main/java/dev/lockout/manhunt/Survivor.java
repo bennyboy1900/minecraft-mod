@@ -68,41 +68,41 @@ final class Survivor {
 	}
 
 	/** Everything there is of a kind, and how to make more of it. */
-	private record Thing(String id, Predicate<ItemStack> is, Recipe recipe) {
+	record Thing(String id, Predicate<ItemStack> is, Recipe recipe) {
 	}
 
-	private record Part(Thing thing, int amount) {
+	record Part(Thing thing, int amount) {
 	}
 
-	private record Recipe(Function<Pack, Item> item, int out, boolean table, List<Part> parts) {
+	record Recipe(Function<Pack, Item> item, int out, boolean table, List<Part> parts) {
 	}
 
-	private static Item block(String id) {
+	static Item block(String id) {
 		return BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
 	}
 
-	private static Thing raw(String id, Predicate<ItemStack> is) {
+	static Thing raw(String id, Predicate<ItemStack> is) {
 		return new Thing(id, is, null);
 	}
 
-	private static Thing made(String id, Predicate<ItemStack> is, Function<Pack, Item> item, int out, boolean table, Part... parts) {
+	static Thing made(String id, Predicate<ItemStack> is, Function<Pack, Item> item, int out, boolean table, Part... parts) {
 		return new Thing(id, is, new Recipe(item, out, table, List.of(parts)));
 	}
 
-	private static Part p(Thing thing, int amount) {
+	static Part p(Thing thing, int amount) {
 		return new Part(thing, amount);
 	}
 
-	private static Predicate<ItemStack> pick(Block mines) {
+	static Predicate<ItemStack> pick(Block mines) {
 		return s -> s.is(ItemTags.PICKAXES) && s.isCorrectToolForDrops(mines.defaultBlockState());
 	}
 
-	private static Predicate<ItemStack> sword(double damage) {
+	static Predicate<ItemStack> sword(double damage) {
 		return s -> s.is(ItemTags.SWORDS) && Human.damage(s) >= damage;
 	}
 
 	/** The boards of the tree he has most of. */
-	private static Item planks(Pack pack) {
+	static Item planks(Pack pack) {
 		ItemStack log = pack.first(s -> s.is(ItemTags.LOGS));
 		String id = BuiltInRegistries.ITEM.getKey(log.getItem()).toString().replace("stripped_", "").replaceAll("_(log|wood|stem|hyphae)$", "_planks");
 		Item item = block(id);
@@ -110,80 +110,84 @@ final class Survivor {
 	}
 
 	/** Out of the boards he has most of. */
-	private static Item boat(Pack pack) {
+	static Item boat(Pack pack) {
 		ItemStack board = pack.best(s -> s.is(ItemTags.PLANKS) ? s.getCount() : 0);
 		String id = BuiltInRegistries.ITEM.getKey(board.getItem()).toString();
 		Item item = block(id.equals("minecraft:bamboo_planks") ? "minecraft:bamboo_raft" : id.replace("_planks", "_boat"));
 		return item == Items.AIR ? Items.OAK_BOAT : item;
 	}
 
-	private static final Thing LOG = raw("log", s -> s.is(ItemTags.LOGS));
-	private static final Thing COBBLE = raw("cobble", s -> s.is(ItemTags.STONE_TOOL_MATERIALS));
-	private static final Thing IRON = raw("iron", s -> s.is(Items.IRON_INGOT));
-	private static final Thing RAW_IRON = raw("raw_iron", s -> s.is(Items.RAW_IRON));
-	private static final Thing FLINT = raw("flint", s -> s.is(Items.FLINT));
-	private static final Thing DIAMOND = raw("diamond", s -> s.is(Items.DIAMOND));
-	private static final Thing PLANK = made("wood", s -> s.is(ItemTags.PLANKS), Survivor::planks, 4, false, p(LOG, 1));
-	private static final Thing STICK = made("wood", s -> s.is(Items.STICK), k -> Items.STICK, 4, false, p(PLANK, 2));
-	private static final Thing TABLE = made("wood", s -> s.is(Items.CRAFTING_TABLE), k -> Items.CRAFTING_TABLE, 1, false, p(PLANK, 4));
-	private static final Thing WOOD_PICK = made("tools", pick(Blocks.STONE), k -> Items.WOODEN_PICKAXE, 1, true, p(STICK, 2), p(PLANK, 3));
-	private static final Thing STONE_PICK = made("tools", pick(Blocks.IRON_ORE), k -> Items.STONE_PICKAXE, 1, true, p(STICK, 2), p(COBBLE, 3));
-	private static final Thing STONE_SWORD = made("tools", sword(4), k -> Items.STONE_SWORD, 1, true, p(STICK, 1), p(COBBLE, 2));
-	private static final Thing STONE_AXE = made("tools", s -> s.is(ItemTags.AXES), k -> Items.STONE_AXE, 1, true, p(STICK, 2), p(COBBLE, 3));
-	private static final Thing FURNACE = made("tools", s -> s.is(Items.FURNACE), k -> Items.FURNACE, 1, true, p(COBBLE, 8));
-	private static final Thing SHIELD = made("gear", s -> s.is(Items.SHIELD), k -> Items.SHIELD, 1, true, p(IRON, 1), p(PLANK, 6));
-	private static final Thing BUCKET = made("gear", s -> s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET), k -> Items.BUCKET, 1, true, p(IRON, 3));
-	private static final Thing IRON_SWORD = made("gear", sword(5), k -> Items.IRON_SWORD, 1, true, p(STICK, 1), p(IRON, 2));
-	private static final Thing IRON_PICK = made("gear", pick(Blocks.DIAMOND_ORE), k -> Items.IRON_PICKAXE, 1, true, p(STICK, 2), p(IRON, 3));
-	private static final Thing LIGHTER = made("gear", s -> s.is(Items.FLINT_AND_STEEL), k -> Items.FLINT_AND_STEEL, 1, false, p(FLINT, 1), p(IRON, 1));
-	private static final Thing DIAMOND_SWORD = made("gear", sword(6), k -> Items.DIAMOND_SWORD, 1, true, p(STICK, 1), p(DIAMOND, 2));
-	private static final Thing SPARE = made("gear", s -> s.is(Items.BUCKET) || s.is(Items.LAVA_BUCKET), k -> Items.BUCKET, 1, true, p(IRON, 3));
-	private static final Thing STRING = raw("string", s -> s.is(Items.STRING));
-	private static final Thing FEATHER = raw("feather", s -> s.is(Items.FEATHER));
-	private static final Thing BOW = made("gear", s -> s.is(Items.BOW), k -> Items.BOW, 1, true, p(STICK, 3), p(STRING, 3));
-	private static final Thing ARROW = made("gear", s -> s.is(Items.ARROW), k -> Items.ARROW, 4, true, p(FLINT, 1), p(STICK, 1), p(FEATHER, 1));
-	private static final Thing ROD = made("gear", s -> s.is(Items.FISHING_ROD), k -> Items.FISHING_ROD, 1, true, p(STICK, 3), p(STRING, 2));
-	private static final Thing STONE_SPEAR = made("spear", s -> s.is(ItemTags.SPEARS) && !s.is(Items.WOODEN_SPEAR), k -> Items.STONE_SPEAR, 1, true, p(STICK, 2), p(COBBLE, 1));
-	private static final Thing IRON_SPEAR = made("spear", s -> s.is(Items.IRON_SPEAR) || s.is(Items.DIAMOND_SPEAR) || s.is(Items.NETHERITE_SPEAR), k -> Items.IRON_SPEAR, 1, true, p(STICK, 2), p(IRON, 1));
-	private static final Thing LADDER = made("wood", s -> s.is(Items.LADDER), k -> Items.LADDER, 3, true, p(STICK, 7));
-	private static final Thing BOAT = made("boat", s -> s.is(ItemTags.BOATS), Survivor::boat, 1, true, p(PLANK, 5));
-	private static final Item[] IRONS = {Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_HELMET, Items.IRON_BOOTS};
-	private static final Item[] GEMS = {Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_HELMET, Items.DIAMOND_BOOTS};
-	private static final int[] COSTS = {8, 7, 5, 4};
+	static final Thing LOG = raw("log", s -> s.is(ItemTags.LOGS));
+	static final Thing COBBLE = raw("cobble", s -> s.is(ItemTags.STONE_TOOL_MATERIALS));
+	/** Whatever one can build with, out of a place without stones. */
+	static final Thing RUBBLE = raw("rubble", Agent::builds);
+	static final Thing IRON = raw("iron", s -> s.is(Items.IRON_INGOT));
+	static final Thing RAW_IRON = raw("raw_iron", s -> s.is(Items.RAW_IRON));
+	static final Thing FLINT = raw("flint", s -> s.is(Items.FLINT));
+	static final Thing OBSIDIAN = raw("obsidian", s -> s.is(Items.OBSIDIAN));
+	static final Thing DIAMOND = raw("diamond", s -> s.is(Items.DIAMOND));
+	static final Thing PLANK = made("wood", s -> s.is(ItemTags.PLANKS), Survivor::planks, 4, false, p(LOG, 1));
+	static final Thing STICK = made("wood", s -> s.is(Items.STICK), k -> Items.STICK, 4, false, p(PLANK, 2));
+	static final Thing TABLE = made("wood", s -> s.is(Items.CRAFTING_TABLE), k -> Items.CRAFTING_TABLE, 1, false, p(PLANK, 4));
+	static final Thing WOOD_PICK = made("tools", pick(Blocks.STONE), k -> Items.WOODEN_PICKAXE, 1, true, p(STICK, 2), p(PLANK, 3));
+	static final Thing STONE_PICK = made("tools", pick(Blocks.IRON_ORE), k -> Items.STONE_PICKAXE, 1, true, p(STICK, 2), p(COBBLE, 3));
+	static final Thing STONE_SWORD = made("tools", sword(4), k -> Items.STONE_SWORD, 1, true, p(STICK, 1), p(COBBLE, 2));
+	static final Thing STONE_AXE = made("tools", s -> s.is(ItemTags.AXES), k -> Items.STONE_AXE, 1, true, p(STICK, 2), p(COBBLE, 3));
+	static final Thing FURNACE = made("tools", s -> s.is(Items.FURNACE), k -> Items.FURNACE, 1, true, p(COBBLE, 8));
+	static final Thing SHIELD = made("gear", s -> s.is(Items.SHIELD), k -> Items.SHIELD, 1, true, p(IRON, 1), p(PLANK, 6));
+	static final Thing BUCKET = made("gear", s -> s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET), k -> Items.BUCKET, 1, true, p(IRON, 3));
+	static final Thing IRON_SWORD = made("gear", sword(5), k -> Items.IRON_SWORD, 1, true, p(STICK, 1), p(IRON, 2));
+	static final Thing IRON_PICK = made("gear", pick(Blocks.DIAMOND_ORE), k -> Items.IRON_PICKAXE, 1, true, p(STICK, 2), p(IRON, 3));
+	static final Thing DIAMOND_PICK = made("gear", pick(Blocks.OBSIDIAN), k -> Items.DIAMOND_PICKAXE, 1, true, p(STICK, 2), p(DIAMOND, 3));
+	static final Thing LIGHTER = made("gear", s -> s.is(Items.FLINT_AND_STEEL), k -> Items.FLINT_AND_STEEL, 1, false, p(FLINT, 1), p(IRON, 1));
+	static final Thing DIAMOND_SWORD = made("gear", sword(6), k -> Items.DIAMOND_SWORD, 1, true, p(STICK, 1), p(DIAMOND, 2));
+	static final Thing SPARE = made("gear", s -> s.is(Items.BUCKET) || s.is(Items.LAVA_BUCKET), k -> Items.BUCKET, 1, true, p(IRON, 3));
+	static final Thing STRING = raw("string", s -> s.is(Items.STRING));
+	static final Thing FEATHER = raw("feather", s -> s.is(Items.FEATHER));
+	static final Thing BOW = made("gear", s -> s.is(Items.BOW), k -> Items.BOW, 1, true, p(STICK, 3), p(STRING, 3));
+	static final Thing ARROW = made("gear", s -> s.is(Items.ARROW), k -> Items.ARROW, 4, true, p(FLINT, 1), p(STICK, 1), p(FEATHER, 1));
+	static final Thing ROD = made("gear", s -> s.is(Items.FISHING_ROD), k -> Items.FISHING_ROD, 1, true, p(STICK, 3), p(STRING, 2));
+	static final Thing STONE_SPEAR = made("spear", s -> s.is(ItemTags.SPEARS) && !s.is(Items.WOODEN_SPEAR), k -> Items.STONE_SPEAR, 1, true, p(STICK, 2), p(COBBLE, 1));
+	static final Thing IRON_SPEAR = made("spear", s -> s.is(Items.IRON_SPEAR) || s.is(Items.DIAMOND_SPEAR) || s.is(Items.NETHERITE_SPEAR), k -> Items.IRON_SPEAR, 1, true, p(STICK, 2), p(IRON, 1));
+	static final Thing LADDER = made("wood", s -> s.is(Items.LADDER), k -> Items.LADDER, 3, true, p(STICK, 7));
+	static final Thing BOAT = made("boat", s -> s.is(ItemTags.BOATS), Survivor::boat, 1, true, p(PLANK, 5));
+	static final Item[] IRONS = {Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_HELMET, Items.IRON_BOOTS};
+	static final Item[] GEMS = {Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_HELMET, Items.DIAMOND_BOOTS};
+	static final int[] COSTS = {8, 7, 5, 4};
 
-	private static final Task WAIT = new Task("oven") {
+	static final Task WAIT = new Task("oven") {
 		@Override
 		boolean tick() {
 			return true;
 		}
 	};
-	private static final Task NONE = new Task("search") {
+	static final Task NONE = new Task("search") {
 		@Override
 		boolean tick() {
 			return true;
 		}
 	};
 
-	private final Agent agent;
-	private final Pack pack;
-	private Task task;
-	private BlockPos table;
-	private BlockPos oven;
-	private ServerLevel ovenAt;
-	private Item baked;
+	final Agent agent;
+	final Pack pack;
+	Task task;
+	BlockPos table;
+	BlockPos oven;
+	ServerLevel ovenAt;
+	Item baked;
 	/** Good players do not wait for one furnace, they put up a few. */
-	private final List<BlockPos> more = new ArrayList<>();
-	private int inside;
-	private int due;
-	private int time;
+	final List<BlockPos> more = new ArrayList<>();
+	int inside;
+	int due;
+	int time;
 	/** Places that led nowhere, and until when he forgets about them. */
-	private final Map<BlockPos, Integer> skip = new HashMap<>();
+	final Map<BlockPos, Integer> skip = new HashMap<>();
 	/** Kinds of things there are none of around here, and where that was. */
-	private final Map<String, BlockPos> missing = new HashMap<>();
-	private final Map<String, Integer> since = new HashMap<>();
-	private final Set<BlockPos> looted = new HashSet<>();
-	private final Set<BlockPos> unreachable = new HashSet<>();
-	private int searches;
+	final Map<String, BlockPos> missing = new HashMap<>();
+	final Map<String, Integer> since = new HashMap<>();
+	final Set<BlockPos> looted = new HashSet<>();
+	final Set<BlockPos> unreachable = new HashSet<>();
+	int searches;
 
 	Survivor(Agent agent) {
 		this.agent = agent;
@@ -199,15 +203,15 @@ final class Survivor {
 		task = null;
 	}
 
-	private Human human() {
+	Human human() {
 		return agent.human;
 	}
 
-	private ServerLevel level() {
+	ServerLevel level() {
 		return agent.level;
 	}
 
-	private BlockPos here() {
+	BlockPos here() {
 		return agent.body.blockPosition();
 	}
 
@@ -240,7 +244,7 @@ final class Survivor {
 
 	// ------------------------------------------------------------------ what next
 
-	private Task next(int stage) {
+	Task next(int stage) {
 		if (level().dimension() != Level.OVERWORLD) return null;
 		skip.values().removeIf(until -> until < time);
 		Task loot = loot(8);
@@ -285,7 +289,7 @@ final class Survivor {
 		if (t == null) t = cook();
 		if (t == null) t = armor(IRONS, IRON, 1);
 		if (t == null) t = obtain(IRON_SWORD, 1);
-		if (t == null && agent.crew.level() > 1) t = extras();
+		if (t == null && agent.skill() > 1) t = extras();
 		if (t == null && stage > 1) t = obtain(DIAMOND_SWORD, 1);
 		if (t == null && stage > 1) t = armor(GEMS, DIAMOND, 2);
 		if (t == WAIT) waiting = true;
@@ -295,7 +299,7 @@ final class Survivor {
 	}
 
 	/** What his plan needs. Nobody turns the world upside down for it. */
-	private Task plan(boolean iron) {
+	Task plan(boolean iron) {
 		if (time - since.getOrDefault("plan", -9999) < 200) return null;
 		Task t = switch (agent.plan) {
 			case LANCER -> obtain(iron ? IRON_SPEAR : STONE_SPEAR, 1);
@@ -306,7 +310,7 @@ final class Survivor {
 			default -> null;
 		};
 		if (t == NONE || t == WAIT) t = null;
-		if (t == null && agent.crew.level() > 0) {
+		if (t == null && agent.skill() > 0) {
 			t = switch (agent.kit) {
 				case 1 -> obtain(BOAT, 1);
 				case 2 -> obtain(LADDER, 1);
@@ -327,12 +331,12 @@ final class Survivor {
 	}
 
 	/** Three of the same colour. */
-	private ItemStack wool() {
+	ItemStack wool() {
 		return pack.first(s -> s.is(ItemTags.WOOL) && pack.count(s.getItem()) >= 3);
 	}
 
-	private Task beds(int amount) {
-		if (agent.crew.level() == 0 || pack.count(s -> s.is(ItemTags.BEDS)) >= amount) return null;
+	Task beds(int amount) {
+		if (agent.bunks() == 0 || pack.count(s -> s.is(ItemTags.BEDS)) >= amount) return null;
 		ItemStack wool = wool();
 		if (!wool.isEmpty()) {
 			Item of = wool.getItem();
@@ -377,10 +381,10 @@ final class Survivor {
 
 	/** Something is standing around that somebody with ideas takes along: beds, wool, hay, slime. */
 	Task grab(double far) {
-		if (agent.crew.level() == 0 && agent.kit != 3 || time < since.getOrDefault("grab", -1)) return null;
+		if (agent.bunks() == 0 && agent.kit != 3 || time < since.getOrDefault("grab", -1)) return null;
 		since.put("grab", time + 60);
-		boolean nights = agent.crew.level() > 0 && level().dimension() == Level.OVERWORLD;
-		boolean beds = nights && pack.count(s -> s.is(ItemTags.BEDS)) < 5, wool = beds && pack.count(s -> s.is(ItemTags.WOOL)) < 6, hay = pack.count(Items.HAY_BLOCK) < 3, slime = pack.count(Items.SLIME_BLOCK) < 3;
+		boolean nights = agent.bunks() > 0 && level().dimension() == Level.OVERWORLD;
+		boolean beds = nights && pack.count(s -> s.is(ItemTags.BEDS)) < agent.bunks(), wool = beds && pack.count(s -> s.is(ItemTags.WOOL)) < (agent.bunks() > 5 ? 15 : 6), hay = pack.count(Items.HAY_BLOCK) < 3, slime = pack.count(Items.SLIME_BLOCK) < 3;
 		BlockPos me = here();
 		BlockPos at = Eyes.find(level(), me, far > 20 ? 3 : 1, 10, 12, s -> beds && s.is(BlockTags.BEDS) && s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.BED_PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD
 				|| wool && s.is(BlockTags.WOOL) || hay && s.is(Blocks.HAY_BLOCK) || slime && s.is(Blocks.SLIME_BLOCK), (p, s) -> {
@@ -415,7 +419,7 @@ final class Survivor {
 	}
 
 	/** What only those take along who have done this a thousand times. None of it is worth a long search. */
-	private Task extras() {
+	Task extras() {
 		Task t = null;
 		if (pack.count(Items.WATER_BUCKET) > 0 && pack.count(Items.LAVA_BUCKET) == 0) t = lava();
 		if (t == null && pack.count(LIGHTER.is) == 0) t = obtain(LIGHTER, 1);
@@ -426,9 +430,9 @@ final class Survivor {
 	}
 
 	/** Things that shoot or jump have what one needs for a bow, and the tall ones have pearls. */
-	private Task prowl() {
+	Task prowl() {
 		if (time < since.getOrDefault("prowl", -1) || agent.health() < 14 || !agent.body.getOffhandItem().is(Items.SHIELD)) return null;
-		boolean bow = pack.count(Items.BOW) == 0 || agent.plan == Plan.ANGLER && pack.count(Items.FISHING_ROD) == 0, tall = agent.crew.level() == 3 && pack.count(Items.ENDER_PEARL) < 3 && agent.wears(net.minecraft.world.entity.EquipmentSlot.CHEST) > 5;
+		boolean bow = pack.count(Items.BOW) == 0 || agent.plan == Plan.ANGLER && pack.count(Items.FISHING_ROD) == 0, tall = agent.skill() == 3 && pack.count(Items.ENDER_PEARL) < 3 && agent.wears(net.minecraft.world.entity.EquipmentSlot.CHEST) > 5;
 		LivingEntity best = null;
 		for (var m : level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, agent.body.getBoundingBox().inflate(24, 6, 24), m -> m.isAlive() && human().sees(m))) {
 			if (!(bow && (m instanceof net.minecraft.world.entity.monster.spider.Spider || m instanceof net.minecraft.world.entity.monster.skeleton.Skeleton) || tall && m instanceof net.minecraft.world.entity.monster.Enderman)) continue;
@@ -456,7 +460,7 @@ final class Survivor {
 	}
 
 	/** A second bucket, and something hot in it. */
-	private Task lava() {
+	Task lava() {
 		if (time < since.getOrDefault("lava", -1)) return null;
 		BlockPos me = here();
 		BlockPos at = Eyes.find(level(), me, 4, 24, 32, s -> s.is(Blocks.LAVA) && s.getFluidState().isSource(), (p, s) -> skip.containsKey(p) || !level().getBlockState(p.above()).isAir() ? -1 : Eyes.way(me, p));
@@ -489,7 +493,7 @@ final class Survivor {
 	}
 
 	/** Pickaxe, shield, bucket and sword come out of one go at the furnace. */
-	private Task batch() {
+	Task batch() {
 		boolean shield = agent.body.getOffhandItem().is(Items.SHIELD) || pack.count(SHIELD.is) > 0;
 		int need = (pack.count(IRON_PICK.is) > 0 ? 0 : 3) + (shield ? 0 : 1) + (pack.count(BUCKET.is) > 0 ? 0 : 3) + (pack.count(IRON_SWORD.is) > 0 ? 0 : 2);
 		if (need == 0) return null;
@@ -502,7 +506,7 @@ final class Survivor {
 		return obtain(IRON, need);
 	}
 
-	private Task armor(Item[] set, Thing from, int tier) {
+	Task armor(Item[] set, Thing from, int tier) {
 		int missing = 0;
 		for (int i = 0; i < set.length; i++) {
 			var slot = Agent.ARMOR.get(i);
@@ -511,18 +515,18 @@ final class Survivor {
 			if (pack.count(set[i]) > 0) continue;
 			if (pack.count(from.is) >= COSTS[i]) return craft(new Recipe(k -> piece.getItem(), 1, true, List.of(p(from, COSTS[i]))), "gear");
 			// Good players put on the first piece as soon as there is enough for it.
-			int most = agent.crew.level() < 2 || tier == 2 ? 15 : pack.count(RAW_IRON.is) + pack.count(IRON.is) + (baked == Items.IRON_INGOT ? inside : 0);
+			int most = agent.skill() < 2 || tier == 2 ? 15 : pack.count(RAW_IRON.is) + pack.count(IRON.is) + (baked == Items.IRON_INGOT ? inside : 0);
 			missing = missing == 0 ? COSTS[i] : missing + COSTS[i] <= Math.min(15, most) ? missing + COSTS[i] : missing;
 		}
 		return missing == 0 ? null : tier == 2 ? obtain(DIAMOND, Math.min(missing, pack.count(DIAMOND.is) + 3)) : obtain(IRON, missing);
 	}
 
-	private int blocks() {
+	int blocks() {
 		return pack.count(Agent::builds);
 	}
 
 	/** @return null when he has it, or what has to be done for it */
-	private Task obtain(Thing thing, int amount) {
+	Task obtain(Thing thing, int amount) {
 		int has = pack.count(thing.is);
 		if (has >= amount) return null;
 		if (thing.recipe != null) {
@@ -552,7 +556,7 @@ final class Survivor {
 			if (t != null) return t == NONE && pack.count(RAW_IRON.is) > 0 && baked == null ? smelt(RAW_IRON.is, Items.IRON_INGOT, "iron") : t;
 			return baked != null ? WAIT : smelt(RAW_IRON.is, Items.IRON_INGOT, "iron");
 		}
-		if (thing == LOG) return mine("wood", LOG, Math.max(amount, pack.count(WOOD_PICK.is) == 0 ? agent.crew.level() == 0 ? 6 : 4 : pack.count(PLANK.is) < 8 ? 3 : amount));
+		if (thing == LOG) return mine("wood", LOG, Math.max(amount, pack.count(WOOD_PICK.is) == 0 ? agent.skill() == 0 ? 6 : 4 : pack.count(PLANK.is) < 8 ? 3 : amount));
 		if (thing == COBBLE) {
 			Task t = obtain(WOOD_PICK, 1);
 			return t != null ? t : mine("cobble", COBBLE, Math.max(amount, has + 8));
@@ -564,6 +568,10 @@ final class Survivor {
 		if (thing == DIAMOND) {
 			Task t = obtain(IRON_PICK, 1);
 			return t != null ? t : mine("diamond", DIAMOND, amount);
+		}
+		if (thing == OBSIDIAN) {
+			Task t = obtain(DIAMOND_PICK, 1);
+			return t != null ? t : mine("obsidian", OBSIDIAN, amount);
 		}
 		if (thing == FLINT) return mine("flint", FLINT, amount);
 		return NONE;
@@ -588,18 +596,20 @@ final class Survivor {
 
 	// ------------------------------------------------------------------ digging
 
-	private Predicate<BlockState> source(Thing thing) {
+	Predicate<BlockState> source(Thing thing) {
 		if (thing == LOG) return s -> s.is(BlockTags.LOGS);
 		if (thing == RAW_IRON) return s -> s.is(BlockTags.IRON_ORES);
 		if (thing == DIAMOND) return s -> s.is(Blocks.DIAMOND_ORE) || s.is(Blocks.DEEPSLATE_DIAMOND_ORE);
 		if (thing == FLINT) return s -> s.is(Blocks.GRAVEL);
+		if (thing == RUBBLE) return s -> s.is(Blocks.NETHERRACK) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.BASALT) || s.is(Blocks.END_STONE) || s.is(Blocks.WARPED_NYLIUM) || s.is(Blocks.CRIMSON_NYLIUM);
+		if (thing == OBSIDIAN) return s -> s.is(Blocks.OBSIDIAN);
 		return s -> s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE);
 	}
 
-	private BlockPos find(Thing thing) {
+	BlockPos find(Thing thing) {
 		BlockPos me = here();
 		ServerLevel level = level();
-		boolean ore = thing == RAW_IRON || thing == DIAMOND, stone = thing == COBBLE;
+		boolean ore = thing == RAW_IRON || thing == DIAMOND, stone = thing == COBBLE || thing == RUBBLE;
 		Eyes.Price price = (pos, state) -> {
 			if (skip.containsKey(pos)) return -1;
 			double way = Eyes.way(me, pos);
@@ -609,6 +619,7 @@ final class Survivor {
 				if (!Eyes.open(level, pos)) return ore ? way < 14 ? way + 6 : -1 : way + 4;
 				if (stone && !level.getFluidState(pos.above()).isEmpty()) return way + 25;
 			}
+			if (thing == OBSIDIAN && !Eyes.safe(level, pos) && !Eyes.state(level, pos.above()).getFluidState().is(FluidTags.WATER)) return -1;
 			// Down there it is dark and the way back is long.
 			if (ore) return way + Math.max(0, me.getY() - pos.getY()) * 0.4;
 			return way;
@@ -619,7 +630,7 @@ final class Survivor {
 		return Eyes.find(level, me, stone ? 2 : 4, ore ? 40 : 24, ore ? 100 : 40, source(thing), price);
 	}
 
-	private Task mine(String name, Thing thing, int amount) {
+	Task mine(String name, Thing thing, int amount) {
 		BlockPos none = missing.get(thing.id);
 		if (none != null && none.closerThan(here(), 24) && time - since.getOrDefault(thing.id, 0) < 1200) return NONE;
 		BlockPos first = find(thing);
@@ -668,10 +679,16 @@ final class Survivor {
 	}
 
 	/** Goes somewhere else to look for it: over land, or down to where the ore is. */
-	private Task search(boolean ore) {
+	Task search(boolean ore) {
+		if (!ore && agent.steadfast() && level().dimension() == Level.OVERWORLD) {
+			// From down there one does not see much.
+			BlockPos me = here();
+			int roof = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, me.getX(), me.getZ());
+			if (roof - me.getY() > 14 && level().getRandom().nextInt(4) != 0) return walk("up", new Vec3(me.getX() + 0.5, roof, me.getZ() + 0.5), 3, 900);
+		}
 		var random = level().getRandom();
 		Vec3 me = agent.body.position(), to = agent.heading();
-		Vec3 way = to == null || random.nextInt(3) == 0 ? new Vec3(random.nextGaussian(), 0, random.nextGaussian()).normalize() : to.subtract(me).multiply(1, 0, 1).normalize();
+		Vec3 way = to == null || !agent.steadfast() && random.nextInt(3) == 0 ? new Vec3(random.nextGaussian(), 0, random.nextGaussian()).normalize() : to.subtract(me).multiply(1, 0, 1).normalize();
 		searches++;
 		double y;
 		if (ore && pack.count(STONE_PICK.is) > 0) y = Math.max(level().getMinY() + 14, 16);
@@ -701,7 +718,7 @@ final class Survivor {
 	// ------------------------------------------------------------------ table and furnace
 
 	/** A free place on the ground next to him. */
-	private BlockPos spot(boolean picky) {
+	BlockPos spot(boolean picky) {
 		BlockPos me = here(), best = null;
 		double most = -10;
 		for (BlockPos p : BlockPos.betweenClosed(me.offset(-2, -1, -2), me.offset(2, 1, 2))) {
@@ -716,7 +733,7 @@ final class Survivor {
 	}
 
 	/** Puts a block down in front of him. Digs a hole for it where there is no room. */
-	private final class Setting {
+	final class Setting {
 		private BlockPos at;
 		private int wait;
 		private int tries;
@@ -751,11 +768,11 @@ final class Survivor {
 		}
 	}
 
-	private boolean stands(BlockPos pos, Block block, double far) {
+	boolean stands(BlockPos pos, Block block, double far) {
 		return pos != null && pos.closerThan(here(), far) && level().getBlockState(pos).is(block);
 	}
 
-	private Task craft(Recipe r, String name) {
+	Task craft(Recipe r, String name) {
 		if (r.table && !stands(table, Blocks.CRAFTING_TABLE, 20)) {
 			table = Eyes.find(level(), here(), 1, 6, 6, s -> s.is(Blocks.CRAFTING_TABLE), (p, s) -> unreachable.contains(p) ? -1 : Eyes.way(here(), p));
 			if (!stands(table, Blocks.CRAFTING_TABLE, 20)) {
@@ -806,11 +823,11 @@ final class Survivor {
 		return made;
 	}
 
-	private static boolean fuel(ItemStack s) {
+	static boolean fuel(ItemStack s) {
 		return s.is(Items.COAL) || s.is(Items.CHARCOAL);
 	}
 
-	private Task smelt(Predicate<ItemStack> what, Item result, String name) {
+	Task smelt(Predicate<ItemStack> what, Item result, String name) {
 		if (!stands(oven, Blocks.FURNACE, 24) || ovenAt != level()) {
 			oven = null;
 			Task t = obtain(FURNACE, 1);
@@ -857,9 +874,9 @@ final class Survivor {
 				Item item = in.getItem();
 				int n = Math.min(amount, pack.count(item));
 				share = n;
-				if (agent.crew.level() >= 2) {
+				if (agent.skill() >= 2 || agent.steadfast()) {
 					more.removeIf(p -> !stands(p, Blocks.FURNACE, 8));
-					int fires = Math.min(agent.crew.level() > 2 ? 4 : 2, (n + 3) / 4), spare = (pack.count(COBBLE.is) - 8) / 8;
+					int fires = Math.min(agent.skill() + (agent.steadfast() ? 2 : 1), (n + 3) / 4), spare = (pack.count(COBBLE.is) - 8) / 8;
 					fires = Math.min(fires, 1 + more.size() + Math.max(0, spare));
 					share = (n + fires - 1) / fires;
 				}
@@ -932,7 +949,7 @@ final class Survivor {
 	}
 
 	/** Back to the furnace for what is in it. */
-	private Task collect() {
+	Task collect() {
 		if (baked == null) return null;
 		if (ovenAt != level() || !oven.closerThan(here(), 90) || level().isLoaded(oven) && !(level().getBlockEntity(oven) instanceof AbstractFurnaceBlockEntity)) {
 			// Gone, or too far away to be worth it.
@@ -998,10 +1015,10 @@ final class Survivor {
 	}
 
 	/** Nothing to do but to wait for the furnace: digs a few more stones, or looks into the fire. */
-	private Task linger() {
+	Task linger() {
 		Task meat = food(agent.meals() + 4);
-		if (meat != null) return meat;
-		if (pack.count(STONE_PICK.is) > 0 && pack.count(RAW_IRON.is) < 16) {
+		if (meat != null && !agent.steadfast()) return meat;
+		if (!agent.steadfast() && pack.count(STONE_PICK.is) > 0 && pack.count(RAW_IRON.is) < 16) {
 			Task t = mine("iron", RAW_IRON, pack.count(RAW_IRON.is) + 4);
 			if (t != NONE) return t;
 		}
@@ -1023,15 +1040,15 @@ final class Survivor {
 
 	// ------------------------------------------------------------------ food and water
 
-	private static boolean edible(Animal a) {
+	static boolean edible(Animal a) {
 		return a instanceof AbstractCow || a instanceof Pig || a instanceof Sheep || a instanceof Chicken;
 	}
 
-	private int meals() {
+	int meals() {
 		return pack.count(s -> Pack.meal(s) > 0);
 	}
 
-	private Task food(int amount) {
+	Task food(int amount) {
 		if (meals() >= amount || time < since.getOrDefault("food", -1)) return null;
 		Animal nearest = null;
 		double least = 1e9;
@@ -1068,14 +1085,14 @@ final class Survivor {
 	}
 
 	/** Raw meat goes into the furnace while he is there anyway. */
-	private Task cook() {
+	Task cook() {
 		Predicate<ItemStack> raw = s -> s.is(Items.BEEF) || s.is(Items.PORKCHOP) || s.is(Items.MUTTON) || s.is(Items.CHICKEN);
 		if (baked != null && baked != Items.IRON_INGOT) return collect() == WAIT ? null : collect();
 		if (baked != null || pack.count(raw) < 3 || !stands(oven, Blocks.FURNACE, 24)) return null;
 		return smelt(raw, Items.COOKED_BEEF, "food");
 	}
 
-	private Task water() {
+	Task water() {
 		if (pack.count(Items.WATER_BUCKET) > 0 || pack.count(Items.BUCKET) == 0 || time < since.getOrDefault("water", -1)) return null;
 		BlockPos me = here();
 		BlockPos at = Eyes.find(level(), me, 4, 16, 40, s -> s.is(Blocks.WATER) && s.getFluidState().isSource(), (p, s) -> skip.containsKey(p) || !level().getBlockState(p.above()).isAir() ? -1 : Eyes.way(me, p));
@@ -1107,8 +1124,9 @@ final class Survivor {
 
 	// ------------------------------------------------------------------ what lies around
 
-	private boolean wanted(ItemStack s) {
-		if (agent.crew.level() > 1 && (s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.FLINT) || s.is(Items.TOTEM_OF_UNDYING))) return pack.count(s.getItem()) < 16;
+	boolean wanted(ItemStack s) {
+		if (agent.fancies(s)) return true;
+		if (agent.skill() > 1 && (s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.FLINT) || s.is(Items.TOTEM_OF_UNDYING))) return pack.count(s.getItem()) < 16;
 		if (Agent.trick(s)) return pack.count(s.getItem()) < (s.is(ItemTags.WOOL) ? 12 : s.is(ItemTags.BOATS) || s.is(Items.FISHING_ROD) || s.is(ItemTags.SPEARS) ? 1 : 4);
 		if ((s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.FLINT)) && (agent.plan == Plan.ANGLER || agent.plan == Plan.SNIPER)) return pack.count(s.getItem()) < 16;
 		if (Pack.meal(s) > 0) return meals() < 24;

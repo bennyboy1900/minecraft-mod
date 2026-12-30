@@ -5,7 +5,7 @@
 	"name": "LOCKOUT tests",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["dev.lockout.test.Sweep", "dev.lockout.events.Lab", "dev.lockout.manhunt.Trial", "dev.lockout.manhunt.Chase"],
+		"main": ["dev.lockout.test.Sweep", "dev.lockout.events.Lab", "dev.lockout.manhunt.Trial", "dev.lockout.manhunt.Chase", "dev.lockout.manhunt.Sprint"],
 		"fabric-client-gametest": ["dev.lockout.test.LockoutClientTest"]
 	},
 	"mixins": ["lockout-test.mixins.json"],

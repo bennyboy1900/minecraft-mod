@@ -58,12 +58,12 @@ public final class Trial implements ModInitializer {
 		}
 
 		@Override
-		public Vec3 last(ServerPlayer runner, Level level) {
+		public Vec3 last(net.minecraft.world.entity.LivingEntity runner, Level level) {
 			return null;
 		}
 
 		@Override
-		public Vec3 entry(ServerPlayer runner) {
+		public Vec3 entry(net.minecraft.world.entity.LivingEntity runner) {
 			return null;
 		}
 
@@ -123,7 +123,7 @@ public final class Trial implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		if (report != null && !report.contains("chase")) ServerTickEvents.END_SERVER_TICK.register(this::tick);
+		if (report != null && !report.contains("chase") && !report.contains("sprint")) ServerTickEvents.END_SERVER_TICK.register(this::tick);
 	}
 
 	private void tick(MinecraftServer server) {

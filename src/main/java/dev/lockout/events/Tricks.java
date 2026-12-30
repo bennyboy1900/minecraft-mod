@@ -770,7 +770,7 @@ final class Tricks {
 	// ---- a bed where one should not sleep
 
 	private boolean starts(LivingEntity foe, double far, boolean sees) {
-		if (h.skill < 0 || level().dimension() == Level.OVERWORLD || !sees || time() < bombed || far > 4.6 || far < 1.6 || !h.body.onGround() || h.body.getHealth() < (h.skill > 0 ? 8 : 6) || has(s -> s.is(ItemTags.BEDS)).isEmpty() || Math.abs(foe.getY() - h.body.getY()) > 1.6) return false;
+		if (h.thrifty || h.skill < 0 || level().dimension() == Level.OVERWORLD || !sees || time() < bombed || far > 4.6 || far < 1.6 || !h.body.onGround() || h.body.getHealth() < (h.skill > 0 ? 8 : 6) || has(s -> s.is(ItemTags.BEDS)).isEmpty() || Math.abs(foe.getY() - h.body.getY()) > 1.6) return false;
 		if (foot != null && level().getBlockState(foot).is(net.minecraft.tags.BlockTags.BEDS) && Vec3.atCenterOf(foot).distanceTo(h.body.getEyePosition()) < 4.6) {
 			// There is still one lying there.
 			if (Vec3.atCenterOf(foot).distanceTo(foe.position()) > 4) return false;
@@ -824,11 +824,11 @@ final class Tricks {
 	}
 
 	/** What it would cost him if something that big went off there. */
-	private double pain(Vec3 at) {
+	double pain(Vec3 at) {
 		return pain(at, null);
 	}
 
-	private double pain(Vec3 at, BlockPos stone) {
+	double pain(Vec3 at, BlockPos stone) {
 		// The bed itself is gone by then and protects nobody.
 		AABB b = h.body.getBoundingBox();
 		int seen = 0, all = 0;

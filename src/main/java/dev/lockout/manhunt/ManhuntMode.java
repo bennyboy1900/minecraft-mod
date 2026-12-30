@@ -102,12 +102,12 @@ public final class ManhuntMode extends Mode {
 		}
 
 		@Override
-		public Vec3 last(ServerPlayer runner, Level level) {
+		public Vec3 last(net.minecraft.world.entity.LivingEntity runner, Level level) {
 			return seen.getOrDefault(runner.getUUID(), Map.of()).get(level.dimension());
 		}
 
 		@Override
-		public Vec3 entry(ServerPlayer runner) {
+		public Vec3 entry(net.minecraft.world.entity.LivingEntity runner) {
 			Spot s = entries.get(runner.getUUID());
 			return s == null || s.level != runner.level().dimension() ? null : s.pos;
 		}

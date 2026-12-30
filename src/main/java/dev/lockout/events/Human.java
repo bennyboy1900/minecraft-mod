@@ -908,6 +908,12 @@ public final class Human {
 		return false;
 	}
 
+	/** Eats until nothing hurts any more. */
+	public void feed() {
+		if (food.isEmpty() || eating >= 0 || full > 0 && hungry >= 18 || body.getHealth() >= body.getMaxHealth() || !body.onGround()) return;
+		bite();
+	}
+
 	/** Eats when he needs it, for somebody who has other things on his mind. @return true once he has begun */
 	public boolean snack() {
 		if (food.isEmpty() || eating >= 0 || !body.onGround() || body.isInWater()) return false;
@@ -932,7 +938,7 @@ public final class Human {
 	private void act() {
 		LivingEntity foe = foe();
 		if (inside > 0 && --inside == 0) path = List.of();
-		if (chore != null && mad == null) {
+		if (chore != null && (mad == null || calm)) {
 			chore.run();
 			return;
 		}
@@ -1014,7 +1020,7 @@ public final class Human {
 	private LivingEntity foe() {
 		if (angry > 0) angry--;
 		if (mad != null && (angry == 0 || !mad.isAlive() || mad.distanceTo(body) > 12 || mad.level() != body.level() || target != null && target.distanceTo(body) < 5)) mad = null;
-		return mad != null ? mad : target != null && target.isAlive() && target.level() == body.level() ? target : null;
+		return mad != null && !calm ? mad : target != null && target.isAlive() && target.level() == body.level() ? target : null;
 	}
 
 	private void idle() {
@@ -1101,7 +1107,7 @@ public final class Human {
 		look(Vec3.atCenterOf(next).add(0, -0.35, 0));
 		if (--pause > 0) return;
 		boolean blocked = !level().getEntitiesOfClass(LivingEntity.class, new AABB(next), LivingEntity::isAlive).isEmpty();
-		if (blocked && pause > -20) return;
+		if (blocked && pause > (skill > 0 ? -3 : -20)) return;
 		walls.removeFirst();
 		if (!blocked) put(next);
 		pause = walls.isEmpty() ? 0 : walls.getFirst().getX() == next.getX() && walls.getFirst().getZ() == next.getZ() ? skill > 0 ? 2 : 3 + random.nextInt(3) : skill > 0 ? 3 : 5 + random.nextInt(5);
@@ -1402,7 +1408,7 @@ public final class Human {
 	}
 
 	/** How far his arm is, 1 is ready. */
-	double ready() {
+	public double ready() {
 		return (time - lastHit) / delay();
 	}
 
@@ -1528,6 +1534,51 @@ public final class Human {
 		tricks.land();
 	}
 
+	/** Just goes that way, without thinking about it. */
+	public void dir(Vec3 way) {
+		dir = way;
+		quick = true;
+	}
+
+	/** Stands still and has a steady hand. */
+	public void steady() {
+		doing = "stand";
+		stopMining();
+		path = List.of();
+		dir = null;
+		quick = true;
+	}
+
+	/** Down on the shift key, nobody pushes him off anything. */
+	public void crouch() {
+		sneak = true;
+	}
+
+	public void hop() {
+		jump = true;
+	}
+
+	/** Lets go of the string. */
+	public void loose(Vec3 at) {
+		if (arrows <= 0 || bow.isEmpty()) return;
+		used(Items.ARROW, 1);
+		ItemStack one = new ItemStack(Items.ARROW);
+		AbstractArrow arrow = ((ArrowItem) Items.ARROW).createArrow(level(), one, body, bow);
+		Vec3 to = at.subtract(body.getEyePosition()).normalize();
+		Projectile.spawnProjectileUsingShoot(arrow, level(), one, to.x, to.y, to.z, 3, (float) (0.6 * clumsy));
+		noise(body.blockPosition(), SoundEvents.ARROW_SHOOT, 1, 1);
+	}
+
+	/** What it would cost him if a bed went off there. */
+	public double pain(Vec3 at) {
+		return tricks.pain(at);
+	}
+
+	/** The same with one more stone in between. */
+	public double pain(Vec3 at, BlockPos stone) {
+		return tricks.pain(at, stone);
+	}
+
 	/** Crouches there without a sound and does not take his eyes off it. */
 	public void lurk(Vec3 at) {
 		doing = "lurk";
@@ -1536,6 +1587,43 @@ public final class Human {
 		rest();
 		sneak = true;
 		look(at);
+	}
+
+	/** Has a long way in front of him and does not care about anything beside it. */
+	public boolean journey;
+
+	/** Knows exactly what he is doing with these beasts and does not run at them. */
+	public boolean calm;
+
+	/** Needs his beds and pearls for something better than this fight. */
+	public boolean thrifty;
+
+	/** Holds his shield up for a while. */
+	public void guard(int ticks) {
+		if (time < stunned || !body.getOffhandItem().is(Items.SHIELD)) return;
+		if (!body.isUsingItem()) body.startUsingItem(InteractionHand.OFF_HAND);
+		block = Math.max(block, ticks);
+	}
+
+	/** One tick less of it, for somebody who does not fight right now. */
+	public void guards() {
+		if (block > 0 && --block == 0) body.stopUsingItem();
+	}
+
+	/** Strikes as soon as his arm is ready and his crosshair on it. @return true when he has */
+	public boolean strike(LivingEntity foe) {
+		hold(weapon);
+		quick = true;
+		Vec3 eye = body.getEyePosition();
+		AABB box = foe.getBoundingBox();
+		look(new Vec3(Math.clamp(eye.x, box.minX + 0.1, box.maxX - 0.1), Math.clamp(eye.y, box.minY + 0.2, box.maxY - 0.2), Math.clamp(eye.z, box.minZ + 0.1, box.maxZ - 0.1)));
+		if (ready() < 1 || !points(foe, 3) || !sees(foe) && body.getBoundingBox().distanceToSqr(foe.position()) > 9) return false;
+		if (block > 0) {
+			block = 0;
+			body.stopUsingItem();
+		}
+		hit(foe, false, weapon);
+		return true;
 	}
 
 	/** Would rather shoot than run. */
@@ -1693,7 +1781,7 @@ public final class Human {
 			}
 		} else if (body.getY() - start.getY() > 0.4 && floor(start)) start = start.above();
 		BlockPos end = BlockPos.containing(to);
-		var skill = new Route.Skill(dig, build && blocks > 0, drop, (saves() || tricks.sure()) && body.getHealth() > 6, patience * (1 + stubborn), this::digTime, p -> bad.getOrDefault(p, 0) > time, this.skill > 1 && blocks > 24 ? 5 : this.skill > 0 && blocks > 24 ? 9 : 13);
+		var skill = new Route.Skill(dig, build && blocks > 0, drop, (saves() || tricks.sure()) && body.getHealth() > 6, patience * (1 + stubborn), this::digTime, p -> bad.getOrDefault(p, 0) > time, journey && touch == null ? 15 : this.skill > 1 && blocks > 24 ? 5 : this.skill > 0 && blocks > 24 ? 9 : 13, body.isUnderWater() ? (body.getMaxAirSupply() - body.getAirSupply()) / 13 : 0);
 		Vec3 eye = foe == null ? null : foe.getBoundingBox().getCenter();
 		List<Route.Step> old = step < path.size() ? path.subList(step, path.size()) : List.of();
 		Route route = Route.find(level(), start, end, skill, p -> {
@@ -1706,11 +1794,13 @@ public final class Human {
 		}, old);
 		path = route.steps;
 		int need = 0;
-		for (Route.Step s : path) if (s.move() == Route.Move.BRIDGE || s.move() == Route.Move.PILLAR) need++;
+		int ahead = 0;
+		// Somebody with a long way to go does not count the blocks for the hill at the horizon.
+		for (Route.Step s : path) if ((!journey || ++ahead < 18) && (s.move() == Route.Move.BRIDGE || s.move() == Route.Move.PILLAR)) need++;
 		double high = to.y - body.getY();
-		if (!route.arrived && build && high > 3) need = (int) Math.max(need, Math.min(high, 120) + 4);
+		if (!journey && !route.arrived && build && high > 3) need = (int) Math.max(need, Math.min(high, 120) + 4);
 		if (route.arrived) stubborn = 0;
-		if (touch == null && dig && build && need > blocks) want(need + (purse != null && pickaxe.isEmpty() ? 1 : 8), foe != null ? foe : rival);
+		if (touch == null && dig && build && need > blocks) want(need + (journey || purse != null && pickaxe.isEmpty() ? 1 : 8), foe != null ? foe : rival);
 		else if (!route.arrived && foe != null && roam == null && foe.distanceTo(body) < 32 && path.size() < 3 && body.onGround()) {
 			// Really no way. Lets him know, gets something to build with and tries from somewhere else.
 			stubborn = Math.min(5, stubborn + 1);
@@ -1944,6 +2034,16 @@ public final class Human {
 			if (!straight(pos, Vec3.atBottomCenterOf(path.get(i).pos()))) continue;
 			step = i;
 			break;
+		}
+		// Lava flows. What was a way a moment ago may not be one any more.
+		for (int i = step; i < Math.min(path.size(), step + 4); i++) {
+			BlockPos p = path.get(i).pos();
+			if (!level().getFluidState(p).is(FluidTags.LAVA) && !level().getBlockState(p).is(net.minecraft.tags.BlockTags.FIRE)) continue;
+			bad.put(p, time + 200);
+			path = List.of();
+			planned = -99;
+			if (body.onGround()) dir = null;
+			return;
 		}
 		Route.Step now = path.get(step);
 		BlockPos next = now.pos(), from = from();
@@ -2192,7 +2292,7 @@ public final class Human {
 		// Up again right after the click and down in time for the next edge.
 		sneak = bare ? along > (skill > 1 ? 0.5 : skill > 0 ? 0.36 : 0.08) || !turned : along > 1.02;
 		if (god) sneak = bare && (!turned && along > 0.1 || along > 0.66) || !bare && !turned;
-		if (stumble == 0 && bare && turned && along > 0.4 && random.nextDouble() < slips * 0.0007) stumble = 7;
+		if (stumble == 0 && bare && turned && along > 0.4 && random.nextDouble() < slips * 0.0007 && !(thrifty && nether())) stumble = 7;
 		if (stumble > 0) {
 			// Off the shift key for a moment.
 			stumble--;
@@ -2381,6 +2481,25 @@ public final class Human {
 
 	/** Slows down and sneaks before he runs over an edge or into lava by mistake. */
 	private void fear() {
+		if (dir != null && dir.horizontalDistance() > 0.05 && !doing.equals("lava") && !doing.equals("push") && !body.isInLava()) {
+			// Something hot has flowed in front of his feet since he last looked.
+			Vec3 on = dir.multiply(1, 0, 1).normalize();
+			for (double i = 0.5; i < (body.isSprinting() ? 2.4 : 1.4); i += 0.5) {
+				BlockPos p = BlockPos.containing(body.position().add(on.scale(i)).add(0, 0.1, 0));
+				if (!level().getFluidState(p).is(FluidTags.LAVA) && !level().getFluidState(p.above()).is(FluidTags.LAVA)) {
+					if (Route.top(level(), p, level().getBlockState(p)) > 0.6) break;
+					continue;
+				}
+				bad.put(p, time + 200);
+				bad.put(p.below(), time + 200);
+				path = List.of();
+				planned = Math.min(planned, time - 8);
+				if (body.onGround()) dir = i < 1.2 ? on.scale(-1) : null;
+				jump = sprint = brave = false;
+				if (dir == null) return;
+				break;
+			}
+		}
 		if (brave || dir == null || !body.onGround() || jump && dir.horizontalDistance() > 1.5 && step < path.size()) return;
 		Vec3 now = body.getDeltaMovement().multiply(1, 0, 1), d = dir.multiply(1, 0, 1);
 		if (d.lengthSqr() < 1e-4) return;

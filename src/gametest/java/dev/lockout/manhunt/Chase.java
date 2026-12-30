@@ -128,11 +128,11 @@ public final class Chase implements ModInitializer {
 			return all;
 		}
 
-		public Vec3 last(ServerPlayer p, Level level) {
+		public Vec3 last(LivingEntity p, Level level) {
 			return level.dimension() == Level.OVERWORLD ? last : null;
 		}
 
-		public Vec3 entry(ServerPlayer p) {
+		public Vec3 entry(LivingEntity p) {
 			return entry;
 		}
 
