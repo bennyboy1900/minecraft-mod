@@ -230,7 +230,7 @@ final class Troop implements Star {
 		calm();
 		if (good != null) war.release(at);
 		LivingEntity by = body.getLastHurtByMob() != null ? body.getLastHurtByMob() : body.getKillCredit();
-		Troop killer = war.owner(by);
+		Troop killer = (Troop) war.owner(by);
 		if (killer == null && foe != null && foe.alive() && foe.body.distanceTo(body) < 7) killer = foe;
 		if (killer != null && killer.team != team) killer.kills++;
 		else killer = null;
@@ -249,6 +249,21 @@ final class Troop implements Star {
 			item.setPickUpDelay(20);
 			world().addFreshEntity(item);
 		}
+	}
+
+	/** Takes the best of what somebody had, without a mess on the ground. */
+	void inherit(Troop from) {
+		int most = 5;
+		for (ItemStack s : from.pack.items) if (most > 0 && worth(s) >= 4) {
+			pack.add(s.copy());
+			most--;
+		}
+		sort();
+		dress();
+	}
+
+	String weaponIcon() {
+		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey((sprung >= 0 && !mace.isEmpty() ? mace : weapon.isEmpty() ? new ItemStack(Items.IRON_SWORD) : weapon).getItem()).getPath();
 	}
 
 	private static double worth(ItemStack s) {
@@ -498,7 +513,7 @@ final class Troop implements Star {
 	// ------------------------------------------------------------------ hands
 
 	private void swing() {
-		body.swing(InteractionHand.MAIN_HAND);
+		body.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 	}
 
 	private void sound(net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
@@ -609,7 +624,7 @@ final class Troop implements Star {
 
 	private boolean solid(BlockPos p) {
 		BlockState s = world().getBlockState(p);
-		return !s.isAir() && (!s.getCollisionShape(world(), p).isEmpty() || s.is(Blocks.COBWEB));
+		return !s.isAir() && (!s.getCollisionShape(world(), p).isEmpty() || s.is(Blocks.COBWEB) || s.is(Blocks.POWDER_SNOW));
 	}
 
 	private boolean hot(BlockPos p) {
@@ -691,6 +706,12 @@ final class Troop implements Star {
 				if (war.field().flat) up(c);
 				return false;
 			}
+		}
+		if (war.fears(this, n.below())) {
+			// He knows that spot. Over it.
+			body.setJumping(true);
+			press(straight, 1, 0, true);
+			return false;
 		}
 		if (!solid(n) && !solid(n.above())) {
 			if (solid(n.below())) {
@@ -922,7 +943,7 @@ final class Troop implements Star {
 		}
 		for (Direction d : war.field().flat ? new Direction[]{Direction.EAST, Direction.WEST} : new Direction[]{Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH}) for (int y = 1; y >= 0; y--) {
 			BlockPos p = c.relative(d).above(y);
-			if (world().getBlockState(p).is(BlockTags.STONE_TOOL_MATERIALS) || world().getBlockState(p).is(Blocks.STONE) || world().getBlockState(p).is(Blocks.DEEPSLATE)) {
+			if (world().getBlockState(p).is(BlockTags.BASE_STONE_OVERWORLD) || world().getBlockState(p).is(Blocks.BLACKSTONE) || world().getBlockState(p).is(Blocks.COBBLESTONE) || world().getBlockState(p).is(Blocks.STONE) || world().getBlockState(p).is(Blocks.DEEPSLATE)) {
 				mine(p);
 				return;
 			}
@@ -989,7 +1010,7 @@ final class Troop implements Star {
 		for (int i = 0; i < cost.length; i += 2) use((Item) cost[i], (Integer) cost[i + 1]);
 		pack.add(new ItemStack(what, many));
 		busy = 12;
-		sound(SoundEvents.WOOD_PLACE, 0.4F, 1.4F);
+		sound(SoundEvents.UI_STONECUTTER_TAKE_RESULT, 0.4F, 1.2F);
 		sort();
 		dress();
 		return true;
@@ -1314,7 +1335,7 @@ final class Troop implements Star {
 		Vec3 d = foe.pos.subtract(pos);
 		look(foe.body.getEyePosition());
 		press(yaw(d), d.horizontalDistance() > 0.5 ? 1 : 0, 0, true);
-		if (sprung > 6 && !body.onGround()) body.setDeltaMovement(Mth.clamp(d.x * 0.14, -0.42, 0.42), body.getDeltaMovement().y, Mth.clamp(d.z * 0.14, -0.42, 0.42));
+		if (sprung > 6 && !body.onGround()) body.setDeltaMovement(Math.clamp(d.x * 0.14, -0.42, 0.42), body.getDeltaMovement().y, Math.clamp(d.z * 0.14, -0.42, 0.42));
 		double fall = body.fallDistance;
 		if (fall > 1.5 && foe.body.distanceTo(body) < 3) {
 			double bonus = fall <= 3 ? 4 * fall : fall <= 8 ? 12 + 2 * (fall - 3) : 22 + fall - 8;
@@ -1472,7 +1493,7 @@ final class Troop implements Star {
 			use(Items.POINTED_DRIPSTONE, 1);
 			if (!solid(pit.below(4))) world().setBlock(pit.below(4), Blocks.STONE.defaultBlockState(), 3);
 			world().setBlock(pit.below(3), Blocks.POINTED_DRIPSTONE.defaultBlockState(), 3);
-			world().playSound(null, pit, SoundEvents.POINTED_DRIPSTONE_PLACE, SoundSource.BLOCKS, 1, 1);
+			world().playSound(null, pit, Blocks.POINTED_DRIPSTONE.defaultBlockState().getSounds(world()).placeSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, 1, 1);
 			busy = 8;
 			stage = 5;
 			return true;
@@ -1482,7 +1503,7 @@ final class Troop implements Star {
 			hold(new ItemStack(Items.POWDER_SNOW_BUCKET));
 			swing();
 			world().setBlock(pit, Blocks.POWDER_SNOW.defaultBlockState(), 3);
-			war.trap(pit, team);
+			war.trap(pit, this);
 			busy = 8;
 			pit = null;
 			trapped = age + 30;
@@ -1502,8 +1523,8 @@ final class Troop implements Star {
 		world().setBlock(pit.below(), Blocks.TNT.defaultBlockState(), 2);
 		world().setBlock(pit, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
 		world().setBlock(pit.above(), Blocks.STONE_PRESSURE_PLATE.defaultBlockState(), 2);
-		world().playSound(null, pit, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 1, 1);
-		war.trap(pit, team);
+		world().playSound(null, pit, Blocks.GRASS_BLOCK.defaultBlockState().getSounds(world()).placeSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, 1, 1);
+		war.trap(pit, this);
 		busy = 8;
 		pit = null;
 		trapped = age + 30;

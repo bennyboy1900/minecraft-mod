@@ -46,7 +46,7 @@ public final class Settings {
 	public static final List<String> QUIZ_FAMILIES = List.of("knowledge", "stage", "bids", "lab", "arena", "screen", "special");
 
 	static {
-		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "quiz", "mole", "manhunt");
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "quiz", "mole", "manhunt", "speedrun", "battle");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
 
 		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
@@ -135,6 +135,7 @@ public final class Settings {
 		quiz();
 		mole();
 		manhunt();
+		extras();
 
 		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
 		preset("standard", "board_size", "5", "time_limit", "35", "auctions", "5", "difficulty", "mixed");
@@ -275,6 +276,46 @@ public final class Settings {
 		preset("mo_quick", "mo_quests", "2", "mo_effort", "light", "mo_kill", "20", "mo_talk", "15", "mo_vote", "30", "mo_time", "10");
 	}
 
+	/** Modes that are not on the wall but in a corner of the menu. */
+	public static final List<String> EXTRAS = List.of("speedrun", "battle");
+	public static final List<String> TROOPS = List.of("soldier", "trapper", "mole", "sniper", "wrecker", "blaster", "bouncer", "medic", "ninja", "bather");
+	public static final int CUSTOM_BOTS = 10;
+
+	/** Bots play, people watch. */
+	private static void extras() {
+		String[] levels = {"easy", "normal", "hard", "brutal"}, gears = {"none", "stone", "iron", "diamond"};
+		def("sr_runners", "speedrun", "leather_boots", "1", IntStream.rangeClosed(1, 10).mapToObj(Integer::toString).toArray(String[]::new));
+		def("sr_level", "speedrun", "ender_eye", "brutal", levels);
+		def("sr_hunters", "speedrun", "compass", "0", IntStream.rangeClosed(0, 20).mapToObj(Integer::toString).toArray(String[]::new));
+		def("sr_hlevel", "speedrun", "iron_sword", "normal", levels);
+		def("sr_start", "speedrun", "clock", "30", "0", "5", "15", "30", "60", "120", "300", "600");
+		def("sr_lives", "speedrun", "totem_of_undying", "endless", "1", "2", "3", "5", "endless");
+		def("sr_respawn", "speedrun", "recovery_compass", "5", "5", "10", "30", "60");
+		def("sr_limit", "speedrun", "sunflower", "off", "off", "30", "45", "60", "90", "120");
+		for (int i = 1; i <= CUSTOM_BOTS; i++) {
+			def("sr_r" + i + "_level", "speedrun_runners", "ender_eye", "same", "same", "easy", "normal", "hard", "brutal");
+			def("sr_r" + i + "_gear", "speedrun_runners", "chest", "none", gears);
+		}
+		for (int i = 1; i <= CUSTOM_BOTS; i++) {
+			def("sr_h" + i + "_level", "speedrun_hunters", "iron_sword", "same", "same", "easy", "normal", "hard", "brutal");
+			def("sr_h" + i + "_kind", "speedrun_hunters", "name_tag", "mixed", Stream.concat(Stream.of("mixed"), MANHUNT_KINDS.stream()).toArray(String[]::new));
+			def("sr_h" + i + "_gear", "speedrun_hunters", "chest", "none", gears);
+		}
+		def("bt_map", "battle", "filled_map", "random", "random", "ant", "island", "canyon", "sky", "colosseum", "world");
+		def("bt_distance", "battle", "lead", "60", "10", "20", "40", "60", "80", "120", "200");
+		def("bt_prep", "battle", "clock", "60", "0", "15", "30", "60", "120", "180", "300", "600");
+		def("bt_limit", "battle", "sunflower", "off", "off", "3", "5", "10", "15", "20", "30");
+		for (String side : List.of("r", "b")) {
+			String group = side.equals("r") ? "battle_red" : "battle_blue";
+			def("bt_" + side + "_size", group, "player_head", "20", "1", "2", "3", "5", "10", "15", "20", "30", "50", "75", "100", "150", "200", "300", "400", "500");
+			def("bt_" + side + "_level", group, "iron_sword", "normal", "easy", "normal", "hard", "brutal", "mixed");
+			def("bt_" + side + "_kind", group, "name_tag", "mixed", Stream.concat(Stream.of("mixed"), TROOPS.stream()).toArray(String[]::new));
+			def("bt_" + side + "_gear", group, "chest", "stone", "none", "stone", "iron", "diamond", "op");
+			def("bt_" + side + "_tactic", group, "compass", "random", "random", "storm", "wall", "pincer", "hoard", "vault");
+		}
+		toggle("sh_meddle", "show", "blaze_rod", true);
+	}
+
 	/** One runs, the others hunt. The way to play sets everything that belongs to it, and all of that can still be changed. */
 	private static void manhunt() {
 		def("mh_variant", "manhunt", "compass", "normal", "normal", "balanced", "bots");
@@ -355,6 +396,8 @@ public final class Settings {
 			case "market" -> List.of("seed", "start_time", "weather", "nether", "end", "structures", "tutorial");
 			case "force" -> List.of("seed", "start_time", "weather", "nether", "structures", "rejoin_grace", "tutorial");
 			case "manhunt" -> List.of("seed", "start_time", "weather", "rejoin_grace");
+			case "speedrun" -> List.of("seed", "start_time", "weather");
+			case "battle" -> List.of("seed");
 			default -> List.of("tutorial");
 		};
 		return group(group).stream().filter(d -> ids.contains(d.id())).toList();
@@ -393,11 +436,17 @@ public final class Settings {
 				all.put("presets", List.of(def("mh_variant")));
 				for (String tab : List.of("manhunt_rules", "manhunt_bots")) all.put(tab, group(tab));
 			}
+			case "speedrun" -> {
+				for (String tab : List.of("speedrun", "speedrun_runners", "speedrun_hunters", "show")) all.put(tab, group(tab));
+			}
+			case "battle" -> {
+				for (String tab : List.of("battle", "battle_red", "battle_blue", "show")) all.put(tab, group(tab));
+			}
 			default -> all.put(mode, group(mode));
 		}
 		if (!all.containsKey("game") && !common(mode, "game").isEmpty()) all.put("game", common(mode, "game"));
 		all.put("world", common(mode, "world"));
-		all.put("teams", group("teams").stream().filter(d -> !d.id().equals("test_bots") || mode.equals("auction") || mode.equals("classic")).toList());
+		if (!EXTRAS.contains(mode)) all.put("teams", group("teams").stream().filter(d -> !d.id().equals("test_bots") || mode.equals("auction") || mode.equals("classic")).toList());
 		return all;
 	}
 
@@ -533,6 +582,7 @@ public final class Settings {
 
 	/** Settings that do nothing right now stay off the wall. */
 	public boolean relevant(String id) {
+		if (id.matches("sr_[rh]\\d+_.*")) return Integer.parseInt(id.substring(4, id.lastIndexOf('_'))) <= getInt(id.charAt(3) == 'r' ? "sr_runners" : "sr_hunters");
 		return switch (id) {
 			case "pl_pace" -> !List.of("classic", "sky_ruins", "clockwork", "abyss", "deep_ocean", "greenhouse").contains(get("pl_map"));
 			case "pl_border_speed" -> !get("pl_border").equals("off");
@@ -541,6 +591,7 @@ public final class Settings {
 			case "pl_assign", "pl_cooldown" -> on("pl_abilities");
 			case "pl_rotate" -> on("pl_abilities") && get("pl_assign").equals("rotate");
 			case "mh_runners", "mh_compass", "mh_hearts" -> !get("mh_variant").equals("bots");
+			case "sr_hlevel", "sr_start" -> getInt("sr_hunters") > 0;
 			case "mh_bots", "mh_level", "mh_kind" -> get("mh_variant").equals("bots");
 			default -> true;
 		};

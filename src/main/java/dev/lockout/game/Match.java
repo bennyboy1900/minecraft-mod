@@ -282,6 +282,7 @@ public final class Match {
 		if (!halted) temp.tick();
 		grounds.tick();
 		town.tick();
+		dev.lockout.manhunt.War.clean();
 		if (interrupted) {
 			if (stateTicks % 20 == 0) sync();
 			return;
@@ -444,7 +445,7 @@ public final class Match {
 
 	private boolean wantsTrailer() {
 		// There is no film about it yet.
-		if (modeId.equals("manhunt")) return false;
+		if (List.of("manhunt", "battle", "speedrun").contains(modeId)) return false;
 		String kind = Scripts.trailer(settings);
 		if (settings.get("tutorial").equals("off") || settings.get("tutorial").equals("once") && seenTrailers.contains(kind)) return false;
 		if (!seenTrailers.contains(kind)) seenTrailers += kind + " ";
@@ -637,7 +638,7 @@ public final class Match {
 	/** Ends the round early with the current standing. */
 	boolean endNow() {
 		if (!state.isPlaying() || interrupted) return false;
-		if (modeId.equals("events") || modeId.equals("manhunt")) mode.endRun();
+		if (List.of("events", "manhunt", "battle", "speedrun").contains(modeId)) mode.endRun();
 		else if (state == GameState.RUNNING) mode.timeUp(state);
 		// Nobody asked for a decider any more.
 		if (state == GameState.SUDDEN_DEATH) finish(null);

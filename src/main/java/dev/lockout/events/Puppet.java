@@ -22,6 +22,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Puppet extends Mannequin {
 	/** Only players can kill him. What the world does to him leaves him one heart. */
 	public boolean tough;
+	/** One of many. Things that cost a lot and that nobody sees happen less often for him. */
+	public boolean troop;
 	/** A fall that was caught with a bucket. */
 	public boolean caught;
 
@@ -64,6 +66,11 @@ public final class Puppet extends Mannequin {
 	@Override
 	protected Vec3 maybeBackOffFromEdge(Vec3 delta, MoverType type) {
 		return Legs.hold(this, delta, type);
+	}
+
+	@Override
+	protected void pushEntities() {
+		if (!troop || (tickCount + getId()) % 5 == 0) super.pushEntities();
 	}
 
 	@Override
