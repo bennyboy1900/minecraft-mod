@@ -5180,7 +5180,7 @@
 	"lockout.show.news.go": "The fight is on",
 	"lockout.show.news.killed": "%s got %s",
 	"lockout.show.news.out": "%s is out",
-	"lockout.show.news.prep": "%s seconds truce. Dig!",
+	"lockout.show.news.prep": "%s s truce. Dig!",
 	"lockout.show.news.split": "%s: %s after %s",
 	"lockout.show.news.tactic": "%s plans: %s",
 	"lockout.show.news.trapped": "%s walked into a trap of %s",

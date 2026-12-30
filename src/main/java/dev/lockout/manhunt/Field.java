@@ -147,6 +147,14 @@ final class Field {
 			}
 			if (biome != null) Chunks.biome(chunk, biome);
 		});
+		if (biome == null) return;
+		// Whoever watches from further away sees the same sky.
+		List<ChunkPos> built = chunks(20);
+		int r = reach + 70, deep = flat ? 90 : r;
+		for (int x = mid.getX() - r >> 4; x <= mid.getX() + r >> 4; x++) for (int z = mid.getZ() - deep >> 4; z <= mid.getZ() + deep >> 4; z++) {
+			ChunkPos pos = new ChunkPos(x, z);
+			if (!built.contains(pos)) step(() -> Chunks.biome(level.getChunk(pos.x(), pos.z()), biome));
+		}
 	}
 
 	// ------------------------------------------------------------------ brushes, all relative to the middle, heights are real

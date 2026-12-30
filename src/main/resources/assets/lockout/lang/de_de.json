@@ -5180,7 +5180,7 @@
 	"lockout.show.news.go": "Der Kampf läuft",
 	"lockout.show.news.killed": "%s hat %s erwischt",
 	"lockout.show.news.out": "%s ist raus",
-	"lockout.show.news.prep": "%s Sekunden Schonzeit. Buddeln!",
+	"lockout.show.news.prep": "%s s Schonzeit. Buddeln!",
 	"lockout.show.news.split": "%s: %s nach %s",
 	"lockout.show.news.tactic": "%s plant: %s",
 	"lockout.show.news.trapped": "%s ist in eine Falle von %s getappt",

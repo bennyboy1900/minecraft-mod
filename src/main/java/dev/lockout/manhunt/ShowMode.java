@@ -225,7 +225,7 @@ public abstract class ShowMode extends Mode {
 	}
 
 	Component colored(Star s) {
-		return s.name().copy().withColor(s.team() == 0 ? 0xFF6A5C : 0x6AB4FF);
+		return Component.literal(Names.of(s.id())).withColor(s.team() == 0 ? 0xFF6A5C : 0x6AB4FF);
 	}
 
 	private void brief(CompoundTag t, Star s) {
@@ -380,12 +380,12 @@ public abstract class ShowMode extends Mode {
 			return;
 		}
 		Vec3 back = near(s, to);
-		p.teleportTo((ServerLevel) to.level(), back.x, back.y, back.z, Set.of(), yaw(s, to), 18, true);
+		p.teleportTo((ServerLevel) to.level(), back.x, back.y, back.z, Set.of(), yaw(s, to), this instanceof War w && w.field().flat ? 8 : 26, true);
 	}
 
 	/** From where one sees him best. */
 	Vec3 near(Star s, LivingEntity to) {
-		return to.getEyePosition().subtract(Vec3.directionFromRotation(0, to.getYRot()).scale(4)).add(0, 1.4, 0);
+		return to.getEyePosition().subtract(Vec3.directionFromRotation(0, to.getYRot()).scale(5.5)).add(0, 3, 0);
 	}
 
 	float yaw(Star s, LivingEntity to) {

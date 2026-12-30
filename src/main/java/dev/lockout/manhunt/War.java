@@ -204,15 +204,18 @@ public final class War extends ShowMode {
 	@Override
 	public void arrive(ServerPlayer player, PlayerData data) {
 		Vec3 at = field.view();
+		player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
 		player.teleportTo(field.level, at.x, at.y, at.z, Set.of(), 180, field.flat ? 6 : 32, true);
 	}
 
 	@Override
 	public void enter(GameState state) {
+		// Whoever has fallen down while everybody was waiting gets his seat back.
+		if (state == GameState.COUNTDOWN || state == GameState.RUNNING) for (ServerPlayer p : match.online()) arrive(p, match.data(p));
 		if (state == GameState.RUNNING) {
 			PlayerTeam[] sides = {side(0), side(1)};
 			for (Troop t : all) {
-				if (t.body == null) t.enter(field.spawn(t.team, t.number, sizes[t.team]), all.size() <= 40);
+				if (t.body == null) t.enter(field.spawn(t.team, t.number, sizes[t.team]), all.size() <= 24);
 				bodies.put(t.body, t);
 				match.server.getScoreboard().addPlayerToTeam(t.body.getScoreboardName(), sides[t.team]);
 			}

@@ -68,6 +68,18 @@ final class Fate {
 		return truce > 0;
 	}
 
+	/** The nearest of the mobs somebody has let loose. */
+	Mob guest(ServerLevel level, Vec3 at, double far) {
+		Mob best = null;
+		for (Mob m : guests) {
+			double d = m.position().distanceTo(at);
+			if (d >= far || m.level() != level || !m.isAlive()) continue;
+			far = d;
+			best = m;
+		}
+		return best;
+	}
+
 	void let(ServerPlayer p) {
 		held.remove(p.getUUID());
 		carried.remove(p.getUUID());

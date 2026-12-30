@@ -278,7 +278,7 @@ time|Time|Zeit
 time.how|Right click: pause. Left click: slower and faster.|Rechtsklick: Pause. Linksklick: langsamer und schneller.
 ''')
 m('show.news.','''
-prep|%s seconds truce. Dig!|%s Sekunden Schonzeit. Buddeln!
+prep|%s s truce. Dig!|%s s Schonzeit. Buddeln!
 go|The fight is on|Der Kampf läuft
 tactic|%s plans: %s|%s plant: %s
 killed|%s got %s|%s hat %s erwischt

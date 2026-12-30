@@ -388,6 +388,7 @@ final class Troop implements Star {
 			if (busy % 6 == 0) swing();
 			return;
 		}
+		if (swat(far)) return;
 		if (fights && (far < 26 || ready()) && fight(far)) return;
 		if (age % 5 == blink % 5 && craft()) return;
 		if (role == Role.TRAPPER && trap()) return;
@@ -1242,6 +1243,30 @@ final class Troop implements Star {
 	private void block() {
 		if (body.getOffhandItem().is(Items.SHIELD) && !body.isUsingItem()) body.startUsingItem(InteractionHand.OFF_HAND);
 		guard = 8;
+	}
+
+	private net.minecraft.world.entity.Mob pest;
+
+	/** Something bites him that nobody has invited. */
+	private boolean swat(double far) {
+		if ((age + blink) % 10 == 0) pest = far < 4 ? null : war.fate.guest(world(), pos, 5);
+		if (pest == null || !pest.isAlive()) return false;
+		double d = pest.position().distanceTo(pos);
+		if (d > 6) return false;
+		doing = "fight";
+		calm();
+		hold(weapon);
+		look(pest.getEyePosition());
+		body.setSpeed((float) body.getAttributeValue(Attributes.MOVEMENT_SPEED));
+		body.zza = d > 2.4 ? 1 : d < 1.6 ? -0.6F : 0;
+		if (body.horizontalCollision && body.onGround()) body.setJumping(true);
+		if (d > 3.2 || age - struck < delay()) return true;
+		struck = age;
+		swing();
+		if (random.nextDouble() > AIM[skill]) return true;
+		pest.hurtServer(world(), body.damageSources().mobAttack(body), (float) (1 + Human.damage(weapon)));
+		sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.8F, 1);
+		return true;
 	}
 
 	private void melee(double far) {

@@ -369,7 +369,7 @@ public final class ShowView {
 		if (id < 0) return;
 		CompoundTag s = data.getCompoundOrEmpty("followed");
 		if (s.isEmpty()) return;
-		float w = 138, x = 5, y = d.height() - 52;
+		float w = 138, x = 5, y = d.height() - 100;
 		int color = team(s.getIntOr("team", 0));
 		d.plate(x, y, w, 46, color, 1);
 		face(d, s.getStringOr("face", ""), x + 6, y + 6, 20, -1);

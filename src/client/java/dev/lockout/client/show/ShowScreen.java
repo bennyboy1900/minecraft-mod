@@ -99,11 +99,12 @@ public final class ShowScreen extends BaseScreen {
 			tab("side" + i, label, bx, y, bw, side == i, i < 0 ? Style.GOLD : ShowView.team(i), () -> side = which);
 			bx += bw + 3;
 		}
-		tab("living", ShowView.t("living"), bx, y, 46, living, Style.GOOD, () -> living = !living);
-		bx += 49;
-		if (x + w - bx > 130) tab("sort", ShowView.t("sort", ShowView.t("sort." + SORTS[sort])), bx, y, 64, false, Style.MUTED, () -> sort = (sort + 1) % SORTS.length);
-		search.setWidth((int) Math.min(80, x + w - bx - 68));
-		search.setPosition((int) (x + w - search.getWidth()), (int) y);
+		tab("living", ShowView.t("living"), bx, y, Math.min(60, x + w - 5 - bx), living, Style.GOOD, () -> living = !living);
+		y += 17;
+		h -= 17;
+		tab("sort", ShowView.t("sort", ShowView.t("sort." + SORTS[sort])), x, y, 95, false, Style.MUTED, () -> sort = (sort + 1) % SORTS.length);
+		search.setWidth((int) (w - 103));
+		search.setPosition((int) x + 98, (int) y);
 		String text = wanted.strip().toLowerCase(Locale.ROOT);
 		List<Row> rows = new ArrayList<>(all.stream().filter(r -> (side < 0 || r.team == side) && (!living || !r.out)
 				&& (text.isEmpty() || (r.name + " " + role(r.role).getString() + " " + state(r).getString()).toLowerCase(Locale.ROOT).contains(text))).toList());
@@ -146,7 +147,7 @@ public final class ShowScreen extends BaseScreen {
 
 	private void row(Row r, float x, float y, float w, boolean inside) {
 		int color = ShowView.team(r.team);
-		float o = !inside ? 0 : widget("bot" + r.id, x, y, w, ROW - 1, b -> {
+		float o = !inside ? 0 : widget("bot" + r.id, x, y, w, ROW, b -> {
 			UiSounds.click();
 			if (b < 0) {
 				ClientMatch.send("show_go", "", r.id);
