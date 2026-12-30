@@ -273,13 +273,16 @@ final class Runner extends Agent {
 
 	private final List<BlockPos> shell = new ArrayList<>();
 	private int hidden, laid;
+	/** Has had enough for now and wants to eat in peace, whether somebody watches or not. */
+	private boolean tired;
 
 	/** Too many of them, too little left: walls all around, a lid, and something to eat. */
 	private boolean refuge() {
 		if (hidden == 0) {
 			boolean near = level.dimension() != Level.END && body.getHealth() < (skill() > 0 ? body.isOnFire() && level.dimension() == Level.NETHER ? 15 : level.dimension() == Level.NETHER ? 12 : 10 : 7) && body.onGround() && !through && human.blocks > 8 && age > laid
 					&& !level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(16, 8, 16), m -> m.getTarget() == body && m.isAlive() && human.sees(m)).isEmpty();
-			if (!near) return false;
+			boolean sore = level.dimension() == Level.NETHER && body.onGround() && !through && human.blocks > 8 && age > laid && (tired || body.getHealth() < 9 && body.tickCount - body.getLastHurtByMobTimestamp() < 100);
+			if (!near && !sore) return false;
 			hidden = 1;
 			shell.clear();
 			BlockPos me = body.blockPosition();
@@ -288,9 +291,10 @@ final class Runner extends Agent {
 			log("hides at " + (int) body.getHealth());
 		}
 		hidden++;
-		boolean fed = body.getHealth() >= 17 || survivor.meals() == 0 && hidden > 200;
+		boolean fed = body.getHealth() >= (tired ? 19 : 17) || survivor.meals() == 0 && hidden > 200;
 		if (fed || hidden > 900 || shell.getFirst().distManhattan(body.blockPosition()) > 3) {
 			hidden = 0;
+			tired = false;
 			laid = age + 60;
 			human.forget();
 			return false;
@@ -406,7 +410,7 @@ final class Runner extends Agent {
 		}
 		Survivor.Task t = survivor.loot(level.dimension() == Level.NETHER ? 12 : 8);
 		if (t != null) return t;
-		if (grave != null && grave.dimension() == Level.NETHER && picks() > 30 && survivor.blocks() > 11 && level.dimension() == Level.OVERWORLD && age - buried < 20 * 200 && gates.containsKey(Level.OVERWORLD) && tried("back" + buried) < 12) return portal();
+		if (grave != null && grave.dimension() == Level.NETHER && picks() > 30 && survivor.blocks() > 11 && level.dimension() == Level.OVERWORLD && age - buried < 20 * 200 && (survivor.meals() > 3 || age - buried > 20 * 100) && gates.containsKey(Level.OVERWORLD) && tried("back" + buried) < 12) return portal();
 		if (grave != null) {
 			t = grave();
 			if (t != null) return t;
@@ -1234,6 +1238,13 @@ final class Runner extends Agent {
 		Survivor.Task t = new Survivor.Task(name) {
 			@Override
 			boolean tick() {
+				if (victim instanceof Blaze && human.doing.matches("bridge|god.*|leap") && abyss()) {
+					// Out there on a single plank they shoot him down. Let it come to him.
+					shun.put(victim.getId(), age + 300);
+					human.target = null;
+					human.forget();
+					return true;
+				}
 				if (victim.isAlive() && !victim.isRemoved() && victim.level() == level && victim.distanceTo(body) < 60) return false;
 				Survivor.Task drops = survivor.loot(10);
 				if (drops != null) survivor.order(drops);
@@ -1247,6 +1258,17 @@ final class Runner extends Agent {
 		};
 		t.most = most;
 		return t;
+	}
+
+	/** Nothing in front of his feet for a long way down. */
+	private boolean abyss() {
+		BlockPos front = BlockPos.containing(pos.add(Vec3.directionFromRotation(0, body.getYRot()).scale(1.2)));
+		for (BlockPos from : List.of(front, body.blockPosition())) {
+			boolean deep = true;
+			for (int i = 1; i < 6 && deep; i++) deep = !human.floor(from.below(i));
+			if (deep) return true;
+		}
+		return false;
 	}
 
 	private <T extends LivingEntity> T nearest(Class<T> type, double far, double high, Predicate<T> which) {
@@ -1272,7 +1294,12 @@ final class Runner extends Agent {
 	}
 
 	private Survivor.Task blazes() {
-		Blaze b = nearest(Blaze.class, 20, 7, x -> human.sees(x) && comes(x));
+		// One fight at a time, and none of them on half a heart.
+		if (skill() > 0 && body.getHealth() < 15 && survivor.meals() > 0 && human.blocks > 8 && age > laid) {
+			tired = true;
+			return task("rest", 20, () -> body.getHealth() > 18);
+		}
+		Blaze b = nearest(Blaze.class, 20, 7, x -> human.sees(x) && comes(x) && shun.getOrDefault(x.getId(), 0) < age);
 		BlockPos at = places.get("fortress");
 		if (b != null) return hunt(b, "blaze", 500);
 		if (at == null) {
@@ -1314,7 +1341,7 @@ final class Runner extends Agent {
 						}
 						return true;
 					}
-					return nearest(Blaze.class, 20, 7, x -> human.sees(x) && comes(x)) != null;
+					return nearest(Blaze.class, 20, 7, x -> human.sees(x) && comes(x) && shun.getOrDefault(x.getId(), 0) < age) != null;
 				});
 			}
 			return task("cage", 400, () -> {

@@ -487,6 +487,7 @@ public final class Human {
 			return true;
 		}
 		if (breathe()) return true;
+		douse();
 		return fumes() || bang();
 	}
 
@@ -593,6 +594,17 @@ public final class Human {
 		doing = "fumes";
 		away(worst.position());
 		return true;
+	}
+
+	/** Fire around his feet goes out when somebody hits it. */
+	private void douse() {
+		if (!dig || skill == 0 || body.isInLava() || time % (skill > 1 ? 3 : 7) != 0) return;
+		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(body.getX() - 0.45, body.getY(), body.getZ() - 0.45), BlockPos.containing(body.getX() + 0.45, body.getY() + 1, body.getZ() + 0.45))) {
+			if (!level().getBlockState(p).is(net.minecraft.tags.BlockTags.FIRE)) continue;
+			swing();
+			hands.take(level(), p.immutable());
+			return;
+		}
 	}
 
 	/** Digs himself out of powder snow before it freezes him. */
