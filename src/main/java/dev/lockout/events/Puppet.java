@@ -25,6 +25,13 @@ public final class Puppet extends Mannequin {
 	/** A fall that was caught with a bucket. */
 	public boolean caught;
 
+	/** What happens to somebody who runs into his spear, or gets run into. */
+	interface Stab {
+		boolean hit(net.minecraft.world.entity.LivingEntity victim, float amount);
+	}
+
+	Stab stabs;
+
 	public Puppet(ServerLevel level) {
 		super(EntityTypes.MANNEQUIN, level);
 		getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
@@ -88,6 +95,17 @@ public final class Puppet extends Mannequin {
 			amount = Math.min(amount, most);
 		}
 		return super.hurtServer(level, source, amount);
+	}
+
+	/** The game asks this of everybody with a spear, and mannequins have no answer. */
+	@Override
+	public double getAttributeBaseValue(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute) {
+		return attribute.is(Attributes.ATTACK_DAMAGE) ? 1 : super.getAttributeBaseValue(attribute);
+	}
+
+	@Override
+	public boolean stabAttack(net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.world.entity.Entity target, float amount, boolean hurts, boolean pushes, boolean dismounts) {
+		return stabs != null && target instanceof net.minecraft.world.entity.LivingEntity victim && !(target instanceof Puppet) && stabs.hit(victim, amount);
 	}
 
 	@Override

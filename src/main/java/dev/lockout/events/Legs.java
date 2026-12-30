@@ -50,7 +50,8 @@ final class Legs {
 
 	static void pose(Avatar body) {
 		Pose wish = body.isSwimming() ? Pose.SWIMMING : body.isShiftKeyDown() ? Pose.CROUCHING : Pose.STANDING;
-		if (!fits(body, wish)) wish = fits(body, Pose.CROUCHING) ? Pose.CROUCHING : Pose.SWIMMING;
+		if (body.isPassenger()) wish = Pose.STANDING;
+		else if (!fits(body, wish)) wish = fits(body, Pose.CROUCHING) ? Pose.CROUCHING : Pose.SWIMMING;
 		if (body.getPose() != wish) body.setPose(wish);
 	}
 

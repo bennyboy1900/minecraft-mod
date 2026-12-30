@@ -67,6 +67,8 @@ Beispiel `clip /tmp/clip 30 200 10:turn*90*5*25 15:hold*attack 80:release*attack
 Dabei helfen `aim*husk*0.3` (schaut dem nächsten nach, `aim*off` beendet das), `full` (Ulti der Helden bereit), `alone` (fünf Minuten kein weiteres Event)
 und `rest on` (zeichnet beim Warten nichts, geht viel schneller).
 
+Neue Strecken für `CHASE`: `c-boat`, `c-slime`, `c-hay`, `c-ladder`, `c-pearl`, `c-void`, `start`, `startnether`, `startsea`, `sail`, `row`, `rod`, `rodup`, `spear`, `lance`, `dive`, `pearls`, `baiter`, `bomb`. Höchstens sieben je Server.
+
 Bots filmen: `site <x> <z>` sucht eine flache Wiese, `scene <ordner> <bilder/s> <strecke> <bot> <x> <y> <z> <wann@ticks@abstand@höhe> …` spielt dort eine Strecke aus `Chase` und filmt den Bot von außen (`<ordner>_0`, `_1`, …). `wann`: `t100` ab diesem Tick, `d20` höchstens so weit weg, `p9` so nah am Portal, `s:grave` was er vorhat, sonst was er gerade tut (`pillar`, `bridge`, `tease`, …). Vorher eine Manhunt-Runde starten und mit `bots 1` jemanden dazuholen, den er jagt.
 
 `climb 0 68` läuft in der Lobby den Parcours wirklich ab, nur mit Tasten und Maus. Dafür vorher auf das Startfeld stellen.

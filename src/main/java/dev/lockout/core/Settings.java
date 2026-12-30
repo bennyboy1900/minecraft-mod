@@ -280,7 +280,7 @@ public final class Settings {
 		def("mh_variant", "manhunt", "compass", "normal", "normal", "balanced", "bots");
 
 		def("mh_runners", "manhunt_rules", "leather_boots", "1", "1", "2", "3", "4", "team");
-		def("mh_start", "manhunt_rules", "clock", "30", "0", "15", "30", "60", "120", "180");
+		def("mh_start", "manhunt_rules", "clock", "30", "0", "5", "15", "30", "60", "120", "180");
 		def("mh_lives", "manhunt_rules", "totem_of_undying", "1", "1", "2", "3", "5");
 		def("mh_limit", "manhunt_rules", "sunflower", "off", "off", "30", "45", "60", "90", "120", "180");
 		def("mh_compass", "manhunt_rules", "compass", "live", "live", "pulse", "click");
@@ -297,7 +297,7 @@ public final class Settings {
 
 		preset("mh_normal");
 		preset("mh_balanced", "mh_start", "60", "mh_compass", "pulse", "mh_respawn", "20", "mh_hearts", "on", "mh_portal", "on", "mh_heart", "on");
-		preset("mh_bots", "mh_start", "60", "mh_respawn", "30", "mh_heart", "on");
+		preset("mh_bots", "mh_start", "5", "mh_respawn", "30", "mh_heart", "on");
 	}
 
 	/** The leash and the bots have nothing to do with the way to play. */

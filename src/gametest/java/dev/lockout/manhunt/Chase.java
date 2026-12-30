@@ -185,7 +185,7 @@ public final class Chase implements ModInitializer {
 			BlockPos start = ground(0, 0);
 			agent = new Agent(this, kind, 1, w, Vec3.atBottomCenterOf(start));
 			agent.logger = s -> trace.append(' ').append(ticks).append(':').append(s);
-			if (!course.equals("fresh")) equip(agent);
+			if (!course.equals("fresh") && !course.startsWith("start")) equip(agent);
 			if (filming && course.equals("relight")) agent.pack.add(new ItemStack(Items.FLINT_AND_STEEL));
 			had = agent.pack.count(s -> true);
 			scene(w, start);
@@ -206,8 +206,73 @@ public final class Chase implements ModInitializer {
 			return b;
 		}
 
+		void give(net.minecraft.world.item.Item item, int n) {
+			agent.pack.add(new ItemStack(item, n));
+		}
+
 		void scene(ServerLevel w, BlockPos start) {
+			if (course.startsWith("c-")) {
+				// One kind of clutch at a time, and no bucket.
+				agent.pack.take(s -> s.is(Items.WATER_BUCKET), 9);
+				switch (course) {
+					case "c-boat" -> give(Items.OAK_BOAT, 1);
+					case "c-slime" -> give(Items.SLIME_BLOCK, 1);
+					case "c-hay" -> give(Items.HAY_BLOCK, 1);
+					case "c-ladder" -> give(Items.LADDER, 3);
+					case "c-pearl", "c-void" -> give(Items.ENDER_PEARL, 16);
+				}
+				BlockPos b = flat(w, 40, 14);
+				if (course.equals("c-ladder")) for (int y = 0; y < 12; y++) for (int z = -3; z <= 3; z++) w.setBlock(b.offset(-7, y, z), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+				stand(w, Vec3.atBottomCenterOf(b));
+				return;
+			}
 			switch (course) {
+				case "start", "startnether", "startsea" -> {
+					stand(w, Vec3.atBottomCenterOf(ground(35, 0)));
+					if (course.equals("startsea")) sea(w, 80);
+					agent.arrive(Vec3.atBottomCenterOf(start), 60);
+				}
+				case "sail", "row" -> {
+					sea(w, 60);
+					give(Items.OAK_BOAT, 1);
+					stand(w, new Vec3(home.getX() + 45.5, sea, home.getZ() + 0.5));
+				}
+				case "rod" -> {
+					give(Items.FISHING_ROD, 1);
+					stand(w, Vec3.atBottomCenterOf(flat(w, 40, 14)));
+				}
+				case "rodup" -> {
+					give(Items.FISHING_ROD, 1);
+					BlockPos b = flat(w, 14, 14);
+					for (int y = 0; y < 7; y++) w.setBlock(b.above(y), Blocks.COBBLESTONE.defaultBlockState(), 3);
+					stand(w, Vec3.atBottomCenterOf(b.above(7)));
+				}
+				case "spear", "lance" -> {
+					give(Items.IRON_SPEAR, 1);
+					stand(w, Vec3.atBottomCenterOf(flat(w, 40, 14)));
+				}
+				case "dive" -> {
+					give(Items.IRON_SPEAR, 1);
+					stand(w, Vec3.atBottomCenterOf(flat(w, 40, 14)));
+				}
+				case "pearls" -> {
+					give(Items.ENDER_PEARL, 8);
+					stand(w, Vec3.atBottomCenterOf(flat(w, 40, 22)));
+				}
+				case "baiter" -> {
+					agent.pack.take(s -> s.is(Items.IRON_AXE), 9);
+					stand(w, Vec3.atBottomCenterOf(flat(w, 40, 14)));
+				}
+				case "bomb" -> {
+					ServerLevel nether = server.getLevel(Level.NETHER);
+					BlockPos b = new BlockPos(home.getX() / 8, 70, home.getZ() / 8);
+					for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) nether.getChunk((b.getX() >> 4) + x, (b.getZ() >> 4) + z);
+					for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) for (int y = -6; y < 12; y++) nether.setBlock(b.offset(x, y, z), y < 0 ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+					for (int i = 0; i < 8; i++) give(Items.BED.pick(net.minecraft.world.item.DyeColor.RED), 1);
+					agent.level = nether;
+					agent.pos = Vec3.atBottomCenterOf(b.offset(-10, 0, 0));
+					stand(nether, Vec3.atBottomCenterOf(b));
+				}
 				case "house" -> {
 					BlockPos b = flat(w, 40, 8);
 					for (int x = -3; x <= 3; x++) for (int y = 0; y <= 3; y++) for (int z = -3; z <= 3; z++) if (Math.abs(x) == 3 || Math.abs(z) == 3 || y == 3) w.setBlock(b.offset(x, y, z), (filming && y == 3 && Math.max(Math.abs(x), Math.abs(z)) < 3 ? Blocks.GLASS : Blocks.OAK_PLANKS).defaultBlockState(), 3);
@@ -353,18 +418,101 @@ public final class Chase implements ModInitializer {
 			}
 		}
 
+		int sea;
+
+		/** A lake that begins some steps in front of him. */
+		void sea(ServerLevel w, int half) {
+			BlockPos b = ground(12, 0);
+			sea = b.getY();
+			for (int cx = b.getX() >> 4; cx <= b.getX() + half * 2 >> 4; cx++) for (int cz = b.getZ() - half >> 4; cz <= b.getZ() + half >> 4; cz++) w.getChunk(cx, cz);
+			for (int x = -12; x <= half * 2; x++) for (int z = -half; z <= half; z++) for (int y = -3; y < 20; y++) w.setBlock(b.offset(x, y, z), (y >= 0 ? Blocks.AIR : x < 0 || y == -3 ? Blocks.DIRT : Blocks.WATER).defaultBlockState(), 2);
+		}
+
 		final java.util.TreeMap<String, Integer> did = new java.util.TreeMap<>();
-		float lowest = 20;
+		float lowest = 20, was = 20;
 
 		/** What good players do to somebody who comes for them. */
 		void play() {
 			if (agent.body == null) return;
 			did.merge(agent.human.doing, 1, Integer::sum);
+			if (agent.body.getHealth() < was - 0.1) trace.append(' ').append(ticks).append(String.format(":ow %.1f %s", was - agent.body.getHealth(), agent.body.getLastDamageSource() == null ? "?" : agent.body.getLastDamageSource().getMsgId()));
+			was = agent.body.getHealth();
 			lowest = Math.min(lowest, agent.body.getHealth());
 			double far = agent.body.distanceTo(runner);
 			if (course.equals("sneak")) runner.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, runner.getEyePosition().add(runner.position().subtract(home.getX(), runner.getY(), home.getZ())));
 			else runner.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, agent.body.getEyePosition().add(0, far * far * 0.0022, 0));
+			if (course.startsWith("c-") && !course.equals("c-void") && ticks % 160 == 20) {
+				trace.append(' ').append(ticks).append(":drop from hp ").append(agent.body.getHealth()).append(" pack ").append(agent.pack.items.stream().filter(s -> Agent.trick(s) || s.is(Items.ENDER_PEARL)).toList());
+				agent.body.setHealth(20);
+				agent.body.teleportTo(course.equals("c-ladder") ? hold.x - 5.5 : hold.x - 5, hold.y + (ticks % 320 == 20 ? 14 : 30), hold.z);
+			}
 			switch (course) {
+				case "c-void" -> {
+					if (ticks % 200 == 20 && agent.level.dimension() == Level.OVERWORLD) {
+						BlockPos p = BlockPos.containing(hold);
+						if (ticks == 20) for (int x = -12; x <= -4; x++) for (int z = -4; z <= 4; z++) for (int y = p.getY() + 11; y >= world().getMinY(); y--) world().setBlock(new BlockPos(p.getX() + x, y, p.getZ() + z), Blocks.AIR.defaultBlockState(), 2);
+						agent.body.setHealth(20);
+						agent.body.teleportTo(hold.x - 8, hold.y + 8, hold.z);
+						trace.append(' ').append(ticks).append(":void");
+					}
+				}
+				case "sail", "row" -> {
+					if (!runner.isPassenger() && ticks % 40 == 5) {
+						var boat = net.minecraft.world.entity.EntityTypes.OAK_BOAT.create(world(), net.minecraft.world.entity.EntitySpawnReason.EVENT);
+						boat.setPos(hold.x, hold.y - 0.1, hold.z);
+						world().addFreshEntity(boat);
+						runner.startRiding(boat);
+					}
+					if (course.equals("row") && runner.getVehicle() != null) {
+						var v = runner.getVehicle();
+						v.setPos(home.getX() + 65 + Math.cos(ticks * 0.008) * 32, v.getY(), home.getZ() + Math.sin(ticks * 0.008) * 32);
+						hold = v.position();
+					}
+				}
+				case "lance", "rod" -> {
+					if (far < 10) move(new Vec3(Math.cos(ticks * 0.04), 0, Math.sin(ticks * 0.04)).scale(0.2));
+				}
+				case "spear" -> {
+					if (ticks % 110 == 50) {
+						falls = 13;
+						fall = 0;
+					}
+					if (falls > 0) {
+						fall = (fall - 0.08) * 0.98;
+						falls = Math.max(0, falls + fall);
+						runner.teleportTo(hold.x, hold.y + falls, hold.z);
+						runner.setKnownMovement(new Vec3(0, fall, 0));
+						runner.setOnGround(falls == 0);
+					}
+				}
+				case "dive" -> {
+					if (ticks % 160 == 50) agent.body.teleportTo(hold.x - 2.5, hold.y + 20, hold.z);
+				}
+				case "pearls" -> {
+					if (ticks % 140 == 60) {
+						double angle = ticks * 0.9;
+						Vec3 aim = new Vec3(home.getX() + 40.5 - hold.x + Math.cos(angle) * 14, 9, home.getZ() + 0.5 - hold.z + Math.sin(angle) * 14).normalize();
+						var pearl = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl(world(), runner, new ItemStack(Items.ENDER_PEARL));
+						pearl.shoot(aim.x, aim.y, aim.z, 1.0F, 0);
+						world().addFreshEntity(pearl);
+						threw = pearl;
+						trace.append(' ').append(ticks).append(":pearl");
+					}
+					if (threw != null) {
+						if (threw.isAlive()) at = threw.position();
+						else {
+							hold = new Vec3(at.x, hold.y, at.z);
+							trace.append(' ').append(ticks).append(":lands ").append((int) hold.distanceTo(agent.body.position())).append(" away");
+							threw = null;
+						}
+					}
+				}
+				case "baiter" -> {
+					if (!runner.isUsingItem() && ticks % 60 > 12) {
+						runner.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+						runner.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+					} else if (ticks % 60 <= 12) runner.stopUsingItem();
+				}
 				case "knock" -> {
 					if (ticks % 12 == 0 && far < 3.4) {
 						runner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
@@ -451,6 +599,10 @@ public final class Chase implements ModInitializer {
 			}
 		}
 
+		double falls, fall;
+		net.minecraft.world.entity.Entity threw;
+		Vec3 at;
+
 		private void move(Vec3 by) {
 			Vec3 to = hold.add(by);
 			ServerLevel w = world();
@@ -459,7 +611,7 @@ public final class Chase implements ModInitializer {
 		}
 
 		void tick() {
-			if (ticks == 3 && !course.equals("fresh") || agent.deaths > 0 && !course.equals("loot") && !course.equals("bow") && ticks % 200 == 0 && agent.in()) agent.set();
+			if (ticks == 3 && !course.equals("fresh") && !course.startsWith("start") || agent.deaths > 0 && !course.equals("loot") && !course.equals("bow") && !course.startsWith("start") && ticks % 200 == 0 && agent.in()) agent.set();
 			if (course.equals("reload") && ticks % 150 == 149) {
 				// Out of the world and back in, as after closing it.
 				var tag = agent.save(server.registryAccess());
@@ -479,13 +631,36 @@ public final class Chase implements ModInitializer {
 			if (runner.getHealth() < runner.getMaxHealth() - 0.1) {
 				hits++;
 				if (first < 0) first = ticks;
-				trace.append(' ').append(ticks).append(String.format(":HIT %.1f by %s", runner.getMaxHealth() - runner.getHealth(), runner.getLastDamageSource() == null ? "?" : runner.getLastDamageSource().getMsgId()));
+				trace.append(' ').append(ticks).append(agent.human == null ? "" : agent.human.doing.equals("fight") ? "" : "(" + agent.human.doing + ")").append(String.format(":HIT %.1f by %s", runner.getMaxHealth() - runner.getHealth(), runner.getLastDamageSource() == null ? "?" : runner.getLastDamageSource().getMsgId()));
 			}
 			if (runner.isDeadOrDying() || runner.isRemoved()) runner = server.getPlayerList().getPlayerByName(runner.getScoreboardName());
 			play();
 			runner.setHealth(runner.getMaxHealth());
 			runner.getFoodData().setFoodLevel(20);
 			runner.clearFire();
+			if (course.equals("startsea") && ticks == 500) {
+				hold = new Vec3(home.getX() + 80.5, sea, home.getZ() + 0.5);
+				trace.append(" 500:AT SEA");
+			}
+			if (course.equals("startnether") && ticks == 1400) {
+				trace.append(" 1400:NETHER");
+				BlockPos b = BlockPos.containing(hold);
+				frame(b, true);
+				last = Vec3.atBottomCenterOf(b);
+				ServerLevel nether = server.getLevel(Level.NETHER);
+				BlockPos in = new BlockPos(b.getX() / 8, 60, b.getZ() / 8), to = null;
+				for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) nether.getChunk((in.getX() >> 4) + x, (in.getZ() >> 4) + z);
+				for (int d = 50; to == null && d > 10; d -= 5) to = Agent.place(nether, in, d);
+				entry = Vec3.atBottomCenterOf(in);
+				stand(nether, Vec3.atBottomCenterOf(to));
+			}
+			if ((course.equals("start") || course.equals("startnether") && ticks < 1400) && ticks > 40 && ticks % 700 < 420) {
+				// Runs for a while, then does something else for a while.
+				Vec3 to = hold.add(0.28, 0, 0.04);
+				ServerLevel w = world();
+				w.getChunk((int) to.x >> 4, (int) to.z >> 4);
+				hold = new Vec3(to.x, w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(to.x), (int) Math.floor(to.z)), to.z);
+			}
 			if (course.equals("flee") && ticks < 900) {
 				// Just below the speed of somebody who sprints.
 				Vec3 to = hold.add(0.27, 0, 0.05);
@@ -494,14 +669,14 @@ public final class Chase implements ModInitializer {
 				double y = w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(to.x), (int) Math.floor(to.z));
 				hold = new Vec3(to.x, y, to.z);
 			}
-			if (!runner.isPassenger() && runner.position().distanceTo(hold) > (filming || course.equals("kite") || course.equals("circle") ? 0.05 : 0.6)) runner.teleportTo(hold.x, hold.y, hold.z);
+			if (!runner.isPassenger() && falls <= 0 && runner.position().distanceTo(hold) > (filming || course.equals("kite") || course.equals("circle") || course.equals("lance") || course.equals("rod") ? 0.05 : 0.6)) runner.teleportTo(hold.x, hold.y, hold.z);
 			if (agent.body == null) {
 				if (ticks % 100 == 0) trace.append(' ').append(ticks).append(":away");
 				return;
 			}
 			var b = agent.body;
 			String only = System.getenv("TRACE");
-			if (only != null && only.contains(course) && ticks % 10 == 0) trace.append("\n    . ").append(ticks).append(' ').append(agent.human.doing).append(' ').append(agent.human.mood()).append(' ').append(b.position()).append(" in ").append(b.level().getBlockState(b.blockPosition())).append(" on ").append(b.level().getBlockState(b.blockPosition().below())).append(" over ").append(b.level().getBlockState(b.blockPosition().above(2))).append(b.onGround()).append(" vs ").append(runner.position());
+			if (only != null && only.contains(course) && ticks % 10 == 0) trace.append("\n    . ").append(ticks).append(' ').append(agent.human.doing).append(' ').append(agent.human.mood()).append(b.isSprinting() ? " SPRINT" : "").append(b.isShiftKeyDown() ? " SNEAK" : "").append(String.format(" v %.2f", b.getKnownSpeed().horizontalDistance())).append(" ").append(agent.human.way()).append(' ').append(b.position()).append(" in ").append(b.level().getBlockState(b.blockPosition())).append(" on ").append(b.level().getBlockState(b.blockPosition().below())).append(" over ").append(b.level().getBlockState(b.blockPosition().above(2))).append(b.onGround()).append(" vs ").append(runner.position());
 			if (only != null && only.contains(course) && ticks == 150) {
 				for (var v : b.level().getCollisions(b, b.getBoundingBox().inflate(0.2, 1, 0.2))) trace.append("\n    # ").append(v.bounds());
 				for (int y = -1; y < 5; y++) trace.append("\n    # ").append(b.blockPosition().above(y).toShortString()).append(b.level().getBlockState(b.blockPosition().above(y)));

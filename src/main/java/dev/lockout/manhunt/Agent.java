@@ -132,6 +132,32 @@ final class Agent {
 	/** Ticks he has held back for the others. */
 	private int waited;
 	private final List<Flying> flying = new ArrayList<>();
+	/** What he has made up his mind to do, until something better turns up. */
+	Plan plan = Plan.GEAR;
+	private Plan failed;
+	private int planned;
+	/** What he packs for a fall besides a bucket: 0 nothing, 1 a boat, 2 ladders, 3 whatever is soft. */
+	int kit;
+	/** Runs after somebody with nothing but his fists, because that is how it starts. */
+	private boolean rush;
+	private boolean opening;
+	private int rushed;
+	/** When he hit somebody last, and when he got nearer to him last. */
+	private int struck = -9999, nearAt;
+	private double near = 1e9;
+	/** Runs away until then. */
+	private int flee;
+	/** Since when the other one has been in another world while he was still packing. */
+	private int gone;
+	/** The other one is on the water, and he has no boat. */
+	boolean wet;
+	private int leashed = -9999;
+	private BlockPos shore;
+	private boolean wide;
+	/** That water led nowhere. On foot until then. */
+	private int dry;
+	private Vec3 launched = Vec3.ZERO;
+	private int lurking;
 	/** For the tests. */
 	java.util.function.Consumer<String> logger;
 
@@ -150,6 +176,12 @@ final class Agent {
 		away = ticks;
 		scatter = 6;
 		since = age + ticks;
+		// Off he goes. Everything else can wait until that has failed.
+		opening = ready = true;
+		kit = level.getRandom().nextInt(4);
+		if (crew.level() > 1 && kit == 0) kit = 1 + level.getRandom().nextInt(2);
+		plan = Plan.draw(kind, level.getRandom(), Map.of());
+		log("plan " + plan + " kit " + kit);
 	}
 
 	void log(String what) {
@@ -172,6 +204,9 @@ final class Agent {
 	/** What the list on the screen says about him. */
 	String state() {
 		if (body == null) return "away";
+		if (age < flee) return "flee";
+		if (human != null && human.doing.equals("sail")) return "sail";
+		if (lurking > 0) return "lurk";
 		if (engaged > 0) return "fight";
 		if (grave != null) return "grave";
 		if (prey != null && ready) return prey.level() != level ? "portal" : "hunt";
@@ -206,7 +241,12 @@ final class Agent {
 	private boolean useful(ItemStack s) {
 		return builds(s) || Pack.meal(s) > 0 || s.is(ItemTags.LOGS) || s.is(ItemTags.PLANKS) || s.is(Items.STICK) || s.isDamageableItem() || s.is(Items.RAW_IRON) || s.is(Items.IRON_INGOT) || s.is(Items.DIAMOND)
 				|| s.is(Items.COAL) || s.is(Items.CHARCOAL) || s.is(Items.FLINT) || s.is(Items.OBSIDIAN) || s.is(Items.ARROW) || s.is(Items.ENDER_PEARL) || s.is(Items.CRAFTING_TABLE) || s.is(Items.FURNACE)
-				|| s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET) || s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.TOTEM_OF_UNDYING);
+				|| s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET) || s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.TOTEM_OF_UNDYING) || trick(s);
+	}
+
+	/** Not for the crafting table, but for a good moment. */
+	static boolean trick(ItemStack s) {
+		return s.is(ItemTags.BEDS) || s.is(ItemTags.WOOL) || s.is(ItemTags.BOATS) || s.is(ItemTags.SPEARS) || s.is(Items.HAY_BLOCK) || s.is(Items.SLIME_BLOCK) || s.is(Items.LADDER) || s.is(Items.FISHING_ROD);
 	}
 
 	/** He is a part of what is in his pockets: whatever is there he can use, and nothing else. */
@@ -215,6 +255,19 @@ final class Agent {
 		public void use(Item item, int amount) {
 			if (amount < 0) gain(new ItemStack(item, -amount));
 			else pack.take(s -> s.is(item), amount);
+		}
+
+		@Override
+		public void claim(AABB where) {
+			for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, where, ItemEntity::isAlive)) {
+				i.setPickUpDelay(40);
+				flying.add(new Flying(i, age + 7));
+			}
+		}
+
+		@Override
+		public ItemStack first(java.util.function.Predicate<ItemStack> what) {
+			return pack.first(what);
 		}
 
 		@Override
@@ -270,6 +323,7 @@ final class Agent {
 		human.flintstone = crew.level() > 1 ? pack.first(s -> s.is(Items.FLINT_AND_STEEL)) : ItemStack.EMPTY;
 		human.flint = !human.flintstone.isEmpty();
 		if (age > boxed && human.doing.equals("wall")) boxed = age + 20 * (crew.level() == 3 ? 40 : 90);
+		human.marksman = plan == Plan.SNIPER;
 		human.food.clear();
 		for (ItemStack s : pack.items) if (Pack.meal(s) > 0) human.food.add(s.copy());
 		ItemStack best = ItemStack.EMPTY;
@@ -347,7 +401,7 @@ final class Agent {
 	private void enter() {
 		if (scatter > 0) {
 			// Not right next to somebody. That would be no hunt for either of them.
-			if (scatter < 48 && crew.runners().stream().anyMatch(p -> p.level() == level && p.position().distanceTo(pos) < 56)) scatter = 80;
+			if (!opening && !rush && scatter < 48 && crew.runners().stream().anyMatch(p -> p.level() == level && p.position().distanceTo(pos) < 56)) scatter = 80;
 			BlockPos spot = null;
 			for (int far = scatter; spot == null && far >= 3; far = far * 2 / 3) spot = place(level, BlockPos.containing(pos), far);
 			if (spot == null) {
@@ -370,6 +424,12 @@ final class Agent {
 		human.patience = 1200;
 		tune();
 		following = portal = riding = 0;
+		if (opening || rush) {
+			rush = ready = true;
+			rushed = nearAt = age;
+			near = 1e9;
+		}
+		opening = false;
 		closest = 1e9;
 		gain = age;
 		equip();
@@ -385,7 +445,8 @@ final class Agent {
 
 	/** How far he wants to get before he goes hunting. On brutal nobody comes in his shirt. */
 	int wants() {
-		return crew.level() == 3 ? Math.max(1, kind.wants) : kind.wants;
+		int most = plan == Plan.RUSH ? 0 : plan == Plan.GEAR ? Math.min(2, kind.wants + 1) : kind.wants;
+		return crew.level() == 3 ? Math.max(1, most) : most;
 	}
 
 	int stones() {
@@ -505,6 +566,10 @@ final class Agent {
 			riding = 0;
 			return;
 		}
+		if (human.sailing()) {
+			riding = 0;
+			return;
+		}
 		if (++riding < 14 + dawdle) return;
 		var in = body.getVehicle();
 		body.stopRiding();
@@ -536,14 +601,114 @@ final class Agent {
 		return prey.level() == level ? prey.position() : crew.last(prey, level);
 	}
 
+	/** Roughly how much somebody can take and hand out. */
+	private static double power(LivingEntity e, ItemStack weapon) {
+		return (e.getHealth() + e.getAbsorptionAmount()) / 20 * (1 + e.getArmorValue() * 0.08) * (2 + Human.damage(weapon) * 0.5) * (e.getOffhandItem().is(Items.SHIELD) ? 1.25 : 1);
+	}
+
+	private double chances() {
+		if (prey == null) return 1;
+		double own = power(body, human.weapon);
+		for (Agent a : crew.mates()) if (a != this && a.in() && a.level == level && a.ready && a.pos.distanceTo(prey.position()) < 16) own += power(a.body, a.human.weapon) * 0.7;
+		return own / power(prey, prey.getMainHandItem());
+	}
+
+	private static boolean floats(LivingEntity e) {
+		return e.getVehicle() instanceof AbstractBoat || e.isInWater();
+	}
+
+	private boolean boats() {
+		return pack.count(s -> s.is(ItemTags.BOATS)) > 0;
+	}
+
+	/** Why it makes no sense to go on running after somebody like this, or null. */
+	private String hopeless(boolean same, double far) {
+		if (!same) return "gone";
+		if (far < near - 4) {
+			near = far;
+			nearAt = age;
+		}
+		if (age - rushed < 60) return null;
+		if (far > 12 && (floats(prey) || wide && age - nearAt > 160) && !boats() && !human.sailing() && (far > 40 || age - nearAt > 120)) return "sea";
+		double chances = chances();
+		if (body.getHealth() < 8 && chances < 0.9 && human.food.isEmpty()) return "hurt";
+		if (chances < 0.28 && age - rushed > 100) return "strong";
+		if (far > 70 && age - nearAt > 200 || far > 28 && age - nearAt > 20 * 25) return "lost";
+		if (far > 9 && age - Math.max(rushed, struck) > (plan == Plan.RUSH ? 20 * 150 : 20 * 75)) return "long";
+		return null;
+	}
+
+	/** Enough of that. First he gets himself something decent. */
+	private void retreat(String why, double far) {
+		log("gear " + why + " far " + (int) Math.min(far, 9999));
+		ready = rush = false;
+		engaged = 0;
+		since = age;
+		gone = 0;
+		wet = why.equals("sea");
+		if ((why.equals("hurt") || why.equals("strong")) && far < 22) flee = age + 170;
+		human.forget();
+		replan(true);
+	}
+
+	/** Something has happened, or some time has passed: is this still a good idea? */
+	private void replan(boolean now) {
+		var random = level.getRandom();
+		if (!now && age < planned) return;
+		planned = age + 900 + random.nextInt(700);
+		if (random.nextInt(now ? 4 : 2) == 0) return;
+		Map<Plan, Double> w = new java.util.EnumMap<>(Plan.class);
+		if (failed != null) w.merge(failed, 0.3, (a, b) -> a * b);
+		int beds = pack.count(s -> s.is(ItemTags.BEDS));
+		boolean over = level.dimension() == Level.OVERWORLD;
+		w.merge(Plan.BOMBER, beds > 0 ? 3 : !over || crew.level() == 0 ? 0.05 : survivor.sheep(24) != null ? 2.5 : 1, (a, b) -> a * b);
+		if (pack.count(s -> s.is(ItemTags.SPEARS)) > 0) w.merge(Plan.LANCER, 2.0, (a, b) -> a * b);
+		if (pack.count(Items.FISHING_ROD) > 0) w.merge(Plan.ANGLER, 3.0, (a, b) -> a * b);
+		else if (!over) w.merge(Plan.ANGLER, 0.05, (a, b) -> a * b);
+		if (pack.count(Items.BOW) > 0) w.merge(Plan.SNIPER, 2.5, (a, b) -> a * b);
+		else if (!over) w.merge(Plan.SNIPER, 0.05, (a, b) -> a * b);
+		if (prey != null && body != null) {
+			double chances = chances();
+			w.merge(Plan.RUSH, chances > 1.2 ? 2.5 : chances < 0.5 ? 0.2 : 1, (a, b) -> a * b);
+			w.merge(Plan.GEAR, chances < 0.5 ? 2.5 : 1, (a, b) -> a * b);
+			// Whoever sails gets knocked out of his boat with a spear.
+			if (prey.getVehicle() instanceof AbstractBoat) w.merge(Plan.LANCER, 1.8, (a, b) -> a * b);
+			if (prey.getY() > pos.y + 8) w.merge(Plan.ANGLER, 1.6, (a, b) -> a * b);
+		}
+		// Not all of them the same.
+		for (Agent a : crew.mates()) if (a != this) w.merge(a.plan, 0.55, (x, y) -> x * y);
+		Plan next = Plan.draw(kind, random, w);
+		if (next == plan) return;
+		plan = next;
+		log("plan " + plan);
+	}
+
 	private void decide() {
 		if (engaged > 0) engaged--;
 		boolean same = prey != null && prey.level() == level;
 		double far = same ? prey.distanceTo(body) : 1e9;
+		if (same && prey.getLastHurtByMob() == body && prey.tickCount - prey.getLastHurtByMobTimestamp() < 4) struck = age;
+		if (same && age % 20 == 0) wide = far > 16 && sea();
+		replan(false);
+		if (rush && age % 10 == 0) {
+			String why = hopeless(same, far);
+			if (why != null) retreat(why, far);
+		}
+		if (human.sailing() || same && ready && age > dry && far > 7 && boats() && (body.onGround() || body.isInWater()) && (floats(prey) && far < 90 || wide)) {
+			if (sail(same, far)) return;
+		}
 		// Whoever stands in front of him or has just hit him comes before any furnace.
 		boolean provoked = same && body.getLastHurtByMob() == prey && body.tickCount - body.getLastHurtByMobTimestamp() < 80 && far < 40;
-		// With empty hands he minds his own business, until somebody hits him.
-		boolean armed = ready || !human.weapon.isEmpty() && far < 10;
+		if (age < flee) {
+			if (same && far < 34 && !(provoked && far < 3.2)) {
+				Vec3 off = pos.subtract(prey.position()).multiply(1, 0, 1), to = pos.add((off.lengthSqr() < 0.1 ? new Vec3(1, 0, 0) : off.normalize()).scale(22));
+				human.chore = () -> human.travel(to, 3);
+				return;
+			}
+			if (!same || far >= 34) flee = 0;
+		}
+		// Without enough in his hands he minds his own business, until somebody hits him or it looks easy.
+		boolean armed = ready || !human.weapon.isEmpty() && far < 18 && body.getHealth() > 10 && chances() > 0.75;
 		if (provoked || same && armed && (far < 26 && human.sees(prey) || far < 7)) {
 			if (engaged == 0) {
 				human.stopMining();
@@ -552,6 +717,7 @@ final class Agent {
 			engaged = 140;
 		}
 		if (engaged > 0 && same && far < (ready ? 60 : 24)) {
+			lurking = 0;
 			human.target = prey;
 			return;
 		}
@@ -561,9 +727,35 @@ final class Agent {
 			return;
 		}
 		if (!ready) {
-			int limit = (int) ((crew.level() == 3 ? Math.max(20 * 360, kind.patience) : kind.patience) * (crew.level() == 0 ? 1.4 : crew.level() > 1 ? 0.85 : 1) / Math.min(2, 1 + deaths * 0.4));
-			if (age - since > limit && human.weapon != ItemStack.EMPTY || level.dimension() != Level.OVERWORLD) set();
-			else {
+			int limit = (int) ((crew.level() == 3 ? Math.max(20 * 360, kind.patience) : kind.patience) * (crew.level() == 0 ? 1.4 : crew.level() > 1 ? 0.85 : 1) * (plan == Plan.RUSH ? 0.6 : plan == Plan.GEAR ? 1.15 : 1) / Math.min(2, 1 + deaths * 0.4));
+			if (prey != null && !same && level.dimension() == Level.OVERWORLD) {
+				// He is through the portal. Whatever is not finished by then stays unfinished.
+				if (gone == 0) {
+					gone = age;
+					log("hurries");
+				}
+				limit = Math.min(limit, gone - since + 20 * (crew.level() == 0 ? 130 : crew.level() == 3 ? 60 : 90));
+			} else gone = 0;
+			// With the iron already in the bag he puts it in the furnace first.
+			if (pack.count(Items.RAW_IRON) > 2 && gone == 0) limit += 20 * 80;
+			boolean sails = wet && boats() && same && (floats(prey) || wide);
+			if (sails) {
+				// Now he has one, too.
+				set();
+				rush = true;
+				rushed = nearAt = age;
+				near = 1e9;
+			} else if (age - since > limit && human.weapon != ItemStack.EMPTY || level.dimension() != Level.OVERWORLD) set();
+			else if (same && far > 260 && !survivor.waits() && !watched()) {
+				// Too far. He packs the rest on the way, and nobody sees him run.
+				log("catches up from " + (int) far);
+				Vec3 at = prey.position();
+				survivor.drop();
+				leave((int) Math.min(2400, (far - 100) * 3.6));
+				pos = at;
+				scatter = 100;
+				return;
+			} else {
 				// Whoever has been beaten twice wants something better first.
 				work(Math.min(2, wants() + (age > 20 * 1200 ? 1 : 0) + (deaths > 1 ? 1 : 0)));
 				return;
@@ -582,8 +774,71 @@ final class Agent {
 		else hunt(far);
 	}
 
+	/** A lot of water between the two. */
+	private boolean sea() {
+		Vec3 d = prey.position().subtract(pos).multiply(1, 0, 1), on = d.normalize();
+		int run = 0;
+		for (int i = 4; i < Math.min(d.length(), 72); i += 4) {
+			Vec3 p = pos.add(on.scale(i));
+			int x = (int) Math.floor(p.x), z = (int) Math.floor(p.z);
+			if (!level.hasChunk(x >> 4, z >> 4)) break;
+			BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+			run = level.getBlockState(top).is(Blocks.WATER) ? run + 1 : 0;
+			if (run >= 5) return true;
+		}
+		return false;
+	}
+
+	/** Over the water in his own boat. @return false when he goes on foot after all */
+	private boolean sail(boolean same, double far) {
+		if (human.sailing()) {
+			if (!same || !ready) {
+				human.land();
+				return false;
+			}
+			if (!body.isPassenger()) launched = pos;
+			Vec3 lead = prey.position().add(prey.getKnownMovement().multiply(1, 0, 1).scale(Math.min(20, far * 0.6)));
+			human.chore = () -> {
+				human.sail(prey, lead, null);
+				if (!human.sailing() && launched.distanceTo(pos) < 12) dry = age + 700;
+			};
+			return true;
+		}
+		if (age % 20 == 0 || shore == null) {
+			BlockPos me = body.blockPosition();
+			Vec3 to = prey.position().subtract(pos).multiply(1, 0, 1).normalize();
+			shore = Eyes.find(level, me, 2, 3, 10, s -> s.is(Blocks.WATER) && s.getFluidState().isSource(), (p, s) -> {
+				if (!level.getBlockState(p.above()).isAir()) return -1;
+				for (int i = 1; i < 7; i += 2) if (!level.getFluidState(BlockPos.containing(Vec3.atCenterOf(p).add(to.scale(i)))).isSource()) return -1;
+				for (Direction d : Direction.Plane.HORIZONTAL) if (Eyes.state(level, p.relative(d)).getFluidState().isEmpty()) return Eyes.way(me, p) + 6;
+				return Eyes.way(me, p);
+			});
+		}
+		BlockPos at = shore;
+		if (at == null || !at.closerThan(body.blockPosition(), 34)) return false;
+		human.chore = () -> {
+			if (Vec3.atCenterOf(at).distanceTo(body.getEyePosition()) < 4.2) human.sail(prey, prey.position(), at);
+			else if (human.approach(at)) human.sail(prey, prey.position(), at);
+		};
+		return true;
+	}
+
+	/** While he is still packing: the way to go, if the other one is about to get lost. */
+	Vec3 leash() {
+		if (prey == null || prey.level() != level || age - leashed < 700 || level.dimension() != Level.OVERWORLD) return null;
+		Vec3 d = prey.position().subtract(pos).multiply(1, 0, 1);
+		if (d.length() < 130) return null;
+		leashed = age;
+		log("keeps up " + (int) d.length());
+		Vec3 to = pos.add(d.normalize().scale(70));
+		int x = (int) Math.floor(to.x), z = (int) Math.floor(to.z);
+		return new Vec3(to.x, level.hasChunk(x >> 4, z >> 4) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : pos.y, to.z);
+	}
+
 	void set() {
 		ready = true;
+		rush = wet = false;
+		gone = 0;
 		upgraded = age;
 		survivor.drop();
 		gain = age;
@@ -655,7 +910,22 @@ final class Agent {
 			since = age - kind.patience * 2 / 3;
 			return;
 		}
-		if (far > 45 && human.food.isEmpty() && level.dimension() == Level.OVERWORLD && age % 200 == number * 7 % 200) {
+		if (far > 26 && (floats(prey) || wide) && !boats() && age % 60 == 0) {
+			Survivor.Task boat = survivor.boat();
+			if (boat != null) {
+				survivor.order(boat);
+				return;
+			}
+		}
+		if (far > 60 && age % 50 == number * 7 % 50 && !human.sees(prey)) {
+			// Something useful right beside the way.
+			Survivor.Task grab = survivor.grab(13);
+			if (grab != null) {
+				survivor.order(grab);
+				return;
+			}
+		}
+		if (far > 45 && !rush && human.food.isEmpty() && level.dimension() == Level.OVERWORLD && age % 200 == number * 7 % 200) {
 			Survivor.Task food = survivor.meal();
 			if (food != null) {
 				survivor.order(food);
@@ -685,6 +955,11 @@ final class Agent {
 		double wide = Math.min(34, far * 0.35) * ((crew.level() > 1 ? crew.mates().indexOf(this) + 1 : number) % 3 - 1);
 		Vec3 lead = prey.getKnownMovement().multiply(1, 0, 1).scale(Math.min(60, far) * 1.2);
 		double most = crew.level() > 1 ? 44 : 28;
+		if (plan == Plan.AHEAD) {
+			// Not after him but in front of him.
+			most = 72;
+			lead = lead.scale(1.8);
+		}
 		if (lead.length() > most) lead = lead.normalize().scale(most);
 		Vec3 goal = at.add(side.scale(wide)).add(lead);
 		if (far > 60 && level.hasChunkAt(BlockPos.containing(goal)) && !level.dimensionType().hasCeiling()) {
@@ -730,6 +1005,8 @@ final class Agent {
 	/** Runs to the portal the other one has taken and through it. */
 	private void follow() {
 		following++;
+		if (plan == Plan.AHEAD && lurk()) return;
+		lurking = 0;
 		Vec3 exit = crew.last(prey, level);
 		boolean watched = watched();
 		if (exit == null || following > 20 * 200) {
@@ -762,6 +1039,22 @@ final class Agent {
 			return;
 		}
 		light(exit);
+	}
+
+	/** One goes in after him, and one waits where he comes out again. */
+	private boolean lurk() {
+		Vec3 exit = crew.last(prey, level);
+		if (exit == null || level.dimension() != Level.OVERWORLD || lurking > 20 * 240 || crew.mates().stream().noneMatch(a -> a != this && (a.level == prey.level() || a.ready && a.plan != Plan.AHEAD))) return false;
+		following = 0;
+		if (lurking == 0) log("lurks");
+		lurking++;
+		double angle = number * 2.1 + kind.ordinal();
+		Vec3 beside = exit.add(Math.sin(angle) * 6, 0, Math.cos(angle) * 6);
+		if (beside.subtract(pos).horizontalDistance() > 2.5 && lurking % 400 < 300) walk(beside, 1.5);
+		else human.chore = () -> {
+			if (!human.snack()) human.lurk(exit.add(0, 1, 0));
+		};
+		return true;
 	}
 
 	/** Somebody has put the portal out. He lights it again, if there is anything left of it. */
@@ -876,12 +1169,18 @@ final class Agent {
 		buried = age + away;
 		health = 20;
 		engaged = 0;
+		failed = plan;
+		flee = lurking = 0;
+		wet = false;
 		speak("die");
 		crew.died(this, by instanceof Player ? by : null, how);
 		level = crew.world();
 		pos = crew.home();
 		scatter = 5;
+		// Is he still around, it goes on right away.
+		rush = prey != null && prey.level() == level && prey.position().distanceTo(pos) < 60;
 		ready = false;
+		replan(true);
 		waited = 0;
 		since = age + away;
 	}
@@ -901,6 +1200,9 @@ final class Agent {
 		tag.putInt("away", away);
 		tag.putInt("scatter", scatter);
 		tag.putBoolean("ready", ready);
+		tag.putBoolean("rush", rush || opening);
+		tag.putString("plan", plan.name());
+		tag.putInt("kit", kit);
 		tag.put("pack", pack.save(access));
 		var ops = access.createSerializationContext(NbtOps.INSTANCE);
 		CompoundTag worn = new CompoundTag();
@@ -922,6 +1224,9 @@ final class Agent {
 		a.away = Math.max(40, tag.getIntOr("away", 40));
 		a.scatter = tag.getIntOr("scatter", 0);
 		a.ready = tag.getBooleanOr("ready", false);
+		a.rush = tag.getBooleanOr("rush", false);
+		a.plan = Plan.of(tag.getStringOr("plan", ""));
+		a.kit = tag.getIntOr("kit", 0);
 		a.pack.load(tag.getListOrEmpty("pack"), server.registryAccess());
 		var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 		CompoundTag worn = tag.getCompoundOrEmpty("worn");
