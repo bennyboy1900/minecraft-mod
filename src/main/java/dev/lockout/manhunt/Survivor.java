@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -157,6 +158,8 @@ final class Survivor {
 	private BlockPos oven;
 	private ServerLevel ovenAt;
 	private Item baked;
+	/** Good players do not wait for one furnace, they put up a few. */
+	private final List<BlockPos> more = new ArrayList<>();
 	private int inside;
 	private int due;
 	private int time;
@@ -357,7 +360,9 @@ final class Survivor {
 			if (agent.wears(slot) >= Pack.armor(piece, slot) - 0.1) continue;
 			if (pack.count(set[i]) > 0) continue;
 			if (pack.count(from.is) >= COSTS[i]) return craft(new Recipe(k -> piece.getItem(), 1, true, List.of(p(from, COSTS[i]))), "gear");
-			missing = missing == 0 ? COSTS[i] : missing + COSTS[i] <= 15 ? missing + COSTS[i] : missing;
+			// Good players put on the first piece as soon as there is enough for it.
+			int most = agent.crew.level() < 2 || tier == 2 ? 15 : pack.count(RAW_IRON.is) + pack.count(IRON.is) + (baked == Items.IRON_INGOT ? inside : 0);
+			missing = missing == 0 ? COSTS[i] : missing + COSTS[i] <= Math.min(15, most) ? missing + COSTS[i] : missing;
 		}
 		return missing == 0 ? null : tier == 2 ? obtain(DIAMOND, Math.min(missing, pack.count(DIAMOND.is) + 3)) : obtain(IRON, missing);
 	}
@@ -471,7 +476,7 @@ final class Survivor {
 		missing.remove(thing.id);
 		return new Task(name) {
 			BlockPos at = first;
-			int hanging;
+			int hanging, spent;
 			double least = 1e9;
 
 			@Override
@@ -480,7 +485,7 @@ final class Survivor {
 				if (at == null) {
 					at = find(thing);
 					if (at == null) return true;
-					hanging = 0;
+					hanging = spent = 0;
 					least = 1e9;
 					most = Math.max(most, age + 900);
 				}
@@ -494,8 +499,10 @@ final class Survivor {
 				double far = Eyes.way(here(), at);
 				hanging = far < least - 0.8 || human().doing.equals("mine") && hanging < 500 ? human().doing.equals("mine") ? hanging + 1 : 0 : hanging + 1;
 				least = Math.min(least, far);
-				if (hanging > (human().doing.equals("mine") ? 500 : 260)) {
+				if (++spent > 1500 || hanging > (human().doing.equals("mine") ? 500 : 260)) {
 					// Cannot get there. There are others.
+					// And the ones right beside it are just as far away.
+					if (spent > 1500) for (BlockPos p : BlockPos.betweenClosed(at.offset(-3, -3, -3), at.offset(3, 3, 3))) if (level().getBlockState(p).is(there.getBlock())) skip.put(p.immutable(), time + 6000);
 					skip.put(at, time + 6000);
 					human().forget();
 					at = null;
@@ -663,10 +670,13 @@ final class Survivor {
 		}
 		Task fill = new Task(name) {
 			final Setting setting = new Setting();
-			int open;
+			Setting extra = new Setting();
+			int open, filled;
 
 			@Override
 			void missed() {
+				// What is burning already stays worth a way back.
+				if (filled > 0) return;
 				oven = null;
 			}
 
@@ -682,6 +692,7 @@ final class Survivor {
 					oven = null;
 					return true;
 				}
+				if (filled > 0) return spread();
 				if (!human().approach(oven)) return false;
 				if (open++ == 0) human().swing();
 				human().doing = "craft";
@@ -690,6 +701,15 @@ final class Survivor {
 				if (in.isEmpty()) return true;
 				Item item = in.getItem();
 				int n = Math.min(amount, pack.count(item));
+				share = n;
+				if (agent.crew.level() >= 2) {
+					more.removeIf(p -> !stands(p, Blocks.FURNACE, 8));
+					int fires = Math.min(agent.crew.level() > 2 ? 4 : 2, (n + 3) / 4), spare = (pack.count(COBBLE.is) - 8) / 8;
+					fires = Math.min(fires, 1 + more.size() + Math.max(0, spare));
+					share = (n + fires - 1) / fires;
+				}
+				int all = n;
+				n = share;
 				// Whatever was in there comes along.
 				for (int slot = 0; slot < 3; slot++) agent.gain(box.removeItemNoUpdate(slot));
 				box.setItem(0, new ItemStack(item, n));
@@ -702,7 +722,54 @@ final class Survivor {
 				baked = result;
 				inside = n;
 				due = time + n * 200 + 30;
-				return true;
+				filled = 1;
+				rest = all - n;
+				of = item;
+				return rest <= 0;
+			}
+
+			int share, rest, next;
+			Item of;
+
+			/** The others beside it, one after the other. */
+			private boolean spread() {
+				if (rest <= 0 || pack.count(of) == 0) return true;
+				if (next >= more.size()) {
+					if (pack.count(COBBLE.is) < 8) return true;
+					BlockPos p = extra.tick(new ItemStack(Items.FURNACE));
+					if (p == null) return false;
+					pack.take(COBBLE.is, 8);
+					more.add(p);
+					agent.log("furnace " + (more.size() + 1));
+					extra = new Setting();
+					open = 0;
+					return false;
+				}
+				BlockPos p = more.get(next);
+				if (!(level().getBlockEntity(p) instanceof AbstractFurnaceBlockEntity box)) {
+					more.remove(next);
+					return false;
+				}
+				if (!human().approach(p)) return false;
+				if (open++ == 0) human().swing();
+				human().doing = "craft";
+				if (open < 8) return false;
+				int n = Math.min(share, Math.min(rest, pack.count(of))), logs = burns ? (n + 7) / 8 : (n * 2 + 2) / 3;
+				ItemStack burn = burns ? pack.first(Survivor::fuel) : pack.first(PLANK.is);
+				if (burn.isEmpty() || pack.count(burn.getItem()) < logs) return true;
+				Item wood = burn.getItem();
+				for (int slot = 0; slot < 3; slot++) agent.gain(box.removeItemNoUpdate(slot));
+				box.setItem(0, new ItemStack(of, n));
+				box.setItem(1, new ItemStack(wood, logs));
+				pack.take(s -> s.is(of), n);
+				pack.take(s -> s.is(wood), logs);
+				box.setChanged();
+				inside += n;
+				due = Math.max(due, time + n * 200 + 30);
+				rest -= n;
+				next++;
+				open = 0;
+				return rest <= 0;
 			}
 		};
 		fill.most = 600;
@@ -720,10 +787,30 @@ final class Survivor {
 		}
 		if (time < due) return WAIT;
 		return new Task("oven") {
-			int open;
+			int open, next;
+			boolean first;
 
 			@Override
 			boolean tick() {
+				if (first) {
+					while (next < more.size() && !(level().getBlockEntity(more.get(next)) instanceof AbstractFurnaceBlockEntity b && !b.isEmpty())) next++;
+					if (next >= more.size() || age > 1200) {
+						baked = null;
+						inside = 0;
+						return true;
+					}
+					if (!human().approach(more.get(next))) return false;
+					if (open++ == 0) human().swing();
+					human().doing = "craft";
+					if (open < 7) return false;
+					var b = (AbstractFurnaceBlockEntity) level().getBlockEntity(more.get(next));
+					for (int slot = 0; slot < 3; slot++) agent.gain(b.removeItemNoUpdate(slot));
+					b.setChanged();
+					human().noise(here(), SoundEvents.ITEM_PICKUP, 0.3F, 1.2F);
+					open = 0;
+					next++;
+					return false;
+				}
 				if (!(level().getBlockEntity(oven) instanceof AbstractFurnaceBlockEntity box)) {
 					baked = null;
 					inside = 0;
@@ -743,9 +830,14 @@ final class Survivor {
 				for (int slot = 0; slot < 3; slot++) agent.gain(box.removeItemNoUpdate(slot));
 				if (!out.isEmpty()) human().noise(here(), SoundEvents.ITEM_PICKUP, 0.3F, 1.2F);
 				box.setChanged();
-				baked = null;
-				inside = 0;
-				return true;
+				if (more.isEmpty()) {
+					baked = null;
+					inside = 0;
+					return true;
+				}
+				first = true;
+				open = 0;
+				return false;
 			}
 		};
 	}

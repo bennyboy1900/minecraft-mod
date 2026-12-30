@@ -259,7 +259,7 @@ public final class Chase implements ModInitializer {
 					}
 					stand(w, Vec3.atBottomCenterOf(ground(45, 0)));
 				}
-				case "kite", "circle", "reload", "drop", "fail", "sneak" -> stand(w, Vec3.atBottomCenterOf(flat(w, 40, 14)));
+				case "kite", "circle", "reload", "drop", "toss", "fail", "sneak" -> stand(w, Vec3.atBottomCenterOf(flat(w, 40, 14)));
 				case "tower" -> {
 					BlockPos b = ground(70, 0);
 					for (int y = 0; y < 14; y++) w.setBlock(b.above(y), Blocks.COBBLESTONE.defaultBlockState(), 3);
@@ -296,6 +296,13 @@ public final class Chase implements ModInitializer {
 					}
 					agent.pos = Vec3.atBottomCenterOf(top);
 					stand(w, Vec3.atBottomCenterOf(top.offset(18, 0, 0)));
+				}
+				case "god" -> {
+					// Two posts far apart: nothing but bridging.
+					BlockPos b = ground(0, 0);
+					for (int y = 0; y < 14; y++) for (int x = 0; x <= 34; x += 34) w.setBlock(b.offset(x, y, 0), Blocks.STONE_BRICKS.defaultBlockState(), 3);
+					agent.pos = Vec3.atBottomCenterOf(b.above(14));
+					stand(w, Vec3.atBottomCenterOf(b.offset(34, 14, 0)));
 				}
 				case "gap" -> {
 					// Face to face, high up, with a hole in between that is just too wide for a sword.
@@ -425,6 +432,9 @@ public final class Chase implements ModInitializer {
 				case "fail" -> {
 					agent.human.slips = 100;
 					if (ticks == 90) agent.body.teleportTo(hold.x - 5, hold.y + 26, hold.z);
+				}
+				case "toss" -> {
+					if (ticks == 60) agent.body.teleportTo(hold.x - 5, hold.y + 42, hold.z);
 				}
 				case "slip" -> agent.human.slips = agent.human.doing.equals("bridge") && far < 14 ? 40 : 0;
 				case "drop" -> {

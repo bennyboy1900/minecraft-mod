@@ -388,6 +388,18 @@ public final class Human {
 	}
 
 	private boolean reflex() {
+		if (dig && body.isInWall()) {
+			// Gravel on his head, or something else that fell down.
+			AABB head = AABB.ofSize(body.getEyePosition(), 0.5, 0.1, 0.5);
+			for (BlockPos p : BlockPos.betweenClosed(head)) {
+				BlockState in = level().getBlockState(p);
+				if (!in.isSuffocating(level(), p) || in.getDestroySpeed(level(), p) < 0) continue;
+				path = List.of();
+				mine(p.immutable(), in);
+				doing = "stuck";
+				return true;
+			}
+		}
 		if (scoop != null) {
 			// Nobody leaves his water behind.
 			doing = "scoop";

@@ -264,6 +264,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Bots mit Bild gegen einen Spieler auf einer Plattform
 - Weitere Lagen ohne Bild: Holzhaus mit Tür, Boot, Plattform über Wasser, Lavagraben, Spinnweben, Kriechtunnel, tiefe Grube, Zombies und Skelette nachts, Creeper, vier Bots zusammen, Bogen im Rückwärtslaufen, im Kreis laufen, tiefer Fall, ein Bot mitten in der Jagd gespeichert und geladen
 - Bots machen absichtlich Fehler: Wassereimer manchmal zu spät, selten ein Ausrutscher beim Brückenbauen, Schrecksekunde bei Explosionen
+- Vier Stufen: Zweikämpfe zwischen den Stufen (jede gewinnt klar gegen die darunter), alle Jagdstrecken auf Brutal, einige auf Schwer, Vorbereitung von nichts an auf Easy, Normal und Brutal. Mit Bild auf Brutal: Godbridge (34 Blöcke in etwa 8 Sekunden) und Wassereimer hochwerfen, fangen, landen
+- Nicht geprüft: Schwer und Brutal gegen echte Menschen, Umschalten der Stufe mitten in der Runde
 - Nicht geprüft: eine ganze Runde mit echten Menschen, Balance, eine ganze gespeicherte Runde wieder laden
 
 ## Automatische Tests

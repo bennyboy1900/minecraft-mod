@@ -95,6 +95,8 @@ Bei den Strecken heißt `FAIL` manchmal nur, dass das Ziel schon tot war. Vorher
 CHASE=tower,nether,end ./gradlew runEventSweep -Ptrial=/tmp/chase.txt -PtrialTicks=2000
 ```
 
+Die Umgebungsvariable `LEVEL` (0 easy bis 3 brutal) stellt die Stufe ein. `DUEL=3,2 ./gradlew runEventSweep -Plab=/tmp/duel.txt -PlabOnly=duel*` lässt zwei Stufen gegeneinander kämpfen.
+
 Das erste lässt alle sechs Sorten mit nichts anfangen und schreibt auf, wie weit sie kommen. Heißt die Datei etwas mit `chase`, jagen sie stattdessen Testspieler. Mehrere Läufe gleichzeitig gehen mit `-PsweepPart=A` und eigenem Port in `build/run/eventSweepA/server.properties`.
 
 ## Dauertest der Events
