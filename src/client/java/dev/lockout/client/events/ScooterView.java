@@ -161,7 +161,7 @@ public final class ScooterView {
 			state.spin = Mth.lerp(partial, s.spinO, s.spin);
 			state.sink = Mth.lerp(partial, s.sinkO, s.sink);
 			state.nose = Mth.lerp(partial, s.noseO, s.nose);
-			state.battery = s.battery();
+			state.battery = battery(s);
 			state.time = s.tickCount + partial;
 			state.edition = s.edition();
 			state.blinks = s.blinks();
@@ -268,6 +268,12 @@ public final class ScooterView {
 				HardwareView.limb(pose, out, s.lightCoords, s.arms, side > 0, shoulder, palm, new Vector3f(side, 0.4F, 0), 0.9F);
 			}
 		}
+	}
+
+	/** While the event lasts, its time is the battery. */
+	private static float battery(Scooter s) {
+		EventView.Live l = dev.lockout.game.Marks.borrowed(s.stack()) ? EventView.get("e_scooter") : null;
+		return l == null ? s.battery() : Math.clamp((float) l.left() / Math.max(1, l.end() - l.begin()), 0, 1);
 	}
 
 	static int color(float battery) {
@@ -410,7 +416,7 @@ public final class ScooterView {
 		if (s == null) return 0;
 		float w = 92, h = 34, top = y - h;
 		d.plate(x, top, w, h, 1);
-		float full = s.battery();
+		float full = battery(s);
 		int color = color(full), drift = Math.abs(s.drifting());
 		d.rect(x, top, w, 1.5F, drift > 1 ? SPARKS[drift] : color);
 		Component speed = Component.literal(Integer.toString((int) Math.round(s.pace * 72)));

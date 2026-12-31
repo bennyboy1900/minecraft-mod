@@ -28,7 +28,6 @@ Texte, Shader und Klänge nicht von Hand ändern, sondern das Skript:
 ```bash
 python3 tools/lang/lang.py       # Deutsch und Englisch
 python3 tools/make_shaders.py    # Bildeffekte
-python3 tools/make_percent.py    # Ziffern für Prozent statt Herzen, braucht Pillow
 python3 tools/make_fat.py       # Schweiß und Dellen für fette Mobs, braucht Pillow
 python3 tools/make_sick.py      # Icons der Krankheiten und Windpocken, braucht Pillow
 python3 tools/make_genes.py     # Haut, Fell, Federn und Hörner der Gene, Spritze, braucht Pillow

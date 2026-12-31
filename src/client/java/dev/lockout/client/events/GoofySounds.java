@@ -67,6 +67,9 @@ public final class GoofySounds {
 			lego        block\\.glass\\.break
 			bruh        entity\\.item\\.break
 			toot        .*\\.break
+			yell        entity\\..*\\.death
+			bonk        entity\\..*\\.hurt.*
+			huh         entity\\..*\\.ambient.*
 			""";
 	private static final Map<Pattern, Identifier> RULES = new LinkedHashMap<>();
 	private static final Map<Identifier, Identifier> KNOWN = new HashMap<>();

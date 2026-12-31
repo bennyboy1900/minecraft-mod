@@ -1251,7 +1251,7 @@ entity.lockout.cracker|Firecracker|Böller
 ''')
 e('''
 betting|Betting Office|Wettbüro|One question, everybody bets. Whoever is closest gets what the others put in.|Eine Frage, alle wetten. Wer am nächsten dran ist, kriegt den Einsatz der anderen.
-rule_vote|Rule Vote|Regel-Abstimmung|Vote on a new rule every 30 seconds. They all stay until the end.|Alle 30 Sekunden stimmt ihr über eine neue Regel ab. Alle bleiben bis zum Schluss.
+rule_vote|Rule Vote|Regel-Abstimmung|Vote on new rules. They all stay until the end. The more players, the fewer votes.|Ihr stimmt über neue Regeln ab. Alle bleiben bis zum Schluss. Je mehr Spieler, desto weniger Abstimmungen.
 bans|Ban Round|Verbotsrunde|Everybody bans one thing. For everyone, themselves included.|Jeder verbietet eine Sache. Für alle, auch für sich selbst.
 ''')
 x('event.lockout.betting.','''
@@ -1350,7 +1350,6 @@ fast_mobs|Fast Mobs|Flinke Mobs|Mobs run 20% faster.|Mobs laufen 20 % schneller.
 slow_mobs|Tired Mobs|Müde Mobs|Mobs run 25% slower.|Mobs laufen 25 % langsamer.
 weak_mobs|Weak Mobs|Schwache Mobs|Mobs deal 25% less damage.|Mobs machen 25 % weniger Schaden.
 strong_mobs|Strong Mobs|Starke Mobs|Mobs deal 25% more damage.|Mobs machen 25 % mehr Schaden.
-glowing_mobs|Glowing Mobs|Leuchtende Mobs|You see mobs through walls.|Du siehst Mobs durch Wände.
 no_fall|No Fall Damage|Kein Fallschaden|Falling doesn't hurt.|Runterfallen tut nicht weh.
 exploding_arrows|Exploding Arrows|Pfeile explodieren|Every arrow goes off, skeletons' too. Blocks stay whole.|Jeder Pfeil knallt, auch der von Skeletten. Blöcke bleiben heil.
 high_jump|Jump Higher|Höher springen|You jump half a block higher.|Du springst einen halben Block höher.

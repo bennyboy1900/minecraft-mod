@@ -254,8 +254,9 @@ for name, gain in GAIN.items():
 def write():
     path = OUT / "sounds.json"
     old = json.loads(path.read_text()) if path.exists() else {}
-    # Voices belong to the tutorials, the heroes to hero_sounds.py, the machines to gear_sounds.py, the cyber weapons to cyber_sounds.py, duo_sounds.py has those of two friends. All are kept as they are.
-    events = {k: v for k, v in old.items() if k.startswith(("voice.", "hero.", "gear.", "doener.", "boeller.", "duo.", "exo.", "gun.", "car.", "racer.", "sick.", "rail.", "prism."))}
+    # Whatever brings files of its own belongs to another script (voices, heroes, memes, machines ...) and is kept as it is.
+    files = lambda event: [s if isinstance(s, str) else s["name"] for s in event["sounds"]]
+    events = {k: v for k, v in old.items() if k.startswith("gear.") or any(f.startswith("lockout:") for f in files(v))}
     lang = json.loads((OUT / "lang/en_us.json").read_text())
     cues, layers = {}, {}
     for name, parts in CUES.items():

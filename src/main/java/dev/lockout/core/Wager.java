@@ -70,4 +70,9 @@ public final class Wager {
 		}
 		return hands;
 	}
+
+	/** How often a group votes on a new rule: two players four times, three twice, from four on only once. */
+	public static int rounds(int players) {
+		return players <= 2 ? 4 : players == 3 ? 2 : 1;
+	}
 }

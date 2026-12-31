@@ -178,6 +178,10 @@ public final class Hardware {
 			if (player.isPassenger()) return InteractionResult.PASS;
 			if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
 			ItemStack stack = p.getItemInHand(hand);
+			if (dev.lockout.game.Marks.borrowed(stack) && !Scooter.lasts(p.level().getServer())) {
+				stack.shrink(1);
+				return InteractionResult.FAIL;
+			}
 			Scooter scooter = Scooter.put(p.level(), p.position(), p.getYRot(), stack.copyWithCount(1));
 			if (scooter == null) return InteractionResult.FAIL;
 			stack.shrink(1);
