@@ -150,6 +150,8 @@ final class Survivor {
 	static final Thing STONE_SPEAR = made("spear", s -> s.is(ItemTags.SPEARS) && !s.is(Items.WOODEN_SPEAR), k -> Items.STONE_SPEAR, 1, true, p(STICK, 2), p(COBBLE, 1));
 	static final Thing IRON_SPEAR = made("spear", s -> s.is(Items.IRON_SPEAR) || s.is(Items.DIAMOND_SPEAR) || s.is(Items.NETHERITE_SPEAR), k -> Items.IRON_SPEAR, 1, true, p(STICK, 2), p(IRON, 1));
 	static final Thing LADDER = made("wood", s -> s.is(Items.LADDER), k -> Items.LADDER, 3, true, p(STICK, 7));
+	static final Thing HAY = raw("hay", s -> s.is(Items.HAY_BLOCK));
+	static final Thing BREAD = made("food", s -> s.is(Items.BREAD), k -> Items.BREAD, 3, true, p(HAY, 1));
 	static final Thing BOAT = made("boat", s -> s.is(ItemTags.BOATS), Survivor::boat, 1, true, p(PLANK, 5));
 	static final Item[] IRONS = {Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_HELMET, Items.IRON_BOOTS};
 	static final Item[] GEMS = {Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_HELMET, Items.DIAMOND_BOOTS};
@@ -574,6 +576,7 @@ final class Survivor {
 			return t != null ? t : mine("obsidian", OBSIDIAN, amount);
 		}
 		if (thing == FLINT) return mine("flint", FLINT, amount);
+		if (thing == HAY) return mine("food", HAY, amount);
 		return NONE;
 	}
 
@@ -603,6 +606,7 @@ final class Survivor {
 		if (thing == FLINT) return s -> s.is(Blocks.GRAVEL);
 		if (thing == RUBBLE) return s -> s.is(Blocks.NETHERRACK) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.BASALT) || s.is(Blocks.END_STONE) || s.is(Blocks.WARPED_NYLIUM) || s.is(Blocks.CRIMSON_NYLIUM) || s.is(Blocks.NETHER_BRICKS) || s.is(Blocks.SOUL_SOIL);
 		if (thing == OBSIDIAN) return s -> s.is(Blocks.OBSIDIAN);
+		if (thing == HAY) return s -> s.is(Blocks.HAY_BLOCK);
 		return s -> s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE);
 	}
 
@@ -1072,6 +1076,14 @@ final class Survivor {
 
 	int meals() {
 		return pack.count(s -> Pack.meal(s) > 0);
+	}
+
+	/** Every village has hay lying around, and that is three loaves each. */
+	Task bread(int amount) {
+		int left = amount - meals();
+		if (left <= 0) return null;
+		Task t = obtain(BREAD, pack.count(BREAD.is) + left);
+		return t == NONE || t == WAIT ? null : t;
 	}
 
 	Task food(int amount) {

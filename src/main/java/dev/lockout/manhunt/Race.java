@@ -121,7 +121,7 @@ public final class Race extends ShowMode {
 		if (best == null) return null;
 		Agent a = best.agent;
 		boolean there = a.body != null;
-		return new String[]{"" + match.runningTicks(), "" + (there ? a.body.getId() : -1), "-1", "" + best.splits.size(), there ? a.human.doing : "away", a.state(), "" + a.pos.x, "" + a.pos.y, "" + a.pos.z, a.level.dimension().identifier().toString(), "" + best.id, there ? "" + (int) a.body.getHealth() : "0", String.join(",", best.splits.keySet())};
+		return new String[]{"" + match.runningTicks(), "" + (there ? a.body.getId() : -1), "-1", "" + best.splits.size(), there ? a instanceof Runner r && r.age - r.bombs < 5 ? "bed" : a.human.doing : "away", a.state(), "" + a.pos.x, "" + a.pos.y, "" + a.pos.z, a.level.dimension().identifier().toString(), "" + best.id, there ? "" + (int) a.body.getHealth() : "0", String.join(",", best.splits.keySet())};
 	}
 
 	/** Stops everything for as long as a camera needs to arrive. */

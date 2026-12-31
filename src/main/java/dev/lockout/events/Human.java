@@ -166,8 +166,8 @@ public final class Human {
 	boolean quick;
 	Vec3 dir;
 	boolean sprint;
-	boolean sneak;
-	boolean jump;
+	public boolean sneak;
+	public boolean jump;
 	/** Turns around first instead of walking backwards. */
 	boolean ahead;
 	/** Means to go over the edge. */
@@ -372,6 +372,7 @@ public final class Human {
 		if (hurt) hurt();
 		if (!reflex() && !busy(hurt)) act();
 		fear();
+		if (wary) abyss();
 		if (purse != null && !sneak && !jump && body.onGround() && !body.isInLava() && !doing.equals("lava") && !doing.equals("peek") && (!brave || doing.equals("mine") || doing.equals("bridge")) && stumble == 0) {
 			// Half over a deep hole already: whatever else he is up to, the shift key goes down.
 			Vec3 now = body.position();
@@ -1231,6 +1232,30 @@ public final class Human {
 		return sum[0];
 	}
 
+	/** There is nothing but fire below, so he keeps away from the edge while he fights. */
+	public boolean wary;
+	private Vec3 shore = Vec3.ZERO;
+	private int shored;
+
+	/** Away from every place close by where it goes down for good. */
+	private Vec3 inland() {
+		if (time - shored < 3) return shore;
+		shored = time;
+		Vec3 sum = Vec3.ZERO;
+		for (int i = 0; i < 8; i++) {
+			Vec3 d = new Vec3(Math.cos(i * Math.PI / 4), 0, Math.sin(i * Math.PI / 4));
+			for (double far = 1; far < 2.6; far += 0.7) {
+				BlockPos p = BlockPos.containing(body.position().add(d.scale(far)));
+				boolean deep = !floor(p);
+				for (int k = 1; k < 7 && deep; k++) deep = !floor(p.below(k));
+				if (!deep) continue;
+				sum = sum.subtract(d.scale(3 - far));
+				break;
+			}
+		}
+		return shore = sum.lengthSqr() < 0.01 ? Vec3.ZERO : sum.normalize();
+	}
+
 	private void fight(LivingEntity foe, double far, boolean sees) {
 		doing = retreat > 0 ? "retreat" : "fight";
 		path = List.of();
@@ -1307,6 +1332,14 @@ public final class Human {
 		if (body.onGround()) {
 			if (body.horizontalCollision && foe.getY() > body.getY() - 0.5) jump = true;
 			else if (flat < 3.6 && charge > 0.5 && charge < 1.3 && random.nextInt(9) == 0) jump = true;
+		}
+		if (wary) {
+			Vec3 back = inland();
+			if (back != Vec3.ZERO) {
+				dir = dir.scale(0.5).add(back.scale(1.6));
+				if (body.onGround() && !body.horizontalCollision) jump = false;
+				crits = false;
+			}
 		}
 		boolean falls = !body.onGround() && down < 0 && !body.isInWater();
 		// Waits for the way down, that hits harder.
@@ -2388,7 +2421,7 @@ public final class Human {
 			return;
 		}
 		if (turned || along < -0.2) dir = axis.add(across.scale(Math.clamp(-off * 2.4, -1, 1)));
-		if (god && !bare && turned && body.onGround() && along < 0.4 && ++laid % 9 == 8 && body.getDeltaMovement().horizontalDistance() > 0.1) jump = true;
+		if (god && !(thrifty && nether()) && !bare && turned && body.onGround() && along < 0.4 && ++laid % 9 == 8 && body.getDeltaMovement().horizontalDistance() > 0.1) jump = true;
 		if (bare && turned && along >= (god ? 0.5 : 0.56) && body.getXRot() > 64 && body.getXRot() < 89 && (click == 0 || god) && Math.abs(off) < 0.75) {
 			put(next.below());
 			click = god ? 0 : 3 + random.nextInt(skill > 0 ? 2 : 3);
@@ -2643,6 +2676,36 @@ public final class Human {
 			side = -side;
 			if (!safe(body.position().add(d.normalize().scale(0.6)))) dir = null;
 		}
+	}
+
+	/** High above the lava nobody hops about, and whoever is in the air there gets his feet back over something. */
+	private void abyss() {
+		if (doing.equals("leap") || doing.equals("push") || doing.equals("peek") || body.isInLava() || body.isInWater() || body.isPassenger()) return;
+		Vec3 pos = body.position(), v = body.getDeltaMovement().multiply(1, 0, 1);
+		Route.Step now = step < path.size() ? path.get(step) : null;
+		if (now != null && (now.move() == Route.Move.DROP || now.move() == Route.Move.LEAP)) return;
+		if (body.onGround()) {
+			if (!jump || doing.equals("pillar")) return;
+			Vec3 on = dir == null || dir.horizontalDistance() < 0.05 ? Vec3.ZERO : dir.multiply(1, 0, 1).normalize();
+			boolean stair = now != null && now.move() == Route.Move.UP && floor(now.pos().below());
+			for (double i = 0.4; i < 2.9 && !stair; i += 0.6) if (!below(pos.add(on.scale(i)).add(v.scale(3)))) {
+				jump = sprint = false;
+				sneak = true;
+				return;
+			}
+			return;
+		}
+		if (body.fallDistance > 1.5 || below(pos.add(v.scale(4)))) return;
+		Vec3 best = null;
+		for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(pos).offset(-2, -3, -2), BlockPos.containing(pos).offset(2, -1, 2))) {
+			if (p.getY() + 1 > pos.y + 0.1 || !floor(p) || !empty(p.above()) || !empty(p.above(2))) continue;
+			Vec3 to = Vec3.atBottomCenterOf(p.above());
+			if (best == null || to.subtract(pos).horizontalDistance() - to.y * 0.3 < best.subtract(pos).horizontalDistance() - best.y * 0.3) best = to;
+		}
+		if (best == null) return;
+		dir = best.subtract(pos);
+		if (dir.horizontalDistance() < 0.15) dir = null;
+		sprint = false;
 	}
 
 	boolean safe(Vec3 at) {

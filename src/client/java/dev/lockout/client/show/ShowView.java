@@ -192,6 +192,11 @@ public final class ShowView {
 		else if (data.getIntOr("star", -1) >= 0 && !data.getBooleanOr("inside", false)) while (client.options.keyPickItem.consumeClick()) ClientMatch.send("show_go", "in", data.getIntOr("star", -1));
 	}
 
+	/** How much room the clock at the top takes. */
+	public static float below() {
+		return !on() || data.isEmpty() ? 0 : ClientMatch.is("speedrun") ? 26 : 44;
+	}
+
 	static void pick(int i) {
 		if (i == slot) return;
 		slot = i;

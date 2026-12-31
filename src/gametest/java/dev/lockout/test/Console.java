@@ -596,10 +596,10 @@ final class Console {
 
 	/** What is worth a picture, how often and for how long. The first one that fits counts. */
 	private static final String[][] HIGHLIGHTS = {
-			{"mlg", "mlg|clutch.*|steer|splash", ".*", "6", "60"}, {"bed", ".*", "bed!", "14", "90"}, {"crystal", "stand", "dragon", "5", "60"}, {"tower", "pillar", "dragon", "3", "110"}, {"dragon", ".*", "dragon", "3", "120"},
+			{"mlg", "mlg|clutch.*|steer|splash", ".*", "6", "60"}, {"bed", "bed", ".*", "14", "120"}, {"crystal", "stand", "dragon", "5", "60"}, {"tower", "pillar", "dragon", "3", "110"}, {"dragon", "fight|stand|travel|shoot.*", "dragon", "5", "120"},
 			{"god", "god.*|bridge", ".*", "4", "100"}, {"leap", "leap", ".*", "2", "50"}, {"portal", ".*", "frame", "3", "200"}, {"through", "push", ".*", "6", "70"}, {"blaze", "fight|guard|hunt", "blaze", "5", "140"}, {"blaze2", ".*", "blaze", "2", "100"},
-			{"tall", "fight|stand|hunt", "tall", "5", "130"}, {"cage", ".*", "cage|wait", "2", "80"}, {"hide", "hide", ".*", "2", "100"}, {"frames", ".*", "frames", "2", "160"}, {"eyes", ".*", "throw|eyes|measure", "3", "110"},
-			{"fight", "fight|guard", ".*", "4", "90"}, {"sail", "row|sail", ".*", "2", "90"}, {"bed2", ".*", "beds|grab|sheep|village", "3", "100"}, {"wood", ".*", "wood", "2", "90"}, {"craft", "craft", ".*", "3", "50"}, {"iron", "mine", "iron|raw_iron|search", "3", "80"}, {"oven", ".*", "oven", "1", "60"}, {"lava", ".*", "lava|water|bucket", "3", "90"}, {"fortress", ".*", "fortress", "4", "100"}, {"warped", ".*", "warped|tall", "2", "90"}, {"deep", ".*", "stronghold|room|dig", "3", "100"}};
+			{"tall", "fight|stand|hunt", "tall", "5", "130"}, {"cage", ".*", "cage|wait", "2", "80"}, {"hide", "hide", ".*", "2", "100"}, {"frames", ".*", "frames", "2", "160"}, {"eyes", ".*", "eye|eyes", "4", "110"},
+			{"fight", "fight|guard", ".*", "4", "90"}, {"sail", "row|sail", ".*", "2", "90"}, {"bed2", ".*", "beds|grab|sheep|village", "3", "100"}, {"wood", ".*", "wood", "2", "90"}, {"craft", "craft", ".*", "3", "50"}, {"iron", "mine", "iron|raw_iron|search", "3", "80"}, {"oven", ".*", "oven", "1", "60"}, {"lava", ".*", "lava|water|bucket", "3", "90"}, {"fortress", ".*", "fortress", "4", "100"}, {"warped", ".*", "warped|tall", "2", "90"}, {"deep", ".*", "room|rooms|down", "4", "100"}};
 
 	private String speedrun(String[] a) {
 		int rate = Integer.parseInt(a[2]), most = Integer.parseInt(a[3]), clips = 0, last = 0;
@@ -795,6 +795,19 @@ final class Console {
 			if (last == null) return;
 			// Dead. What is left lies on the ground.
 			if (b == null && r != null) last = new net.minecraft.world.phys.Vec3(last.x, Math.min(last.y, r.getY() + 1), last.z);
+			// She sits on the fountain. From the stands, so that both of them fit in.
+			if (client.level.dimension() == net.minecraft.world.level.Level.END && last.horizontalDistance() < 22) {
+				var side = last.multiply(1, 0, 1).normalize();
+				if (at == null || hidden != -9) {
+					double turn = 1.1;
+					at = new net.minecraft.world.phys.Vec3(side.x * Math.cos(turn) - side.z * Math.sin(turn), 0, side.x * Math.sin(turn) + side.z * Math.cos(turn)).scale(13).add(0, last.y + 5, 0);
+					on = last.multiply(0.4, 1, 0.4);
+					hidden = -9;
+				}
+				on = on.lerp(last.multiply(0.4, 1, 0.4).add(0, 0.7, 0), 1 - Math.pow(0.9, step));
+				stand(client);
+				return;
+			}
 			var want = last;
 			boolean both = r != null && r.getPosition(partial).distanceTo(last) < 16;
 			if (both) want = last.lerp(r.getPosition(partial).add(0, 1.3, 0), 0.35);
@@ -841,7 +854,13 @@ final class Console {
 			if (!open && air(client, there) && (hidden * step < 12 || to.distanceTo(last) < 3)) to = there;
 			at = at == null ? to : at.lerp(to, 1 - Math.pow(0.84, step));
 			if (!air(client, at)) at = free(client, last, at);
+			// He sits in a box. Then the box from outside.
+			if (at.distanceTo(last) < 2.2 && air(client, there)) at = there;
 			if (open) hidden = 0;
+			stand(client);
+		}
+
+		private void stand(net.minecraft.client.Minecraft client) {
 			var way = on.subtract(at);
 			float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z)), pitch = (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
 			var me = client.player;

@@ -72,7 +72,13 @@ public final class Huds {
 		// The wither on the quiz stage is a guest, not a boss.
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, before -> graphics -> {
 			if (dev.lockout.client.events.RailgunView.filming()) return;
-			if (!ClientMatch.present || !ClientMatch.settings.get("mode").equals("quiz")) before.extractRenderState(graphics);
+			if (!ClientMatch.present || !ClientMatch.settings.get("mode").equals("quiz")) {
+				// Below the clock of the bots.
+				graphics.pose().pushMatrix();
+				graphics.pose().translate(0, dev.lockout.client.show.ShowView.below());
+				before.extractRenderState(graphics);
+				graphics.pose().popMatrix();
+			}
 		});
 		// While events run, the key shows what they do instead.
 		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, before -> graphics -> {

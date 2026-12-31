@@ -168,7 +168,7 @@ public abstract class ShowMode extends Mode {
 		}
 		tell(tag);
 		ListTag top = new ListTag();
-		stars().stream().sorted(java.util.Comparator.comparingInt((Star s) -> -s.kills())).limit(5).forEach(s -> {
+		stars().stream().sorted(java.util.Comparator.comparing((Star s) -> s != best).thenComparingInt(s -> -s.kills())).limit(5).forEach(s -> {
 			CompoundTag t = new CompoundTag();
 			brief(t, s);
 			top.add(t);

@@ -153,6 +153,24 @@ cage|breaks a cage|knackt einen Käfig
 craft|crafts|craftet
 guard|keeps watch|passt auf
 hide|hides|versteckt sich
+back|on the way back|auf dem Rückweg
+blind|on the way home|auf dem Heimweg
+bed|looks for a bed|sucht ein Bett
+beds|looks for beds|sucht Betten
+village|on the way to the village|auf dem Weg ins Dorf
+sheep|shears a sheep|schert ein Schaf
+blaze|HUNTS BLAZES|JAGT LOHEN
+fortress|on the way to the fortress|auf dem Weg zur Festung
+warped|on the way to the endermen|auf dem Weg zu den Endermen
+island|on the way to the dragon|auf dem Weg zum Drachen
+dragon|FIGHTS THE DRAGON|KÄMPFT MIT DEM DRACHEN
+room|looks for the portal room|sucht den Portalraum
+rooms|looks for the portal room|sucht den Portalraum
+stronghold|on the way to the stronghold|auf dem Weg zum Stronghold
+shore|swims ashore|schwimmt ans Ufer
+down|on the way down|auf dem Weg nach unten
+rest|takes a breath|verschnauft kurz
+spare|needs a new pickaxe|braucht eine neue Spitzhacke
 ''')
 s('show.event.','''
 meteors|Meteor shower|Meteoritenschauer|Heads down!|Köpfe einziehen!
