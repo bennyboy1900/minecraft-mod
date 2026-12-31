@@ -1,0 +1,4 @@
+classTweaker	v1	official
+accessible	field	net/minecraft/world/entity/Mob	targetSelector	Lnet/minecraft/world/entity/ai/goal/GoalSelector;
+accessible	method	net/minecraft/world/level/dimension/end/EnderDragonFight	findOrCreateDragon	()V
+accessible	method	net/minecraft/world/entity/decoration/Mannequin	setHideDescription	(Z)V

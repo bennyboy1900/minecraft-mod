@@ -1,0 +1,517 @@
+package dev.kilabor.macro;
+
+import dev.kilabor.learn.Rng;
+import dev.kilabor.macro.Survivor.Sight;
+
+import java.util.Arrays;
+
+/**
+ * A world in fast motion for the big decisions. It does not know single blocks, but how long things take, how far away
+ * they are, what they cost and how dangerous they are, with the numbers of the real game. A whole run through Minecraft
+ * takes a fraction of a second here.
+ */
+public final class MacroSim {
+	public static final int OBS = Survivor.OBS;
+	public static final int[] HEADS = {Deed.COUNT};
+	public static final int SURVIVE = 0, RESOURCE = 1, PROGRESS = 2, COOP = 3;
+
+	public interface Listener {
+		void ended(MacroSim sim, int bot, boolean success, float score, float reward);
+	}
+
+	public final Survivor[] bots;
+	public final float[] reward, sum;
+	/** 0 goes on, 1 over, 2 cut off by the clock. */
+	public final byte[] done;
+	public final boolean[] active;
+	/** Started in the middle because it began where another attempt had got to. */
+	public final boolean[] resumed;
+	public Listener listener;
+	/** From 0 to 1. */
+	public float level;
+	/** How well the bots fight and move, from the exams of the other two networks. */
+	public float fight = 0.2F, move = 0.2F, pace = 1;
+	public int mode;
+	public boolean over = true;
+	public Archive archive;
+	/** Sum of what was gathered in the competition. */
+	public final int[] points;
+	/** What the group knows, and who of it is who. */
+	public Lore lore = new Lore();
+	public String[] names;
+	public int generation;
+	private final Rng rng;
+	private final float[] stock = new float[Survivor.SIGHTS];
+	private int limit, most;
+
+	/** Remembers how attempts looked when they reached a step, so that others can go on from there. */
+	public static final class Archive {
+		private static final int KEEP = 12;
+		private final Survivor[][] saved = new Survivor[Milestone.COUNT][KEEP];
+		private final int[] count = new int[Milestone.COUNT];
+		private final float[] onward = new float[Milestone.COUNT];
+
+		synchronized void add(int m, Survivor s, Rng rng) {
+			int at = count[m] < KEEP ? count[m] : rng.below(KEEP);
+			if (saved[m][at] == null) saved[m][at] = new Survivor();
+			saved[m][at].set(s);
+			count[m]++;
+		}
+
+		/** Prefers the steps after which most attempts get stuck. */
+		synchronized int pick(Rng rng) {
+			int last = -1;
+			for (int i = 0; i < count.length; i++) if (count[i] > 0) last = i;
+			if (last < 0) return -1;
+			int at = Math.max(0, last - (int) (Math.abs(rng.gauss()) * 3));
+			return count[at] > 0 ? at : last;
+		}
+
+		synchronized void load(int m, Survivor into, Rng rng) {
+			into.set(saved[m][rng.below(Math.min(KEEP, count[m]))]);
+		}
+	}
+
+	public MacroSim(int count, int mode, Rng rng) {
+		this.rng = rng;
+		this.mode = mode;
+		bots = new Survivor[count];
+		for (int i = 0; i < count; i++) bots[i] = new Survivor();
+		reward = new float[count];
+		sum = new float[count];
+		done = new byte[count];
+		active = new boolean[count];
+		resumed = new boolean[count];
+		points = new int[count];
+	}
+
+	public void reset() {
+		over = false;
+		Arrays.fill(active, true);
+		Arrays.fill(sum, 0);
+		Arrays.fill(points, 0);
+		float rich = mode == RESOURCE ? 3 * (1.2F - level) : 1000;
+		Arrays.fill(stock, rich * bots.length);
+		limit = mode == SURVIVE ? 72000 : mode == RESOURCE ? 24000 : mode == COOP ? 96000 : 360000;
+		most = mode == PROGRESS ? 700 : 300;
+		for (int i = 0; i < bots.length; i++) {
+			Survivor s = bots[i];
+			s.reset();
+			s.lore = lore;
+			s.mode = mode;
+			resumed[i] = false;
+			if (mode == PROGRESS && archive != null && rng.chance(0.5)) {
+				int m = archive.pick(rng);
+				if (m >= 0) {
+					archive.load(m, s, rng);
+					s.steps = 0;
+					s.time = Math.min(s.time, limit / 2);
+					resumed[i] = true;
+				}
+			}
+			if (!resumed[i]) look(s, 0.6F);
+		}
+	}
+
+	/** One decision for every bot. */
+	public void step(int[] act, int at, int stride) {
+		Arrays.fill(reward, 0);
+		Arrays.fill(done, (byte) 0);
+		if (mode == COOP) share();
+		for (int i = 0; i < bots.length; i++) if (active[i]) {
+			Survivor s = bots[i];
+			int before = s.reached();
+			reward[i] += act(i, s, Deed.values()[act[at + i * stride]]);
+			if (mode == PROGRESS && archive != null && s.reached() > before && !s.dead)
+				for (int m = 0; m < Milestone.COUNT; m++) if (s.done[m] && s.when[m] == s.time) archive.add(m, s, rng);
+		}
+		if (mode == COOP) {
+			// What one achieves is good for all.
+			float all = 0;
+			for (float r : reward) all += Math.max(0, r);
+			for (int i = 0; i < bots.length; i++) if (active[i]) reward[i] = reward[i] * 0.5F + 0.5F * all / bots.length;
+		}
+		boolean any = false, team = false;
+		for (Survivor s : bots) team |= mode == COOP && s.done[Milestone.IRON_PICK.ordinal()] && s.done[Milestone.SHIELD.ordinal()] && s.done[Milestone.BUCKET.ordinal()];
+		for (int i = 0; i < bots.length; i++) if (active[i]) {
+			Survivor s = bots[i];
+			boolean win = s.dragon <= 0 || team;
+			boolean late = s.time >= limit || s.steps >= most;
+			if (s.dead || win || late) finish(i, s, win, late);
+			else any = true;
+		}
+		over = !any;
+	}
+
+	private void finish(int i, Survivor s, boolean win, boolean late) {
+		boolean success = win;
+		float score = s.reached() / (float) Milestone.COUNT;
+		if (mode == SURVIVE) {
+			success = late && !s.dead;
+			score = Math.min(1, s.time / (float) limit);
+		} else if (mode == RESOURCE) {
+			success = !s.dead && points[i] >= 14;
+			score = Math.min(1, points[i] / 30F);
+		}
+		if (s.dead) reward[i] -= mode == SURVIVE ? 2 : 1;
+		if (win) reward[i] += mode == COOP ? 2 : 3 * (1 - s.time / (float) limit);
+		if (mode == SURVIVE && success) reward[i] += 1;
+		sum[i] += reward[i];
+		active[i] = false;
+		done[i] = (byte) (s.dead || win ? 1 : 2);
+		if (listener != null) listener.ended(this, i, success, score, sum[i]);
+	}
+
+	private void share() {
+		for (Survivor s : bots) {
+			s.mates = -1;
+			Arrays.fill(s.team, 0);
+			for (int i = 0; i < bots.length; i++) if (active[i]) {
+				s.mates++;
+				Survivor o = bots[i];
+				Item[] watched = {Item.LOG, Item.COBBLE, Item.COAL, Item.RAW_IRON, Item.IRON, Item.MEAT, Item.TABLE};
+				for (int k = 0; k < watched.length; k++) s.team[k] += o.has(watched[k]);
+			}
+		}
+	}
+
+	private float find(Survivor s, Sight what, float mean, float chance) {
+		int k = what.ordinal();
+		return stock[k] > 0 && rng.chance(chance) ? s.near[k] = mean * (0.3F + 1.4F * rng.unit()) : s.near[k];
+	}
+
+	/** What somebody sees who looks around in a new place. */
+	private void look(Survivor s, float luck) {
+		if (s.dim == Survivor.OVERWORLD) {
+			find(s, Sight.TREE, 18, 0.8F * luck + 0.1F);
+			find(s, Sight.STONE, 14, 0.7F * luck + 0.1F);
+			find(s, Sight.ANIMAL, 22, 0.6F * luck);
+			find(s, Sight.COAL, 22, 0.35F * luck);
+			find(s, Sight.IRON, 26, 0.2F * luck);
+			find(s, Sight.GRAVEL, 24, 0.35F * luck);
+			find(s, Sight.WATER, 30, 0.45F * luck);
+			find(s, Sight.LAVA, 40, 0.12F * luck);
+			if (s.night()) find(s, Sight.ENDERMAN, 30, 0.3F * luck);
+		} else if (s.dim == Survivor.NETHER) {
+			find(s, Sight.LAVA, 15, 0.8F);
+			find(s, Sight.ENDERMAN, 30, 0.2F);
+		}
+	}
+
+	/** Time passes: hunger, healing, night and monsters. */
+	private float pass(Survivor s, int ticks, float danger) {
+		s.time += ticks;
+		s.clock += ticks;
+		s.food = Math.max(0, s.food - ticks / 1500F);
+		float r = 0;
+		if (s.food >= 17) s.health = Math.min(20, s.health + ticks / 80F * 0.5F);
+		else if (s.food <= 0 && s.health > 1) s.health = Math.max(1, s.health - ticks / 80F);
+		float risk = danger * ticks / 1200F * (s.dim == Survivor.NETHER ? 0.8F : s.night() ? 0.9F : 0.12F) * (mode == SURVIVE ? 0.6F + level : 0.8F);
+		if (rng.chance(Math.min(0.9, risk))) {
+			s.enemies = Math.min(4, s.enemies + 1);
+			r -= wound(s, rng.range(1, 5));
+		}
+		// Monsters do not wait until somebody has finished the wood.
+		if (s.enemies > 0 && ticks > 60) r -= wound(s, s.enemies * rng.range(0.5F, 3) * Math.min(3, ticks / 200F));
+		return r;
+	}
+
+	private float wound(Survivor s, float damage) {
+		float d = damage * (1 - 0.14F * s.has(Item.ARMOR)) * (s.has(Item.SHIELD) > 0 ? 0.75F : 1);
+		s.health -= d;
+		if (s.health <= 0) s.dead = true;
+		return d * 0.015F;
+	}
+
+	private int walk(float blocks) {
+		// 5.6 blocks per second for somebody who can sprint and jump, much less for somebody who stumbles around.
+		return (int) (blocks * 20 / (1.6F + 4 * move) / pace);
+	}
+
+	private float act(int i, Survivor s, Deed d) {
+		s.steps++;
+		float r = -0.003F;
+		boolean ok;
+		if (!lore.knows(d)) {
+			// It has no idea that this is possible.
+			ok = false;
+			r += pass(s, 5, 0.3F);
+		} else if (d.crafts()) {
+			float worth = s.craft(d);
+			ok = worth >= 0;
+			if (ok) r += worth;
+			r += pass(s, !ok ? 20 : d == Deed.SMELT || d == Deed.COOK ? 900 : 30, 0.3F);
+		} else {
+			int before = s.time;
+			float worth = world(i, s, d);
+			ok = worth > -100;
+			if (ok) r += worth;
+			else if (s.time == before) r += pass(s, 40, 1);
+		}
+		if (!ok) r -= 0.02F;
+		if (s.fortress && !s.dead) r += learn(i, Deed.FIND_FORTRESS.ordinal());
+		if (s.near[Sight.ENDERMAN.ordinal()] >= 0 && rng.chance(0.3)) s.near[Sight.ENDERMAN.ordinal()] = -1;
+		s.fails = ok ? 0 : s.fails + 1;
+		s.last = d.ordinal();
+		s.lastFailed = !ok;
+		if (!s.dead) r += s.check() * (mode == SURVIVE ? 0.4F : mode == RESOURCE ? 0.3F : 1);
+		if (mode == SURVIVE) r += (s.dead ? 0 : 0.01F);
+		return r;
+	}
+
+	private static final float NO = -1000;
+
+	private float learn(int i, int what) {
+		return lore.learn(what, names == null ? "Jemand" : names[i], generation);
+	}
+
+	/** Trying out something nobody in the group understands. The bot does not know what it will lead to, if to anything. */
+	private float attempt(int i, Survivor s, Deed kind) {
+		Lore.Option o = lore.pick(s, kind, rng);
+		if (o == null) return NO;
+		if (o.hidden() < 0) return pass(s, kind == Deed.TRY_BREAK ? 160 : 40, 0.6F) + lore.miss(o);
+		if (o.hidden() == Lore.POUR) return pass(s, walk(s.near[Sight.LAVA.ordinal()]) + 60, 1) + (s.dead ? 0 : learn(i, Lore.POUR));
+		Deed d = Deed.values()[o.hidden()];
+		if (d.crafts()) {
+			// Right idea, but without a workbench or with too little of it nothing happens, and nobody tells why.
+			float worth = s.craft(d);
+			return worth < 0 ? NO : worth + pass(s, d == Deed.SMELT || d == Deed.COOK ? 900 : 40, 0.3F) + learn(i, d.ordinal());
+		}
+		int load = s.load(), dim = s.dim, crystals = s.crystals;
+		float r = world(i, s, d);
+		if (r < -100 || s.dead) return r;
+		boolean proof = switch (d) {
+			case EAT, FIND_STRONGHOLD, HIT_DRAGON -> true;
+			case PORTAL, ENTER_END -> s.dim != dim;
+			case FILL -> s.has(Item.WATER) > 0;
+			case CRYSTALS -> s.crystals < crystals;
+			default -> s.load() > load;
+		};
+		return proof ? r + learn(i, d.ordinal()) : r;
+	}
+
+	private float gather(int i, Survivor s, Sight sight, Item item, int pick, int least, int most, int ticksEach, float search, int searchTicks, float danger) {
+		if (s.dim != Survivor.OVERWORLD || s.pick() < pick) return NO;
+		int k = sight.ordinal();
+		float r = 0;
+		if (s.near[k] < 0) {
+			// Nothing known, so it has to be searched for first.
+			r += pass(s, (int) (searchTicks / (0.5F + 0.7F * move)), danger);
+			if (s.dead) return r;
+			if (stock[k] <= 0 || !rng.chance(search)) return r - 0.01F;
+			s.near[k] = 6;
+		}
+		int n = Math.min(least + rng.below(most - least + 1), (int) Math.ceil(stock[k]));
+		if (n <= 0) {
+			s.near[k] = -1;
+			return NO;
+		}
+		int speed = Math.max(1, s.pick() - pick + 1);
+		r += pass(s, walk(s.near[k]) + n * ticksEach / speed, danger);
+		if (s.dead) return r;
+		stock[k] -= n;
+		r += s.gain(item, n);
+		if (mode == RESOURCE) {
+			points[i] += item == Item.DIAMOND ? n * 5 : item == Item.RAW_IRON ? n * 2 : item == Item.COBBLE ? 0 : n;
+			r += (item == Item.DIAMOND ? n * 5 : item == Item.RAW_IRON ? n * 2 : item == Item.COBBLE ? 0 : n) * 0.05F;
+		}
+		// Sometimes there is more right next to it.
+		s.near[k] = rng.chance(0.45) ? rng.range(4, 20) : -1;
+		return r;
+	}
+
+	/** A fight decides itself by skill and equipment. @return worth, negative if it hurt */
+	private float duel(Survivor s, float strength, int foes) {
+		float power = 0.35F + fight * 1.1F + s.sword() * 0.22F;
+		float hurt = strength * foes / power * rng.range(0.5F, 1.5F);
+		float r = pass(s, (int) (foes * 160 / power), 0.3F);
+		return r - wound(s, hurt);
+	}
+
+	private float world(int i, Survivor s, Deed d) {
+		boolean home = s.dim == Survivor.OVERWORLD;
+		switch (d) {
+			case EXPLORE -> {
+				float r = pass(s, walk(60), 1);
+				look(s, 1);
+				if (s.dim == Survivor.NETHER && !s.fortress && rng.chance(0.06)) s.fortress = true;
+				// Ruins of old portals stand around in both worlds.
+				if (!s.dead && s.dim != Survivor.END && !lore.knows(Lore.RING) && rng.chance(0.02)) r += learn(i, Lore.RING);
+				return r;
+			}
+			case DIG -> {
+				if (!home) return NO;
+				boolean tool = s.pick() > 0;
+				float r = pass(s, tool ? 1100 : 500, tool ? 1.4F : 0.8F);
+				find(s, Sight.STONE, 4, 0.95F);
+				if (tool) {
+					find(s, Sight.COAL, 12, 0.5F);
+					find(s, Sight.IRON, 12, 0.5F);
+					find(s, Sight.DIAMOND, 12, 0.18F);
+					find(s, Sight.LAVA, 16, 0.3F);
+				}
+				return r;
+			}
+			case TRY_BREAK, TRY_HIT, TRY_USE, TRY_MIX -> {
+				return attempt(i, s, d);
+			}
+			case WOOD -> {
+				return gather(i, s, Sight.TREE, Item.LOG, 0, 3, 6, 60, 0.5F, 500, 1);
+			}
+			case STONE -> {
+				return gather(i, s, Sight.STONE, Item.COBBLE, 1, 8, 16, 22, 0.8F, 300, 0.8F);
+			}
+			case COAL_ORE -> {
+				return gather(i, s, Sight.COAL, Item.COAL, 1, 3, 8, 45, 0.55F, 900, 1.3F);
+			}
+			case IRON_ORE -> {
+				return gather(i, s, Sight.IRON, Item.RAW_IRON, 2, 2, 6, 45, 0.5F, 1200, 1.4F);
+			}
+			case DIAMOND_ORE -> {
+				return gather(i, s, Sight.DIAMOND, Item.DIAMOND, 3, 1, 4, 45, 0.4F, 2600, 1.6F);
+			}
+			case GRAVEL -> {
+				return gather(i, s, Sight.GRAVEL, Item.FLINT, 0, 1, 2, 160, 0.5F, 500, 1);
+			}
+			case OBSIDIAN_BLOCK -> {
+				if (!home || s.pick() < 4 || s.has(Item.WATER) == 0) return NO;
+				return gather(i, s, Sight.LAVA, Item.OBSIDIAN, 4, 4, 8, 190, 0.45F, 1500, 1.4F);
+			}
+			case FILL -> {
+				if (!home || s.has(Item.BUCKET) == 0 || s.has(Item.WATER) > 0) return NO;
+				float r = pass(s, s.near[Sight.WATER.ordinal()] < 0 ? 900 : walk(s.near[Sight.WATER.ordinal()]), 1);
+				if (s.near[Sight.WATER.ordinal()] < 0 && !rng.chance(0.6)) return r;
+				s.inv[Item.BUCKET.ordinal()]--;
+				return r + s.gain(Item.WATER, 1);
+			}
+			case HUNT -> {
+				float r = gather(i, s, Sight.ANIMAL, Item.RAW_MEAT, 0, 2, 5, 60, 0.45F, 600, 1);
+				if (r > -100 && s.lastFailed == false && rng.chance(0.4)) r += s.gain(Item.FEATHER, 1 + rng.below(2));
+				return r;
+			}
+			case FIGHT -> {
+				if (s.enemies == 0) return NO;
+				float r = duel(s, 3.2F, s.enemies);
+				if (s.dead) return r;
+				r += 0.04F * s.enemies;
+				if (home && rng.chance(0.35 * s.enemies)) r += s.gain(Item.STRING, 1 + rng.below(2));
+				if (home && rng.chance(0.25 * s.enemies)) r += s.gain(Item.ARROW, 1 + rng.below(3));
+				s.enemies = 0;
+				return r;
+			}
+			case FLEE -> {
+				if (s.enemies == 0) return NO;
+				float r = pass(s, walk(40), 0.5F);
+				if (rng.chance(0.4 + 0.5 * move)) s.enemies = 0;
+				return r;
+			}
+			case SHELTER -> {
+				if (s.dim == Survivor.END || s.pick() == 0 && s.has(Item.COBBLE) + s.has(Item.PLANK) < 6) return NO;
+				s.enemies = 0;
+				int left = 24000 - s.clock % 24000;
+				return pass(s, s.night() ? Math.min(left, 6000) : 600, 0.03F);
+			}
+			case EAT -> {
+				float w = s.eat();
+				if (w < 0) return NO;
+				return w + pass(s, 32, 0.5F);
+			}
+			case PORTAL -> {
+				if (s.dim == Survivor.END) return NO;
+				if (!s.portal) {
+					if (!home || s.has(Item.OBSIDIAN) < 10 || s.has(Item.LIGHTER) == 0) return NO;
+					s.inv[Item.OBSIDIAN.ordinal()] -= 10;
+					s.portal = true;
+				}
+				float r = pass(s, 200 + walk(30), 0.6F);
+				s.dim = 1 - s.dim;
+				s.enemies = 0;
+				Arrays.fill(s.near, -1);
+				look(s, 0.6F);
+				return r;
+			}
+			case FIND_FORTRESS -> {
+				if (s.dim != Survivor.NETHER || s.fortress) return NO;
+				float r = pass(s, walk(220), 1.2F);
+				if (!s.dead && rng.chance(0.4)) s.fortress = true;
+				return r;
+			}
+			case BLAZES -> {
+				if (s.dim != Survivor.NETHER || !s.fortress) return NO;
+				float r = duel(s, 5.5F, 2);
+				if (s.dead) return r;
+				return r + s.gain(Item.ROD, rng.below(3));
+			}
+			case ENDERMEN -> {
+				if (s.dim == Survivor.OVERWORLD && !s.night()) return NO;
+				float r = pass(s, s.dim == Survivor.END ? 40 : walk(90), 1);
+				if (s.dead) return r;
+				if (s.dim != Survivor.END && !rng.chance(0.6)) return r;
+				r += duel(s, 5, 1);
+				return s.dead ? r : r + s.gain(Item.PEARL, rng.below(3));
+			}
+			case FIND_STRONGHOLD -> {
+				if (!home || s.stronghold || s.has(Item.EYE) < 1) return NO;
+				if (rng.chance(0.3)) s.inv[Item.EYE.ordinal()]--;
+				float r = pass(s, walk(700), 0.8F);
+				if (!s.dead && rng.chance(0.55)) s.stronghold = true;
+				return r;
+			}
+			case ENTER_END -> {
+				if (!home || !s.stronghold || s.has(Item.EYE) < 10) return NO;
+				float r = pass(s, 500, 0.8F);
+				if (s.dead) return r;
+				s.inv[Item.EYE.ordinal()] = 0;
+				s.dim = Survivor.END;
+				s.enemies = 0;
+				Arrays.fill(s.near, -1);
+				return r;
+			}
+			case CRYSTALS -> {
+				if (s.dim != Survivor.END || s.crystals == 0) return NO;
+				boolean bow = s.has(Item.BOW) > 0 && s.has(Item.ARROW) > 2;
+				float r = pass(s, bow ? 160 : 600, 0) - wound(s, rng.range(0, bow ? 4 : 9) * (1.3F - fight * 0.6F));
+				if (bow) s.inv[Item.ARROW.ordinal()] -= 2 + rng.below(2);
+				if (!s.dead && rng.chance(bow ? 0.5 + 0.4 * fight : 0.35 + 0.4 * move)) {
+					s.crystals--;
+					r += 0.12F;
+				}
+				return r;
+			}
+			case HIT_DRAGON -> {
+				if (s.dim != Survivor.END) return NO;
+				float r = pass(s, 400, 0) - wound(s, rng.range(2, 11) * (1.3F - fight * 0.7F));
+				if (s.dead) return r;
+				float hit = Math.min(s.dragon, (4 + s.sword() * 3) * (0.6F + 2 * fight) * rng.range(0.5F, 1.5F));
+				s.dragon = Math.min(200, s.dragon - hit + (s.dragon - hit > 0 ? s.crystals * 3 : 0));
+				return r + (s.crystals < 3 ? hit * 0.008F : 0);
+			}
+			case GIVE -> {
+				if (mode != COOP) return NO;
+				return give(s) ? 0.02F : NO;
+			}
+			default -> {
+				return NO;
+			}
+		}
+	}
+
+	/** Hands what is left over to whoever has the least of it. */
+	private boolean give(Survivor s) {
+		boolean any = false;
+		for (Item item : new Item[]{Item.LOG, Item.COBBLE, Item.COAL, Item.RAW_IRON, Item.IRON, Item.MEAT, Item.RAW_MEAT, Item.PLANK}) {
+			int spare = s.has(item) - item.need / 2;
+			if (spare <= 1) continue;
+			Survivor poor = null;
+			for (int i = 0; i < bots.length; i++) if (active[i] && bots[i] != s && (poor == null || bots[i].has(item) < poor.has(item))) poor = bots[i];
+			if (poor == null || poor.has(item) >= s.has(item) - 1) continue;
+			int n = Math.min(spare, (s.has(item) - poor.has(item)) / 2);
+			if (n <= 0) continue;
+			s.inv[item.ordinal()] -= n;
+			poor.gain(item, n);
+			any = true;
+		}
+		if (any) s.time += 100;
+		return any;
+	}
+}

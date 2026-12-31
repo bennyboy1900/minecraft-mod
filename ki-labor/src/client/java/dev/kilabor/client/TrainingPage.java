@@ -1,0 +1,204 @@
+package dev.kilabor.client;
+
+import dev.kilabor.lab.Config;
+import dev.kilabor.lab.Group;
+import dev.kilabor.lab.Mode;
+import dev.kilabor.mc.Live;
+import dev.kilabor.sim.Kit;
+
+/** What a group trains, how fast and how many take part. */
+final class TrainingPage {
+	private static final int[] BOTS = {1, 2, 5, 10, 15, 20, 30, 40, 50, 60, 75, 100}, WORLDS = {1, 2, 3, 4, 6, 8, 12, 16}, SPEED = {1, 2, 5, 10, 20, 50, 100, 200, 500, 0},
+			RATE = {0, 5, 10, 20, 30, 50, 100}, CURIOUS = {0, 2, 4, 8, 15, 30}, LENGTH = {50, 100, 200, 400, 800};
+	private static final float[] PACE = {0.5F, 0.75F, 1, 1.25F, 1.5F, 2, 3};
+	private static final String[] SHARE = {"aus", "wenig", "mehr", "viel"};
+	private static int tab;
+	private String removing = "";
+	private float removingAt;
+
+	static int at(int[] of, int v) {
+		int best = 0;
+		for (int i = 0; i < of.length; i++) if (Math.abs(of[i] - v) < Math.abs(of[best] - v)) best = i;
+		return best;
+	}
+
+	private static void changed(Group g) {
+		LabScreen.lab().save(g);
+	}
+
+	void draw(LabScreen t) {
+		Pen d = t.d;
+		Group g = LabScreen.group();
+		Config c = g.config;
+		t.groups(34);
+		t.board(10, 54, 118, 231);
+		t.head("Name", 18, 60);
+		t.field("name", c.name, 18, 70, 102, 16, s -> {
+			c.name = s;
+			changed(g);
+		});
+		t.head("Farbe", 18, 91);
+		for (int i = 0; i < Live.COLORS.length; i++) {
+			int color = Live.COLORS[i];
+			float cx = 24 + i * 12.6F, o = t.spot("color" + i, cx - 6, 101, 12, 12, b -> {
+				Sound.click();
+				c.color = color;
+				changed(g);
+			});
+			d.dot(cx, 107, 3.6F + o + (c.color == color ? 1 : 0), color);
+			if (c.color == color) d.rect(cx - 4, 114, 8, 1, Look.TEXT);
+		}
+		t.big("run", g.running ? "Pause" : "Trainieren", 18, 124, 102, 22, true, g.running ? Look.GOLD : Look.GREEN, () -> {
+			if (g.running) LabScreen.lab().stop(g);
+			else LabScreen.lab().start(g);
+		});
+		d.fitted(g.running ? Look.number(g.throughput) + " Entscheidungen/s" : "Stand gespeichert", 18, 151, 0.8F, 102, g.running ? Look.GREEN : Look.GREY);
+		boolean any = LabScreen.lab().any();
+		t.button("all", any ? "Alle pausieren" : "Alle trainieren", 18, 165, 102, 15, () -> {
+			for (Group o : LabScreen.lab().groups) if (any) LabScreen.lab().stop(o);
+			else LabScreen.lab().start(o);
+		}, "Mehrere Gruppen trainieren unabhängig voneinander", "und teilen sich die Rechenzeit");
+		t.button("copy", "Mit Können kopieren", 18, 183, 102, 15, LabScreen.lab().groups.size() < 8, () -> {
+			Group n = LabScreen.create();
+			n.config.name = (c.name.length() > 13 ? c.name.substring(0, 13) : c.name) + " 2";
+			n.config.bots = c.bots;
+			System.arraycopy(c.plan, 0, n.config.plan, 0, c.plan.length);
+			n.resize();
+			n.inherit(g);
+			changed(n);
+			t.say("Neue Gruppe mit dem Können von " + c.name, Look.GREEN);
+		}, "Legt eine zweite Gruppe an, die alles schon kann.", "Damit lässt sich vergleichen, welches Training mehr bringt.");
+		boolean sure = removing.equals(g.id) && t.age - removingAt < 3;
+		t.button("remove", sure ? "Wirklich entfernen?" : "Gruppe entfernen", 18, 201, 102, 15, () -> {
+			if (sure) {
+				LabScreen.lab().remove(g);
+				LabScreen.choose(null);
+			} else {
+				removing = g.id;
+				removingAt = t.age;
+			}
+		}, "Die Dateien wandern in den Ordner „papierkorb“ und gehen nicht verloren");
+		d.wrapped("Alle Bots einer Gruppe teilen sich ihr Wissen. Was einer herausfindet, lernen alle.", 18, 224, 0.75F, 102, Look.GREY);
+
+		t.board(132, 54, 340, 231);
+		t.chips("tab", new String[]{"Was sie üben", "Größe und Tempo", "Wie sie lernen"}, 140, 60, 324, tab, k -> tab = k);
+		if (tab == 0) modes(t, g, c);
+		else if (tab == 1) pace(t, g, c);
+		else learning(t, g, c);
+	}
+
+	private void modes(LabScreen t, Group g, Config c) {
+		Pen d = t.d;
+		for (Mode m : Mode.values()) {
+			int i = m.ordinal(), on = c.plan[i];
+			float x = 140 + i % 2 * 164, y = 80 + i / 2 * 44, w = 160, h = 40;
+			float o = t.spot("mode" + m, x, y, w, h, b -> {
+				Sound.click();
+				c.plan[i] = Math.floorMod(on + b, 4);
+				changed(g);
+			}, "Linksklick mehr, Rechtsklick weniger", "Gerade: " + SHARE[on]), lit = t.glide("mode" + m, on > 0 ? 1 : 0);
+			d.round(x, y, w, h, 3, Look.mix(Look.mix(Look.HOLE, 0xFF173A2A, lit), Look.HOVER, o * 0.5F));
+			d.item(m.icon, x + 15, y + 17, 18);
+			d.fitted(m.title, x + 30, y + 6, 0.9F, w - 36, on > 0 ? 0xFFFFFFFF : Look.GREY);
+			d.wrapped(m.desc, x + 30, y + 16, 0.7F, w - 36, Look.GREY);
+			for (int k = 0; k < 3; k++) d.rect(x + 7 + k * 6, y + 32, 5, 2.5F, k < on ? Look.GREEN : 0xFF2A3F4E);
+			float sum = 0;
+			int n = 0;
+			for (var s : m.skills) if (g.score[s.ordinal()] >= 0) {
+				sum += g.score[s.ordinal()];
+				n++;
+			}
+			if (n > 0) t.d.right(Look.percent(sum / n), x + w - 5, y + 31, 0.7F, Look.TEXT);
+		}
+		d.fitted("Alles ist kombinierbar. Die Prozente sind das letzte Prüfungsergebnis.", 140, 260, 0.75F, 324, Look.GREY);
+		if (c.plan[Mode.FREE.ordinal()] > 0 && LabScreen.lab().templates.isEmpty()) d.fitted("Free Training nutzt deine Arenen. Speichere eine unter „Welten“, bis dahin wird normal gekämpft.", 140, 271, 0.75F, 324, Look.GOLD);
+	}
+
+	private void pace(LabScreen t, Group g, Config c) {
+		float a = 142, b = 308, w = 150;
+		t.slider("bots", "Bots", Integer.toString(c.bots), a, 84, w, at(BOTS, c.bots), BOTS.length, k -> {
+			c.bots = BOTS[k];
+			changed(g);
+		}, "So viele verschiedene Bots hat die Gruppe.", "Alle spielen gleichzeitig.");
+		t.slider("worlds", "Parallele Welten", Integer.toString(c.worlds), b, 84, w, at(WORLDS, c.worlds), WORLDS.length, k -> {
+			c.worlds = WORLDS[k];
+			changed(g);
+		}, "Jede Simulation läuft so oft nebeneinander.", "Mehr Welten geben ruhigeres, breiteres Lernen.");
+		t.slider("speed", "Tempo der Simulation", c.speed == 0 ? "unbegrenzt" : c.speed + "× Echtzeit", a, 114, w, at0(c.speed), SPEED.length, k -> {
+			c.speed = SPEED[k];
+			changed(g);
+		}, "Wie schnell die Zeit in der Simulation vergeht.", "Unbegrenzt ist so schnell, wie der Prozessor kann.");
+		t.slider("effort", "Lerntempo", c.effort + "× pro Erfahrung", b, 114, w, c.effort - 1, 6, k -> {
+			c.effort = k + 1;
+			changed(g);
+		}, "Wie oft aus derselben Erfahrung gelernt wird.", "Unabhängig vom Tempo der Simulation. 2 ist ein guter Wert.");
+		int pace = 0;
+		for (int i = 0; i < PACE.length; i++) if (Math.abs(PACE[i] - c.pace) < 0.01F) pace = i;
+		t.slider("pace", "Lauftempo der Bots", String.format(java.util.Locale.GERMAN, "%.0f %%", c.pace * 100), a, 144, w, pace, PACE.length, k -> {
+			c.pace = PACE[k];
+			changed(g);
+		}, "Gilt nur für diese Gruppe. 100 % ist wie ein Spieler.");
+		t.slider("length", "Länge einer Generation", Look.number(c.generation * 1000L), b, 144, w, at(LENGTH, c.generation), LENGTH.length, k -> {
+			c.generation = LENGTH[k];
+			changed(g);
+		}, "Nach so vielen Entscheidungen folgt eine Prüfung", "und das Können wird als Generation gespeichert.");
+		t.head("Ausrüstung im PvP", a, 176);
+		Kit.Preset[] all = Kit.Preset.values();
+		for (Kit.Preset k : all) {
+			int i = k.ordinal();
+			float x = a + i % 4 * 80, y = 187 + i / 4 * 20, o = t.spot("kit" + k, x, y, 77, 17, e -> {
+				Sound.click();
+				c.kit = i;
+				changed(g);
+			});
+			t.d.round(x, y, 77, 17, 2, c.kit == i ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
+			t.d.item(k.icon, x + 10, y + 8.5F, 12);
+			t.d.fitted(k.title, x + 19, y + 5, 0.75F, 56, c.kit == i ? 0xFFFFFFFF : Look.GREY);
+		}
+		int cores = LabScreen.lab().threads;
+		t.d.wrapped(c.bots * c.worlds + " Plätze gleichzeitig. Das Training rechnet außerhalb der Echtzeit auf " + cores + (cores == 1 ? " Prozessorkern" : " Prozessorkernen") + ", auch auf dem Titelbildschirm. Das Ticktempo der sichtbaren Welt stellst du unter „Welten“ ein.", a, 238, 0.8F, 316, Look.GREY);
+	}
+
+	private static int at0(int speed) {
+		for (int i = 0; i < SPEED.length; i++) if (SPEED[i] == speed) return i;
+		return SPEED.length - 1;
+	}
+
+	private void learning(LabScreen t, Group g, Config c) {
+		float a = 142, b = 308, w = 150;
+		t.slider("rate", "Lernrate", c.rate == 0 ? "automatisch" : String.format(java.util.Locale.GERMAN, "%.5f", c.rate / 100000F), a, 84, w, at(RATE, c.rate), RATE.length, k -> {
+			c.rate = RATE[k];
+			changed(g);
+		}, "Wie stark jede Erfahrung das Verhalten ändert.", "Automatisch passt sie sich selbst an.");
+		t.slider("curious", "Neugier", Integer.toString(c.curiosity), b, 84, w, at(CURIOUS, c.curiosity), CURIOUS.length, k -> {
+			c.curiosity = CURIOUS[k];
+			changed(g);
+		}, "Wie gern sie etwas anderes ausprobieren.", "Zu wenig bleibt stecken, zu viel bleibt zufällig.");
+		t.toggle("coach", "Trainer: Schwächen erkennen und gezielt üben", a, 116, 316, c.coach, v -> {
+			c.coach = v;
+			changed(g);
+		});
+		t.toggle("league", "Liga: auch gegen frühere Generationen kämpfen", a, 134, 316, c.league, v -> {
+			c.league = v;
+			changed(g);
+		}, "Verhindert, dass alte Tricks wieder vergessen werden");
+		t.toggle("evolve", "Evolution: die besten Bots vererben ihren Charakter", a, 152, 316, c.evolve, v -> {
+			c.evolve = v;
+			changed(g);
+		}, "Nach jeder Generation ersetzen Nachkommen der besten", "Bots die schwächsten, mit kleinen Zufallsänderungen");
+		t.toggle("learnlive", "Auch aus echten Welten, Arenen und Duellen lernen", a, 170, 316, c.learnLive, v -> {
+			c.learnLive = v;
+			changed(g);
+		});
+		t.d.rect(a, 190, 316, 0.5F, Look.EDGE);
+		t.head("Was gerade im Netz passiert", a, 197);
+		var r = g.report;
+		String[][] rows = {{"Erfahrungen insgesamt", Look.number(g.samples)}, {"Durchsatz", Look.number(g.throughput) + "/s"}, {"Zufall in den Entscheidungen", String.format(java.util.Locale.GERMAN, "%.2f", r.entropy())}, {"Änderung pro Runde", String.format(java.util.Locale.GERMAN, "%.4f", r.kl())}};
+		for (int i = 0; i < rows.length; i++) {
+			float x = i % 2 == 0 ? a : b, y = 210 + i / 2 * 12;
+			t.d.text(rows[i][0], x, y, 0.8F, Look.GREY);
+			t.d.right(rows[i][1], x + w, y, 0.8F, Look.TEXT);
+		}
+		t.d.wrapped("Drei neuronale Netze: eins kämpft, eins bewegt sich, eins plant. Belohnt wird nur das Ergebnis, zum Beispiel Schaden, Fortschritt oder Überleben. Kein Ablauf ist vorgegeben.", a, 242, 0.8F, 316, Look.GREY);
+	}
+}
