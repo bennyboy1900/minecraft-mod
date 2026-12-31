@@ -32,7 +32,7 @@ import java.util.Set;
 
 /**
  * Lets somebody play the whole game. gradlew runEventSweep -Ptrial=sprint.txt, LEVELS=0,3 for how good they are and
- * STAGE=fresh, portal, nether, tall, strong or end for where they begin.
+ * STAGE=melee, fresh, portal, nether, tall, strong or end for where they begin.
  */
 public final class Sprint implements ModInitializer {
 	private static final int MOST = Integer.getInteger("lockout.trial.ticks", 24000);
@@ -113,6 +113,81 @@ public final class Sprint implements ModInitializer {
 			agent.logger = s -> trace.append(' ').append(ticks).append(':').append(s);
 			if (STAGE.equals("fresh")) return;
 			kit(agent, STAGE);
+		}
+
+		private static final String[] ROUNDS = {"wither_skeleton", "wither_skeleton wither_skeleton", "wither_skeleton wither_skeleton wither_skeleton", "wither_skeleton blaze", "blaze blaze", "blaze blaze blaze", "zombie zombie zombie", "skeleton zombie spider"};
+		private final List<net.minecraft.world.entity.Mob> foes = new ArrayList<>();
+		private final java.util.Map<String, double[]> scores = new java.util.LinkedHashMap<>();
+		private int round = -1, since;
+		private BlockPos room;
+
+		/** STAGE=melee: one fight after the other in a closed room, and how much of him is left afterwards. */
+		void ring() {
+			if (done) return;
+			ServerLevel nether = server.getLevel(Level.NETHER);
+			if (room == null) {
+				room = new BlockPos(home.getX(), 60, home.getZ());
+				for (int x = -1; x < 2; x++) for (int z = -1; z < 2; z++) nether.getChunk((room.getX() >> 4) + x, (room.getZ() >> 4) + z);
+				nether.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(room), 3);
+				for (BlockPos p : BlockPos.betweenClosed(room.offset(-7, -1, -7), room.offset(7, 6, 7))) {
+					boolean wall = Math.abs(p.getX() - room.getX()) == 7 || Math.abs(p.getZ() - room.getZ()) == 7 || p.getY() == room.getY() - 1 || p.getY() == room.getY() + 6;
+					nether.setBlock(p, (wall ? net.minecraft.world.level.block.Blocks.BEDROCK : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 2);
+				}
+			}
+			if (!nether.isPositionEntityTicking(room)) return;
+			foes.removeIf(m -> !m.isAlive());
+			boolean dead = round >= 0 && ticks - since > 20 && (agent.body == null || !agent.body.isAlive());
+			if (round < 0 || foes.isEmpty() && agent.body != null || dead || ticks - since > 2400) {
+				if (round >= 0) {
+					double[] s = scores.computeIfAbsent(ROUNDS[round % ROUNDS.length], k -> new double[4]);
+					s[0]++;
+					if (dead) s[1]++;
+					else s[2] += 20 - agent.body.getHealth();
+					s[3] += ticks - since;
+					trace.append('\n').append(ticks).append(' ').append(ROUNDS[round % ROUNDS.length]).append(dead ? " DEAD" : foes.isEmpty() ? " ok " + agent.body.getHealth() : " TIME").append(" after ").append(ticks - since);
+					if (dead) trace.append("\n   ").append(String.join("\n   ", recent));
+				}
+				recent.clear();
+				foes.forEach(net.minecraft.world.entity.Entity::discard);
+				foes.clear();
+				round++;
+				since = ticks;
+				for (BlockPos p : BlockPos.betweenClosed(room.offset(-6, 0, -6), room.offset(6, 5, 6))) if (!nether.getBlockState(p).isAir()) nether.removeBlock(p, false);
+				nether.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(room).inflate(8), e -> !(e instanceof ServerPlayer)).forEach(net.minecraft.world.entity.Entity::discard);
+				if (agent.body != null) agent.body.discard();
+				agent.body = null;
+				agent.human = null;
+				agent.pack.items.clear();
+				agent.survivor.drop();
+				agent.level = nether;
+				agent.arrive(Vec3.atBottomCenterOf(room), 1);
+				kit(agent, "fort");
+				agent.pack.add(new ItemStack(Items.IRON_HELMET));
+				agent.pack.add(new ItemStack(Items.IRON_BOOTS));
+				int i = 0;
+				for (String kind : ROUNDS[round % ROUNDS.length].split(" ")) {
+					var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(kind));
+					BlockPos at = room.offset(5 - 5 * i, 0, i++ % 2 == 0 ? 5 : -5);
+					if (type.spawn(nether, at, net.minecraft.world.entity.EntitySpawnReason.SPAWNER) instanceof net.minecraft.world.entity.Mob m) {
+						m.setPersistenceRequired();
+						foes.add(m);
+					}
+				}
+			}
+			agent.tick();
+			if (agent.body == null) return;
+			for (var m : foes) if (m.getTarget() == null) m.setTarget(agent.body);
+			if (ticks % 5 != 0) return;
+			StringBuilder who = new StringBuilder();
+			for (var m : foes) who.append(String.format(" %s %.1f/%.0f", m.getType().toShortString(), m.distanceTo(agent.body), m.getHealth()));
+			recent.add(ticks - since + " " + agent.human.doing + " " + agent.state() + " hp " + (int) agent.body.getHealth() + who);
+			if (recent.size() > 40) recent.removeFirst();
+		}
+
+		String card() {
+			StringBuilder out = new StringBuilder();
+			scores.forEach((k, s) -> out.append(String.format("CARD %-50s rounds %3.0f dead %3.0f lost %.1f ticks %.0f%n", k, s[0], s[1], s[2] / Math.max(1, s[0] - s[1]), s[3] / s[0])));
+			return out.toString();
 		}
 
 		void tick() {
@@ -239,12 +314,13 @@ public final class Sprint implements ModInitializer {
 		}
 		if (ticks == 0) for (One one : all) one.begin();
 		long t = System.nanoTime();
-		for (One one : all) one.tick();
+		for (One one : all) if (STAGE.equals("melee")) one.ring();
+		else one.tick();
 		cost += System.nanoTime() - t;
 		boolean end = ticks >= MOST || all.stream().allMatch(o -> o.done);
 		if (ticks % 1000 != 0 && !end) return;
 		StringBuilder out = new StringBuilder();
-		for (One one : all) out.append("== level ").append(one.rank).append(" from ").append(one.home.toShortString()).append(one.done ? " FINISHED " : " ").append(one.splits).append(" deaths ").append(one.agent.deaths).append(" at ").append(BlockPos.containing(one.agent.pos).toShortString()).append(' ').append(one.agent.level.dimension().identifier().getPath()).append(' ').append(one.agent.pack.items).append("\n  ").append(one.trace).append('\n');
+		for (One one : all) out.append("== level ").append(one.rank).append(" from ").append(one.home.toShortString()).append(one.done ? " FINISHED " : " ").append(one.splits).append(" deaths ").append(one.agent.deaths).append(" at ").append(BlockPos.containing(one.agent.pos).toShortString()).append(' ').append(one.agent.level.dimension().identifier().getPath()).append(' ').append(one.agent.pack.items).append("\n").append(one.card()).append("  ").append(one.trace).append('\n');
 		out.append("TICKS ").append(ticks).append(' ').append(cost / Math.max(1, ticks) / 1000).append(" us a tick\n");
 		try {
 			Files.writeString(Path.of(report), out);

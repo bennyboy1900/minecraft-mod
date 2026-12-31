@@ -2084,7 +2084,8 @@ final class Runner extends Agent {
 		if (at == null) {
 			var found = level.findClosestBiome3d(b -> b.is(Biomes.WARPED_FOREST), body.blockPosition(), 1600, 32, 64);
 			if (found == null) return wander("warped");
-			at = found.getFirst();
+			// The same forest at every height, and up under the roof there is nothing but caves.
+			at = found.getFirst().atY(Math.clamp(found.getFirst().getY(), 45, 75));
 			places.put("warped", at);
 			log("warped " + (int) Math.sqrt(at.distSqr(body.blockPosition())));
 		}

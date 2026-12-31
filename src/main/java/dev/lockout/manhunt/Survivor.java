@@ -717,9 +717,20 @@ final class Survivor {
 		Vec3 goal = me.add(way.scale(ore ? 26 : 44));
 		if (!ore) {
 			int x = (int) Math.floor(goal.x), z = (int) Math.floor(goal.z);
-			if (level().hasChunk(x >> 4, z >> 4)) y = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+			if (level().dimensionType().hasCeiling()) y = ground(x, z);
+			else if (level().hasChunk(x >> 4, z >> 4)) y = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		}
 		return walk("search", new Vec3(goal.x, y, goal.z), 4, 600);
+	}
+
+	/** Under a roof the highest block is the roof. Some ground closest to his own height, but never right under it. */
+	private int ground(int x, int z) {
+		int me = Math.clamp(here().getY(), 40, 95);
+		if (level().hasChunk(x >> 4, z >> 4)) for (int i = 0; i < 60; i++) {
+			BlockPos p = new BlockPos(x, me + (i % 2 == 0 ? i / 2 : -i / 2 - 1), z);
+			if (p.getY() > 33 && p.getY() < 100 && level().getBlockState(p).isAir() && level().getBlockState(p.above()).isAir() && human().floor(p.below())) return p.getY();
+		}
+		return me;
 	}
 
 	Task walk(String name, Vec3 goal, double near, int most) {
