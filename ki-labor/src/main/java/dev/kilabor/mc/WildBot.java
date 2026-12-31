@@ -346,7 +346,9 @@ final class WildBot {
 		s.observe(batch.x, k * batch.obs);
 		Net net = session.group().live[Brain.PLAN.ordinal()];
 		batch.logp[k] = Policy.sample(MacroSim.HEADS, net.forward(batch.x, k * batch.obs, session.planPass), session.rng, false, batch.act, k);
-		batch.use[k] = true;
+		Deed urge = lore().urge(s, session.rng);
+		if (urge != null) batch.act[k] = urge.ordinal();
+		batch.use[k] = urge == null;
 		batch.gamma[k] = 0.997F;
 		deed = chosen = Deed.values()[batch.act[k]];
 		idea = null;

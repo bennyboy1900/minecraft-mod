@@ -141,6 +141,35 @@ public final class Lore {
 		return best;
 	}
 
+	/**
+	 * Now and then curiosity wins, whatever the network would rather do: something right here that nobody understands yet, or
+	 * something that was only found out lately. Without it a group that has settled for a comfortable life never finds the rest.
+	 * @return null most of the time
+	 */
+	public Deed urge(Survivor s, Rng rng) {
+		float r = rng.unit();
+		if (r < 0.03F) {
+			int kind = rng.below(3);
+			for (int i = 0; i < 3; i++) switch ((kind + i) % 3) {
+				case 0 -> {
+					if (block(s, rng) != null) return Deed.TRY_BREAK;
+				}
+				case 1 -> {
+					if (creature(s, rng) != null) return Deed.TRY_HIT;
+				}
+				default -> {
+					Option o = use(s, rng);
+					if (o != null && rng.chance(0.5)) return Deed.TRY_USE;
+				}
+			}
+			return null;
+		}
+		int n = finds.size();
+		if (r > 0.04F || n == 0) return null;
+		int what = finds.get(Math.max(0, n - 1 - rng.below(8))).what;
+		return what < Deed.COUNT ? Deed.values()[what] : null;
+	}
+
 	private boolean there(Survivor s, Target t) {
 		return switch (t) {
 			case AIR, GROUND -> true;

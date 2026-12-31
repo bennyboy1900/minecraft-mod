@@ -499,6 +499,7 @@ public final class Group {
 		Planning planning = new Planning(list, rng.next());
 		int skill = SKILLS[mode].ordinal();
 		Rng dice = new Rng(rng.next());
+		planning.curious = true;
 		planning.prepare = w -> {
 			Bot[] all = bots;
 			w.sim().level = levels.level[skill] * 0.9F;

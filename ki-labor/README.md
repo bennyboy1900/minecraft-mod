@@ -73,6 +73,8 @@ In den Nether führen drei Wege, und alle müssen erst entdeckt werden:
 - **Gießen**: eine Form aus Stein neben einem Lavasee, dann Eimer für Eimer Lava mit Wasser zu Obsidian machen. Darauf kommt nur, wer schon ein Portal gesehen hat und weiß, was Wasser mit Lava macht.
 - **Portalruine**: Truhe leeren, weinenden Obsidian aus dem Weg räumen, Lücken mit gefundenem oder gegossenem Obsidian schließen. Weinenden Obsidian bricht auch eine Steinspitzhacke weg, es dauert nur etwa eine Minute und bringt nichts ein.
 
+![Erst die Form, dann das fertige Portal](docs/portal.png)
+
 Auch Rüstung, Schild oder Eisenspitzhacke sind freiwillig. Schritte, die zuletzt meist fehlen, sind in der Leiste durchgestrichen und haben einen goldenen Balken. Fährt man mit der Maus darüber, steht dort, wie viele Bots sie auslassen. Wer einem Bot in einer Survival-Welt folgt, sieht oben links dessen eigenen Weg.
 
 Gemessen: Eine neue Gruppe entdeckte beide Abkürzungen selbst. Nach 100 Sekunden Training waren in der vereinfachten Fassung von rund 18.300 Portalen 98 % gegossen und 2 % reparierte Ruinen. Nur eines entstand aus selbst abgebautem Obsidian.
@@ -94,6 +96,7 @@ Gelernt wird mit PPO, einem üblichen Verfahren für Reinforcement Learning, vol
 - **Gegner**: das eigene aktuelle Können, frühere Generationen und einfache Partner mit festen Regeln, die stehen bleiben, angreifen, umkreisen oder fliehen.
 - **Vom Ersten lernen**: Von jeder Fähigkeit werden die 16 besten Versuche Schritt für Schritt gespeichert, mit Name und Generation (**Statistiken → Meister**). Beim Lernen dienen sie allen anderen als Vorbild. Alte Bestleistungen verlieren langsam an Wert und werden durch neue ersetzt.
 - **Neues ausprobieren**: In 8 von 100 Versuchen folgt ein Bot absichtlich einem ungewöhnlichen Einfall. Geht es schief, wird daraus nicht gelernt. Gehört es zu den besten Versuchen, wird es zum Vorbild. Der Anteil ist einstellbar.
+- **Neugier**: Etwa jede dreißigste Entscheidung im Survival gehört etwas Unbekanntem in der Nähe, wenn es dort eines gibt, und jede hundertste einer frischen Entdeckung. Ohne das blieb eine Gruppe im Test vor den Lohen hängen, mit Neugier besiegte sie nach knapp zwei Minuten den Drachen in der vereinfachten Fassung.
 - **Verschiedene Kampfplätze**: flach, mit Blöcken, Hügeln, Wasser, Mauern oder einer Anhöhe.
 - **Vererbung**: Sechs Charakterwerte je Bot werden an Nachkommen weitergegeben und verändern sich leicht.
 - **Prüfungen**: Nach jeder Generation beantworten alle dieselben Aufgaben. Nur so sind Generationen vergleichbar, und nur daraus ergeben sich die Phasen 1 bis 4.
@@ -129,7 +132,7 @@ Der große Sprung beim Brückenbau kommt von einer besseren Übung: Vorher lohnt
 ## Grenzen
 
 - Kämpfe und Bewegung üben die Bots in einer Nachbildung der Minecraft-Physik. Kleine Unterschiede zum echten Spiel bleiben.
-- Das ganze Spiel bis zum Drachen wird in einer stark vereinfachten Fassung geübt. In echten Welten kommen die Bots deutlich weniger weit, im Test bis zu Steinwerkzeug, Kohle und Rohreisen. Obsidian, Nether, Lohenruten und Perlen haben sie bisher nur in der vereinfachten Fassung erreicht. **Durchgespielt hat noch kein Bot eine echte Welt.**
+- Das ganze Spiel bis zum Drachen wird in einer stark vereinfachten Fassung geübt. In echten Welten kommen die Bots deutlich weniger weit, im Test bis zu Steinwerkzeug, Kohle und Rohreisen. Gießen, Ruine reparieren und der Gang in den Nether klappten in der echten Welt mit fertiger Ausrüstung neben einem Lavasee. Von null aus haben die Bots das dort noch nicht geschafft. **Durchgespielt hat noch kein Bot eine echte Welt.**
 - Während eines Duells liegt dein Inventar nur im Arbeitsspeicher. Beim Verlassen der Welt kommt es zurück, nach einem Absturz mitten im Kampf unter Umständen nicht.
 - Alle Texte sind deutsch.
 

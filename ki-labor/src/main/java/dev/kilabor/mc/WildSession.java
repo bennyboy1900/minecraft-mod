@@ -40,6 +40,7 @@ public final class WildSession implements Session {
 	int time;
 	private final BlockPos start;
 	private int plans, scans;
+	private long busy;
 	private final Map<BlockPos, Integer> bad = new HashMap<>();
 	private final List<Mob> monsters = new ArrayList<>();
 	public int lives, best;
@@ -78,11 +79,11 @@ public final class WildSession implements Session {
 
 	/** Thinking about ways is expensive, so only a few bots may do it in the same tick. */
 	boolean mayPlan() {
-		return plans-- > 0;
+		return plans-- > 0 && System.nanoTime() < busy;
 	}
 
 	boolean mayScan() {
-		return scans-- > 0;
+		return scans-- > 0 && System.nanoTime() < busy;
 	}
 
 	boolean taken(BlockPos p, WildBot by) {
@@ -132,8 +133,9 @@ public final class WildSession implements Session {
 	@Override
 	public void tick() {
 		time++;
-		plans = 3;
-		scans = 3;
+		// More bots may think at once, but only as long as the game stays smooth.
+		plans = scans = Math.max(3, bots.size() / 10);
+		busy = System.nanoTime() + 18_000_000;
 		if (time % 200 == 0) bad.values().removeIf(t -> t < time);
 		// Whoever comes first may plan first, so the order changes.
 		int n = bots.size();

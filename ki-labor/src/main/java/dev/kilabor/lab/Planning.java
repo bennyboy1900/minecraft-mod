@@ -4,6 +4,7 @@ import dev.kilabor.learn.Batch;
 import dev.kilabor.learn.Net;
 import dev.kilabor.learn.Policy;
 import dev.kilabor.learn.Rng;
+import dev.kilabor.macro.Deed;
 import dev.kilabor.macro.MacroSim;
 
 import java.util.ArrayList;
@@ -39,6 +40,8 @@ public final class Planning {
 	private final Rng[] rngs;
 	private final int[] first;
 	private final int slots;
+	/** Whether curiosity may interfere, see {@link dev.kilabor.macro.Lore#urge}. Not in exams. */
+	public boolean curious;
 	/** Called before a world starts again. */
 	public java.util.function.Consumer<World> prepare = w -> {
 	};
@@ -97,6 +100,12 @@ public final class Planning {
 				if (odd) w.whim.bend(y, MacroSim.HEADS, rng);
 				b.logp[k] = Policy.sample(MacroSim.HEADS, y, rng, best, b.act, k);
 				b.use[k] = !odd;
+				Deed urge = !curious ? null : sim.lore.urge(sim.bots[i], rng);
+				if (urge != null) {
+					// Not its own decision, so there is nothing to learn from it for that decision.
+					b.act[k] = urge.ordinal();
+					b.use[k] = false;
+				}
 				if (w.tape != null) w.tape[i].note(b.x, k * b.obs, b.act, k);
 				b.gamma[k] = gamma;
 			}
