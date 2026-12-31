@@ -91,6 +91,13 @@ final class Route {
 		return r;
 	}
 
+	@Override
+	public String toString() {
+		return (arrived ? "arrived " : "short ") + steps.size() + " of " + known.size() + " under " + spent;
+	}
+
+	private int spent;
+
 	private List<Step> search(BlockPos start, Predicate<BlockPos> there) {
 		Node first = new Node(start), best = first;
 		first.cost = 0;
@@ -105,6 +112,7 @@ final class Route {
 				continue;
 			}
 			n.done = true;
+			spent++;
 			if (n.guess < best.guess) best = n;
 			if (there.test(n.pos)) {
 				best = n;
@@ -116,6 +124,15 @@ final class Route {
 		List<Step> way = new ArrayList<>();
 		for (Node n = best; n.from != null; n = n.from) way.add(new Step(n.pos, n.move));
 		Collections.reverse(way);
+		// Only a lot of flat land seen and nothing that is nearer. Then straight down, as far as that goes.
+		if (way.isEmpty() && !arrived && skill.dig && end.getY() < start.getY() - 1 && !water(start)) {
+			for (BlockPos p = start.below(); way.size() < 6 && p.getY() > end.getY() && solid(p) && enter(p) < NEVER && !lava(p.below()); p = p.below()) {
+				int air = 0;
+				for (BlockPos q = p.below(); air <= skill.drop && enter(q) == 0 && !solid(q); q = q.below()) air++;
+				if (air > skill.drop || water(p.below())) break;
+				way.add(new Step(p.immutable(), Move.DOWN));
+			}
+		}
 		return way;
 	}
 

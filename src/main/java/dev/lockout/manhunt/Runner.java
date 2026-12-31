@@ -58,7 +58,7 @@ import java.util.function.Predicate;
  */
 final class Runner extends Agent {
 	/** Rods and pearls that are enough for twelve frames and two throws. */
-	private static final int RODS = 6, PEARLS = 12, BEDS = 6;
+	private static final int RODS = 6, PEARLS = 12, BEDS = 8;
 	/** How many eyes he still needs. */
 	private int goal = PEARLS;
 	/** Half way between the nearest and the furthest stronghold of the first ring, seen from the nether. */
@@ -153,7 +153,7 @@ final class Runner extends Agent {
 	@Override
 	boolean fancies(ItemStack s) {
 		return s.is(Items.BLAZE_ROD) && has(Items.BLAZE_ROD) < 12 || s.is(Items.BLAZE_POWDER) || s.is(Items.ENDER_EYE) || s.is(Items.ENDER_PEARL) || skill() > 0 && s.is(ItemTags.BOATS) && pack.count(x -> x.is(ItemTags.BOATS)) < 4 || s.is(Items.OBSIDIAN) || s.is(Items.DIAMOND) || s.is(Items.GOLDEN_APPLE)
-				|| s.is(ItemTags.BEDS) && pack.count(b -> b.is(ItemTags.BEDS)) < 8 || s.is(ItemTags.WOOL) && pack.count(b -> b.is(ItemTags.BEDS)) < BEDS && pack.count(b -> b.is(ItemTags.WOOL)) < 18
+				|| s.is(ItemTags.BEDS) && pack.count(b -> b.is(ItemTags.BEDS)) < BEDS + 2 || s.is(ItemTags.WOOL) && pack.count(b -> b.is(ItemTags.BEDS)) < BEDS && pack.count(b -> b.is(ItemTags.WOOL)) < 24
 				|| s.is(Items.WATER_BUCKET) || s.is(Items.BUCKET) || s.is(Items.LAVA_BUCKET) || s.is(Items.BREAD) || s.is(Items.HAY_BLOCK) && has(Items.HAY_BLOCK) < 8;
 	}
 
@@ -385,6 +385,25 @@ final class Runner extends Agent {
 			nerve = level.getRandom().nextInt(100);
 			return false;
 		}
+		if (body.onGround() && least > 3 && narrow() && human.blocks > 5) {
+			BlockPos hole = parapet(ball.position());
+			if (hole != null) {
+				// On a bridge the bang would throw him off, shield or not. Something solid in between, quickly.
+				human.target = null;
+				human.chore = () -> {
+					human.steady();
+					human.doing = "parapet";
+					human.crouch();
+					human.look(Vec3.atCenterOf(hole));
+					human.hold(new ItemStack(human.material.getBlock()));
+					if (age - stacked < new int[]{9, 5, 3, 2}[skill()] || !level.getBlockState(hole).canBeReplaced()) return;
+					stacked = age;
+					human.place(hole, human.material);
+					pack.take(x -> x.is(human.material.getBlock().asItem()), 1);
+				};
+				return true;
+			}
+		}
 		if (nerve >= new int[]{0, 45, 75, 95}[skill()]) return false;
 		var b = ball;
 		double far = least;
@@ -401,6 +420,33 @@ final class Runner extends Agent {
 			nerve = 100;
 		};
 		return true;
+	}
+
+	private int stacked;
+
+	/** Not much more than a bridge under his feet. */
+	private boolean narrow() {
+		int solid = 0;
+		for (BlockPos p : BlockPos.betweenClosed(body.blockPosition().offset(-1, -1, -1), body.blockPosition().offset(1, -1, 1))) if (human.floor(p)) solid++;
+		return solid < 7;
+	}
+
+	/** The next stone that is missing between him and that. */
+	private BlockPos parapet(Vec3 from) {
+		Vec3 d = from.subtract(pos).multiply(1, 0, 1);
+		if (d.length() < 0.5) return null;
+		d = d.normalize();
+		BlockPos feet = body.blockPosition();
+		List<Direction> sides = new ArrayList<>();
+		if (Math.abs(d.x) > 0.4) sides.add(d.x > 0 ? Direction.EAST : Direction.WEST);
+		if (Math.abs(d.z) > 0.4) sides.add(d.z > 0 ? Direction.SOUTH : Direction.NORTH);
+		if (Math.abs(d.z) > Math.abs(d.x)) java.util.Collections.reverse(sides);
+		for (Direction s : sides) for (int y = -1; y < 2; y++) {
+			BlockPos p = feet.relative(s).above(y);
+			if (!level.getBlockState(p).canBeReplaced() || new AABB(p).intersects(body.getBoundingBox())) continue;
+			return p;
+		}
+		return null;
 	}
 
 	/** Something hot is about to come his way: shield up until it is over. */
@@ -2430,7 +2476,9 @@ final class Runner extends Agent {
 				dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_ATTACKING);
 			}
 			// Beds are too good for her as long as she is being healed.
-			if (skill() > 0 && foot == null && dragon.getHealth() > 60 && age < 20 * 60 * 9 && (body.getHealth() > 8 || !sits) && climb()) return false;
+			boolean bare = bedCount() == 0;
+			if (bare && lamp == null && age % 1200 == 0) spared.clear();
+			if (skill() > 0 && foot == null && (bare ? !sits && !comes || lamp != null : dragon.getHealth() > 60 && age < 20 * 60 * 9) && (body.getHealth() > 8 || !sits) && climb()) return false;
 			if (sits || comes) {
 				if (bedCount() > 0 || foot != null) {
 					bombs = Runner.this.age;
@@ -2855,7 +2903,17 @@ final class Runner extends Agent {
 			// What the beds have torn out he has to fill up again to reach her.
 			if (off.length() > 1.6 || body.getEyeY() < mouth.y - 3) human.travel(new Vec3(under.x, Math.max(under.y, mouth.y - 3.6), under.z), 0.8);
 			eye(mouth);
-			if (body.getEyePosition().distanceTo(mouth) > 3.8) {
+			// The head if he gets at it, or else whatever hangs down to him.
+			net.minecraft.world.entity.boss.enderdragon.EnderDragonPart part = dragon.head;
+			double reach = Math.sqrt(part.getBoundingBox().distanceToSqr(body.getEyePosition()));
+			if (reach > 3.2) for (var p : dragon.getSubEntities()) {
+				double d = Math.sqrt(p.getBoundingBox().distanceToSqr(body.getEyePosition()));
+				if (d >= reach) continue;
+				part = p;
+				reach = d;
+			}
+			if (age % 20 == 0) log(String.format("strike off %.1f up %.1f reach %.1f %s %s", off.length(), mouth.y - body.getEyeY(), Math.min(reach, 99), part == dragon.head ? "head" : part.name, human.doing));
+			if (reach > 3.2) {
 				if (body.onGround() && off.length() < 2) human.hop();
 				return false;
 			}
@@ -2863,7 +2921,7 @@ final class Runner extends Agent {
 			hitAt = age;
 			human.swing();
 			// She only feels people and explosions, and he is people.
-			dragon.head.hurtServer(level, level.damageSources().explosion(null, body), (float) (1 + dev.lockout.events.Human.damage(human.weapon)) * (body.onGround() ? 1 : 1.5F));
+			part.hurtServer(level, level.damageSources().explosion(null, body), (float) (1 + dev.lockout.events.Human.damage(human.weapon)) * (body.onGround() ? 1 : 1.5F));
 			human.noise(body.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, 1, 1);
 			return false;
 		}

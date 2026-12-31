@@ -310,8 +310,10 @@ public final class Human {
 
 	/** For the tests: what is on his mind. */
 	/** Where he last wanted to go, for the test log. */
+	private String told = "";
+
 	public String goal() {
-		return String.valueOf(plannedFor) + " bad " + bad.size();
+		return String.valueOf(plannedFor) + " bad " + bad.size() + " pick " + pickaxe + " below " + digTime(body.blockPosition().below(), level().getBlockState(body.blockPosition().below())) + " patience " + patience + " dig " + dig + " route " + told;
 	}
 
 	public String mood() {
@@ -1901,7 +1903,7 @@ public final class Human {
 			}
 		} else if (body.getY() - start.getY() > 0.4 && floor(start)) start = start.above();
 		BlockPos end = BlockPos.containing(to);
-		var skill = new Route.Skill(dig, build && blocks > 0, drop, (saves() || tricks.sure()) && body.getHealth() > 6, patience * (1 + stubborn), this::digTime, p -> bad.getOrDefault(p, 0) > time, journey && touch == null ? 15 : this.skill > 1 && blocks > 24 ? 5 : this.skill > 0 && blocks > 24 ? 9 : 13, body.isUnderWater() ? (body.getMaxAirSupply() - body.getAirSupply()) / 13 : 0, dry);
+		var skill = new Route.Skill(dig, build && blocks > 0, wary && body.getHealth() > 16 ? Math.max(drop, 5) : drop, !wary && (saves() || tricks.sure()) && body.getHealth() > 6, patience * (1 + stubborn), this::digTime, p -> bad.getOrDefault(p, 0) > time, journey && touch == null ? 15 : this.skill > 1 && blocks > 24 ? 5 : this.skill > 0 && blocks > 24 ? 9 : 13, body.isUnderWater() ? (body.getMaxAirSupply() - body.getAirSupply()) / 13 : 0, dry);
 		Vec3 eye = foe == null ? null : foe.getBoundingBox().getCenter();
 		List<Route.Step> old = step < path.size() ? path.subList(step, path.size()) : List.of();
 		Route route = Route.find(level(), start, end, skill, p -> {
@@ -1913,6 +1915,7 @@ public final class Human {
 			return eye != null && fights && Math.abs(at.y - to.y) < 1.6 && at.subtract(to).horizontalDistance() < 2.2 && level().clip(new net.minecraft.world.level.ClipContext(at.add(0, 1.62, 0), eye, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
 		}, old);
 		path = route.steps;
+		told = route.toString();
 		int need = 0;
 		int ahead = 0;
 		// Somebody with a long way to go does not count the blocks for the hill at the horizon.
