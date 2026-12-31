@@ -45,6 +45,11 @@ public final class Race extends ShowMode {
 
 	/** Only looks at the map of the world, nothing has to be built for it. A village with trees around, and a stronghold that is not at the other end of the world. */
 	static BlockPos roll(ServerLevel level, BlockPos from) {
+		return roll(level, from, java.util.Set.of());
+	}
+
+	/** @param used where somebody has started already */
+	static BlockPos roll(ServerLevel level, BlockPos from, java.util.Set<BlockPos> used) {
 		var source = level.getChunkSource();
 		var state = source.getGeneratorState();
 		var biomes = source.getGenerator().getBiomeSource().createUncachedResolver(source.randomState());
@@ -54,14 +59,20 @@ public final class Race extends ShowMode {
 		BlockPos best = from;
 		double least = 1e9;
 		long began = System.nanoTime();
-		// First what is close by. Only when there is nothing good among it he looks further.
-		for (int reach = 5, done = -1; reach <= 29 && least > 900 && System.nanoTime() - began < 4_000_000_000L; done = reach, reach += 4) for (int i = -reach; i <= reach; i++) for (int j = -reach; j <= reach; j++) {
-			if (Math.max(Math.abs(i), Math.abs(j)) <= done) continue;
-			BlockPos at = spread.getPotentialStructureChunk(state.getLevelSeed(), (from.getX() >> 4) + i * spread.spacing(), (from.getZ() >> 4) + j * spread.spacing()).getMiddleBlockPosition(64);
-			double far = 4000;
-			if (strong != null) for (var c : strong) far = Math.min(far, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(at)));
-			far = Math.max(far, 300) + Math.sqrt(at.distSqr(from)) * 0.02;
-			if (far + 280 >= least) continue;
+		// All the villages near a stronghold, wherever that is. Only when there are none, those close by.
+		java.util.Map<BlockPos, Double> near = new HashMap<>();
+		int wide = spread.spacing();
+		if (strong != null) for (var c : strong) for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
+			BlockPos at = spread.getPotentialStructureChunk(state.getLevelSeed(), c.x() + i * wide, c.z() + j * wide).getMiddleBlockPosition(64);
+			near.merge(at, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(at)), Math::min);
+		}
+		else for (int i = -9; i <= 9; i++) for (int j = -9; j <= 9; j++) near.put(spread.getPotentialStructureChunk(state.getLevelSeed(), (from.getX() >> 4) + i * wide, (from.getZ() >> 4) + j * wide).getMiddleBlockPosition(64), 4000.0);
+		for (var e : near.entrySet().stream().sorted(Map.Entry.comparingByValue()).toList()) {
+			BlockPos at = e.getKey();
+			double far = e.getValue();
+			if (best != from && System.nanoTime() - began > 5_000_000_000L) break;
+			far = Math.max(far, 250) + Math.sqrt(at.distSqr(from)) * 0.005;
+			if (far + 280 >= least || used.stream().anyMatch(u -> u.atY(0).closerThan(at.atY(0), 500))) continue;
 			var b = biomes.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2);
 			if (!b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_PLAINS) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_SAVANNA) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_TAIGA)) continue;
 			int wood = 0, bad = 0;
@@ -71,13 +82,35 @@ public final class Race extends ShowMode {
 				if (b.is(net.minecraft.world.level.biome.Biomes.DESERT) || b.is(net.minecraft.tags.BiomeTags.IS_BADLANDS) || b.is(net.minecraft.tags.BiomeTags.IS_OCEAN)) bad++;
 			}
 			if (wood < 6 || bad > 16) continue;
-			far += fort(level, at) * 4;
+			far += fort(level, at) * 3;
 			if (far >= least) continue;
+			far += rough(level, at);
+			if (far >= least || !sure(level, at)) continue;
 			least = far;
 			best = new BlockPos(at.getX() + 44, 64, at.getZ() + 20);
 		}
-		dev.lockout.Lockout.LOGGER.info("Speedrun starts at {} with a score of {} after {} ms", best.toShortString(), (int) least, (System.nanoTime() - began) / 1000000);
+		dev.lockout.Lockout.LOGGER.info("Speedrun starts at {} with a score of {}, {} from there to the stronghold, {} in the nether, after {} ms", best.toShortString(), (int) least, near.getOrDefault(best.offset(-44, 0, -20), -1.0).intValue(), (int) fort(level, best.offset(-44, 0, -20)), (System.nanoTime() - began) / 1000000);
 		return best;
+	}
+
+	/** The map says that there should be a fortress. This looks whether there really is one. */
+	private static boolean sure(ServerLevel level, BlockPos at) {
+		ServerLevel nether = level.getServer().getLevel(Level.NETHER);
+		if (nether == null) return true;
+		BlockPos in = new BlockPos(at.getX() / 8, 64, at.getZ() / 8), found = Runner.structure(nether, in, net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS, 2);
+		return found != null && Math.sqrt(found.atY(64).distSqr(in)) < 280;
+	}
+
+	/** Hills and water around the village cost everybody time, whatever he does there. */
+	private static double rough(ServerLevel level, BlockPos at) {
+		var source = level.getChunkSource();
+		int sea = level.getSeaLevel(), mid = source.getGenerator().getFirstOccupiedHeight(at.getX(), at.getZ(), net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, source.randomState());
+		double cost = Math.max(0, mid - sea - 16) * 12;
+		for (int x = -64; x <= 64; x += 32) for (int z = -64; z <= 64; z += 32) {
+			int y = source.getGenerator().getFirstOccupiedHeight(at.getX() + x, at.getZ() + z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, source.randomState());
+			cost += Math.max(0, Math.abs(y - mid) - 2) * 5 + (y <= sea ? 16 : 0);
+		}
+		return cost;
 	}
 
 	/** How far it is over there from the portal to the next fortress, more or less. */
