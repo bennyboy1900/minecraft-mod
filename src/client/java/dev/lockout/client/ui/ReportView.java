@@ -35,7 +35,6 @@ public final class ReportView {
 	public static Component headline() {
 		Integer winner = ClientMatch.winner;
 		String mode = ClientMatch.settings.get("mode");
-		if (mode.equals("mole")) return Component.translatable("lockout.mole.end." + (report().getStringOr("winner", "").equals("mole") ? "mole" : "crew"));
 		if (mode.equals("manhunt") && winner != null && !ClientMatch.raw.getCompoundOrEmpty(mode).getBooleanOr("alone", false)) return Component.translatable("lockout.manhunt.end." + (winner == 0 ? "runners" : "hunters"));
 		boolean alone = ClientMatch.raw.getCompoundOrEmpty(mode).getBooleanOr("alone", false);
 		if (alone) return Component.translatable("lockout." + mode + (winner == null ? ".alone_lost" : ".alone_won"));

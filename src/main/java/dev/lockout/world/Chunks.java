@@ -10,11 +10,14 @@ import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.DataLayer;
@@ -36,6 +39,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 /** Whole chunks at once. Block by block this would take the server seconds, so the sections themselves change hands. */
 public final class Chunks {
@@ -184,6 +189,103 @@ public final class Chunks {
 		shining.forEach(light::checkBlock);
 		chunk.markUnsaved();
 		send(level, pos);
+	}
+
+	/** Counts what a rule would change in a chunk, without touching anything. */
+	public static int count(LevelChunk chunk, Predicate<BlockState> rule, Map<Block, Integer> counts) {
+		int[] sum = new int[1];
+		for (LevelChunkSection section : chunk.getSections()) {
+			if (section.hasOnlyAir() || !section.maybeHas(rule)) continue;
+			section.getStates().count((state, n) -> {
+				if (!rule.test(state)) return;
+				counts.merge(state.getBlock(), n, Integer::sum);
+				sum[0] += n;
+			});
+		}
+		return sum[0];
+	}
+
+	/** Changes every block of a chunk that fits. What loses its hold goes too, but nothing starts to fall or flow. */
+	public static void strip(ServerLevel level, LevelChunk chunk, Predicate<BlockState> rule, UnaryOperator<BlockState> becomes) {
+		ChunkPos pos = chunk.getPos();
+		LevelChunkSection[] sections = chunk.getSections();
+		boolean changed = false;
+		for (int i = 0; i < sections.length; i++) {
+			LevelChunkSection section = sections[i];
+			if (section.hasOnlyAir() || !section.maybeHas(rule)) continue;
+			for (int k = 0; k < 4096; k++) {
+				BlockState state = section.getBlockState(k & 15, k >> 8, k >> 4 & 15);
+				if (!rule.test(state)) continue;
+				swap(chunk, i, k, state, becomes.apply(state));
+				changed = true;
+			}
+		}
+		if (!changed) return;
+		// Upwards for what stands on something, downwards for what hangs.
+		loose(level, chunk, true);
+		loose(level, chunk, false);
+		LevelLightEngine light = level.getLightEngine();
+		for (int i = 0; i < sections.length; i++) {
+			SectionPos at = SectionPos.of(pos, chunk.getSectionYFromSectionIndex(i));
+			level.getPoiManager().checkConsistencyWithBlocks(at, sections[i]);
+			light.updateSectionStatus(at, sections[i].hasOnlyAir());
+		}
+		Heightmap.primeHeightmaps(chunk, HEIGHTMAPS);
+		// What the sky reaches from straight above is filled in here, the light engine takes it from there to the sides.
+		chunk.initializeLightSources();
+		int[] open = new int[256];
+		int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE;
+		for (int k = 0; k < 256; k++) {
+			open[k] = chunk.getSkyLightSources().getLowestSourceY(k & 15, k >> 4);
+			lowest = Math.min(lowest, open[k]);
+			highest = Math.max(highest, open[k]);
+		}
+		for (int y = light.getMinLightSection(); y < light.getMaxLightSection(); y++) {
+			SectionPos at = SectionPos.of(pos, y);
+			light.queueSectionData(LightLayer.BLOCK, at, new DataLayer(0));
+			if (!level.dimensionType().hasSkyLight()) continue;
+			int bottom = y << 4;
+			DataLayer sky = new DataLayer(bottom >= highest ? 15 : 0);
+			if (bottom < highest && bottom + 15 >= lowest) for (int k = 0; k < 256; k++) for (int j = Math.max(open[k], bottom) - bottom; j < 16; j++) sky.set(k & 15, j, k >> 4, 15);
+			light.queueSectionData(LightLayer.SKY, at, sky);
+		}
+		chunk.markUnsaved();
+		// First that has to be in place. In one go it would wipe out again what has spread.
+		ThreadedLevelLightEngine engine = level.getChunkSource().getLightEngine();
+		engine.waitForPendingTasks(pos.x(), pos.z()).thenRunAsync(() -> {
+			engine.lightChunk(chunk, false);
+			send(level, pos);
+		}, level.getServer());
+	}
+
+	private static void swap(LevelChunk chunk, int section, int k, BlockState from, BlockState to) {
+		chunk.getSections()[section].setBlockState(k & 15, k >> 8, k >> 4 & 15, to, false);
+		if (from.hasBlockEntity() && !to.is(from.getBlock())) chunk.removeBlockEntity(at(chunk, section, k));
+	}
+
+	private static BlockPos at(LevelChunk chunk, int section, int k) {
+		return new BlockPos(chunk.getPos().getMinBlockX() + (k & 15), SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(section)) + (k >> 8), chunk.getPos().getMinBlockZ() + (k >> 4 & 15));
+	}
+
+	private static void loose(ServerLevel level, LevelChunk chunk, boolean up) {
+		LevelChunkSection[] sections = chunk.getSections();
+		int cx = chunk.getPos().x(), cz = chunk.getPos().z();
+		// To look over the edge must not load a chunk.
+		boolean edge = level.getChunkSource().getChunkNow(cx - 1, cz) != null && level.getChunkSource().getChunkNow(cx + 1, cz) != null && level.getChunkSource().getChunkNow(cx, cz - 1) != null && level.getChunkSource().getChunkNow(cx, cz + 1) != null;
+		for (int n = 0; n < sections.length; n++) {
+			int i = up ? n : sections.length - 1 - n;
+			if (sections[i].hasOnlyAir() || !sections[i].maybeHas(Chunks::needsHold)) continue;
+			for (int m = 0; m < 4096; m++) {
+				int k = up ? m : 4095 - m, x = k & 15, z = k >> 4 & 15;
+				BlockState state = sections[i].getBlockState(x, k >> 8, z);
+				if (!needsHold(state) || !edge && (x == 0 || x == 15 || z == 0 || z == 15) || state.canSurvive(level, at(chunk, i, k))) continue;
+				swap(chunk, i, k, state, state.getFluidState().createLegacyBlock());
+			}
+		}
+	}
+
+	private static boolean needsHold(BlockState state) {
+		return !state.isAir() && !state.canOcclude() && !(state.getBlock() instanceof LiquidBlock);
 	}
 
 	private static Content take(ServerLevel level, ChunkPos pos) {

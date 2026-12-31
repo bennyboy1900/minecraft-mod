@@ -1,7 +1,6 @@
 package dev.lockout.tutorial;
 
 import dev.lockout.core.Settings;
-import dev.lockout.quiz.Show;
 import dev.lockout.tutorial.Film.Actor;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,7 +11,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.BellBlock;
@@ -46,16 +44,12 @@ final class Scenes {
 	private final List<Mob> mobs = new ArrayList<>();
 	private final Random random = new Random();
 	private final PillarScenes pillars;
-	private final QuizScenes quiz;
-	private final MoleScenes mole;
 	private int t;
 
-	Scenes(Film film, Settings settings, Show show) {
+	Scenes(Film film, Settings settings) {
 		this.f = film;
 		this.settings = settings;
 		pillars = new PillarScenes(film);
-		quiz = show == null ? null : new QuizScenes(film, show);
-		mole = film.set instanceof dev.lockout.mole.MoleSet town ? new MoleScenes(film, town) : null;
 	}
 
 	void play(String id, int tick) {
@@ -93,11 +87,7 @@ final class Scenes {
 			case "force_kinds" -> forceKinds();
 			case "force_harder" -> forceHarder();
 			case "force_win" -> forceWin();
-			default -> {
-				if (quiz != null) quiz.play(id, tick);
-				else if (mole != null) mole.play(id, tick);
-				else pillars.play(id, tick);
-			}
+			default -> pillars.play(id, tick);
 		}
 	}
 

@@ -1,6 +1,5 @@
 package dev.lockout.events;
 
-import dev.lockout.quiz.Props;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;

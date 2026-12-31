@@ -73,10 +73,10 @@ Bots filmen: `site <x> <z>` sucht eine flache Wiese, `scene <ordner> <bilder/s> 
 
 `climb 0 68` läuft in der Lobby den Parcours wirklich ab, nur mit Tasten und Maus. Dafür vorher auf das Startfeld stellen.
 
-`record <ordner> <bilder pro sekunde> <erste szene>` nimmt den Trailer der laufenden Runde Bild für Bild auf, egal wie langsam der Rechner ist. Das geht nur in einer eigenen Welt, nicht auf einem Server. `bare on` lässt vorher die Untertitel weg. Die Liste der Klänge landet daneben, `python3 tools/film_sound.py <ordner> ton.wav` mischt daraus die Tonspur. So ist der Trailer vom Quiz entstanden:
+`record <ordner> <bilder pro sekunde> <erste szene>` nimmt den Trailer der laufenden Runde Bild für Bild auf, egal wie langsam der Rechner ist. Das geht nur in einer eigenen Welt, nicht auf einem Server. `bare on` lässt vorher die Untertitel weg. Die Liste der Klänge landet daneben, `python3 tools/film_sound.py <ordner> ton.wav` mischt daraus die Tonspur. Zum Beispiel der Trailer von LOCKOUT:
 
 ```bash
-printf 'set mode quiz\nset tutorial always\nbare on\nact start\nrecord /tmp/film 30 quiz_open\n' > /tmp/konsole/in
+printf 'set mode auction\nset tutorial always\nbare on\nact start\nrecord /tmp/film 30 lockout_board\n' > /tmp/konsole/in
 python3 tools/film_sound.py /tmp/film /tmp/film/ton.wav
 ffmpeg -framerate 30 -i /tmp/film/%05d.png -i /tmp/film/ton.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac trailer.mp4
 ```
@@ -108,7 +108,7 @@ STAGE=fresh LEVELS=3,2 SHIFT=40 ./gradlew runEventSweep -Ptrial=/tmp/sprint.txt 
 BATTLE=bt_map=ant,bt_r_size=100,bt_b_size=10 EVENTS=400:meteors ./gradlew runEventSweep -Ptrial=/tmp/battle.txt -PtrialTicks=3000
 ```
 
-Feldherr läuft genauso: `BATTLE=mode=warlord,wl_prep=90,wl_ai=hard GENERALS=1`, dann spielt der Computer beide Seiten und der Bericht zeigt Lager, Coins, Trupps, Außenposten und Katapult. `tight` zählt, wie viele Bots enger als 1,3 Blöcke an einem Kumpel stehen. Die Map mit den zwei Burgen baut `Fort`, die Wege darauf kennt `Paths`, die Formation eines Trupps steht in `Band`, die Vorteile der Außenposten in `Outposts`.
+`tight` im Bericht zählt, wie viele Bots enger als 1,3 Blöcke an einem Kumpel stehen.
 
 Der Dateiname entscheidet: `sprint` lässt je Zahl in `LEVELS` einen Speedrunner los, `battle` eine ganze Schlacht. `STAGE` ist der Anfang: `fresh`, `portal`, `nether`, `fort`, `tall`, `strong` (alle Augen dabei) `end`, `bare` (das End ohne Betten) oder `melee` (ein Kampf nach dem anderen in einem geschlossenen Raum, die Zeilen mit `CARD` sind die Auswertung). `SHIFT` sucht andere Orte. `BATTLE` nimmt alle Einstellungen, die mit `bt_` anfangen, `EVENTS` löst zu einem Tick etwas aus, `ONE=0/12` schreibt einen einzelnen Bot mit. Dazu gehört in `server.properties` `level-type=lockout\\:lockout`.
 

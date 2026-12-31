@@ -19,7 +19,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Arrays;
 import java.util.List;
 
-import dev.lockout.quiz.Props;
 
 /** Awnings, signs and menus for everybody who sells something. The models come from tools/make_stands.py, their front is the side of the customers. */
 public final class Decor {

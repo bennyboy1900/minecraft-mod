@@ -1,7 +1,6 @@
 package dev.lockout.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import dev.lockout.client.render.LobbyRenderer;
@@ -35,7 +34,7 @@ abstract class SkyRendererMixin {
 	/** The stage is a black room, but the island of the lobby floats under an evening sky. */
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/dimension/DimensionType;skybox()Lnet/minecraft/world/level/dimension/DimensionType$Skybox;"))
 	private DimensionType.Skybox lockout$evening(DimensionType.Skybox skybox) {
-		return LobbyRenderer.visible() || dev.lockout.client.mole.MoleView.here() ? DimensionType.Skybox.OVERWORLD : skybox;
+		return LobbyRenderer.visible() ? DimensionType.Skybox.OVERWORLD : skybox;
 	}
 
 	/** Behind the clouds of a storm there is no sun and no star. */

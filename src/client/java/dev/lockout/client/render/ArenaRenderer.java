@@ -30,7 +30,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +52,7 @@ public final class ArenaRenderer {
 	public static boolean visible() {
 		Minecraft client = Minecraft.getInstance();
 		return ClientMatch.present && client.level != null && client.level.dimension() == Lockout.STAGE && client.player != null && client.player.getZ() > 200
-				&& ClientMatch.state != GameState.LOBBY && !dev.lockout.client.pillars.PillarsView.here() && !dev.lockout.client.mole.MoleView.here() && !dev.lockout.client.quiz.QuizView.here() && !dev.lockout.client.events.EventView.room();
+				&& ClientMatch.state != GameState.LOBBY && !dev.lockout.client.pillars.PillarsView.here() && !dev.lockout.client.events.EventView.room();
 	}
 
 	public static void bid(int team) {

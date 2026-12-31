@@ -71,7 +71,7 @@ final class EventCards {
 			case "line" -> {
 				line = tag.getStringOr("line", "");
 				lineSince = now;
-				dev.lockout.client.quiz.QuizSound.roast(line);
+				RoastVoice.say(line);
 			}
 			case "work" -> {
 				work = tag.getFloatOr("work", 0);

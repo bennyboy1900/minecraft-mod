@@ -6,7 +6,7 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("skins", ROOT / "tools/quiz/make_skins.py")
+spec = importlib.util.spec_from_file_location("skins", ROOT / "tools/make_skins.py")
 skins = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(skins)
 rgb, shade = skins.rgb, skins.shade

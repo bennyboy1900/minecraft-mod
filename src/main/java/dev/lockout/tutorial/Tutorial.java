@@ -47,10 +47,10 @@ public final class Tutorial {
 		if (agreed()) return true;
 		if (film == null) {
 			if (waited++ % 20 == 0) tell("wait", "");
-			if (!set.ready()) return waited > set.patience();
+			if (!set.ready()) return waited > 20 * 30;
 			set.remember();
 			film = new Film(set, match.participants().stream().map(ServerPlayer::getGameProfile).toList(), match::effect);
-			scenes = new Scenes(film, match.settings, set.show());
+			scenes = new Scenes(film, match.settings);
 			match.online().forEach(this::place);
 			index = -1;
 			// A moment for the clients to receive the place.
@@ -98,7 +98,6 @@ public final class Tutorial {
 		Vec3 at = spot();
 		player.teleportTo(set.level(), at.x, at.y, at.z, Set.of(), 180, 20, true);
 		player.setDeltaMovement(Vec3.ZERO);
-		set.arrived(player);
 	}
 
 	/** One vote to skip. Nobody can end the trailer alone, not even the host. */
@@ -124,10 +123,6 @@ public final class Tutorial {
 		}
 		set.hold(false);
 		tell("end", "");
-	}
-
-	public void write(CompoundTag tag, ServerPlayer viewer) {
-		set.write(tag, viewer);
 	}
 
 	private void tell(String what, String shot) {

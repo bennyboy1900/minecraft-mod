@@ -173,7 +173,7 @@ public final class ReviewClient {
 		WorldEffects.clear();
 		if (screen instanceof BaseScreen && !(screen instanceof ReviewScreen)) screen.onClose();
 		client.getSoundManager().stop();
-		UiSounds.play(Sounds.QZ_WHOOSH, 1.2F, 0.7F);
+		UiSounds.play(Sounds.REVIEW_WHOOSH, 1.2F, 0.7F);
 		cut = Util.getMillis();
 	}
 

@@ -17,7 +17,7 @@ import java.util.Map;
  * tools/make_modes.py and maybe a colour.
  */
 public final class Modes {
-	private static final Map<String, Integer> COLORS = Map.ofEntries(Map.entry("speedrun", 0xFF5CC8FF), Map.entry("battle", 0xFFFF5C48), Map.entry("lockout", 0xFFFFC830), Map.entry("events", 0xFFA054F0), Map.entry("swap", 0xFF34D0C4), Map.entry("market", 0xFF54C84A), Map.entry("force", 0xFFEC403A), Map.entry("pillars", 0xFFFF9A3C), Map.entry("quiz", 0xFF388CFF), Map.entry("mole", 0xFFFF5C9E), Map.entry("manhunt", 0xFFE8663C), Map.entry("warlord", 0xFF14D67A));
+	private static final Map<String, Integer> COLORS = Map.ofEntries(Map.entry("speedrun", 0xFF5CC8FF), Map.entry("battle", 0xFFFF5C48), Map.entry("lockout", 0xFFFFC830), Map.entry("events", 0xFFA054F0), Map.entry("swap", 0xFF34D0C4), Map.entry("market", 0xFF54C84A), Map.entry("force", 0xFFEC403A), Map.entry("pillars", 0xFFFF9A3C), Map.entry("manhunt", 0xFFE8663C));
 	/** The way LOCKOUT was last played or looked at, so that its card leads back there. */
 	private static String variant = "auction";
 
@@ -73,7 +73,7 @@ public final class Modes {
 
 	/** Heading of a group of settings. The main one of a mode would only repeat its name. */
 	public static Component heading(String mode, String section) {
-		return Component.translatable("lockout.group." + (section.equals("objectives") ? "shares" : section.equals(mode) && !lockout(mode) && !mode.equals("quiz") ? "main" : section));
+		return Component.translatable("lockout.group." + (section.equals("objectives") ? "shares" : section.equals(mode) && !lockout(mode) ? "main" : section));
 	}
 
 	/** Item next to the heading of a group of settings. */
@@ -82,12 +82,10 @@ public final class Modes {
 			case "presets" -> "book";
 			case "game" -> "iron_sword";
 			case "world" -> "grass_block";
-			case "teams", "quiz_show" -> "player_head";
+			case "teams" -> "player_head";
 			case "objectives" -> "painting";
 			case "auction" -> "bell";
-			case "quiz" -> "clock";
-			case "events_kinds", "force_kinds", "pillars_kinds", "quiz_mix" -> "hopper";
-			case "quiz_formats" -> "bookshelf";
+			case "events_kinds", "force_kinds", "pillars_kinds" -> "hopper";
 			case "pillars_arena" -> "filled_map";
 			case "pillars_items" -> "bundle";
 			case "pillars_powers" -> "blaze_powder";
@@ -101,10 +99,6 @@ public final class Modes {
 			case "show" -> "spyglass";
 			case "manhunt_rules" -> "compass";
 			case "manhunt_bots" -> "armor_stand";
-			case "mole_roles" -> "netherite_shovel";
-			case "mole_quests" -> "writable_book";
-			case "mole_meetings" -> "bell";
-			case "mole_sabotage" -> "tnt";
 			default -> section.equals(mode) ? "comparator" : "book";
 		};
 	}

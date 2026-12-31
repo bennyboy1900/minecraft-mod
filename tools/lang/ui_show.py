@@ -122,6 +122,9 @@ ahead|Cut off|Abfangen|Goes where somebody will be.|Geht dahin, wo jemand gleich
 a('show.plan.sniper','Bow','Bogen'); a('show.plan.sniper.desc','Keeps away and shoots.','Hält Abstand und schießt.')
 m('show.state.','''
 wait|waits|wartet
+gives|hands something over|gibt etwas ab
+calls|runs to a friend|rennt zu einem Kumpel
+circle|waits for a gap|lauert auf eine Lücke
 cheer|celebrates|jubelt
 dead|out|raus
 held|dangles from a finger|hängt am Finger
@@ -461,3 +464,4 @@ bt_x_food|Steaks|Steaks|For everybody.|Für jeden.
 bt_x_blocks|Blocks|Blöcke|For building.|Zum Bauen.
 bt_x_lava|Lava buckets|Lavaeimer|For everybody.|Für jeden.
 ''')
+a('show.news.gives','%s gives %s %s× %s','%s gibt %s %s× %s')

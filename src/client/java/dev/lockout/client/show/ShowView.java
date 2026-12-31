@@ -65,7 +65,6 @@ public final class ShowView {
 		used = 100;
 		switched = lastFeed = ended = shown = 0;
 		fresh.clear();
-		WarView.clear();
 	}
 
 	static Component t(String key, Object... args) {
@@ -171,7 +170,7 @@ public final class ShowView {
 	}
 
 	public static boolean on() {
-		return ClientMatch.present && (ClientMatch.is("battle") || ClientMatch.is("warlord") || ClientMatch.is("speedrun"));
+		return ClientMatch.present && (ClientMatch.is("battle") || ClientMatch.is("speedrun"));
 	}
 
 	public static boolean watching() {
@@ -183,10 +182,6 @@ public final class ShowView {
 
 	public static void keys(Minecraft client) {
 		if (!watching()) return;
-		if (WarView.commands()) {
-			WarView.keys(client);
-			return;
-		}
 		for (int i = 0; i < 9; i++) while (client.options.keyHotbarSlots[i].consumeClick()) pick(i);
 		while (client.options.keyInventory.consumeClick()) {
 			star = new CompoundTag();
@@ -214,8 +209,7 @@ public final class ShowView {
 	public static boolean scroll(double way) {
 		Minecraft client = Minecraft.getInstance();
 		if (!watching() || client.gui.screen() != null || client.options.keySprint.isDown() || way == 0) return false;
-		if (WarView.commands()) WarView.pick(Math.floorMod(WarView.slot - (int) Math.signum(way), 9));
-		else pick(Math.floorMod(slot - (int) Math.signum(way), 9));
+		pick(Math.floorMod(slot - (int) Math.signum(way), 9));
 		return true;
 	}
 
@@ -250,7 +244,6 @@ public final class ShowView {
 		if (!end.isEmpty()) ended++;
 		shown = data.isEmpty() ? 0 : shown + 1;
 		glide();
-		WarView.tick();
 		if (!end.isEmpty() && (!on() || ClientMatch.state == GameState.LOBBY)) clear();
 	}
 
@@ -341,13 +334,11 @@ public final class ShowView {
 			return;
 		}
 		if (race()) RaceHud.draw(d);
-		else if (ClientMatch.is("warlord")) WarView.score(d);
 		else score(d);
 		feed(d);
 		if (bare || !watching() || Minecraft.getInstance().gui.screen() != null) return;
 		follows(d);
-		if (WarView.commands()) WarView.draw(d);
-		else if (!ClientMatch.is("warlord")) hotbar(d);
+		hotbar(d);
 	}
 
 	/** Two armies pulling at one rope. */
@@ -465,7 +456,6 @@ public final class ShowView {
 		if (!on() || !ClientMatch.state.isPlaying()) return;
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null || client.player == null) return;
-		if (ClientMatch.is("warlord")) WarView.render(pose, out, camera);
 		float part = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		List<Mannequin> near = new ArrayList<>();
 		for (Entity e : client.level.entitiesForRendering()) if (e instanceof Mannequin m && m.isAlive() && m != client.getCameraEntity() && m.position().distanceToSqr(camera) < 48 * 48) near.add(m);

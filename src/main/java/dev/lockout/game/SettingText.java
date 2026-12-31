@@ -41,17 +41,16 @@ public final class SettingText {
 		}
 		if (!(value.equals("0") && (def.id().startsWith("mh_") || def.id().equals("sr_hunters") || def.id().equals("sr_start") || def.id().equals("bt_prep") || def.id().equals("bt_respawn"))) && value.chars().allMatch(Character::isDigit)) {
 			return switch (def.id()) {
-				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time", "force_time", "pl_time", "mh_limit", "sr_limit", "bt_limit", "wl_beds" -> Component.translatable("lockout.option.minutes", value);
+				case "time_limit", "rejoin_grace", "swap_first", "swap_limit", "market_time", "force_time", "pl_time", "mh_limit", "sr_limit", "bt_limit" -> Component.translatable("lockout.option.minutes", value);
 				case "market_start" -> Component.translatable("lockout.option.coins", value);
 				case "market_death", "pl_custom_rate", "pl_double", "pl_cooldown", "pl_knockback", "qz_time", "qz_crowd", "bt_extent", "bt_gravity" -> Component.translatable("lockout.unit.percent", value);
 				case "swap_interval", "market_events" -> Component.literal(String.format("%d:%02d", Integer.parseInt(value) / 60, Integer.parseInt(value) % 60));
-				case "pl_height", "pl_width", "pl_spacing", "pl_limit", "mh_leash", "bt_distance", "wl_distance" -> Component.translatable("lockout.option.blocks", value);
-				case "bid_time", "event_interval", "disease_time", "pl_interval", "pl_rotate", "mh_start", "mh_respawn", "sr_start", "sr_respawn", "bt_prep", "bt_respawn", "bt_events", "wl_prep" -> Component.translatable("lockout.option.seconds", value);
+				case "pl_height", "pl_width", "pl_spacing", "pl_limit", "mh_leash", "bt_distance" -> Component.translatable("lockout.option.blocks", value);
+				case "bid_time", "event_interval", "disease_time", "pl_interval", "pl_rotate", "mh_start", "mh_respawn", "sr_start", "sr_respawn", "bt_prep", "bt_respawn", "bt_events" -> Component.translatable("lockout.option.seconds", value);
 				default -> Component.literal(value);
 			};
 		}
 		// Both kinds of battles have the same places.
-		if (def.id().equals("wl_map") || def.id().equals("wl_look")) return Component.translatable("lockout.option.bt" + def.id().substring(2) + "." + value);
 		return Component.translatable("lockout.option." + def.id() + "." + value);
 	}
 }
