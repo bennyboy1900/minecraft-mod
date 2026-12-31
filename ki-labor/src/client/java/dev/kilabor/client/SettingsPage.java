@@ -13,9 +13,13 @@ final class SettingsPage {
 			lab.threads = k + 1;
 			lab.saveAll();
 		}, "Mehr Kerne lernen schneller, weniger lassen dem Spiel mehr Luft.", "Das Spiel hat immer Vorrang.");
-		d.wrapped("Ruckelt das Spiel beim Zuschauen, nimm hier weniger Kerne oder pausiere das Training.", 18, 80, 0.8F, 213, Look.GREY);
-		t.head("Anzeige", 18, 108);
-		t.toggle("hud", "Infos beim Zuschauen einblenden", 18, 119, 213, Follow.hud, v -> Follow.hud = v);
+		t.toggle("full", "Ohne offene Welt fast alle Kerne nutzen", 18, 79, 213, lab.full, v -> {
+			lab.full = v;
+			lab.saveAll();
+		}, "Auf dem Titelbildschirm lernen die Bots dann am schnellsten");
+		d.wrapped("Ruckelt das Spiel beim Zuschauen, nimm hier weniger Kerne oder pausiere das Training.", 18, 95, 0.8F, 213, Look.GREY);
+		t.head("Anzeige", 18, 118);
+		t.toggle("hud", "Infos beim Zuschauen einblenden", 18, 129, 213, Follow.hud, v -> Follow.hud = v);
 		t.head("Speichern", 18, 144);
 		d.wrapped("Alles wird jede Minute, beim Pausieren und beim Beenden gesichert. Von jeder Gruppe bleibt der vorige Stand als Sicherung liegen.", 18, 155, 0.8F, 213, Look.GREY);
 		t.button("save", "Jetzt speichern", 18, 192, 104, 16, () -> {

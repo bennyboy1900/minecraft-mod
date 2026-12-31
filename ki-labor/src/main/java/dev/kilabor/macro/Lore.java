@@ -20,7 +20,8 @@ public final class Lore {
 
 	/** Things an item can be used on. */
 	public enum Target {
-		AIR("in der Luft"), GROUND("am Boden"), WATER("am Wasser"), LAVA("an Lava"), ANIMAL("an einem Tier"), RING("an einem Obsidianrahmen"), FRAME("am Portalrahmen in der Festung");
+		AIR("in der Luft"), GROUND("am Boden"), WATER("am Wasser"), LAVA("an Lava"), ANIMAL("an einem Tier"), RING("an einem Obsidianrahmen"), FRAME("am Portalrahmen in der Festung"),
+		MOLD("in einer Form aus Stein an der Lava"), RUIN("an einer Portalruine");
 
 		final String title;
 
@@ -107,6 +108,9 @@ public final class Lore {
 		};
 	}
 
+	/** Keys of the two blocks that are not in the list. They are written into files. */
+	private static final int BLACK = 50, CRYING = 100;
+
 	private Option block(Survivor s, Rng rng) {
 		Option best = null;
 		int n = 0, tool = s.pick();
@@ -117,7 +121,9 @@ public final class Lore {
 			if (s.near[sight.ordinal()] < 0 || knows(d) || breaks.get(key) || rng.below(++n) > 0) continue;
 			best = new Option(Deed.TRY_BREAK, tool >= (Integer) b[2] ? d.ordinal() : -1, b[3] + " " + TOOLS[tool], key);
 		}
-		int key = Survivor.SIGHTS * 5 + tool;
+		if (s.near[Sight.RUIN.ordinal()] >= 0 && s.ruinCry > 0 && !knows(Deed.REPAIR) && !breaks.get(CRYING + tool) && rng.below(++n) == 0)
+			best = new Option(Deed.TRY_BREAK, tool >= 1 ? Deed.REPAIR.ordinal() : -1, "weinender Block " + TOOLS[tool], CRYING + tool);
+		int key = BLACK + tool;
 		// The black block that appears where water met lava.
 		if (known[POUR] && !knows(Deed.OBSIDIAN_BLOCK) && s.near[Sight.LAVA.ordinal()] >= 0 && s.has(Item.WATER) > 0 && !breaks.get(key) && rng.below(++n) == 0)
 			best = new Option(Deed.TRY_BREAK, tool >= 4 ? Deed.OBSIDIAN_BLOCK.ordinal() : -1, "schwarzer Block " + TOOLS[tool], key);
@@ -141,8 +147,11 @@ public final class Lore {
 			case WATER -> s.near[Sight.WATER.ordinal()] >= 0;
 			case LAVA -> s.near[Sight.LAVA.ordinal()] >= 0;
 			case ANIMAL -> s.near[Sight.ANIMAL.ordinal()] >= 0;
-			case RING -> known[RING] && s.has(Item.OBSIDIAN) >= 10;
+			case RING -> known[RING] && (s.has(Item.OBSIDIAN) >= 10 || s.frame);
 			case FRAME -> s.stronghold && s.dim == Survivor.OVERWORLD;
+			// Only somebody who has seen a portal and what water does to lava can come up with that.
+			case MOLD -> known[RING] && known[POUR] && s.near[Sight.LAVA.ordinal()] >= 0 && s.has(Item.COBBLE) >= 8 && !s.frame && !s.portal && s.dim == Survivor.OVERWORLD;
+			case RUIN -> s.near[Sight.RUIN.ordinal()] >= 0;
 		};
 	}
 
@@ -152,6 +161,8 @@ public final class Lore {
 		if (i == Item.WATER && t == Target.LAVA) return POUR;
 		if ((i == Item.MEAT || i == Item.RAW_MEAT) && t == Target.AIR) return Deed.EAT.ordinal();
 		if (i == Item.LIGHTER && t == Target.RING) return Deed.PORTAL.ordinal();
+		if (i == Item.WATER && t == Target.MOLD) return Deed.CAST.ordinal();
+		if ((i == Item.WATER || i == Item.OBSIDIAN) && t == Target.RUIN) return Deed.REPAIR.ordinal();
 		if (i == Item.EYE && t == Target.AIR) return Deed.FIND_STRONGHOLD.ordinal();
 		if (i == Item.EYE && t == Target.FRAME) return Deed.ENTER_END.ordinal();
 		return -1;
@@ -218,7 +229,8 @@ public final class Lore {
 			int sight = ((Sight) b[0]).ordinal();
 			if (s.near[sight] >= 0 && !known[((Deed) b[1]).ordinal()] && !breaks.get(sight * 5 + tool)) n++;
 		}
-		if (known[POUR] && !known[Deed.OBSIDIAN_BLOCK.ordinal()] && s.near[Sight.LAVA.ordinal()] >= 0 && s.has(Item.WATER) > 0 && !breaks.get(Survivor.SIGHTS * 5 + tool)) n++;
+		if (known[POUR] && !known[Deed.OBSIDIAN_BLOCK.ordinal()] && s.near[Sight.LAVA.ordinal()] >= 0 && s.has(Item.WATER) > 0 && !breaks.get(BLACK + tool)) n++;
+		if (s.near[Sight.RUIN.ordinal()] >= 0 && s.ruinCry > 0 && !known[Deed.REPAIR.ordinal()] && !breaks.get(CRYING + tool)) n++;
 		o[at + COUNT] = Math.min(1, n / 2F);
 		n = 0;
 		if (s.near[Sight.ANIMAL.ordinal()] >= 0 && !known[Deed.HUNT.ordinal()]) n++;
@@ -247,6 +259,8 @@ public final class Lore {
 			case DIAMOND_ORE -> "Blaue Punkte sind Diamanten";
 			case GRAVEL -> "In Kies steckt Feuerstein";
 			case OBSIDIAN_BLOCK -> "Obsidian braucht Diamant";
+			case CAST -> "Portale kann man gießen";
+			case REPAIR -> "Ruinen kann man reparieren";
 			case FILL -> "Eimer nehmen Wasser auf";
 			case HUNT -> "Tiere geben Fleisch";
 			case EAT -> "Fleisch macht satt";
@@ -275,6 +289,8 @@ public final class Lore {
 			case DIAMOND_ORE -> "diamond";
 			case GRAVEL -> "flint";
 			case OBSIDIAN_BLOCK -> "obsidian";
+			case CAST -> "lava_bucket";
+			case REPAIR -> "gold_block";
 			case FILL -> "bucket";
 			case HUNT -> "beef";
 			case EAT -> "cooked_beef";

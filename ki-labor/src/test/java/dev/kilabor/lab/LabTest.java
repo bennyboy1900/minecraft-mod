@@ -8,6 +8,7 @@ import dev.kilabor.macro.Deed;
 import dev.kilabor.macro.Item;
 import dev.kilabor.macro.Lore;
 import dev.kilabor.macro.MacroSim;
+import dev.kilabor.macro.Milestone;
 import dev.kilabor.macro.Survivor;
 import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.MoveEnv;
@@ -190,6 +191,54 @@ class LabTest {
 		assertTrue(sim.bots[0].has(Item.LOG) > 0);
 	}
 
+	/** Leaving out steps costs nothing, and doing them later does not pay twice. */
+	@Test
+	void stepsCanBeSkipped() {
+		Survivor all = new Survivor(), fast = new Survivor();
+		float slow = 0, quick = fast.reach(Milestone.CAST);
+		for (Milestone m : List.of(Milestone.DIAMOND, Milestone.DIAMOND_PICK, Milestone.OBSIDIAN)) {
+			slow += all.reach(m);
+			assertTrue(fast.skipped[m.ordinal()]);
+		}
+		assertEquals(slow, quick, 0.001F);
+		assertEquals(0, fast.reach(Milestone.DIAMOND));
+		assertTrue(fast.done[Milestone.DIAMOND.ordinal()] && !fast.skipped[Milestone.DIAMOND.ordinal()]);
+		fast.reach(Milestone.NETHER);
+		assertTrue(fast.skipped[Milestone.ARMOR.ordinal()]);
+		assertEquals(Milestone.NETHER.ordinal() + 1, fast.reached());
+		assertFalse(fast.done[Milestone.PEARL.ordinal()] || fast.skipped[Milestone.PEARL.ordinal()]);
+	}
+
+	/** Lava, water and some stone are enough for a portal, and so is a ruin. */
+	@Test
+	void aPortalNeedsNoDiamonds() {
+		for (boolean old : new boolean[]{false, true}) {
+			boolean there = false;
+			for (int life = 0; life < 60 && !there; life++) {
+				MacroSim sim = new MacroSim(1, MacroSim.PROGRESS, new Rng(life));
+				sim.move = sim.fight = 1;
+				sim.reset();
+				for (Deed d : List.of(Deed.CAST, Deed.REPAIR, Deed.PORTAL)) sim.lore.learn(d.ordinal(), "Mora", 1);
+				Survivor s = sim.bots[0];
+				s.inv[Item.WATER.ordinal()] = s.inv[Item.LIGHTER.ordinal()] = s.inv[Item.STONE_PICK.ordinal()] = 1;
+				s.inv[Item.COBBLE.ordinal()] = 20;
+				s.near[Survivor.Sight.LAVA.ordinal()] = 5;
+				if (old) {
+					s.near[Survivor.Sight.RUIN.ordinal()] = 5;
+					s.ruinNeed = 2;
+					s.ruinCry = 1;
+				}
+				sim.step(new int[]{(old ? Deed.REPAIR : Deed.CAST).ordinal()}, 0, 1);
+				if (!s.frame) continue;
+				sim.step(new int[]{Deed.PORTAL.ordinal()}, 0, 1);
+				there = s.dim == Survivor.NETHER;
+				assertTrue(s.done[(old ? Milestone.RUIN : Milestone.CAST).ordinal()]);
+				assertTrue(s.skipped[Milestone.DIAMOND.ordinal()]);
+			}
+			assertTrue(there);
+		}
+	}
+
 	/** Without any hints a group finds its way from the first tree to iron. */
 	@Test
 	void aGroupFindsOutByItself() {
@@ -218,5 +267,92 @@ class LabTest {
 		byte[] all = Files.readAllBytes(file);
 		Files.write(file, java.util.Arrays.copyOf(all, all.length / 3));
 		assertEquals(3, Store.read(file.getParent()).config.bots);
+	}
+
+	/** What whoever is in first place did is kept, survives a restart and is what the others learn from. */
+	@Test
+	void theBestAttemptIsKeptAndCopied(@TempDir Path dir) throws Exception {
+		Config c = new Config();
+		c.bots = 200;
+		Group g = new Group("a", c, 1);
+		g.begin();
+		assertEquals(200, g.bots.length);
+		assertEquals(200, java.util.Arrays.stream(g.bots).map(b -> b.name).distinct().count());
+		int obs = g.policy[1].obs, heads = g.policy[1].heads.length, skill = Skill.BRIDGE.ordinal();
+		float[] seen = new float[obs];
+		java.util.Arrays.fill(seen, 0.5F);
+		int[] did = new int[heads];
+		did[0] = 2;
+		for (int k = 1; k <= 5; k++) {
+			Masters.Tape tape = new Masters.Tape(obs, heads);
+			tape.begin(g.masters.wants(skill, k / 10F));
+			for (int i = 0; i < 90; i++) tape.note(seen, 0, did, 0);
+			assertTrue(g.masters.offer(skill, tape, k / 10F, 0.5F, g.bots[k], k, 7));
+		}
+		Store.write(dir, g);
+		Group back = Store.read(dir);
+		Masters.Run first = back.masters.first(Skill.BRIDGE);
+		assertEquals(g.bots[5].name, first.who);
+		assertEquals(90, first.steps);
+		assertEquals(5, back.masters.count(Skill.BRIDGE));
+		Ppo.Examples e = back.masters.draw(Brain.MOVE, obs, heads, 512, back.levels, new Rng(3));
+		assertEquals(0.5F, e.x()[0], 0.001F);
+		assertEquals(2, e.act()[0]);
+		// Own experience without any reward: only the example can make the difference.
+		Policy p = back.policy[1];
+		Batch b = new Batch(16, 64, obs, heads);
+		java.util.Arrays.fill(b.x, 0.5F);
+		java.util.Arrays.fill(b.use, true);
+		// At the beginning every option is as likely as any other.
+		for (int h : p.heads) for (int i = 0; i < b.logp.length; i++) b.logp[i] -= (float) Math.log(h);
+		float before = chance(p, seen);
+		for (int i = 0; i < 30; i++) Ppo.update(p, List.of(b), 2, 1024, 0, 0, e, 0.05F, POOL, 2, new Rng(i));
+		assertTrue(chance(p, seen) > before + 0.05F, before + " -> " + chance(p, seen));
+	}
+
+	/** How likely the first head picks the last option. */
+	private static float chance(Policy p, float[] seen) {
+		float[] y = p.actor.forward(seen, 0, p.actor.pass());
+		double sum = Math.exp(y[0]) + Math.exp(y[1]) + Math.exp(y[2]);
+		return (float) (Math.exp(y[2]) / sum);
+	}
+
+	/** The fast way of calculating has to give exactly the slope of the function. */
+	@Test
+	void slopesAreRight() {
+		dev.kilabor.learn.Net n = new dev.kilabor.learn.Net(21, 13, 11, 5).init(new Rng(2), 1);
+		Rng rng = new Rng(9);
+		float[][] x = new float[8][21];
+		for (float[] v : x) for (int i = 0; i < v.length; i++) v[i] = rng.chance(0.4) ? 0 : rng.gauss() * 0.5F;
+		var pass = new dev.kilabor.learn.Net.Pass[8];
+		float[] d = {1, -2, 0.5F, 0.3F, 1.5F};
+		for (int i = 0; i < 8; i++) {
+			pass[i] = n.pass();
+			n.forward(x[i], 0, pass[i]);
+			n.backward(pass[i], d);
+		}
+		var s = n.slopes();
+		n.gather(pass, s);
+		float[] g = new float[n.p.length];
+		s.to(g);
+		for (int k = 0; k < g.length; k += 7) {
+			float old = n.p[k], h = 0.01F;
+			n.p[k] = old + h;
+			double up = loss(n, x, d);
+			n.p[k] = old - h;
+			double down = loss(n, x, d);
+			n.p[k] = old;
+			assertEquals((up - down) / (2 * h), g[k], 0.02, "weight " + k);
+		}
+	}
+
+	private static double loss(dev.kilabor.learn.Net n, float[][] x, float[] d) {
+		n.turn();
+		double sum = 0;
+		for (float[] v : x) {
+			float[] y = n.forward(v, 0, n.pass());
+			for (int i = 0; i < d.length; i++) sum += y[i] * d[i];
+		}
+		return sum;
 	}
 }

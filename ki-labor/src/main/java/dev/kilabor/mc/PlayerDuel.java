@@ -413,7 +413,7 @@ public final class PlayerDuel implements Session {
 
 	@Override
 	public List<View> views() {
-		return List.of(new View(botIndex, bot.name, body.getId(), me.health / me.maxHealth, "Duell", 0, me.dead));
+		return List.of(new View(botIndex, bot.name, body.getId(), me.health / me.maxHealth, "Duell", 0, me.dead, 0, body.position(), group));
 	}
 
 	@Override

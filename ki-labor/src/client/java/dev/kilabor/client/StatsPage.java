@@ -3,6 +3,7 @@ package dev.kilabor.client;
 import dev.kilabor.lab.Exam;
 import dev.kilabor.lab.Group;
 import dev.kilabor.lab.Lab;
+import dev.kilabor.lab.Masters;
 import dev.kilabor.lab.Skill;
 import dev.kilabor.lab.Snapshot;
 import dev.kilabor.lab.Tournament;
@@ -38,7 +39,7 @@ final class StatsPage {
 	void draw(LabScreen t) {
 		t.groups(34);
 		t.board(10, 54, 462, 231);
-		t.chips("stats", new String[]{"Lernkurve", "Fähigkeiten", "Gruppen", "Generationen", "Strategien", "Wissen", "Turnier"}, 18, 60, 446, tab, k -> tab = k);
+		t.chips("stats", new String[]{"Lernkurve", "Fähigkeiten", "Gruppen", "Generationen", "Strategien", "Meister", "Wissen", "Turnier"}, 18, 60, 446, tab, k -> tab = k);
 		Group g = LabScreen.group();
 		switch (tab) {
 			case 0 -> curve(t, g);
@@ -46,7 +47,8 @@ final class StatsPage {
 			case 2 -> groups(t);
 			case 3 -> generations(t, g);
 			case 4 -> strategy(t, g);
-			case 5 -> knowledge(t, g);
+			case 5 -> masters(t, g);
+			case 6 -> knowledge(t, g);
 			default -> tournament(t);
 		}
 	}
@@ -292,6 +294,41 @@ final class StatsPage {
 			}
 			return order.size() * 11F;
 		});
+	}
+
+	/** Whoever came first in something, and what the others take over from it. */
+	private void masters(LabScreen t, Group g) {
+		Pen d = t.d;
+		t.head("Platz 1 in jeder Fähigkeit", 18, 81);
+		for (Skill s : Skill.values()) {
+			int i = s.ordinal();
+			float x = 18 + i % 2 * 150, y = 91 + i / 2 * 26;
+			Masters.Run r = g.masters.first(s);
+			d.round(x, y, 147, 24, 2, Look.HOLE);
+			d.item(s.icon, x + 12, y + 12, 14);
+			d.fitted(s.title, x + 25, y + 4, 0.7F, 118, Look.GREY);
+			if (r == null) {
+				d.fitted("Noch niemand", x + 25, y + 13, 0.8F, 118, 0xFF5F7380);
+				continue;
+			}
+			d.fitted(r.who, x + 25, y + 13, 0.9F, 60, Look.GOLD);
+			d.right("Generation " + r.generation, x + 142, y + 14, 0.68F, Look.TEXT);
+			if (r.idea) d.right("neue Idee", x + 142, y + 4.5F, 0.65F, Look.GREEN);
+			int n = g.masters.count(s);
+			t.spot("master" + i, x, y, 147, 24, k -> {
+			}, s.title + ": " + r.who, r.steps + " Entscheidungen gespeichert" + (s.brain == dev.kilabor.lab.Brain.FIGHT && s != Skill.BOSS || s.brain == dev.kilabor.lab.Brain.PLAN ? "" : ", Schwierigkeit " + Math.round(r.level * 100) + " %"), n == 1 ? "Ein Versuch dient als Vorbild" : "Die " + n + " besten Versuche dienen als Vorbild");
+		}
+		t.head("So entwickeln sie sich weiter", 328, 81);
+		float y = 93;
+		y += d.wrapped("Die besten Versuche werden Schritt für Schritt gespeichert. Beim Lernen schauen sich alle anderen ab, was dort funktioniert hat.", 328, y, 0.8F, 138, Look.TEXT) + 6;
+		y += d.wrapped("In " + g.config.ideas + " von 100 Versuchen folgt ein Bot absichtlich einem ungewöhnlichen Einfall. Geht es schief, zählt es nicht. Klappt es besser als bisher, wird es zum Vorbild.", 328, y, 0.8F, 138, Look.TEXT) + 8;
+		String[][] rows = {{"Ausprobiert", Look.number(g.experiments.get())}, {"Davon übernommen", Look.number(g.masters.ideas)}};
+		for (String[] r : rows) {
+			d.text(r[0], 328, y, 0.8F, Look.GREY);
+			d.right(r[1], 466, y, 0.85F, Look.TEXT);
+			y += 12;
+		}
+		if (!g.config.copyBest) d.wrapped("Unter „Training“ ist „Vom Ersten lernen“ gerade ausgeschaltet.", 328, y + 4, 0.75F, 138, Look.GOLD);
 	}
 
 	/** What the group has found out by itself. What is missing stays a question mark, also for the player. */

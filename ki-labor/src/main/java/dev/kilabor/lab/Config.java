@@ -4,6 +4,9 @@ import dev.kilabor.sim.Kit;
 
 /** Everything the player can set for a group. */
 public final class Config {
+	/** Most bots a group can have, all of them fit into one world. */
+	public static final int MOST = 300;
+
 	public String name = "Gruppe";
 	public int color = 0xFF338CED;
 	public int bots = 20;
@@ -25,11 +28,15 @@ public final class Config {
 	public boolean evolve = true, coach = true, league = true;
 	/** Whether bots in a real world learn from what happens to them there. */
 	public boolean learnLive = true;
+	/** Learn from the best attempts of whoever is in first place. */
+	public boolean copyBest = true;
+	/** In how many of a hundred attempts a bot follows unusual ideas. */
+	public int ideas = 8;
 	/** In thousand experiences. */
 	public int generation = 200;
 
 	public Config() {
-		plan[Mode.PVP.ordinal()] = plan[Mode.MOVEMENT.ordinal()] = 2;
-		plan[Mode.SPEEDRUN.ordinal()] = plan[Mode.BOSS.ordinal()] = plan[Mode.SURVIVAL.ordinal()] = 1;
+		plan[Mode.PVP.ordinal()] = plan[Mode.MOVEMENT.ordinal()] = plan[Mode.SPEEDRUN.ordinal()] = 2;
+		plan[Mode.BOSS.ordinal()] = plan[Mode.SURVIVAL.ordinal()] = 1;
 	}
 }

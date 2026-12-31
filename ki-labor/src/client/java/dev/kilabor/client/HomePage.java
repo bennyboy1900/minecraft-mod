@@ -54,24 +54,31 @@ final class HomePage {
 		d.item(g.weakness == null ? "spyglass" : g.weakness.icon, x + 15, 140, 16);
 		d.wrapped(weak, x + 29, 132 + (d.width(weak, 0.85F) > 272 ? 0 : 4), 0.85F, 272, Look.TEXT);
 
-		// How far they get.
+		// How far they get, and which of the steps they really take on the way.
 		t.board(10, 158, 462, 46);
 		t.head("Weg zum Drachen", 17, 163);
+		String route = route(g);
+		d.right(route, 465, 163, 0.8F, Look.GREY);
 		Milestone[] all = Milestone.values();
 		long most = Math.max(1, g.milestones[0]);
 		float step = 446F / all.length;
 		for (int i = 0; i < all.length; i++) {
 			float cx = 18 + step * (i + 0.5F);
-			float part = g.milestones[i] / (float) most, bar = t.glide("way" + g.id + i, part);
-			boolean reached = g.milestones[i] > 0;
+			long passed = g.milestones[i] + g.skipped[i];
+			boolean reached = g.milestones[i] > 0, usual = passed == 0 || g.habit[i] >= 0.5F;
+			float bar = t.glide("way" + g.id + i, passed / (float) most), share = t.glide("habit" + g.id + i, g.habit[i]);
 			float o = t.spot("mile" + i, cx - step / 2, 172, step, 30, b -> {
-			}, all[i].title, reached ? Look.number(g.milestones[i]) + "× erreicht" : "Noch nie erreicht");
-			if (i > 0) d.rect(cx - step + 8, 181.5F, step - 16, 1, reached ? 0xFF137A24 : Look.HOLE);
-			d.round(cx - 8, 174, 16, 16, 2, reached ? Look.mix(0xFF17402A, 0xFF1F6A3A, o) : Look.HOLE);
-			d.item(all[i].icon, cx, 182, reached ? 12 + o : 10);
-			if (!reached) d.round(cx - 8, 174, 16, 16, 2, 0xA00B141B);
-			d.rect(cx - 8, 193, 16, 2.5F, Look.HOLE);
-			d.rect(cx - 8, 193, 16 * bar, 2.5F, Look.GREEN);
+			}, all[i].title, passed == 0 ? "Noch nie so weit gekommen" : Look.number(g.milestones[i]) + "× gemacht, " + Look.number(g.skipped[i]) + "× ausgelassen", passed == 0 ? "Kein Schritt ist Pflicht" : usual ? Look.percent(g.habit[i]) + " machen diesen Schritt zuletzt" : "Zuletzt lassen ihn " + Look.percent(1 - g.habit[i]) + " aus, es geht auch ohne");
+			if (i > 0) d.rect(cx - step + 7.5F, 181.5F, step - 15, 1, passed > 0 ? 0xFF137A24 : Look.HOLE);
+			d.round(cx - 7.5F, 174.5F, 15, 15, 2, passed > 0 && usual ? Look.mix(0xFF17402A, 0xFF1F6A3A, o) : Look.HOLE);
+			d.item(all[i].icon, cx, 182, reached && usual ? 11 + o : 9);
+			if (passed == 0) d.round(cx - 7.5F, 174.5F, 15, 15, 2, 0xA00B141B);
+			else if (!usual) {
+				d.round(cx - 7.5F, 174.5F, 15, 15, 2, 0x900B141B);
+				d.rect(cx - 5, 181.5F, 10, 1.2F, Look.GOLD);
+			}
+			d.rect(cx - 7.5F, 193, 15, 2.5F, Look.HOLE);
+			d.rect(cx - 7.5F, 193, 15 * bar, 2.5F, Look.mix(Look.GOLD, Look.GREEN, passed == 0 ? 1 : share));
 		}
 
 		// The curve and what happened.
@@ -100,5 +107,21 @@ final class HomePage {
 			for (String n : g.news) at += d.wrapped(n, 325, at, 0.8F, 136, Look.TEXT) + 3;
 			return at - y;
 		});
+	}
+
+	/** How they get into the Nether these days, in words. */
+	private static String route(Group g) {
+		int[] ways = {Milestone.OBSIDIAN.ordinal(), Milestone.CAST.ordinal(), Milestone.RUIN.ordinal()};
+		String[] names = {"mit Diamanten", "gegossen", "Ruine repariert"};
+		int best = -1;
+		float sum = 0;
+		for (int i = 0; i < 3; i++) {
+			float v = g.habit[ways[i]];
+			sum += v;
+			if (v > 0 && (best < 0 || v > g.habit[ways[best]])) best = i;
+		}
+		if (best < 0 || g.milestones[Milestone.NETHER.ordinal()] == 0) return "Gold durchgestrichen: meist ausgelassen";
+		int armor = Milestone.ARMOR.ordinal();
+		return "Portal meist " + names[best] + " (" + Look.percent(g.habit[ways[best]] / sum) + ") · Rüstung: " + Look.percent(g.habit[armor]);
 	}
 }

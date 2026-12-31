@@ -59,11 +59,13 @@ public final class Live {
 
 	static void open(MinecraftServer s) {
 		server = s;
+		lab().playing = true;
 	}
 
 	static void closed() {
 		stop();
 		server = null;
+		lab().playing = false;
 	}
 
 	/** Whether the open world has the arenas of the laboratory. */
@@ -117,12 +119,23 @@ public final class Live {
 		}
 	}
 
-	private static void glow(MinecraftServer s, List<Session.View> all) {
+	/** All bots that can be watched, whoever is in first place comes first. */
+	public static List<Session.View> ranking(List<Session.View> all) {
 		List<Session.View> order = new ArrayList<>(all);
-		order.sort((a, b) -> Float.compare(b.progress(), a.progress()));
-		for (int i = 0; i < order.size(); i++) for (ServerLevel l : s.getAllLevels()) {
-			var e = l.getEntity(order.get(i).entity());
-			if (e != null) e.setGlowingTag(highlight && i < 3);
+		order.sort((a, b) -> Float.compare(b.points(), a.points()));
+		return order;
+	}
+
+	private static void glow(MinecraftServer s, List<Session.View> all) {
+		List<Session.View> order = ranking(all);
+		for (int i = 0; i < order.size(); i++) {
+			Session.View v = order.get(i);
+			if (v.entity() < 0) continue;
+			for (ServerLevel l : s.getAllLevels()) {
+				if (!(l.getEntity(v.entity()) instanceof BotEntity e)) continue;
+				e.setGlowingTag(highlight && i < 3);
+				e.crown(i == 0 && v.points() > 0, v.name(), v.group().config.color);
+			}
 		}
 	}
 
@@ -155,13 +168,20 @@ public final class Live {
 
 	// ------------------------------------------------------------------ orders from the screens, always on the server thread
 
-	public static void arena(Group g, ArenaSession.Setup setup, ServerPlayer watcher) {
+	/** @param groups all practise at the same time, each on its own field, side by side */
+	public static void arena(List<Group> groups, ArenaSession.Setup setup, ServerPlayer watcher) {
 		ServerLevel level = server.getLevel(ARENA);
 		if (level == null) return;
 		stop();
-		ArenaSession s = new ArenaSession(g, setup, level);
-		begin(s);
-		watch(watcher, s);
+		int x = 0;
+		for (Group g : groups) {
+			ArenaSession s = new ArenaSession(g, setup, level, new BlockPos(x, ArenaSession.HEIGHT, 0));
+			begin(s);
+			x += s.width() + 24;
+		}
+		group = groups.getFirst();
+		title = SESSIONS.getFirst().title();
+		watch(watcher, SESSIONS.getFirst());
 	}
 
 	/** Lets groups live in the open world, each in its own region. */
@@ -201,11 +221,22 @@ public final class Live {
 		}
 	}
 
-	/** Keeps up with a bot that is being followed. */
-	public static void keep(ServerPlayer p, int entity) {
-		var e = p.level().getEntity(entity);
-		if (e == null) visit(p, entity, false);
-		else if (e.distanceToSqr(p) > 20 * 20) p.teleportTo(e.getX(), e.getY() + 3, e.getZ());
+	/** Keeps up with a bot that is being followed. Its surroundings only appear once somebody is there. */
+	public static void keep(ServerPlayer p, Session.View v) {
+		if (v.entity() >= 0) {
+			var e = p.level().getEntity(v.entity());
+			if (e == null) visit(p, v.entity(), false);
+			else if (e.distanceToSqr(p) > 20 * 20) p.teleportTo(e.getX(), e.getY() + 3, e.getZ());
+			if (e != null) return;
+		}
+		for (Session s : SESSIONS) if (s instanceof ArenaSession && s.group() == v.group()) {
+			Vec3 at = v.pos();
+			if (p.level() != s.level()) {
+				p.setGameMode(GameType.SPECTATOR);
+				p.teleportTo(s.level(), at.x - 3, at.y + 3, at.z - 3, Set.<Relative>of(), -45, 15, true);
+			} else if (p.distanceToSqr(at) > 20 * 20) p.teleportTo(at.x, at.y + 3, at.z);
+			return;
+		}
 	}
 
 	public static void creative(ServerPlayer p) {

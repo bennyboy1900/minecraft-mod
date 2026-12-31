@@ -19,6 +19,8 @@ import dev.kilabor.sim.Kit;
 import dev.kilabor.sim.Mob;
 import dev.kilabor.sim.MoveEnv;
 import dev.kilabor.sim.Task;
+import dev.kilabor.sim.Act;
+import dev.kilabor.sim.Senses;
 import dev.kilabor.sim.Sparring;
 import dev.kilabor.sim.Voxels;
 
@@ -35,6 +37,8 @@ import java.util.concurrent.ExecutorService;
 /** Bots that share three networks and learn from each other, together with everything known about them. */
 public final class Group {
 	private static final int ROUND = 24576;
+	/** How much the example of the best counts, compared with own experience. */
+	private static final float EXAMPLE = 0.05F;
 
 	public final String id;
 	public final Config config;
@@ -51,6 +55,9 @@ public final class Group {
 	public long samples, milliseconds, victories, duels, duelWins, liveSamples;
 	public final long[] resources = new long[Item.COUNT];
 	public final long[] milestones = new long[Milestone.COUNT];
+	/** How often somebody got further without that step, and the share of those who did it lately. */
+	public final long[] skipped = new long[Milestone.COUNT];
+	public final float[] habit = new float[Milestone.COUNT];
 	public final long[] deeds = new long[Deed.COUNT];
 	public int fastest;
 	/** What winners and losers do differently: hits, critical hits, sprint hits, shield, combo. */
@@ -77,6 +84,10 @@ public final class Group {
 
 	/** What the bots have found out so far. Empty at first. */
 	public final Lore lore = new Lore();
+	/** The best attempts, step by step. */
+	public final Masters masters = new Masters();
+	/** Attempts in which a bot followed an unusual idea. */
+	public final java.util.concurrent.atomic.AtomicLong experiments = new java.util.concurrent.atomic.AtomicLong();
 	private final Rng rng;
 	private final Map<Mode, Runner> runners = new EnumMap<>(Mode.class);
 	private final MacroSim.Archive archive = new MacroSim.Archive();
@@ -125,7 +136,7 @@ public final class Group {
 	}
 
 	public synchronized void resize() {
-		int n = Math.clamp(config.bots, 1, 100);
+		int n = Math.clamp(config.bots, 1, Config.MOST);
 		if (bots.length == n) return;
 		Bot[] next = Arrays.copyOf(bots, n);
 		for (int i = bots.length; i < n; i++) next[i] = new Bot(i, rng);
@@ -256,21 +267,30 @@ public final class Group {
 		}
 	}
 
+	private static final Skill[] SKILLS = new Skill[4];
+
+	static {
+		SKILLS[MacroSim.SURVIVE] = Skill.SURVIVE;
+		SKILLS[MacroSim.RESOURCE] = Skill.RESOURCE;
+		SKILLS[MacroSim.COOP] = Skill.COOP;
+		SKILLS[MacroSim.PROGRESS] = Skill.PROGRESS;
+	}
+
 	/** A whole life is over. */
 	public synchronized void lived(int bot, int mode, Survivor s, boolean success, float points, float reward, float level, boolean fresh) {
-		Skill skill = switch (mode) {
-			case MacroSim.SURVIVE -> Skill.SURVIVE;
-			case MacroSim.RESOURCE -> Skill.RESOURCE;
-			case MacroSim.COOP -> Skill.COOP;
-			default -> Skill.PROGRESS;
-		};
+		Skill skill = SKILLS[mode];
 		Bot b = bots[bot % bots.length];
 		for (int i = 0; i < resources.length; i++) resources[i] += s.most[i];
 		if (!fresh) return;
 		note(b, skill.ordinal(), success, reward, level);
 		b.longest = Math.max(b.longest, s.time);
-		b.steps = Math.max(b.steps, s.reached());
-		for (int i = 0; i < milestones.length; i++) if (s.done[i]) milestones[i]++;
+		b.steps = Math.max(b.steps, s.far());
+		for (int i = 0; i < milestones.length; i++) if (s.done[i] || s.skipped[i]) {
+			long n = milestones[i] + skipped[i];
+			habit[i] += ((s.done[i] ? 1 : 0) - habit[i]) * Math.max(0.01F, 1F / (n + 1));
+			if (s.done[i]) milestones[i]++;
+			else skipped[i]++;
+		}
 		survival += (s.time - survival) * 0.02F;
 		reached += (s.reached() - reached) * 0.02F;
 		if (s.dragon <= 0) {
@@ -290,9 +310,47 @@ public final class Group {
 		m.env.levels = s -> levels.draw(s, dice);
 		m.env.listener = (env, r) -> {
 			boolean own = m.rival == null || env.bots[r.bot].team == 0;
-			if (own) ended(m.bot[r.bot], r);
+			if (!own) return;
+			// Unusual ideas mostly go wrong. That says nothing about how good somebody is.
+			if (m.idea && r.bot == 0) experiments.incrementAndGet();
+			else ended(m.bot[r.bot], r);
+			if (r.success) shine(m.tape[r.bot], m.bot[r.bot], r);
+		};
+		m.tape = new Masters.Tape[m.bot.length];
+		for (int i = 0; i < m.tape.length; i++) m.tape[i] = new Masters.Tape(Senses.SIZE, Act.HEADS.length);
+		m.started = () -> {
+			// Rules are no opponent from whom anything is worth remembering.
+			boolean want = config.copyBest && m.partner == null && worth(m.env, dice);
+			for (int i = 0; i < m.tape.length; i++) {
+				m.tape[i].begin(want && (m.rival == null || m.env.bots[i].team == 0));
+				m.tape[i].idea = m.idea && i == 0;
+			}
 		};
 		return m.env;
+	}
+
+	/** Whether the best possible end of this attempt would be one of the best ever. */
+	public boolean worth(Env env, Rng dice) {
+		return env instanceof DuelEnv ? dice.chance(0.15) && masters.wants(env.skill, 1) : masters.wants(env.skill, env.level + 0.1F);
+	}
+
+	/** Somebody succeeded. If it was one of the best attempts, the others will learn from it. */
+	public void shine(Masters.Tape tape, int index, Env.Result r) {
+		float well = Math.clamp(r.reward / 4, 0, 1);
+		shine(tape, index, r.skill, r.skill < Skill.BOSS.ordinal() ? well : r.level + 0.1F * well, r.level);
+	}
+
+	private void shine(Masters.Tape tape, int index, int skill, float score, float level) {
+		Bot[] all = bots;
+		Bot b = all[index % all.length];
+		Masters.Run old = masters.first(Skill.values()[skill]);
+		if (!masters.offer(skill, tape, score, level, b, index % all.length, last().number)) return;
+		// Only real leaps are news.
+		if (old != null && score > old.score * 1.1F) tell(b.name + (tape.idea ? " hat mit einer neuen Idee Platz 1 in " : " ist auf Platz 1 in ") + Skill.values()[skill].title);
+	}
+
+	private boolean odd(Rng dice) {
+		return dice.chance(config.ideas / 100F);
 	}
 
 	private void genes(Reflex.Match m) {
@@ -338,6 +396,7 @@ public final class Group {
 				genes(m);
 				m.rival = null;
 				m.partner = null;
+				m.idea = odd(dice);
 				if (!(m.env instanceof DuelEnv d) || d.skill == Skill.FFA.ordinal()) return;
 				if (dice.chance(0.25)) m.partner = new Sparring(new Rng(dice.next()));
 				else if (config.league && dice.chance(0.4)) m.rival = rival(dice);
@@ -373,6 +432,7 @@ public final class Group {
 			synchronized (dice) {
 				genes(m);
 				((MoveEnv) m.env).only = task(dice);
+				m.idea = odd(dice);
 			}
 		};
 		return runner(reflex, Brain.MOVE);
@@ -424,11 +484,20 @@ public final class Group {
 			sim.names = new String[together];
 			int[] who = new int[together];
 			for (int i = 0; i < together; i++) who[i] = (used + i) % config.bots;
-			sim.listener = (s, bot, success, points, reward) -> lived(who[bot], mode, s.bots[bot], success, points, reward, s.level, !s.resumed[bot] && s.lore == lore);
-			list.add(new Planning.World(sim, who));
+			Planning.World w = new Planning.World(sim, who);
+			w.tape = new Masters.Tape[together];
+			for (int i = 0; i < together; i++) w.tape[i] = new Masters.Tape(MacroSim.OBS, MacroSim.HEADS.length);
+			sim.listener = (s, bot, success, points, reward) -> {
+				boolean whole = !s.resumed[bot] && s.lore == lore, odd = w.idea && bot == 0;
+				if (odd) experiments.incrementAndGet();
+				lived(who[bot], mode, s.bots[bot], success, points, reward, s.level, whole && !odd);
+				// Whoever wins is better the faster it was.
+				if (whole) shine(w.tape[bot], who[bot], SKILLS[mode].ordinal(), points + (s.bots[bot].dragon <= 0 ? 0.5F * 72000 / (72000 + s.bots[bot].time) : 0), s.level);
+			};
+			list.add(w);
 		}
 		Planning planning = new Planning(list, rng.next());
-		int skill = (mode == MacroSim.SURVIVE ? Skill.SURVIVE : mode == MacroSim.RESOURCE ? Skill.RESOURCE : mode == MacroSim.COOP ? Skill.COOP : Skill.PROGRESS).ordinal();
+		int skill = SKILLS[mode].ordinal();
 		Rng dice = new Rng(rng.next());
 		planning.prepare = w -> {
 			Bot[] all = bots;
@@ -439,6 +508,15 @@ public final class Group {
 			w.sim().generation = last().number + 1;
 			synchronized (dice) {
 				w.sim().lore = mode == MacroSim.PROGRESS && dice.chance(0.3) ? lore.forgetful(dice) : lore;
+			}
+			synchronized (dice) {
+				w.idea = odd(dice);
+				boolean want = config.copyBest && w.sim().lore == lore && dice.chance(0.3);
+				for (Masters.Tape t : w.tape) {
+					t.begin(want);
+					t.idea = false;
+				}
+				w.tape[0].idea = w.idea;
 			}
 			for (int i = 0; i < w.bot().length; i++) w.sim().names[i] = all[w.bot()[i] % all.length].name;
 			for (int i = 0; i < w.bot().length; i++) w.sim().bots[i].genes = all[w.bot()[i] % all.length].genes;
@@ -539,7 +617,9 @@ public final class Group {
 
 	private void learn(Brain brain, List<Batch> batches, ExecutorService pool, int threads) {
 		Policy p = policy[brain.ordinal()];
-		report = Ppo.update(p, batches, config.effort, 1024, config.curiosity / (brain == Brain.MOVE ? 2000F : 1000F), config.rate / 100000F, pool, threads, rng);
+		int heads = p.heads.length;
+		Ppo.Examples best = config.copyBest ? masters.draw(brain, p.obs, heads, 4096, levels, rng) : null;
+		report = Ppo.update(p, batches, config.effort, 1024, config.curiosity / (brain == Brain.MOVE ? 2000F : 1000F), config.rate / 100000F, best, EXAMPLE, pool, threads, rng);
 		live[brain.ordinal()] = p.actor.copy();
 		samples += report.samples();
 		sinceGeneration += report.samples();
@@ -602,6 +682,7 @@ public final class Group {
 		generations.add(s);
 		thin();
 		for (Bot b : bots) b.remember();
+		masters.age();
 		if (config.evolve) evolve(s.number);
 		weaken();
 		if (s.number == 1 || before > lastPhase) tell("Generation " + s.number + ": Phase " + before);
@@ -660,6 +741,9 @@ public final class Group {
 		for (int i = 0; i < n; i++) {
 			Bot from = order.get(rng.below(n)), other = order.get(rng.below(n)), to = order.get(order.size() - 1 - i);
 			for (int k = 0; k < to.genes.length; k++) to.genes[k] = Math.clamp((rng.chance(0.7) ? from : other).genes[k] + rng.gauss() * 0.15F, -2, 2);
+			// Now and then a child of the hall of fame, even if its owner is long gone.
+			float[] fame = rng.chance(0.2) ? masters.genes(rng) : null;
+			if (fame != null) for (int k = 0; k < to.genes.length; k++) to.genes[k] = Math.clamp(fame[k] + rng.gauss() * 0.1F, -2, 2);
 			to.born = number;
 			to.parent = index(from);
 			to.fitness = from.fitness * 0.5F;
@@ -704,6 +788,7 @@ public final class Group {
 		}
 		elo = o.elo;
 		lore.copy(o.lore);
+		masters.copy(o.masters);
 		System.arraycopy(o.score, 0, score, 0, score.length);
 		System.arraycopy(o.levels.level, 0, levels.level, 0, score.length);
 		levels.restore();

@@ -25,7 +25,13 @@ public interface Session {
 	/** A good place to look at all of it. */
 	Vec3 overview();
 
-	/** What the screens show about one bot. */
-	record View(int bot, String name, int entity, float health, String doing, float progress, boolean dead) {
+	/** What the screens show about one bot.
+	 * @param entity -1 as long as nobody is close enough to see it
+	 * @param points decide who is in first place
+	 * @param way what became of each step to the dragon: + done, - left out, a space for not yet, or null */
+	record View(int bot, String name, int entity, float health, String doing, float progress, boolean dead, float points, Vec3 pos, Group group, String way) {
+		public View(int bot, String name, int entity, float health, String doing, float progress, boolean dead, float points, Vec3 pos, Group group) {
+			this(bot, name, entity, health, doing, progress, dead, points, pos, group, null);
+		}
 	}
 }

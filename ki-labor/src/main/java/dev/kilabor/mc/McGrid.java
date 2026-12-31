@@ -30,6 +30,13 @@ public final class McGrid implements Grid {
 	private final ServerLevel level;
 	private final BlockPos origin;
 	private final BlockState placed;
+	/** What the ground is made of, so that places can be told apart. */
+	private final BlockState[] ground;
+	private static final BlockState[][] LOOKS = {{Blocks.SMOOTH_STONE.defaultBlockState(), Blocks.POLISHED_ANDESITE.defaultBlockState()}, {Blocks.SMOOTH_SANDSTONE.defaultBlockState(), Blocks.CUT_SANDSTONE.defaultBlockState()},
+			{Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState()}, {Blocks.PRISMARINE_BRICKS.defaultBlockState(), Blocks.DARK_PRISMARINE.defaultBlockState()},
+			{Blocks.END_STONE_BRICKS.defaultBlockState(), Blocks.END_STONE.defaultBlockState()}, {Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.RED_NETHER_BRICKS.defaultBlockState()},
+			{Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState()}, {Blocks.OAK_PLANKS.defaultBlockState(), Blocks.SPRUCE_PLANKS.defaultBlockState()}};
+	public static final int THEMES = LOOKS.length;
 	private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 	/** What an exercise has put here. Nothing else is ever removed. */
 	private final Long2ByteOpenHashMap own = new Long2ByteOpenHashMap();
@@ -40,6 +47,11 @@ public final class McGrid implements Grid {
 	private int chunkX = Integer.MIN_VALUE, chunkZ;
 
 	public McGrid(ServerLevel level, BlockPos origin, BlockState placed) {
+		this(level, origin, placed, 0);
+	}
+
+	public McGrid(ServerLevel level, BlockPos origin, BlockState placed, int theme) {
+		ground = LOOKS[theme];
 		this.level = level;
 		this.origin = origin;
 		this.placed = placed;
@@ -108,7 +120,7 @@ public final class McGrid implements Grid {
 			case PLACED -> placed;
 			case GOAL -> Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.LIME).defaultBlockState();
 			case WALL -> Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE).defaultBlockState();
-			default -> ((pos.getX() + pos.getZ()) & 1) == 0 ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.POLISHED_ANDESITE.defaultBlockState();
+			default -> ((pos.getX() + pos.getZ()) & 1) == 0 ? ground[0] : ground[1];
 		}, FLAGS);
 	}
 

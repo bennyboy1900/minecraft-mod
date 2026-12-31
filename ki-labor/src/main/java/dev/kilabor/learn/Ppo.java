@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Proximal Policy Optimization: actions that turned out better than expected become more likely, in small safe steps. */
 public final class Ppo {
@@ -13,19 +14,24 @@ public final class Ppo {
 	public record Report(float loss, float valueLoss, float entropy, float kl, int samples) {
 	}
 
+	/** Situations in which somebody did well, and what was done. */
+	public record Examples(float[] x, int[] act, int count) {
+	}
+
 	private static final class Work {
-		final Net.Pass[] actor = new Net.Pass[4], critic = new Net.Pass[4];
-		final float[] ga, gc, dy;
+		final Net.Pass[] actor = new Net.Pass[Net.TOGETHER], critic = new Net.Pass[Net.TOGETHER];
+		final Net.Slopes ga, gc;
+		final float[] dy;
 		final float[] dv = new float[1];
 		double loss, valueLoss, entropy, kl;
 
 		Work(Policy p) {
-			for (int i = 0; i < 4; i++) {
+			for (int i = 0; i < Net.TOGETHER; i++) {
 				actor[i] = p.actor.pass();
 				critic[i] = p.critic.pass();
 			}
-			ga = new float[p.actor.p.length];
-			gc = new float[p.critic.p.length];
+			ga = p.actor.slopes();
+			gc = p.critic.slopes();
 			dy = new float[p.logits];
 		}
 	}
@@ -51,14 +57,22 @@ public final class Ppo {
 
 	/** @param fixed keeps the learning rate where it is if above 0 */
 	public static Report update(Policy policy, List<Batch> batches, int epochs, int mini, float entropy, float fixed, ExecutorService pool, int threads, Rng rng) {
+		return update(policy, batches, epochs, mini, entropy, fixed, null, 0, pool, threads, rng);
+	}
+
+	/** @param examples good attempts to learn from besides the own experiences, can be null
+	 * @param example how much they count */
+	public static Report update(Policy policy, List<Batch> batches, int epochs, int mini, float entropy, float fixed, Examples examples, float example, ExecutorService pool, int threads, Rng rng) {
 		Work[] work = new Work[threads];
 		for (int i = 0; i < threads; i++) work[i] = new Work(policy);
+		float[] ga = new float[policy.actor.p.length], gc = new float[policy.critic.p.length];
 		// Judge every situation and work out how much better than expected each action was.
 		int total = 0;
 		for (Batch b : batches) {
+			AtomicInteger next = new AtomicInteger();
 			run(pool, threads, part -> {
 				Work w = work[part];
-				for (int s = part; s < b.slots; s += threads) advantage(policy, b, s, w);
+				for (int s; (s = next.getAndIncrement()) < b.slots; ) advantage(policy, b, s, w);
 			});
 			for (boolean u : b.use) if (u) total++;
 		}
@@ -89,24 +103,30 @@ public final class Ppo {
 			}
 			for (int from = 0; from + Math.min(mini, total) <= total; from += mini) {
 				int start = from, count = Math.min(mini, total - from);
+				AtomicInteger next = new AtomicInteger(), copy = new AtomicInteger();
+				int more = examples == null ? 0 : count / 8, first = examples == null ? 0 : rng.below(examples.count);
 				run(pool, threads, part -> {
 					Work w = work[part];
-					java.util.Arrays.fill(w.ga, 0);
-					java.util.Arrays.fill(w.gc, 0);
+					w.ga.clear();
+					w.gc.clear();
 					w.loss = w.valueLoss = w.entropy = w.kl = 0;
-					for (int i = start + part * 4; i + 3 < start + count; i += threads * 4) {
-						for (int j = 0; j < 4; j++) sample(policy, batches.get(list[2 * (i + j)]), list[2 * (i + j) + 1], w, j, m, sd, entropy, 1F / count);
+					// Whoever is done first takes the next piece, so that nobody waits for a busy core.
+					for (int i; (i = start + next.getAndAdd(Net.TOGETHER)) + Net.TOGETHER <= start + count; ) {
+						for (int j = 0; j < Net.TOGETHER; j++) sample(policy, batches.get(list[2 * (i + j)]), list[2 * (i + j) + 1], w, j, m, sd, entropy, 1F / count);
 						policy.actor.gather(w.actor, w.ga);
 						policy.critic.gather(w.critic, w.gc);
 					}
+					for (int i; (i = copy.getAndAdd(Net.TOGETHER)) + Net.TOGETHER <= more; ) {
+						for (int j = 0; j < Net.TOGETHER; j++) copy(policy, examples, (first + i + j) % examples.count, w, j, example / more);
+						policy.actor.gather(w.actor, w.ga);
+					}
 				});
-				for (int i = 1; i < threads; i++) {
-					float[] a = work[0].ga, b = work[i].ga, c = work[0].gc, d = work[i].gc;
-					for (int j = 0; j < a.length; j++) a[j] += b[j];
-					for (int j = 0; j < c.length; j++) c[j] += d[j];
-				}
+				java.util.Arrays.fill(ga, 0);
+				java.util.Arrays.fill(gc, 0);
 				double now = 0;
 				for (Work w : work) {
+					w.ga.to(ga);
+					w.gc.to(gc);
 					loss += w.loss;
 					valueLoss += w.valueLoss;
 					ent += w.entropy;
@@ -118,8 +138,8 @@ public final class Ppo {
 				if (fixed > 0) policy.rate = fixed;
 				else if (now > TARGET_KL * 2) policy.rate = Math.max(2e-5F, policy.rate / 1.4F);
 				else if (now < TARGET_KL / 2) policy.rate = Math.min(1.5e-3F, policy.rate * 1.15F);
-				policy.actorAdam.step(policy.actor, work[0].ga, policy.rate, 0.5F);
-				policy.criticAdam.step(policy.critic, work[0].gc, Math.max(3e-4F, policy.rate), 1);
+				policy.actorAdam.step(policy.actor, ga, policy.rate, 0.5F);
+				policy.criticAdam.step(policy.critic, gc, Math.max(3e-4F, policy.rate), 1);
 			}
 		}
 		policy.samples += total;
@@ -147,6 +167,23 @@ public final class Ppo {
 			b.ret[i] = gae + b.value[i];
 			next = b.value[i];
 		}
+	}
+
+	/** Makes what was done in a good attempt a little more likely. */
+	private static void copy(Policy policy, Examples e, int i, Work w, int k, float weight) {
+		float[] y = policy.actor.forward(e.x, i * policy.obs, w.actor[k]), dy = w.dy;
+		int[] heads = policy.heads;
+		int o = 0;
+		for (int h = 0; h < heads.length; h++) {
+			int n = heads[h], a = e.act[i * heads.length + h];
+			float top = Float.NEGATIVE_INFINITY;
+			for (int j = 0; j < n; j++) top = Math.max(top, y[o + j]);
+			double sum = 0;
+			for (int j = 0; j < n; j++) sum += Math.exp(y[o + j] - top);
+			for (int j = 0; j < n; j++) dy[o + j] = weight * ((float) (Math.exp(y[o + j] - top) / sum) - (j == a ? 1 : 0));
+			o += n;
+		}
+		policy.actor.backward(w.actor[k], dy);
 	}
 
 	private static void sample(Policy policy, Batch b, int i, Work w, int k, float mean, float sd, float entropy, float weight) {

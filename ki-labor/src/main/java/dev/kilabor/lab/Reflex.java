@@ -26,6 +26,17 @@ public final class Reflex {
 		/** Controls everybody outside of team 0 by simple rules. Goes before the old generation. */
 		public Sparring partner;
 
+		/** Only until the first decision, for exams. */
+		public boolean once;
+		/** Called when everything is in place. */
+		public Runnable started;
+
+		/** Writes down what each bot does, null if nobody wants to know. */
+		public Masters.Tape[] tape;
+		/** The first bot follows unusual ideas in this match. Only good results of that are learned from. */
+		public boolean idea;
+		final Whim whim = new Whim(25);
+
 		public Match(Env env, int[] bot) {
 			this.env = env;
 			this.bot = bot;
@@ -65,13 +76,13 @@ public final class Reflex {
 	public Batch collect(Policy policy, int steps, float gamma, boolean best, ExecutorService pool, int threads) {
 		Batch b = new Batch(slots, steps, Senses.SIZE, Act.HEADS.length);
 		List<Future<?>> all = new ArrayList<>();
+		var next = new java.util.concurrent.atomic.AtomicInteger();
 		for (int p = 0; p < threads; p++) {
-			int part = p;
 			all.add(pool.submit(() -> {
 				Net.Pass pass = policy.actor.pass();
 				float[] scratch = new float[Senses.SIZE];
 				int[] act = new int[Act.HEADS.length];
-				for (int i = part; i < matches.size(); i += threads) play(policy, matches.get(i), first[i], rngs[i], b, steps, gamma, best, pass, scratch, act);
+				for (int i; (i = next.getAndIncrement()) < matches.size(); ) play(policy, matches.get(i), first[i], rngs[i], b, steps, gamma, best, pass, scratch, act);
 			}));
 		}
 		try {
@@ -90,8 +101,10 @@ public final class Reflex {
 		int n = env.bots.length;
 		for (int t = 0; t < steps; t++) {
 			if (env.over) {
+				if (m.once && env.tick > 0) return;
 				draw.accept(m);
 				env.reset();
+				if (m.started != null) m.started.run();
 			}
 			for (int i = 0; i < n; i++) {
 				if (!env.active[i]) continue;
@@ -99,8 +112,12 @@ public final class Reflex {
 				boolean learns = m.rival == null && m.partner == null || env.bots[i].team == 0;
 				if (learns) {
 					Senses.fill(b.x, k * b.obs, env.bots[i], env.arena, env.goals[i]);
-					b.logp[k] = Policy.sample(Act.HEADS, policy.actor.forward(b.x, k * b.obs, pass), rng, best, b.act, k * b.heads);
-					b.use[k] = true;
+					float[] y = policy.actor.forward(b.x, k * b.obs, pass);
+					boolean odd = m.idea && i == 0;
+					if (odd) m.whim.bend(y, Act.HEADS, rng);
+					b.logp[k] = Policy.sample(Act.HEADS, y, rng, best, b.act, k * b.heads);
+					b.use[k] = !odd;
+					if (m.tape != null) m.tape[i].note(b.x, k * b.obs, b.act, k * b.heads);
 					b.gamma[k] = gamma;
 					Act.apply(env.bots[i], b.act, k * b.heads);
 				} else if (m.partner != null) {

@@ -114,7 +114,10 @@ public final class Exam {
 
 	private static void sit(List<Reflex.Match> list, Group g, Brain brain, int steps, ExecutorService pool, int threads) {
 		Bot[] bots = g.bots;
-		for (Reflex.Match m : list) m.env.bots[0].genes = bots[m.bot[0] % bots.length].genes;
+		for (Reflex.Match m : list) {
+			m.once = true;
+			m.env.bots[0].genes = bots[m.bot[0] % bots.length].genes;
+		}
 		Reflex r = new Reflex(list, 77);
 		for (int done = 0; done < steps; done += 100) r.collect(g.policy[brain.ordinal()], 100, 0.99F, false, pool, threads);
 	}
@@ -189,6 +192,7 @@ public final class Exam {
 				}
 			};
 			Reflex.Match m = new Reflex.Match(env, new int[]{0, 1});
+			m.once = true;
 			m.rival = new Reflex.Rival(b.generation.number, b.generation.nets[0]);
 			list.add(m);
 		}

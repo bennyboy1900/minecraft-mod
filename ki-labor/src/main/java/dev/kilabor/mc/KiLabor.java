@@ -67,16 +67,16 @@ public final class KiLabor implements ModInitializer {
 					say(c.getSource(), Live.title + " " + String.format(Locale.ROOT, "%.1f ms", Live.load));
 					return 1;
 				}))
-				.then(Commands.literal("wild").then(Commands.argument("anzahl", IntegerArgument.integer(1, 100)).executes(c -> {
+				.then(Commands.literal("wild").then(Commands.argument("anzahl", IntegerArgument.integer(1, dev.kilabor.lab.Config.MOST)).executes(c -> {
 					if (Lab.get().groups.isEmpty()) return 0;
 					Live.wild(List.of(Lab.get().groups.getFirst()), Live.modeOf(Mode.SPEEDRUN), IntegerArgument.getInteger(c, "anzahl"), c.getSource().getPlayer());
 					return 1;
 				})))
-				.then(Commands.literal("arena").then(Commands.argument("modus", StringArgument.word()).then(Commands.argument("anzahl", IntegerArgument.integer(1, 100)).then(Commands.argument("tempo", IntegerArgument.integer(1, 64)).executes(c -> {
+				.then(Commands.literal("arena").then(Commands.argument("modus", StringArgument.word()).then(Commands.argument("anzahl", IntegerArgument.integer(1, dev.kilabor.lab.Config.MOST)).then(Commands.argument("tempo", IntegerArgument.integer(1, 64)).executes(c -> {
 					if (Lab.get().groups.isEmpty()) return 0;
 					Group g = Lab.get().groups.getFirst();
 					String mode = StringArgument.getString(c, "modus").toUpperCase(Locale.ROOT);
-					Live.arena(g, new ArenaSession.Setup(mode.equals("LAGER") ? null : Mode.valueOf(mode), null, IntegerArgument.getInteger(c, "anzahl"), -1, Kit.Preset.MIXED, null, null, IntegerArgument.getInteger(c, "tempo")), c.getSource().getPlayer());
+					Live.arena(List.of(g), new ArenaSession.Setup(mode.equals("LAGER") ? null : Mode.valueOf(mode), null, IntegerArgument.getInteger(c, "anzahl"), -1, Kit.Preset.MIXED, null, null, IntegerArgument.getInteger(c, "tempo")), c.getSource().getPlayer());
 					return 1;
 				})))))
 				// Puts the first bot right before a step, to test the late parts without waiting for hours.

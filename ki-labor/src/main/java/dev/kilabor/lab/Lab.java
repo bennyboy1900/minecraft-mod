@@ -24,6 +24,10 @@ public final class Lab {
 	public final List<Template> templates = new CopyOnWriteArrayList<>();
 	/** How many processor cores may be used. */
 	public volatile int threads = Math.max(1, CORES / 2);
+	/** Whether a world is open. Without one nobody needs the processor but the training. */
+	public volatile boolean playing;
+	/** Take almost all cores while no world is open. */
+	public volatile boolean full = true;
 	public volatile Tournament tournament;
 	public volatile String problem = "";
 	private final Map<Group, Thread> workers = new ConcurrentHashMap<>();
@@ -71,8 +75,13 @@ public final class Lab {
 		}
 	}
 
+	/** How many cores the training takes right now. */
+	public int cores() {
+		return Math.clamp(full && !playing ? Math.max(threads, CORES - 1) : threads, 1, CORES);
+	}
+
 	public synchronized ExecutorService pool() {
-		int want = Math.clamp(threads, 1, Math.max(1, CORES));
+		int want = cores();
 		if (pool == null || poolSize != want) {
 			if (pool != null) pool.shutdown();
 			poolSize = want;
@@ -139,7 +148,7 @@ public final class Lab {
 		long saved = System.currentTimeMillis(), idle = 0;
 		while (!closed && groups.contains(g)) {
 			try {
-				int n = Math.clamp(threads, 1, CORES);
+				int n = cores();
 				boolean busy;
 				if (g.running) {
 					g.round(pool(), n, templates);

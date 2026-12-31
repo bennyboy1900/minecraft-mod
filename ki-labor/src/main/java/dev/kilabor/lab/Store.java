@@ -2,6 +2,7 @@ package dev.kilabor.lab;
 
 import dev.kilabor.learn.Net;
 import dev.kilabor.learn.Policy;
+import dev.kilabor.macro.Milestone;
 import dev.kilabor.sim.Voxels;
 
 import java.io.BufferedInputStream;
@@ -17,7 +18,7 @@ import java.util.List;
 
 /** Reads and writes groups. A file is only replaced once the new one is complete, so a crash never costs more than a minute. */
 final class Store {
-	private static final int MAGIC = 0x4B494C42, VERSION = 3;
+	private static final int MAGIC = 0x4B494C42, VERSION = 5;
 
 	private Store() {
 	}
@@ -80,6 +81,16 @@ final class Store {
 					for (Net n : s.nets) floats(out, n.p);
 				});
 				else if (!s.kept) Files.deleteIfExists(p);
+			}
+			if (g.masters.changed) {
+				g.masters.changed = false;
+				file(dir.resolve("meister.bin"), out -> {
+					var zip = new java.util.zip.GZIPOutputStream(out, 1 << 16);
+					DataOutputStream packed = new DataOutputStream(new BufferedOutputStream(zip, 1 << 16));
+					g.masters.write(packed);
+					packed.flush();
+					zip.finish();
+				});
 			}
 			file(dir.resolve("gruppe.bin"), out -> group(out, g));
 		}
@@ -169,6 +180,11 @@ final class Store {
 		List<String> misses = List.copyOf(g.lore.misses);
 		out.writeInt(misses.size());
 		for (String m : misses) out.writeUTF(m);
+		out.writeBoolean(c.copyBest);
+		out.writeInt(c.ideas);
+		out.writeLong(g.experiments.get());
+		longs(out, g.skipped);
+		floats(out, g.habit);
 	}
 
 	static Group read(Path dir) throws IOException {
@@ -213,8 +229,8 @@ final class Store {
 				float[][] v = new float[6][];
 				for (int k = 0; k < 6; k++) v[k] = floats(in);
 				if (v[0].length != p.actor.p.length || v[1].length != p.critic.p.length) {
-					// The strategy knew everything from the start in the first version. It begins anew, fighting and moving stay.
-					if (version > 1 || i != Brain.PLAN.ordinal()) throw new IOException("Netze passen nicht zu dieser Version");
+					// There are new decisions to choose from. The strategy begins anew, fighting, moving and what is known stay.
+					if (version >= VERSION || i != Brain.PLAN.ordinal()) throw new IOException("Netze passen nicht zu dieser Version");
 					in.readInt();
 					in.readInt();
 					in.readFloat();
@@ -318,8 +334,40 @@ final class Store {
 			for (int i = 0; i < news; i++) g.news.add(in.readUTF());
 			if (version > 1) g.lore.read(in);
 			if (version > 2) for (int i = in.readInt(); i > 0; i--) g.lore.misses.add(in.readUTF());
+			if (version > 3) {
+				c.copyBest = in.readBoolean();
+				c.ideas = in.readInt();
+				g.experiments.set(in.readLong());
+			}
+			if (version > 4) {
+				into(in, g.skipped);
+				into(in, g.habit);
+			} else {
+				// Two more ways to a portal came in between.
+				int at = Milestone.CAST.ordinal();
+				System.arraycopy(g.milestones, at, g.milestones, at + 2, Milestone.COUNT - at - 2);
+				g.milestones[at] = g.milestones[at + 1] = 0;
+				for (int i = 0; i < Milestone.COUNT; i++) g.habit[i] = g.milestones[i] > 0 ? 1 : 0;
+				for (Bot b : g.bots) if (b.steps > at) b.steps += 2;
+			}
+			masters(dir.resolve("meister.bin"), g);
 			g.begin();
 			return g;
+		}
+	}
+
+	/** Without them the group simply collects new ones. */
+	private static void masters(Path p, Group g) {
+		if (!Files.exists(p)) return;
+		int[] obs = new int[g.policy.length], heads = new int[obs.length];
+		for (int i = 0; i < obs.length; i++) {
+			obs[i] = g.policy[i].obs;
+			heads[i] = g.policy[i].heads.length;
+		}
+		try (DataInputStream in = new DataInputStream(new BufferedInputStream(new java.util.zip.GZIPInputStream(Files.newInputStream(p), 1 << 16), 1 << 16))) {
+			g.masters.read(in, obs, heads);
+		} catch (IOException | RuntimeException e) {
+			g.tell("Die gespeicherten Bestleistungen ließen sich nicht lesen und entstehen neu");
 		}
 	}
 
@@ -355,7 +403,8 @@ final class Store {
 	static void settings(Lab lab) throws IOException {
 		Path p = lab.folder.resolve("labor.txt");
 		if (!Files.exists(p)) return;
-		for (String line : Files.readAllLines(p)) if (line.startsWith("threads=")) try {
+		for (String line : Files.readAllLines(p)) if (line.startsWith("full=")) lab.full = line.endsWith("true");
+		else if (line.startsWith("threads=")) try {
 			lab.threads = Math.clamp(Integer.parseInt(line.substring(8).strip()), 1, Lab.CORES);
 		} catch (NumberFormatException e) {
 			lab.problem = "labor.txt ist beschädigt";
@@ -365,7 +414,7 @@ final class Store {
 	static void keep(Lab lab) {
 		try {
 			Files.createDirectories(lab.folder);
-			Files.writeString(lab.folder.resolve("labor.txt"), "threads=" + lab.threads + "\n");
+			Files.writeString(lab.folder.resolve("labor.txt"), "threads=" + lab.threads + "\nfull=" + lab.full + "\n");
 		} catch (IOException e) {
 			lab.problem = "Speichern fehlgeschlagen: " + e.getMessage();
 		}

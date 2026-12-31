@@ -5,10 +5,10 @@ import java.util.Arrays;
 /** Everything a bot owns, knows and has achieved. The simulation and the bots in a real world share it. */
 public final class Survivor {
 	/** What a bot can have seen somewhere. */
-	public enum Sight {TREE, STONE, COAL, IRON, DIAMOND, GRAVEL, WATER, LAVA, ANIMAL, ENDERMAN}
+	public enum Sight {TREE, STONE, COAL, IRON, DIAMOND, GRAVEL, WATER, LAVA, ANIMAL, ENDERMAN, RUIN}
 
 	public static final int SIGHTS = Sight.values().length, OVERWORLD = 0, NETHER = 1, END = 2;
-	public static final int OBS = Item.COUNT * 2 + 14 + SIGHTS * 2 + Milestone.COUNT + Deed.COUNT + 1 + 4 + 8 + Lore.OBS + dev.kilabor.sim.Senses.GENES;
+	public static final int OBS = Item.COUNT * 2 + 17 + SIGHTS * 2 + Milestone.COUNT + Deed.COUNT + 1 + 4 + 8 + Lore.OBS + dev.kilabor.sim.Senses.GENES;
 
 	public final int[] inv = new int[Item.COUNT];
 	/** Most that was ever owned, so that the same thing is not rewarded twice. */
@@ -16,12 +16,19 @@ public final class Survivor {
 	/** Distance in blocks, or -1 if nothing is known. */
 	public final float[] near = new float[SIGHTS];
 	public final boolean[] done = new boolean[Milestone.COUNT];
+	/** Steps that turned out not to be needed, because it got further without them. */
+	public final boolean[] skipped = new boolean[Milestone.COUNT];
 	/** Ticks until each step was reached. */
 	public final int[] when = new int[Milestone.COUNT];
 	public float health, food;
 	public int dim, enemies, time, clock, last, fails, steps, crystals;
 	public float dragon;
 	public boolean fortress, stronghold, portal, lastFailed, dead;
+	/** A finished portal that nobody has lit yet. */
+	public boolean frame;
+	/** How many blocks the ruin it knows still needs, how many crying ones are in the way, and whether the chest is empty. */
+	public int ruinNeed, ruinCry;
+	public boolean ruinLooted;
 	/** 0 survival, 1 competition, 2 playing through, 3 together. */
 	public int mode;
 	public int mates;
@@ -39,6 +46,7 @@ public final class Survivor {
 		Arrays.fill(most, 0);
 		Arrays.fill(near, -1);
 		Arrays.fill(done, false);
+		Arrays.fill(skipped, false);
 		Arrays.fill(when, 0);
 		health = food = 20;
 		dim = enemies = time = fails = steps = 0;
@@ -46,7 +54,8 @@ public final class Survivor {
 		last = -1;
 		crystals = 10;
 		dragon = 200;
-		fortress = stronghold = portal = lastFailed = dead = false;
+		fortress = stronghold = portal = lastFailed = dead = frame = ruinLooted = false;
+		ruinNeed = ruinCry = 0;
 	}
 
 	public void set(Survivor o) {
@@ -54,6 +63,7 @@ public final class Survivor {
 		System.arraycopy(o.most, 0, most, 0, most.length);
 		System.arraycopy(o.near, 0, near, 0, near.length);
 		System.arraycopy(o.done, 0, done, 0, done.length);
+		System.arraycopy(o.skipped, 0, skipped, 0, skipped.length);
 		System.arraycopy(o.when, 0, when, 0, when.length);
 		health = o.health;
 		food = o.food;
@@ -71,6 +81,10 @@ public final class Survivor {
 		stronghold = o.stronghold;
 		portal = o.portal;
 		dead = o.dead;
+		frame = o.frame;
+		ruinNeed = o.ruinNeed;
+		ruinCry = o.ruinCry;
+		ruinLooted = o.ruinLooted;
 	}
 
 	public int has(Item i) {
@@ -97,11 +111,13 @@ public final class Survivor {
 		most[i] = Math.max(most[i], inv[i]);
 		float worth = switch (item) {
 			case ROD, PEARL, EYE -> 0.12F;
-			case OBSIDIAN, DIAMOND -> 0.1F;
+			// Little, because there are ways without them.
+			case OBSIDIAN, DIAMOND -> 0.02F;
 			case RAW_IRON, IRON -> 0.03F;
 			case PLANK, STICK -> 0.005F;
 			case ARROW, STRING, FEATHER, COBBLE, COAL, POWDER -> 0.01F;
-			case IRON_SWORD, DIAMOND_SWORD, ARMOR, BOW -> 0.2F;
+			case IRON_SWORD, DIAMOND_SWORD, BOW -> 0.2F;
+			case ARMOR -> 0.05F;
 			case STONE_SWORD, WOOD_SWORD, LIGHTER -> 0.15F;
 			default -> 0.02F;
 		};
@@ -144,11 +160,22 @@ public final class Survivor {
 		return worth + reach(Milestone.FOOD);
 	}
 
+	/**
+	 * A step is done. What it proves to be unnecessary is paid out with it, so nobody loses anything by leaving steps out,
+	 * and whoever does them anyway only has the use of them.
+	 */
 	public float reach(Milestone m) {
-		if (done[m.ordinal()]) return 0;
-		done[m.ordinal()] = true;
-		when[m.ordinal()] = time;
-		return m.worth;
+		int i = m.ordinal();
+		if (done[i]) return 0;
+		done[i] = true;
+		when[i] = time;
+		float worth = skipped[i] ? 0 : m.worth;
+		skipped[i] = false;
+		for (Milestone o : Milestone.values()) if (m.proves(o) && !done[o.ordinal()] && !skipped[o.ordinal()]) {
+			skipped[o.ordinal()] = true;
+			worth += o.worth;
+		}
+		return worth;
 	}
 
 	/** Looks at what is there and marks the steps it proves. @return their worth */
@@ -187,10 +214,17 @@ public final class Survivor {
 		return n;
 	}
 
+	/** How many steps are behind it, done or skipped. */
 	public int reached() {
 		int n = 0;
-		for (boolean b : done) if (b) n++;
+		for (int i = 0; i < done.length; i++) if (done[i] || skipped[i]) n++;
 		return n;
+	}
+
+	/** The furthest step it got to, counted from 1, or 0. */
+	public int far() {
+		for (int i = done.length; i > 0; i--) if (done[i - 1]) return i;
+		return 0;
 	}
 
 	public void observe(float[] o, int at) {
@@ -211,6 +245,9 @@ public final class Survivor {
 		o[i++] = fortress ? 1 : 0;
 		o[i++] = stronghold ? 1 : 0;
 		o[i++] = portal ? 1 : 0;
+		o[i++] = frame ? 1 : 0;
+		o[i++] = ruinNeed / 10F;
+		o[i++] = ruinCry / 5F;
 		o[i++] = crystals / 10F;
 		o[i++] = dragon / 200;
 		o[i++] = Math.min(1, fails / 5F);
@@ -218,7 +255,7 @@ public final class Survivor {
 			o[i++] = n >= 0 ? 1 : 0;
 			o[i++] = n >= 0 ? Math.max(0, 1 - n / 60) : 0;
 		}
-		for (boolean b : done) o[i++] = b ? 1 : 0;
+		for (int k = 0; k < done.length; k++) o[i++] = done[k] ? 1 : skipped[k] ? 0.5F : 0;
 		if (last >= 0) o[i + last] = 1;
 		i += Deed.COUNT;
 		o[i++] = lastFailed ? 1 : 0;

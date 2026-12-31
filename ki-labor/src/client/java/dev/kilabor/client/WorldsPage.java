@@ -16,11 +16,11 @@ import java.util.List;
 
 /** Real Minecraft worlds with bots in them: start one, watch, step in. */
 final class WorldsPage {
-	private static final int[] BOTS = {1, 2, 5, 10, 20, 30, 40, 50, 75, 100}, TICKS = {5, 10, 20, 40, 60, 100, 200, 500}, LAPSE = {1, 2, 4, 8, 16, 32};
+	private static final int[] BOTS = {1, 2, 5, 10, 20, 30, 40, 50, 75, 100, 150, 200, 250, 300}, TICKS = {5, 10, 20, 40, 60, 100, 200, 500}, LAPSE = {1, 2, 4, 8, 16, 32};
 	/** Null is the training camp with a bit of everything. */
 	private static Mode mode;
 	private static Skill skill;
-	private static int bots = 50, pace = 8, level = -1, own = -1, rival = -1;
+	private static int bots = 200, pace = 8, level = -1, own = -1, rival = -1;
 	private static Kit.Preset kit = Kit.Preset.MIXED;
 	private static boolean everybody;
 	private static String arena = "Meine Arena";
@@ -71,13 +71,15 @@ final class WorldsPage {
 		t.slider("count", "Bots gleichzeitig", Integer.toString(bots), a, 158, w, TrainingPage.at(BOTS, bots), BOTS.length, i -> bots = BOTS[i]);
 		if (wild) {
 			t.toggle("every", "Alle Gruppen treten an", b, 161, w, everybody, v -> everybody = v, "Jede Gruppe bekommt ihre eigene Gegend,", "3000 Blöcke von den anderen entfernt");
+			if (bots > 100) d.fitted("Über 100 Bots in echtem Survival brauchen einen starken Rechner.", a, 214, 0.8F, 286, Look.GOLD);
 			d.wrapped("Die Bots spielen hier mit denselben Netzen, die im Training entstehen, und lernen aus dem, was ihnen passiert. In Echtzeit geht das viel langsamer als in der Simulation.", a, 190, 0.8F, 286, Look.GREY);
 		} else {
 			t.slider("level", "Schwierigkeit", level < 0 ? "nach Können" : level * 10 + " %", b, 158, w, level + 1, 12, i -> level = i - 1, "Nach Können: so schwer, wie sie gerade üben.", "Nur dann zählt es für Statistik und Lernen.");
 			List<Snapshot> kept = LabScreen.kept(g);
 			t.slider("lapse", "Zeitraffer", pace == 1 ? "aus, Echtzeit" : pace + "× schneller", a, 210, w, TrainingPage.at(LAPSE, pace), LAPSE.length, i -> pace = LAPSE[i], "Alle Bots üben in jedem Tick mehrere Schritte und lernen", "entsprechend schneller. In Echtzeit kannst du mitmischen.");
 			t.slider("own", "Generation", own < 0 ? "neueste" : Integer.toString(LabScreen.kept(g, own).number), a, 184, w, own < 0 ? kept.size() : kept.indexOf(LabScreen.kept(g, own)), kept.size() + 1, i -> own = i >= kept.size() ? -1 : kept.get(i).number, "Auch alte Generationen lassen sich noch ansehen");
-			if (mode != Mode.MOVEMENT && mode != Mode.BOSS) {
+			if (mode == null || mode == Mode.MOVEMENT || mode == Mode.BOSS) t.toggle("every", "Alle Gruppen nebeneinander", b, 187, w, everybody, v -> everybody = v, "Jede Gruppe trainiert auf ihrem eigenen Feld in derselben Welt.", "Die Anzahl der Bots gilt für jede Gruppe.");
+			if (mode != Mode.MOVEMENT && mode != Mode.BOSS && mode != null) {
 				t.slider("rival", "Gegner", rival < 0 ? "dieselbe" : "Generation " + LabScreen.kept(g, rival).number, b, 184, w, rival < 0 ? kept.size() : kept.indexOf(LabScreen.kept(g, rival)), kept.size() + 1, i -> rival = i >= kept.size() ? -1 : kept.get(i).number, "Lass zwei Generationen gegeneinander antreten");
 				for (Kit.Preset p : Kit.Preset.values()) {
 					float x = 165 + p.ordinal() * 20.1F, o = t.spot("wk" + p, x, 212, 18.5F, 18, e -> {
@@ -97,7 +99,9 @@ final class WorldsPage {
 			} else {
 				Snapshot o = own < 0 ? null : LabScreen.kept(g, own), r = rival < 0 ? null : LabScreen.kept(g, rival);
 				ArenaSession.Setup s = new ArenaSession.Setup(mode, skill, bots, level < 0 ? -1 : level / 10F, kit, o, r, pace);
-				no = Order.lab(p -> Live.arena(g, s, p));
+				boolean side = everybody && (mode == null || mode == Mode.MOVEMENT || mode == Mode.BOSS) && own < 0;
+				List<Group> who = side ? List.copyOf(LabScreen.lab().groups) : List.of(g);
+				no = Order.lab(p -> Live.arena(who, s, p));
 			}
 			if (no != null) t.say(no, Look.GOLD);
 		});
@@ -113,8 +117,9 @@ final class WorldsPage {
 			Follow.stop();
 			Order.here(p -> Live.stop());
 		});
-		int n = all.size(), columns = n > 60 ? 20 : n > 24 ? 14 : 8;
-		float cell = 286F / columns, high = Math.min(cell, 110F / Math.max(1, (n + columns - 1) / columns));
+		int n = all.size(), columns = n > 240 ? 30 : n > 120 ? 25 : n > 60 ? 20 : n > 24 ? 14 : 8;
+		Session.View first = n == 0 ? null : Live.ranking(all).getFirst();
+		float cell = 286F / columns, high = Math.min(cell, (Live.wild() ? 110F : 85F) / Math.max(1, (n + columns - 1) / columns));
 		high = Math.min(high, 26);
 		for (int i = 0; i < n; i++) {
 			Session.View v = all.get(i);
@@ -123,19 +128,21 @@ final class WorldsPage {
 			float o = t.spot("v" + i, x, y, cell - 1.5F, high - 1.5F, b -> {
 				t.minecraft().gui.setScreen(null);
 				Follow.start(k);
-			}, v.name(), v.dead() ? "Ausgeschieden, gleich geht es weiter" : v.doing(), "Klicken, um zu folgen");
+			}, v == first && v.points() > 0 ? v.name() + ", Platz 1" : v.name(), v.dead() ? "Ausgeschieden, gleich geht es weiter" : v.doing(), "Klicken, um zu folgen");
 			boolean on = Follow.bot() == i;
 			d.round(x, y, cell - 1.5F, high - 1.5F, 1, on ? Look.CHOSEN : Look.mix(v.dead() ? 0xFF14202A : Look.HOLE, Look.HOVER, o));
+			if (v == first && v.points() > 0) d.rect(x, y, cell - 1.5F, 1, Look.GOLD);
 			if (columns <= 8) d.fitted(v.name(), x + 3, y + 3, 0.75F, cell - 7, v.dead() ? 0xFF5F7380 : Look.TEXT);
-			else if (high > 13) d.fitted(v.name(), x + 1.5F, y + 2.5F, 0.6F, cell - 4, v.dead() ? 0xFF5F7380 : Look.TEXT);
+			else if (high > 13 && columns <= 20) d.fitted(v.name(), x + 1.5F, y + 2.5F, 0.6F, cell - 4, v.dead() ? 0xFF5F7380 : Look.TEXT);
 			if (columns <= 8 && high > 18) d.fitted(v.doing(), x + 3, y + 11, 0.6F, cell - 7, Look.GREY);
 			d.rect(x + 2, y + high - 5, cell - 5.5F, 2, 0xFF1A2A35);
-			d.rect(x + 2, y + high - 5, (cell - 5.5F) * Math.clamp(v.health(), 0, 1), 2, v.dead() ? 0xFF5F7380 : Live.group == null ? Look.GREEN : Live.group.config.color);
+			d.rect(x + 2, y + high - 5, (cell - 5.5F) * Math.clamp(v.health(), 0, 1), 2, v.dead() ? 0xFF5F7380 : v.group().config.color);
 		}
 		if (!Live.sessions().isEmpty() && Live.sessions().getFirst() instanceof ArenaSession arena) skills(d, arena);
 		float y = 199;
-		for (Session s : Live.sessions()) if (s instanceof ArenaSession arena) d.fitted(arena.result(), 18, y, 0.75F, 286, Look.GREY);
-		else if (s instanceof WildSession w && y < 212) {
+		for (Session s : Live.sessions()) if (s instanceof ArenaSession arena) {
+			if (s == Live.sessions().getFirst()) d.fitted(arena.result() + (first == null || first.points() <= 0 ? "" : " · Platz 1: " + first.name()), 18, y, 0.75F, 286, Look.GREY);
+		} else if (s instanceof WildSession w && y < 212) {
 			String far = w.best == 0 ? "–" : dev.kilabor.macro.Milestone.values()[Math.min(w.best, dev.kilabor.macro.Milestone.COUNT) - 1].title;
 			d.fitted(s.group().config.name + ": " + w.lives + " Leben beendet, weitester Schritt " + far, 18, y, 0.75F, 286, Look.GREY);
 			y += 9;
@@ -143,7 +150,9 @@ final class WorldsPage {
 		int rate = Live.server() == null ? 20 : Math.round(Live.server().tickRateManager().tickrate());
 		t.slider("ticks", "Ticks pro Sekunde", rate + (rate == 20 ? " (normal)" : ""), 18, 213, 139, TrainingPage.at(TICKS, rate), TICKS.length, i -> Order.here(p -> Live.speed(TICKS[i])), "Tempo der ganzen sichtbaren Welt.", "Gerade braucht ein Tick " + Look.one(Live.load) + " ms.");
 		if (!Live.sessions().isEmpty() && Live.sessions().getFirst() instanceof ArenaSession arena && arena.pace > 1)
-			t.slider("lapse", "Zeitraffer", arena.pace + "× schneller", 18, 234, 139, TrainingPage.at(LAPSE, arena.pace) - 1, LAPSE.length - 1, i -> arena.pace = LAPSE[i + 1], "So viel mehr üben alle Bots in jedem Tick.", "Zum genauen Hinschauen weniger, zum Lernen mehr.");
+			t.slider("lapse", "Zeitraffer", arena.real > 0 && arena.real < arena.pace ? arena.pace + "×, schafft " + Math.round(arena.real) + "×" : arena.pace + "× schneller", 18, 234, 139, TrainingPage.at(LAPSE, arena.pace) - 1, LAPSE.length - 1, i -> {
+				for (Session s : Live.sessions()) if (s instanceof ArenaSession o) o.pace = LAPSE[i + 1];
+			}, "So viel mehr üben alle Bots in jedem Tick.", "Bei sehr vielen Bots bremst es sich selbst, damit nichts ruckelt.");
 		t.toggle("director", "Regie: den Spannendsten zeigen", 165, 220, 139, Follow.director, v -> {
 			Follow.director = v;
 			if (v && Follow.bot() < 0 && !Live.views.isEmpty()) Follow.start(0);

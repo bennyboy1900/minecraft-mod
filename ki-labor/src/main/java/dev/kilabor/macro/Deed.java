@@ -19,7 +19,9 @@ public enum Deed {
 	CRAFT_POWDER("Lohenstaub", false, 8, POWDER, 2, Item.ROD, 1), CRAFT_EYE("Enderaugen", false, 16, EYE, 1, POWDER, 1, PEARL, 1),
 	FIND_STRONGHOLD("Festung suchen"), ENTER_END("Endportal aktivieren"), CRYSTALS("Endkristalle zerstören"), HIT_DRAGON("Drachen angreifen"), GIVE("Items teilen"),
 	// All that is left to somebody who knows nothing yet.
-	DIG("in die Tiefe graben"), TRY_BREAK("Unbekanntes abbauen"), TRY_HIT("unbekanntes Wesen angreifen"), TRY_USE("etwas ausprobieren"), TRY_MIX("Dinge kombinieren");
+	DIG("in die Tiefe graben"), TRY_BREAK("Unbekanntes abbauen"), TRY_HIT("unbekanntes Wesen angreifen"), TRY_USE("etwas ausprobieren"), TRY_MIX("Dinge kombinieren"),
+	// Ways to a portal without a single diamond.
+	CAST("Portal gießen"), REPAIR("Portalruine reparieren");
 
 	public static final int COUNT = values().length;
 	public final String title;

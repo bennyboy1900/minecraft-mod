@@ -277,13 +277,20 @@ public final class MacroSim {
 			float worth = s.craft(d);
 			return worth < 0 ? NO : worth + pass(s, d == Deed.SMELT || d == Deed.COOK ? 900 : 40, 0.3F) + learn(i, d.ordinal());
 		}
-		int load = s.load(), dim = s.dim, crystals = s.crystals;
+		if (d == Deed.ENTER_END && s.has(Item.EYE) < 10) {
+			// One eye is enough to see that they fit.
+			s.inv[Item.EYE.ordinal()]--;
+			return pass(s, 60, 0.6F) + (s.dead ? 0 : learn(i, d.ordinal()));
+		}
+		int load = s.load(), dim = s.dim, crystals = s.crystals, need = s.ruinNeed;
 		float r = world(i, s, d);
 		if (r < -100 || s.dead) return r;
 		boolean proof = switch (d) {
 			case EAT, FIND_STRONGHOLD, HIT_DRAGON -> true;
 			case PORTAL, ENTER_END -> s.dim != dim;
 			case FILL -> s.has(Item.WATER) > 0;
+			case CAST -> s.frame;
+			case REPAIR -> s.frame || s.ruinNeed < need;
 			case CRYSTALS -> s.crystals < crystals;
 			default -> s.load() > load;
 		};
@@ -336,7 +343,10 @@ public final class MacroSim {
 				look(s, 1);
 				if (s.dim == Survivor.NETHER && !s.fortress && rng.chance(0.06)) s.fortress = true;
 				// Ruins of old portals stand around in both worlds.
-				if (!s.dead && s.dim != Survivor.END && !lore.knows(Lore.RING) && rng.chance(0.02)) r += learn(i, Lore.RING);
+				if (!s.dead && s.dim != Survivor.END && rng.chance(0.025)) {
+					if (home && !s.frame && !s.portal && s.near[Sight.RUIN.ordinal()] < 0) ruin(s);
+					r += learn(i, Lore.RING);
+				}
 				return r;
 			}
 			case DIG -> {
@@ -419,8 +429,8 @@ public final class MacroSim {
 			case PORTAL -> {
 				if (s.dim == Survivor.END) return NO;
 				if (!s.portal) {
-					if (!home || s.has(Item.OBSIDIAN) < 10 || s.has(Item.LIGHTER) == 0) return NO;
-					s.inv[Item.OBSIDIAN.ordinal()] -= 10;
+					if (!home || !s.frame && s.has(Item.OBSIDIAN) < 10 || s.has(Item.LIGHTER) == 0) return NO;
+					if (!s.frame) s.inv[Item.OBSIDIAN.ordinal()] -= 10;
 					s.portal = true;
 				}
 				float r = pass(s, 200 + walk(30), 0.6F);
@@ -429,6 +439,29 @@ public final class MacroSim {
 				Arrays.fill(s.near, -1);
 				look(s, 0.6F);
 				return r;
+			}
+			case CAST -> {
+				if (!home || s.frame || s.portal || s.has(Item.WATER) == 0 || s.has(Item.COBBLE) < 8) return NO;
+				int k = Sight.LAVA.ordinal();
+				float r = 0;
+				if (s.near[k] < 0) {
+					r += pass(s, (int) (1500 / (0.5F + 0.7F * move)), 1.4F);
+					if (s.dead || !rng.chance(0.45)) return r;
+					s.near[k] = 6;
+				}
+				// Ten times to the lava and back, with a mold of stone and one bucket.
+				r += pass(s, walk(s.near[k]) + 10 * (90 + walk(10)), 1);
+				if (!s.dead && rng.chance(0.3 * (1.2 - move))) r -= wound(s, rng.range(3, 9));
+				if (s.dead) return r;
+				s.inv[Item.COBBLE.ordinal()] -= 2;
+				s.near[k] = -1;
+				// Some puddles are too small.
+				if (!rng.chance(0.75)) return r;
+				s.frame = true;
+				return r + s.reach(Milestone.CAST);
+			}
+			case REPAIR -> {
+				return home ? repair(s) : NO;
 			}
 			case FIND_FORTRESS -> {
 				if (s.dim != Survivor.NETHER || s.fortress) return NO;
@@ -494,6 +527,52 @@ public final class MacroSim {
 				return NO;
 			}
 		}
+	}
+
+	/** What is left of an old portal: a few blocks are missing, some are crying and of no use, and there is a chest. */
+	private void ruin(Survivor s) {
+		s.near[Sight.RUIN.ordinal()] = rng.range(8, 40);
+		s.ruinCry = rng.below(4);
+		s.ruinNeed = Math.min(9, s.ruinCry + rng.below(6) + (s.ruinCry == 0 ? 1 : 0));
+		s.ruinLooted = false;
+	}
+
+	private float repair(Survivor s) {
+		int k = Sight.RUIN.ordinal();
+		if (s.near[k] < 0 || s.frame || s.portal) return NO;
+		boolean dig = s.ruinCry > 0 && s.pick() > 0, water = s.has(Item.WATER) > 0;
+		if (s.ruinLooted && !dig && s.has(Item.OBSIDIAN) == 0 && !water) return NO;
+		float r = pass(s, walk(s.near[k]) + 60, 1);
+		s.near[k] = 4;
+		if (s.dead) return r;
+		if (!s.ruinLooted) {
+			s.ruinLooted = true;
+			if (rng.chance(0.5)) r += s.gain(Item.OBSIDIAN, 1 + rng.below(2));
+			if (rng.chance(0.5)) r += s.gain(Item.FLINT, 1 + rng.below(4));
+			if (rng.chance(0.6)) r += s.gain(Item.LIGHTER, 1);
+			if (rng.chance(0.5)) r += s.gain(Item.IRON, 1);
+		}
+		// Seconds with an iron pickaxe: 42. It yields nothing, but then it is out of the way.
+		int[] each = {0, 2500, 1250, 833, 188};
+		while (s.ruinCry > 0 && s.pick() > 0) {
+			r += pass(s, each[s.pick()], 0.8F);
+			if (s.dead) return r;
+			s.ruinCry--;
+		}
+		if (s.ruinCry > 0) return r;
+		int own = Math.min(s.ruinNeed, s.has(Item.OBSIDIAN));
+		s.inv[Item.OBSIDIAN.ordinal()] -= own;
+		s.ruinNeed -= own;
+		r += pass(s, own * 10, 1);
+		// Most of them stand in a puddle of lava.
+		if (!s.dead && s.ruinNeed > 0 && water && (s.near[Sight.LAVA.ordinal()] >= 0 || rng.chance(0.6))) {
+			r += pass(s, s.ruinNeed * (90 + walk(10)), 1);
+			s.ruinNeed = 0;
+		}
+		if (s.dead || s.ruinNeed > 0) return r;
+		s.frame = true;
+		s.near[k] = -1;
+		return r + s.reach(Milestone.RUIN);
 	}
 
 	/** Hands what is left over to whoever has the least of it. */

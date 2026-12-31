@@ -13,7 +13,26 @@ import java.util.concurrent.Future;
 
 /** Lets many bots live through whole games in fast motion and writes down what they experience. */
 public final class Planning {
-	public record World(MacroSim sim, int[] bot) {
+	public static final class World {
+		private final MacroSim sim;
+		private final int[] bot;
+		/** Like in {@link Reflex.Match}. */
+		public Masters.Tape[] tape;
+		public boolean idea;
+		final Whim whim = new Whim(4);
+
+		public World(MacroSim sim, int[] bot) {
+			this.sim = sim;
+			this.bot = bot;
+		}
+
+		public MacroSim sim() {
+			return sim;
+		}
+
+		public int[] bot() {
+			return bot;
+		}
 	}
 
 	private final List<World> worlds;
@@ -44,11 +63,11 @@ public final class Planning {
 	public Batch collect(Policy policy, int steps, float gamma, boolean best, ExecutorService pool, int threads) {
 		Batch b = new Batch(slots, steps, MacroSim.OBS, 1);
 		List<Future<?>> all = new ArrayList<>();
+		var next = new java.util.concurrent.atomic.AtomicInteger();
 		for (int p = 0; p < threads; p++) {
-			int part = p;
 			all.add(pool.submit(() -> {
 				Net.Pass pass = policy.actor.pass();
-				for (int i = part; i < rngs.length; i += threads) play(policy, worlds.get(i), first[i], rngs[i], b, steps, gamma, best, pass);
+				for (int i; (i = next.getAndIncrement()) < rngs.length; ) play(policy, worlds.get(i), first[i], rngs[i], b, steps, gamma, best, pass);
 			}));
 		}
 		try {
@@ -73,8 +92,12 @@ public final class Planning {
 			for (int i = 0; i < n; i++) if (sim.active[i]) {
 				int k = b.index(first + i, t);
 				sim.bots[i].observe(b.x, k * b.obs);
-				b.logp[k] = Policy.sample(MacroSim.HEADS, policy.actor.forward(b.x, k * b.obs, pass), rng, best, b.act, k);
-				b.use[k] = true;
+				float[] y = policy.actor.forward(b.x, k * b.obs, pass);
+				boolean odd = w.idea && i == 0;
+				if (odd) w.whim.bend(y, MacroSim.HEADS, rng);
+				b.logp[k] = Policy.sample(MacroSim.HEADS, y, rng, best, b.act, k);
+				b.use[k] = !odd;
+				if (w.tape != null) w.tape[i].note(b.x, k * b.obs, b.act, k);
 				b.gamma[k] = gamma;
 			}
 			sim.step(b.act, b.index(first, t), steps);

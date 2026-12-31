@@ -2,10 +2,13 @@ package dev.kilabor.mc;
 
 import dev.kilabor.lab.Bot;
 import dev.kilabor.lab.Brain;
+import dev.kilabor.lab.Config;
 import dev.kilabor.lab.Group;
+import dev.kilabor.lab.Masters;
 import dev.kilabor.lab.Mode;
 import dev.kilabor.lab.Skill;
 import dev.kilabor.lab.Snapshot;
+import dev.kilabor.lab.Whim;
 import dev.kilabor.learn.Batch;
 import dev.kilabor.learn.Net;
 import dev.kilabor.learn.Policy;
@@ -37,9 +40,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Exercises that take place in front of everybody's eyes, in the arena dimension. Up to a hundred bots at the same time. */
+/** Exercises that take place in front of everybody's eyes, in the arena dimension. Up to three hundred bots at the same time. */
 public final class ArenaSession implements Session {
-	private static final int HEIGHT = 60, STEPS = 64, BUILD = 5000;
+	static final int HEIGHT = 60;
+	private static final int STEPS = 64, BUILD = 5000, SIGHT = 150;
+	/** What thinking may cost in each tick, so that the game stays smooth no matter how many there are. */
+	private static final double BUDGET = 26e6;
 
 	/** What is played.
 	 * @param mode null for a bit of everything: movement, fights and monsters side by side
@@ -97,6 +103,12 @@ public final class ArenaSession implements Session {
 		final Map<Fighter, Entity> mobs = new HashMap<>();
 		final Map<Arrow, Entity> arrows = new HashMap<>();
 		boolean building, renewed;
+		/** Whether somebody is close enough to see it. */
+		boolean seen = true;
+		final Masters.Tape[] tape;
+		final Whim whim = new Whim(25);
+		/** The first bot follows unusual ideas this time. */
+		boolean idea;
 		int rest;
 		volatile boolean cheer;
 
@@ -111,6 +123,8 @@ public final class ArenaSession implements Session {
 			crew.slots += bot.length;
 			pass = group.live[crew.brain.ordinal()].pass();
 			body = new BotEntity[bot.length];
+			tape = new Masters.Tape[bot.length];
+			for (int i = 0; i < tape.length; i++) tape[i] = new Masters.Tape(Senses.SIZE, Act.HEADS.length);
 		}
 	}
 
@@ -124,17 +138,24 @@ public final class ArenaSession implements Session {
 	/** Time lapse, can be changed while it is running. 1 means that this session keeps to real time for good. */
 	public volatile int pace;
 	private final Rng rng = new Rng(System.nanoTime());
+	private final BlockPos base;
+	/** For each bot, more for harder exercises. Whoever has most is in first place. */
+	private final float[] points;
+	private double cost;
+	/** How much faster than real time it really is, if there are too many for the wish. */
+	public volatile float real;
 	private long time;
-	private int turn;
 	public final java.util.concurrent.atomic.AtomicInteger attempts = new java.util.concurrent.atomic.AtomicInteger(), successes = new java.util.concurrent.atomic.AtomicInteger();
 
-	public ArenaSession(Group group, Setup setup, ServerLevel level) {
+	public ArenaSession(Group group, Setup setup, ServerLevel level, BlockPos base) {
 		this.group = group;
 		this.setup = setup;
 		this.level = level;
+		this.base = base;
+		points = new float[group.bots.length];
 		lapse = setup.pace > 1;
 		pace = setup.pace;
-		int bots = Math.clamp(setup.bots, 1, 100);
+		int bots = Math.clamp(setup.bots, 1, Config.MOST);
 		if (setup.mode == null) {
 			gap = 48;
 			// Half of them move, a third fights each other and the rest fights monsters.
@@ -161,7 +182,7 @@ public final class ArenaSession implements Session {
 			if (fists.slots > 0) crews.add(fists);
 		} else {
 			boolean moves = setup.mode == Mode.MOVEMENT;
-			gap = moves ? 48 : setup.skill == Skill.FFA ? 80 : setup.mode == Mode.BOSS ? 40 : 32;
+			gap = moves ? 48 : setup.skill == Skill.FFA ? 120 : setup.mode == Mode.BOSS ? 40 : 32;
 			Crew crew = new Crew(moves ? Brain.MOVE : Brain.FIGHT);
 			crews.add(crew);
 			int used = 0;
@@ -179,10 +200,10 @@ public final class ArenaSession implements Session {
 
 	private void add(Mode mode, int n, int used, Crew crew, int bots) {
 		int k = plots.size(), wide = (int) Math.ceil(Math.sqrt(setup.mode == null ? bots * 0.85 : bots / (double) n));
-		wide = Math.clamp(wide, 1, 10);
-		BlockPos origin = new BlockPos(k % wide * gap, HEIGHT, k / wide * gap);
+		wide = Math.clamp(wide, 1, 20);
+		BlockPos origin = base.offset(k % wide * gap, 0, k / wide * gap);
 		columns = wide;
-		McGrid grid = new McGrid(level, origin, Live.block(group.config.color));
+		McGrid grid = new McGrid(level, origin, Live.block(group.config.color), rng.below(McGrid.THEMES));
 		Voxels memory = null;
 		Env env;
 		if (mode == Mode.MOVEMENT) {
@@ -194,7 +215,7 @@ public final class ArenaSession implements Session {
 		} else {
 			boolean all = setup.skill == Skill.FFA;
 			// Everybody against everybody happens in one place.
-			int size = all ? Math.min(60, DuelEnv.SIZE + n / 3) : DuelEnv.SIZE;
+			int size = all ? Math.min(110, DuelEnv.SIZE + n * 2 / 5) : DuelEnv.SIZE;
 			if (lapse) memory = new Voxels(size, 12, size);
 			DuelEnv d = new DuelEnv(lapse ? memory : grid, n, all ? n : 2, (all ? Skill.FFA : n > 2 ? Skill.TEAM : Skill.DUEL).ordinal(), size, new Rng(rng.next()));
 			d.preset = setup.kit;
@@ -207,12 +228,20 @@ public final class ArenaSession implements Session {
 		env.levels = s -> setup.level < 0 ? group.levels.draw(s, p.dice) : setup.level;
 		env.listener = (e, r) -> {
 			attempts.incrementAndGet();
+			boolean odd = p.idea && r.bot == 0;
 			if (r.success) {
 				successes.incrementAndGet();
 				p.cheer = true;
+				synchronized (points) {
+					if (who[r.bot] < points.length) points[who[r.bot]] += (0.25F + r.level) * (1 + r.time / 100F);
+				}
 			}
 			// Only what the newest networks do says something about the group.
-			if (setup.own == null && (setup.rival == null || e.bots[r.bot].team == 0) && setup.level < 0) group.ended(who[r.bot], r);
+			if (setup.own == null && (setup.rival == null || e.bots[r.bot].team == 0) && setup.level < 0) {
+				if (odd) group.experiments.incrementAndGet();
+				else group.ended(who[r.bot], r);
+				if (r.success) group.shine(p.tape[r.bot], who[r.bot], r);
+			}
 		};
 		if (!lapse) env.arena.watcher = new dev.kilabor.sim.Arena.Watcher() {
 			@Override
@@ -229,6 +258,11 @@ public final class ArenaSession implements Session {
 	}
 
 	private int columns = 1;
+
+	/** How much room it takes from west to east. */
+	int width() {
+		return Math.min(columns, plots.size()) * gap;
+	}
 
 	private void show(Plot p, Fighter who, Fighter by) {
 		int i = p.env.index(who);
@@ -259,16 +293,27 @@ public final class ArenaSession implements Session {
 		if (p.env instanceof MoveEnv m) m.only = setup.skill != null ? setup.skill.ordinal() - Skill.MOVES : group.task(p.dice);
 	}
 
+	/** Everything is in place, the attempt can begin. */
+	private void start(Plot p) {
+		p.env.reset();
+		p.idea = learning() && p.dice.chance(group.config.ideas / 100F);
+		boolean want = learning() && group.config.copyBest && group.worth(p.env, p.dice);
+		for (int i = 0; i < p.tape.length; i++) {
+			p.tape[i].begin(want && (setup.rival == null || p.env.bots[i].team == 0));
+			p.tape[i].idea = p.idea && i == 0;
+		}
+	}
+
 	private void prepare(Plot p) {
 		clear(p);
 		draw(p);
 		if (lapse) {
-			p.env.reset();
+			start(p);
 			return;
 		}
 		p.grid.fresh();
 		p.grid.plan();
-		p.env.reset();
+		start(p);
 		p.grid.commit();
 		p.building = true;
 	}
@@ -302,14 +347,20 @@ public final class ArenaSession implements Session {
 			if (b != null && !other) {
 				int k = b.index(p.first + i, step);
 				Senses.fill(b.x, k * b.obs, p.env.bots[i], p.env.arena, p.env.goals[i]);
-				b.logp[k] = Policy.sample(Act.HEADS, own.forward(b.x, k * b.obs, p.pass), p.dice, false, b.act, k * b.heads);
-				b.use[k] = true;
+				float[] y = own.forward(b.x, k * b.obs, p.pass);
+				boolean odd = p.idea && i == 0;
+				if (odd) p.whim.bend(y, Act.HEADS, p.dice);
+				b.logp[k] = Policy.sample(Act.HEADS, y, p.dice, false, b.act, k * b.heads);
+				b.use[k] = !odd;
+				p.tape[i].note(b.x, k * b.obs, b.act, k * b.heads);
 				b.gamma[k] = 0.99F;
 				Act.apply(p.env.bots[i], b.act, k * b.heads);
 			} else {
 				Senses.fill(p.scratch, 0, p.env.bots[i], p.env.arena, p.env.goals[i]);
 				Policy.sample(Act.HEADS, (other ? rival : own).forward(p.scratch, 0, p.pass), p.dice, false, p.act, 0);
 				Act.apply(p.env.bots[i], p.act, 0);
+				// An attempt with gaps is no example for anybody.
+				if (!other) p.tape[i].begin(false);
 			}
 		}
 	}
@@ -319,7 +370,6 @@ public final class ArenaSession implements Session {
 		if (b == null) return;
 		for (int i = 0; i < p.bot.length; i++) {
 			int k = b.index(p.first + i, step);
-			if (!b.use[k]) continue;
 			b.reward[k] = p.env.reward[i];
 			b.done[k] = p.env.done[i];
 		}
@@ -334,7 +384,10 @@ public final class ArenaSession implements Session {
 		int budget = BUILD;
 		boolean decide = time++ % Act.TICKS == 0, learn = learning();
 		if (decide && learn) for (Crew c : crews) c.start();
+		look();
 		for (Plot p : plots) {
+			// Real blocks only exist near somebody who watches, everything else waits.
+			if (!p.seen) continue;
 			p.grid.fresh();
 			if (p.building) {
 				budget -= p.grid.build(Math.max(0, budget));
@@ -365,28 +418,35 @@ public final class ArenaSession implements Session {
 	/** Many decisions in one tick, for all places at the same time on several processor cores. */
 	private void lapse() {
 		boolean learn = learning();
-		// Nobody runs ahead of what can be learned from.
-		if (!learn || group.inbox.size() < 4) {
-			if (learn) for (Crew c : crews) c.start();
-			// The pace counts ticks, a decision holds for two of them.
-			int decisions = Math.max(1, pace / Act.TICKS);
-			if (learn) for (Crew c : crews) decisions = Math.min(decisions, STEPS - c.step);
-			int n = decisions;
-			plots.parallelStream().forEach(p -> {
-				for (int k = 0; k < n; k++) {
-					if (p.env.over) {
-						draw(p);
-						p.env.reset();
-						p.renewed = true;
-					}
-					int step = p.crew.step + k;
-					decide(p, step);
-					p.env.step();
-					remember(p, step);
+		// Nobody runs far ahead of what can be learned from. Until then they only show what they can.
+		boolean wait = learn && group.inbox.size() >= 8;
+		for (Crew c : crews) wait &= c.batch == null;
+		if (wait) learn = false;
+		boolean record = learn;
+		if (learn) for (Crew c : crews) c.start();
+		// The pace counts ticks, a decision holds for two of them.
+		int decisions = wait ? 1 : Math.max(1, pace / Act.TICKS);
+		if (learn) for (Crew c : crews) decisions = Math.min(decisions, STEPS - c.step);
+		if (cost > 0) decisions = Math.max(1, Math.min(decisions, (int) (BUDGET / cost)));
+		int n = decisions;
+		real = n * Act.TICKS;
+		long from = System.nanoTime();
+		plots.parallelStream().forEach(p -> {
+			for (int k = 0; k < n; k++) {
+				if (p.env.over) {
+					draw(p);
+					start(p);
+					p.renewed = true;
 				}
-			});
-			if (learn) for (Crew c : crews) if ((c.step += n) >= STEPS) c.flush();
-		}
+				int step = p.crew.step + k;
+				decide(p, step);
+				p.env.step();
+				if (record) remember(p, step);
+			}
+		});
+		double each = (System.nanoTime() - from) / (double) n;
+		cost += (each - cost) * (cost == 0 ? 1 : 0.1);
+		if (learn) for (Crew c : crews) if ((c.step += n) >= STEPS) c.flush();
 		time++;
 		// Places near somebody who watches are drawn first.
 		List<Plot> order = new ArrayList<>(plots);
@@ -395,8 +455,10 @@ public final class ArenaSession implements Session {
 			Vec3 eye = players.getFirst().getCamera().position();
 			order.sort(java.util.Comparator.comparingDouble(p -> p.origin.distToCenterSqr(eye)));
 		}
+		look();
 		int budget = BUILD * 2;
 		for (Plot p : order) {
+			if (!p.seen) continue;
 			p.grid.fresh();
 			budget -= p.grid.show(p.memory, Math.max(0, budget));
 			if (p.renewed) {
@@ -405,6 +467,29 @@ public final class ArenaSession implements Session {
 				spawn(p);
 			}
 			sync(p);
+		}
+	}
+
+	/** Bodies and blocks far away from everybody only cost time. The bots there go on practising in memory. */
+	private void look() {
+		if (time % 10 != 1) return;
+		for (Plot p : plots) {
+			boolean seen = false;
+			for (var player : level.players()) {
+				Vec3 eye = player.getCamera().position();
+				double dx = p.origin.getX() + 18 - eye.x, dz = p.origin.getZ() + 18 - eye.z;
+				seen |= dx * dx + dz * dz < SIGHT * SIGHT;
+			}
+			if (p.seen == seen) continue;
+			p.seen = seen;
+			if (seen) p.renewed = true;
+			else if (lapse) {
+				clear(p);
+				for (int i = 0; i < p.body.length; i++) if (p.body[i] != null) {
+					p.body[i].discard();
+					p.body[i] = null;
+				}
+			}
 		}
 	}
 
@@ -425,7 +510,7 @@ public final class ArenaSession implements Session {
 				b.show(new Vec3(f.x + p.origin.getX(), f.y + p.origin.getY(), f.z + p.origin.getZ()), f.yaw);
 				level.addFreshEntity(b);
 			}
-			b.setInvisible(false);
+			b.appear();
 			b.wear(f.kit);
 			b.hold(f);
 			b.follow(f, p.origin.getX(), p.origin.getY(), p.origin.getZ());
@@ -460,8 +545,10 @@ public final class ArenaSession implements Session {
 			Fighter f = p.env.bots[i];
 			BotEntity b = p.body[i];
 			if (b == null) continue;
-			b.setInvisible(f.dead);
-			if (f.dead) continue;
+			if (f.dead) {
+				b.vanish();
+				continue;
+			}
 			b.follow(f, p.origin.getX(), p.origin.getY(), p.origin.getZ());
 			b.hold(f);
 		}
@@ -539,7 +626,8 @@ public final class ArenaSession implements Session {
 		for (Plot p : plots) for (int i = 0; i < p.bot.length; i++) {
 			Fighter f = p.env.bots[i];
 			String doing = p.env instanceof MoveEnv m ? m.task.title + " " + Math.round(m.level * 100) + " %" : p.env instanceof BossEnv b ? "gegen " + Group.mob(b.level) : f.dead ? "ausgeschieden" : "Kampf";
-			out.add(new View(p.bot[i], group.bots[p.bot[i] % group.bots.length].name, p.body[i] == null ? -1 : p.body[i].getId(), f.health / f.maxHealth, doing, p.env.sum[i], f.dead));
+			out.add(new View(p.bot[i], group.bots[p.bot[i] % group.bots.length].name, p.body[i] == null || p.body[i].isRemoved() ? -1 : p.body[i].getId(), f.health / f.maxHealth, doing + (p.idea && i == 0 ? " (probiert Neues)" : ""), p.env.sum[i], f.dead,
+					points[p.bot[i] % points.length], new Vec3(f.x + p.origin.getX(), f.y + p.origin.getY(), f.z + p.origin.getZ()), group));
 		}
 		return out;
 	}
@@ -550,6 +638,6 @@ public final class ArenaSession implements Session {
 		double size = plots.getFirst().env instanceof MoveEnv ? 40 : 28;
 		// Close enough to recognize the bots in front, the others are behind them.
 		double cx = ((w - 1) * gap + size) / 2;
-		return new Vec3(cx, HEIGHT + 12 + Math.clamp(Math.max(w, d), 1, 3) * 11, -6 - Math.clamp(w, 1, 3) * 6);
+		return new Vec3(base.getX() + cx, HEIGHT + 12 + Math.clamp(Math.max(w, d), 1, 4) * 11, base.getZ() - 6 - Math.clamp(w, 1, 3) * 6);
 	}
 }

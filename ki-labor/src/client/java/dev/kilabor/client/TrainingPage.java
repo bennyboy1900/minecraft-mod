@@ -8,8 +8,8 @@ import dev.kilabor.sim.Kit;
 
 /** What a group trains, how fast and how many take part. */
 final class TrainingPage {
-	private static final int[] BOTS = {1, 2, 5, 10, 15, 20, 30, 40, 50, 60, 75, 100}, WORLDS = {1, 2, 3, 4, 6, 8, 12, 16}, SPEED = {1, 2, 5, 10, 20, 50, 100, 200, 500, 0},
-			RATE = {0, 5, 10, 20, 30, 50, 100}, CURIOUS = {0, 2, 4, 8, 15, 30}, LENGTH = {50, 100, 200, 400, 800};
+	private static final int[] BOTS = {1, 2, 5, 10, 15, 20, 30, 40, 50, 60, 80, 100, 150, 200, 250, 300}, WORLDS = {1, 2, 3, 4, 6, 8, 12, 16}, SPEED = {1, 2, 5, 10, 20, 50, 100, 200, 500, 0},
+			RATE = {0, 5, 10, 20, 30, 50, 100}, CURIOUS = {0, 2, 4, 8, 15, 30}, LENGTH = {50, 100, 200, 400, 800, 1600}, IDEAS = {0, 3, 5, 8, 12, 20, 30};
 	private static final float[] PACE = {0.5F, 0.75F, 1, 1.25F, 1.5F, 2, 3};
 	private static final String[] SHARE = {"aus", "wenig", "mehr", "viel"};
 	private static int tab;
@@ -155,7 +155,7 @@ final class TrainingPage {
 			t.d.item(k.icon, x + 10, y + 8.5F, 12);
 			t.d.fitted(k.title, x + 19, y + 5, 0.75F, 56, c.kit == i ? 0xFFFFFFFF : Look.GREY);
 		}
-		int cores = LabScreen.lab().threads;
+		int cores = LabScreen.lab().cores();
 		t.d.wrapped(c.bots * c.worlds + " Plätze gleichzeitig. Das Training rechnet außerhalb der Echtzeit auf " + cores + (cores == 1 ? " Prozessorkern" : " Prozessorkernen") + ", auch auf dem Titelbildschirm. Das Ticktempo der sichtbaren Welt stellst du unter „Welten“ ein.", a, 238, 0.8F, 316, Look.GREY);
 	}
 
@@ -190,15 +190,23 @@ final class TrainingPage {
 			c.learnLive = v;
 			changed(g);
 		});
-		t.d.rect(a, 190, 316, 0.5F, Look.EDGE);
-		t.head("Was gerade im Netz passiert", a, 197);
+		t.toggle("copybest", "Vom Ersten lernen", a, 190, 144, c.copyBest, v -> {
+			c.copyBest = v;
+			changed(g);
+		}, "Die besten Versuche werden Schritt für Schritt gespeichert,", "und alle anderen lernen daraus. Siehe Statistiken, Meister.");
+		t.slider("ideas", "Neues ausprobieren", c.ideas == 0 ? "aus" : c.ideas + " % der Versuche", b, 187, w, at(IDEAS, c.ideas), IDEAS.length, k -> {
+			c.ideas = IDEAS[k];
+			changed(g);
+		}, "So oft folgt ein Bot einem ungewöhnlichen Einfall.", "Klappt es besser als bisher, übernehmen es die anderen.");
+		t.d.rect(a, 213, 316, 0.5F, Look.EDGE);
+		t.head("Was gerade im Netz passiert", a, 218);
 		var r = g.report;
 		String[][] rows = {{"Erfahrungen insgesamt", Look.number(g.samples)}, {"Durchsatz", Look.number(g.throughput) + "/s"}, {"Zufall in den Entscheidungen", String.format(java.util.Locale.GERMAN, "%.2f", r.entropy())}, {"Änderung pro Runde", String.format(java.util.Locale.GERMAN, "%.4f", r.kl())}};
 		for (int i = 0; i < rows.length; i++) {
-			float x = i % 2 == 0 ? a : b, y = 210 + i / 2 * 12;
+			float x = i % 2 == 0 ? a : b, y = 229 + i / 2 * 11;
 			t.d.text(rows[i][0], x, y, 0.8F, Look.GREY);
 			t.d.right(rows[i][1], x + w, y, 0.8F, Look.TEXT);
 		}
-		t.d.wrapped("Drei neuronale Netze: eins kämpft, eins bewegt sich, eins plant. Belohnt wird nur das Ergebnis, zum Beispiel Schaden, Fortschritt oder Überleben. Kein Ablauf ist vorgegeben.", a, 242, 0.8F, 316, Look.GREY);
+		t.d.wrapped("Drei neuronale Netze: eins kämpft, eins bewegt sich, eins plant. Belohnt wird nur das Ergebnis, zum Beispiel Schaden, Fortschritt oder Überleben. Kein Ablauf ist vorgegeben.", a, 254, 0.75F, 316, Look.GREY);
 	}
 }

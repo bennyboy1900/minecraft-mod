@@ -54,15 +54,17 @@ public final class WildSession implements Session {
 		start = near;
 		pass = group.live[Brain.MOVE.ordinal()].pass();
 		planPass = group.live[Brain.PLAN.ordinal()].pass();
-		for (int i = 0; i < Math.clamp(count, 1, 100); i++) {
+		for (int i = 0; i < Math.clamp(count, 1, dev.kilabor.lab.Config.MOST); i++) {
 			WildBot b = new WildBot(this, i);
 			bots.add(b);
-			rebirth(b);
+			// One after the other, because each of them may need new land, and that takes the game a while.
+			if (i < 5) rebirth(b);
+			else b.rest = (i - 4) * 3;
 		}
 	}
 
 	void rebirth(WildBot b) {
-		int spread = 8 + bots.size();
+		int spread = 8 + (int) Math.min(bots.size(), 6 * Math.sqrt(bots.size()));
 		for (int tries = 0; ; tries++) {
 			int x = start.getX() + (int) (rng.gauss() * spread), z = start.getZ() + (int) (rng.gauss() * spread);
 			level.getChunk(x >> 4, z >> 4);
@@ -99,7 +101,7 @@ public final class WildSession implements Session {
 	void over(WildBot b, boolean success) {
 		lives++;
 		Survivor s = b.s;
-		best = Math.max(best, s.reached());
+		best = Math.max(best, s.far());
 		for (int i = 0; i < milestones.length; i++) if (s.done[i]) milestones[i]++;
 		group.lived(b.index, mode, s, success, s.reached() / (float) Milestone.COUNT, 0, 0, true);
 	}
@@ -223,8 +225,15 @@ public final class WildSession implements Session {
 	@Override
 	public List<View> views() {
 		List<View> out = new ArrayList<>();
-		for (WildBot b : bots) out.add(new View(b.index, group.bots[b.index % group.bots.length].name, b.rest > 0 ? -1 : b.body.getId(), b.s.health / 20, b.doing(), b.s.reached() / (float) Milestone.COUNT, b.rest > 0));
+		for (WildBot b : bots) out.add(new View(b.index, group.bots[b.index % group.bots.length].name, b.rest > 0 ? -1 : b.body.getId(), b.s.health / 20, b.doing(), b.s.reached() / (float) Milestone.COUNT, b.rest > 0,
+				b.rest > 0 ? 0 : b.s.reached() + Math.min(0.9F, b.s.time / 100000F), b.body == null ? Vec3.atCenterOf(start) : b.body.position(), group, way(b.s)));
 		return out;
+	}
+
+	private static String way(Survivor s) {
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i < Milestone.COUNT; i++) b.append(s.done[i] ? '+' : s.skipped[i] ? '-' : ' ');
+		return b.toString();
 	}
 
 	@Override

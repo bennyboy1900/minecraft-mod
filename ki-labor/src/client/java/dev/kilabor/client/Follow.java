@@ -27,7 +27,7 @@ final class Follow {
 	private static CameraType before;
 	/** Changes to wherever most is happening on its own. */
 	static boolean director;
-	private static int stay;
+	private static int stay, gone;
 	static boolean hud = true;
 	private static PlayerDuel shown;
 
@@ -77,11 +77,11 @@ final class Follow {
 		if (n > 0) start(Math.floorMod((bot < 0 ? by > 0 ? -1 : 0 : bot) + by, n));
 	}
 
-	/** The one that has got furthest at the moment. */
+	/** Whoever is in first place. */
 	private static int best() {
 		List<Session.View> all = Live.views;
 		int best = -1;
-		for (int i = 0; i < all.size(); i++) if (!all.get(i).dead() && (best < 0 || all.get(i).progress() > all.get(best).progress())) best = i;
+		for (int i = 0; i < all.size(); i++) if (!all.get(i).dead() && (best < 0 || all.get(i).points() > all.get(best).points())) best = i;
 		return best;
 	}
 
@@ -116,15 +116,40 @@ final class Follow {
 			stay = 0;
 		}
 		Session.View v = view();
-		if (v == null || v.entity() < 0) return;
-		if (v.entity() != entity || client.getCameraEntity() == null || client.getCameraEntity().isRemoved() || client.getCameraEntity() == client.player) {
+		if (v == null) return;
+		// Whoever is out for longer is not worth watching.
+		gone = v.dead() ? gone + 1 : 0;
+		if (gone > 50 && best() >= 0) {
+			start(best());
+			gone = 0;
+			return;
+		}
+		if (v.entity() >= 0 && (v.entity() != entity || client.getCameraEntity() == null || client.getCameraEntity().isRemoved() || client.getCameraEntity() == client.player)) {
 			Entity e = client.level.getEntity(v.entity());
 			if (e != null) {
 				client.setCameraEntity(e);
 				entity = v.entity();
 			}
 		}
-		if (++tick % 10 == 0) Order.here(p -> Live.keep(p, v.entity()));
+		if (++tick % 10 == 0) Order.here(p -> Live.keep(p, v));
+	}
+
+	/** The best of everybody who is practising here right now. */
+	private static void ranking(Pen d, int wide) {
+		List<Session.View> order = Live.ranking(Live.views);
+		if (order.size() < 3 || order.getFirst().points() <= 0) return;
+		int n = Math.min(5, order.size());
+		float w = 112, x = wide - w - 6;
+		d.round(x, 6, w, 16 + n * 10, 3, 0xD80C1720);
+		d.fitted("Rangliste", x + 7, 11, 0.8F, w - 14, Look.GREY);
+		for (int i = 0; i < n; i++) {
+			Session.View o = order.get(i);
+			float y = 21 + i * 10;
+			d.text(i + 1 + ".", x + 7, y, 0.85F, i == 0 ? Look.GOLD : Look.GREY);
+			d.dot(x + 21, y + 3.5F, 1.8F, o.group().config.color);
+			d.fitted(o.name(), x + 26, y, 0.85F, w - 60, i == 0 ? Look.GOLD : Look.TEXT);
+			d.right(Look.one(o.points()), x + w - 7, y, 0.8F, Look.TEXT);
+		}
 	}
 
 	private static void draw(GuiGraphicsExtractor g) {
@@ -135,7 +160,8 @@ final class Follow {
 		var group = Live.group;
 		int n = Live.views.size(), out = 0;
 		for (Session.View o : Live.views) if (o.dead()) out++;
-		float w = 142, h = v == null ? 47 : 86;
+		ranking(d, g.guiWidth());
+		float w = 142, h = v == null ? 47 : v.way() == null ? 86 : 104;
 		d.round(6, 6, w, h, 3, 0xD80C1720);
 		d.rect(6, 9, 2, h - 6, group.config.color);
 		d.fitted(Live.title, 14, 11, 1, w - 14, Look.TEXT);
@@ -148,7 +174,18 @@ final class Follow {
 			d.fitted(v.name(), 14, 46, 1, w - 14, Look.TEXT);
 			d.fitted(v.doing(), 14, 57, 0.8F, w - 14, Look.GREEN);
 			d.bar(14, 67, w - 16, 3, v.health(), Look.RED);
-			d.fitted(LAST.getTranslatedKeyMessage().getString() + " " + NEXT.getTranslatedKeyMessage().getString() + " wechseln   " + WATCH.getTranslatedKeyMessage().getString() + " aufhören", 14, 75, 0.75F, w - 14, Look.GREY);
+			if (v.way() != null) {
+				// Its own way to the dragon. Gold is what it has left out.
+				int far = v.way().lastIndexOf('+');
+				float step = (w - 16) / v.way().length();
+				for (int i = 0; i < v.way().length(); i++) {
+					char c = v.way().charAt(i);
+					d.rect(14 + i * step, 75, step - 1, c == '-' ? 1.5F : 3, c == '+' ? Look.GREEN : c == '-' ? Look.GOLD : Look.HOLE);
+				}
+				int left = (int) v.way().chars().filter(c -> c == '-').count();
+				d.fitted((far < 0 ? "Noch kein Schritt" : dev.kilabor.macro.Milestone.values()[far].title) + (left > 0 ? " · " + left + " ausgelassen" : ""), 14, 82, 0.75F, w - 14, Look.GREY);
+			}
+			d.fitted(LAST.getTranslatedKeyMessage().getString() + " " + NEXT.getTranslatedKeyMessage().getString() + " wechseln   " + WATCH.getTranslatedKeyMessage().getString() + " aufhören", 14, h - 11, 0.75F, w - 14, Look.GREY);
 		}
 	}
 }

@@ -163,7 +163,8 @@ final class Path {
 			double f = dig(nx, y + 1, nz, down), g = dig(nx, y, nz, down), h = dig(nx, y - 1, nz, down);
 			if (f >= 0 && g >= 0 && h > 0 && stand(nx, y - 1, nz)) offer(node, nx, y - 1, nz, 1.5 + f + g + h, down, null, all, open, guess);
 		}
-		if (blocks > 0 || wet) {
+		// Nobody can build or jump up from the surface of water, only climb out at the side.
+		if (wet ? grid.get(x, y + 1, z) == dev.kilabor.sim.Grid.WATER : blocks > 0) {
 			List<BlockPos> up = new ArrayList<>(1);
 			double c = dig(x, y + 2, z, up);
 			if (c >= 0) offer(node, x, y + 1, z, (wet ? 1.5 : 4) + c, up, wet ? null : node.pos, all, open, guess);

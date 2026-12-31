@@ -7,6 +7,7 @@ public final class MoveEnv extends Env {
 	public static final int W = 40, H = 46;
 	/** Number of the first exercise among all skills. */
 	private final int base;
+	static final float FALL = 0.5F, LATE = 0.5F;
 	/** Only this one, or -1 for all in turn. */
 	public int only = -1;
 	public Task task = Task.RUN;
@@ -132,8 +133,10 @@ public final class MoveEnv extends Env {
 		float ahead = (float) Math.toDegrees(Math.atan2(-cx, cz));
 		// At first the bot stands there ready to build, later it has to turn around on its own.
 		boolean ready = rng.unit() > level * 1.2F - 0.2F;
-		f.place(x + 0.5 + cx * (ready ? rng.range(0.9F, 1.6F) : 0), y, z + 0.5 + cz * (ready ? rng.range(0.9F, 1.6F) : 0), Body.wrap(ahead + (ready ? 180 + rng.range(-8, 8) : rng.range(-180, 180))));
-		if (ready) f.pitch = rng.range(72, 84);
+		// Sometimes right above the edge, where a single click already places the first block. That is how they get the idea.
+		float out = rng.chance(0.5) ? rng.range(1.62F, 1.78F) : rng.range(0.9F, 1.62F);
+		f.place(x + 0.5 + cx * (ready ? out : 0), y, z + 0.5 + cz * (ready ? out : 0), Body.wrap(ahead + (ready ? 180 + rng.range(-8, 8) : rng.range(-180, 180))));
+		if (ready) f.pitch = rng.range(76, 85);
 		limit = 200 + len * 25;
 	}
 
@@ -187,7 +190,7 @@ public final class MoveEnv extends Env {
 	@Override
 	protected void died(Fighter who, Fighter by) {
 		// Falling has to be better than not daring to try at all.
-		reward[0] -= task == Task.JUMP || task == Task.BRIDGE ? 0.35F : 1;
+		reward[0] -= task == Task.JUMP ? 0.35F : task == Task.BRIDGE ? FALL : 1;
 		end(0, false, false);
 		over = true;
 	}
@@ -221,8 +224,11 @@ public final class MoveEnv extends Env {
 		double now = distance();
 		switch (task) {
 			case RUN, JUMP, BRIDGE -> {
-				reward[0] += (float) (last - now) * (task == Task.BRIDGE ? 0.05F : 0.1F);
-				last = now;
+				// For a bridge only ground under the feet counts, otherwise everybody runs up and jumps into the depths.
+				if (task != Task.BRIDGE || f.ground) {
+					reward[0] += (float) (last - now) * (task == Task.BRIDGE ? 0.2F : 0.1F);
+					last = now;
+				}
 				double dx = goals[0].x - f.x, dz = goals[0].z - f.z;
 				boolean there = dx * dx + dz * dz < (task == Task.JUMP ? 0.8 : task == Task.BRIDGE ? 2.2 : 0.8) && Math.abs(goals[0].y - f.y) < 1.1 && (f.ground || f.water);
 				if (there && task == Task.BRIDGE && built < length * 0.75) {
@@ -271,7 +277,7 @@ public final class MoveEnv extends Env {
 
 	@Override
 	protected void timeout() {
-		reward[0] -= task == Task.JUMP || task == Task.BRIDGE ? 0.9F : 0.3F;
+		reward[0] -= task == Task.JUMP ? 0.9F : task == Task.BRIDGE ? LATE : 0.3F;
 		end(0, false, true);
 		over = true;
 	}

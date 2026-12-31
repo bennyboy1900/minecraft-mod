@@ -58,6 +58,30 @@ public final class BotEntity extends Mannequin {
 		setSilent(false);
 	}
 
+	private boolean crowned;
+
+	/** Whoever is in first place can be recognized from afar. */
+	void crown(boolean first, String name, int color) {
+		if (first == crowned) return;
+		crowned = first;
+		setCustomName(Component.literal(first ? "★ Platz 1: " + name : name).withColor(first ? 0xFFFFC83D : color));
+	}
+
+	/** Whoever is out of the fight can not be seen at all, armor and name included. */
+	void vanish() {
+		if (isInvisible()) return;
+		setInvisible(true);
+		setCustomNameVisible(false);
+		for (EquipmentSlot s : SLOTS) put(s, Items.AIR);
+		put(EquipmentSlot.MAINHAND, Items.AIR);
+		put(EquipmentSlot.OFFHAND, Items.AIR);
+	}
+
+	void appear() {
+		setInvisible(false);
+		setCustomNameVisible(true);
+	}
+
 	public void show(Vec3 pos, float yaw) {
 		snapTo(pos.x, pos.y, pos.z, yaw, 0);
 		setYHeadRot(yaw);

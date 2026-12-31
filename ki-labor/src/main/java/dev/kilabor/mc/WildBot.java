@@ -66,6 +66,7 @@ import java.util.function.Predicate;
  */
 final class WildBot {
 	private static final int STEPS = 32;
+	private static final net.minecraft.sounds.SoundEvent STONE = BuiltInRegistries.SOUND_EVENT.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("block.stone.place"));
 
 	private enum End {RUNNING, DONE, FAILED}
 
@@ -112,6 +113,14 @@ final class WildBot {
 	private Deed chosen;
 	private Lore.Option idea;
 	private boolean clueless;
+	/** The ruin it has seen, the portal it is working on, the lava it takes, and what holds the lava until it is hard. */
+	private Ring ruin, ring;
+	private BlockPos source;
+	private boolean carries;
+	private final List<BlockPos> mold = new java.util.ArrayList<>();
+	private int needBefore;
+	/** Ticks in which a rule and not the network moved it. */
+	private int helped;
 	private int loadBefore, dimBefore, crystalsBefore;
 
 	WildBot(WildSession session, int index) {
@@ -148,6 +157,7 @@ final class WildBot {
 		s.clock = (int) (level.getOverworldClockTime() % 24000);
 		started = session.time;
 		portal = nether = fortress = stronghold = null;
+		ruin = ring = null;
 		enter(level, Vec3.atBottomCenterOf(pos));
 		sense();
 		deed = null;
@@ -256,6 +266,7 @@ final class WildBot {
 			case FIND_STRONGHOLD, FIND_FORTRESS -> 12000;
 			case DIAMOND_ORE, IRON_ORE, COAL_ORE, OBSIDIAN_BLOCK, HIT_DRAGON -> 4800;
 			case SHELTER -> 6000;
+			case CAST, REPAIR -> 12000;
 			default -> 2400;
 		};
 	}
@@ -310,6 +321,8 @@ final class WildBot {
 		else if (st.is(Items.DIAMOND)) i = Item.DIAMOND;
 		else if (st.is(Items.FLINT)) i = Item.FLINT;
 		else if (st.is(Items.OBSIDIAN)) i = Item.OBSIDIAN;
+		else if (st.is(Items.FLINT_AND_STEEL) || st.is(Items.FIRE_CHARGE)) i = Item.LIGHTER;
+		else if (st.is(Items.IRON_INGOT)) i = Item.IRON;
 		else if (st.is(Items.STRING)) i = Item.STRING;
 		else if (st.is(Items.FEATHER)) i = Item.FEATHER;
 		else if (st.is(Items.ARROW)) i = Item.ARROW;
@@ -341,6 +354,10 @@ final class WildBot {
 		loadBefore = s.load();
 		dimBefore = s.dim;
 		crystalsBefore = s.crystals;
+		needBefore = s.ruinNeed;
+		source = null;
+		carries = false;
+		mold.clear();
 		since = count = phase = tries = replans = 0;
 		wait = 0;
 		worth = 0;
@@ -401,6 +418,8 @@ final class WildBot {
 			if (k == Sight.ANIMAL) {
 				LivingEntity a = nearest(e -> e instanceof Animal, 24);
 				s.near[k.ordinal()] = a == null ? -1 : a.distanceTo(body);
+			} else if (k == Sight.RUIN) {
+				continue;
 			} else if (k == Sight.ENDERMAN) {
 				LivingEntity a = nearest(e -> e instanceof Enderman, 32);
 				s.near[k.ordinal()] = a == null ? -1 : a.distanceTo(body);
@@ -409,7 +428,19 @@ final class WildBot {
 				s.near[k.ordinal()] = p == null ? -1 : (float) Math.sqrt(p.distToCenterSqr(body.position()));
 			} else s.near[k.ordinal()] = -1;
 		}
-		if (s.dim != Survivor.END && !lore().knows(Lore.RING) && scan(b -> b.is(Blocks.CRYING_OBSIDIAN), 24, true) != null) worth += learn(Lore.RING);
+		boolean wants = s.dim == Survivor.OVERWORLD && ruin == null && !s.frame && !s.portal;
+		if (s.dim != Survivor.END && (wants || !lore().knows(Lore.RING))) {
+			BlockPos p = scan(b -> b.is(Blocks.CRYING_OBSIDIAN), 32, true);
+			if (p != null) {
+				worth += learn(Lore.RING);
+				if (wants) {
+					ruin = Ring.best(level, p);
+					s.ruinLooted = false;
+					if (ruin == null) session.avoid(p);
+				}
+			}
+		}
+		look(s.dim == Survivor.OVERWORLD && !s.frame && !s.portal);
 		if (s.dim == Survivor.NETHER && !s.fortress && scan(b -> b.is(Blocks.NETHER_BRICKS), 32, false) != null) s.fortress = true;
 		s.mates = session.bots.size() - 1;
 		if (session.mode == MacroSim.COOP) {
@@ -421,6 +452,17 @@ final class WildBot {
 			s.crystals = level.getEntitiesOfClass(EndCrystal.class, new AABB(-80, 40, -80, 80, 130, 80)).size();
 			EnderDragon d = dragon();
 			if (d != null) s.dragon = d.getHealth();
+		}
+	}
+
+	/** What it remembers of the ruin. */
+	private void look(boolean useful) {
+		boolean there = useful && ruin != null;
+		s.near[Sight.RUIN.ordinal()] = there ? (float) Math.sqrt(ruin.corner().distToCenterSqr(body.position())) : -1;
+		if (!there) s.ruinNeed = s.ruinCry = 0;
+		else if (level.isLoaded(ruin.corner())) {
+			s.ruinNeed = Math.min(10, ruin.need(level).size());
+			s.ruinCry = ruin.crying(level);
 		}
 	}
 
@@ -478,10 +520,12 @@ final class WildBot {
 	/** Whether what was tried really led to something. */
 	private boolean proof() {
 		return switch (deed) {
-			case EAT, FIND_STRONGHOLD, HIT_DRAGON -> true;
-			case PORTAL, ENTER_END -> s.dim != dimBefore;
+			case EAT, FIND_STRONGHOLD, HIT_DRAGON, ENTER_END -> true;
+			case PORTAL -> s.dim != dimBefore;
 			case FILL -> s.has(Item.WATER) > 0;
 			case CRYSTALS -> s.crystals < crystalsBefore;
+			case CAST -> s.frame;
+			case REPAIR -> s.frame || s.ruinNeed < needBefore || s.ruinCry == 0;
 			default -> deed.crafts() || idea.hidden() >= Deed.COUNT || s.load() > loadBefore;
 		};
 	}
@@ -586,6 +630,8 @@ final class WildBot {
 				yield End.DONE;
 			}
 			case PORTAL -> portal();
+			case CAST -> home && !s.frame && !s.portal && s.has(Item.WATER) > 0 && (s.has(Item.COBBLE) >= 8 || ring != null) ? cast() : no();
+			case REPAIR -> home && !s.frame && !s.portal && ruin != null ? repair() : no();
 			case FIND_FORTRESS -> s.dim == Survivor.NETHER && !s.fortress ? fortress() : no();
 			case BLAZES -> s.dim == Survivor.NETHER && s.fortress ? hunt(e -> e instanceof Blaze, 1, 48, Item.ROD) : no();
 			case ENDERMEN -> hunt(e -> e instanceof Enderman, 1, 48, Item.PEARL);
@@ -625,9 +671,17 @@ final class WildBot {
 			}
 		}
 		if (at >= path.steps.size()) {
-			boolean complete = path.complete;
+			BlockPos last = path.complete ? path.steps.getLast().pos() : null;
+			double dx = last == null ? 9 : last.getX() + 0.5 - me.x, dz = last == null ? 9 : last.getZ() + 0.5 - me.z;
+			if (dx * dx + dz * dz < 2 && ++stuck < 40) {
+				// Half a step short of it.
+				me.yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+				me.forward = 1;
+				me.wantSneak = me.wantSprint = me.jump = false;
+				return End.RUNNING;
+			}
 			path = null;
-			return complete && goalTest.test(here) ? End.DONE : End.RUNNING;
+			return End.RUNNING;
 		}
 		if (++stuck > 160) {
 			path = null;
@@ -659,6 +713,26 @@ final class WildBot {
 		int far = at;
 		while (far + 1 < path.steps.size() && far < at + 5 && path.steps.get(far + 1).plain() && straight(at, far + 1)) far++;
 		BlockPos a = path.steps.get(far).pos(), b = path.steps.get(Math.min(path.steps.size() - 1, far + 3)).pos();
+		if (me.water) {
+			// None of the exercises has deep water, so swimming is not left to the network.
+			double dx = a.getX() + 0.5 - me.x, dz = a.getZ() + 0.5 - me.z;
+			me.yaw = Body.wrap(me.yaw + Math.clamp(Body.wrap((float) Math.toDegrees(Math.atan2(-dx, dz)) - me.yaw), -40, 40));
+			me.pitch = 0;
+			me.forward = 1;
+			me.wantSneak = false;
+			me.jump = a.getY() > me.y - 0.6;
+			return End.RUNNING;
+		}
+		if (stuck > 40) {
+			// The network does not get out of here, tight stairs for example. A simple rule helps it past that spot.
+			double dx = now.pos().getX() + 0.5 - me.x, dz = now.pos().getZ() + 0.5 - me.z;
+			me.yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+			me.forward = 1;
+			me.wantSneak = me.wantSprint = false;
+			me.jump = now.pos().getY() > me.y + 0.5 && dx * dx + dz * dz < 2.6;
+			helped++;
+			return End.RUNNING;
+		}
 		goal.task = Task.RUN.ordinal();
 		goal.set(a.getX() + 0.5, a.getY(), a.getZ() + 0.5, b.getX() + 0.5, b.getY(), b.getZ() + 0.5);
 		think(Brain.MOVE, goal);
@@ -763,11 +837,22 @@ final class WildBot {
 		}
 		me.forward = me.strafe = 0;
 		face(Vec3.atCenterOf(p));
+		if (up) {
+			// Whoever stands at the edge falls off the pillar.
+			me.wantSneak = true;
+			double dx = p.getX() + 0.5 - me.x, dz = p.getZ() + 0.5 - me.z;
+			if (me.ground && dx * dx + dz * dz > 0.04) {
+				me.yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+				me.forward = 1;
+				me.jump = false;
+				return;
+			}
+		} else me.wantSneak = false;
 		me.jump = up;
 		if (up && me.y < p.getY() + 1) return;
 		if (!up && !me.ground && !me.water) return;
 		level.setBlock(p, (stone ? Blocks.COBBLESTONE : Blocks.OAK_PLANKS).defaultBlockState(), Block.UPDATE_ALL);
-		level.playSound(null, p, BuiltInRegistries.SOUND_EVENT.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("block.stone.place")), SoundSource.BLOCKS, 0.8F, 1);
+		level.playSound(null, p, STONE, SoundSource.BLOCKS, 0.8F, 1);
 		s.inv[(stone ? Item.COBBLE : Item.PLANK).ordinal()]--;
 		grid.fresh();
 	}
@@ -838,29 +923,37 @@ final class WildBot {
 		return go(Vec3.atCenterOf(p), q -> Vec3.atCenterOf(p).distanceToSqr(q.getX() + 0.5, q.getY() + 1.2, q.getZ() + 0.5) < reach * reach, true);
 	}
 
+	/** Looks for something that is usually deep down, and goes there if it is not in sight. @return DONE once there is a target */
+	private End seek(Predicate<BlockState> what) {
+		if (target != null) return End.DONE;
+		if (!session.mayScan()) return End.RUNNING;
+		target = scan(what, 28, false);
+		if (target != null) {
+			path = null;
+			return End.DONE;
+		}
+		// Deep down there are lakes of lava.
+		if (me.y > -48) {
+			if (wander == null) wander = new Vec3(me.x + session.rng.range(-20, 20), -52, me.z + session.rng.range(-20, 20));
+		} else if (wander == null || Math.abs(wander.x - me.x) + Math.abs(wander.z - me.z) < 6) {
+			if (++phase > 5) return worth > 0 ? End.DONE : End.FAILED;
+			double a = session.rng.range(0, 6.28F);
+			wander = new Vec3(me.x + Math.cos(a) * 40, -52, me.z + Math.sin(a) * 40);
+		}
+		Vec3 to = wander;
+		if (go(to, p -> Math.abs(p.getX() - to.x) + Math.abs(p.getZ() - to.z) < 5 && Math.abs(p.getY() - to.y) < 5, true) != End.RUNNING) {
+			wander = null;
+			if (++phase > 8) return End.FAILED;
+		}
+		return End.RUNNING;
+	}
+
 	/** Water on lava makes obsidian. */
 	private End obsidian() {
 		if (s.has(Item.OBSIDIAN) >= 10) return End.DONE;
 		if (target == null) {
-			if (!session.mayScan()) return End.RUNNING;
-			target = scan(b -> b.is(Blocks.OBSIDIAN) || b.is(Blocks.LAVA) && b.getFluidState().isSource(), 28, false);
-			if (target == null) {
-				// Deep down there are lakes of it.
-				if (me.y > -48) {
-					if (wander == null) wander = new Vec3(me.x + session.rng.range(-20, 20), -52, me.z + session.rng.range(-20, 20));
-				} else if (wander == null || Math.abs(wander.x - me.x) + Math.abs(wander.z - me.z) < 6) {
-					if (++phase > 5) return worth > 0 ? End.DONE : End.FAILED;
-					double a = session.rng.range(0, 6.28F);
-					wander = new Vec3(me.x + Math.cos(a) * 40, -52, me.z + Math.sin(a) * 40);
-				}
-				Vec3 to = wander;
-				if (go(to, p -> Math.abs(p.getX() - to.x) + Math.abs(p.getZ() - to.z) < 5 && Math.abs(p.getY() - to.y) < 5, true) != End.RUNNING) {
-					wander = null;
-					if (++phase > 8) return End.FAILED;
-				}
-				return End.RUNNING;
-			}
-			path = null;
+			End e = seek(b -> b.is(Blocks.OBSIDIAN) || b.is(Blocks.LAVA) && b.getFluidState().isSource());
+			if (target == null) return e;
 		}
 		BlockState b = level.getBlockState(target);
 		if (Vec3.atCenterOf(target).distanceToSqr(me.x, me.eyeY(), me.z) > 18) {
@@ -887,6 +980,197 @@ final class WildBot {
 		}
 		dig(target);
 		return End.RUNNING;
+	}
+
+	/** Fetches lava from the nearest puddle and turns it into obsidian where it belongs. The bucket is empty as long as the water stands. */
+	private End pour(BlockPos to) {
+		if (!carries) {
+			if (source == null || !matcher(Sight.LAVA).test(level.getBlockState(source))) {
+				if (!session.mayScan()) return End.RUNNING;
+				source = scan(matcher(Sight.LAVA), 28, false);
+				wait = 0;
+				path = null;
+				if (source == null) return End.FAILED;
+			}
+			if (Vec3.atCenterOf(source).distanceToSqr(me.x, me.eyeY(), me.z) > 22) {
+				End e = near(source, 4);
+				if (e == End.FAILED) {
+					session.avoid(source);
+					source = null;
+					return ++tries > 6 ? End.FAILED : End.RUNNING;
+				}
+				return End.RUNNING;
+			}
+			path = null;
+			face(Vec3.atCenterOf(source));
+			if (++wait < 8) return End.RUNNING;
+			wait = 0;
+			level.setBlock(source, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			level.playSound(null, source, SoundEvents.BUCKET_FILL_LAVA, SoundSource.PLAYERS, 1, 1);
+			grid.fresh();
+			source = null;
+			carries = true;
+			body.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.LAVA_BUCKET));
+			return End.RUNNING;
+		}
+		if (Vec3.atCenterOf(to).distanceToSqr(me.x, me.eyeY(), me.z) > 24) {
+			End e = near(to, 4.4);
+			return e == End.FAILED ? e : End.RUNNING;
+		}
+		path = null;
+		face(Vec3.atCenterOf(to));
+		if (++wait < 10) return End.RUNNING;
+		wait = 0;
+		carries = false;
+		level.setBlock(to, Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
+		level.playSound(null, to, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.PLAYERS, 1, 1);
+		level.levelEvent(1501, to, 0);
+		grid.fresh();
+		body.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WATER_BUCKET));
+		return End.DONE;
+	}
+
+	/** Clears what is in the way and fills in what is missing, with obsidian it has or with lava. @return DONE once it is a portal */
+	private End complete(Ring r) {
+		if (!carries) {
+			List<BlockPos> clutter = r.clutter(level);
+			if (!clutter.isEmpty()) {
+				BlockPos p = digging != null && clutter.contains(digging) ? digging : clutter.getFirst();
+				boolean crying = level.getBlockState(p).is(Blocks.CRYING_OBSIDIAN);
+				if (crying && s.pick() == 0 || level.getBlockState(p).getDestroySpeed(level, p) < 0) return End.FAILED;
+				if (!level.getFluidState(p).isEmpty() && level.getBlockState(p).canBeReplaced()) {
+					// A plug takes care of water and lava that ran in.
+					if (s.has(Item.COBBLE) == 0) return End.FAILED;
+					if (Vec3.atCenterOf(p).distanceToSqr(me.x, me.eyeY(), me.z) > 24) return near(p, 4.4) == End.FAILED ? End.FAILED : End.RUNNING;
+					level.setBlock(p, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
+					s.inv[Item.COBBLE.ordinal()]--;
+					grid.fresh();
+					return ++tries > 40 ? End.FAILED : End.RUNNING;
+				}
+				if (Vec3.atCenterOf(p).distanceToSqr(me.x, me.eyeY(), me.z) > 24) return near(p, 4.4) == End.FAILED ? End.FAILED : End.RUNNING;
+				path = null;
+				if (dig(p)) count++;
+				return End.RUNNING;
+			}
+		}
+		List<BlockPos> need = r.need(level);
+		if (need.isEmpty()) return End.DONE;
+		BlockPos p = need.getFirst();
+		if (!carries && s.has(Item.OBSIDIAN) > 0) {
+			if (Vec3.atCenterOf(p).distanceToSqr(me.x, me.eyeY(), me.z) > 24) return near(p, 4.4) == End.FAILED ? End.FAILED : End.RUNNING;
+			path = null;
+			face(Vec3.atCenterOf(p));
+			if (++wait % 6 != 0) return End.RUNNING;
+			level.setBlock(p, Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
+			level.playSound(null, p, STONE, SoundSource.BLOCKS, 1, 0.8F);
+			grid.fresh();
+			s.inv[Item.OBSIDIAN.ordinal()]--;
+			wait = 0;
+			count++;
+			return End.RUNNING;
+		}
+		if (s.has(Item.WATER) == 0) return End.FAILED;
+		End e = pour(p);
+		if (e == End.DONE) count++;
+		return e == End.FAILED ? e : End.RUNNING;
+	}
+
+	/** A portal without a diamond: a mold of stone next to a lake of lava, then bucket after bucket. */
+	private End cast() {
+		if (ring == null) {
+			End e = seek(matcher(Sight.LAVA));
+			if (target == null) return e;
+			// It has to be in sight first, from far away nobody can judge the place.
+			if (Vec3.atCenterOf(target).distanceToSqr(me.x, me.eyeY(), me.z) > 100) {
+				e = near(target, 8);
+				if (e == End.FAILED) {
+					session.avoid(target);
+					target = null;
+					return ++tries > 4 ? End.FAILED : End.RUNNING;
+				}
+				return End.RUNNING;
+			}
+			ring = Ring.site(level, target);
+			path = null;
+			if (ring == null) {
+				session.avoid(target);
+				target = null;
+				return ++tries > 4 ? End.FAILED : End.RUNNING;
+			}
+			tries = replans = count = 0;
+		}
+		if (ring.clutter(level).isEmpty() && mold.isEmpty() && since % 4 == 0) {
+			Direction back = ring.axis() == Direction.Axis.X ? Direction.NORTH : Direction.WEST;
+			if (near(ring.corner(), 4.4) == End.RUNNING) return End.RUNNING;
+			for (BlockPos p : ring.inside()) {
+				BlockPos q = p.relative(back);
+				if (!level.getBlockState(q).isAir() || s.has(Item.COBBLE) < 2) continue;
+				level.setBlock(q, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
+				s.inv[Item.COBBLE.ordinal()]--;
+				mold.add(q);
+			}
+			level.playSound(null, ring.corner(), STONE, SoundSource.BLOCKS, 1, 0.8F);
+			grid.fresh();
+			if (mold.isEmpty()) mold.add(ring.corner().relative(back));
+		}
+		End e = complete(ring);
+		if (e == End.RUNNING) return e;
+		for (BlockPos p : mold) if (level.getBlockState(p).is(Blocks.COBBLESTONE)) {
+			level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			s.inv[Item.COBBLE.ordinal()]++;
+		}
+		grid.fresh();
+		if (e == End.FAILED) {
+			// What stands so far stays, and the next attempt goes on with it.
+			if (count == 0) ring = null;
+			return e;
+		}
+		s.frame = true;
+		worth += s.reach(Milestone.CAST);
+		return End.DONE;
+	}
+
+	/** What others left behind: empty the chest, break the crying blocks out of the way and close the gaps. */
+	private End repair() {
+		if (phase == 0) {
+			if (Vec3.atCenterOf(ruin.corner()).distanceToSqr(me.x, me.y, me.z) > 64) {
+				End e = near(ruin.corner(), 7);
+				return e == End.DONE ? End.RUNNING : e;
+			}
+			phase = 1;
+			path = null;
+			target = s.ruinLooted ? null : scan(b -> b.is(Blocks.CHEST), 12, true);
+		}
+		if (phase == 1) {
+			if (target != null) {
+				End e = near(target, 3.5);
+				if (e == End.RUNNING) return e;
+				if (e == End.DONE && level.getBlockEntity(target) instanceof net.minecraft.world.RandomizableContainer c) {
+					c.unpackLootTable(null);
+					for (int i = 0; i < c.getContainerSize(); i++) {
+						ItemStack st = c.getItem(i);
+						float w = st.is(Items.IRON_NUGGET) ? s.gain(Item.IRON, st.getCount() / 9) : loot(st);
+						if (w < 0) continue;
+						worth += w;
+						c.setItem(i, ItemStack.EMPTY);
+					}
+					level.playSound(null, target, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1, 1);
+				}
+			}
+			s.ruinLooted = true;
+			target = null;
+			phase = 2;
+			path = null;
+			count = 0;
+		}
+		End e = complete(ruin);
+		look(true);
+		if (e == End.RUNNING) return e;
+		if (e == End.FAILED) return count > 0 ? End.DONE : e;
+		ring = ruin;
+		s.frame = true;
+		worth += s.reach(Milestone.RUIN);
+		return End.DONE;
 	}
 
 	private End fill() {
@@ -1036,6 +1320,22 @@ final class WildBot {
 			if (e == End.DONE) travel(level.getServer().overworld(), Vec3.atBottomCenterOf(portal));
 			return e;
 		}
+		if (portal == null && s.frame && ring != null) {
+			if (s.has(Item.LIGHTER) == 0) return no();
+			End e = near(ring.corner(), 4);
+			if (e != End.DONE) return e;
+			if (!ring.light(level)) {
+				// Something has broken it in the meantime.
+				s.frame = false;
+				ring = null;
+				return End.FAILED;
+			}
+			level.playSound(null, ring.corner(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1, 1);
+			s.portal = true;
+			portal = ring.corner();
+			path = null;
+			return End.RUNNING;
+		}
 		if (portal == null) {
 			if (s.has(Item.OBSIDIAN) < 10 || s.has(Item.LIGHTER) == 0) return no();
 			if (phase == 0) {
@@ -1049,7 +1349,7 @@ final class WildBot {
 			if (n < frame.length) {
 				BlockPos p = target.offset(frame[n][0], frame[n][1], 0);
 				level.setBlock(p, Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
-				level.playSound(null, p, BuiltInRegistries.SOUND_EVENT.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("block.stone.place")), SoundSource.BLOCKS, 1, 0.8F);
+				level.playSound(null, p, STONE, SoundSource.BLOCKS, 1, 0.8F);
 				face(Vec3.atCenterOf(p));
 				phase++;
 				return End.RUNNING;
@@ -1178,8 +1478,10 @@ final class WildBot {
 			sz += p.getZ();
 			if (b.getValue(EndPortalFrameBlock.HAS_EYE)) continue;
 			if (empty++ > 0) continue;
-			if (s.has(Item.EYE) == 0) return End.FAILED;
+			// Even a single one shows that they fit.
+			if (s.has(Item.EYE) == 0) return count > 0 ? End.DONE : End.FAILED;
 			s.inv[Item.EYE.ordinal()]--;
+			count++;
 			level.setBlock(p, b.setValue(EndPortalFrameBlock.HAS_EYE, true), Block.UPDATE_ALL);
 			level.playSound(null, p, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 1, 1);
 			face(Vec3.atCenterOf(p));
@@ -1344,6 +1646,6 @@ final class WildBot {
 	String debug() {
 		StringBuilder b = new StringBuilder();
 		for (Item i : Item.values()) if (s.has(i) > 0) b.append(i).append(' ').append(s.has(i)).append(", ");
-		return bot().name + " " + (body == null ? "" : body.blockPosition().toShortString()) + " hp " + Math.round(s.health) + " food " + Math.round(s.food) + " " + doing() + " since " + since + " phase " + phase + " reached " + s.reached() + " [" + b + "] target " + target + " path " + (path == null ? "-" : at + "/" + path.steps.size() + (path.complete ? "" : "?")) + " prey " + prey;
+		return bot().name + " " + (body == null ? "" : body.blockPosition().toShortString()) + " hp " + Math.round(s.health) + " food " + Math.round(s.food) + " " + doing() + " since " + since + " helped " + helped + "/" + tick + " phase " + phase + " reached " + s.reached() + " frame " + s.frame + " ruin " + ruin + " needs " + s.ruinNeed + "/" + s.ruinCry + " ring " + ring + " [" + b + "] target " + target + " path " + (path == null ? "-" : at + "/" + path.steps.size() + (path.complete ? "" : "?")) + " prey " + prey;
 	}
 }
