@@ -3,6 +3,7 @@ package dev.kilabor.lab;
 import dev.kilabor.learn.Net;
 import dev.kilabor.learn.Policy;
 import dev.kilabor.macro.Milestone;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.sim.Voxels;
 
 import java.io.BufferedInputStream;
@@ -18,7 +19,7 @@ import java.util.List;
 
 /** Reads and writes groups. A file is only replaced once the new one is complete, so a crash never costs more than a minute. */
 final class Store {
-	private static final int MAGIC = 0x4B494C42, VERSION = 5;
+	private static final int MAGIC = 0x4B494C42, VERSION = 6;
 
 	private Store() {
 	}
@@ -117,6 +118,7 @@ final class Store {
 		out.writeBoolean(c.league);
 		out.writeBoolean(c.learnLive);
 		out.writeInt(c.generation);
+		out.writeUTF(c.quest.name());
 		for (Policy p : g.policy) {
 			floats(out, p.actor.p);
 			floats(out, p.critic.p);
@@ -185,6 +187,8 @@ final class Store {
 		out.writeLong(g.experiments.get());
 		longs(out, g.skipped);
 		floats(out, g.habit);
+		longs(out, g.artFights);
+		floats(out, g.art);
 	}
 
 	static Group read(Path dir) throws IOException {
@@ -223,14 +227,21 @@ final class Store {
 			c.league = in.readBoolean();
 			c.learnLive = in.readBoolean();
 			c.generation = in.readInt();
+			if (version > 5) c.quest = Quest.valueOf(in.readUTF());
 			Group g = new Group(dir.getFileName().toString(), c, System.nanoTime());
 			for (int i = 0; i < g.policy.length; i++) {
 				Policy p = g.policy[i];
 				float[][] v = new float[6][];
-				for (int k = 0; k < 6; k++) v[k] = floats(in);
+				Brain b = Brain.values()[i];
+				for (int k = 0; k < 6; k++) {
+					v[k] = floats(in);
+					boolean acts = k == 0 || k == 2 || k == 3;
+					float[] fit = version > 5 ? null : Graft.fit(v[k], b, acts ? p.actor : p.critic, acts, k == 0 ? Graft.fresh(b) : 0);
+					if (fit != null) v[k] = fit;
+				}
 				if (v[0].length != p.actor.p.length || v[1].length != p.critic.p.length) {
 					// There are new decisions to choose from. The strategy begins anew, fighting, moving and what is known stay.
-					if (version >= VERSION || i != Brain.PLAN.ordinal()) throw new IOException("Netze passen nicht zu dieser Version");
+					if (version > 4 || i != Brain.PLAN.ordinal()) throw new IOException("Netze passen nicht zu dieser Version");
 					in.readInt();
 					in.readInt();
 					in.readFloat();
@@ -345,10 +356,14 @@ final class Store {
 			} else {
 				// Two more ways to a portal came in between.
 				int at = Milestone.CAST.ordinal();
-				System.arraycopy(g.milestones, at, g.milestones, at + 2, Milestone.COUNT - at - 2);
+				System.arraycopy(g.milestones, at, g.milestones, at + 2, Milestone.DRAGON.ordinal() + 1 - at - 2);
 				g.milestones[at] = g.milestones[at + 1] = 0;
 				for (int i = 0; i < Milestone.COUNT; i++) g.habit[i] = g.milestones[i] > 0 ? 1 : 0;
 				for (Bot b : g.bots) if (b.steps > at) b.steps += 2;
+			}
+			if (version > 5) {
+				into(in, g.artFights);
+				into(in, g.art);
 			}
 			masters(dir.resolve("meister.bin"), g);
 			g.begin();
@@ -377,6 +392,10 @@ final class Store {
 			for (int i = 0; i < 3; i++) {
 				float[] v = floats(in);
 				Net a = g.policy[i].actor;
+				if (v.length != a.p.length) {
+					float[] fit = Graft.fit(v, Brain.values()[i], a, true, Graft.fresh(Brain.values()[i]));
+					if (fit != null) v = fit;
+				}
 				if (v.length != a.p.length) {
 					if (i != Brain.PLAN.ordinal()) return null;
 					nets[i] = a.copy();

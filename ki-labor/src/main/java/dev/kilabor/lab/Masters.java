@@ -15,7 +15,7 @@ import java.util.List;
  * here, and the others learn from it. Nothing is played back, they still have to be able to do it themselves.
  */
 public final class Masters {
-	private static final int KEEP = 16, LONGEST = 700;
+	private static final int KEEP = 16, LONGEST = 1700;
 	private static final float FINE = 16000;
 
 	/** One attempt from start to end. */
@@ -215,7 +215,7 @@ public final class Masters {
 		return n;
 	}
 
-	/** Attempts that do not fit the networks of this version are left out. */
+	/** Attempts that do not fit the networks of this version are left out, those of version 5 get their new shape. */
 	synchronized void read(DataInputStream in, int[] obs, int[] heads) throws IOException {
 		int skills = size(in, 100);
 		ideas = in.readInt();
@@ -235,6 +235,10 @@ public final class Masters {
 			r.act = in.readNBytes(size(in, 1_000_000));
 			if (s >= best.length) continue;
 			int b = Skill.values()[s].brain.ordinal();
+			if (r.x.length != r.steps * obs[b]) {
+				short[] x = Graft.tape(r.x, r.steps, Graft.inputs(Brain.values()[b]));
+				if (x != null) r.x = x;
+			}
 			if (r.x.length == r.steps * obs[b] && r.act.length == r.steps * heads[b]) best[s].add(r);
 		}
 		for (int s = 0; s < best.length; s++) bar[s] = best[s].size() < KEEP ? 0 : best[s].getLast().score;

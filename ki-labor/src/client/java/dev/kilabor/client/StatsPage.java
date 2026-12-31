@@ -335,7 +335,7 @@ final class StatsPage {
 	private void knowledge(LabScreen t, Group g) {
 		Pen d = t.d;
 		List<Lore.Find> finds = g.lore.finds;
-		int all = Lore.secrets(), n = Math.min(all, finds.size());
+		int all = Lore.secrets(g.config.quest), n = Math.min(all, finds.size());
 		t.head("Selbst herausgefunden: " + n + " von " + all, 18, 81);
 		d.bar(18, 91, 292, 3, n / (float) all, g.config.color);
 		t.scroll("lore", 18, 98, 300, 180, y -> {

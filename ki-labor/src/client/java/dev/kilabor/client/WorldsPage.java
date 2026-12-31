@@ -5,6 +5,7 @@ import dev.kilabor.lab.Mode;
 import dev.kilabor.lab.Skill;
 import dev.kilabor.lab.Snapshot;
 import dev.kilabor.lab.Template;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.mc.ArenaSession;
 import dev.kilabor.mc.Live;
 import dev.kilabor.mc.Session;
@@ -21,7 +22,7 @@ final class WorldsPage {
 	private static Mode mode;
 	private static Skill skill;
 	private static int bots = 200, pace = 8, level = -1, own = -1, rival = -1;
-	private static Kit.Preset kit = Kit.Preset.MIXED;
+	private static Kit.Preset kit = Kit.Preset.ALL;
 	private static boolean everybody;
 	private static String arena = "Meine Arena";
 	private static int size = 26;
@@ -49,10 +50,10 @@ final class WorldsPage {
 				Sound.click();
 				mode = m;
 				skill = null;
-			}, m == null ? "Alle in einer Welt: die Hälfte übt Bewegung, die anderen kämpfen gegeneinander und gegen Monster" : m.desc);
+			}, m == null ? "Alle in einer Welt: die Hälfte übt Bewegung, die anderen kämpfen gegeneinander und gegen Monster" : m.desc(g.config.quest));
 			d.round(x, y, 69, 29, 2, m == mode ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
-			d.item(m == null ? "target" : m.icon, x + 34.5F, y + 10, 13);
-			d.fittedCentered((m == null ? "Trainingslager" : m.title.replace(" Evolution", "")), x + 34.5F, y + 20, 0.72F, 65, m == mode ? 0xFFFFFFFF : Look.GREY);
+			d.item(m == null ? "target" : m.icon(g.config.quest), x + 34.5F, y + 10, 13);
+			d.fittedCentered((m == null ? "Trainingslager" : m.title(g.config.quest).replace(" Evolution", "")), x + 34.5F, y + 20, 0.72F, 65, m == mode ? 0xFFFFFFFF : Look.GREY);
 			k++;
 		}
 		boolean wild = wild(mode);
@@ -66,7 +67,7 @@ final class WorldsPage {
 				if (mode.skills[i] == skill) at = i + 1;
 			}
 			t.chips("skill" + mode, names, 18, 137, 286, at, i -> skill = i == 0 ? null : mode.skills[i - 1]);
-		} else d.fitted(wild ? "Echte Welt: echte Blöcke, Monster, Hunger und Nächte." : mode.desc, 18, 140, 0.8F, 286, Look.GREY);
+		} else d.fitted(wild ? mode == Mode.SPEEDRUN && g.config.quest == Quest.EFFECTS ? "Echte Welt. Brauen, Wither und Beacon können sie nur in der Simulation." : "Echte Welt: echte Blöcke, Monster, Hunger und Nächte." : mode.desc, 18, 140, 0.8F, 286, Look.GREY);
 		float a = 18, b = 165, w = 139;
 		t.slider("count", "Bots gleichzeitig", Integer.toString(bots), a, 158, w, TrainingPage.at(BOTS, bots), BOTS.length, i -> bots = BOTS[i]);
 		if (wild) {
@@ -82,12 +83,12 @@ final class WorldsPage {
 			if (mode != Mode.MOVEMENT && mode != Mode.BOSS && mode != null) {
 				t.slider("rival", "Gegner", rival < 0 ? "dieselbe" : "Generation " + LabScreen.kept(g, rival).number, b, 184, w, rival < 0 ? kept.size() : kept.indexOf(LabScreen.kept(g, rival)), kept.size() + 1, i -> rival = i >= kept.size() ? -1 : kept.get(i).number, "Lass zwei Generationen gegeneinander antreten");
 				for (Kit.Preset p : Kit.Preset.values()) {
-					float x = 165 + p.ordinal() * 20.1F, o = t.spot("wk" + p, x, 212, 18.5F, 18, e -> {
+					float x = 165 + p.ordinal() % 7 * 20.1F, ky = 208 + p.ordinal() / 7 * 14, o = t.spot("wk" + p, x, ky, 18.5F, 13, e -> {
 						Sound.click();
 						kit = p;
 					}, p.title);
-					d.round(x, 212, 18.5F, 18, 2, p == kit ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
-					d.item(p.icon, x + 9.25F, 221, 12);
+					d.round(x, ky, 18.5F, 13, 2, p == kit ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
+					d.item(p.icon, x + 9.25F, ky + 6.5F, 10);
 				}
 			}
 		}
@@ -143,7 +144,7 @@ final class WorldsPage {
 		for (Session s : Live.sessions()) if (s instanceof ArenaSession arena) {
 			if (s == Live.sessions().getFirst()) d.fitted(arena.result() + (first == null || first.points() <= 0 ? "" : " · Platz 1: " + first.name()), 18, y, 0.75F, 286, Look.GREY);
 		} else if (s instanceof WildSession w && y < 212) {
-			String far = w.best == 0 ? "–" : dev.kilabor.macro.Milestone.values()[Math.min(w.best, dev.kilabor.macro.Milestone.COUNT) - 1].title;
+			String far = w.best == 0 ? "–" : s.group().config.quest.path.get(Math.min(w.best, s.group().config.quest.path.size()) - 1).title;
 			d.fitted(s.group().config.name + ": " + w.lives + " Leben beendet, weitester Schritt " + far, 18, y, 0.75F, 286, Look.GREY);
 			y += 9;
 		}

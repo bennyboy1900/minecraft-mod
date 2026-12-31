@@ -16,6 +16,7 @@ import dev.kilabor.learn.Rng;
 import dev.kilabor.sim.Act;
 import dev.kilabor.sim.Arrow;
 import dev.kilabor.sim.BossEnv;
+import dev.kilabor.sim.Cart;
 import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.Env;
 import dev.kilabor.sim.Fighter;
@@ -33,6 +34,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -102,6 +105,8 @@ public final class ArenaSession implements Session {
 		final BotEntity[] body;
 		final Map<Fighter, Entity> mobs = new HashMap<>();
 		final Map<Arrow, Entity> arrows = new HashMap<>();
+		final Map<Cart, Entity> carts = new HashMap<>();
+		final List<BlockPos> rails = new ArrayList<>();
 		boolean building, renewed;
 		/** Whether somebody is close enough to see it. */
 		boolean seen = true;
@@ -219,6 +224,7 @@ public final class ArenaSession implements Session {
 			if (lapse) memory = new Voxels(size, 12, size);
 			DuelEnv d = new DuelEnv(lapse ? memory : grid, n, all ? n : 2, (all ? Skill.FFA : n > 2 ? Skill.TEAM : Skill.DUEL).ordinal(), size, new Rng(rng.next()));
 			d.preset = setup.kit;
+			d.choose = group::art;
 			env = d;
 		}
 		int[] who = new int[n];
@@ -253,6 +259,11 @@ public final class ArenaSession implements Session {
 			public void shot(Arrow arrow) {
 				shoot(p, arrow);
 			}
+
+			@Override
+			public void burst(double x, double y, double z, dev.kilabor.sim.Arena.Burst kind) {
+				Gear.burst(level, x + p.origin.getX(), y + p.origin.getY(), z + p.origin.getZ(), kind);
+			}
 		};
 		plots.add(p);
 	}
@@ -275,12 +286,13 @@ public final class ArenaSession implements Session {
 
 	private void shoot(Plot p, Arrow a) {
 		if (a.fire) return;
-		var e = EntityTypes.ARROW.create(level, EntitySpawnReason.EVENT);
+		var e = (a.wind ? EntityTypes.WIND_CHARGE : EntityTypes.ARROW).create(level, EntitySpawnReason.EVENT);
 		if (e == null) return;
 		e.setPos(a.x + p.origin.getX(), a.y + p.origin.getY(), a.z + p.origin.getZ());
 		e.setDeltaMovement(a.vx, a.vy, a.vz);
 		e.setNoGravity(true);
 		e.noPhysics = true;
+		if (a.flame) e.setRemainingFireTicks(100);
 		if (e instanceof AbstractArrow arrow) arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
 		level.addFreshEntity(e);
 		p.arrows.put(a, e);
@@ -323,6 +335,10 @@ public final class ArenaSession implements Session {
 		for (Entity e : p.arrows.values()) e.discard();
 		p.mobs.clear();
 		p.arrows.clear();
+		for (Entity e : p.carts.values()) e.discard();
+		p.carts.clear();
+		for (BlockPos r : p.rails) if (level.getBlockState(r).is(Blocks.RAIL)) level.setBlock(r, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+		p.rails.clear();
 	}
 
 	private Net own(Crew c) {
@@ -577,6 +593,25 @@ public final class ArenaSession implements Session {
 			}
 			return a.getKey().gone;
 		});
+		for (int[] r : p.env.arena.rails) {
+			BlockPos at = p.origin.offset(r[0], r[1], r[2]);
+			if (p.rails.contains(at)) continue;
+			p.rails.add(at);
+			if (level.getBlockState(at).isAir()) level.setBlock(at, Blocks.RAIL.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE);
+		}
+		for (Cart c : p.env.arena.carts) if (!c.gone && !p.carts.containsKey(c)) {
+			LabCart e = new LabCart(level, c.x + p.origin.getX(), c.y + p.origin.getY(), c.z + p.origin.getZ(), true);
+			e.setNoGravity(true);
+			level.addFreshEntity(e);
+			p.carts.put(c, e);
+		}
+		p.carts.entrySet().removeIf(c -> {
+			if (!c.getKey().gone) return false;
+			c.getValue().discard();
+			// In time lapse nobody else tells about it.
+			if (lapse) Gear.burst(level, c.getValue().getX(), c.getValue().getY(), c.getValue().getZ(), dev.kilabor.sim.Arena.Burst.TNT);
+			return true;
+		});
 	}
 
 	/** Attempts so far and how many of them worked out. */
@@ -614,8 +649,7 @@ public final class ArenaSession implements Session {
 	public void close() {
 		for (Plot p : plots) {
 			for (BotEntity b : p.body) if (b != null) b.discard();
-			for (Entity e : p.mobs.values()) e.discard();
-			for (Entity e : p.arrows.values()) e.discard();
+			clear(p);
 			p.grid.remove();
 		}
 	}
@@ -625,7 +659,7 @@ public final class ArenaSession implements Session {
 		List<View> out = new ArrayList<>();
 		for (Plot p : plots) for (int i = 0; i < p.bot.length; i++) {
 			Fighter f = p.env.bots[i];
-			String doing = p.env instanceof MoveEnv m ? m.task.title + " " + Math.round(m.level * 100) + " %" : p.env instanceof BossEnv b ? "gegen " + Group.mob(b.level) : f.dead ? "ausgeschieden" : "Kampf";
+			String doing = p.env instanceof MoveEnv m ? m.task.title + " " + Math.round(m.level * 100) + " %" : p.env instanceof BossEnv b ? "gegen " + Group.mob(b.level) : f.dead ? "ausgeschieden" : p.env instanceof DuelEnv d ? "Kampf mit " + d.kind.title : "Kampf";
 			out.add(new View(p.bot[i], group.bots[p.bot[i] % group.bots.length].name, p.body[i] == null || p.body[i].isRemoved() ? -1 : p.body[i].getId(), f.health / f.maxHealth, doing + (p.idea && i == 0 ? " (probiert Neues)" : ""), p.env.sum[i], f.dead,
 					points[p.bot[i] % points.length], new Vec3(f.x + p.origin.getX(), f.y + p.origin.getY(), f.z + p.origin.getZ()), group));
 		}

@@ -59,7 +59,7 @@ public final class KiLabor implements ModInitializer {
 					for (Session s : Live.sessions()) if (s instanceof WildSession w) for (WildBot b : w.bots) say(c.getSource(), b.debug());
 					for (Session s : Live.sessions()) if (s instanceof ArenaSession a) say(c.getSource(), a.result() + ", aus der Welt gelernt: " + a.group().liveSamples + ", offen " + a.group().inbox.size());
 					for (Group g : Lab.get().groups) {
-						StringBuilder known = new StringBuilder(g.config.name + " weiß " + g.lore.finds.size() + "/" + dev.kilabor.macro.Lore.secrets() + " nach " + g.lore.attempts + " Versuchen:");
+						StringBuilder known = new StringBuilder(g.config.name + " weiß " + g.lore.finds.size() + "/" + dev.kilabor.macro.Lore.secrets(g.config.quest) + " nach " + g.lore.attempts + " Versuchen:");
 						for (var f : g.lore.finds) known.append(" ").append(dev.kilabor.macro.Lore.title(f.what())).append(" (").append(f.who()).append("),");
 						say(c.getSource(), known.toString());
 					}
@@ -76,7 +76,7 @@ public final class KiLabor implements ModInitializer {
 					if (Lab.get().groups.isEmpty()) return 0;
 					Group g = Lab.get().groups.getFirst();
 					String mode = StringArgument.getString(c, "modus").toUpperCase(Locale.ROOT);
-					Live.arena(List.of(g), new ArenaSession.Setup(mode.equals("LAGER") ? null : Mode.valueOf(mode), null, IntegerArgument.getInteger(c, "anzahl"), -1, Kit.Preset.MIXED, null, null, IntegerArgument.getInteger(c, "tempo")), c.getSource().getPlayer());
+					Live.arena(List.of(g), new ArenaSession.Setup(mode.equals("LAGER") ? null : Mode.valueOf(mode), null, IntegerArgument.getInteger(c, "anzahl"), -1, Kit.Preset.ALL, null, null, IntegerArgument.getInteger(c, "tempo")), c.getSource().getPlayer());
 					return 1;
 				})))))
 				// Puts the first bot right before a step, to test the late parts without waiting for hours.

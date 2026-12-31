@@ -7,6 +7,7 @@ import dev.kilabor.lab.Snapshot;
 import dev.kilabor.lab.Template;
 import dev.kilabor.mc.Live;
 import dev.kilabor.mc.PlayerDuel;
+import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.Kit;
 
 import java.util.List;
@@ -14,7 +15,7 @@ import java.util.List;
 /** The player against a bot: choose it, fight, and see how it went. */
 final class DuelPage {
 	private static int generation = -1, arena = -1;
-	private static Kit.Preset kit = Kit.Preset.SWORD;
+	private static Kit.Preset kit = Kit.Preset.ALL;
 
 	void draw(LabScreen t) {
 		PlayerDuel over = Live.finished;
@@ -53,18 +54,21 @@ final class DuelPage {
 		d.centered("gegen", 262, 72, 0.8F, Look.GREY);
 		d.text(bots[BotsPage.chosen].name, 288, 68, 1.4F, Look.TEXT);
 		d.fitted("Generation " + s.number + " · " + Math.round(s.elo) + " Elo · Prüfung " + Look.percent(s.score[0]), 288, 83, 0.75F, 176, Look.GREY);
-		t.slider("gen", "Generation", generation < 0 ? s.number + " (neueste)" : Integer.toString(s.number), 174, 98, 288, kept.indexOf(s), kept.size(), i -> generation = i == kept.size() - 1 ? -1 : kept.get(i).number, "Zum Üben eine alte Generation, für die Herausforderung die neueste");
-		t.head("Ausrüstung für beide", 174, 126);
+		t.slider("gen", "Generation", generation < 0 ? s.number + " (neueste)" : Integer.toString(s.number), 174, 92, 288, kept.indexOf(s), kept.size(), i -> generation = i == kept.size() - 1 ? -1 : kept.get(i).number, "Zum Üben eine alte Generation, für die Herausforderung die neueste");
+		t.head("Kit für beide", 174, 113);
 		int k = 0;
-		for (Kit.Preset p : Kit.Preset.values()) {
-			if (p == Kit.Preset.MIXED) continue;
-			float x = 174 + k % 3 * 97, y = 136 + k / 3 * 21, o = t.spot("dk" + p, x, y, 94, 18, b -> {
+		List<Kit.Preset> kits = new java.util.ArrayList<>(List.of(DuelEnv.ARTS));
+		kits.addFirst(Kit.Preset.ALL);
+		for (Kit.Preset p : kits) {
+			float art = p.many() ? -1 : g.art[p.ordinal()];
+			float x = 174 + k % 4 * 72.5F, y = 121 + k / 4 * 19, o = t.spot("dk" + p, x, y, 70.5F, 17, b -> {
 				Sound.click();
 				kit = p;
-			});
-			d.round(x, y, 94, 18, 2, p == kit ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
-			d.item(p.icon, x + 11, y + 9, 13);
-			d.fitted(p.title, x + 21, y + 5.5F, 0.8F, 70, p == kit ? 0xFFFFFFFF : Look.GREY);
+			}, p.many() ? "Jedes Mal ein anderes Kit" : p.title, p.many() ? "" : art < 0 ? "Damit hat der Bot noch nicht geübt" : "Der Bot gewinnt damit " + Look.percent(art) + " seiner Übungskämpfe");
+			d.round(x, y, 70.5F, 17, 2, p == kit ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
+			d.item(p.icon, x + 9, y + 8, 12);
+			if (art >= 0) d.rect(x + 2, y + 15, 66.5F * art, 1, art >= 0.75F ? Look.GREEN : Look.GOLD);
+			d.fitted(p.many() ? "Zufällig" : p.title, x + 17, y + 5, 0.75F, 52, p == kit ? 0xFFFFFFFF : Look.GREY);
 			k++;
 		}
 		t.head("Arena", 174, 184);
@@ -92,7 +96,7 @@ final class DuelPage {
 		PlayerDuel.Report r = f.report;
 		String head = r.draw ? "Unentschieden" : r.won ? "Du hast gewonnen" : f.bot.name + " hat gewonnen";
 		d.centered(head, Table.W / 2, 40, 1.8F, r.draw ? Look.GOLD : r.won ? Look.GREEN : Look.RED);
-		d.centered("gegen " + f.bot.name + ", Generation " + f.generation.number + " · " + f.preset.title + " · " + r.seconds + " Sekunden", Table.W / 2, 60, 0.85F, Look.GREY);
+		d.centered("gegen " + f.bot.name + ", Generation " + f.generation.number + " · " + f.kit().title + " · " + r.seconds + " Sekunden", Table.W / 2, 60, 0.85F, Look.GREY);
 		t.board(110, 74, 260, 92);
 		d.right("Du", 190, 80, 1, Look.TEXT);
 		d.text(f.bot.name, 290, 80, 1, Look.TEXT);

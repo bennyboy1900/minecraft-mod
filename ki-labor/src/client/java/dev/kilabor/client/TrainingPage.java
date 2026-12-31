@@ -32,7 +32,7 @@ final class TrainingPage {
 		Config c = g.config;
 		t.groups(34);
 		t.board(10, 54, 118, 231);
-		t.head("Name", 18, 60);
+		t.head("Name · Ziel " + LabScreen.brief(c.quest), 18, 60);
 		t.field("name", c.name, 18, 70, 102, 16, s -> {
 			c.name = s;
 			changed(g);
@@ -59,7 +59,7 @@ final class TrainingPage {
 			else LabScreen.lab().start(o);
 		}, "Mehrere Gruppen trainieren unabhängig voneinander", "und teilen sich die Rechenzeit");
 		t.button("copy", "Mit Können kopieren", 18, 183, 102, 15, LabScreen.lab().groups.size() < 8, () -> {
-			Group n = LabScreen.create();
+			Group n = LabScreen.create(c.quest);
 			n.config.name = (c.name.length() > 13 ? c.name.substring(0, 13) : c.name) + " 2";
 			n.config.bots = c.bots;
 			System.arraycopy(c.plan, 0, n.config.plan, 0, c.plan.length);
@@ -98,9 +98,9 @@ final class TrainingPage {
 				changed(g);
 			}, "Linksklick mehr, Rechtsklick weniger", "Gerade: " + SHARE[on]), lit = t.glide("mode" + m, on > 0 ? 1 : 0);
 			d.round(x, y, w, h, 3, Look.mix(Look.mix(Look.HOLE, 0xFF173A2A, lit), Look.HOVER, o * 0.5F));
-			d.item(m.icon, x + 15, y + 17, 18);
-			d.fitted(m.title, x + 30, y + 6, 0.9F, w - 36, on > 0 ? 0xFFFFFFFF : Look.GREY);
-			d.wrapped(m.desc, x + 30, y + 16, 0.7F, w - 36, Look.GREY);
+			d.item(m.icon(c.quest), x + 15, y + 17, 18);
+			d.fitted(m.title(c.quest), x + 30, y + 6, 0.9F, w - 36, on > 0 ? 0xFFFFFFFF : Look.GREY);
+			d.wrapped(m.desc(c.quest), x + 30, y + 16, 0.7F, w - 36, Look.GREY);
 			for (int k = 0; k < 3; k++) d.rect(x + 7 + k * 6, y + 32, 5, 2.5F, k < on ? Look.GREEN : 0xFF2A3F4E);
 			float sum = 0;
 			int n = 0;
@@ -146,14 +146,14 @@ final class TrainingPage {
 		Kit.Preset[] all = Kit.Preset.values();
 		for (Kit.Preset k : all) {
 			int i = k.ordinal();
-			float x = a + i % 4 * 80, y = 187 + i / 4 * 20, o = t.spot("kit" + k, x, y, 77, 17, e -> {
+			float x = a + i % 5 * 63.6F, y = 186 + i / 5 * 16.5F, o = t.spot("kit" + k, x, y, 61.6F, 15, e -> {
 				Sound.click();
 				c.kit = i;
 				changed(g);
-			});
-			t.d.round(x, y, 77, 17, 2, c.kit == i ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
-			t.d.item(k.icon, x + 10, y + 8.5F, 12);
-			t.d.fitted(k.title, x + 19, y + 5, 0.75F, 56, c.kit == i ? 0xFFFFFFFF : Look.GREY);
+			}, k.title);
+			t.d.round(x, y, 61.6F, 15, 2, c.kit == i ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
+			t.d.item(k.icon, x + 8, y + 7.5F, 11);
+			t.d.fitted(k.title, x + 15, y + 4.5F, 0.7F, 45, c.kit == i ? 0xFFFFFFFF : Look.GREY);
 		}
 		int cores = LabScreen.lab().cores();
 		t.d.wrapped(c.bots * c.worlds + " Plätze gleichzeitig. Das Training rechnet außerhalb der Echtzeit auf " + cores + (cores == 1 ? " Prozessorkern" : " Prozessorkernen") + ", auch auf dem Titelbildschirm. Das Ticktempo der sichtbaren Welt stellst du unter „Welten“ ein.", a, 238, 0.8F, 316, Look.GREY);

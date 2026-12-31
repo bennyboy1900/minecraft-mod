@@ -10,6 +10,7 @@ import dev.kilabor.macro.Item;
 import dev.kilabor.macro.Lore;
 import dev.kilabor.macro.MacroSim;
 import dev.kilabor.macro.Milestone;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.macro.Survivor;
 import dev.kilabor.sim.BossEnv;
 import dev.kilabor.sim.DuelEnv;
@@ -59,6 +60,9 @@ public final class Group {
 	public final long[] skipped = new long[Milestone.COUNT];
 	public final float[] habit = new float[Milestone.COUNT];
 	public final long[] deeds = new long[Deed.COUNT];
+	/** For each kit how many fights there were, and how often the bots beat opponents that follow simple rules, -1 if unknown. */
+	public final long[] artFights = new long[Kit.Preset.COUNT];
+	public final float[] art = new float[Kit.Preset.COUNT];
 	public int fastest;
 	/** What winners and losers do differently: hits, critical hits, sprint hits, shield, combo. */
 	public final float[] winner = new float[5], loser = new float[5];
@@ -112,8 +116,11 @@ public final class Group {
 		lore.told = f -> tell(f.who() + " hat herausgefunden: " + Lore.title(f.what()));
 		for (Brain b : Brain.values()) {
 			policy[b.ordinal()] = b.create(seed + b.ordinal());
+			if (b == Brain.PLAN) Graft.close(policy[b.ordinal()].actor, config.quest);
 			live[b.ordinal()] = policy[b.ordinal()].actor.copy();
 		}
+		lore.quest = config.quest;
+		Arrays.fill(art, -1);
 		Arrays.fill(score, -1);
 		Arrays.fill(spread, 1);
 		bots = new Bot[0];
@@ -196,11 +203,40 @@ public final class Group {
 
 	/** From 1 to 4, follows from what the bots can do and from nothing else. */
 	public int phase() {
+		if (config.quest == Quest.PVP) {
+			float duel = at(Skill.DUEL), arts = arts();
+			return duel > 0.75F && arts > 0.9F ? 4 : duel > 0.55F && arts > 0.75F ? 3 : duel > 0.25F && arts > 0.5F ? 2 : 1;
+		}
 		float basics = (at(Skill.RUN) + at(Skill.TOWER)) / 2, progress = at(Skill.PROGRESS), fight = Math.max(at(Skill.DUEL), at(Skill.BOSS)), moves = (at(Skill.BRIDGE) + at(Skill.MLG) + at(Skill.CLUTCH) + at(Skill.JUMP)) / 4;
 		if (progress > 0.95F && fight > 0.7F && moves > 0.6F) return 4;
 		if (progress > 0.7F && fight > 0.5F && basics > 0.6F && moves > 0.25F) return 3;
 		if (progress > 0.4F && basics > 0.4F || basics > 0.6F && fight > 0.3F) return 2;
 		return 1;
+	}
+
+	/** Average over all kits, 0 as long as one of them was not even tried. */
+	public float arts() {
+		float sum = 0;
+		for (Kit.Preset p : DuelEnv.ARTS) sum += Math.max(0, art[p.ordinal()]);
+		return sum / DuelEnv.ARTS.length;
+	}
+
+	/** What goes badly is practised more often. */
+	public Kit.Preset art(Rng dice) {
+		if (!config.coach) return DuelEnv.ARTS[dice.below(DuelEnv.ARTS.length)];
+		float sum = 0;
+		float[] w = new float[DuelEnv.ARTS.length];
+		// The first five are the hard ones, they need more time than a simple sword.
+		for (int i = 0; i < w.length; i++) sum += w[i] = (i < 5 ? 1.4F : 0.7F) * (1.15F - Math.max(0, art[DuelEnv.ARTS[i].ordinal()]));
+		float r = dice.unit() * sum;
+		for (int i = 0; i < w.length; i++) if ((r -= w[i]) <= 0) return DuelEnv.ARTS[i];
+		return DuelEnv.ARTS[0];
+	}
+
+	private void art(DuelEnv env, boolean measured, boolean won) {
+		int k = env.kind.ordinal();
+		artFights[k]++;
+		if (measured) art[k] = art[k] < 0 ? won ? 1 : 0 : art[k] + ((won ? 1 : 0) - art[k]) * 0.01F;
 	}
 
 	private float at(Skill s) {
@@ -293,11 +329,15 @@ public final class Group {
 		}
 		survival += (s.time - survival) * 0.02F;
 		reached += (s.reached() - reached) * 0.02F;
-		if (s.dragon <= 0) {
+		if (s.won()) {
 			victories++;
 			if (b.fastest == 0 || s.time < b.fastest) b.fastest = s.time;
 			if (fastest == 0 || s.time < fastest) {
-				if (fastest == 0) tell(b.name + " hat als Erster das Spiel durchgespielt");
+				if (fastest == 0) tell(b.name + switch (config.quest) {
+					case NETHERITE -> " trägt als Erster Full Netherite";
+					case EFFECTS -> " hatte als Erster alle 35 Effekte gleichzeitig";
+					default -> " hat als Erster das Spiel durchgespielt";
+				});
 				fastest = s.time;
 			}
 		}
@@ -314,6 +354,9 @@ public final class Group {
 			// Unusual ideas mostly go wrong. That says nothing about how good somebody is.
 			if (m.idea && r.bot == 0) experiments.incrementAndGet();
 			else ended(m.bot[r.bot], r);
+			if (env instanceof DuelEnv d && r.bot == 0 && !m.idea) synchronized (Group.this) {
+				art(d, m.partner != null && d.fair, r.success);
+			}
 			if (r.success) shine(m.tape[r.bot], m.bot[r.bot], r);
 		};
 		m.tape = new Masters.Tape[m.bot.length];
@@ -375,6 +418,8 @@ public final class Group {
 				n = mode == Mode.TEAM ? k % 2 == 0 ? 4 : 6 : many ? 6 : 2;
 				DuelEnv d = new DuelEnv(t == null ? new Voxels(DuelEnv.SIZE, 12, DuelEnv.SIZE) : new Voxels(t.cells().w, t.cells().h, t.cells().d), n, many ? n : 2, (mode == Mode.TEAM ? Skill.TEAM : many ? Skill.FFA : Skill.DUEL).ordinal(), new Rng(rng.next()));
 				d.preset = Kit.Preset.values()[config.kit];
+				d.choose = this::art;
+				d.lift = 0.3F;
 				if (t != null) {
 					d.template = t.cells();
 					d.spawns = t.spawns();
@@ -481,6 +526,7 @@ public final class Group {
 			MacroSim sim = new MacroSim(together, mode, new Rng(rng.next()));
 			sim.archive = archive;
 			sim.lore = lore;
+			sim.quest = config.quest;
 			sim.names = new String[together];
 			int[] who = new int[together];
 			for (int i = 0; i < together; i++) who[i] = (used + i) % config.bots;
@@ -492,7 +538,7 @@ public final class Group {
 				if (odd) experiments.incrementAndGet();
 				lived(who[bot], mode, s.bots[bot], success, points, reward, s.level, whole && !odd);
 				// Whoever wins is better the faster it was.
-				if (whole) shine(w.tape[bot], who[bot], SKILLS[mode].ordinal(), points + (s.bots[bot].dragon <= 0 ? 0.5F * 72000 / (72000 + s.bots[bot].time) : 0), s.level);
+				if (whole) shine(w.tape[bot], who[bot], SKILLS[mode].ordinal(), points + (s.bots[bot].won() ? 0.5F * 72000 / (72000 + s.bots[bot].time) : 0), s.level);
 			};
 			list.add(w);
 		}
@@ -559,7 +605,7 @@ public final class Group {
 			sleep(200);
 			return;
 		}
-		doing = mode.title;
+		doing = mode.title(config.quest);
 		Runner run = runners.get(mode);
 		if (run == null || mode == Mode.TEAM) {
 			run = switch (mode) {
@@ -783,12 +829,14 @@ public final class Group {
 	/** Takes over the networks of another group. */
 	public synchronized void inherit(Group o) {
 		for (int i = 0; i < 3; i++) {
+			// The way to one goal is of no use for another one.
+			if (i == Brain.PLAN.ordinal() && o.config.quest != config.quest) continue;
 			policy[i].actor.set(o.live[i].p);
 			policy[i].critic.set(o.policy[i].critic.p);
 			live[i] = policy[i].actor.copy();
 		}
 		elo = o.elo;
-		lore.copy(o.lore);
+		if (o.config.quest == config.quest) lore.copy(o.lore);
 		masters.copy(o.masters);
 		System.arraycopy(o.score, 0, score, 0, score.length);
 		System.arraycopy(o.levels.level, 0, levels.level, 0, score.length);

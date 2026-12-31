@@ -3,7 +3,7 @@ package dev.kilabor.client;
 import dev.kilabor.lab.Bot;
 import dev.kilabor.lab.Group;
 import dev.kilabor.lab.Skill;
-import dev.kilabor.macro.Milestone;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.mc.Live;
 import dev.kilabor.mc.Session;
 
@@ -43,7 +43,7 @@ final class BotsPage {
 	private static String value(Bot b, int tab) {
 		return switch (tab) {
 			case 1 -> b.longest == 0 ? "–" : Look.time(b.longest);
-			case 4 -> b.fastest > 0 ? Look.time(b.fastest) : b.steps + "/" + Milestone.COUNT;
+			case 4 -> b.fastest > 0 ? Look.time(b.fastest) : b.steps + "/" + LabScreen.group().config.quest.path.size();
 			default -> Look.percent(by(tab).applyAsDouble(b));
 		};
 	}
@@ -55,6 +55,7 @@ final class BotsPage {
 		Bot[] bots = g.bots;
 		if (chosen >= bots.length) chosen = 0;
 		t.board(10, 54, 226, 231);
+		TABS[4] = LabScreen.brief(g.config.quest.lives() ? g.config.quest : Quest.SPEEDRUN);
 		t.chips("rank", TABS, 16, 60, 214, tab, k -> tab = k);
 		List<Integer> order = new ArrayList<>();
 		for (int i = 0; i < bots.length; i++) order.add(i);
@@ -76,7 +77,7 @@ final class BotsPage {
 				d.round(16, ry, 209, 15, 2, on ? Look.CHOSEN : Look.mix(Look.BOARD, Look.HOVER, o));
 				d.right(Integer.toString(k + 1), 32, ry + 4, 0.8F, k < 3 ? Look.GOLD : Look.GREY);
 				d.fitted(bots[i].name, 38, ry + 4, 0.9F, 48, on ? 0xFFFFFFFF : Look.TEXT);
-				float part = tab == 4 ? bots[i].fastest > 0 ? 1 : bots[i].steps / (float) Milestone.COUNT : (float) (v[i] / Math.max(top, tab == 1 ? top : 1));
+				float part = tab == 4 ? bots[i].fastest > 0 ? 1 : bots[i].steps / (float) g.config.quest.path.size() : (float) (v[i] / Math.max(top, tab == 1 ? top : 1));
 				d.rect(90, ry + 6, 76, 3, Look.HOLE);
 				d.rect(90, ry + 6, 76 * Math.clamp(part, 0, 1), 3, g.config.color);
 				d.right(value(bots[i], tab), 221, ry + 4, 0.8F, Look.TEXT);
@@ -95,7 +96,7 @@ final class BotsPage {
 				{"Kritische Treffer", b.hits == 0 ? "–" : Look.percent(b.crits / (double) b.hits)}, {"Sprint-Treffer (W-Tap)", b.hits == 0 ? "–" : Look.percent(b.sprintHits / (double) b.hits)},
 				{"Längste Combo", b.bestCombo + " Treffer"}, {"Schildblocks", Look.number(b.blocks)},
 				{"Schaden gegeben/genommen", b.taken == 0 ? "–" : Look.one(b.dealt / b.taken) + " zu 1"}, {"Schnellste Brücke", b.bridge == 0 ? "–" : Look.one(b.bridge) + " Blöcke/s"},
-				{"Längstes Leben", b.longest == 0 ? "–" : Look.time(b.longest)}, {"Weitester Schritt", b.steps == 0 ? "–" : Milestone.values()[Math.min(b.steps, Milestone.COUNT) - 1].title}};
+				{"Längstes Leben", b.longest == 0 ? "–" : Look.time(b.longest)}, {"Weitester Schritt", b.steps == 0 ? "–" : g.config.quest.path.get(Math.min(b.steps, g.config.quest.path.size()) - 1).title}};
 		for (int i = 0; i < rows.length; i++) {
 			float x = 249 + i % 2 * 110, y = 90 + i / 2 * 13, w = 104;
 			d.fitted(rows[i][0], x, y, 0.72F, w - d.width(rows[i][1], 0.75F) - 4, Look.GREY);

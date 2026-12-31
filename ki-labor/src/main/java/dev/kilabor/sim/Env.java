@@ -66,6 +66,8 @@ public abstract class Env {
 	public final void reset() {
 		arena.fighters.clear();
 		arena.arrows.clear();
+		arena.carts.clear();
+		arena.rails.clear();
 		Arrays.fill(sum, 0);
 		Arrays.fill(done, (byte) 0);
 		Arrays.fill(active, true);
@@ -100,6 +102,7 @@ public abstract class Env {
 		for (Fighter f : arena.fighters) {
 			if (f.dead) continue;
 			f.physics(arena.grid);
+			confine(f);
 			if (f.kind == 0) {
 				if (f.landed > 3) f.lose(arena, null, (float) Math.ceil(f.landed - 3));
 				if (f.lava && tick % 10 == 0) f.lose(arena, null, 4);
@@ -107,11 +110,16 @@ public abstract class Env {
 			if (!f.dead && f.y < abyss) f.lose(arena, null, 1000);
 		}
 		arena.arrows();
+		arena.carts();
 		after();
 		if (!over && tick >= limit) timeout();
 	}
 
 	protected void before() {
+	}
+
+	/** Keeps somebody inside who could fly over the walls. */
+	protected void confine(Fighter f) {
 	}
 
 	protected abstract void after();

@@ -13,6 +13,19 @@ public final class DuelEnv extends Env {
 	/** An arena somebody built, copied in before each fight. */
 	public Voxels template;
 	public int winner = -1;
+	/** Picks the things for the next fight if the preset stands for many. Null for all of them alike. */
+	public java.util.function.Function<Rng, Kit.Preset> choose;
+	/** What this fight is about. */
+	public Kit.Preset kind = Kit.Preset.SWORD;
+	/**
+	 * How often a fight starts right before the interesting moment: somebody is up in the air with a mace, or a minecart
+	 * already stands next to the opponent. Nobody would find out by chance what that is good for.
+	 */
+	public float lift;
+	/** Whether everybody started unhurt and with all things. */
+	public boolean fair = true;
+	/** How many times longer than usual a fight may take. */
+	public int patience = 1;
 	private final double[] last;
 
 	/** @param teams number of teams, the bots are spread evenly */
@@ -41,16 +54,27 @@ public final class DuelEnv extends Env {
 		};
 	}
 
+	/** All ways of fighting that are different enough to be counted separately. */
+	public static final Kit.Preset[] ARTS = {Kit.Preset.MACE, Kit.Preset.SPEAR_MACE, Kit.Preset.SPEAR, Kit.Preset.CART, Kit.Preset.TOTEM, Kit.Preset.SWORD, Kit.Preset.SHIELD, Kit.Preset.AXE, Kit.Preset.BOW, Kit.Preset.FULL, Kit.Preset.FISTS};
+
+	private Kit draw() {
+		kind = preset;
+		if (preset == Kit.Preset.ALL) kind = choose != null ? choose.apply(rng) : ARTS[rng.below(ARTS.length)];
+		return kind == Kit.Preset.MIXED ? random(rng) : kind.kit;
+	}
+
 	@Override
 	protected void setup() {
 		winner = -1;
+		Kit kit = draw();
+		limit = ((kit.armor() == 5 ? 2400 : 1200) + Math.max(0, bots.length - 6) * 25) * patience;
 		level = (float) levels.applyAsDouble(skill);
 		if (template != null) ((Voxels) arena.grid).copy(template);
 		else if (!custom) {
 			Grid g = arena.grid;
 			g.clear();
 			g.fill(1, FLOOR - 1, 1, size - 2, FLOOR - 1, size - 2, Grid.SOLID);
-			for (int y = FLOOR; y < FLOOR + 3; y++) for (int i = 0; i < size; i++) {
+			for (int y = FLOOR; y < FLOOR + (kit.flies() ? 7 : 3); y++) for (int i = 0; i < size; i++) {
 				g.set(i, y, 0, Grid.WALL);
 				g.set(i, y, size - 1, Grid.WALL);
 				g.set(0, y, i, Grid.WALL);
@@ -58,7 +82,6 @@ public final class DuelEnv extends Env {
 			}
 			ground(g);
 		}
-		Kit kit = preset == Kit.Preset.MIXED ? random(rng) : preset.kit;
 		float turn = rng.range(0, 360), out = rng.range(2.5F, 9);
 		for (int i = 0; i < bots.length; i++) {
 			Fighter f = bots[i];
@@ -75,6 +98,59 @@ public final class DuelEnv extends Env {
 			}
 			goals[i].task = -1;
 			last[i] = Double.NaN;
+		}
+		fair = true;
+		if (lift > 0 && kit.armor() == 5 && rng.chance(0.5)) {
+			// Fights in this armor last for minutes. Those that start late teach how to bring them to an end.
+			fair = false;
+			int left = rng.below(kit.arms().totems() + 1);
+			float health = rng.range(4, 20);
+			for (Fighter f : bots) {
+				f.totems = left;
+				f.health = Math.min(20, health + rng.range(0, 4));
+			}
+		}
+		if (lift > 0 && rng.chance(lift)) lift();
+	}
+
+	private void lift() {
+		for (Fighter f : bots) {
+			Fighter o = nearest(f);
+			if (o == null || !rng.chance(0.6)) continue;
+			Kit.Arms k = f.kit.arms();
+			if (k.carts() > 0 && spawns == null) {
+				double a = rng.range(0, 6.28F), r = rng.range(0.6F, 2);
+				double x = Body.floor(o.x + Math.cos(a) * r) + 0.5, z = Body.floor(o.z + Math.sin(a) * r) + 0.5;
+				if (arena.grid.get(Body.floor(x), Body.floor(o.y), Body.floor(z)) != Grid.AIR) continue;
+				arena.rails.add(new int[]{Body.floor(x), Body.floor(o.y), Body.floor(z)});
+				arena.put(f, x, o.y + 0.06, z);
+				f.slot = Fighter.BOW;
+			} else if (k.mace() || k.spear()) {
+				double x = o.x + rng.range(-1, 1) * 4, z = o.z + rng.range(-1, 1) * 4;
+				f.lifted = f.y;
+				f.x = Math.clamp(x, 2, size - 2.0);
+				f.z = Math.clamp(z, 2, size - 2.0);
+				f.y += rng.range(4, 13);
+				f.slot = k.mace() && (!k.spear() || rng.chance(0.6)) ? Fighter.MACE : Fighter.SPEAR;
+				f.yaw = (float) Math.toDegrees(Math.atan2(-(o.x - f.x), o.z - f.z)) + rng.range(-20, 20);
+				f.pitch = rng.range(10, 80);
+				for (int up = 1; up < 6 && !f.free(arena.grid, f.x, f.y, f.z); up++) f.y++;
+			}
+		}
+	}
+
+	/** Who is thrown up into the air must not come down behind the glass. */
+	@Override
+	protected void confine(Fighter f) {
+		if (custom && spawns != null || template != null || f.y < FLOOR) return;
+		double low = 1.3, high = size - 1.3, x = Math.clamp(f.x, low, high), z = Math.clamp(f.z, low, high);
+		if (x != f.x) {
+			f.x = x;
+			f.vx = 0;
+		}
+		if (z != f.z) {
+			f.z = z;
+			f.vz = 0;
 		}
 	}
 
@@ -114,8 +190,10 @@ public final class DuelEnv extends Env {
 	@Override
 	protected void hurt(Fighter who, Fighter by, float amount) {
 		int i = index(who), j = by == null ? -1 : index(by);
-		if (i >= 0) reward[i] -= amount * 0.04F;
-		if (j >= 0) reward[j] += amount * 0.05F;
+		// Whoever has totems can be hurt much more often until it is over.
+		float k = 1 / (1 + 0.45F * who.kit.arms().totems());
+		if (i >= 0) reward[i] -= amount * 0.04F * k;
+		if (j >= 0) reward[j] += amount * 0.05F * k;
 	}
 
 	@Override
@@ -135,6 +213,25 @@ public final class DuelEnv extends Env {
 		for (Fighter f : bots) if (!f.dead) left++;
 		reward[i] += 0.6F * (bots.length - left) / bots.length;
 		end(i, left < bots.length / 10, false);
+	}
+
+	/** In netherite many fights are not decided in time. Then it counts who has clearly done more damage. */
+	@Override
+	protected void timeout() {
+		if (bots.length == 2 && bots[0].kit.armor() == 5 && patience == 1) {
+			float a = bots[0].dealt, b = bots[1].dealt;
+			int best = a > b * 1.3F + 5 ? 0 : b > a * 1.3F + 5 ? 1 : -1;
+			if (best >= 0) {
+				winner = bots[best].team;
+				for (int i = 0; i < 2; i++) {
+					reward[i] += i == best ? 0.5F : -0.3F;
+					end(i, i == best, false);
+				}
+				over = true;
+				return;
+			}
+		}
+		super.timeout();
 	}
 
 	private int alive() {

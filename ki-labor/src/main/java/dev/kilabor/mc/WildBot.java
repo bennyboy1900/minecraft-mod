@@ -10,6 +10,7 @@ import dev.kilabor.macro.Item;
 import dev.kilabor.macro.Lore;
 import dev.kilabor.macro.MacroSim;
 import dev.kilabor.macro.Milestone;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.macro.Survivor;
 import dev.kilabor.macro.Survivor.Sight;
 import dev.kilabor.sim.Act;
@@ -121,6 +122,9 @@ final class WildBot {
 	private int needBefore;
 	/** Ticks in which a rule and not the network moved it. */
 	private int helped;
+	/** Chests of bastions that are empty by now, and gold that is not yet a whole ingot. */
+	private final List<BlockPos> emptied = new java.util.ArrayList<>();
+	private int nuggets;
 	private int loadBefore, dimBefore, crystalsBefore;
 
 	WildBot(WildSession session, int index) {
@@ -153,6 +157,9 @@ final class WildBot {
 		s.reset();
 		s.lore = lore();
 		s.mode = session.mode;
+		s.quest = session.group().config.quest;
+		emptied.clear();
+		nuggets = 0;
 		s.genes = bot().genes;
 		s.clock = (int) (level.getOverworldClockTime() % 24000);
 		started = session.time;
@@ -207,7 +214,7 @@ final class WildBot {
 	}
 
 	private Kit kit() {
-		return new Kit(s.sword(), 0, s.has(Item.BOW) > 0 && s.has(Item.ARROW) > 0, s.has(Item.ARROW), s.has(Item.SHIELD) > 0, s.has(Item.ARMOR) >= 2 ? 3 : 0, Math.min(64, s.has(Item.COBBLE)), s.has(Item.WATER) > 0, 0);
+		return new Kit(s.sword(), 0, s.has(Item.BOW) > 0 && s.has(Item.ARROW) > 0, s.has(Item.ARROW), s.has(Item.SHIELD) > 0, s.has(Item.NETHERITE_ARMOR) >= 2 ? 5 : s.has(Item.DIAMOND_ARMOR) >= 2 ? 4 : s.has(Item.ARMOR) >= 2 ? 3 : 0, Math.min(64, s.has(Item.COBBLE)), s.has(Item.WATER) > 0, 0);
 	}
 
 	private void dress() {
@@ -266,7 +273,8 @@ final class WildBot {
 			case FIND_STRONGHOLD, FIND_FORTRESS -> 12000;
 			case DIAMOND_ORE, IRON_ORE, COAL_ORE, OBSIDIAN_BLOCK, HIT_DRAGON -> 4800;
 			case SHELTER -> 6000;
-			case CAST, REPAIR -> 12000;
+			case CAST, REPAIR, FIND_BASTION, LOOT_BASTION, DEBRIS, BLAST_DEBRIS -> 12000;
+			case GOLD_ORE -> 4800;
 			default -> 2400;
 		};
 	}
@@ -329,8 +337,32 @@ final class WildBot {
 		else if (st.is(Items.BLAZE_ROD)) i = Item.ROD;
 		else if (st.is(Items.ENDER_PEARL)) i = Item.PEARL;
 		else if (st.is(Items.BEEF) || st.is(Items.PORKCHOP) || st.is(Items.MUTTON) || st.is(Items.CHICKEN) || st.is(Items.RABBIT)) i = Item.RAW_MEAT;
-		else return -1;
+		else i = rare(st);
+		if (st.is(Items.GOLD_NUGGET) && s.quest != Quest.SPEEDRUN) {
+			nuggets += st.getCount();
+			int whole = nuggets / 9;
+			nuggets %= 9;
+			return s.gain(Item.GOLD, whole);
+		}
+		if (i == null) return -1;
 		return s.gain(i, st.getCount());
+	}
+
+	/** What only matters for netherite and for the effects. */
+	private Item rare(ItemStack st) {
+		if (s.quest == Quest.SPEEDRUN || s.quest == Quest.PVP) return null;
+		if (st.is(Items.GOLD_INGOT) || st.is(Items.RAW_GOLD)) return Item.GOLD;
+		if (st.is(Items.ANCIENT_DEBRIS)) return Item.DEBRIS;
+		if (st.is(Items.NETHERITE_SCRAP)) return Item.SCRAP;
+		if (st.is(Items.NETHERITE_INGOT)) return Item.NETHERITE;
+		if (st.is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)) return Item.TEMPLATE;
+		if (st.is(Items.DIAMOND_HELMET) || st.is(Items.DIAMOND_CHESTPLATE) || st.is(Items.DIAMOND_LEGGINGS) || st.is(Items.DIAMOND_BOOTS)) return Item.DIAMOND_ARMOR;
+		if (st.is(ItemTags.WOOL)) return Item.WOOL;
+		if (st.is(Items.NETHER_WART)) return Item.WART;
+		if (st.is(Items.GLOWSTONE_DUST)) return Item.GLOW;
+		if (st.is(Items.WITHER_SKELETON_SKULL)) return Item.SKULL;
+		if (st.is(Items.GOLDEN_APPLE)) return Item.APPLE;
+		return null;
 	}
 
 	// ------------------------------------------------------------------ deciding
@@ -377,6 +409,7 @@ final class WildBot {
 		if (!ok) r -= 0.02F;
 		if (ok && idea != null && idea.hidden() >= 0 && proof()) r += learn(idea.hidden());
 		if (s.fortress) r += learn(Deed.FIND_FORTRESS.ordinal());
+		if (s.bastion) r += learn(Deed.FIND_BASTION.ordinal());
 		idea = null;
 		dress();
 		r += s.check() * (session.mode == MacroSim.SURVIVE ? 0.4F : session.mode == MacroSim.RESOURCE ? 0.3F : 1);
@@ -388,7 +421,7 @@ final class WildBot {
 		deed = null;
 		digging = null;
 		fighting = false;
-		boolean won = s.dragon <= 0;
+		boolean won = s.won();
 		if (won) r += 3;
 		batch.reward[step] = r;
 		batch.done[step] = (byte) (won ? 1 : 0);
@@ -444,6 +477,10 @@ final class WildBot {
 		}
 		look(s.dim == Survivor.OVERWORLD && !s.frame && !s.portal);
 		if (s.dim == Survivor.NETHER && !s.fortress && scan(b -> b.is(Blocks.NETHER_BRICKS), 32, false) != null) s.fortress = true;
+		if (s.dim == Survivor.NETHER && !s.bastion && lore().quest.has(Deed.FIND_BASTION)) {
+			BlockPos p = scan(WildBot::bastion, 32, false);
+			s.bastion = p != null && emptied.stream().allMatch(e -> e.distSqr(p) > 110 * 110);
+		}
 		s.mates = session.bots.size() - 1;
 		if (session.mode == MacroSim.COOP) {
 			java.util.Arrays.fill(s.team, 0);
@@ -592,7 +629,7 @@ final class WildBot {
 	private End run() {
 		if (clueless) return since > 8 ? End.FAILED : End.RUNNING;
 		if (deed.crafts()) {
-			boolean fire = deed == Deed.SMELT || deed == Deed.COOK;
+			boolean fire = deed == Deed.SMELT || deed == Deed.COOK || deed == Deed.SMELT_DEBRIS;
 			if (phase == 0) {
 				if (!s.can(deed)) return since > 20 ? End.FAILED : End.RUNNING;
 				phase = 1;
@@ -634,7 +671,7 @@ final class WildBot {
 			case PORTAL -> portal();
 			case CAST -> home && !s.frame && !s.portal && s.has(Item.WATER) > 0 && (s.has(Item.COBBLE) >= 8 || ring != null) ? cast() : no();
 			case REPAIR -> home && !s.frame && !s.portal && ruin != null ? repair() : no();
-			case FIND_FORTRESS -> s.dim == Survivor.NETHER && !s.fortress ? fortress() : no();
+			case FIND_FORTRESS -> s.dim == Survivor.NETHER && !s.fortress ? fortress(b -> b.is(Blocks.NETHER_BRICKS)) : no();
 			case BLAZES -> s.dim == Survivor.NETHER && s.fortress ? hunt(e -> e instanceof Blaze, 1, 48, Item.ROD) : no();
 			case ENDERMEN -> hunt(e -> e instanceof Enderman, 1, 48, Item.PEARL);
 			case FIND_STRONGHOLD -> home && !s.stronghold && s.has(Item.EYE) >= 1 ? stronghold() : no();
@@ -642,8 +679,125 @@ final class WildBot {
 			case CRYSTALS -> s.dim == Survivor.END && s.crystals > 0 ? crystals() : no();
 			case HIT_DRAGON -> s.dim == Survivor.END ? hitDragon() : no();
 			case GIVE -> session.mode == MacroSim.COOP ? session.give(this) ? End.DONE : End.FAILED : no();
+			case GOLD_ORE -> s.dim == Survivor.NETHER ? s.pick() >= 1 ? mine(b -> b.is(Blocks.NETHER_GOLD_ORE) || b.is(Blocks.GILDED_BLACKSTONE), true, 4, 200, 6) : no()
+					: home && s.pick() >= 3 ? mine(b -> b.is(BlockTags.GOLD_ORES), false, 3, -16, 6) : no();
+			case FIND_BASTION -> s.dim == Survivor.NETHER && !s.bastion ? fortress(WildBot::bastion) : no();
+			case LOOT_BASTION -> s.dim == Survivor.NETHER && s.bastion ? plunder() : no();
+			case DEBRIS -> s.dim == Survivor.NETHER && s.pick() >= 4 ? mine(WildBot::debris, false, 2, 15, 14) : no();
+			case BLAST_DEBRIS -> s.dim == Survivor.NETHER && s.pick() >= 4 && (s.has(Item.BED) > 0 || count > 0) ? blast() : no();
+			case WARTS -> s.dim == Survivor.NETHER && s.fortress ? mine(b -> b.is(Blocks.NETHER_WART), true, 6, 200, 6) : no();
+			case GLOWSTONE -> s.dim == Survivor.NETHER ? mine(b -> b.is(Blocks.GLOWSTONE), true, 2, 200, 6) : no();
+			case SKULLS -> s.dim == Survivor.NETHER && s.fortress ? hunt(e -> e instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton, 1, 48, Item.SKULL) : no();
 			default -> End.FAILED;
 		};
+	}
+
+	private static boolean bastion(BlockState b) {
+		return b.is(Blocks.POLISHED_BLACKSTONE_BRICKS) || b.is(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);
+	}
+
+	private static boolean debris(BlockState b) {
+		return b.is(Blocks.ANCIENT_DEBRIS);
+	}
+
+	/** From chest to chest, as long as there are any in sight. Whoever built them does not like that. */
+	private End plunder() {
+		if (target == null) {
+			if (!session.mayScan()) return End.RUNNING;
+			target = count >= 5 ? null : scan(b -> b.is(Blocks.CHEST), 48, false);
+			path = null;
+			if (target == null) {
+				if (count == 0) {
+					// Nothing in sight from here, so it goes closer to the walls first.
+					if (wander == null) {
+						BlockPos p = scan(WildBot::bastion, 48, false);
+						if (p == null || ++phase > 4) return leave(End.FAILED);
+						wander = Vec3.atCenterOf(p);
+					}
+					Vec3 to = wander;
+					if (go(to, q -> to.distanceToSqr(q.getX(), q.getY(), q.getZ()) < 25, true) != End.RUNNING) {
+						session.avoid(BlockPos.containing(to));
+						wander = null;
+					}
+					return End.RUNNING;
+				}
+				return leave(End.DONE);
+			}
+		}
+		End e = near(target, 3.5);
+		if (e == End.RUNNING) return e;
+		if (e == End.DONE) empty(target);
+		else phase++;
+		session.avoid(target);
+		emptied.add(target);
+		count++;
+		target = null;
+		return phase > 6 ? leave(End.DONE) : End.RUNNING;
+	}
+
+	private End leave(End how) {
+		s.bastion = false;
+		if (count > 0) worth += s.reach(Milestone.BASTION);
+		if (emptied.isEmpty()) emptied.add(body.blockPosition());
+		return how;
+	}
+
+	/** Takes everything of use out of a chest. */
+	private void empty(BlockPos p) {
+		if (!(level.getBlockEntity(p) instanceof net.minecraft.world.RandomizableContainer c)) return;
+		c.unpackLootTable(null);
+		for (int i = 0; i < c.getContainerSize(); i++) {
+			ItemStack st = c.getItem(i);
+			float w = st.is(Items.IRON_NUGGET) ? s.gain(Item.IRON, st.getCount() / 9) : loot(st);
+			if (w < 0) continue;
+			worth += w;
+			c.setItem(i, ItemStack.EMPTY);
+		}
+		level.playSound(null, p, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1, 1);
+	}
+
+	/** Beds explode in the Nether, and ancient debris is what is left standing. */
+	private End blast() {
+		if (count == 0) {
+			if (me.y > 19) {
+				if (wander == null) wander = new Vec3(me.x + session.rng.range(-20, 20), 15, me.z + session.rng.range(-20, 20));
+				Vec3 to = wander;
+				End e = go(to, p -> Math.abs(p.getX() - to.x) + Math.abs(p.getZ() - to.z) < 5 && Math.abs(p.getY() - to.y) < 4, true);
+				if (e == End.FAILED) {
+					wander = null;
+					if (++phase > 5) return e;
+				}
+				return End.RUNNING;
+			}
+			double sin = Math.sin(me.yaw * Body.DEG), cos = Math.cos(me.yaw * Body.DEG);
+			s.inv[Item.BED.ordinal()]--;
+			level.explode(body, me.x - sin * 5, me.y + 1, me.z + cos * 5, 5, true, Level.ExplosionInteraction.BLOCK);
+			body.hurtServer(level, level.damageSources().generic(), 3);
+			grid.fresh();
+			path = null;
+			wander = null;
+			count = 1;
+			wait = 20;
+			return End.RUNNING;
+		}
+		if (wait > 0) {
+			wait--;
+			return End.RUNNING;
+		}
+		if (count >= 3) return End.DONE;
+		if (target == null) target = scan(WildBot::debris, 12, false);
+		if (target == null) return End.DONE;
+		if (!debris(level.getBlockState(target))) {
+			target = null;
+			count++;
+			return End.RUNNING;
+		}
+		if (Vec3.atCenterOf(target).distanceToSqr(me.x, me.eyeY(), me.z) < 18) {
+			dig(target);
+			return End.RUNNING;
+		}
+		if (near(target, 3.6) == End.FAILED) return End.DONE;
+		return End.RUNNING;
 	}
 
 	/** Something that can not work. It still costs a moment. */
@@ -871,8 +1025,17 @@ final class WildBot {
 	}
 
 	private End mine(Sight sight, int most, int pick, int depth) {
+		return mine(matcher(sight), sight == Sight.TREE || sight == Sight.GRAVEL || sight == Sight.STONE, most, depth, 6);
+	}
+
+	/**
+	 * @param open whether it is seen from afar
+	 * @param depth where it is common, 200 for everywhere
+	 * @param patience how often it goes on somewhere else before it gives up
+	 */
+	private End mine(Predicate<BlockState> what, boolean open, int most, int depth, int patience) {
 		if (count >= most) return End.DONE;
-		if (target != null && !matcher(sight).test(level.getBlockState(target))) {
+		if (target != null && !what.test(level.getBlockState(target))) {
 			count++;
 			target = null;
 			path = null;
@@ -880,8 +1043,7 @@ final class WildBot {
 		}
 		if (target == null) {
 			if (!session.mayScan()) return End.RUNNING;
-			boolean open = sight == Sight.TREE || sight == Sight.GRAVEL || sight == Sight.STONE;
-			target = scan(matcher(sight), open ? 28 : 12, open);
+			target = scan(what, open ? 28 : 12, open);
 			path = null;
 			replans = 0;
 		}
@@ -891,7 +1053,7 @@ final class WildBot {
 				// Down to where it is common, in stairs.
 				if (wander == null) wander = new Vec3(me.x + session.rng.range(-20, 20), depth, me.z + session.rng.range(-20, 20));
 			} else if (wander == null || Math.abs(wander.x - me.x) + Math.abs(wander.z - me.z) < 6) {
-				if (++phase > 6) return End.FAILED;
+				if (++phase > patience) return End.FAILED;
 				double a = session.rng.range(0, 6.28F);
 				wander = new Vec3(me.x + Math.cos(a) * 28, depth < 200 ? me.y : me.y, me.z + Math.sin(a) * 28);
 			}
@@ -899,7 +1061,7 @@ final class WildBot {
 			End e = go(to, p -> Math.abs(p.getX() - to.x) + Math.abs(p.getZ() - to.z) < 5 && (depth >= 200 || Math.abs(p.getY() - to.y) < 5), true);
 			if (e != End.RUNNING) {
 				wander = null;
-				if (e == End.FAILED && ++phase > 6) return End.FAILED;
+				if (e == End.FAILED && ++phase > patience) return End.FAILED;
 			}
 			return End.RUNNING;
 		}
@@ -1147,17 +1309,7 @@ final class WildBot {
 			if (target != null) {
 				End e = near(target, 3.5);
 				if (e == End.RUNNING) return e;
-				if (e == End.DONE && level.getBlockEntity(target) instanceof net.minecraft.world.RandomizableContainer c) {
-					c.unpackLootTable(null);
-					for (int i = 0; i < c.getContainerSize(); i++) {
-						ItemStack st = c.getItem(i);
-						float w = st.is(Items.IRON_NUGGET) ? s.gain(Item.IRON, st.getCount() / 9) : loot(st);
-						if (w < 0) continue;
-						worth += w;
-						c.setItem(i, ItemStack.EMPTY);
-					}
-					level.playSound(null, target, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1, 1);
-				}
+				if (e == End.DONE) empty(target);
 			}
 			s.ruinLooted = true;
 			target = null;
@@ -1409,7 +1561,8 @@ final class WildBot {
 		s.enemies = 0;
 	}
 
-	private End fortress() {
+	/** @param walls what the building is made of */
+	private End fortress(Predicate<BlockState> walls) {
 		// Nobody knows where they are. One direction, long enough, and the eyes open.
 		if (course == null) {
 			double a = session.rng.range(0, 6.28F);
@@ -1427,13 +1580,16 @@ final class WildBot {
 			e = End.RUNNING;
 		}
 		if (since % 40 == 0) {
-			BlockPos seen = scan(b -> b.is(Blocks.NETHER_BRICKS), 48, false);
-			if (seen != null) {
-				fortress = seen;
+			BlockPos seen = scan(walls, 48, false);
+			if (seen != null && emptied.stream().noneMatch(p -> p.distSqr(seen) < 110 * 110)) {
+				if (deed == Deed.FIND_FORTRESS) fortress = seen;
 				e = End.DONE;
 			}
 		}
-		if (e == End.DONE) s.fortress = true;
+		if (e == End.DONE) {
+			if (deed == Deed.FIND_FORTRESS) s.fortress = true;
+			else s.bastion = true;
+		}
 		return e;
 	}
 
@@ -1620,7 +1776,7 @@ final class WildBot {
 
 	/** For testing: starts right before a step. */
 	void skip(Milestone to) {
-		for (Item i : Item.values()) if (i != Item.EYE) s.inv[i.ordinal()] = Math.max(s.inv[i.ordinal()], i == Item.OBSIDIAN && to.ordinal() > Milestone.NETHER.ordinal() ? 0 : i.need);
+		for (Item i : Item.values()) if (i != Item.EYE && i.ordinal() <= Item.BOW.ordinal()) s.inv[i.ordinal()] = Math.max(s.inv[i.ordinal()], i == Item.OBSIDIAN && to.ordinal() > Milestone.NETHER.ordinal() ? 0 : i.need);
 		if (to.ordinal() > Milestone.EYES.ordinal()) s.inv[Item.EYE.ordinal()] = 12;
 		if (to.ordinal() < Milestone.EYES.ordinal()) s.inv[Item.PEARL.ordinal()] = s.inv[Item.POWDER.ordinal()] = s.inv[Item.ROD.ordinal()] = 0;
 		for (int i = 0; i < Item.COUNT; i++) s.most[i] = s.inv[i];

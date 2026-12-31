@@ -3,6 +3,7 @@ package dev.kilabor.lab;
 import dev.kilabor.learn.Rng;
 import dev.kilabor.macro.Lore;
 import dev.kilabor.macro.MacroSim;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.sim.BossEnv;
 import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.Env;
@@ -55,7 +56,7 @@ public final class Exam {
 		int n = old.size();
 		for (int at : new java.util.TreeSet<>(List.of(n - 1, Math.max(0, n - 4), n / 2))) {
 			Snapshot s = old.get(at);
-			Score r = compare(new Side(g, self, g.bots[0]), new Side(g, s, g.bots[g.bots.length / 2]), Kit.Preset.MIXED, 48, pool, threads);
+			Score r = compare(new Side(g, self, g.bots[0]), new Side(g, s, g.bots[g.bots.length / 2]), g.config.quest == Quest.PVP ? Kit.Preset.ALL : Kit.Preset.MIXED, 48, pool, threads);
 			double won = Math.clamp((r.a + r.draws * 0.5) / 48, 0.03, 0.97), w = won * (1 - won);
 			sum += (s.elo + 400 * Math.log10(won / (1 - won))) * w;
 			weight += w;
@@ -134,6 +135,7 @@ public final class Exam {
 			boolean[] once = new boolean[together];
 			sim.level = 0.5F;
 			sim.lore = lore;
+			sim.quest = g.config.quest;
 			sim.fight = g.fightSkill();
 			sim.move = g.moveSkill();
 			sim.listener = (s, bot, success, score, reward) -> {
@@ -148,7 +150,7 @@ public final class Exam {
 			list.add(new Planning.World(sim, new int[together]));
 		}
 		Planning p = new Planning(list, 55);
-		for (int i = 0; i < 7; i++) p.collect(g.policy[Brain.PLAN.ordinal()], 100, 0.997F, false, pool, threads);
+		for (int i = 0; i < MacroSim.steps(mode == MacroSim.PROGRESS ? g.config.quest : Quest.SPEEDRUN) / 100; i++) p.collect(g.policy[Brain.PLAN.ordinal()], 100, 0.997F, false, pool, threads);
 		g.score[skill.ordinal()] = sum[1] == 0 ? 0 : sum[0] / sum[1];
 	}
 
@@ -199,7 +201,7 @@ public final class Exam {
 		dev.kilabor.learn.Policy p = Brain.FIGHT.create(1);
 		p.actor.set(a.generation.nets[0].p);
 		Reflex r = new Reflex(list, System.nanoTime());
-		for (int i = 0; i < 7; i++) r.collect(p, 100, 0.99F, false, pool, threads);
+		for (int i = 0; i < 13; i++) r.collect(p, 100, 0.99F, false, pool, threads);
 		return out;
 	}
 }

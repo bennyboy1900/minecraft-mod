@@ -1,5 +1,7 @@
 package dev.kilabor.client;
 
+import dev.kilabor.lab.Group;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.mc.Live;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +34,8 @@ final class Order {
 	static String lab(Consumer<ServerPlayer> what) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) {
-			LabWorld.open(client, () -> here(what));
+			Group g = LabScreen.group();
+			LabWorld.open(client, g == null ? Quest.SPEEDRUN : g.config.quest, () -> here(what));
 			return null;
 		}
 		if (Live.server() == null) return "Auf fremden Servern geht das nicht, nur in deiner eigenen Welt";

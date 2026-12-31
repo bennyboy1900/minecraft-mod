@@ -1,5 +1,7 @@
 package dev.kilabor.lab;
 
+import dev.kilabor.macro.Quest;
+
 /** What a group can train. Every mode exercises other skills, and a group can mix them as it likes. */
 public enum Mode {
 	SURVIVAL("Survival Evolution", "oak_sapling", "Ohne Items starten und so lange wie möglich überleben", Skill.SURVIVE),
@@ -14,6 +16,19 @@ public enum Mode {
 	public static final int COUNT = values().length;
 	public final String title, icon, desc;
 	public final Skill[] skills;
+
+	/** Playing through means something else for every goal. */
+	public String title(Quest q) {
+		return this == SPEEDRUN && q.lives() ? q == Quest.SPEEDRUN ? title : q.title : title;
+	}
+
+	public String desc(Quest q) {
+		return this == SPEEDRUN && q.lives() ? q.desc : desc;
+	}
+
+	public String icon(Quest q) {
+		return this == SPEEDRUN && q.lives() ? q.icon : icon;
+	}
 
 	Mode(String title, String icon, String desc, Skill... skills) {
 		this.title = title;

@@ -175,7 +175,7 @@ final class Follow {
 			d.fitted(v.doing(), 14, 57, 0.8F, w - 14, Look.GREEN);
 			d.bar(14, 67, w - 16, 3, v.health(), Look.RED);
 			if (v.way() != null) {
-				// Its own way to the dragon. Gold is what it has left out.
+				// Its own way to the goal. Gold is what it has left out.
 				int far = v.way().lastIndexOf('+');
 				float step = (w - 16) / v.way().length();
 				for (int i = 0; i < v.way().length(); i++) {
@@ -183,7 +183,7 @@ final class Follow {
 					d.rect(14 + i * step, 75, step - 1, c == '-' ? 1.5F : 3, c == '+' ? Look.GREEN : c == '-' ? Look.GOLD : Look.HOLE);
 				}
 				int left = (int) v.way().chars().filter(c -> c == '-').count();
-				d.fitted((far < 0 ? "Noch kein Schritt" : dev.kilabor.macro.Milestone.values()[far].title) + (left > 0 ? " · " + left + " ausgelassen" : ""), 14, 82, 0.75F, w - 14, Look.GREY);
+				d.fitted((far < 0 ? "Noch kein Schritt" : v.group().config.quest.path.get(far).title) + (left > 0 ? " · " + left + " ausgelassen" : ""), 14, 82, 0.75F, w - 14, Look.GREY);
 			}
 			d.fitted(LAST.getTranslatedKeyMessage().getString() + " " + NEXT.getTranslatedKeyMessage().getString() + " wechseln   " + WATCH.getTranslatedKeyMessage().getString() + " aufhören", 14, h - 11, 0.75F, w - 14, Look.GREY);
 		}
