@@ -331,6 +331,12 @@ final class Runner extends Agent {
 			human.forget();
 			return false;
 		}
+		if (hidden % 80 == 0) {
+			StringBuilder what = new StringBuilder("shell hp " + (int) body.getHealth());
+			for (BlockPos p : shell) what.append(' ').append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).getPath());
+			for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(6), m -> m.isAlive())) what.append(String.format(" %s %.1f/%.1f/%.1f%s", m.getType().toShortString(), m.getX() - pos.x, m.getY() - pos.y, m.getZ() - pos.z, human.sees(m) ? "!" : ""));
+			log(what.toString());
+		}
 		human.calm = true;
 		Vec3 mid = Vec3.atBottomCenterOf(body.blockPosition());
 		human.chore = () -> {
@@ -356,6 +362,8 @@ final class Runner extends Agent {
 				return;
 			}
 			if (guest == null) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(0.3), e -> e.isAlive() && e != body && e instanceof net.minecraft.world.entity.monster.Enemy)) guest = e;
+			// A fence or a stair in his wall, and one of them reaches through.
+			if (guest == null) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(2.4), e -> e.isAlive() && e != body && e instanceof net.minecraft.world.entity.monster.Enemy)) if (human.sees(e)) guest = e;
 			if (guest instanceof net.minecraft.world.entity.monster.Enemy) {
 				// Then him, shield up in between.
 				if (human.strike(guest)) last = guest;
@@ -2573,7 +2581,9 @@ final class Runner extends Agent {
 				trenched = 0;
 			}
 			Vec3 to = Vec3.atBottomCenterOf(ledge);
-			if (pos.distanceTo(to) > (stale > 40 ? 1.05 : 0.45)) {
+			// On the big ones there is room enough, any spot up there will do.
+			boolean flat = ledge.getY() == lamp.getBlockY() && Math.abs(pos.y - to.y) < 0.3 && pos.distanceTo(to) < 1.3 && body.onGround();
+			if (!flat && pos.distanceTo(to) > (stale > 40 ? 1.05 : 0.45)) {
 				human.journey = true;
 				if (pos.distanceTo(to) < gap - 0.4) {
 					gap = pos.distanceTo(to);
@@ -2607,7 +2617,7 @@ final class Runner extends Agent {
 			}
 			if (ledge.getY() == lamp.getBlockY()) {
 				// Up here only a stone in front of his knees helps, and a hole in the bars.
-				BlockPos front = BlockPos.containing(lamp.position().add(pos.subtract(lamp.position()).multiply(1, 0, 1).normalize().scale(2))).atY(ledge.getY());
+				BlockPos front = BlockPos.containing(lamp.position().add(pos.subtract(lamp.position()).multiply(1, 0, 1).normalize().scale(Math.max(2, Math.round(pos.subtract(lamp.position()).horizontalDistance()) - 1)))).atY(ledge.getY());
 				if (level.getBlockState(front.above()).is(Blocks.IRON_BARS)) {
 					human.fetch(front.above());
 					return true;
@@ -2715,7 +2725,7 @@ final class Runner extends Agent {
 			boolean on = r > 3 || cage;
 			BlockPos best = null;
 			for (Direction d : Direction.Plane.HORIZONTAL) {
-				BlockPos p = on ? mid.relative(d, 3) : mid.relative(d, r + 1).below(2);
+				BlockPos p = on ? mid.relative(d, r > 3 && !cage ? 4 : 3) : mid.relative(d, r + 1).below(2);
 				if (level.getBlockState(p).getCollisionShape(level, p).isEmpty() && (best == null || Vec3.atCenterOf(p).distanceTo(pos) < Vec3.atCenterOf(best).distanceTo(pos))) best = p;
 			}
 			return best;
