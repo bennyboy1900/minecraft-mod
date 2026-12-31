@@ -893,7 +893,7 @@ final class Runner extends Agent {
 			t = s.mine("wood", Survivor.LOG, 6);
 			if (t != Survivor.NONE) return t;
 		}
-		boolean again = splits.containsKey("portal") && gates.containsKey(Level.OVERWORLD);
+		boolean again = splits.containsKey("portal") && gates.containsKey(Level.OVERWORLD) && gates.get(Level.OVERWORLD).stream().anyMatch(g -> g.distanceTo(pos) < 700 && tries.getOrDefault("gate" + BlockPos.containing(g), 0) < 4);
 		// Everything made of iron out of one furnace: pickaxe, two buckets, lighter, sword, shield.
 		int need = 0;
 		boolean shield = body.getOffhandItem().is(Items.SHIELD) || pack.count(Survivor.SHIELD.is()) > 0;
@@ -1443,7 +1443,9 @@ final class Runner extends Agent {
 	private Survivor.Task portal() {
 		BlockPos gate = gate();
 		if (gate != null) return enter(gate);
-		for (Vec3 g : gates.getOrDefault(level.dimension(), List.of())) if (g.distanceTo(pos) < 700 && g.distanceTo(pos) > 12 && tried("gate" + BlockPos.containing(g)) < 4) return over("portal", g.x, g.z, 10);
+		for (Vec3 g : gates.getOrDefault(level.dimension(), List.of())) if (g.distanceTo(pos) < 700 && g.distanceTo(pos) > 12 && tried("gate" + BlockPos.containing(g)) < 4)
+			// Many of them stand deep down in a cave.
+			return Math.hypot(g.x - pos.x, g.z - pos.z) > 24 ? over("portal", g.x, g.z, 16) : trek("portal", g, 3, 20 * 60 * 3);
 		if (has(Items.OBSIDIAN) >= 10 && (level.dimension() == Level.NETHER || lava(9) == null)) return new Frame(null);
 		BlockPos lava = lava(9);
 		if (lava == null) return pool();

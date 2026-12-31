@@ -258,9 +258,15 @@ class Agent {
 		return body == null ? 0 : Pack.armor(body.getItemBySlot(slot), slot);
 	}
 
+	/** Nobody walks around with ten heaps of rubble and then has no pocket left for the pearl. */
+	private void tidy() {
+		pack.tidy(s -> !useful(s));
+		pack.thin(Agent::builds, 5);
+	}
+
 	void gain(ItemStack stack) {
 		if (stack.isEmpty()) return;
-		pack.tidy(s -> !useful(s));
+		tidy();
 		ItemStack rest = pack.add(stack);
 		if (!rest.isEmpty() && body != null) level.addFreshEntity(new ItemEntity(level, pos.x, pos.y + 1, pos.z, rest));
 	}
@@ -431,7 +437,7 @@ class Agent {
 		ItemStack rest = pack.add(item.getItem());
 		int n = item.getItem().getCount() - rest.getCount();
 		if (n <= 0) {
-			pack.tidy(s -> !useful(s));
+			tidy();
 			return;
 		}
 		body.take(item, n);

@@ -1197,7 +1197,12 @@ final class Survivor {
 				@Override
 				boolean tick() {
 					if (age > most - 2) skip.put(item.blockPosition(), time + 2400);
-					if (!item.isAlive() || agent.body.distanceTo(item) < 1 && age > 60) return true;
+					if (!item.isAlive()) return true;
+					if (agent.body.distanceTo(item) < 1 && age > 60) {
+						// It does not fit in. Then it stays there.
+						skip.put(item.blockPosition(), time + 2400);
+						return true;
+					}
 					if (agent.body.distanceTo(item) < 1.8) human().push(item.position());
 					else human().travel(item.position(), 1);
 					return false;

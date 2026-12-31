@@ -84,6 +84,21 @@ final class Pack {
 		items.removeIf(junk);
 	}
 
+	/** Of that he keeps so many heaps, the biggest ones, and only as long as there is room for the rest. */
+	void thin(Predicate<ItemStack> what, int heaps) {
+		while (items.size() >= SIZE - 4) {
+			ItemStack least = null;
+			int n = 0;
+			for (ItemStack s : items) if (what.test(s)) {
+				n++;
+				// Tools are made of cobblestone, so that goes last.
+				if (least == null || s.getCount() + (s.is(Items.COBBLESTONE) ? 40 : 0) <= least.getCount() + (least.is(Items.COBBLESTONE) ? 40 : 0)) least = s;
+			}
+			if (n <= heaps) return;
+			remove(least);
+		}
+	}
+
 	static double armor(ItemStack s, EquipmentSlot slot) {
 		var fits = s.get(DataComponents.EQUIPPABLE);
 		if (s.isEmpty() || fits == null || fits.slot() != slot) return 0;
