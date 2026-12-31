@@ -2262,6 +2262,14 @@ public final class Human {
 				run(center, foe);
 				brave = up > 0.3;
 				if (body.onGround() && up > 0.3 && flat < (body.isSprinting() ? 1.6 : 1.25)) jump = true;
+				if (wary && jump) {
+					// Still sliding sideways, and there is nothing over there. First that has to stop, then he jumps.
+					Vec3 way = center.subtract(pos).multiply(1, 0, 1).normalize(), v = body.getDeltaMovement().multiply(1, 0, 1), side = v.subtract(way.scale(v.dot(way)));
+					if (side.length() > 0.05 && !floor(BlockPos.containing(pos.add(side.normalize().scale(1.1))).below())) {
+						jump = brave = sprint = false;
+						dir = way.scale(0.3).subtract(side.normalize());
+					}
+				}
 				// Out of the water, up the bank.
 				if (body.isInWater() && up > -0.2) {
 					jump = true;

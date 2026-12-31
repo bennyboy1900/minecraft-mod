@@ -1825,7 +1825,7 @@ final class Runner extends Agent {
 		Survivor.Task pick = spare(60);
 		if (pick != null) return pick;
 		// Nothing left to eat, and half dead. Back home before that gets worse.
-		if (survivor.meals() == 0 && body.getHealth() < 14 && human.hungry < 18 && !gates.getOrDefault(Level.NETHER, List.of()).isEmpty() && tried("home") < 12) {
+		if (survivor.meals() == 0 && (body.getHealth() < 14 || !enough()) && human.hungry < 18 && !gates.getOrDefault(Level.NETHER, List.of()).isEmpty() && tried("home") < 12) {
 			log("home for supper");
 			tries.remove("fill");
 			tries.remove("thin");
@@ -2155,12 +2155,12 @@ final class Runner extends Agent {
 
 	private int moor, afloat;
 
-	/** The long black ones hit hard, but sitting in a boat they reach nobody. The same goes for everybody else who only has a sword. */
+	/** The long black ones hit hard, but sitting in a boat they reach nobody. And a blaze in a boat can't hang around up there any more. The same goes for everybody else who only has a sword. */
 	private boolean skiff() {
 		if (skill() < 1 || level.dimension() == Level.END) return false;
 		net.minecraft.world.entity.Mob wild = null, tame = null;
 		int others = 0;
-		for (net.minecraft.world.entity.Mob m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(7, 2, 7), m -> m.isAlive() && m instanceof net.minecraft.world.entity.monster.Enemy && !(m instanceof Blaze) && !(m instanceof Enderman) && !(m instanceof net.minecraft.world.entity.monster.Creeper) && !m.isHolding(Items.BOW) && human.sees(m))) {
+		for (net.minecraft.world.entity.Mob m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(7, 2, 7), m -> m.isAlive() && m instanceof net.minecraft.world.entity.monster.Enemy && !(m instanceof Enderman) && !(m instanceof net.minecraft.world.entity.monster.Creeper) && !m.isHolding(Items.BOW) && human.sees(m))) {
 			double d = m.distanceTo(body);
 			if (m.getVehicle() instanceof AbstractBoat) {
 				if (d < 5 && (tame == null || d < tame.distanceTo(body))) tame = m;
@@ -2169,7 +2169,7 @@ final class Runner extends Agent {
 				if (wild == null || d < wild.distanceTo(body)) wild = m;
 			}
 		}
-		if (wild != null && (wild.distanceTo(body) > 4.4 || !boats() || moor > 40 || !(wild instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton) && others < 2 && body.getHealth() > 9)) wild = null;
+		if (wild != null && (wild.distanceTo(body) > 4.4 || !boats() || moor > 40 || !(wild instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton) && !(wild instanceof Blaze) && others < 2 && body.getHealth() > 9)) wild = null;
 		if (wild == null) moor = Math.max(0, moor - 1);
 		if (wild == null && tame == null) return afloat > 0 && moorings();
 		afloat = 200;

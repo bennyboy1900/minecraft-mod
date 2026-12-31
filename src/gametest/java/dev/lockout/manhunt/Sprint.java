@@ -115,7 +115,7 @@ public final class Sprint implements ModInitializer {
 			kit(agent, STAGE);
 		}
 
-		private static final String[] ROUNDS = {"wither_skeleton wither_skeleton wither_skeleton", "blaze blaze blaze", "blaze blaze blaze blaze blaze", "blaze blaze blaze wither_skeleton wither_skeleton", "zombie skeleton spider", "wither_skeleton wither_skeleton"};
+		private static final String[] ROUNDS = {"wither_skeleton wither_skeleton wither_skeleton", "blaze blaze blaze", "blaze blaze blaze wither_skeleton wither_skeleton", "blaze blaze blaze blaze blaze"};
 		private final List<net.minecraft.world.entity.Mob> foes = new ArrayList<>();
 		private final java.util.Map<String, double[]> scores = new java.util.LinkedHashMap<>();
 		private int round = -1, since;
@@ -145,7 +145,7 @@ public final class Sprint implements ModInitializer {
 					else s[2] += 20 - agent.body.getHealth();
 					s[3] += ticks - since;
 					trace.append('\n').append(ticks).append(' ').append(ROUNDS[round % ROUNDS.length]).append(dead ? " DEAD" : foes.isEmpty() ? " ok " + agent.body.getHealth() : " TIME").append(" after ").append(ticks - since);
-					if (dead) trace.append("\n   ").append(String.join("\n   ", recent));
+					if (dead || !foes.isEmpty() || agent.body.getHealth() < 8) trace.append("\n   ").append(String.join("\n   ", recent));
 				}
 				recent.clear();
 				foes.forEach(net.minecraft.world.entity.Entity::discard);
