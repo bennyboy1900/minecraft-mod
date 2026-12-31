@@ -343,6 +343,8 @@ public final class Sprint implements ModInitializer {
 			agent.pack.add(new ItemStack(Items.BOW));
 			agent.pack.add(new ItemStack(Items.ARROW, 48));
 		}
+		int beds = Integer.parseInt(Objects.requireNonNullElse(System.getenv("BUNKS"), "8"));
+		for (int i = 0, n = 0; i < agent.pack.items.size(); i++) if (agent.pack.items.get(i).is(net.minecraft.tags.ItemTags.BEDS) && ++n > beds) agent.pack.items.remove(i--);
 		if (part.equals("bare")) agent.pack.items.removeIf(i -> i.is(net.minecraft.tags.ItemTags.BEDS));
 		if (stage.equals("tall") || stage.equals("strong")) agent.pack.add(new ItemStack(Items.BLAZE_ROD, 7));
 		if (stage.equals("strong")) agent.pack.add(new ItemStack(Items.ENDER_PEARL, 14));

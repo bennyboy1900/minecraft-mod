@@ -277,7 +277,9 @@ final class Runner extends Agent {
 			if (survivor.task() != null) survivor.task().missed();
 			survivor.drop();
 			human.forget();
-			detour = level.dimension() == Level.OVERWORLD && level.getRandom().nextBoolean() ? up() : survivor.search(false);
+			// Not out over the lava while they are shooting at him.
+			if (crowd() > 0 && holes < 3 && level.dimension() == Level.NETHER) detour = null;
+			else detour = level.dimension() == Level.OVERWORLD && level.getRandom().nextBoolean() ? up() : survivor.search(false);
 			rooted = age;
 		}
 		if (engaged > 0 || level.dimension() == Level.END || List.of("oven", "wait", "obsidian", "golem").contains(state()) || field.distanceTo(pos) > 22 || Math.abs(goods() - crop) > 12) {
@@ -1098,7 +1100,7 @@ final class Runner extends Agent {
 			t = s.deal();
 			if (t != null) return t;
 		}
-		if (bedCount() < (quick() ? 5 : BEDS) && (quick() ? age - begun < 20 * 60 * 6 && tried("linen") < 24 : age - begun < 20 * 60 * 7 || hole != null && tried("linen") < 30)) {
+		if (bedCount() < (quick() ? 7 : BEDS) && (quick() ? age - begun < 20 * 60 * 6 && tried("linen") < 34 : age - begun < 20 * 60 * 7 || hole != null && tried("linen") < 30)) {
 			t = s.bread(quick() ? 24 : 16);
 			if (t != null) return t;
 			t = s.grab(quick() && bedCount() > 2 ? 30 : 42);
@@ -1517,7 +1519,7 @@ final class Runner extends Agent {
 
 	/** On the way to the dragon he comes past his village again. */
 	private Survivor.Task linen() {
-		if (!quick() || hay == null || bedCount() >= 5 || !hay.atY(0).closerThan(body.blockPosition().atY(0), 170) || body.isInWater() || tried("again") > 14) return null;
+		if (!quick() || hay == null || bedCount() >= 6 || !hay.atY(0).closerThan(body.blockPosition().atY(0), 170) || body.isInWater() || tried("again") > 14) return null;
 		Survivor.Task t = survivor.bread(10);
 		if (t == null) t = survivor.grab(42);
 		if (t != null && t != Survivor.NONE && t != Survivor.WAIT) return t;
@@ -3650,10 +3652,10 @@ final class Runner extends Agent {
 			// Beds are too good for her as long as she is being healed.
 			boolean bare = bedCount() == 0;
 			// From where she sits no crystal reaches her. With enough beds nobody has to climb anything.
-			boolean once = bedCount() + (foot != null ? 1 : 0) >= 2 && age < 20 * 60 * 5;
+			boolean once = bedCount() + (foot != null ? 1 : 0) >= (standing() < 3 ? 2 : (int) Math.ceil(dragon.getHealth() / 44)) && age < 20 * 60 * 5;
 			if (bare && lamp == null && age % 1200 == 0) spared.clear();
 			boolean archer = !human.bow.isEmpty() && has(Items.ARROW) > 0;
-			if (skill() > 0 && !once && !(archer && crystal() != null) && foot == null && (bare ? !sits && !comes || lamp != null : dragon.getHealth() > 60 && age < 20 * 60 * 14) && (body.getHealth() > 8 || !sits) && climb()) return false;
+			if (skill() > 0 && (!once || quick() && !sits && !comes && phase.getPhase() != EnderDragonPhase.LANDING_APPROACH) && !(archer && crystal() != null) && foot == null && (bare ? !sits && !comes || lamp != null : dragon.getHealth() > 60 && age < 20 * 60 * 14) && (body.getHealth() > 8 || !sits) && climb()) return false;
 			// What he takes from her now those things up there give back in a minute. First things first.
 			boolean early = archer && skill() > 0 && age < 20 * 60 * 3 && dragon.getHealth() > 100 && foot == null && standing() > 2;
 			if (early && sits && dragon.distanceTo(body) < 16 && !lookout()) {
@@ -4124,7 +4126,7 @@ final class Runner extends Agent {
 		/** One stone after the other between himself and the bed, until it does not hurt much. @return true while he is at it */
 		private boolean cover(Vec3 at, int pace) {
 			double now = human.pain(at);
-			if (now < 4 || now < body.getHealth() - 9 || covers > 9 || human.blocks < 1) {
+			if (now < 4 || now < body.getHealth() - (quick() ? 15 : 9) || covers > 9 || human.blocks < 1) {
 				covers = 0;
 				return false;
 			}
