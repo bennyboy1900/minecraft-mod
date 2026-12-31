@@ -106,6 +106,13 @@ final class Barter {
 			}
 	}
 
+	/** Whether there is a fletcher, or everything he needs to make one: that is a matter of seconds then. */
+	boolean handy() {
+		if (bench != null || who.pack.count(Items.FLETCHING_TABLE) > 0) return true;
+		if (nearest(x -> x.getVillagerData().profession().is(VillagerProfession.FLETCHER)) != null) return true;
+		return who.pack.count(Items.FLINT) > 1 && nearest(x -> x.getVillagerData().profession().is(VillagerProfession.NONE)) != null;
+	}
+
 	private BlockPos bench;
 	private int benched, bows;
 

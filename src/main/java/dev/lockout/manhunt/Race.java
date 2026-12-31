@@ -45,6 +45,11 @@ public final class Race extends ShowMode {
 
 	/** Only looks at the map of the world, nothing has to be built for it. A village with trees around, and a stronghold that is not at the other end of the world. */
 	static BlockPos roll(ServerLevel level, BlockPos from) {
+		return roll(level, from, java.util.Set.of());
+	}
+
+	/** @param used where somebody has started already */
+	static BlockPos roll(ServerLevel level, BlockPos from, java.util.Set<BlockPos> used) {
 		var source = level.getChunkSource();
 		var state = source.getGeneratorState();
 		var biomes = source.getGenerator().getBiomeSource().createUncachedResolver(source.randomState());
@@ -61,7 +66,7 @@ public final class Race extends ShowMode {
 			double far = 4000;
 			if (strong != null) for (var c : strong) far = Math.min(far, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(at)));
 			far = Math.max(far, 300) + Math.sqrt(at.distSqr(from)) * 0.02;
-			if (far + 280 >= least) continue;
+			if (far + 280 >= least || used.stream().anyMatch(u -> u.atY(0).closerThan(at.atY(0), 500))) continue;
 			var b = biomes.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2);
 			if (!b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_PLAINS) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_SAVANNA) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_TAIGA)) continue;
 			int wood = 0, bad = 0;
@@ -73,11 +78,25 @@ public final class Race extends ShowMode {
 			if (wood < 6 || bad > 16) continue;
 			far += fort(level, at) * 4;
 			if (far >= least) continue;
+			far += rough(level, at);
+			if (far >= least) continue;
 			least = far;
 			best = new BlockPos(at.getX() + 44, 64, at.getZ() + 20);
 		}
 		dev.lockout.Lockout.LOGGER.info("Speedrun starts at {} with a score of {} after {} ms", best.toShortString(), (int) least, (System.nanoTime() - began) / 1000000);
 		return best;
+	}
+
+	/** Hills and water around the village cost everybody time, whatever he does there. */
+	private static double rough(ServerLevel level, BlockPos at) {
+		var source = level.getChunkSource();
+		int sea = level.getSeaLevel(), mid = source.getGenerator().getFirstOccupiedHeight(at.getX(), at.getZ(), net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, source.randomState());
+		double cost = Math.max(0, mid - sea - 16) * 12;
+		for (int x = -64; x <= 64; x += 32) for (int z = -64; z <= 64; z += 32) {
+			int y = source.getGenerator().getFirstOccupiedHeight(at.getX() + x, at.getZ() + z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, source.randomState());
+			cost += Math.max(0, Math.abs(y - mid) - 2) * 5 + (y <= sea ? 16 : 0);
+		}
+		return cost;
 	}
 
 	/** How far it is over there from the portal to the next fortress, more or less. */

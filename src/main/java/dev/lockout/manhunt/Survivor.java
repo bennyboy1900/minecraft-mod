@@ -199,6 +199,11 @@ final class Survivor {
 	}
 
 	/** A bow and that many arrows from somebody in the village. */
+	/** @see Barter#handy() */
+	boolean fletcher() {
+		return barter.handy();
+	}
+
 	Task archer(int arrows) {
 		return barter.archer(arrows);
 	}
@@ -627,6 +632,10 @@ final class Survivor {
 		return s -> s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE);
 	}
 
+	private static boolean rock(BlockState s) {
+		return s.is(Blocks.STONE) || s.is(Blocks.DEEPSLATE);
+	}
+
 	private static boolean hollow(ServerLevel level, BlockPos pos) {
 		BlockState s = Eyes.state(level, pos);
 		return s.canBeReplaced();
@@ -647,6 +656,10 @@ final class Survivor {
 		BlockPos me = here();
 		ServerLevel level = level();
 		boolean ore = thing == RAW_IRON || thing == DIAMOND, stone = thing == COBBLE || thing == RUBBLE;
+		// Rock under his feet and earth all around his head: two deeper and there is rock on every side of him, without any earth in the way.
+		int walls = 0;
+		if (thing == COBBLE && agent.steadfast() && agent.skill() > 1 && level.dimension() == Level.OVERWORLD) for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) if (rock(Eyes.state(level, me.above().relative(d)))) walls++;
+		boolean down = thing == COBBLE && agent.steadfast() && agent.skill() > 1 && level.dimension() == Level.OVERWORLD && walls < 3 && rock(Eyes.state(level, me.below())) && rock(Eyes.state(level, me.below(2)));
 		Eyes.Price price = (pos, state) -> {
 			if (skip.containsKey(pos)) return -1;
 			double way = Eyes.way(me, pos);
@@ -659,8 +672,12 @@ final class Survivor {
 				// Nobody digs away what he stands on when there may be a sea of fire below.
 				if (stone && level.dimension() == Level.NETHER && pos.getY() < me.getY() && Math.abs(pos.getX() - me.getX()) < 2 && Math.abs(pos.getZ() - me.getZ()) < 2) return way + 30;
 				// What is open can be seen from a cave. What is not, somebody only finds when he digs right past it.
+				if (thing == COBBLE && down && !Eyes.open(level, pos)) return pos.getX() == me.getX() && pos.getZ() == me.getZ() && pos.getY() == me.getY() - 1 ? 0.5 : way + 6;
 				if (!Eyes.open(level, pos)) return ore ? way < (agent.steadfast() ? 24 : 14) ? way + 6 : -1 : way + 4;
+				// Out of his own tower he only gets back what he has just put there.
+				if (thing == COBBLE && state.is(Blocks.COBBLESTONE) && pos.getY() < me.getY() && Math.abs(pos.getX() - me.getX()) < 2 && Math.abs(pos.getZ() - me.getZ()) < 2) return -1;
 				if (stone && !level.getFluidState(pos.above()).isEmpty()) return way + 25;
+				if (thing == COBBLE && down) return pos.getX() == me.getX() && pos.getZ() == me.getZ() && pos.getY() == me.getY() - 1 ? 0.5 : way + 2;
 			}
 			if (thing == OBSIDIAN && !Eyes.safe(level, pos) && !Eyes.state(level, pos.above()).getFluidState().is(FluidTags.WATER)) return -1;
 			// Down there it is dark and the way back is long.
@@ -1272,7 +1289,7 @@ final class Survivor {
 					human().noise(chest, SoundEvents.CHEST_OPEN, 0.5F, 1);
 				}
 				human().doing = "craft";
-				if (open < 24) return false;
+				if (open < (agent.steadfast() && agent.skill() > 1 ? 10 : 24)) return false;
 				for (int i = 0; i < box.getContainerSize(); i++) {
 					ItemStack s = box.getItem(i);
 					if (s.isEmpty() || !wanted(s)) continue;
