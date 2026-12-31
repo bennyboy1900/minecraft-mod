@@ -604,9 +604,10 @@ final class Survivor {
 		if (thing == RAW_IRON) return s -> s.is(BlockTags.IRON_ORES);
 		if (thing == DIAMOND) return s -> s.is(Blocks.DIAMOND_ORE) || s.is(Blocks.DEEPSLATE_DIAMOND_ORE);
 		if (thing == FLINT) return s -> s.is(Blocks.GRAVEL);
-		if (thing == RUBBLE) return s -> s.is(Blocks.NETHERRACK) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.BASALT) || s.is(Blocks.END_STONE) || s.is(Blocks.WARPED_NYLIUM) || s.is(Blocks.CRIMSON_NYLIUM) || s.is(Blocks.NETHER_BRICKS) || s.is(Blocks.SOUL_SOIL);
+		if (thing == RUBBLE) return s -> s.is(Blocks.NETHERRACK) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.BASALT) || s.is(Blocks.END_STONE) || s.is(Blocks.WARPED_NYLIUM) || s.is(Blocks.CRIMSON_NYLIUM) || s.is(Blocks.NETHER_BRICKS) || s.is(Blocks.SOUL_SOIL) || s.is(Blocks.WARPED_WART_BLOCK) || s.is(Blocks.NETHER_WART_BLOCK);
 		if (thing == OBSIDIAN) return s -> s.is(Blocks.OBSIDIAN);
 		if (thing == HAY) return s -> s.is(Blocks.HAY_BLOCK);
+		if (thing == COBBLE && level().dimension() == Level.NETHER) return s -> s.is(Blocks.BLACKSTONE);
 		return s -> s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE);
 	}
 
@@ -622,6 +623,8 @@ final class Survivor {
 		Eyes.Price price = (pos, state) -> {
 			if (skip.containsKey(pos)) return -1;
 			double way = Eyes.way(me, pos);
+			// With bare hands the rock only turns to dust.
+			if (thing == RUBBLE && state.requiresCorrectToolForDrops() && !agent.human.pickaxe.isCorrectToolForDrops(state)) return -1;
 			if (stone || ore) {
 				// His own bridge stays where it is, he may want to go back.
 				if (thing == RUBBLE && level.dimension() == Level.NETHER && hollow(level, pos.below()) && hollow(level, pos.below(2))) return -1;

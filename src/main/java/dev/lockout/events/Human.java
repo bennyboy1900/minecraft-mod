@@ -466,7 +466,11 @@ public final class Human {
 				return true;
 			}
 		}
-		if (scoop != null) {
+		// The water he poured into the lava stays there until he is out.
+		boolean hot = scoop != null && purse != null && time - splashed < 100 && !nether() && hot();
+		if (scoop != null && scoop.distToCenterSqr(body.getEyePosition()) > 30) scoop = null;
+		if (hot) escape = Math.max(escape, 6);
+		if (scoop != null && !hot) {
 			// Nobody leaves his water behind.
 			doing = "scoop";
 			look(Vec3.atBottomCenterOf(scoop).add(0, 0.2, 0));
@@ -496,18 +500,17 @@ public final class Human {
 		if (body.isInLava()) escape = 16;
 		if (escape > 0) {
 			escape--;
-			if (body.onGround() && !body.isInLava()) escape = 0;
+			if (body.onGround() && !body.isInLava() && !hot) escape = 0;
 			doing = "lava";
 			think = 0;
 			// Only a toe in it: one steps aside. Up to the knees in it one jumps.
-			jump = body.horizontalCollision || level().getFluidState(body.blockPosition()).is(FluidTags.LAVA) || !body.onGround();
+			jump = body.horizontalCollision || level().getFluidState(body.blockPosition()).is(FluidTags.LAVA) || !body.onGround() || hot;
 			quick = true;
 			// The bucket in his hand is the fastest way out: the lava turns to stone and he stops burning.
 			if (purse != null && skill > 0 && bucket && scoop == null && !nether() && time % (6 - skill) == 0) {
 				BlockPos wet = body.blockPosition();
 				if (level().getBlockState(wet).canBeReplaced()) {
 					splash(wet);
-					escape = 0;
 					return true;
 				}
 			}
@@ -761,6 +764,15 @@ public final class Human {
 		return List.of();
 	}
 
+	private int splashed = -999;
+
+	/** Lava right beside him or under him. */
+	private boolean hot() {
+		if (body.isInLava()) return true;
+		for (BlockPos p : BlockPos.betweenClosed(body.getBoundingBox().inflate(0.7, 0.3, 0.7))) if (level().getFluidState(p).is(FluidTags.LAVA)) return true;
+		return false;
+	}
+
 	private Vec3 shore() {
 		Vec3 best = null;
 		double least = 1e9;
@@ -962,6 +974,7 @@ public final class Human {
 		}
 		if (body instanceof Puppet p) p.caught = true;
 		scoop = pos.immutable();
+		splashed = time;
 		scooping = 7 + random.nextInt(6);
 		soaked = 30;
 	}

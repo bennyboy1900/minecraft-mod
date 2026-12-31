@@ -245,7 +245,7 @@ final class Runner extends Agent {
 			slips();
 		}
 		else firm = null;
-		if (volley() || !(snug && body.getHealth() > 4) && refuge()) return;
+		if (volley() || ward() || !(snug && body.getHealth() > 4) && refuge()) return;
 		if (snug || rut.distanceTo(pos) > 2.4 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian").contains(state()) || level.dimension() == Level.END) {
 			rut = pos;
 			ruts = goods();
@@ -316,6 +316,9 @@ final class Runner extends Agent {
 			boolean sore = level.dimension() == Level.NETHER && body.onGround() && !through && human.blocks > 8 && age > laid && (tired || body.getHealth() < 9 && body.tickCount - body.getLastHurtByMobTimestamp() < 100);
 			if (!near && !sore) return false;
 			hidden = 1;
+			posted = 0;
+			mending = false;
+			balks.clear();
 			shell.clear();
 			BlockPos me = body.blockPosition();
 			for (Direction d : Direction.Plane.HORIZONTAL) for (int y = 0; y < 2; y++) shell.add(me.relative(d).above(y));
@@ -324,7 +327,29 @@ final class Runner extends Agent {
 		}
 		hidden++;
 		boolean fed = body.getHealth() >= (tired ? 19 : 17) || survivor.meals() == 0 && human.hungry < 18 && hidden > 200;
-		if (fed || hidden > 900 || shell.getFirst().distManhattan(body.blockPosition()) > 3) {
+		if (fed && hidden > 0 && posted == 0 && skill() > 0 && body.getOffhandItem().is(Items.SHIELD) && crowd() > 2) {
+			// Out there they only wait for him. One gap in the wall, and whoever shows up in it gets hit.
+			posted = age;
+			gap = null;
+			log("loophole for " + crowd());
+		}
+		if (posted > 0) {
+			boolean enough = crowd() < 2 || age - posted > 1500;
+			if (enough || shell.getFirst().distManhattan(body.blockPosition()) > 3) {
+				posted = 0;
+				hidden = 0;
+				tired = false;
+				laid = age + 60;
+				human.forget();
+				return false;
+			}
+			if (body.getHealth() < 11) mending = true;
+			else if (body.getHealth() >= 17) mending = false;
+			if (!mending) {
+				loophole();
+				return true;
+			}
+		} else if (fed || hidden > 900 || shell.getFirst().distManhattan(body.blockPosition()) > 3) {
 			hidden = 0;
 			tired = false;
 			laid = age + 60;
@@ -346,7 +371,12 @@ final class Runner extends Agent {
 			if (mid.subtract(pos).horizontalDistance() > 0.18) human.dir(mid.subtract(pos));
 			LivingEntity guest = null;
 			for (BlockPos p : shell) {
-				if (!level.getBlockState(p).canBeReplaced() || human.blocks < 1) continue;
+				if (!level.getBlockState(p).canBeReplaced() || human.blocks < 1) {
+					balks.remove(p);
+					continue;
+				}
+				// There is something in the way that he can't build into. Then he has to defend himself.
+				if (balks.getOrDefault(p, 0) > 3) continue;
 				var in = level.getEntitiesOfClass(LivingEntity.class, new AABB(p), e -> e.isAlive() && e != body);
 				if (!in.isEmpty()) {
 					// Somebody hangs in the doorway. All the other holes first, so that nobody else joins him.
@@ -356,8 +386,12 @@ final class Runner extends Agent {
 				human.look(Vec3.atCenterOf(p));
 				human.hold(new ItemStack(human.material.getBlock()));
 				if (hidden % new int[]{6, 4, 2, 2}[skill()] != 0) return;
-				if (new AABB(p).intersects(body.getBoundingBox())) continue;
+				if (new AABB(p).intersects(body.getBoundingBox())) {
+					balks.merge(p, 1, Integer::sum);
+					continue;
+				}
 				human.place(p, human.material);
+				if (level.getBlockState(p).canBeReplaced()) balks.merge(p, 1, Integer::sum);
 				pack.take(x -> x.is(human.material.getBlock().asItem()), 1);
 				return;
 			}
@@ -373,6 +407,74 @@ final class Runner extends Agent {
 			human.feed();
 		};
 		return true;
+	}
+
+	private final java.util.Map<BlockPos, Integer> balks = new java.util.HashMap<>();
+	private int posted, gapped;
+	private boolean mending;
+	private BlockPos gap;
+
+	/** Blazes that wait around his box. */
+	private int crowd() {
+		return level.getEntitiesOfClass(Blaze.class, body.getBoundingBox().inflate(9, 6, 9), Blaze::isAlive).size();
+	}
+
+	/** One block out of the wall at the height of his eyes. The rest stays shut. */
+	private void loophole() {
+		Blaze near = null;
+		double least = 1e9;
+		for (Blaze b : level.getEntitiesOfClass(Blaze.class, body.getBoundingBox().inflate(9, 6, 9), Blaze::isAlive)) {
+			double d = b.distanceTo(body) + Math.abs(b.getY() - pos.y) * 2;
+			if (d < least) {
+				least = d;
+				near = b;
+			}
+		}
+		if (near != null && (gap == null || age - gapped > 160)) {
+			Vec3 to = near.position().subtract(pos);
+			BlockPos next = shell.getFirst().relative(Direction.SOUTH).relative(Direction.getApproximateNearest(to.x, 0, to.z)).above();
+			if (shell.contains(next)) gap = next;
+			gapped = age;
+		}
+		BlockPos hole = gap;
+		Blaze foe = near;
+		human.target = null;
+		human.calm = true;
+		Vec3 mid = Vec3.atBottomCenterOf(shell.getFirst().relative(Direction.SOUTH));
+		human.chore = () -> {
+			human.guards();
+			boolean shut = hole != null && !level.getBlockState(hole).canBeReplaced();
+			for (BlockPos p : shell) shut &= p.equals(hole) || !level.getBlockState(p).canBeReplaced() || balks.getOrDefault(p, 0) > 3;
+			if (shut) {
+				human.fetch(hole);
+				return;
+			}
+			human.steady();
+			human.doing = "loophole";
+			if (mid.subtract(pos).horizontalDistance() > 0.18) human.dir(mid.subtract(pos));
+			// All the others first.
+			for (BlockPos p : shell) {
+				if (p.equals(hole) || !level.getBlockState(p).canBeReplaced() || human.blocks < 1 || balks.getOrDefault(p, 0) > 3) continue;
+				if (new AABB(p).intersects(body.getBoundingBox()) || !level.getEntitiesOfClass(LivingEntity.class, new AABB(p), e -> e.isAlive() && e != body).isEmpty()) {
+					balks.merge(p, 1, Integer::sum);
+					continue;
+				}
+				human.look(Vec3.atCenterOf(p));
+				human.hold(new ItemStack(human.material.getBlock()));
+				if (age % new int[]{6, 4, 2, 2}[skill()] != 0) return;
+				human.place(p, human.material);
+				pack.take(x -> x.is(human.material.getBlock().asItem()), 1);
+				return;
+			}
+			if (hole == null) return;
+			for (Blaze b : level.getEntitiesOfClass(Blaze.class, body.getBoundingBox().inflate(3), Blaze::isAlive)) if (human.sees(b) && b.distanceTo(body) < 3.6) {
+				if (human.strike(b)) last = b;
+				else if (human.ready() < 0.6) human.guard(5);
+				return;
+			}
+			human.look(foe == null || !human.sees(foe) ? Vec3.atCenterOf(hole) : foe.getBoundingBox().getCenter());
+			if (human.hungry < 18 && body.getHealth() < 17 && human.snack()) return;
+		};
 	}
 
 	private int nerve;
@@ -431,6 +533,48 @@ final class Runner extends Agent {
 	}
 
 	private int stacked;
+
+	/** The small ones come in threes. Shield up as soon as the first is on its way, and nothing burns. */
+	private boolean ward() {
+		if (skill() < 1 || !body.getOffhandItem().is(Items.SHIELD) || !body.onGround()) return false;
+		net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball ball = null;
+		double least = 18;
+		for (var b : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball.class, body.getBoundingBox().inflate(18), b -> b.getOwner() != body)) {
+			Vec3 to = body.getBoundingBox().getCenter().subtract(b.position()), v = b.getDeltaMovement();
+			if (v.lengthSqr() < 0.0005 || to.length() >= least || v.normalize().dot(to.normalize()) < 0.85 && to.length() > 2 || !clear(b.position())) continue;
+			least = to.length();
+			ball = b;
+		}
+		if (ball != null) {
+			if (ball.getId() != warded) {
+				warded = ball.getId();
+				alert = level.getRandom().nextInt(100) < new int[]{0, 60, 85, 96}[skill()];
+			}
+			if (!alert) return false;
+			// Between two of them there is hardly time for anything else.
+			from = ball.position();
+			warding = age + 5;
+		}
+		if (age > warding || from == null) return false;
+		Vec3 at = from;
+		human.target = null;
+		human.chore = () -> {
+			human.steady();
+			human.doing = "ward";
+			human.look(at);
+			human.guard(4);
+			human.guards();
+		};
+		return true;
+	}
+
+	private int warding, warded;
+	private boolean alert;
+	private Vec3 from;
+
+	private boolean clear(Vec3 from) {
+		return level.clip(new net.minecraft.world.level.ClipContext(from, body.getEyePosition(), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+	}
 
 	/** Not much more than a bridge under his feet. */
 	private boolean narrow() {
@@ -751,8 +895,15 @@ final class Runner extends Agent {
 
 	/** Another pickaxe before the last one breaks. @return null when what he has is good for that many blocks */
 	private Survivor.Task spare(int least) {
-		if (picks() >= least || tried("spare") > 120) return null;
+		if (picks() >= least) {
+			tries.remove("spare");
+			return null;
+		}
+		// Now and then he has another go at it. Without one he gets nowhere for good.
+		if (tried("spare") > 120 && age % 400 > 40) return null;
 		Survivor.Task t = survivor.obtain(PICK, 1);
+		// No stone he could make one of. Wood does for the red rock.
+		if (t == Survivor.NONE && picks() == 0) t = survivor.obtain(Survivor.WOOD_PICK, 1);
 		return t == Survivor.NONE ? null : t;
 	}
 

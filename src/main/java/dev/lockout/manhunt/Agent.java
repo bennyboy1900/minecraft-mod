@@ -104,7 +104,7 @@ class Agent {
 	static final List<EquipmentSlot> ARMOR = List.of(EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.HEAD, EquipmentSlot.FEET);
 	/** Further away than this nobody watches him run, so he does it in his head. */
 	private static final double FAR = 170;
-	private static final Set<Item> BUILDING = Set.of(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE, Items.DIRT, Items.NETHERRACK, Items.STONE, Items.GRANITE, Items.DIORITE, Items.ANDESITE, Items.TUFF, Items.END_STONE, Items.BASALT, Items.BLACKSTONE, Items.CALCITE, Items.SANDSTONE, Items.DEEPSLATE, Items.NETHER_BRICKS, Items.SOUL_SOIL);
+	private static final Set<Item> BUILDING = Set.of(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE, Items.DIRT, Items.NETHERRACK, Items.STONE, Items.GRANITE, Items.DIORITE, Items.ANDESITE, Items.TUFF, Items.END_STONE, Items.BASALT, Items.BLACKSTONE, Items.CALCITE, Items.SANDSTONE, Items.DEEPSLATE, Items.NETHER_BRICKS, Items.SOUL_SOIL, Items.WARPED_WART_BLOCK, Items.NETHER_WART_BLOCK);
 
 	private record Flying(ItemEntity item, int due) {
 	}
