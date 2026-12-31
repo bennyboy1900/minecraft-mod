@@ -1,4 +1,4 @@
-"""The skins of the soldiers in the bot battle, once in red and once in blue. Needs Pillow."""
+"""The skins of the soldiers in the bot battle, once in red and once in blue, and of the bots who run. Needs Pillow."""
 from make_office import BLACK, OUT, SKIN, WHITE, cap, face, legs, plain, shade, skin
 
 TEAMS = {'red': (206, 58, 48), 'blue': (52, 112, 214)}
@@ -125,3 +125,24 @@ def skin_to(name, seed, parts):
 
 
 for team, main in TEAMS.items(): make(team, main)
+
+
+def runner(i, main, hair, eyes, tone=SKIN):
+    """Headband, a vest with his number, short trousers and shoes that are far too bright."""
+    digits = ('.#.##..#..#.###', '##...#.#.#..###', '##...#.#...###.', '#.##.####..#..#', '####..##...###.')[i]
+
+    def vest(x, y):
+        if 1 < y < 8 and 0 < x < 7:
+            if 1 < x < 5 and digits[(y - 2) % 5 * 3 + x - 2] == '#' and y < 7: return BLACK
+            return WHITE
+        if x in (0, 7): return shade(main, 0.7)
+
+    def leg(side, x, y):
+        if side == 'bottom': return WHITE
+        if side == 'top' or y < 5: return WHITE if x == 0 and side != 'top' else shade(DARK, 1.2)
+        if y > 9: return WHITE if y == 11 else (240, 80, 150) if main[1] > 120 else (120, 240, 90)
+        return WHITE if y == 9 else tone
+    skin_to(f'run_{i}', 30 + i, dict(head=face(hair, eyes, tone), hat=band(main, False), body=torso(main, vest, back=vest), arm=plain(tone, 12, hand=tone, cuff=main), leg=leg))
+
+
+for i, r in enumerate((((40, 190, 220), (110, 72, 40), (60, 100, 170)), ((250, 140, 30), (40, 34, 32), (80, 60, 40)), ((120, 210, 60), (216, 180, 96), (70, 120, 190)), ((236, 80, 160), (96, 50, 34), (60, 120, 70), TAN), ((250, 214, 50), (60, 48, 40), (70, 50, 34), (150, 100, 70)))): runner(i, *r)

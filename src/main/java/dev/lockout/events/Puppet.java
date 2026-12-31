@@ -24,6 +24,8 @@ public final class Puppet extends Mannequin {
 	public boolean tough;
 	/** One of many. Things that cost a lot and that nobody sees happen less often for him. */
 	public boolean troop;
+	/** How hard monsters hit him. The game only asks that for real players, so everybody else gets the normal blow. Null leaves it at that. */
+	public net.minecraft.world.Difficulty grade;
 	/** A fall that was caught with a bucket. */
 	public boolean caught;
 
@@ -100,6 +102,10 @@ public final class Puppet extends Mannequin {
 			float most = getHealth() + getAbsorptionAmount() - 2;
 			if (most <= 0) return false;
 			amount = Math.min(amount, most);
+		}
+		if (grade != null && source.scalesWithDifficulty() && !(source.getEntity() instanceof Puppet)) {
+			if (grade == net.minecraft.world.Difficulty.EASY) amount = Math.min(amount / 2 + 1, amount);
+			else if (grade == net.minecraft.world.Difficulty.HARD) amount *= 1.5F;
 		}
 		return super.hurtServer(level, source, amount);
 	}

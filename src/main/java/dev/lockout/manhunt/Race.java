@@ -110,6 +110,11 @@ public final class Race extends ShowMode {
 	}
 
 	/** Whoever is furthest at the moment, in short words for a camera: tick, body, nobody, parts of the way, what he does, what he wants, where, which world, how many times he died, name, health. */
+	Agent first() {
+		for (Racer r : all) if (r.team == RUN) return r.agent;
+		return null;
+	}
+
 	public String[] lead(int before) {
 		Racer best = null;
 		for (Racer r : all) if (r.team == RUN && !r.out && (best == null || r.splits.size() > best.splits.size() || r.id == before && r.splits.size() == best.splits.size())) best = r;
@@ -139,6 +144,8 @@ public final class Race extends ShowMode {
 			Eyes eyes = new Eyes();
 			agent = team == RUN ? new Runner(eyes, kind, number, w, Vec3.ZERO) : new Agent(eyes, kind, number, w, Vec3.ZERO);
 			agent.rank = rank;
+			agent.alias = name();
+			if (team == RUN) agent.look = dev.lockout.events.Faces.skin(face());
 			String many = match.settings.get("sr_lives");
 			lives = team == HUNT || many.equals("endless") ? Integer.MAX_VALUE : Integer.parseInt(many);
 		}
@@ -160,7 +167,7 @@ public final class Race extends ShowMode {
 
 		@Override
 		public String face() {
-			return "amt_" + agent.kind.id;
+			return team == RUN ? "run_" + id % 5 : "amt_" + agent.kind.id;
 		}
 
 		@Override

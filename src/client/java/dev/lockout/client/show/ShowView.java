@@ -386,7 +386,8 @@ public final class ShowView {
 
 	private static void feed(Draw d) {
 		List<CompoundTag> all = list(data, "feed");
-		float y = 6;
+		// Below the score there is room for whole sentences.
+		float y = 46;
 		for (int i = all.size() - 1; i >= 0; i--) {
 			CompoundTag f = all.get(i);
 			int n = f.getIntOr("n", 0), age = 161;
@@ -394,7 +395,7 @@ public final class ShowView {
 			if (age > 160) continue;
 			float in = Style.easeOut(age / 6F), alpha = Math.min(1, (160 - age) / 20F);
 			Component text = read(f, "text");
-			float size = 0.75F, w = Math.min(d.font.width(text) * size + 20, d.width() / 2F - Math.min(300, d.width() - 200) / 2F - 14);
+			float size = 0.75F, w = Math.min(d.font.width(text) * size + 20, d.width() * 0.46F);
 			float x = 5 - (1 - in) * 40;
 			d.rect(x, y, w, 13, Style.alpha(Style.PANEL, alpha));
 			if (alpha > 0.5F) d.item(f.getStringOr("icon", "book"), x + 8, y + 6.5F, 10);

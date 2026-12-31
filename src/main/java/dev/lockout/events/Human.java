@@ -479,6 +479,15 @@ public final class Human {
 			// Only a toe in it: one steps aside. Up to the knees in it one jumps.
 			jump = body.horizontalCollision || level().getFluidState(body.blockPosition()).is(FluidTags.LAVA) || !body.onGround();
 			quick = true;
+			// The bucket in his hand is the fastest way out: the lava turns to stone and he stops burning.
+			if (purse != null && skill > 0 && bucket && scoop == null && !nether() && time % (6 - skill) == 0) {
+				BlockPos wet = body.blockPosition();
+				if (level().getBlockState(wet).canBeReplaced()) {
+					splash(wet);
+					escape = 0;
+					return true;
+				}
+			}
 			// Whoever has blocks builds himself out of it.
 			BlockPos under = body.blockPosition().below();
 			if (blocks > 0 && level().getFluidState(under).is(FluidTags.LAVA) && time % (skill > 1 ? 2 : 3) == 0) {
@@ -1527,7 +1536,7 @@ public final class Human {
 
 	/** Walks up to a block until he could click on it. @return true once he can */
 	public boolean approach(BlockPos pos) {
-		if (reaches(body.getEyePosition(), pos, 4.4) && (body.onGround() || body.isInWater())) {
+		if ((reaches(body.getEyePosition(), pos, 4.4) || groping > 70 && purse != null && body.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) < 3) && (body.onGround() || body.isInWater())) {
 			path = List.of();
 			look(Vec3.atCenterOf(pos));
 			return true;

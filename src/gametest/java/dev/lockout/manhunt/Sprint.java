@@ -108,46 +108,11 @@ public final class Sprint implements ModInitializer {
 		}
 
 		void begin() {
-			ServerLevel w = server.overworld();
-			BlockPos p = Agent.place(w, home, 6);
-			Vec3 at = Vec3.atBottomCenterOf(p == null ? w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, home) : p);
-			if (STAGE.equals("nether") || STAGE.equals("fort") || STAGE.equals("tall") || STAGE.equals("end")) {
-				w = server.getLevel(STAGE.equals("end") ? Level.END : Level.NETHER);
-				at = STAGE.equals("end") ? new Vec3(100.5, 49, 0.5) : new Vec3(home.getX() / 8, 70, home.getZ() / 8);
-			}
-			if (STAGE.equals("fort")) {
-				BlockPos f = Runner.structure(w, BlockPos.containing(at), net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS, 20);
-				w.getChunk(f);
-				for (var piece : Runner.pieces(w, net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS, f)) if (piece instanceof net.minecraft.world.level.levelgen.structure.structures.NetherFortressPieces.MonsterThrone) {
-					BlockPos c = piece.getBoundingBox().getCenter();
-					for (int x = -2; x < 3; x++) for (int z = -2; z < 3; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
-					for (BlockPos q : BlockPos.betweenClosed(c.offset(-4, -5, -4), c.offset(4, 5, 4))) if (w.getBlockState(q).is(net.minecraft.world.level.block.Blocks.SPAWNER)) {
-						for (BlockPos o : BlockPos.betweenClosed(q.offset(-3, -2, -3), q.offset(3, 0, 3))) if (w.getBlockState(o).isAir() && w.getBlockState(o.above()).isAir() && w.getBlockState(o.below()).isSolidRender()) at = Vec3.atBottomCenterOf(o);
-					}
-				}
-			} else if (w.dimension() == Level.NETHER) {
-				// Somewhere with ground.
-				BlockPos o = BlockPos.containing(at);
-				if (STAGE.equals("tall")) {
-					var blue = w.findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.WARPED_FOREST), o, 1600, 32, 64);
-					if (blue != null) o = blue.getFirst();
-				}
-				for (int i = 0; i < 400; i++) {
-					BlockPos q = o.offset(w.getRandom().nextInt(120) - 60, w.getRandom().nextInt(50) - 25, w.getRandom().nextInt(120) - 60);
-					w.getChunk(q);
-					if (!w.getBlockState(q).isAir() || !w.getBlockState(q.above()).isAir() || !w.getBlockState(q.below()).isSolidRender()) continue;
-					at = Vec3.atBottomCenterOf(q);
-					break;
-				}
-			}
-			agent = new Runner(this, Kind.values()[rank], 1, w, at);
+			Start start = start(server, home, STAGE);
+			agent = new Runner(this, Kind.values()[rank], 1, start.level, start.at);
 			agent.logger = s -> trace.append(' ').append(ticks).append(':').append(s);
 			if (STAGE.equals("fresh")) return;
-			for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL),
-					new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.OAK_BOAT), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
-			if (STAGE.equals("end")) for (int i = 0; i < 2; i++) agent.pack.add(new ItemStack(Items.COBBLESTONE, 48));
-			if (STAGE.equals("tall") || STAGE.equals("strong")) agent.pack.add(new ItemStack(Items.BLAZE_ROD, 7));
-			if (STAGE.equals("strong")) agent.pack.add(new ItemStack(Items.ENDER_PEARL, 14));
+			kit(agent, STAGE);
 		}
 
 		void tick() {
@@ -169,6 +134,72 @@ public final class Sprint implements ModInitializer {
 			if (ticks % 400 == 0) trace.append("\n      ").append(recent.peekLast()).append(' ').append(agent.human.mood()).append("\n      BUSY ").append(busy).append("\n      ");
 			if (ticks % 400 == 0) busy.clear();
 		}
+	}
+
+	private record Start(ServerLevel level, Vec3 at) {
+	}
+
+	/** Where somebody begins who wants to run only that part of it. */
+	private static Start start(MinecraftServer server, BlockPos home, String stage) {
+		ServerLevel w = server.overworld();
+		BlockPos p = Agent.place(w, home, 6);
+		Vec3 at = Vec3.atBottomCenterOf(p == null ? w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, home) : p);
+		if (stage.equals("nether") || stage.equals("fort") || stage.equals("tall") || stage.equals("end")) {
+			w = server.getLevel(stage.equals("end") ? Level.END : Level.NETHER);
+			at = stage.equals("end") ? new Vec3(100.5, 49, 0.5) : new Vec3(home.getX() / 8, 70, home.getZ() / 8);
+		}
+		if (stage.equals("fort")) {
+			BlockPos f = Runner.structure(w, BlockPos.containing(at), net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS, 20);
+			w.getChunk(f);
+			for (var piece : Runner.pieces(w, net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS, f)) if (piece instanceof net.minecraft.world.level.levelgen.structure.structures.NetherFortressPieces.MonsterThrone) {
+				BlockPos c = piece.getBoundingBox().getCenter();
+				for (int x = -2; x < 3; x++) for (int z = -2; z < 3; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+				for (BlockPos q : BlockPos.betweenClosed(c.offset(-4, -5, -4), c.offset(4, 5, 4))) if (w.getBlockState(q).is(net.minecraft.world.level.block.Blocks.SPAWNER)) {
+					for (BlockPos o : BlockPos.betweenClosed(q.offset(-3, -2, -3), q.offset(3, 0, 3))) if (w.getBlockState(o).isAir() && w.getBlockState(o.above()).isAir() && w.getBlockState(o.below()).isSolidRender()) at = Vec3.atBottomCenterOf(o);
+				}
+			}
+		} else if (w.dimension() == Level.NETHER) {
+			// Somewhere with ground.
+			BlockPos o = BlockPos.containing(at);
+			if (stage.equals("tall")) {
+				var blue = w.findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.WARPED_FOREST), o, 1600, 32, 64);
+				if (blue != null) o = blue.getFirst();
+			}
+			for (int i = 0; i < 400; i++) {
+				BlockPos q = o.offset(w.getRandom().nextInt(120) - 60, w.getRandom().nextInt(50) - 25, w.getRandom().nextInt(120) - 60);
+				w.getChunk(q);
+				if (!w.getBlockState(q).isAir() || !w.getBlockState(q.above()).isAir() || !w.getBlockState(q.below()).isSolidRender()) continue;
+				at = Vec3.atBottomCenterOf(q);
+				break;
+			}
+		}
+		return new Start(w, at);
+	}
+
+	/** And what he would have in his bag by then. */
+	private static void kit(Agent agent, String stage) {
+		for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.OAK_BOAT),
+				new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.OAK_BOAT), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
+		if (stage.equals("end")) for (int i = 0; i < 2; i++) agent.pack.add(new ItemStack(Items.COBBLESTONE, 48));
+		if (stage.equals("tall") || stage.equals("strong")) agent.pack.add(new ItemStack(Items.BLAZE_ROD, 7));
+		if (stage.equals("strong")) agent.pack.add(new ItemStack(Items.ENDER_PEARL, 14));
+	}
+
+	/** For films: puts whoever is in front in the running race where that part begins. */
+	public static void leg(MinecraftServer server, String stage) {
+		if (!(dev.lockout.game.Match.of(server).mode() instanceof Race race)) return;
+		Agent a = race.first();
+		BlockPos home = BlockPos.containing(a.pos);
+		if (a.level.dimension() != Level.OVERWORLD) home = new BlockPos(home.getX() * 8, 64, home.getZ() * 8);
+		Start start = start(server, home, stage);
+		if (a.body != null) a.body.discard();
+		a.body = null;
+		a.human = null;
+		a.pack.items.clear();
+		a.survivor.drop();
+		a.level = start.level;
+		a.arrive(start.at, 4);
+		kit(a, stage);
 	}
 
 	private static ItemStack bed() {

@@ -210,6 +210,9 @@ final class Console {
 				float[] hurry = {0.3F, 0};
 				context.runOnClient(client -> client.getSoundManager().addListener(sound));
 				float[] turn = {0, 0, 0, 0, 0, -1};
+				// "arc x y z far up from to ticks" circles around a place and looks at it, "ride x y z x y z ticks x y z" goes from one place to another and looks at a third.
+				double[][] path = {null};
+				int[] since = {0};
 				for (int tick = 0; tick < ticks; tick++) {
 					for (int i = 4; i < a.length; i++) {
 						String[] step = a[i].split(":", 2);
@@ -220,7 +223,12 @@ final class Console {
 							aim[0] = command[1].equals("off") ? "" : command[1];
 							hurry[0] = command.length > 2 ? Float.parseFloat(command[2]) : 0.3F;
 							hurry[1] = command.length > 3 ? Float.parseFloat(command[3]) : 0;
-						} else if (!command[0].equals("turn")) execute(command);
+						} else if (command[0].matches("arc|ride|swirl")) {
+							heart = null;
+							path[0] = Arrays.stream(command).skip(1).mapToDouble(Double::parseDouble).toArray();
+							since[0] = tick;
+						} else if (command[0].equals("stay")) path[0] = null;
+						else if (!command[0].equals("turn")) execute(command);
 						else {
 							aim[0] = "";
 							float yaw = Float.parseFloat(command[1]), pitch = Float.parseFloat(command[2]), start = tick, long_ = Float.parseFloat(command[3]);
@@ -237,7 +245,30 @@ final class Console {
 					for (; count * 20.0 / rate < tick + 1 - 1e-6; count++) {
 						float after = (float) (count * 20.0 / rate - tick), now = tick + after;
 						clock.hold(now);
+						double[] way = path[0];
+						double at = now - since[0];
 						context.runOnClient(client -> {
+							if (way != null) {
+								if (way.length == 5) beat(client, after, 0.2 / rate * 3);
+								net.minecraft.world.phys.Vec3 eye = along(way, at), goal = way.length == 5 ? heart : way.length == 8 ? new net.minecraft.world.phys.Vec3(way[0], way[1], way[2]) : new net.minecraft.world.phys.Vec3(way[7], way[8], way[9]), d;
+								if (way.length == 5) {
+									// Nothing between the camera and the fight.
+									var hit = client.level.clip(new net.minecraft.world.level.ClipContext(heart.add(0, 1, 0), eye.add(0, 1.6, 0), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, client.player));
+									double room = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 1 : Math.max(0.25, hit.getLocation().distanceTo(heart.add(0, 1, 0)) / eye.add(0, 1.6, 0).distanceTo(heart.add(0, 1, 0)) - 0.06);
+									close = room < close ? Math.max(room, close - 0.04) : Math.min(room, close + 0.01);
+									eye = heart.add(eye.subtract(heart).scale(close));
+								}
+								d = goal.add(0, way.length == 5 ? 1 : 0, 0).subtract(eye.add(0, client.player.getEyeHeight(), 0));
+								client.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+								client.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+								client.player.yRotO = client.player.getYRot();
+								client.player.xRotO = client.player.getXRot();
+								client.player.xo = client.player.xOld = eye.x;
+								client.player.yo = client.player.yOld = eye.y;
+								client.player.zo = client.player.zOld = eye.z;
+								client.player.setPos(eye);
+								client.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+							}
 							if (!aim[0].isEmpty()) follow(client, aim[0], 1 - (float) Math.pow(1 - hurry[0], 20.0 / rate), hurry[1], after);
 							if (turn[5] > 0) {
 								float k = Math.clamp((now - turn[4]) / turn[5], 0, 1);
@@ -277,6 +308,14 @@ final class Console {
 			case "speedrun" -> {
 				return speedrun(a);
 			}
+			// leg <fort|tall|strong|end>: the runner goes on where that part of the race begins.
+			case "leg" -> world.getServer().runOnServer(server -> dev.lockout.manhunt.Sprint.leg(server, a[1]));
+			// hands on|off: the tools of the spectator at the bottom of the screen.
+			case "hands" -> dev.lockout.client.show.ShowView.bare = a[1].equals("off");
+			// hud on|off: everything on the screen.
+			case "hud" -> context.runOnClient(client -> {
+				if (client.gui.hud.isHidden() == a[1].equals("on")) client.gui.hud.toggle();
+			});
 			// rest on|off: nothing is drawn in between, so that waiting takes no time.
 			case "rest" -> Rest.on = a[1].equals("on");
 			// alone: no event of its own accord for the next five minutes.
@@ -510,6 +549,49 @@ final class Console {
 		world.getServer().runOnServer(server -> dev.lockout.manhunt.Chase.cut());
 		Rest.on = false;
 		return log.toString();
+	}
+
+	/** Where the most of them are fighting, followed calmly. */
+	private net.minecraft.world.phys.Vec3 heart;
+	private double close = 1;
+
+	private void beat(net.minecraft.client.Minecraft client, float after, double pull) {
+		var all = new java.util.ArrayList<net.minecraft.world.entity.LivingEntity>();
+		for (var e : client.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.LivingEntity l && l != client.player && l.isAlive() && !(l instanceof net.minecraft.world.entity.decoration.ArmorStand)) all.add(l);
+		net.minecraft.world.phys.Vec3 best = null;
+		double most = -1;
+		for (int i = 0; i < all.size(); i += Math.max(1, all.size() / 60)) {
+			double n = 0;
+			var mid = net.minecraft.world.phys.Vec3.ZERO;
+			int count = 0;
+			for (var o : all) {
+				double d = o.distanceTo(all.get(i));
+				if (d > 9) continue;
+				n += 1 + (o.hurtTime > 0 ? 2 : 0);
+				mid = mid.add(o.getPosition(after));
+				count++;
+			}
+			if (heart != null) n /= 1 + mid.scale(1.0 / count).distanceTo(heart) / 14;
+			if (n > most) {
+				most = n;
+				best = mid.scale(1.0 / count);
+			}
+		}
+		if (best == null) best = heart != null ? heart : client.player.position();
+		if (heart == null) close = 1;
+		heart = heart == null ? best : heart.add(best.subtract(heart).scale(pull));
+	}
+
+	private net.minecraft.world.phys.Vec3 along(double[] w, double at) {
+		if (w.length == 5) {
+			double a = Math.toRadians(w[2] + (w[3] - w[2]) * Math.clamp(at / w[4], 0, 1));
+			return heart.add(Math.sin(a) * w[0], w[1], Math.cos(a) * w[0]);
+		}
+		boolean arc = w.length == 8;
+		double k = Math.clamp(at / (arc ? w[7] : w[6]), 0, 1);
+		if (!arc) return new net.minecraft.world.phys.Vec3(w[0] + (w[3] - w[0]) * k, w[1] + (w[4] - w[1]) * k, w[2] + (w[5] - w[2]) * k);
+		double a = Math.toRadians(w[5] + (w[6] - w[5]) * k);
+		return new net.minecraft.world.phys.Vec3(w[0] + Math.sin(a) * w[3], w[1] + w[4], w[2] + Math.cos(a) * w[3]);
 	}
 
 	/** What is worth a picture, how often and for how long. The first one that fits counts. */

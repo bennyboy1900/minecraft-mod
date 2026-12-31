@@ -606,6 +606,11 @@ final class Survivor {
 		return s -> s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE);
 	}
 
+	private static boolean hollow(ServerLevel level, BlockPos pos) {
+		BlockState s = Eyes.state(level, pos);
+		return s.canBeReplaced();
+	}
+
 	BlockPos find(Thing thing) {
 		BlockPos me = here();
 		ServerLevel level = level();
@@ -614,6 +619,8 @@ final class Survivor {
 			if (skip.containsKey(pos)) return -1;
 			double way = Eyes.way(me, pos);
 			if (stone || ore) {
+				// His own bridge stays where it is, he may want to go back.
+				if (thing == RUBBLE && level.dimension() == Level.NETHER && hollow(level, pos.below()) && hollow(level, pos.below(2))) return -1;
 				if (!Eyes.safe(level, pos) || !stone && !Eyes.dry(level, pos)) return -1;
 				// Nobody digs away what he stands on when there may be a sea of fire below.
 				if (stone && level.dimension() == Level.NETHER && pos.getY() < me.getY() && Math.abs(pos.getX() - me.getX()) < 2 && Math.abs(pos.getZ() - me.getZ()) < 2) return way + 30;
@@ -955,6 +962,8 @@ final class Survivor {
 		return fill;
 	}
 
+	private int cold;
+
 	/** Back to the furnace for what is in it. */
 	Task collect() {
 		if (baked == null) return null;
@@ -968,6 +977,16 @@ final class Survivor {
 		return new Task("oven") {
 			int open, next;
 			boolean first;
+
+			@Override
+			void missed() {
+				// Twice in vain. What is in there stays in there.
+				if (++cold < 2) return;
+				cold = 0;
+				baked = null;
+				inside = 0;
+				oven = null;
+			}
 
 			@Override
 			boolean tick() {

@@ -43,6 +43,7 @@ import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -209,7 +210,12 @@ class Agent {
 		if (logger != null) logger.accept(what);
 	}
 
+	/** Another name and another face than his job gives him, or null. */
+	Component alias;
+	ResolvableProfile look;
+
 	Component name() {
+		if (alias != null) return alias;
 		Component name = Component.translatable("lockout.manhunt.bot." + kind.id);
 		return number < 2 ? name : Component.translatable("lockout.manhunt.bot_n", name, number);
 	}
@@ -267,6 +273,11 @@ class Agent {
 	/** So many beds he takes along. */
 	int bunks() {
 		return skill() == 0 ? 0 : 5;
+	}
+
+	/** The same blows a real player would get in this world. */
+	net.minecraft.world.Difficulty grade() {
+		return level.getDifficulty();
 	}
 
 	/** Something only he needs. */
@@ -450,7 +461,8 @@ class Agent {
 		}
 		scatter = 0;
 		Vec3 d = prey == null ? new Vec3(0, 0, 1) : prey.position().subtract(pos);
-		body = Puppet.spawn(level, pos, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), kind.face, name());
+		body = Puppet.spawn(level, pos, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), look == null ? kind.face : look, name());
+		body.grade = grade();
 		body.setHealth(Math.max(1, health));
 		for (var e : wears.entrySet()) body.setItemSlot(e.getKey(), e.getValue().copy());
 		wears.clear();

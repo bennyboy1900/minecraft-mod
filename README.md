@@ -171,7 +171,7 @@ Zu zweit bis zu acht, oder allein gegen Bots.
 Unten in der Ecke der Einstellungen, neben dem Schleimball. Hier spielen nur Bots, ihr schaut zu und mischt euch ein.
 
 - **Bot-Speedrun**: 1 bis 10 Runner spielen Minecraft durch, so schnell sie können: Portal aus einem Lavasee, Fahrten durch den Nether, Betten gegen den Drachen. Wer mag, lässt Hunter auf sie los. Stufe, Sorte und Ausrüstung gehen für jeden Bot einzeln.
-- **Bot-Schlacht**: Rot gegen Blau, bis zu 500 gegen 500. Erst Schonzeit zum Buddeln und Ausrüsten, dann Krieg. Karten: Ameisenglas (nur einen Block dick, man sieht alles), Insel, Schlucht, Himmelsinseln, Kolosseum, echte Welt. Zehn Sorten vom Fallenbauer bis zum Maulwurf, fünf Taktiken.
+- **Bot-Schlacht**: Rot gegen Blau, bis zu 500 gegen 500. Erst Schonzeit zum Buddeln und Ausrüsten, dann Krieg. Karten: Ameisenglas (nur einen Block dick, man sieht alles), Insel, Schlucht, Himmelsinseln, Kolosseum, echte Welt. Zehn Sorten vom Fallenbauer bis zum Maulwurf, fünf Taktiken. Statt Bots gehen auch 43 Mobs als Team, zum Beispiel Wardens gegen Eisengolems. Startausrüstung, eine Tasche mit beliebigen Items, Leben, Schaden, Tempo, Körpergröße, Schwerkraft, Wetter und Regeln stellt ihr je Team oder für die Welt ein, oder ihr nehmt einen von neun fertigen Kämpfen.
 - **Zuschauen**: Die Hotbar ist voll mit Werkzeugen: Inventare ansehen, Sachen fallen lassen, Blitz, TNT und Meteore, Mobs, Segen und Fluch, Events, Zeit anhalten oder beschleunigen. Rechtsklick auf einen Bot zeigt Taschen, Rolle, Werte und Plan.
 
 ## Weitere Seiten
