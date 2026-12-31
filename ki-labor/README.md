@@ -68,7 +68,15 @@ Die Kits sind fest eingestellt, mit echten Items und Verzauberungen: Mace mit Wi
 
 Die letzten zwei und der Lehrmeister sind anfangs aus, weil sie im Vergleich für gleiche Kämpfe nichts brachten. Sie lohnen sich, wenn man sich auf etwas Bestimmtes vorbereiten will.
 
+![Kampftraining](docs/kampftraining.png)
+
+Wer nur hinter dem Schild wartet, verliert Punkte. Vorher endeten Kämpfe zwischen zwei guten Bots mit Schild fast immer unentschieden.
+
+Mit Speer und Mace gewinnen die Bots vor allem mit Windkugel und Mace. Den Sprung mit Lunge dazwischen nutzen sie selten. Ihn stärker zu belohnen machte sie im Test schwächer, deshalb bleibt es bei einem kleinen Anreiz.
+
 **Duell → Bot gegen Bot** lässt zwei beliebige Bots gegeneinander antreten, auch aus verschiedenen Gruppen oder Generationen und mit verschiedenen Kits. Zusehen kann man in der Arena, oder man lässt in Sekunden 200 Kämpfe ausrechnen. Mit `/kilabor duell mace` (oder `spear_mace`, `spear`, `cart`, `totem` und so weiter) kämpft man ohne Menü selbst gegen den besten Bot.
+
+![Bot gegen Bot](docs/bot-gegen-bot.png)
 
 ## Was es gibt
 
@@ -76,7 +84,7 @@ Die letzten zwei und der Lehrmeister sind anfangs aus, weil sie im Vergleich fü
 - **Bots**: Rangliste, Werte, Herkunft und Entwicklung jedes einzelnen Bots.
 - **Welten**: Trainingslager, einzelne Modi oder echtes Survival ansehen, Ticktempo und Zeitraffer ändern, Bots schubsen, Monster setzen, eigene Arenen bauen und speichern. Mehrere Gruppen können nebeneinander in derselben Welt trainieren. Unter PvP kämpfen auf Wunsch alle in einer einzigen großen Arena.
 - **Duell**: 1 gegen 1 gegen jede gespeicherte Generation, danach eine Auswertung für beide Seiten.
-- **Statistiken**: Lernkurve, Fähigkeiten, Gruppen, Generationen, Strategien, Meister, Wissen und Turniere.
+- **Statistiken**: Lernkurve, Fähigkeiten, Gruppen, Generationen, Strategien, Meister, Wissen und Turniere, bei denen man das Kit aussuchen kann.
 
 ## Niemand sagt ihnen, wie Minecraft geht
 
@@ -133,6 +141,7 @@ Gelernt wird mit PPO, einem üblichen Verfahren für Reinforcement Learning, vol
 - **Neues ausprobieren**: In 8 von 100 Versuchen folgt ein Bot absichtlich einem ungewöhnlichen Einfall. Geht es schief, wird daraus nicht gelernt. Gehört es zu den besten Versuchen, wird es zum Vorbild. Der Anteil ist einstellbar.
 - **Zwischenstände**: Die Hälfte der Survival-Versuche beginnt dort, wo ein anderer schon war. Behalten werden die Stände mit der besten Ausrüstung, und Stellen, an denen es zuletzt voranging, kommen öfter dran.
 - **Neugier**: Etwa jede dreißigste Entscheidung im Survival gehört etwas Unbekanntem in der Nähe, wenn es dort eines gibt, und jede hundertste einer frischen Entdeckung. Ohne das blieb eine Gruppe im Test vor den Lohen hängen, mit Neugier besiegte sie nach knapp zwei Minuten den Drachen in der vereinfachten Fassung.
+- **Selten Benutztes**: Was im Survival bekannt ist, aber kaum jemand macht, bringt einen kleinen Bonus und wird ab und zu bewusst ausprobiert, solange es an der Stelle überhaupt geht. Erst damit begann die Gruppe für die Effekte in der Simulation zu brauen und den Wither zu besiegen.
 - **Verschiedene Kampfplätze**: flach, mit Blöcken, Hügeln, Wasser, Mauern oder einer Anhöhe.
 - **Vererbung**: Sechs Charakterwerte je Bot werden an Nachkommen weitergegeben und verändern sich leicht.
 - **Prüfungen**: Nach jeder Generation beantworten alle dieselben Aufgaben. Nur so sind Generationen vergleichbar, und nur daraus ergeben sich die Phasen 1 bis 4.

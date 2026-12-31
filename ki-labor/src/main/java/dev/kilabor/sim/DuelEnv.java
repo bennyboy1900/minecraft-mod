@@ -40,6 +40,8 @@ public final class DuelEnv extends Env {
 	private final int[][] seen;
 	/** When somebody last flew towards the other one with Lunge. */
 	private final int[] leap;
+	/** When somebody was last hurt. */
+	private int struck;
 
 	/** @param teams number of teams, the bots are spread evenly */
 	public DuelEnv(Grid grid, int count, int teams, int skill, Rng rng) {
@@ -98,6 +100,7 @@ public final class DuelEnv extends Env {
 	@Override
 	protected void setup() {
 		winner = -1;
+		struck = 0;
 		fair = true;
 		kind = draw(preset);
 		boolean mixed = training && other == null && !kind.many() && rng.chance(versus);
@@ -177,12 +180,15 @@ public final class DuelEnv extends Env {
 				arena.put(f, x, o.y + 0.06, z);
 				f.slot = Fighter.BOW;
 			} else if (k.mace() || k.spear()) {
-				double x = o.x + rng.range(-1, 1) * 4, z = o.z + rng.range(-1, 1) * 4;
+				// Half of the time so far away that only a leap with Lunge gets there before the ground does.
+				boolean far = k.mace() && k.spear() && rng.chance(0.5);
+				double a = rng.range(0, 6.28F), r = far ? rng.range(7, 13) : 0;
+				double x = o.x + (far ? Math.cos(a) * r : rng.range(-1, 1) * 4), z = o.z + (far ? Math.sin(a) * r : rng.range(-1, 1) * 4);
 				f.lifted = f.y;
 				f.x = Math.clamp(x, 2, size - 2.0);
 				f.z = Math.clamp(z, 2, size - 2.0);
 				f.y += rng.range(4, 13);
-				f.slot = k.mace() && (!k.spear() || rng.chance(0.6)) ? Fighter.MACE : Fighter.SPEAR;
+				f.slot = k.mace() && !far && (!k.spear() || rng.chance(0.6)) ? Fighter.MACE : Fighter.SPEAR;
 				f.yaw = (float) Math.toDegrees(Math.atan2(-(o.x - f.x), o.z - f.z)) + rng.range(-20, 20);
 				f.pitch = rng.range(10, 80);
 				for (int up = 1; up < 6 && !f.free(arena.grid, f.x, f.y, f.z); up++) f.y++;
@@ -240,6 +246,7 @@ public final class DuelEnv extends Env {
 
 	@Override
 	protected void hurt(Fighter who, Fighter by, float amount) {
+		struck = tick;
 		int i = index(who), j = by == null ? -1 : index(by);
 		// Whoever has totems can be hurt much more often until it is over.
 		float k = 1 / (1 + 0.45F * who.kit.arms().totems());
@@ -282,6 +289,8 @@ public final class DuelEnv extends Env {
 				return;
 			}
 		}
+		// Two who only wait behind their shields have both lost something.
+		if (bots.length == 2) for (int i = 0; i < 2; i++) reward[i] -= 0.4F;
 		super.timeout();
 	}
 
@@ -342,7 +351,7 @@ public final class DuelEnv extends Env {
 			double now = 0.25 * face - 0.03 * Math.max(3, Math.min(20, dist));
 			if (!Double.isNaN(last[i])) reward[i] += (float) (now - last[i]);
 			last[i] = now;
-			reward[i] -= 0.0004F;
+			reward[i] -= bots.length == 2 && tick - struck > 160 ? 0.002F : 0.0004F;
 			if (training && f.kit.arms().special()) hint(i, f, o, dist);
 		}
 		if (alive() > 1) return;
