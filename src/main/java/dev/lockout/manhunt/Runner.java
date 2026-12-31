@@ -262,7 +262,9 @@ final class Runner extends Agent {
 			slips();
 		}
 		else firm = null;
-		if (volley() || ward() || !snug && hidden == 0 && archery() || !snug && hidden == 0 && skiff() || !snug && brawl() || !(snug && body.getHealth() > 4) && refuge()) return;
+		// Something else on his mind now. That does not work sitting in a boat.
+		if (human.sailing() && age - rowed > 10) human.land();
+		if (volley() || plug() || ward() || !snug && hidden == 0 && archery() || !snug && hidden == 0 && skiff() || !snug && brawl() || !(snug && body.getHealth() > 4) && refuge()) return;
 		if (!snug && squad.tick()) return;
 		if (snug || rut.distanceTo(pos) > 2.4 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian", "golem").contains(state()) || level.dimension() == Level.END) {
 			rut = pos;
@@ -355,7 +357,7 @@ final class Runner extends Agent {
 			gap = null;
 		}
 		boolean fed = body.getHealth() >= (tired ? 19 : 17) || survivor.meals() == 0 && human.hungry < 18 && hidden > 200;
-		if (fed && hidden > 0 && posted == 0 && skill() > 0 && body.getOffhandItem().is(Items.SHIELD) && crowd() > 2 && !leaving()) {
+		if (fed && hidden > 0 && posted == 0 && skill() > 0 && body.getOffhandItem().is(Items.SHIELD) && crowd() > 2 && !leaving() && !TRY.contains("nohole")) {
 			// Out there they only wait for him. One gap in the wall, and whoever shows up in it gets hit.
 			posted = age;
 			gap = null;
@@ -954,7 +956,7 @@ final class Runner extends Agent {
 
 	private Survivor.Task quest() {
 		through = false;
-		if (!modest && quick()) goal = PEARLS - 2;
+		if (!modest && quick()) goal = PEARLS - 1;
 		modest = true;
 		if (detour != null) {
 			Survivor.Task d = detour;
@@ -1096,10 +1098,10 @@ final class Runner extends Agent {
 			t = s.deal();
 			if (t != null) return t;
 		}
-		if (bedCount() < (quick() ? 5 : BEDS) && (quick() ? age - begun < 20 * 60 * 6 && tried("linen") < 14 : age - begun < 20 * 60 * 7 || hole != null && tried("linen") < 30)) {
+		if (bedCount() < (quick() ? 5 : BEDS) && (quick() ? age - begun < 20 * 60 * 6 && tried("linen") < 24 : age - begun < 20 * 60 * 7 || hole != null && tried("linen") < 30)) {
 			t = s.bread(16);
 			if (t != null) return t;
-			t = s.grab(quick() ? 26 : 40);
+			t = s.grab(quick() && bedCount() > 2 ? 30 : 42);
 			if (t != null) return t;
 			if (quick()) t = null;
 			else if (pack.count(x -> x.is(ItemTags.WOOL)) >= 3 || s.sheep(20) != null) {
@@ -1510,6 +1512,18 @@ final class Runner extends Agent {
 		return survivor.walk("up", new Vec3(x + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5), 3, 1200);
 	}
 
+	/** The village he comes from. There are more beds in it than he has taken. */
+	private BlockPos hay;
+
+	/** On the way to the dragon he comes past his village again. */
+	private Survivor.Task linen() {
+		if (!quick() || hay == null || bedCount() >= 5 || !hay.atY(0).closerThan(body.blockPosition().atY(0), 170) || body.isInWater() || tried("again") > 14) return null;
+		Survivor.Task t = survivor.bread(10);
+		if (t == null) t = survivor.grab(42);
+		if (t != null && t != Survivor.NONE && t != Survivor.WAIT) return t;
+		return !hay.atY(0).closerThan(body.blockPosition().atY(0), 24) && tried("there") < 2 ? over("village", hay.getX(), hay.getZ(), 14) : null;
+	}
+
 	/** People who do this restart until there is a village next to them. He at least looks for one. */
 	private Survivor.Task village() {
 		if (pack.count(Survivor.BUCKET.is()) > 0) return null;
@@ -1520,6 +1534,7 @@ final class Runner extends Agent {
 		double most = new double[]{160, 260, 400, 480}[skill()];
 		if (far > most * most) return null;
 		log("village " + (int) Math.sqrt(far));
+		hay = at;
 		return over("village", at.getX(), at.getZ(), 12);
 	}
 
@@ -1647,6 +1662,7 @@ final class Runner extends Agent {
 	private boolean row(Vec3 d) {
 		Vec3 on = d.normalize();
 		if (human.sailing()) {
+			rowed = age;
 			quay = null;
 			Vec3 to = pos.add(on.scale(Math.min(d.length(), 40)));
 			human.sail(null, to, null);
@@ -2351,6 +2367,7 @@ final class Runner extends Agent {
 		if (level.dimension() == Level.OVERWORLD) {
 			if (from.dimension() == Level.END) finish();
 			else split("back");
+			plugged = 0;
 		}
 	}
 
@@ -2413,9 +2430,11 @@ final class Runner extends Agent {
 		if (solid <= 110) return;
 		firm = pos;
 		// Good rock under his feet and hardly anything in his pockets: fills up before the next lake.
-		if (survivor.blocks() >= 56 || age - stocked < 20 * 45 || picks() < 60 || engaged > 0 || !List.of("fortress", "warped", "back", "blind").contains(state())) return;
+		// With a good pickaxe this red stuff falls apart by looking at it, so whoever stands on it fills his pockets.
+		boolean soft = quick() && human.pickaxe.is(Items.IRON_PICKAXE) && level.getBlockState(me.below()).is(Blocks.NETHERRACK) && nearest(Blaze.class, 24, 12, Blaze::isAlive) == null;
+		if (survivor.blocks() >= (soft ? 64 : quick() ? 24 : 56) || age - stocked < (soft ? 200 : 20 * 45) || picks() < 60 || engaged > 0 || !List.of("fortress", "warped", "back", "blind").contains(state())) return;
 		stocked = age;
-		Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 120);
+		Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, soft ? 128 : quick() ? 72 : 120);
 		if (t == Survivor.NONE) return;
 		survivor.drop();
 		detour = t;
@@ -2453,6 +2472,7 @@ final class Runner extends Agent {
 		}
 		if (powder() < Math.min(part(), RODS * 2)) return blazes();
 		split("rods");
+		split("heap");
 		if (places.get("warped") != null && !places.get("warped").atY(0).closerThan(body.blockPosition().atY(0), 50) && survivor.blocks() < (quick() ? 40 : 90) && picks() > 200 && tried("stock") < 5) {
 			// The way there leads over a lot of nothing.
 			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, quick() ? 72 : 140);
@@ -2762,11 +2782,56 @@ final class Runner extends Agent {
 	private int moor, afloat;
 
 	/** The long black ones hit hard, but sitting in a boat they reach nobody. And a blaze in a boat can't hang around up there any more. The same goes for everybody else who only has a sword. */
+	private final java.util.Map<Integer, Integer> cramped = new java.util.HashMap<>();
+	private static final String TRY = String.valueOf(System.getenv("TRY"));
+	private int plugged, rowed;
+
+	/** Water runs into the shaft behind him. Up and down for air takes for ever: he walls himself in, and it is gone. */
+	private boolean plug() {
+		if (level.dimension() != Level.OVERWORLD || !body.isUnderWater() || human.blocks < 6 || plugged > 500 || !List.of("down", "room", "iron", "lava").contains(state())) return false;
+		BlockPos me = body.blockPosition();
+		List<BlockPos> holes = new ArrayList<>();
+		int walls = 0;
+		if (level.getFluidState(me.above(2)).isEmpty() && !human.floor(me.above(2)) && level.getFluidState(me.above()).isEmpty()) return false;
+		holes.add(me.above(2));
+		for (Direction d : Direction.Plane.HORIZONTAL) for (int y = 1; y >= 0; y--) {
+			BlockPos p = me.relative(d).above(y);
+			if (level.getBlockState(p).canBeReplaced()) holes.add(p);
+			else walls++;
+		}
+		// In the open sea that is no use.
+		if (walls < 5) return false;
+		holes.removeIf(p -> !level.getBlockState(p).canBeReplaced() || new AABB(p).intersects(body.getBoundingBox()));
+		if (holes.isEmpty()) {
+			// Shut, and what is left in here is his to drink.
+			for (BlockPos p : List.of(me, me.above())) if (level.getFluidState(p).isSource()) holes.add(p);
+			if (holes.isEmpty()) return false;
+		}
+		plugged += 2;
+		human.calm = true;
+		human.chore = () -> {
+			human.steady();
+			human.doing = "plug";
+			BlockPos p = holes.getFirst();
+			human.look(Vec3.atCenterOf(p));
+			human.hold(new ItemStack(human.material.getBlock()));
+			if (plugged % new int[]{12, 8, 6, 4}[skill()] != 0) return;
+			human.place(p, human.material);
+			if (new AABB(p).intersects(body.getBoundingBox())) {
+				// One stone in and out again soaks it up.
+				level.removeBlock(p, false);
+				return;
+			}
+			pack.take(x -> x.is(human.material.getBlock().asItem()), 1);
+		};
+		return true;
+	}
+
 	private boolean skiff() {
 		if (skill() < 1 || level.dimension() == Level.END) return false;
 		net.minecraft.world.entity.Mob wild = null, tame = null;
 		int others = 0;
-		for (net.minecraft.world.entity.Mob m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(7, 2, 7), m -> m.isAlive() && m instanceof net.minecraft.world.entity.monster.Enemy && !(m instanceof Enderman) && !(m instanceof net.minecraft.world.entity.monster.Creeper) && !m.isHolding(Items.BOW) && human.sees(m))) {
+		for (net.minecraft.world.entity.Mob m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(7, 2, 7), m -> m.isAlive() && m instanceof net.minecraft.world.entity.monster.Enemy && !(m instanceof Enderman) && !(m instanceof net.minecraft.world.entity.monster.Creeper) && !m.isHolding(Items.BOW) && human.sees(m) && cramped.getOrDefault(m.getId(), 0) < age)) {
 			double d = m.distanceTo(body);
 			if (m.getVehicle() instanceof AbstractBoat) {
 				if (d < 5 && (tame == null || d < tame.distanceTo(body))) tame = m;
@@ -2795,6 +2860,8 @@ final class Runner extends Agent {
 				boolean sits = launch(loose) != null;
 				log((sits ? "boat under " : "no room under ") + loose.getType().toShortString() + String.format(" %.1f", loose.distanceTo(body)));
 				moor = sits ? 0 : moor + 8;
+				// Under a low roof no boat fits. Then the sword, and no second thought.
+				if (!sits) cramped.put(loose.getId(), age + 160);
 				return;
 			}
 			double gap = gap(foe);
@@ -2902,7 +2969,7 @@ final class Runner extends Agent {
 			for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(40, 16, 40), LivingEntity::isAlive)) {
 				double d = e.distanceTo(body);
 				if (e.getVehicle() instanceof AbstractBoat) {
-					if (d < 12 && (tame == null || d < tame.distanceTo(body))) tame = e;
+					if (d < 12 && shun.getOrDefault(e.getId(), 0) < Runner.this.age && (tame == null || d < tame.distanceTo(body))) tame = e;
 				} else if (e.getTarget() == body) {
 					if (wild == null || d < wild.distanceTo(body)) wild = e;
 				} else if (d < least && human.sees(e) && shun.getOrDefault(e.getId(), 0) < Runner.this.age) {
@@ -2938,7 +3005,8 @@ final class Runner extends Agent {
 			if (tame != null) {
 				foe = tame;
 				double gap = gap(tame);
-				if (gap > 2.7) human.travel(tame.position(), 2.6);
+				// A stone or a stem in between: around it, and closer.
+				if (gap > 2.7 || idle > 15 && !human.sees(tame)) human.travel(tame.position(), idle > 15 ? 1.3 : 2.6);
 				else if (gap < 1.7) human.dir(pos.subtract(tame.position()));
 				else human.steady();
 				if (human.sees(tame) && human.strike(tame)) {
@@ -2947,7 +3015,8 @@ final class Runner extends Agent {
 						felled++;
 						log("felled " + felled + " in a boat");
 					}
-				} else if (++idle > 160) {
+				} else if (++idle > 90) {
+					log("can't reach him in his boat, " + String.format("%.1f", gap) + " " + human.sees(tame) + " " + human.ready());
 					shun.put(tame.getId(), Runner.this.age + 600);
 					return true;
 				}
@@ -3326,6 +3395,8 @@ final class Runner extends Agent {
 			log("measured " + target.toShortString() + " far " + (int) pos.distanceTo(Vec3.atCenterOf(target)));
 			split("measured");
 		}
+		Survivor.Task beds = linen();
+		if (beds != null) return beds;
 		double far = target.atY(0).distSqr(body.blockPosition().atY(0));
 		// Close to it the rest is a matter of digging.
 		Survivor.Task boat = far > 90 * 90 ? ferry(target.getX(), target.getZ()) : null;

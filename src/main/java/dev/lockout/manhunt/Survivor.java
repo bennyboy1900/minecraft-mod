@@ -1265,9 +1265,15 @@ final class Survivor {
 		}
 		if (best != null) {
 			ItemEntity item = best;
+			int seen = agent.age;
 			Task t = new Task("loot") {
 				@Override
 				boolean tick() {
+					// Hiding and fighting in between counts as well. A single rod is not worth three fights.
+					if (agent.age - seen > 500) {
+						skip.put(item.blockPosition(), time + 2400);
+						return true;
+					}
 					if (age > most - 2) skip.put(item.blockPosition(), time + 2400);
 					if (!item.isAlive()) return true;
 					if (agent.body.distanceTo(item) < 1 && age > 60) {
