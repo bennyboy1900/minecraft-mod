@@ -1417,6 +1417,8 @@ final class Runner extends Agent {
 		Vec3 in = Vec3.atBottomCenterOf(gate);
 		through = true;
 		Survivor.Task t = new Survivor.Task("portal") {
+			private BlockPos hatch;
+
 			@Override
 			void missed() {
 				survivor.skip.put(gate, survivor.time + 2400);
@@ -1427,11 +1429,23 @@ final class Runner extends Agent {
 				through = true;
 				BlockState s = level.getBlockState(gate);
 				if (!s.is(Blocks.NETHER_PORTAL) && !s.is(Blocks.END_PORTAL)) return true;
-				if (s.is(Blocks.END_PORTAL) && pos.y > gate.getY() + 0.9 && in.subtract(pos).horizontalDistance() < 2.4 && body.onGround()) {
-					// His own bridge goes right over the hole he wants to fall into.
-					BlockPos lid = body.blockPosition().below();
-					if (level.getBlockState(lid.below()).is(Blocks.END_PORTAL) && human.floor(lid)) {
-						human.fetch(lid);
+				if (s.is(Blocks.END_PORTAL) && pos.y > gate.getY() + 0.9 && in.subtract(pos).horizontalDistance() < 3.4 && (body.onGround() || hatch != null)) {
+					// His own bridge goes right over the hole he wants to fall into. One spot, and he stays with it.
+					if (hatch == null) {
+						double least = 1e9;
+						for (BlockPos p : BlockPos.betweenClosed(gate.offset(-2, 0, -2), gate.offset(2, 0, 2))) {
+							double d = Vec3.atBottomCenterOf(p).subtract(pos).horizontalDistance();
+							if (d >= least || !level.getBlockState(p).is(Blocks.END_PORTAL) || !human.empty(p.above()) && level.getBlockState(p.above()).getDestroySpeed(level, p.above()) < 0) continue;
+							least = d;
+							hatch = p.immutable();
+						}
+					}
+					if (hatch != null && !human.empty(hatch.above())) {
+						human.fetch(hatch.above());
+						return false;
+					}
+					if (hatch != null) {
+						human.push(Vec3.atBottomCenterOf(hatch));
 						return false;
 					}
 				}
@@ -2170,6 +2184,8 @@ final class Runner extends Agent {
 			}
 		}
 		if (wild != null && (wild.distanceTo(body) > 4.4 || !boats() || moor > 40 || !(wild instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton) && !(wild instanceof Blaze) && others < 2 && body.getHealth() > 9)) wild = null;
+		// With half a heart there are better ideas than a boat.
+		if (hidden == 0 && body.getHealth() < 9 && human.blocks > 8 && body.onGround() && crowd() > 0) return false;
 		if (wild == null) moor = Math.max(0, moor - 1);
 		if (wild == null && tame == null) return afloat > 0 && moorings();
 		afloat = 200;
