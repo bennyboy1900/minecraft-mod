@@ -57,7 +57,9 @@ import java.util.function.Predicate;
  */
 final class Runner extends Agent {
 	/** Rods and pearls that are enough for twelve frames and two throws. */
-	private static final int RODS = 7, PEARLS = 14, BEDS = 6;
+	private static final int RODS = 6, PEARLS = 12, BEDS = 6;
+	/** How many eyes he still needs. */
+	private int goal = PEARLS;
 	/** Half way between the nearest and the furthest stronghold of the first ring, seen from the nether. */
 	private static final double RING = 215;
 
@@ -216,7 +218,16 @@ final class Runner extends Agent {
 			if (last instanceof Blaze && last.level() == level && level.getRandom().nextInt(2) == 0) level.addFreshEntity(new ItemEntity(level, last.getX(), last.getY() + 0.4, last.getZ(), new ItemStack(Items.BLAZE_ROD)));
 			last = null;
 		}
-		if (volley() || refuge()) return;
+		boolean snug = survivor.task() instanceof Nook n && n.snug();
+		if (snug && body.getHealth() < felt - 1.5) {
+			Nook n = (Nook) survivor.task();
+			StringBuilder who = new StringBuilder();
+			for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(4))) who.append(String.format("%.2f %.2f %.2f; ", e.getX() - n.at.getX() - 0.5, e.getY() - n.at.getY(), e.getZ() - n.at.getZ() - 0.5));
+			log("ouch " + body.getLastDamageSource() + " roof " + n.roof.size() + " open " + n.roof.stream().filter(p -> level.getBlockState(p).canBeReplaced()).count() + " off " + pos.subtract(Vec3.atBottomCenterOf(n.at)) + " by " + who);
+		}
+		felt = body.getHealth();
+		human.calm = snug;
+		if (volley() || !(snug && body.getHealth() > 4) && refuge()) return;
 		if (rut.distanceTo(pos) > 1.2 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian").contains(state()) || level.dimension() == Level.END) {
 			rut = pos;
 			ruts = goods();
@@ -330,6 +341,7 @@ final class Runner extends Agent {
 	}
 
 	private int nerve;
+	private float felt;
 
 	/** The big ones from up there can be sent back. */
 	private boolean volley() {
@@ -475,7 +487,7 @@ final class Runner extends Agent {
 	}
 
 	private boolean stocked() {
-		return eyes() >= 12 || !throwsMade.isEmpty() && eyes() > 0 || target != null && eyes() > 0;
+		return eyes() >= goal || !throwsMade.isEmpty() && eyes() > 0 || target != null && eyes() > 0;
 	}
 
 	private boolean fit() {
@@ -488,6 +500,10 @@ final class Runner extends Agent {
 			if (r != null) return r;
 		}
 		if (stocked()) return stronghold();
+		if (splits.containsKey("portal") && !splits.containsKey("rods") && picks() < 280 && !stuck() && tried("tooling") < 12) {
+			Survivor.Task pick = spare(400);
+			if (pick != null) return pick;
+		}
 		if (splits.containsKey("portal") && !splits.containsKey("rods") && survivor.meals() < 6 && !stuck() && tried("larder") < 16) {
 			// The last chance to pack something to eat.
 			Survivor.Task meat = survivor.food(9);
@@ -616,7 +632,7 @@ final class Runner extends Agent {
 			t = s.food(11);
 			return t != null ? t : s.search(false);
 		}
-		t = spare(360);
+		t = spare(skill() > 1 ? 560 : 360);
 		if (t != null) return t;
 		// Where there are no trees he still needs handles.
 		if (pack.count(Survivor.LOG.is()) * 4 + pack.count(Survivor.PLANK.is()) < 8 && tried("handles") < 8) {
@@ -632,7 +648,7 @@ final class Runner extends Agent {
 
 	/** Another pickaxe before the last one breaks. @return null when what he has is good for that many blocks */
 	private Survivor.Task spare(int least) {
-		if (picks() >= least || tried("spare") > 40) return null;
+		if (picks() >= least || tried("spare") > 120) return null;
 		Survivor.Task t = survivor.obtain(PICK, 1);
 		return t == Survivor.NONE ? null : t;
 	}
@@ -1262,14 +1278,14 @@ final class Runner extends Agent {
 			return gate != null ? enter(gate) : trek("back", gates.get(Level.NETHER).getLast(), 4, 20 * 60 * 4);
 		}
 		if (has(Items.BLAZE_ROD) + powder() / 2 >= 3) split("rods");
-		if (eyes() >= 13 || has(Items.ENDER_EYE) == 0 && has(Items.ENDER_PEARL) >= PEARLS && powder() >= PEARLS - 1 || spentTime() && eyes() >= 12) return leaveNether();
+		if (eyes() >= goal || has(Items.ENDER_EYE) == 0 && has(Items.ENDER_PEARL) >= goal && powder() >= goal - 1 || spentTime() && eyes() >= goal - 1) return leaveNether();
 		if (survivor.blocks() < 20) {
 			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 64);
 			if (t != Survivor.NONE) return t;
 		}
-		if (powder() < Math.min(PEARLS, RODS * 2)) return blazes();
+		if (powder() < Math.min(goal, RODS * 2)) return blazes();
 		split("rods");
-		if (places.get("warped") != null && !places.get("warped").atY(0).closerThan(body.blockPosition().atY(0), 50) && survivor.blocks() < 90 && tried("stock") < 5) {
+		if (places.get("warped") != null && !places.get("warped").atY(0).closerThan(body.blockPosition().atY(0), 50) && survivor.blocks() < 90 && picks() > 200 && tried("stock") < 5) {
 			// The way there leads over a lot of nothing.
 			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 140);
 			if (t != Survivor.NONE) return t;
@@ -1437,12 +1453,17 @@ final class Runner extends Agent {
 			Enderman far = e;
 			int[] n = {0};
 			return task("tall", 400, () -> {
+				Enderman mad = nearest(Enderman.class, 14, 8, x -> x.getTarget() == body && human.sees(x));
+				if (mad != null) {
+					detour = new Nook(mad);
+					return true;
+				}
 				if (!far.isAlive() || human.sees(far) && far.distanceTo(body) < 20 || far.distanceTo(body) > 70) return true;
 				if (human.lost > 60 || ++n[0] > 240) {
 					shun.put(far.getId(), age + 900);
 					return true;
 				}
-				if (!human.snack()) human.travel(far.position(), 6);
+				if (nearest(Enderman.class, 16, 8, x -> x.getTarget() == body) != null || !human.snack()) human.travel(far.position(), 6);
 				return false;
 			});
 		}
@@ -1471,7 +1492,7 @@ final class Runner extends Agent {
 		private Enderman foe;
 		private BlockPos at;
 		private final List<BlockPos> roof = new ArrayList<>();
-		private int step, still, stare, idle, jumps;
+		private int still, stare, idle, pushed;
 
 		Nook(Enderman foe) {
 			super("tall");
@@ -1481,7 +1502,7 @@ final class Runner extends Agent {
 
 		@Override
 		void missed() {
-			shun.put(foe.getId(), age + 600);
+			shun.put(foe.getId(), Runner.this.age + 600);
 		}
 
 		private boolean site() {
@@ -1500,35 +1521,50 @@ final class Runner extends Agent {
 					if (!open && q.getX() == p.getX() && q.getZ() == p.getZ()) fits = false;
 					if (!open) walls++;
 				}
-				if (!fits || walls > 5) continue;
+				// A step down at the edge, and they fit under the roof.
+				for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, -1, 1))) if (!human.floor(q)) {
+					cost += 1.5;
+					if (!level.getFluidState(q).isEmpty()) fits = false;
+				}
+				if (!fits || walls > 5 || cost + walls >= least) continue;
 				least = cost + walls;
 				at = p.immutable();
 			}
 			stare = 0;
 			if (at == null) return false;
 			// One post at the corner, and from there round and round.
-			int[][] order = {{1, 0, 1}, {1, 1, 1}, {1, 2, 1}, {0, 2, 1}, {1, 2, 0}, {0, 2, 0}, {-1, 2, 1}, {1, 2, -1}, {0, 2, -1}, {-1, 2, 0}, {-1, 2, -1}};
-			for (int[] o : order) roof.add(at.offset(o[0], o[1], o[2]));
+			int[][] order = {{1, -1, 0}, {0, -1, 1}, {-1, -1, 0}, {0, -1, -1}, {1, -1, 1}, {1, -1, -1}, {-1, -1, 1}, {-1, -1, -1}, {1, 0, 1}, {1, 1, 1}, {1, 2, 1}, {0, 2, 1}, {1, 2, 0}, {0, 2, 0}, {-1, 2, 1}, {1, 2, -1}, {0, 2, -1}, {-1, 2, 0}, {-1, 2, -1}};
+			for (int[] o : order) if (o[1] != -1 || !human.floor(at.offset(o[0], -1, o[2]))) roof.add(at.offset(o[0], o[1], o[2]));
 			return true;
+		}
+
+		/** Under his roof, or at least on it. Nobody gets him out of there. */
+		boolean snug() {
+			return at != null && Vec3.atBottomCenterOf(at).distanceTo(pos) < 1.3;
 		}
 
 		@Override
 		boolean tick() {
 			human.guards();
 			human.calm = true;
-			// They cannot stand being looked at. That first, and then quickly a roof.
-			if (at == null && human.sees(foe) && foe.getTarget() == null && stare < 40) {
-				human.steady();
-				human.look(foe.getEyePosition());
-				if (++stare > new int[]{16, 10, 6, 5}[skill()]) {
-					foe.setTarget(body);
-					foe.startPersistentAngerTimer();
-				}
-				return false;
-			}
 			if (at == null && !site()) {
 				human.travel(foe.position(), 6);
 				return age > 200;
+			}
+			if (out != null) {
+				// From under the roof one does not see far. Three steps out, a dirty look at everybody around, and back in.
+				Vec3 spot = Vec3.atBottomCenterOf(out);
+				int mad = 0;
+				boolean near = false;
+				for (Enderman e : around()) if (e.getTarget() == body) {
+					mad++;
+					near |= e.distanceTo(body) < 9;
+				}
+				if (near || mad > 2 || ++outside > 140) {
+					out = null;
+				} else if (pos.distanceTo(spot) > 0.7) human.travel(spot, 0.5);
+				else if (!glare(victim(9))) outside += 6;
+				if (out != null) return false;
 			}
 			Vec3 stand = Vec3.atBottomCenterOf(at);
 			if (stand.distanceTo(pos) > 0.14) {
@@ -1538,80 +1574,162 @@ final class Runner extends Agent {
 				} else human.travel(stand, 0.3);
 				if (stand.distanceTo(pos) > 0.5) return false;
 			}
-			while (step < roof.size() && !level.getBlockState(roof.get(step)).canBeReplaced()) step++;
-			if (step < roof.size()) {
+			BlockPos cell = null;
+			boolean taken = false;
+			for (BlockPos p : roof) {
+				if (!level.getBlockState(p).canBeReplaced()) continue;
+				if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(p), LivingEntity::isAlive).isEmpty()) {
+					taken = true;
+					continue;
+				}
+				cell = p;
+				break;
+			}
+			if (cell != null) {
 				if (human.blocks < 1) {
 					Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 24);
-					shun.put(foe.getId(), age + 100);
+					shun.put(foe.getId(), Runner.this.age + 100);
 					if (t != Survivor.NONE) detour = t;
 					return true;
 				}
-				BlockPos p = roof.get(step);
-				human.look(Vec3.atCenterOf(p));
+				human.look(Vec3.atCenterOf(cell));
 				human.hold(new ItemStack(human.material.getBlock()));
 				if (++still < new int[]{8, 5, 3, 2}[skill()]) return false;
 				still = 0;
-				if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(p), LivingEntity::isAlive).isEmpty()) {
-					roof.remove(step);
-					return false;
-				}
-				human.place(p, human.material);
+				human.place(cell, human.material);
 				pack.take(x -> x.is(human.material.getBlock().asItem()), 1);
 				return false;
 			}
-			if (stand.distanceTo(pos) <= 0.14) human.steady();
-			// Whoever comes too close gets it, one after the other.
-			Enderman close = nearest(Enderman.class, 4.5, 3, x -> true);
+			if (taken && ++pushed > 60) {
+				// One of them stands in the middle of it. Not here, then.
+				at = null;
+				roof.clear();
+				pushed = 0;
+				return false;
+			}
+			human.steady();
+			if (body.getHealth() < 11 && survivor.meals() > 0) {
+				human.feed();
+				return false;
+			}
+			// Whoever comes too close gets it, one after the other. Meanwhile he picks a quarrel with everybody else he can see.
+			Enderman close = nearest(Enderman.class, 4.5, 3, x -> true), next = null;
+			double least = 1e9;
+			int angry = 0;
+			for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(40, 16, 40), LivingEntity::isAlive)) {
+				double d = e.distanceTo(body);
+				if (e.getTarget() == body) {
+					angry++;
+					if (d > 5 && (Nook.this.age + e.getId()) % 24 == 0) leap(e);
+				} else if (skill() > 0 && d < least && human.sees(e)) {
+					least = d;
+					next = e;
+				}
+			}
 			if (close != null) {
 				foe = close;
 				if (human.strike(close)) {
-					stare = 0;
+					hits++;
 					age = Math.min(age, most - 200);
 					idle = 0;
-					log("hit " + (int) close.getHealth());
-				}
-				else if (++idle > 160) {
-					shun.put(close.getId(), age + 400);
+				} else idle++;
+				if (idle > 160) {
+					shun.put(close.getId(), Runner.this.age + 400);
 					return true;
 				}
-				return false;
-			}
-			if (!foe.isAlive() || foe.isRemoved()) {
-				last = null;
-				Survivor.Task drops = survivor.loot(12);
-				if (drops != null) {
+				if (next == null || angry > 3 || human.ready() > 0.55) return false;
+			} else if (age % 5 == 0) {
+				Survivor.Task drops = survivor.loot(7);
+				if (drops != null && angry == 0) {
 					detour = drops;
 					return true;
 				}
-				Enderman next = nearest(Enderman.class, 26, 8, human::sees);
-				if (next == null) return true;
-				foe = next;
-				stare = 0;
-				most = age + 500;
+			}
+			if (next != null && angry < 5) {
+				glare(next);
+				bored = 0;
 				return false;
 			}
-			// They cannot stand being looked at.
-			human.look(foe.getEyePosition());
-			stare += human.sees(foe) ? 1 : 3;
-			if (stare > 12 && foe.getTarget() == null && human.sees(foe)) {
-				foe.setTarget(body);
-				foe.startPersistentAngerTimer();
-				
+			if (close != null) return false;
+			if (angry > 0) {
+				human.look(foe.isAlive() ? foe.getEyePosition() : body.getEyePosition().add(body.getLookAngle()));
+				bored += 1;
+			} else bored += 4;
+			if (angry == 0 && trips < 6) {
+				out = lookout();
+				trips++;
+				outside = 0;
+				if (out != null) return false;
 			}
-			// They only jump after people by themselves. He is one, so it does.
-			if (foe.getTarget() == body && ++jumps > 24 && foe.distanceTo(body) > 5) {
-				jumps = 0;
-				for (int i = 0; i < 30; i++) {
-					double a = level.getRandom().nextDouble() * Math.PI * 2, r = 2.5 + level.getRandom().nextDouble() * (i < 12 ? 3 : 9);
-					if (foe.teleport(pos.x + Math.sin(a) * r, pos.y + level.getRandom().nextInt(i < 12 ? 3 : 7), pos.z + Math.cos(a) * r)) {
-						break;
-					}
+			if (bored < 240) return false;
+			log("bored " + angry + " hits " + hits + " after " + age + " others " + level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(40, 20, 40)).size() + " " + level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(72, 48, 72)).size() + " enemies " + level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(72, 48, 72), m -> m instanceof net.minecraft.world.entity.monster.Enemy).size());
+			if (foe.isAlive()) shun.put(foe.getId(), Runner.this.age + 600);
+			return true;
+		}
+
+		private BlockPos out;
+		private int outside, trips;
+
+		private List<Enderman> around() {
+			return level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(40, 16, 40), LivingEntity::isAlive);
+		}
+
+		/** Somebody he can see and who has nothing against him so far, but not right beside him. */
+		private Enderman victim(double least) {
+			Enderman best = null;
+			double most = 41;
+			for (Enderman e : around()) {
+				double d = e.distanceTo(body);
+				if (e.getTarget() == body || d < least || d >= most || !human.sees(e)) continue;
+				most = d;
+				best = e;
+			}
+			return best;
+		}
+
+		/** They cannot stand being looked at. */
+		private boolean glare(Enderman e) {
+			if (e == null) return false;
+			if (e != glared) stare = 0;
+			glared = e;
+			human.steady();
+			human.look(e.getEyePosition());
+			if (++stare <= new int[]{16, 10, 6, 4}[skill()]) return true;
+			stare = 0;
+			e.setTarget(body);
+			e.startPersistentAngerTimer();
+			return true;
+		}
+
+		/** A place a few steps from the roof from where he can see one of them. */
+		private BlockPos lookout() {
+			List<Enderman> all = around().stream().filter(e -> e.distanceTo(body) > 9).sorted(java.util.Comparator.comparingDouble(e -> e.distanceTo(body))).limit(6).toList();
+			BlockPos best = null;
+			double least = 1e9;
+			for (BlockPos p : BlockPos.betweenClosed(at.offset(-5, -1, -5), at.offset(5, 2, 5))) {
+				double d = p.distManhattan(at);
+				if (d < 2 || d >= least || !human.floor(p.below()) || !human.empty(p) || !human.empty(p.above())) continue;
+				Vec3 eye = Vec3.atBottomCenterOf(p).add(0, 1.62, 0);
+				for (Enderman e : all) {
+					if (level.clip(new net.minecraft.world.level.ClipContext(eye, e.getEyePosition(), net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() != net.minecraft.world.phys.HitResult.Type.MISS) continue;
+					least = d;
+					best = p.immutable();
+					break;
 				}
 			}
-			if (stare < 200) return false;
-			log("bored " + (int) foe.distanceTo(body) + " " + foe.getTarget());
-			shun.put(foe.getId(), age + 600);
-			return true;
+			return best;
+		}
+
+		private int hits, bored;
+		private Enderman glared;
+
+		/** They only jump after people by themselves. He is one, so it does. */
+		private void leap(Enderman e) {
+			var r = level.getRandom();
+			for (int i = 0; i < 30; i++) {
+				double a = r.nextDouble() * Math.PI * 2, far = 2.5 + r.nextDouble() * (i < 12 ? 2 : 8);
+				if (e.teleport(pos.x + Math.sin(a) * far, pos.y + r.nextInt(i < 12 ? 3 : 7), pos.z + Math.cos(a) * far)) return;
+			}
 		}
 	}
 
@@ -1796,7 +1914,13 @@ final class Runner extends Agent {
 		}
 		if (has(Items.ENDER_EYE) == 0) {
 			// One short. Back he goes, and that hurts.
-			log("short");
+			goal = 0;
+			for (BlockPos p : BlockPos.betweenClosed(me.offset(-12, -8, -12), me.offset(12, 8, 12))) {
+				BlockState f = level.getBlockState(p);
+				if (f.is(Blocks.END_PORTAL_FRAME) && !f.getValue(EndPortalFrameBlock.HAS_EYE)) goal++;
+			}
+			goal = Math.max(1, goal);
+			log("short of " + goal);
 			places.remove("stronghold");
 			return portal();
 		}

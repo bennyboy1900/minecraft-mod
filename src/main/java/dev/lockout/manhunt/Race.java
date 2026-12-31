@@ -86,6 +86,7 @@ public final class Race extends ShowMode {
 		int all = set.structures().stream().mapToInt(net.minecraft.world.level.levelgen.structure.StructureSet.StructureSelectionEntry::weight).sum();
 		BlockPos in = new BlockPos(at.getX() / 8, 64, at.getZ() / 8);
 		double least = 600;
+		BlockPos where = in;
 		for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
 			var c = spread.getPotentialStructureChunk(seed, (in.getX() >> 4) + i * spread.spacing(), (in.getZ() >> 4) + j * spread.spacing());
 			var random = new net.minecraft.world.level.levelgen.WorldgenRandom(new net.minecraft.world.level.levelgen.LegacyRandomSource(0));
@@ -94,11 +95,18 @@ public final class Race extends ShowMode {
 			for (var e : set.structures()) {
 				roll -= e.weight();
 				if (roll >= 0) continue;
-				if (e.structure().is(net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS)) least = Math.min(least, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(in)));
+				if (e.structure().is(net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS) && Math.sqrt(c.getMiddleBlockPosition(64).distSqr(in)) < least) {
+					where = c.getMiddleBlockPosition(64);
+					least = Math.sqrt(where.distSqr(in));
+				}
 				break;
 			}
 		}
-		return Math.max(least, 70);
+		// And from there to where the endermen live.
+		if (least > 260) return least + 420;
+		var found = nether.findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.WARPED_FOREST), where, 400, 32, 128);
+		double blue = found == null ? 420 : Math.sqrt(found.getFirst().atY(64).distSqr(where));
+		return Math.max(least, 70) + Math.max(blue, 60) * 0.8;
 	}
 
 	/** Whoever is furthest at the moment, in short words for a camera: tick, body, nobody, parts of the way, what he does, what he wants, where, which world, how many times he died, name, health. */

@@ -128,6 +128,10 @@ public final class Sprint implements ModInitializer {
 			} else if (w.dimension() == Level.NETHER) {
 				// Somewhere with ground.
 				BlockPos o = BlockPos.containing(at);
+				if (STAGE.equals("tall")) {
+					var blue = w.findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.WARPED_FOREST), o, 1600, 32, 64);
+					if (blue != null) o = blue.getFirst();
+				}
 				for (int i = 0; i < 400; i++) {
 					BlockPos q = o.offset(w.getRandom().nextInt(120) - 60, w.getRandom().nextInt(50) - 25, w.getRandom().nextInt(120) - 60);
 					w.getChunk(q);
@@ -139,7 +143,7 @@ public final class Sprint implements ModInitializer {
 			agent = new Runner(this, Kind.values()[rank], 1, w, at);
 			agent.logger = s -> trace.append(' ').append(ticks).append(':').append(s);
 			if (STAGE.equals("fresh")) return;
-			for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL),
+			for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL),
 					new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.OAK_BOAT), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
 			if (STAGE.equals("end")) for (int i = 0; i < 2; i++) agent.pack.add(new ItemStack(Items.COBBLESTONE, 48));
 			if (STAGE.equals("tall") || STAGE.equals("strong")) agent.pack.add(new ItemStack(Items.BLAZE_ROD, 7));

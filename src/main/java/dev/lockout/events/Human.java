@@ -2484,6 +2484,7 @@ public final class Human {
 		if (!pos.equals(breaking)) {
 			stopMining();
 			if (hot(pos)) {
+				scalded = time;
 				bad.put(pos.immutable(), time + 900);
 				path = List.of();
 				lost += 20;
@@ -2524,7 +2525,12 @@ public final class Human {
 		return false;
 	}
 
-	private int sawn, sawing;
+	private int sawn, sawing, scalded = -9;
+
+	/** Has just kept his fingers off a block because there is lava behind it. */
+	public boolean scalded() {
+		return time - scalded < 2;
+	}
 
 	private boolean saws(BlockPos pos) {
 		if (!body.onGround() || pos.getY() != body.blockPosition().getY() - 1 || !new AABB(pos).inflate(0, 0.1, 0).intersects(body.getBoundingBox())) return false;

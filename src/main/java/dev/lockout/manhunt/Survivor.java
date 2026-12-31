@@ -664,6 +664,11 @@ final class Survivor {
 					hanging = 0;
 					return false;
 				}
+				if (human().scalded()) {
+					skip.put(at, time + 6000);
+					at = null;
+					return false;
+				}
 				double far = Eyes.way(here(), at);
 				hanging = far < least - 0.8 || human().doing.equals("mine") && hanging < 500 ? human().doing.equals("mine") ? hanging + 1 : 0 : hanging + 1;
 				least = Math.min(least, far);
