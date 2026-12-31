@@ -43,7 +43,7 @@ public final class Live {
 	/** Milliseconds a tick takes. */
 	public static volatile float load;
 	private static int tick;
-	/** Whether the best three can be seen through walls. */
+	/** Whether all bots shine and can be seen through walls. */
 	public static volatile boolean highlight;
 
 	private Live() {
@@ -65,6 +65,7 @@ public final class Live {
 	static void closed() {
 		stop();
 		server = null;
+		dev.kilabor.play.Replay.leave();
 		lab().playing = false;
 	}
 
@@ -132,11 +133,50 @@ public final class Live {
 			Session.View v = order.get(i);
 			if (v.entity() < 0) continue;
 			for (ServerLevel l : s.getAllLevels()) {
-				if (!(l.getEntity(v.entity()) instanceof BotEntity e)) continue;
-				e.setGlowingTag(highlight && i < 3);
+				var body = l.getEntity(v.entity());
+				if (body instanceof dev.kilabor.play.Puppet) body.setGlowingTag(highlight);
+				if (!(body instanceof BotEntity e)) continue;
+				e.setGlowingTag(highlight);
 				e.crown(i == 0 && v.points() > 0, v.name(), v.group().config.color);
 			}
 		}
+	}
+
+	/** Whether this is about the way to the dragon, live or from a recording. */
+	public static boolean staged() {
+		return !SESSIONS.isEmpty() && (SESSIONS.getFirst() instanceof dev.kilabor.play.RunSession || SESSIONS.getFirst() instanceof dev.kilabor.play.Replay);
+	}
+
+	/** The next generation runs. */
+	public static void race(ServerPlayer watcher) {
+		race(watcher, null);
+	}
+
+	/** @param free a round that does not count for the training, or null */
+	public static void race(ServerPlayer watcher, dev.kilabor.play.RunSession.Free free) {
+		stop();
+		begin(new dev.kilabor.play.RunSession(server, free));
+		watch(watcher, SESSIONS.getFirst());
+	}
+
+	/** Shows a run that is over once more. */
+	public static void replay(dev.kilabor.play.Run run, int from, ServerPlayer watcher) {
+		stop();
+		dev.kilabor.play.Replay r = dev.kilabor.play.Replay.of(server, run, from);
+		if (r == null) {
+			lab().problem = "Diese Aufnahme lässt sich nicht lesen";
+			return;
+		}
+		begin(r);
+		watch(watcher, r);
+	}
+
+	public static dev.kilabor.play.RunSession race() {
+		return SESSIONS.isEmpty() || !(SESSIONS.getFirst() instanceof dev.kilabor.play.RunSession r) ? null : r;
+	}
+
+	public static dev.kilabor.play.Replay replay() {
+		return SESSIONS.isEmpty() || !(SESSIONS.getFirst() instanceof dev.kilabor.play.Replay r) ? null : r;
 	}
 
 	/** Whether the bots are out in the real world and not in arenas. */
@@ -223,6 +263,17 @@ public final class Live {
 
 	/** Keeps up with a bot that is being followed. Its surroundings only appear once somebody is there. */
 	public static void keep(ServerPlayer p, Session.View v) {
+		if (staged()) {
+			// Through every portal with it, each in a world of its own.
+			ServerLevel to = SESSIONS.getFirst().level(v.bot());
+			Vec3 at = v.pos();
+			if (p.level() != to || p.position().distanceToSqr(at) > 20 * 20) {
+				if (!p.isSpectator()) p.setGameMode(GameType.SPECTATOR);
+				if (p.level() != to) p.teleportTo(to, at.x, at.y + 3, at.z, Set.<Relative>of(), p.getYRot(), p.getXRot(), true);
+				else p.teleportTo(at.x, at.y + 3, at.z);
+			}
+			return;
+		}
 		if (v.entity() >= 0) {
 			var e = p.level().getEntity(v.entity());
 			if (e == null) visit(p, v.entity(), false);

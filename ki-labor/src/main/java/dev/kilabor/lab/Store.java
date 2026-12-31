@@ -479,6 +479,7 @@ final class Store {
 		Path p = lab.folder.resolve("labor.txt");
 		if (!Files.exists(p)) return;
 		for (String line : Files.readAllLines(p)) if (line.startsWith("full=")) lab.full = line.endsWith("true");
+		else if (line.startsWith("all=")) lab.all = line.endsWith("true");
 		else if (line.startsWith("threads=")) try {
 			lab.threads = Math.clamp(Integer.parseInt(line.substring(8).strip()), 1, Lab.CORES);
 		} catch (NumberFormatException e) {
@@ -489,7 +490,7 @@ final class Store {
 	static void keep(Lab lab) {
 		try {
 			Files.createDirectories(lab.folder);
-			Files.writeString(lab.folder.resolve("labor.txt"), "threads=" + lab.threads + "\nfull=" + lab.full + "\n");
+			Files.writeString(lab.folder.resolve("labor.txt"), "threads=" + lab.threads + "\nfull=" + lab.full + "\nall=" + lab.all + "\n");
 		} catch (IOException e) {
 			lab.problem = "Speichern fehlgeschlagen: " + e.getMessage();
 		}

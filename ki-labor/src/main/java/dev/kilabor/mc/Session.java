@@ -22,6 +22,11 @@ public interface Session {
 
 	ServerLevel level();
 
+	/** The world that one of them is in. */
+	default ServerLevel level(int bot) {
+		return level();
+	}
+
 	/** A good place to look at all of it. */
 	Vec3 overview();
 

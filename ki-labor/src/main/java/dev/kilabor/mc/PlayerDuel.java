@@ -358,6 +358,7 @@ public final class PlayerDuel implements Session {
 		batch.use[step] = true;
 		batch.gamma[step] = 0.99F;
 		Act.apply(me, batch.act, step * batch.heads);
+		me.sensible(env.arena);
 		java.util.Arrays.fill(env.reward, 0);
 	}
 

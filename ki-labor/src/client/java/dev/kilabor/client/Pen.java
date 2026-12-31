@@ -137,11 +137,12 @@ final class Pen {
 		switch (id) {
 			case "shield" -> part("textures/entity/shield/shield_base_nopattern.png", x, y, size / 24, 1, 1, 12, 22, 64, 64);
 			case "wither_skeleton_skull" -> part("textures/entity/skeleton/wither_skeleton.png", x, y, size / 10, 8, 8, 8, 8, 64, 32);
+			case "skeleton_skull" -> part("textures/entity/skeleton/skeleton.png", x, y, size / 10, 8, 8, 8, 8, 64, 32);
+			case "dragon_head" -> part("textures/entity/enderdragon/dragon.png", x, y, size / 18, 128, 46, 16, 16, 256, 256);
 			case "crafting_table", "furnace" -> part("textures/block/" + id + "_front.png", x, y, size / 18, 0, 0, 16, 16, 16, 16);
 			case "scaffolding" -> part("textures/block/scaffolding_side.png", x, y, size / 18, 0, 0, 16, 16, 16, 16);
 			case "target" -> part("textures/block/target_top.png", x, y, size / 18, 0, 0, 16, 16, 16, 16);
 			case "white_banner" -> part("textures/item/bell.png", x, y, size / 16, 0, 0, 16, 16, 16, 16);
-			case "dragon_head" -> part("textures/item/dragon_breath.png", x, y, size / 16, 0, 0, 16, 16, 16, 16);
 			default -> {
 				String flat = "textures/item/" + id + ".png", block = "textures/block/" + id + ".png";
 				var all = Minecraft.getInstance().getResourceManager();

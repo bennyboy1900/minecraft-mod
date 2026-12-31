@@ -5,7 +5,12 @@
 	"name": "KI-Labor Tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-client-gametest": ["dev.kilabor.test.LabClientTest"]
+		"fabric-client-gametest": [
+			"dev.kilabor.test.LabClientTest"
+		],
+		"main": [
+			"dev.kilabor.test.Sprint"
+		]
 	},
 	"depends": {
 		"kilabor": "*"

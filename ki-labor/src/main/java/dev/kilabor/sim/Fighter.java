@@ -244,6 +244,18 @@ public class Fighter extends Body {
 		closing += ((forward > 0 ? 1 : forward < 0 ? -1 : 0) - closing) * 0.03F;
 	}
 
+	/** Nobody strikes at thin air, or again before the weapon is ready. Only where somebody watches, not in the training. */
+	public void sensible(Arena a) {
+		if (hand != ATTACK || slot == SPEAR) return;
+		if (charge() > 0.85F || slot == MACE && fallen > 1.5) for (Fighter o : a.fighters) {
+			if (o == this || o.dead || o.team == team) continue;
+			double dx = o.x - x, dz = o.z - z, dy = Math.max(0, Math.max(o.y - eyeY(), eyeY() - o.y - o.height)), flat = Math.sqrt(dx * dx + dz * dz);
+			if (Math.sqrt(flat * flat + dy * dy) - o.width / 2 > REACH + 0.4) continue;
+			if (flat < 1 || Math.abs(wrap((float) Math.toDegrees(Math.atan2(-dx, dz)) - yaw)) < 45) return;
+		}
+		hand = 0;
+	}
+
 	private void attack(Arena a) {
 		if (slot == SPEAR) {
 			stab(a);

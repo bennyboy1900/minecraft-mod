@@ -21,4 +21,37 @@ public final class Act {
 		f.hand = a[at + 7];
 		if (a[at + 8] > 0) f.select(a[at + 8] - 1);
 	}
+
+	/** How firm a decision is when nobody learns from it. Below 1 rare whims disappear. */
+	private static final double FIRM = 0.45;
+
+	/**
+	 * For showing what they can: hardly any whims, and the head turns by the average of what the network has in mind
+	 * instead of jumping between several angles.
+	 */
+	public static void calm(Fighter f, float[] y, dev.kilabor.learn.Rng rng, int[] a) {
+		int o = 0;
+		float yaw = 0, pitch = 0;
+		for (int h = 0; h < HEADS.length; h++) {
+			int n = HEADS[h];
+			double top = Double.NEGATIVE_INFINITY, sum = 0;
+			for (int i = 0; i < n; i++) top = Math.max(top, y[o + i]);
+			for (int i = 0; i < n; i++) sum += Math.exp((y[o + i] - top) / FIRM);
+			double r = rng.unit() * sum, mean = 0;
+			int pick = -1;
+			for (int i = 0; i < n; i++) {
+				double p = Math.exp((y[o + i] - top) / FIRM);
+				if (h == 5) mean += p * YAW[i];
+				else if (h == 6) mean += p * PITCH[i];
+				if (pick < 0 && (r -= p) <= 0) pick = i;
+			}
+			a[h] = Math.max(0, pick);
+			if (h == 5) yaw = (float) (mean / sum);
+			else if (h == 6) pitch = (float) (mean / sum);
+			o += n;
+		}
+		apply(f, a, 0);
+		f.turnYaw = yaw / TICKS;
+		f.turnPitch = pitch / TICKS;
+	}
 }

@@ -28,6 +28,8 @@ public final class Lab {
 	public volatile boolean playing;
 	/** Take almost all cores while no world is open. */
 	public volatile boolean full = true;
+	/** Whether the menu shows every setting and number, or only what everybody needs. */
+	public volatile boolean all;
 	public volatile Tournament tournament;
 	public volatile String problem = "";
 	private final Map<Group, Thread> workers = new ConcurrentHashMap<>();

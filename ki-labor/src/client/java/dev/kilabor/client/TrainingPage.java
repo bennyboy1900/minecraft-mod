@@ -53,13 +53,13 @@ final class TrainingPage {
 			if (g.running) LabScreen.lab().stop(g);
 			else LabScreen.lab().start(g);
 		});
-		d.fitted(g.running ? Look.number(g.throughput) + " Entscheidungen/s" : "Stand gespeichert", 18, 151, 0.8F, 102, g.running ? Look.GREEN : Look.GREY);
-		boolean any = LabScreen.lab().any();
-		t.button("all", any ? "Alle pausieren" : "Alle trainieren", 18, 165, 102, 15, () -> {
-			for (Group o : LabScreen.lab().groups) if (any) LabScreen.lab().stop(o);
+		d.fitted(!g.running ? "Stand gespeichert" : LabScreen.all() ? Look.number(g.throughput) + " Entscheidungen/s" : "Trainiert gerade", 18, 151, 0.8F, 102, g.running ? Look.GREEN : Look.GREY);
+		boolean any = LabScreen.lab().any(), all = LabScreen.all();
+		if (LabScreen.fighters().size() > 1) t.button("all", any ? "Alle pausieren" : "Alle trainieren", 18, 165, 102, 15, () -> {
+			for (Group o : LabScreen.fighters()) if (any) LabScreen.lab().stop(o);
 			else LabScreen.lab().start(o);
 		}, "Mehrere Gruppen trainieren unabhängig voneinander", "und teilen sich die Rechenzeit");
-		t.button("copy", "Mit Können kopieren", 18, 183, 102, 15, LabScreen.lab().groups.size() < 8, () -> {
+		if (all) t.button("copy", "Mit Können kopieren", 18, 183, 102, 15, LabScreen.fighters().size() < 8, () -> {
 			Group n = LabScreen.create(c.quest);
 			n.config.name = (c.name.length() > 13 ? c.name.substring(0, 13) : c.name) + " 2";
 			n.config.bots = c.bots;
@@ -79,21 +79,66 @@ final class TrainingPage {
 				removingAt = t.age;
 			}
 		}, "Die Dateien wandern in den Ordner „papierkorb“ und gehen nicht verloren");
+		if (!all) t.button("usual", "Empfohlen einstellen", 18, 183, 102, 15, () -> {
+			usual(c);
+			changed(g);
+			t.say("Alles steht wieder auf den empfohlenen Werten", Look.GREEN);
+		}, "Name, Farbe und Zahl der Bots bleiben,", "was sie gelernt haben auch");
 		d.wrapped("Alle Bots einer Gruppe teilen sich ihr Wissen. Was einer herausfindet, lernen alle.", 18, 224, 0.75F, 102, Look.GREY);
 
 		t.board(132, 54, 340, 231);
+		if (!all) {
+			t.head("Was sollen sie üben? Klick für mehr, Rechtsklick für weniger", 140, 60);
+			modes(t, g, c, 71);
+			bots(t, g, c, 142, 254, 150);
+			d.wrapped("Alles andere regelt das KI-Labor selbst, auch wer von wem lernt.", 306, 256, 0.8F, 158, Look.GREY);
+			return;
+		}
 		t.chips("tab", new String[]{"Was sie üben", "Kampftraining", "Größe und Tempo", "Wie sie lernen"}, 140, 60, 324, tab, k -> tab = k);
-		if (tab == 0) modes(t, g, c);
+		if (tab == 0) modes(t, g, c, 80);
 		else if (tab == 1) drills(t, g, c);
 		else if (tab == 2) pace(t, g, c);
 		else learning(t, g, c);
 	}
 
-	private void modes(LabScreen t, Group g, Config c) {
+	/** Back to what works best for this goal. */
+	private static void usual(Config c) {
+		Config n = new Config(c.quest);
+		System.arraycopy(n.plan, 0, c.plan, 0, n.plan.length);
+		System.arraycopy(n.drill, 0, c.drill, 0, n.drill.length);
+		c.kit = n.kit;
+		c.worlds = n.worlds;
+		c.speed = n.speed;
+		c.effort = n.effort;
+		c.pace = n.pace;
+		c.rate = n.rate;
+		c.curiosity = n.curiosity;
+		c.evolve = n.evolve;
+		c.coach = n.coach;
+		c.league = n.league;
+		c.learnLive = n.learnLive;
+		c.copyBest = n.copyBest;
+		c.ideas = n.ideas;
+		c.generation = n.generation;
+	}
+
+	private void bots(LabScreen t, Group g, Config c, float x, float y, float w) {
+		t.slider("bots", "Bots", Integer.toString(c.bots), x, y, w, at(BOTS, c.bots), BOTS.length, k -> {
+			c.bots = BOTS[k];
+			changed(g);
+		}, "So viele verschiedene Bots hat die Gruppe.", "Alle spielen gleichzeitig.");
+	}
+
+	private void modes(LabScreen t, Group g, Config c, float top) {
 		Pen d = t.d;
+		int place = 0;
 		for (Mode m : Mode.values()) {
 			int i = m.ordinal(), on = c.plan[i];
-			float x = 140 + i % 2 * 164, y = 80 + i / 2 * 44, w = 160, h = 40;
+			// The way to the dragon is trained elsewhere.
+			if (on == 0 && !LabScreen.all() && (m == Mode.SURVIVAL || m == Mode.RESOURCE || m == Mode.SPEEDRUN || m == Mode.BOSS)) continue;
+			if (m == Mode.FREE && on == 0 && !LabScreen.all() && LabScreen.lab().templates.isEmpty()) continue;
+			int at = LabScreen.all() ? i : place++;
+			float x = 140 + at % 2 * 164, y = top + at / 2 * 44, w = 160, h = 40;
 			float o = t.spot("mode" + m, x, y, w, h, b -> {
 				Sound.click();
 				c.plan[i] = Math.floorMod(on + b, 4);
@@ -104,16 +149,18 @@ final class TrainingPage {
 			d.fitted(m.title(c.quest), x + 30, y + 6, 0.9F, w - 36, on > 0 ? 0xFFFFFFFF : Look.GREY);
 			d.wrapped(m.desc(c.quest), x + 30, y + 16, 0.7F, w - 36, Look.GREY);
 			for (int k = 0; k < 3; k++) d.rect(x + 7 + k * 6, y + 32, 5, 2.5F, k < on ? Look.GREEN : 0xFF2A3F4E);
+			d.text(SHARE[on], x + 30, y + 31, 0.7F, on > 0 ? Look.GREEN : Look.GREY);
 			float sum = 0;
 			int n = 0;
 			for (var s : m.skills) if (g.score[s.ordinal()] >= 0) {
 				sum += g.score[s.ordinal()];
 				n++;
 			}
-			if (n > 0) t.d.right(Look.percent(sum / n), x + w - 5, y + 31, 0.7F, Look.TEXT);
+			if (n > 0) t.d.right("schaffen " + Look.percent(sum / n), x + w - 5, y + 31, 0.7F, Look.TEXT);
 		}
+		if (!LabScreen.all()) return;
 		d.fitted("Alles ist kombinierbar. Die Prozente sind das letzte Prüfungsergebnis.", 140, 260, 0.75F, 324, Look.GREY);
-		if (c.plan[Mode.FREE.ordinal()] > 0 && LabScreen.lab().templates.isEmpty()) d.fitted("Free Training nutzt deine Arenen. Speichere eine unter „Welten“, bis dahin wird normal gekämpft.", 140, 271, 0.75F, 324, Look.GOLD);
+		if (c.plan[Mode.FREE.ordinal()] > 0 && LabScreen.lab().templates.isEmpty()) d.fitted("„Eigene Arenen“ braucht eine Arena von dir. Speichere eine unter „Zuschauen“, bis dahin wird normal gekämpft.", 140, 271, 0.75F, 324, Look.GOLD);
 	}
 
 	/** The ways to practise fighting, and with what. */
@@ -175,10 +222,7 @@ final class TrainingPage {
 
 	private void pace(LabScreen t, Group g, Config c) {
 		float a = 142, b = 308, w = 150;
-		t.slider("bots", "Bots", Integer.toString(c.bots), a, 84, w, at(BOTS, c.bots), BOTS.length, k -> {
-			c.bots = BOTS[k];
-			changed(g);
-		}, "So viele verschiedene Bots hat die Gruppe.", "Alle spielen gleichzeitig.");
+		bots(t, g, c, a, 84, w);
 		t.slider("worlds", "Parallele Welten", Integer.toString(c.worlds), b, 84, w, at(WORLDS, c.worlds), WORLDS.length, k -> {
 			c.worlds = WORLDS[k];
 			changed(g);
@@ -202,7 +246,7 @@ final class TrainingPage {
 			changed(g);
 		}, "Nach so vielen Entscheidungen folgt eine Prüfung", "und das Können wird als Generation gespeichert.");
 		int cores = LabScreen.lab().cores();
-		t.d.wrapped(c.bots * c.worlds + " Plätze gleichzeitig. Das Training rechnet außerhalb der Echtzeit auf " + cores + (cores == 1 ? " Prozessorkern" : " Prozessorkernen") + ", auch auf dem Titelbildschirm. Das Ticktempo der sichtbaren Welt stellst du unter „Welten“ ein.", a, 238, 0.8F, 316, Look.GREY);
+		t.d.wrapped(c.bots * c.worlds + " Plätze gleichzeitig. Das Training rechnet außerhalb der Echtzeit auf " + cores + (cores == 1 ? " Prozessorkern" : " Prozessorkernen") + ", auch auf dem Titelbildschirm. Das Ticktempo der sichtbaren Welt stellst du unter „Zuschauen“ ein.", a, 238, 0.8F, 316, Look.GREY);
 	}
 
 	private static int at0(int speed) {

@@ -59,7 +59,7 @@ final class Console {
 		String rest = String.join(" ", Arrays.copyOfRange(a, 1, a.length));
 		switch (a[0]) {
 			case "world" -> {
-				context.runOnClient(client -> LabWorld.open(client, dev.kilabor.macro.Quest.SPEEDRUN, () -> {
+				context.runOnClient(client -> LabWorld.open(client, dev.kilabor.macro.Quest.PVP, () -> {
 				}));
 				context.waitFor(client -> client.player != null && client.level != null && client.gui.screen() == null, 2400);
 			}
