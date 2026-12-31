@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -24,7 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Looks of the fairground events: volcano, hamster balls, cannon, moles, judges, tax notice and commercials. */
+/** Looks of the fairground events: volcano, hamster balls, cannon, moles, tax notice and commercials. */
 final class EventCarnival {
 	private record Bomb(Vec3 from, Vec3 to, float at, int ticks) {
 	}
@@ -123,7 +122,6 @@ final class EventCarnival {
 				for (Mole m : MOLES.values()) mole(pose, out, camera, m, now, 0);
 				for (Gone g : GONE) mole(pose, out, camera, g.mole, now, (now - g.at) / 8);
 			}
-			case "talent_show" -> judges(pose, out, camera, live, now, partial);
 			default -> {
 				return false;
 			}
@@ -274,33 +272,6 @@ final class EventCarnival {
 		World3D.flare(pose, out, camera, m.at.add(ahead.scale(wide * 0.45)).add(0, tall + 0.05, 0), 0.22F, 0xD0FFF0A0, 0x00FFF0A0);
 	}
 
-	// ------------------------------------------------------------------ talent show
-
-	private static void judges(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, float now, float partial) {
-		int[] ids = live.data().getIntArray("judges").orElse(new int[0]), marks = live.data().getIntArray("marks").orElse(new int[0]);
-		var level = Minecraft.getInstance().level;
-		String[] colors = {"light_blue_concrete", "pink_concrete", "yellow_concrete"};
-		for (int i = 0; i < ids.length; i++) {
-			Entity judge = level.getEntity(ids[i]);
-			if (judge == null) continue;
-			double angle = Math.toRadians(-judge.getYRot());
-			Vec3 ahead = flat(angle), at = judge.getPosition(partial);
-			float yaw = (float) Math.toDegrees(angle);
-			World3D.shadow(pose, out, camera, at.add(ahead.scale(0.85)).add(0, 0.03, 0), 1.25, 0.5F);
-			World3D.block(pose, out, camera, at.add(ahead.scale(0.85)).add(0, 0.5, 0), colors[i % 3], 1.7F, 1, 0.5F, yaw, 0);
-			World3D.block(pose, out, camera, at.add(ahead.scale(0.85)).add(0, 1.04, 0), "smooth_quartz", 1.8F, 0.1F, 0.7F, yaw, 0);
-			World3D.block(pose, out, camera, at.add(ahead.scale(1.0)).add(0, 1.18, 0), "red_concrete", 0.3F, 0.16F, 0.3F, yaw, 0);
-			if (marks.length <= i) continue;
-			// The cards go up one after the other.
-			float t = Style.easeBack((90 - live.left() - i * 14) / 8F);
-			if (t <= 0) continue;
-			Vec3 card = at.add(ahead.scale(0.7)).add(0, 1.6 + 1.25 * t, 0);
-			World3D.block(pose, out, camera, card, "white_concrete", 0.85F, 0.85F, 0.06F, yaw, 0);
-			World3D.block(pose, out, camera, card.add(0, -0.6, 0), "stripped_oak_log", 0.08F, 0.6F, 0.06F, yaw, 0);
-			World3D.label(pose, out, camera, card.add(ahead.scale(0.12)).add(0, 0.3, 0), Component.literal(Integer.toString(marks[i])), 0.075F, marks[i] >= 8 ? 0xFF1E8A3C : marks[i] >= 5 ? 0xFFB07A10 : 0xFFC02020);
-		}
-	}
-
 	// ------------------------------------------------------------------ on the screen
 
 	/** @return true if the event draws something of its own */
@@ -312,9 +283,6 @@ final class EventCarnival {
 				if (l.data().getBooleanOr("fired", false)) return true;
 				int left = (l.data().getIntOr("aim", 180) + l.begin() - ClientMatch.running + 19) / 20;
 				if (left <= 5) d.centeredShadowed(Component.literal(Integer.toString(Math.max(0, left))), d.width() / 2F, d.height() / 2F + 14, 1.8F, left <= 3 ? Style.BAD : Style.GOLD);
-			}
-			case "talent_show" -> {
-				if (now - l.begin() < 160) d.centeredShadowed(Component.translatable("event.lockout.talent_show.hint"), d.width() / 2F, d.height() - 90, 0.9F, Style.GOLD);
 			}
 			case "tax_inspector" -> notice(d, l, now);
 			case "ad_break" -> commercial(d, now);

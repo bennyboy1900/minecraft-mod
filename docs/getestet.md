@@ -43,7 +43,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Von den ersten 158 Events wurden fast alle ausgelöst und angesehen, die Events für mehrere Spieler mit zwei Spielern
 - 25 neue Events („?“, Der Mond fällt, Geisterzug, Bombenkommando und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
 - Alle 183 Events nacheinander ausgelöst, keins bricht mit einem Fehler ab
-- 13 weitere neue Events (Tornado, Vulkan, Hamsterkugel, Lebende Kanonenkugel, Maulwurfalarm, Talentshow, Steuerprüfer, Werbepause, Schlechte Verbindung, Ölgemälde, Matrix, Synthwave, Wärmebild) allein im Spiel angesehen
+- 12 weitere neue Events (Tornado, Vulkan, Hamsterkugel, Lebende Kanonenkugel, Maulwurfalarm, Steuerprüfer, Werbepause, Schlechte Verbindung, Ölgemälde, Matrix, Synthwave, Wärmebild) allein im Spiel angesehen
 - 26 weitere neue Events (Felsbrocken, Tsunami, Zone, Landhai, Scharfschütze, Loch in der Wand, Kuhkanone und weitere) allein im Spiel angesehen, noch nicht mit mehreren Spielern
 - Scharfschütze mit eigenem Gewehr, allein: schießen, Verschluss, Magazin wechseln, Zielfernrohr mit beiden Stufen, Headshot, den Schützen am Himmel abschießen, Gewehr am Ende weg. Nicht geprüft: mehrere Spieler, Modpack, Klang.
 - 31 weitere neue Events: Backrooms (Sturz, Truhen, Frosch, Herobrine, Ausgang und Rückweg), Achterbahn, Tung Tung Tung Sahur, Duell, Doppelgänger, Superangel, Dealer mit Handel und allen sechs Sachen sowie die neuen Perspektiven und Spielregeln allein angesehen

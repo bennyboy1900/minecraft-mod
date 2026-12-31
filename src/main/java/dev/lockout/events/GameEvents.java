@@ -2,8 +2,11 @@ package dev.lockout.events;
 
 import dev.lockout.events.Catalog.Group;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
@@ -16,11 +19,18 @@ import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.item.*;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 
 import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.UUID;
 
 /** Games with rules: words, wires, cups and one button. */
 final class GameEvents {
@@ -567,52 +577,140 @@ final class GameEvents {
 		}
 	}
 
-	/** It says do not press. It would be so easy. */
+	/** It says do not press. It would be so easy. Everybody has one right in front of them. */
 	private static final class RedButton extends Run {
-		private Vec3 spot;
-		private ServerLevel level;
+		/** @param rise tick in which it comes out of the ground */
+		private record Spot(ServerLevel level, Vec3 at, int rise) {
+		}
+
+		private static final int[] ANGLES = {0, 12, -12, 25, -25, 40, -40, 60, -60, 90, -90, 130, -130, 180};
+		private static final double[] FAR = {2.8, 2.4, 3.1, 2, 1.7};
+
+		private final Map<UUID, Spot> spots = new HashMap<>();
+		private final Map<UUID, Vec3> before = new HashMap<>();
 		private boolean pressed;
 
 		@Override
 		protected void warn(int left) {
-			if (spot != null) return;
-			ServerPlayer p = players().getFirst();
-			BlockPos place = spot(p, 3.5, 6);
-			level = p.level();
-			spot = place == null ? center(p.blockPosition()) : center(place);
-			data.put("spot", at(spot));
+			if (left <= 50) each(p -> {
+				if (!spots.containsKey(p.getUUID())) raise(p);
+			});
+		}
+
+		/** Who has walked on since the warning gets it in front of them again. */
+		@Override
+		protected void start() {
+			each(p -> {
+				if (!handy(p, spots.get(p.getUUID()))) raise(p);
+			});
+		}
+
+		/** Whether somebody only has to click. */
+		private static boolean handy(ServerPlayer p, Spot s) {
+			if (s == null || s.level != p.level()) return false;
+			Vec3 to = s.at.add(0, 1, 0).subtract(p.getEyePosition());
+			return to.length() < 4 && level(p, s) && to.multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, p.getYRot())) > 0.6 && seen(p, s.at);
+		}
+
+		/** Whether it is neither over the head nor far below, as it soon is for somebody who sinks. */
+		private static boolean level(ServerPlayer p, Spot s) {
+			double above = s.at.y - p.getY();
+			return above > -2.2 && above < 1.05;
+		}
+
+		private static boolean seen(ServerPlayer p, Vec3 at) {
+			return p.level().clip(new ClipContext(p.getEyePosition(), at.add(0, 1.1, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
+		}
+
+		private void raise(ServerPlayer p) {
+			// Two who stand together share one.
+			Spot s = spots.values().stream().filter(o -> handy(p, o)).findFirst().orElse(null);
+			if (s == null) {
+				s = new Spot(p.level(), ahead(p), match.runningTicks());
+				sound(s.level, s.at, SoundEvents.PISTON_EXTEND, 1, 0.7F);
+			}
+			spots.put(p.getUUID(), s);
+			ListTag list = new ListTag();
+			for (Spot o : new HashSet<>(spots.values())) {
+				CompoundTag tag = at(o.at);
+				tag.putInt("rise", o.rise);
+				tag.putString("dim", o.level.dimension().identifier().toString());
+				list.add(tag);
+			}
+			data.put("spots", list);
 			match.markDirty();
-			sound(level, spot, SoundEvents.PISTON_EXTEND, 1, 0.7F);
+		}
+
+		/** The best place within reach: straight ahead, on the ground somebody stands on, never on a tree or a roof above. */
+		private static Vec3 ahead(ServerPlayer p) {
+			for (int round = 0; round < 4; round++) for (int angle : ANGLES) {
+				// Better a tight place in view than a roomy one behind the back.
+				if (Math.abs(angle) > (round < 2 ? 25 : round == 2 ? 45 : 180)) continue;
+				for (double far : FAR) {
+					Vec3 to = p.position().add(Vec3.directionFromRotation(0, p.getYRot() + angle).scale(far));
+					for (int up : new int[]{0, 1, -1, -2}) {
+						Vec3 floor = floor(p.level(), BlockPos.containing(to.x, p.getY() + 0.01 + up, to.z), to);
+						if (floor != null && (round % 2 == 1 || roomy(p.level(), floor)) && seen(p, floor)) return floor;
+					}
+				}
+			}
+			// In water, in the air or in a hole: then it hovers.
+			Vec3 way = Vec3.directionFromRotation(0, p.getYRot()), eye = p.getEyePosition();
+			HitResult wall = p.level().clip(new ClipContext(eye, eye.add(way.scale(3.2)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+			return p.position().add(way.scale(Math.max(1.1, Math.min(2.6, wall.getLocation().distanceTo(eye) - 0.6))));
+		}
+
+		private static Vec3 floor(ServerLevel level, BlockPos feet, Vec3 to) {
+			if (!standable(level, feet) || !level.getWorldBorder().isWithinBounds(feet)) return null;
+			BlockPos below = feet.below();
+			return new Vec3(to.x, below.getY() + level.getBlockState(below).getCollisionShape(level, below).max(Direction.Axis.Y), to.z);
+		}
+
+		private static boolean roomy(ServerLevel level, Vec3 at) {
+			return level.noCollision(new AABB(at.x - 0.65, at.y + 0.05, at.z - 0.65, at.x + 0.65, at.y + 1.3, at.z + 0.65));
 		}
 
 		@Override
 		protected void tick() {
 			if (pressed) return;
-			if (every(75)) {
+			boolean talk = every(75), shine = every(40);
+			if (talk) {
 				data.putInt("line", time / 75 % 8);
 				match.markDirty();
-				sound(level, spot, SoundEvents.VILLAGER_AMBIENT, 0.8F, 1.7F);
 			}
-			if (every(40)) particles(level, ParticleTypes.END_ROD, spot.add(0, 1.6, 0), 3, 0.3, 0.01);
+			if (talk || shine) for (Spot s : new HashSet<>(spots.values())) {
+				if (talk) sound(s.level, s.at, SoundEvents.VILLAGER_AMBIENT, 0.8F, 1.7F);
+				if (shine) particles(s.level, ParticleTypes.END_ROD, s.at.add(0, 1.6, 0), 3, 0.3, 0.01);
+			}
 		}
 
 		@Override
 		protected void tick(ServerPlayer p) {
 			boolean hit = swung(p);
-			if (pressed || p.level() != level) return;
-			Vec3 to = spot.add(0, 1, 0).subtract(p.getEyePosition());
-			boolean on = p.position().subtract(spot).horizontalDistance() < 0.6 && p.getY() - spot.y < 2 && p.getY() >= spot.y;
-			if (!on && !(hit && to.length() < 4.2 && to.normalize().dot(p.getLookAngle()) > 0.86)) return;
-			pressed = true;
-			data.putBoolean("pressed", true);
-			data.putString("by", p.getName().getString());
-			match.markDirty();
-			sound(level, spot, SoundEvents.STONE_BUTTON_CLICK_ON, 2, 0.7F);
-			length = Math.min(length, time + 70);
-			press(p);
+			if (pressed) return;
+			Spot mine = spots.get(p.getUUID());
+			if (every(10)) {
+				// Nobody gets away from it. As soon as they stop, it is there again.
+				Vec3 last = before.put(p.getUUID(), p.position());
+				if (mine == null || (mine.level != p.level() || p.position().distanceTo(mine.at) > 5 || !level(p, mine)) && last != null && last.distanceTo(p.position()) < 0.7) raise(p);
+			}
+			for (Spot s : new HashSet<>(spots.values())) {
+				if (s.level != p.level()) continue;
+				Vec3 to = s.at.add(0, 1, 0).subtract(p.getEyePosition());
+				boolean on = p.position().subtract(s.at).horizontalDistance() < 0.6 && p.getY() - s.at.y < 2 && p.getY() >= s.at.y;
+				if (!on && !(hit && to.length() < 4.2 && to.normalize().dot(p.getLookAngle()) > 0.86)) continue;
+				pressed = true;
+				data.putBoolean("pressed", true);
+				data.putString("by", p.getName().getString());
+				match.markDirty();
+				sound(s.level, s.at, SoundEvents.STONE_BUTTON_CLICK_ON, 2, 0.7F);
+				length = Math.min(length, time + 70);
+				press(p, s.level, s.at);
+				return;
+			}
 		}
 
-		private void press(ServerPlayer p) {
+		private void press(ServerPlayer p, ServerLevel level, Vec3 spot) {
 			int what = random.nextInt(6);
 			each(o -> say(o, "result" + what, p.getName()));
 			Vec3 top = spot.add(0, 1.5, 0);
