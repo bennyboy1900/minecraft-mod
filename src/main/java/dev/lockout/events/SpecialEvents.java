@@ -2,7 +2,6 @@ package dev.lockout.events;
 
 import dev.lockout.events.Catalog.Group;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
@@ -22,10 +21,7 @@ import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.phys.*;
 
 import java.util.*;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.animal.chicken.Chicken;
-import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.item.component.ResolvableProfile;
 
 /** Rare moments. Most runs only see one or two of them. */
 final class SpecialEvents {
@@ -39,7 +35,6 @@ final class SpecialEvents {
 		g.add("titan", "netherite_boots", "bad", 7, 34, 1, "sky place push", s -> s.outside() && s.grounded(), Titan::new);
 		g.add("kaiju_chicken", "cooked_chicken", "mixed", 7, 50, 1, "mobs place", s -> s.outside() && s.grounded(), KaijuChicken::new);
 		g.add("sky_island", "grass_block", "good", 6, 60, 1, "blocks place gravity", s -> s.outside() && s.sameLevel(), SkyIsland::new);
-		g.add("shadow", "echo_shard", "bad", 6, 45, 1, "mobs card", s -> s.grounded(), Shadow::new);
 		g.add("snail", "nautilus_shell", "bad", 5, 8, 1.2, "card", s -> s.grounded() && !s.end(), Snail.Arrival::new);
 		g.add("hunter", "compass", "bad", 5, 8, 1.2, "card", s -> s.grounded() && !s.end(), Hunter.Arrival::new);
 		return g.list;
@@ -526,65 +521,6 @@ final class SpecialEvents {
 			each(p -> {
 				softLanding(p, 300);
 				if (p.getY() > middle.getY() - 10) p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 500, 0, false, false));
-			});
-		}
-	}
-
-	/** A dark copy walks exactly where you walked, three seconds later. */
-	private static final class Shadow extends Run {
-		private static final int DELAY = 60;
-
-		private record Frame(ServerLevel level, Vec3 pos, float yaw, float pitch, Pose pose) {
-		}
-
-		private final Map<UUID, ArrayDeque<Frame>> paths = new HashMap<>();
-		private final Map<UUID, Mannequin> shadows = new HashMap<>();
-		private final Set<UUID> touched = new HashSet<>();
-
-		@Override
-		protected void tick(ServerPlayer player) {
-			ArrayDeque<Frame> path = paths.computeIfAbsent(player.getUUID(), k -> new ArrayDeque<>());
-			path.add(new Frame(player.level(), player.position(), player.getYRot(), player.getXRot(), player.getPose()));
-			if (path.size() < DELAY) return;
-			Frame frame = path.poll();
-			Mannequin shadow = shadows.get(player.getUUID());
-			if (shadow == null || shadow.level() != frame.level || shadow.isRemoved()) {
-				if (shadow != null) shadow.discard();
-				shadow = spawn(EntityTypes.MANNEQUIN, frame.level, frame.pos, m -> {
-					m.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
-					m.setPermanentlyInvulnerable(true);
-					m.setNoGravity(true);
-				});
-				shadows.put(player.getUUID(), shadow);
-				sound(player, SoundEvents.ILLUSIONER_CAST_SPELL, 1, 0.5F);
-				CompoundTag tag = new CompoundTag();
-				tag.putInt("entity", shadow.getId());
-				showAll("shadow", tag);
-			}
-			shadow.snapTo(frame.pos.x, frame.pos.y, frame.pos.z, frame.yaw, frame.pitch);
-			shadow.setYHeadRot(frame.yaw);
-			shadow.setYBodyRot(frame.yaw);
-			shadow.setPose(frame.pose);
-			if (every(2)) particles(frame.level, ParticleTypes.LARGE_SMOKE, frame.pos.add(0, 0.9, 0), 3, 0.25, 0.01);
-			if (every(16)) sound(shadow, SoundEvents.WARDEN_HEARTBEAT, 1.2F, 0.7F);
-			if (time < DELAY + 20) return;
-			Mannequin own = shadow;
-			for (ServerPlayer p : players()) {
-				if (p.level() != own.level() || !p.getBoundingBox().inflate(0.1).intersects(own.getBoundingBox()) || number(p) > time) continue;
-				number(p, time + 30);
-				touched.add(p.getUUID());
-				punish(p, 3, 0.7);
-				push(p, p.getLookAngle().multiply(1, 0, 1).normalize().scale(0.9).add(0, 0.4, 0));
-				p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 50, 0, false, false));
-				sound(p, SoundEvents.WARDEN_ATTACK_IMPACT, 1, 0.8F);
-				show(p, "zap", new CompoundTag());
-			}
-		}
-
-		@Override
-		protected void stop() {
-			if (time >= length) each(p -> {
-				if (!touched.contains(p.getUUID())) reward(p, 3);
 			});
 		}
 	}

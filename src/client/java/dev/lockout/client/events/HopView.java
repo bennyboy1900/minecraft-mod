@@ -34,9 +34,9 @@ import java.util.List;
 /** Bunny Hop: the jumps, because players move themselves in Minecraft, the ring that shows when to press, and the sounds. */
 public final class HopView {
 	/** Ticks before and after the landing in which a jump counts. */
-	private static final int WINDOW = 3;
-	/** Pressing faster than this is hammering, not timing. */
-	private static final int HAMMER = 5;
+	private static final int WINDOW = 4;
+	/** Three times within so many ticks is hammering, not timing. */
+	private static final int HAMMER = 9;
 	/** After so many good jumps in a row it gets no faster. */
 	private static final int MOST = 14;
 	/** The ring starts to close this many ticks before the landing. */
@@ -52,8 +52,9 @@ public final class HopView {
 
 	private static final List<Ring> RINGS = new ArrayList<>();
 	private static final List<Note> NOTES = new ArrayList<>();
+	private static final int[] PRESSES = {-100, -100, -100};
 	private static boolean held;
-	private static int pressed = 100, before = 100, air, ground, chain, best, ticks;
+	private static int pressed = 100, air, ground, chain, best, ticks;
 	private static double pace;
 	private static Vec3 way = new Vec3(0, 0, 1), spot;
 	private static int landing = -1;
@@ -77,6 +78,7 @@ public final class HopView {
 		pace = 0;
 		air = 0;
 		ground = 100;
+		pressed = 100;
 		spot = null;
 		landing = -1;
 	}
@@ -122,7 +124,10 @@ public final class HopView {
 
 	/** After the tick of the player: whether that was a good jump, and the movement of the next tick. */
 	static void move(LocalPlayer p) {
-		boolean jump = p.input.keyPresses.jump(), press = jump && !held;
+		boolean jump = p.input.keyPresses.jump(), tap = false;
+		// A quick tap can begin and end between two ticks. It counts just as much.
+		while (Minecraft.getInstance().options.keyJump.consumeClick()) tap = true;
+		boolean press = !held && (jump || tap);
 		held = jump;
 		if (!EventView.active("bunny_hop") || p.isPassenger() || p.getAbilities().flying || p.isFallFlying() || p.isSpectator() || RideView.riding()) {
 			rest();
@@ -133,31 +138,35 @@ public final class HopView {
 		// Treetops are no ceiling, only something to land on.
 		if (!through || ticks % 20 == 0) leaves(p, true);
 		if (press) {
-			before = pressed + 1;
+			PRESSES[0] = PRESSES[1];
+			PRESSES[1] = PRESSES[2];
+			PRESSES[2] = ticks;
 			pressed = 0;
 		} else pressed = Math.min(100, pressed + 1);
-		boolean timed = pressed <= WINDOW && before > HAMMER;
+		boolean clean = PRESSES[2] - PRESSES[0] > HAMMER;
+		ground = Math.min(100, ground + 1);
 		if (p.onGround() || skims(p)) {
-			boolean landed = air > 2;
-			air = 0;
-			ground = landed ? 1 : ground + 1;
-			if (landed) {
+			if (air > (chain > 0 ? 0 : 2)) {
+				ground = 0;
 				dipped = EventView.now();
-				if (timed) {
+				if (clean && pressed <= WINDOW) {
 					hop(p, pressed);
 					return;
 				}
 			}
+			air = 0;
+			if (ground <= WINDOW && press && clean) {
+				hop(p, ground);
+				return;
+			}
 			if (ground > WINDOW && chain > 0) miss(p);
 		} else {
-			// The game itself has just jumped.
-			if (air == 0 && p.getDeltaMovement().y > 0.2) {
-				if (ground <= WINDOW && press && before > HAMMER) {
-					hop(p, ground);
-					return;
-				}
-				if (chain > 0) miss(p);
+			// The game itself has just jumped, or the speed has carried over an edge right after the landing. Both still count.
+			if (ground <= WINDOW && press && clean) {
+				hop(p, ground);
+				return;
 			}
+			if (air == 0 && jump && p.getDeltaMovement().y > 0.2 && chain > 0) miss(p);
 			air++;
 			if (chain > 0 && (p.isInWater() || p.isInLava())) miss(p);
 			if (chain > 0) glide(p);
@@ -181,7 +190,8 @@ public final class HopView {
 		way = wish;
 		pace = 0.3 + 0.13 * n;
 		air = 1;
-		ground = 0;
+		// One press is good for one jump.
+		ground = pressed = 100;
 		p.setDeltaMovement(way.x * pace, 0.42 + 0.11 * n, way.z * pace);
 		p.setOnGround(false);
 		p.fallDistance = 0;
@@ -282,6 +292,16 @@ public final class HopView {
 		for (int i = 1; i < 160; i++) {
 			Vec3 next = at.add(v);
 			BlockHitResult hit = p.level().clip(new ClipContext(at, next, ClipContext.Block.COLLIDER, chain >= 2 ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, p));
+			// One corner of the body on an edge is enough to land.
+			if (v.y < 0 && (hit.getType() == HitResult.Type.MISS || hit.getDirection() != Direction.UP)) for (int k = 0; k < 4; k++) {
+				double half = p.getBbWidth() / 2 - 0.02;
+				Vec3 corner = new Vec3(k % 2 == 0 ? half : -half, 0, k < 2 ? half : -half);
+				BlockHitResult edge = p.level().clip(new ClipContext(at.add(corner), next.add(corner), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+				if (edge.getType() == HitResult.Type.MISS || edge.isInside() || edge.getDirection() != Direction.UP) continue;
+				spot = edge.getLocation().subtract(corner);
+				landing = i;
+				return;
+			}
 			if (hit.getType() != HitResult.Type.MISS && !hit.isInside() && !(v.y > 0 && p.level().getBlockState(hit.getBlockPos()).is(BlockTags.LEAVES))) {
 				if (hit.getDirection() == Direction.UP) {
 					spot = hit.getLocation();

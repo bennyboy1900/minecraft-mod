@@ -152,16 +152,6 @@ S['gold'] = '''void main() {
     fragColor = vec4(mix(c, tone, 0.36 + 0.3 * smoothstep(0.35, 1.0, edge())) + glint * vec3(0.8, 0.65, 0.3), 1.0);
 }
 '''
-S['acid'] = '''void main() {
-    float t = seconds();
-    vec2 cell = vec2(texCoord.x * 22.0, texCoord.y * 7.0 + t * 0.5 + hash(vec2(floor(texCoord.x * 22.0), 1.0)) * 7.0);
-    vec2 inside = fract(cell) - 0.5;
-    float drop = step(0.8, hash(floor(cell))) * smoothstep(0.24, 0.0, length(inside * vec2(1.0, 0.45)));
-    vec3 c = look(texCoord + inside * drop * 0.05).rgb;
-    c = mix(c, vec3(luma(c)) * vec3(0.8, 1.15, 0.45), 0.4 + 0.25 * edge());
-    fragColor = vec4(c + drop * vec3(0.05, 0.1, 0.0), 1.0);
-}
-'''
 S['blood'] = '''void main() {
     float t = seconds();
     vec3 c = look(texCoord).rgb;
@@ -451,6 +441,37 @@ V['drone_static'] = '''void main() {
     float roll = smoothstep(0.12, 0.0, abs(fract(texCoord.y + seconds() * 0.35) - 0.5)) * 0.16 * STRENGTH;
     c = mix(c, vec3(snow * 0.72), amount) + roll;
     fragColor = vec4(c, 1.0);
+}
+'''
+V['acid'] = '''void main() {
+    /* Neon drops run down the eyes, and slime creeps in from the top. Only as long as one really stands in the rain. */
+    float t = seconds();
+    vec2 uv = floor(texCoord * vec2(320.0, 180.0)) / vec2(320.0, 180.0);
+    vec2 shift = vec2(0.0);
+    float drop = 0.0, trail = 0.0;
+    for (int i = 0; i < 2; i++) {
+        vec2 many = i == 0 ? vec2(17.0, 4.0) : vec2(29.0, 6.0);
+        float row = floor(uv.x * many.x);
+        float fall = 0.35 + 0.5 * hash(vec2(row, 3.0 + float(i)));
+        vec2 cell = vec2(uv.x * many.x, uv.y * many.y + t * fall + hash(vec2(row, 1.0)) * 7.0);
+        vec2 p = fract(cell) - 0.5;
+        float there = step(0.8, hash(floor(cell) + float(i) * 9.0));
+        float d = there * smoothstep(0.26, 0.12, length(vec2(p.x, (p.y + 0.3) * 0.5)));
+        drop = max(drop, d);
+        trail = max(trail, there * smoothstep(0.1, 0.03, abs(p.x)) * smoothstep(-0.3, 0.45, p.y) * (1.0 - smoothstep(0.3, 0.5, p.y)));
+        shift += p * d * 0.05;
+    }
+    vec3 plain = look(texCoord).rgb;
+    vec3 c = look(texCoord - shift * STRENGTH).rgb;
+    vec3 neon = vec3(0.32, 1.0, 0.08);
+    float x = uv.x * 14.0;
+    float slime = 0.015 + 0.06 * noise(vec2(x, t * 0.15)) + 0.035 * noise(vec2(x * 3.1, 4.0 + t * 0.1));
+    float hang = smoothstep(slime, slime - 0.012, 1.0 - uv.y);
+    float rim = hang * smoothstep(slime - 0.05, slime, 1.0 - uv.y);
+    c = mix(c, vec3(luma(c)) * vec3(0.7, 1.25, 0.4), 0.18 + 0.3 * edge());
+    c += neon * (0.32 * drop + 0.16 * trail + 0.14 * pow(edge(), 3.0));
+    c = mix(c, neon * (0.45 + 0.5 * rim + 0.25 * noise(uv * vec2(40.0, 22.0) + t * 0.3)), 0.72 * hang);
+    fragColor = vec4(mix(plain, c, STRENGTH), 1.0);
 }
 '''
 V['only_red'] = '''void main() {

@@ -50,7 +50,6 @@ public final class EventWorld {
 	private static final List<Timed> DEBRIS = new ArrayList<>();
 	private static final List<Timed> PULSES = new ArrayList<>();
 	private static final Map<Integer, Integer> CHUTES = new HashMap<>();
-	private static final Set<Integer> SHADOWS = new HashSet<>();
 	private static final Map<Integer, Float> POPPED = new HashMap<>();
 	private static final RandomSource RANDOM = RandomSource.create();
 	private static Vec3 ufo;
@@ -68,7 +67,6 @@ public final class EventWorld {
 		DEBRIS.clear();
 		PULSES.clear();
 		CHUTES.clear();
-		SHADOWS.clear();
 		POPPED.clear();
 		ufo = null;
 		ufoGoal = null;
@@ -111,6 +109,9 @@ public final class EventWorld {
 		ChainView.clear();
 		SurfView.clear();
 		HopView.clear();
+		AcidView.clear();
+		GoldView.clear();
+		RiseView.clear();
 		RideView.clear();
 		SkyView.clear();
 		DroneView.clear();
@@ -131,10 +132,6 @@ public final class EventWorld {
 		BodyPowers.clear();
 		Ground3D.clear();
 		NanoView.clear();
-	}
-
-	public static boolean isShadow(int entity) {
-		return SHADOWS.contains(entity);
 	}
 
 	/** One-off happenings from the server. */
@@ -217,8 +214,9 @@ public final class EventWorld {
 			case "foot" -> FEET.add(new Timed(at, now, ticks, tag.getDoubleOr("yaw", 0), ""));
 			case "egg" -> EGGS.add(new Egg(EventView.point(tag.getCompoundOrEmpty("from")), at, tag.getDoubleOr("arc", 4), now, ticks, tag.getIntOr("rest", 20)));
 			case "debris" -> DEBRIS.add(new Timed(at, now, 70, RANDOM.nextFloat() * 6, BuiltInRegistries.BLOCK.getKey(Block.stateById(tag.getIntOr("block", 1)).getBlock()).toString()));
+			case "gild" -> GoldView.accept(tag, now);
+			case "dig_out" -> RiseView.accept(tag, at, now);
 			case "chute" -> CHUTES.put(tag.getIntOr("entity", -1), 0);
-			case "shadow" -> SHADOWS.add(tag.getIntOr("entity", -1));
 			case "ufo" -> {
 				ufoGoal = at;
 				if (ufo == null) ufo = at;
@@ -245,7 +243,7 @@ public final class EventWorld {
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) {
 			TornadoView.clear();
 			TsunamiView.clear();
-			if (ufo != null || !METEORS.isEmpty() || !CHUTES.isEmpty() || !SHADOWS.isEmpty()) clear();
+			if (ufo != null || !METEORS.isEmpty() || !CHUTES.isEmpty()) clear();
 			return;
 		}
 		float now = EventView.now();
@@ -262,7 +260,6 @@ public final class EventWorld {
 			ufo = null;
 			ufoGoal = null;
 		}
-		if (EventView.get("shadow") == null) SHADOWS.clear();
 		if (EventView.get("balloon") == null) POPPED.clear();
 		for (Meteor m : METEORS) {
 			Vec3 at = m.from.lerp(m.target, (now - m.at) / m.ticks);
@@ -293,6 +290,8 @@ public final class EventWorld {
 		ChainView.tick(level);
 		SurfView.tick(level);
 		HopView.tick(level);
+		AcidView.tick(level);
+		RiseView.tick();
 		RideView.tick(level);
 		SkyView.tick(level, now);
 		DroneView.tick(level);
@@ -362,6 +361,8 @@ public final class EventWorld {
 		HeroHud.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		FoamView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		SurfView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		AcidView.render(pose, out, camera, EventView.now());
+		RiseView.render(pose, out, camera, EventView.now());
 		HopView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		RideView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		ExoView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
@@ -617,6 +618,7 @@ public final class EventWorld {
 		int parts = 12, rows = 6;
 		float now = EventView.now();
 		double breath = 1 + 0.03 * Math.sin(now * 0.18);
+		List<Object[]> faces = new ArrayList<>();
 		for (int i = 0; i < parts; i++) {
 			int color = World3D.tone(at, i % 2 == 0 ? first : second);
 			for (int half = 0; half < 2; half++) {
@@ -625,13 +627,22 @@ public final class EventWorld {
 					Vec3 a0 = cloth(a, k / (double) rows, half == 0 ? 0 : 1, r * breath), b0 = cloth(b, k / (double) rows, half == 0 ? 1 : 0, r * breath);
 					Vec3 a1 = cloth(a, (k + 1) / (double) rows, half == 0 ? 0 : 1, r * breath), b1 = cloth(b, (k + 1) / (double) rows, half == 0 ? 1 : 0, r * breath);
 					float side = 0.86F + 0.14F * (float) Math.sin(a + 0.7);
-					World3D.quad(pose, out, camera, at.add(a0).add(0, height, 0), at.add(b0).add(0, height, 0), at.add(b1).add(0, height, 0), at.add(a1).add(0, height, 0),
-							Style.mix(0xFF000000, color, side * (0.72F + 0.28F * k / rows)), Style.mix(0xFF000000, color, side * (0.72F + 0.28F * (k + 1) / rows)));
+					faces.add(new Object[]{new Vec3[]{a0, b0, b1, a1}, Style.mix(0xFF000000, color, side * (0.72F + 0.28F * (k + 0.5F) / rows))});
 				}
 			}
 			double a = i * Math.PI * 2 / parts;
 			line(pose, out, camera, at, at.add(cloth(a, 0, 0, r * breath)).add(0, height, 0), 0.016, World3D.tone(at, 0xFFD8D2C4));
 		}
+		// Real cloth: nothing shines through it.
+		pose.pushPose();
+		pose.translate(at.x - camera.x, at.y + height - camera.y, at.z - camera.z);
+		out.submitCustomGeometry(pose, World3D.solid(), (p, buffer) -> {
+			for (Object[] face : faces) {
+				Vec3[] v = (Vec3[]) face[0];
+				World3D.face(p, buffer, v[0], v[1], v[2], v[3], (int) face[1]);
+			}
+		});
+		pose.popPose();
 	}
 
 	/** @param up 0 at the seam, 1 at the top */
@@ -726,16 +737,17 @@ public final class EventWorld {
 		float lift = swing < 0.75F ? Style.easeInOut(swing / 0.75F) : 1 - Style.easeInOut((swing - 0.75F) * 4);
 		float yaw = client.player.getViewYRot(partial);
 		World3D.shadow(pose, out, camera, at.add(0, 0.02, 0), 0.95, 0.55F);
-		World3D.block(pose, out, camera, at.add(0, 0.5, 0), "anvil", 1, 1, 1, client.player.getViewYRot(partial), 0);
-		// It turns around the end of its handle, which somebody invisible holds next to the anvil.
+		World3D.block(pose, out, camera, at.add(0, 0.5, 0), "anvil", 1, 1, 1, -yaw, 0);
+		// It turns around the end of its handle, which somebody invisible holds next to the anvil. Lying flat its head is right on the middle of the top.
 		Vec3 side = Vec3.directionFromRotation(0, yaw + 90);
-		float turn = -52 + lift * 74 + (swing < 0.12F ? 9 * Mth.sin(swing * 60) * (1 - swing / 0.12F) : 0);
+		float turn = -82 * lift - (swing < 0.12F ? 11 * Math.abs(Mth.sin(swing * 50)) * (1 - swing / 0.12F) : 0);
 		pose.pushPose();
-		Vec3 grip = at.add(side.scale(-0.95)).add(0, 1.02 + lift * 0.42, 0);
+		Vec3 grip = at.add(side.scale(-1.13)).add(0, 1.34, 0);
 		pose.translate(grip.x - camera.x, grip.y - camera.y, grip.z - camera.z);
 		pose.rotate(com.mojang.math.Axis.YP.rotationDegrees(-yaw));
 		pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(turn));
-		World3D.part(pose, out, new ItemStack(net.minecraft.world.item.Items.MACE), -0.62F, 0.62F, 0, 1.35F, 1.35F, 1.35F, World3D.around(grip));
+		pose.rotate(com.mojang.math.Axis.ZP.rotationDegrees(135));
+		World3D.part(pose, out, new ItemStack(net.minecraft.world.item.Items.MACE), 0.55F, 0.55F, 0, 1.35F, 1.35F, 5, World3D.around(grip));
 		pose.popPose();
 		if (swing < 0.3F) {
 			float t = swing / 0.3F;

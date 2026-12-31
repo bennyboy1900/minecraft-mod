@@ -3,7 +3,6 @@ package dev.lockout.client.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.lockout.client.events.EventBends;
-import dev.lockout.client.events.EventWorld;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Players on the ceiling stand on their feet, and shadows are dark. */
+/** Players on the ceiling stand on their feet. */
 @Mixin(LivingEntityRenderer.class)
 abstract class LivingEntityRendererMixin {
 	@ModifyExpressionValue(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
@@ -25,7 +24,6 @@ abstract class LivingEntityRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
 	private void lockout$shadow(LivingEntity entity, LivingEntityRenderState state, float partial, CallbackInfo ci) {
 		dev.lockout.client.events.StrikeView.extract(entity, state);
-		if (EventWorld.isShadow(entity.getId())) state.lightCoords = 0;
 		if (dev.lockout.client.events.BackroomsView.pale(entity.getId())) state.lightCoords = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
 		if (entity instanceof net.minecraft.world.entity.player.Player && dev.lockout.client.events.Trip.lies(entity.getId())) {
 			state.pose = net.minecraft.world.entity.Pose.SLEEPING;
@@ -93,6 +91,7 @@ abstract class LivingEntityRendererMixin {
 		dev.lockout.client.events.RagdollView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.FatView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.BodyPowers.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		dev.lockout.client.events.RiseView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.events.GeneView.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		dev.lockout.client.ui.gamble.MogPortrait.model(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 	}
@@ -105,17 +104,18 @@ abstract class LivingEntityRendererMixin {
 			if (dev.lockout.client.events.HeroView.draw(living, model, pose, out, light, overlay, tint, outline)) return;
 			if (dev.lockout.client.events.DreamView.apart(living, model, pose, type)) return;
 			int ghost = dev.lockout.client.events.DreamView.tint(living);
-			original.call(out, model, state, pose, type, light, overlay, ghost != 0 ? ghost : tint, mapping, outline);
+			original.call(out, model, state, pose, dev.lockout.client.events.GoldView.type((LivingEntityRenderer<?, ?, ?>) (Object) this, living, type), light, overlay, ghost != 0 ? ghost : dev.lockout.client.events.GoldView.tint(living, tint), mapping, outline);
 			if (ghost != 0) return;
 			dev.lockout.client.events.FatView.skin(living, model, pose, out, light);
 			dev.lockout.client.events.GeneView.skin(living, model, pose, out, light);
 			dev.lockout.client.events.BodyPowers.skin(living, model, pose, out, light);
+			dev.lockout.client.events.WingView.skin(living, model, pose, out);
 			dev.lockout.client.events.SickView.skin(living, model, pose, out, light);
 		} else original.call(out, model, state, pose, type, light, overlay, tint, mapping, outline);
 	}
 
 	@ModifyExpressionValue(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Z"))
 	private boolean lockout$naked(boolean layers, @Local(argsOnly = true) LivingEntityRenderState state) {
-		return layers && !dev.lockout.client.events.Morphs.is(state) && !dev.lockout.client.events.DreamView.fallen(state) && !dev.lockout.client.events.DuoView.bare(state);
+		return layers && !dev.lockout.client.events.GoldView.bare(state) && !dev.lockout.client.events.Morphs.is(state) && !dev.lockout.client.events.DreamView.fallen(state) && !dev.lockout.client.events.DuoView.bare(state);
 	}
 }

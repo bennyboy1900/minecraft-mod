@@ -12,6 +12,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Who may swim through the ground at the moment. Client and server both keep a list, because both check where a player fits. */
 public final class Phase {
+	/** How many ticks a zombie needs to dig itself out of the ground. */
+	public static final int RISES = 46;
+
 	private static final Set<Integer> SERVER = ConcurrentHashMap.newKeySet();
 	private static final Set<Integer> CLIENT = ConcurrentHashMap.newKeySet();
 	/** Asked for every block somebody touches, so nearly always the answer has to be quick. */

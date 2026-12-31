@@ -79,6 +79,10 @@ public abstract class Run {
 		ALIVE.add(entity.getUUID());
 	}
 
+	static void unguard(Entity entity) {
+		ALIVE.remove(entity.getUUID());
+	}
+
 	protected EventsMode mode;
 	protected Match match;
 	protected RandomSource random;

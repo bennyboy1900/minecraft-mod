@@ -62,6 +62,12 @@ abstract class FirstPersonHandsAndItemsRendererMixin {
 			float inverseArmHeight, PoseStack pose, SubmitNodeCollector out, int light, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
 		boolean blow = hand == InteractionHand.MAIN_HAND && playerState.avatarRenderState != null && dev.lockout.client.events.StrikeView.swings();
 		pose.pushPose();
+		float[] toy = dev.lockout.client.events.EventBends.toyHand(hand == InteractionHand.MAIN_HAND, pose, attack, inverseArmHeight, xRot);
+		if (toy != null) {
+			attack = toy[0];
+			inverseArmHeight = toy[1];
+			xRot = toy[2];
+		}
 		dev.lockout.client.events.SickView.hand(pose, hand == InteractionHand.MAIN_HAND);
 		if (playerState.avatarRenderState != null && dev.lockout.client.events.BodyPowers.reach(pose, out, light, playerState.avatarRenderState, hand == InteractionHand.MAIN_HAND, attack, stack.isEmpty())) {
 			pose.popPose();

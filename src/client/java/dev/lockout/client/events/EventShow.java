@@ -21,6 +21,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
+import dev.lockout.client.render.Puppets;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.chicken.Chicken;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -76,6 +79,8 @@ public final class EventShow {
 	static void clear() {
 		BALLS.clear();
 		FLAPS.clear();
+		HENS.clear();
+		WingView.clear();
 		STILL.clear();
 		BUBBLES.clear();
 		BEAMS.clear();
@@ -102,6 +107,7 @@ public final class EventShow {
 
 	public static void flap(int entity) {
 		FLAPS.put(entity, EventView.now());
+		WingView.flap(entity, EventView.now());
 	}
 
 	static boolean accept(String what, String id, CompoundTag tag, Vec3 at, float now) {
@@ -196,7 +202,7 @@ public final class EventShow {
 				if (data.contains("watch")) watchman(pose, out, camera, live, EventView.point(data.getCompoundOrEmpty("watch")), seconds, now);
 			}
 			case "phoenix" -> {
-				if (live.started()) Minecraft.getInstance().level.players().forEach(p -> wings(pose, out, camera, p, live, now, partial));
+				WingView.own(pose, out, camera, Minecraft.getInstance().player, partial);
 			}
 			case "chicken_hat" -> {
 				if (live.started()) Minecraft.getInstance().level.players().forEach(p -> hat(pose, out, camera, p, live, now, partial));
@@ -308,75 +314,50 @@ public final class EventShow {
 		World3D.glow(pose, out, camera, a.add(side), a.subtract(side), b.subtract(side), b.add(side), Style.alpha(color, alpha), Style.alpha(color, alpha));
 	}
 
-	// ------------------------------------------------------------------ phoenix
+	// ------------------------------------------------------------------ the hen on the head
 
-	/** Seven feathers of light on each side. Folded on the ground, spread in the air, one stroke per jump. */
-	private static void wings(PoseStack pose, SubmitNodeCollector out, Vec3 camera, AbstractClientPlayer p, EventView.Live live, float now, float partial) {
-		if (p.isSpectator()) return;
-		boolean own = p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-		float strength = Math.min(Style.easeOut((now - live.begin()) / 20), Style.easeOut(live.left() / 14F));
-		float beat = now - FLAPS.getOrDefault(p.getId(), -100F);
-		boolean air = !p.onGround();
-		if (own && !air) return;
-		float stroke = beat < 12 ? Mth.sin(beat / 12 * (float) Math.PI * 2) * (1 - beat / 14) : 0;
-		float open = air ? 1 : 0.28F + 0.04F * Mth.sin(now * 0.08F);
-		double yaw = Math.toRadians(-(own ? p.getViewYRot(partial) : Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot)));
-		Vec3 ahead = flat(yaw), side = new Vec3(ahead.z, 0, -ahead.x);
-		double h = p.getBbHeight();
-		// In the own view they stretch forward a little, otherwise nobody would ever see his own wings.
-		Vec3 back = p.getPosition(partial).add(0, h * (own ? 0.98 : 0.74), 0).add(ahead.scale(own ? 0.75 : -0.18));
-		float glide = air ? 0.12F * Mth.sin(now * 0.12F) : 0;
-		for (int s = -1; s <= 1; s += 2) for (int layer = 0; layer < (own ? 1 : 2); layer++) for (int i = 0; i < 7; i++) {
-			float q = i / 6F;
-			// The long feathers point up and out, the short ones close the wing towards the body.
-			double lift = Mth.lerp(q, 0.95F, -0.75F) * (0.55 + 0.45 * open) + stroke * 0.9 + glide - (1 - open) * 1.05;
-			double length = (layer == 0 ? 2.3 : 1.25) * (1 - 0.55 * q) * (0.62 + 0.38 * open) * h / 1.8;
-			Vec3 way = side.scale(s * Math.cos(lift) * (0.35 + 0.65 * open)).add(0, Math.sin(lift), 0).add(ahead.scale(own ? 0.4 : -0.25 - 0.45 * (1 - open)));
-			Vec3 root = back.add(side.scale(s * (own ? 1.05 : 0.08 + 0.05 * i))).add(0, (own ? -0.12 : -0.06) * i, 0).add(ahead.scale(-0.02 * layer - 0.004 * i));
-			Vec3 tip = root.add(way.normalize().scale(length + 0.05 * Mth.sin(now * 0.4F + i * 1.7F + s)));
-			Vec3 middle = root.lerp(tip, 0.62);
-			Vec3 wide = way.cross(ahead).normalize().scale(0.24 - 0.012 * i);
-			int hot = layer == 0 ? 0xFFF26A1B : 0xFFFFB52E, end = layer == 0 ? 0xFFC81E1E : 0xFFF26A1B;
-			float a = strength * (own ? 0.55F : 0.9F);
-			World3D.quad(pose, out, camera, root.add(wide.scale(0.4)), root.subtract(wide.scale(0.4)), middle.subtract(wide), middle.add(wide), Style.alpha(0xFFFFD45A, a), Style.alpha(hot, a));
-			World3D.quad(pose, out, camera, middle.add(wide), middle.subtract(wide), tip.subtract(wide.scale(0.2)), tip.add(wide.scale(0.2)), Style.alpha(hot, a), Style.alpha(end, a * 0.8F));
-			// A shaft of light in every feather.
-			if (!own) World3D.glow(pose, out, camera, root.add(wide.scale(0.12)), root.subtract(wide.scale(0.12)), tip, tip, Style.alpha(0xFFFFF0B0, 0.6F * strength), Style.alpha(0xFFFF7A20, 0.2F));
-		}
-		if (!own) for (int i = -1; i <= 1; i++) {
-			// Three tail feathers.
-			Vec3 root = back.add(0, -0.55, 0), tip = root.add(ahead.scale(-1.1)).add(side.scale(i * 0.45)).add(0, -0.55 + 0.12 * Mth.sin(now * 0.2F + i), 0);
-			Vec3 wide = side.scale(0.1);
-			World3D.glow(pose, out, camera, root.add(wide), root.subtract(wide), tip.subtract(wide), tip.add(wide), Style.alpha(0xFFFFD060, strength * 0.7F), Style.alpha(0xFFFF4A1A, 0.1F));
-		}
+	/** A living hen, only that she lives on this screen alone. */
+	private static final class Hen {
+		final Chicken body = Puppets.make(EntityTypes.CHICKEN);
+		int tick = -1;
+		float look, goal, nod;
 	}
 
-	/** A hen in her nest of hair. Looks around, flutters when it goes down. */
+	private static final Map<Integer, Hen> HENS = new HashMap<>();
+
+	/** A real chicken sits on the head. It looks around and flaps for its life when it goes down. */
 	private static void hat(PoseStack pose, SubmitNodeCollector out, Vec3 camera, AbstractClientPlayer p, EventView.Live live, float now, float partial) {
 		if (p.isSpectator() || p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
-		float view = p.getViewYRot(partial), yaw = -view;
-		Vec3 ahead = flat(Math.toRadians(yaw)), side = new Vec3(ahead.z, 0, -ahead.x);
-		boolean falls = !p.onGround() && p.getY() < p.yo;
-		float hop = falls ? 0.12F + 0.04F * Mth.sin(now * 2) : 0.015F * Mth.sin(now * 0.15F);
 		float size = Math.min(Style.easeBack((now - live.begin()) / 8), Style.easeOut(live.left() / 8F));
 		if (size <= 0.02F) return;
-		Vec3 at = p.getPosition(partial).add(0, p.getBbHeight() * 1.04 + hop, 0);
-		World3D.block(pose, out, camera, at.add(0, 0.22 * size, 0), "white_wool", 0.36F * size, 0.34F * size, 0.5F * size, yaw, 0);
-		World3D.block(pose, out, camera, at.add(ahead.scale(-0.28)).add(0, 0.34 * size, 0), "white_wool", 0.24F * size, 0.2F * size, 0.14F * size, yaw, 25);
-		for (int s = -1; s <= 1; s += 2) {
-			double beat = falls ? 0.17 + 0.13 * Math.sin(now * 2.2) : 0;
-			World3D.block(pose, out, camera, at.add(side.scale(s * (0.21 + beat * 0.7))).add(0, 0.24 + beat, 0), "white_concrete", (falls ? 0.3F : 0.07F) * size, (falls ? 0.06F : 0.22F) * size, 0.34F * size, yaw, 0);
-			World3D.block(pose, out, camera, at.add(side.scale(s * 0.08)).add(ahead.scale(0.02)).add(0, 0.02, 0), "orange_concrete", 0.05F, 0.1F, 0.05F, yaw, 0);
+		Hen hen = HENS.computeIfAbsent(p.getId(), id -> new Hen());
+		if (hen.body == null) return;
+		Chicken c = hen.body;
+		boolean falls = !p.onGround() && p.getY() < p.yo && !p.isInWater() && !p.isPassenger();
+		if (hen.tick != p.tickCount) {
+			hen.tick = p.tickCount;
+			// Turns the head in jerks like all of them do.
+			if (p.tickCount % 14 == 0) {
+				hen.goal = (RANDOM.nextFloat() - 0.5F) * 110;
+				hen.nod = (RANDOM.nextFloat() - 0.35F) * 40;
+			}
+			hen.look += (hen.goal - hen.look) * 0.55F;
+			Puppets.place(c, p.position(), p.yHeadRot, falls ? -20 : hen.nod);
+			c.yHeadRot = p.yHeadRot + (falls ? 0 : hen.look);
+			c.tickCount++;
+			c.oFlap = c.flap;
+			c.oFlapSpeed = c.flapSpeed;
+			c.flapSpeed = Math.clamp(c.flapSpeed + (falls ? 0.5F : -0.18F), 0F, 1F);
+			c.flap += falls ? 2.1F : 0.9F;
+			c.setInvisible(p.isInvisible());
 		}
-		// Turns the head in jerks like all of them do.
-		float look = yaw + 35 * Mth.sin(Mth.floor(now / 14) * 2.4F);
-		Vec3 front = flat(Math.toRadians(look)), right = new Vec3(front.z, 0, -front.x);
-		Vec3 skull = at.add(ahead.scale(0.24)).add(0, 0.5 * size, 0);
-		World3D.block(pose, out, camera, skull, "white_wool", 0.22F * size, 0.34F * size, 0.18F * size, look, 0);
-		World3D.block(pose, out, camera, skull.add(front.scale(0.13)).add(0, 0.02, 0), "orange_concrete", 0.2F * size, 0.09F * size, 0.13F * size, look, 0);
-		World3D.block(pose, out, camera, skull.add(front.scale(0.11)).add(0, -0.08, 0), "red_concrete", 0.09F * size, 0.1F * size, 0.08F * size, look, 0);
-		World3D.block(pose, out, camera, skull.add(0, 0.2 * size, 0), "red_concrete", 0.05F * size, 0.1F * size, 0.16F * size, look, 0);
-		for (int s = -1; s <= 1; s += 2) World3D.block(pose, out, camera, skull.add(right.scale(s * 0.11)).add(front.scale(0.03)).add(0, 0.08, 0), "black_concrete", 0.02F, 0.05F, 0.05F, look, 0);
+		// It sits where the top of the head is, also when the head is tilted or bent down.
+		float pitch = p.getViewXRot(partial) * Mth.DEG_TO_RAD, yaw = Mth.rotLerp(partial, p.yHeadRotO, p.yHeadRot);
+		double scale = p.getBbHeight() / 1.8 * (p.isCrouching() ? 1.2 : 1), up = 0.47 * scale;
+		Vec3 ahead = Vec3.directionFromRotation(0, yaw), neck = p.getPosition(partial).add(0, p.getBbHeight() * (p.isCrouching() ? 0.8 : 0.78), 0);
+		Vec3 at = neck.add(0, up * Mth.cos(pitch), 0).add(ahead.scale(up * Mth.sin(pitch) - 0.03));
+		double hop = c.flapSpeed * (0.1 + 0.03 * Mth.sin(now * 2.4F));
+		Puppets.draw(pose, out, camera, c, at.add(0, hop - 0.19 * size, 0), 0.85F * size, partial, 0);
 	}
 
 	// ------------------------------------------------------------------ piano, bomb, mines, button

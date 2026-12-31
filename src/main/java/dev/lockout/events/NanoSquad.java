@@ -223,7 +223,7 @@ final class NanoSquad {
 	}
 
 	boolean guards() {
-		return form == Form.SHIELD && at.distanceToSqr(swarm.owner.position()) < 9;
+		return (form == Form.SHIELD || form == Form.ARMOR && task == Task.DEFEND && cover > 0.5F) && at.distanceToSqr(swarm.owner.position()) < 9;
 	}
 
 	// ------------------------------------------------------------------ every tick
@@ -1114,7 +1114,8 @@ final class NanoSquad {
 	private void wear(ServerPlayer p) {
 		doing = Doing.COVERING;
 		target = p.position();
-		boolean on = swarm.danger > 0 && !run.ending();
+		// Whoever was told to defend keeps it on for as long as nothing else is asked for.
+		boolean ordered = task == Task.DEFEND, on = (swarm.danger > 0 || ordered) && !run.ending();
 		if (!on) {
 			if (cover > 0.99F) Run.sound(p, Sounds.nano("armor_off"), 0.8F, 1);
 			cover = Math.max(0, cover - 1 / 16F);
@@ -1130,22 +1131,25 @@ final class NanoSquad {
 		}
 		at = p.position();
 		cover = Math.min(1, cover + 1 / 24F);
+		if (!ordered) return;
+		if (cover >= 1) doing = Doing.GUARDING;
+		if (cover >= 1) beat(p);
 	}
 
+	/** The order to defend: they bring back what they carry, and then they are the armour of their owner. */
 	private void guard(ServerPlayer p) {
 		if (!load.isEmpty() || xp > 0) {
 			bring = true;
 			return;
 		}
-		boolean there = home(p, 1.6, SPEED * 1.3);
-		doing = there ? Doing.GUARDING : Doing.MOVING;
-		if (!there && form != Form.SHIELD) return;
-		if (at.distanceTo(p.position()) > 8) {
-			loosen();
-			return;
-		}
-		form(Form.SHIELD, p.position(), p.getId(), 12);
-		if (!strikes()) return;
+		if (run.ending()) return;
+		protect();
+		wear(p);
+	}
+
+	/** Out of the armour they strike whoever comes too close. */
+	private void beat(ServerPlayer p) {
+		if (run.now() % 12 != 0) return;
 		Mob foe = Run.monsters(swarm.level, p.position(), 3.4).stream().filter(m -> wild(m) && (m.getTarget() == p || !(m instanceof NeutralMob))).min(Comparator.comparingDouble(m -> m.distanceToSqr(p))).orElse(null);
 		if (foe == null) return;
 		run.hit(swarm, foe, 4 + 4F * swarm.alive / swarm.squads.size() / Nanobots.BOTS);

@@ -143,7 +143,9 @@ public final class TempBlocks {
 
 	private static void show(ServerLevel level, ClientboundBlockUpdatePacket packet, BlockPos pos) {
 		for (ServerPlayer player : level.players()) {
-			if (player.blockPosition().closerThan(pos, 96)) player.connection.send(packet);
+			// Only the way on the map counts. From up here one may look down to the bedrock.
+			double x = player.getX() - pos.getX(), z = player.getZ() - pos.getZ();
+			if (x * x + z * z < 96 * 96) player.connection.send(packet);
 		}
 	}
 

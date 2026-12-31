@@ -291,7 +291,7 @@ final class DoenerStand extends Booth {
 				}
 				prices.remove(player.getUUID());
 				// There is only one answer.
-				orders.add(new Order(player.getUUID(), Doener.make(value & 3, value >> 2 & (1 << Doener.EXTRAS.size()) - 1 | Doener.HOT, Doener.luck(random)), stand));
+				orders.add(new Order(player.getUUID(), Doener.make(value & 3, Doener.fit(value >> 2), Doener.luck(random)), stand));
 				speak(stand.seller, "yes");
 			}
 			default -> {

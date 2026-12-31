@@ -38,7 +38,7 @@ public final class EventCamera {
 
 	static {
 		for (String pair : List.of("drunk drunk", "old_movie old_movie", "eight_bit eight_bit", "keyhole keyhole", "mirror_world mirror", "comic comic", "ghost ghost",
-				"frozen_ground frost", "midas gold", "acid_rain acid", "vampire blood", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
+				"frozen_ground frost", "midas gold", "vampire blood", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
 				"bodycam bodycam", "google_maps maps", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind",
 				"oil_painting oil", "matrix matrix", "synthwave synthwave", "thermal thermal")) {
 			PICTURES.put(pair.split(" ")[0], pair.split(" ")[1]);
@@ -53,6 +53,7 @@ public final class EventCamera {
 		kick = 0;
 		flip = 0;
 		tripod = null;
+		angle = null;
 		pace = 0;
 		height = 0;
 		hidden = -1;
@@ -346,54 +347,111 @@ public final class EventCamera {
 	}
 
 	/**
-	 * A camera on a tripod somewhere around the player. It never moves with the mouse: it stands still, keeps the player in the
-	 * middle of the picture, and there is a cut to the next one after a while or when the view is blocked.
+	 * The ways of the director to look at a scene. Never the same one twice in a row.
+	 * near and far: how far away, low and high: how much above the middle of the body, both in blocks. frame: how much one sees above and
+	 * below the player. drift: how many degrees per second the camera walks around the player. seconds: when it cuts to the next one.
+	 */
+	private enum Angle {
+		CLASSIC(5, 9, 0.8, 4, 2.7F, 0, 6), WIDE(13, 21, 1.5, 6, 6.5F, 3, 6), DIAGONAL(7, 11, 7, 11, 4.2F, 5, 6), BIRD(2, 4.5, 11, 17, 4.6F, 8, 5),
+		LOW(2.8, 4.5, -0.85, -0.6, 2.2F, 0, 5), CLOSE(2.2, 3, 0.1, 0.8, 1.15F, 9, 4), ORBIT(6, 8, 1, 2.5, 3, 24, 7), CRANE(9, 14, 4, 8, 3.4F, -10, 6);
+
+		final double near, far, low, high;
+		final float frame, drift, seconds;
+
+		Angle(double near, double far, double low, double high, float frame, float drift, float seconds) {
+			this.near = near;
+			this.far = far;
+			this.low = low;
+			this.high = high;
+			this.frame = frame;
+			this.drift = drift;
+			this.seconds = seconds;
+		}
+	}
+
+	private static final List<Angle> PLAN = new ArrayList<>();
+	private static Angle angle;
+	private static double room;
+	private static int round;
+
+	/**
+	 * A camera somewhere around the player. It never moves with the mouse: it keeps the player in the middle of the picture, some of
+	 * them walk slowly around, and there is a cut to a completely different angle after a while or when the view is blocked.
 	 */
 	private static CameraRig.Shot director(float seconds, float partial) {
 		Minecraft client = Minecraft.getInstance();
 		if (!EventView.active("director")) {
 			tripod = null;
+			angle = null;
 			return null;
 		}
 		LocalPlayer player = client.player;
 		Vec3 body = player.getPosition(partial).add(0, player.getBbHeight() * 0.62, 0);
+		if (tripod != null && angle != null && angle.drift != 0 && !EventView.calm()) {
+			Vec3 turned = body.add(tripod.subtract(body).yRot((float) Math.toRadians(angle.drift * seconds) * (round % 2 == 0 ? 1 : -1)));
+			// A wall in the way stops the walk, not the picture.
+			if (sees(client, turned, body)) tripod = turned;
+		}
 		boolean seen = tripod != null && sees(client, tripod, body);
 		blocked = seen ? 0 : blocked + seconds;
 		double distance = tripod == null ? 0 : tripod.distanceTo(body);
 		filming += seconds;
-		if (tripod == null || filming > 7 || blocked > 0.35F || distance > 17 || distance < 1.4) {
-			Vec3 next = tripod(client, body.add(player.getDeltaMovement().multiply(18, 0, 18)), body);
-			// In a tight tunnel there may be no better place. Then the old one has to do.
-			if (next != null) tripod = next;
-			else if (tripod == null || distance > 17) tripod = body.add(0, 0.6, 0.6);
+		if (tripod == null || angle == null || filming > angle.seconds || blocked > 0.35F || distance > room * 1.5 + 5 || distance < 1.3) {
+			cut(client, body.add(player.getDeltaMovement().multiply(18, 0, 18)), body);
 			filming = 0;
 			blocked = 0;
 			lens = 0;
 		}
 		Vec3 way = body.subtract(tripod);
-		// The lens follows the distance, so the player always has the same size in the picture.
-		float wanted = (float) Math.clamp(2 * Math.toDegrees(Math.atan(2.7 / Math.max(0.5, way.length()))), 24, 85);
+		// The lens follows the distance, so the player always has the size in the picture that this angle wants.
+		float wanted = (float) Math.clamp(2 * Math.toDegrees(Math.atan(angle.frame / Math.max(0.5, way.length()))), 24, 85);
 		lens = lens == 0 ? wanted : Mth.lerp(1 - (float) Math.exp(-seconds * 3), lens, wanted);
 		float now = EventView.calm() ? 0 : EventView.now();
 		return new CameraRig.Shot(tripod, (float) Math.toDegrees(Math.atan2(-way.x, way.z)) + 0.35F * Mth.sin(now * 0.05F),
 				(float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())) + 0.25F * Mth.sin(now * 0.037F), lens);
 	}
 
+	/** To the next angle on the plan that has enough room here. */
+	private static void cut(Minecraft client, Vec3 ahead, Vec3 body) {
+		round++;
+		for (int tries = 0; tries < Angle.values().length; tries++) {
+			if (PLAN.isEmpty()) {
+				PLAN.addAll(List.of(Angle.values()));
+				java.util.Collections.shuffle(PLAN);
+				if (PLAN.getFirst() == angle) PLAN.add(PLAN.removeFirst());
+			}
+			Angle next = PLAN.removeFirst();
+			Vec3 at = tripod(client, next, ahead, body);
+			if (at == null) continue;
+			tripod = at;
+			angle = next;
+			room = at.distanceTo(body);
+			return;
+		}
+		// In a tight tunnel there is no better place than right behind the head.
+		angle = Angle.CLOSE;
+		tripod = body.add(0, 0.6, 0).subtract(Vec3.directionFromRotation(0, client.player.getYRot()).scale(1.5));
+		if (!sees(client, tripod, body)) tripod = body.add(0, 0.6, 0.6);
+		room = 3;
+	}
+
 	private static boolean sees(Minecraft client, Vec3 from, Vec3 to) {
 		return client.level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, client.player)).getType() == HitResult.Type.MISS;
 	}
 
-	/** Looks around the player for the place with the most room, sometimes low, sometimes high up. */
-	private static Vec3 tripod(Minecraft client, Vec3 ahead, Vec3 body) {
+	/** The place for this angle with the most room, or null if there is too little for it. */
+	private static Vec3 tripod(Minecraft client, Angle a, Vec3 ahead, Vec3 body) {
 		Vec3 best = null;
 		double most = 0;
-		for (int i = 0; i < 28; i++) {
-			double angle = Math.random() * Math.PI * 2, height = Math.random() < 0.35 ? -0.6 : 0.8 + Math.random() * 4.5, far = 5 + Math.random() * 5;
-			Vec3 goal = body.add(Math.sin(angle) * far, height, Math.cos(angle) * far);
+		for (int i = 0; i < 26; i++) {
+			double turn = Math.random() * Math.PI * 2, far = Mth.lerp(Math.random(), a.near, a.far);
+			Vec3 goal = body.add(Math.sin(turn) * far, Mth.lerp(Math.random(), a.low, a.high), Math.cos(turn) * far);
+			double wanted = goal.distanceTo(body);
 			var hit = client.level.clip(new ClipContext(body, goal, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, client.player));
-			if (hit.getType() != HitResult.Type.MISS) goal = hit.getLocation().lerp(body, 0.15);
-			double score = goal.distanceTo(body) * (0.7 + Math.random() * 0.6);
-			if (goal.distanceTo(body) < 1.8) continue;
+			if (hit.getType() != HitResult.Type.MISS) goal = hit.getLocation().lerp(body, 0.08);
+			double got = goal.distanceTo(body);
+			if (got < 1.8 || got < wanted * 0.6) continue;
+			double score = got / wanted * (0.7 + Math.random() * 0.6);
 			if (!sees(client, goal, ahead)) score *= 0.5;
 			if (tripod != null && goal.distanceTo(tripod) < 4) score *= 0.6;
 			if (score <= most) continue;
