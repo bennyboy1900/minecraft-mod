@@ -86,7 +86,7 @@ class Troop implements Star {
 	String doing = "wait";
 
 	// ---- legs
-	private BlockPos breaking;
+	BlockPos breaking;
 	private double progress;
 	private int crack = -1;
 	private BlockPos base;
@@ -97,6 +97,8 @@ class Troop implements Star {
 
 	/** Whom he wants to give something, see {@link Crew}. */
 	Crew.Errand errand;
+	/** How he gets wherever he wants to go. */
+	final Paths.Way way = new Paths.Way();
 	/** How often he has helped somebody. */
 	int favors;
 
@@ -418,6 +420,7 @@ class Troop implements Star {
 		// Nobody has to stand in the middle of a giant to hit it.
 		double far = fights ? Math.max(0.5, foe.pos.distanceTo(pos) - Math.max(0, foe.body.getBbWidth() / 2 - 0.3)) : 1e9;
 		if ((age + blink) % 4 == 0) swarm(fights);
+		if (gasp()) return;
 		if (big(fights, far)) return;
 		if (tap > 0) tap--;
 		if (dodge > 0) dodge--;
@@ -662,6 +665,31 @@ class Troop implements Star {
 
 	// ------------------------------------------------------------------ legs
 
+	private boolean gasping;
+
+	/** Out of breath, so up to the air, also from below a bridge, where up alone leads nowhere. */
+	private boolean gasp() {
+		if (!body.isUnderWater()) return gasping = false;
+		if (body.getAirSupply() < 150) gasping = true;
+		if (!gasping) return false;
+		doing = "gasp";
+		body.setJumping(true);
+		BlockPos c = BlockPos.containing(body.getEyePosition()), best = null;
+		double least = 1e9;
+		for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+			double d = dx * dx + dz * dz;
+			if (d >= least) continue;
+			BlockPos p = c.offset(dx, 0, dz);
+			int k = 0;
+			while (k < 14 && world().getFluidState(p.above(k)).is(FluidTags.WATER) && !solid(p.above(k))) k++;
+			if (k == 0 || solid(p.above(k)) || !world().getFluidState(p.above(k)).isEmpty()) continue;
+			least = d;
+			best = p;
+		}
+		if (best != null && least > 0) press(yaw(Vec3.atCenterOf(best).subtract(pos)), 1, 0, true);
+		return true;
+	}
+
 	static float yaw(Vec3 d) {
 		return (float) Math.toDegrees(Math.atan2(-d.x, d.z));
 	}
@@ -697,6 +725,11 @@ class Troop implements Star {
 		Vec3 d = to.subtract(pos);
 		double h = d.horizontalDistance();
 		if (h < near && Math.abs(d.y) < Math.max(1.2, near)) return true;
+		Vec3 via = war.via(this, to);
+		if (via != null) {
+			d = via.subtract(pos);
+			h = d.horizontalDistance();
+		}
 		if (breaking != null) {
 			if (Vec3.atCenterOf(breaking).distanceTo(body.getEyePosition()) < 5) {
 				mine(breaking);
@@ -737,7 +770,7 @@ class Troop implements Star {
 			if (body.onGround() && pos.y < base0()) base = null;
 			return false;
 		}
-		if (h < 0.75) {
+		if (h < 0.75 && via == null) {
 			if (d.y > 1) up(c);
 			else if (d.y < -0.9) down(c);
 			else return true;
@@ -1288,6 +1321,10 @@ class Troop implements Star {
 			go(pos.add(0, 4, 0), 0.1);
 			return true;
 		}
+		if (sees && far < 6.5 && far > 1.6 && turn >= 2 * Math.max(1, foe.body.getBbWidth()) && skill > 0 && mace.isEmpty() && war.clever[team] && !war.field().flat && body.hurtTime == 0) {
+			circle(far);
+			return true;
+		}
 		if (far > 4 || !sees || foe.pos.y - pos.y > 2.4) {
 			doing = role == Role.MOLE ? "tunnel" : "hunt";
 			Vec3 to = foe.pos;
@@ -1319,6 +1356,26 @@ class Troop implements Star {
 	}
 
 	private boolean seen;
+
+	/** Two of them are on him already. The third one goes around and waits for a gap instead of standing in the way. */
+	private void circle(double far) {
+		doing = "circle";
+		calm();
+		hold(weapon);
+		look(foe.body.getEyePosition());
+		Vec3 d = foe.pos.subtract(pos).multiply(1, 0, 1).normalize();
+		if (apart != null) {
+			double left = apart.x * d.z - apart.z * d.x;
+			if (Math.abs(left) > 0.2) strafe = left > 0 ? 1 : -1;
+		}
+		Vec3 side = pos.add(d.z * strafe, 0, -d.x * strafe);
+		if (body.onGround() && !solid(BlockPos.containing(side.x, pos.y - 0.6, side.z)) || body.horizontalCollision && age % 8 == 0) strafe = -strafe;
+		body.setSprinting(false);
+		body.setSpeed((float) body.getAttributeValue(Attributes.MOVEMENT_SPEED));
+		body.zza = far > 5 ? 0.9F : far < 3.8 ? -0.7F : 0;
+		body.xxa = strafe * 0.65F;
+		if (body.zza < 0 && body.onGround() && !solid(BlockPos.containing(pos.x - d.x, pos.y - 0.6, pos.z - d.z))) body.zza = 0;
+	}
 
 	/** One of them against five is not brave. He goes back to the others and comes again with them. */
 	private boolean falls(double far) {
@@ -1455,7 +1512,7 @@ class Troop implements Star {
 		return true;
 	}
 
-	private void block() {
+	void block() {
 		if (body.getOffhandItem().is(Items.SHIELD) && !body.isUsingItem()) body.startUsingItem(InteractionHand.OFF_HAND);
 		guard = 8;
 	}

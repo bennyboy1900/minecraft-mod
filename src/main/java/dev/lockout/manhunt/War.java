@@ -126,6 +126,11 @@ public class War extends ShowMode {
 		return false;
 	}
 
+	/** Where to run first to get there, or null for straight ahead. */
+	Vec3 via(Troop t, Vec3 to) {
+		return null;
+	}
+
 	/** Whom he may go for, given whom he would like to go for. */
 	Troop choose(Troop t, Troop wish) {
 		return wish;

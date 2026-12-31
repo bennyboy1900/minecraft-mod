@@ -293,8 +293,8 @@ public final class Settings {
 		def("wl_prep", "warlord", "clock", "180", "90", "120", "180", "240", "300");
 		def("wl_coins", "warlord", "gold_nugget", "normal", "few", "normal", "many");
 		def("wl_beds", "warlord", "red_bed", "12", "6", "9", "12", "15", "20", "off");
-		def("wl_map", "warlord", "filled_map", "random", "random", "island", "canyon", "sky");
-		def("wl_look", "warlord", "grass_block", "random", "random", "meadow", "desert", "snow", "nether", "mushroom");
+		def("wl_map", "warlord", "filled_map", "fort", "fort", "island", "canyon", "sky", "random");
+		def("wl_look", "warlord", "grass_block", "meadow", "random", "meadow", "desert", "snow", "nether", "mushroom");
 		def("wl_distance", "warlord", "lead", "80", "60", "80", "120");
 	}
 

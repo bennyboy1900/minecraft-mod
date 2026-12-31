@@ -37,14 +37,14 @@ final class Field {
 		WOOD, COAL, IRON, GOLD, DIAMOND, LAPIS, WEB, CHEST, TABLE
 	}
 
-	static final List<String> MAPS = List.of("ant", "island", "canyon", "sky", "colosseum", "world");
+	static final List<String> MAPS = List.of("ant", "island", "canyon", "sky", "colosseum", "world", "fort");
 	/** Far behind the lobby, where nothing else is. */
 	private static final int Z = -8000;
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_ON_PLACE;
-	private static final int GROUND = 120;
+	static final int GROUND = 120;
 
 	/** What a world is made of. */
-	private record Look(String id, String biome, String top, String soil, String rock, String deep, String log, String leaf, String plant, String pool) {
+	record Look(String id, String biome, String top, String soil, String rock, String deep, String log, String leaf, String plant, String pool) {
 	}
 
 	private static final List<Look> LOOKS = List.of(
@@ -67,15 +67,35 @@ final class Field {
 	/** Every block of ore gives that many times what it usually does, so that there is enough for everybody. */
 	final int rich;
 	/** Nothing in the ground at all. */
-	private final boolean poor;
+	final boolean poor;
 	final Map<Good, List<BlockPos>> goods = new EnumMap<>(Good.class);
 	private final Painter painter;
 	private final ArrayDeque<Runnable> steps = new ArrayDeque<>();
 	private final int[] perm = new int[512];
 	private int total;
-	private Look look;
+	Look look;
 	/** Height of the ground everywhere the battle takes place. */
-	private int[] heights;
+	int[] heights;
+	/** Where feet can go in a place made by hand, or null. 0 is nowhere. */
+	int[] walk;
+	/** What people have built there, no bot digs through it. */
+	final it.unimi.dsi.fastutil.longs.LongOpenHashSet firm = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+
+	/** A banner at a wall that changes its colour */
+	record Cloth(BlockPos at, String way) {
+	}
+
+	/** Comes back whatever happens to it. */
+	final Map<BlockPos, BlockState> kept = new java.util.HashMap<>();
+
+	/** The three places to hold in a fortress: where they are, and everything there that shows whose they are. */
+	final List<BlockPos> spots = new ArrayList<>(), lights = new ArrayList<>();
+	final List<List<Cloth>> banners = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+	final List<List<BlockPos>> trims = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+	/** The machine that throws stones, or null. */
+	BlockPos engine;
+	/** Whoever has built it by hand, or null. */
+	final Fort fort;
 	int low, high;
 
 	Field(ServerLevel stage, ServerLevel world, String map, long seed, int fighters, int distance, BlockPos home, String theme, double extent, String wealth) {
@@ -83,10 +103,11 @@ final class Field {
 		random = new Random(seed);
 		level = map.equals("world") ? world : stage;
 		flat = map.equals("ant");
-		half = Math.max(4, distance / 2);
+		boolean made = map.equals("fort");
+		half = Math.max(4, distance / 2) + (made ? 10 : 0);
 		// In a world without a second way everybody stands behind somebody, so it has to be longer.
 		int most = flat ? 260 : 130, usual = flat ? Math.clamp(half + 36 + fighters / 4, 60, most) : Math.clamp(half + 26 + (int) (Math.sqrt(fighters) * 2.2), 44, most);
-		reach = map.equals("world") ? half + 64 : Math.clamp((int) (usual * extent), half + 20, Math.max(half + 20, flat ? 400 : 200));
+		reach = made ? half + 35 : map.equals("world") ? half + 64 : Math.clamp((int) (usual * extent), half + 20, Math.max(half + 20, flat ? 400 : 200));
 		poor = wealth.equals("none");
 		rich = Math.clamp(1 + fighters / 40, 1, 6) * (wealth.equals("rich") ? 3 : wealth.equals("absurd") ? 10 : 1);
 		mid = map.equals("world") ? home : new BlockPos(0, GROUND, Z);
@@ -100,15 +121,23 @@ final class Field {
 		for (int i = 0; i < 512; i++) perm[i] = numbers.get(i & 255);
 		look = LOOKS.get(random.nextInt(LOOKS.size()));
 		for (Look l : LOOKS) if (l.id.equals(theme)) look = l;
+		fort = made ? new Fort(this) : null;
 		if (map.equals("world")) scan();
 		else {
 			wipe(look.biome);
 			switch (map) {
 				case "ant" -> ant();
 				case "colosseum" -> colosseum();
+				case "fort" -> fort.build();
 				default -> land();
 			}
 		}
+	}
+
+	/** Puts something up, described the way commands describe it. */
+	void paint(BlockPos at, String block) {
+		BlockState s = painter.state(block);
+		if (level.getBlockState(at) != s) level.setBlock(at, s, FLAGS);
 	}
 
 	String look() {
@@ -117,7 +146,7 @@ final class Field {
 
 	// ------------------------------------------------------------------ steps
 
-	private void step(Runnable step) {
+	void step(Runnable step) {
 		steps.add(step);
 		total++;
 	}
@@ -164,21 +193,21 @@ final class Field {
 
 	// ------------------------------------------------------------------ brushes, all relative to the middle, heights are real
 
-	private BlockPos at(int x, int y, int z) {
+	BlockPos at(int x, int y, int z) {
 		return new BlockPos(mid.getX() + x, y, mid.getZ() + z);
 	}
 
-	private void set(int x, int y, int z, String palette) {
+	void set(int x, int y, int z, String palette) {
 		if (y <= level.getMinY() || y >= level.getMaxY()) return;
 		level.setBlock(at(x, y, z), painter.state(pick(palette, x, y, z)), FLAGS);
 	}
 
-	private void note(Good good, int x, int y, int z, String block) {
+	void note(Good good, int x, int y, int z, String block) {
 		set(x, y, z, block);
 		goods.get(good).add(at(x, y, z));
 	}
 
-	private boolean air(int x, int y, int z) {
+	boolean air(int x, int y, int z) {
 		return level.getBlockState(at(x, y, z)).isAir();
 	}
 
@@ -198,12 +227,12 @@ final class Field {
 		return parts[parts.length - 1];
 	}
 
-	private double hash(int x, int y, int z) {
+	double hash(int x, int y, int z) {
 		return perm[(perm[(perm[x & 255] + y) & 255] + z) & 255] / 256.0;
 	}
 
 	/** Smooth noise, about -1 to 1. */
-	private double noise(double x, double y, double z) {
+	double noise(double x, double y, double z) {
 		int xi = (int) Math.floor(x), yi = (int) Math.floor(y), zi = (int) Math.floor(z);
 		double u = fade(x - xi), v = fade(y - yi), w = fade(z - zi), value = 0;
 		for (int dx = 0; dx < 2; dx++) for (int dy = 0; dy < 2; dy++) for (int dz = 0; dz < 2; dz++)
@@ -227,7 +256,7 @@ final class Field {
 		return kind < 0.16 ? Good.COAL : Good.IRON;
 	}
 
-	private String ore(Good good, boolean deep) {
+	String ore(Good good, boolean deep) {
 		if (look.id.equals("nether")) return switch (good) {
 			case GOLD -> "nether_gold_ore";
 			case DIAMOND -> "deepslate_diamond_ore";
@@ -238,7 +267,7 @@ final class Field {
 		return (deep ? "deepslate_" : "") + good.name().toLowerCase(java.util.Locale.ROOT) + "_ore";
 	}
 
-	private void chest(int x, int y, int z, int tier) {
+	void chest(int x, int y, int z, int tier) {
 		if (poor) return;
 		set(x, y, z, "chest");
 		goods.get(Good.CHEST).add(at(x, y, z));
@@ -404,7 +433,7 @@ final class Field {
 	}
 
 	/** Highest block of the ground there, 0 for none. */
-	private int top(int x, int z) {
+	int top(int x, int z) {
 		if (flat) return Math.abs(x) > reach ? 0 : heights[x + reach];
 		if (Math.abs(x) > reach || Math.abs(z) > reach) return 0;
 		return heights[(x + reach) * width() + z + reach];

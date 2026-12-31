@@ -573,7 +573,8 @@ final class Console {
 			for (var o : all) {
 				double d = o.distanceTo(all.get(i));
 				if (d > 9) continue;
-				n += 1 + (o.hurtTime > 0 ? 2 : 0);
+				// Whoever only stands around is no fight.
+				n += 0.3 + (o.hurtTime > 0 ? 5 : 0);
 				mid = mid.add(o.getPosition(after));
 				count++;
 			}
