@@ -263,7 +263,7 @@ public final class School {
 			s.meals = Math.min(14, Math.max(s.meals, meals / runs.size()) + 3);
 			lesson(number, hungry + "× im Nether ohne Essen gestorben. Ab jetzt mindestens " + s.meals + " Mahlzeiten.");
 		}
-		if (bare >= few && s.mail < 4) lesson(number, bare + "× ohne gute Rüstung gestorben. Ab jetzt " + (++s.mail == 1 ? "mit Brustplatte." : s.mail == 2 ? "auch mit Hose und Eisenschwert." : s.mail == 3 ? "auch mit Helm." : "mit voller Eisenrüstung."));
+		if (bare >= few && s.mail < 4) lesson(number, bare + "× ohne gute Rüstung gestorben. Ab jetzt " + (++s.mail == 1 ? "mit Brustplatte." : s.mail == 2 ? "auch mit Hose." : s.mail == 3 ? "auch mit Helm und Eisenschwert." : "mit voller Eisenrüstung."));
 		if (tall >= few && s.boats < 3) lesson(number, tall + "× von Endermen erwischt. Ab jetzt mit " + (++s.boats == 1 ? "einem Boot." : s.boats + " Booten."));
 	}
 

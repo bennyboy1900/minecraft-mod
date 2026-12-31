@@ -24,7 +24,7 @@ public final class Genes {
 		g.beds = 5 + r.nextInt(6);
 		g.stones = 24 + r.nextInt(30);
 		g.meals = 5 + r.nextInt(4);
-		g.mail = 1 + r.nextInt(2);
+		g.mail = r.nextInt(2);
 		g.boats = r.nextInt(2);
 		g.hurry = r.nextInt(3) > 0;
 		g.village = r.nextBoolean();
@@ -86,7 +86,7 @@ public final class Genes {
 		w.add(bow ? "Besorgt sich einen Bogen" : "Kämpft ohne Bogen");
 		w.add("Will " + beds + " Betten, " + rods + " Ruten, " + pearls + " Perlen");
 		w.add("Packt " + meals + " Mahlzeiten ein" + (boats > 0 ? ", " + boats + (boats == 1 ? " Boot" : " Boote") : ""));
-		w.add(mail == 0 ? "Geht ohne Rüstung in den Nether" : mail == 1 ? "Nimmt eine Brustplatte mit" : mail == 2 ? "Nimmt Brustplatte, Hose und Eisenschwert mit" : mail == 3 ? "Nimmt Brustplatte, Hose, Helm und Eisenschwert mit" : "Geht mit voller Eisenrüstung und Eisenschwert in den Nether");
+		w.add(mail == 0 ? "Geht ohne Rüstung in den Nether" : mail == 1 ? "Nimmt eine Brustplatte mit" : mail == 2 ? "Nimmt Brustplatte und Hose mit" : mail == 3 ? "Nimmt Brustplatte, Hose, Helm und Eisenschwert mit" : "Geht mit voller Eisenrüstung und Eisenschwert in den Nether");
 		return w;
 	}
 }

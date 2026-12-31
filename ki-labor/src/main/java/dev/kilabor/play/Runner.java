@@ -428,10 +428,10 @@ final class Runner extends Agent {
 					&& (bully != null && bully.isAlive() && body.tickCount - body.getLastHurtByMobTimestamp() < 60 || !level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(16, 8, 16), m -> m.getTarget() == body && m.isAlive() && human.sees(m)).isEmpty());
 			boolean sore = Lane.kind(level) == Level.NETHER && body.onGround() && !through && human.blocks > 8 && age > laid && (tired || body.getHealth() < 9 && body.tickCount - body.getLastHurtByMobTimestamp() < 100);
 			// Several blazes at once are never fought in the open. Into the box right away, and one after the other through the gap.
-			boolean ambush = Lane.kind(level) == Level.NETHER && skill() > 0 && body.onGround() && !through && human.blocks > 12 && age > laid && body.getOffhandItem().is(Items.SHIELD) && !leaving() && crowd() > 1
+			boolean ambush = Lane.kind(level) == Level.NETHER && skill() > 0 && body.onGround() && !through && human.blocks > 12 && age > laid && body.getOffhandItem().is(Items.SHIELD) && !leaving() && !starved() && crowd() > 1
 					&& !level.getEntitiesOfClass(Blaze.class, body.getBoundingBox().inflate(9, 6, 9), b -> b.isAlive() && human.sees(b)).isEmpty();
 			// Right beside their cage they come to him.
-			boolean farm = Lane.kind(level) == Level.NETHER && skill() > 0 && body.onGround() && !through && human.blocks > 8 && age > laid && farming();
+			boolean farm = Lane.kind(level) == Level.NETHER && skill() > 0 && body.onGround() && !through && human.blocks > 8 && age > laid && !starved() && farming();
 			if (!near && !sore && !ambush && !farm) return false;
 			hidden = 1;
 			posted = 0;
@@ -472,6 +472,16 @@ final class Runner extends Agent {
 				tired = false;
 				// With a whole swarm outside he is back in after three steps.
 				laid = age + (crowd() > 1 ? 15 : 60);
+				human.forget();
+				return false;
+			}
+			if (starved()) {
+				// Nothing to eat and too hungry to heal: sitting here only takes time. He has to go and get something.
+				log("starved, leaves");
+				posted = 0;
+				hidden = 0;
+				tired = false;
+				laid = age + 200;
 				human.forget();
 				return false;
 			}
@@ -576,6 +586,11 @@ final class Runner extends Agent {
 
 	/** The cage he has found, as long as it stands. */
 	private BlockPos den;
+
+	/** Hurt, and nothing left that would heal him. */
+	private boolean starved() {
+		return survivor.meals() == 0 && human.hungry < 18 && body.getHealth() < 14;
+	}
 
 	/** On the same floor as the cage, not on some wall above it. */
 	private boolean level() {
@@ -1290,7 +1305,7 @@ final class Runner extends Agent {
 		if (quick() && has(Items.FLINT) == 0) plain = true;
 		boolean shield = body.getOffhandItem().is(Items.SHIELD) || pack.count(Survivor.SHIELD.is()) > 0;
 		int buckets = pack.count(Survivor.BUCKET.is());
-		boolean pickaxe = !quick() && pack.count(Survivor.IRON_PICK.is()) == 0, sword = (!quick() || genes.mail > 1) && !again && pack.count(Survivor.IRON_SWORD.is()) == 0;
+		boolean pickaxe = !quick() && pack.count(Survivor.IRON_PICK.is()) == 0, sword = (!quick() || genes.mail > 2) && !again && pack.count(Survivor.IRON_SWORD.is()) == 0;
 		if (pickaxe) need += 3;
 		// The others leave bucket, lighter and lava to one of them.
 		boolean helps = !again && smith() != null;
@@ -2668,7 +2683,7 @@ final class Runner extends Agent {
 		}
 		// Nothing left to eat. Home only if that is round the corner, or if he starves otherwise.
 		double home = gates.getOrDefault(Level.NETHER, List.of()).stream().mapToDouble(g -> g.distanceTo(pos)).min().orElse(1e9);
-		if (survivor.meals() == 0 && (human.hungry < 18 && home < 160 || human.hungry < 7) && home < 1e9 && tried("home") < 12) {
+		if (survivor.meals() == 0 && (human.hungry < 18 && home < 160 || starved() && home < 500 || human.hungry < 7) && home < 1e9 && tried("home") < 12) {
 			log("home for supper");
 			tries.remove("fill");
 			tries.remove("thin");

@@ -216,7 +216,7 @@ public final class RunSession implements Session {
 				default -> {
 				}
 			}
-			dev.kilabor.mc.KiLabor.LOGGER.info("{}: {} nach {}", run.name, s.title, Stage.time(t));
+			dev.kilabor.mc.KiLabor.LOGGER.info("{}: {} nach {} [{}]", run.name, s.title, Stage.time(t), agent == null || agent.body == null ? "" : agent.gist());
 			if (Drill.PART != null && s == (Drill.PART.equals("fort") ? Stage.RODS : Stage.PEARLS)) stop();
 		}
 
