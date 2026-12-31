@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "kilabor",
+	"version": "${version}",
+	"name": "KI-Labor",
+	"description": "Ein Trainingslabor in Minecraft: Bots lernen durch Reinforcement Learning kämpfen, springen, bauen und überleben.",
+	"authors": [
+		"bennyboy1900"
+	],
+	"contact": {
+		"sources": "https://github.com/bennyboy1900/minecraft-mod"
+	},
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.kilabor.mc.KiLabor"
+		],
+		"client": [
+			"dev.kilabor.client.KiLaborClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"accessWidener": "kilabor.classtweaker"
+}
