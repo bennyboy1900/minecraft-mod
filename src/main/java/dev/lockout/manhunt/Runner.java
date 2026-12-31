@@ -356,8 +356,8 @@ final class Runner extends Agent {
 			balks.clear();
 			gap = null;
 		}
-		boolean fed = body.getHealth() >= (tired ? 19 : 17) || survivor.meals() == 0 && human.hungry < 18 && hidden > 200;
-		if (fed && hidden > 0 && posted == 0 && skill() > 0 && body.getOffhandItem().is(Items.SHIELD) && crowd() > 2 && !leaving() && !TRY.contains("nohole")) {
+		boolean fed = body.getHealth() >= (tired ? 19 : 17) || survivor.meals() == 0 && (human.hungry < 18 && hidden > 200 || quick() && (body.getHealth() >= 13 || hidden > 300));
+		if (fed && hidden > 0 && posted == 0 && skill() > 0 && body.getOffhandItem().is(Items.SHIELD) && crowd() > 2 && !leaving()) {
 			// Out there they only wait for him. One gap in the wall, and whoever shows up in it gets hit.
 			posted = age;
 			gap = null;
@@ -1027,7 +1027,7 @@ final class Runner extends Agent {
 			Survivor.Task pick = spare(400);
 			if (pick != null) return pick;
 		}
-		if (splits.containsKey("portal") && !splits.containsKey("rods") && survivor.meals() < 6 && !stuck() && tried("larder") < 40) {
+		if (splits.containsKey("portal") && !splits.containsKey("rods") && survivor.meals() < (quick() ? 10 : 6) && !stuck() && tried("larder") < 40) {
 			// The last chance to pack something to eat.
 			Survivor.Task meat = survivor.bread(12);
 			if (meat == null) meat = survivor.food(9);
@@ -1099,7 +1099,7 @@ final class Runner extends Agent {
 			if (t != null) return t;
 		}
 		if (bedCount() < (quick() ? 5 : BEDS) && (quick() ? age - begun < 20 * 60 * 6 && tried("linen") < 24 : age - begun < 20 * 60 * 7 || hole != null && tried("linen") < 30)) {
-			t = s.bread(16);
+			t = s.bread(quick() ? 24 : 16);
 			if (t != null) return t;
 			t = s.grab(quick() && bedCount() > 2 ? 30 : 42);
 			if (t != null) return t;
@@ -1983,7 +1983,7 @@ final class Runner extends Agent {
 		Frame(BlockPos lava) {
 			super("frame");
 			this.lava = lava;
-			most = lava == null ? 1200 : 3600;
+			most = lava == null ? 1200 : quick() ? 2000 : 3600;
 		}
 
 		@Override
@@ -2023,6 +2023,9 @@ final class Runner extends Agent {
 					}
 				}
 				if (!fits || !human.floor(p.relative(d, 1).below()) || cost >= least) continue;
+				// Next to a lake every stone he takes away lets the water in.
+				if (lava != null) for (BlockPos q : BlockPos.betweenClosed(stand.offset(-3, -1, -3), stand.offset(3, 3, 3))) if (Eyes.state(level, q).getFluidState().is(net.minecraft.tags.FluidTags.WATER)) cost += 12;
+				if (cost >= least) continue;
 				least = cost;
 				best = p.immutable();
 				way = d;
@@ -2445,7 +2448,7 @@ final class Runner extends Agent {
 		if (pick == null) pick = arms(20);
 		if (pick != null) return pick;
 		// Nothing left to eat, and half dead. Back home before that gets worse.
-		if (survivor.meals() == 0 && (body.getHealth() < 14 || !enough()) && human.hungry < 18 && !gates.getOrDefault(Level.NETHER, List.of()).isEmpty() && tried("home") < 12) {
+		if (survivor.meals() == 0 && (body.getHealth() < 14 || !enough()) && (human.hungry < 18 || quick() && powder() < RODS * 2 && gates.getOrDefault(Level.NETHER, List.of()).stream().anyMatch(g -> g.distanceTo(pos) < 220)) && !gates.getOrDefault(Level.NETHER, List.of()).isEmpty() && tried("home") < 12) {
 			log("home for supper");
 			tries.remove("fill");
 			tries.remove("thin");
@@ -2783,7 +2786,6 @@ final class Runner extends Agent {
 
 	/** The long black ones hit hard, but sitting in a boat they reach nobody. And a blaze in a boat can't hang around up there any more. The same goes for everybody else who only has a sword. */
 	private final java.util.Map<Integer, Integer> cramped = new java.util.HashMap<>();
-	private static final String TRY = String.valueOf(System.getenv("TRY"));
 	private int plugged, rowed;
 
 	/** Water runs into the shaft behind him. Up and down for air takes for ever: he walls himself in, and it is gone. */
@@ -3070,7 +3072,7 @@ final class Runner extends Agent {
 		private Enderman foe;
 		private BlockPos at;
 		private final List<BlockPos> roof = new ArrayList<>();
-		private int still, stare, idle, pushed;
+		private int still, stare, idle, pushed, blunt;
 
 		Nook(Enderman foe) {
 			super("tall");
@@ -3191,7 +3193,7 @@ final class Runner extends Agent {
 				return false;
 			}
 			// Whoever comes too close gets it, one after the other. Meanwhile he picks a quarrel with everybody else he can see.
-			Enderman close = nearest(Enderman.class, 4.5, 3, x -> true), next = null;
+			Enderman close = nearest(Enderman.class, 4.5, 3, x -> shun.getOrDefault(x.getId(), 0) < Runner.this.age), next = null;
 			double least = 1e9;
 			int angry = 0;
 			for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(40, 16, 40), LivingEntity::isAlive)) {
@@ -3211,8 +3213,12 @@ final class Runner extends Agent {
 					age = Math.min(age, most - 200);
 					idle = 0;
 				} else idle++;
-				if (idle > 160) {
+				if (idle > 70) {
+					// That one stands behind his own post. The next, please, and if there is none he builds somewhere else.
+					log("out of reach " + String.format("%.1f", close.distanceTo(body)) + " " + human.sees(close));
 					shun.put(close.getId(), Runner.this.age + 400);
+					idle = 0;
+					if (++blunt < 3) return false;
 					return true;
 				}
 				if (next == null || angry > 3 || human.ready() > 0.55) return false;
