@@ -12,7 +12,6 @@
 		"BlockStateBaseMixin",
 		"BowItemMixin",
 		"BredAnimalsTriggerMixin",
-		"ChunkMapMixin",
 		"ConsumeItemTriggerMixin",
 		"CraftingMenuMixin",
 		"EnchantmentHelperMixin",

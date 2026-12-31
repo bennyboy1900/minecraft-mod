@@ -1,8 +1,6 @@
 package dev.lockout.tutorial;
 
 import dev.lockout.core.Settings;
-import dev.lockout.quiz.Show;
-import dev.lockout.quiz.Studio;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -40,34 +38,11 @@ public abstract class FilmSet {
 
 	/** Everything in a script is relative to this point. */
 	public static Vec3 middle(Settings settings) {
-		return switch (Scripts.trailer(settings)) {
-			case "pillars" -> Heights.MIDDLE;
-			case "quiz" -> Studio.C;
-			case "mole" -> Vec3.atBottomCenterOf(dev.lockout.mole.Town.ORIGIN);
-			default -> Landscape.MIDDLE;
-		};
-	}
-
-	/** The show on this set, or null where there is none. */
-	public Show show() {
-		return null;
+		return Scripts.trailer(settings).equals("pillars") ? Heights.MIDDLE : Landscape.MIDDLE;
 	}
 
 	/** Every tick, after the scene. */
 	public void tick() {
-	}
-
-	/** What the viewers have to know about the set. */
-	public void write(CompoundTag tag, ServerPlayer viewer) {
-	}
-
-	/** Somebody has been brought to the set. */
-	public void arrived(ServerPlayer player) {
-	}
-
-	/** Ticks after which the round starts without a trailer when the set is still not there. */
-	public int patience() {
-		return 20 * 30;
 	}
 
 	public ServerLevel level() {

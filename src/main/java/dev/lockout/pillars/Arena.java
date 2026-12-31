@@ -31,7 +31,7 @@ public final class Arena {
 	/** Blocks from the lobby to the arena. The clients tell the two apart by this. */
 	public static final int Z = 6000;
 	public static final int NEAR = 4000;
-	/** Behind this the studio of the quiz begins. */
+	/** Nothing is built beyond this. */
 	private static final int FAR = 9000;
 	/** Height of the ground the players start on. */
 	public static final int TOP = 120;

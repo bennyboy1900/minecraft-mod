@@ -26,9 +26,7 @@ import java.util.Map;
 public final class TutorialClient {
 	/** Records of the game itself, so that every trailer has its own mood. */
 	private static final Map<String, String> MUSIC = Map.of("lockout", "music_disc.creator", "events", "music_disc.pigstep", "swap", "music_disc.precipice",
-			"market", "music_disc.chirp", "force", "music_disc.otherside", "pillars", "music_disc.blocks", "mole", "music_disc.stal");
-	/** Ticks each sentence takes in the trailers that have been filmed. */
-	private static final Map<String, Integer> SPOKEN = Map.ofEntries(Map.entry("quiz_open", 50), Map.entry("quiz_studio", 90), Map.entry("quiz_formats", 104), Map.entry("quiz_bid", 112), Map.entry("quiz_lab", 110), Map.entry("quiz_games", 84), Map.entry("quiz_finale", 96), Map.entry("quiz_end", 108), Map.entry("mole_town", 130), Map.entry("mole_work", 166), Map.entry("mole_traitor", 102), Map.entry("mole_kills", 88), Map.entry("mole_tablet", 128), Map.entry("mole_meeting", 112), Map.entry("mole_vote", 94), Map.entry("mole_end", 96));
+			"market", "music_disc.chirp", "force", "music_disc.otherside", "pillars", "music_disc.blocks");
 	/** Pictures without words, for filming the trailer. */
 	public static boolean bare;
 	private static boolean running;
@@ -56,8 +54,6 @@ public final class TutorialClient {
 	}
 
 	public static boolean speaking() {
-		// A film takes longer than its sound, so there the sound card is no clock.
-		if (bare) return shot != null && tick >= shot.voice && tick < shot.voice + SPOKEN.getOrDefault(shot.id, 0);
 		return voice != null && Minecraft.getInstance().getSoundManager().isActive(voice);
 	}
 
@@ -138,7 +134,6 @@ public final class TutorialClient {
 	private static void play() {
 		var sounds = Minecraft.getInstance().getSoundManager();
 		String track = MUSIC.get(Scripts.trailer(ClientMatch.settings));
-		// The quiz brings its own band.
 		if (music == null && track != null) {
 			music = new Track(Identifier.withDefaultNamespace(track), SoundSource.MUSIC);
 			sounds.play(music);

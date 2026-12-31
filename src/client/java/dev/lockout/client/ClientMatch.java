@@ -184,7 +184,7 @@ public final class ClientMatch {
 
 	/** Modes that share the plain report instead of an own result page. */
 	public static boolean isReport() {
-		return is("swap") || is("market") || is("force") || is("pillars") || is("quiz") || is("mole") || is("manhunt") || is("speedrun") || is("battle") || is("warlord");
+		return is("swap") || is("market") || is("force") || is("pillars") || is("manhunt") || is("speedrun") || is("battle");
 	}
 
 	public static boolean isLockout() {
@@ -204,9 +204,6 @@ public final class ClientMatch {
 	}
 
 	public static MutableComponent teamName(int id) {
-		// In the quiz everybody plays for themselves, and the computer candidates have no team anybody knows.
-		String candidate = dev.lockout.client.quiz.QuizView.only(id);
-		if (candidate != null) return Component.literal(candidate);
 		return id < 0 || id >= teams.size() ? Component.literal("?") : teams.get(id).displayName();
 	}
 

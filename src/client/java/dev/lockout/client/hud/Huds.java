@@ -42,10 +42,8 @@ public final class Huds {
 			else if (ClientMatch.is("market")) MarketHud.draw(g);
 			else if (ClientMatch.is("pillars")) PillarsHud.draw(g);
 			else if (ClientMatch.is("force")) ForceHud.draw(g);
-			else if (ClientMatch.is("quiz")) dev.lockout.client.quiz.QuizHud.draw(g);
 			else if (ClientMatch.is("manhunt")) dev.lockout.client.manhunt.ManhuntView.draw(g);
 			else if (dev.lockout.client.show.ShowView.on()) dev.lockout.client.show.ShowView.draw(g);
-			else if (ClientMatch.is("mole")) dev.lockout.client.mole.MoleHud.draw(g);
 			else GameHud.draw(g);
 		}));
 		HudElementRegistry.addLast(Lockout.id("tutorial"), guarded(TutorialHud::draw));
@@ -57,7 +55,6 @@ public final class Huds {
 				VanillaHudElements.SPECTATOR_MENU, VanillaHudElements.SPECTATOR_TOOLTIP)) {
 			HudElementRegistry.replaceElement(id, before -> (graphics) -> {
 				if (id.equals(VanillaHudElements.HOTBAR) && dev.lockout.client.manhunt.ManhuntView.watching() || dev.lockout.client.show.ShowView.watching()) return;
-				if (dev.lockout.client.mole.MoleHud.plain() && (dev.lockout.client.mole.MoleHud.bare() || !id.equals(VanillaHudElements.HOTBAR) && !id.equals(VanillaHudElements.HELD_ITEM_TOOLTIP))) return;
 				if (!CameraRig.onStage() && !dev.lockout.client.events.DroneView.flying() && !dev.lockout.client.events.DuoView.filming() && !dev.lockout.client.events.RailgunView.filming() && !(dev.lockout.client.events.BackroomsView.inside() && HANDS.contains(id))) before.extractRenderState(graphics);
 			});
 		}
@@ -69,23 +66,19 @@ public final class Huds {
 			before.extractRenderState(graphics);
 			graphics.pose().popMatrix();
 		});
-		// The wither on the quiz stage is a guest, not a boss.
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, before -> graphics -> {
 			if (dev.lockout.client.events.RailgunView.filming()) return;
-			if (!ClientMatch.present || !ClientMatch.settings.get("mode").equals("quiz")) {
-				// Below the clock of the bots.
-				graphics.pose().pushMatrix();
-				graphics.pose().translate(0, dev.lockout.client.show.ShowView.below());
-				before.extractRenderState(graphics);
-				graphics.pose().popMatrix();
-			}
+			// Below the clock of the bots.
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(0, dev.lockout.client.show.ShowView.below());
+			before.extractRenderState(graphics);
+			graphics.pose().popMatrix();
 		});
 		// While events run, the key shows what they do instead.
 		HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, before -> graphics -> {
 			if (!ClientMatch.present || !EventsHud.details()) before.extractRenderState(graphics);
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, before -> graphics -> {
-			if (dev.lockout.client.mole.MoleHud.plain() && dev.lockout.client.mole.MoleHud.crossless()) return;
 			if (dev.lockout.client.events.DroneView.flying() || dev.lockout.client.events.SniperView.scoped() || dev.lockout.client.events.RailgunView.scoped() || dev.lockout.client.events.RailgunView.filming() || dev.lockout.client.events.CrewView.split() || dev.lockout.client.events.DuoView.filming()) return;
 			if (!CameraRig.onStage() || ClientMatch.state == GameState.LOBBY) before.extractRenderState(graphics);
 		});
