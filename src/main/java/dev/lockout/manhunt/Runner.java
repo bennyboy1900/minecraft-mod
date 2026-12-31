@@ -217,7 +217,7 @@ final class Runner extends Agent {
 		if (deaths != died) {
 			// Once more from the start, and this time with enough to eat.
 			died = deaths;
-			for (String again : List.of("fill", "thin", "larder", "tooling", "shops", "in", "fleet", "mail")) tries.remove(again);
+			for (String again : List.of("fill", "thin", "larder", "tooling", "shops", "in", "fleet", "mail", "feast", "linen")) tries.remove(again);
 		}
 		if (last == null || last.isAlive()) for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(6), e -> e.getLastHurtByMob() == body)) last = e;
 		if (last != null && !last.isAlive()) {
@@ -604,7 +604,32 @@ final class Runner extends Agent {
 			from = ball.position();
 			warding = age + 5;
 		}
-		if (age > warding || from == null) return false;
+		if (age > warding || from == null) {
+			siege = Math.max(0, siege - 1);
+			return false;
+		}
+		Vec3 where = from;
+		if (++siege > 50 && level.getEntitiesOfClass(Blaze.class, body.getBoundingBox().inflate(5), Blaze::isAlive).isEmpty()) {
+			// They don't come closer and they don't stop either. A wall on that side, and on with it.
+			BlockPos wall = human.blocks > 6 && !drips() ? parapet(where) : null;
+			if (wall == null) {
+				if (siege > 90) siege = 0;
+				return false;
+			}
+			human.target = null;
+			human.chore = () -> {
+				human.steady();
+				human.doing = "parapet";
+				if (narrow()) human.crouch();
+				human.look(Vec3.atCenterOf(wall));
+				human.hold(new ItemStack(human.material.getBlock()));
+				if (age - stacked < new int[]{9, 5, 3, 2}[skill()] || !level.getBlockState(wall).canBeReplaced()) return;
+				stacked = age;
+				human.place(wall, human.material);
+				pack.take(x -> x.is(human.material.getBlock().asItem()), 1);
+			};
+			return true;
+		}
 		Vec3 at = from;
 		human.target = null;
 		human.chore = () -> {
@@ -617,7 +642,7 @@ final class Runner extends Agent {
 		return true;
 	}
 
-	private int warding, warded;
+	private int warding, warded, siege;
 	private boolean alert;
 	private Vec3 from;
 
@@ -797,7 +822,7 @@ final class Runner extends Agent {
 			if (meat != null) return meat;
 			if (survivor.meals() < 5 && tried("shops") < 14) return survivor.search(false);
 		}
-		if (splits.containsKey("portal") && picks() > 30 && fit() && tried("in") < 30) {
+		if (hole == null && splits.containsKey("portal") && picks() > 30 && fit() && tried("in") < 30) {
 			BlockPos gate = gate();
 			if (gate != null) return enter(gate);
 		}
@@ -829,7 +854,7 @@ final class Runner extends Agent {
 		if (t != null) return t;
 		t = village();
 		if (t != null) return t;
-		if (bedCount() < BEDS && age - begun < 20 * 60 * (skill() > 1 ? 5 : 7)) {
+		if (bedCount() < BEDS && (age - begun < 20 * 60 * (skill() > 1 ? 5 : 7) || hole != null && tried("linen") < 30)) {
 			t = s.bread(16);
 			if (t != null) return t;
 			t = s.grab(40);
@@ -929,6 +954,7 @@ final class Runner extends Agent {
 			t = s.mine("wood", Survivor.LOG, 3);
 			return t != Survivor.NONE ? t : s.search(false);
 		}
+		if (hole != null) return stronghold();
 		// The best thing there is against endermen. Over there no tree makes one.
 		int fleet = skill() + 1;
 		if (pack.count(s2 -> s2.is(ItemTags.BOATS)) < fleet && tried("fleet") < 6) {
@@ -2466,7 +2492,11 @@ final class Runner extends Agent {
 		});
 	}
 
+	/** Where the way to the end is open already. */
+	private BlockPos hole;
+
 	private Survivor.Task stronghold() {
+		if (target == null && hole != null) target = hole;
 		if (Math.min(powder(), has(Items.ENDER_PEARL)) > 0 && has(Items.ENDER_EYE) < 14) {
 			looked = -14 - dawdle;
 			return eyesUp();
@@ -2518,6 +2548,12 @@ final class Runner extends Agent {
 		if (skill() < 2 && any != null && tried("rooms") <= 3 - skill()) return trek("rooms", Vec3.atBottomCenterOf(any), 3, 20 * 90);
 		Vec3 goal = Vec3.atBottomCenterOf(portal);
 		if (pos.y > portal.getY() + 14) {
+			// There is nothing to eat over there, and wounds only close on a full stomach.
+			if (survivor.meals() < 10 && tried("feast") < 14) {
+				Survivor.Task t = survivor.bread(14);
+				if (t == null) t = survivor.food(12);
+				if (t != null && t != Survivor.NONE) return t;
+			}
 			// Down on dry land first, then across to it.
 			BlockPos dry = dry(portal);
 			if (dry != null) {
@@ -2594,6 +2630,7 @@ final class Runner extends Agent {
 		BlockPos open = Eyes.find(level, me, 1, 10, 10, s -> s.is(Blocks.END_PORTAL), (p, s) -> Eyes.way(me, p));
 		if (open != null) {
 			split("open");
+			hole = open;
 			through = true;
 			return enter(open);
 		}
@@ -2857,6 +2894,27 @@ final class Runner extends Agent {
 					human.steady();
 					return true;
 				}
+			}
+			if (human.pain(lamp.position()) > body.getHealth() - 1.5) {
+				if (human.snack()) return true;
+				// That one would be his last. First something solid between himself and the bang.
+				Vec3 to2 = lamp.position().subtract(pos).multiply(1, 0, 1);
+				Direction d = Direction.getApproximateNearest(to2.x, 0, to2.z);
+				for (int y = 1; y >= 0; y--) for (Direction s : List.of(d, d.getClockWise(), d.getCounterClockWise())) {
+					BlockPos p = body.blockPosition().relative(s).above(y);
+					if (human.blocks < 1 || !level.getBlockState(p).canBeReplaced() || new AABB(p).intersects(body.getBoundingBox())) continue;
+					human.steady();
+					human.look(Vec3.atCenterOf(p));
+					human.hold(new ItemStack(human.material.getBlock()));
+					if (++wait < 5) return true;
+					wait = 0;
+					human.place(p, human.material);
+					pack.take(x -> x.is(human.material.getBlock().asItem()), 1);
+					return true;
+				}
+				log("not worth it at " + (int) body.getHealth());
+				climbed = 9999;
+				return true;
 			}
 			human.steady();
 			human.look(lamp.position().add(0, 1, 0));
