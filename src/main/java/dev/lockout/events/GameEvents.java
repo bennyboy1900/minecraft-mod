@@ -609,7 +609,13 @@ final class GameEvents {
 		private static boolean handy(ServerPlayer p, Spot s) {
 			if (s == null || s.level != p.level()) return false;
 			Vec3 to = s.at.add(0, 1, 0).subtract(p.getEyePosition());
-			return to.length() < 4 && Math.abs(p.getY() - s.at.y) < 2.2 && to.multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, p.getYRot())) > 0.6 && seen(p, s.at);
+			return to.length() < 4 && level(p, s) && to.multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, p.getYRot())) > 0.6 && seen(p, s.at);
+		}
+
+		/** Whether it is neither over the head nor far below, as it soon is for somebody who sinks. */
+		private static boolean level(ServerPlayer p, Spot s) {
+			double above = s.at.y - p.getY();
+			return above > -2.2 && above < 1.05;
 		}
 
 		private static boolean seen(ServerPlayer p, Vec3 at) {
@@ -686,7 +692,7 @@ final class GameEvents {
 			if (every(10)) {
 				// Nobody gets away from it. As soon as they stop, it is there again.
 				Vec3 last = before.put(p.getUUID(), p.position());
-				if (mine == null || (mine.level != p.level() || p.position().distanceTo(mine.at) > 5 || Math.abs(p.getY() - mine.at.y) > 2.2) && last != null && last.distanceTo(p.position()) < 0.7) raise(p);
+				if (mine == null || (mine.level != p.level() || p.position().distanceTo(mine.at) > 5 || !level(p, mine)) && last != null && last.distanceTo(p.position()) < 0.7) raise(p);
 			}
 			for (Spot s : new HashSet<>(spots.values())) {
 				if (s.level != p.level()) continue;
