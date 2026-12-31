@@ -330,6 +330,15 @@ final class Runner extends Agent {
 		}
 		hidden++;
 		if (hidden % 40 == 0) balks.clear();
+		BlockPos here = body.blockPosition();
+		if (!shell.isEmpty() && body.onGround() && !shell.getFirst().relative(Direction.SOUTH).equals(here) && shell.getFirst().distManhattan(here) <= 3) {
+			// Somebody has knocked him out of his box. Then the box goes where he is.
+			shell.clear();
+			for (Direction d : Direction.Plane.HORIZONTAL) for (int y = 0; y < 2; y++) shell.add(here.relative(d).above(y));
+			shell.add(here.above(2));
+			balks.clear();
+			gap = null;
+		}
 		boolean fed = body.getHealth() >= (tired ? 19 : 17) || survivor.meals() == 0 && human.hungry < 18 && hidden > 200;
 		if (fed && hidden > 0 && posted == 0 && skill() > 0 && body.getOffhandItem().is(Items.SHIELD) && crowd() > 2) {
 			// Out there they only wait for him. One gap in the wall, and whoever shows up in it gets hit.
@@ -370,12 +379,18 @@ final class Runner extends Agent {
 		Vec3 mid = Vec3.atBottomCenterOf(body.blockPosition());
 		human.chore = () -> {
 			human.guards();
+			if (human.blocks > 2 && picks() > 0 && shell.stream().noneMatch(p -> level.getBlockState(p).canBeReplaced() && balks.getOrDefault(p, 0) < 4)) for (BlockPos p : shell) if (level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.FenceBlock) {
+				// They shoot right through a fence. Out with it, and a stone in there.
+				human.fetch(p);
+				return;
+			}
 			human.steady();
 			human.doing = "hide";
 			if (mid.subtract(pos).horizontalDistance() > 0.18) human.dir(mid.subtract(pos));
 			LivingEntity guest = null;
 			for (BlockPos p : shell) {
-				if (!level.getBlockState(p).canBeReplaced() || human.blocks < 1) {
+				BlockState wall = level.getBlockState(p);
+				if (!wall.canBeReplaced() || human.blocks < 1) {
 					balks.remove(p);
 					continue;
 				}
@@ -1312,6 +1327,44 @@ final class Runner extends Agent {
 		return Eyes.find(level, me, 4, 40, 40, s -> s.is(Blocks.NETHER_PORTAL), (p, s) -> survivor.skip.containsKey(p) || Eyes.state(level, p.below()).is(Blocks.NETHER_PORTAL) ? -1 : Eyes.way(me, p));
 	}
 
+	/** A ghast has shot his portal out. The frame still stands, so he lights it again. */
+	private Survivor.Task rekindle() {
+		List<Vec3> known = gates.get(level.dimension());
+		if (known == null || known.isEmpty() || known.getLast().distanceTo(pos) > 7) return null;
+		BlockPos in = null;
+		Direction.Axis axis = Direction.Axis.X;
+		for (BlockPos p : BlockPos.withinManhattan(BlockPos.containing(known.getLast()), 6)) for (Direction.Axis a : new Direction.Axis[]{Direction.Axis.X, Direction.Axis.Z}) {
+			if (in != null || !level.getBlockState(p).isAir() || PortalShape.findEmptyPortalShape(level, p, a).isEmpty()) continue;
+			in = p.immutable();
+			axis = a;
+		}
+		if (in == null) {
+			// Nothing left of it.
+			log("no frame left at " + known.getLast());
+			known.removeLast();
+			return null;
+		}
+		log("portal is out");
+		BlockPos spark = in;
+		Direction.Axis way = axis;
+		int[] n = {0};
+		return task("portal", 400, () -> {
+			if (Vec3.atCenterOf(spark).distanceTo(body.getEyePosition()) > 4 && n[0] == 0) {
+				human.travel(Vec3.atBottomCenterOf(spark), 2.5);
+				return false;
+			}
+			human.steady();
+			human.look(Vec3.atCenterOf(spark));
+			human.hold(new ItemStack(Items.FLINT_AND_STEEL));
+			// Without a lighter it is a matter of rubbing two stones together for a good while.
+			if (++n[0] < (has(Items.FLINT_AND_STEEL) > 0 ? 8 : 200)) return false;
+			human.swing();
+			human.noise(spark, SoundEvents.FLINTANDSTEEL_USE, 1, 1);
+			PortalShape.findEmptyPortalShape(level, spark, way).ifPresent(f -> f.createPortalBlocks(level));
+			return true;
+		});
+	}
+
 	/** Into a portal that burns already. */
 	private Survivor.Task enter(BlockPos gate) {
 		Vec3 in = Vec3.atBottomCenterOf(gate);
@@ -1728,7 +1781,8 @@ final class Runner extends Agent {
 			tries.remove("fill");
 			tries.remove("thin");
 			BlockPos gate = gate();
-			return gate != null ? enter(gate) : trek("back", gates.get(Level.NETHER).getLast(), 4, 20 * 60 * 4);
+			Survivor.Task light = gate == null ? rekindle() : null;
+			return light != null ? light : gate != null ? enter(gate) : trek("back", gates.get(Level.NETHER).getLast(), 4, 20 * 60 * 4);
 		}
 		if (has(Items.BLAZE_ROD) + powder() / 2 >= 3) split("rods");
 		if (survivor.blocks() < (enough() ? 40 : 20)) {
@@ -2467,6 +2521,8 @@ final class Runner extends Agent {
 			return trek("blind", to, 14, 20 * 60 * 6);
 		}
 		if (gate != null) return enter(gate);
+		Survivor.Task light = rekindle();
+		if (light != null) return light;
 		List<Vec3> known = gates.getOrDefault(Level.NETHER, List.of());
 		if (known.isEmpty()) return wander("back");
 		return trek("back", known.getLast(), 4, 20 * 60 * 6);
@@ -2548,6 +2604,11 @@ final class Runner extends Agent {
 		if (skill() < 2 && any != null && tried("rooms") <= 3 - skill()) return trek("rooms", Vec3.atBottomCenterOf(any), 3, 20 * 90);
 		Vec3 goal = Vec3.atBottomCenterOf(portal);
 		if (pos.y > portal.getY() + 14) {
+			// Without beds it takes for ever to bring her down.
+			if (bedCount() < (skill() > 1 ? 6 : 3) && tried("linen") < 24) {
+				Survivor.Task t = pack.count(x -> x.is(ItemTags.WOOL)) >= 3 || survivor.sheep(60) != null ? survivor.beds(BEDS) : null;
+				if (t != null && t != Survivor.NONE && t != Survivor.WAIT) return t;
+			}
 			// There is nothing to eat over there, and wounds only close on a full stomach.
 			if (survivor.meals() < 10 && tried("feast") < 14) {
 				Survivor.Task t = survivor.bread(14);
@@ -3205,14 +3266,23 @@ final class Runner extends Agent {
 		private boolean strike(EnderDragon dragon, Vec3 mouth, boolean sits) {
 			Vec3 off = pos.subtract(mouth).multiply(1, 0, 1);
 			human.hold(human.weapon);
-			Vec3 under = ground(mouth);
-			// What the beds have torn out he has to fill up again to reach her.
-			boolean flames = dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.SITTING_FLAMING;
-			if (!sits || flames || off.length() > 5) {
-				Vec3 to = front(dragon, mouth, sits, 0.8);
+			Vec3 nose = mouth.subtract(dragon.position()).multiply(1, 0, 1).normalize();
+			// Beside her neck: the breath goes out in front of her there, and he is too far to the side for her to bite.
+			Vec3 beside = new Vec3(-nose.z, 0, nose.x);
+			if (off.dot(beside) < 0) beside = beside.scale(-1);
+			Vec3 to = ground(mouth.add(beside.scale(3)).subtract(nose.scale(1.8)));
+			boolean near = off.length() < 11 && (off.dot(nose) > -4 || Math.abs(off.dot(beside)) > 2);
+			if (!sits || !near) {
+				to = front(dragon, mouth, sits, 2.4);
 				if (pos.distanceTo(to) > 1) human.travel(to, 0.7);
 				else human.steady();
-			} else if (off.length() > 1.6 || body.getEyeY() < mouth.y - 3) human.travel(new Vec3(under.x, Math.max(under.y, mouth.y - 3.6), under.z), 0.8);
+			} else if (body.getEyeY() < mouth.y - 3.4) human.travel(new Vec3(to.x, Math.max(to.y, mouth.y - 3.6), to.z), 0.6);
+			else if (to.subtract(pos).horizontalDistance() > 0.5) {
+				if (to.subtract(pos).horizontalDistance() < 3 && Math.abs(to.y - pos.y) < 0.6) {
+					human.steady();
+					human.dir(to.subtract(pos).multiply(1, 0, 1));
+				} else human.travel(to, 0.4);
+			} else human.steady();
 			eye(mouth);
 			// The head if he gets at it, or else whatever hangs down to him.
 			net.minecraft.world.entity.boss.enderdragon.EnderDragonPart part = dragon.head;
@@ -3223,16 +3293,18 @@ final class Runner extends Agent {
 				part = p;
 				reach = d;
 			}
-			if (age % 20 == 0) log(String.format("strike off %.1f up %.1f reach %.1f %s %s", off.length(), mouth.y - body.getEyeY(), Math.min(reach, 99), part == dragon.head ? "head" : part.name, human.doing));
+			if (age % 20 == 0) log(String.format("strike off %.1f up %.1f reach %.1f %s %s", off.length(), mouth.y - body.getEyeY(), Math.min(reach, 99), part == dragon.head ? "head" : part.name, human.doing) + (int) body.getHealth());
 			if (reach > 3.2) {
 				if (body.onGround() && off.length() < 2) human.hop();
 				return false;
 			}
-			if (age - hitAt < human.ready() + 1) return false;
+			if (age - hitAt < 13) return false;
 			hitAt = age;
 			human.swing();
 			// She only feels people and explosions, and he is people.
-			part.hurtServer(level, level.damageSources().explosion(null, body), (float) (1 + dev.lockout.events.Human.damage(human.weapon)) * (body.onGround() ? 1 : 1.5F));
+			float was = dragon.getHealth();
+			boolean hit = part.hurtServer(level, level.damageSources().explosion(null, body), (float) (1 + dev.lockout.events.Human.damage(human.weapon)) * (body.onGround() ? 1 : 1.5F));
+			log("hit " + part.name + " " + hit + " " + was + " to " + dragon.getHealth() + " with " + human.weapon);
 			human.noise(body.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, 1, 1);
 			return false;
 		}

@@ -144,9 +144,9 @@ public final class Sprint implements ModInitializer {
 		ServerLevel w = server.overworld();
 		BlockPos p = Agent.place(w, home, 6);
 		Vec3 at = Vec3.atBottomCenterOf(p == null ? w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, home) : p);
-		if (stage.equals("nether") || stage.equals("fort") || stage.equals("tall") || stage.equals("end")) {
-			w = server.getLevel(stage.equals("end") ? Level.END : Level.NETHER);
-			at = stage.equals("end") ? new Vec3(100.5, 49, 0.5) : new Vec3(home.getX() / 8, 70, home.getZ() / 8);
+		if (stage.equals("nether") || stage.equals("fort") || stage.equals("tall") || stage.equals("end") || stage.equals("bare")) {
+			w = server.getLevel(stage.equals("end") || stage.equals("bare") ? Level.END : Level.NETHER);
+			at = stage.equals("end") || stage.equals("bare") ? new Vec3(100.5, 49, 0.5) : new Vec3(home.getX() / 8, 70, home.getZ() / 8);
 		}
 		if (stage.equals("fort")) {
 			BlockPos f = Runner.structure(w, BlockPos.containing(at), net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS, 20);
@@ -177,10 +177,13 @@ public final class Sprint implements ModInitializer {
 	}
 
 	/** And what he would have in his bag by then. */
-	private static void kit(Agent agent, String stage) {
+	private static void kit(Agent agent, String part) {
+		// bare: the end without a single bed.
+		String stage = part.equals("bare") ? "end" : part;
 		for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.OAK_BOAT),
 				new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.OAK_BOAT), bed(), bed(), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
 		if (stage.equals("end")) for (int i = 0; i < 2; i++) agent.pack.add(new ItemStack(Items.COBBLESTONE, 48));
+		if (part.equals("bare")) agent.pack.items.removeIf(i -> i.is(net.minecraft.tags.ItemTags.BEDS));
 		if (stage.equals("tall") || stage.equals("strong")) agent.pack.add(new ItemStack(Items.BLAZE_ROD, 7));
 		if (stage.equals("strong")) agent.pack.add(new ItemStack(Items.ENDER_PEARL, 14));
 	}
