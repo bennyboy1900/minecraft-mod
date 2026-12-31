@@ -2056,7 +2056,21 @@ public final class Human {
 	}
 
 	/** Digs up what lies around, like everybody who has run out of blocks. */
+	private int heap, heaped, heaping;
+
 	private boolean gather(LivingEntity foe) {
+		boolean anew = time - heaping > 60;
+		heaping = time;
+		if (blocks > heap || anew) {
+			heap = blocks;
+			heaped = time;
+		} else if (time - heaped > 240) {
+			// His pockets are full, or there is nothing left here. What he has must do.
+			wanted = 0;
+			heaped = time;
+			barren = time + 400;
+			return false;
+		}
 		if (blocks >= wanted || !body.onGround()) {
 			wanted = blocks >= wanted ? 0 : wanted;
 			return false;
@@ -2559,6 +2573,13 @@ public final class Human {
 		Vec3 at = Vec3.atCenterOf(pos);
 		if (!pos.equals(breaking)) {
 			stopMining();
+			if (wary && body.onGround() && pos.getY() < body.getY() - 0.4 && new AABB(pos).inflate(0, 1, 0).intersects(body.getBoundingBox()) && !below(Vec3.atBottomCenterOf(pos.below()))) {
+				// The stone he stands on, and nothing underneath but the lake.
+				bad.put(pos.immutable(), time + 900);
+				path = List.of();
+				lost += 20;
+				return;
+			}
 			if (hot(pos)) {
 				scalded = time;
 				bad.put(pos.immutable(), time + 900);

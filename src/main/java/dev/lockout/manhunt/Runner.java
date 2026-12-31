@@ -374,8 +374,8 @@ final class Runner extends Agent {
 	private boolean volley() {
 		if (skill() < 1 || level.dimension() != Level.NETHER) return false;
 		net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball ball = null;
-		double least = 26;
-		for (var b : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball.class, body.getBoundingBox().inflate(26), b -> b.getOwner() != body)) {
+		double least = 44;
+		for (var b : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball.class, body.getBoundingBox().inflate(44), b -> b.getOwner() != body)) {
 			Vec3 to = body.getEyePosition().subtract(b.position()), v = b.getDeltaMovement();
 			if (v.lengthSqr() < 0.005 || v.normalize().dot(to.normalize()) < 0.93 || to.length() >= least) continue;
 			least = to.length();
@@ -404,7 +404,7 @@ final class Runner extends Agent {
 				return true;
 			}
 		}
-		if (nerve >= new int[]{0, 45, 75, 95}[skill()]) return false;
+		if (least > 26 || nerve >= new int[]{0, 45, 75, 95}[skill()]) return false;
 		var b = ball;
 		double far = least;
 		human.target = null;
@@ -445,6 +445,11 @@ final class Runner extends Agent {
 			BlockPos p = feet.relative(s).above(y);
 			if (!level.getBlockState(p).canBeReplaced() || new AABB(p).intersects(body.getBoundingBox())) continue;
 			return p;
+		}
+		// And something in his back that holds him, whatever comes.
+		for (Direction s : new Direction[]{sides.get(0).getOpposite(), sides.get(0).getClockWise(), sides.get(0).getCounterClockWise()}) for (int y = -1; y < 1; y++) {
+			BlockPos p = feet.relative(s).above(y);
+			if (level.getBlockState(p).canBeReplaced() && !new AABB(p).intersects(body.getBoundingBox())) return p;
 		}
 		return null;
 	}
@@ -543,7 +548,7 @@ final class Runner extends Agent {
 
 	private Survivor.Task grave() {
 		BlockPos at = grave.pos();
-		if (age - buried > 20 * 290 || grave.dimension() == Level.NETHER && at.getY() < 34) grave = null;
+		if (age - buried > 20 * 290 || grave.dimension() == Level.NETHER && at.getY() < 44) grave = null;
 		if (grave == null || grave.dimension() != level.dimension()) return null;
 		// Nobody digs down there with his bare hands.
 		if (picks() < 20 && at.getY() < pos.y - 4) return null;
@@ -1479,7 +1484,9 @@ final class Runner extends Agent {
 		}
 		if (has(Items.BLAZE_ROD) + powder() / 2 >= 3) split("rods");
 		if (survivor.blocks() < (enough() ? 40 : 20)) {
-			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 64);
+			// Everything out here is his own bridge, and without a stone in his hand he gets nowhere else.
+			if (survivor.blocks() < 3 && narrow() && picks() > 20 && tried("reel") < 40) return reel();
+			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 128);
 			if (t != Survivor.NONE) return t;
 			if (survivor.blocks() < 3 && picks() > 20 && tried("reel") < 20) return reel();
 			// Nothing out here but his own bridge. Back to where there is a mountain to eat.
@@ -2478,13 +2485,13 @@ final class Runner extends Agent {
 			// Beds are too good for her as long as she is being healed.
 			boolean bare = bedCount() == 0;
 			if (bare && lamp == null && age % 1200 == 0) spared.clear();
-			if (skill() > 0 && foot == null && (bare ? !sits && !comes || lamp != null : dragon.getHealth() > 60 && age < 20 * 60 * 9) && (body.getHealth() > 8 || !sits) && climb()) return false;
+			if (skill() > 0 && foot == null && (bare ? !sits && !comes || lamp != null : dragon.getHealth() > 60 && age < 20 * 60 * 14) && (body.getHealth() > 8 || !sits) && climb()) return false;
 			if (sits || comes) {
 				if (bedCount() > 0 || foot != null) {
 					bombs = Runner.this.age;
 					return bomb(dragon, mouth, sits);
 				}
-				return strike(dragon, mouth);
+				return strike(dragon, mouth, sits);
 			}
 			foot = null;
 			if (human.snack()) return false;
@@ -2505,7 +2512,7 @@ final class Runner extends Agent {
 
 		private EndCrystal lamp;
 		private BlockPos ledge;
-		private int climbed;
+		private int climbed, rounds;
 		private final java.util.Set<Integer> spared = new java.util.HashSet<>();
 
 		/** Up beside one of the towers and hits what burns there over the edge, so that the stone takes the blast. */
@@ -2543,7 +2550,12 @@ final class Runner extends Agent {
 					lamp = c;
 					ledge = on;
 				}
-				if (lamp == null) return false;
+				if (lamp == null) {
+					// Those he could not get at. Once more, it looks different from somewhere else.
+					if (spared.isEmpty() || ++rounds > 3) return false;
+					spared.clear();
+					return true;
+				}
 				log("crystal " + lamp.blockPosition().toShortString());
 			}
 			int high = ledge.getY() - body.blockPosition().getY();
@@ -2758,19 +2770,7 @@ final class Runner extends Agent {
 				lately = dragon.position();
 				// Whatever lies there before she has sat down gets eaten.
 				if (speed > (sits || phase == EnderDragonPhase.TAKEOFF ? 0.6 : 0.2) || !find(dragon, mouth)) {
-					// Not close enough yet, or too close.
-					// She sits down across the well, with her head on the far side of where she comes from.
-					Vec3 off = sits ? mouth.subtract(dragon.position()).multiply(1, 0, 1) : dragon.position().multiply(-1, 0, -1);
-					if (off.length() < 0.5) off = new Vec3(1, 0, 0);
-					off = off.normalize();
-					// Her wings throw everybody off who waits too close, and whoever wants to get past her.
-					boolean flames = phase == EnderDragonPhase.SITTING_FLAMING;
-					Vec3 to = ground(sits && !flames ? mouth.add(off.scale(2.6)) : off.scale(14)), flat = pos.multiply(1, 0, 1);
-					if (flat.length() > 0.5 && flat.normalize().dot(off) < 0.8) {
-						double a = Math.atan2(off.x * flat.z - off.z * flat.x, off.dot(flat)), turn = -Math.signum(a) * 0.55;
-						Vec3 on = flat.normalize();
-						to = ground(new Vec3(on.x * Math.cos(turn) - on.z * Math.sin(turn), 0, on.x * Math.sin(turn) + on.z * Math.cos(turn)).scale(15));
-					}
+					Vec3 to = front(dragon, mouth, sits, 2.6);
 					if (pos.distanceTo(to) > 0.8) human.travel(to, 0.5);
 					else human.steady();
 					eye(mouth);
@@ -2896,12 +2896,33 @@ final class Runner extends Agent {
 		}
 
 		/** Without beds it takes a while. */
-		private boolean strike(EnderDragon dragon, Vec3 mouth) {
+		/** Where to stand so that her head comes to him: never past her, her wings throw everybody off. */
+		private Vec3 front(EnderDragon dragon, Vec3 mouth, boolean sits, double near) {
+			// She sits down across the well, with her head on the far side of where she comes from.
+			Vec3 off = sits ? mouth.subtract(dragon.position()).multiply(1, 0, 1) : dragon.position().multiply(-1, 0, -1);
+			if (off.length() < 0.5) off = new Vec3(1, 0, 0);
+			off = off.normalize();
+			boolean flames = dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.SITTING_FLAMING;
+			Vec3 to = ground(sits && !flames ? mouth.add(off.scale(near)) : off.scale(14)), flat = pos.multiply(1, 0, 1);
+			if (flat.length() > 0.5 && flat.normalize().dot(off) < 0.8) {
+				double a = Math.atan2(off.x * flat.z - off.z * flat.x, off.dot(flat)), turn = -Math.signum(a) * 0.55;
+				Vec3 on = flat.normalize();
+				to = ground(new Vec3(on.x * Math.cos(turn) - on.z * Math.sin(turn), 0, on.x * Math.sin(turn) + on.z * Math.cos(turn)).scale(15));
+			}
+			return to;
+		}
+
+		private boolean strike(EnderDragon dragon, Vec3 mouth, boolean sits) {
 			Vec3 off = pos.subtract(mouth).multiply(1, 0, 1);
 			human.hold(human.weapon);
 			Vec3 under = ground(mouth);
 			// What the beds have torn out he has to fill up again to reach her.
-			if (off.length() > 1.6 || body.getEyeY() < mouth.y - 3) human.travel(new Vec3(under.x, Math.max(under.y, mouth.y - 3.6), under.z), 0.8);
+			boolean flames = dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.SITTING_FLAMING;
+			if (!sits || flames || off.length() > 5) {
+				Vec3 to = front(dragon, mouth, sits, 0.8);
+				if (pos.distanceTo(to) > 1) human.travel(to, 0.7);
+				else human.steady();
+			} else if (off.length() > 1.6 || body.getEyeY() < mouth.y - 3) human.travel(new Vec3(under.x, Math.max(under.y, mouth.y - 3.6), under.z), 0.8);
 			eye(mouth);
 			// The head if he gets at it, or else whatever hangs down to him.
 			net.minecraft.world.entity.boss.enderdragon.EnderDragonPart part = dragon.head;
