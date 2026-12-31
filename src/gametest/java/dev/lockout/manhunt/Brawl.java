@@ -114,7 +114,7 @@ public final class Brawl implements ModInitializer {
 		if (war instanceof Warlord w) {
 			for (Camp c : w.camps) {
 				b.append("\n      camp " + c.team + " bed " + (int) c.bed + " coins " + c.coins + " earned " + c.earned + " store " + java.util.Arrays.toString(c.store) + " brought " + java.util.Arrays.toString(c.brought) + " sold " + c.sold + " forged " + c.forged + " walls " + c.walled() + " " + c.levels);
-				for (int i = 1; i < 4; i++) b.append(" | " + c.squads[i].order.id() + " a" + c.squads[i].armor + " w" + c.squads[i].weapon);
+				for (int i = 1; i < 4; i++) b.append(" | " + c.squads[i].order.id() + " a" + c.squads[i].armor + " w" + c.squads[i].weapon + " [" + c.bands[i] + "]");
 			}
 			b.append("\n      shots " + w.camps[0].shots + ":" + w.camps[1].shots + " loaded " + w.posts.loaded() + " kills " + w.camps[0].kills + ":" + w.camps[1].kills + " taken " + w.camps[0].taken + ":" + w.camps[1].taken);
 			b.append("\n      flags");
@@ -130,6 +130,7 @@ public final class Brawl implements ModInitializer {
 	}
 
 	private void finish(Match match, String how) {
+		if (match.mode() instanceof Warlord w && System.getenv("DRAW") != null) say(w.paths.draw(-80, -28, 5, 28));
 		if (match.mode() instanceof War war) for (var t : war.said) say("  news " + t);
 		say("END " + how + " after " + ticks);
 		ended = true;

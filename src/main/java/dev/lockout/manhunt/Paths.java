@@ -22,6 +22,9 @@ final class Paths {
 	private final boolean[] wet;
 	private final int[] g, from, seen;
 	private final long[] heap;
+	/** What the ground was made of in a place built by hand, a few blocks deep, or null. */
+	private final BlockState[][] land;
+	private static final int DEEP = 8;
 	private int stamp, size, next, left;
 
 	/** A way, and how far somebody is on it. */
@@ -47,6 +50,11 @@ final class Paths {
 		heap = new long[w * w * 2];
 		for (int i = 0; i < floor.length; i++) look(i);
 		for (int i = 0; i < floor.length; i++) hug(i);
+		land = field.fort == null ? null : new BlockState[w * w][];
+		if (land != null) for (int i = 0; i < land.length; i++) if (field.walk[i] > 0) {
+			land[i] = new BlockState[DEEP];
+			for (int k = 0; k < DEEP; k++) land[i][k] = field.level.getBlockState(under(i, k));
+		}
 	}
 
 	private void look(int i) {
@@ -63,9 +71,33 @@ final class Paths {
 			boolean water = field.level.getFluidState(p).is(FluidTags.WATER);
 			if (field.level.getFluidState(p).is(FluidTags.LAVA) || !water && below.getCollisionShape(field.level, p).isEmpty()) continue;
 			if (below.is(net.minecraft.tags.BlockTags.CAMPFIRES) || below.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)) return;
-			floor[i] = (short) y;
-			wet[i] = water || !field.level.getFluidState(p.set(field.mid.getX() + x, y + 1, field.mid.getZ() + z)).isEmpty();
+			// Whoever swims is on top of the water, not on the ground below.
+			int top = y;
+			while (top < y + 12 && field.level.getFluidState(p.set(field.mid.getX() + x, top + 1, field.mid.getZ() + z)).is(FluidTags.WATER)) top++;
+			floor[i] = (short) top;
+			wet[i] = water || top > y || !field.level.getFluidState(p.set(field.mid.getX() + x, y + 1, field.mid.getZ() + z)).isEmpty();
 			return;
+		}
+	}
+
+	private BlockPos under(int i, int k) {
+		return new BlockPos(field.mid.getX() + i / w - r, field.walk[i] - k, field.mid.getZ() + i % w - r);
+	}
+
+	/** Holes fill up again from below, or after ten minutes there would be nothing but craters and no road left. */
+	private void heal(int i) {
+		if (land == null || land[i] == null) return;
+		int done = 0;
+		for (int k = DEEP - 1; k >= 0 && done < 2; k--) {
+			BlockState was = land[i][k];
+			// What has been dug for in the quarries stays gone.
+			if (was.isAir() || net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(was.getBlock()).getPath().endsWith("_ore")) continue;
+			BlockPos p = under(i, k);
+			BlockState is = field.level.getBlockState(p);
+			if (is == was || !is.getCollisionShape(field.level, p).isEmpty() || is.getBlock() == was.getBlock()) continue;
+			if (!field.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(p)).isEmpty()) return;
+			field.level.setBlock(p, was, 2 | 16);
+			done++;
 		}
 	}
 
@@ -85,10 +117,24 @@ final class Paths {
 		cost[i] = (byte) Math.min(more, 60);
 	}
 
+	/** How high the ground is, a letter for every spot, for the report of a test. */
+	String draw(int x0, int z0, int x1, int z1) {
+		StringBuilder b = new StringBuilder();
+		for (int z = z0; z <= z1; z++) {
+			for (int x = x0; x <= x1; x++) {
+				int i = (x + r) * w + z + r;
+				b.append(floor[i] == 0 ? '#' : wet[i] ? '~' : (char) ('a' + Math.clamp(floor[i] - 110, 0, 25)));
+			}
+			b.append('\n');
+		}
+		return b.toString();
+	}
+
 	void tick() {
 		left = MOST;
 		for (int k = 0; k < 260; k++) {
 			next = (next + 1) % floor.length;
+			heal(next);
 			if (field.walk == null || field.walk[next] > 0) look(next);
 			hug(next);
 		}

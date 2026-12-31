@@ -29,7 +29,9 @@ final class Band {
 	private int line, calm, waited, patience;
 	private Troop foe;
 	/** Nobody knows a way there, so everybody has to find one for himself. */
-	private boolean lost;
+	private boolean lost, busy;
+	/** How many of ten are where they belong. */
+	private int share;
 	/** Whether they are where they were sent. */
 	boolean there;
 
@@ -43,6 +45,17 @@ final class Band {
 	/** Whether they stand in a row and wait for the enemy. */
 	boolean lines() {
 		return line > 0;
+	}
+
+	/** For the report of a test. */
+	@Override
+	public String toString() {
+		return at == null ? "-" : (int) at.x + "," + (int) at.z + (there ? " there" : "") + (line > 0 ? " line" : "") + (lost ? " lost" : "") + (busy ? " busy" : "") + " " + share;
+	}
+
+	/** Whether some of them fight. */
+	boolean busy() {
+		return busy;
 	}
 
 	/** Where somebody belongs right now, or null. */
@@ -97,7 +110,8 @@ final class Band {
 		Vec3 goal = goal(order);
 		foe = null;
 		double close = 1e9;
-		boolean hurt = false, busy = false;
+		boolean hurt = false;
+		busy = false;
 		for (Troop t : near) {
 			hurt |= t.body.hurtTime > 0;
 			if (t.foe == null || !t.foe.alive()) continue;
@@ -115,7 +129,7 @@ final class Band {
 			}
 		} else if (foe != null && close < 21 && close > 8 && now > calm && near.size() > 2 && !hurt && order.kind() != Camp.Kind.BACK) line = LINE;
 		double far = goal.subtract(at).horizontalDistance();
-		there = far < (order.kind() == Camp.Kind.BED ? 6 : 1.4);
+		there = far < (order.kind() == Camp.Kind.BED ? 6 : order.kind() == Camp.Kind.FLAG ? 3.4 : 1.6);
 		if (line > 0) ahead = flat(foe.pos.subtract(at), ahead);
 		else if (busy) {
 			// The spot stays with those who fight, so that nobody loses the others.
@@ -136,7 +150,9 @@ final class Band {
 			for (Troop t : war.all) if (t.team != camp.team && t.alive() && (best == null || t.pos.distanceTo(at) < best.distanceTo(at))) best = t.pos;
 			return best == null ? at : best;
 		}
-		return war.point(camp.team, o);
+		// In the middle of an outpost stands a pillar, so right beside it.
+		Vec3 to = war.point(camp.team, o), spot = war.paths.stand(to, 4);
+		return spot == null ? to : spot;
 	}
 
 	private static Vec3 flat(Vec3 v, Vec3 or) {
@@ -162,7 +178,8 @@ final class Band {
 			last = Math.min(last, t.pos.distanceTo(at));
 		}
 		if (last > 9) return;
-		double share = fits / (double) near.size(), speed = 0.23 * (share < 0.4 ? 0.3 : share < 0.7 ? 0.65 : 1) * (1 + 0.1 * camp.level("speed"));
+		share = 10 * fits / near.size();
+		double speed = 0.23 * (share < 4 ? 0.55 : share < 7 ? 0.8 : 1) * (1 + 0.1 * camp.level("speed"));
 		Vec3 next = war.paths.next(way, at, goal, now);
 		if (next == null) {
 			lost = !war.paths.straight(at, goal);
@@ -194,12 +211,13 @@ final class Band {
 		boolean guards = there && line == 0 && order.kind() != Camp.Kind.BED && order.kind() != Camp.Kind.HUNT;
 		int k = 0;
 		if (guards) {
+			Vec3 mid = order.kind() == Camp.Kind.FLAG ? war.point(camp.team, order) : at;
 			// Around the place, everybody looks somewhere else, the shields where the enemy comes from.
 			List<Troop> ring = new ArrayList<>(front);
 			ring.addAll(wings);
 			for (int i = 0; i < ring.size(); i++) {
 				double turn = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * Math.min(0.85, Math.PI * 2 / Math.max(3, ring.size()));
-				put(ring.get(i), at.add(turned(turn).scale(5.2)), k++);
+				put(ring.get(i), mid.add(turned(turn).scale(5.2)), k++);
 			}
 			List<net.minecraft.core.BlockPos> high = order.kind() == Camp.Kind.DEFEND && war.field().fort != null ? war.field().fort.ramparts(camp.sign()) : List.of();
 			for (int i = 0; i < back.size(); i++) {
@@ -211,7 +229,7 @@ final class Band {
 						continue;
 					}
 				}
-				put(t, at.add(turned(Math.PI + (i - (back.size() - 1) / 2.0) * 0.8).scale(3.4)), k++);
+				put(t, mid.add(turned(Math.PI + (i - (back.size() - 1) / 2.0) * 0.8).scale(3.4)), k++);
 			}
 		} else {
 			Vec3 right = new Vec3(-ahead.z, 0, ahead.x);
@@ -242,7 +260,7 @@ final class Band {
 	/** Where there is no room for it, one behind the other. */
 	private void put(Troop t, Vec3 to, int turn) {
 		Vec3 p = war.paths.stand(to, 1);
-		if (p != null && (war.paths.straight(at, p) || p.distanceTo(at) < 1.5)) {
+		if (p != null && (there || war.paths.straight(at, p) || p.distanceTo(at) < 1.5)) {
 			places.put(t, p);
 			return;
 		}

@@ -427,6 +427,9 @@ public final class Warlord extends War {
 		if (o.kind() == Camp.Kind.HUNT && o.whom().alive() && (wish == null || wish.pos.distanceTo(t.pos) > 3)) return o.whom();
 		if (wish == null) return null;
 		double near = wish.pos.distanceTo(t.pos);
+		// One for all: when one of the squad has to fight, nobody stands by and watches.
+		Band band = camps[t.team].bands[d.squad];
+		if (o.kind() != Camp.Kind.BACK && near < 15 && (band.busy() || band.lines())) return wish;
 		// An arrow in the back makes everybody angry.
 		if (t.body.getLastHurtByMob() == wish.body && near < 18 && o.kind() != Camp.Kind.BACK) return wish;
 		return switch (o.kind()) {
