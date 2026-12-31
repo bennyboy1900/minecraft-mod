@@ -10,7 +10,7 @@ public final class Senses {
 	public static final int EXTRA = 45;
 	/** What the first version could already do. The places of these inputs never change. */
 	private static final int FIRST = 6;
-	private static final int SELF = 26, BLOCKS = 4 + 7 * 3 * 5 + 10, TASK = 9 + Task.COUNT, FOE = 31, FRIEND = 6, ARROW = 7;
+	static final int SELF = 26, BLOCKS = 4 + 7 * 3 * 5 + 10, TASK = 9 + Task.COUNT, FOE = 31, FRIEND = 6, ARROW = 7;
 	public static final int SIZE = SELF + BLOCKS + TASK + 2 * FOE + FRIEND + ARROW + GENES + EXTRA;
 
 	private Senses() {

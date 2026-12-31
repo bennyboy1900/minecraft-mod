@@ -6,7 +6,7 @@ import dev.kilabor.learn.Rng;
  * A simple partner that follows rules instead of learning. Bots that only ever meet themselves get used to opponents
  * that dance around and forget how to finish somebody who stands still, runs away or just walks up to them.
  */
-public final class Sparring {
+public final class Sparring implements Partner {
 	private enum Style {STAND, CHARGE, CIRCLE, FLEE, TRICK}
 
 	private static final float[] YAW = {-60, -25, -10, -4, -1.2F, 0, 1.2F, 4, 10, 25, 60}, PITCH = {-35, -12, -4, -1.2F, 0, 1.2F, 4, 12, 35};
@@ -96,8 +96,8 @@ public final class Sparring {
 		return true;
 	}
 
-	/** Fills in what to press, in the same way as a network does. */
-	public void act(Fighter me, Fighter foe, int[] a) {
+	@Override
+	public void act(Arena arena, Fighter me, Fighter foe, int[] a) {
 		a[0] = a[1] = 1;
 		a[2] = a[3] = a[4] = a[7] = a[8] = 0;
 		a[5] = 5;

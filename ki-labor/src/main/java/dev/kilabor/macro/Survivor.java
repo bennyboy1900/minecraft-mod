@@ -169,12 +169,16 @@ public final class Survivor {
 			case IRON_SWORD, DIAMOND_SWORD, BOW -> 0.2F;
 			case ARMOR -> 0.05F;
 			case STONE_SWORD, WOOD_SWORD, LIGHTER -> 0.15F;
-			case GOLD, HERB, SHELL, WOOL, GLOW -> 0.02F;
-			case DIAMOND_ARMOR, TEMPLATE, NETHERITE, SKULL -> 0.3F;
+			case GOLD, SHELL, WOOL, GLOW -> 0.02F;
+			case DIAMOND_ARMOR, TEMPLATE, NETHERITE -> 0.3F;
+			case SKULL -> 0.5F;
 			case NETHERITE_ARMOR -> 1;
 			case DEBRIS, SCRAP -> 0.08F;
-			case BED, WART, TEAR -> 0.05F;
-			case SMITHING, STAND, BREEZE, DRINK, FIRE_DRINK, WIND_DRINK, APPLE, PUFFER, STEW, SPECTRAL, HEART, SHULKER, ROSE -> 0.3F;
+			case BED, WART, HERB -> 0.05F;
+			case TEAR -> 0.15F;
+			// All of it is needed at the same time in the end, and each took a whole collection to brew.
+			case DRINK, FIRE_DRINK, WIND_DRINK -> 0.8F;
+			case SMITHING, STAND, BREEZE, APPLE, PUFFER, STEW, SPECTRAL, HEART, SHULKER, ROSE -> 0.3F;
 			case BOTTLE -> 0.12F;
 			case STAR, BEACON, CONDUIT -> 0.6F;
 			default -> 0.02F;

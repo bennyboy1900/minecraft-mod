@@ -7,7 +7,7 @@ import dev.kilabor.learn.Rng;
 import dev.kilabor.sim.Act;
 import dev.kilabor.sim.Env;
 import dev.kilabor.sim.Senses;
-import dev.kilabor.sim.Sparring;
+import dev.kilabor.sim.Partner;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +24,7 @@ public final class Reflex {
 		/** An old generation that controls everybody outside of team 0, or null if everybody learns. */
 		public Rival rival;
 		/** Controls everybody outside of team 0 by simple rules. Goes before the old generation. */
-		public Sparring partner;
+		public Partner partner;
 
 		/** Only until the first decision, for exams. */
 		public boolean once;
@@ -43,8 +43,12 @@ public final class Reflex {
 		}
 	}
 
-	/** @param generation where the network comes from */
-	public record Rival(int generation, Net net) {
+	/** @param generation where the network comes from
+	 * @param told hears how the group did, 1 for a victory, half of it for a draw */
+	public record Rival(int generation, Net net, java.util.function.Consumer<Float> told) {
+		public Rival(int generation, Net net) {
+			this(generation, net, null);
+		}
 	}
 
 	public final List<Match> matches = new ArrayList<>();
@@ -121,7 +125,7 @@ public final class Reflex {
 					b.gamma[k] = gamma;
 					Act.apply(env.bots[i], b.act, k * b.heads);
 				} else if (m.partner != null) {
-					m.partner.act(env.bots[i], env instanceof dev.kilabor.sim.DuelEnv d ? d.nearest(env.bots[i]) : null, act);
+					m.partner.act(env.arena, env.bots[i], env instanceof dev.kilabor.sim.DuelEnv d ? d.nearest(env.bots[i]) : null, act);
 					Act.apply(env.bots[i], act, 0);
 				} else {
 					Senses.fill(scratch, 0, env.bots[i], env.arena, env.goals[i]);

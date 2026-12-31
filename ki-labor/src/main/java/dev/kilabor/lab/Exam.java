@@ -1,5 +1,6 @@
 package dev.kilabor.lab;
 
+import dev.kilabor.learn.Policy;
 import dev.kilabor.learn.Rng;
 import dev.kilabor.macro.Lore;
 import dev.kilabor.macro.MacroSim;
@@ -22,6 +23,13 @@ public final class Exam {
 	private static final int EACH = 32;
 
 	private Exam() {
+	}
+
+	/** What the bots really play with, see {@link Group#live}. */
+	private static Policy calm(Group g, Brain brain) {
+		Policy p = brain.create(1);
+		p.actor.set(g.live[brain.ordinal()].p);
+		return p;
 	}
 
 	static void take(Group g, ExecutorService pool, int threads) {
@@ -49,7 +57,7 @@ public final class Exam {
 		List<Snapshot> old = new ArrayList<>();
 		for (Snapshot s : g.generations) if (s.nets != null) old.add(s);
 		if (old.isEmpty()) return;
-		dev.kilabor.learn.Net now = g.policy[Brain.FIGHT.ordinal()].actor.copy();
+		dev.kilabor.learn.Net now = g.live[Brain.FIGHT.ordinal()].copy();
 		Snapshot self = new Snapshot(-1);
 		self.nets = new dev.kilabor.learn.Net[]{now, null, null};
 		double sum = 0, weight = 0;
@@ -120,7 +128,8 @@ public final class Exam {
 			m.env.bots[0].genes = bots[m.bot[0] % bots.length].genes;
 		}
 		Reflex r = new Reflex(list, 77);
-		for (int done = 0; done < steps; done += 100) r.collect(g.policy[brain.ordinal()], 100, 0.99F, false, pool, threads);
+		Policy p = calm(g, brain);
+		for (int done = 0; done < steps; done += 100) r.collect(p, 100, 0.99F, false, pool, threads);
 	}
 
 	private static void lives(Group g, int mode, Skill skill, ExecutorService pool, int threads) {
@@ -150,7 +159,8 @@ public final class Exam {
 			list.add(new Planning.World(sim, new int[together]));
 		}
 		Planning p = new Planning(list, 55);
-		for (int i = 0; i < MacroSim.steps(mode == MacroSim.PROGRESS ? g.config.quest : Quest.SPEEDRUN) / 100; i++) p.collect(g.policy[Brain.PLAN.ordinal()], 100, 0.997F, false, pool, threads);
+		Policy now = calm(g, Brain.PLAN);
+		for (int i = 0; i < MacroSim.steps(mode == MacroSim.PROGRESS ? g.config.quest : Quest.SPEEDRUN) / 100; i++) p.collect(now, 100, 0.997F, false, pool, threads);
 		g.score[skill.ordinal()] = sum[1] == 0 ? 0 : sum[0] / sum[1];
 	}
 
@@ -169,11 +179,17 @@ public final class Exam {
 	}
 
 	public static Score compare(Side a, Side b, Kit.Preset kit, int fights, ExecutorService pool, int threads) {
+		return compare(a, b, kit, null, fights, pool, threads);
+	}
+
+	/** @param other what the second side has, null for the same */
+	public static Score compare(Side a, Side b, Kit.Preset kit, Kit.Preset other, int fights, ExecutorService pool, int threads) {
 		Score out = new Score();
 		List<Reflex.Match> list = new ArrayList<>();
 		for (int i = 0; i < fights; i++) {
 			DuelEnv env = new DuelEnv(new Voxels(DuelEnv.SIZE, 12, DuelEnv.SIZE), 2, 2, Skill.DUEL.ordinal(), new Rng(System.nanoTime() + i));
 			env.preset = kit;
+			env.other = other;
 			env.bots[0].genes = a.bot.genes;
 			env.bots[1].genes = b.bot.genes;
 			boolean[] once = new boolean[2];

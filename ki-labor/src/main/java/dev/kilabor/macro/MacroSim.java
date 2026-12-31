@@ -44,19 +44,36 @@ public final class MacroSim {
 	private final Rng rng;
 	private final float[] stock = new float[Survivor.SIGHTS];
 	private int limit, most;
+	private final int[] from, had;
 
 	/** Remembers how attempts looked when they reached a step, so that others can go on from there. */
 	public static final class Archive {
 		private static final int KEEP = 12;
 		private final Survivor[][] saved = new Survivor[Milestone.COUNT][KEEP];
 		private final int[] count = new int[Milestone.COUNT];
-		private final float[] onward = new float[Milestone.COUNT];
+		/** How often somebody went on from there, and how many new steps came of it. */
+		private final float[] tried = new float[Milestone.COUNT], fruit = new float[Milestone.COUNT];
 
 		synchronized void add(int m, Survivor s, Rng rng) {
 			int at = count[m] < KEEP ? count[m] : rng.below(KEEP);
+			// Whoever arrives with better things and in better health has the better prospects. Now and then anybody will do, for variety.
+			if (count[m] >= KEEP && !rng.chance(0.1) && fit(s) < fit(saved[m][at])) {
+				int other = rng.below(KEEP);
+				if (fit(s) < fit(saved[m][other])) return;
+				at = other;
+			}
 			if (saved[m][at] == null) saved[m][at] = new Survivor();
 			saved[m][at].set(s);
 			count[m]++;
+		}
+
+		private static float fit(Survivor s) {
+			float f = s.health / 20 + s.food / 20 + s.plates() * 0.3F + s.sword() * 0.25F + s.pick() * 0.1F;
+			for (Item i : new Item[]{Item.SHIELD, Item.BOW, Item.WATER, Item.LIGHTER}) if (s.has(i) > 0) f += 0.2F;
+			f += Math.min(8, s.has(Item.MEAT)) * 0.06F + Math.min(16, s.has(Item.ARROW)) * 0.02F + s.reached() * 0.05F;
+			// Everything that is needed later counts, whatever it is.
+			for (int i = 0; i < Item.COUNT; i++) if (s.inv[i] > 0) f += 0.05F;
+			return f - s.time / 72000F;
 		}
 
 		/** Prefers the steps after which most attempts get stuck. */
@@ -64,9 +81,32 @@ public final class MacroSim {
 			int last = -1;
 			for (int i = 0; i < quest.path.size(); i++) if (count[quest.path.get(i).ordinal()] > 0) last = i;
 			if (last < 0) return -1;
-			int at = rng.chance(0.25) ? rng.below(last + 1) : Math.max(0, last - (int) (Math.abs(rng.gauss()) * 3));
+			float dice = rng.unit();
+			int at = 0;
+			if (dice < 0.45F) at = Math.max(0, last - (int) (Math.abs(rng.gauss()) * 3));
+			else if (dice < 0.6F) at = rng.below(last + 1);
+			else {
+				// Where most has come of it lately, and where hardly anybody has tried yet. The furthest step can be a dead end.
+				float best = -1, all = 1;
+				for (float t : tried) all += t;
+				for (int i = 0; i <= last; i++) {
+					int m = quest.path.get(i).ordinal();
+					if (count[m] == 0) continue;
+					float v = (fruit[m] + 0.5F) / (tried[m] + 1) + 1.2F * (float) Math.sqrt(Math.log(all + 1) / (tried[m] + 1)) + 0.1F * rng.unit();
+					if (v > best) {
+						best = v;
+						at = i;
+					}
+				}
+			}
 			while (count[quest.path.get(at).ordinal()] == 0) at++;
 			return quest.path.get(at).ordinal();
+		}
+
+		/** @param steps how many new steps somebody took who went on from there */
+		synchronized void told(int m, int steps) {
+			tried[m] = tried[m] * 0.998F + 1;
+			fruit[m] = fruit[m] * 0.998F + Math.min(3, steps);
 		}
 
 		synchronized void load(int m, Survivor into, Rng rng) {
@@ -85,6 +125,8 @@ public final class MacroSim {
 		active = new boolean[count];
 		resumed = new boolean[count];
 		points = new int[count];
+		from = new int[count];
+		had = new int[count];
 	}
 
 	public void reset() {
@@ -111,6 +153,8 @@ public final class MacroSim {
 					s.steps = 0;
 					s.time = Math.min(s.time, limit / 2);
 					resumed[i] = true;
+					from[i] = m;
+					had[i] = s.reached();
 				}
 			}
 			if (!resumed[i]) look(s, 0.6F);
@@ -172,6 +216,7 @@ public final class MacroSim {
 		if (mode == SURVIVE && success) reward[i] += 1;
 		sum[i] += reward[i];
 		active[i] = false;
+		if (resumed[i] && archive != null) archive.told(from[i], s.reached() - had[i]);
 		done[i] = (byte) (s.dead || win ? 1 : 2);
 		if (listener != null) listener.ended(this, i, success, score, sum[i]);
 	}

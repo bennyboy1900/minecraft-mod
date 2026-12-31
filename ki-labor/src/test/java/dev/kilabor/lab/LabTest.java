@@ -16,6 +16,7 @@ import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.Fighter;
 import dev.kilabor.sim.Kit;
 import dev.kilabor.sim.MoveEnv;
+import dev.kilabor.sim.Senses;
 import dev.kilabor.sim.Sparring;
 import dev.kilabor.sim.Task;
 import dev.kilabor.sim.Voxels;
@@ -310,7 +311,7 @@ class LabTest {
 		// At the beginning every option is as likely as any other.
 		for (int h : p.heads) for (int i = 0; i < b.logp.length; i++) b.logp[i] -= (float) Math.log(h);
 		float before = chance(p, seen);
-		for (int i = 0; i < 30; i++) Ppo.update(p, List.of(b), 2, 1024, 0, 0, e, 0.05F, POOL, 2, new Rng(i));
+		for (int i = 0; i < 30; i++) Ppo.update(p, List.of(b), 2, 1024, 0, 0, e, 0.05F, null, POOL, 2, new Rng(i));
 		assertTrue(chance(p, seen) > before + 0.05F, before + " -> " + chance(p, seen));
 	}
 
@@ -459,5 +460,82 @@ class LabTest {
 		assertEquals(35, n);
 		assertEquals(Milestone.FULL_NETHERITE, Quest.NETHERITE.path.getLast());
 		assertEquals(Milestone.ALL_EFFECTS, Quest.EFFECTS.path.getLast());
+	}
+
+	/** Everything a bot sees in a mirrored world has to be what the mirror makes of it. */
+	@Test
+	void mirrorSwapsLeftAndRight() {
+		Rng rng = new Rng(4);
+		int seen = 0;
+		for (int k = 0; k < 60; k++) {
+			DuelEnv[] e = new DuelEnv[2];
+			for (int i = 0; i < 2; i++) {
+				e[i] = new DuelEnv(new Voxels(DuelEnv.SIZE, 12, DuelEnv.SIZE), 2, 2, 0, new Rng(k));
+				e[i].preset = DuelEnv.ARTS[k % DuelEnv.ARTS.length];
+				e[i].reset();
+			}
+			Fighter a = e[0].bots[0], b = e[0].bots[1];
+			float x = rng.below(12) + 7.3F, z = rng.below(12) + 7.4F;
+			a.place(x, 4, z, 90 * rng.below(4));
+			b.place(x + rng.range(-4, 4), 4 + rng.range(0, 3), z + rng.range(-4, 4), rng.range(-180, 180));
+			for (Fighter f : e[0].bots) {
+				f.vx = rng.range(-0.3F, 0.3F);
+				f.vz = rng.range(-0.3F, 0.3F);
+				f.mx = f.vx;
+				f.mz = f.vz;
+				f.pitch = rng.range(-40, 60);
+			}
+			e[0].arena.put(b, a.x + rng.range(-3, 3), 4, a.z + rng.range(-3, 3));
+			dev.kilabor.sim.Cart c = e[0].arena.carts.getFirst();
+			e[1].arena.put(e[1].bots[1], DuelEnv.SIZE - c.x, c.y, c.z);
+			for (int i = 0; i < 2; i++) {
+				Fighter f = e[0].bots[i], g = e[1].bots[i];
+				g.place(DuelEnv.SIZE - f.x, f.y, f.z, -f.yaw);
+				g.pitch = f.pitch;
+				g.vx = -f.vx;
+				g.vz = f.vz;
+				g.mx = g.vx;
+				g.mz = g.vz;
+			}
+			for (int px = 0; px < DuelEnv.SIZE; px++) for (int y = 0; y < 12; y++) for (int pz = 0; pz < DuelEnv.SIZE; pz++) e[1].arena.grid.set(DuelEnv.SIZE - 1 - px, y, pz, e[0].arena.grid.get(px, y, pz));
+			float[] one = new float[Senses.SIZE], two = new float[Senses.SIZE], flip = new float[Senses.SIZE];
+			Senses.fill(one, 0, a, e[0].arena, e[0].goals[0]);
+			Senses.fill(two, 0, e[1].bots[0], e[1].arena, e[1].goals[0]);
+			dev.kilabor.sim.Mirror.senses(one, 0, flip);
+			for (int i = 0; i < flip.length; i++) {
+				assertEquals(two[i], flip[i], 0.02F, "input " + i);
+				if (one[i] != flip[i]) seen++;
+			}
+			dev.kilabor.sim.Mirror.senses(flip, 0, two);
+			assertArrayEquals(one, two);
+		}
+		assertTrue(seen > 500);
+	}
+
+	/** A hunter finds out how to beat a group that does not learn, and then plays in its league. */
+	@Test
+	void hunterJoinsTheLeagueAndIsSaved() throws Exception {
+		Config c = new Config(dev.kilabor.macro.Quest.PVP);
+		c.bots = 8;
+		c.worlds = 2;
+		c.generation = 20;
+		c.drill[Drill.HUNT.ordinal()] = 3;
+		c.kit = Kit.Preset.SWORD.ordinal();
+		c.drill[Drill.LEAGUE.ordinal()] = 3;
+		Group g = new Group("jagd", c, 3);
+		g.begin();
+		g.running = true;
+		g.hunters.league.add(new Hunters.Hunter(g.policy[0].actor.copy(), 1, 0, 0.8F, 0.2F));
+		g.hunters.changed = true;
+		for (int i = 0; i < 12; i++) g.round(POOL, 2, List.of());
+		assertTrue(g.hunters.rounds > 0, "nobody hunts");
+		assertTrue(0.2F != g.hunters.league.getFirst().beaten, "nobody plays against the hunter");
+		c.drill[Drill.VERSUS.ordinal()] = 3;
+		java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("lab");
+		Store.write(dir, g);
+		Group h = Store.read(dir);
+		assertEquals(1, h.hunters.league.size());
+		assertArrayEquals(c.drill, h.config.drill);
+		assertArrayEquals(g.master, h.master);
 	}
 }

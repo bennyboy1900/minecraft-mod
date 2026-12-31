@@ -56,8 +56,33 @@ public final class ArenaSession implements Session {
 	 * @param level difficulty from 0 to 1, below 0 as hard as the bots can take
 	 * @param own generation that plays, null for the newest
 	 * @param rival generation of the opponents, null for the same
-	 * @param pace how many times faster than real time they practise */
-	public record Setup(Mode mode, Skill skill, int bots, float level, Kit.Preset kit, Snapshot own, Snapshot rival, int pace) {
+	 * @param pace how many times faster than real time they practise
+	 * @param versus somebody else to fight against, null if they stay among themselves */
+	public record Setup(Mode mode, Skill skill, int bots, float level, Kit.Preset kit, Snapshot own, Snapshot rival, int pace, Versus versus) {
+		public Setup(Mode mode, Skill skill, int bots, float level, Kit.Preset kit, Snapshot own, Snapshot rival, int pace) {
+			this(mode, skill, bots, level, kit, own, rival, pace, null);
+		}
+	}
+
+	/** Two bots that fight each other, as often as somebody wants to see it.
+	 * @param bot of the group that is shown first
+	 * @param group where the other one is from
+	 * @param foe the other one
+	 * @param kit what the other one has */
+	public record Versus(int bot, Group group, int foe, Kit.Preset kit) {
+	}
+
+	/** Victories of both sides, only if somebody else is there. */
+	public final java.util.concurrent.atomic.AtomicInteger[] score = {new java.util.concurrent.atomic.AtomicInteger(), new java.util.concurrent.atomic.AtomicInteger(), new java.util.concurrent.atomic.AtomicInteger()};
+
+	/** Who is behind the numbers of a place. */
+	private Bot who(Plot p, int i) {
+		Bot[] all = crowd(i).bots;
+		return all[p.bot[i] % all.length];
+	}
+
+	private Group crowd(int i) {
+		return setup.versus != null && i == 1 ? setup.versus.group : group;
 	}
 
 	/** Everybody who uses the same network, and what they experience. */
@@ -224,16 +249,18 @@ public final class ArenaSession implements Session {
 			if (lapse) memory = new Voxels(size, 12, size);
 			DuelEnv d = new DuelEnv(lapse ? memory : grid, n, all ? n : 2, (all ? Skill.FFA : n > 2 ? Skill.TEAM : Skill.DUEL).ordinal(), size, new Rng(rng.next()));
 			d.preset = setup.kit;
+			if (setup.versus != null) d.other = setup.versus.kit;
 			d.choose = group::art;
 			env = d;
 		}
 		int[] who = new int[n];
-		for (int i = 0; i < n; i++) who[i] = (used + i) % group.bots.length;
+		for (int i = 0; i < n; i++) who[i] = setup.versus == null ? (used + i) % group.bots.length : i == 0 ? setup.versus.bot : setup.versus.foe;
 		Plot p = new Plot(env, grid, memory, origin, who, crew);
 		env.pace = group.config.pace;
 		env.levels = s -> setup.level < 0 ? group.levels.draw(s, p.dice) : setup.level;
 		env.listener = (e, r) -> {
 			attempts.incrementAndGet();
+			if (setup.versus != null && r.bot == 0) score[r.draw ? 2 : r.success ? 0 : 1].incrementAndGet();
 			boolean odd = p.idea && r.bot == 0;
 			if (r.success) {
 				successes.incrementAndGet();
@@ -300,8 +327,7 @@ public final class ArenaSession implements Session {
 
 	/** What the next attempt is about. */
 	private void draw(Plot p) {
-		Bot[] bots = group.bots;
-		for (int i = 0; i < p.bot.length; i++) p.env.bots[i].genes = bots[p.bot[i] % bots.length].genes;
+		for (int i = 0; i < p.bot.length; i++) p.env.bots[i].genes = who(p, i).genes;
 		if (p.env instanceof MoveEnv m) m.only = setup.skill != null ? setup.skill.ordinal() - Skill.MOVES : group.task(p.dice);
 	}
 
@@ -514,7 +540,7 @@ public final class ArenaSession implements Session {
 			Fighter f = p.env.bots[i];
 			BotEntity b = p.body[i];
 			if (b == null || b.isRemoved()) {
-				Bot bot = group.bots[p.bot[i] % group.bots.length];
+				Bot bot = who(p, i);
 				b = p.body[i] = new BotEntity(level, bot.name, team(p, i), p.bot[i]);
 				b.virtual = true;
 				int at = i;
@@ -549,6 +575,7 @@ public final class ArenaSession implements Session {
 	}
 
 	private int team(Plot p, int i) {
+		if (setup.versus != null) return i == 0 ? 0xFF5AA9FF : 0xFFFF6B5E;
 		return p.bot.length == 2 || p.env.bots[i].team > 1 ? group.config.color : p.env.bots[i].team == 0 ? 0xFF5AA9FF : 0xFFFF6B5E;
 	}
 
@@ -616,6 +643,7 @@ public final class ArenaSession implements Session {
 
 	/** Attempts so far and how many of them worked out. */
 	public String result() {
+		if (setup.versus != null) return who(plots.getFirst(), 0).name + " " + score[0] + " : " + score[1] + " " + who(plots.getFirst(), 1).name + (score[2].get() == 0 ? "" : ", " + score[2] + " unentschieden");
 		int n = attempts.get();
 		return n == 0 ? "" : n + " Versuche, " + Math.round(successes.get() * 100F / n) + " % geschafft";
 	}
@@ -637,6 +665,7 @@ public final class ArenaSession implements Session {
 
 	@Override
 	public String title() {
+		if (setup.versus != null) return "Bot gegen Bot";
 		return setup.skill != null ? setup.skill.title : setup.mode == null ? "Trainingslager" : setup.mode.title;
 	}
 
@@ -659,9 +688,9 @@ public final class ArenaSession implements Session {
 		List<View> out = new ArrayList<>();
 		for (Plot p : plots) for (int i = 0; i < p.bot.length; i++) {
 			Fighter f = p.env.bots[i];
-			String doing = p.env instanceof MoveEnv m ? m.task.title + " " + Math.round(m.level * 100) + " %" : p.env instanceof BossEnv b ? "gegen " + Group.mob(b.level) : f.dead ? "ausgeschieden" : p.env instanceof DuelEnv d ? "Kampf mit " + d.kind.title : "Kampf";
-			out.add(new View(p.bot[i], group.bots[p.bot[i] % group.bots.length].name, p.body[i] == null || p.body[i].isRemoved() ? -1 : p.body[i].getId(), f.health / f.maxHealth, doing + (p.idea && i == 0 ? " (probiert Neues)" : ""), p.env.sum[i], f.dead,
-					points[p.bot[i] % points.length], new Vec3(f.x + p.origin.getX(), f.y + p.origin.getY(), f.z + p.origin.getZ()), group));
+			String doing = p.env instanceof MoveEnv m ? m.task.title + " " + Math.round(m.level * 100) + " %" : p.env instanceof BossEnv b ? "gegen " + Group.mob(b.level) : f.dead ? "ausgeschieden" : p.env instanceof DuelEnv d ? "Kampf mit " + (i == 0 ? d.kind : d.rivals).title : "Kampf";
+			out.add(new View(p.bot[i], who(p, i).name, p.body[i] == null || p.body[i].isRemoved() ? -1 : p.body[i].getId(), f.health / f.maxHealth, doing + (p.idea && i == 0 ? " (probiert Neues)" : ""), p.env.sum[i], f.dead,
+					setup.versus != null ? score[i].get() : points[p.bot[i] % points.length], new Vec3(f.x + p.origin.getX(), f.y + p.origin.getY(), f.z + p.origin.getZ()), crowd(i)));
 		}
 		return out;
 	}

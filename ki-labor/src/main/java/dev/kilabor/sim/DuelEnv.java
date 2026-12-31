@@ -17,6 +17,15 @@ public final class DuelEnv extends Env {
 	public java.util.function.Function<Rng, Kit.Preset> choose;
 	/** What this fight is about. */
 	public Kit.Preset kind = Kit.Preset.SWORD;
+	/** What everybody outside of team 0 has, null for the same. And what it was in this fight. */
+	public Kit.Preset other;
+	public Kit.Preset rivals = Kit.Preset.SWORD;
+	/** Whether this is practice, where not every fight has to be a fair one. */
+	public boolean training;
+	/** How often both have little health left, how often only one of them has, and how often they have different things. */
+	public float endgame, handicap, versus;
+	/** How much the hints for single parts of a trick count, from 0 to 1. */
+	public java.util.function.ToDoubleFunction<Kit.Preset> help = k -> 1;
 	/**
 	 * How often a fight starts right before the interesting moment: somebody is up in the air with a mace, or a minecart
 	 * already stands next to the opponent. Nobody would find out by chance what that is good for.
@@ -60,30 +69,46 @@ public final class DuelEnv extends Env {
 	/** All ways of fighting that are different enough to be counted separately. */
 	public static final Kit.Preset[] ARTS = {Kit.Preset.MACE, Kit.Preset.SPEAR_MACE, Kit.Preset.SPEAR, Kit.Preset.CART, Kit.Preset.TOTEM, Kit.Preset.SWORD, Kit.Preset.SHIELD, Kit.Preset.AXE, Kit.Preset.BOW, Kit.Preset.FULL, Kit.Preset.FISTS};
 
-	private Kit draw() {
-		kind = preset;
-		if (preset == Kit.Preset.ALL) kind = choose != null ? choose.apply(rng) : ARTS[rng.below(ARTS.length)];
-		return kind == Kit.Preset.MIXED ? random(rng) : kind.kit;
+	private Kit.Preset draw(Kit.Preset of) {
+		return of == Kit.Preset.ALL ? choose != null ? choose.apply(rng) : ARTS[rng.below(ARTS.length)] : of;
+	}
+
+	private Kit pack(Kit.Preset of) {
+		Kit kit = of == Kit.Preset.MIXED ? random(rng) : of.kit;
+		// Without the weapon everybody already knows, only the new one is left to win with.
+		if (training && kit.arms().special() && rng.chance(0.35)) {
+			fair = false;
+			return kit.pure(rng.below(4));
+		}
+		return kit;
+	}
+
+	/** Something else that is about as good. */
+	private Kit.Preset match(Kit.Preset of) {
+		for (int i = 0; i < 20; i++) {
+			Kit.Preset p = ARTS[rng.below(ARTS.length)];
+			if (p != of && p.kit.armor() == of.kit.armor()) return p;
+		}
+		return of;
 	}
 
 	@Override
 	protected void setup() {
 		winner = -1;
-		Kit kit = draw();
 		fair = true;
-		if (lift > 0 && kit.arms().special() && rng.chance(0.5)) {
-			// Without the weapon everybody already knows, only the new one is left to win with.
-			fair = false;
-			kit = kit.pure(rng.below(4));
-		}
-		limit = ((kit.armor() == 5 ? 2400 : 1200) + Math.max(0, bots.length - 6) * 25) * patience;
+		kind = draw(preset);
+		boolean mixed = training && other == null && !kind.many() && rng.chance(versus);
+		rivals = other != null ? draw(other) : mixed ? match(kind) : kind;
+		Kit kit = pack(kind), second = rivals == kind ? kit : pack(rivals);
+		if (rivals != kind) fair = false;
+		limit = ((Math.max(kit.armor(), second.armor()) == 5 ? 2400 : 1200) + Math.max(0, bots.length - 6) * 25) * patience;
 		level = (float) levels.applyAsDouble(skill);
 		if (template != null) ((Voxels) arena.grid).copy(template);
 		else if (!custom) {
 			Grid g = arena.grid;
 			g.clear();
 			g.fill(1, FLOOR - 1, 1, size - 2, FLOOR - 1, size - 2, Grid.SOLID);
-			for (int y = FLOOR; y < FLOOR + (kit.flies() ? 7 : 3); y++) for (int i = 0; i < size; i++) {
+			for (int y = FLOOR; y < FLOOR + (kit.flies() || second.flies() ? 7 : 3); y++) for (int i = 0; i < size; i++) {
 				g.set(i, y, 0, Grid.WALL);
 				g.set(i, y, size - 1, Grid.WALL);
 				g.set(0, y, i, Grid.WALL);
@@ -95,7 +120,7 @@ public final class DuelEnv extends Env {
 		for (int i = 0; i < bots.length; i++) {
 			Fighter f = bots[i];
 			f.team = i % teams;
-			f.equip(kit);
+			f.equip(f.team == 0 ? kit : second);
 			if (spawns != null) {
 				double[] s = spawns[i % spawns.length];
 				f.place(s[0], s[1], s[2], (float) s[3]);
@@ -113,17 +138,26 @@ public final class DuelEnv extends Env {
 			seen[i][4] = f.carts;
 			seen[i][5] = f.wind;
 		}
-		if (lift > 0 && kit.armor() == 5 && rng.chance(0.5)) {
-			// Fights in this armor last for minutes. Those that start late teach how to bring them to an end.
+		if (training && rng.chance(kit.armor() == 5 ? endgame : endgame / 3)) {
+			// Fights in netherite last for minutes. Those that start late teach how to bring them to an end.
 			fair = false;
-			int left = rng.below(kit.arms().totems() + 1);
-			float health = rng.range(4, 20);
+			float left = rng.unit(), health = rng.range(4, 20);
 			for (Fighter f : bots) {
-				f.totems = left;
+				f.totems = (int) (left * (f.kit.arms().totems() + 1));
 				f.health = Math.min(20, health + rng.range(0, 4));
 			}
+		} else if (training && rng.chance(handicap)) {
+			fair = false;
+			int behind = rng.below(teams);
+			for (Fighter f : bots) if (f.team == behind) {
+				f.health = rng.range(7, 13);
+				f.totems /= 2;
+			}
 		}
-		if (lift > 0 && rng.chance(lift)) lift();
+		if (training && rng.chance(lift)) {
+			fair = false;
+			lift();
+		}
 	}
 
 	private void lift() {
@@ -253,6 +287,7 @@ public final class DuelEnv extends Env {
 	 */
 	private void hint(int i, Fighter f, Fighter o, double dist) {
 		int[] s = seen[i];
+		float k = (float) help.applyAsDouble(f.team == 0 ? kind : rivals), before = reward[i];
 		if (f.smashes > s[0]) reward[i] += 0.3F;
 		// Forwards towards the other one, best of all from the air.
 		if (f.lunges > s[1] && f.lunges <= 25 && dist > 3.5 && f.vx * (o.x - f.x) + f.vz * (o.z - f.z) > 0.7 * dist) reward[i] += f.ground ? 0.03F : 0.08F;
@@ -260,6 +295,7 @@ public final class DuelEnv extends Env {
 		if (f.blasts > s[3]) reward[i] += 0.4F;
 		if (f.carts < s[4] && dist < 6) for (Cart c : arena.carts) if (c.by == f && c.age <= 1) reward[i] += Math.hypot(c.x - o.x, c.z - o.z) < 2.5 ? 0.15F : 0.03F;
 		if (f.wind < s[5] && f.pitch > 60 && f.wind > f.kit.arms().wind() - 30 && dist < 9) reward[i] += f.ground ? 0.02F : 0.05F;
+		reward[i] = before + (reward[i] - before) * k;
 		s[0] = f.smashes;
 		s[1] = f.lunges;
 		s[2] = f.stabs;
@@ -292,7 +328,7 @@ public final class DuelEnv extends Env {
 			if (!Double.isNaN(last[i])) reward[i] += (float) (now - last[i]);
 			last[i] = now;
 			reward[i] -= 0.0004F;
-			if (lift > 0 && f.kit.arms().special()) hint(i, f, o, dist);
+			if (training && f.kit.arms().special()) hint(i, f, o, dist);
 		}
 		if (alive() > 1) return;
 		over = true;

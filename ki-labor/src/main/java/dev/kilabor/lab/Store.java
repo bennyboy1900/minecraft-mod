@@ -19,7 +19,7 @@ import java.util.List;
 
 /** Reads and writes groups. A file is only replaced once the new one is complete, so a crash never costs more than a minute. */
 final class Store {
-	private static final int MAGIC = 0x4B494C42, VERSION = 6;
+	private static final int MAGIC = 0x4B494C42, VERSION = 7;
 
 	private Store() {
 	}
@@ -91,6 +91,20 @@ final class Store {
 					g.masters.write(packed);
 					packed.flush();
 					zip.finish();
+				});
+			}
+			if (g.hunters.changed) {
+				g.hunters.changed = false;
+				List<Hunters.Hunter> hunters = List.copyOf(g.hunters.league);
+				file(dir.resolve("jaeger.bin"), out -> {
+					out.writeInt(hunters.size());
+					for (Hunters.Hunter h : hunters) {
+						out.writeInt(h.number);
+						out.writeInt(h.prey);
+						out.writeFloat(h.won);
+						out.writeFloat(h.beaten);
+						floats(out, h.net.p);
+					}
 				});
 			}
 			file(dir.resolve("gruppe.bin"), out -> group(out, g));
@@ -189,6 +203,15 @@ final class Store {
 		floats(out, g.habit);
 		longs(out, g.artFights);
 		floats(out, g.art);
+		out.writeInt(c.drill.length);
+		for (int d : c.drill) out.writeInt(d);
+		out.writeBoolean(c.mirror);
+		floats(out, g.master);
+		out.writeInt(g.hunters.count);
+		float[] beaten = new float[all.size()];
+		for (int i = 0; i < beaten.length; i++) beaten[i] = all.get(i).beaten;
+		floats(out, beaten);
+		for (Net n : g.live) floats(out, n.p);
 	}
 
 	static Group read(Path dir) throws IOException {
@@ -365,9 +388,41 @@ final class Store {
 				into(in, g.artFights);
 				into(in, g.art);
 			}
+			if (version > 6) {
+				int many = in.readInt();
+				for (int i = 0; i < many; i++) {
+					int d = in.readInt();
+					if (i < c.drill.length) c.drill[i] = Math.clamp(d, 0, 3);
+				}
+				c.mirror = in.readBoolean();
+				into(in, g.master);
+				g.hunters.count = in.readInt();
+				float[] beaten = floats(in);
+				for (int i = 0; i < Math.min(beaten.length, g.generations.size()); i++) g.generations.get(i).beaten = beaten[i];
+				for (int i = 0; i < g.live.length; i++) {
+					float[] v = floats(in);
+					if (v.length == g.live[i].p.length) g.live[i] = g.live[i].copy().set(v);
+				}
+			}
 			masters(dir.resolve("meister.bin"), g);
+			hunters(dir.resolve("jaeger.bin"), g);
 			g.begin();
 			return g;
+		}
+	}
+
+	private static void hunters(Path p, Group g) {
+		if (!Files.exists(p)) return;
+		Net like = g.policy[Brain.FIGHT.ordinal()].actor;
+		try (DataInputStream in = new DataInputStream(new BufferedInputStream(Files.newInputStream(p), 1 << 16))) {
+			for (int n = Math.min(100, in.readInt()); n > 0; n--) {
+				int number = in.readInt(), prey = in.readInt();
+				float won = in.readFloat(), beaten = in.readFloat();
+				float[] v = floats(in);
+				if (v.length == like.p.length) g.hunters.league.add(new Hunters.Hunter(like.copy().set(v), number, prey, won, beaten));
+			}
+		} catch (IOException | RuntimeException e) {
+			g.tell("Die gespeicherten Jäger ließen sich nicht lesen und entstehen neu");
 		}
 	}
 

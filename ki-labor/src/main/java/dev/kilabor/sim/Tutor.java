@@ -7,7 +7,7 @@ import dev.kilabor.learn.Rng;
  * tactics nor defence. Bots only see it to get the idea of a trick with several steps, when and how to use it well is
  * something they have to find out in their own fights.
  */
-public final class Tutor {
+public final class Tutor implements Partner {
 	private static final float[] YAW = {-60, -25, -10, -4, -1.2F, 0, 1.2F, 4, 10, 25, 60}, PITCH = {-35, -12, -4, -1.2F, 0, 1.2F, 4, 12, 35};
 	private final Rng rng;
 	private int phase, side = 1, melee, away;
@@ -37,7 +37,7 @@ public final class Tutor {
 		return me.ray(foe, -Math.sin(me.yaw * Body.DEG) * cp, -Math.sin(me.pitch * Body.DEG), Math.cos(me.yaw * Body.DEG) * cp, reach) >= 0;
 	}
 
-	/** Fills in what to press, in the same way as a network does. */
+	@Override
 	public void act(Arena arena, Fighter me, Fighter foe, int[] a) {
 		a[0] = a[1] = 1;
 		a[2] = a[3] = a[4] = a[7] = a[8] = 0;

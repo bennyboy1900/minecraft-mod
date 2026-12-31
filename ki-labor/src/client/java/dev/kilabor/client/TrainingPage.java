@@ -1,6 +1,7 @@
 package dev.kilabor.client;
 
 import dev.kilabor.lab.Config;
+import dev.kilabor.lab.Drill;
 import dev.kilabor.lab.Group;
 import dev.kilabor.lab.Mode;
 import dev.kilabor.mc.Live;
@@ -81,9 +82,10 @@ final class TrainingPage {
 		d.wrapped("Alle Bots einer Gruppe teilen sich ihr Wissen. Was einer herausfindet, lernen alle.", 18, 224, 0.75F, 102, Look.GREY);
 
 		t.board(132, 54, 340, 231);
-		t.chips("tab", new String[]{"Was sie üben", "Größe und Tempo", "Wie sie lernen"}, 140, 60, 324, tab, k -> tab = k);
+		t.chips("tab", new String[]{"Was sie üben", "Kampftraining", "Größe und Tempo", "Wie sie lernen"}, 140, 60, 324, tab, k -> tab = k);
 		if (tab == 0) modes(t, g, c);
-		else if (tab == 1) pace(t, g, c);
+		else if (tab == 1) drills(t, g, c);
+		else if (tab == 2) pace(t, g, c);
 		else learning(t, g, c);
 	}
 
@@ -114,6 +116,63 @@ final class TrainingPage {
 		if (c.plan[Mode.FREE.ordinal()] > 0 && LabScreen.lab().templates.isEmpty()) d.fitted("Free Training nutzt deine Arenen. Speichere eine unter „Welten“, bis dahin wird normal gekämpft.", 140, 271, 0.75F, 324, Look.GOLD);
 	}
 
+	/** The ways to practise fighting, and with what. */
+	private void drills(LabScreen t, Group g, Config c) {
+		Pen d = t.d;
+		boolean fights = c.plan[Mode.PVP.ordinal()] + c.plan[Mode.FREE.ordinal()] + c.plan[Mode.TEAM.ordinal()] > 0;
+		for (Drill m : Drill.values()) {
+			int i = m.ordinal(), on = c.drill[i];
+			float x = 140 + i % 2 * 164, y = 78 + i / 2 * 37, w = 160, h = 34;
+			float o = t.spot("drill" + m, x, y, w, h, b -> {
+				Sound.click();
+				c.drill[i] = Math.floorMod(on + b, 4);
+				c.league = c.drill[Drill.LEAGUE.ordinal()] > 0;
+				changed(g);
+			}, "Linksklick mehr, Rechtsklick weniger", "Gerade: " + SHARE[on]), lit = t.glide("drill" + m, on > 0 ? 1 : 0);
+			d.round(x, y, w, h, 3, Look.mix(Look.mix(Look.HOLE, 0xFF173A2A, lit), Look.HOVER, o * 0.5F));
+			d.item(m.icon, x + 15, y + 14, 16);
+			d.fitted(m.title, x + 30, y + 5, 0.9F, 60, on > 0 ? 0xFFFFFFFF : Look.GREY);
+			d.wrapped(m.desc, x + 30, y + 14.5F, 0.68F, w - 35, Look.GREY);
+			for (int k = 0; k < 3; k++) d.rect(x + 7 + k * 6, y + 27, 5, 2.5F, k < on ? Look.GREEN : 0xFF2A3F4E);
+			String now = switch (m) {
+				case HUNT -> g.hunters.league.isEmpty() ? "" : g.hunters.league.size() + " in der Liga";
+				case TUTOR -> tutor(g);
+				case RULES -> g.config.quest == dev.kilabor.macro.Quest.PVP ? Look.percent(g.arts()) + " Siege" : "";
+				default -> "";
+			};
+			d.right(now, x + w - 5, y + 5.5F, 0.7F, Look.GREEN);
+		}
+		t.head("Kit", 140, 230);
+		kits(t, g, c, 140, 239);
+		if (!fights) d.fitted("Wirkt, sobald unter „Was sie üben“ ein Kampfmodus an ist.", 164, 230, 0.75F, 300, Look.GOLD);
+		else if (!c.league) d.fitted("Ohne Liga gibt es auch keine Jäger.", 164, 230, 0.75F, 300, Look.GOLD);
+	}
+
+	/** How often they beat somebody who knows all the tricks. */
+	private static String tutor(Group g) {
+		float sum = 0;
+		int n = 0;
+		for (float v : g.master) if (v >= 0) {
+			sum += v;
+			n++;
+		}
+		return n == 0 ? "" : Look.percent(sum / n) + " Siege";
+	}
+
+	private void kits(LabScreen t, Group g, Config c, float a, float top) {
+		for (Kit.Preset k : Kit.Preset.values()) {
+			int i = k.ordinal();
+			float x = a + i % 7 * 46.4F, y = top + i / 7 * 21, o = t.spot("kit" + k, x, y, 44.6F, 19, e -> {
+				Sound.click();
+				c.kit = i;
+				changed(g);
+			}, k.title);
+			t.d.round(x, y, 44.6F, 19, 2, c.kit == i ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
+			t.d.item(k.icon, x + 22.3F, y + 7, 11);
+			t.d.fittedCentered(k.title, x + 22.3F, y + 13, 0.55F, 42, c.kit == i ? 0xFFFFFFFF : Look.GREY);
+		}
+	}
+
 	private void pace(LabScreen t, Group g, Config c) {
 		float a = 142, b = 308, w = 150;
 		t.slider("bots", "Bots", Integer.toString(c.bots), a, 84, w, at(BOTS, c.bots), BOTS.length, k -> {
@@ -142,19 +201,6 @@ final class TrainingPage {
 			c.generation = LENGTH[k];
 			changed(g);
 		}, "Nach so vielen Entscheidungen folgt eine Prüfung", "und das Können wird als Generation gespeichert.");
-		t.head("Ausrüstung im PvP", a, 176);
-		Kit.Preset[] all = Kit.Preset.values();
-		for (Kit.Preset k : all) {
-			int i = k.ordinal();
-			float x = a + i % 5 * 63.6F, y = 186 + i / 5 * 16.5F, o = t.spot("kit" + k, x, y, 61.6F, 15, e -> {
-				Sound.click();
-				c.kit = i;
-				changed(g);
-			}, k.title);
-			t.d.round(x, y, 61.6F, 15, 2, c.kit == i ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
-			t.d.item(k.icon, x + 8, y + 7.5F, 11);
-			t.d.fitted(k.title, x + 15, y + 4.5F, 0.7F, 45, c.kit == i ? 0xFFFFFFFF : Look.GREY);
-		}
 		int cores = LabScreen.lab().cores();
 		t.d.wrapped(c.bots * c.worlds + " Plätze gleichzeitig. Das Training rechnet außerhalb der Echtzeit auf " + cores + (cores == 1 ? " Prozessorkern" : " Prozessorkernen") + ", auch auf dem Titelbildschirm. Das Ticktempo der sichtbaren Welt stellst du unter „Welten“ ein.", a, 238, 0.8F, 316, Look.GREY);
 	}
@@ -178,10 +224,10 @@ final class TrainingPage {
 			c.coach = v;
 			changed(g);
 		});
-		t.toggle("league", "Liga: auch gegen frühere Generationen kämpfen", a, 134, 316, c.league, v -> {
-			c.league = v;
+		t.toggle("mirror", "Spiegeln: links gelernt gilt auch rechts", a, 134, 316, c.mirror, v -> {
+			c.mirror = v;
 			changed(g);
-		}, "Verhindert, dass alte Tricks wieder vergessen werden");
+		}, "Jede Erfahrung zählt auch seitenverkehrt.", "Das verdoppelt, was sie aus einem Kampf lernen.");
 		t.toggle("evolve", "Evolution: die besten Bots vererben ihren Charakter", a, 152, 316, c.evolve, v -> {
 			c.evolve = v;
 			changed(g);

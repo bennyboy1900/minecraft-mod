@@ -69,8 +69,9 @@ public final class KiLabor implements ModInitializer {
 					return 1;
 				}))
 				.then(Commands.literal("wild").then(Commands.argument("anzahl", IntegerArgument.integer(1, dev.kilabor.lab.Config.MOST)).executes(c -> {
-					if (Lab.get().groups.isEmpty()) return 0;
-					Live.wild(List.of(Lab.get().groups.getFirst()), Live.modeOf(Mode.SPEEDRUN), IntegerArgument.getInteger(c, "anzahl"), c.getSource().getPlayer());
+					var who = Lab.get().groups.stream().filter(g -> g.config.quest.lives()).findFirst();
+					if (who.isEmpty()) return 0;
+					Live.wild(List.of(who.get()), Live.modeOf(Mode.SPEEDRUN), IntegerArgument.getInteger(c, "anzahl"), c.getSource().getPlayer());
 					return 1;
 				})))
 				.then(Commands.literal("arena").then(Commands.argument("modus", StringArgument.word()).then(Commands.argument("anzahl", IntegerArgument.integer(1, dev.kilabor.lab.Config.MOST)).then(Commands.argument("tempo", IntegerArgument.integer(1, 64)).executes(c -> {

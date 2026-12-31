@@ -18,7 +18,15 @@ public final class Ppo {
 	public record Examples(float[] x, int[] act, int count) {
 	}
 
+	/** Knows what a situation looks like in a mirror. */
+	public interface Mirror {
+		void senses(float[] x, int at, float[] to);
+
+		int act(int head, int option);
+	}
+
 	private static final class Work {
+		final float[][] scratch;
 		final Net.Pass[] actor = new Net.Pass[Net.TOGETHER], critic = new Net.Pass[Net.TOGETHER];
 		final Net.Slopes ga, gc;
 		final float[] dy;
@@ -33,6 +41,7 @@ public final class Ppo {
 			ga = p.actor.slopes();
 			gc = p.critic.slopes();
 			dy = new float[p.logits];
+			scratch = new float[Net.TOGETHER][p.obs];
 		}
 	}
 
@@ -57,22 +66,27 @@ public final class Ppo {
 
 	/** @param fixed keeps the learning rate where it is if above 0 */
 	public static Report update(Policy policy, List<Batch> batches, int epochs, int mini, float entropy, float fixed, ExecutorService pool, int threads, Rng rng) {
-		return update(policy, batches, epochs, mini, entropy, fixed, null, 0, pool, threads, rng);
+		return update(policy, batches, epochs, mini, entropy, fixed, null, 0, null, pool, threads, rng);
 	}
 
 	/** @param examples good attempts to learn from besides the own experiences, can be null
-	 * @param example how much they count */
-	public static Report update(Policy policy, List<Batch> batches, int epochs, int mini, float entropy, float fixed, Examples examples, float example, ExecutorService pool, int threads, Rng rng) {
+	 * @param example how much they count
+	 * @param mirror if every experience counts for the other side as well, null if there are no sides */
+	public static Report update(Policy policy, List<Batch> batches, int epochs, int mini, float entropy, float fixed, Examples examples, float example, Mirror mirror, ExecutorService pool, int threads, Rng rng) {
 		Work[] work = new Work[threads];
 		for (int i = 0; i < threads; i++) work[i] = new Work(policy);
 		float[] ga = new float[policy.actor.p.length], gc = new float[policy.critic.p.length];
 		// Judge every situation and work out how much better than expected each action was.
 		int total = 0;
 		for (Batch b : batches) {
+			b.flip = mirror == null ? null : new float[b.use.length];
 			AtomicInteger next = new AtomicInteger();
 			run(pool, threads, part -> {
 				Work w = work[part];
-				for (int s; (s = next.getAndIncrement()) < b.slots; ) advantage(policy, b, s, w);
+				for (int s; (s = next.getAndIncrement()) < b.slots; ) {
+					advantage(policy, b, s, w);
+					if (mirror != null) flip(policy, b, s, w, mirror);
+				}
 			});
 			for (boolean u : b.use) if (u) total++;
 		}
@@ -94,6 +108,7 @@ public final class Ppo {
 		double loss = 0, valueLoss = 0, ent = 0, kl = 0;
 		int seen = 0;
 		for (int e = 0; e < epochs; e++) {
+			int turn = e;
 			for (int i = total - 1; i > 0; i--) {
 				int j = rng.below(i + 1), a = list[2 * i], c = list[2 * i + 1];
 				list[2 * i] = list[2 * j];
@@ -112,12 +127,12 @@ public final class Ppo {
 					w.loss = w.valueLoss = w.entropy = w.kl = 0;
 					// Whoever is done first takes the next piece, so that nobody waits for a busy core.
 					for (int i; (i = start + next.getAndAdd(Net.TOGETHER)) + Net.TOGETHER <= start + count; ) {
-						for (int j = 0; j < Net.TOGETHER; j++) sample(policy, batches.get(list[2 * (i + j)]), list[2 * (i + j) + 1], w, j, m, sd, entropy, 1F / count);
+						for (int j = 0; j < Net.TOGETHER; j++) sample(policy, batches.get(list[2 * (i + j)]), list[2 * (i + j) + 1], w, j, m, sd, entropy, 1F / count, (list[2 * (i + j) + 1] + turn) % 2 == 0 ? null : mirror);
 						policy.actor.gather(w.actor, w.ga);
 						policy.critic.gather(w.critic, w.gc);
 					}
 					for (int i; (i = copy.getAndAdd(Net.TOGETHER)) + Net.TOGETHER <= more; ) {
-						for (int j = 0; j < Net.TOGETHER; j++) copy(policy, examples, (first + i + j) % examples.count, w, j, example / more);
+						for (int j = 0; j < Net.TOGETHER; j++) copy(policy, examples, (first + i + j) % examples.count, w, j, example / more, (i + j + turn) % 2 == 0 ? null : mirror);
 						policy.actor.gather(w.actor, w.ga);
 					}
 				});
@@ -169,13 +184,37 @@ public final class Ppo {
 		}
 	}
 
+	/** How likely the same would have been the other way round. */
+	private static void flip(Policy policy, Batch b, int s, Work w, Mirror mirror) {
+		float[] x = w.scratch[0];
+		int[] heads = policy.heads;
+		for (int t = 0; t < b.steps; t++) {
+			int i = b.index(s, t);
+			if (!b.use[i]) continue;
+			mirror.senses(b.x, i * b.obs, x);
+			float[] y = policy.actor.forward(x, 0, w.actor[0]);
+			float log = 0;
+			int o = 0;
+			for (int h = 0; h < heads.length; h++) {
+				float top = Float.NEGATIVE_INFINITY;
+				for (int j = 0; j < heads[h]; j++) top = Math.max(top, y[o + j]);
+				double sum = 0;
+				for (int j = 0; j < heads[h]; j++) sum += Math.exp(y[o + j] - top);
+				log += (float) (y[o + mirror.act(h, b.act[i * heads.length + h])] - top - Math.log(sum));
+				o += heads[h];
+			}
+			b.flip[i] = log;
+		}
+	}
+
 	/** Makes what was done in a good attempt a little more likely. */
-	private static void copy(Policy policy, Examples e, int i, Work w, int k, float weight) {
-		float[] y = policy.actor.forward(e.x, i * policy.obs, w.actor[k]), dy = w.dy;
+	private static void copy(Policy policy, Examples e, int i, Work w, int k, float weight, Mirror mirror) {
+		if (mirror != null) mirror.senses(e.x, i * policy.obs, w.scratch[k]);
+		float[] y = mirror == null ? policy.actor.forward(e.x, i * policy.obs, w.actor[k]) : policy.actor.forward(w.scratch[k], 0, w.actor[k]), dy = w.dy;
 		int[] heads = policy.heads;
 		int o = 0;
 		for (int h = 0; h < heads.length; h++) {
-			int n = heads[h], a = e.act[i * heads.length + h];
+			int n = heads[h], a = side(mirror, h, e.act[i * heads.length + h]);
 			float top = Float.NEGATIVE_INFINITY;
 			for (int j = 0; j < n; j++) top = Math.max(top, y[o + j]);
 			double sum = 0;
@@ -186,8 +225,19 @@ public final class Ppo {
 		policy.actor.backward(w.actor[k], dy);
 	}
 
-	private static void sample(Policy policy, Batch b, int i, Work w, int k, float mean, float sd, float entropy, float weight) {
-		float[] y = policy.actor.forward(b.x, i * b.obs, w.actor[k]), dy = w.dy;
+	private static int side(Mirror mirror, int head, int option) {
+		return mirror == null ? option : mirror.act(head, option);
+	}
+
+	private static void sample(Policy policy, Batch b, int i, Work w, int k, float mean, float sd, float entropy, float weight, Mirror mirror) {
+		float[] x = b.x;
+		int at = i * b.obs;
+		if (mirror != null) {
+			mirror.senses(x, at, w.scratch[k]);
+			x = w.scratch[k];
+			at = 0;
+		}
+		float[] y = policy.actor.forward(x, at, w.actor[k]), dy = w.dy;
 		int[] heads = policy.heads;
 		float log = 0;
 		double ent = 0;
@@ -204,15 +254,15 @@ public final class Ppo {
 				sum += e;
 			}
 			for (int j = 0; j < n; j++) dy[o + j] /= (float) sum;
-			log += (float) (y[o + b.act[i * heads.length + h]] - top - Math.log(sum));
+			log += (float) (y[o + side(mirror, h, b.act[i * heads.length + h])] - top - Math.log(sum));
 			o += n;
 		}
-		float diff = Math.clamp(log - b.logp[i], -10, 10), ratio = (float) Math.exp(diff), adv = (b.adv[i] - mean) / sd;
+		float diff = Math.clamp(log - (mirror == null ? b.logp[i] : b.flip[i]), -10, 10), ratio = (float) Math.exp(diff), adv = (b.adv[i] - mean) / sd;
 		boolean flat = adv > 0 ? ratio > 1 + CLIP : ratio < 1 - CLIP;
 		float push = flat ? 0 : -adv * ratio * weight;
 		o = 0;
 		for (int h = 0; h < heads.length; h++) {
-			int n = heads[h], a = b.act[i * heads.length + h];
+			int n = heads[h], a = side(mirror, h, b.act[i * heads.length + h]);
 			double hh = 0;
 			for (int j = 0; j < n; j++) hh -= dy[o + j] * Math.log(dy[o + j] + 1e-9);
 			ent += hh;
@@ -226,7 +276,7 @@ public final class Ppo {
 			o += n;
 		}
 		policy.actor.backward(w.actor[k], dy);
-		float v = policy.critic.forward(b.x, i * b.obs, w.critic[k])[0], miss = v - b.ret[i];
+		float v = policy.critic.forward(x, at, w.critic[k])[0], miss = v - b.ret[i];
 		w.dv[0] = Math.clamp(miss, -5, 5) * weight;
 		policy.critic.backward(w.critic[k], w.dv);
 		w.loss += -Math.min(ratio * adv, Math.clamp(ratio, 1 - CLIP, 1 + CLIP) * adv);

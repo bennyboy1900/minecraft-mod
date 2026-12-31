@@ -28,7 +28,7 @@ import java.util.concurrent.Future;
 final class Lessons {
 	static final Kit.Preset[] KITS = {Kit.Preset.MACE, Kit.Preset.SPEAR_MACE, Kit.Preset.SPEAR, Kit.Preset.CART};
 	/** From this share of won fights on nobody has to show anything any more. */
-	private static final float ENOUGH = 0.85F;
+	private static final float ENOUGH = 0.72F;
 	private static final int KEEP = 40, FIGHTS = 6;
 
 	private record Scene(float[] x, int[] act, int steps) {

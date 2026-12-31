@@ -31,7 +31,7 @@ public enum Quest {
 				Milestone.ARMOR, BUCKET, DIAMOND, DIAMOND_PICK);
 		List<Milestone> rest = switch (ordinal()) {
 			case 2 -> List.of(DIAMOND_ARMOR, OBSIDIAN, CAST, RUIN, NETHER, GOLD, BASTION, TEMPLATE, DEBRIS, Milestone.NETHERITE, UPGRADE, FULL_NETHERITE);
-			case 3 -> List.of(OBSIDIAN, CAST, RUIN, NETHER, FORTRESS, ROD, STAND, PEARL, EYES, STRONGHOLD, END, DRAGON, SHULKER, BREWED, Milestone.WITHER, BASE, HERO, TEN, TWENTY, THIRTY, ALL_EFFECTS);
+			case 3 -> List.of(OBSIDIAN, CAST, RUIN, NETHER, FORTRESS, ROD, STAND, BREWED, Milestone.WITHER, PEARL, EYES, STRONGHOLD, END, DRAGON, SHULKER, BASE, HERO, TEN, TWENTY, THIRTY, ALL_EFFECTS);
 			default -> List.of(OBSIDIAN, CAST, RUIN, NETHER, FORTRESS, ROD, PEARL, EYES, STRONGHOLD, END, DRAGON);
 		};
 		path = java.util.stream.Stream.concat(start.stream(), rest.stream()).toList();
@@ -39,7 +39,7 @@ public enum Quest {
 		for (int i = 0; i < path.size(); i++) place[path.get(i).ordinal()] = i;
 		must = switch (ordinal()) {
 			case 2 -> EnumSet.of(DIAMOND, DIAMOND_PICK, DIAMOND_ARMOR);
-			case 3 -> EnumSet.of(STAND);
+			case 3 -> EnumSet.of(STAND, BREWED, Milestone.WITHER);
 			default -> EnumSet.noneOf(Milestone.class);
 		};
 		int old = Deed.REPAIR.ordinal();

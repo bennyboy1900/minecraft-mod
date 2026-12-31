@@ -1,10 +1,13 @@
 package dev.kilabor.client;
 
 import dev.kilabor.lab.Bot;
+import dev.kilabor.lab.Exam;
 import dev.kilabor.lab.Group;
+import dev.kilabor.lab.Mode;
 import dev.kilabor.lab.Skill;
 import dev.kilabor.lab.Snapshot;
 import dev.kilabor.lab.Template;
+import dev.kilabor.mc.ArenaSession;
 import dev.kilabor.mc.Live;
 import dev.kilabor.mc.PlayerDuel;
 import dev.kilabor.sim.DuelEnv;
@@ -16,11 +19,25 @@ import java.util.List;
 final class DuelPage {
 	private static int generation = -1, arena = -1;
 	private static Kit.Preset kit = Kit.Preset.ALL;
+	/** Two bots against each other: group, generation, bot and kit of both sides. Below 0 is the newest or the best. */
+	private static boolean versus;
+	private static final int[] from = {-1, -1}, age = {-1, -1}, who = {-1, -1};
+	private static final Kit.Preset[] with = {Kit.Preset.SPEAR_MACE, Kit.Preset.MACE};
+	private static final int[] FIELDS = {1, 2, 4, 9, 16, 25, 50}, LAPSE = {1, 2, 4, 8, 16};
+	static final int[] SIDES = {0xFF5AA9FF, 0xFFFF6B5E};
+	private static int fields = 4, lapse = 1;
+	private static volatile Exam.Score score;
+	private static volatile boolean counting;
+	private static volatile String names = "";
 
 	void draw(LabScreen t) {
 		PlayerDuel over = Live.finished;
 		if (over != null && over.report != null) {
 			report(t, over);
+			return;
+		}
+		if (versus) {
+			versus(t);
 			return;
 		}
 		Pen d = t.d;
@@ -50,9 +67,10 @@ final class DuelPage {
 		t.board(164, 54, 308, 231);
 		Snapshot s = generation < 0 ? LabScreen.kept(g, Integer.MAX_VALUE) : LabScreen.kept(g, generation);
 		List<Snapshot> kept = LabScreen.kept(g);
+		t.button("bots", "Bot gegen Bot", 396, 58, 70, 14, () -> versus = true, "Lass zwei Bots gegeneinander kämpfen und schau zu");
 		d.centered("Du", 226, 68, 1.4F, Look.TEXT);
 		d.centered("gegen", 262, 72, 0.8F, Look.GREY);
-		d.text(bots[BotsPage.chosen].name, 288, 68, 1.4F, Look.TEXT);
+		d.fitted(bots[BotsPage.chosen].name, 288, 68, 1.4F, 104, Look.TEXT);
 		d.fitted("Generation " + s.number + " · " + Math.round(s.elo) + " Elo · Prüfung " + Look.percent(s.score[0]), 288, 83, 0.75F, 176, Look.GREY);
 		t.slider("gen", "Generation", generation < 0 ? s.number + " (neueste)" : Integer.toString(s.number), 174, 92, 288, kept.indexOf(s), kept.size(), i -> generation = i == kept.size() - 1 ? -1 : kept.get(i).number, "Zum Üben eine alte Generation, für die Herausforderung die neueste");
 		t.head("Kit für beide", 174, 113);
@@ -89,6 +107,90 @@ final class DuelPage {
 		});
 		if (Live.duel) t.button("give", "Aufgeben", 174, 252, 288, 15, () -> Order.here(p -> Live.stop()));
 		else d.wrapped("Deine Sachen werden für den Kampf weggelegt und danach zurückgegeben. Es gelten auf beiden Seiten die echten Regeln für Schaden, Reichweite und Rückstoß. Gegen die neueste Generation lernt der Bot aus dem Kampf.", 174, 253, 0.75F, 288, Look.GREY);
+	}
+
+	private static Exam.Side side(int k) {
+		List<Group> all = LabScreen.lab().groups;
+		Group g = from[k] < 0 || from[k] >= all.size() ? LabScreen.group() : all.get(from[k]);
+		Bot b = who[k] < 0 || who[k] >= g.bots.length ? g.best(Skill.DUEL) : g.bots[who[k]];
+		return new Exam.Side(g, LabScreen.kept(g, age[k] < 0 ? Integer.MAX_VALUE : age[k]), b);
+	}
+
+	/** Two bots, each with its own things. */
+	private void versus(LabScreen t) {
+		Pen d = t.d;
+		List<Group> groups = LabScreen.lab().groups;
+		d.text("Bot gegen Bot", 12, 38, 1.2F, Look.TEXT);
+		t.button("self", "Selbst kämpfen", 396, 36, 76, 14, () -> versus = false);
+		Exam.Side[] both = {side(0), side(1)};
+		for (int k = 0; k < 2; k++) {
+			int s = k;
+			float x = 10 + k * 233, w = 213, a = x + 8;
+			Exam.Side me = both[k];
+			Group g = me.group();
+			t.board(x, 54, 229, 171);
+			d.rect(x, 54, 229, 1.5F, SIDES[k]);
+			d.fitted(me.bot().name, a, 61, 1.3F, 110, SIDES[k]);
+			d.right(g.config.name + " · " + Math.round(me.generation().elo) + " Elo", x + 221, 64, 0.75F, Look.GREY);
+			List<Snapshot> kept = LabScreen.kept(g);
+			t.slider("vg" + k, "Gruppe", g.config.name, a, 80, 102, groups.indexOf(g), groups.size(), i -> {
+				from[s] = i;
+				age[s] = who[s] = -1;
+			});
+			t.slider("va" + k, "Generation", age[k] < 0 ? "neueste" : Integer.toString(me.generation().number), a + 111, 80, 102, kept.indexOf(me.generation()), kept.size(), i -> age[s] = i == kept.size() - 1 ? -1 : kept.get(i).number);
+			t.slider("vb" + k, "Bot", who[k] < 0 ? "der Beste" : me.bot().name, a, 106, w, who[k] + 1, g.bots.length + 1, i -> who[s] = i - 1, "Jeder Bot hat einen eigenen Charakter");
+			int n = 0;
+			for (Kit.Preset p : DuelEnv.ARTS) {
+				float kx = a + n % 4 * 53.7F, y = 134 + n / 4 * 29, art = g.art[p.ordinal()], o = t.spot("vk" + k + p, kx, y, 52, 27, b -> {
+					Sound.click();
+					with[s] = p;
+				}, p.title, art < 0 ? "Damit hat die Gruppe noch nicht geübt" : "Gewinnt damit " + Look.percent(art) + " der Übungskämpfe");
+				d.round(kx, y, 52, 27, 2, p == with[k] ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
+				d.item(p.icon, kx + 26, y + 10, 14);
+				d.fittedCentered(p.title, kx + 26, y + 19, 0.62F, 49, p == with[k] ? 0xFFFFFFFF : Look.GREY);
+				n++;
+			}
+		}
+		t.board(10, 229, 462, 56);
+		t.slider("vf", "Kämpfe nebeneinander", Integer.toString(fields), 18, 236, 100, TrainingPage.at(FIELDS, fields), FIELDS.length, i -> fields = FIELDS[i]);
+		t.slider("vl", "Zeitraffer", lapse == 1 ? "aus, Echtzeit" : lapse + "× schneller", 18, 259, 100, TrainingPage.at(LAPSE, lapse), LAPSE.length, i -> lapse = LAPSE[i], "In Echtzeit sieht man die Tricks am besten");
+		t.big("watch", "Zuschauen", 130, 239, 106, 24, true, Look.GREEN, () -> {
+			ArenaSession.Setup setup = new ArenaSession.Setup(Mode.PVP, Skill.DUEL, fields * 2, 0, with[0], both[0].generation(), both[1].generation(), lapse,
+					new ArenaSession.Versus(both[0].group().index(both[0].bot()), both[1].group(), both[1].group().index(both[1].bot()), with[1]));
+			Follow.stop();
+			String no = Order.lab(p -> Live.arena(List.of(both[0].group()), setup, p));
+			if (no != null) t.say(no, Look.GOLD);
+		});
+		t.button("count", counting ? "Es wird gekämpft" : "200 Kämpfe ausrechnen", 130, 267, 106, 14, !counting, () -> {
+			counting = true;
+			score = null;
+			names = both[0].bot().name + " (" + with[0].title + ") gegen " + both[1].bot().name + " (" + with[1].title + ")";
+			Kit.Preset a = with[0], b = with[1];
+			Thread.ofPlatform().daemon().name("KI-Labor Vergleich").start(() -> {
+				try {
+					score = Exam.compare(both[0], both[1], a, b, 200, LabScreen.lab().pool(), LabScreen.lab().cores());
+				} catch (RuntimeException e) {
+					names = "Abgebrochen, bitte noch einmal starten";
+				} finally {
+					counting = false;
+				}
+			});
+		}, "In der schnellen Simulation, dauert nur Sekunden.", "Zeigt, wer wirklich besser ist.");
+		Exam.Score r = score;
+		if (r == null) {
+			d.wrapped(counting || !names.isEmpty() ? names : "Zuschauen startet echte Kämpfe in der Arena. Ausrechnen zeigt in Sekunden, wer von 200 Kämpfen mehr gewinnt.", 248, 243, 0.8F, 216, Look.GREY);
+			return;
+		}
+		float all = Math.max(1, r.a + r.b + r.draws);
+		d.fitted(names, 248, 236, 0.75F, 216, Look.GREY);
+		d.text(Look.percent(r.a / all), 248, 247, 1.3F, SIDES[0]);
+		d.right(100 - Math.round(100 * r.a / all) - Math.round(100 * r.draws / all) + " %", 464, 247, 1.3F, SIDES[1]);
+		if (r.draws > 0) d.centered(Look.percent(r.draws / all) + " unentschieden", 356, 250, 0.75F, Look.GREY);
+		float left = 216 * r.a / all, right = 216 * r.b / all;
+		d.rect(248, 261, 216, 3, 0xFF2A3F4E);
+		d.rect(248, 261, left, 3, SIDES[0]);
+		d.rect(464 - right, 261, right, 3, SIDES[1]);
+		d.fitted("Schaden " + Look.one(r.dealt[0] / 2) + " zu " + Look.one(r.dealt[1] / 2) + " Herzen · Treffer " + Look.percent(r.hits[0]) + " zu " + Look.percent(r.hits[1]) + " · im Schnitt " + r.time / 20 + " s", 248, 270, 0.72F, 216, Look.TEXT);
 	}
 
 	private void report(LabScreen t, PlayerDuel f) {

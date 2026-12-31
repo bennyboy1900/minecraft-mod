@@ -136,6 +136,21 @@ final class Follow {
 
 	/** The best of everybody who is practising here right now. */
 	private static void ranking(Pen d, int wide) {
+		if (!Live.sessions().isEmpty() && Live.sessions().getFirst() instanceof dev.kilabor.mc.ArenaSession a && a.setup.versus() != null) {
+			if (Live.views.size() < 2) return;
+			float middle = wide / 2F;
+			d.round(middle - 100, 6, 200, 30, 3, 0xD80C1720);
+			d.right(a.score[0].get() + "", middle - 6, 11, 1.8F, DuelPage.SIDES[0]);
+			d.text(a.score[1].get() + "", middle + 6, 11, 1.8F, DuelPage.SIDES[1]);
+			d.centered(":", middle, 11, 1.8F, Look.TEXT);
+			for (int i = 0; i < 2; i++) {
+				String kit = (i == 0 ? a.setup.kit() : a.setup.versus().kit()).title, name = Live.views.get(i).name();
+				float x = i == 0 ? middle - 94 : middle + 34;
+				d.fitted(name, x, 11, 0.95F, 58, DuelPage.SIDES[i]);
+				d.fitted(kit, x, 23, 0.75F, 60, Look.GREY);
+			}
+			return;
+		}
 		List<Session.View> order = Live.ranking(Live.views);
 		if (order.size() < 3 || order.getFirst().points() <= 0) return;
 		int n = Math.min(5, order.size());

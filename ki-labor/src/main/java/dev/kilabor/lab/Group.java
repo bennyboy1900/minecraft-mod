@@ -17,12 +17,14 @@ import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.Env;
 import dev.kilabor.sim.Fighter;
 import dev.kilabor.sim.Kit;
+import dev.kilabor.sim.Mirror;
 import dev.kilabor.sim.Mob;
 import dev.kilabor.sim.MoveEnv;
 import dev.kilabor.sim.Task;
 import dev.kilabor.sim.Act;
 import dev.kilabor.sim.Senses;
 import dev.kilabor.sim.Sparring;
+import dev.kilabor.sim.Tutor;
 import dev.kilabor.sim.Voxels;
 
 import java.util.ArrayList;
@@ -41,11 +43,18 @@ public final class Group {
 	/** How much the example of the best counts, compared with own experience. */
 	private static final float EXAMPLE = 0.05F;
 	private final Lessons lessons = new Lessons();
+	/** Look for weaknesses. */
+	public final Hunters hunters = new Hunters();
+	private int fightRounds;
 
 	public final String id;
 	public final Config config;
 	public final Policy[] policy = new Policy[Brain.values().length];
-	/** What bots in a real world and opponents use while the originals are being changed. */
+	/**
+	 * What bots in a real world, opponents and exams use. The average of the last few dozen steps of learning: every
+	 * single step overshoots a little here and there, and on average that cancels out. Wins clearly more fights than the
+	 * original it comes from.
+	 */
 	public final Net[] live = new Net[3];
 	public volatile Bot[] bots;
 	public final Levels levels = new Levels();
@@ -64,6 +73,8 @@ public final class Group {
 	/** For each kit how many fights there were, and how often the bots beat opponents that follow simple rules, -1 if unknown. */
 	public final long[] artFights = new long[Kit.Preset.COUNT];
 	public final float[] art = new float[Kit.Preset.COUNT];
+	/** How often they beat the tutor, who knows all the tricks, -1 if unknown. */
+	public final float[] master = new float[Kit.Preset.COUNT];
 	public int fastest;
 	/** What winners and losers do differently: hits, critical hits, sprint hits, shield, combo. */
 	public final float[] winner = new float[5], loser = new float[5];
@@ -122,6 +133,7 @@ public final class Group {
 		}
 		lore.quest = config.quest;
 		Arrays.fill(art, -1);
+		Arrays.fill(master, -1);
 		Arrays.fill(score, -1);
 		Arrays.fill(spread, 1);
 		bots = new Bot[0];
@@ -228,16 +240,23 @@ public final class Group {
 		float sum = 0;
 		float[] w = new float[DuelEnv.ARTS.length];
 		// The first five are the hard ones, they need more time than a simple sword.
-		for (int i = 0; i < w.length; i++) sum += w[i] = (i < 5 ? 1.4F : 0.7F) * (1.15F - Math.max(0, art[DuelEnv.ARTS[i].ordinal()]));
+		for (int i = 0; i < w.length; i++) sum += w[i] = (i < 5 ? 1.4F : 0.7F) * (1.15F - mastery(DuelEnv.ARTS[i]));
 		float r = dice.unit() * sum;
 		for (int i = 0; i < w.length; i++) if ((r -= w[i]) <= 0) return DuelEnv.ARTS[i];
 		return DuelEnv.ARTS[0];
 	}
 
-	private void art(DuelEnv env, boolean measured, boolean won) {
+	/** From 0 to 1. Whoever beats simple rules has only made the first half of the way. */
+	public float mastery(Kit.Preset p) {
+		float a = Math.max(0, art[p.ordinal()]);
+		return master[p.ordinal()] < 0 ? a : (a + master[p.ordinal()]) / 2;
+	}
+
+	private void art(DuelEnv env, dev.kilabor.sim.Partner against, boolean won) {
 		int k = env.kind.ordinal();
 		artFights[k]++;
-		if (measured) art[k] = art[k] < 0 ? won ? 1 : 0 : art[k] + ((won ? 1 : 0) - art[k]) * 0.02F;
+		float[] of = against instanceof Sparring ? art : against instanceof Tutor ? master : null;
+		if (of != null && env.fair) of[k] = of[k] < 0 ? won ? 1 : 0 : of[k] + ((won ? 1 : 0) - of[k]) * 0.02F;
 	}
 
 	private float at(Skill s) {
@@ -356,8 +375,9 @@ public final class Group {
 			if (m.idea && r.bot == 0) experiments.incrementAndGet();
 			else ended(m.bot[r.bot], r);
 			if (env instanceof DuelEnv d && r.bot == 0 && !m.idea) synchronized (Group.this) {
-				art(d, m.partner != null && d.fair, r.success);
+				art(d, m.partner, r.success);
 			}
+			if (r.bot == 0 && m.rival != null && m.rival.told() != null && !m.idea && (!(env instanceof DuelEnv d) || d.fair)) m.rival.told().accept(r.draw ? 0.5F : r.success ? 1F : 0F);
 			if (r.success) shine(m.tape[r.bot], m.bot[r.bot], r);
 		};
 		m.tape = new Masters.Tape[m.bot.length];
@@ -420,7 +440,13 @@ public final class Group {
 				DuelEnv d = new DuelEnv(t == null ? new Voxels(DuelEnv.SIZE, 12, DuelEnv.SIZE) : new Voxels(t.cells().w, t.cells().h, t.cells().d), n, many ? n : 2, (mode == Mode.TEAM ? Skill.TEAM : many ? Skill.FFA : Skill.DUEL).ordinal(), new Rng(rng.next()));
 				d.preset = Kit.Preset.values()[config.kit];
 				d.choose = this::art;
-				d.lift = 0.4F;
+				d.training = true;
+				d.lift = 0.2F * config.drill[Drill.TECHNIQUE.ordinal()];
+				d.endgame = 0.25F * config.drill[Drill.ENDGAME.ordinal()];
+				d.handicap = 0.1F * config.drill[Drill.HANDICAP.ordinal()];
+				d.versus = n > 2 ? 0 : 0.12F * config.drill[Drill.VERSUS.ordinal()];
+				// The better they get, the more only winning counts.
+				d.help = p -> Math.clamp(1.2F - 1.2F * mastery(p), 0.1F, 1);
 				if (t != null) {
 					d.template = t.cells();
 					d.spawns = t.spawns();
@@ -444,25 +470,81 @@ public final class Group {
 				m.partner = null;
 				m.idea = odd(dice);
 				if (!(m.env instanceof DuelEnv d) || d.skill == Skill.FFA.ordinal()) return;
-				if (dice.chance(0.25)) m.partner = new Sparring(new Rng(dice.next()));
-				else if (config.league && dice.chance(0.4)) m.rival = rival(dice);
+				float r = dice.unit(), rules = 0.1F * config.drill[Drill.RULES.ordinal()], tutor = 0.06F * config.drill[Drill.TUTOR.ordinal()];
+				if (r < rules) m.partner = new Sparring(new Rng(dice.next()));
+				else if (r < rules + tutor) m.partner = new Tutor(new Rng(dice.next()));
+				else if (config.league && dice.chance(0.2F * config.drill[Drill.LEAGUE.ordinal()])) m.rival = rival(dice);
 			}
 		};
 		return runner(reflex, Brain.FIGHT);
 	}
 
-	/** Old generations that are close in strength are the best teachers. */
+	/** Whoever still beats the group is the best teacher, an old generation as well as a hunter. */
 	private Reflex.Rival rival(Rng dice) {
+		Hunters.Hunter h = dice.chance(0.15F * config.drill[Drill.HUNT.ordinal()]) ? hunters.pick(dice) : null;
+		if (h != null) return new Reflex.Rival(-h.number, h.net, won -> h.beaten += (won - h.beaten) * 0.02F);
 		List<Snapshot> ready = new ArrayList<>();
 		for (Snapshot s : generations) if (s.nets != null) ready.add(s);
 		if (ready.isEmpty()) return null;
 		double sum = 0;
 		double[] w = new double[ready.size()];
-		for (int i = 0; i < w.length; i++) sum += w[i] = Math.exp(-Math.abs(ready.get(i).elo - elo) / 250) + 0.03;
+		for (int i = 0; i < w.length; i++) sum += w[i] = Hunters.weight(ready.get(i).beaten);
 		double r = dice.unit() * sum;
-		for (int i = 0; i < w.length; i++) if ((r -= w[i]) <= 0) return new Reflex.Rival(ready.get(i).number, ready.get(i).nets[0]);
-		return new Reflex.Rival(ready.getLast().number, ready.getLast().nets[0]);
+		for (int i = 0; i < w.length; i++) if ((r -= w[i]) <= 0) return rival(ready.get(i));
+		return rival(ready.getLast());
 	}
+
+	private static Reflex.Rival rival(Snapshot s) {
+		return new Reflex.Rival(s.number, s.nets[0], won -> s.beaten += (won - s.beaten) * 0.02F);
+	}
+
+	private Reflex pack;
+
+	/** Another player with its own network practises for a while against the group as it is now. */
+	private void hunt(ExecutorService pool, int threads) {
+		doing = "Jäger " + (hunters.count + 1) + " sucht Schwächen";
+		if (hunters.policy == null) hunters.begin(live[0], policy[0].critic, last().number, rng.next());
+		if (pack == null) {
+			List<Reflex.Match> list = new ArrayList<>();
+			for (int i = 0; i < Math.max(2, config.bots * config.worlds / 2); i++) {
+				DuelEnv d = new DuelEnv(new Voxels(DuelEnv.SIZE, 12, DuelEnv.SIZE), 2, 2, Skill.DUEL.ordinal(), new Rng(rng.next()));
+				d.preset = Kit.Preset.values()[config.kit];
+				d.choose = this::art;
+				Reflex.Match m = new Reflex.Match(d, new int[]{i % config.bots, (i * 7 + 3) % config.bots});
+				d.listener = (env, r) -> {
+					if (r.bot == 0 && !r.draw) hunters.note(r.success);
+				};
+				list.add(m);
+			}
+			pack = new Reflex(list, rng.next());
+			pack.draw = m -> {
+				Bot[] all = bots;
+				for (int i = 0; i < 2; i++) m.env.bots[i].genes = all[m.bot[i] % all.length].genes;
+				m.env.pace = config.pace;
+				m.rival = new Reflex.Rival(-1, hunters.target);
+			};
+		}
+		List<Batch> batches = new ArrayList<>();
+		int steps = Math.clamp(ROUND / pack.slots(), 32, 256);
+		for (int total = 0; total < 12288 && running; total += steps * pack.slots() / 2) batches.add(pack.collect(hunters.policy, steps, 0.99F, false, pool, threads));
+		Ppo.update(hunters.policy, batches, 3, 1024, 0.004F, 0, null, 0, config.mirror ? MIRROR : null, pool, threads, rng);
+		int before = hunters.count;
+		Hunters.Hunter h = hunters.next();
+		if (h != null) tell("Jäger " + h.number + " hat eine Schwäche gefunden und gewinnt " + Math.round(h.won * 100) + " %. Er spielt jetzt in der Liga mit");
+		else if (hunters.count > before) hunters.changed = true;
+	}
+
+	private static final Ppo.Mirror MIRROR = new Ppo.Mirror() {
+		@Override
+		public void senses(float[] x, int at, float[] to) {
+			Mirror.senses(x, at, to);
+		}
+
+		@Override
+		public int act(int head, int option) {
+			return Mirror.act(head, option);
+		}
+	};
 
 	private Runner moves() {
 		int slots = Math.max(1, config.bots * config.worlds);
@@ -594,9 +676,10 @@ public final class Group {
 	/** One round: play, learn and from time to time become a new generation. */
 	void round(ExecutorService pool, int threads, List<Template> templates) {
 		long start = System.nanoTime();
-		String now = config.bots + "/" + config.worlds + "/" + config.kit + "/" + templates.size();
+		String now = config.bots + "/" + config.worlds + "/" + config.kit + "/" + templates.size() + Arrays.toString(config.drill);
 		if (!now.equals(built)) {
 			runners.clear();
+			pack = null;
 			resize();
 			built = now;
 		}
@@ -604,6 +687,12 @@ public final class Group {
 		if (mode == null) {
 			doing = "Kein Trainingsmodus ausgewählt";
 			sleep(200);
+			return;
+		}
+		int hunt = config.drill[Drill.HUNT.ordinal()];
+		if (mode == Mode.PVP && config.league && hunt > 0 && last().number > 0 && ++fightRounds % (11 - 2 * hunt) == 0) {
+			hunt(pool, threads);
+			milliseconds += (System.nanoTime() - start) / 1_000_000;
 			return;
 		}
 		doing = mode.title(config.quest);
@@ -669,14 +758,23 @@ public final class Group {
 		Ppo.Examples best = config.copyBest ? masters.draw(brain, p.obs, heads, 4096, levels, rng) : null;
 		float weight = EXAMPLE;
 		if (brain == Brain.FIGHT && config.quest == Quest.PVP && config.coach && Kit.Preset.values()[config.kit] == Kit.Preset.ALL) {
-			best = lessons.mix(best, art, live[0], bots, 4096, pool, rng);
-			weight += 0.25F * Lessons.need(art);
+			float[] can = new float[art.length];
+			for (Kit.Preset k : DuelEnv.ARTS) can[k.ordinal()] = mastery(k);
+			best = lessons.mix(best, can, live[0], bots, 4096, pool, rng);
+			weight += 0.25F * Lessons.need(can);
 		}
-		report = Ppo.update(p, batches, config.effort, 1024, config.curiosity / (brain == Brain.MOVE ? 2000F : 1000F), config.rate / 100000F, best, weight, pool, threads, rng);
-		live[brain.ordinal()] = p.actor.copy();
+		report = Ppo.update(p, batches, config.effort, 1024, config.curiosity / (brain == Brain.MOVE ? 2000F : 1000F), config.rate / 100000F, best, weight, brain != Brain.PLAN && config.mirror ? MIRROR : null, pool, threads, rng);
+		live[brain.ordinal()] = calm(live[brain.ordinal()], p);
 		samples += report.samples();
 		sinceGeneration += report.samples();
 		dirty = true;
+	}
+
+	private static Net calm(Net old, Policy p) {
+		float keep = Math.min(0.975F, (1F + p.updates) / (10F + p.updates));
+		float[] w = p.actor.p.clone();
+		for (int i = 0; i < w.length; i++) w[i] += (old.p[i] - w[i]) * keep;
+		return p.actor.copy().set(w);
 	}
 
 	private static void sleep(long ms) {

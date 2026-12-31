@@ -3,6 +3,8 @@ package dev.kilabor.learn;
 /** Experiences of many bots side by side: what they saw, what they did and what came of it. */
 public final class Batch {
 	public final int slots, steps, obs, heads;
+	/** The logarithm of the probability of the same action in a mirror, if somebody wants that. */
+	float[] flip;
 	public final float[] x, logp, reward, value, adv, ret;
 	public final int[] act;
 	/** 0 goes on, 1 is over, 2 was cut off because the time was up. */
