@@ -56,6 +56,7 @@ public final class WarView {
 		data = new CompoundTag();
 		men = List.of();
 		mapped = 0;
+		CommandScreen.plan = "balanced";
 		noted = alarm = 1000;
 		casts.clear();
 	}

@@ -59,7 +59,7 @@ final class Curtain {
 	}
 
 	private static void back(Draw d, int age, float mid) {
-		d.centeredShadowed(ShowView.t("back_in", Math.max(0, 25 - age / 20)), mid, d.height() - 24, 0.85F, Table.GREY);
+		d.centeredShadowed(ShowView.t("back_in", Math.max(0, 25 - age / 20)), mid, d.height() - 13, 0.85F, Table.GREY);
 	}
 
 	private static final String[] SUMS = {"kills", "coins", "flags", "bed", "dug", "prizes"}, ICONS = {"iron_sword", "gold_ingot", "white_banner", "red_bed", "raw_iron", "chest"};

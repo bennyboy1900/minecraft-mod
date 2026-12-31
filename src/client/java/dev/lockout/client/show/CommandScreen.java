@@ -23,7 +23,7 @@ public final class CommandScreen extends Table {
 	private static int squad = 1;
 	private static Wares.Shelf shelf = Wares.Shelf.GEAR;
 	/** The preset that was picked last, until somebody changes something by hand. */
-	private static String plan = "balanced";
+	static String plan = "balanced";
 
 	private String tab;
 	/** Everybody who goes along when something is clicked. */

@@ -157,4 +157,15 @@ public final class Brawl implements ModInitializer {
 			p.teleportTo(w.field().level, mid.x, y - p.getEyeHeight(), mid.z + far, java.util.Set.of(), 180, pitch, true);
 		}
 	}
+
+	/** For filming: where everything is in a round of Warlord, and a bed that is nearly gone. */
+	public static String war(net.minecraft.server.MinecraftServer server, String what, float value) {
+		if (!(Match.of(server).mode() instanceof Warlord w)) return "no war";
+		if (what.equals("bed")) w.camps[1].bed = value;
+		if (what.equals("coins")) w.camps[0].coins = (int) value;
+		StringBuilder b = new StringBuilder("time " + w.time() + " prize " + w.prize.kind + " " + w.prize.at);
+		for (Warlord.Flag f : w.flags) b.append(" flag ").append(f.at.toShortString()).append(" ").append(f.owner);
+		for (Camp c : w.camps) b.append(" bed ").append(c.foot.toShortString()).append(" ").append((int) c.bed);
+		return b.toString();
+	}
 }
