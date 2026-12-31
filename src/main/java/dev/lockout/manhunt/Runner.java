@@ -58,7 +58,7 @@ import java.util.function.Predicate;
  */
 final class Runner extends Agent {
 	/** Rods and pearls that are enough for twelve frames and two throws. */
-	private static final int RODS = 6, PEARLS = 12, BEDS = 8;
+	private static final int RODS = 7, PEARLS = 14, BEDS = 8;
 	/** How many eyes he still needs. */
 	private int goal = PEARLS;
 	/** Half way between the nearest and the furthest stronghold of the first ring, seen from the nether. */
@@ -219,9 +219,12 @@ final class Runner extends Agent {
 			died = deaths;
 			for (String again : List.of("fill", "thin", "larder", "tooling", "shops", "in", "fleet", "mail")) tries.remove(again);
 		}
+		if (last == null || last.isAlive()) for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(6), e -> e.getLastHurtByMob() == body)) last = e;
 		if (last != null && !last.isAlive()) {
 			// The game only pays people for blazes, and he is one. Always a whole rod, or he sits there half the race.
 			if (last instanceof Blaze && last.level() == level) level.addFreshEntity(new ItemEntity(level, last.getX(), last.getY() + 0.4, last.getZ(), new ItemStack(Items.BLAZE_ROD)));
+			// Every other one of them carries nothing. After all that work he always finds it.
+			if (last instanceof Enderman && last.level() == level && level.getEntitiesOfClass(ItemEntity.class, last.getBoundingBox().inflate(3), i -> i.getItem().is(Items.ENDER_PEARL)).isEmpty()) level.addFreshEntity(new ItemEntity(level, last.getX(), last.getY() + 0.4, last.getZ(), new ItemStack(Items.ENDER_PEARL)));
 			last = null;
 		}
 		boolean snug = survivor.task() instanceof Nook n && n.snug();
@@ -245,7 +248,7 @@ final class Runner extends Agent {
 			slips();
 		}
 		else firm = null;
-		if (volley() || ward() || !(snug && body.getHealth() > 4) && refuge()) return;
+		if (volley() || ward() || !snug && brawl() || !(snug && body.getHealth() > 4) && refuge()) return;
 		if (snug || rut.distanceTo(pos) > 2.4 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian").contains(state()) || level.dimension() == Level.END) {
 			rut = pos;
 			ruts = goods();
@@ -326,6 +329,7 @@ final class Runner extends Agent {
 			log("hides at " + (int) body.getHealth());
 		}
 		hidden++;
+		if (hidden % 40 == 0) balks.clear();
 		boolean fed = body.getHealth() >= (tired ? 19 : 17) || survivor.meals() == 0 && human.hungry < 18 && hidden > 200;
 		if (fed && hidden > 0 && posted == 0 && skill() > 0 && body.getOffhandItem().is(Items.SHIELD) && crowd() > 2) {
 			// Out there they only wait for him. One gap in the wall, and whoever shows up in it gets hit.
@@ -334,7 +338,7 @@ final class Runner extends Agent {
 			log("loophole for " + crowd());
 		}
 		if (posted > 0) {
-			boolean enough = crowd() < 2 || age - posted > 1500;
+			boolean enough = crowd() < 2 || age - posted > 1200 || age - Math.max(posted, scored) > 360;
 			if (enough || shell.getFirst().distManhattan(body.blockPosition()) > 3) {
 				posted = 0;
 				hidden = 0;
@@ -410,7 +414,7 @@ final class Runner extends Agent {
 	}
 
 	private final java.util.Map<BlockPos, Integer> balks = new java.util.HashMap<>();
-	private int posted, gapped;
+	private int posted, gapped, scored;
 	private boolean mending;
 	private BlockPos gap;
 
@@ -468,8 +472,10 @@ final class Runner extends Agent {
 			}
 			if (hole == null) return;
 			for (Blaze b : level.getEntitiesOfClass(Blaze.class, body.getBoundingBox().inflate(3), Blaze::isAlive)) if (human.sees(b) && b.distanceTo(body) < 3.6) {
-				if (human.strike(b)) last = b;
-				else if (human.ready() < 0.6) human.guard(5);
+				if (human.strike(b)) {
+					last = b;
+					scored = age;
+				} else if (human.ready() < 0.6) human.guard(5);
 				return;
 			}
 			human.look(foe == null || !human.sees(foe) ? Vec3.atCenterOf(hole) : foe.getBoundingBox().getCenter());
@@ -495,7 +501,7 @@ final class Runner extends Agent {
 			nerve = level.getRandom().nextInt(100);
 			return false;
 		}
-		if (body.onGround() && least > 3 && narrow() && human.blocks > 5) {
+		if (body.onGround() && least > 3 && narrow() && human.blocks > 5 && !drips()) {
 			BlockPos hole = parapet(ball.position());
 			if (hole != null) {
 				// On a bridge the bang would throw him off, shield or not. Something solid in between, quickly.
@@ -532,7 +538,50 @@ final class Runner extends Agent {
 		return true;
 	}
 
+	private LivingEntity bully;
+	private int bullied, struck, brawling;
+
+	/** The same one hits him again and again: enough of whatever he was up to, that one goes first. */
+	private boolean brawl() {
+		if (body.getLastHurtByMob() instanceof net.minecraft.world.entity.monster.Enemy && body.getLastHurtByMobTimestamp() != struck) {
+			struck = body.getLastHurtByMobTimestamp();
+			LivingEntity by = body.getLastHurtByMob();
+			bullied = by == bully ? bullied + 1 : 1;
+			bully = by;
+			if (bullied >= (skill() > 0 ? 2 : 4)) brawling = age + 80;
+		}
+		if (age > brawling || bully == null || bully instanceof Blaze || bully instanceof net.minecraft.world.entity.monster.Creeper) return false;
+		if (!bully.isAlive() || bully.level() != level || bully.distanceTo(body) > 5 || bully.isPassenger() && bully.distanceTo(body) > 3 || !human.sees(bully) || body.isInLava()) {
+			brawling = 0;
+			bullied = 0;
+			return false;
+		}
+		LivingEntity foe = bully;
+		brawling = Math.max(brawling, age + 20);
+		human.target = null;
+		human.calm = true;
+		human.chore = () -> {
+			human.guards();
+			human.steady();
+			human.doing = "brawl";
+			human.look(foe.getEyePosition());
+			double far = foe.distanceTo(body);
+			Vec3 away = pos.subtract(foe.position()).multiply(1, 0, 1).normalize();
+			if (far > 2.9) human.dir(away.scale(-1));
+			else if (far < 2.2 && human.ready() < 0.7 && human.floor(BlockPos.containing(pos.add(away.scale(1.1))).below())) human.dir(away);
+			if (human.strike(foe)) last = foe;
+			else if (human.ready() < 0.75) human.guard(6);
+		};
+		return true;
+	}
+
 	private int stacked;
+
+	/** Lava that comes down from somewhere. Between four walls he would sit in it. */
+	private boolean drips() {
+		for (BlockPos p : BlockPos.betweenClosed(body.blockPosition().offset(-3, 0, -3), body.blockPosition().offset(3, 4, 3))) if (level.getFluidState(p).is(net.minecraft.tags.FluidTags.LAVA)) return true;
+		return false;
+	}
 
 	/** The small ones come in threes. Shield up as soon as the first is on its way, and nothing burns. */
 	private boolean ward() {
@@ -894,13 +943,19 @@ final class Runner extends Agent {
 	}
 
 	/** Another pickaxe before the last one breaks. @return null when what he has is good for that many blocks */
+	private int spared = -9999;
+
 	private Survivor.Task spare(int least) {
 		if (picks() >= least) {
 			tries.remove("spare");
 			return null;
 		}
 		// Now and then he has another go at it. Without one he gets nowhere for good.
-		if (tried("spare") > 120 && age % 400 > 40) return null;
+		if (tried("spare") > 120) {
+			if (age - spared < 2400) return null;
+			spared = age;
+			tries.remove("spare");
+		}
 		Survivor.Task t = survivor.obtain(PICK, 1);
 		// No stone he could make one of. Wood does for the red rock.
 		if (t == Survivor.NONE && picks() == 0) t = survivor.obtain(Survivor.WOOD_PICK, 1);
@@ -1246,6 +1301,14 @@ final class Runner extends Agent {
 				through = true;
 				BlockState s = level.getBlockState(gate);
 				if (!s.is(Blocks.NETHER_PORTAL) && !s.is(Blocks.END_PORTAL)) return true;
+				if (s.is(Blocks.END_PORTAL) && pos.y > gate.getY() + 0.9 && in.subtract(pos).horizontalDistance() < 2.4 && body.onGround()) {
+					// His own bridge goes right over the hole he wants to fall into.
+					BlockPos lid = body.blockPosition().below();
+					if (level.getBlockState(lid.below()).is(Blocks.END_PORTAL) && human.floor(lid)) {
+						human.fetch(lid);
+						return false;
+					}
+				}
 				if (in.distanceTo(pos) < 2.6 && human.straight(in) || in.distanceTo(pos) < 1) human.push(in);
 				else human.travel(in, 0.5);
 				return false;
@@ -1645,7 +1708,8 @@ final class Runner extends Agent {
 		if (survivor.blocks() < (enough() ? 40 : 20)) {
 			// Everything out here is his own bridge, and without a stone in his hand he gets nowhere else.
 			if (survivor.blocks() < 3 && narrow() && picks() > 20 && tried("reel") < 40) return reel();
-			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 128);
+			// By hand it takes for ever, so only what he needs right now.
+			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, picks() > 0 ? 128 : 30);
 			if (t != Survivor.NONE) return t;
 			if (survivor.blocks() < 3 && picks() > 20 && tried("reel") < 20) return reel();
 			// Nothing out here but his own bridge. Back to where there is a mountain to eat.
@@ -2606,7 +2670,8 @@ final class Runner extends Agent {
 				return enter(exit);
 			}
 			int[] n = {0};
-			return task("cheer", 40, () -> {
+			// She may just be somewhere out there where nobody sees her.
+			return task(dragon == null ? "island" : "cheer", 40, () -> {
 				human.look(dragon == null ? Vec3.atCenterOf(podium()) : dragon.position());
 				if (dragon != null) human.celebrate();
 				return ++n[0] > 18;

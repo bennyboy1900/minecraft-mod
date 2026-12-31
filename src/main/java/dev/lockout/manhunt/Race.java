@@ -53,7 +53,9 @@ public final class Race extends ShowMode {
 		List<net.minecraft.world.level.ChunkPos> strong = sets.getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.STRONGHOLDS).value().placement() instanceof net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement rings ? state.getRingPositionsFor(rings) : null;
 		BlockPos best = from;
 		double least = 1e9;
-		for (int i = -5; i <= 5; i++) for (int j = -5; j <= 5; j++) {
+		// First what is close by. Only when there is nothing good among it he looks further.
+		for (int reach = 5, done = -1; reach <= 11 && least > 1900; done = reach, reach += 3) for (int i = -reach; i <= reach; i++) for (int j = -reach; j <= reach; j++) {
+			if (Math.max(Math.abs(i), Math.abs(j)) <= done) continue;
 			BlockPos at = spread.getPotentialStructureChunk(state.getLevelSeed(), (from.getX() >> 4) + i * spread.spacing(), (from.getZ() >> 4) + j * spread.spacing()).getMiddleBlockPosition(64);
 			var b = biomes.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2);
 			if (!b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_PLAINS) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_SAVANNA) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_TAIGA)) continue;
@@ -67,12 +69,13 @@ public final class Race extends ShowMode {
 			double far = 4000;
 			if (strong != null) for (var c : strong) far = Math.min(far, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(at)));
 			far = Math.max(far, 500) + Math.sqrt(at.distSqr(from)) * 0.1;
-			if (far + fort(level, at) * 4 >= least) continue;
+			if (far >= least) continue;
 			far += fort(level, at) * 4;
 			if (far >= least) continue;
 			least = far;
 			best = new BlockPos(at.getX() + 44, 64, at.getZ() + 20);
 		}
+		dev.lockout.Lockout.LOGGER.info("Speedrun starts at {} with a score of {}", best.toShortString(), (int) least);
 		return best;
 	}
 
