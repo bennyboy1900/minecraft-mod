@@ -850,6 +850,21 @@ final class Survivor {
 		Vec3 me = agent.body.position(), to = agent.heading();
 		Vec3 way = to == null || !agent.steadfast() && random.nextInt(3) == 0 ? new Vec3(random.nextGaussian(), 0, random.nextGaussian()).normalize() : to.subtract(me).multiply(1, 0, 1).normalize();
 		searches++;
+		if (!ore && agent.steadfast() && agent.skill() > 1 && level().dimension() == Level.OVERWORLD) {
+			// Around the mountain, not over it, and not through the lake either.
+			double least = 1e9;
+			Vec3 first = way;
+			for (int i = 0; i < 9; i++) {
+				Vec3 w = first.yRot(i == 0 ? 0 : (random.nextFloat() - 0.5F) * (to == null ? 5 : 2.4F));
+				int x = (int) Math.floor(me.x + w.x * 44), z = (int) Math.floor(me.z + w.z * 44);
+				if (!level().hasChunk(x >> 4, z >> 4)) continue;
+				int top = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+				double cost = Math.abs(top - me.y) + (level().getFluidState(new BlockPos(x, top - 1, z)).isEmpty() ? 0 : 20) + i;
+				if (cost >= least) continue;
+				least = cost;
+				way = w;
+			}
+		}
 		double y;
 		if (ore && pack.count(STONE_PICK.is) > 0) y = Math.max(level().getMinY() + 14, 16);
 		else y = me.y;

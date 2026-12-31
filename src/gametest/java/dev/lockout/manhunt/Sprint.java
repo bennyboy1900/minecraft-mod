@@ -125,7 +125,7 @@ public final class Sprint implements ModInitializer {
 
 		void begin() {
 			// Everybody starts in the morning.
-			if (WIDTH == 1) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 1000");
+			if (WIDTH == 1) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + Objects.requireNonNullElse(System.getenv("CLOCK"), "1000"));
 			Start start = start(server, home, STAGE);
 			if (start.level.dimension() == Level.END) {
 				start.level.getChunk(0, 0);
@@ -273,7 +273,7 @@ public final class Sprint implements ModInitializer {
 			if (ticks % 5 != 0) return;
 			var b = agent.body;
 			String way = agent.human.way();
-			recent.add(ticks + " " + agent.human.doing + " " + agent.state() + String.format(" %.1f %.1f %.1f", b.getX(), b.getY(), b.getZ()) + " hp " + (int) b.getHealth() + " blocks " + agent.human.blocks + " " + (way.length() > 120 ? way.substring(0, 120) : way));
+			recent.add(ticks + " " + agent.human.doing + " " + agent.state() + String.format(" %.1f %.1f %.1f", b.getX(), b.getY(), b.getZ()) + " hp " + (int) b.getHealth() + " meals " + agent.survivor.meals() + " blocks " + agent.human.blocks + " " + (way.length() > 120 ? way.substring(0, 120) : way));
 			if (recent.size() > 24) recent.removeFirst();
 			if (ticks % 400 == 0) trace.append("\n      ").append(recent.peekLast()).append(' ').append(agent.human.mood()).append("\n      BUSY ").append(busy).append("\n      ");
 			if (ticks % 400 == 0) busy.clear();

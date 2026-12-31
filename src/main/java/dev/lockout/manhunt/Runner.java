@@ -179,6 +179,7 @@ final class Runner extends Agent {
 	private void split(String name) {
 		if (splits.putIfAbsent(name, age - begun) == null) {
 			log("SPLIT " + name + " " + (age - begun));
+			if (name.equals("nether")) log("carries " + pack.items.stream().map(i -> i.getCount() + " " + i.getItem().toString().replace("minecraft:", "")).toList() + " wears " + (body == null ? List.of() : java.util.Arrays.stream(EquipmentSlot.values()).map(e -> body.getItemBySlot(e).getItem().toString().replace("minecraft:", "")).toList()));
 			crew.split(this, name, age - begun);
 		}
 	}
@@ -279,6 +280,7 @@ final class Runner extends Agent {
 			human.forget();
 			// Not out over the lava while they are shooting at him.
 			if (crowd() > 0 && holes < 3 && level.dimension() == Level.NETHER) detour = null;
+			else if (deep()) detour = null;
 			else detour = level.dimension() == Level.OVERWORLD && level.getRandom().nextBoolean() ? up() : survivor.search(false);
 			rooted = age;
 		}
@@ -1517,6 +1519,12 @@ final class Runner extends Agent {
 	}
 
 	/** Straight up to the daylight, a few steps aside every time that did not work. */
+	/** In the rock above the stronghold, or in it already. */
+	private boolean deep() {
+		if (target == null || level.dimension() != Level.OVERWORLD || !stocked() || target.atY(0).distSqr(body.blockPosition().atY(0)) > 90 * 90) return false;
+		return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, body.blockPosition().getX(), body.blockPosition().getZ()) - pos.y > 24;
+	}
+
 	private Survivor.Task up() {
 		stood = age;
 		int n = tried("up");
@@ -2206,6 +2214,8 @@ final class Runner extends Agent {
 				// A splash of water from the other bucket, and it is a stone.
 				melted = false;
 				log("stone " + next + " of " + cells.size());
+				// Half a frame is no reason to start all over somewhere else.
+				most = Math.max(most, Math.min(4200, Frame.this.age + 700));
 				level.setBlock(at, Blocks.OBSIDIAN.defaultBlockState(), puddle != null ? 2 | 16 : 3);
 				level.levelEvent(1501, at, 0);
 				human.noise(at, SoundEvents.BUCKET_EMPTY, 0.8F, 1);
@@ -3549,7 +3559,8 @@ final class Runner extends Agent {
 		if (portal == null) portal = real.atY(30);
 		if (skill() < 2 && any != null && tried("rooms") <= 3 - skill()) return trek("rooms", Vec3.atBottomCenterOf(any), 3, 20 * 90);
 		Vec3 goal = Vec3.atBottomCenterOf(portal);
-		if (pos.y > portal.getY() + 14) {
+		// Once he is down there he does not come up again, whatever is in the way.
+		if (pos.y > portal.getY() + 14 && !deep()) {
 			// Over there grows no tree, and without a pickaxe he gets no stones either.
 			if (tried("picks") < 40) {
 				Survivor.Task t = spare(450);
@@ -3572,7 +3583,7 @@ final class Runner extends Agent {
 			if (dry != null) {
 				Vec3 down = Vec3.atBottomCenterOf(dry.atY(portal.getY() + 1));
 				if (pos.subtract(down).horizontalDistance() > 14 || body.isInWater()) return over("shore", dry.getX(), dry.getZ(), 2);
-				return trek("down", down, 5, 20 * 60 * 2);
+				return trek("down", down, 5, Math.max(20 * 60 * 2, (int) (pos.y - down.y) * 26 + 900));
 			}
 		}
 		return trek("room", goal, 5, 20 * 60 * 4);
