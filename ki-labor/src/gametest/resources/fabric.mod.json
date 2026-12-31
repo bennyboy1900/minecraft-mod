@@ -1,0 +1,13 @@
+{
+	"schemaVersion": 1,
+	"id": "kilabor-test",
+	"version": "1.0.0",
+	"name": "KI-Labor Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": ["dev.kilabor.test.LabClientTest"]
+	},
+	"depends": {
+		"kilabor": "*"
+	}
+}
