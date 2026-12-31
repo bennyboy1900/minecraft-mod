@@ -114,6 +114,7 @@ class Agent {
 	final int number;
 	final Pack pack = new Pack();
 	final Survivor survivor;
+	final Squad squad = new Squad(this);
 	final Map<EquipmentSlot, ItemStack> wears = new HashMap<>();
 	Human human;
 	Puppet body;
@@ -163,6 +164,8 @@ class Agent {
 	double near = 1e9;
 	/** Runs away until then. */
 	int flee;
+	/** The others have covered him not long ago. Not again before that. */
+	int rested;
 	/** Since when the other one has been in another world while he was still packing. */
 	int gone;
 	/** The other one is on the water, and he has no boat. */
@@ -433,6 +436,22 @@ class Agent {
 		for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(1, 0.5, 1))) if (i.isAlive() && !i.hasPickUpDelay() && useful(i.getItem())) grab(i);
 	}
 
+	/** Somebody throws him that. Nobody else picks it up, and he only once it is there. */
+	void expect(ItemEntity item, int ticks) {
+		item.setPickUpDelay(40);
+		flying.add(new Flying(item, age + ticks));
+	}
+
+	/** Nothing that he is doing suffers when he stops for a moment. */
+	boolean calmly() {
+		return human != null && age > flee && !human.sailing() && (prey == null || !ready || prey.level() != level || prey.distanceTo(body) > 30);
+	}
+
+	/** Has everything he wanted to have. */
+	boolean done() {
+		return ready;
+	}
+
 	void grab(ItemEntity item) {
 		ItemStack rest = pack.add(item.getItem());
 		int n = item.getItem().getCount() - rest.getCount();
@@ -508,6 +527,13 @@ class Agent {
 	}
 
 	int meals() {
+		int own = larder(), near = 0;
+		for (Agent a : crew.mates()) if (a.in() && a.level == level && a.pos.distanceTo(pos) < 48) near++;
+		// With company one of them does the shopping for all.
+		return near < 2 || own == 0 ? own : number % 3 == 1 ? own + 6 : Math.max(2, own - 2);
+	}
+
+	private int larder() {
 		return skill() == 3 ? Math.max(6, kind.meals) : skill() == 2 ? Math.max(3, kind.meals) : kind.meals;
 	}
 
@@ -668,7 +694,7 @@ class Agent {
 	double chances() {
 		if (prey == null) return 1;
 		double own = power(body, human.weapon);
-		for (Agent a : crew.mates()) if (a != this && a.in() && a.level == level && a.ready && a.pos.distanceTo(prey.position()) < 16) own += power(a.body, a.human.weapon) * 0.7;
+		for (Agent a : crew.mates()) if (a != this && a.in() && a.level == level && (a.ready || a instanceof Runner) && a.pos.distanceTo(prey.position()) < 16) own += power(a.body, a.human.weapon) * 0.7;
 		return own / power(prey, prey.getMainHandItem());
 	}
 
@@ -761,7 +787,9 @@ class Agent {
 		if (age < flee) {
 			if (same && far < 34 && !(provoked && far < 3.2)) {
 				Vec3 off = pos.subtract(prey.position()).multiply(1, 0, 1), to = pos.add((off.lengthSqr() < 0.1 ? new Vec3(1, 0, 0) : off.normalize()).scale(22));
-				human.chore = () -> human.travel(to, 3);
+				human.chore = () -> {
+					if (far < 9 || !human.snack()) human.travel(to, 3);
+				};
 				return;
 			}
 			if (!same || far >= 34) flee = 0;
@@ -775,12 +803,19 @@ class Agent {
 			}
 			engaged = 140;
 		}
+		if (engaged > 0 && same && far < 12 && age > rested && squad.covered(prey)) {
+			flee = age + 110;
+			rested = age + 500;
+			engaged = 0;
+			return;
+		}
 		if (engaged > 0 && same && far < (ready ? 60 : 24)) {
 			lurking = 0;
 			human.target = prey;
 			return;
 		}
 		engaged = 0;
+		if (squad.tick()) return;
 		if (grave != null) {
 			recover();
 			return;

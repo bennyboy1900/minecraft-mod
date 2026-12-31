@@ -178,12 +178,12 @@ public final class Parade {
 				if (swing > 1) u.swing = now + 1500 + (long) (Math.random() * 6000);
 				boolean back = u.leaves || gap > 2;
 				// 0 looks away from whoever watches, a bit of the face should always be seen.
-				float facing = side == 0 ? back ? 90 : -122 : back ? -90 : 122;
+				float facing = side == 0 ? back ? -90 : 122 : back ? 90 : -122;
 				EntityRenderState state = state(u.doll);
 				if (state instanceof LivingEntityRenderState l) {
 					l.nameTag = null;
 					l.bodyRot = facing;
-					l.yRot = (side == 0 ? 1 : -1) * (6 + 9 * Mth.sin(time * 0.7F + n * 1.9F));
+					l.yRot = (side == 0 ? -1 : 1) * (6 + 9 * Mth.sin(time * 0.7F + n * 1.9F));
 					l.xRot = 3 * Mth.sin(time * 0.9F + n);
 					l.ageInTicks = time * 20 + n * 17;
 					l.walkAnimationPos = u.walk;

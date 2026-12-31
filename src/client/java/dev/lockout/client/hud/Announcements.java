@@ -203,6 +203,8 @@ public final class Announcements {
 				goSince = -1;
 				return;
 			}
+			// Without time to prepare the battle announces the fight itself.
+			if (ClientMatch.is("battle") && ClientMatch.settings.getInt("bt_prep") == 0) return;
 			float t = age / 1300F;
 			int flash = Style.alpha(0xFFFFFFFF, Math.max(0, 0.35F - t * 1.6F));
 			if (!ClientOptions.get().reducedMotion) d.rect(0, 0, d.width(), d.height(), flash);
