@@ -380,6 +380,11 @@ public final class Human {
 				sprint = false;
 			}
 		}
+		// Everybody sneaks over magma.
+		if (purse != null && body.onGround() && level().getBlockState(body.getBlockPosBelowThatAffectsMyMovement()).is(Blocks.MAGMA_BLOCK)) {
+			sneak = true;
+			sprint = false;
+		}
 		mouse();
 		keys();
 		watch();
@@ -761,10 +766,49 @@ public final class Human {
 		return best;
 	}
 
+	private boolean grip;
+	private int grips, slipped = -99;
+
+	/** Slipped off an edge: a block against the wall next to him, right under his feet, before it goes really deep. */
+	private boolean wall() {
+		if (purse == null || skill < 1 || blocks < 1 || toss != null || body.fallDistance < 0.5) return false;
+		if (slipped < time - 2) {
+			grip = random.nextDouble() < new double[]{0, 0.4, 0.75, 0.93}[Math.min(3, skill)];
+			grips = time + new int[]{0, 7, 4, 2}[Math.min(3, skill)];
+		}
+		slipped = time;
+		if (!grip || time < grips || body.fallDistance > 9) return false;
+		Vec3 v = body.getDeltaMovement();
+		// Not when he comes down on something anyway.
+		if (below(body.position().add(v.multiply(2, 0, 2)))) return false;
+		AABB b = body.getBoundingBox();
+		double low = b.minY + v.y * 0.5;
+		for (int i = 0; i < 5; i++) {
+			BlockPos p = i == 0 ? BlockPos.containing(body.getX(), low - 1, body.getZ()) : BlockPos.containing(i % 2 == 0 ? b.minX : b.maxX, low - 1, i < 3 ? b.minZ : b.maxZ);
+			if (!level().getBlockState(p).canBeReplaced()) continue;
+			boolean holds = false;
+			for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) holds |= level().getBlockState(p.relative(d)).isFaceSturdy(level(), p.relative(d), d.getOpposite());
+			if (!holds) continue;
+			doing = "clutch block";
+			quick = brave = true;
+			look(Vec3.atCenterOf(p));
+			hold(new ItemStack(material.getBlock()));
+			place(p, material);
+			used(material.getBlock().asItem(), 1);
+			blocks--;
+			dir = Vec3.atBottomCenterOf(p).subtract(body.position()).multiply(1, 0, 1);
+			path = List.of();
+			grip = false;
+			return true;
+		}
+		return false;
+	}
+
 	/** Water at the feet in the last moment, and up with it again. In the nether it is vines. */
 	private boolean falling() {
 		double down = body.getDeltaMovement().y;
 		if (body.onGround() || body.isInWater() || body.onClimbable() || body.isPassenger() || down > -0.3 || !saves() && purse == null) return false;
+		if (wall()) return true;
 		BlockPos to = landing();
 		if (to == null) return tricks.rescue();
 		double high = body.getY() - to.getY();
@@ -2468,6 +2512,8 @@ public final class Human {
 			if (takes(pos)) blocks = Math.min(256, blocks + 1);
 		} else if (s.getDestroySpeed(level(), pos) > 0) purse.wear(tool(s), 1);
 		hands.take(level(), pos);
+		// Whoever is in a hurry has it in his pocket before it touches the ground.
+		if (purse != null && (thrifty || doing.equals("gather")) && at.distanceTo(body.getEyePosition()) < 3.4) purse.claim(new AABB(pos).inflate(0.3));
 	}
 
 	/** Nobody saws off the branch he sits on, at least not over a hole. Steps aside first, if there is anywhere to step. */

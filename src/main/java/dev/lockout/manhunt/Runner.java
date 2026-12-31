@@ -216,7 +216,7 @@ final class Runner extends Agent {
 			if (last instanceof Blaze && last.level() == level && level.getRandom().nextInt(2) == 0) level.addFreshEntity(new ItemEntity(level, last.getX(), last.getY() + 0.4, last.getZ(), new ItemStack(Items.BLAZE_ROD)));
 			last = null;
 		}
-		if (refuge()) return;
+		if (volley() || refuge()) return;
 		if (rut.distanceTo(pos) > 1.2 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian").contains(state()) || level.dimension() == Level.END) {
 			rut = pos;
 			ruts = goods();
@@ -311,6 +311,7 @@ final class Runner extends Agent {
 				var in = level.getEntitiesOfClass(LivingEntity.class, new AABB(p), e -> e.isAlive() && e != body);
 				if (!in.isEmpty()) {
 					// One of them hangs in the doorway. That one first, shield up in between.
+					if (!(in.getFirst() instanceof net.minecraft.world.entity.monster.Enemy)) return;
 					if (human.strike(in.getFirst())) last = in.getFirst();
 					else if (human.ready() < 0.3) human.guard(7);
 					return;
@@ -324,6 +325,41 @@ final class Runner extends Agent {
 				return;
 			}
 			human.feed();
+		};
+		return true;
+	}
+
+	private int nerve;
+
+	/** The big ones from up there can be sent back. */
+	private boolean volley() {
+		if (skill() < 1 || level.dimension() != Level.NETHER) return false;
+		net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball ball = null;
+		double least = 26;
+		for (var b : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball.class, body.getBoundingBox().inflate(26), b -> b.getOwner() != body)) {
+			Vec3 to = body.getEyePosition().subtract(b.position()), v = b.getDeltaMovement();
+			if (v.lengthSqr() < 0.005 || v.normalize().dot(to.normalize()) < 0.93 || to.length() >= least) continue;
+			least = to.length();
+			ball = b;
+		}
+		if (ball == null) {
+			nerve = level.getRandom().nextInt(100);
+			return false;
+		}
+		if (nerve >= new int[]{0, 45, 75, 95}[skill()]) return false;
+		var b = ball;
+		double far = least;
+		human.target = null;
+		human.chore = () -> {
+			human.steady();
+			human.doing = "volley";
+			Vec3 from = b.getOwner() instanceof LivingEntity g ? g.getBoundingBox().getCenter() : b.position();
+			human.look(far < 6 ? from : b.position());
+			human.hold(human.weapon);
+			if (far > 3.4 + b.getDeltaMovement().length()) return;
+			human.swing();
+			b.deflect(net.minecraft.world.entity.projectile.ProjectileDeflection.AIM_DEFLECT, body, net.minecraft.world.entity.EntityReference.of(body), true, 1.0);
+			nerve = 100;
 		};
 		return true;
 	}
@@ -452,6 +488,12 @@ final class Runner extends Agent {
 			if (r != null) return r;
 		}
 		if (stocked()) return stronghold();
+		if (splits.containsKey("portal") && !splits.containsKey("rods") && survivor.meals() < 6 && !stuck() && tried("larder") < 16) {
+			// The last chance to pack something to eat.
+			Survivor.Task meat = survivor.food(9);
+			if (meat != null) return meat;
+			if (survivor.meals() < 3 && tried("shops") < 5) return survivor.search(false);
+		}
 		if (splits.containsKey("portal") && picks() > 30 && fit() && tried("in") < 30) {
 			BlockPos gate = gate();
 			if (gate != null) return enter(gate);
@@ -1227,6 +1269,11 @@ final class Runner extends Agent {
 		}
 		if (powder() < Math.min(PEARLS, RODS * 2)) return blazes();
 		split("rods");
+		if (places.get("warped") != null && !places.get("warped").atY(0).closerThan(body.blockPosition().atY(0), 50) && survivor.blocks() < 90 && tried("stock") < 5) {
+			// The way there leads over a lot of nothing.
+			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 140);
+			if (t != Survivor.NONE) return t;
+		}
 		return tallMen();
 	}
 
@@ -1293,6 +1340,26 @@ final class Runner extends Agent {
 		return false;
 	}
 
+	/** It hovers out there and shoots. Whoever is out of its sight does not have to wait long: it comes looking. */
+	private boolean cover(Blaze b) {
+		Vec3 to = b.position().subtract(pos);
+		Direction d = Direction.getApproximateNearest(to.x, 0, to.z);
+		for (int y = 0; y < 2; y++) {
+			BlockPos p = body.blockPosition().relative(d).above(y);
+			if (!level.getBlockState(p).canBeReplaced() || !level.getEntitiesOfClass(LivingEntity.class, new AABB(p), LivingEntity::isAlive).isEmpty()) continue;
+			if (y == 0 && !human.floor(p.below()) && !human.floor(p.relative(d.getClockWise())) && !human.floor(p.relative(d.getCounterClockWise()))) return false;
+			human.steady();
+			human.doing = "cover";
+			human.look(Vec3.atCenterOf(p));
+			human.hold(new ItemStack(human.material.getBlock()));
+			if (level.getRandom().nextInt(new int[]{8, 5, 3, 2}[skill()]) != 0) return true;
+			human.place(p, human.material);
+			pack.take(x -> x.is(human.material.getBlock().asItem()), 1);
+			return true;
+		}
+		return false;
+	}
+
 	private Survivor.Task blazes() {
 		// One fight at a time, and none of them on half a heart.
 		if (skill() > 0 && body.getHealth() < 15 && survivor.meals() > 0 && human.blocks > 8 && age > laid) {
@@ -1328,11 +1395,15 @@ final class Runner extends Agent {
 			BlockPos by = cage == null ? throne : cage;
 			if (cage != null && cage.closerThan(body.blockPosition(), 3.5) || cage == null) {
 				int[] n = {0};
+				var some = level.getEntitiesOfClass(Blaze.class, body.getBoundingBox().inflate(30, 16, 30), Blaze::isAlive);
+				log("blazes " + some.size() + " seen " + some.stream().filter(human::sees).count() + " over ground " + some.stream().filter(this::comes).count() + " shunned " + some.stream().filter(x -> shun.getOrDefault(x.getId(), 0) >= age).count() + " after him " + some.stream().filter(x -> x.getTarget() == body).count());
 				return task("wait", 130, () -> {
 					if (!human.snack()) {
 						human.steady();
 						human.look(Vec3.atCenterOf(by).add(0, 1.5, 0));
 					}
+					Blaze sniper = nearest(Blaze.class, 36, 16, x -> human.sees(x) && !comes(x) && x.getTarget() == body);
+					if (sniper != null && skill() > 0 && human.blocks > 12 && cover(sniper)) return false;
 					if (++n[0] > 100) {
 						Blaze any = nearest(Blaze.class, 28, 12, x -> comes(x) && shun.getOrDefault(x.getId(), 0) < age);
 						if (any != null) {
@@ -1530,9 +1601,9 @@ final class Runner extends Agent {
 			// They only jump after people by themselves. He is one, so it does.
 			if (foe.getTarget() == body && ++jumps > 24 && foe.distanceTo(body) > 5) {
 				jumps = 0;
-				for (int i = 0; i < 12; i++) {
-					double a = level.getRandom().nextDouble() * Math.PI * 2, r = 2.5 + level.getRandom().nextDouble() * 3;
-					if (foe.teleport(pos.x + Math.sin(a) * r, pos.y + level.getRandom().nextInt(3), pos.z + Math.cos(a) * r)) {
+				for (int i = 0; i < 30; i++) {
+					double a = level.getRandom().nextDouble() * Math.PI * 2, r = 2.5 + level.getRandom().nextDouble() * (i < 12 ? 3 : 9);
+					if (foe.teleport(pos.x + Math.sin(a) * r, pos.y + level.getRandom().nextInt(i < 12 ? 3 : 7), pos.z + Math.cos(a) * r)) {
 						break;
 					}
 				}

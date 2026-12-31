@@ -601,7 +601,7 @@ final class Survivor {
 		if (thing == RAW_IRON) return s -> s.is(BlockTags.IRON_ORES);
 		if (thing == DIAMOND) return s -> s.is(Blocks.DIAMOND_ORE) || s.is(Blocks.DEEPSLATE_DIAMOND_ORE);
 		if (thing == FLINT) return s -> s.is(Blocks.GRAVEL);
-		if (thing == RUBBLE) return s -> s.is(Blocks.NETHERRACK) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.BASALT) || s.is(Blocks.END_STONE) || s.is(Blocks.WARPED_NYLIUM) || s.is(Blocks.CRIMSON_NYLIUM);
+		if (thing == RUBBLE) return s -> s.is(Blocks.NETHERRACK) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.BASALT) || s.is(Blocks.END_STONE) || s.is(Blocks.WARPED_NYLIUM) || s.is(Blocks.CRIMSON_NYLIUM) || s.is(Blocks.NETHER_BRICKS) || s.is(Blocks.SOUL_SOIL);
 		if (thing == OBSIDIAN) return s -> s.is(Blocks.OBSIDIAN);
 		return s -> s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE);
 	}

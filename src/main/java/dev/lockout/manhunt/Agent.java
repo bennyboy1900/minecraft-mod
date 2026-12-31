@@ -103,7 +103,7 @@ class Agent {
 	static final List<EquipmentSlot> ARMOR = List.of(EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.HEAD, EquipmentSlot.FEET);
 	/** Further away than this nobody watches him run, so he does it in his head. */
 	private static final double FAR = 170;
-	private static final Set<Item> BUILDING = Set.of(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE, Items.DIRT, Items.NETHERRACK, Items.STONE, Items.GRANITE, Items.DIORITE, Items.ANDESITE, Items.TUFF, Items.END_STONE, Items.BASALT, Items.BLACKSTONE, Items.CALCITE, Items.SANDSTONE, Items.DEEPSLATE);
+	private static final Set<Item> BUILDING = Set.of(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE, Items.DIRT, Items.NETHERRACK, Items.STONE, Items.GRANITE, Items.DIORITE, Items.ANDESITE, Items.TUFF, Items.END_STONE, Items.BASALT, Items.BLACKSTONE, Items.CALCITE, Items.SANDSTONE, Items.DEEPSLATE, Items.NETHER_BRICKS, Items.SOUL_SOIL);
 
 	private record Flying(ItemEntity item, int due) {
 	}
@@ -594,7 +594,7 @@ class Agent {
 	void beasts() {
 		if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
 		Mob nearest = null;
-		for (Mob m : level.getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(16, 6, 16), m -> m instanceof Enemy && !(m instanceof net.minecraft.world.entity.NeutralMob) && m.isAlive())) {
+		for (Mob m : level.getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(40, 14, 40), m -> m instanceof Enemy && m.distanceTo(body) < m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE) && !(m instanceof net.minecraft.world.entity.NeutralMob) && m.isAlive())) {
 			if (m.getTarget() == null && age % 40 == 0 && m.hasLineOfSight(body)) m.setTarget(body);
 			if (m.getTarget() == body && m.distanceTo(body) < 4.5 && human.sees(m) && !(m instanceof Creeper) && (nearest == null || m.distanceTo(body) < nearest.distanceTo(body))) nearest = m;
 		}
