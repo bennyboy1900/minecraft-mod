@@ -1273,7 +1273,7 @@ final class Runner extends Agent {
 	private Survivor.Task supplies() {
 		Survivor s = survivor;
 		int boats = pack.count(x -> x.is(ItemTags.BOATS)), wood = pack.count(Survivor.LOG.is()) * 4 + pack.count(Survivor.PLANK.is());
-		int fleet = quick() ? 1 : 2, least = Math.max(0, fleet - boats) * 5 + 10;
+		int fleet = 2, least = Math.max(0, fleet - boats) * 5 + 10;
 		if (wood < least && tried("timber") < 6) {
 			Survivor.Task t = s.mine("wood", Survivor.LOG, pack.count(Survivor.LOG.is()) + (least - wood + 3) / 4);
 			if (t != Survivor.NONE) return t;
@@ -2739,7 +2739,9 @@ final class Runner extends Agent {
 
 	/** They are too tall for a low roof. He stands under it and hits their legs. */
 	private Survivor.Task quarrel(Enderman e) {
-		return boats() && skill() > 0 && body.getHealth() > 9 && tried("sunk") < 400 ? new Dinghy(e) : new Nook(e);
+		if (boats() && skill() > 0 && body.getHealth() > 9 && tried("sunk") < 400) return new Dinghy(e);
+		// Without a boat the good ones simply fight him, shield in one hand, sword in the other. Only a hurt one builds a roof first.
+		return quick() && body.getHealth() > 13 && body.getOffhandItem().is(Items.SHIELD) && age > bruised && nearest(Enderman.class, 9, 4, x -> x != e && x.getTarget() == body) == null ? new Duel(e) : new Nook(e);
 	}
 
 	/** They only jump after people by themselves. He is one, so it does. */
@@ -3070,11 +3072,98 @@ final class Runner extends Agent {
 		private int idle, shaky;
 	}
 
+	private int bruised;
+
+	/** One tall man, eye to eye. The shield stops his arms, and in between there is time for a stroke. */
+	private final class Duel extends Survivor.Task {
+		private final Enderman foe;
+		private int stare, idle, far;
+		private double least = 1e9;
+
+		Duel(Enderman foe) {
+			super("tall");
+			this.foe = foe;
+			most = 700;
+		}
+
+		@Override
+		void missed() {
+			shun.put(foe.getId(), Runner.this.age + 600);
+		}
+
+		@Override
+		boolean tick() {
+			if (!foe.isAlive()) {
+				log("duel won, hp " + (int) body.getHealth());
+				Survivor.Task drops = survivor.loot(9);
+				if (drops != null) detour = drops;
+				return true;
+			}
+			human.guards();
+			human.calm = true;
+			int mad = 0;
+			for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(9, 4, 9), LivingEntity::isAlive)) if (e.getTarget() == body) mad++;
+			if (body.getHealth() < 8 || mad > 2) {
+				log("duel lost, hp " + (int) body.getHealth() + " mad " + mad);
+				bruised = Runner.this.age + 400;
+				detour = new Nook(foe);
+				return true;
+			}
+			double gap = foe.distanceTo(body);
+			boolean sees = human.sees(foe);
+			if (foe.getTarget() != body) {
+				stare = sees && gap < 16 ? stare + 1 : 0;
+				if (stare == 0) {
+					if (gap < least - 1.5) {
+						least = gap;
+						far = 0;
+					}
+					human.travel(foe.position(), 6);
+					if (++far < 90 && human.lost < 60) return false;
+					missed();
+					return true;
+				}
+				human.steady();
+				human.look(foe.getEyePosition());
+				if (stare > new int[]{16, 10, 6, 4}[skill()]) {
+					foe.setTarget(body);
+					foe.startPersistentAngerTimer();
+				}
+				return false;
+			}
+			human.look(foe.getEyePosition().add(0, -0.8, 0));
+			if (gap > 5 || !sees) {
+				human.steady();
+				if (gap < 7) human.guard(5);
+				else if (idle % 20 == 19) leap(foe);
+				if (++idle < 120) return false;
+				missed();
+				return true;
+			}
+			human.steady();
+			Vec3 away = pos.subtract(foe.position()).multiply(1, 0, 1).normalize();
+			if (gap > 2.8) {
+				if (human.floor(BlockPos.containing(pos.subtract(away.scale(0.9))).below())) human.dir(away.scale(-1));
+			} else if (gap < 1.9 && human.ready() < 0.8 && human.floor(BlockPos.containing(pos.add(away.scale(0.9))).below())) human.dir(away);
+			if (human.strike(foe)) {
+				last = foe;
+				idle = 0;
+			} else {
+				if (human.ready() < 0.75) human.guard(5);
+				if (++idle > 100) {
+					missed();
+					return true;
+				}
+			}
+			return false;
+		}
+	}
+
 	private final class Nook extends Survivor.Task {
 		private Enderman foe;
 		private BlockPos at;
 		private final List<BlockPos> roof = new ArrayList<>();
-		private int still, stare, idle, pushed, blunt;
+		private int still, stare, idle, pushed, blunt, jam, jams;
 
 		Nook(Enderman foe) {
 			super("tall");
@@ -3154,8 +3243,22 @@ final class Runner extends Agent {
 					human.steady();
 					human.dir(stand.subtract(pos));
 				} else human.travel(stand, 0.3);
-				if (stand.distanceTo(pos) > 0.5) return false;
+				if (stand.distanceTo(pos) > 0.5) {
+					// One of them stands in his place, or a stone does. Hits him, and if that does not help he builds where he is.
+					if (++jam < 12) return false;
+					Enderman there = nearest(Enderman.class, 3.4, 3, x -> human.sees(x));
+					if (there != null && human.strike(there)) foe = there;
+					if (jam > 45) {
+						log("jammed");
+						jam = 0;
+						at = null;
+						roof.clear();
+						return ++jams > 2;
+					}
+					return false;
+				}
 			}
+			jam = 0;
 			BlockPos cell = null;
 			boolean taken = false;
 			for (BlockPos p : roof) {

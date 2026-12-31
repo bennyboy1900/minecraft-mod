@@ -255,6 +255,19 @@ public final class Sprint implements ModInitializer {
 				if (agent.human.digging() && mood.contains("breaks")) way = mood.substring(mood.indexOf("breaks") + 7) + " with " + b.getMainHandItem().getItem();
 				trace.append(String.format("%n F%d %s %s %.2f %.2f %.2f v %.2f %.2f %.2f %s %s | %s", ticks - born, agent.human.doing, agent.state(), b.getX(), b.getY(), b.getZ(), b.getDeltaMovement().x, b.getDeltaMovement().y, b.getDeltaMovement().z, b.onGround() ? "g" : "a", b.horizontalCollision ? "c" : "-", way.replaceAll("Step\\[pos=BlockPos\\{|x=|y=|z=|\\}|move=| ", "").substring(0, Math.min(90, way.replaceAll("Step\\[pos=BlockPos\\{|x=|y=|z=|\\}|move=| ", "").length()))));
 			}
+			if (ticks % 40 == 0 && agent.level.dimension() == Level.NETHER && (STAGE.equals("tall") || splits.indexOf("heap") >= 0) && agent.body != null) {
+				var me = agent.body;
+				int near = 0, seen = 0, mad = 0, low = 0;
+				double least = 99;
+				for (var e : agent.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Enderman.class, me.getBoundingBox().inflate(44, 20, 44))) {
+					near++;
+					if (agent.human.sees(e)) seen++;
+					if (e.getTarget() == me) mad++;
+					if (Math.abs(e.getY() - me.getY()) < 4) low++;
+					least = Math.min(least, e.distanceTo(me));
+				}
+				trace.append(String.format("%n TALL %d %s/%s pearls %d hp %.0f bl %d near %d seen %d mad %d level %d least %.0f at %s", ticks, agent.human.doing, agent.state(), agent.pack.count(net.minecraft.world.item.Items.ENDER_PEARL), me.getHealth(), agent.human.blocks, near, seen, mad, low, least, me.blockPosition().toShortString()));
+			}
 			if (ticks % 5 != 0) return;
 			var b = agent.body;
 			String way = agent.human.way();
@@ -337,7 +350,7 @@ public final class Sprint implements ModInitializer {
 		// bare: the end without a single bed.
 		String stage = part.equals("bare") || part.equals("bow") ? "end" : part;
 		for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.OAK_BOAT),
-				new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.OAK_BOAT), bed(), bed(), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
+				new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), bed(), bed(), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
 		if (stage.equals("end")) for (int i = 0; i < 2; i++) agent.pack.add(new ItemStack(Items.COBBLESTONE, 48));
 		if (part.equals("bow")) {
 			agent.pack.add(new ItemStack(Items.BOW));
@@ -345,6 +358,7 @@ public final class Sprint implements ModInitializer {
 		}
 		int beds = Integer.parseInt(Objects.requireNonNullElse(System.getenv("BUNKS"), "8"));
 		for (int i = 0, n = 0; i < agent.pack.items.size(); i++) if (agent.pack.items.get(i).is(net.minecraft.tags.ItemTags.BEDS) && ++n > beds) agent.pack.items.remove(i--);
+		if (System.getenv("NOBOAT") != null) agent.pack.items.removeIf(i -> i.is(net.minecraft.tags.ItemTags.BOATS));
 		if (part.equals("bare")) agent.pack.items.removeIf(i -> i.is(net.minecraft.tags.ItemTags.BEDS));
 		if (stage.equals("tall") || stage.equals("strong")) agent.pack.add(new ItemStack(Items.BLAZE_ROD, 7));
 		if (stage.equals("strong")) agent.pack.add(new ItemStack(Items.ENDER_PEARL, 14));

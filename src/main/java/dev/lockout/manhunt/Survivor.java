@@ -667,7 +667,9 @@ final class Survivor {
 			if (thing == RUBBLE && state.requiresCorrectToolForDrops() && !agent.human.pickaxe.isCorrectToolForDrops(state)) return -1;
 			if (stone || ore) {
 				// His own bridge stays where it is, he may want to go back.
-				if (thing == RUBBLE && (state.is(Blocks.NETHER_BRICKS) || state.is(Blocks.WARPED_WART_BLOCK) || state.is(Blocks.NETHER_WART_BLOCK))) way += 9;
+				if (thing == RUBBLE && state.is(Blocks.NETHER_BRICKS)) way += 6;
+				// Without a hoe a wart block takes as long as ten of the red stones, however far they are.
+				if (thing == RUBBLE && (state.is(Blocks.WARPED_WART_BLOCK) || state.is(Blocks.NETHER_WART_BLOCK))) way += 45;
 				if (thing == RUBBLE && level.dimension() == Level.NETHER && hollow(level, pos.below()) && hollow(level, pos.below(2))) return -1;
 				if (!Eyes.safe(level, pos) || !stone && !Eyes.dry(level, pos)) return -1;
 				// Nobody digs away what he stands on when there may be a sea of fire below.
@@ -690,7 +692,7 @@ final class Survivor {
 		};
 		int near = stone ? 1 : 0;
 		BlockPos found = Eyes.find(level, me, near, 8, stone ? 24 : 8, source(thing), price);
-		if (found != null && Eyes.way(me, found) < 9) return found;
+		if (found != null && Eyes.way(me, found) < 9 && !level.getBlockState(found).is(BlockTags.WART_BLOCKS)) return found;
 		return Eyes.find(level, me, stone ? 2 : 4, ore ? 40 : 24, ore ? 100 : 40, source(thing), price);
 	}
 
@@ -730,6 +732,8 @@ final class Survivor {
 					most = Math.max(most, age + 900);
 				}
 				BlockState there = level().getBlockState(at);
+				// Bricks and warts take their time. Enough for the next few steps, the soft stuff comes later.
+				if (thing == RUBBLE && agent.steadfast() && agent.skill() > 1 && pack.count(thing.is) >= 26 && (there.is(Blocks.NETHER_BRICKS) || there.is(BlockTags.WART_BLOCKS))) return true;
 				if (there.requiresCorrectToolForDrops() && !agent.human.pickaxe.isCorrectToolForDrops(there)) return true;
 				if (human().fetch(at)) {
 					at = null;
