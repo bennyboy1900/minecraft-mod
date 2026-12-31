@@ -57,6 +57,10 @@ final class Camp {
 	static final class Duty {
 		String job = "self";
 		int squad = 1, placed, since;
+		/** How long he has been waiting for the others, and until when he has had enough of it. */
+		int waited, patience;
+		/** Kills since he last fell. */
+		int streak;
 		boolean full;
 		final List<ItemStack> parcel = new ArrayList<>();
 	}
@@ -72,6 +76,11 @@ final class Camp {
 	/** Nobody is in charge here, so the computer is. */
 	General general;
 	int coins, earned;
+	/** For the end: kills, flags taken, prizes opened, and what the other bed has suffered. */
+	int kills, taken, prizes;
+	float smashed;
+	/** Whether whoever commands here is done preparing. */
+	boolean set;
 	final int[] store = new int[5];
 	/** Everything that was ever brought here, for the end. */
 	final int[] brought = new int[5];
@@ -80,7 +89,7 @@ final class Camp {
 	final Map<String, Integer> levels = new HashMap<>();
 	final Map<String, Integer> ready = new HashMap<>();
 	float bed = 100;
-	int most = 100, alarm = -9999, told = -9999;
+	int most = 100, alarm = -9999, told = -9999, crumbled = -9999;
 	/** Middle of the camp on the ground, the bed and the things around it. */
 	Vec3 mid;
 	BlockPos foot, head, chest, anvil;

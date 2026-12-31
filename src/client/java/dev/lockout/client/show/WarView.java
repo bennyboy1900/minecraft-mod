@@ -109,6 +109,14 @@ public final class WarView {
 				int team = text.equals("0") ? 0 : 1;
 				Announcements.banner(t(team == side() ? "bed.ours" : "bed.theirs"), t(team == side() ? "bed.ours.below" : "bed.theirs.below"), team == side() ? Table.RED : Table.GREEN);
 			}
+			case "prize" -> {
+				Announcements.banner(t("prize." + text), t("prize." + text + ".below"), text.equals("blood") ? Table.RED : Table.GOLD);
+				UiSounds.play(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.8F, 0.8F);
+			}
+			case "crumble" -> {
+				boolean own = text.equals(Integer.toString(side()));
+				Announcements.banner(t(own ? "crumble.ours" : "crumble.theirs"), t(own ? "crumble.ours.below" : "crumble.theirs.below"), own ? Table.RED : Table.GREEN);
+			}
 			case "burst" -> Announcements.banner(t("burst"), t("burst.below"), Table.RED);
 			case "burning" -> Announcements.banner(t("burning"), t("burning.below"), 0xFFFF7A3C);
 			case "cast" -> casts.add(new Object[]{text, tag.getIntOr("team", 0), new Vec3(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0)), 0});
@@ -223,6 +231,15 @@ public final class WarView {
 		};
 	}
 
+	/** What there is to fight over right now, its kind is empty when there is nothing. */
+	static CompoundTag prize() {
+		return data.getCompoundOrEmpty("prize");
+	}
+
+	private static boolean prize(String kind) {
+		return prize().getStringOr("kind", "").equals(kind);
+	}
+
 	static int flagColor(int owner) {
 		return owner < 0 ? 0xFFFFD86A : ShowView.team(owner);
 	}
@@ -325,8 +342,8 @@ public final class WarView {
 			boolean hurt = own && alarm < 60 && alarm / 5 % 2 == 0;
 			d.rect(left ? bx + bw - full : bx, y + 14, full, 7, hurt ? 0xFFFFFFFF : color);
 			d.rect(left ? bx + bw - full : bx, y + 14, full, 2.5F, 0x48FFFFFF);
-			Component below = bed > 0 ? t("bed_hp", (int) Math.ceil(bed), most) : t("bed_gone");
-			int tone = bed > 0 ? Table.GREY : Table.RED;
+			Component below = bed > 0 && c.getBooleanOr("crumbles", false) ? t("crumbles", (int) Math.ceil(bed)) : bed > 0 ? t("bed_hp", (int) Math.ceil(bed), most) : t("bed_gone");
+			int tone = bed > 0 && !c.getBooleanOr("crumbles", false) ? Table.GREY : Table.RED;
 			if (left) d.fitted(below, sx + 2, y + 24, 0.7F, side - 4, tone);
 			else d.right(below, sx + side - 2, y + 24, d.fit(below, 0.7F, side - 4), tone);
 		}
@@ -337,15 +354,24 @@ public final class WarView {
 		for (int i = 0; i * 5 + 4 < f.length; i++) flag(d, mid - 21 + i * 21, y + 20, f, i);
 		boolean burning = data.getBooleanOr("burning", false);
 		Component line = prep > 0 ? t("prep") : burning ? t("burning") : fuse >= 0 && fuse < 20 * 120 ? t("fuse", Style.time(Math.max(0, fuse - since))) : null;
+		boolean gold = prep > 0;
+		String kind = prize().getStringOr("kind", "");
+		if (line == null && !kind.isEmpty()) {
+			int left = Math.max(0, prize().getIntOr("left", 0) - since), at = prize().getIntOr("flag", 0);
+			line = kind.equals("drop") ? left > 0 ? t("prize.drop.soon", left / 20 + 1) : t("prize.drop.now") : t("prize." + kind + ".line", kind.equals("rich") ? String.valueOf((char) ('A' + at)) : left / 20 + 1, left / 20 + 1);
+			gold = !kind.equals("blood");
+		}
 		if (line != null) {
 			d.round(mid - 74, y + 35, 148, 12, 2, 0xF00C1720);
-			d.fittedCentered(line, mid, y + 38, 0.75F, 142, prep > 0 ? Table.GOLD : 0xFFFF7A3C);
+			d.fittedCentered(line, mid, y + 38, 0.75F, 142, gold ? Table.GOLD : 0xFFFF7A3C);
 		}
 	}
 
 	/** A small round light with its letter, that fills up in the colour of whoever stands there. */
 	static void flag(Draw d, float x, float y, int[] f, int i) {
 		int owner = f[i * 5], pull = f[i * 5 + 1];
+		// The one that pays a lot right now shines.
+		if (prize("rich") && prize().getIntOr("flag", -1) == i) d.round(x - 11, y - 9, 22, 19, 4, Style.alpha(Table.GOLD, 0.55F + 0.35F * (float) Math.sin(ClientMatch.running * 0.3F)));
 		d.round(x - 9, y - 7, 18, 15, 3, 0xFF05090D);
 		d.round(x - 8, y - 6, 16, 13, 2, owner < 0 ? 0xFF22364A : Style.mix(0xFF0B141B, ShowView.team(owner), 0.55F));
 		float full = 16 * Math.abs(pull) / 100F;
@@ -372,8 +398,10 @@ public final class WarView {
 			d.round(x + 4, y + 4, 13, 13, 2, on ? color : 0xFF0B141B);
 			d.centered(Component.literal(Integer.toString(s)), x + 11, y + 7, 1, on ? 0xFF10181E : color);
 			String order = a.getStringOr("order", "defend");
+			boolean fights = a.getIntOr("fights", 0) > 0;
+			if (fights) d.rect(x + 1, y + 2, 2, 22, Style.alpha(Table.RED, 0.55F + 0.45F * (float) Math.sin(ClientMatch.running * 0.4F)));
 			d.item(orderIcon(order), x + 27, y + 10.5F, 12);
-			d.fitted(order(order), x + 36, y + 4, 0.8F, w - 62, Table.TEXT);
+			d.fitted(all.isEmpty() ? t("empty") : alive == 0 ? t("squad_back", Math.max(1, all.stream().mapToInt(Man::away).min().orElse(20) / 20)) : fights ? t("fights") : order(order), x + 36, y + 4, 0.8F, w - 62, fights || alive == 0 && !all.isEmpty() ? Table.RED : all.isEmpty() ? Table.GREY : Table.TEXT);
 			d.right(Component.literal(alive + "/" + all.size()), x + w - 5, y + 4, 0.8F, alive == 0 ? Table.RED : Table.GREY);
 			// One small bar for everybody, so that one sees at once who is in trouble.
 			float room = w - 41, one = Math.min(9, room / Math.max(1, all.size()));
@@ -414,7 +442,7 @@ public final class WarView {
 				case "all" -> "goat_horn";
 				case "power" -> Wares.ALL.get(power).icon();
 				case "shop" -> "emerald";
-				case "army" -> "armor_stand";
+				case "army" -> truce() ? "iron_pickaxe" : "iron_sword";
 				case "map" -> "filled_map";
 				default -> "spyglass";
 			};
@@ -441,8 +469,9 @@ public final class WarView {
 		if (d.height() < 230) return;
 		Table.plate(d, x, y, w, 62, Table.GOLD);
 		d.fitted(t("todo"), x + 6, y + 5, 0.9F, w - 12, Table.GOLD);
-		Component[] lines = {t("todo.jobs", o.keyInventory.getTranslatedKeyMessage()), t("todo.shop", o.keyHotbarSlots[5].getTranslatedKeyMessage()), t("todo.orders")};
-		String[] icons = {"armor_stand", "emerald", "white_banner"};
+		boolean set = camp(side()).getBooleanOr("set", false);
+		Component[] lines = {t("todo.jobs", o.keyInventory.getTranslatedKeyMessage()), t("todo.shop", o.keyHotbarSlots[5].getTranslatedKeyMessage()), set ? t("ready.wait") : t("todo.ready")};
+		String[] icons = {"iron_pickaxe", "emerald", set ? "clock" : "lime_dye"};
 		for (int i = 0; i < 3; i++) {
 			d.item(icons[i], x + 11, y + 22 + i * 14, 11);
 			d.fitted(lines[i], x + 20, y + 18.5F + i * 14, 0.75F, w - 25, Table.TEXT);
@@ -465,6 +494,12 @@ public final class WarView {
 			d.round(cx - 9, cy - 9, 18, 18, 4, Style.alpha(ShowView.team(i), 0.5F));
 			d.item(i == 0 ? "red_bed" : "blue_bed", cx, cy, 15);
 			if (camp(i).getFloatOr("bed", 0) <= 0) d.centeredShadowed(Component.literal("✕"), cx, cy - 6, 1.6F, Table.RED);
+		}
+		int[] lies = prize().getIntArray("at").orElse(new int[0]);
+		if (lies.length == 3) {
+			float cx = x + across(lies[0], 0) * size, cy = y + across(lies[2], 1) * size, glow = 0.5F + 0.5F * (float) Math.sin(time * 5);
+			d.round(cx - 9 - glow, cy - 9 - glow, 18 + 2 * glow, 18 + 2 * glow, 5, Style.alpha(Table.GOLD, 0.35F + 0.3F * glow));
+			d.item("chest", cx, cy, 14);
 		}
 		for (Man m : men) {
 			if (!m.alive) continue;
@@ -541,6 +576,7 @@ public final class WarView {
 		for (int i = 0; i * 5 + 4 < f.length; i++) {
 			Vec3 at = new Vec3(f[i * 5 + 2] + 0.5, f[i * 5 + 3], f[i * 5 + 4] + 0.5);
 			int owner = f[i * 5], pull = f[i * 5 + 1], color = flagColor(owner);
+			if (prize("rich") && prize().getIntOr("flag", -1) == i) World3D.strip(pose, out, camera, at.add(0, 7, 0), at.add(0, 34, 0), 0.4F, Style.alpha(Table.GOLD, 0.7F), Style.alpha(Table.GOLD, 0));
 			circle(pose, out, camera, at, 7, color);
 			if (pull != 0 && Math.abs(pull) < 100) World3D.ring(pose, out, camera, at.add(0, 0.14, 0), 0.6, 0.6 + 6.3 * Math.abs(pull) / 100, Style.alpha(ShowView.team(pull > 0 ? 0 : 1), 0.05F), Style.alpha(ShowView.team(pull > 0 ? 0 : 1), 0.5F));
 			letter(pose, out, camera, at.add(0, 8.2, 0), Component.literal(String.valueOf((char) ('A' + i))), color, 0.07F);
@@ -550,6 +586,15 @@ public final class WarView {
 			float bed = camp(i).getFloatOr("bed", 0);
 			if (at.length < 3) continue;
 			letter(pose, out, camera, new Vec3(at[0] + 1, at[1] + 4.6, at[2] + 0.5), bed > 0 ? Component.literal("❤ " + (int) Math.ceil(bed)) : t("bed_gone"), bed > 0 ? ShowView.team(i) : Table.RED, 0.04F);
+		}
+		int[] lies = prize().getIntArray("at").orElse(new int[0]);
+		if (lies.length == 3) {
+			Vec3 at = new Vec3(lies[0] + 0.5, lies[1], lies[2] + 0.5);
+			int pull = prize().getIntOr("pull", 0), left = Math.max(0, prize().getIntOr("left", 0) - since);
+			circle(pose, out, camera, at, 5, Table.GOLD);
+			if (pull != 0) World3D.ring(pose, out, camera, at.add(0, 0.14, 0), 0.6, 0.6 + 4.3 * Math.abs(pull) / 100, Style.alpha(ShowView.team(pull > 0 ? 0 : 1), 0.05F), Style.alpha(ShowView.team(pull > 0 ? 0 : 1), 0.5F));
+			World3D.strip(pose, out, camera, at.add(0, 1, 0), at.add(0, 26, 0), 0.35F, Style.alpha(Table.GOLD, 0.7F), Style.alpha(Table.GOLD, 0));
+			letter(pose, out, camera, at.add(0, 4.4, 0), left > 0 ? Component.literal(left / 20 + 1 + " s") : t("prize.drop"), Table.GOLD, 0.05F);
 		}
 		for (Object[] c : casts) {
 			String id = (String) c[0];

@@ -43,32 +43,69 @@ everybody|Everybody|Alle
 squad|Squad %s|Trupp %s
 workers|Workers|Arbeiter
 workers.desc|Keep working during the fight. What the smith does not need is sold for coins.|Arbeiten auch im Kampf weiter. Was der Schmied nicht braucht, wird zu Coins.
-squad.desc|Goes where you send it.|Geht dahin, wo du ihn hinschickst.
-tab.army|Army|Armee
+tab.jobs|Jobs|Jobs
+tab.squads|Squads|Trupps
 tab.shop|Shop|Shop
 tab.map|Map|Karte
-left|%s left|noch %s
-plans|Presets|Vorlagen
-hint|Drag heads into a box, or click them and then the box.|Zieh Köpfe in ein Feld oder klick sie an und dann das Feld.
+hint|Drag heads into another squad. Right click a head: look closer.|Zieh Köpfe in einen anderen Trupp. Rechtsklick auf einen Kopf: genauer ansehen.
+hint.jobs|Drag heads onto a job. A green dot means: he is good at it.|Zieh Köpfe auf einen Job. Grüner Punkt heißt: Das kann er gut.
+ready|Ready to fight|Bereit zum Kampf
+ready.wait|Waiting for the others|Warten auf die anderen
+todo.ready|All set? Press Ready in there|Fertig? Da drin auf Bereit drücken
+count|%s bots|%s Bots
+fights|IN A FIGHT|IM KAMPF
+empty|Nobody in it|Keiner drin
+squad_back|Back in %s s|Zurück in %s s
+now|Now: %s|Gerade: %s
+into|Joins|Kommt in
+all|Counts for your whole army and stays all round.|Gilt für deine ganze Armee und bleibt die ganze Runde.
+prize.drop|Treasure|Schatz
+prize.drop.below|Stand next to it with more bots than they have. 80 coins.|Steht mit mehr Bots daneben als die anderen. 80 Coins.
+prize.drop.soon|Treasure lands in %s s|Schatz landet in %s s
+prize.drop.now|Treasure: get over there!|Schatz: nichts wie hin!
+prize.rich|Gold rush|Goldrausch
+prize.rich.below|One flag pays five times as much now.|Eine Flagge zahlt jetzt das Fünffache.
+prize.rich.line|Gold rush: flag %s, %s s|Goldrausch: Flagge %s, noch %s s
+prize.blood|Payday|Zahltag
+prize.blood.below|Every kill pays double.|Jeder Kill zahlt doppelt.
+prize.blood.line|Kills pay double, %s s|Kills zahlen doppelt, noch %s s
+crumbles|Falls apart: %s|Bröckelt: noch %s
+crumble.ours|YOUR BED FALLS APART|DEIN BETT BRÖCKELT
+crumble.ours.below|They hold all three flags. Take one back!|Sie haben alle drei Flaggen. Hol dir eine zurück!
+crumble.theirs|THEIR BED FALLS APART|IHR BETT BRÖCKELT
+crumble.theirs.below|As long as you hold all three flags.|Solange du alle drei Flaggen hältst.
+news.crumble|%s holds all flags, the bed of %s falls apart|%s hält alle Flaggen, das Bett von %s bröckelt
+news.crumbled|The bed of %s has fallen apart|Das Bett von %s ist zerbröselt
+news.drop|A treasure is about to land|Gleich landet ein Schatz
+news.rich|Gold rush at flag %s|Goldrausch an Flagge %s
+news.blood|Every kill pays double|Jeder Kill zahlt doppelt
+news.opened|%s has got the treasure|%s hat den Schatz
+news.streak|%s: %s kills in a row|%s: %s Kills am Stück
+news.bounty|%s stops %s and gets %s coins|%s stoppt %s und kassiert %s Coins
+sum.kills|Kills|Kills
+sum.coins|Coins|Coins
+sum.flags|Flags|Flaggen
+sum.bed|Bed damage|Bettschaden
+sum.dug|Collected|Gesammelt
+sum.prizes|Treasures|Schätze
 hint.chosen|%s chosen. Now click a box.|%s ausgewählt. Jetzt ein Feld anklicken.
 good|Good at: %s|Kann gut: %s
 good.fight|Born to fight|Zum Kämpfen geboren
 back_in|back in %s s|in %s s zurück
-for|Gear for|Gear für
-shelf.gear|For this squad|Für diesen Trupp
-shelf.upgrade|For everybody|Für alle
+for|Gear for|Ausrüstung für
+shelf.gear|Gear|Ausrüstung
+shelf.upgrade|Upgrades|Upgrades
 shelf.troop|New bots|Neue Bots
 shelf.power|Powers|Powers
 best|Maxed|Voll
-aim|Click, then aim and right click|Anklicken, dann zielen und Rechtsklick
+aim|Pick one, then point at a place and right click.|Eine aussuchen, dann auf eine Stelle zielen und Rechtsklick.
 who|Who?|Wer?
 what|What?|Was?
 map.how|Click the map to send them there. Right click: fly there.|Klick auf die Karte und sie gehen hin. Rechtsklick: hinfliegen.
-order.click|Click for the next order|Klick für den nächsten Befehl
 told|%s: %s|%s: %s
 bed_hp|Bed %s / %s|Bett %s / %s
 bed_gone|NO BED|BETT WEG
-prep|No attacks yet: hand out jobs, go shopping|Noch Waffenruhe: Jobs verteilen, einkaufen
+prep|Truce, nobody attacks yet|Waffenruhe, noch greift keiner an
 fuse|Beds break in %s|Betten platzen in %s
 burning|The ground is burning|Der Boden brennt
 burning.below|Only around flag B it is safe.|Nur rund um Flagge B ist es sicher.
@@ -84,7 +121,6 @@ income|+%s every 3 s|+%s alle 3 s
 todo|Before the fight|Vor dem Kampf
 todo.jobs|%s: hand out jobs|%s: Jobs verteilen
 todo.shop|%s: buy gear|%s: Ausrüstung kaufen
-todo.orders|1 to 3: tell your squads where to go|1 bis 3: Trupps ihr Ziel geben
 tool.squad.how|Right click: go there. Left click: orders|Rechtsklick: dahin. Linksklick: Befehle
 tool.all|All squads|Alle Trupps
 tool.all.how|Right click: go there. Left click: orders|Rechtsklick: dahin. Linksklick: Befehle
@@ -106,6 +142,24 @@ no.squad|Nobody is in this squad|In diesem Trupp ist keiner
 no.truce|Powers only work once the fight is on|Powers gehen erst, wenn der Kampf läuft
 no.wait|Not ready yet|Noch nicht wieder bereit
 no.there|Not there|Da geht das nicht
+plan.balanced.short|A bit of everything|Von allem etwas
+plan.rush.short|Straight for the bed|Direkt aufs Bett
+plan.fort.short|Walls and traps|Mauern und Fallen
+plan.rich.short|Diamonds and flags|Diamanten und Flaggen
+job.wood.short|Swords, shields, arrows|Schwerter, Schilde, Pfeile
+job.iron.short|For iron armour|Für Eisenrüstung
+job.gems.short|Slow but strong|Dauert, lohnt sich
+job.loot.short|Empties chests|Räumt Kisten leer
+job.smith.short|Forges for everybody|Schmiedet für alle
+job.build.short|Walls in the bed|Mauert das Bett ein
+job.trap.short|Pits before the camp|Gruben vorm Lager
+job.self.short|Does what he likes|Macht, was er will
+order.bed.short|Attack|Angriff
+order.defend.short|Defend|Abwehr
+order.back.short|Retreat|Rückzug
+order.flag0.short|Flag A|Flagge A
+order.flag1.short|Flag B|Flagge B
+order.flag2.short|Flag C|Flagge C
 news.start|Your army is waiting for orders|Deine Armee wartet auf Befehle
 news.flag|%s holds flag %s|%s hält Flagge %s
 news.bed|%s has destroyed the bed of %s|%s hat das Bett von %s zerstört
@@ -131,7 +185,7 @@ job.trap|Traps|Fallen|Dripstone pits in front of the camp.|Dripstone-Gruben vor 
 job.self|Free|Freizeit|Looks after himself, like in the bot battle.|Kümmert sich um sich selbst, wie in der Bot-Schlacht.
 order.bed|Attack the bed|Bett angreifen|Through the wall and at their bed. When it is gone, everybody else.|Durch die Mauer und aufs Bett. Ist es weg, sind die anderen dran.
 order.flag0|Flag A|Flagge A|Take it and hold it. Brings coins.|Holen und halten. Bringt Coins.
-order.flag1|Flag B|Flagge B|Take it and hold it. The one in the middle.|Holen und halten. Die in der Mitte.
+order.flag1|Flag B|Flagge B|Take it and hold it. With all three their bed falls apart.|Holen und halten. Mit allen dreien bröckelt ihr Bett.
 order.flag2|Flag C|Flagge C|Take it and hold it. Brings coins.|Holen und halten. Bringt Coins.
 order.defend|Defend|Verteidigen|Stay at your bed and get whoever comes.|Am eigenen Bett bleiben und jeden holen, der kommt.
 order.back|Retreat|Rückzug|Home to heal and pick up new gear.|Heim zum Heilen und neue Ausrüstung holen.
@@ -151,9 +205,9 @@ ware.speed|Speed|Tempo|10 % faster per level.|10 % schneller pro Stufe.
 ware.wage|Income|Einkommen|+2 coins every 3 seconds per level.|+2 Coins alle 3 Sekunden pro Stufe.
 ware.back|Respawn|Respawn|Back 4 seconds sooner per level.|Pro Stufe 4 Sekunden früher zurück.
 ware.bed|Bed|Bett|50 more health for your bed.|50 Leben mehr für dein Bett.
-ware.soldier|Soldier|Soldat|Joins the chosen squad.|Kommt in den gewählten Trupp.
-ware.sniper|Sniper|Scharfschütze|Comes with a bow. Joins the chosen squad.|Bringt den Bogen mit. Kommt in den gewählten Trupp.
-ware.bouncer|Bouncer|Türsteher|Hard to get rid of. Joins the chosen squad.|Kaum kleinzukriegen. Kommt in den gewählten Trupp.
+ware.soldier|Soldier|Soldat|Can do a bit of everything.|Kann von allem ein bisschen.
+ware.sniper|Sniper|Scharfschütze|Brings a bow and stays back.|Bringt den Bogen mit und hält Abstand.
+ware.bouncer|Bouncer|Türsteher|Hard to get rid of.|Kaum kleinzukriegen.
 ware.medic|Medic|Sanitäter|Heals the squad.|Heilt den Trupp.
 ware.ninja|Ninja|Ninja|Goes for the weakest.|Holt sich den Schwächsten.
 ware.wrecker|Wrecking ball|Abrissbirne|Has a mace and knows how to use it.|Hat eine Mace und weiß, wie das geht.
@@ -182,6 +236,7 @@ build|builds a wall|mauert
 capture|holds the flag|hält die Flagge
 guard|stands guard|hält Wache
 siege|SMASHES THE BED|HAUT AUFS BETT
+gathers|waits for the others|wartet auf die anderen
 rest|catches his breath|erholt sich
 back|falls back|zieht sich zurück
 ''')

@@ -115,6 +115,7 @@ public final class Brawl implements ModInitializer {
 				b.append("\n      camp " + c.team + " bed " + (int) c.bed + " coins " + c.coins + " earned " + c.earned + " store " + java.util.Arrays.toString(c.store) + " brought " + java.util.Arrays.toString(c.brought) + " sold " + c.sold + " forged " + c.forged + " walls " + c.walled() + " " + c.levels);
 				for (int i = 1; i < 4; i++) b.append(" | " + c.squads[i].order.id() + " a" + c.squads[i].armor + " w" + c.squads[i].weapon);
 			}
+			b.append("\n      prize " + w.prize.kind + " " + Math.round(w.prize.pull * 100) + " opened " + w.camps[0].prizes + ":" + w.camps[1].prizes + " kills " + w.camps[0].kills + ":" + w.camps[1].kills + " taken " + w.camps[0].taken + ":" + w.camps[1].taken);
 			b.append("\n      flags");
 			for (Warlord.Flag f : w.flags) b.append(" " + f.owner + "(" + Math.round(f.pull * 100) + ") " + f.at.toShortString());
 		}

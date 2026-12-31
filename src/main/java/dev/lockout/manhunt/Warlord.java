@@ -74,6 +74,7 @@ public final class Warlord extends War {
 	private final Map<UUID, Integer> sides = new HashMap<>();
 	private final Map<UUID, Boolean> mapped = new HashMap<>();
 	private final List<Cast> casts = new ArrayList<>();
+	final Prize prize = new Prize(this);
 	private int[] picture;
 	private int cells;
 	private boolean burst, burning;
@@ -332,7 +333,7 @@ public final class Warlord extends War {
 		Camp enemy = camps[1 - t.team];
 		if (o.kind() == Camp.Kind.BED && enemy.bed > 0 && !(fights && far < 3.4) && t.pos.distanceTo(enemy.bedside()) < (fights ? 5.5 : 9)) return siege(t, enemy);
 		if (fights) return false;
-		if (crew.helps(t, false, far)) return true;
+		if (crew.helps(t, false, far) || gathers(t, d, o)) return true;
 		Vec3 to = post(t);
 		if (to == null) return false;
 		boolean there = t.pos.distanceTo(to) < 2.4;
@@ -341,6 +342,40 @@ public final class Warlord extends War {
 			t.calm();
 			c.idle(t);
 		} else t.doing = o.kind() == Camp.Kind.BACK ? "back" : "march";
+		return true;
+	}
+
+	/** Nobody runs into the other camp alone: whoever is far ahead, or the first one out of bed, waits for the others. */
+	private boolean gathers(Troop t, Camp.Duty d, Camp.Order o) {
+		Camp c = camps[t.team];
+		if (t instanceof Beast || o.kind() == Camp.Kind.DEFEND || o.kind() == Camp.Kind.BACK || burning) return false;
+		if (t.age < d.patience) return false;
+		Vec3 to = point(t.team, o);
+		double mine = t.pos.distanceTo(to);
+		boolean home = t.pos.distanceTo(c.mid) < 12;
+		if (mine < 14) return false;
+		boolean wait = false;
+		int here = 0;
+		for (Troop m : all) if (m != t && m.team == t.team && !(m instanceof Beast) && duty(m).squad == d.squad) {
+			if (m.alive()) {
+				double way = m.pos.distanceTo(t.pos);
+				if (way < 9) here++;
+				else if (way < 40 && m.foe == null && m.pos.distanceTo(to) > mine + 9) wait = true;
+			} else if (home && m.left() && m.away < 20 * 7) wait = true;
+		}
+		if (!wait || here >= 4) {
+			d.waited = 0;
+			return false;
+		}
+		// Not forever, somebody may be stuck.
+		if (++d.waited > 20 * 7) {
+			d.waited = 0;
+			d.patience = t.age + 20 * 15;
+			return false;
+		}
+		t.doing = "gathers";
+		t.calm();
+		c.idle(t);
 		return true;
 	}
 
@@ -381,6 +416,7 @@ public final class Warlord extends War {
 	void strikeBed(Camp enemy, float by, Troop who) {
 		if (enemy.bed <= 0 || curtain >= 0 || time() < 0) return;
 		enemy.alarm = match.runningTicks();
+		camps[1 - enemy.team].smashed += Math.min(by, enemy.bed);
 		if (match.runningTicks() - enemy.told > 20 * 18) {
 			enemy.told = match.runningTicks();
 			for (ServerPlayer p : match.online()) if (side(p) == enemy.team) {
@@ -402,7 +438,20 @@ public final class Warlord extends War {
 		for (Troop t : all) if (t.team == c.team) t.lives = 0;
 		field.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.bedside().x, c.bedside().y + 0.5, c.bedside().z, 1, 0, 0, 0, 0);
 		match.sound(SoundEvents.ENDER_DRAGON_GROWL, 0.6F, 1.2F);
-		if (loud) for (ServerPlayer p : match.online()) tell(p, "bed", Integer.toString(c.team));
+		if (!loud) return;
+		shout("bed", Integer.toString(c.team));
+		// Whoever has nothing left to lose fights like it, so the round is not over yet.
+		c.coins += 60;
+		for (Troop t : all) if (t.team == c.team && t.alive()) {
+			t.body.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 20 * 25, 0));
+			t.body.addEffect(new MobEffectInstance(MobEffects.SPEED, 20 * 25, 0));
+			t.body.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 20 * 60, 1));
+		}
+	}
+
+	/** Tells everybody at once. */
+	void shout(String what, String text) {
+		for (ServerPlayer p : match.online()) tell(p, what, text);
 	}
 
 	private void tell(ServerPlayer p, String what, String text) {
@@ -488,7 +537,7 @@ public final class Warlord extends War {
 	boolean fixed(BlockPos pos) {
 		for (Camp c : camps) if (c.mid != null && c.belongs(pos)) return true;
 		for (Flag f : flags) if (f.blocks.containsKey(pos)) return true;
-		return false;
+		return prize.belongs(pos);
 	}
 
 	// ------------------------------------------------------------------ one tick
@@ -503,13 +552,29 @@ public final class Warlord extends War {
 				if (now % 100 == 50) guard(c);
 				if (c.general != null) c.general.tick();
 			}
-			if (now % 10 == 0) flags();
+			if (now % 10 == 0) {
+				flags();
+				crumble();
+			}
 			if (now % 20 == 11) flags.forEach(this::paint);
 			casts();
+			prize.tick();
+			if (now % 10 == 5 && time() < -100) early();
 			clock();
 		}
 		super.play();
 		if (now % 10 == 0) for (ServerPlayer p : match.online()) report(p);
+	}
+
+	/** When everybody who commands is done preparing, nobody has to look at the clock. */
+	private void early() {
+		boolean all = false;
+		for (Camp c : camps) {
+			if (c.general != null) continue;
+			if (!c.set) return;
+			all = true;
+		}
+		if (all) prep += time() + 100 > 0 ? 0 : time() + 100;
 	}
 
 	/** Whoever has to go leaves his army to the computer until he is back. */
@@ -522,7 +587,7 @@ public final class Warlord extends War {
 
 	int income(Camp c) {
 		int n = WAGE + c.level("wage") * 2;
-		for (Flag f : flags) if (f.owner == c.team) n += 2;
+		for (int i = 0; i < flags.size(); i++) if (flags.get(i).owner == c.team) n += prize.is("rich") && prize.flag == i ? 10 : 2;
 		double much = switch (match.settings.get("wl_coins")) {
 			case "few" -> 0.6;
 			case "many" -> 2;
@@ -533,7 +598,13 @@ public final class Warlord extends War {
 			case "hard" -> 1.3;
 			default -> 1;
 		};
-		return Math.max(1, (int) Math.round(n * much));
+		return Math.max(1, (int) Math.round(n * much * (1 + 0.6 * behind(c))));
+	}
+
+	/** From 0 to 1, how much less a side has earned than the other one. */
+	private float behind(Camp c) {
+		int own = c.earned + 150, theirs = camps[1 - c.team].earned + 150;
+		return Math.clamp((theirs / (float) own - 1.1F) * 1.6F, 0, 1);
 	}
 
 	private void pay(Camp c) {
@@ -562,10 +633,29 @@ public final class Warlord extends War {
 			paint(f);
 			if (owner < 0) continue;
 			camps[owner].coins += 15;
+			camps[owner].taken++;
 			news("white_banner", "lockout.warlord.news.flag", side(owner).getDisplayName(), Component.literal(String.valueOf((char) ('A' + i))));
 			field.level.playSound(null, f.at, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.5F, 1.2F);
 			field.level.sendParticles(ParticleTypes.FIREWORK, f.at.getX() + 0.5, f.at.getY() + 4, f.at.getZ() + 0.5, 40, 1, 1.5, 1, 0.1);
 		}
+	}
+
+	/** Whoever holds all three flags doesn't even have to go there: the other bed falls to pieces by itself. */
+	private void crumble() {
+		int all = flags.getFirst().owner;
+		if (all >= 0 && flags.stream().anyMatch(f -> f.owner != all)) return;
+		if (all < 0 || time() < 0 || camps[1 - all].bed <= 0) return;
+		Camp c = camps[1 - all];
+		if (match.runningTicks() - c.crumbled > 20 * 30) {
+			for (ServerPlayer p : match.online()) tell(p, "crumble", Integer.toString(c.team));
+			news(c.team == 0 ? "red_bed" : "blue_bed", "lockout.warlord.news.crumble", side(all).getDisplayName(), side(c.team).getDisplayName());
+		}
+		c.crumbled = match.runningTicks();
+		field.level.sendParticles(ParticleTypes.LARGE_SMOKE, c.bedside().x, c.bedside().y + 0.4, c.bedside().z, 5, 0.6, 0.2, 0.4, 0.01);
+		camps[all].smashed += 0.25F;
+		if (!c.hit(0.25F)) return;
+		news("red_bed", "lockout.warlord.news.crumbled", side(c.team).getDisplayName());
+		lose(c, true);
 	}
 
 	/** Ticks until the beds go by themselves, or -1. */
@@ -581,13 +671,13 @@ public final class Warlord extends War {
 			burst = true;
 			news("tnt", "lockout.warlord.news.burst");
 			for (Camp c : camps) if (c.bed > 0) lose(c, false);
-			for (ServerPlayer p : match.online()) tell(p, "burst", "");
+			shout("burst", "");
 		}
 		int fire = fuse + 20 * 150;
 		if (!burning && t >= fire) {
 			burning = true;
 			news("campfire", "lockout.warlord.news.burning");
-			for (ServerPlayer p : match.online()) tell(p, "burning", "");
+			shout("burning", "");
 		}
 		// Nobody hides until the other one gets bored. Only around the middle flag it is not hot.
 		if (burning && t % 40 == 0) for (Troop s : all) if (s.alive() && s.pos.subtract(flags.get(1).mid()).horizontalDistance() > 12) {
@@ -610,9 +700,21 @@ public final class Warlord extends War {
 		back = 20 * (20 - 4 * camps[t.team].level("back"));
 		super.fallen(t, by, how);
 		if (by != null && by.team != t.team) {
-			camps[by.team].coins += 8;
-			camps[by.team].earned += 8;
+			// Whoever is behind gets more for it, so that one lost fight is not the whole round.
+			int pay = 5 + Math.round(5 * behind(camps[by.team]));
+			if (prize.is("blood")) pay *= 2;
+			Camp.Duty d = duty(by), lost = duty(t);
+			camps[by.team].kills++;
+			// Whoever gets too good has a price on his head.
+			if (++d.streak == 5) news("golden_sword", "lockout.warlord.news.streak", colored(by), d.streak);
+			if (lost.streak >= 5) {
+				pay += 25;
+				news("gold_ingot", "lockout.warlord.news.bounty", colored(by), colored(t), 25);
+			}
+			camps[by.team].coins += pay;
+			camps[by.team].earned += pay;
 		}
+		duty(t).streak = 0;
 	}
 
 	// ------------------------------------------------------------------ the shop
@@ -805,6 +907,7 @@ public final class Warlord extends War {
 		if (star != null && star.team != team) return new Camp.Order(Camp.Kind.HUNT, 0, null, star);
 		if (at.distanceTo(camps[1 - team].bedside()) < 9) return Camp.Order.of("bed");
 		if (at.distanceTo(camps[team].bedside()) < 9) return Camp.Order.of("defend");
+		if (prize.is("drop") && at.subtract(prize.at).horizontalDistance() < 6) return new Camp.Order(Camp.Kind.HOLD, 0, prize.at, null);
 		for (int i = 0; i < flags.size(); i++) if (at.subtract(flags.get(i).mid()).horizontalDistance() < 7) return Camp.Order.of("flag" + i);
 		return new Camp.Order(Camp.Kind.HOLD, 0, at, null);
 	}
@@ -840,6 +943,7 @@ public final class Warlord extends War {
 					else if (!(t instanceof Beast)) assign(t, Wares.JOBS.get(Math.clamp(action.value(), 0, Wares.JOBS.size() - 1)));
 				}
 			}
+			case "wl_ready" -> c.set = time() < 0 && !c.set;
 			case "wl_order" -> {
 				if (Wares.ORDERS.contains(target)) order(c, Math.clamp(action.value(), 0, 3), Camp.Order.of(target));
 			}
@@ -907,12 +1011,15 @@ public final class Warlord extends War {
 			t.putFloat("bed", c.bed);
 			t.putInt("most", c.most);
 			t.putInt("alive", (int) all.stream().filter(o -> o.team == c.team && o.alive()).count());
+			t.putBoolean("crumbles", match.runningTicks() - c.crumbled < 20);
 			t.putInt("away", (int) all.stream().filter(o -> o.team == c.team && !o.alive() && o.left()).count());
 			t.putString("names", String.join(", ", c.names));
+			t.putBoolean("set", c.set || c.general != null);
 			if (c.mid != null) t.putIntArray("at", new int[]{c.foot.getX(), c.foot.getY(), c.foot.getZ()});
 			camp.add(t);
 		}
 		tag.put("camps", camp);
+		tag.put("prize", prize.report());
 		int[] f = new int[flags.size() * 5];
 		for (int i = 0; i < flags.size(); i++) {
 			Flag g = flags.get(i);
@@ -957,6 +1064,8 @@ public final class Warlord extends War {
 			ListTag squads = new ListTag();
 			for (Camp.Squad s : c.squads) {
 				CompoundTag t = new CompoundTag();
+				int number = squads.size();
+				t.putInt("fights", (int) all.stream().filter(m -> m.team == side && m.alive() && m.foe != null && duty(m).squad == number).count());
 				t.putInt("armor", s.armor);
 				t.putInt("weapon", s.weapon);
 				t.putString("order", s.order.id());
@@ -1008,7 +1117,13 @@ public final class Warlord extends War {
 	void tell(CompoundTag tag) {
 		super.tell(tag);
 		tag.putString("kind", "warlord");
-		for (int i = 0; i < 2; i++) tag.putString("names" + i, String.join(", ", camps[i].names));
+		for (int i = 0; i < 2; i++) {
+			Camp c = camps[i];
+			tag.putString("names" + i, String.join(", ", c.names));
+			int dug = 0;
+			for (int n : c.brought) dug += n;
+			tag.putIntArray("sums" + i, new int[]{c.kills, c.earned, c.taken, Math.round(c.smashed), dug, c.prizes});
+		}
 	}
 
 	@Override
