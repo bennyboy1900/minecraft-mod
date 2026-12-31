@@ -152,7 +152,7 @@ manhunt_fighter|Not So Fast|Nicht so schnell|Killed %s hunters|Hat %s Hunter erl
 manhunt_office|Objection!|Einspruch!|Sent %s bots home|Hat %s Bots nach Hause geschickt
 manhunt_bones|Regular Customer|Stammgast|Died %s times|Ist %s Mal gestorben
 ''')
-# go: sets off, spot: sees somebody, die, win
+# go: sets off, spot: sees somebody, die, win, share: throws a friend something, help: beats a beast off him, cover: steps back
 m('manhunt.say.','''
 blitzer.go|You were 4 km/h too fast.|Sie waren 4 km/h zu schnell.
 blitzer.spot|Smile!|Bitte lächeln!
@@ -178,4 +178,22 @@ praktikant.go|Which way was it again?|Wo ging's noch mal lang?
 praktikant.spot|Oh. Hello. Uhm. Stop?|Oh. Hallo. Ähm. Stehen bleiben?
 praktikant.die|Do I still get my certificate?|Krieg ich trotzdem mein Zeugnis?
 praktikant.win|Wait, that worked?|Moment, das hat geklappt?
+blitzer.share|Company property. Sign here.|Dienstgerät. Hier unterschreiben.
+blitzer.help|I got its number!|Das Kennzeichen hab ich!
+blitzer.cover|Lens is cracked, take over!|Linse kaputt, übernimm mal!
+kontrolleur.share|Here, on the house.|Hier, geht aufs Haus.
+kontrolleur.help|Hey! Is that thing with you?|He! Gehört das Vieh zu Ihnen?
+kontrolleur.cover|Shift change!|Schichtwechsel!
+hausmeister.share|I want that back clean!|Aber sauber zurückgeben!
+hausmeister.help|No pets in here!|Haustiere sind hier verboten!
+hausmeister.cover|My back. You go.|Mein Rücken. Mach du mal.
+finanzamt.share|That is tax deductible.|Das kannst du absetzen.
+finanzamt.help|That one is not registered either!|Der ist auch nicht angemeldet!
+finanzamt.cover|Please hold the line.|Bitte haben Sie einen Moment Geduld.
+tuev.share|Tested and approved.|Geprüft und für gut befunden.
+tuev.help|Safety hazard!|Sicherheitsrisiko!
+tuev.cover|I need an inspection.|Ich muss kurz selbst in die Werkstatt.
+praktikant.share|I made too many. Want one?|Hab zu viele gemacht. Magst du?
+praktikant.help|I am coming! Slowly!|Ich komme! Langsam!
+praktikant.cover|Lunch break!|Mittagspause!
 ''')

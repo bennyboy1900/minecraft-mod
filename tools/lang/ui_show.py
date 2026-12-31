@@ -160,6 +160,7 @@ blind|on the way home|auf dem Heimweg
 bed|looks for a bed|sucht ein Bett
 beds|looks for beds|sucht Betten
 village|on the way to the village|auf dem Weg ins Dorf
+company|follows a teammate|läuft zum Teamkollegen
 sheep|shears a sheep|schert ein Schaf
 blaze|HUNTS BLAZES|JAGT LOHEN
 fortress|on the way to the fortress|auf dem Weg zur Festung

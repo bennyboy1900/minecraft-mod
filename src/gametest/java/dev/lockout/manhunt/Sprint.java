@@ -37,6 +37,7 @@ import java.util.Set;
 public final class Sprint implements ModInitializer {
 	private static final int MOST = Integer.getInteger("lockout.trial.ticks", 24000);
 	private static final String STAGE = Objects.requireNonNullElse(System.getenv("STAGE"), "fresh");
+	private static final int TEAM = Integer.parseInt(Objects.requireNonNullElse(System.getenv("TEAM"), "1"));
 	private static final int SHIFT = Integer.parseInt(Objects.requireNonNullElse(System.getenv("SHIFT"), "0"));
 	private final String report = System.getProperty("lockout.trial");
 	private final List<One> all = new ArrayList<>();
@@ -53,6 +54,8 @@ public final class Sprint implements ModInitializer {
 		final BlockPos home;
 		final int rank;
 		Runner agent;
+		/** TEAM=3: so many of them play together. */
+		final List<Agent> team = new ArrayList<>();
 		boolean done;
 		final java.util.Map<String, Integer> busy = new java.util.TreeMap<>();
 		final StringBuilder trace = new StringBuilder(), splits = new StringBuilder();
@@ -99,7 +102,12 @@ public final class Sprint implements ModInitializer {
 		public void say(Agent a, String what) {
 		}
 
+		public List<Agent> mates() {
+			return team;
+		}
+
 		public void split(Agent a, String name, int t) {
+			if (a != agent && !splits.toString().contains(name)) trace.append(" MATE").append(team.indexOf(a)).append(' ').append(name).append(' ').append(t);
 			if (name.equals(UNTIL)) done = true;
 			splits.append(name).append(' ').append(String.format("%d:%02d", t / 1200, t / 20 % 60)).append("  ");
 		}
@@ -121,7 +129,23 @@ public final class Sprint implements ModInitializer {
 				fresh(start.level);
 			}
 			agent = new Runner(this, Kind.values()[rank], 1, start.level, start.at);
-			agent.logger = s -> trace.append(' ').append(ticks).append(':').append(s);
+			agent.logger = s -> {
+				trace.append(' ').append(ticks).append(':').append(s);
+				if (STAGE.equals("golem") && s.startsWith("golem down")) done = true;
+			};
+			if (STAGE.equals("golem")) {
+				for (ItemStack s : List.of(new ItemStack(Items.WOODEN_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_AXE), new ItemStack(Items.STONE_SHOVEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.COBBLESTONE, 40), new ItemStack(Items.BREAD, 8))) agent.pack.add(s);
+				net.minecraft.world.entity.EntityTypes.IRON_GOLEM.spawn(start.level, start.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home.offset(12, 0, 6)), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				return;
+			}
+			team.add(agent);
+			for (int i = 1; i < TEAM; i++) {
+				Runner more = new Runner(this, Kind.values()[(rank + i) % Kind.values().length], i + 1, start.level, start.at);
+				int n = i;
+				more.logger = s -> trace.append(" M").append(n).append(' ').append(ticks).append(':').append(s);
+				team.add(more);
+				if (!STAGE.equals("fresh")) kit(more, STAGE);
+			}
 			if (STAGE.equals("fresh")) return;
 			kit(agent, STAGE);
 		}
@@ -204,6 +228,10 @@ public final class Sprint implements ModInitializer {
 		void tick() {
 			if (done) return;
 			agent.tick();
+			for (Agent a : team) if (a != agent) {
+				a.tick();
+				if (a.body != null && ticks % 400 == 0) trace.append("\n      M").append(team.indexOf(a)).append(' ').append(a.human.doing).append(' ').append(a.state()).append(' ').append(a.body.blockPosition().toShortString()).append(" hp ").append((int) a.health()).append(" gave ").append(a.squad.given).append(" saved ").append(a.squad.saved).append("\n      ");
+			}
 			if (agent.body == null) return;
 			if (agent.level.dimension() == Level.END) {
 				// She only shows up when somebody looks.
@@ -357,8 +385,9 @@ public final class Sprint implements ModInitializer {
 			all.remove(one);
 			over.add(one);
 			server.overworld().getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(one.home), 5);
+			for (Agent a : one.team) if (a.body != null) a.body.discard();
 			if (one.agent.body != null) one.agent.body.discard();
-			StringBuilder line = new StringBuilder("RUN " + one.number + " level " + one.rank + (one.done ? " done " : " LATE ") + (ticks - one.born) + " deaths " + one.agent.deaths + " | ");
+			StringBuilder line = new StringBuilder("RUN " + one.number + " level " + one.rank + (one.done ? " done " : " LATE ") + (ticks - one.born) + " deaths " + one.agent.deaths + " team deaths " + one.team.stream().mapToInt(a -> a.deaths).sum() + " gifts " + one.team.stream().mapToInt(a -> a.squad.given).sum() + " helped " + one.team.stream().mapToInt(a -> a.squad.saved).sum() + " | ");
 			((Runner) one.agent).splits().forEach((k, v) -> line.append(k).append(' ').append(v).append(' '));
 			try {
 				Files.writeString(Path.of(report), line + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);

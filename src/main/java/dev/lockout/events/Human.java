@@ -1791,13 +1791,18 @@ public final class Human {
 
 	/** Strikes as soon as his arm is ready and his crosshair on it. @return true when he has */
 	public boolean strike(LivingEntity foe) {
+		return strike(foe, true);
+	}
+
+	/** @param hops false on top of something narrow, where every step may be the last */
+	public boolean strike(LivingEntity foe, boolean hops) {
 		hold(weapon);
 		quick = true;
 		Vec3 eye = body.getEyePosition();
 		AABB box = foe.getBoundingBox();
 		look(new Vec3(Math.clamp(eye.x, box.minX + 0.1, box.maxX - 0.1), Math.clamp(eye.y, box.minY + 0.2, box.maxY - 0.2), Math.clamp(eye.z, box.minZ + 0.1, box.maxZ - 0.1)));
 		double left = delay() - (time - lastHit), down = body.getDeltaMovement().y;
-		boolean leaps = skill > 0 && foe.getHealth() > 1 + damage(weapon) && !body.isInWater() && !body.isPassenger() && level().noCollision(body, body.getBoundingBox().expandTowards(0, 0.9, 0));
+		boolean leaps = hops && skill > 0 && foe.getHealth() > 1 + damage(weapon) && !body.isInWater() && !body.isPassenger() && level().noCollision(body, body.getBoundingBox().expandTowards(0, 0.9, 0));
 		// Up now means coming down right when the arm is ready again, and that hits harder.
 		if (leaps && body.onGround() && left < 7 && points(foe, 3)) jump = true;
 		if (ready() < 1 || !points(foe, 3) || !sees(foe) && body.getBoundingBox().distanceToSqr(foe.position()) > 9) return false;

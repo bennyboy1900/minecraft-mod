@@ -27,6 +27,8 @@ public final class Trial implements ModInitializer {
 	private static final int MOST = Integer.getInteger("lockout.trial.ticks", 9000);
 	/** 0 to 3, from easy to brutal. */
 	private static final int LEVEL = Integer.parseInt(java.util.Objects.requireNonNullElse(System.getenv("LEVEL"), "1"));
+	/** TEAM=1: all of them start in the same place and know each other, and every now and then one of them is in trouble. */
+	private static final boolean TEAM = System.getenv("TEAM") != null;
 	private final String report = System.getProperty("lockout.trial");
 	private final List<One> all = new ArrayList<>();
 	private int ticks = -200;
@@ -83,6 +85,11 @@ public final class Trial implements ModInitializer {
 		}
 
 		@Override
+		public List<Agent> mates() {
+			return TEAM ? all.stream().map(o -> o.agent).filter(java.util.Objects::nonNull).toList() : List.of();
+		}
+
+		@Override
 		public int wait(Agent agent) {
 			return 100;
 		}
@@ -132,7 +139,7 @@ public final class Trial implements ModInitializer {
 			server.tickRateManager().requestGameToSprint(1000000);
 			var biomes = level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
 			for (int i = 0; i < Kind.values().length; i++) {
-				BlockPos o = new BlockPos(2000 + i * 900, 64, 1000);
+				BlockPos o = new BlockPos(2000 + (TEAM ? 0 : i * 900), 64, 1000);
 				// Dry land, as every round begins.
 				for (int t = 0; t < 80; t++, o = o.offset(70, 0, 50)) {
 					var b = biomes.getNoiseBiome(o.getX() >> 2, 16, o.getZ() >> 2);
@@ -161,11 +168,37 @@ public final class Trial implements ModInitializer {
 		t = System.nanoTime() - t;
 		cost += t;
 		most = Math.max(most, t);
+		if (TEAM) trouble(level);
 		if (ticks < MOST) return;
+		if (TEAM) for (One one : all) say(one.agent.kind.id + " gave " + one.agent.squad.given + " helped " + one.agent.squad.saved + " covered " + one.agent.squad.covered);
 		for (One one : all) say(one.agent.kind.id + " " + one.trace + "\n    PACK " + one.agent.pack.items + " health " + one.agent.health() + " at " + BlockPos.containing(one.agent.pos).toShortString() + " deaths " + one.agent.deaths + "\n");
 		say("DONE " + cost / ticks / 1000 + " us a tick for all, longest " + most / 1000000 + " ms");
 		ticks = Integer.MIN_VALUE;
 		server.halt(false);
+	}
+
+	private void trouble(ServerLevel level) {
+		if (ticks % 600 == 300) {
+			One one = all.get(ticks / 600 % all.size());
+			if (one.agent.body == null) return;
+			one.agent.body.setHealth(12);
+			var z = net.minecraft.world.entity.EntityTypes.HUSK.spawn(level, one.agent.body.blockPosition().offset(2, 0, 0), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			if (z != null) z.setTarget(one.agent.body);
+			one.trace.append(' ').append(ticks).append(":TROUBLE");
+		}
+		if (ticks % 600 == 0 && ticks > 0) {
+			// One loses everything, one has too much.
+			Agent poor = all.get(ticks / 600 % all.size()).agent, rich = all.get((ticks / 600 + 1) % all.size()).agent;
+			poor.pack.items.clear();
+			for (net.minecraft.world.item.Item i : List.of(net.minecraft.world.item.Items.STONE_PICKAXE, net.minecraft.world.item.Items.STONE_PICKAXE, net.minecraft.world.item.Items.IRON_SWORD, net.minecraft.world.item.Items.DIAMOND_SWORD, net.minecraft.world.item.Items.IRON_BOOTS, net.minecraft.world.item.Items.DIAMOND_BOOTS)) rich.pack.add(new net.minecraft.world.item.ItemStack(i));
+			rich.pack.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 12));
+			one(poor).trace.append(' ').append(ticks).append(":POOR");
+			one(rich).trace.append(' ').append(ticks).append(":RICH");
+		}
+	}
+
+	private One one(Agent a) {
+		return all.stream().filter(o -> o.agent == a).findFirst().orElseThrow();
 	}
 
 	private void say(String line) {

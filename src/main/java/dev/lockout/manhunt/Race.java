@@ -53,10 +53,15 @@ public final class Race extends ShowMode {
 		List<net.minecraft.world.level.ChunkPos> strong = sets.getOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.STRONGHOLDS).value().placement() instanceof net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement rings ? state.getRingPositionsFor(rings) : null;
 		BlockPos best = from;
 		double least = 1e9;
+		long began = System.nanoTime();
 		// First what is close by. Only when there is nothing good among it he looks further.
-		for (int reach = 5, done = -1; reach <= 11 && least > 1900; done = reach, reach += 3) for (int i = -reach; i <= reach; i++) for (int j = -reach; j <= reach; j++) {
+		for (int reach = 5, done = -1; reach <= 29 && least > 900 && System.nanoTime() - began < 4_000_000_000L; done = reach, reach += 4) for (int i = -reach; i <= reach; i++) for (int j = -reach; j <= reach; j++) {
 			if (Math.max(Math.abs(i), Math.abs(j)) <= done) continue;
 			BlockPos at = spread.getPotentialStructureChunk(state.getLevelSeed(), (from.getX() >> 4) + i * spread.spacing(), (from.getZ() >> 4) + j * spread.spacing()).getMiddleBlockPosition(64);
+			double far = 4000;
+			if (strong != null) for (var c : strong) far = Math.min(far, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(at)));
+			far = Math.max(far, 300) + Math.sqrt(at.distSqr(from)) * 0.02;
+			if (far + 280 >= least) continue;
 			var b = biomes.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2);
 			if (!b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_PLAINS) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_SAVANNA) && !b.is(net.minecraft.tags.BiomeTags.HAS_VILLAGE_TAIGA)) continue;
 			int wood = 0, bad = 0;
@@ -66,16 +71,12 @@ public final class Race extends ShowMode {
 				if (b.is(net.minecraft.world.level.biome.Biomes.DESERT) || b.is(net.minecraft.tags.BiomeTags.IS_BADLANDS) || b.is(net.minecraft.tags.BiomeTags.IS_OCEAN)) bad++;
 			}
 			if (wood < 6 || bad > 16) continue;
-			double far = 4000;
-			if (strong != null) for (var c : strong) far = Math.min(far, Math.sqrt(c.getMiddleBlockPosition(64).distSqr(at)));
-			far = Math.max(far, 500) + Math.sqrt(at.distSqr(from)) * 0.1;
-			if (far >= least) continue;
 			far += fort(level, at) * 4;
 			if (far >= least) continue;
 			least = far;
 			best = new BlockPos(at.getX() + 44, 64, at.getZ() + 20);
 		}
-		dev.lockout.Lockout.LOGGER.info("Speedrun starts at {} with a score of {}", best.toShortString(), (int) least);
+		dev.lockout.Lockout.LOGGER.info("Speedrun starts at {} with a score of {} after {} ms", best.toShortString(), (int) least, (System.nanoTime() - began) / 1000000);
 		return best;
 	}
 
@@ -301,7 +302,7 @@ public final class Race extends ShowMode {
 
 			@Override
 			public List<Agent> mates() {
-				return team == HUNT ? hunters : List.of();
+				return team == HUNT ? hunters : runners;
 			}
 
 			@Override
@@ -335,13 +336,14 @@ public final class Race extends ShowMode {
 				fate.fallen(Racer.this, r);
 				if (--lives > 0) return;
 				out = true;
+				runners.remove(agent);
 				news("barrier", "lockout.show.news.out", colored(Racer.this));
 			}
 		}
 	}
 
 	private final List<Racer> all = new ArrayList<>();
-	private final List<Agent> hunters = new ArrayList<>();
+	private final List<Agent> hunters = new ArrayList<>(), runners = new ArrayList<>();
 	private final Map<UUID, Map<ResourceKey<Level>, Vec3>> seen = new HashMap<>();
 	private final Map<UUID, Vec3> entries = new HashMap<>();
 	private final Map<UUID, Level> worlds = new HashMap<>();
@@ -416,7 +418,7 @@ public final class Race extends ShowMode {
 		Racer r = new Racer(all.size(), team, kind, number, List.of("easy", "normal", "hard", "brutal").indexOf(level));
 		for (ItemStack s : Outfit.kit(gear)) r.agent.pack.add(s);
 		all.add(r);
-		if (team == HUNT) hunters.add(r.agent);
+		(team == HUNT ? hunters : runners).add(r.agent);
 	}
 
 	@Override
@@ -508,6 +510,7 @@ public final class Race extends ShowMode {
 		for (Racer r : all) r.agent.remove();
 		all.clear();
 		hunters.clear();
+		runners.clear();
 	}
 
 	// ------------------------------------------------------------------ for the screens
