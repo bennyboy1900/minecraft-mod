@@ -90,6 +90,7 @@ public final class Brawl implements ModInitializer {
 			Map<String, Integer> gear = new TreeMap<>();
 			int alive = 0, kills = 0;
 			double hp = 0, worth = 0;
+			int fights = 0, looks = 0;
 			for (Troop t : war.stars()) {
 				if (t.team != team) continue;
 				kills += t.kills();
@@ -97,11 +98,15 @@ public final class Brawl implements ModInitializer {
 				alive++;
 				hp += t.health();
 				worth += t.gear();
+				if (t.state().equals("fight") && t.foe != null && t.foe.body != null) {
+					fights++;
+					if (t.body.getLookAngle().multiply(1, 0, 1).normalize().dot(t.foe.body.position().subtract(t.body.position()).multiply(1, 0, 1).normalize()) > 0.7) looks++;
+				}
 				states.merge(t.state(), 1, Integer::sum);
 				gear.merge(t.worn(net.minecraft.world.entity.EquipmentSlot.MAINHAND).getItem().toString().replace("minecraft:", ""), 1, Integer::sum);
 				gear.merge(t.worn(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem().toString().replace("minecraft:", ""), 1, Integer::sum);
 			}
-			b.append(String.format("\n      %s %s alive %d kills %d hp %.2f gear %.2f %s %s", team == 0 ? "RED " : "BLUE", war.tactic(team), alive, kills, alive == 0 ? 0 : hp / alive, alive == 0 ? 0 : worth / alive, states, gear));
+			b.append(String.format("\n      %s %s eyes %d/%d alive %d kills %d hp %.2f gear %.2f %s %s", team == 0 ? "RED " : "BLUE", war.tactic(team), looks, fights, alive, kills, alive == 0 ? 0 : hp / alive, alive == 0 ? 0 : worth / alive, states, gear));
 		}
 		say(b.toString());
 		String one = System.getenv("ONE");
@@ -135,7 +140,7 @@ public final class Brawl implements ModInitializer {
 			p.setCamera(p);
 			// Over whatever mountain there is in between.
 			double y = mid.y + high;
-			for (int i = 0; i <= far; i += 4) for (int x = -12; x < 13; x += 6) if (w.open()) y = Math.max(y, w.field().level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) mid.x + x, (int) mid.z + i) + 7);
+			for (int i = 0; i <= far; i += 4) for (int x = -12; x < 13; x += 6) if (w.field().map.equals("world")) y = Math.max(y, w.field().level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) mid.x + x, (int) mid.z + i) + 7);
 			float pitch = (float) Math.toDegrees(Math.atan2(y - mid.y - at, far));
 			p.teleportTo(w.field().level, mid.x, y - p.getEyeHeight(), mid.z + far, java.util.Set.of(), 180, pitch, true);
 		}
