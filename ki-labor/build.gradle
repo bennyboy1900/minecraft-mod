@@ -71,6 +71,7 @@ loom.runs.register('sprint') {
 	vmArgs '-Dkilabor.sprint=1', '-Xmx3G'
 	programArgs 'nogui'
 	if (project.hasProperty('stage')) vmArg "-Dkilabor.stage=${project.property('stage')}"
+	if (project.hasProperty('tactics')) vmArg "-Dkilabor.tactics=${project.property('tactics')}"
 	if (project.hasProperty('crowd')) vmArg "-Dkilabor.crowd=${project.property('crowd')}"
 }
 

@@ -698,6 +698,11 @@ class Agent {
 	}
 
 	/** Which way the others are, for somebody who has a compass. */
+	/** Out for something to eat. */
+	boolean famished() {
+		return false;
+	}
+
 	Vec3 heading() {
 		if (prey == null) return null;
 		return prey.level() == level ? prey.position() : crew.last(prey, level);

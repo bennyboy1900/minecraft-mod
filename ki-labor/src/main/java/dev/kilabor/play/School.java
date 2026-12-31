@@ -234,6 +234,7 @@ public final class School {
 			taught(r.genes);
 			all.add(r);
 		}
+		if (Drill.PART != null) Drill.tactics(all);
 		save();
 		return all;
 	}

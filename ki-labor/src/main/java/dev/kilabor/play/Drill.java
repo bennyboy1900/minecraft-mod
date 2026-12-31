@@ -17,6 +17,26 @@ import java.util.List;
 final class Drill {
 	static final String PART = System.getProperty("kilabor.stage");
 
+	/** One line of numbers for every bot, when somebody wants to try them out. */
+	static void tactics(List<Run> runs) {
+		String file = System.getProperty("kilabor.tactics");
+		if (file == null) return;
+		try {
+			List<String> lines = java.nio.file.Files.readAllLines(java.nio.file.Path.of(file));
+			for (int i = 0; i < runs.size(); i++) runs.get(i).genes = given(lines.get(i % lines.size()));
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
+	private static Genes given(String line) {
+		Genes g = new Genes();
+		g.rods = 6;
+		g.pearls = 14;
+		g.fight = Tactics.of(java.util.Arrays.stream(line.trim().split("[ ,]+")).mapToInt(Integer::parseInt).toArray());
+		return g;
+	}
+
 	private Drill() {
 	}
 
@@ -43,7 +63,7 @@ final class Drill {
 		}
 		a.level = w;
 		a.arrive(at, 4);
-		for (ItemStack s : List.of(new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.STONE_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COBBLESTONE, 40), new ItemStack(Items.COOKED_BEEF, 9))) a.pack.add(s);
+		for (ItemStack s : List.of(new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.STONE_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COBBLESTONE, 40), new ItemStack(Items.COOKED_BEEF, 7))) a.pack.add(s);
 		if ("iron".equals(System.getenv("KIT"))) for (ItemStack s : List.of(new ItemStack(Items.IRON_HELMET), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_BOOTS), new ItemStack(Items.IRON_SWORD))) a.pack.add(s);
 		if (PART.equals("tall")) a.pack.add(new ItemStack(Items.BLAZE_ROD, 7));
 		for (String s : List.of("tools", "iron", "portal", "in")) a.splits().put(s, 0);

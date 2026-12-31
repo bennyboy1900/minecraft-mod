@@ -142,6 +142,7 @@ public final class RunSession implements Session {
 		void stop() {
 			if (done) return;
 			done = true;
+			if (Drill.PART != null) dev.kilabor.mc.KiLabor.LOGGER.info("NOTE {} {} {} {}", runs().indexOf(run), run.name, run.ticks, run.deaths);
 			if (tape != null) {
 				// A moment to look at what he has done.
 				tape.close();

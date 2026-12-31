@@ -11,6 +11,7 @@ public final class Genes {
 	public int rods = 7, pearls = 14, beds = 8, stones = 36, meals = 8;
 	/** Pieces of armour he makes before he goes to the blazes, and boats against the endermen. */
 	public int mail = 1, boats = 1;
+	public Tactics fight = new Tactics();
 	/** Leaves out everything he can do without. */
 	public boolean hurry = true;
 	public boolean village = true, bow = true;
@@ -41,6 +42,7 @@ public final class Genes {
 		g.stones = stones;
 		g.meals = meals;
 		g.mail = mail;
+		g.fight = Tactics.of(fight.values());
 		g.boats = boats;
 		g.hurry = hurry;
 		g.village = village;

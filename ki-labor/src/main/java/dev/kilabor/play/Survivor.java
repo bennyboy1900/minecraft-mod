@@ -839,6 +839,7 @@ final class Survivor {
 
 	/** Goes somewhere else to look for it: over land, or down to where the ore is. */
 	Task search(boolean ore) {
+		if (System.getProperty("kilabor.sprint") != null) dev.kilabor.mc.KiLabor.LOGGER.info("SUCHE {} {} Essen {}", agent.name().getString(), StackWalker.getInstance().walk(w -> w.skip(1).limit(2).map(x -> x.getMethodName() + ":" + x.getLineNumber()).toList()), rations());
 		if (!ore && agent.steadfast() && Lane.kind(level()) == Level.OVERWORLD) {
 			// From down there one does not see much.
 			BlockPos me = here();
@@ -873,7 +874,17 @@ final class Survivor {
 			if (level().dimensionType().hasCeiling()) y = ground(x, z);
 			else if (level().hasChunk(x >> 4, z >> 4)) y = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		}
-		return walk("search", new Vec3(goal.x, y, goal.z), 4, 600);
+		Task t = walk("search", new Vec3(goal.x, y, goal.z), 4, 600);
+		if (ore || !agent.famished()) return t;
+		// Whoever is out for something to eat looks around while he walks.
+		Task look = new Task("search") {
+			@Override
+			boolean tick() {
+				return age % 10 == 9 && animal(48) != null || t.tick();
+			}
+		};
+		look.most = 600;
+		return look;
 	}
 
 	/** Under a roof the highest block is the roof. Some ground closest to his own height, but never right under it. */
@@ -1272,26 +1283,38 @@ final class Survivor {
 		return t == NONE || t == WAIT ? null : t;
 	}
 
-	Task food(int amount) {
-		if (meals() >= amount || time < since.getOrDefault("food", -1)) return null;
+	/** The next one to eat, or null. */
+	Animal animal(double far) {
 		Animal nearest = null;
 		double least = 1e9;
-		for (Animal a : level().getEntitiesOfClass(Animal.class, agent.body.getBoundingBox().inflate(40, 14, 40), a -> edible(a) && a.isAlive() && !a.isBaby() && !a.isInWater())) {
+		for (Animal a : level().getEntitiesOfClass(Animal.class, agent.body.getBoundingBox().inflate(far, 18, far), a -> edible(a) && a.isAlive() && !a.isBaby() && !a.isInWater() && a.getId() != dodged)) {
 			double d = a.distanceTo(agent.body) + Math.abs(a.getY() - agent.body.getY()) * 2;
 			if (d >= least) continue;
 			least = d;
 			nearest = a;
 		}
-		if (nearest == null) {
-			since.put("food", time + 500);
+		return nearest;
+	}
+
+	/** One he could not get at. */
+	private int dodged = -1;
+
+	Task food(int amount) {
+		if (meals() >= amount || time < since.getOrDefault("food", -1)) return null;
+		Animal a = animal(agent.steadfast() ? 56 : 40);
+		if (a == null) {
+			// Not for long: a few steps further there may be a whole herd.
+			since.put("food", time + (agent.steadfast() ? 20 : 500));
 			return null;
 		}
-		Animal a = nearest;
 		Task t = new Task("food") {
 			@Override
 			boolean tick() {
 				if (a.isAlive() && !a.isRemoved()) {
-					if (age == most - 1) since.put("food", time + 900);
+					if (age == most - 1) {
+						if (agent.steadfast()) dodged = a.getId();
+						else since.put("food", time + 900);
+					}
 					return false;
 				}
 				Task drops = loot(7);

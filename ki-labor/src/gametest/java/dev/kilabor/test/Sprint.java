@@ -30,7 +30,7 @@ public final class Sprint implements ModInitializer {
 		if (System.getProperty("kilabor.sprint") == null) return;
 		ServerTickEvents.END_SERVER_TICK.register(this::tick);
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((e, by) -> {
-			if (e instanceof net.minecraft.world.entity.monster.Blaze && by.getEntity() != null) KiLabor.LOGGER.info("LOHE tot durch {}", by.getEntity().getName().getString());
+			if ((e instanceof net.minecraft.world.entity.monster.Blaze || e instanceof net.minecraft.world.entity.monster.Enderman) && by.getEntity() != null) KiLabor.LOGGER.info("BEUTE tot durch {}", by.getEntity().getName().getString());
 		});
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((e, by, base, taken, blocked) -> {
 			if (race == null || !race.started()) return;
