@@ -124,6 +124,8 @@ public final class Sprint implements ModInitializer {
 		}
 
 		void begin() {
+			// Everybody starts in the morning.
+			if (WIDTH == 1) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 1000");
 			Start start = start(server, home, STAGE);
 			if (start.level.dimension() == Level.END) {
 				start.level.getChunk(0, 0);

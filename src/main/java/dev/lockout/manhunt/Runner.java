@@ -1110,6 +1110,15 @@ final class Runner extends Agent {
 			t = s.deal();
 			if (t != null) return t;
 		}
+		if (!splits.containsKey("iron") && age - begun < 20 * 60 * 6 + (bargain > 0 ? 1200 : 0) && (!quick() || bargain > 0 || bedCount() > 3)) {
+			// The bow takes a minute and a half, but without one he climbs around on those towers for five. What he has begun he finishes.
+			t = quick() && (bargain == 0 && !s.fletcher() || bargain > 0 && age - bargain > (s.taught() ? 2800 : 1500)) ? null : s.archer(ARROWS);
+			if (t != null) {
+				if (bargain == 0) bargain = age;
+				return t;
+			}
+			if (has(Items.BOW) > 0) split("bow");
+		}
 		if (bedCount() < (quick() ? 7 : BEDS) && (quick() ? age - begun < 20 * 60 * 6 && tried("linen") < 34 : age - begun < 20 * 60 * 7 || hole != null && tried("linen") < 30)) {
 			t = s.bread(quick() ? 24 : 16);
 			if (t != null) return t;
@@ -1121,9 +1130,9 @@ final class Runner extends Agent {
 				if (t != null && t != Survivor.NONE && t != Survivor.WAIT) return t;
 			}
 		}
-		if (!splits.containsKey("iron") && age - begun < 20 * 60 * 6) {
-			// The bow is worth a minute and a half, but no more than that.
-			t = quick() && (bargain == 0 && !s.fletcher() || bargain > 0 && age - bargain > 1500) ? null : s.archer(ARROWS);
+		if (!splits.containsKey("iron") && age - begun < 20 * 60 * 6 + (bargain > 0 ? 1200 : 0) && quick() && bargain == 0) {
+			// The bow takes a minute and a half, but without one he climbs around on those towers for five. What he has begun he finishes.
+			t = quick() && (bargain == 0 && !s.fletcher() || bargain > 0 && age - bargain > (s.taught() ? 2800 : 1500)) ? null : s.archer(ARROWS);
 			if (t != null) {
 				if (bargain == 0) bargain = age;
 				return t;

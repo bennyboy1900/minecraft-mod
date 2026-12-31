@@ -204,6 +204,11 @@ final class Survivor {
 		return barter.handy();
 	}
 
+	/** Somebody is learning the trade already. */
+	boolean taught() {
+		return barter.busy();
+	}
+
 	Task archer(int arrows) {
 		return barter.archer(arrows);
 	}
@@ -596,9 +601,74 @@ final class Survivor {
 			Task t = obtain(DIAMOND_PICK, 1);
 			return t != null ? t : mine("obsidian", OBSIDIAN, amount);
 		}
-		if (thing == FLINT) return mine("flint", FLINT, amount);
+		if (thing == FLINT) {
+			if (agent.skill() > 1 && agent.steadfast()) {
+				Task t = pack.count(STONE_PICK.is) > 0 ? obtain(STONE_SHOVEL, 1) : null;
+				return t != null && t != NONE ? t : sift(amount);
+			}
+			return mine("flint", FLINT, amount);
+		}
 		if (thing == HAY) return mine("food", HAY, amount);
 		return NONE;
+	}
+
+	/** One heap of gravel is enough: down with it, dug up again, until the flint falls out. */
+	private Task sift(int amount) {
+		BlockPos first = find(FLINT);
+		if (first == null) return NONE;
+		Task t = new Task("flint") {
+			BlockPos at = first;
+			int had = pack.count(FLINT.is), wait, lost;
+			boolean mine;
+
+			@Override
+			void missed() {
+				skip.put(at, time + 6000);
+			}
+
+			@Override
+			boolean tick() {
+				if (pack.count(FLINT.is) >= amount) return true;
+				if (level().getBlockState(at).is(Blocks.GRAVEL)) {
+					mine = true;
+					if (!human().fetch(at)) {
+						lost = human().doing.equals("mine") ? 0 : lost + 1;
+						if (lost < 300) return false;
+						missed();
+						return true;
+					}
+				}
+				if (!mine) return true;
+				if (pack.count(FLINT.is) > had) {
+					had = pack.count(FLINT.is);
+					// That heap is gone now. The next one.
+					mine = false;
+					BlockPos next = find(FLINT);
+					if (next == null) return true;
+					at = next;
+					return false;
+				}
+				if (!human().floor(at.below()) || at.distToCenterSqr(agent.body.getEyePosition()) > 18 || !level().getBlockState(at).canBeReplaced() || new net.minecraft.world.phys.AABB(at).intersects(agent.body.getBoundingBox())) {
+					// Not there. On the ground beside him, then.
+					BlockPos spot = null;
+					for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+						BlockPos p = here().relative(d);
+						if (human().floor(p.below()) && level().getBlockState(p).canBeReplaced() && level().getFluidState(p).isEmpty()) spot = p;
+					}
+					if (spot == null) return true;
+					at = spot;
+				}
+				human().steady();
+				human().look(net.minecraft.world.phys.Vec3.atCenterOf(at));
+				human().hold(new ItemStack(Items.GRAVEL));
+				if (++wait < 5) return false;
+				wait = 0;
+				human().place(at, Blocks.GRAVEL.defaultBlockState());
+				return false;
+			}
+		};
+		t.most = 1500;
+		return t;
 	}
 
 	/** Something to light a portal with. @return null when he has it */
