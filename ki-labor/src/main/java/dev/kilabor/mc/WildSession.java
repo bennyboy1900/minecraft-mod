@@ -104,7 +104,7 @@ public final class WildSession implements Session {
 		Survivor s = b.s;
 		best = Math.max(best, s.far());
 		for (int i = 0; i < milestones.length; i++) if (s.done[i]) milestones[i]++;
-		group.lived(b.index, mode, s, success, s.reached() / (float) Milestone.COUNT, 0, 0, true);
+		group.lived(b.index, mode, s, success, s.reached() / (float) s.quest.path.size(), 0, 0, true);
 	}
 
 	boolean give(WildBot from) {
@@ -210,7 +210,7 @@ public final class WildSession implements Session {
 
 	@Override
 	public String title() {
-		return mode == MacroSim.SURVIVE ? "Survival" : mode == MacroSim.RESOURCE ? "Ressourcen" : mode == MacroSim.COOP ? "Team" : "Speedrun";
+		return mode == MacroSim.SURVIVE ? "Survival" : mode == MacroSim.RESOURCE ? "Ressourcen" : mode == MacroSim.COOP ? "Team" : group.config.quest.lives() ? group.config.quest.title : "Speedrun";
 	}
 
 	@Override
@@ -227,14 +227,14 @@ public final class WildSession implements Session {
 	@Override
 	public List<View> views() {
 		List<View> out = new ArrayList<>();
-		for (WildBot b : bots) out.add(new View(b.index, group.bots[b.index % group.bots.length].name, b.rest > 0 ? -1 : b.body.getId(), b.s.health / 20, b.doing(), b.s.reached() / (float) Milestone.COUNT, b.rest > 0,
+		for (WildBot b : bots) out.add(new View(b.index, group.bots[b.index % group.bots.length].name, b.rest > 0 ? -1 : b.body.getId(), b.s.health / 20, b.doing(), b.s.reached() / (float) b.s.quest.path.size(), b.rest > 0,
 				b.rest > 0 ? 0 : b.s.reached() + Math.min(0.9F, b.s.time / 100000F), b.body == null ? Vec3.atCenterOf(start) : b.body.position(), group, way(b.s)));
 		return out;
 	}
 
 	private static String way(Survivor s) {
 		StringBuilder b = new StringBuilder();
-		for (int i = 0; i < Milestone.COUNT; i++) b.append(s.done[i] ? '+' : s.skipped[i] ? '-' : ' ');
+		for (Milestone m : s.quest.path) b.append(s.done[m.ordinal()] ? '+' : s.skipped[m.ordinal()] ? '-' : ' ');
 		return b.toString();
 	}
 

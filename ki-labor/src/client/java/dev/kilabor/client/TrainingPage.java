@@ -1,6 +1,7 @@
 package dev.kilabor.client;
 
 import dev.kilabor.lab.Config;
+import dev.kilabor.lab.Drill;
 import dev.kilabor.lab.Group;
 import dev.kilabor.lab.Mode;
 import dev.kilabor.mc.Live;
@@ -32,7 +33,7 @@ final class TrainingPage {
 		Config c = g.config;
 		t.groups(34);
 		t.board(10, 54, 118, 231);
-		t.head("Name", 18, 60);
+		t.head("Name · Ziel " + LabScreen.brief(c.quest), 18, 60);
 		t.field("name", c.name, 18, 70, 102, 16, s -> {
 			c.name = s;
 			changed(g);
@@ -59,7 +60,7 @@ final class TrainingPage {
 			else LabScreen.lab().start(o);
 		}, "Mehrere Gruppen trainieren unabhängig voneinander", "und teilen sich die Rechenzeit");
 		t.button("copy", "Mit Können kopieren", 18, 183, 102, 15, LabScreen.lab().groups.size() < 8, () -> {
-			Group n = LabScreen.create();
+			Group n = LabScreen.create(c.quest);
 			n.config.name = (c.name.length() > 13 ? c.name.substring(0, 13) : c.name) + " 2";
 			n.config.bots = c.bots;
 			System.arraycopy(c.plan, 0, n.config.plan, 0, c.plan.length);
@@ -81,9 +82,10 @@ final class TrainingPage {
 		d.wrapped("Alle Bots einer Gruppe teilen sich ihr Wissen. Was einer herausfindet, lernen alle.", 18, 224, 0.75F, 102, Look.GREY);
 
 		t.board(132, 54, 340, 231);
-		t.chips("tab", new String[]{"Was sie üben", "Größe und Tempo", "Wie sie lernen"}, 140, 60, 324, tab, k -> tab = k);
+		t.chips("tab", new String[]{"Was sie üben", "Kampftraining", "Größe und Tempo", "Wie sie lernen"}, 140, 60, 324, tab, k -> tab = k);
 		if (tab == 0) modes(t, g, c);
-		else if (tab == 1) pace(t, g, c);
+		else if (tab == 1) drills(t, g, c);
+		else if (tab == 2) pace(t, g, c);
 		else learning(t, g, c);
 	}
 
@@ -98,9 +100,9 @@ final class TrainingPage {
 				changed(g);
 			}, "Linksklick mehr, Rechtsklick weniger", "Gerade: " + SHARE[on]), lit = t.glide("mode" + m, on > 0 ? 1 : 0);
 			d.round(x, y, w, h, 3, Look.mix(Look.mix(Look.HOLE, 0xFF173A2A, lit), Look.HOVER, o * 0.5F));
-			d.item(m.icon, x + 15, y + 17, 18);
-			d.fitted(m.title, x + 30, y + 6, 0.9F, w - 36, on > 0 ? 0xFFFFFFFF : Look.GREY);
-			d.wrapped(m.desc, x + 30, y + 16, 0.7F, w - 36, Look.GREY);
+			d.item(m.icon(c.quest), x + 15, y + 17, 18);
+			d.fitted(m.title(c.quest), x + 30, y + 6, 0.9F, w - 36, on > 0 ? 0xFFFFFFFF : Look.GREY);
+			d.wrapped(m.desc(c.quest), x + 30, y + 16, 0.7F, w - 36, Look.GREY);
 			for (int k = 0; k < 3; k++) d.rect(x + 7 + k * 6, y + 32, 5, 2.5F, k < on ? Look.GREEN : 0xFF2A3F4E);
 			float sum = 0;
 			int n = 0;
@@ -112,6 +114,63 @@ final class TrainingPage {
 		}
 		d.fitted("Alles ist kombinierbar. Die Prozente sind das letzte Prüfungsergebnis.", 140, 260, 0.75F, 324, Look.GREY);
 		if (c.plan[Mode.FREE.ordinal()] > 0 && LabScreen.lab().templates.isEmpty()) d.fitted("Free Training nutzt deine Arenen. Speichere eine unter „Welten“, bis dahin wird normal gekämpft.", 140, 271, 0.75F, 324, Look.GOLD);
+	}
+
+	/** The ways to practise fighting, and with what. */
+	private void drills(LabScreen t, Group g, Config c) {
+		Pen d = t.d;
+		boolean fights = c.plan[Mode.PVP.ordinal()] + c.plan[Mode.FREE.ordinal()] + c.plan[Mode.TEAM.ordinal()] > 0;
+		for (Drill m : Drill.values()) {
+			int i = m.ordinal(), on = c.drill[i];
+			float x = 140 + i % 2 * 164, y = 78 + i / 2 * 37, w = 160, h = 34;
+			float o = t.spot("drill" + m, x, y, w, h, b -> {
+				Sound.click();
+				c.drill[i] = Math.floorMod(on + b, 4);
+				c.league = c.drill[Drill.LEAGUE.ordinal()] > 0;
+				changed(g);
+			}, "Linksklick mehr, Rechtsklick weniger", "Gerade: " + SHARE[on]), lit = t.glide("drill" + m, on > 0 ? 1 : 0);
+			d.round(x, y, w, h, 3, Look.mix(Look.mix(Look.HOLE, 0xFF173A2A, lit), Look.HOVER, o * 0.5F));
+			d.item(m.icon, x + 15, y + 14, 16);
+			d.fitted(m.title, x + 30, y + 5, 0.9F, 60, on > 0 ? 0xFFFFFFFF : Look.GREY);
+			d.wrapped(m.desc, x + 30, y + 14.5F, 0.68F, w - 35, Look.GREY);
+			for (int k = 0; k < 3; k++) d.rect(x + 7 + k * 6, y + 27, 5, 2.5F, k < on ? Look.GREEN : 0xFF2A3F4E);
+			String now = switch (m) {
+				case HUNT -> g.hunters.league.isEmpty() ? "" : g.hunters.league.size() + " in der Liga";
+				case TUTOR -> tutor(g);
+				case RULES -> g.config.quest == dev.kilabor.macro.Quest.PVP ? Look.percent(g.arts()) + " Siege" : "";
+				default -> "";
+			};
+			d.right(now, x + w - 5, y + 5.5F, 0.7F, Look.GREEN);
+		}
+		t.head("Kit", 140, 230);
+		kits(t, g, c, 140, 239);
+		if (!fights) d.fitted("Wirkt, sobald unter „Was sie üben“ ein Kampfmodus an ist.", 164, 230, 0.75F, 300, Look.GOLD);
+		else if (!c.league) d.fitted("Ohne Liga gibt es auch keine Jäger.", 164, 230, 0.75F, 300, Look.GOLD);
+	}
+
+	/** How often they beat somebody who knows all the tricks. */
+	private static String tutor(Group g) {
+		float sum = 0;
+		int n = 0;
+		for (float v : g.master) if (v >= 0) {
+			sum += v;
+			n++;
+		}
+		return n == 0 ? "" : Look.percent(sum / n) + " Siege";
+	}
+
+	private void kits(LabScreen t, Group g, Config c, float a, float top) {
+		for (Kit.Preset k : Kit.Preset.values()) {
+			int i = k.ordinal();
+			float x = a + i % 7 * 46.4F, y = top + i / 7 * 21, o = t.spot("kit" + k, x, y, 44.6F, 19, e -> {
+				Sound.click();
+				c.kit = i;
+				changed(g);
+			}, k.title);
+			t.d.round(x, y, 44.6F, 19, 2, c.kit == i ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
+			t.d.item(k.icon, x + 22.3F, y + 7, 11);
+			t.d.fittedCentered(k.title, x + 22.3F, y + 13, 0.55F, 42, c.kit == i ? 0xFFFFFFFF : Look.GREY);
+		}
 	}
 
 	private void pace(LabScreen t, Group g, Config c) {
@@ -142,19 +201,6 @@ final class TrainingPage {
 			c.generation = LENGTH[k];
 			changed(g);
 		}, "Nach so vielen Entscheidungen folgt eine Prüfung", "und das Können wird als Generation gespeichert.");
-		t.head("Ausrüstung im PvP", a, 176);
-		Kit.Preset[] all = Kit.Preset.values();
-		for (Kit.Preset k : all) {
-			int i = k.ordinal();
-			float x = a + i % 4 * 80, y = 187 + i / 4 * 20, o = t.spot("kit" + k, x, y, 77, 17, e -> {
-				Sound.click();
-				c.kit = i;
-				changed(g);
-			});
-			t.d.round(x, y, 77, 17, 2, c.kit == i ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
-			t.d.item(k.icon, x + 10, y + 8.5F, 12);
-			t.d.fitted(k.title, x + 19, y + 5, 0.75F, 56, c.kit == i ? 0xFFFFFFFF : Look.GREY);
-		}
 		int cores = LabScreen.lab().cores();
 		t.d.wrapped(c.bots * c.worlds + " Plätze gleichzeitig. Das Training rechnet außerhalb der Echtzeit auf " + cores + (cores == 1 ? " Prozessorkern" : " Prozessorkernen") + ", auch auf dem Titelbildschirm. Das Ticktempo der sichtbaren Welt stellst du unter „Welten“ ein.", a, 238, 0.8F, 316, Look.GREY);
 	}
@@ -178,23 +224,19 @@ final class TrainingPage {
 			c.coach = v;
 			changed(g);
 		});
-		t.toggle("league", "Liga: auch gegen frühere Generationen kämpfen", a, 134, 316, c.league, v -> {
-			c.league = v;
-			changed(g);
-		}, "Verhindert, dass alte Tricks wieder vergessen werden");
-		t.toggle("evolve", "Evolution: die besten Bots vererben ihren Charakter", a, 152, 316, c.evolve, v -> {
+		t.toggle("evolve", "Evolution: die besten Bots vererben ihren Charakter", a, 134, 316, c.evolve, v -> {
 			c.evolve = v;
 			changed(g);
 		}, "Nach jeder Generation ersetzen Nachkommen der besten", "Bots die schwächsten, mit kleinen Zufallsänderungen");
-		t.toggle("learnlive", "Auch aus echten Welten, Arenen und Duellen lernen", a, 170, 316, c.learnLive, v -> {
+		t.toggle("learnlive", "Auch aus echten Welten, Arenen und Duellen lernen", a, 152, 316, c.learnLive, v -> {
 			c.learnLive = v;
 			changed(g);
 		});
-		t.toggle("copybest", "Vom Ersten lernen", a, 190, 144, c.copyBest, v -> {
+		t.toggle("copybest", "Vom Ersten lernen", a, 176, 144, c.copyBest, v -> {
 			c.copyBest = v;
 			changed(g);
 		}, "Die besten Versuche werden Schritt für Schritt gespeichert,", "und alle anderen lernen daraus. Siehe Statistiken, Meister.");
-		t.slider("ideas", "Neues ausprobieren", c.ideas == 0 ? "aus" : c.ideas + " % der Versuche", b, 187, w, at(IDEAS, c.ideas), IDEAS.length, k -> {
+		t.slider("ideas", "Neues ausprobieren", c.ideas == 0 ? "aus" : c.ideas + " % der Versuche", b, 173, w, at(IDEAS, c.ideas), IDEAS.length, k -> {
 			c.ideas = IDEAS[k];
 			changed(g);
 		}, "So oft folgt ein Bot einem ungewöhnlichen Einfall.", "Klappt es besser als bisher, übernehmen es die anderen.");

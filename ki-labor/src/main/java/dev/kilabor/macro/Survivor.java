@@ -8,7 +8,9 @@ public final class Survivor {
 	public enum Sight {TREE, STONE, COAL, IRON, DIAMOND, GRAVEL, WATER, LAVA, ANIMAL, ENDERMAN, RUIN}
 
 	public static final int SIGHTS = Sight.values().length, OVERWORLD = 0, NETHER = 1, END = 2;
-	public static final int OBS = Item.COUNT * 2 + 17 + SIGHTS * 2 + Milestone.COUNT + Deed.COUNT + 1 + 4 + 8 + Lore.OBS + dev.kilabor.sim.Senses.GENES;
+	/** What the other goals need to know, at the very end so that older networks can go on. */
+	private static final int EXTRA = Boost.COUNT + 11;
+	public static final int OBS = Item.COUNT * 2 + 17 + SIGHTS * 2 + Milestone.COUNT + Deed.COUNT + 1 + 4 + 8 + Lore.OBS + dev.kilabor.sim.Senses.GENES + EXTRA;
 
 	public final int[] inv = new int[Item.COUNT];
 	/** Most that was ever owned, so that the same thing is not rewarded twice. */
@@ -29,6 +31,14 @@ public final class Survivor {
 	/** How many blocks the ruin it knows still needs, how many crying ones are in the way, and whether the chest is empty. */
 	public int ruinNeed, ruinCry;
 	public boolean ruinLooted;
+	/** The group trains for this. */
+	public Quest quest = Quest.SPEEDRUN;
+	/** A bastion it knows and has not emptied yet, a base with beacon and conduit, and an open way into the End. */
+	public boolean bastion, base, gate;
+	/** When each source of effects runs out. */
+	public final int[] until = new int[Boost.COUNT];
+	/** Most effects at the same time so far. */
+	public int record;
 	/** 0 survival, 1 competition, 2 playing through, 3 together. */
 	public int mode;
 	public int mates;
@@ -56,6 +66,9 @@ public final class Survivor {
 		dragon = 200;
 		fortress = stronghold = portal = lastFailed = dead = frame = ruinLooted = false;
 		ruinNeed = ruinCry = 0;
+		bastion = base = gate = false;
+		Arrays.fill(until, 0);
+		record = 0;
 	}
 
 	public void set(Survivor o) {
@@ -85,10 +98,44 @@ public final class Survivor {
 		ruinNeed = o.ruinNeed;
 		ruinCry = o.ruinCry;
 		ruinLooted = o.ruinLooted;
+		bastion = o.bastion;
+		base = o.base;
+		gate = o.gate;
+		System.arraycopy(o.until, 0, until, 0, until.length);
+		record = o.record;
 	}
 
 	public int has(Item i) {
 		return inv[i.ordinal()];
+	}
+
+	/** Whether it has reached what the group trains for. */
+	public boolean won() {
+		return switch (quest) {
+			case NETHERITE -> has(Item.NETHERITE_ARMOR) >= 4;
+			case EFFECTS -> record >= Boost.ALL;
+			default -> dragon <= 0;
+		};
+	}
+
+	public boolean feels(Boost b) {
+		return b.ticks == 0 ? base && dim == OVERWORLD : until[b.ordinal()] > time;
+	}
+
+	/** How many effects it has right now. */
+	public int effects() {
+		int n = 0;
+		for (Boost b : Boost.values()) if (feels(b)) n += b.effects.length;
+		return n;
+	}
+
+	void feel(Boost b) {
+		until[b.ordinal()] = time + b.ticks;
+	}
+
+	/** All armor together, as if it was iron. */
+	public float plates() {
+		return Math.max(has(Item.ARMOR), Math.min(4, has(Item.DIAMOND_ARMOR) + has(Item.NETHERITE_ARMOR)) * 1.25F);
 	}
 
 	public boolean night() {
@@ -107,8 +154,11 @@ public final class Survivor {
 	public float gain(Item item, int count) {
 		int i = item.ordinal(), cap = item.need * 3;
 		inv[i] = Math.min(64, inv[i] + count);
-		int before = Math.min(most[i], cap), now = Math.min(inv[i], cap);
-		most[i] = Math.max(most[i], inv[i]);
+		// These are used up on the way and needed again, so all of them count together and not only the biggest pile.
+		boolean sum = quest == Quest.NETHERITE && (item == Item.DIAMOND || i >= Item.GOLD.ordinal() && i <= Item.TEMPLATE.ordinal());
+		if (sum) cap = item == Item.DIAMOND ? 48 : item == Item.TEMPLATE ? 7 : item.need;
+		int before = Math.min(most[i], cap), now = Math.min(sum ? most[i] + count : inv[i], cap);
+		most[i] = sum ? most[i] + count : Math.max(most[i], inv[i]);
 		float worth = switch (item) {
 			case ROD, PEARL, EYE -> 0.12F;
 			// Little, because there are ways without them.
@@ -119,6 +169,18 @@ public final class Survivor {
 			case IRON_SWORD, DIAMOND_SWORD, BOW -> 0.2F;
 			case ARMOR -> 0.05F;
 			case STONE_SWORD, WOOD_SWORD, LIGHTER -> 0.15F;
+			case GOLD, SHELL, WOOL, GLOW -> 0.02F;
+			case DIAMOND_ARMOR, TEMPLATE, NETHERITE -> 0.3F;
+			case SKULL -> 0.5F;
+			case NETHERITE_ARMOR -> 1;
+			case DEBRIS, SCRAP -> 0.08F;
+			case BED, WART, HERB -> 0.05F;
+			case TEAR -> 0.15F;
+			// All of it is needed at the same time in the end, and each took a whole collection to brew.
+			case DRINK, FIRE_DRINK, WIND_DRINK -> 0.8F;
+			case SMITHING, STAND, BREEZE, APPLE, PUFFER, STEW, SPECTRAL, HEART, SHULKER, ROSE -> 0.3F;
+			case BOTTLE -> 0.12F;
+			case STAR, BEACON, CONDUIT -> 0.6F;
 			default -> 0.02F;
 		};
 		return Math.max(0, now - before) * worth;
@@ -126,8 +188,11 @@ public final class Survivor {
 
 	public boolean can(Deed d) {
 		if (d.table && has(Item.TABLE) == 0) return false;
-		if (d == Deed.SMELT || d == Deed.COOK) if (has(Item.FURNACE) == 0 || has(Item.COAL) + has(Item.LOG) + has(Item.PLANK) == 0) return false;
+		if (d == Deed.SMELT || d == Deed.COOK || d == Deed.SMELT_DEBRIS) if (has(Item.FURNACE) == 0 || has(Item.COAL) + has(Item.LOG) + has(Item.PLANK) == 0) return false;
 		if (d.out.need == 1 && has(d.out) > 0) return false;
+		if (d == Deed.UPGRADE && has(Item.SMITHING) == 0) return false;
+		if (d == Deed.CRAFT_DIAMOND_ARMOR && has(Item.DIAMOND_ARMOR) + has(Item.NETHERITE_ARMOR) >= 4) return false;
+		if ((d == Deed.BREW || d == Deed.BREW_FIRE || d == Deed.BREW_WIND) && has(Item.STAND) == 0) return false;
 		if (d.out == Item.ARMOR && has(Item.ARMOR) >= 4) return false;
 		for (int i = 0; i < d.from.length; i++) if (has(d.from[i]) < d.cost[i]) return false;
 		return true;
@@ -139,7 +204,8 @@ public final class Survivor {
 		float worth = 0;
 		for (int k = 0; k < d.times; k++) {
 			for (int i = 0; i < d.from.length; i++) if (has(d.from[i]) < d.cost[i]) return worth;
-			if ((d == Deed.SMELT || d == Deed.COOK) && k == 0) {
+			if (d == Deed.CRAFT_DIAMOND_ARMOR && has(Item.DIAMOND_ARMOR) + has(Item.NETHERITE_ARMOR) >= 4) return worth;
+			if ((d == Deed.SMELT || d == Deed.COOK || d == Deed.SMELT_DEBRIS) && k == 0) {
 				Item fuel = has(Item.COAL) > 0 ? Item.COAL : has(Item.PLANK) > 0 ? Item.PLANK : has(Item.LOG) > 0 ? Item.LOG : null;
 				if (fuel == null) return worth;
 				inv[fuel.ordinal()]--;
@@ -166,12 +232,12 @@ public final class Survivor {
 	 */
 	public float reach(Milestone m) {
 		int i = m.ordinal();
-		if (done[i]) return 0;
+		if (done[i] || quest.place(m) < 0) return 0;
 		done[i] = true;
 		when[i] = time;
 		float worth = skipped[i] ? 0 : m.worth;
 		skipped[i] = false;
-		for (Milestone o : Milestone.values()) if (m.proves(o) && !done[o.ordinal()] && !skipped[o.ordinal()]) {
+		for (Milestone o : quest.path) if (m.proves(o, quest) && !done[o.ordinal()] && !skipped[o.ordinal()]) {
 			skipped[o.ordinal()] = true;
 			worth += o.worth;
 		}
@@ -204,6 +270,32 @@ public final class Survivor {
 		if (stronghold) r += reach(Milestone.STRONGHOLD);
 		if (dim == END) r += reach(Milestone.END);
 		if (dragon <= 0) r += reach(Milestone.DRAGON);
+		if (quest == Quest.NETHERITE) {
+			if (has(Item.GOLD) > 0) r += reach(Milestone.GOLD);
+			if (has(Item.DIAMOND_ARMOR) + has(Item.NETHERITE_ARMOR) >= 4) r += reach(Milestone.DIAMOND_ARMOR);
+			if (bastion) r += reach(Milestone.BASTION);
+			if (has(Item.TEMPLATE) > 0) r += reach(Milestone.TEMPLATE);
+			if (has(Item.DEBRIS) > 0) r += reach(Milestone.DEBRIS);
+			if (has(Item.NETHERITE) > 0) r += reach(Milestone.NETHERITE);
+			if (has(Item.NETHERITE_ARMOR) > 0) r += reach(Milestone.UPGRADE);
+			if (has(Item.NETHERITE_ARMOR) >= 4) r += reach(Milestone.FULL_NETHERITE);
+		} else if (quest == Quest.EFFECTS) {
+			if (has(Item.STAND) > 0) r += reach(Milestone.STAND);
+			if (most[Item.DRINK.ordinal()] > 0 && most[Item.FIRE_DRINK.ordinal()] > 0 && most[Item.WIND_DRINK.ordinal()] > 0) r += reach(Milestone.BREWED);
+			if (has(Item.STAR) > 0) r += reach(Milestone.WITHER);
+			if (has(Item.SHULKER) > 0) r += reach(Milestone.SHULKER);
+			if (base) r += reach(Milestone.BASE);
+			if (feels(Boost.HERO)) r += reach(Milestone.HERO);
+			int now = effects();
+			if (now > record) {
+				r += 0.1F * (now - record);
+				record = now;
+			}
+			if (record >= 10) r += reach(Milestone.TEN);
+			if (record >= 20) r += reach(Milestone.TWENTY);
+			if (record >= 30) r += reach(Milestone.THIRTY);
+			if (record >= Boost.ALL) r += reach(Milestone.ALL_EFFECTS);
+		}
 		return r;
 	}
 
@@ -223,7 +315,7 @@ public final class Survivor {
 
 	/** The furthest step it got to, counted from 1, or 0. */
 	public int far() {
-		for (int i = done.length; i > 0; i--) if (done[i - 1]) return i;
+		for (int i = quest.path.size(); i > 0; i--) if (done[quest.path.get(i - 1).ordinal()]) return i;
 		return 0;
 	}
 
@@ -266,5 +358,19 @@ public final class Survivor {
 		lore.observe(this, o, i);
 		i += Lore.OBS;
 		if (genes != null) System.arraycopy(genes, 0, o, i, genes.length);
+		if (quest == Quest.SPEEDRUN) return;
+		i += dev.kilabor.sim.Senses.GENES;
+		for (Boost b : Boost.values()) o[i++] = b.ticks == 0 ? feels(b) ? 1 : 0 : Math.clamp((until[b.ordinal()] - time) / 300F, 0, 1);
+		o[i++] = bastion ? 1 : 0;
+		o[i++] = base ? 1 : 0;
+		o[i++] = gate ? 1 : 0;
+		o[i++] = has(Item.DIAMOND) / 24F;
+		o[i++] = has(Item.GOLD) / 16F;
+		o[i++] = (has(Item.DEBRIS) + has(Item.SCRAP)) / 16F;
+		o[i++] = has(Item.NETHERITE_ARMOR) / 4F;
+		o[i++] = has(Item.IRON) / 32F;
+		o[i++] = effects() / 35F;
+		o[i++] = record / 35F;
+		o[i++] = until[Boost.RAID.ordinal()] > time ? (until[Boost.RAID.ordinal()] - time) / 600F : 0;
 	}
 }

@@ -70,6 +70,7 @@ public final class Lab {
 					}
 				}
 			}
+			groups.sort(java.util.Comparator.comparing(g -> g.config.quest));
 		} catch (IOException e) {
 			if (!(e instanceof java.nio.file.NoSuchFileException)) log.accept("Labor: " + e);
 		}
@@ -97,7 +98,8 @@ public final class Lab {
 	}
 
 	public Group create(Config config) {
-		String id = Long.toString(System.currentTimeMillis(), 36);
+		// Every group has its own folder, and its name says what is trained there.
+		String id = config.quest.name().toLowerCase(java.util.Locale.ROOT) + "-" + Long.toString(System.currentTimeMillis(), 36);
 		while (exists(id)) id += "x";
 		Group g = new Group(id, config, System.nanoTime());
 		g.begin();

@@ -13,12 +13,15 @@ import dev.kilabor.learn.Rng;
 import dev.kilabor.sim.Act;
 import dev.kilabor.sim.Arrow;
 import dev.kilabor.sim.Body;
+import dev.kilabor.sim.Cart;
 import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.Fighter;
 import dev.kilabor.sim.Kit;
 import dev.kilabor.sim.Senses;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.advancements.predicates.BlockPredicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
@@ -26,14 +29,22 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
+import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
+import net.minecraft.world.item.AdventureModePredicate;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -111,7 +122,9 @@ public final class PlayerDuel implements Session {
 		grid = new McGrid(level, origin, Live.block(group.config.color));
 		body = new BotEntity(level, bot.name + " G" + generation.number, group.config.color, botIndex);
 		env = new DuelEnv(grid, 2, 2, Skill.DUEL.ordinal(), rng);
-		env.preset = preset == Kit.Preset.MIXED ? Kit.Preset.SHIELD : preset;
+		// Whoever wants to be surprised gets one of the kits everybody knows.
+		env.preset = preset.many() ? DuelEnv.ARTS[rng.below(DuelEnv.ARTS.length)] : preset;
+		env.patience = 3;
 		env.pace = group.config.pace;
 		me = new Linked(body, true);
 		foe = new Linked(player, false);
@@ -132,15 +145,38 @@ public final class PlayerDuel implements Session {
 			public void shot(Arrow a) {
 				shoot(a);
 			}
+
+			@Override
+			public void rail(int x, int y, int z) {
+				BlockPos at = origin.offset(x, y, z);
+				if (level.getBlockState(at).isAir()) level.setBlock(at, Blocks.RAIL.defaultBlockState(), QUIET);
+			}
+
+			@Override
+			public void cart(Cart c) {
+				c.ghost = true;
+				level.addFreshEntity(new LabCart(level, c.x + origin.getX(), c.y + origin.getY(), c.z + origin.getZ(), true));
+			}
+
+			@Override
+			public void burst(double x, double y, double z, dev.kilabor.sim.Arena.Burst kind) {
+				Gear.burst(level, x + origin.getX(), y + origin.getY(), z + origin.getZ(), kind);
+			}
 		};
 		level.getChunk(origin.getX() >> 4, origin.getZ() >> 4);
 		for (int x = -1; x <= 4; x++) for (int z = -1; z <= 4; z++) level.getChunk((origin.getX() >> 4) + x, (origin.getZ() >> 4) + z);
 		if (place == null) grid.plan();
+		if (place != null) for (BlockPos p : around()) if (level.getBlockState(p).is(Blocks.RAIL)) before(p);
 		env.reset();
 		if (place == null) {
 			grid.commit();
 			grid.build(Integer.MAX_VALUE);
+			if (env.kind.kit.flies()) fence(Blocks.BARRIER.defaultBlockState());
 		}
+		body.blown = () -> {
+			me.lifted = me.y;
+			me.ground = false;
+		};
 		level.addFreshEntity(body);
 		body.wear(me.kit);
 		body.hold(me);
@@ -159,13 +195,32 @@ public final class PlayerDuel implements Session {
 
 	private void give(Kit k) {
 		var inv = player.getInventory();
-		var tiers = new net.minecraft.world.item.Item[][]{{Items.AIR, Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.DIAMOND_SWORD}, {Items.AIR, Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.DIAMOND_AXE}};
+		Kit.Arms arms = k.arms();
 		int slot = 0;
-		if (k.sword() > 0) inv.setItem(slot++, new ItemStack(tiers[0][k.sword()]));
-		if (k.axe() > 0) inv.setItem(slot++, new ItemStack(tiers[1][k.axe()]));
+		if (k.sword() > 0) inv.setItem(slot++, Gear.sword(level, k));
+		if (arms.spear()) inv.setItem(slot++, Gear.spear(level));
+		if (arms.mace()) inv.setItem(slot++, Gear.mace(level, k));
+		if (k.axe() > 0) inv.setItem(slot++, Gear.axe(level, k));
 		if (k.bow()) {
-			inv.setItem(slot++, new ItemStack(Items.BOW));
+			inv.setItem(slot++, Gear.bow(level, k));
 			inv.setItem(9, new ItemStack(Items.ARROW, k.arrows()));
+		}
+		if (arms.carts() > 0) {
+			// Whoever is not allowed to build may still put these down.
+			var anywhere = new AdventureModePredicate(List.of(BlockPredicate.Builder.block().build()));
+			ItemStack rails = new ItemStack(Items.RAIL, Math.min(64, arms.carts() * 2));
+			rails.set(DataComponents.CAN_PLACE_ON, anywhere);
+			inv.setItem(slot++, rails);
+			for (int i = 0; i < arms.carts(); i++) {
+				ItemStack cart = new ItemStack(Items.TNT_MINECART);
+				cart.set(DataComponents.CAN_PLACE_ON, anywhere);
+				inv.setItem(slot < 6 ? slot++ : 10 + i, cart);
+			}
+		}
+		if (arms.wind() > 0) inv.setItem(slot++, new ItemStack(Items.WIND_CHARGE, arms.wind()));
+		for (int i = 0; i < arms.totems(); i++) {
+			if (i == 0 && !k.shield()) player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+			else inv.setItem(slot < 8 ? slot++ : 26 + i, new ItemStack(Items.TOTEM_OF_UNDYING));
 		}
 		if (k.apples() > 0) inv.setItem(slot, new ItemStack(Items.GOLDEN_APPLE, k.apples()));
 		if (k.shield()) player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
@@ -173,9 +228,52 @@ public final class PlayerDuel implements Session {
 		for (EquipmentSlot s : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) player.setItemSlot(s, body.getItemBySlot(s).copy());
 	}
 
+	private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE;
+	private final Set<BlockPos> old = new java.util.HashSet<>();
+
+	private void before(BlockPos p) {
+		old.add(p.immutable());
+	}
+
+	private Iterable<BlockPos> around() {
+		int size = place == null ? DuelEnv.SIZE : place.cells().w;
+		return BlockPos.betweenClosed(origin, origin.offset(size, 25, size));
+	}
+
+	/** Nobody sees it, but nobody flies over it either. */
+	private void fence(BlockState what) {
+		for (int y = DuelEnv.FLOOR + 7; y < DuelEnv.FLOOR + 40; y++) for (int i = 0; i < DuelEnv.SIZE; i++) {
+			int far = DuelEnv.SIZE - 1;
+			for (BlockPos p : new BlockPos[]{origin.offset(i, y, 0), origin.offset(i, y, far), origin.offset(0, y, i), origin.offset(far, y, i)}) {
+				BlockState now = level.getBlockState(p);
+				if (now.isAir() || now.is(Blocks.BARRIER)) level.setBlock(p, what, QUIET);
+			}
+		}
+	}
+
+	/** Takes away everything the fight has left behind. */
+	private void tidy() {
+		if (env.kind.kit.arms().carts() > 0) for (BlockPos p : around()) if (level.getBlockState(p).is(Blocks.RAIL) && !old.contains(p)) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+		for (Entity e : level.getEntities((Entity) null, box(), e -> e instanceof MinecartTNT || e instanceof Projectile || e instanceof net.minecraft.world.entity.item.ItemEntity)) e.discard();
+	}
+
+	private AABB box() {
+		int size = place == null ? DuelEnv.SIZE : place.cells().w;
+		return new AABB(Vec3.atLowerCornerOf(origin), Vec3.atLowerCornerOf(origin.offset(size, 45, size)));
+	}
+
 	private void shoot(Arrow a) {
 		// A real arrow does the damage, the simulated one only told where it goes.
 		a.ghost = true;
+		if (a.wind) {
+			Vec3 way = new Vec3(a.vx, a.vy, a.vz);
+			WindCharge w = new WindCharge(level, a.x + origin.getX(), a.y + origin.getY(), a.z + origin.getZ(), way);
+			w.setOwner(body);
+			w.setDeltaMovement(way);
+			level.addFreshEntity(w);
+			level.playSound(null, w.getX(), w.getY(), w.getZ(), SoundEvents.WIND_CHARGE_THROW, SoundSource.PLAYERS, 0.5F, 1);
+			return;
+		}
 		var e = EntityTypes.ARROW.create(level, EntitySpawnReason.EVENT);
 		if (e == null) return;
 		e.setOwner(body);
@@ -183,6 +281,8 @@ public final class PlayerDuel implements Session {
 		double speed = Math.sqrt(a.vx * a.vx + a.vy * a.vy + a.vz * a.vz);
 		e.shoot(a.vx, a.vy, a.vz, (float) speed, 0);
 		e.pickup = AbstractArrow.Pickup.DISALLOWED;
+		e.setBaseDamage(a.power);
+		if (a.flame) e.setRemainingFireTicks(2000);
 		level.addFreshEntity(e);
 	}
 
@@ -218,6 +318,10 @@ public final class PlayerDuel implements Session {
 			body.setDeltaMovement(Vec3.ZERO);
 			return;
 		}
+		// Bots do not heal by themselves, so a full stomach must not do it for the player either.
+		var food = player.getFoodData();
+		if (food.getFoodLevel() > 17) food.setFoodLevel(17);
+		food.setSaturation(0);
 		me.pull();
 		foe.pull();
 		foe.x -= origin.getX();
@@ -269,7 +373,7 @@ public final class PlayerDuel implements Session {
 		batch = null;
 	}
 
-	/** Shows the bot the arrows of the player. */
+	/** Shows the bot the arrows, wind charges and minecarts of the player. */
 	private void ghosts() {
 		env.arena.arrows.clear();
 		for (AbstractArrow e : level.getEntitiesOfClass(AbstractArrow.class, AABB.ofSize(body.position(), 40, 20, 40))) {
@@ -284,6 +388,24 @@ public final class PlayerDuel implements Session {
 			a.vy = e.getDeltaMovement().y;
 			a.vz = e.getDeltaMovement().z;
 			env.arena.arrows.add(a);
+		}
+		if (me.kit.arms().carts() == 0) return;
+		env.arena.carts.clear();
+		for (MinecartTNT e : level.getEntitiesOfClass(MinecartTNT.class, box())) {
+			if (!(e instanceof LabCart l)) {
+				// The one of the player would tear the arena apart.
+				e.discard();
+				level.addFreshEntity(new LabCart(level, e.getX(), e.getY(), e.getZ(), false));
+				continue;
+			}
+			Cart c = new Cart();
+			c.ghost = true;
+			c.by = l.bot ? me : foe;
+			c.x = e.getX() - origin.getX();
+			c.y = e.getY() - origin.getY();
+			c.z = e.getZ() - origin.getZ();
+			c.fuse = e.getFuse();
+			env.arena.carts.add(c);
 		}
 	}
 
@@ -347,8 +469,14 @@ public final class PlayerDuel implements Session {
 		if (me.bestCombo >= 3) r.bot.add("Stark: Combo mit " + me.bestCombo + " Treffern");
 		if (r.dodge > 0.5F && close > 4) r.bot.add("Stark: " + Math.round(r.dodge * 100) + " % deiner Schläge ausgewichen");
 		if (r.bot.isEmpty()) r.bot.add("Unauffällig");
+		if (me.smashes > 0) r.bot.add("Mace-Schläge aus der Luft: " + me.smashes);
+		if (me.lunges > 2) r.bot.add("Lunge " + me.lunges + "× genutzt");
+		if (me.stabs > 0) r.bot.add(me.stabs + "× mit dem Speer aus vollem Tempo getroffen");
+		if (me.blasts > 0) r.bot.add("TNT-Loren, die dich getroffen haben: " + me.blasts);
+		if (me.saved + foe.saved > 0) r.bot.add("Totems verbraucht: Bot " + me.saved + ", du " + foe.saved);
 		report = r;
 		body.discard();
+		tidy();
 		restore();
 		title(draw ? "Unentschieden" : won ? "Gewonnen" : "Verloren", won ? 0xFF46E08A : draw ? 0xFFFFC83D : 0xFFFF6B5E);
 		Live.reported(this);
@@ -359,6 +487,8 @@ public final class PlayerDuel implements Session {
 		restored = true;
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
+		player.removeAllEffects();
+		player.setAbsorptionAmount(0);
 		player.setGameMode(before);
 		player.getInventory().clearContent();
 		for (int i = 0; i < pockets.size(); i++) player.getInventory().setItem(i, pockets.get(i));
@@ -367,6 +497,8 @@ public final class PlayerDuel implements Session {
 	/** @return true if this death only means that the fight is over */
 	public boolean died(ServerPlayer who) {
 		if (who != player || state != State.FIGHT) return false;
+		// Asked before the game has looked for a totem.
+		if (who.getMainHandItem().is(Items.TOTEM_OF_UNDYING) || who.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) return false;
 		player.setHealth(1);
 		finish(false, false);
 		return true;
@@ -374,7 +506,12 @@ public final class PlayerDuel implements Session {
 
 	public String debug() {
 		double dx = foe.x - me.x, dz = foe.z - me.z, dist = Math.sqrt(dx * dx + dz * dz), face = Math.toDegrees(Math.atan2(-dx, dz));
-		return String.format(java.util.Locale.ROOT, "%s Abstand %.1f, zielt %.0f Grad daneben, Pitch %.0f, schwingt %d, trifft %d, Schaden %.1f, Spieler %.1f, Bot %.1f", state, dist, Math.abs(Body.wrap((float) face - me.yaw)), me.pitch, me.swings, me.hits, me.dealt, foe.health, me.health);
+		return String.format(java.util.Locale.ROOT, "%s Abstand %.1f, zielt %.0f Grad daneben, Pitch %.0f, schwingt %d, trifft %d, Schaden %.1f, Spieler %.1f, Bot %.1f, %s: Smash %d, Lunge %d, Speer %d, Loren %d/%d, Totems %d/%d", state, dist, Math.abs(Body.wrap((float) face - me.yaw)), me.pitch, me.swings, me.hits, me.dealt, foe.health, me.health, env.kind, me.smashes, me.lunges, me.stabs, me.blasts, env.arena.carts.size(), me.totems, foe.totems);
+	}
+
+	/** What both really fight with. */
+	public Kit.Preset kit() {
+		return env.kind;
 	}
 
 	/** Whether this is the player whose things are put away for the fight. */
@@ -406,8 +543,10 @@ public final class PlayerDuel implements Session {
 	public void close() {
 		state = State.OVER;
 		body.discard();
+		tidy();
 		restore();
 		player.teleportTo(cameLevel, cameFrom.x, cameFrom.y, cameFrom.z, Set.<Relative>of(), player.getYRot(), 0, true);
+		if (place == null && env.kind.kit.flies()) fence(Blocks.AIR.defaultBlockState());
 		grid.remove();
 	}
 

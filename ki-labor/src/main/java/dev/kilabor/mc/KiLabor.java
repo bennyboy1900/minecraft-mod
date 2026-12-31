@@ -7,6 +7,7 @@ import dev.kilabor.lab.Lab;
 import dev.kilabor.lab.Mode;
 import dev.kilabor.macro.Deed;
 import dev.kilabor.macro.Milestone;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.sim.Kit;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -59,7 +60,7 @@ public final class KiLabor implements ModInitializer {
 					for (Session s : Live.sessions()) if (s instanceof WildSession w) for (WildBot b : w.bots) say(c.getSource(), b.debug());
 					for (Session s : Live.sessions()) if (s instanceof ArenaSession a) say(c.getSource(), a.result() + ", aus der Welt gelernt: " + a.group().liveSamples + ", offen " + a.group().inbox.size());
 					for (Group g : Lab.get().groups) {
-						StringBuilder known = new StringBuilder(g.config.name + " weiß " + g.lore.finds.size() + "/" + dev.kilabor.macro.Lore.secrets() + " nach " + g.lore.attempts + " Versuchen:");
+						StringBuilder known = new StringBuilder(g.config.name + " weiß " + g.lore.finds.size() + "/" + dev.kilabor.macro.Lore.secrets(g.config.quest) + " nach " + g.lore.attempts + " Versuchen:");
 						for (var f : g.lore.finds) known.append(" ").append(dev.kilabor.macro.Lore.title(f.what())).append(" (").append(f.who()).append("),");
 						say(c.getSource(), known.toString());
 					}
@@ -68,17 +69,20 @@ public final class KiLabor implements ModInitializer {
 					return 1;
 				}))
 				.then(Commands.literal("wild").then(Commands.argument("anzahl", IntegerArgument.integer(1, dev.kilabor.lab.Config.MOST)).executes(c -> {
-					if (Lab.get().groups.isEmpty()) return 0;
-					Live.wild(List.of(Lab.get().groups.getFirst()), Live.modeOf(Mode.SPEEDRUN), IntegerArgument.getInteger(c, "anzahl"), c.getSource().getPlayer());
+					var who = Lab.get().groups.stream().filter(g -> g.config.quest.lives()).findFirst();
+					if (who.isEmpty()) return 0;
+					Live.wild(List.of(who.get()), Live.modeOf(Mode.SPEEDRUN), IntegerArgument.getInteger(c, "anzahl"), c.getSource().getPlayer());
 					return 1;
 				})))
 				.then(Commands.literal("arena").then(Commands.argument("modus", StringArgument.word()).then(Commands.argument("anzahl", IntegerArgument.integer(1, dev.kilabor.lab.Config.MOST)).then(Commands.argument("tempo", IntegerArgument.integer(1, 64)).executes(c -> {
 					if (Lab.get().groups.isEmpty()) return 0;
 					Group g = Lab.get().groups.getFirst();
 					String mode = StringArgument.getString(c, "modus").toUpperCase(Locale.ROOT);
-					Live.arena(List.of(g), new ArenaSession.Setup(mode.equals("LAGER") ? null : Mode.valueOf(mode), null, IntegerArgument.getInteger(c, "anzahl"), -1, Kit.Preset.MIXED, null, null, IntegerArgument.getInteger(c, "tempo")), c.getSource().getPlayer());
+					Live.arena(List.of(g), new ArenaSession.Setup(mode.equals("LAGER") ? null : Mode.valueOf(mode), null, IntegerArgument.getInteger(c, "anzahl"), -1, Kit.Preset.ALL, null, null, IntegerArgument.getInteger(c, "tempo")), c.getSource().getPlayer());
 					return 1;
 				})))))
+				// A fight without any menu, against the best bot of the group that trains for it.
+				.then(duels())
 				// Puts the first bot right before a step, to test the late parts without waiting for hours.
 				.then(Commands.literal("skip").then(Commands.argument("schritt", StringArgument.word()).executes(c -> {
 					for (Session s : Live.sessions()) if (s instanceof WildSession w) w.bots.getFirst().skip(Milestone.valueOf(StringArgument.getString(c, "schritt")));
@@ -88,6 +92,19 @@ public final class KiLabor implements ModInitializer {
 					for (Session s : Live.sessions()) if (s instanceof WildSession w) for (WildBot b : w.bots) if (b.rest == 0) b.order(Deed.valueOf(StringArgument.getString(c, "tat")));
 					return 1;
 				})))));
+	}
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> duels() {
+		var all = Commands.literal("duell");
+		for (Kit.Preset kit : Kit.Preset.values()) if (kit != Kit.Preset.MIXED) all.then(Commands.literal(kit.name().toLowerCase(Locale.ROOT)).executes(c -> {
+			Group g = null;
+			for (Group o : Lab.get().groups) if (g == null || o.config.quest == Quest.PVP && (g.config.quest != Quest.PVP || o.samples > g.samples)) g = o;
+			ServerPlayer p = c.getSource().getPlayer();
+			if (g == null || p == null) return 0;
+			Live.duel(g, g.last(), g.index(g.best(dev.kilabor.lab.Skill.DUEL)), kit, null, p);
+			return 1;
+		}));
+		return all;
 	}
 
 	private static void say(CommandSourceStack to, String text) {

@@ -18,6 +18,10 @@ public class Body {
 	public double fallen;
 	/** How far it fell when it landed in this tick, otherwise 0. */
 	public double landed;
+	/** Where the last gust of wind or blow of a mace threw it up. A fall back to there does not hurt. NaN if there was none. */
+	public double lifted = Double.NaN;
+	/** How far it really got in the last tick. */
+	public double mx, my, mz;
 	private int jumpWait;
 
 	// What the keys say.
@@ -34,6 +38,8 @@ public class Body {
 		pitch = 0;
 		vx = vy = vz = 0;
 		fallen = landed = 0;
+		lifted = Double.NaN;
+		mx = my = mz = 0;
 		ground = bumped = water = lava = sprint = sneak = false;
 		jumpWait = 0;
 		forward = strafe = 0;
@@ -91,7 +97,11 @@ public class Body {
 			vz += (f * cos + s * sin) * k;
 		}
 		boolean stood = ground;
+		double ox = x, oy = y, oz = z;
 		move(g);
+		mx = x - ox;
+		my = y - oy;
+		mz = z - oz;
 		if (water) {
 			vx *= sprint ? 0.9 : 0.8;
 			vz *= sprint ? 0.9 : 0.8;
@@ -157,6 +167,10 @@ public class Body {
 		if (down) {
 			// Water at the feet catches every fall, even if it was reached in this very tick.
 			landed = g.get(floor(x), floor(y + 0.1), floor(z)) == Grid.WATER ? 0 : fallen;
+			if (landed > 0 && !Double.isNaN(lifted)) {
+				landed = Math.clamp(lifted - y, 0, landed);
+				lifted = Double.NaN;
+			}
 			fallen = 0;
 		}
 		ground = down;

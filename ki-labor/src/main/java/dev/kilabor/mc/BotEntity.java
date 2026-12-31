@@ -27,12 +27,6 @@ import java.util.UUID;
 
 /** The visible body of a bot. It has no will and no legs of its own, both come from {@link Fighter} and the networks. */
 public final class BotEntity extends Mannequin {
-	private static final Item[] SWORDS = {Items.AIR, Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.DIAMOND_SWORD};
-	private static final Item[] AXES = {Items.AIR, Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.DIAMOND_AXE};
-	private static final Item[][] ARMOR = {
-			{Items.AIR, Items.AIR, Items.AIR, Items.AIR}, {Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS},
-			{Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS},
-			{Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS}, {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS}};
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	/** Which bot of its group it is. */
@@ -73,7 +67,7 @@ public final class BotEntity extends Mannequin {
 		setInvisible(true);
 		setCustomNameVisible(false);
 		for (EquipmentSlot s : SLOTS) put(s, Items.AIR);
-		put(EquipmentSlot.MAINHAND, Items.AIR);
+		put(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		put(EquipmentSlot.OFFHAND, Items.AIR);
 	}
 
@@ -105,29 +99,72 @@ public final class BotEntity extends Mannequin {
 			swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		}
 		boolean using = f.using > 0;
-		if (using && !wasUsing) startUsingItem(f.slot == Fighter.SWORD || f.slot == Fighter.AXE ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+		if (using && !wasUsing) startUsingItem(f.slot == Fighter.SWORD || f.slot == Fighter.AXE || f.slot == Fighter.MACE ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
 		else if (!using && wasUsing) stopUsingItem();
 		wasUsing = using;
 	}
 
 	public void wear(Kit k) {
-		for (int i = 0; i < 4; i++) put(SLOTS[i], ARMOR[k.armor()][i]);
-		put(EquipmentSlot.OFFHAND, k.shield() ? Items.SHIELD : Items.AIR);
+		for (int i = 0; i < 4; i++) put(SLOTS[i], Gear.armor(home(), k, i));
+		put(EquipmentSlot.OFFHAND, k.shield() ? Items.SHIELD : k.arms().totems() > 0 ? Items.TOTEM_OF_UNDYING : Items.AIR);
 	}
 
 	public void hold(Fighter f) {
-		put(EquipmentSlot.MAINHAND, switch (f.slot) {
-			case Fighter.SWORD -> SWORDS[f.kit.sword()];
-			case Fighter.AXE -> AXES[f.kit.axe()];
-			case Fighter.BOW -> Items.BOW;
-			case Fighter.BLOCK -> f.blocks > 0 ? Items.COBBLESTONE : Items.AIR;
-			case Fighter.BUCKET -> f.bucket ? Items.WATER_BUCKET : Items.BUCKET;
-			default -> Items.GOLDEN_APPLE;
-		});
+		int what = f.slot * 4 + (f.slot == Fighter.BLOCK && f.blocks > 0 || f.slot == Fighter.BUCKET && f.bucket ? 1 : 0);
+		if (what != held || f.kit != with) {
+			put(EquipmentSlot.MAINHAND, switch (f.slot) {
+				case Fighter.SWORD -> Gear.sword(home(), f.kit);
+				case Fighter.AXE -> Gear.axe(home(), f.kit);
+				case Fighter.BOW -> Gear.bow(home(), f.kit);
+				case Fighter.BLOCK -> new ItemStack(f.blocks > 0 ? Items.COBBLESTONE : Items.AIR);
+				case Fighter.BUCKET -> new ItemStack(f.bucket ? Items.WATER_BUCKET : Items.BUCKET);
+				case Fighter.SPEAR -> Gear.spear(home());
+				case Fighter.MACE -> Gear.mace(home(), f.kit);
+				case Fighter.WIND -> new ItemStack(Items.WIND_CHARGE);
+				case Fighter.CART -> new ItemStack(Items.TNT_MINECART);
+				default -> new ItemStack(Items.GOLDEN_APPLE);
+			});
+			held = what;
+			with = f.kit;
+		}
+		// The next one only comes into the hand after a moment, that is the chance to strike twice.
+		if (!f.kit.shield() && f.kit.arms().totems() > 0) put(EquipmentSlot.OFFHAND, f.totems > 0 && f.totemWait == 0 ? Items.TOTEM_OF_UNDYING : Items.AIR);
 	}
+
+	private ServerLevel home() {
+		return (ServerLevel) level();
+	}
+
+	/** What is in the hand, so that the stack is not made again in every tick. */
+	private int held = -1;
+	private Kit with;
 
 	public void put(EquipmentSlot slot, Item item) {
 		if (!getItemBySlot(slot).is(item) || item == Items.AIR && !getItemBySlot(slot).isEmpty()) setItemSlot(slot, new ItemStack(item));
+	}
+
+	public void put(EquipmentSlot slot, ItemStack item) {
+		if (!ItemStack.isSameItemSameComponents(getItemBySlot(slot), item)) setItemSlot(slot, item);
+	}
+
+	@Override
+	public void setItemSlot(EquipmentSlot slot, ItemStack item) {
+		if (slot == EquipmentSlot.MAINHAND) held = -1;
+		super.setItemSlot(slot, item);
+	}
+
+	/** The fighter does with its things what they do, here it only has to look like it. */
+	@Override
+	protected void updateUsingItem(ItemStack item) {
+	}
+
+	/** Told about gusts of wind, which are the only thing that also softens the fall. */
+	Runnable blown;
+
+	@Override
+	public void onExplosionHit(net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity by) {
+		super.onExplosionHit(by);
+		if (blown != null && by instanceof net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge) blown.run();
 	}
 
 	@Override

@@ -6,8 +6,12 @@ package dev.kilabor.sim;
  */
 public final class Senses {
 	public static final int GENES = 6;
+	/** What came later, at the very end, so that older networks can go on, see {@link dev.kilabor.lab.Graft}. */
+	public static final int EXTRA = 45;
+	/** What the first version could already do. The places of these inputs never change. */
+	private static final int FIRST = 6;
 	private static final int SELF = 26, BLOCKS = 4 + 7 * 3 * 5 + 10, TASK = 9 + Task.COUNT, FOE = 31, FRIEND = 6, ARROW = 7;
-	public static final int SIZE = SELF + BLOCKS + TASK + 2 * FOE + FRIEND + ARROW + GENES;
+	public static final int SIZE = SELF + BLOCKS + TASK + 2 * FOE + FRIEND + ARROW + GENES + EXTRA;
 
 	private Senses() {
 	}
@@ -30,8 +34,8 @@ public final class Senses {
 		o[i++] = me.sneak ? 1 : 0;
 		o[i++] = me.health / me.maxHealth;
 		o[i++] = me.charge();
-		o[i + me.slot] = 1;
-		i += Fighter.SLOTS;
+		if (me.slot < FIRST) o[i + me.slot] = 1;
+		i += FIRST;
 		o[i++] = me.shielding() ? 1 : 0;
 		o[i++] = me.disabled > 0 ? 1 : 0;
 		o[i++] = Math.min(1, me.using / 20F);
@@ -137,6 +141,79 @@ public final class Senses {
 		}
 		i += ARROW;
 		if (me.genes != null) System.arraycopy(me.genes, 0, o, i, GENES);
+		i += GENES;
+		if (goal == null || goal.task < 0) more(o, i, me, first, a, sin, cos);
+	}
+
+	/** Everything about maces, spears, wind, minecarts and totems. */
+	private static void more(float[] o, int i, Fighter me, Fighter foe, Arena a, double sin, double cos) {
+		if (me.slot >= FIRST) o[i + me.slot - FIRST] = 1;
+		i += Fighter.SLOTS - FIRST;
+		Kit.Arms k = me.kit.arms();
+		o[i++] = k.mace() ? 1 : 0;
+		o[i++] = k.spear() ? 1 : 0;
+		o[i++] = me.wind > 0 ? 1 : 0;
+		o[i++] = me.windWait > 0 ? 1 : 0;
+		o[i++] = me.carts > 0 ? 1 : 0;
+		o[i++] = Math.min(1, me.totems / 2F);
+		o[i++] = k.spear() ? Math.min(1, me.food / 25) : 0;
+		o[i++] = me.absorb / 8;
+		o[i++] = me.burning > 0 ? 1 : 0;
+		o[i++] = me.healing > 0 ? 1 : 0;
+		o[i++] = Double.isNaN(me.lifted) ? 0 : 1;
+		o[i++] = me.fallen > 1.5 ? 1 : 0;
+		o[i++] = c(Kit.smash(me.fallen) / 30);
+		o[i++] = me.slot == Fighter.SPEAR ? Math.min(1, me.using / 8F) : 0;
+		// How fast it is along its look, that is what a spear lives on.
+		double cp = Math.cos(me.pitch * Body.DEG), lx = -sin * cp, ly = -Math.sin(me.pitch * Body.DEG), lz = cos * cp;
+		o[i++] = c(lx * me.mx + ly * me.my + lz * me.mz);
+		o[i++] = c((me.y - me.arenaFloor(a)) / 8);
+		if (foe != null) {
+			double dx = foe.x - me.x, dy = foe.y - me.y, dz = foe.z - me.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-6;
+			o[i] = c(d / 6);
+			o[i + 1] = c(d / 20);
+			o[i + 2] = foe.slot == Fighter.MACE ? 1 : 0;
+			o[i + 3] = foe.slot == Fighter.SPEAR ? 1 : 0;
+			o[i + 4] = foe.slot == Fighter.SPEAR && foe.using > 0 ? 1 : 0;
+			o[i + 5] = foe.fallen > 1.5 ? 1 : 0;
+			o[i + 6] = foe.absorb / 8;
+			o[i + 7] = Math.min(1, foe.totems / 2F);
+			o[i + 8] = foe.pitch / 90;
+			// How fast both come closer.
+			o[i + 9] = c(((me.mx - foe.mx) * dx + (me.my - foe.my) * dy + (me.mz - foe.mz) * dz) / d);
+			o[i + 10] = c(dy / 10);
+			o[i + 11] = foe.burning > 0 ? 1 : 0;
+			o[i + 12] = foe.kit.arms().carts() > 0 ? 1 : 0;
+		}
+		i += 13;
+		Cart best = null;
+		double near = 1e9;
+		for (Cart t : a.carts) if (!t.gone) {
+			double q = (t.x - me.x) * (t.x - me.x) + (t.z - me.z) * (t.z - me.z);
+			if (q < near) {
+				near = q;
+				best = t;
+			}
+		}
+		if (best != null) {
+			double dx = best.x - me.x, dz = best.z - me.z, flat = Math.sqrt(near) + 1e-6, ahead = -sin * dx + cos * dz, side = cos * dx + sin * dz;
+			o[i] = 1;
+			o[i + 1] = c(ahead / 8);
+			o[i + 2] = c(side / 8);
+			o[i + 3] = c(flat / 6);
+			o[i + 4] = c(-Math.toDegrees(Math.atan2(-side, ahead)) / 20);
+			o[i + 5] = c((-Math.toDegrees(Math.atan2(best.y + 0.35 - me.eyeY(), flat)) - me.pitch) / 20);
+			o[i + 6] = best.by == me ? 1 : 0;
+			o[i + 7] = foe == null ? 0 : c(Math.hypot(foe.x - best.x, foe.z - best.z) / 6);
+			o[i + 8] = best.fuse >= 0 ? 1 : 0;
+		}
+		i += 9;
+		if (me.slot == Fighter.CART || me.carts > 0) {
+			Arena.Hit h = a.look(me, Fighter.BUILD_REACH);
+			o[i] = h.hit && h.ny == 1 ? 1 : 0;
+			for (int[] r : a.rails) if (h.hit && r[0] == h.x && r[1] == h.y + 1 && r[2] == h.z) o[i + 1] = 1;
+			if (foe != null) o[i + 2] = h.hit ? c(Math.hypot(foe.x - h.x - 0.5, foe.z - h.z - 0.5) / 4) : 0;
+		}
 	}
 
 	private static void foe(float[] o, int i, Fighter me, Fighter f, double sin, double cos) {

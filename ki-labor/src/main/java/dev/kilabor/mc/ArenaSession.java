@@ -16,6 +16,7 @@ import dev.kilabor.learn.Rng;
 import dev.kilabor.sim.Act;
 import dev.kilabor.sim.Arrow;
 import dev.kilabor.sim.BossEnv;
+import dev.kilabor.sim.Cart;
 import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.Env;
 import dev.kilabor.sim.Fighter;
@@ -33,6 +34,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -53,8 +56,33 @@ public final class ArenaSession implements Session {
 	 * @param level difficulty from 0 to 1, below 0 as hard as the bots can take
 	 * @param own generation that plays, null for the newest
 	 * @param rival generation of the opponents, null for the same
-	 * @param pace how many times faster than real time they practise */
-	public record Setup(Mode mode, Skill skill, int bots, float level, Kit.Preset kit, Snapshot own, Snapshot rival, int pace) {
+	 * @param pace how many times faster than real time they practise
+	 * @param versus somebody else to fight against, null if they stay among themselves */
+	public record Setup(Mode mode, Skill skill, int bots, float level, Kit.Preset kit, Snapshot own, Snapshot rival, int pace, Versus versus) {
+		public Setup(Mode mode, Skill skill, int bots, float level, Kit.Preset kit, Snapshot own, Snapshot rival, int pace) {
+			this(mode, skill, bots, level, kit, own, rival, pace, null);
+		}
+	}
+
+	/** Two bots that fight each other, as often as somebody wants to see it.
+	 * @param bot of the group that is shown first
+	 * @param group where the other one is from
+	 * @param foe the other one
+	 * @param kit what the other one has */
+	public record Versus(int bot, Group group, int foe, Kit.Preset kit) {
+	}
+
+	/** Victories of both sides, only if somebody else is there. */
+	public final java.util.concurrent.atomic.AtomicInteger[] score = {new java.util.concurrent.atomic.AtomicInteger(), new java.util.concurrent.atomic.AtomicInteger(), new java.util.concurrent.atomic.AtomicInteger()};
+
+	/** Who is behind the numbers of a place. */
+	private Bot who(Plot p, int i) {
+		Bot[] all = crowd(i).bots;
+		return all[p.bot[i] % all.length];
+	}
+
+	private Group crowd(int i) {
+		return setup.versus != null && i == 1 ? setup.versus.group : group;
 	}
 
 	/** Everybody who uses the same network, and what they experience. */
@@ -102,6 +130,8 @@ public final class ArenaSession implements Session {
 		final BotEntity[] body;
 		final Map<Fighter, Entity> mobs = new HashMap<>();
 		final Map<Arrow, Entity> arrows = new HashMap<>();
+		final Map<Cart, Entity> carts = new HashMap<>();
+		final List<BlockPos> rails = new ArrayList<>();
 		boolean building, renewed;
 		/** Whether somebody is close enough to see it. */
 		boolean seen = true;
@@ -219,15 +249,18 @@ public final class ArenaSession implements Session {
 			if (lapse) memory = new Voxels(size, 12, size);
 			DuelEnv d = new DuelEnv(lapse ? memory : grid, n, all ? n : 2, (all ? Skill.FFA : n > 2 ? Skill.TEAM : Skill.DUEL).ordinal(), size, new Rng(rng.next()));
 			d.preset = setup.kit;
+			if (setup.versus != null) d.other = setup.versus.kit;
+			d.choose = group::art;
 			env = d;
 		}
 		int[] who = new int[n];
-		for (int i = 0; i < n; i++) who[i] = (used + i) % group.bots.length;
+		for (int i = 0; i < n; i++) who[i] = setup.versus == null ? (used + i) % group.bots.length : i == 0 ? setup.versus.bot : setup.versus.foe;
 		Plot p = new Plot(env, grid, memory, origin, who, crew);
 		env.pace = group.config.pace;
 		env.levels = s -> setup.level < 0 ? group.levels.draw(s, p.dice) : setup.level;
 		env.listener = (e, r) -> {
 			attempts.incrementAndGet();
+			if (setup.versus != null && r.bot == 0) score[r.draw ? 2 : r.success ? 0 : 1].incrementAndGet();
 			boolean odd = p.idea && r.bot == 0;
 			if (r.success) {
 				successes.incrementAndGet();
@@ -253,6 +286,11 @@ public final class ArenaSession implements Session {
 			public void shot(Arrow arrow) {
 				shoot(p, arrow);
 			}
+
+			@Override
+			public void burst(double x, double y, double z, dev.kilabor.sim.Arena.Burst kind) {
+				Gear.burst(level, x + p.origin.getX(), y + p.origin.getY(), z + p.origin.getZ(), kind);
+			}
 		};
 		plots.add(p);
 	}
@@ -275,12 +313,13 @@ public final class ArenaSession implements Session {
 
 	private void shoot(Plot p, Arrow a) {
 		if (a.fire) return;
-		var e = EntityTypes.ARROW.create(level, EntitySpawnReason.EVENT);
+		var e = (a.wind ? EntityTypes.WIND_CHARGE : EntityTypes.ARROW).create(level, EntitySpawnReason.EVENT);
 		if (e == null) return;
 		e.setPos(a.x + p.origin.getX(), a.y + p.origin.getY(), a.z + p.origin.getZ());
 		e.setDeltaMovement(a.vx, a.vy, a.vz);
 		e.setNoGravity(true);
 		e.noPhysics = true;
+		if (a.flame) e.setRemainingFireTicks(100);
 		if (e instanceof AbstractArrow arrow) arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
 		level.addFreshEntity(e);
 		p.arrows.put(a, e);
@@ -288,8 +327,7 @@ public final class ArenaSession implements Session {
 
 	/** What the next attempt is about. */
 	private void draw(Plot p) {
-		Bot[] bots = group.bots;
-		for (int i = 0; i < p.bot.length; i++) p.env.bots[i].genes = bots[p.bot[i] % bots.length].genes;
+		for (int i = 0; i < p.bot.length; i++) p.env.bots[i].genes = who(p, i).genes;
 		if (p.env instanceof MoveEnv m) m.only = setup.skill != null ? setup.skill.ordinal() - Skill.MOVES : group.task(p.dice);
 	}
 
@@ -323,6 +361,10 @@ public final class ArenaSession implements Session {
 		for (Entity e : p.arrows.values()) e.discard();
 		p.mobs.clear();
 		p.arrows.clear();
+		for (Entity e : p.carts.values()) e.discard();
+		p.carts.clear();
+		for (BlockPos r : p.rails) if (level.getBlockState(r).is(Blocks.RAIL)) level.setBlock(r, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+		p.rails.clear();
 	}
 
 	private Net own(Crew c) {
@@ -498,7 +540,7 @@ public final class ArenaSession implements Session {
 			Fighter f = p.env.bots[i];
 			BotEntity b = p.body[i];
 			if (b == null || b.isRemoved()) {
-				Bot bot = group.bots[p.bot[i] % group.bots.length];
+				Bot bot = who(p, i);
 				b = p.body[i] = new BotEntity(level, bot.name, team(p, i), p.bot[i]);
 				b.virtual = true;
 				int at = i;
@@ -533,6 +575,7 @@ public final class ArenaSession implements Session {
 	}
 
 	private int team(Plot p, int i) {
+		if (setup.versus != null) return i == 0 ? 0xFF5AA9FF : 0xFFFF6B5E;
 		return p.bot.length == 2 || p.env.bots[i].team > 1 ? group.config.color : p.env.bots[i].team == 0 ? 0xFF5AA9FF : 0xFFFF6B5E;
 	}
 
@@ -577,10 +620,30 @@ public final class ArenaSession implements Session {
 			}
 			return a.getKey().gone;
 		});
+		for (int[] r : p.env.arena.rails) {
+			BlockPos at = p.origin.offset(r[0], r[1], r[2]);
+			if (p.rails.contains(at)) continue;
+			p.rails.add(at);
+			if (level.getBlockState(at).isAir()) level.setBlock(at, Blocks.RAIL.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_KNOWN_SHAPE);
+		}
+		for (Cart c : p.env.arena.carts) if (!c.gone && !p.carts.containsKey(c)) {
+			LabCart e = new LabCart(level, c.x + p.origin.getX(), c.y + p.origin.getY(), c.z + p.origin.getZ(), true);
+			e.setNoGravity(true);
+			level.addFreshEntity(e);
+			p.carts.put(c, e);
+		}
+		p.carts.entrySet().removeIf(c -> {
+			if (!c.getKey().gone) return false;
+			c.getValue().discard();
+			// In time lapse nobody else tells about it.
+			if (lapse) Gear.burst(level, c.getValue().getX(), c.getValue().getY(), c.getValue().getZ(), dev.kilabor.sim.Arena.Burst.TNT);
+			return true;
+		});
 	}
 
 	/** Attempts so far and how many of them worked out. */
 	public String result() {
+		if (setup.versus != null) return who(plots.getFirst(), 0).name + " " + score[0] + " : " + score[1] + " " + who(plots.getFirst(), 1).name + (score[2].get() == 0 ? "" : ", " + score[2] + " unentschieden");
 		int n = attempts.get();
 		return n == 0 ? "" : n + " Versuche, " + Math.round(successes.get() * 100F / n) + " % geschafft";
 	}
@@ -602,6 +665,7 @@ public final class ArenaSession implements Session {
 
 	@Override
 	public String title() {
+		if (setup.versus != null) return "Bot gegen Bot";
 		return setup.skill != null ? setup.skill.title : setup.mode == null ? "Trainingslager" : setup.mode.title;
 	}
 
@@ -614,8 +678,7 @@ public final class ArenaSession implements Session {
 	public void close() {
 		for (Plot p : plots) {
 			for (BotEntity b : p.body) if (b != null) b.discard();
-			for (Entity e : p.mobs.values()) e.discard();
-			for (Entity e : p.arrows.values()) e.discard();
+			clear(p);
 			p.grid.remove();
 		}
 	}
@@ -625,9 +688,9 @@ public final class ArenaSession implements Session {
 		List<View> out = new ArrayList<>();
 		for (Plot p : plots) for (int i = 0; i < p.bot.length; i++) {
 			Fighter f = p.env.bots[i];
-			String doing = p.env instanceof MoveEnv m ? m.task.title + " " + Math.round(m.level * 100) + " %" : p.env instanceof BossEnv b ? "gegen " + Group.mob(b.level) : f.dead ? "ausgeschieden" : "Kampf";
-			out.add(new View(p.bot[i], group.bots[p.bot[i] % group.bots.length].name, p.body[i] == null || p.body[i].isRemoved() ? -1 : p.body[i].getId(), f.health / f.maxHealth, doing + (p.idea && i == 0 ? " (probiert Neues)" : ""), p.env.sum[i], f.dead,
-					points[p.bot[i] % points.length], new Vec3(f.x + p.origin.getX(), f.y + p.origin.getY(), f.z + p.origin.getZ()), group));
+			String doing = p.env instanceof MoveEnv m ? m.task.title + " " + Math.round(m.level * 100) + " %" : p.env instanceof BossEnv b ? "gegen " + Group.mob(b.level) : f.dead ? "ausgeschieden" : p.env instanceof DuelEnv d ? "Kampf mit " + (i == 0 ? d.kind : d.rivals).title : "Kampf";
+			out.add(new View(p.bot[i], who(p, i).name, p.body[i] == null || p.body[i].isRemoved() ? -1 : p.body[i].getId(), f.health / f.maxHealth, doing + (p.idea && i == 0 ? " (probiert Neues)" : ""), p.env.sum[i], f.dead,
+					setup.versus != null ? score[i].get() : points[p.bot[i] % points.length], new Vec3(f.x + p.origin.getX(), f.y + p.origin.getY(), f.z + p.origin.getZ()), crowd(i)));
 		}
 		return out;
 	}

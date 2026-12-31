@@ -84,6 +84,14 @@ public final class Planning {
 		return b;
 	}
 
+	private static float likely(float[] y, int which) {
+		float top = Float.NEGATIVE_INFINITY;
+		for (int i = 0; i < Deed.COUNT; i++) top = Math.max(top, y[i]);
+		double sum = 0;
+		for (int i = 0; i < Deed.COUNT; i++) sum += Math.exp(y[i] - top);
+		return (float) (y[which] - top - Math.log(sum));
+	}
+
 	private void play(Policy policy, World w, int first, Rng rng, Batch b, int steps, float gamma, boolean best, Net.Pass pass) {
 		MacroSim sim = w.sim;
 		int n = sim.bots.length;
@@ -105,6 +113,13 @@ public final class Planning {
 					// Not its own decision, so there is nothing to learn from it for that decision.
 					b.act[k] = urge.ordinal();
 					b.use[k] = false;
+				} else if (curious && !odd) {
+					Deed rare = sim.rare(i, rng);
+					if (rare != null) {
+						// This one it does learn from. It may be good, only nobody would ever notice.
+						b.act[k] = rare.ordinal();
+						b.logp[k] = likely(y, rare.ordinal());
+					}
 				}
 				if (w.tape != null) w.tape[i].note(b.x, k * b.obs, b.act, k);
 				b.gamma[k] = gamma;

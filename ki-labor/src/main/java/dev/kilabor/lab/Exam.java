@@ -1,8 +1,10 @@
 package dev.kilabor.lab;
 
+import dev.kilabor.learn.Policy;
 import dev.kilabor.learn.Rng;
 import dev.kilabor.macro.Lore;
 import dev.kilabor.macro.MacroSim;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.sim.BossEnv;
 import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.Env;
@@ -21,6 +23,13 @@ public final class Exam {
 	private static final int EACH = 32;
 
 	private Exam() {
+	}
+
+	/** What the bots really play with, see {@link Group#live}. */
+	private static Policy calm(Group g, Brain brain) {
+		Policy p = brain.create(1);
+		p.actor.set(g.live[brain.ordinal()].p);
+		return p;
 	}
 
 	static void take(Group g, ExecutorService pool, int threads) {
@@ -48,14 +57,14 @@ public final class Exam {
 		List<Snapshot> old = new ArrayList<>();
 		for (Snapshot s : g.generations) if (s.nets != null) old.add(s);
 		if (old.isEmpty()) return;
-		dev.kilabor.learn.Net now = g.policy[Brain.FIGHT.ordinal()].actor.copy();
+		dev.kilabor.learn.Net now = g.live[Brain.FIGHT.ordinal()].copy();
 		Snapshot self = new Snapshot(-1);
 		self.nets = new dev.kilabor.learn.Net[]{now, null, null};
 		double sum = 0, weight = 0;
 		int n = old.size();
 		for (int at : new java.util.TreeSet<>(List.of(n - 1, Math.max(0, n - 4), n / 2))) {
 			Snapshot s = old.get(at);
-			Score r = compare(new Side(g, self, g.bots[0]), new Side(g, s, g.bots[g.bots.length / 2]), Kit.Preset.MIXED, 48, pool, threads);
+			Score r = compare(new Side(g, self, g.bots[0]), new Side(g, s, g.bots[g.bots.length / 2]), g.config.quest == Quest.PVP ? Kit.Preset.ALL : Kit.Preset.MIXED, 48, pool, threads);
 			double won = Math.clamp((r.a + r.draws * 0.5) / 48, 0.03, 0.97), w = won * (1 - won);
 			sum += (s.elo + 400 * Math.log10(won / (1 - won))) * w;
 			weight += w;
@@ -119,7 +128,8 @@ public final class Exam {
 			m.env.bots[0].genes = bots[m.bot[0] % bots.length].genes;
 		}
 		Reflex r = new Reflex(list, 77);
-		for (int done = 0; done < steps; done += 100) r.collect(g.policy[brain.ordinal()], 100, 0.99F, false, pool, threads);
+		Policy p = calm(g, brain);
+		for (int done = 0; done < steps; done += 100) r.collect(p, 100, 0.99F, false, pool, threads);
 	}
 
 	private static void lives(Group g, int mode, Skill skill, ExecutorService pool, int threads) {
@@ -134,6 +144,7 @@ public final class Exam {
 			boolean[] once = new boolean[together];
 			sim.level = 0.5F;
 			sim.lore = lore;
+			sim.quest = g.config.quest;
 			sim.fight = g.fightSkill();
 			sim.move = g.moveSkill();
 			sim.listener = (s, bot, success, score, reward) -> {
@@ -148,7 +159,8 @@ public final class Exam {
 			list.add(new Planning.World(sim, new int[together]));
 		}
 		Planning p = new Planning(list, 55);
-		for (int i = 0; i < 7; i++) p.collect(g.policy[Brain.PLAN.ordinal()], 100, 0.997F, false, pool, threads);
+		Policy now = calm(g, Brain.PLAN);
+		for (int i = 0; i < MacroSim.steps(mode == MacroSim.PROGRESS ? g.config.quest : Quest.SPEEDRUN) / 100; i++) p.collect(now, 100, 0.997F, false, pool, threads);
 		g.score[skill.ordinal()] = sum[1] == 0 ? 0 : sum[0] / sum[1];
 	}
 
@@ -167,11 +179,17 @@ public final class Exam {
 	}
 
 	public static Score compare(Side a, Side b, Kit.Preset kit, int fights, ExecutorService pool, int threads) {
+		return compare(a, b, kit, null, fights, pool, threads);
+	}
+
+	/** @param other what the second side has, null for the same */
+	public static Score compare(Side a, Side b, Kit.Preset kit, Kit.Preset other, int fights, ExecutorService pool, int threads) {
 		Score out = new Score();
 		List<Reflex.Match> list = new ArrayList<>();
 		for (int i = 0; i < fights; i++) {
 			DuelEnv env = new DuelEnv(new Voxels(DuelEnv.SIZE, 12, DuelEnv.SIZE), 2, 2, Skill.DUEL.ordinal(), new Rng(System.nanoTime() + i));
 			env.preset = kit;
+			env.other = other;
 			env.bots[0].genes = a.bot.genes;
 			env.bots[1].genes = b.bot.genes;
 			boolean[] once = new boolean[2];
@@ -199,7 +217,7 @@ public final class Exam {
 		dev.kilabor.learn.Policy p = Brain.FIGHT.create(1);
 		p.actor.set(a.generation.nets[0].p);
 		Reflex r = new Reflex(list, System.nanoTime());
-		for (int i = 0; i < 7; i++) r.collect(p, 100, 0.99F, false, pool, threads);
+		for (int i = 0; i < 13; i++) r.collect(p, 100, 0.99F, false, pool, threads);
 		return out;
 	}
 }

@@ -335,7 +335,7 @@ final class StatsPage {
 	private void knowledge(LabScreen t, Group g) {
 		Pen d = t.d;
 		List<Lore.Find> finds = g.lore.finds;
-		int all = Lore.secrets(), n = Math.min(all, finds.size());
+		int all = Lore.secrets(g.config.quest), n = Math.min(all, finds.size());
 		t.head("Selbst herausgefunden: " + n + " von " + all, 18, 81);
 		d.bar(18, 91, 292, 3, n / (float) all, g.config.color);
 		t.scroll("lore", 18, 98, 300, 180, y -> {
@@ -378,6 +378,9 @@ final class StatsPage {
 		}, "Löscht nur das Wissen über die Welt.", "Kämpfen und Bewegen bleiben gelernt.");
 	}
 
+	private static final List<Kit.Preset> cups = List.of(Kit.Preset.ALL, Kit.Preset.MACE, Kit.Preset.SPEAR_MACE, Kit.Preset.SPEAR, Kit.Preset.CART, Kit.Preset.TOTEM, Kit.Preset.SWORD, Kit.Preset.SHIELD, Kit.Preset.AXE, Kit.Preset.BOW, Kit.Preset.FULL, Kit.Preset.FISTS);
+	private static int cup;
+
 	private void tournament(LabScreen t) {
 		Pen d = t.d;
 		Lab lab = LabScreen.lab();
@@ -393,8 +396,9 @@ final class StatsPage {
 				for (int i = 1; i < want && kept.size() > want; i++) all.add(new Exam.Side(g, kept.get((kept.size() - 1) * (want - i) / want), g.best(Skill.DUEL)));
 			}
 		}
-		t.big("cup", busy ? "Das Turnier läuft" : "Turnier starten", 18, 80, 130, 22, !busy && all.size() > 1, Look.GOLD, () -> lab.tournament(all, Kit.Preset.SHIELD, 40), "K.-o.-System, je 40 Kämpfe mit Schwert und Schild");
-		d.wrapped(alone ? "Es treten auch frühere Generationen an. Ab drei Gruppen spielt jede mit ihrem besten Bot." : "Jede Gruppe schickt ihren besten Bot.", 156, 83, 0.8F, 300, Look.GREY);
+		t.big("cup", busy ? "Das Turnier läuft" : "Turnier starten", 18, 80, 130, 22, !busy && all.size() > 1, Look.GOLD, () -> lab.tournament(all, cups.get(cup), 40), "K.-o.-System, je 40 Kämpfe pro Paarung");
+		t.slider("cupkit", "Kit für alle", cups.get(cup).title, 156, 92, 180, cup, cups.size(), i -> cup = i);
+		d.wrapped(alone ? "Es treten auch frühere Generationen an. Ab drei Gruppen spielt jede mit ihrem besten Bot." : "Jede Gruppe schickt ihren besten Bot.", 156, 80, 0.8F, 300, Look.GREY);
 		if (now == null) return;
 		if (!now.problem.isEmpty()) d.text(now.problem, 18, 112, 0.85F, Look.GOLD);
 		int rounds = now.rounds.size();

@@ -21,7 +21,22 @@ public enum Deed {
 	// All that is left to somebody who knows nothing yet.
 	DIG("in die Tiefe graben"), TRY_BREAK("Unbekanntes abbauen"), TRY_HIT("unbekanntes Wesen angreifen"), TRY_USE("etwas ausprobieren"), TRY_MIX("Dinge kombinieren"),
 	// Ways to a portal without a single diamond.
-	CAST("Portal gießen"), REPAIR("Portalruine reparieren");
+	CAST("Portal gießen"), REPAIR("Portalruine reparieren"),
+	// To netherite.
+	GOLD_ORE("Gold suchen"), FIND_BASTION("Bastion suchen"), LOOT_BASTION("Bastion plündern"), DEBRIS("antiken Schrott graben"), BLAST_DEBRIS("mit Betten sprengen"), CRAFT_BED("Bett", true, 1, BED, 1, WOOL, 3, PLANK, 3),
+	SMELT_DEBRIS("Schrott schmelzen", false, 8, SCRAP, 1, Item.DEBRIS, 1), CRAFT_NETHERITE("Netheritbarren", true, 4, Item.NETHERITE, 1, SCRAP, 4, GOLD, 4), CRAFT_DIAMOND_ARMOR("Diamantrüstung", true, 4, DIAMOND_ARMOR, 1, Item.DIAMOND, 6),
+	COPY_TEMPLATE("Vorlage verdoppeln", true, 1, TEMPLATE, 2, TEMPLATE, 1, Item.DIAMOND, 7, COBBLE, 1), CRAFT_SMITHING("Schmiedetisch", true, 1, SMITHING, 1, Item.IRON, 2, PLANK, 4),
+	UPGRADE("mit Netherit aufwerten", false, 4, NETHERITE_ARMOR, 1, DIAMOND_ARMOR, 1, Item.NETHERITE, 1, TEMPLATE, 1),
+	// To all effects: collect,
+	WARTS("Netherwarzen ernten"), CRAFT_STAND("Braustand", true, 1, STAND, 1, Item.ROD, 1, COBBLE, 3), HERBS("Trankzutaten sammeln"), NETHER_HERBS("Ghasts und Magmawürfel jagen"), TRIALS("Prüfungskammer räumen"),
+	BREW("Tränke der Oberwelt brauen", false, 1, DRINK, 1, HERB, 10, WART, 3, POWDER, 1), BREW_FIRE("Tränke des Nethers brauen", false, 1, FIRE_DRINK, 1, TEAR, 2, WART, 1, POWDER, 1),
+	BREW_WIND("Tränke der Prüfungskammer brauen", false, 1, WIND_DRINK, 1, BREEZE, 1, WART, 1, HERB, 4), CRAFT_APPLE("goldener Apfel", true, 1, APPLE, 1, GOLD, 8), FISH("Kugelfisch fangen"), FLOWERS("Eintopf mit Blume"),
+	GLOWSTONE("Leuchtstein abbauen"), CRAFT_SPECTRAL("Spektralpfeile", true, 1, SPECTRAL, 2, GLOW, 4, ARROW, 1), SKULLS("Witherskelette jagen"), WITHER("Wither beschwören"), CRAFT_BEACON("Leuchtfeuer", true, 1, BEACON, 1, STAR, 1, OBSIDIAN, 3),
+	SEA("das Meer absuchen"), CRAFT_CONDUIT("Aquisator", true, 1, CONDUIT, 1, HEART, 1, SHELL, 8), SHULKERS("Shulker fangen"), BASE("Basis bauen"),
+	// and then everything in the right order.
+	MONUMENT("zum Großen Wächter"), OMEN("Unheilsflasche trinken"), VILLAGE("mit Unheil ins Dorf"), RAID("Überfall abwehren"), CHAMBER("mit Unheil in die Prüfungskammer"), DRINK_ALL("Tränke der Oberwelt trinken"), DRINK_FIRE("Tränke des Nethers trinken"),
+	DRINK_WIND("Tränke der Prüfungskammer trinken"), EAT_APPLE("goldenen Apfel essen"), EAT_PUFFER("Kugelfisch essen"), EAT_STEW("Eintopf essen"), GLOW_ARROW("sich mit Spektralpfeil treffen"), OPEN_SHULKER("vom Shulker treffen lassen"),
+	SCREAM("Sculk-Kreischer auslösen"), SMELL_ROSE("in die Witherrose stellen");
 
 	public static final int COUNT = values().length;
 	public final String title;

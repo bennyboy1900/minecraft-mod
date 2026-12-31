@@ -3,6 +3,7 @@ package dev.kilabor.lab;
 import dev.kilabor.learn.Net;
 import dev.kilabor.learn.Policy;
 import dev.kilabor.macro.Milestone;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.sim.Voxels;
 
 import java.io.BufferedInputStream;
@@ -18,7 +19,7 @@ import java.util.List;
 
 /** Reads and writes groups. A file is only replaced once the new one is complete, so a crash never costs more than a minute. */
 final class Store {
-	private static final int MAGIC = 0x4B494C42, VERSION = 5;
+	private static final int MAGIC = 0x4B494C42, VERSION = 7;
 
 	private Store() {
 	}
@@ -92,6 +93,20 @@ final class Store {
 					zip.finish();
 				});
 			}
+			if (g.hunters.changed) {
+				g.hunters.changed = false;
+				List<Hunters.Hunter> hunters = List.copyOf(g.hunters.league);
+				file(dir.resolve("jaeger.bin"), out -> {
+					out.writeInt(hunters.size());
+					for (Hunters.Hunter h : hunters) {
+						out.writeInt(h.number);
+						out.writeInt(h.prey);
+						out.writeFloat(h.won);
+						out.writeFloat(h.beaten);
+						floats(out, h.net.p);
+					}
+				});
+			}
 			file(dir.resolve("gruppe.bin"), out -> group(out, g));
 		}
 	}
@@ -117,6 +132,7 @@ final class Store {
 		out.writeBoolean(c.league);
 		out.writeBoolean(c.learnLive);
 		out.writeInt(c.generation);
+		out.writeUTF(c.quest.name());
 		for (Policy p : g.policy) {
 			floats(out, p.actor.p);
 			floats(out, p.critic.p);
@@ -185,6 +201,18 @@ final class Store {
 		out.writeLong(g.experiments.get());
 		longs(out, g.skipped);
 		floats(out, g.habit);
+		longs(out, g.artFights);
+		floats(out, g.art);
+		out.writeInt(c.drill.length);
+		for (int d : c.drill) out.writeInt(d);
+		// Not used any more.
+		out.writeBoolean(false);
+		floats(out, g.master);
+		out.writeInt(g.hunters.count);
+		float[] beaten = new float[all.size()];
+		for (int i = 0; i < beaten.length; i++) beaten[i] = all.get(i).beaten;
+		floats(out, beaten);
+		for (Net n : g.live) floats(out, n.p);
 	}
 
 	static Group read(Path dir) throws IOException {
@@ -223,14 +251,21 @@ final class Store {
 			c.league = in.readBoolean();
 			c.learnLive = in.readBoolean();
 			c.generation = in.readInt();
+			if (version > 5) c.quest = Quest.valueOf(in.readUTF());
 			Group g = new Group(dir.getFileName().toString(), c, System.nanoTime());
 			for (int i = 0; i < g.policy.length; i++) {
 				Policy p = g.policy[i];
 				float[][] v = new float[6][];
-				for (int k = 0; k < 6; k++) v[k] = floats(in);
+				Brain b = Brain.values()[i];
+				for (int k = 0; k < 6; k++) {
+					v[k] = floats(in);
+					boolean acts = k == 0 || k == 2 || k == 3;
+					float[] fit = version > 5 ? null : Graft.fit(v[k], b, acts ? p.actor : p.critic, acts, k == 0 ? Graft.fresh(b) : 0);
+					if (fit != null) v[k] = fit;
+				}
 				if (v[0].length != p.actor.p.length || v[1].length != p.critic.p.length) {
 					// There are new decisions to choose from. The strategy begins anew, fighting, moving and what is known stay.
-					if (version >= VERSION || i != Brain.PLAN.ordinal()) throw new IOException("Netze passen nicht zu dieser Version");
+					if (version > 4 || i != Brain.PLAN.ordinal()) throw new IOException("Netze passen nicht zu dieser Version");
 					in.readInt();
 					in.readInt();
 					in.readFloat();
@@ -345,14 +380,50 @@ final class Store {
 			} else {
 				// Two more ways to a portal came in between.
 				int at = Milestone.CAST.ordinal();
-				System.arraycopy(g.milestones, at, g.milestones, at + 2, Milestone.COUNT - at - 2);
+				System.arraycopy(g.milestones, at, g.milestones, at + 2, Milestone.DRAGON.ordinal() + 1 - at - 2);
 				g.milestones[at] = g.milestones[at + 1] = 0;
 				for (int i = 0; i < Milestone.COUNT; i++) g.habit[i] = g.milestones[i] > 0 ? 1 : 0;
 				for (Bot b : g.bots) if (b.steps > at) b.steps += 2;
 			}
+			if (version > 5) {
+				into(in, g.artFights);
+				into(in, g.art);
+			}
+			if (version > 6) {
+				int many = in.readInt();
+				for (int i = 0; i < many; i++) {
+					int d = in.readInt();
+					if (i < c.drill.length) c.drill[i] = Math.clamp(d, 0, 3);
+				}
+				in.readBoolean();
+				into(in, g.master);
+				g.hunters.count = in.readInt();
+				float[] beaten = floats(in);
+				for (int i = 0; i < Math.min(beaten.length, g.generations.size()); i++) g.generations.get(i).beaten = beaten[i];
+				for (int i = 0; i < g.live.length; i++) {
+					float[] v = floats(in);
+					if (v.length == g.live[i].p.length) g.live[i] = g.live[i].copy().set(v);
+				}
+			}
 			masters(dir.resolve("meister.bin"), g);
+			hunters(dir.resolve("jaeger.bin"), g);
 			g.begin();
 			return g;
+		}
+	}
+
+	private static void hunters(Path p, Group g) {
+		if (!Files.exists(p)) return;
+		Net like = g.policy[Brain.FIGHT.ordinal()].actor;
+		try (DataInputStream in = new DataInputStream(new BufferedInputStream(Files.newInputStream(p), 1 << 16))) {
+			for (int n = Math.min(100, in.readInt()); n > 0; n--) {
+				int number = in.readInt(), prey = in.readInt();
+				float won = in.readFloat(), beaten = in.readFloat();
+				float[] v = floats(in);
+				if (v.length == like.p.length) g.hunters.league.add(new Hunters.Hunter(like.copy().set(v), number, prey, won, beaten));
+			}
+		} catch (IOException | RuntimeException e) {
+			g.tell("Die gespeicherten Jäger ließen sich nicht lesen und entstehen neu");
 		}
 	}
 
@@ -377,6 +448,10 @@ final class Store {
 			for (int i = 0; i < 3; i++) {
 				float[] v = floats(in);
 				Net a = g.policy[i].actor;
+				if (v.length != a.p.length) {
+					float[] fit = Graft.fit(v, Brain.values()[i], a, true, Graft.fresh(Brain.values()[i]));
+					if (fit != null) v = fit;
+				}
 				if (v.length != a.p.length) {
 					if (i != Brain.PLAN.ordinal()) return null;
 					nets[i] = a.copy();

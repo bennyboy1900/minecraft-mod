@@ -14,6 +14,8 @@ public final class Snapshot {
 	public final float[] level = new float[Skill.COUNT];
 	/** Null as long as they are only on the disk. */
 	public volatile Net[] nets;
+	/** How often the group beats it by now. */
+	public volatile float beaten = 0.5F;
 	public boolean kept;
 	public boolean pinned;
 
