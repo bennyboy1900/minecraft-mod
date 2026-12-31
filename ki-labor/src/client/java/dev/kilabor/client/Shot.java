@@ -31,6 +31,9 @@ final class Shot {
 		eye.setOldPosAndRot();
 	}
 
+	/** Where he looks himself. */
+	private float seat, tilt;
+
 	private static Vec3 point(Entity bot) {
 		return bot.position().add(0, 1.4, 0);
 	}
@@ -57,6 +60,8 @@ final class Shot {
 			pitch = Math.clamp(pitch + dp, -60, 85);
 			idle = 0;
 		} else idle++;
+		seat = bot.getYHeadRot();
+		tilt = bot.getXRot();
 		Vec3 to = point(bot), step = to.subtract(middle);
 		boolean jump = step.lengthSqr() > 12 * 12;
 		middle = jump ? to : middle.add(step.scale(0.35));
@@ -74,12 +79,39 @@ final class Shot {
 		return from + Math.clamp(net.minecraft.util.Mth.wrapDegrees(to - from) * part, -most, most);
 	}
 
-	private void place(Minecraft client) {
+	/** How far back the camera can go before it hits a wall. */
+	private float free(Minecraft client, float pitch, float yaw) {
 		Vec3 back = Vec3.directionFromRotation(pitch, yaw).scale(-1);
 		var hit = client.level.clip(new ClipContext(middle, middle.add(back.scale(FAR + 0.4)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, client.player));
-		float free = hit.getType() == HitResult.Type.MISS ? FAR : (float) Math.max(0.6, hit.getLocation().distanceTo(middle) - 0.4);
-		far = free < far ? free : Math.min(free, far + 0.15F);
-		Vec3 at = middle.add(back.scale(far));
+		return hit.getType() == HitResult.Type.MISS ? FAR : (float) Math.max(0.6, hit.getLocation().distanceTo(middle) - 0.4);
+	}
+
+	private void place(Minecraft client) {
+		float free = free(client, pitch, yaw);
+		if (free < 1.7F && idle > 10) {
+			// In a narrow tunnel: from wherever there is any room, or all one sees is the back of his head.
+			float best = free, y = yaw, p = pitch;
+			for (int i = 0; i < 48; i++) {
+				float ty = yaw + (i / 4) * 30, tp = new float[]{15, 40, 65, -20}[i % 4], room = free(client, tp, ty);
+				if (room < best + 0.4F) continue;
+				best = room;
+				y = ty;
+				p = tp;
+			}
+			yaw = y;
+			pitch = p;
+			free = best;
+		}
+		far = free < far || free < 1.7F ? free : Math.min(free, far + 0.15F);
+		if (free < 1.1F) {
+			// No room at all. Then through his own eyes.
+			Vec3 on = Vec3.directionFromRotation(0, seat).scale(0.32);
+			eye.setPos(middle.x + on.x, middle.y + 0.2, middle.z + on.z);
+			eye.setYRot(seat);
+			eye.setXRot(tilt);
+			return;
+		}
+		Vec3 at = middle.add(Vec3.directionFromRotation(pitch, yaw).scale(-far));
 		eye.setPos(at.x, at.y, at.z);
 		eye.setYRot(yaw);
 		eye.setXRot(pitch);

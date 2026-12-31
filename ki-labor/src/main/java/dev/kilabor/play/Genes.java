@@ -16,7 +16,7 @@ public final class Genes {
 	/** Somebody who knows the way to the dragon, but not yet what is best on it. */
 	public static Genes first(Random r) {
 		Genes g = new Genes();
-		g.skill = r.nextInt(3) == 0 ? 3 : 2;
+		g.skill = r.nextInt(4) == 0 ? 2 : 3;
 		g.rods = 6 + r.nextInt(4);
 		g.pearls = 12 + r.nextInt(5);
 		g.beds = 5 + r.nextInt(6);

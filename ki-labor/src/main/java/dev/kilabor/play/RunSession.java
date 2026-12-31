@@ -224,6 +224,7 @@ public final class RunSession implements Session {
 			started = true;
 			server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + (School.night() ? 0 : 3000));
 			server.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, School.night(), server);
+			server.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
 			all.forEach(One::begin);
 		}
 		ticks++;

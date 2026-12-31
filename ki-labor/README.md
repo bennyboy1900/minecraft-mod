@@ -4,7 +4,7 @@ Eine eigenständige Fabric-Mod für Minecraft 26.4.1. Bots lernen darin durch Au
 
 Die Mod liegt komplett in diesem Ordner, hat einen eigenen Build und braucht Rambazamba nicht. Sind beide installiert, sitzt der Knopf „KI-Labor“ im Titelbildschirm direkt unter dem von Rambazamba.
 
-![Übersicht](docs/uebersicht.png)
+![Aufnahme eines Laufs in der Netherfestung](docs/uebersicht.png)
 
 ## Installieren
 
@@ -48,7 +48,7 @@ Eine Generation ist ein Rennen in echten Minecraft-Welten, vom ersten Holz bis z
 
 Bei hohem Tempo wartet die Uhr auf die Welt, wenn sie noch nicht fertig gebaut ist, damit kein Bot vor leerem Land herumsteht. In der Einstellung „Es wird Nacht“ lässt sich wählen, ob es dunkel wird. Standard ist immer Tag, weil die Bots nachts oft sterben. Weiter weg als etwa 50 Blöcke von Bots und Zuschauer halten Tiere und Monster still, das spart die meiste Rechenzeit.
 
-GEMESSEN
+**Gemessen am 31.12.2026** (16 Läufe, zwei Maps je Generation, 40 Spielminuten, immer Tag): Alle 16 bauten das Portal, 14 kamen in den Nether oder weiter, 7 hatten die Lohenruten, der schnellste nach 20:31. Enderperlen, Ende und Drache hat in dieser Zeit niemand geschafft. Ob Generation 1 besser ist als Generation 0, ließ sich mit so wenigen Läufen nicht zeigen: Auf der einen Map war sie schneller, auf der anderen schlechter.
 
 ## PvP
 

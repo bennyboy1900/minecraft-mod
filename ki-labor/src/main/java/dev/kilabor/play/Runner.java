@@ -1102,7 +1102,7 @@ final class Runner extends Agent {
 	}
 
 	private boolean fit() {
-		return survivor.blocks() > 20 && survivor.meals() > (tried("thin") > 16 ? 2 : quick() ? 4 : 6);
+		return survivor.blocks() > 20 && survivor.meals() > (tried("thin") > 16 ? 2 : quick() ? 5 : 6);
 	}
 
 	private int bargain;
@@ -1253,14 +1253,15 @@ final class Runner extends Agent {
 		int want = again || quick() ? 1 : 2;
 		if (buckets < want) need += 3 * (want - buckets);
 		if (pack.count(Survivor.LIGHTER.is()) == 0 && !plain && !again) need++;
-		if (!shield && !quick()) need++;
+		// Without a shield the blazes win.
+		if (!shield) need++;
 		if (!shield && quick() && need == 0 && has(Items.IRON_INGOT) > 0 && tried("guard") < 6) {
 			t = s.obtain(Survivor.SHIELD, 1);
 			if (t != null && t != Survivor.NONE) return t;
 		}
 		// With an axe he only gets one hit in for every two of a sword, and that is too slow for blazes.
 		if (sword) need += 2;
-		boolean bare = !quick() && wears(EquipmentSlot.CHEST) < 5 && has(Items.IRON_CHESTPLATE) == 0 && !splits.containsKey("armour");
+		boolean bare = wears(EquipmentSlot.CHEST) < 5 && has(Items.IRON_CHESTPLATE) == 0 && !splits.containsKey("armour");
 		if (need > 0) {
 			int iron = has(Items.IRON_INGOT);
 			if (bare) need += 8;
@@ -1702,7 +1703,9 @@ final class Runner extends Agent {
 			Vec3 d = goal.subtract(pos);
 			if (d.length() <= near || human.lost > 200 || !name.equals("back") && survivor.blocks() < 4 && survivor.task().age > 60) return true;
 			if (d.length() < 52) aside = goal;
-			else if (aside == null || age % 50 == 0 || aside.distanceTo(pos) < 14 || aside.distanceTo(pos) > 70) {
+			else if (aside == null || (Lane.kind(level) == Level.NETHER ? age - chosen > 260 || human.lost > 40 && age - chosen > 60 : age % 50 == 0) || aside.distanceTo(pos) < (Lane.kind(level) == Level.NETHER ? 9 : 14) || aside.distanceTo(pos) > 70) {
+				// Makes up his mind once and goes there, or he runs to and fro between two caves.
+				chosen = age;
 				aside = pos.add(d.scale(44 / d.length()));
 				if (Lane.kind(level) == Level.NETHER) aside = open(d, aside);
 				if (Lane.kind(level) == Level.END) {
@@ -1773,7 +1776,7 @@ final class Runner extends Agent {
 		human.travel(aside, 2);
 	}
 
-	private int ferries;
+	private int ferries, chosen;
 
 	/** More water ahead than anybody likes to swim. */
 	private boolean sea(Vec3 d) {

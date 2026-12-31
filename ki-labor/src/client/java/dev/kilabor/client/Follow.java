@@ -253,6 +253,7 @@ final class Follow {
 		d.fitted(next < 0 ? "Alles geschafft in " + Stage.time(at[way.length - 1]) : (last < 0 ? "" : way[last].title + " nach " + Stage.time(at[last]) + " · ") + "Nächster: " + way[next].title, 13, 64, 0.85F, w - 14, Look.TEXT);
 		d.fitted((v == null ? watch + " zurück zum Bot" : watch + " Kamera lösen") + (replay != null ? " · " + sides + " Schritt" : all.size() > 1 ? " · " + sides + " anderer Bot" : "") + " · " + menu, 13, 73, 0.75F, w - 14, Look.GREY);
 		if (replay != null) {
+			if (Minecraft.getInstance().options.keyPlayerList.isDown()) steps(d, s, at, next, wide - 176, 6);
 			// Where in the recording this is.
 			float x = 20, y = high - 62, l = Math.min(wide - 40, 360);
 			x = (wide - l) / 2F;

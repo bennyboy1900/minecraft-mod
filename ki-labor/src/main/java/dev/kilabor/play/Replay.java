@@ -128,6 +128,7 @@ public final class Replay implements Session {
 			world = true;
 			var rules = server.getGameRules();
 			rules.set(GameRules.SPAWN_MOBS, false, server);
+			rules.set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
 			rules.set(GameRules.ADVANCE_WEATHER, false, server);
 			for (ServerLevel l : server.getAllLevels()) for (Entity e : l.getAllEntities()) if (!(e instanceof Player)) r.strangers.add(e);
 			r.jump = Math.clamp(from, 0, r.offsets.size() - 1);
