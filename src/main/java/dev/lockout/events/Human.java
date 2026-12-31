@@ -2546,6 +2546,11 @@ public final class Human {
 
 	void put(BlockPos pos) {
 		if (!level().getBlockState(pos).canBeReplaced()) return;
+		if (pos.getY() + 0.4 > body.getY() && new AABB(pos).intersects(body.getBoundingBox())) {
+			// There he stands himself. One too low, so he thinks again.
+			path = List.of();
+			return;
+		}
 		blocks--;
 		used(material.getBlock().asItem(), 1);
 		hands.put(level(), pos, material);

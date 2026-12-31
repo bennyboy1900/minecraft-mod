@@ -596,7 +596,7 @@ final class Console {
 
 	/** What is worth a picture, how often and for how long. The first one that fits counts. */
 	private static final String[][] HIGHLIGHTS = {
-			{"mlg", "mlg|clutch.*|steer|splash", ".*", "6", "60"}, {"bed", "bed", ".*", "14", "120"}, {"crystal", "stand", "dragon", "5", "60"}, {"tower", "pillar", "dragon", "3", "110"}, {"dragon", "fight|stand|travel|shoot.*", "dragon", "5", "120"},
+			{"cheer", ".*", "cheer", "2", "180"}, {"mlg", "mlg|clutch.*|steer|splash", ".*", "6", "60"}, {"bed", "bed", ".*", "14", "120"}, {"crystal", "stand", "dragon", "5", "60"}, {"tower", "pillar", "dragon", "3", "110"}, {"dragon", "fight|stand|travel|shoot.*", "dragon", "5", "120"},
 			{"god", "god.*|bridge", ".*", "4", "100"}, {"leap", "leap", ".*", "2", "50"}, {"portal", ".*", "frame", "3", "200"}, {"through", "push", ".*", "6", "70"}, {"blaze", "fight|guard|hunt", "blaze", "5", "140"}, {"blaze2", ".*", "blaze", "2", "100"},
 			{"tall", "fight|stand|hunt", "tall", "5", "130"}, {"cage", ".*", "cage|wait", "2", "80"}, {"hide", "hide", ".*", "2", "100"}, {"frames", ".*", "frames", "2", "160"}, {"eyes", ".*", "eye|eyes", "4", "110"},
 			{"fight", "fight|guard", ".*", "4", "90"}, {"sail", "row|sail", ".*", "2", "90"}, {"bed2", ".*", "beds|grab|sheep|village", "3", "100"}, {"wood", ".*", "wood", "2", "90"}, {"craft", "craft", ".*", "3", "50"}, {"iron", "mine", "iron|raw_iron|search", "3", "80"}, {"oven", ".*", "oven", "1", "60"}, {"lava", ".*", "lava|water|bucket", "3", "90"}, {"fortress", ".*", "fortress", "4", "100"}, {"warped", ".*", "warped|tall", "2", "90"}, {"deep", ".*", "room|rooms|down", "4", "100"}};
@@ -627,7 +627,7 @@ final class Console {
 			int ticks = 0, tick = Integer.parseInt(now[0]);
 			boolean fresh = !now[12].equals(parts);
 			if (!now[4].equals("away")) for (String[] h : HIGHLIGHTS) {
-				if (!now[4].matches(h[1]) || !now[5].matches(h[2]) || used.getOrDefault(h[0], 0) >= Integer.parseInt(h[3]) || used.getOrDefault(h[0] + "@", -9999) > tick - (h[0].matches("bed|mlg|through") ? 0 : 300)) continue;
+				if (!now[4].matches(h[1]) || !now[5].matches(h[2]) || used.getOrDefault(h[0], 0) >= Integer.parseInt(h[3]) || used.getOrDefault(h[0] + "@", -9999) > tick - (h[0].matches("bed|mlg|through|cheer") ? 0 : 300)) continue;
 				key = h[0];
 				ticks = Integer.parseInt(h[4]);
 				break;
@@ -664,7 +664,13 @@ final class Console {
 			}
 			context.waitTicks(3);
 			now = look.get();
-			if (now != null && now[12].contains("done")) break;
+			if (now != null && now[12].contains("done")) {
+				hurry(20);
+				Rest.on = false;
+				context.waitTicks(4);
+				shots(Path.of(a[1] + String.format("/%03d", clips++)), rate, 140, 9, 4);
+				break;
+			}
 		}
 		hurry(20);
 		Rest.on = false;

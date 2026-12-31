@@ -121,6 +121,7 @@ ahead|Cut off|Abfangen|Goes where somebody will be.|Geht dahin, wo jemand gleich
 a('show.plan.sniper','Bow','Bogen'); a('show.plan.sniper.desc','Keeps away and shoots.','Hält Abstand und schießt.')
 m('show.state.','''
 wait|waits|wartet
+cheer|celebrates|jubelt
 dead|out|raus
 held|dangles from a finger|hängt am Finger
 burns|BURNS|BRENNT

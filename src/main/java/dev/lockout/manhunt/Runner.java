@@ -2455,7 +2455,7 @@ final class Runner extends Agent {
 				return enter(exit);
 			}
 			int[] n = {0};
-			return task("wait", 40, () -> {
+			return task("cheer", 40, () -> {
 				human.look(dragon == null ? Vec3.atCenterOf(podium()) : dragon.position());
 				if (dragon != null) human.celebrate();
 				return ++n[0] > 18;
