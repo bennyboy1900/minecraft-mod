@@ -908,7 +908,8 @@ final class Runner extends Agent {
 		if (buckets < want) need += 3 * (want - buckets);
 		if (pack.count(Survivor.LIGHTER.is()) == 0 && !plain && !again) need++;
 		if (!shield) need++;
-		if (pack.count(Survivor.IRON_SWORD.is()) == 0 && skill() < 2) need += 2;
+		// With an axe he only gets one hit in for every two of a sword, and that is too slow for blazes.
+		if (pack.count(Survivor.IRON_SWORD.is()) == 0 && !again) need += 2;
 		boolean bare = wears(EquipmentSlot.CHEST) < 5 && has(Items.IRON_CHESTPLATE) == 0 && !splits.containsKey("armour");
 		if (need > 0) {
 			int iron = has(Items.IRON_INGOT);
@@ -923,7 +924,7 @@ final class Runner extends Agent {
 				if (!plain) log("no flint");
 				plain = true;
 			}
-			if (skill() < 2 && pack.count(Survivor.IRON_SWORD.is()) == 0 && iron >= 2) return s.obtain(Survivor.IRON_SWORD, 1);
+			if (!again && pack.count(Survivor.IRON_SWORD.is()) == 0 && iron >= 2) return s.obtain(Survivor.IRON_SWORD, 1);
 			// One trip, one fire, and he stays beside it.
 			if (s.baked != null) {
 				t = s.collect();
@@ -960,6 +961,8 @@ final class Runner extends Agent {
 		Survivor.Task mail = has(Items.IRON_INGOT) >= 7 || pack.count(Survivor.RAW_IRON.is()) > 0 || tried("mail") < 14 && s.mine("iron", Survivor.RAW_IRON, 1) != Survivor.NONE ? s.armor(MAIL, Survivor.IRON, 1) : null;
 		if (mail != null && mail != Survivor.NONE) return mail == Survivor.WAIT ? s.linger() : mail;
 		split("armour");
+		t = arms(180);
+		if (t != null) return t;
 		t = s.cook();
 		if (t != null && t != Survivor.WAIT && t != Survivor.NONE) return t;
 		if (has(Items.WATER_BUCKET) == 0 && (!again || tried("wet") < 6)) {
@@ -996,6 +999,21 @@ final class Runner extends Agent {
 		}
 		return portal();
 	}
+
+	/** A sword before the last one breaks. Bare hands kill nobody. @return null when what he has is good for that many hits */
+	private Survivor.Task arms(int least) {
+		int left = 0;
+		for (ItemStack i : pack.items) if (i.is(ItemTags.SWORDS) && dev.lockout.events.Human.damage(i) >= 4) left += i.getMaxDamage() - i.getDamageValue();
+		if (left >= least || tries.getOrDefault("arms", 0) > 24 && age - armed < 2400) return null;
+		if (tried("arms") > 24) tries.remove("arms");
+		armed = age;
+		Survivor.Task t = has(Items.IRON_INGOT) > 1 ? survivor.obtain(BLADE, 1) : survivor.obtain(SWORD, 1);
+		return t == Survivor.NONE ? null : t;
+	}
+
+	private int armed;
+	private static final Survivor.Thing SWORD = Survivor.made("tools", s -> false, k -> Items.STONE_SWORD, 1, true, Survivor.p(Survivor.STICK, 1), Survivor.p(Survivor.COBBLE, 2));
+	private static final Survivor.Thing BLADE = Survivor.made("gear", s -> false, k -> Items.IRON_SWORD, 1, true, Survivor.p(Survivor.STICK, 1), Survivor.p(Survivor.IRON, 2));
 
 	/** Another pickaxe before the last one breaks. @return null when what he has is good for that many blocks */
 	private int spared = -9999;
@@ -1837,6 +1855,7 @@ final class Runner extends Agent {
 
 	private Survivor.Task nether() {
 		Survivor.Task pick = spare(60);
+		if (pick == null) pick = arms(20);
 		if (pick != null) return pick;
 		// Nothing left to eat, and half dead. Back home before that gets worse.
 		if (survivor.meals() == 0 && (body.getHealth() < 14 || !enough()) && human.hungry < 18 && !gates.getOrDefault(Level.NETHER, List.of()).isEmpty() && tried("home") < 12) {
@@ -2748,6 +2767,7 @@ final class Runner extends Agent {
 			// Over there grows no tree, and without a pickaxe he gets no stones either.
 			if (tried("picks") < 40) {
 				Survivor.Task t = spare(450);
+				if (t == null) t = arms(200);
 				if (t != null) return t;
 			}
 			// Without beds it takes for ever to bring her down.
@@ -2907,7 +2927,7 @@ final class Runner extends Agent {
 
 	private Survivor.Task end() {
 		BlockPos me = body.blockPosition();
-		Survivor.Task pick = picks() < 40 && dragon() != null ? spare(40) : null;
+		Survivor.Task pick = dragon() == null ? null : picks() < 40 ? spare(40) : arms(8);
 		if (pick != null) return pick;
 		if (Math.sqrt(pos.x * pos.x + pos.z * pos.z) > 26) return trek("island", new Vec3(7.5, podium().getY() - 3, 0.5), 9, 20 * 60 * 3);
 		EnderDragon dragon = dragon();

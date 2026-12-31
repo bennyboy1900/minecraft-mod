@@ -598,7 +598,7 @@ final class Console {
 	private static final String[][] HIGHLIGHTS = {
 			{"cheer", ".*", "cheer", "2", "180"}, {"mlg", "mlg|clutch.*|steer|splash", ".*", "6", "60"}, {"bed", "bed", ".*", "14", "120"}, {"crystal", "stand", "dragon", "5", "60"}, {"tower", "pillar", "dragon", "3", "110"}, {"dragon", "fight|stand|travel|shoot.*", "dragon", "5", "120"},
 			{"god", "god.*|bridge", ".*", "4", "100"}, {"leap", "leap", ".*", "2", "50"}, {"portal", ".*", "frame", "3", "200"}, {"through", "push", ".*", "6", "70"}, {"blaze", "fight|guard|hunt", "blaze", "5", "140"}, {"blaze2", ".*", "blaze", "2", "100"},
-			{"tall", "fight|stand|hunt", "tall", "5", "130"}, {"cage", ".*", "cage|wait", "2", "80"}, {"hide", "hide", ".*", "2", "100"}, {"frames", ".*", "frames", "2", "160"}, {"eyes", ".*", "eye|eyes", "4", "110"},
+			{"boat", "boat", ".*", "4", "120"}, {"tall", "fight|stand|hunt", "tall", "5", "130"}, {"cage", ".*", "cage|wait", "2", "80"}, {"hide", "hide", ".*", "2", "100"}, {"frames", ".*", "frames", "2", "160"}, {"eyes", ".*", "eye|eyes", "4", "110"},
 			{"fight", "fight|guard", ".*", "4", "90"}, {"sail", "row|sail", ".*", "2", "90"}, {"bed2", ".*", "beds|grab|sheep|village", "3", "100"}, {"wood", ".*", "wood", "2", "90"}, {"craft", "craft", ".*", "3", "50"}, {"iron", "mine", "iron|raw_iron|search", "3", "80"}, {"oven", ".*", "oven", "1", "60"}, {"lava", ".*", "lava|water|bucket", "3", "90"}, {"fortress", ".*", "fortress", "4", "100"}, {"warped", ".*", "warped|tall", "2", "90"}, {"deep", ".*", "room|rooms|down", "4", "100"}};
 
 	private String speedrun(String[] a) {
