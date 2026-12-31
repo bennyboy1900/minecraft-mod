@@ -399,11 +399,12 @@ public final class Sprint implements ModInitializer {
 		}
 		BlockPos o = new BlockPos(x * 5600 + 300, 64, z * 5600 + 200);
 		if (List.of("fresh", "nether", "fort", "tall", "strong").contains(STAGE)) {
-			// Every run in a village of its own, or the second one finds empty chests and no golem.
+			// Every run in a place of its own, anywhere on land, like for everybody else.
 			BlockPos from = o;
 			for (int i = 0; i < 12; i++) {
-				o = Race.roll(server.overworld(), from.offset(i * 1900 * (i % 2 == 0 ? 1 : -1), 0, i * 2300 * (i % 4 < 2 ? 1 : -1)), used);
-				if (used.add(o)) break;
+				o = from.offset(i * 190, 0, i * 230);
+				var b = server.overworld().getBiome(o);
+				if (!b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER) && !b.is(BiomeTags.IS_BEACH) && used.add(o)) break;
 			}
 		}
 		int[] ranks = java.util.Arrays.stream(Objects.requireNonNullElse(System.getenv("LEVELS"), "3").split(",")).mapToInt(Integer::parseInt).toArray();
@@ -479,7 +480,6 @@ public final class Sprint implements ModInitializer {
 					var b = biomes.getNoiseBiome(o.getX() >> 2, 16, o.getZ() >> 2);
 					if (!b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER) && !b.is(BiomeTags.IS_BEACH)) break;
 				}
-				if (STAGE.equals("fresh")) o = Race.roll(level, o);
 				all.add(new One(server, o, Integer.parseInt(levels[i])));
 				level.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(o), 5);
 			}

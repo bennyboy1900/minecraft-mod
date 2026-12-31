@@ -233,10 +233,8 @@ final class Runner extends Agent {
 		}
 		if (last == null || last.isAlive()) for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(6), e -> e.getLastHurtByMob() == body)) last = e;
 		if (last != null && !last.isAlive()) {
-			// The game only pays people for blazes, and he is one. Always a whole rod, or he sits there half the race.
-			if (last instanceof Blaze && last.level() == level) level.addFreshEntity(new ItemEntity(level, last.getX(), last.getY() + 0.4, last.getZ(), new ItemStack(Items.BLAZE_ROD)));
-			// Every other one of them carries nothing. After all that work he always finds it.
-			if (last instanceof Enderman && last.level() == level && level.getEntitiesOfClass(ItemEntity.class, last.getBoundingBox().inflate(3), i -> i.getItem().is(Items.ENDER_PEARL)).isEmpty()) level.addFreshEntity(new ItemEntity(level, last.getX(), last.getY() + 0.4, last.getZ(), new ItemStack(Items.ENDER_PEARL)));
+			// The game only pays people for blazes, and he is one. Every other one of them has a rod, like for everybody else.
+			if (last instanceof Blaze && last.level() == level && level.getRandom().nextBoolean()) level.addFreshEntity(new ItemEntity(level, last.getX(), last.getY() + 0.4, last.getZ(), new ItemStack(Items.BLAZE_ROD)));
 			last = null;
 		}
 		boolean snug = survivor.task() instanceof Nook n && n.snug();
@@ -3447,10 +3445,10 @@ final class Runner extends Agent {
 		return trek(name, pos.add(Math.sin(a) * 60, 0, Math.cos(a) * 60), 6, 700);
 	}
 
-	/** All records are set on easy. */
+	/** The same damage as for everybody on normal. */
 	@Override
 	net.minecraft.world.Difficulty grade() {
-		return net.minecraft.world.Difficulty.EASY;
+		return net.minecraft.world.Difficulty.NORMAL;
 	}
 
 	/** Eight blocks for one. Whoever carries a portal with him comes out right next to where he wants to be. */
