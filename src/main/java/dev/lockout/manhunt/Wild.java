@@ -27,11 +27,11 @@ final class Wild {
 		if (age % 4 != 0 || level.getDifficulty() == Difficulty.PEACEFUL || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
 		// Somebody is here, so the game takes care of it.
 		if (level.getNearestPlayer(pos.x, pos.y, pos.z, 96, e -> !e.isSpectator()) != null) return;
-		if (age % 200 == 0) for (Mob m : level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos, 320, 256, 320), m -> m instanceof Enemy && !m.isPersistenceRequired() && m.position().distanceTo(pos) > 128)) {
+		if (age % 200 == 0) for (Mob m : level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos, 320, 256, 320), m -> stray(m) && m.position().distanceTo(pos) > 128)) {
 			if (level.getEntitiesOfClass(dev.lockout.events.Puppet.class, m.getBoundingBox().inflate(110)).isEmpty() && m.removeWhenFarAway(1e6) && level.getNearestPlayer(m, 128) == null) m.discard();
 		}
 		// Around a player those that nobody has bothered with for a while disappear, and others come. Otherwise a crowd in some cave keeps everything else away for ever.
-		if (age % 200 == 0) for (Mob m : level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos, 256, 256, 256), m -> m instanceof Enemy && !m.isPersistenceRequired() && m.getTarget() == null && m.position().distanceTo(pos) > 32)) {
+		if (age % 200 == 0) for (Mob m : level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos, 256, 256, 256), m -> stray(m) && m.getTarget() == null && m.position().distanceTo(pos) > 32)) {
 			if (level.getRandom().nextInt(5) == 0 && level.getEntitiesOfClass(dev.lockout.events.Puppet.class, m.getBoundingBox().inflate(32)).isEmpty() && m.removeWhenFarAway(4000) && level.getNearestPlayer(m, 32) == null) m.discard();
 		}
 		if (level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos, FAR * 2, 96, FAR * 2), m -> m instanceof Enemy).size() >= CAP) return;
@@ -62,5 +62,10 @@ final class Wild {
 			group = mob.finalizeSpawn(level, level.getCurrentDifficultyAt(p), EntitySpawnReason.NATURAL, group);
 			level.addFreshEntityWithPassengers(mob);
 		}
+	}
+
+	/** Nobody misses a zombie. The dragon would be missed. */
+	private static boolean stray(Mob m) {
+		return m instanceof Enemy && !m.isPersistenceRequired() && !(m instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) && !(m instanceof net.minecraft.world.entity.boss.wither.WitherBoss);
 	}
 }
