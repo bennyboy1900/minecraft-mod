@@ -171,6 +171,7 @@ public final class LobbyRenderer {
 		else if (ClientMatch.is("mole")) dev.lockout.client.mole.TownMap.preview(BOARD);
 		else if (ClientMatch.is("manhunt")) manhuntPreview(BOARD);
 		else if (ClientMatch.is("battle")) battlePreview(BOARD);
+		else if (ClientMatch.is("warlord")) warlordPreview(BOARD);
 		else if (ClientMatch.is("speedrun")) speedrunPreview(BOARD);
 		else if (ClientMatch.is("swap")) swapPreview(BOARD);
 		else if (ClientMatch.is("market")) marketPreview(BOARD);
@@ -488,6 +489,33 @@ public final class LobbyRenderer {
 		p.item(head, x, y, size, 3);
 	}
 
+	/** Two camps and how to win. */
+	private static void warlordPreview(Panel p) {
+		p.rect(0, 0, p.width, p.height, Style.INK, 0);
+		p.centered(Component.translatable("lockout.mode.warlord"), 110, 6, 1.4F, Style.GOLD, 2);
+		boolean computer = ClientMatch.settings.get("wl_versus").equals("computer");
+		String size = ClientMatch.settings.get("wl_size");
+		for (int i = 0; i < 2; i++) {
+			int color = i == 0 ? 0xFFFF6A5C : 0xFF6AB4FF;
+			float x = i == 0 ? 12 : 122;
+			p.card(x, 22, 86, 34, 0, color);
+			p.rect(x, 22, 86, 2, color, 3);
+			p.item(i == 0 ? "red_bed" : "blue_bed", x + 14, 39, 17, 3);
+			p.centered(Component.literal(size), x + 52, 27, 1.6F, color, 3);
+			p.fittedCentered(Component.translatable(i == 1 && computer ? "lockout.warlord.computer" : "lockout.warlord.bots"), x + 52, 44, 0.75F, 62, Style.WARM, 3);
+		}
+		p.centered(Component.literal("VS"), 110, 34, 1.1F, Style.GOLD, 3);
+		// The whole game in four steps.
+		String[] icons = {"iron_pickaxe", "white_banner", "gold_ingot", "red_bed"};
+		for (int i = 0; i < 4; i++) {
+			float y = 62 + i * 21;
+			p.rect(12, y, 196, 19, 0xFF20242C, 1);
+			p.item(icons[i], 23, y + 9.5F, 13, 3);
+			p.fitted(Component.translatable("lockout.warlord.step" + i), 36, y + 3, 0.9F, 168, Style.GOLD, 3);
+			p.fitted(Component.translatable("lockout.warlord.step" + i + ".desc"), 36, y + 11.5F, 0.7F, 168, Style.MUTED, 3);
+		}
+	}
+
 	/** Who meets whom, and everybody who may be among them. */
 	private static void battlePreview(Panel p) {
 		p.rect(0, 0, p.width, p.height, Style.INK, 0);
@@ -672,8 +700,8 @@ public final class LobbyRenderer {
 			World3D.label(pose, out, camera, Stage.SHOWCASE.add(0, 2.15, 0), Component.translatable(bots ? "lockout.manhunt.bot." + kind + ".desc" : "lockout.mode.manhunt.short"), 0.013F, Style.MUTED);
 			return;
 		}
-		if (ClientMatch.is("battle") || ClientMatch.is("speedrun")) {
-			boolean battle = ClientMatch.is("battle");
+		if (ClientMatch.is("battle") || ClientMatch.is("warlord") || ClientMatch.is("speedrun")) {
+			boolean battle = !ClientMatch.is("speedrun");
 			int n = (int) (time / 5);
 			String kind = battle ? Settings.TROOPS.get(n % Settings.TROOPS.size()) : "runner";
 			ItemStack stack = new ItemStack(battle ? Items.PLAYER_HEAD : Items.ENDER_EYE);

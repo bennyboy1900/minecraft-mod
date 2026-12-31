@@ -79,6 +79,8 @@ public final class Brawl implements ModInitializer {
 			for (Star s : war.stars().stream().sorted(java.util.Comparator.comparingInt((Star s) -> -s.kills())).limit(5).toList()) say("  top " + s.team() + " " + s.role() + " kills " + s.kills() + " hp " + s.health());
 			finish(match, "over");
 		}
+		// GENERALS=1 lets the computer play for both sides.
+		if (ticks == 1 && war instanceof Warlord w && System.getenv("GENERALS") != null) for (Camp c : w.camps) { c.names.clear(); c.general = new General(c); };
 		if (ticks >= MOST) finish(match, "time");
 	}
 
@@ -103,6 +105,15 @@ public final class Brawl implements ModInitializer {
 			}
 			b.append(String.format("\n      %s %s alive %d kills %d hp %.2f gear %.2f %s %s", team == 0 ? "RED " : "BLUE", war.tactic(team), alive, kills, alive == 0 ? 0 : hp / alive, alive == 0 ? 0 : worth / alive, states, gear));
 		}
+		if (war instanceof Warlord w) {
+			for (Camp c : w.camps) {
+				b.append("\n      camp " + c.team + " bed " + (int) c.bed + " coins " + c.coins + " earned " + c.earned + " store " + java.util.Arrays.toString(c.store) + " brought " + java.util.Arrays.toString(c.brought) + " sold " + c.sold + " forged " + c.forged + " walls " + c.walled() + " " + c.levels);
+				for (int i = 1; i < 4; i++) b.append(" | " + c.squads[i].order.id() + " a" + c.squads[i].armor + " w" + c.squads[i].weapon);
+			}
+			b.append("\n      flags");
+			for (Warlord.Flag f : w.flags) b.append(" " + f.owner + "(" + Math.round(f.pull * 100) + ") " + f.at.toShortString());
+		}
+		b.append("\n      given " + war.crew.given + " saved " + war.crew.saved);
 		say(b.toString());
 		String one = System.getenv("ONE");
 		if (one != null) for (String o : one.split("/")) {

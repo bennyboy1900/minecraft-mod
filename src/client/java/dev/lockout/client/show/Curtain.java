@@ -22,7 +22,10 @@ final class Curtain {
 		d.at(mid, top + 8, 0.6F + 0.4F * in, () -> d.centeredShadowed(title, 0, -8, 2.4F, color));
 		if (race && end.contains("time")) d.centeredShadowed(Component.literal(Style.time(end.getIntOr("time", 0))), mid, top + 24, 1.4F, Table.TEXT);
 		CompoundTag best = end.getCompoundOrEmpty("best");
-		float y = top + (race ? 42 : 30);
+		String names = end.getStringOr("names" + team, "");
+		boolean war = end.getStringOr("kind", "").equals("warlord") && team >= 0;
+		if (war) d.centeredShadowed(names.isEmpty() ? WarView.t("computer") : Component.literal(names), mid, top + 22, 1.1F, Table.TEXT);
+		float y = top + (race || war ? 42 : 30);
 		if (!best.isEmpty() && age > 12) {
 			float o = Style.easeOut((age - 12) / 10F), w = 170, x = mid - w / 2;
 			if (o > 0.4F) Table.plate(d, x, y + (1 - o) * 12, w, 38, race ? color : ShowView.team(best.getIntOr("team", 0)));

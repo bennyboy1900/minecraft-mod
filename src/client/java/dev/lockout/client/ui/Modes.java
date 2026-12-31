@@ -17,7 +17,7 @@ import java.util.Map;
  * tools/make_modes.py and maybe a colour.
  */
 public final class Modes {
-	private static final Map<String, Integer> COLORS = Map.ofEntries(Map.entry("speedrun", 0xFF5CC8FF), Map.entry("battle", 0xFFFF5C48), Map.entry("lockout", 0xFFFFC830), Map.entry("events", 0xFFA054F0), Map.entry("swap", 0xFF34D0C4), Map.entry("market", 0xFF54C84A), Map.entry("force", 0xFFEC403A), Map.entry("pillars", 0xFFFF9A3C), Map.entry("quiz", 0xFF388CFF), Map.entry("mole", 0xFFFF5C9E), Map.entry("manhunt", 0xFFE8663C));
+	private static final Map<String, Integer> COLORS = Map.ofEntries(Map.entry("speedrun", 0xFF5CC8FF), Map.entry("battle", 0xFFFF5C48), Map.entry("lockout", 0xFFFFC830), Map.entry("events", 0xFFA054F0), Map.entry("swap", 0xFF34D0C4), Map.entry("market", 0xFF54C84A), Map.entry("force", 0xFFEC403A), Map.entry("pillars", 0xFFFF9A3C), Map.entry("quiz", 0xFF388CFF), Map.entry("mole", 0xFFFF5C9E), Map.entry("manhunt", 0xFFE8663C), Map.entry("warlord", 0xFF14D67A));
 	/** The way LOCKOUT was last played or looked at, so that its card leads back there. */
 	private static String variant = "auction";
 

@@ -66,15 +66,19 @@ class Troop implements Star {
 	int after, turn;
 	private Vec3 apart;
 	private int regroup, wary;
-	private int struck = -99, busy, strafe = 1, eating = -1, draw = -1, tap, guard, stunned, side, blink, cast, sprung = -1, trapped;
-	private ItemStack weapon = ItemStack.EMPTY, pick = ItemStack.EMPTY, axe = ItemStack.EMPTY, shovel = ItemStack.EMPTY, bow = ItemStack.EMPTY, mace = ItemStack.EMPTY;
-	private int stones, arrows;
+	private int struck = -99, strafe = 1, eating = -1, draw = -1, tap, guard, stunned, side, cast, sprung = -1, trapped;
+	int busy, blink;
+	/** How much faster than others he works. */
+	double haste = 1;
+	ItemStack weapon = ItemStack.EMPTY, pick = ItemStack.EMPTY, axe = ItemStack.EMPTY, shovel = ItemStack.EMPTY, bow = ItemStack.EMPTY, mace = ItemStack.EMPTY;
+	int stones, arrows;
 	private BlockState stone = Blocks.COBBLESTONE.defaultBlockState();
 
 	// ---- work
-	private Field.Good good;
-	private BlockPos at;
-	private int since, tries;
+	Field.Good good;
+	BlockPos at;
+	private int since;
+	int tries;
 	private BlockPos oven;
 	private int baked;
 	private final java.util.List<ItemStack> inside = new java.util.ArrayList<>();
@@ -90,6 +94,11 @@ class Troop implements Star {
 	private int stuck, dodge;
 	private Direction aside;
 	private float wish;
+
+	/** Whom he wants to give something, see {@link Crew}. */
+	Crew.Errand errand;
+	/** How often he has helped somebody. */
+	int favors;
 
 	// ---- the big head
 	private Human human;
@@ -239,6 +248,7 @@ class Troop implements Star {
 			at = oven = null;
 			base = breaking = null;
 			eating = draw = sprung = -1;
+			errand = null;
 			busy = guard = tap = 0;
 			inside.clear();
 			pack.items.clear();
@@ -304,7 +314,7 @@ class Troop implements Star {
 		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey((sprung >= 0 && !mace.isEmpty() ? mace : weapon.isEmpty() ? new ItemStack(Items.IRON_SWORD) : weapon).getItem()).getPath();
 	}
 
-	private static double worth(ItemStack s) {
+	static double worth(ItemStack s) {
 		if (s.is(Items.MACE) || s.is(Items.HEAVY_CORE) || s.is(Items.TOTEM_OF_UNDYING) || s.is(Items.ENCHANTED_GOLDEN_APPLE)) return 30;
 		if (s.is(Items.GOLDEN_APPLE) || s.is(Items.ENDER_PEARL) || s.is(Items.WIND_CHARGE) || s.is(Items.DIAMOND)) return 8 + s.getCount();
 		double armor = 0;
@@ -317,11 +327,11 @@ class Troop implements Star {
 
 	// ------------------------------------------------------------------ pockets
 
-	private int has(Item item) {
+	int has(Item item) {
 		return pack.count(item);
 	}
 
-	private void use(Item item, int n) {
+	void use(Item item, int n) {
 		pack.take(s -> s.is(item), n);
 	}
 
@@ -371,7 +381,7 @@ class Troop implements Star {
 		}
 	}
 
-	private void hold(ItemStack s) {
+	void hold(ItemStack s) {
 		if (body.getMainHandItem().getItem() != s.getItem()) body.setItemSlot(EquipmentSlot.MAINHAND, s.isEmpty() ? ItemStack.EMPTY : s.copyWithCount(1));
 	}
 
@@ -396,7 +406,7 @@ class Troop implements Star {
 			doing = "held";
 			return;
 		}
-		if ((age + blink) % 10 == 0) foe = war.nearest(this, sight());
+		if ((age + blink) % 10 == 0) foe = war.choose(this, war.nearest(this, sight()));
 		if ((age + blink) % 4 == 0) apart = war.open() && war.clever[team] && !war.field().flat ? war.room(this) : null;
 		if ((age + blink) % 40 == 0) {
 			sort();
@@ -432,6 +442,8 @@ class Troop implements Star {
 			return;
 		}
 		if (swat(far)) return;
+		if (war.directs(this, fights, far)) return;
+		if (war.crew.helps(this, fights, far)) return;
 		if (fights && falls(far)) return;
 		if (fights && (far < 26 || ready()) && fight(far)) return;
 		if (age % 5 == blink % 5 && craft()) return;
@@ -445,7 +457,7 @@ class Troop implements Star {
 	}
 
 	/** Has what he wanted, or no patience left. */
-	private boolean ready() {
+	boolean ready() {
 		if (!war.open()) return false;
 		if (war.time() > patience * war.tactic(team).greed) return true;
 		int want = Math.max(role.wants, skill > 2 ? 2 : 1);
@@ -454,7 +466,7 @@ class Troop implements Star {
 	}
 
 	/** 0 stone, 1 iron, 2 diamonds. */
-	private int grade() {
+	int grade() {
 		double chest = Pack.armor(body.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST), legs = Pack.armor(body.getItemBySlot(EquipmentSlot.LEGS), EquipmentSlot.LEGS), blade = Human.damage(weapon);
 		return chest >= 8 && blade >= 6 ? 2 : chest >= 5 && legs >= 4 && blade >= 5 ? 1 : 0;
 	}
@@ -557,15 +569,15 @@ class Troop implements Star {
 
 	// ------------------------------------------------------------------ hands
 
-	private void swing() {
+	void swing() {
 		body.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 	}
 
-	private void sound(net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
+	void sound(net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
 		world().playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, volume, pitch);
 	}
 
-	private void calm() {
+	void calm() {
 		if (breaking != null && crack >= 0) world().destroyBlockProgress(body.getId(), breaking, -1);
 		breaking = null;
 		progress = 0;
@@ -584,7 +596,11 @@ class Troop implements Star {
 	}
 
 	/** Hits a block until it is gone. @return true when it is, or when it never will be */
-	private boolean mine(BlockPos p) {
+	boolean mine(BlockPos p) {
+		if (war.fixed(p)) {
+			calm();
+			return true;
+		}
 		BlockState s = world().getBlockState(p);
 		if (s.isAir() || s.canBeReplaced() && s.getFluidState().isEmpty() && !s.is(Blocks.COBWEB)) {
 			calm();
@@ -603,7 +619,7 @@ class Troop implements Star {
 		ItemStack t = tool(s);
 		hold(t);
 		boolean right = !s.requiresCorrectToolForDrops() || t.isCorrectToolForDrops(s);
-		progress += hard == 0 ? 1 : Math.max(1, t.getDestroySpeed(s)) / (hard * (right ? 30 : 100)) / SLOW[skill];
+		progress += hard == 0 ? 1 : Math.max(1, t.getDestroySpeed(s)) / (hard * (right ? 30 : 100)) / SLOW[skill] * haste;
 		if (age % 5 == 0) swing();
 		if (war.loud() && age % 4 == 0) s.getSounds(world()).hitSound().ifPresent(h -> world().playSound(null, p, h.value(), SoundSource.BLOCKS, 0.3F, 0.5F));
 		int now = Math.min(9, (int) (progress * 10));
@@ -626,13 +642,13 @@ class Troop implements Star {
 		return true;
 	}
 
-	private static boolean raw(ItemStack s) {
+	static boolean raw(ItemStack s) {
 		return s.is(ItemTags.LOGS) || s.is(ItemTags.PLANKS) || s.is(Items.STICK) || s.is(Items.RAW_IRON) || s.is(Items.RAW_GOLD) || s.is(Items.IRON_INGOT) || s.is(Items.GOLD_INGOT) || s.is(Items.GOLD_NUGGET) || s.is(Items.DIAMOND) || s.is(Items.COAL) || s.is(Items.LAPIS_LAZULI) || s.is(Items.BREEZE_ROD) || s.is(Items.STRING)
 				|| s.is(Items.APPLE) || s.is(Items.POINTED_DRIPSTONE) || s.is(Items.STONE_PRESSURE_PLATE) || s.is(Items.COBWEB) || s.is(Items.ARROW) || s.is(Items.BUCKET) || Pack.meal(s) > 0;
 	}
 
 	/** One block out of his pocket. */
-	private boolean put(BlockPos p, boolean careful) {
+	boolean put(BlockPos p, boolean careful) {
 		if (stones <= 0 || !world().getBlockState(p).canBeReplaced()) return false;
 		if (careful && !world().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(p), e -> e.isAlive()).isEmpty()) return false;
 		stones--;
@@ -646,11 +662,11 @@ class Troop implements Star {
 
 	// ------------------------------------------------------------------ legs
 
-	private static float yaw(Vec3 d) {
+	static float yaw(Vec3 d) {
 		return (float) Math.toDegrees(Math.atan2(-d.x, d.z));
 	}
 
-	private void look(Vec3 to) {
+	void look(Vec3 to) {
 		Vec3 d = to.subtract(body.getEyePosition());
 		wish = yaw(d);
 		body.setYRot(Mth.approachDegrees(body.getYRot(), wish, 45));
@@ -658,7 +674,7 @@ class Troop implements Star {
 		body.setXRot((float) Math.toDegrees(-Math.atan2(d.y, d.horizontalDistance())));
 	}
 
-	private void press(float yaw, float forward, float left, boolean run) {
+	void press(float yaw, float forward, float left, boolean run) {
 		body.setYRot(Mth.approachDegrees(body.getYRot(), yaw, 50));
 		body.setYHeadRot(body.getYRot());
 		if (run != body.isSprinting()) body.setSprinting(run);
@@ -667,17 +683,17 @@ class Troop implements Star {
 		body.xxa = left * 0.98F;
 	}
 
-	private boolean solid(BlockPos p) {
+	boolean solid(BlockPos p) {
 		BlockState s = world().getBlockState(p);
 		return !s.isAir() && (!s.getCollisionShape(world(), p).isEmpty() || s.is(Blocks.COBWEB) || s.is(Blocks.POWDER_SNOW));
 	}
 
-	private boolean hot(BlockPos p) {
+	boolean hot(BlockPos p) {
 		return world().getFluidState(p).is(FluidTags.LAVA) || world().getBlockState(p).is(BlockTags.FIRE);
 	}
 
 	/** One tick on the way there, whatever is in between. @return true when he is there */
-	private boolean go(Vec3 to, double near) {
+	boolean go(Vec3 to, double near) {
 		Vec3 d = to.subtract(pos);
 		double h = d.horizontalDistance();
 		if (h < near && Math.abs(d.y) < Math.max(1.2, near)) return true;
@@ -811,7 +827,7 @@ class Troop implements Star {
 		}
 		BlockPos wall = rise || solid(n) && !solid(n.above()) ? solid(c.above(2)) ? c.above(2) : solid(n.above(2)) ? n.above(2) : n.above() : solid(n.above()) ? n.above() : n;
 		if (!solid(wall)) wall = solid(n.above()) ? n.above() : n;
-		if (world().getBlockState(wall).getDestroySpeed(world(), wall) < 0) {
+		if (world().getBlockState(wall).getDestroySpeed(world(), wall) < 0 || war.fixed(wall)) {
 			dodge = 30;
 			side++;
 			aside = war.field().flat ? null : dir.getClockWise();
@@ -862,7 +878,7 @@ class Troop implements Star {
 		}
 		for (Direction s : Direction.Plane.HORIZONTAL) for (int y = 1; y >= 0; y--) {
 			BlockPos p = c.relative(s).above(y);
-			if (!solid(p) || world().getBlockState(p).getDestroySpeed(world(), p) < 0) continue;
+			if (!solid(p) || world().getBlockState(p).getDestroySpeed(world(), p) < 0 || war.fixed(p)) continue;
 			mine(p);
 			return;
 		}
@@ -889,6 +905,8 @@ class Troop implements Star {
 
 	/** What he still wants, the most urgent first. */
 	private Field.Good wants() {
+		Field.Good told = war.wish(this);
+		if (told != null) return told;
 		int logs = pack.count(s -> s.is(ItemTags.LOGS)) * 4 + pack.count(s -> s.is(ItemTags.PLANKS));
 		if (pick.isEmpty() && logs + has(Items.STICK) / 2 < 6) return Field.Good.WOOD;
 		if (logs < 3 && has(Items.STICK) < 4) return Field.Good.WOOD;
@@ -918,7 +936,7 @@ class Troop implements Star {
 	}
 
 	/** @return false when there is nothing to do any more */
-	private boolean work() {
+	boolean work() {
 		if (oven != null && age > baked) {
 			// Dinner is ready.
 			doing = "oven";
@@ -978,7 +996,7 @@ class Troop implements Star {
 	}
 
 	/** Nothing in between, or only what he would dig away anyhow. */
-	private boolean clear(BlockPos p) {
+	boolean clear(BlockPos p) {
 		var hit = world().clip(new net.minecraft.world.level.ClipContext(body.getEyePosition(), Vec3.atCenterOf(p), net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, body));
 		return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getBlockPos().equals(p) || breaking != null && breaking.equals(p);
 	}
@@ -1177,7 +1195,7 @@ class Troop implements Star {
 	// ------------------------------------------------------------------ war
 
 	/** Nobody near. Goes where his army goes. */
-	private void march() {
+	void march() {
 		if (at != null) {
 			war.release(at);
 			at = null;
@@ -1209,7 +1227,7 @@ class Troop implements Star {
 	}
 
 	/** @return false when he would rather do something else */
-	private boolean fight(double far) {
+	boolean fight(double far) {
 		boolean sees = far < 40 && ((age + blink) % 4 != 0 && seen || (seen = body.hasLineOfSight(foe.body)));
 		double hp = body.getHealth() / body.getMaxHealth();
 		if (hp < (skill > 1 ? 0.6 : 0.4) && far > (skill > 1 ? war.strong[team] * 3 < war.strong[1 - team] ? 9 : 4 : 6)) {
@@ -1680,7 +1698,7 @@ class Troop implements Star {
 	 * Things that work on everybody, because they are nothing but blocks: a hole with dripstone at the bottom and powder
 	 * snow on top, or a plate on a block with TNT right under it.
 	 */
-	private boolean trap() {
+	boolean trap() {
 		if (age < trapped || pick.isEmpty() && shovel.isEmpty() || war.time() < 0 && war.time() < -20 * 400) return false;
 		if (pit == null) {
 			boolean spikes = has(Items.POINTED_DRIPSTONE) > 0, bomb = has(Items.TNT) > 0 && has(Items.STONE_PRESSURE_PLATE) > 0;

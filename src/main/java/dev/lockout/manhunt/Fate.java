@@ -99,7 +99,7 @@ final class Fate {
 
 	// ------------------------------------------------------------------ where somebody points
 
-	private Star pointed(ServerPlayer p) {
+	Star pointed(ServerPlayer p) {
 		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
 		double least = 170;
 		if (flatZ() == Integer.MIN_VALUE) {
@@ -121,7 +121,7 @@ final class Fate {
 		return best;
 	}
 
-	private Vec3 aim(ServerPlayer p) {
+	Vec3 aim(ServerPlayer p) {
 		Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
 		if (flatZ() != Integer.MIN_VALUE) {
 			double z = flatZ() + 0.5, t = Math.abs(look.z) < 1e-3 ? 12 : (z - eye.z) / look.z;
@@ -262,14 +262,14 @@ final class Fate {
 
 	// ------------------------------------------------------------------ things that fall
 
-	private void bolt(ServerLevel level, Vec3 at) {
+	void bolt(ServerLevel level, Vec3 at) {
 		var bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
 		if (bolt == null) return;
 		bolt.snapTo(at.x, at.y, at.z);
 		level.addFreshEntity(bolt);
 	}
 
-	private void tnt(ServerLevel level, Vec3 at, int fuse) {
+	void tnt(ServerLevel level, Vec3 at, int fuse) {
 		PrimedTnt tnt = new PrimedTnt(level, at.x, at.y, at.z, null);
 		tnt.setDeltaMovement(0, 0, 0);
 		tnt.setFuse(fuse);
@@ -289,7 +289,7 @@ final class Fate {
 		f.disableDrop();
 	}
 
-	private void meteor(ServerLevel level, Vec3 at) {
+	void meteor(ServerLevel level, Vec3 at) {
 		boolean flat = flatZ() != Integer.MIN_VALUE;
 		double x = flat ? show.random.nextDouble() * 24 - 12 : show.random.nextDouble() * 40 - 20;
 		Vec3 from = new Vec3(at.x + x, Math.min(level.getMaxY() - 3, at.y + 42), flat ? at.z : at.z + show.random.nextDouble() * 40 - 20);
@@ -302,7 +302,7 @@ final class Fate {
 		sound(level, at, SoundEvents.FIRECHARGE_USE, 2, 0.6F);
 	}
 
-	private void crate(ServerLevel level, Vec3 at) {
+	void crate(ServerLevel level, Vec3 at) {
 		Vec3 from = new Vec3(at.x, Math.min(level.getMaxY() - 3, at.y + 26), at.z);
 		FallingBlockEntity f = FallingBlockEntity.fall(level, BlockPos.containing(free(level, from)), Blocks.BARREL.defaultBlockState());
 		f.disableDrop();
@@ -464,7 +464,7 @@ final class Fate {
 	}
 
 	/** The open ground above or below that. */
-	private Vec3 top(ServerLevel level, Vec3 at) {
+	Vec3 top(ServerLevel level, Vec3 at) {
 		if (at == null) return Vec3.ZERO;
 		if (level.dimensionType().hasCeiling()) return at;
 		return new Vec3(at.x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(at.x), (int) Math.floor(at.z)), at.z);

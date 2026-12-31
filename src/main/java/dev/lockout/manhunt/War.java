@@ -50,7 +50,7 @@ import java.util.Set;
  * Two armies of bots, from one against one up to five hundred against five hundred. First they take the place apart and
  * arm themselves, then the truce ends, and whoever has somebody left standing has won.
  */
-public final class War extends ShowMode {
+public class War extends ShowMode {
 	/** What an army has agreed on. */
 	enum Tactic {
 		/** Quick, before the others are dressed. */
@@ -80,20 +80,22 @@ public final class War extends ShowMode {
 	}
 
 	private static final int CELL = 8;
-	private final List<Troop> all = new ArrayList<>();
-	private final Map<Entity, Troop> bodies = new IdentityHashMap<>();
-	private final Tactic[] tactics = new Tactic[2];
+	final List<Troop> all = new ArrayList<>();
+	final Map<Entity, Troop> bodies = new IdentityHashMap<>();
+	final Tactic[] tactics = new Tactic[2];
 	private final Map<String, ResolvableProfile> faces = new HashMap<>();
 	private final Map<Field.Good, Set<BlockPos>> claimed = new HashMap<>();
 	private final Map<BlockPos, Trap> traps = new HashMap<>();
 	private final List<Puddle> puddles = new ArrayList<>();
 	private final ArrayDeque<Arrow> arrows = new ArrayDeque<>();
 	private final Map<Integer, List<Troop>> grid = new HashMap<>();
-	private Field field;
-	private int prep, heads, spawned, switched, cost, fallen;
+	Field field;
+	int prep;
+	private int heads, spawned, switched, cost, fallen;
 	private boolean told;
-	private final int[] sizes = new int[2];
+	final int[] sizes = new int[2];
 	private ArmorTrim[] trims;
+	final Crew crew = new Crew(this);
 
 	public War(Match match) {
 		super(match);
@@ -101,6 +103,47 @@ public final class War extends ShowMode {
 
 	Field field() {
 		return field;
+	}
+
+	// ---- what the place and the armies are like. Another mode with armies answers these for itself.
+
+	String set(String id) {
+		return match.settings.get(id);
+	}
+
+	final int num(String id) {
+		return Integer.parseInt(set(id));
+	}
+
+	final boolean on(String id) {
+		return set(id).equals("on");
+	}
+
+	// ---- what somebody who commands an army has to say. Without one they do as they like.
+
+	/** Takes over what somebody does in this tick. @return false when he may decide for himself */
+	boolean directs(Troop t, boolean fights, double far) {
+		return false;
+	}
+
+	/** Whom he may go for, given whom he would like to go for. */
+	Troop choose(Troop t, Troop wish) {
+		return wish;
+	}
+
+	/** What he is supposed to fetch, or null for whatever he needs himself. */
+	Field.Good wish(Troop t) {
+		return null;
+	}
+
+	/** Blocks that nobody can carry away. */
+	boolean fixed(BlockPos pos) {
+		return false;
+	}
+
+	/** Where a creature belongs as long as nobody is near, or null when it runs wild. */
+	Vec3 post(Troop t) {
+		return null;
 	}
 
 	// ------------------------------------------------------------------ the place
@@ -113,17 +156,17 @@ public final class War extends ShowMode {
 	@Override
 	public void prepare(long seed, int round) {
 		if (field != null) return;
-		String map = match.settings.get("bt_map");
+		String map = set("bt_map");
 		if (map.equals("random")) map = List.of("ant", "ant", "island", "canyon", "sky", "colosseum").get(random.nextInt(6));
 		for (int i = 0; i < 2; i++) {
 			String side = i == 0 ? "bt_r_" : "bt_b_";
-			bots[i] = sizes[i] = match.settings.getInt(side + "size");
-			for (int k = 1; k <= 3; k++) if (!match.settings.get(side + "beast" + k).equals("none")) sizes[i] += match.settings.getInt(side + "count" + k);
+			bots[i] = sizes[i] = num(side + "size");
+			for (int k = 1; k <= 3; k++) if (!set(side + "beast" + k).equals("none")) sizes[i] += num(side + "count" + k);
 		}
-		field = new Field(match.server.getLevel(Lockout.STAGE), match.server.overworld(), map, seed, sizes[0] + sizes[1], match.settings.getInt("bt_distance"), map.equals("world") ? land(round) : BlockPos.ZERO,
-				match.settings.get("bt_look"), match.settings.getInt("bt_extent") / 100.0, match.settings.get("bt_rich"));
+		field = new Field(match.server.getLevel(Lockout.STAGE), match.server.overworld(), map, seed, sizes[0] + sizes[1], num("bt_distance"), map.equals("world") ? land(round) : BlockPos.ZERO,
+				set("bt_look"), num("bt_extent") / 100.0, set("bt_rich"));
 		for (int i = 0; i < 2; i++) {
-			String wish = match.settings.get(i == 0 ? "bt_r_tactic" : "bt_b_tactic");
+			String wish = set(i == 0 ? "bt_r_tactic" : "bt_b_tactic");
 			tactics[i] = wish.equals("random") ? Tactic.values()[random.nextInt(Tactic.values().length)] : Tactic.valueOf(wish.toUpperCase(java.util.Locale.ROOT));
 		}
 	}
@@ -133,7 +176,7 @@ public final class War extends ShowMode {
 		ServerLevel w = match.server.overworld();
 		var biomes = w.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(w.getChunkSource().randomState());
 		BlockPos o = new BlockPos(3000 + round * 700, 64, -2500 - random.nextInt(3000));
-		String wish = match.settings.get("bt_biome");
+		String wish = set("bt_biome");
 		if (!wish.equals("random")) {
 			// First with big steps to where that kind of land is.
 			BlockPos p = o;
@@ -187,7 +230,7 @@ public final class War extends ShowMode {
 
 	@Override
 	public void begin() {
-		prep = match.settings.getInt("bt_prep") * 20;
+		prep = num("bt_prep") * 20;
 		match.prepareWorld();
 		match.go(GameState.WORLD_PREPARATION, -1);
 	}
@@ -200,20 +243,20 @@ public final class War extends ShowMode {
 		trims = new ArmorTrim[2];
 		for (int i = 0; i < 2; i++) trims[i] = new ArmorTrim(materials.getOrThrow(ResourceKey.create(Registries.TRIM_MATERIAL, Identifier.withDefaultNamespace(i == 0 ? "redstone" : "lapis"))), patterns.getOrThrow(ResourceKey.create(Registries.TRIM_PATTERN, Identifier.withDefaultNamespace(i == 0 ? "sentry" : "coast"))));
 		GameRules rules = match.server.getGameRules();
-		breaks = match.settings.on("bt_break");
-		loot = match.settings.on("bt_loot");
-		healing = switch (match.settings.get("bt_regen")) {
+		breaks = on("bt_break");
+		loot = on("bt_loot");
+		healing = switch (set("bt_regen")) {
 			case "off" -> 0;
 			case "fast" -> 15;
 			default -> 60;
 		};
-		back = match.settings.getInt("bt_respawn") * 20;
-		weird = match.settings.get("bt_events").equals("off") ? 0 : match.settings.getInt("bt_events") * 20;
+		back = num("bt_respawn") * 20;
+		weird = set("bt_events").equals("off") ? 0 : num("bt_events") * 20;
 		rules.set(GameRules.MOB_GRIEFING, breaks, match.server);
 		if (field.map.equals("world")) {
-			String sky = match.settings.get("bt_weather");
+			String sky = set("bt_weather");
 			match.server.setWeatherParameters(sky.equals("clear") ? 24000 : 0, sky.equals("clear") ? 0 : 24000, !sky.equals("clear"), sky.equals("thunder"));
-			match.clock(switch (match.settings.get("bt_time")) {
+			match.clock(switch (set("bt_time")) {
 				case "noon" -> 6000;
 				case "sunset" -> 12200;
 				case "night" -> 14000;
@@ -223,14 +266,14 @@ public final class War extends ShowMode {
 		rules.set(GameRules.TNT_EXPLODES, true, match.server);
 		rules.set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, match.server);
 		for (int team = 0; team < 2; team++) {
-			String side = team == 0 ? "bt_r_" : "bt_b_", level = match.settings.get(side + "level"), kind = match.settings.get(side + "kind");
-			fond[team] = match.settings.get(side + "weapon").equals("standard") ? null : item(match.settings.get(side + "weapon"));
-			power[team] = match.settings.getInt(side + "power") / 100F;
-			int lives = match.settings.getInt(side + "lives") - 1, number = 0;
+			String side = team == 0 ? "bt_r_" : "bt_b_", level = set(side + "level"), kind = set(side + "kind");
+			fond[team] = set(side + "weapon").equals("standard") ? null : item(set(side + "weapon"));
+			power[team] = num(side + "power") / 100F;
+			int lives = num(side + "lives") - 1, number = 0;
 			// The creatures stand in front, that is what they are for.
 			for (int k = 1; k <= 3; k++) {
-				String beast = match.settings.get(side + "beast" + k);
-				if (!beast.equals("none")) for (int i = match.settings.getInt(side + "count" + k); i > 0; i--) all.add(new Beast(this, all.size(), team, number++, beast));
+				String beast = set(side + "beast" + k);
+				if (!beast.equals("none")) for (int i = num(side + "count" + k); i > 0; i--) all.add(new Beast(this, all.size(), team, number++, beast));
 			}
 			List<Role> roles = kind.equals("mixed") ? Role.army(bots[team], random) : java.util.Collections.nCopies(bots[team], Role.of(kind));
 			for (int i = 0; i < bots[team]; i++) {
@@ -251,7 +294,7 @@ public final class War extends ShowMode {
 	/** Fills his pockets with what his army starts with. */
 	void equip(Troop t) {
 		if (t instanceof Beast) return;
-		String spells = match.settings.get((t.team == 0 ? "bt_r_" : "bt_b_") + "spells");
+		String spells = set((t.team == 0 ? "bt_r_" : "bt_b_") + "spells");
 		for (ItemStack s : Outfit.of(match.settings, match.settings.bag(), t.team)) {
 			if (!spells.equals("none")) enchant(s, spells.equals("most"));
 			t.pack.add(s);
@@ -278,12 +321,12 @@ public final class War extends ShowMode {
 		t.enter(field.spawn(t.team, t.number, sizes[t.team]), all.size() <= 24);
 		bodies.put(t.body, t);
 		match.server.getScoreboard().addPlayerToTeam(t.body.getScoreboardName(), side(t.team));
-		String side = t.team == 0 ? "bt_r_" : "bt_b_", glow = match.settings.get("bt_glow");
-		scale(t, Attributes.MAX_HEALTH, match.settings.getInt(side + "life"));
-		scale(t, Attributes.MOVEMENT_SPEED, match.settings.getInt(side + "speed"));
-		scale(t, Attributes.FLYING_SPEED, match.settings.getInt(side + "speed"));
-		scale(t, Attributes.GRAVITY, match.settings.getInt("bt_gravity"));
-		int size = match.settings.getInt(side + "scale");
+		String side = t.team == 0 ? "bt_r_" : "bt_b_", glow = set("bt_glow");
+		scale(t, Attributes.MAX_HEALTH, num(side + "life"));
+		scale(t, Attributes.MOVEMENT_SPEED, num(side + "speed"));
+		scale(t, Attributes.FLYING_SPEED, num(side + "speed"));
+		scale(t, Attributes.GRAVITY, num("bt_gravity"));
+		int size = num(side + "scale");
 		// Behind glass nobody can get any wider.
 		scale(t, Attributes.SCALE, field.flat ? Math.min(size, t instanceof Beast ? 100 : 145) : size);
 		if (size > 100) t.body.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(0.6 * size / 100);
@@ -298,9 +341,10 @@ public final class War extends ShowMode {
 
 	private final net.minecraft.world.item.Item[] fond = new net.minecraft.world.item.Item[2];
 	private final float[] power = {1, 1};
-	private final int[] bots = new int[2];
+	final int[] bots = new int[2];
 	private boolean breaks = true, loot = true;
-	private int healing = 60, back, weird;
+	int back;
+	private int healing = 60, weird;
 
 	/** The weapon everybody in that army was given, and no other will do. */
 	net.minecraft.world.item.Item fond(int team) {
@@ -355,11 +399,11 @@ public final class War extends ShowMode {
 			for (Troop t : all) if (t.body == null) join(t);
 			spawned = all.size();
 			if (prep > 0) news("clock", "lockout.show.news.prep", prep / 20);
-			for (int i = 0; i < 2; i++) if (bots[i] > 0) news(i == 0 ? "redstone" : "lapis_lazuli", "lockout.show.news.tactic", side(i).getDisplayName(), Component.translatable("lockout.show.plan." + tactics[i].id));
+			if (plans()) for (int i = 0; i < 2; i++) if (bots[i] > 0) news(i == 0 ? "redstone" : "lapis_lazuli", "lockout.show.news.tactic", side(i).getDisplayName(), Component.translatable("lockout.show.plan." + tactics[i].id));
 		}
 	}
 
-	private PlayerTeam side(int team) {
+	PlayerTeam side(int team) {
 		var board = match.server.getScoreboard();
 		String id = team == 0 ? "lockout_red" : "lockout_blue";
 		PlayerTeam t = board.getPlayerTeam(id);
@@ -373,7 +417,7 @@ public final class War extends ShowMode {
 
 	@Override
 	public int roundTicks() {
-		String limit = match.settings.get("bt_limit");
+		String limit = set("bt_limit");
 		return limit.equals("off") ? -1 : Integer.parseInt(limit) * 1200 + prep;
 	}
 
@@ -411,6 +455,7 @@ public final class War extends ShowMode {
 			}
 		}
 		cost = (int) ((System.nanoTime() - start) / 1000);
+		crew.tick();
 		puddles.removeIf(p -> {
 			if (match.runningTicks() < p.until) return false;
 			field.level.setBlockAndUpdate(p.pos, p.was);
@@ -425,14 +470,19 @@ public final class War extends ShowMode {
 		return all.size() <= 160;
 	}
 
+	/** Whether the armies agree on a tactic of their own. */
+	boolean plans() {
+		return true;
+	}
+
 	int cost() {
 		return cost;
 	}
 
-	private void decide() {
+	void decide() {
 		if (curtain >= 0) return;
 		int[] alive = alive();
-		if (time() > 0 && time() % 200 == 0) for (int team = 0; team < 2; team++) {
+		if (plans() && time() > 0 && time() % 200 == 0) for (int team = 0; team < 2; team++) {
 			// Nobody waits behind a wall for somebody who does not come, and nobody storms with nothing left.
 			Tactic was = tactics[team];
 			if (time() > 20 * 90 + switched && was == Tactic.WALL || time() > 20 * 240 && was == Tactic.HOARD || alive[team] > alive[1 - team] * 2 && was != Tactic.STORM) tactics[team] = Tactic.STORM;
@@ -445,13 +495,13 @@ public final class War extends ShowMode {
 		over(alive);
 	}
 
-	private int[] alive() {
+	int[] alive() {
 		int[] alive = new int[2];
 		for (Troop t : all) if (t.left()) alive[t.team]++;
 		return alive;
 	}
 
-	private void over(int[] alive) {
+	void over(int[] alive) {
 		int winner = alive[0] == alive[1] ? -1 : alive[0] > alive[1] ? 0 : 1;
 		Troop best = null;
 		for (Troop t : all) if (best == null || t.kills * 20 + t.dealt > best.kills * 20 + best.dealt) best = t;
@@ -583,6 +633,7 @@ public final class War extends ShowMode {
 				for (Troop t : in) {
 					if (t.team == me.team || !t.alive()) continue;
 					double d = t.body.position().distanceTo(at) + (t.health() - 1) * (me.role == Role.NINJA ? 14 : 4) * (me.skill > 1 ? 1 : 0.2) - (t == me.foe ? 3 : 0);
+					if (shares) d -= crew.worry(me, t);
 					if (shares) d += Math.max(0, t.after - (t == me.foe ? 1 : 0) - fair * Math.max(1, t.body.getBbWidth()) + 1) * jealous;
 					if (d >= least) continue;
 					least = d;
@@ -792,6 +843,7 @@ public final class War extends ShowMode {
 		else if (by != null && by.alive()) by.inherit(t);
 		else t.spill(2);
 		fate.fallen(t, by);
+		crew.fallen(t, by);
 		if (trap != null) news("pointed_dripstone", "lockout.show.news.trapped", colored(t), colored(by));
 		else if (by != null) news(by.weaponIcon(), "lockout.show.news.killed", colored(by), colored(t));
 		else news("bone", how);
@@ -825,6 +877,7 @@ public final class War extends ShowMode {
 		Troop t = (Troop) s;
 		tag.putInt("dug", t.dug);
 		tag.putInt("dealt", (int) t.dealt);
+		tag.putInt("favors", t.favors);
 	}
 
 	@Override
