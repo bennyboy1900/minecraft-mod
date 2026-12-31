@@ -72,6 +72,7 @@ final class Prize {
 		if (is("drop")) {
 			at = place();
 			if (at == null) kind = "blood";
+			else war.clear(BlockPos.containing(at), 6);
 		}
 		if (is("rich")) flag = war.random.nextInt(war.flags.size());
 		war.shout("prize", kind);

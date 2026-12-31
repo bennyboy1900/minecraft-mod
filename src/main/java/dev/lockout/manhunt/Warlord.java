@@ -169,6 +169,14 @@ public final class Warlord extends War {
 		for (int i = 0; i < 3; i++) raise((i - 1) * far);
 	}
 
+	/** Nobody can command what he cannot see, so the trees around a place have to go. */
+	void clear(BlockPos o, int far) {
+		for (BlockPos p : BlockPos.betweenClosed(o.offset(-far, 0, -far), o.offset(far, 16, far))) {
+			BlockState s = field.level.getBlockState(p);
+			if (!fixed(p) && (s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.LEAVES))) field.level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+		}
+	}
+
 	/** Puts up a flag there, on solid ground, or on an island of its own when there is none. */
 	private void raise(int z) {
 		// The treasury is in the middle, so the middle flag stands beside it.
@@ -197,11 +205,7 @@ public final class Warlord extends War {
 				w.setBlock(p.below(), Blocks.STONE.defaultBlockState(), 2);
 			}
 		}
-		// Nobody can command what he cannot see, so the trees around it have to go.
-		for (BlockPos p : BlockPos.betweenClosed(o.offset(-9, 0, -9), o.offset(9, 16, 9))) {
-			BlockState s = w.getBlockState(p);
-			if (s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.LEAVES)) w.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
-		}
+		clear(o, 9);
 		for (int y = 0; y < 6; y++) f.blocks.put(o.above(y), Blocks.STRIPPED_OAK_LOG.defaultBlockState());
 		for (int y = 4; y < 6; y++) for (int i = 1; i < 4; i++) f.blocks.put(o.above(y).south(i), Blocks.WOOL.white().defaultBlockState());
 		paint(f);
