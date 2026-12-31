@@ -636,6 +636,11 @@ final class Survivor {
 		return s.is(Blocks.STONE) || s.is(Blocks.DEEPSLATE);
 	}
 
+	private static boolean earthy(ServerLevel level, BlockPos pos) {
+		BlockState s = Eyes.state(level, pos);
+		return s.is(BlockTags.DIRT) || s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.GRAVEL) || s.is(BlockTags.SAND);
+	}
+
 	private static boolean hollow(ServerLevel level, BlockPos pos) {
 		BlockState s = Eyes.state(level, pos);
 		return s.canBeReplaced();
@@ -674,6 +679,8 @@ final class Survivor {
 				if (!Eyes.safe(level, pos) || !stone && !Eyes.dry(level, pos)) return -1;
 				// Nobody digs away what he stands on when there may be a sea of fire below.
 				if (stone && level.dimension() == Level.NETHER && pos.getY() < me.getY() && Math.abs(pos.getX() - me.getX()) < 2 && Math.abs(pos.getZ() - me.getZ()) < 2) return way + 30;
+				// Under a lid of earth it takes three times as long. One layer deeper everything around him is rock.
+				if (thing == COBBLE && agent.steadfast() && agent.skill() > 1 && level.dimension() == Level.OVERWORLD && earthy(level, pos.above())) way += 14;
 				// What is open can be seen from a cave. What is not, somebody only finds when he digs right past it.
 				if (thing == COBBLE && down && !Eyes.open(level, pos)) return pos.getX() == me.getX() && pos.getZ() == me.getZ() && pos.getY() == me.getY() - 1 ? 0.5 : way + 6;
 				if (!Eyes.open(level, pos)) return ore ? way < (agent.steadfast() ? 24 : 14) ? way + 6 : -1 : way + 4;
@@ -869,6 +876,8 @@ final class Survivor {
 	Task craft(Recipe r, String name) {
 		// With wood in his pockets a new one is there faster than he is back at the old one.
 		int walk = agent.skill() > 1 && pack.count(PLANK.is) + pack.count(LOG.is) * 4 > 11 ? 5 : 20;
+		// The same down in a shaft: four boards are cheaper than all those stones back up to the old one.
+		if (agent.skill() > 1 && agent.steadfast() && table != null && table.getY() - here().getY() > 2 && pack.count(PLANK.is) + pack.count(LOG.is) * 4 > 3) walk = 3;
 		if (r.table && !stands(table, Blocks.CRAFTING_TABLE, walk)) {
 			table = Eyes.find(level(), here(), 1, 6, 6, s -> s.is(Blocks.CRAFTING_TABLE), (p, s) -> unreachable.contains(p) ? -1 : Eyes.way(here(), p));
 			if (!stands(table, Blocks.CRAFTING_TABLE, walk)) {

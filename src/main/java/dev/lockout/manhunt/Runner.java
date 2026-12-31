@@ -1045,9 +1045,19 @@ final class Runner extends Agent {
 		if (stuck()) return up();
 		for (Object[] w : new Object[][]{{Survivor.WOOD_PICK, 1}, {Survivor.STONE_PICK, 1}, {Survivor.STONE_AXE, 1}, {Survivor.STONE_SHOVEL, 1}}) {
 			if (quick() && w[0] == Survivor.STONE_SHOVEL) continue;
+			// One trip down for both of them, not one each.
+			if (quick() && w[0] == Survivor.STONE_PICK && pack.count(Survivor.STONE_PICK.is()) == 0 && pack.count(Survivor.WOOD_PICK.is()) > 0 && pack.count(Survivor.COBBLE.is()) < 6 && tried("heap6") < 3) {
+				t = s.mine("cobble", Survivor.COBBLE, 6);
+				if (t != Survivor.NONE) return t;
+			}
 			t = s.obtain((Survivor.Thing) w[0], (int) w[1]);
 			if (t == Survivor.NONE) return s.search(false);
 			if (t != null) return t;
+		}
+		if (quick() && !splits.containsKey("tools") && tried("heap20") < 3 && pack.count(Survivor.COBBLE.is()) < 20) {
+			// Now that he stands in the rock with a good pickaxe: the oven, the spare ones and something to build with, all in one go.
+			t = s.mine("cobble", Survivor.COBBLE, 24);
+			if (t != Survivor.NONE) return t;
 		}
 		split("tools");
 		if (quick() && !splits.containsKey("iron")) {
@@ -1777,7 +1787,7 @@ final class Runner extends Agent {
 	private int strolled;
 
 	private Survivor.Task pool() {
-		if (pos.y > 40 && tried("pool") <= (skill() > 1 ? 2 : 4)) return survivor.search(false);
+		if (pos.y > 40 && strolled < 4 && tried("pool") <= (skill() > 1 ? 2 : 4)) return survivor.search(false);
 		double angle = level.getRandom().nextDouble() * Math.PI * 2;
 		return survivor.walk("lava", new Vec3(pos.x + Math.sin(angle) * 24, -53, pos.z + Math.cos(angle) * 24), 5, 1600);
 	}
@@ -1952,7 +1962,7 @@ final class Runner extends Agent {
 			return Math.hypot(g.x - pos.x, g.z - pos.z) > 24 ? over("portal", g.x, g.z, 16) : trek("portal", g, 3, 20 * 60 * 3);
 		if (has(Items.OBSIDIAN) >= 10 && (level.dimension() == Level.NETHER || lava(12) == null)) return new Frame(null);
 		BlockPos lava = lava(12);
-		if (quick() && level.dimension() == Level.OVERWORLD && smith() == null && (lava == null || Eyes.toil(level, body.blockPosition(), lava) > 260 + strolled * 70) && pos.y > level.getSeaLevel() - 6 && strolled < 10) {
+		if (quick() && level.dimension() == Level.OVERWORLD && smith() == null && (lava == null || Eyes.toil(level, body.blockPosition(), lava) > 260 + strolled * 90) && pos.y > level.getSeaLevel() - 6 && strolled < 4) {
 			// Down there it always is, but digging that deep takes two minutes. A look over the next hills first.
 			strolled++;
 			return survivor.search(false);
