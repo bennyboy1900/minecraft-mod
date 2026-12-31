@@ -6,7 +6,7 @@ def x(p,rows):
         L[p+k]=(a,b)
 x('event.lockout.','''
 say_gone|Everything you say goes away|Alles, was du sagst, ist weg
-say_gone.desc|Say the name of a block and it is gone 9 chunks around everyone. Dirt, stone, water, anything. German or English.|Sag einen Block, und er verschwindet bei allen im Umkreis von 9 Chunks. Erde, Stein, Wasser, egal was. Deutsch oder Englisch.
+say_gone.desc|Say the name of a block and it is gone from the 3x3 chunks around everyone. Dirt, stone, water, anything. German or English.|Sag einen Block, und er verschwindet bei allen in 3x3 Chunks. Erde, Stein, Wasser, egal was. Deutsch oder Englisch.
 ''')
 x('event.lockout.say_gone.','''
 t0|???|???

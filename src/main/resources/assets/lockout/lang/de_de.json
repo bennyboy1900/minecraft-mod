@@ -1766,7 +1766,7 @@
 	"event.lockout.say_gone.best": "Am meisten weggeredet",
 	"event.lockout.say_gone.d0": "Gleich brauchst du dein Mikrofon. Mehr verraten wir nicht.",
 	"event.lockout.say_gone.deaf": "Spracherkennung fehlt",
-	"event.lockout.say_gone.desc": "Sag einen Block, und er verschwindet bei allen im Umkreis von 9 Chunks. Erde, Stein, Wasser, egal was. Deutsch oder Englisch.",
+	"event.lockout.say_gone.desc": "Sag einen Block, und er verschwindet bei allen in 3x3 Chunks. Erde, Stein, Wasser, egal was. Deutsch oder Englisch.",
 	"event.lockout.say_gone.go": "Pass auf, was du sagst!",
 	"event.lockout.say_gone.mic.again": "Ich hör dich! Sag's nochmal",
 	"event.lockout.say_gone.mic.all": "Alle bereit",

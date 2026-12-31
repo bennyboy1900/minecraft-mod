@@ -50,8 +50,8 @@ final class SayGone extends Parlour {
 	/** Between the word and the first block that goes, and how long the wave takes from there. */
 	private static final int BREATH = 8, WAVE = 30;
 	private static final int MOST_PER_TICK = 5000;
-	/** So many chunks in every direction, as a circle. */
-	private static final int RADIUS = 9;
+	/** So many chunks in every direction, which makes 3x3. */
+	private static final int RADIUS = 1;
 	/** Ticks from one ring of chunks to the next, and how long the server may work on them in one tick. */
 	private static final int RING = 5;
 	private static final long MOST_NANOS = 14_000_000;
@@ -178,7 +178,7 @@ final class SayGone extends Parlour {
 		waves.addAll(found);
 		far.addAll(around);
 		// Whoever does not save themselves dies, unless the host wants it calm.
-		if (match.settings.get("event_intensity").equals("calm")) each(p -> softLanding(p, 300));
+		if (match.settings.get("event_intensity").equals("calm")) each(p -> softLanding(p, 200));
 		// With nothing in their own chunk it still has to crack.
 		for (ServerPlayer p : places) if (found.stream().noneMatch(w -> w.player == p)) hit(p, counts.keySet().iterator().next());
 		gone.merge(player.getUUID(), count, Integer::sum);
@@ -202,8 +202,7 @@ final class SayGone extends Parlour {
 				if (p.level() != level) continue;
 				ChunkPos middle = p.chunkPosition();
 				for (int x = -RADIUS; x <= RADIUS; x++) for (int z = -RADIUS; z <= RADIUS; z++) {
-					double away = Math.sqrt(x * x + z * z);
-					if (away < RADIUS + 0.5) rings.merge(new ChunkPos(middle.x() + x, middle.z() + z), (int) (away * RING), Math::min);
+					rings.merge(new ChunkPos(middle.x() + x, middle.z() + z), (int) (Math.sqrt(x * x + z * z) * RING), Math::min);
 				}
 			}
 			// The chunks they stand in go block by block.
