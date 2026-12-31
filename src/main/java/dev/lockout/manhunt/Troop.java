@@ -407,6 +407,7 @@ class Troop implements Star {
 		boolean fights = war.open() && foe != null && foe.alive();
 		// Nobody has to stand in the middle of a giant to hit it.
 		double far = fights ? Math.max(0.5, foe.pos.distanceTo(pos) - Math.max(0, foe.body.getBbWidth() / 2 - 0.3)) : 1e9;
+		if ((age + blink) % 4 == 0) swarm(fights);
 		if (big(fights, far)) return;
 		if (tap > 0) tap--;
 		if (dodge > 0) dodge--;
@@ -416,6 +417,7 @@ class Troop implements Star {
 			smash();
 			return;
 		}
+		if (crowd != null && fights && kite()) return;
 		if (eating >= 0) {
 			eat(far);
 			return;
@@ -459,7 +461,7 @@ class Troop implements Star {
 
 	/** Somebody watches this fight from close up, so he gives everything he has. */
 	private boolean big(boolean fights, double far) {
-		boolean wants = fights && far < 13 && sprung < 0 && eating < 0 && draw < 0 && war.stage(this) && role != Role.MEDIC && !(!mace.isEmpty() && (role == Role.WRECKER || has(Items.WIND_CHARGE) > 0));
+		boolean wants = fights && crowd == null && far < 13 && sprung < 0 && eating < 0 && draw < 0 && war.stage(this) && role != Role.MEDIC && !(!mace.isEmpty() && (role == Role.WRECKER || has(Items.WIND_CHARGE) > 0));
 		if (human == null) {
 			if (!wants || war.heads() <= 0) return false;
 			calm();
@@ -473,7 +475,7 @@ class Troop implements Star {
 			};
 			headed = age;
 			war.head(1);
-		} else if (!fights || far > 18 || !war.stage(this) && age - headed > 60) {
+		} else if (!fights || far > 18 || !war.stage(this) && age - headed > 60 || crowd != null && age - headed > 20) {
 			human.quit();
 			human = null;
 			war.head(-1);
@@ -1210,7 +1212,7 @@ class Troop implements Star {
 	private boolean fight(double far) {
 		boolean sees = far < 40 && ((age + blink) % 4 != 0 && seen || (seen = body.hasLineOfSight(foe.body)));
 		double hp = body.getHealth() / body.getMaxHealth();
-		if (hp < (skill > 1 ? 0.6 : 0.4) && far > (skill > 1 ? 4 : 6)) {
+		if (hp < (skill > 1 ? 0.6 : 0.4) && far > (skill > 1 ? war.strong[team] * 3 < war.strong[1 - team] ? 9 : 4 : 6)) {
 			ItemStack food = pack.best(Pack::meal);
 			if (!food.isEmpty() && (food.is(Items.GOLDEN_APPLE) || food.is(Items.ENCHANTED_GOLDEN_APPLE) || hp < 0.5)) {
 				eating = 0;
@@ -1331,6 +1333,108 @@ class Troop implements Star {
 		Vec3 d = to.subtract(pos).multiply(1, 0, 1).normalize();
 		double wide = Math.clamp(lane, -2, 2) * Math.min(5, far * 0.35);
 		return to.add(-d.z * wide, 0, d.x * wide);
+	}
+
+	/** Away from all of them at once, as long as they are too many. */
+	private Vec3 crowd;
+	private double heading;
+	private int ran;
+
+	private void swarm(boolean fights) {
+		crowd = null;
+		if (!fights || skill < 2 || !war.clever[team] || war.field().flat || role == Role.MOLE || !body.onGround() && ran == 0) return;
+		int mine = 0, theirs = 0;
+		// So few against so many: nobody waits until they stand around him.
+		boolean few = war.strong[team] * 3 < war.strong[1 - team];
+		Vec3 away = Vec3.ZERO;
+		for (Troop t : war.around(pos, (ran > 0 ? 8 : 6) + (few ? 1.5 : 0))) {
+			if (t.team == team) {
+				mine++;
+				continue;
+			}
+			theirs++;
+			Vec3 d = pos.subtract(t.pos).multiply(1, 0, 1);
+			away = away.add(d.scale(1 / Math.max(0.5, d.lengthSqr())));
+		}
+		// Three beginners are fine for somebody who can do this. Ten are not.
+		if (theirs < 3 || theirs <= mine * (few ? 0.7 : skill > 2 ? 2 : 1.6)) {
+			ran = 0;
+			return;
+		}
+		crowd = away.length() < 0.05 ? new Vec3(Math.sin(heading), 0, Math.cos(heading)) : away.normalize();
+	}
+
+	/** Nobody wins against a crowd that stands around him. He runs in a wide arc, and whoever is fastest gets there alone and regrets it. */
+	private boolean kite() {
+		if (ran++ > 700 + number * 13 % 300) {
+			// Enough running. It has to end some time.
+			if (ran > 1200) ran = 1;
+			return false;
+		}
+		calm();
+		if (eating >= 0) {
+			eating = -1;
+			body.stopUsingItem();
+		}
+		draw = -1;
+		doing = "kite";
+		hold(weapon);
+		if ((age + blink) % 3 == 0 || ran == 1) {
+			double most = -1e9;
+			Vec3 mid = Vec3.atCenterOf(war.field().mid);
+			for (int i = 0; i < 16; i++) {
+				double a = i * Math.PI / 8;
+				Vec3 d = new Vec3(Math.sin(a), 0, Math.cos(a));
+				double worth = d.dot(crowd) * 2 + Math.cos(a - heading) * 0.9;
+				BlockPos last = body.blockPosition();
+				int free = 0;
+				for (int s = 1; s < 8; s++) {
+					BlockPos p = BlockPos.containing(pos.x + d.x * s, last.getY(), pos.z + d.z * s);
+					if (solid(p) && !solid(p.above()) && !solid(p.above(2))) p = p.above();
+					else if (!solid(p.below()) && solid(p.below(2))) p = p.below();
+					else if (!solid(p.below()) && solid(p.below(3))) p = p.below(2);
+					if (solid(p) || solid(p.above()) || !solid(p.below()) || hot(p) || hot(p.below())) break;
+					last = p;
+					free++;
+				}
+				worth += free * 0.35;
+				// Around the middle, not into a corner.
+				Vec3 then = pos.add(d.scale(8)).subtract(mid).multiply(1, 0, 1);
+				worth -= Math.max(0, then.length() - pos.subtract(mid).horizontalDistance()) * 0.05;
+				for (Troop t : war.around(pos.add(d.scale(6)), 4.5)) if (t.team != team) worth -= 0.7;
+				if (worth <= most) continue;
+				most = worth;
+				heading = a;
+			}
+			if (most < -0.5) return false;
+		}
+		Vec3 way = new Vec3(Math.sin(heading), 0, Math.cos(heading));
+		Troop first = null;
+		int close = 0;
+		for (Troop t : war.around(pos, 4)) {
+			if (t.team == team) continue;
+			close++;
+			if (first == null || t.pos.distanceTo(pos) < first.pos.distanceTo(pos)) first = t;
+		}
+		if (first != null && close < 4 && first.pos.distanceTo(pos) < 3 && (age - struck) / delay() >= 1 && body.hasLineOfSight(first.body)) {
+			// One turn, one blow, and gone.
+			foe = first;
+			struck = age;
+			look(first.body.getEyePosition());
+			swing();
+			if (random.nextDouble() < AIM[skill]) {
+				boolean crit = !body.onGround() && body.getDeltaMovement().y < 0;
+				strike(weapon, (float) (1 + Human.damage(weapon)) * (crit ? 1.5F : 1), 0.6);
+				sound(crit ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8F, 1);
+			}
+			return true;
+		}
+		press(yaw(way), 1, 0, true);
+		// Not too fast. The first of them is supposed to get there.
+		boolean lures = body.getHealth() > 9 && (first == null || first.pos.distanceTo(pos) > 3.4 && close < 3);
+		if (lures && first != null && (age - struck) / delay() > 0.8) body.zza *= 0.55F;
+		body.setJumping(body.onGround() && (body.horizontalCollision || skill > 2 && body.isSprinting() && !lures));
+		return true;
 	}
 
 	private void block() {

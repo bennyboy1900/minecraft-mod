@@ -24,6 +24,8 @@ final class Habits {
 	private static final int[] NOTICES = {16, 9, 5, 2};
 
 	private final Human me;
+	/** Without any of it, to see what it is worth. */
+	boolean plain;
 	/** 1 on a normal day, more when his hands are cold. */
 	private double form = 1;
 	private int formed, turn, flip, noticed, eager;
@@ -44,7 +46,7 @@ final class Habits {
 			// Never the same for long, and with every grade less of a difference.
 			formed = me.time + 90 + me.random.nextInt(260);
 			double wide = new double[]{0.34, 0.24, 0.14, 0.07}[grade()];
-			form = Math.clamp(0.4 * form + 0.6 * (1 + me.random.nextGaussian() * wide), 0.7, 1.7);
+			if (!plain) form = Math.clamp(0.4 * form + 0.6 * (1 + me.random.nextGaussian() * wide), 0.7, 1.7);
 		}
 		if (toy != null) juggle();
 	}
@@ -60,6 +62,10 @@ final class Habits {
 
 	/** Changes sides when and how he likes it, or when it has just hurt. @return how much he goes sideways */
 	double strafe(boolean hurt) {
+		if (plain) {
+			if (me.random.nextInt(22) == 0) me.turnAround();
+			return 0.75;
+		}
 		if (me.time >= turn) {
 			turn = me.time + 25 + me.random.nextInt(70);
 			double[] taste = TASTE[grade()];

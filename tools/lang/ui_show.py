@@ -172,6 +172,7 @@ stronghold|on the way to the stronghold|auf dem Weg zum Stronghold
 shore|swims ashore|schwimmt ans Ufer
 down|on the way down|auf dem Weg nach unten
 rest|takes a breath|verschnauft kurz
+kite|runs circles around the crowd|lockt die Menge im Kreis
 regroup|goes back to the others|sammelt sich mit den anderen
 back|keeps his distance|hält Abstand
 spare|needs a new pickaxe|braucht eine neue Spitzhacke

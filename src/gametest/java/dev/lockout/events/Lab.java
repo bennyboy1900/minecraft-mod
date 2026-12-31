@@ -333,6 +333,17 @@ public final class Lab implements ModInitializer {
 			String[] levels = System.getenv("DUEL").split(",");
 			human.level(Integer.parseInt(levels[0]), 1);
 			other.level(Integer.parseInt(levels[1]), 1);
+			// The way they fight in manhunt. PLAIN=0 leaves out the first one's habits, PLAIN=1 the other one's.
+			for (Human h : List.of(human, other)) h.purse = new Human.Purse() {
+				@Override
+				public void use(net.minecraft.world.item.Item item, int amount) {
+				}
+
+				@Override
+				public void wear(ItemStack tool, int amount) {
+				}
+			};
+			if (System.getenv("PLAIN") != null) (System.getenv("PLAIN").equals("0") ? human : other).habits.plain = true;
 			for (Human h : List.of(human, other)) h.body.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
 		}
 		if (foe == null && System.getenv("LEVEL") != null) human.level(Integer.parseInt(System.getenv("LEVEL")), 1);
