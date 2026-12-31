@@ -864,7 +864,7 @@ final class Runner extends Agent {
 			if (d.length() < 52) aside = goal;
 			else if (aside == null || age % 50 == 0 || aside.distanceTo(pos) < 14 || aside.distanceTo(pos) > 70) aside = pos.add(d.scale(44 / d.length()));
 			human.journey = true;
-			human.travel(aside, d.length() < 52 ? near : 3);
+			human.travel(aside, d.length() < 52 ? near * 0.8 : 3);
 			return false;
 		});
 	}

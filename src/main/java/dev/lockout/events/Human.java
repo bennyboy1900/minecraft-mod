@@ -446,6 +446,21 @@ public final class Human {
 				BlockState in = level().getBlockState(p);
 				if (!in.isSuffocating(level(), p) || in.getDestroySpeed(level(), p) < 0) continue;
 				path = List.of();
+				if (digTime(p, in) > 25) {
+					// The game pushes a player out of a block that hard, towards where there is room.
+					Vec3 out = null, now = body.position();
+					for (BlockPos q : BlockPos.betweenClosed(body.blockPosition().offset(-1, -1, -1), body.blockPosition().offset(1, 1, 1))) {
+						if (!empty(q) || !empty(q.above()) || level().getFluidState(q).is(FluidTags.LAVA)) continue;
+						Vec3 to = Vec3.atBottomCenterOf(q);
+						if (out == null || to.distanceToSqr(now) < out.distanceToSqr(now)) out = to;
+					}
+					if (out != null) {
+						Vec3 way = out.subtract(now);
+						body.setPos(now.add(way.scale(Math.min(1, 0.2 / Math.max(0.01, way.length())))));
+						doing = "stuck";
+						return true;
+					}
+				}
 				mine(p.immutable(), in);
 				doing = "stuck";
 				return true;
@@ -1910,7 +1925,8 @@ public final class Human {
 			Vec3 at = Vec3.atBottomCenterOf(p);
 			if (touch != null) return reaches(at.add(0, 1.62, 0), touch, 4.1);
 			// Next to somebody with a wall in between is not there yet.
-			if (at.distanceTo(to) <= near && (eye == null || at.distanceTo(to) < 0.9 || level().clip(new net.minecraft.world.level.ClipContext(at.add(0, 1.62, 0), eye, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() == net.minecraft.world.phys.HitResult.Type.MISS)) return true;
+			// A hair less than that, or he stands there for ever and the one who sent him says it is not enough.
+			if (at.distanceTo(to) <= (near > 1 ? near - 0.4 : near) && (eye == null || at.distanceTo(to) < 0.9 || level().clip(new net.minecraft.world.level.ClipContext(at.add(0, 1.62, 0), eye, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() == net.minecraft.world.phys.HitResult.Type.MISS)) return true;
 			// Close enough to hit is close enough.
 			return eye != null && fights && Math.abs(at.y - to.y) < 1.6 && at.subtract(to).horizontalDistance() < 2.2 && level().clip(new net.minecraft.world.level.ClipContext(at.add(0, 1.62, 0), eye, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
 		}, old);

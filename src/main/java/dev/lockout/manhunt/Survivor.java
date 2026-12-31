@@ -725,7 +725,7 @@ final class Survivor {
 			@Override
 			boolean tick() {
 				if (agent.body.position().distanceTo(goal) <= near || human().lost > 120) return true;
-				human().travel(goal, near);
+				human().travel(goal, near * 0.8);
 				return false;
 			}
 		};
