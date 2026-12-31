@@ -4317,7 +4317,7 @@ final class Runner extends Agent {
 			// His own beds dig a hole there. From the bottom of it nobody gets at her head.
 			if (human.blocks > 6 && pos.y < podium().getY() - 6 && body.onGround() && !human.floor(body.blockPosition().above(2)) && !human.floor(body.blockPosition().above(3))) return new Vec3(pos.x, podium().getY() - 3, pos.z);
 			Vec3 to = ground(sits && !flames ? mouth.add(off.scale(near)) : off.scale(sits ? 14 : 8.5)), flat = pos.multiply(1, 0, 1);
-			if (flames && cuts && pos.subtract(mouth).horizontalDistance() < 13) {
+			if (flames && (cuts || quick()) && pos.subtract(mouth).horizontalDistance() < 13) {
 				// Beside her head, out of the breath, and quickly back when she stops.
 				Vec3 beside = new Vec3(-off.z, 0, off.x);
 				if (pos.subtract(mouth).dot(beside) < 0) beside = beside.scale(-1);
