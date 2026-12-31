@@ -597,7 +597,7 @@ class Troop implements Star {
 		boolean right = !s.requiresCorrectToolForDrops() || t.isCorrectToolForDrops(s);
 		progress += hard == 0 ? 1 : Math.max(1, t.getDestroySpeed(s)) / (hard * (right ? 30 : 100)) / SLOW[skill];
 		if (age % 5 == 0) swing();
-		if (war.loud() && age % 4 == 0) world().playSound(null, p, s.getSounds(world()).hitSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, 0.3F, 0.5F);
+		if (war.loud() && age % 4 == 0) s.getSounds(world()).hitSound().ifPresent(h -> world().playSound(null, p, h.value(), SoundSource.BLOCKS, 0.3F, 0.5F));
 		int now = Math.min(9, (int) (progress * 10));
 		if (now != crack && war.loud()) world().destroyBlockProgress(body.getId(), p, crack = now);
 		if (progress < 1) return false;
@@ -630,7 +630,7 @@ class Troop implements Star {
 		stones--;
 		pack.take(s -> s.is(stone.getBlock().asItem()), 1);
 		world().setBlock(p, stone, 3);
-		world().playSound(null, p, stone.getSounds(world()).placeSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, 0.8F, 0.8F);
+		stone.getSounds(world()).placeSound().ifPresent(h -> world().playSound(null, p, h.value(), SoundSource.BLOCKS, 0.8F, 0.8F));
 		swing();
 		if (pack.count(stone.getBlock().asItem()) == 0) sort();
 		return true;
@@ -1554,7 +1554,7 @@ class Troop implements Star {
 			use(Items.POINTED_DRIPSTONE, 1);
 			if (!solid(pit.below(4))) world().setBlock(pit.below(4), Blocks.STONE.defaultBlockState(), 3);
 			world().setBlock(pit.below(3), Blocks.POINTED_DRIPSTONE.defaultBlockState(), 3);
-			world().playSound(null, pit, Blocks.POINTED_DRIPSTONE.defaultBlockState().getSounds(world()).placeSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, 1, 1);
+			Blocks.POINTED_DRIPSTONE.defaultBlockState().getSounds(world()).placeSound().ifPresent(h -> world().playSound(null, pit, h.value(), SoundSource.BLOCKS, 1, 1));
 			busy = 8;
 			stage = 5;
 			return true;
@@ -1584,7 +1584,7 @@ class Troop implements Star {
 		world().setBlock(pit.below(), Blocks.TNT.defaultBlockState(), 2);
 		world().setBlock(pit, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
 		world().setBlock(pit.above(), Blocks.STONE_PRESSURE_PLATE.defaultBlockState(), 2);
-		world().playSound(null, pit, Blocks.GRASS_BLOCK.defaultBlockState().getSounds(world()).placeSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, 1, 1);
+		Blocks.GRASS_BLOCK.defaultBlockState().getSounds(world()).placeSound().ifPresent(h -> world().playSound(null, pit, h.value(), SoundSource.BLOCKS, 1, 1));
 		war.trap(pit, this);
 		busy = 8;
 		pit = null;

@@ -287,11 +287,11 @@ a('show.role.beast.desc','Fights the way it always does. Only now it has a team.
 a('show.plan.beast','Instinct','Instinkt')
 a('show.plan.beast.desc','See enemy, bite enemy.','Gegner sehen, Gegner beißen.')
 m('','''
-group.battle_place|World|Welt
+group.battle_place|Place|Schauplatz
 group.battle_place.desc|Where they fight and what the place is like.|Wo sie kämpfen und wie es da aussieht.
-group.battle_red_kit|Red: equipment|Rot: Ausrüstung
+group.battle_red_kit|Red: gear|Rot: Gear
 group.battle_red_kit.desc|What the red bots start with.|Womit die roten Bots starten.
-group.battle_blue_kit|Blue: equipment|Blau: Ausrüstung
+group.battle_blue_kit|Blue: gear|Blau: Gear
 group.battle_blue_kit.desc|What the blue bots start with.|Womit die blauen Bots starten.
 kit|Bag for %s|Tasche für %s
 kit.open|Pack a bag|Tasche packen

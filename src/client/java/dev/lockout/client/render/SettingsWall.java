@@ -4,8 +4,10 @@ import dev.lockout.Sounds;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.pillars.BanScreen;
+import dev.lockout.client.ui.KitScreen;
 import dev.lockout.client.ui.Modes;
 import dev.lockout.client.ui.Panel;
+import dev.lockout.client.ui.PickScreen;
 import dev.lockout.client.ui.TextInputScreen;
 import dev.lockout.client.ui.UiSounds;
 import dev.lockout.core.Settings;
@@ -159,9 +161,25 @@ final class SettingsWall {
 			shares(p, defs, PAGE, 65, w);
 			return;
 		}
-		int columns = defs.size() > 10 ? 3 : 2, rows = (defs.size() + columns - 1) / columns;
+		// The bag of a team takes the place after its settings.
+		int bag = tab.equals("battle_red_kit") || tab.equals("battle_blue_kit") ? 1 : 0, all = defs.size() + bag;
+		int columns = all > 10 ? 3 : 2, rows = (all + columns - 1) / columns;
 		float cw = (w - (columns - 1) * 4) / columns, pitch = Math.min(17.5F, 90F / rows);
 		for (int i = 0; i < defs.size(); i++) setting(p, defs.get(i), PAGE + i % columns * (cw + 4), 65 + i / columns * pitch, cw, pitch - 1.5F);
+		if (bag > 0) bag(p, tab.equals("battle_red_kit") ? 'r' : 'b', PAGE + defs.size() % columns * (cw + 4), 65 + defs.size() / columns * pitch, cw, pitch - 1.5F);
+	}
+
+	private static void bag(Panel p, char side, float x, float y, float w, float high) {
+		int things = KitScreen.bag(side).size();
+		Component name = Component.translatable("lockout.kit.open");
+		float h = p.widget("bag_" + side, x, y, w, high, d -> {
+			UiSounds.click();
+			if (ClientMatch.host) Minecraft.getInstance().gui.setScreen(new KitScreen(side, null));
+		}, name, Component.translatable("lockout.kit.open.desc"));
+		p.card(x, y, w, high, Math.max(h, 0.4F), Style.GOLD);
+		p.item("bundle", x + 8, y + high / 2, Math.min(11, high * 0.75F) + 2 * h, 3);
+		p.fitted(name, x + 17, y + high / 2 - 3.5F, high > 13 ? 0.95F : 0.8F, w * 0.7F - 16, Style.GOLD, 3);
+		if (things > 0) p.right(Component.literal(String.valueOf(things)), x + w - 4, y + high / 2 - 3.5F, 0.9F, Style.WARM, 3);
 	}
 
 	private static void tab(Panel p, String mode, String id, float x, float w) {
@@ -204,15 +222,16 @@ final class SettingsWall {
 	private static void presets(Panel p, float x, String id) {
 		p.text(Component.translatable("lockout.setting." + id), x, 5, 0.75F, Style.MUTED, 2);
 		var options = Settings.def(id).options();
-		float pitch = options.size() > 6 ? 9.7F : 13.5F, high = pitch - 1.5F;
+		int columns = options.size() > 9 ? 4 : 3;
+		float pitch = options.size() > 6 ? 9.7F : 13.5F, high = pitch - 1.5F, step = 165F / columns, wide = step - 3;
 		for (int i = 0; i < options.size(); i++) {
 			String option = options.get(i);
 			boolean active = ClientMatch.settings.get(id).equals(option);
-			float bx = x + i % 3 * 55, by = 13 + i / 3 * pitch;
+			float bx = x + i % columns * step, by = 13 + i / columns * pitch;
 			Component name = Component.translatable("lockout.option." + id + "." + option);
-			float h = p.widget("preset_" + option, bx, by, 52, high, d -> choose(id, option), name, Component.translatable("lockout.option." + id + "." + option + ".desc"));
-			p.card(bx, by, 52, high, active ? 1 : h, active ? Style.GOLD : Style.WARM);
-			p.fittedCentered(name, bx + 26, by + high / 2 - 3, 0.75F, 48, active ? Style.GOLD : Style.WARM, 3);
+			float h = p.widget("preset_" + option, bx, by, wide, high, d -> choose(id, option), name, Component.translatable("lockout.option." + id + "." + option + ".desc"));
+			p.card(bx, by, wide, high, active ? 1 : h, active ? Style.GOLD : Style.WARM);
+			p.fittedCentered(name, bx + wide / 2, by + high / 2 - 3, 0.75F, wide - 4, active ? Style.GOLD : Style.WARM, 3);
 		}
 	}
 
@@ -269,7 +288,7 @@ final class SettingsWall {
 				SettingText.about(def),
 				Component.translatable(ClientMatch.host ? "lockout.wall.click_hint" : "lockout.wall.host_hint").withColor(Style.MUTED));
 		p.card(x, y, w, high, h, Style.GOLD);
-		p.item(def.icon(), x + 8, y + high / 2, Math.min(11, high * 0.75F) + 2 * h, 3);
+		p.item(PickScreen.picks(def) ? PickScreen.icon(def, value) : def.icon(), x + 8, y + high / 2, Math.min(11, high * 0.75F) + 2 * h, 3);
 		Component text = SettingText.value(def, value, ClientMatch.seed);
 		boolean off = value.equals("off") && def.options().size() == 2;
 		float size = high > 13 ? 0.95F : 0.8F, line = y + high / 2 - 3.9F * size;
@@ -286,6 +305,10 @@ final class SettingsWall {
 		if (def.id().equals("seed") && ClientMatch.host) {
 			Minecraft.getInstance().gui.setScreen(new TextInputScreen(Component.translatable("lockout.setting.seed"), ClientMatch.seed, 32,
 					text -> ClientMatch.send("seed", text, 0)));
+			return;
+		}
+		if (PickScreen.picks(def) && ClientMatch.host) {
+			Minecraft.getInstance().gui.setScreen(new PickScreen(def, null));
 			return;
 		}
 		ClientMatch.send("setting", def.id(), direction);

@@ -16,17 +16,17 @@ public final class PickScreen extends BaseScreen {
 	private final Screen parent;
 	private float scroll;
 
-	PickScreen(Settings.Def def, Screen parent) {
+	public PickScreen(Settings.Def def, Screen parent) {
 		super(SettingText.name(def));
 		this.def = def;
 		this.parent = parent;
 	}
 
-	static boolean picks(Settings.Def def) {
+	public static boolean picks(Settings.Def def) {
 		return def.id().matches("bt_[rb]_(beast\\d|weapon)");
 	}
 
-	static String icon(Settings.Def def, String option) {
+	public static String icon(Settings.Def def, String option) {
 		if (option.equals("none")) return "barrier";
 		if (option.equals("standard")) return "chest";
 		if (!def.id().contains("beast")) return option;
@@ -39,8 +39,8 @@ public final class PickScreen extends BaseScreen {
 		int columns = Math.clamp((int) ((width - 40) / WIDE), 3, 9), rows = (all.size() + columns - 1) / columns;
 		float view = Math.min(rows * HIGH, height - 66), x = width / 2F - columns * WIDE / 2, y = Math.max(34, (height - view) / 2);
 		scroll = Math.clamp(scroll, 0, Math.max(0, rows * HIGH - view));
+		d.rect(x - 5, y - 27, columns * WIDE + 10, view + 32, Style.INK);
 		d.centered(title, width / 2F, y - 20, 1.3F, Style.GOLD);
-		d.rect(x - 5, y - 5, columns * WIDE + 10, view + 10, Style.INK);
 		d.g.enableScissor((int) x, (int) y, (int) (x + columns * WIDE), (int) (y + view));
 		for (int i = 0; i < all.size(); i++) {
 			String option = all.get(i);

@@ -411,7 +411,7 @@ public final class War extends ShowMode {
 		if (state == GameState.RUNNING) {
 			for (Troop t : all) if (t.body == null) join(t);
 			spawned = all.size();
-			news("clock", prep > 0 ? "lockout.show.news.prep" : "lockout.show.news.go", prep / 20);
+			if (prep > 0) news("clock", "lockout.show.news.prep", prep / 20);
 			for (int i = 0; i < 2; i++) if (bots[i] > 0) news(i == 0 ? "redstone" : "lapis_lazuli", "lockout.show.news.tactic", side(i).getDisplayName(), Component.translatable("lockout.show.plan." + tactics[i].id));
 		}
 	}

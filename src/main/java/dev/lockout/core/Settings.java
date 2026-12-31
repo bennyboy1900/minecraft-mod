@@ -508,7 +508,8 @@ public final class Settings {
 			default -> all.put(mode, group(mode));
 		}
 		if (!all.containsKey("game") && !common(mode, "game").isEmpty()) all.put("game", common(mode, "game"));
-		all.put("world", common(mode, "world"));
+		if (mode.equals("battle")) all.computeIfPresent("battle_place", (id, defs) -> java.util.stream.Stream.concat(defs.stream(), common(mode, "world").stream()).toList());
+		else all.put("world", common(mode, "world"));
 		if (!EXTRAS.contains(mode)) all.put("teams", group("teams").stream().filter(d -> !d.id().equals("test_bots") || mode.equals("auction") || mode.equals("classic")).toList());
 		return all;
 	}

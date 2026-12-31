@@ -124,6 +124,8 @@ final class Beast extends Troop {
 	void tick() {
 		if (dead || waits()) return;
 		if (body.isDeadOrDying() || body.isRemoved()) {
+			// No children: they would belong to nobody.
+			if (mob instanceof net.minecraft.world.entity.monster.cubemob.Slime s) s.setSize(1, false);
 			die();
 			return;
 		}

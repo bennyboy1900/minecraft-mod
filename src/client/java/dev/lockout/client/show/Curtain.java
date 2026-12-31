@@ -24,7 +24,7 @@ final class Curtain {
 		float y = top + (race ? 42 : 30);
 		if (!best.isEmpty() && age > 12) {
 			float o = Style.easeOut((age - 12) / 10F), w = 170, x = mid - w / 2;
-			d.plate(x, y + (1 - o) * 12, w, 38, color, o);
+			d.plate(x, y + (1 - o) * 12, w, 38, race ? color : ShowView.team(best.getIntOr("team", 0)), o);
 			if (o > 0.6F) {
 				ShowView.face(d, best.getStringOr("face", ""), x + 7, y + 7, 24, -1);
 				d.fitted(ShowView.t("best"), x + 38, y + 6, 0.7F, w - 44, Style.GOLD);

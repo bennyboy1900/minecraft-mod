@@ -30,14 +30,14 @@ public final class KitScreen extends BaseScreen {
 	private float scroll;
 	private List<Item> found = List.of();
 
-	KitScreen(char side, Screen parent) {
+	public KitScreen(char side, Screen parent) {
 		super(Component.translatable("lockout.kit", Component.translatable("lockout.show.team." + (side == 'r' ? 0 : 1)).withColor(side == 'r' ? 0xFF6A5C : 0x6AB4FF)));
 		this.side = side;
 		this.parent = parent;
 		find();
 	}
 
-	static Map<String, Integer> bag(char side) {
+	public static Map<String, Integer> bag(char side) {
 		Map<String, Integer> map = new LinkedHashMap<>();
 		var tag = ClientMatch.raw.getCompoundOrEmpty("bag");
 		tag.keySet().stream().sorted().filter(k -> k.charAt(0) == side).forEach(k -> map.put(k.substring(2), tag.getIntOr(k, 0)));

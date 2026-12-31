@@ -437,7 +437,7 @@ public final class ShowView {
 		Tool tool = TOOLS.get(slot);
 		float mid = d.width() / 2F;
 		Component name = chosen[slot].isEmpty() || tool.id.equals("time") ? t("tool." + tool.id) : t("tool_with", t("tool." + tool.id), label(slot, chosen[slot]));
-		d.centeredShadowed(name, mid, y - 26, 1, Style.GOLD);
+		if (shown < 600 || switched < 100) d.centeredShadowed(name, mid, y - 26, 1, Style.GOLD);
 		if (shown < 600 || switched < 100) d.centeredShadowed(may || slot == 0 ? t("tool." + tool.id + ".how") : Component.translatable("lockout.error.host_only"), mid, y - 14, 0.75F, Style.WARM);
 	}
 
