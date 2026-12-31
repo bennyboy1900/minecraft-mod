@@ -217,7 +217,7 @@ final class Runner extends Agent {
 		if (deaths != died) {
 			// Once more from the start, and this time with enough to eat.
 			died = deaths;
-			for (String again : List.of("fill", "thin", "larder", "tooling", "shops", "in", "fleet", "mail", "feast", "linen")) tries.remove(again);
+			for (String again : List.of("fill", "thin", "larder", "tooling", "shops", "in", "fleet", "mail", "feast", "linen", "picks")) tries.remove(again);
 		}
 		if (last == null || last.isAlive()) for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(6), e -> e.getLastHurtByMob() == body)) last = e;
 		if (last != null && !last.isAlive()) {
@@ -236,8 +236,10 @@ final class Runner extends Agent {
 		}
 		felt = body.getHealth();
 		human.calm = snug;
-		human.wary = level.dimension() == Level.NETHER && skill() > 0;
+		human.wary = skill() > 0 && (level.dimension() == Level.NETHER || level.dimension() == Level.END && pos.x * pos.x + pos.z * pos.z > 54 * 54);
 		// Whoever stands in the flames puts them out first.
+		// Out of everybody's sight she would freeze in the air, and after a minute a fresh one would take her place.
+		if (age % 40 == 0 && level.dimension() == Level.END) level.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, new net.minecraft.world.level.ChunkPos(0, 0), 13);
 		if (age % 5 == 0 && skill() > 0) for (BlockPos p : List.of(body.blockPosition(), body.blockPosition().above())) if (level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BaseFireBlock) {
 			level.levelEvent(null, 1009, p, 0);
 			level.removeBlock(p, false);
@@ -386,6 +388,13 @@ final class Runner extends Agent {
 			}
 			human.steady();
 			human.doing = "hide";
+			// Somebody is in here with him already. Changing between sword and stones all the time helps nobody, so him first.
+			LivingEntity close = nearest(LivingEntity.class, 2.3, 1.5, e -> e != body && e instanceof net.minecraft.world.entity.monster.Enemy && !(e instanceof net.minecraft.world.entity.monster.Creeper) && human.sees(e) && e.distanceTo(body) < 2.4);
+			if (close != null) {
+				if (human.strike(close)) last = close;
+				else if (human.ready() < 0.6) human.guard(5);
+				return;
+			}
 			if (mid.subtract(pos).horizontalDistance() > 0.18) human.dir(mid.subtract(pos));
 			LivingEntity guest = null;
 			for (BlockPos p : shell) {
@@ -1122,7 +1131,15 @@ final class Runner extends Agent {
 			Vec3 d = goal.subtract(pos);
 			if (d.length() <= near || human.lost > 200 || !name.equals("back") && survivor.blocks() < 4 && survivor.task().age > 60) return true;
 			if (d.length() < 52) aside = goal;
-			else if (aside == null || age % 50 == 0 || aside.distanceTo(pos) < 14 || aside.distanceTo(pos) > 70) aside = pos.add(d.scale(44 / d.length()));
+			else if (aside == null || age % 50 == 0 || aside.distanceTo(pos) < 14 || aside.distanceTo(pos) > 70) {
+				aside = pos.add(d.scale(44 / d.length()));
+				if (level.dimension() == Level.END) {
+					// Over there the way goes along the top, not through the inside of the island.
+					int x = (int) Math.floor(aside.x), z = (int) Math.floor(aside.z);
+					int top = level.hasChunk(x >> 4, z >> 4) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : 0;
+					if (top > 40) aside = new Vec3(aside.x, top, aside.z);
+				}
+			}
 			human.journey = true;
 			human.travel(aside, d.length() < 52 ? near * 0.8 : 3);
 			return false;
@@ -1339,6 +1356,31 @@ final class Runner extends Agent {
 			axis = a;
 		}
 		if (in == null) {
+			// Walled up, by himself or by something that fell in there. Whatever sits inside the frame has to go.
+			BlockPos mid = BlockPos.containing(known.getLast()), low = null, top = null;
+			int stones = 0;
+			for (BlockPos p : BlockPos.betweenClosed(mid.offset(-6, -5, -6), mid.offset(6, 6, 6))) if (level.getBlockState(p).is(Blocks.OBSIDIAN)) {
+				stones++;
+				low = low == null ? p.immutable() : new BlockPos(Math.min(low.getX(), p.getX()), Math.min(low.getY(), p.getY()), Math.min(low.getZ(), p.getZ()));
+				top = top == null ? p.immutable() : new BlockPos(Math.max(top.getX(), p.getX()), Math.max(top.getY(), p.getY()), Math.max(top.getZ(), p.getZ()));
+			}
+			if (stones > 9 && (low.getX() == top.getX() || low.getZ() == top.getZ())) {
+				boolean flat = low.getX() == top.getX();
+				for (BlockPos p : BlockPos.betweenClosed(low.offset(flat ? 0 : 1, 1, flat ? 1 : 0), top.offset(flat ? 0 : -1, -1, flat ? -1 : 0))) if (!level.getBlockState(p).isAir() && !level.getBlockState(p).is(Blocks.NETHER_PORTAL)) {
+					BlockPos junk = p.immutable();
+					log("clears the frame of " + level.getBlockState(junk).getBlock());
+					return task("portal", 300, () -> {
+						if (level.getBlockState(junk).canBeReplaced()) {
+							level.removeBlock(junk, false);
+							return true;
+						}
+						return human.fetch(junk);
+					});
+				}
+			}
+			StringBuilder left = new StringBuilder();
+			for (BlockPos p : BlockPos.betweenClosed(mid.offset(-5, -3, -5), mid.offset(5, 5, 5))) if (!level.getBlockState(p).isAir() && (level.getBlockState(p).is(Blocks.OBSIDIAN) || level.getBlockState(p).is(Blocks.NETHER_PORTAL))) left.append(' ').append(p.toShortString().replace(", ", "/")).append(level.getBlockState(p).is(Blocks.OBSIDIAN) ? "o" : "p");
+			log("frame " + stones + left);
 			// Nothing left of it.
 			log("no frame left at " + known.getLast());
 			known.removeLast();
@@ -2604,6 +2646,11 @@ final class Runner extends Agent {
 		if (skill() < 2 && any != null && tried("rooms") <= 3 - skill()) return trek("rooms", Vec3.atBottomCenterOf(any), 3, 20 * 90);
 		Vec3 goal = Vec3.atBottomCenterOf(portal);
 		if (pos.y > portal.getY() + 14) {
+			// Over there grows no tree, and without a pickaxe he gets no stones either.
+			if (tried("picks") < 40) {
+				Survivor.Task t = spare(450);
+				if (t != null) return t;
+			}
 			// Without beds it takes for ever to bring her down.
 			if (bedCount() < (skill() > 1 ? 6 : 3) && tried("linen") < 24) {
 				Survivor.Task t = pack.count(x -> x.is(ItemTags.WOOL)) >= 3 || survivor.sheep(60) != null ? survivor.beds(BEDS) : null;
@@ -2754,11 +2801,15 @@ final class Runner extends Agent {
 	}
 
 	private BlockPos podium() {
+		// Far away the middle isn't loaded yet, and then it seems to lie at the bottom of the world.
+		if (!level.hasChunk(0, 0)) return new BlockPos(0, 67, 0);
 		return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.ZERO);
 	}
 
 	private Survivor.Task end() {
 		BlockPos me = body.blockPosition();
+		Survivor.Task pick = picks() < 40 && dragon() != null ? spare(40) : null;
+		if (pick != null) return pick;
 		if (Math.sqrt(pos.x * pos.x + pos.z * pos.z) > 26) return trek("island", new Vec3(7.5, podium().getY() - 3, 0.5), 9, 20 * 60 * 3);
 		EnderDragon dragon = dragon();
 		if (dragon == null || dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.DYING) {
