@@ -51,6 +51,7 @@ option.bt_limit.off|Off|Aus
 option.bt_prep.0|None|Keine
 option.bt_map.random|Random|Zufällig
 option.bt_map.ant|Ant farm|Ameisenglas
+option.bt_map.fort|Two castles|Zwei Burgen
 option.bt_map.island|Island|Insel
 option.bt_map.canyon|Canyon|Schlucht
 option.bt_map.sky|Sky islands|Himmelsinseln

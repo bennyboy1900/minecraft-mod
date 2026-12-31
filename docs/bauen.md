@@ -108,7 +108,7 @@ STAGE=fresh LEVELS=3,2 SHIFT=40 ./gradlew runEventSweep -Ptrial=/tmp/sprint.txt 
 BATTLE=bt_map=ant,bt_r_size=100,bt_b_size=10 EVENTS=400:meteors ./gradlew runEventSweep -Ptrial=/tmp/battle.txt -PtrialTicks=3000
 ```
 
-Feldherr läuft genauso: `BATTLE=mode=warlord,wl_map=island,wl_prep=90,wl_ai=hard GENERALS=1`, dann spielt der Computer beide Seiten und der Bericht zeigt Lager, Coins, Trupps, Flaggen und Ereignisse.
+Feldherr läuft genauso: `BATTLE=mode=warlord,wl_prep=90,wl_ai=hard GENERALS=1`, dann spielt der Computer beide Seiten und der Bericht zeigt Lager, Coins, Trupps, Außenposten und Katapult. `tight` zählt, wie viele Bots enger als 1,3 Blöcke an einem Kumpel stehen. Die Map mit den zwei Burgen baut `Fort`, die Wege darauf kennt `Paths`, die Formation eines Trupps steht in `Band`, die Vorteile der Außenposten in `Outposts`.
 
 Der Dateiname entscheidet: `sprint` lässt je Zahl in `LEVELS` einen Speedrunner los, `battle` eine ganze Schlacht. `STAGE` ist der Anfang: `fresh`, `portal`, `nether`, `fort`, `tall`, `strong` (alle Augen dabei) `end`, `bare` (das End ohne Betten) oder `melee` (ein Kampf nach dem anderen in einem geschlossenen Raum, die Zeilen mit `CARD` sind die Auswertung). `SHIFT` sucht andere Orte. `BATTLE` nimmt alle Einstellungen, die mit `bt_` anfangen, `EVENTS` löst zu einem Tick etwas aus, `ONE=0/12` schreibt einen einzelnen Bot mit. Dazu gehört in `server.properties` `level-type=lockout\\:lockout`.
 
