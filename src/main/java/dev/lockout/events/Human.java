@@ -309,6 +309,11 @@ public final class Human {
 
 
 	/** For the tests: what is on his mind. */
+	/** Where he last wanted to go, for the test log. */
+	public String goal() {
+		return String.valueOf(plannedFor) + " bad " + bad.size();
+	}
+
 	public String mood() {
 		return "gasped " + gasped + " time " + time + " detour " + detour + " barred " + barred + " stubborn " + stubborn + " wanted " + wanted + " dodge " + dodge + (roam == null ? "" : " roams") + (foe() != null && sees(foe()) ? " sees" : "") + (body.horizontalCollision ? " bumps" : "") + (breaking == null ? "" : " breaks " + breaking.toShortString() + " " + level().getBlockState(breaking).getBlock().getDescriptionId() + " " + (int) (progress * 100) + "%");
 	}
@@ -2036,6 +2041,16 @@ public final class Human {
 		if (blocks >= wanted || !body.onGround()) {
 			wanted = blocks >= wanted ? 0 : wanted;
 			return false;
+		}
+		if (wary) {
+			// Not out of the bridge he stands on.
+			int solid = 0;
+			for (BlockPos p : BlockPos.betweenClosed(body.blockPosition().offset(-1, -1, -1), body.blockPosition().offset(1, -1, 1))) if (floor(p)) solid++;
+			if (solid < 6) {
+				wanted = 0;
+				barren = time + 60;
+				return false;
+			}
 		}
 		if (foe != null && time % 80 < 10 && foe.distanceTo(body) < 45 && sees(foe)) {
 			// Looks up in between: still there?

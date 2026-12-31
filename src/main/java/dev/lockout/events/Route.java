@@ -254,8 +254,22 @@ final class Route {
 			// Looks before he digs: nobody wants to open the roof of a cave right under his feet.
 			int air = 0;
 			for (BlockPos p = down.below(); air <= skill.drop && enter(p) == 0 && !solid(p); p = p.below()) air++;
+			// With a bucket for the landing he does, if he can see where that is.
 			if (air <= skill.drop) reach(n, down, enter(down) + 4, Move.DOWN);
+			else if (skill.water && lands(down.below())) reach(n, down, enter(down) + 40, Move.DOWN);
+		} else if (n.move == Move.DOWN && !wet && !solid(down) && skill.water) fall(n, at, 0);
+	}
+
+	/** Whether there is a floor or water at the bottom of this hole and nothing that hurts on the way. */
+	private boolean lands(BlockPos from) {
+		BlockPos.MutableBlockPos p = from.mutable();
+		for (int h = 0; h < 46; h++, p.move(Direction.DOWN)) {
+			BlockState s = state(p);
+			if (s.getFluidState().is(FluidTags.WATER)) return true;
+			if (nasty(s) || enter(p) != 0) return false;
+			if (solid(p.below())) return state(p.below()).isCollisionShapeFullBlock(level, p.below());
 		}
+		return false;
 	}
 
 	/** Deep enough to jump into it from anywhere. */

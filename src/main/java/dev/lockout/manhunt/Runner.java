@@ -246,14 +246,14 @@ final class Runner extends Agent {
 		}
 		else firm = null;
 		if (volley() || !(snug && body.getHealth() > 4) && refuge()) return;
-		if (snug || rut.distanceTo(pos) > 1.2 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian").contains(state()) || level.dimension() == Level.END) {
+		if (snug || rut.distanceTo(pos) > 2.4 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian").contains(state()) || level.dimension() == Level.END) {
 			rut = pos;
 			ruts = goods();
 			rooted = age;
 		} else if (age - rooted > 460) {
 			holes++;
 			// Something holds him, and thinking about it harder has not helped.
-			log("rooted at " + body.blockPosition().toShortString() + " " + state() + " " + human.mood());
+			log("rooted at " + body.blockPosition().toShortString() + " " + state() + " " + human.mood() + " to " + human.goal() + map());
 			if (survivor.task() != null) survivor.task().missed();
 			survivor.drop();
 			human.forget();
@@ -499,6 +499,8 @@ final class Runner extends Agent {
 		BlockPos at = grave.pos();
 		if (age - buried > 20 * 290 || grave.dimension() == Level.NETHER && at.getY() < 34) grave = null;
 		if (grave == null || grave.dimension() != level.dimension()) return null;
+		// Nobody digs down there with his bare hands.
+		if (picks() < 20 && at.getY() < pos.y - 4) return null;
 		grave = null;
 		if (!at.closerThan(body.blockPosition(), 400)) return null;
 		return survivor.walk("grave", Vec3.atBottomCenterOf(at), 2, 20 * 200);
@@ -707,6 +709,23 @@ final class Runner extends Agent {
 	private Vec3 spot = Vec3.ZERO;
 	private int stood;
 
+	/** What is around him, for the test log: layers from above to below. */
+	private String map() {
+		StringBuilder map = new StringBuilder("\n");
+		for (int z = -3; z < 4; z++) {
+			for (int y = 3; y > -5; y--) {
+				for (int x = -3; x < 4; x++) {
+					BlockPos p = body.blockPosition().offset(x, y, z);
+					BlockState b = level.getBlockState(p);
+					map.append(b.isAir() ? '.' : b.getFluidState().is(net.minecraft.tags.FluidTags.LAVA) ? 'L' : b.getFluidState().is(net.minecraft.tags.FluidTags.WATER) ? 'W' : b.canBeReplaced() ? ',' : human.floor(p) ? '#' : 'o');
+				}
+				map.append(' ');
+			}
+			map.append('\n');
+		}
+		return map.toString();
+	}
+
 	/** Still in the same hole after a minute, and nothing to show for it. */
 	private boolean stuck() {
 		int goods = pack.count(x -> true) - pack.count(Survivor.COBBLE.is());
@@ -771,6 +790,11 @@ final class Runner extends Agent {
 				next = under.relative(d).above(y);
 				many++;
 				break;
+			}
+			if (many == 0 && human.floor(under.below())) {
+				// On top of his own tower. That goes down again, stone by stone.
+				human.fetch(under);
+				return false;
 			}
 			// Real ground again, or an island of one stone.
 			if (many != 1) return true;
@@ -1378,12 +1402,22 @@ final class Runner extends Agent {
 		steps.clear();
 	}
 
+	private int stocked = -9999;
+
 	private void ground() {
 		if (age % 40 != 0 || !body.onGround()) return;
 		BlockPos me = body.blockPosition();
 		int solid = 0;
 		for (BlockPos p : BlockPos.betweenClosed(me.offset(-3, -3, -3), me.offset(3, -1, 3))) if (human.floor(p)) solid++;
-		if (solid > 110) firm = pos;
+		if (solid <= 110) return;
+		firm = pos;
+		// Good rock under his feet and hardly anything in his pockets: fills up before the next lake.
+		if (survivor.blocks() >= 56 || age - stocked < 20 * 45 || picks() < 60 || engaged > 0 || !List.of("fortress", "warped", "back", "blind").contains(state())) return;
+		stocked = age;
+		Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 120);
+		if (t == Survivor.NONE) return;
+		survivor.drop();
+		detour = t;
 	}
 
 	private Survivor.Task nether() {
@@ -1398,14 +1432,14 @@ final class Runner extends Agent {
 			return gate != null ? enter(gate) : trek("back", gates.get(Level.NETHER).getLast(), 4, 20 * 60 * 4);
 		}
 		if (has(Items.BLAZE_ROD) + powder() / 2 >= 3) split("rods");
-		if (enough()) return leaveNether();
-		if (survivor.blocks() < 20) {
+		if (survivor.blocks() < (enough() ? 40 : 20)) {
 			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 64);
 			if (t != Survivor.NONE) return t;
 			if (survivor.blocks() < 3 && picks() > 20 && tried("reel") < 20) return reel();
 			// Nothing out here but his own bridge. Back to where there is a mountain to eat.
 			if (firm != null && firm.distanceTo(pos) > 8 && tried("firm") < 12) return trek("back", firm, 3, 20 * 60 * 2);
 		}
+		if (enough()) return leaveNether();
 		if (powder() < Math.min(goal, RODS * 2)) return blazes();
 		split("rods");
 		if (places.get("warped") != null && !places.get("warped").atY(0).closerThan(body.blockPosition().atY(0), 50) && survivor.blocks() < 90 && picks() > 200 && tried("stock") < 5) {
