@@ -2632,7 +2632,8 @@ public final class Human {
 		hold(tool(s));
 		// The crosshair has to be there first.
 		Vec3 to = at.subtract(body.getEyePosition()).normalize();
-		if (progress == 0 && to.dot(body.getLookAngle()) < 0.94) return;
+		// Unless his head is inside of it.
+		if (progress == 0 && at.distanceTo(body.getEyePosition()) > 0.9 && to.dot(body.getLookAngle()) < 0.94) return;
 		if (time % 5 == 0) swing();
 		if (time % 4 == 0) noise(pos, s.getSounds(level()).hitSound().map(net.minecraft.core.Holder::value).orElse(null), 0.35F, 0.5F);
 		progress += 1 / digTime(pos, s);
