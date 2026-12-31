@@ -179,7 +179,7 @@ public final class Sprint implements ModInitializer {
 	/** And what he would have in his bag by then. */
 	private static void kit(Agent agent, String stage) {
 		for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.OAK_BOAT),
-				new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.OAK_BOAT), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
+				new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.OAK_BOAT), bed(), bed(), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
 		if (stage.equals("end")) for (int i = 0; i < 2; i++) agent.pack.add(new ItemStack(Items.COBBLESTONE, 48));
 		if (stage.equals("tall") || stage.equals("strong")) agent.pack.add(new ItemStack(Items.BLAZE_ROD, 7));
 		if (stage.equals("strong")) agent.pack.add(new ItemStack(Items.ENDER_PEARL, 14));

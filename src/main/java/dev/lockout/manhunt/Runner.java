@@ -2914,6 +2914,12 @@ final class Runner extends Agent {
 			off = off.normalize();
 			boolean flames = dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.SITTING_FLAMING;
 			Vec3 to = ground(sits && !flames ? mouth.add(off.scale(near)) : off.scale(14)), flat = pos.multiply(1, 0, 1);
+			if (flames && bedCount() == 0 && pos.subtract(mouth).horizontalDistance() < 13) {
+				// Beside her head, out of the breath, and quickly back when she stops.
+				Vec3 beside = new Vec3(-off.z, 0, off.x);
+				if (pos.subtract(mouth).dot(beside) < 0) beside = beside.scale(-1);
+				return ground(mouth.add(beside.scale(4.4)));
+			}
 			if (flat.length() > 0.5 && flat.normalize().dot(off) < 0.8) {
 				double a = Math.atan2(off.x * flat.z - off.z * flat.x, off.dot(flat)), turn = -Math.signum(a) * 0.55;
 				Vec3 on = flat.normalize();

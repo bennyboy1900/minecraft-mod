@@ -1648,6 +1648,7 @@ public final class Human {
 	/** Puts something down that is no building material. */
 	public void place(BlockPos pos, BlockState state) {
 		hands.put(level(), pos, state);
+		step(pos);
 		noise(pos, state.getSounds(level()).placeSound().map(net.minecraft.core.Holder::value).orElse(null), 1, 0.8F);
 		swing();
 	}
@@ -2537,11 +2538,18 @@ public final class Human {
 
 	// ------------------------------------------------------------------ blocks
 
+	/** From soul sand or a path onto the full block next to it: that is a small step up and not a way through it. */
+	private void step(BlockPos pos) {
+		double in = pos.getY() + 1 - body.getY();
+		if (in > 0 && in < 0.6 && new AABB(pos).intersects(body.getBoundingBox())) body.setPos(body.getX(), pos.getY() + 1, body.getZ());
+	}
+
 	void put(BlockPos pos) {
 		if (!level().getBlockState(pos).canBeReplaced()) return;
 		blocks--;
 		used(material.getBlock().asItem(), 1);
 		hands.put(level(), pos, material);
+		step(pos);
 		noise(pos, material.getSounds(level()).placeSound().map(net.minecraft.core.Holder::value).orElse(null), 1, 0.8F);
 		swing();
 	}
