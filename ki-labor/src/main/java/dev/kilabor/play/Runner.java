@@ -146,11 +146,19 @@ final class Runner extends Agent {
 	}
 
 	/** Always the same way, and another one when that has not led anywhere for a while. */
-	private boolean famished;
+	private java.util.function.BooleanSupplier wants;
 
 	@Override
-	boolean famished() {
-		return famished;
+	java.util.function.BooleanSupplier quarry() {
+		return wants;
+	}
+
+	/** Goes on until he sees it. */
+	private Survivor.Task seek(java.util.function.BooleanSupplier what) {
+		wants = what;
+		Survivor.Task t = survivor.search(false);
+		wants = null;
+		return t;
 	}
 
 	@Override
@@ -431,7 +439,7 @@ final class Runner extends Agent {
 	/** Too many of them, too little left: walls all around, a lid, and something to eat. */
 	private boolean refuge() {
 		if (hidden == 0) {
-			boolean near = Lane.kind(level) != Level.END && body.getHealth() < (leaving() ? 8 : skill() > 0 ? body.isOnFire() && Lane.kind(level) == Level.NETHER ? genes.fight.low + 3 : Lane.kind(level) == Level.NETHER ? genes.fight.low : 10 : 7) && body.onGround() && !through && human.blocks > 8 && age > laid
+			boolean near = Lane.kind(level) != Level.END && body.getHealth() < (leaving() ? 8 : skill() > 0 ? body.isOnFire() && Lane.kind(level) == Level.NETHER ? low() + 3 : Lane.kind(level) == Level.NETHER ? low() : 10 : 7) && body.onGround() && !through && human.blocks > 8 && age > laid
 					&& (bully != null && bully.isAlive() && body.tickCount - body.getLastHurtByMobTimestamp() < 60 || !level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(16, 8, 16), m -> m.getTarget() == body && m.isAlive() && human.sees(m)).isEmpty());
 			boolean sore = Lane.kind(level) == Level.NETHER && body.onGround() && !through && human.blocks > 8 && age > laid && (tired || body.getHealth() < 9 && body.tickCount - body.getLastHurtByMobTimestamp() < 100);
 			// Several blazes at once are never fought in the open. Into the box right away, and one after the other through the gap.
@@ -584,6 +592,10 @@ final class Runner extends Agent {
 	/** Has all the rods he needs, and the blazes are still after him. */
 	private boolean leaving() {
 		return Lane.kind(level) == Level.NETHER && skill() > 0 && crowd() > 0 && powder() >= Math.min(part(), genes.rods * 2);
+	}
+
+	private int low() {
+		return crowd() > 0 ? genes.fight.low : genes.fight.shy;
 	}
 
 	/** Blazes that wait around his box. */
@@ -1170,7 +1182,7 @@ final class Runner extends Agent {
 	}
 
 	private boolean fit() {
-		return survivor.blocks() > 20 && survivor.rations() >= (tried("thin") > 16 ? 2 : genes.meals / 2);
+		return survivor.blocks() > 20 && survivor.rations() >= (tried("thin") > 24 ? 3 : genes.meals * 3 / 4);
 	}
 
 	private int bargain;
@@ -1185,7 +1197,7 @@ final class Runner extends Agent {
 			Survivor.Task pick = spare(400);
 			if (pick != null) return pick;
 		}
-		if (splits.containsKey("portal") && !splits.containsKey("rods") && survivor.rations() < genes.meals * 2 / 3 && !stuck() && tried("larder") < 40) {
+		if (splits.containsKey("portal") && !splits.containsKey("rods") && survivor.rations() < genes.meals * 3 / 4 && !stuck() && tried("larder") < 40) {
 			// The last chance to pack something to eat.
 			Survivor.Task meat = survivor.bread(12);
 			if (meat == null) meat = survivor.food(9);
@@ -1394,7 +1406,7 @@ final class Runner extends Agent {
 		if (t != null && t != Survivor.WAIT && t != Survivor.NONE) return t;
 		if (has(Items.WATER_BUCKET) == 0 && (!again || tried("wet") < 6)) {
 			t = s.water();
-			return t != null ? t : s.search(false);
+			return t != null ? t : seek(s::wet);
 		}
 		if (s.blocks() < (quick() ? 6 : stones())) {
 			t = s.mine("cobble", Survivor.COBBLE, pack.count(Survivor.COBBLE.is()) + (quick() ? 8 : 24));
@@ -1406,10 +1418,7 @@ final class Runner extends Agent {
 			t = s.bread(s.meals() + 4);
 			if (t == null) t = s.food(s.meals() + 4);
 			if (t != null) return t;
-			famished = true;
-			t = s.search(false);
-			famished = false;
-			return t;
+			return seek(() -> s.animal(48) != null);
 		}
 		t = roast();
 		if (t != null) return t;
@@ -2199,7 +2208,10 @@ final class Runner extends Agent {
 		if (quick() && Lane.kind(level) == Level.OVERWORLD && smith() == null && (lava == null || Eyes.toil(level, body.blockPosition(), lava) > 260 + strolled * 90) && pos.y > level.getSeaLevel() - 6 && strolled < 4) {
 			// Down there it always is, but digging that deep takes two minutes. A look over the next hills first.
 			strolled++;
-			return survivor.search(false);
+			return seek(() -> {
+				BlockPos found = lava(12);
+				return found != null && Eyes.toil(level, body.blockPosition(), found) < 260;
+			});
 		}
 		if (lava == null) return pool();
 		// Over there first, and then he looks for a good spot.

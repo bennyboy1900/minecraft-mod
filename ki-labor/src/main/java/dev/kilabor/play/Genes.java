@@ -24,8 +24,8 @@ public final class Genes {
 		g.pearls = 12 + r.nextInt(5);
 		g.beds = 5 + r.nextInt(6);
 		g.stones = 24 + r.nextInt(30);
-		g.meals = 5 + r.nextInt(4);
-		g.mail = r.nextInt(2);
+		g.meals = 8 + r.nextInt(4);
+		g.mail = 1 + r.nextInt(2);
 		g.boats = r.nextInt(2);
 		g.hurry = r.nextInt(3) > 0;
 		g.village = r.nextBoolean();
@@ -70,7 +70,7 @@ public final class Genes {
 		if (r.nextInt(3) == 0) g.pearls = Math.clamp(g.pearls + r.nextInt(3) - 1, 12, 17);
 		if (r.nextInt(3) == 0) g.beds = Math.clamp(g.beds + r.nextInt(5) - 2, 0, 11);
 		if (r.nextInt(3) == 0) g.stones = Math.clamp(g.stones + r.nextInt(25) - 12, 12, 80);
-		if (r.nextInt(3) == 0) g.meals = Math.clamp(g.meals + r.nextInt(3) - 1, 4, 14);
+		if (r.nextInt(3) == 0) g.meals = Math.clamp(g.meals + r.nextInt(3) - 1, 6, 14);
 		if (r.nextInt(6) == 0) g.hurry = !g.hurry;
 		if (r.nextInt(6) == 0) g.village = !g.village;
 		if (r.nextInt(6) == 0) g.bow = !g.bow;

@@ -216,7 +216,7 @@ class Agent {
 
 	void log(String what) {
 		if (logger != null) logger.accept(what);
-		if (Drill.PART != null && human != null) dev.kilabor.mc.KiLabor.LOGGER.info("TUT {} {} hp {} {}", body.getName().getString(), body.tickCount / 20, (int) body.getHealth(), what);
+		if ((Drill.PART != null || System.getProperty("kilabor.sprint") != null) && human != null) dev.kilabor.mc.KiLabor.LOGGER.info("TUT {} {} hp {} {}", body.getName().getString(), body.tickCount / 20, (int) body.getHealth(), what);
 	}
 
 	/** Another name and another face than his job gives him, or null. */
@@ -698,9 +698,9 @@ class Agent {
 	}
 
 	/** Which way the others are, for somebody who has a compass. */
-	/** Out for something to eat. */
-	boolean famished() {
-		return false;
+	/** What he is out for: true as soon as he can see it. */
+	java.util.function.BooleanSupplier quarry() {
+		return null;
 	}
 
 	Vec3 heading() {

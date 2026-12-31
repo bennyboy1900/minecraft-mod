@@ -859,7 +859,8 @@ final class Survivor {
 				int x = (int) Math.floor(me.x + w.x * 44), z = (int) Math.floor(me.z + w.z * 44);
 				if (!level().hasChunk(x >> 4, z >> 4)) continue;
 				int top = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-				double cost = Math.abs(top - me.y) + (level().getFluidState(new BlockPos(x, top - 1, z)).isEmpty() ? 0 : 20) + i;
+				// Water, lava and cows are in the valley.
+				double cost = (top > me.y ? top - me.y : (me.y - top) * 0.3) + (level().getFluidState(new BlockPos(x, top - 1, z)).isEmpty() ? 0 : 20) + i;
 				if (cost >= least) continue;
 				least = cost;
 				way = w;
@@ -875,12 +876,13 @@ final class Survivor {
 			else if (level().hasChunk(x >> 4, z >> 4)) y = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		}
 		Task t = walk("search", new Vec3(goal.x, y, goal.z), 4, 600);
-		if (ore || !agent.famished()) return t;
-		// Whoever is out for something to eat looks around while he walks.
+		if (ore || agent.quarry() == null) return t;
+		var wants = agent.quarry();
+		// Whoever is out for something looks around while he walks.
 		Task look = new Task("search") {
 			@Override
 			boolean tick() {
-				return age % 10 == 9 && animal(48) != null || t.tick();
+				return age % 20 == 19 && wants.getAsBoolean() || t.tick();
 			}
 		};
 		look.most = 600;
@@ -1341,12 +1343,18 @@ final class Survivor {
 		return smelt(raw, Items.COOKED_BEEF, "food");
 	}
 
+	/** Whether there is water he could get to. */
+	boolean wet() {
+		since.remove("water");
+		return water() != null;
+	}
+
 	Task water() {
 		if (pack.count(Items.WATER_BUCKET) > 0 || pack.count(Items.BUCKET) == 0 || time < since.getOrDefault("water", -1)) return null;
 		BlockPos me = here();
-		BlockPos at = Eyes.find(level(), me, agent.steadfast() ? 6 : 4, 24, 40, s -> s.is(Blocks.WATER) && s.getFluidState().isSource(), (p, s) -> skip.containsKey(p) || !level().getBlockState(p.above()).isAir() ? -1 : Eyes.way(me, p) + (p.getY() < me.getY() - 7 && !level().canSeeSky(p.above()) ? 60 : 0));
+		BlockPos at = Eyes.find(level(), me, agent.steadfast() ? 8 : 4, 24, agent.steadfast() ? 90 : 40, s -> s.is(Blocks.WATER) && s.getFluidState().isSource(), (p, s) -> skip.containsKey(p) || !level().getBlockState(p.above()).isAir() ? -1 : Eyes.way(me, p) + (p.getY() < me.getY() - 7 && !level().canSeeSky(p.above()) ? 60 : 0));
 		if (at == null) {
-			since.put("water", time + 900);
+			since.put("water", time + (agent.steadfast() ? 60 : 900));
 			return null;
 		}
 		Task t = new Task("water") {

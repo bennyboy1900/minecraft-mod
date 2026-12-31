@@ -16,13 +16,15 @@ public final class Tactics {
 	public boolean peek;
 	/** Endermen: with a boat, and how much life it takes to fight one in the open. */
 	public boolean boat = true;
-	public int duel = 13, mob = 2;
+	public int duel = 21, mob = 1;
+	/** With so little life he hides from everybody but the blazes. */
+	public int shy = 14;
 
 	/** Everything that can be tried, from and to. */
-	private static final int[][] RANGE = {{1, 7}, {6, 16}, {12, 19}, {8, 18}, {60, 1200}, {10, 300}, {0, 1}, {0, 1}, {0, 1}, {6, 21}, {1, 5}};
+	private static final int[][] RANGE = {{1, 7}, {6, 16}, {12, 19}, {8, 18}, {60, 1200}, {10, 300}, {0, 1}, {0, 1}, {0, 1}, {6, 21}, {1, 5}, {6, 17}};
 
 	int[] values() {
-		return new int[]{swarm, low, well, rest, wait, sally, farm ? 1 : 0, peek ? 1 : 0, boat ? 1 : 0, duel, mob};
+		return new int[]{swarm, low, well, rest, wait, sally, farm ? 1 : 0, peek ? 1 : 0, boat ? 1 : 0, duel, mob, shy};
 	}
 
 	static Tactics of(int[] v) {
@@ -40,6 +42,7 @@ public final class Tactics {
 		t.boat = w[8] > 0;
 		t.duel = w[9];
 		t.mob = w[10];
+		t.shy = w[11];
 		return t;
 	}
 
