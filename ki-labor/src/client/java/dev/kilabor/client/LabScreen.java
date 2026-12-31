@@ -125,7 +125,7 @@ public final class LabScreen extends Table {
 		for (Page p : Page.values()) {
 			float w = d.width(p.title, 0.9F) + 13;
 			float o = spot("page" + p, x, 4, w, 23, b -> {
-				if (page == p) return;
+				if (page == p && !picking) return;
 				Sound.click();
 				picking = false;
 				asked = null;

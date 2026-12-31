@@ -40,6 +40,7 @@ public final class Group {
 	private static final int ROUND = 24576;
 	/** How much the example of the best counts, compared with own experience. */
 	private static final float EXAMPLE = 0.05F;
+	private final Lessons lessons = new Lessons();
 
 	public final String id;
 	public final Config config;
@@ -236,7 +237,7 @@ public final class Group {
 	private void art(DuelEnv env, boolean measured, boolean won) {
 		int k = env.kind.ordinal();
 		artFights[k]++;
-		if (measured) art[k] = art[k] < 0 ? won ? 1 : 0 : art[k] + ((won ? 1 : 0) - art[k]) * 0.01F;
+		if (measured) art[k] = art[k] < 0 ? won ? 1 : 0 : art[k] + ((won ? 1 : 0) - art[k]) * 0.02F;
 	}
 
 	private float at(Skill s) {
@@ -419,7 +420,7 @@ public final class Group {
 				DuelEnv d = new DuelEnv(t == null ? new Voxels(DuelEnv.SIZE, 12, DuelEnv.SIZE) : new Voxels(t.cells().w, t.cells().h, t.cells().d), n, many ? n : 2, (mode == Mode.TEAM ? Skill.TEAM : many ? Skill.FFA : Skill.DUEL).ordinal(), new Rng(rng.next()));
 				d.preset = Kit.Preset.values()[config.kit];
 				d.choose = this::art;
-				d.lift = 0.3F;
+				d.lift = 0.4F;
 				if (t != null) {
 					d.template = t.cells();
 					d.spawns = t.spawns();
@@ -666,7 +667,12 @@ public final class Group {
 		Policy p = policy[brain.ordinal()];
 		int heads = p.heads.length;
 		Ppo.Examples best = config.copyBest ? masters.draw(brain, p.obs, heads, 4096, levels, rng) : null;
-		report = Ppo.update(p, batches, config.effort, 1024, config.curiosity / (brain == Brain.MOVE ? 2000F : 1000F), config.rate / 100000F, best, EXAMPLE, pool, threads, rng);
+		float weight = EXAMPLE;
+		if (brain == Brain.FIGHT && config.quest == Quest.PVP && config.coach && Kit.Preset.values()[config.kit] == Kit.Preset.ALL) {
+			best = lessons.mix(best, art, live[0], bots, 4096, pool, rng);
+			weight += 0.25F * Lessons.need(art);
+		}
+		report = Ppo.update(p, batches, config.effort, 1024, config.curiosity / (brain == Brain.MOVE ? 2000F : 1000F), config.rate / 100000F, best, weight, pool, threads, rng);
 		live[brain.ordinal()] = p.actor.copy();
 		samples += report.samples();
 		sinceGeneration += report.samples();

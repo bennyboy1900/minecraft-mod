@@ -11,6 +11,11 @@ public record Kit(int sword, int axe, boolean bow, int arrows, boolean shield, i
 	 * @param carts minecarts with TNT, and as many rails
 	 */
 	public record Arms(boolean enchanted, boolean mace, int burst, boolean spear, int wind, int carts, int totems) {
+		/** Whether there is more to it than coming close and hitting. */
+		public boolean special() {
+			return mace || spear || carts > 0;
+		}
+
 		static final Arms NONE = new Arms(false, false, 0, false, 0, 0, 0);
 	}
 
@@ -55,6 +60,13 @@ public record Kit(int sword, int axe, boolean bow, int arrows, boolean shield, i
 	private static final float[] SWORDS = {1, 4, 5, 6, 7, 8}, AXES = {1, 7, 9, 9, 9, 10}, AXE_SPEED = {4, 0.8F, 0.8F, 0.9F, 1, 1};
 	private static final int[] ARMOR = {0, 7, 12, 15, 20, 20};
 	private static final int[] TOUGH = {0, 0, 0, 0, 8, 12};
+
+	/** Only what makes this way of fighting special. Whoever has a mace and a spear keeps one of them half of the time. */
+	public Kit pure(int which) {
+		boolean both = arms.mace && arms.spear;
+		Arms a = new Arms(arms.enchanted, arms.mace && !(both && which == 0), arms.burst, arms.spear && !(both && which == 1), arms.wind, arms.carts, arms.totems);
+		return new Kit(both ? sword : 0, both ? axe : 0, bow, arrows, shield, armor, blocks, bucket, apples, a);
+	}
 
 	/** Whether somebody with these things can get high up into the air. */
 	public boolean flies() {

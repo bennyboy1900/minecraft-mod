@@ -60,12 +60,13 @@ public final class MacroSim {
 		}
 
 		/** Prefers the steps after which most attempts get stuck. */
-		synchronized int pick(Rng rng) {
+		synchronized int pick(Rng rng, Quest quest) {
 			int last = -1;
-			for (int i = 0; i < count.length; i++) if (count[i] > 0) last = i;
+			for (int i = 0; i < quest.path.size(); i++) if (count[quest.path.get(i).ordinal()] > 0) last = i;
 			if (last < 0) return -1;
-			int at = Math.max(0, last - (int) (Math.abs(rng.gauss()) * 3));
-			return count[at] > 0 ? at : last;
+			int at = rng.chance(0.25) ? rng.below(last + 1) : Math.max(0, last - (int) (Math.abs(rng.gauss()) * 3));
+			while (count[quest.path.get(at).ordinal()] == 0) at++;
+			return quest.path.get(at).ordinal();
 		}
 
 		synchronized void load(int m, Survivor into, Rng rng) {
@@ -104,7 +105,7 @@ public final class MacroSim {
 			s.mode = mode;
 			resumed[i] = false;
 			if (mode == PROGRESS && archive != null && rng.chance(0.5)) {
-				int m = archive.pick(rng);
+				int m = archive.pick(rng, quest);
 				if (m >= 0) {
 					archive.load(m, s, rng);
 					s.steps = 0;

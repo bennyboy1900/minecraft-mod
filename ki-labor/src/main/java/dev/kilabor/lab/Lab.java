@@ -70,6 +70,7 @@ public final class Lab {
 					}
 				}
 			}
+			groups.sort(java.util.Comparator.comparing(g -> g.config.quest));
 		} catch (IOException e) {
 			if (!(e instanceof java.nio.file.NoSuchFileException)) log.accept("Labor: " + e);
 		}

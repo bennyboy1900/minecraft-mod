@@ -27,6 +27,8 @@ public final class DuelEnv extends Env {
 	/** How many times longer than usual a fight may take. */
 	public int patience = 1;
 	private final double[] last;
+	/** What the hints were already given for: smashes, lunges, stabs, blasts, minecarts and wind charges. */
+	private final int[][] seen;
 
 	/** @param teams number of teams, the bots are spread evenly */
 	public DuelEnv(Grid grid, int count, int teams, int skill, Rng rng) {
@@ -39,6 +41,7 @@ public final class DuelEnv extends Env {
 		this.teams = teams;
 		this.skill = skill;
 		last = new double[count];
+		seen = new int[count][6];
 		limit = 1200 + Math.max(0, count - 6) * 25;
 	}
 
@@ -67,6 +70,12 @@ public final class DuelEnv extends Env {
 	protected void setup() {
 		winner = -1;
 		Kit kit = draw();
+		fair = true;
+		if (lift > 0 && kit.arms().special() && rng.chance(0.5)) {
+			// Without the weapon everybody already knows, only the new one is left to win with.
+			fair = false;
+			kit = kit.pure(rng.below(4));
+		}
 		limit = ((kit.armor() == 5 ? 2400 : 1200) + Math.max(0, bots.length - 6) * 25) * patience;
 		level = (float) levels.applyAsDouble(skill);
 		if (template != null) ((Voxels) arena.grid).copy(template);
@@ -93,13 +102,17 @@ public final class DuelEnv extends Env {
 			} else {
 				double a = (turn + 360.0 * f.team / teams) * Body.DEG, r = size > SIZE ? size / 2.0 - 3 - rng.unit() * size / 4 : Math.min(10, out), side = (i / teams - (bots.length / teams - 1) / 2.0) * 1.5;
 				double x = size / 2.0 + Math.cos(a) * r - Math.sin(a) * side, z = size / 2.0 + Math.sin(a) * r + Math.cos(a) * side;
-				f.place(x, FLOOR, z, (float) Math.toDegrees(Math.atan2(-(size / 2.0 - x), size / 2.0 - z)) + rng.range(-40, 40));
-				for (int up = 1; up < 6 && !f.free(arena.grid, x, f.y, z); up++) f.y = FLOOR + up;
+				// Hills and pillars can be in the way. A real player is put there right away, so this comes first.
+				double high = FLOOR;
+				while (high < FLOOR + 5 && !f.free(arena.grid, x, high, z)) high++;
+				f.place(x, high, z, (float) Math.toDegrees(Math.atan2(-(size / 2.0 - x), size / 2.0 - z)) + rng.range(-40, 40));
 			}
 			goals[i].task = -1;
 			last[i] = Double.NaN;
+			java.util.Arrays.fill(seen[i], 0);
+			seen[i][4] = f.carts;
+			seen[i][5] = f.wind;
 		}
-		fair = true;
 		if (lift > 0 && kit.armor() == 5 && rng.chance(0.5)) {
 			// Fights in this armor last for minutes. Those that start late teach how to bring them to an end.
 			fair = false;
@@ -234,6 +247,27 @@ public final class DuelEnv extends Env {
 		super.timeout();
 	}
 
+	/**
+	 * A small reward for each part of a trick that takes several steps. Damage alone says nothing about the first of
+	 * them, and nobody jumps up on a wind charge by chance and then also hits with a mace.
+	 */
+	private void hint(int i, Fighter f, Fighter o, double dist) {
+		int[] s = seen[i];
+		if (f.smashes > s[0]) reward[i] += 0.3F;
+		// Forwards towards the other one, best of all from the air.
+		if (f.lunges > s[1] && f.lunges <= 25 && dist > 3.5 && f.vx * (o.x - f.x) + f.vz * (o.z - f.z) > 0.7 * dist) reward[i] += f.ground ? 0.03F : 0.08F;
+		if (f.stabs > s[2]) reward[i] += 0.3F;
+		if (f.blasts > s[3]) reward[i] += 0.4F;
+		if (f.carts < s[4] && dist < 6) for (Cart c : arena.carts) if (c.by == f && c.age <= 1) reward[i] += Math.hypot(c.x - o.x, c.z - o.z) < 2.5 ? 0.15F : 0.03F;
+		if (f.wind < s[5] && f.pitch > 60 && f.wind > f.kit.arms().wind() - 30 && dist < 9) reward[i] += f.ground ? 0.02F : 0.05F;
+		s[0] = f.smashes;
+		s[1] = f.lunges;
+		s[2] = f.stabs;
+		s[3] = f.blasts;
+		s[4] = f.carts;
+		s[5] = f.wind;
+	}
+
 	private int alive() {
 		int first = -1, n = 0;
 		for (Fighter f : bots) if (!f.dead && f.team != first) {
@@ -258,6 +292,7 @@ public final class DuelEnv extends Env {
 			if (!Double.isNaN(last[i])) reward[i] += (float) (now - last[i]);
 			last[i] = now;
 			reward[i] -= 0.0004F;
+			if (lift > 0 && f.kit.arms().special()) hint(i, f, o, dist);
 		}
 		if (alive() > 1) return;
 		over = true;

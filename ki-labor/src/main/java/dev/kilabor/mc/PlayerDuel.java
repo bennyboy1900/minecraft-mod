@@ -318,6 +318,10 @@ public final class PlayerDuel implements Session {
 			body.setDeltaMovement(Vec3.ZERO);
 			return;
 		}
+		// Bots do not heal by themselves, so a full stomach must not do it for the player either.
+		var food = player.getFoodData();
+		if (food.getFoodLevel() > 17) food.setFoodLevel(17);
+		food.setSaturation(0);
 		me.pull();
 		foe.pull();
 		foe.x -= origin.getX();
@@ -493,6 +497,8 @@ public final class PlayerDuel implements Session {
 	/** @return true if this death only means that the fight is over */
 	public boolean died(ServerPlayer who) {
 		if (who != player || state != State.FIGHT) return false;
+		// Asked before the game has looked for a totem.
+		if (who.getMainHandItem().is(Items.TOTEM_OF_UNDYING) || who.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) return false;
 		player.setHealth(1);
 		finish(false, false);
 		return true;
@@ -500,7 +506,7 @@ public final class PlayerDuel implements Session {
 
 	public String debug() {
 		double dx = foe.x - me.x, dz = foe.z - me.z, dist = Math.sqrt(dx * dx + dz * dz), face = Math.toDegrees(Math.atan2(-dx, dz));
-		return String.format(java.util.Locale.ROOT, "%s Abstand %.1f, zielt %.0f Grad daneben, Pitch %.0f, schwingt %d, trifft %d, Schaden %.1f, Spieler %.1f, Bot %.1f", state, dist, Math.abs(Body.wrap((float) face - me.yaw)), me.pitch, me.swings, me.hits, me.dealt, foe.health, me.health);
+		return String.format(java.util.Locale.ROOT, "%s Abstand %.1f, zielt %.0f Grad daneben, Pitch %.0f, schwingt %d, trifft %d, Schaden %.1f, Spieler %.1f, Bot %.1f, %s: Smash %d, Lunge %d, Speer %d, Loren %d/%d, Totems %d/%d", state, dist, Math.abs(Body.wrap((float) face - me.yaw)), me.pitch, me.swings, me.hits, me.dealt, foe.health, me.health, env.kind, me.smashes, me.lunges, me.stabs, me.blasts, env.arena.carts.size(), me.totems, foe.totems);
 	}
 
 	/** What both really fight with. */

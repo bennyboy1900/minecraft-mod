@@ -4,13 +4,17 @@ import dev.kilabor.learn.Batch;
 import dev.kilabor.learn.Policy;
 import dev.kilabor.learn.Ppo;
 import dev.kilabor.learn.Rng;
+import dev.kilabor.macro.Boost;
 import dev.kilabor.macro.Deed;
 import dev.kilabor.macro.Item;
 import dev.kilabor.macro.Lore;
 import dev.kilabor.macro.MacroSim;
 import dev.kilabor.macro.Milestone;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.macro.Survivor;
 import dev.kilabor.sim.DuelEnv;
+import dev.kilabor.sim.Fighter;
+import dev.kilabor.sim.Kit;
 import dev.kilabor.sim.MoveEnv;
 import dev.kilabor.sim.Sparring;
 import dev.kilabor.sim.Task;
@@ -354,5 +358,106 @@ class LabTest {
 			for (int i = 0; i < d.length; i++) sum += y[i] * d[i];
 		}
 		return sum;
+	}
+
+	/** Two of them face to face on flat ground, five blocks up is allowed. */
+	private static DuelEnv ring(Kit.Preset kit, double apart) {
+		DuelEnv e = new DuelEnv(new Voxels(DuelEnv.SIZE, 12, DuelEnv.SIZE), 2, 2, 0, new Rng(4));
+		e.preset = kit;
+		e.reset();
+		e.arena.grid.fill(1, DuelEnv.FLOOR, 1, DuelEnv.SIZE - 2, 11, DuelEnv.SIZE - 2, dev.kilabor.sim.Grid.AIR);
+		e.bots[0].place(13, DuelEnv.FLOOR, 5, 0);
+		e.bots[1].place(13, DuelEnv.FLOOR, 5 + apart, 180);
+		return e;
+	}
+
+	@Test
+	void maceHitsHarderTheDeeperTheFall() {
+		float[] lost = new float[2];
+		for (int k = 0; k < 2; k++) {
+			DuelEnv e = ring(Kit.Preset.MACE, 1);
+			Fighter f = e.bots[0];
+			f.select(Fighter.MACE);
+			f.pitch = 50;
+			if (k == 1) f.y += 6;
+			f.sinceHit = 100;
+			for (int t = 0; t < 40 && f.hits == 0; t++) {
+				f.sinceHit = 100;
+				f.hand = f.y < DuelEnv.FLOOR + 2 ? Fighter.ATTACK : Fighter.NONE;
+				e.tick();
+			}
+			lost[k] = e.bots[1].taken;
+			assertEquals(k, f.smashes);
+			assertTrue(f.health > 19, "the blow catches the fall");
+		}
+		assertTrue(lost[1] > lost[0] * 3, lost[0] + " and " + lost[1]);
+	}
+
+	@Test
+	void lungeCarriesFurtherThroughTheAir() {
+		double[] way = new double[2];
+		for (int k = 0; k < 2; k++) {
+			DuelEnv e = ring(Kit.Preset.SPEAR, 18);
+			Fighter f = e.bots[0];
+			f.select(Fighter.SPEAR);
+			f.sinceHit = 100;
+			if (k == 1) f.y += 5;
+			e.tick();
+			f.hand = Fighter.ATTACK;
+			e.tick();
+			f.hand = Fighter.NONE;
+			for (int t = 0; t < 12; t++) e.tick();
+			assertEquals(1, f.lunges);
+			way[k] = f.z - 5;
+		}
+		assertTrue(way[1] > 6 && way[1] > way[0] * 2, way[0] + " and " + way[1]);
+	}
+
+	@Test
+	void burningArrowSetsOffTheMinecartAndTheTotemSaves() {
+		DuelEnv e = ring(Kit.Preset.CART, 8);
+		Fighter f = e.bots[0], o = e.bots[1];
+		e.arena.put(f, o.x, o.y + 0.06, o.z - 1);
+		f.select(Fighter.BOW);
+		f.pitch = 7;
+		o.health = 3;
+		int before = o.totems;
+		for (int t = 0; t < 60 && f.blasts == 0; t++) {
+			f.hand = f.using < 22 ? Fighter.USE : Fighter.NONE;
+			e.tick();
+		}
+		assertEquals(1, f.blasts);
+		assertFalse(o.dead);
+		assertEquals(before - 1, o.totems);
+	}
+
+	@Test
+	void everyGoalKeepsItsOwnFiles(@TempDir Path folder) throws Exception {
+		Lab lab = new Lab(folder);
+		for (Quest q : Quest.values()) {
+			Config c = new Config(q);
+			c.name = q.title;
+			lab.create(c);
+		}
+		lab.saveAll();
+		try (var all = Files.list(folder.resolve("gruppen"))) {
+			assertEquals(Quest.COUNT, all.count());
+		}
+		try (var all = Files.list(folder.resolve("gruppen"))) {
+			for (Path p : all.toList()) {
+				Group g = Store.read(p);
+				assertEquals(g.config.quest.title, g.config.name);
+				assertTrue(p.getFileName().toString().startsWith(g.config.quest.name().toLowerCase(java.util.Locale.ROOT)));
+			}
+		}
+	}
+
+	@Test
+	void everyEffectHasASource() {
+		int n = 0;
+		for (Boost b : Boost.values()) n += b.effects.length;
+		assertEquals(35, n);
+		assertEquals(Milestone.FULL_NETHERITE, Quest.NETHERITE.path.getLast());
+		assertEquals(Milestone.ALL_EFFECTS, Quest.EFFECTS.path.getLast());
 	}
 }

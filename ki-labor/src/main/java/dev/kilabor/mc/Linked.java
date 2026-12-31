@@ -31,6 +31,7 @@ public final class Linked extends Fighter {
 	/** The damage since the last look came from the own side and is already counted. */
 	private boolean told;
 	private float charged = 1;
+	private net.minecraft.world.item.Item holding;
 	/** How strong the last blow of a player was. */
 	public float lastCharge = 1;
 	/** The fight this belongs to and who gets the credit for damage. */
@@ -136,12 +137,14 @@ public final class Linked extends Fighter {
 		using = p.isUsingItem() ? using + 1 : 0;
 		// Every click starts the strength of the next blow from zero.
 		float charge = p.getAttackStrengthScale(0);
-		if (charge < charged) {
+		// Taking something else into the hand does so too, but is no blow.
+		if (charge < charged && held.getItem() == holding) {
 			lastCharge = charged;
 			swings++;
 			sinceHit = 0;
 		}
 		charged = charge;
+		holding = held.getItem();
 	}
 
 	private int lasts(Holder<MobEffect> what) {

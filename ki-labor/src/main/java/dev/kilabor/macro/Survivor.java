@@ -154,9 +154,11 @@ public final class Survivor {
 	public float gain(Item item, int count) {
 		int i = item.ordinal(), cap = item.need * 3;
 		inv[i] = Math.min(64, inv[i] + count);
-		if (item == Item.DIAMOND && quest == Quest.NETHERITE) cap = 48;
-		int before = Math.min(most[i], cap), now = Math.min(inv[i], cap);
-		most[i] = Math.max(most[i], inv[i]);
+		// These are used up on the way and needed again, so all of them count together and not only the biggest pile.
+		boolean sum = quest == Quest.NETHERITE && (item == Item.DIAMOND || i >= Item.GOLD.ordinal() && i <= Item.TEMPLATE.ordinal());
+		if (sum) cap = item == Item.DIAMOND ? 48 : item == Item.TEMPLATE ? 7 : item.need;
+		int before = Math.min(most[i], cap), now = Math.min(sum ? most[i] + count : inv[i], cap);
+		most[i] = sum ? most[i] + count : Math.max(most[i], inv[i]);
 		float worth = switch (item) {
 			case ROD, PEARL, EYE -> 0.12F;
 			// Little, because there are ways without them.

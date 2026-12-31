@@ -7,6 +7,7 @@ import dev.kilabor.lab.Lab;
 import dev.kilabor.lab.Mode;
 import dev.kilabor.macro.Deed;
 import dev.kilabor.macro.Milestone;
+import dev.kilabor.macro.Quest;
 import dev.kilabor.sim.Kit;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -79,6 +80,8 @@ public final class KiLabor implements ModInitializer {
 					Live.arena(List.of(g), new ArenaSession.Setup(mode.equals("LAGER") ? null : Mode.valueOf(mode), null, IntegerArgument.getInteger(c, "anzahl"), -1, Kit.Preset.ALL, null, null, IntegerArgument.getInteger(c, "tempo")), c.getSource().getPlayer());
 					return 1;
 				})))))
+				// A fight without any menu, against the best bot of the group that trains for it.
+				.then(duels())
 				// Puts the first bot right before a step, to test the late parts without waiting for hours.
 				.then(Commands.literal("skip").then(Commands.argument("schritt", StringArgument.word()).executes(c -> {
 					for (Session s : Live.sessions()) if (s instanceof WildSession w) w.bots.getFirst().skip(Milestone.valueOf(StringArgument.getString(c, "schritt")));
@@ -88,6 +91,19 @@ public final class KiLabor implements ModInitializer {
 					for (Session s : Live.sessions()) if (s instanceof WildSession w) for (WildBot b : w.bots) if (b.rest == 0) b.order(Deed.valueOf(StringArgument.getString(c, "tat")));
 					return 1;
 				})))));
+	}
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> duels() {
+		var all = Commands.literal("duell");
+		for (Kit.Preset kit : Kit.Preset.values()) if (kit != Kit.Preset.MIXED) all.then(Commands.literal(kit.name().toLowerCase(Locale.ROOT)).executes(c -> {
+			Group g = null;
+			for (Group o : Lab.get().groups) if (g == null || o.config.quest == Quest.PVP && (g.config.quest != Quest.PVP || o.samples > g.samples)) g = o;
+			ServerPlayer p = c.getSource().getPlayer();
+			if (g == null || p == null) return 0;
+			Live.duel(g, g.last(), g.index(g.best(dev.kilabor.lab.Skill.DUEL)), kit, null, p);
+			return 1;
+		}));
+		return all;
 	}
 
 	private static void say(CommandSourceStack to, String text) {
