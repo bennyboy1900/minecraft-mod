@@ -5,10 +5,7 @@ import dev.lockout.events.Puppet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -68,8 +65,6 @@ class Troop implements Star {
 	private int regroup, wary;
 	private int struck = -99, strafe = 1, eating = -1, draw = -1, tap, guard, stunned, side, cast, sprung = -1, trapped;
 	int busy, blink;
-	/** How much faster than others he works. */
-	double haste = 1;
 	ItemStack weapon = ItemStack.EMPTY, pick = ItemStack.EMPTY, axe = ItemStack.EMPTY, shovel = ItemStack.EMPTY, bow = ItemStack.EMPTY, mace = ItemStack.EMPTY;
 	int stones, arrows;
 	private BlockState stone = Blocks.COBBLESTONE.defaultBlockState();
@@ -97,8 +92,6 @@ class Troop implements Star {
 
 	/** Whom he wants to give something, see {@link Crew}. */
 	Crew.Errand errand;
-	/** How he gets wherever he wants to go. */
-	final Paths.Way way = new Paths.Way();
 	/** How often he has helped somebody. */
 	int favors;
 
@@ -408,7 +401,7 @@ class Troop implements Star {
 			doing = "held";
 			return;
 		}
-		if ((age + blink) % 10 == 0) foe = war.choose(this, war.nearest(this, sight()));
+		if ((age + blink) % 10 == 0) foe = war.nearest(this, sight());
 		if ((age + blink) % 4 == 0) apart = war.open() && war.clever[team] && !war.field().flat ? war.room(this) : null;
 		if ((age + blink) % 40 == 0) {
 			sort();
@@ -445,7 +438,6 @@ class Troop implements Star {
 			return;
 		}
 		if (swat(far)) return;
-		if (war.directs(this, fights, far)) return;
 		if (war.crew.helps(this, fights, far)) return;
 		if (fights && falls(far)) return;
 		if (fights && (far < 26 || ready()) && fight(far)) return;
@@ -600,10 +592,6 @@ class Troop implements Star {
 
 	/** Hits a block until it is gone. @return true when it is, or when it never will be */
 	boolean mine(BlockPos p) {
-		if (war.fixed(p)) {
-			calm();
-			return true;
-		}
 		BlockState s = world().getBlockState(p);
 		if (s.isAir() || s.canBeReplaced() && s.getFluidState().isEmpty() && !s.is(Blocks.COBWEB)) {
 			calm();
@@ -622,7 +610,7 @@ class Troop implements Star {
 		ItemStack t = tool(s);
 		hold(t);
 		boolean right = !s.requiresCorrectToolForDrops() || t.isCorrectToolForDrops(s);
-		progress += hard == 0 ? 1 : Math.max(1, t.getDestroySpeed(s)) / (hard * (right ? 30 : 100)) / SLOW[skill] * haste;
+		progress += hard == 0 ? 1 : Math.max(1, t.getDestroySpeed(s)) / (hard * (right ? 30 : 100)) / SLOW[skill];
 		if (age % 5 == 0) swing();
 		if (war.loud() && age % 4 == 0) s.getSounds(world()).hitSound().ifPresent(h -> world().playSound(null, p, h.value(), SoundSource.BLOCKS, 0.3F, 0.5F));
 		int now = Math.min(9, (int) (progress * 10));
@@ -725,11 +713,6 @@ class Troop implements Star {
 		Vec3 d = to.subtract(pos);
 		double h = d.horizontalDistance();
 		if (h < near && Math.abs(d.y) < Math.max(1.2, near)) return true;
-		Vec3 via = war.via(this, to);
-		if (via != null) {
-			d = via.subtract(pos);
-			h = d.horizontalDistance();
-		}
 		if (breaking != null) {
 			if (Vec3.atCenterOf(breaking).distanceTo(body.getEyePosition()) < 5) {
 				mine(breaking);
@@ -770,7 +753,7 @@ class Troop implements Star {
 			if (body.onGround() && pos.y < base0()) base = null;
 			return false;
 		}
-		if (h < 0.75 && via == null) {
+		if (h < 0.75) {
 			if (d.y > 1) up(c);
 			else if (d.y < -0.9) down(c);
 			else return true;
@@ -860,7 +843,7 @@ class Troop implements Star {
 		}
 		BlockPos wall = rise || solid(n) && !solid(n.above()) ? solid(c.above(2)) ? c.above(2) : solid(n.above(2)) ? n.above(2) : n.above() : solid(n.above()) ? n.above() : n;
 		if (!solid(wall)) wall = solid(n.above()) ? n.above() : n;
-		if (world().getBlockState(wall).getDestroySpeed(world(), wall) < 0 || war.fixed(wall)) {
+		if (world().getBlockState(wall).getDestroySpeed(world(), wall) < 0) {
 			dodge = 30;
 			side++;
 			aside = war.field().flat ? null : dir.getClockWise();
@@ -911,7 +894,7 @@ class Troop implements Star {
 		}
 		for (Direction s : Direction.Plane.HORIZONTAL) for (int y = 1; y >= 0; y--) {
 			BlockPos p = c.relative(s).above(y);
-			if (!solid(p) || world().getBlockState(p).getDestroySpeed(world(), p) < 0 || war.fixed(p)) continue;
+			if (!solid(p) || world().getBlockState(p).getDestroySpeed(world(), p) < 0) continue;
 			mine(p);
 			return;
 		}
@@ -938,8 +921,6 @@ class Troop implements Star {
 
 	/** What he still wants, the most urgent first. */
 	private Field.Good wants() {
-		Field.Good told = war.wish(this);
-		if (told != null) return told;
 		int logs = pack.count(s -> s.is(ItemTags.LOGS)) * 4 + pack.count(s -> s.is(ItemTags.PLANKS));
 		if (pick.isEmpty() && logs + has(Items.STICK) / 2 < 6) return Field.Good.WOOD;
 		if (logs < 3 && has(Items.STICK) < 4) return Field.Good.WOOD;

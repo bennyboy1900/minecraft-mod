@@ -108,16 +108,6 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Vor dem Umbau zu zweit auf einem eigenen Server: jemanden runterboxen, Verbindung verlieren und mitten in der Runde zurückkommen, nach 45 Sekunden ohne Verbindung ausscheiden
 - Nicht geprüft: der Umbau zu zweit, mehr als zwei Spieler, Teams mit mehreren Leuten und ob Items und Abklingzeiten über viele Runden ausgewogen sind
 
-**Quiz**
-- Drei ganze Shows von der Eröffnung bis zur Siegerehrung, zwei davon direkt hintereinander ohne Neustart, eine zu zweit. Geantwortet haben Zufallstasten, teils mit schnellerer Uhr
-- Jedes Format, alle 18 Spiele auf der Leinwand, alle 22 Minispiele, alle Mutproben und alle Experimente liefen mindestens einmal durch, vieles davon mit beschleunigter Uhr
-- 16 Mutproben, bei denen man etwas aushalten muss, ohne eine Taste zu drücken: Bis zur Höchstzeit kommt so keiner mehr
-- Zu zweit: später dazukommen und zuschauen, bei einer Frage und mitten in einem Minispiel aussteigen, wiederkommen und auf dem eigenen Platz weiterspielen
-- Trailer ganz angesehen und als Film aufgenommen, im Film versteht eine Spracherkennung jeden Satz von Rainer
-- Nicht geprüft: mehr als zwei Menschen, ob die Punkte über viele Shows ausgewogen sind, und wie Musik und Publikum auf Menschen wirken
-- Auflösungstafel, Punktetafel und Aufgabentexte (24.12.): jedes Frageformat, ein Arenaspiel und das Finale (bis auf die Auflösung der letzten Frage) einmal mit einem Client und zwei Computerkandidaten gespielt
-- Zahlentasten: Hotbar auf R und Inventar auf 4 gelegt. In der Frage antwortet die 4 (auch der Nummernblock) und R tut nichts, im Minispiel wechselt R den Slot und die 4 öffnet das Inventar
-
 **Trailer**
 - Alle Szenen der sieben Modi im Spiel angesehen, bei LOCKOUT Auktion und Klassisch
 - Bis zum Ende und dann in die Runde (Markt, Random Events, Lucky Pillars), überspringen, Abbruch mittendrin, „Beim ersten Mal“ und „Aus“
@@ -218,17 +208,6 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Beide im Dauertest auf der Oberfläche, einmal normal und einmal mit Sterben, Rausgehen und Dimensionswechsel mittendrin
 - Nicht geprüft: Schildsurfen von anderen Spielern aus gesehen, auf langen natürlichen Berghängen und mit Ping, der Klang des Schilds, Mobs, die beim Ende des Events unter einer niedrigen Decke stecken
 
-**Maulwurf (26.12.2026)**
-- Vier Clients auf einem eigenen Server: beitreten, Lobby am Himmel, Start, Kill, Leiche melden, abstimmen, Maulwurf fliegt raus, Siegerehrung auf allen vier Bildschirmen
-- Alle 17 Quests mit echten Klicks gespielt, beim Brot alles bis zum fertigen Laib
-- Licht, Kessel, Gas und Funk mit echten Klicks gelöst, den Einsturz teilweise freigegraben. Türen nur im Bild
-- Alle vier Kills, Rauch, Schatten, Vergraben, Verkleiden, Wächter, Sanitäter, Lorenfahrt, Wasseraufzug nach oben, Finale am Förderkorb
-- Bots als Maulwurf: gut fünf Minuten einer Runde beobachtet, mit Kills nach rund 90 und 240 Sekunden
-- Neue Map (Häuser, Glockenturm, Höhlen neu gebaut): alle 17 Quests und Licht, Kessel, Gas, Funk noch einmal mit echten Klicks gespielt, eine Bot-Runde bis nach der ersten Abstimmung, Erklärszenen angesehen. Finale, Einsturz und mehrere Clients auf der neuen Map nicht noch einmal
-- Nach dem Auseinanderrücken der Häuser: Wolle, Post, Probe, Milch, Funk und Gas noch einmal mit echten Klicks. Maskerade über die Grubentafel gestartet, Bots, eigener Spieler, Mord und Versammlung dabei angesehen, nach 30 Sekunden sehen alle wieder aus wie vorher. Mit mehreren echten Clients noch nicht
-- Grubentafel: Klicks in drei Blickrichtungen (vorher kamen sie nur in einer an)
-- Nicht geprüft: ganze Runden mit echten Menschen und ihre Balance, der Wasseraufzug nach unten, Klang (kein Tonausgang)
-
 **Überschall (27.12.2026)**
 - Allein: abheben, Düsenflügel ab 150 km/h, rote zitternde Anzeige, Lichtblitz ab 400, 500 km/h gehalten, Crash an Land mit 390 km/h und unter Wasser mit 122
 - Zwei Clients auf einem eigenen Server: nebeneinander bis 500 km/h mit verschiedenen Farben, der andere ist mit Flügeln und Streifen zu sehen, Frontalzusammenstoß mit zusammen 402 km/h
@@ -278,7 +257,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 ## Automatische Tests
 
-`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars und die Rundenplanung vom Quiz.
+`./gradlew test` prüft Karte, Auktion, Wertung, Eventauswahl, die Verteilung beim Tausch, die Preisberechnung des Marktes, die Questauswahl von Force sowie Voreinstellungen und Säulenabstände von Lucky Pillars.
 
 ## Nicht getestet
 
@@ -301,7 +280,6 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Schnecke, neues Modell: im eigenen Spiel von allen Seiten angesehen, dazu Schleimspur, Wand hochklettern, Verstecken im Haus und Tod durch Berührung. Mit den Mods aus dem Modpack (ohne Essential) gestartet. Nicht geprüft: Vulkan, echte Grafikkarte, zu zweit
 - Alles, was du sagst, ist weg: im eigenen Spiel mit künstlichem Mikrofon und künstlicher Stimme: Download, Mikrofon-Fenster, Enthüllung, Kiste, Erde, Gras, Stein, Wasser, Truhe, „Stone“, ein Block mitten im Satz, normales Gerede ohne Treffer, zweiter Spieler in einem anderen Chunk (Testspieler), Sturz ohne Schutz tödlich, Rangliste am Ende. Nicht geprüft: echte Stimmen und Mikrofone, Windows, zwei echte Clients, Discord nebenbei. Mit dem Modpack (ohne Essential) lief eine Runde mit dem Event.
 - Hunter und die menschlicheren Bots (auch 1vs1 und Tung Tung Tung): Hindernisläufe ohne Bild (Mauer, Brücke, Turm, Sprünge, Wasser, Lava, Falle, Tür, Leiter, keine Blöcke, Stürze mit Wassereimer) und 100 Blöcke durch echtes Gelände, unter die Erde und durch den Nether. In gefluteten Höhlen und im Nether kommt er nicht jedes Mal an, dann taucht er nach einer Weile ungesehen woanders auf. Dauertest an der Oberfläche und im Nether mit drei Testspielern. Im eigenen Spiel mit den Mods aus dem Modpack (ohne Essential): Bridgen, Hochbauen, Kampf, bessere Rüstung übernehmen, Tod mit Beute, Wechsel in den Nether, Tung Tung Tung, 1vs1. Nicht geprüft: Speichern und Laden mit lebendem Hunter, zwei echte Clients, Klang mit Ohren, echte Grafikkarte, ob er im Kampf gegen einen echten Menschen fair ist
-- Feldherr: Computer gegen Computer ohne Bild auf den zwei Burgen (Wiese, Wüste, Schnee, Nether) und in der Schlucht. Im eigenen Spiel alle Menüs, Befehle, Powers, Einkauf, Burg-Map, Außenposten, Katapult, Bett zerstört und Endbildschirm angesehen. Eine Runde mit zwei echten Clients auf einem eigenen Server (vor dem Umbau der Menüs). Nicht geprüft: echte Menschen gegeneinander, Balance zwischen Menschen, Klang mit Ohren, echte Grafikkarte, Wiederkommen mitten in der Runde
 
 ## Bekannte Grenzen
 

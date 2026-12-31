@@ -1,6 +1,5 @@
 package dev.lockout.client.mixin.jade;
 
-import dev.lockout.client.ClientMatch;
 import dev.lockout.client.events.BackroomsView;
 import dev.lockout.client.events.RailgunView;
 import dev.lockout.client.show.ShowView;
@@ -16,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class OverlayRendererMixin {
 	@Inject(method = "shouldShow", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
 	private static void lockout$quiet(CallbackInfoReturnable<Boolean> info) {
-		if (BackroomsView.inside() || RailgunView.filming() || RailgunView.scoped() || ShowView.on() || ClientMatch.is("warlord")) info.setReturnValue(false);
+		if (BackroomsView.inside() || RailgunView.filming() || RailgunView.scoped() || ShowView.on()) info.setReturnValue(false);
 	}
 }

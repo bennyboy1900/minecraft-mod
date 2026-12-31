@@ -11,8 +11,6 @@ import json
 import pathlib
 import sys
 
-import quiz_band
-
 OUT = pathlib.Path("src/main/resources/assets/lockout")
 CUES = {}
 
@@ -231,60 +229,8 @@ STAGE = {
 for name, layers in STAGE.items():
     cue("stage." + name, *layers)
 
-# ---------------------------------------------------------------- Quiz
-cue("quiz.theme", roll(10, 0, 0.2, 0.7), tune("trumpet", [(10, 13), (14, 18), (18, 22), (22, 20), (28, 10, 13, 18), (34, 10, 13, 18, 22)], 0.55), tune("bell", [(10, 13), (14, 18), (18, 22), (22, 20), (34, 18, 22)], 0.4),
-    tune("bd", [(10, 6), (18, 6), (28, 6), (34, 4)], 0.8), tune("bass", [(10, 6), (18, 3), (28, 1), (34, 6)], 0.8), L(BLASTS, 0.8, 0.9, 34), L("fireworks/twinkle1", 0.6, 1, 42))
-cue("quiz.format", L("item/trident/riptide1", 0.35, 1.5), tune("iron_xylophone", [(3, 13), (5, 18), (7, 22), (9, 20)], 0.6), tune("trumpet", [(12, 10, 13, 18)], 0.42), tune("bd", [(3, 6), (12, 5)], 0.7))
-cue("quiz.question", tune("bell", [(0, 13), (3, 18)], 0.4), tune("harp2", [(0, 6, 13), (3, 10, 18)], 0.6), L("item/book/open_flip1", 0.6, 1.2))
-cue("quiz.lock", L("random/wood_click", 0.8, 0.8), L("block/iron_trapdoor/close1", 0.4, 1.4), tune("bass", [(0, 6)], 0.7))
-cue("quiz.right", tune("iron_xylophone", [(0, 13), (2, 18), (4, 22)], 0.7), tune("bell", [(4, 18, 22)], 0.45), L(ORB, 0.35, 1.3, 4))
-cue("quiz.wrong", tune("trumpet_oxidized", [(0, 7, 8), (5, 1, 2)], 0.5), tune("didgeridoo", [(0, 6), (5, 1)], 0.6))
-cue("quiz.nope", tune("bass", [(0, 6), (3, 2)], 0.8), L("block/decorated_pot/insert_fail1 block/decorated_pot/insert_fail2", 0.7, 0.8))
-cue("quiz.pling", tune("bell", [(0, 18)], 0.45), tune("iron_xylophone", [(0, 18)], 0.5), L(GAVEL, 0.2, 1.5))
-cue("quiz.step", L("random/wood_click", 0.35, 1.5))
-cue("quiz.tick", L("random/wood_click", 0.9, 0.9), L("note/hat", 0.6, 1))
-cue("quiz.count", L("random/wood_click", 0.9, 0.7), tune("bd", [(0, 6)], 0.7), tune("harp2", [(0, 6)], 0.6))
-cue("quiz.gong", L(TOLL, 1, 0.75), L("block/bell/resonate", 0.4, 0.8, 1), tune("bell", [(0, 1, 6)], 0.5), L(SMASH, 0.35, 0.8))
-cue("quiz.buzz", tune("trumpet_weathered", [(0, 5, 6), (2, 5, 6), (4, 5, 6)], 0.6), tune("didgeridoo", [(0, 8)], 0.8), L(GAVEL, 0.7, 0.8), L("random/click", 1, 0.7))
-cue("quiz.whoosh", L("item/trident/throw1", 0.4, 0.9), L("entity/wind_charge/wind_burst2", 0.35, 1.3))
-cue("quiz.reveal", tune("bd", [(0, 4)], 0.9), L(SMASH, 0.5, 1), tune("trumpet", [(0, 10, 13, 18), (4, 13, 18, 22)], 0.42), tune("bell", [(4, 18, 22)], 0.5), L("block/bell/resonate", 0.25, 1.4, 2))
-cue("quiz.name", tune("trumpet", [(0, 13), (2, 18)], 0.36), tune("iron_xylophone", [(0, 13), (2, 18), (4, 22)], 0.5), L("item/trident/throw1", 0.25, 1.2))
-cue("quiz.points", coins(0, 9, 0.6), tune("iron_xylophone", [(0, 10), (2, 13), (4, 18)], 0.45))
-cue("quiz.joker", L("block/enchantment_table/enchant1", 0.6, 1.2), tune("bell", [(1, 13), (3, 17), (5, 20), (7, 23)], 0.5))
-cue("quiz.jackpot", coins(2, 14, 0.8), tune("trumpet", [(0, 10, 13, 18), (3, 10, 13, 18), (6, 13, 18, 22)], 0.45), tune("bell", [(6, 18, 22)], 0.6), L("random/levelup", 0.5, 1.1, 5), L("fireworks/twinkle1", 0.6, 1.1, 12))
-cue("quiz.roll", roll(40, 0, 0.12, 0.62), tune("bd", [(40, 4)], 0.9), L(SMASH, 0.6, 1, 40))
-cue("quiz.fanfare", L(SMASH, 0.8, 1), tune("trumpet", [(0, 10, 13, 18), (4, 10, 13, 18), (6, 10, 13, 18), (8, 13, 18, 22), (16, 11, 15, 20), (20, 13, 17, 20), (24, 13, 18, 22), (27, 13, 18, 22), (30, 13, 18, 22)], 0.5),
-    tune("bd", [(0, 6), (8, 6), (16, 6), (24, 4)], 0.8), tune("bell", [(24, 6, 13, 18, 22)], 0.6), L(BLASTS, 0.9, 1, 24), L(BLASTS, 0.8, 0.85, 34), L("fireworks/twinkle1", 0.8, 1, 32))
-cue("quiz.finale", roll(16, 0, 0.2, 0.8), L(TOLL, 1, 0.7, 16), L(SMASH, 0.9, 0.8, 16), tune("trumpet", [(16, 6, 9, 13), (22, 6, 9, 14), (28, 8, 13, 17), (36, 6, 10, 13, 18)], 0.5), tune("bd", [(16, 4), (22, 4), (28, 4), (36, 3)], 0.9), L("block/bell/resonate", 0.5, 0.7, 16))
-cue("quiz.gate_open", L("block/iron_door/open1", 0.5, 0.6), L("tile/piston/out", 0.6, 0.6), L("block/end_portal/endportal", 0.3, 0.7, 2), [L("tile/piston/out", 0.35, 0.5 + 0.05 * i, 6 + i * 6) for i in range(6)], L("damage/fallbig", 0.6, 0.5, 44))
-cue("quiz.gate_close", [L("tile/piston/in", 0.4, 0.75 - 0.04 * i, i * 6) for i in range(7)], L("block/iron_door/close1", 0.7, 0.55, 44), L(SMASH, 0.5, 0.7, 44))
-cue("quiz.lift", L("block/beacon/power1", 0.35, 0.8), [L("tile/piston/out", 0.25, 0.7 + 0.05 * i, i * 4) for i in range(4)], L("block/iron_trapdoor/close1", 0.4, 0.7, 17))
-cue("quiz.curtain", L("item/armor/equip_leather1", 1, 0.6), L("item/armor/equip_leather1", 1, 0.8, 3), L("mob/bat/takeoff", 0.3, 0.6, 1))
-# ---------------------------------------------------------------- the mole
-DRIP = "ambient/cave/cave3"
-cue("mole.tablet", L("item/armor/equip_leather1", 0.8, 0.9), L("block/copper/step1 block/copper/step3", 0.8, 0.9, 2), L("item/book/open_flip1", 0.5, 1.1, 4), tune("iron_xylophone", [(8, 10), (10, 17)], 0.3))
-cue("mole.press", L("random/click", 0.7, 0.8), L("tile/piston/out", 0.25, 1.4, 1), tune("bass", [(0, 3)], 0.6))
-cue("mole.stamp", L("block/decorated_pot/insert1 block/decorated_pot/insert2", 0.8, 0.7), L(GAVEL, 0.6, 0.8, 3), tune("bd", [(3, 6)], 0.8))
-cue("mole.step", tune("iron_xylophone", [(0, 10), (2, 15)], 0.5), L(ORB, 0.2, 1.4))
-cue("mole.quest", tune("iron_xylophone", [(0, 10), (2, 13), (4, 17), (6, 22)], 0.6), tune("bell", [(6, 10, 17)], 0.45), L(ORB, 0.35, 1.2, 6), L("minecart/base", 0.25, 1.4, 2))
-cue("mole.start", tune("bd", [(0, 4), (10, 4), (20, 4)], 0.8), tune("didgeridoo", [(0, 1), (10, 1), (20, 4)], 0.6), tune("harp2", [(0, 1, 8), (10, 4, 11), (20, 8, 13, 16)], 0.5), L(DRIP, 0.35, 0.8))
-cue("mole.reveal_crew", L(SMASH, 0.5, 1), tune("trumpet", [(0, 6, 10, 13), (5, 8, 11, 15), (10, 10, 13, 18)], 0.42), tune("bell", [(10, 13, 18, 22)], 0.5), tune("iron_xylophone", [(10, 18), (12, 22)], 0.5))
-cue("mole.reveal_mole", L(SMASH, 0.8, 0.6), tune("didgeridoo", [(0, 1), (12, 0)], 0.9), tune("trumpet_oxidized", [(0, 1, 7), (12, 0, 6, 9)], 0.5), tune("harp2", [(4, 13), (7, 12), (10, 7), (13, 6)], 0.5), L("mob/warden/heartbeat_1 mob/warden/heartbeat_2", 1, 0.8, 14), L("mob/warden/heartbeat_3 mob/warden/heartbeat_4", 1, 0.8, 26))
-cue("mole.kill", L(SMASH, 0.6, 0.7), tune("didgeridoo", [(0, 0), (8, 0)], 0.8), tune("bass", [(0, 1), (3, 0)], 0.7), L("mob/warden/heartbeat_1", 1, 0.7, 10))
-cue("mole.body", L(TOLL, 1, 0.7), L(TOLL, 0.8, 0.7, 14), tune("trumpet_oxidized", [(0, 6, 7), (7, 1, 7)], 0.5), L(SMASH, 0.6, 0.8), tune("bd", [(0, 3), (14, 3)], 0.8))
-cue("mole.bell", tune("bell", [(0, 1, 8), (10, 1, 8), (20, 1, 8, 13)], 0.8), tune("harp2", [(0, 1), (10, 1), (20, 1)], 0.7), L(TOLL, 1, 1), L(TOLL, 1, 1, 10), L(TOLL, 1, 1, 20), L("block/bell/resonate", 0.4, 1, 20))
-cue("mole.alarm", tune("trumpet_weathered", [(0, 6), (5, 0), (12, 6), (17, 0), (24, 6), (29, 0)], 0.5), tune("bass", [(0, 0), (12, 0), (24, 0)], 0.7), L("block/iron_trapdoor/close1", 0.5, 0.6))
-cue("mole.fixed", L("block/iron_trapdoor/open1", 0.6, 1.1), tune("iron_xylophone", [(2, 10), (4, 14), (6, 17)], 0.55), tune("bell", [(6, 17)], 0.35))
-cue("mole.ballots", roll(12, 0, 0.12, 0.5), L(TOLL, 0.7, 1.2, 12), tune("harp2", [(12, 6, 13)], 0.6))
-cue("mole.fall", L("item/trident/throw1", 0.6, 0.5), L("mob/bat/takeoff", 0.4, 0.5), tune("harp2", [(0, 24), (2, 21), (4, 18), (6, 15), (8, 12), (10, 9), (12, 6), (14, 3)], 0.4), L(SMASH, 0.7, 0.6, 26))
-cue("mole.soul", tune("bell", [(0, 13), (3, 20)], 0.4), L("block/enchantment_table/enchant2", 0.4, 1.6), tune("harp2", [(0, 1, 8), (3, 13)], 0.5))
-cue("mole.finale", roll(16, 0, 0.2, 0.8), L(TOLL, 1, 0.6, 16), L(SMASH, 0.9, 0.7, 16), tune("trumpet_oxidized", [(16, 1, 7), (24, 2, 8), (32, 4, 10)], 0.5), tune("bd", [(16, 3), (20, 3), (24, 3), (28, 3), (32, 3)], 0.9))
-cue("mole.win", L(SMASH, 0.6, 1), tune("trumpet", [(0, 6, 10, 13), (5, 6, 10, 13), (8, 10, 13, 18), (18, 8, 11, 15), (23, 10, 13, 18), (28, 13, 18, 22)], 0.45), tune("bell", [(28, 18, 22)], 0.6), [L(BLASTS, 0.4, 1, 30 + i * 9) for i in range(3)])
-cue("mole.lose", L(SMASH, 0.8, 0.6), tune("trumpet_oxidized", [(0, 7, 10), (8, 5, 8), (16, 3, 6), (26, 0, 3, 7)], 0.5), tune("didgeridoo", [(0, 3), (16, 0), (26, 0)], 0.7), L("mob/warden/heartbeat_2", 1, 0.7, 34))
-cue("mole.heart", L("mob/warden/heartbeat_1 mob/warden/heartbeat_2 mob/warden/heartbeat_3", 1, 1))
-
-# How many recordings make_crowd.py cuts for every mood, and how loud they are.
-CROWD = {"clap": (4, 0.8), "cheer": (4, 1), "stand": (2, 1), "gasp": (5, 0.9), "laugh": (7, 0.95), "aww": (1, 0.9), "count": (1, 0.6), "wave": (2, 0.9)}
+# ---------------------------------------------------------------- the review of the events
+cue("review.whoosh", L("item/trident/throw1", 0.4, 0.9), L("entity/wind_charge/wind_burst2", 0.35, 1.3))
 
 # ---------------------------------------------------------------- music: the discs everybody knows, evened out in volume
 MUSIC = {
@@ -298,9 +244,7 @@ MUSIC = {
 GAIN = {"ui.hover": 1.8, "ui.click": 1.6, "ui.change": 1.4, "ui.deny": 0.45, "show.reel_tick": 1.3, "show.intro": 0.8, "show.go": 0.85,
         "show.reveal_legendary": 0.62, "show.sold": 0.8, "show.outbid": 0.7, "show.passed": 1.5, "play.claim_other": 0.6, "play.victory": 0.5,
         "play.ability_ready": 1.4, "event.warn": 0.7, "event.start_rules": 0.6, "event.special": 0.75, "swap.warn": 0.7, "market.coin": 1.2,
-        "market.buy": 1.5, "market.bell": 1.3, "market.blast": 0.6, "force.skipped": 0.5, "force.lost": 1.3, "stage.totem": 0.55, "stage.orbit": 1.4,
-        "quiz.theme": 0.62, "quiz.nope": 0.7, "quiz.buzz": 0.8, "quiz.finale": 0.6, "quiz.fanfare": 0.72, "quiz.reveal": 0.8, "quiz.pling": 1.5, "quiz.joker": 1.7, "quiz.lift": 1.4, "quiz.question": 1.3,
-        "mole.tablet": 1.5, "mole.finale": 0.6, "mole.reveal_mole": 0.8, "mole.kill": 0.75, "mole.stamp": 0.8, "mole.lose": 0.8, "mole.soul": 1.5, "mole.step": 1.2, "mole.start": 0.8}
+        "market.buy": 1.5, "market.bell": 1.3, "market.blast": 0.6, "force.skipped": 0.5, "force.lost": 1.3, "stage.totem": 0.55, "stage.orbit": 1.4}
 GAIN |= {name: 0.8 for name in CUES if name.startswith("event.start") and name not in GAIN}
 for name, gain in GAIN.items():
     for part in CUES[name]:
@@ -310,8 +254,8 @@ for name, gain in GAIN.items():
 def write():
     path = OUT / "sounds.json"
     old = json.loads(path.read_text()) if path.exists() else {}
-    # Voices belong to the tutorials, the heroes to hero_sounds.py, the machines to gear_sounds.py, duo_sounds.py has those of two friends. All are kept as they are.
-    events = {k: v for k, v in old.items() if k.startswith(("voice.", "hero.", "gear.", "doener.", "boeller.", "duo.", "exo.", "gun.", "car.", "racer.", "sick."))}
+    # Voices belong to the tutorials, the heroes to hero_sounds.py, the machines to gear_sounds.py, the cyber weapons to cyber_sounds.py, duo_sounds.py has those of two friends. All are kept as they are.
+    events = {k: v for k, v in old.items() if k.startswith(("voice.", "hero.", "gear.", "doener.", "boeller.", "duo.", "exo.", "gun.", "car.", "racer.", "sick.", "rail.", "prism."))}
     lang = json.loads((OUT / "lang/en_us.json").read_text())
     cues, layers = {}, {}
     for name, parts in CUES.items():
@@ -332,17 +276,6 @@ def write():
         events[key] = {"sounds": sounds}
     for name, tracks in MUSIC.items():
         events[name] = {"sounds": [{"name": "minecraft:" + f, "stream": True, "volume": v} for f, v in tracks]}
-    band = {}
-    for name, track in quiz_band.TRACKS.items():
-        band[name] = {"length": track.length, "notes": []}
-        for file, at, volume, pitch in sorted(track.notes, key=lambda x: x[1]):
-            key = "layer." + "_".join(file.split("/")[-2:])
-            events.setdefault(key, {"sounds": ["minecraft:" + file]})
-            band[name]["notes"].append(["lockout:" + key, at, round(volume, 3), round(min(2, max(0.5, pitch)), 4)])
-    (OUT / "band.json").write_text("{\n" + ",\n".join(f"\t{json.dumps(k)}: {json.dumps(v)}" for k, v in band.items()) + "\n}\n")
-    for mood, (count, volume) in CROWD.items():
-        # The same people sound like others when they are a little bigger or smaller.
-        events["quiz.crowd." + mood] = {"sounds": [{"name": f"lockout:quiz/crowd_{mood}_{i}", "volume": volume, "pitch": p} for i in range(count) for p in (0.94, 1.0, 1.06)]}
     # Five pieces of the song Ben has chosen for the game with the chairs.
     for i in range(1, 6):
         events[f"event.jerusalem_{i}"] = {"sounds": [{"name": f"lockout:event/jerusalem_{i}", "stream": True}]}
@@ -374,8 +307,7 @@ def check(assets):
             cache[name] = np.frombuffer(raw, np.float32)
         return cache[name]
 
-    band = {"band." + name: [dict(files=[f], volume=v, pitch=min(2, max(0.5, p)), at=at) for f, at, v, p in track.notes if at < 320] for name, track in quiz_band.TRACKS.items()}
-    for name, parts in (CUES | band).items():
+    for name, parts in CUES.items():
         mix = np.zeros(rate * 16)
         for part in parts:
             key = part["files"][0], part["pitch"]

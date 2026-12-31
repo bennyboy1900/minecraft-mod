@@ -224,8 +224,7 @@ public final class Announcements {
 			ticks = ClientMatch.raw.getIntOr("wait", 0);
 			late = true;
 		}
-		// The airship counts down by itself.
-		if (ticks <= 0 || dev.lockout.client.mole.MoleView.gathering()) return;
+		if (ticks <= 0) return;
 		// First who somebody is, then how long they have to wait.
 		if (late && ClientMatch.is("manhunt") && ClientMatch.running < 80) return;
 		int number = (ticks + 19) / 20;
@@ -262,7 +261,7 @@ public final class Announcements {
 			d.g.fillGradient((int) (i * w), d.height() * 2 / 3, (int) ((i + 1) * w), d.height(), 0, Style.alpha(teams.get(i).color(), alpha * glow * 2.4F));
 		}
 		logo(d, d.width() / 2F, d.height() / 2F - 20, Math.min(4, d.width() * 0.85F / (9 * Texts.wordMark().length())), alpha);
-		float built = Math.max(Math.max(dev.lockout.client.pillars.PillarsHud.built(), dev.lockout.client.quiz.QuizView.built()), dev.lockout.client.mole.MoleView.built());
+		float built = dev.lockout.client.pillars.PillarsHud.built();
 		if (built < 0) return;
 		float x = d.width() / 2F - 60, y = d.height() / 2F + 40;
 		d.rect(x, y, 120, 3, Style.alpha(0xFF24262D, alpha));

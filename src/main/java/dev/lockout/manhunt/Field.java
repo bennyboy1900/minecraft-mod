@@ -37,7 +37,7 @@ final class Field {
 		WOOD, COAL, IRON, GOLD, DIAMOND, LAPIS, WEB, CHEST, TABLE
 	}
 
-	static final List<String> MAPS = List.of("ant", "island", "canyon", "sky", "colosseum", "world", "fort");
+	static final List<String> MAPS = List.of("ant", "island", "canyon", "sky", "colosseum", "world");
 	/** Far behind the lobby, where nothing else is. */
 	private static final int Z = -8000;
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_ON_PLACE;
@@ -76,26 +76,6 @@ final class Field {
 	Look look;
 	/** Height of the ground everywhere the battle takes place. */
 	int[] heights;
-	/** Where feet can go in a place made by hand, or null. 0 is nowhere. */
-	int[] walk;
-	/** What people have built there, no bot digs through it. */
-	final it.unimi.dsi.fastutil.longs.LongOpenHashSet firm = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
-
-	/** A banner at a wall that changes its colour */
-	record Cloth(BlockPos at, String way) {
-	}
-
-	/** Comes back whatever happens to it. */
-	final Map<BlockPos, BlockState> kept = new java.util.HashMap<>();
-
-	/** The three places to hold in a fortress: where they are, and everything there that shows whose they are. */
-	final List<BlockPos> spots = new ArrayList<>(), lights = new ArrayList<>();
-	final List<List<Cloth>> banners = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-	final List<List<BlockPos>> trims = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-	/** The machine that throws stones, or null. */
-	BlockPos engine;
-	/** Whoever has built it by hand, or null. */
-	final Fort fort;
 	int low, high;
 
 	Field(ServerLevel stage, ServerLevel world, String map, long seed, int fighters, int distance, BlockPos home, String theme, double extent, String wealth) {
@@ -103,11 +83,10 @@ final class Field {
 		random = new Random(seed);
 		level = map.equals("world") ? world : stage;
 		flat = map.equals("ant");
-		boolean made = map.equals("fort");
-		half = Math.max(4, distance / 2) + (made ? 10 : 0);
+		half = Math.max(4, distance / 2);
 		// In a world without a second way everybody stands behind somebody, so it has to be longer.
 		int most = flat ? 260 : 130, usual = flat ? Math.clamp(half + 36 + fighters / 4, 60, most) : Math.clamp(half + 26 + (int) (Math.sqrt(fighters) * 2.2), 44, most);
-		reach = made ? half + 35 : map.equals("world") ? half + 64 : Math.clamp((int) (usual * extent), half + 20, Math.max(half + 20, flat ? 400 : 200));
+		reach = map.equals("world") ? half + 64 : Math.clamp((int) (usual * extent), half + 20, Math.max(half + 20, flat ? 400 : 200));
 		poor = wealth.equals("none");
 		rich = Math.clamp(1 + fighters / 40, 1, 6) * (wealth.equals("rich") ? 3 : wealth.equals("absurd") ? 10 : 1);
 		mid = map.equals("world") ? home : new BlockPos(0, GROUND, Z);
@@ -121,14 +100,12 @@ final class Field {
 		for (int i = 0; i < 512; i++) perm[i] = numbers.get(i & 255);
 		look = LOOKS.get(random.nextInt(LOOKS.size()));
 		for (Look l : LOOKS) if (l.id.equals(theme)) look = l;
-		fort = made ? new Fort(this) : null;
 		if (map.equals("world")) scan();
 		else {
 			wipe(look.biome);
 			switch (map) {
 				case "ant" -> ant();
 				case "colosseum" -> colosseum();
-				case "fort" -> fort.build();
 				default -> land();
 			}
 		}

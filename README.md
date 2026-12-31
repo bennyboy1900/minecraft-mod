@@ -13,8 +13,6 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
 | **Force** | Alle bekommen gleichzeitig dieselbe zufällige Quest. Wer sie zuerst schafft, holt den Punkt, und sofort kommt die nächste. |
 | **Lucky Pillars** | Jeder steht auf seiner eigenen Säule und bekommt alle paar Sekunden ein zufälliges Item. Wer als Letzter oben ist, gewinnt. |
-| **Quiz** | Eine ganze Gameshow mit Rainer Zufall: Fragen, große Klappe, Experimente, Minispiele und ein Finale. Auch für Leute, die nicht kämpfen wollen. |
-| **Maulwurf** | Nachtschicht in einer Bergbaustadt: Alle arbeiten, aber einer von euch ist ein Maulwurf. Findet ihn, bevor er euch findet. |
 | **Manhunt** | Einer rennt zum Drachen, die anderen jagen. Oder alle zusammen gegen Bots vom Ordnungsamt, die genau wie ihr mit nichts anfangen. |
 
 ## Schnellstart
@@ -130,32 +128,6 @@ In den Einstellungen von Random Events steht unten der Knopf **Alle Events teste
 - 15 Fähigkeiten auf einer Taste.
 - Sechs Voreinstellungen: Klassisch, Erweitert, Chaos, Wettkampf, Übermächtig und Party.
 - Wer allein startet, bekommt drei Puppen zum Üben.
-
-## Quiz
-
-- Eine Show hat ab Werk 15 Runden, ein Finale und eine Siegerehrung mit Pokal. Moderator ist Rainer Zufall, im Publikum sitzen ein paar Hundert Leute.
-- Geantwortet wird immer mit den Zahlentasten 1 bis 9, egal wie die Hotbar belegt ist. In den Minispielen gelten wieder deine eigenen Tasten.
-- Über 20 Formate: Quizfragen, Schätz mal, Rezepte, Texturen aus der Nähe, Geräusche raten, Wer bin ich und mehr. Dazu 18 Spiele direkt auf der Leinwand und 22 Minispiele in eigenen Arenen.
-- **Große Klappe**: Alle überbieten sich, wie viel sie schaffen. Wer das nicht glaubt, drückt den Buzzer, und dann muss der andere es vormachen. 125 Mutproben.
-- **Was passiert, wenn?**: Erst tippen, dann läuft das Experiment wirklich vor euren Augen ab.
-- Antworten mit 1 bis 4, buzzern mit einem Klick oder der Leertaste. Alles Weitere steht im Spiel unten am Bild.
-- Acht Voreinstellungen, vom Quizabend über Party bis Experte. Wer keine Mobs, kein PvP oder keine Geschicklichkeit mag, schaltet sie an der Wand aus.
-- Wer allein startet, spielt gegen zwei Computer-Kandidaten.
-- Kürzere Shows, eine ruhige Kamera und die Lautstärke des Publikums sind einstellbar.
-- Die Fragen gibt es nur auf Deutsch.
-- Der Trailer lässt sich mit `record` als Film aufnehmen, siehe [docs/bauen.md](docs/bauen.md).
-
-## Maulwurf
-
-Ab einem Spieler, gedacht für vier und mehr. Bis sechs füllen Lehrlinge auf, die selbst arbeiten, reden, abstimmen und auch Maulwurf sein können.
-
-- **Ablauf:** Ihr startet auf einem Luftschiff über der Stadt. Dort steht die Wand mit Rollen und Einstellungen, der Knopf darunter startet die Schicht. Wer später in die Welt kommt, landet auch dort
-- **Kumpel** arbeiten mit echtem Minecraft: Erz abbauen und schmelzen, Weizen ernten und Brot backen, Schafe scheren, angeln, Schienen legen, Ventile drehen. 17 Quests gibt es. Ist der Balken voll, gewinnen sie
-- **Maulwürfe** töten heimlich auf vier Arten, schlüpfen durch Löcher im Boden und sabotieren: Licht, Kessel, Gas, Funk, Einsturz, Türen und Maskerade, bei der alle gleich aussehen
-- **Grubentafel (B):** Karte, Quests, Sabotagen und Abstimmung
-- **R** tötet oder meldet eine Leiche, **G** gräbt, **H** ist die Spezialfähigkeit. Die Tasten sind dieselben wie bei den Events und lassen sich ändern
-- **Sondertouren:** Durch die Mine fahren Loren, in die man einsteigen kann. Im See geht es mit Blasen nach unten und wieder nach oben, und zwei Bücherregale sind Türen
-- **Finale:** Kann niemand mehr rausgewählt werden, hält der Förderkorb am Turm. Wer hineinkommt, rettet die Kumpel
 
 ## Manhunt
 

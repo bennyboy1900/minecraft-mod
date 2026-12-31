@@ -20,7 +20,6 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
@@ -117,38 +116,6 @@ public class War extends ShowMode {
 
 	final boolean on(String id) {
 		return set(id).equals("on");
-	}
-
-	// ---- what somebody who commands an army has to say. Without one they do as they like.
-
-	/** Takes over what somebody does in this tick. @return false when he may decide for himself */
-	boolean directs(Troop t, boolean fights, double far) {
-		return false;
-	}
-
-	/** Where to run first to get there, or null for straight ahead. */
-	Vec3 via(Troop t, Vec3 to) {
-		return null;
-	}
-
-	/** Whom he may go for, given whom he would like to go for. */
-	Troop choose(Troop t, Troop wish) {
-		return wish;
-	}
-
-	/** What he is supposed to fetch, or null for whatever he needs himself. */
-	Field.Good wish(Troop t) {
-		return null;
-	}
-
-	/** Blocks that nobody can carry away. */
-	boolean fixed(BlockPos pos) {
-		return false;
-	}
-
-	/** Where a creature belongs as long as nobody is near, or null when it runs wild. */
-	Vec3 post(Troop t) {
-		return null;
 	}
 
 	// ------------------------------------------------------------------ the place
@@ -404,7 +371,7 @@ public class War extends ShowMode {
 			for (Troop t : all) if (t.body == null) join(t);
 			spawned = all.size();
 			if (prep > 0) news("clock", "lockout.show.news.prep", prep / 20);
-			if (plans()) for (int i = 0; i < 2; i++) if (bots[i] > 0) news(i == 0 ? "redstone" : "lapis_lazuli", "lockout.show.news.tactic", side(i).getDisplayName(), Component.translatable("lockout.show.plan." + tactics[i].id));
+			for (int i = 0; i < 2; i++) if (bots[i] > 0) news(i == 0 ? "redstone" : "lapis_lazuli", "lockout.show.news.tactic", side(i).getDisplayName(), Component.translatable("lockout.show.plan." + tactics[i].id));
 		}
 	}
 
@@ -474,12 +441,6 @@ public class War extends ShowMode {
 	boolean loud() {
 		return all.size() <= 160;
 	}
-
-	/** Whether the armies agree on a tactic of their own. */
-	boolean plans() {
-		return true;
-	}
-
 	int cost() {
 		return cost;
 	}
@@ -487,7 +448,7 @@ public class War extends ShowMode {
 	void decide() {
 		if (curtain >= 0) return;
 		int[] alive = alive();
-		if (plans() && time() > 0 && time() % 200 == 0) for (int team = 0; team < 2; team++) {
+		if (time() > 0 && time() % 200 == 0) for (int team = 0; team < 2; team++) {
 			// Nobody waits behind a wall for somebody who does not come, and nobody storms with nothing left.
 			Tactic was = tactics[team];
 			if (time() > 20 * 90 + switched && was == Tactic.WALL || time() > 20 * 240 && was == Tactic.HOARD || alive[team] > alive[1 - team] * 2 && was != Tactic.STORM) tactics[team] = Tactic.STORM;

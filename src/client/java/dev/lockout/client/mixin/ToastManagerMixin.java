@@ -29,6 +29,6 @@ abstract class ToastManagerMixin {
 
 	@Inject(method = "addToast", at = @At("HEAD"), cancellable = true)
 	private void lockout$noRecipes(Toast toast, CallbackInfo info) {
-		if (toast instanceof RecipeToast && PillarsView.here() || dev.lockout.client.mole.MoleView.here()) info.cancel();
+		if (toast instanceof RecipeToast && PillarsView.here()) info.cancel();
 	}
 }

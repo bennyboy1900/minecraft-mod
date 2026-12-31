@@ -25,7 +25,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 abstract class EntityRenderDispatcherMixin {
 	@ModifyReturnValue(method = "shouldRender", at = @At("RETURN"))
 	private boolean lockout$hide(boolean original, @Local(argsOnly = true) Entity entity) {
-		return (original || dev.lockout.client.events.HeroView.wide(entity)) && entity.getId() != EventCamera.hidden() && !dev.lockout.client.events.EventShow.hides(entity.getId()) && !dev.lockout.client.events.SkyView.hides(entity) && !dev.lockout.client.events.DroneView.hides(entity) && !WorldLoad.hides(entity) && !dev.lockout.client.mole.MoleView.hides(entity) && !dev.lockout.client.events.CrewView.hides(entity.getId())
+		return (original || dev.lockout.client.events.HeroView.wide(entity)) && entity.getId() != EventCamera.hidden() && !dev.lockout.client.events.EventShow.hides(entity.getId()) && !dev.lockout.client.events.SkyView.hides(entity) && !dev.lockout.client.events.DroneView.hides(entity) && !WorldLoad.hides(entity) && !dev.lockout.client.events.CrewView.hides(entity.getId())
 				&& !(TutorialClient.active() && entity instanceof Player);
 	}
 
@@ -65,7 +65,6 @@ abstract class EntityRenderDispatcherMixin {
 		dev.lockout.client.events.GeneView.extract(entity, original);
 		dev.lockout.client.events.BodyPowers.extract(entity, original);
 		dev.lockout.client.events.NanoArmor.extract(entity, original);
-		dev.lockout.client.mole.MoleView.extract(entity, original);
 		if (original instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState human && (dev.lockout.client.events.ChairsView.seated(entity) || dev.lockout.client.events.Slides.rides(entity))) human.isPassenger = true;
 		int aura = dev.lockout.client.events.Morphs.aura(entity);
 		if (aura != 0) original.outlineColor = aura;

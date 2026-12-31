@@ -1,7 +1,7 @@
 """Puts the sound of a filmed trailer together: python3 tools/film_sound.py <folder of the pictures> <out.wav>
 
 The console command "record" writes down which sound starts when, how loud, and where the camera is. Here the same sounds are
-mixed the way the game does it: linear distance, left and right, and everything steps back while Rainer speaks."""
+mixed the way the game does it: linear distance, left and right."""
 import pathlib
 import subprocess
 import sys
@@ -41,18 +41,6 @@ def main(folder, out):
 			ready[name, pitch] = load(str(folder / name), pitch)
 		return ready[name, pitch]
 
-	# While somebody speaks, the audience and the jingles go down to half.
-	speech = np.zeros(max(ears) + 2)
-	for tick, event, name, volume, pitch, *_ in plays:
-		if 'voice.' in event:
-			speech[int(tick):int(tick) + len(sound(name, float(pitch))) // TICK + 1] = 1
-	duck, level = [], 1.0
-	for s in speech:
-		goal = 0.5 if s else 1.0
-		level = min(goal, level + 0.05) if goal > level else max(goal, level - 0.05)
-		duck.append(level)
-	duck = np.interp(np.arange(total) / TICK, np.arange(len(duck)), duck).astype(np.float32)
-
 	for tick, event, name, volume, pitch, reach, x, y, z in plays:
 		data, start, reach = sound(name, float(pitch)), int(tick) * TICK, float(reach)
 		data = data[:total - start]
@@ -71,8 +59,6 @@ def main(folder, out):
 				left, right = gain * np.sqrt(1 - side), gain * np.sqrt(1 + side)
 			data = np.concatenate([data * left, data * right], axis=1)
 		data = data * np.float32(volume)
-		if 'quiz.crowd' in event:
-			data = data * duck[start:start + len(data), None]
 		mix[start:start + len(data)] += data.astype(np.float32)
 	# What goes round and round changes its pitch and loudness from tick to tick.
 	for (_, name), steps in loops.items():

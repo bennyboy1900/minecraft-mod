@@ -34,8 +34,6 @@ public final class Settings {
 	public static final List<String> PILLAR_MAPS = List.of("classic", "inferno", "vault", "rising_lava", "frozen_peaks", "sky_ruins", "deep_ocean", "clockwork", "abyss", "collapse", "toybox", "greenhouse");
 	/** Kinds of ordinary items that can fall into the hands of the players on the pillars. */
 	public static final List<String> PILLAR_KINDS = List.of("blocks", "weapons", "armor", "tools", "food", "projectiles", "redstone", "potions", "eggs", "enchanted", "buckets", "decoration", "transport", "rare");
-	/** What moles can break. */
-	public static final List<String> MOLE_SABOTAGES = List.of("lights", "boiler", "gas", "radio", "doors", "rocks", "masks");
 	/** The people of the public order office who hunt when there is nobody else. */
 	public static final List<String> MANHUNT_KINDS = List.of("blitzer", "kontrolleur", "hausmeister", "finanzamt", "tuev", "praktikant");
 	/** Modes that are not on the wall but in a corner of the menu. */
@@ -47,13 +45,8 @@ public final class Settings {
 			"piglin_brute", "hoglin", "zoglin", "pillager", "vindicator", "evoker", "witch", "ravager", "warden", "wither", "giant", "iron_golem", "snow_golem", "wolf", "polar_bear", "panda", "bee", "goat", "llama", "villager", "cow", "pig", "sheep", "chicken");
 	private static final Map<String, Map<String, String>> PRESETS = new LinkedHashMap<>();
 
-	/** Formats of the quiz show and the picture on their switch. */
-	public static final Map<String, String> QUIZ_FORMATS = new LinkedHashMap<>();
-	/** Families of formats whose frequency can be set. */
-	public static final List<String> QUIZ_FAMILIES = List.of("knowledge", "stage", "bids", "lab", "arena", "screen", "special");
-
 	static {
-		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "quiz", "mole", "manhunt", "warlord", "speedrun", "battle");
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "manhunt", "speedrun", "battle");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
 
 		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
@@ -139,10 +132,7 @@ public final class Settings {
 		for (int i = 0; i < FORCE_KINDS.size(); i++) toggle("force_" + FORCE_KINDS.get(i), "force", forceIcons[i], true);
 
 		pillars();
-		quiz();
-		mole();
 		manhunt();
-		warlord();
 		extras();
 
 		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
@@ -203,101 +193,8 @@ public final class Settings {
 		preset("pl_overpowered", "pl_interval", "3", "pl_spread", "chaos", "pl_double", "50", "pl_custom_rate", "35", "pl_custom_max", "unlimited", "pl_kit", "armored", "pl_assign", "free", "pl_cooldown", "75", "pl_lives", "2", "pl_time", "5");
 		preset("pl_party", "pl_double", "10", "pl_custom_rate", "35", "pl_custom_max", "10", "pl_assign", "choice", "pl_knockback", "200", "pl_fall", "off", "pl_lives", "3", "pl_width", "5");
 	}
-
-	private static void quiz() {
-		def("qz_preset", "quiz", "book", "classic", "classic", "evening", "arena", "mouth", "party", "family", "expert", "quick", "custom");
-		def("qz_rounds", "quiz", "clock", "15", "5", "8", "10", "12", "15", "18", "20", "25");
-		def("qz_pace", "quiz", "sugar", "normal", "short", "normal", "long");
-		def("qz_level", "quiz", "enchanted_book", "normal", "easy", "normal", "hard", "expert");
-		def("qz_topics", "quiz", "filled_map", "all", "all", "mobs", "things", "world", "history");
-		def("qz_time", "quiz", "recovery_compass", "100", "60", "80", "100", "130", "170", "250");
-		def("qz_bots", "quiz", "armor_stand", "auto", "auto", "0", "1", "2", "3", "4");
-		toggle("qz_finale", "quiz", "golden_helmet", true);
-		toggle("qz_joker", "quiz", "totem_of_undying", true);
-
-		String[] pictures = {"book", "spyglass", "goat_horn", "tnt", "iron_sword", "painting", "gold_block"};
-		for (int i = 0; i < QUIZ_FAMILIES.size(); i++) def("qz_" + QUIZ_FAMILIES.get(i), "quiz_mix", pictures[i], "normal", "off", "rare", "normal", "often");
-		toggle("qz_mobs", "quiz_mix", "zombie_head", true);
-		toggle("qz_pvp", "quiz_mix", "snowball", true);
-		toggle("qz_skill", "quiz_mix", "water_bucket", true);
-
-		String[] formats = {"wissen", "book", "quatsch", "poisonous_potato", "sortier", "hopper", "ausreisser", "sweet_berries", "craft", "crafting_table", "schaetz", "spyglass", "hoeher", "ladder", "werbinich", "player_head",
-				"wasfehlt", "item_frame", "detektiv", "brush", "sound", "note_block", "zoom", "ender_eye", "schirm", "painting", "klappe", "goat_horn", "experiment", "tnt", "weiter", "lever", "arena", "iron_sword",
-				"risiko", "gold_block", "kiste", "chest", "aussenseiter", "wither_rose", "duell", "golden_sword", "blitz", "lightning_rod"};
-		for (int i = 0; i < formats.length; i += 2) {
-			QUIZ_FORMATS.put(formats[i], formats[i + 1]);
-			toggle("qf_" + formats[i], "quiz_formats", formats[i + 1], true);
-		}
-
-		def("qz_talk", "quiz_show", "writable_book", "normal", "few", "normal", "many");
-		toggle("qz_voice", "quiz_show", "goat_horn", true);
-		def("qz_camera", "quiz_show", "spyglass", "full", "full", "reduced");
-		def("qz_crowd", "quiz_show", "player_head", "100", "0", "30", "60", "100");
-		toggle("qz_eco", "quiz_show", "redstone_torch", false);
-		def("qz_history", "quiz_show", "bookshelf", "keep", "keep", "reset");
-
-		preset("qz_classic");
-		preset("qz_evening", "qz_knowledge", "often", "qz_stage", "often", "qz_arena", "rare", "qz_bids", "rare", "qz_lab", "rare", "qz_skill", "off");
-		preset("qz_arena", "qz_arena", "often", "qz_bids", "often", "qz_knowledge", "rare", "qz_screen", "rare", "qz_stage", "rare");
-		preset("qz_mouth", "qz_bids", "often", "qz_arena", "rare", "qz_screen", "rare", "qz_special", "rare", "qz_talk", "many");
-		preset("qz_party", "qz_arena", "often", "qz_screen", "often", "qz_special", "often", "qz_knowledge", "rare", "qz_level", "easy", "qz_talk", "many");
-		preset("qz_family", "qz_level", "easy", "qz_time", "130", "qz_mobs", "off", "qz_pvp", "off", "qz_skill", "off", "qz_special", "rare");
-		preset("qz_expert", "qz_level", "expert", "qz_time", "80", "qz_joker", "off", "qz_bids", "often", "qz_talk", "few");
-		preset("qz_quick", "qz_rounds", "8", "qz_pace", "short", "qz_time", "80", "qz_talk", "few");
-	}
-
 	/** The mole. What belongs to the tabs is changed on the airship above the town. */
-	private static void mole() {
-		def("mo_preset", "mole", "book", "standard", "standard", "beginner", "detective", "chaos", "quick", "custom");
-
-		def("mo_moles", "mole_roles", "netherite_shovel", "auto", "auto", "1", "2", "3");
-		def("mo_bots", "mole_roles", "armor_stand", "auto", "auto", "0", "1", "2", "3", "4", "5");
-		toggle("mo_guard", "mole_roles", "crossbow", false);
-		toggle("mo_medic", "mole_roles", "golden_apple", false);
-		def("mo_kill", "mole_roles", "clock", "25", "15", "20", "25", "30", "40", "50");
-		def("mo_reach", "mole_roles", "stick", "normal", "short", "normal", "long");
-		toggle("mo_burrow", "mole_roles", "rooted_dirt", true);
-		toggle("mo_special", "mole_roles", "amethyst_shard", true);
-		toggle("mo_finale", "mole_roles", "rail", true);
-
-		def("mo_quests", "mole_quests", "writable_book", "4", "2", "3", "4", "5", "6", "8");
-		def("mo_effort", "mole_quests", "iron_pickaxe", "normal", "light", "normal", "heavy");
-		def("mo_bar", "mole_quests", "experience_bottle", "always", "always", "meetings", "hidden");
-		toggle("mo_ghosts", "mole_quests", "soul_lantern", true);
-		def("mo_time", "mole_quests", "sunflower", "off", "off", "10", "15", "20", "30");
-
-		def("mo_talk", "mole_meetings", "goat_horn", "30", "0", "15", "30", "45", "60", "90", "120");
-		def("mo_vote", "mole_meetings", "recovery_compass", "45", "15", "30", "45", "60", "90", "120");
-		toggle("mo_secret", "mole_meetings", "ink_sac", false);
-		toggle("mo_reveal", "mole_meetings", "ender_eye", true);
-		def("mo_bell", "mole_meetings", "bell", "1", "0", "1", "2", "3");
-		def("mo_bell_wait", "mole_meetings", "repeater", "20", "0", "10", "20", "40", "60");
-
-		def("mo_sab_wait", "mole_sabotage", "clock", "25", "15", "25", "35", "50");
-		String[] icons = {"redstone_lamp", "blast_furnace", "tinted_glass", "note_block", "iron_bars", "cobbled_deepslate", "carved_pumpkin"};
-		for (int i = 0; i < MOLE_SABOTAGES.size(); i++) toggle("mo_s_" + MOLE_SABOTAGES.get(i), "mole_sabotage", icons[i], true);
-
-		preset("mo_standard");
-		preset("mo_beginner", "mo_quests", "3", "mo_effort", "light", "mo_kill", "40", "mo_talk", "45", "mo_vote", "60", "mo_sab_wait", "50", "mo_special", "off");
-		preset("mo_detective", "mo_guard", "on", "mo_medic", "on", "mo_quests", "5", "mo_bar", "meetings", "mo_reveal", "off", "mo_talk", "60", "mo_vote", "60", "mo_kill", "30");
-		preset("mo_chaos", "mo_kill", "15", "mo_reach", "long", "mo_sab_wait", "15", "mo_guard", "on", "mo_bell", "2", "mo_talk", "15", "mo_vote", "30");
-		preset("mo_quick", "mo_quests", "2", "mo_effort", "light", "mo_kill", "20", "mo_talk", "15", "mo_vote", "30", "mo_time", "10");
-	}
-
 	/** People command, bots fight. */
-	private static void warlord() {
-		def("wl_versus", "warlord", "white_banner", "friends", "friends", "computer");
-		def("wl_ai", "warlord", "comparator", "normal", "easy", "normal", "hard");
-		def("wl_size", "warlord", "player_head", "12", "6", "8", "10", "12", "16", "20");
-		def("wl_level", "warlord", "iron_sword", "hard", "easy", "normal", "hard", "brutal", "mixed");
-		def("wl_prep", "warlord", "clock", "180", "90", "120", "180", "240", "300");
-		def("wl_coins", "warlord", "gold_nugget", "normal", "few", "normal", "many");
-		def("wl_beds", "warlord", "red_bed", "12", "6", "9", "12", "15", "20", "off");
-		def("wl_map", "warlord", "filled_map", "fort", "fort", "island", "canyon", "sky", "random");
-		def("wl_look", "warlord", "grass_block", "meadow", "random", "meadow", "desert", "snow", "nether", "mushroom");
-		def("wl_distance", "warlord", "lead", "80", "60", "80", "120");
-	}
-
 	/** Bots play, people watch. */
 	private static void extras() {
 		String[] levels = {"easy", "normal", "hard", "brutal"}, gears = {"none", "stone", "iron", "diamond"};
@@ -424,22 +321,6 @@ public final class Settings {
 		for (Def def : DEFS.values()) if (def.group().equals("manhunt_rules") && !def.id().equals("mh_leash")) values.put(def.id(), def.options().indexOf(preset.getOrDefault(def.id(), def.fallback())));
 	}
 
-	private void applyMole(String option) {
-		if (option.equals("custom")) return;
-		Map<String, String> preset = PRESETS.get("mo_" + option);
-		for (Def def : DEFS.values()) if (def.group().startsWith("mole_")) values.put(def.id(), def.options().indexOf(preset.getOrDefault(def.id(), def.fallback())));
-	}
-
-	/** Sound, picture and history have nothing to do with the kind of evening, so a preset leaves them alone. */
-	private void applyQuiz(String option) {
-		if (option.equals("custom")) return;
-		Map<String, String> preset = PRESETS.get("qz_" + option);
-		for (Def def : DEFS.values()) {
-			if (!def.group().startsWith("quiz") || def.id().equals("qz_preset") || def.group().equals("quiz_show") && !def.id().equals("qz_talk")) continue;
-			values.put(def.id(), def.options().indexOf(preset.getOrDefault(def.id(), def.fallback())));
-		}
-	}
-
 	/**
 	 * What a running round picks up at once. Everything else shapes the place, the board, the lots or the start, which
 	 * exist already, and waits for the next round.
@@ -451,12 +332,10 @@ public final class Settings {
 			"force_time", "force_pace", "force_curve", "force_skip", "force_decider",
 			"pl_limit", "pl_border", "pl_border_speed", "pl_pace", "pl_interval", "pl_spread", "pl_same", "pl_double", "pl_custom", "pl_custom_rate", "pl_custom_max", "pl_abilities", "pl_rotate", "pl_cooldown",
 			"pl_time", "pl_sudden", "pl_fall", "pl_regen", "pl_hunger", "pl_knockback", "pl_friendly",
-			"qz_pace", "qz_level", "qz_topics", "qz_time", "qz_finale", "qz_joker", "qz_mobs", "qz_pvp", "qz_skill", "qz_talk", "qz_voice", "qz_camera", "qz_crowd", "qz_eco",
-			"mo_kill", "mo_reach", "mo_burrow", "mo_special", "mo_finale", "mo_bar", "mo_ghosts", "mo_time", "mo_talk", "mo_vote", "mo_secret", "mo_reveal", "mo_bell_wait", "mo_sab_wait",
 			"mh_limit", "mh_compass", "mh_respawn", "mh_hearts", "mh_portal", "mh_heart", "mh_keep", "mh_leash", "mh_bots", "mh_level");
 
 	public static boolean live(String id) {
-		return LIVE.contains(id) || id.startsWith("ev_") || id.startsWith("plk_") || id.startsWith("force_") || id.startsWith("mo_s_");
+		return LIVE.contains(id) || id.startsWith("ev_") || id.startsWith("plk_") || id.startsWith("force_");
 	}
 
 	/** The general settings that mean something in a mode. */
@@ -474,7 +353,7 @@ public final class Settings {
 			case "force" -> List.of("seed", "start_time", "weather", "nether", "structures", "rejoin_grace", "tutorial");
 			case "manhunt" -> List.of("seed", "start_time", "weather", "rejoin_grace");
 			case "speedrun" -> List.of("seed", "start_time", "weather");
-			case "battle", "warlord" -> List.of("seed");
+			case "battle" -> List.of("seed");
 			default -> List.of("tutorial");
 		};
 		return group(group).stream().filter(d -> ids.contains(d.id())).toList();
@@ -499,15 +378,6 @@ public final class Settings {
 			case "pillars" -> {
 				all.put("presets", List.of(def("pl_preset")));
 				for (String tab : List.of("arena", "items", "kinds", "powers", "rules")) all.put("pillars_" + tab, group("pillars_" + tab));
-			}
-			case "quiz" -> {
-				all.put("presets", List.of(def("qz_preset")));
-				all.put("quiz", group("quiz").stream().filter(d -> !d.id().equals("qz_preset")).toList());
-				for (String tab : List.of("quiz_mix", "quiz_formats", "quiz_show")) all.put(tab, group(tab));
-			}
-			case "mole" -> {
-				all.put("presets", List.of(def("mo_preset")));
-				for (String tab : List.of("mole_roles", "mole_quests", "mole_meetings", "mole_sabotage")) all.put(tab, group(tab));
 			}
 			case "manhunt" -> {
 				all.put("presets", List.of(def("mh_variant")));
@@ -625,16 +495,6 @@ public final class Settings {
 			applyPreset(option);
 		} else if (List.of("game", "auction").contains(def(id).group())) {
 			values.put("preset", def("preset").options().indexOf("custom"));
-		}
-		if (id.equals("qz_preset")) {
-			applyQuiz(option);
-		} else if (def(id).group().startsWith("quiz") && (!def(id).group().equals("quiz_show") || id.equals("qz_talk"))) {
-			values.put("qz_preset", def("qz_preset").options().indexOf("custom"));
-		}
-		if (id.equals("mo_preset")) {
-			applyMole(option);
-		} else if (def(id).group().startsWith("mole_")) {
-			values.put("mo_preset", def("mo_preset").options().indexOf("custom"));
 		}
 		if (id.equals("mh_variant")) applyManhunt(option);
 		if (id.equals("bt_preset")) applyBattle(option);

@@ -311,10 +311,6 @@ final class Console {
 			// leg <fort|tall|strong|end>: the runner goes on where that part of the race begins.
 			// Puts the camera beside the middle of the battle: how far away, how high, how high it looks.
 			case "stand" -> world.getServer().runOnServer(server -> dev.lockout.manhunt.Brawl.stand(server, Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3])));
-			// war where, war bed 8, war coins 300: a round of Warlord for filming.
-			case "war" -> {
-				return world.getServer().computeOnServer(server -> dev.lockout.manhunt.Brawl.war(server, a[1], a.length > 2 ? Float.parseFloat(a[2]) : 0));
-			}
 			case "leg" -> world.getServer().runOnServer(server -> dev.lockout.manhunt.Sprint.leg(server, a[1]));
 			// hands on|off: the tools of the spectator at the bottom of the screen.
 			case "hands" -> dev.lockout.client.show.ShowView.bare = a[1].equals("off");

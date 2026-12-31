@@ -71,10 +71,6 @@ public final class Match {
 	public final dev.lockout.world.TempBlocks temp;
 	/** The arena of Lucky Pillars. */
 	public final dev.lockout.pillars.Grounds grounds;
-	/** The studio of the quiz. */
-	public final dev.lockout.quiz.Hall hall;
-	/** The mining town of the mole. */
-	public final dev.lockout.mole.Ground town;
 	/** What the host has lined up for Random Events. */
 	public final dev.lockout.events.EventQueue eventQueue = new dev.lockout.events.EventQueue(this);
 	/** The review of all random events and its notes. */
@@ -115,8 +111,6 @@ public final class Match {
 		Halt.server = false;
 		this.temp = new dev.lockout.world.TempBlocks(server);
 		this.grounds = new dev.lockout.pillars.Grounds(server.getLevel(Lockout.STAGE));
-		this.hall = new dev.lockout.quiz.Hall(server.getLevel(Lockout.STAGE));
-		this.town = new dev.lockout.mole.Ground(server.getLevel(Lockout.STAGE));
 		for (int i = 0; i < teams.length; i++) teams[i] = new Team(i);
 	}
 
@@ -281,7 +275,6 @@ public final class Match {
 		reviews.tick();
 		if (!halted) temp.tick();
 		grounds.tick();
-		town.tick();
 		dev.lockout.manhunt.War.clean();
 		if (interrupted) {
 			if (stateTicks % 20 == 0) sync();
@@ -373,12 +366,7 @@ public final class Match {
 		players.values().forEach(PlayerData::resetForMatch);
 		modeId = settings.get("mode");
 		if (trailer && wantsTrailer()) {
-			tutorial = new Tutorial(this, switch (modeId) {
-				case "pillars" -> new Heights(server.getLevel(Lockout.STAGE));
-				case "quiz" -> new dev.lockout.quiz.Backlot(this);
-				case "mole" -> new dev.lockout.mole.MoleSet(this);
-				default -> valley;
-			});
+			tutorial = new Tutorial(this, modeId.equals("pillars") ? new Heights(server.getLevel(Lockout.STAGE)) : valley);
 			go(GameState.TUTORIAL, -1);
 			return;
 		}
@@ -445,7 +433,7 @@ public final class Match {
 
 	private boolean wantsTrailer() {
 		// There is no film about it yet.
-		if (List.of("manhunt", "warlord", "battle", "speedrun").contains(modeId)) return false;
+		if (List.of("manhunt", "battle", "speedrun").contains(modeId)) return false;
 		String kind = Scripts.trailer(settings);
 		if (settings.get("tutorial").equals("off") || settings.get("tutorial").equals("once") && seenTrailers.contains(kind)) return false;
 		if (!seenTrailers.contains(kind)) seenTrailers += kind + " ";
@@ -650,7 +638,7 @@ public final class Match {
 	/** Ends the round early with the current standing. */
 	boolean endNow() {
 		if (!state.isPlaying() || interrupted) return false;
-		if (List.of("events", "manhunt", "warlord", "battle", "speedrun").contains(modeId)) mode.endRun();
+		if (List.of("events", "manhunt", "battle", "speedrun").contains(modeId)) mode.endRun();
 		else if (state == GameState.RUNNING) mode.timeUp(state);
 		// Nobody asked for a decider any more.
 		if (state == GameState.SUDDEN_DEATH) finish(null);
@@ -688,8 +676,6 @@ public final class Match {
 
 	private void reset() {
 		endTutorial();
-		// Without a mode the studio was only opened for the trailer.
-		if (mode == null) hall.close();
 		temp.restoreAll();
 		markedBlocks.clear();
 		for (ServerPlayer player : online()) {
@@ -1412,7 +1398,6 @@ public final class Match {
 			tag.putBoolean("isCaptain", isCaptain(player));
 			tag.putInt("startsAt", data.startsAt);
 			if (mode != null) mode.write(tag, player, data);
-			else if (tutorial != null) tutorial.write(tag, player);
 			Net.send(player, "match", tag);
 		}
 	}
@@ -1504,6 +1489,11 @@ public final class Match {
 		String saved = tag.getStringOr("state", "");
 		// Nothing of the round existed yet during the trailer.
 		if (saved.isEmpty() || saved.equals(GameState.TUTORIAL.name())) return;
+		// Some modes are gone. A round of theirs cannot go on.
+		if (!Settings.def("mode").options().contains(tag.getStringOr("modeId", settings.get("mode")))) {
+			Lockout.LOGGER.info("The mode of the saved round no longer exists, going back to the lobby");
+			return;
+		}
 		tag.getListOrEmpty("players").forEach(t -> {
 			PlayerData data = PlayerData.load((CompoundTag) t);
 			players.put(data.id, data);

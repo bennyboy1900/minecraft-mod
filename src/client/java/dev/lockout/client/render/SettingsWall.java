@@ -186,7 +186,7 @@ final class SettingsWall {
 		boolean list = id.equals("pillars_bans"), on = id.equals(tab);
 		int banned = list ? ClientMatch.raw.getListOrEmpty("banned").size() : 0;
 		Component name = banned > 0 ? Modes.heading(mode, id).copy().append(" (" + banned + ")") : Modes.heading(mode, id);
-		boolean described = id.startsWith("pillars_") || id.startsWith("quiz") || id.startsWith("mole_");
+		boolean described = id.startsWith("pillars_");
 		float h = p.widget("tab_" + id, x, 46, w, 14, d -> {
 			UiSounds.click();
 			if (list) Minecraft.getInstance().gui.setScreen(new BanScreen(null));

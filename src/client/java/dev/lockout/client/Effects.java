@@ -51,13 +51,10 @@ final class Effects {
 			case "charge_blast" -> dev.lockout.client.render.Charges.blast(tag);
 			case "power" -> dev.lockout.client.render.PowerView.accept(tag);
 			case "pillars" -> dev.lockout.client.pillars.PillarsView.accept(tag);
-			case "quiz" -> dev.lockout.client.quiz.QuizView.accept(tag);
-			case "warlord", "warlord_map", "warlord_note" -> dev.lockout.client.show.WarView.accept(tag.getStringOr("effect", ""), tag);
 			case "show", "show_list", "show_star", "show_open", "show_go", "show_event", "show_end" -> dev.lockout.client.show.ShowView.accept(tag.getStringOr("effect", ""), tag);
 			case "manhunt" -> dev.lockout.client.manhunt.ManhuntView.accept(tag);
 			case "manhunt_role" -> dev.lockout.client.manhunt.ManhuntView.role(tag);
 			case "manhunt_caught" -> dev.lockout.client.manhunt.ManhuntView.caught(tag);
-			case "mole" -> dev.lockout.client.mole.MoleView.accept(tag);
 			case "invsee_pick" -> dev.lockout.client.ui.InvseeScreen.pick(tag);
 			case "invsee" -> dev.lockout.client.ui.InvseeScreen.view(tag);
 			case "invsee_end" -> dev.lockout.client.ui.InvseeScreen.end(tag.getBooleanOr("gone", false));
