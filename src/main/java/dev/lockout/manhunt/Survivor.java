@@ -133,6 +133,7 @@ final class Survivor {
 	static final Thing STONE_PICK = made("tools", pick(Blocks.IRON_ORE), k -> Items.STONE_PICKAXE, 1, true, p(STICK, 2), p(COBBLE, 3));
 	static final Thing STONE_SWORD = made("tools", sword(4), k -> Items.STONE_SWORD, 1, true, p(STICK, 1), p(COBBLE, 2));
 	static final Thing STONE_AXE = made("tools", s -> s.is(ItemTags.AXES), k -> Items.STONE_AXE, 1, true, p(STICK, 2), p(COBBLE, 3));
+	static final Thing STONE_SHOVEL = made("tools", s -> s.is(ItemTags.SHOVELS), k -> Items.STONE_SHOVEL, 1, true, p(STICK, 2), p(COBBLE, 1));
 	static final Thing FURNACE = made("tools", s -> s.is(Items.FURNACE), k -> Items.FURNACE, 1, true, p(COBBLE, 8));
 	static final Thing SHIELD = made("gear", s -> s.is(Items.SHIELD), k -> Items.SHIELD, 1, true, p(IRON, 1), p(PLANK, 6));
 	static final Thing BUCKET = made("gear", s -> s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET), k -> Items.BUCKET, 1, true, p(IRON, 3));
@@ -190,6 +191,17 @@ final class Survivor {
 	final Set<BlockPos> looted = new HashSet<>();
 	final Set<BlockPos> unreachable = new HashSet<>();
 	int searches;
+	private final Barter barter = new Barter(this);
+
+	/** Something to buy or sell around here. */
+	Task deal() {
+		return barter.deal();
+	}
+
+	/** A bow and that many arrows from somebody in the village. */
+	Task archer(int arrows) {
+		return barter.archer(arrows);
+	}
 
 	Survivor(Agent agent) {
 		this.agent = agent;
@@ -278,6 +290,10 @@ final class Survivor {
 		if (lacking) return search(false);
 		Task bits = pack.count(WOOD_PICK.is) > 0 ? grab(agent.plan == Plan.BOMBER ? 44 : 16) : null;
 		if (bits != null) return bits;
+		if (agent.skill() > 0) {
+			Task deal = deal();
+			if (deal != null) return deal;
+		}
 		if (stage < bronze) return plan(false);
 
 		// Down there grow no trees, and the furnace wants something to burn.
@@ -616,6 +632,17 @@ final class Survivor {
 		return s.canBeReplaced();
 	}
 
+	private static int veins(ServerLevel level, BlockPos pos) {
+		int n = 0;
+		for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) if (Eyes.state(level, p).is(BlockTags.IRON_ORES)) n++;
+		return n;
+	}
+
+	private static boolean leafy(ServerLevel level, BlockPos pos) {
+		for (int y = 0; y < 8; y++) for (int x = -1; x < 2; x++) for (int z = -1; z < 2; z++) if (Eyes.state(level, pos.offset(x, y, z)).is(BlockTags.LEAVES)) return true;
+		return false;
+	}
+
 	BlockPos find(Thing thing) {
 		BlockPos me = here();
 		ServerLevel level = level();
@@ -637,6 +664,9 @@ final class Survivor {
 			}
 			if (thing == OBSIDIAN && !Eyes.safe(level, pos) && !Eyes.state(level, pos.above()).getFluidState().is(FluidTags.WATER)) return -1;
 			// Down there it is dark and the way back is long.
+			if (ore && agent.steadfast() && agent.skill() > 1) return Eyes.toil(level, me, pos) + (thing == RAW_IRON && veins(level, pos) < 3 ? 12 : 0);
+			// The beams of somebody's house are wood as well, but there is a wall around them.
+			if (thing == LOG && agent.steadfast() && !leafy(level, pos)) return way + 26;
 			if (ore) return way + Math.max(0, me.getY() - pos.getY()) * 0.4;
 			return way;
 		};
@@ -805,9 +835,11 @@ final class Survivor {
 	}
 
 	Task craft(Recipe r, String name) {
-		if (r.table && !stands(table, Blocks.CRAFTING_TABLE, 20)) {
+		// With wood in his pockets a new one is there faster than he is back at the old one.
+		int walk = agent.skill() > 1 && pack.count(PLANK.is) + pack.count(LOG.is) * 4 > 11 ? 5 : 20;
+		if (r.table && !stands(table, Blocks.CRAFTING_TABLE, walk)) {
 			table = Eyes.find(level(), here(), 1, 6, 6, s -> s.is(Blocks.CRAFTING_TABLE), (p, s) -> unreachable.contains(p) ? -1 : Eyes.way(here(), p));
-			if (!stands(table, Blocks.CRAFTING_TABLE, 20)) {
+			if (!stands(table, Blocks.CRAFTING_TABLE, walk)) {
 				table = null;
 				Task t = obtain(TABLE, 1);
 				if (t != null) return t;
@@ -908,7 +940,7 @@ final class Survivor {
 				share = n;
 				if (agent.skill() >= 2 || agent.steadfast()) {
 					more.removeIf(p -> !stands(p, Blocks.FURNACE, 8));
-					int fires = Math.min(agent.skill() + (agent.steadfast() ? 2 : 1), (n + 3) / 4), spare = (pack.count(COBBLE.is) - 8) / 8;
+					int fires = Math.min(agent.skill() + (agent.steadfast() ? 2 : 1), (n + 3) / (agent.steadfast() && agent.skill() > 1 ? 2 : 4)), spare = (pack.count(COBBLE.is) - 8) / 8;
 					fires = Math.min(fires, 1 + more.size() + Math.max(0, spare));
 					share = (n + fires - 1) / fires;
 				}
@@ -1183,6 +1215,7 @@ final class Survivor {
 		if (agent.skill() > 1 && (s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.FLINT) || s.is(Items.TOTEM_OF_UNDYING))) return pack.count(s.getItem()) < 16;
 		if (Agent.trick(s)) return pack.count(s.getItem()) < (s.is(ItemTags.WOOL) ? 12 : s.is(ItemTags.BOATS) || s.is(Items.FISHING_ROD) || s.is(ItemTags.SPEARS) ? 1 : 4);
 		if ((s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.FLINT)) && (agent.plan == Plan.ANGLER || agent.plan == Plan.SNIPER)) return pack.count(s.getItem()) < 16;
+		if (s.is(Items.EMERALD)) return agent.skill() > 0;
 		if (Pack.meal(s) > 0) return meals() < 24;
 		if (s.is(ItemTags.LOGS)) return pack.count(LOG.is) < 16;
 		for (var slot : Agent.ARMOR) if (Pack.armor(s, slot) > agent.wears(slot)) return true;

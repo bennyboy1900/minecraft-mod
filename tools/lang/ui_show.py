@@ -152,6 +152,7 @@ prowl|looks for somebody|schleicht herum
 rubble|collects blocks|sammelt Blöcke
 cage|breaks a cage|knackt einen Käfig
 craft|crafts|craftet
+trade|trades with a villager|handelt mit einem Dorfbewohner
 guard|keeps watch|passt auf
 hide|hides|versteckt sich
 back|on the way back|auf dem Rückweg

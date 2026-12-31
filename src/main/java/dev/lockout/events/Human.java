@@ -103,6 +103,7 @@ public final class Human {
 	public ItemStack flintstone = ItemStack.EMPTY;
 	private boolean crits;
 	final Tricks tricks = new Tricks(this);
+	final Habits habits = new Habits(this);
 	/** The first blow after a while is one with the axe, if he has one. */
 	private boolean opens;
 	/** Lets go backwards after a blow instead of only letting go. */
@@ -377,6 +378,7 @@ public final class Human {
 		boolean hurt = body.getHealth() < before - 0.1F;
 		before = body.getHealth();
 		if (hurt) hurt();
+		stung = hurt;
 		if (!reflex() && !busy(hurt)) act();
 		fear();
 		if (wary) abyss();
@@ -393,9 +395,16 @@ public final class Human {
 			sneak = true;
 			sprint = false;
 		}
+		habits.tick();
 		mouse();
 		keys();
 		watch();
+	}
+
+	private boolean stung;
+
+	void turnAround() {
+		side = -side;
 	}
 
 	private void hurt() {
@@ -948,6 +957,7 @@ public final class Human {
 		stopMining();
 		if (toss != null) toss.discard();
 		toss = null;
+		habits.grab();
 		tricks.quit();
 	}
 
@@ -1065,9 +1075,11 @@ public final class Human {
 		double far = foe.distanceTo(body);
 		boolean sees = sees(foe);
 		if (fights) {
+			boolean pounces = sees && purse != null && habits.pounces(foe);
 			// Some days he runs early, some days he thinks he can still win this.
 			if (slips > 0 && time % 500 == 0) nerve = skill > 0 ? 0.4 : 0.22 + random.nextDouble() * 0.33;
-			boolean weak = body.getHealth() < body.getMaxHealth() * nerve, peckish = hungry < 15 || body.getHealth() < body.getMaxHealth() * 0.75;
+			// Whoever is just having lunch himself does not get the time to finish it.
+			boolean weak = body.getHealth() < body.getMaxHealth() * (pounces ? 0.3 : nerve), peckish = hungry < 15 || body.getHealth() < body.getMaxHealth() * 0.75;
 			if (!food.isEmpty() && inside == 0 && body.onGround()) {
 				if ((weak || peckish && full == 0) && sees && far > (skill > 0 ? 3.5 : 6) && (time - shot < 140 || skill > 0 && aims(foe)) && time > hidden && blocks > 2) {
 					// Nobody eats in front of a bow. Two blocks in between do.
@@ -1093,7 +1105,7 @@ public final class Human {
 				}
 			}
 			if (weak && !food.isEmpty() && retreat == 0 && random.nextInt(14) == 0) retreat = 24 + random.nextInt(20);
-			if (!bow.isEmpty() && arrows > 0 && sees && far > 8 && far < 36 && time > shots && (Math.abs(foe.getY() - body.getY()) > 3 || random.nextInt(skill > 1 ? 8 : marksman ? 14 : skill > 0 ? 22 : 50) == 0) && body.onGround() && (skill < 1 || free(foe))) {
+			if (!bow.isEmpty() && arrows > 0 && sees && far > 8 && far < 36 && time > shots && (Math.abs(foe.getY() - body.getY()) > 3 || pounces && far > 11 || random.nextInt(skill > 1 ? 8 : marksman ? 14 : skill > 0 ? 22 : 50) == 0) && body.onGround() && (skill < 1 || free(foe))) {
 				draw = 0;
 				shoot(far);
 				return;
@@ -1309,6 +1321,19 @@ public final class Human {
 			if (retreat % 20 > 5) look(body.getEyePosition().add(dir.scale(6)));
 			else look(eyes(foe));
 			sprint = true;
+			if (purse != null && lava && skill > 0 && far > 2.4 && far < 6 && sees && !(foe instanceof Mob) && body.onGround() && foe.getKnownMovement().horizontalDistance() > 0.12 && random.nextInt(skill > 1 ? 5 : 14) == 0) {
+				// Whoever runs after him runs into something warm.
+				BlockPos behind = BlockPos.containing(body.position().add(to.scale(1.7)));
+				if (level().getBlockState(behind).canBeReplaced() && floor(behind.below())) {
+					lava = false;
+					used(Items.LAVA_BUCKET, 1);
+					used(Items.BUCKET, -1);
+					hold(new ItemStack(Items.LAVA_BUCKET));
+					hands.put(level(), behind, Blocks.LAVA.defaultBlockState());
+					noise(behind, SoundEvents.BUCKET_EMPTY_LAVA, 1, 1);
+					swing();
+				}
+			}
 			// Not over the edge, not even in a panic.
 			boolean open = safe(body.position().add(dir.normalize().scale(4)));
 			if (!open && time % 6 == 0) side = -side;
@@ -1341,7 +1366,9 @@ public final class Human {
 			retreat = 10;
 			return;
 		}
-		if (random.nextInt(22) == 0) side = -side;
+		double sideways = 0.75;
+		if (purse != null) sideways = habits.strafe(stung);
+		else if (random.nextInt(22) == 0) side = -side;
 		if (skill < 1 && random.nextInt(skill < 0 ? 120 : 260) == 0) think = 4 + random.nextInt(skill < 0 ? 14 : 6);
 		if (tap > 0) tap--;
 		double flat = way.length();
@@ -1352,7 +1379,9 @@ public final class Human {
 		// Stays just out of reach until his own blow is ready.
 		if (tap > 0 && pulls) forward = -1;
 		if (skill > 0 && tap == 0) forward = brink || charge > (skill > 1 ? 0.62 : 0.7) || flat > 3.7 ? flat > 1.4 ? 1 : 0 : flat < 3.2 ? -1 : 0;
-		dir = to.scale(forward).add(around.scale(flat > 4 || brink ? 0.2 : 0.75)).add(skill > 0 && !brink ? spread : Vec3.ZERO);
+		// No dancing now. In, and on him until he has to let go of it.
+		if (purse != null && habits.eager() && tap == 0) forward = flat > 1.6 ? 1 : 0;
+		dir = to.scale(forward).add(around.scale(flat > 4 || brink ? 0.2 : sideways)).add(skill > 0 && !brink ? spread : Vec3.ZERO);
 		if (bait(foe, to, around, flat)) return;
 		sprint = forward > 0 && block == 0;
 		double down = body.getDeltaMovement().y;
@@ -1379,7 +1408,7 @@ public final class Human {
 		boolean falls = !body.onGround() && down < 0 && !body.isInWater();
 		// Waits for the way down, that hits harder.
 		if (!body.onGround() && down > -0.05 && !body.isInWater() || block > 0) return;
-		if (charge < 0.93 || !sees) return;
+		if (charge < (purse == null ? 0.93 : habits.itch()) || !sees) return;
 		if (!points(foe, 3)) {
 			// Swings at the air now and then.
 			if (far < 4 && random.nextInt(14) == 0) {
@@ -1388,7 +1417,7 @@ public final class Human {
 			}
 			return;
 		}
-		if (random.nextDouble() < 0.33 * clumsy) return;
+		if (random.nextDouble() < 0.33 * clumsy * habits.form()) return;
 		hit(foe, falls, with);
 		opens = false;
 		// Knocking him back again and again keeps him from striking at all. The heavy blow is for whoever looks away or is nearly done.
@@ -1405,10 +1434,12 @@ public final class Human {
 
 	void hit(LivingEntity foe, boolean crit, ItemStack weapon) {
 		boolean rush = body.isSprinting() && !crit;
+		double early = purse == null || skill >= 0 ? 1 : ready();
 		swing();
 		lastHit = time + (skill > 1 ? 0 : random.nextInt(skill > 0 ? 2 : 4));
 		DamageSource source = body.damageSources().mobAttack(body);
 		float amount = (float) (1 + damage(weapon)) * (crit ? 1.5F : 1);
+		if (early < 0.93) amount *= (float) (0.2 + early * early * 0.8);
 		amount = EnchantmentHelper.modifyDamage(level(), weapon, foe, source, amount);
 		// The game makes creatures stronger or weaker with the difficulty. He is meant to be a player.
 		if (foe instanceof net.minecraft.world.entity.player.Player) amount *= level().getDifficulty() == Difficulty.HARD ? 1 / 1.5F : level().getDifficulty() == Difficulty.EASY ? 1.5F : 1;
@@ -2414,8 +2445,8 @@ public final class Human {
 			Vec3 point = pos.add(d.scale(1 / far).scale(Math.max(5, far)));
 			look(new Vec3(point.x, body.getEyeY() - 0.8 + Math.sin(time * 0.031) * 0.7, point.z));
 			// A glance to the side.
-			int glance = (time + body.getId() * 37) % 230;
-			if (glance < 12 && far > 6) wishYaw += (time + body.getId() * 37) / 230 % 2 == 0 ? 32 : -32;
+			if (far > 6) wishYaw += habits.glance(foe != null);
+			if (foe != null || rival != null) habits.play((foe != null ? foe : rival).distanceTo(body));
 		}
 		if (foe != null && creeps(foe)) {
 			sprint = false;
@@ -2846,6 +2877,10 @@ public final class Human {
 			wrist = skill > 1 ? 0.85F : 0.75F;
 			shake = skill > 1 ? 0.3F : 0.6F;
 		} else if (skill < 0) most *= 0.7F;
+		if (purse != null) {
+			gain *= habits.hand();
+			most *= habits.hand();
+		}
 		float left = looking ? Mth.wrapDegrees(wishYaw - yaw) : 0, down = looking ? wishPitch - pitch : 0;
 		turning += (Math.clamp(left * gain, -most, most) - turning) * wrist;
 		tilting += (Math.clamp(down * gain, -most, most) - tilting) * wrist;

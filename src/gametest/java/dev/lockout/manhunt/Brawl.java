@@ -133,8 +133,11 @@ public final class Brawl implements ModInitializer {
 		var mid = net.minecraft.world.phys.Vec3.atCenterOf(w.field().mid);
 		for (var p : server.getPlayerList().getPlayers()) {
 			p.setCamera(p);
-			float pitch = (float) Math.toDegrees(Math.atan2(high - at, far));
-			p.teleportTo(w.field().level, mid.x, mid.y + high - p.getEyeHeight(), mid.z + far, java.util.Set.of(), 180, pitch, true);
+			// Over whatever mountain there is in between.
+			double y = mid.y + high;
+			for (int i = 0; i <= far; i += 4) for (int x = -12; x < 13; x += 6) if (w.open()) y = Math.max(y, w.field().level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) mid.x + x, (int) mid.z + i) + 7);
+			float pitch = (float) Math.toDegrees(Math.atan2(y - mid.y - at, far));
+			p.teleportTo(w.field().level, mid.x, y - p.getEyeHeight(), mid.z + far, java.util.Set.of(), 180, pitch, true);
 		}
 	}
 }

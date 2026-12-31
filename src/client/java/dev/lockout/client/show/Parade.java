@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
@@ -121,7 +120,7 @@ public final class Parade {
 				u.face = p.face;
 				u.doll = p.face.startsWith("mob:") ? Puppets.make(BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(p.face.substring(4)))) : Puppets.make(EntityTypes.MANNEQUIN);
 				if (u.doll == null) continue;
-				if (u.doll instanceof Mannequin m) m.setComponent(DataComponents.PROFILE, dev.lockout.events.Faces.skin(p.face));
+				if (u.doll instanceof Mannequin m) Figure.dress(m, p.face);
 				u.x = width + 20 + stay.size() * 8;
 				u.swing = Util.getMillis() + 800 + (long) (Math.random() * 5000);
 				units.add(u);
@@ -179,7 +178,7 @@ public final class Parade {
 				if (swing > 1) u.swing = now + 1500 + (long) (Math.random() * 6000);
 				boolean back = u.leaves || gap > 2;
 				// 0 looks away from whoever watches, a bit of the face should always be seen.
-				float facing = side == 0 ? back ? 90 : -58 : back ? -90 : 58;
+				float facing = side == 0 ? back ? 90 : -122 : back ? -90 : 122;
 				EntityRenderState state = state(u.doll);
 				if (state instanceof LivingEntityRenderState l) {
 					l.nameTag = null;

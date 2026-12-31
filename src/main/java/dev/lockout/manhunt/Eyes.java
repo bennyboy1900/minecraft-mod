@@ -80,6 +80,19 @@ final class Eyes {
 		return chunk == null ? net.minecraft.world.level.block.Blocks.VOID_AIR.defaultBlockState() : chunk.getBlockState(pos);
 	}
 
+	private static int roof(ServerLevel level, BlockPos p) {
+		LevelChunk chunk = level.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4);
+		return chunk == null ? p.getY() : chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX() & 15, p.getZ() & 15) + 1;
+	}
+
+	/** How long the way there takes, a quarter of it in ticks: a step in the sun is nothing, one through rock costs a lot, and down goes faster than along. */
+	static double toil(ServerLevel level, BlockPos from, BlockPos to) {
+		double flat = Math.hypot(from.getX() - to.getX(), from.getZ() - to.getZ());
+		int in = Math.max(0, roof(level, from) - from.getY()), down = Math.max(0, roof(level, to) - to.getY() - 1), dy = Math.abs(from.getY() - to.getY());
+		double through = flat * (Math.max(in, down) > 3 ? 25 : 4) + dy * (Math.max(in, down) > 3 ? 20 : 6), over = in * 11 + flat * 4 + down * 20;
+		return Math.min(through, over) / 4;
+	}
+
 	static double way(BlockPos a, BlockPos b) {
 		double dx = a.getX() - b.getX(), dz = a.getZ() - b.getZ();
 		return Math.sqrt(dx * dx + dz * dz) + Math.abs(a.getY() - b.getY()) * 1.6;

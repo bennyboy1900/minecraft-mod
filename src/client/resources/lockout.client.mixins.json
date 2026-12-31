@@ -3,7 +3,8 @@
 	"package": "dev.lockout.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"AbstractClientPlayerMixin",
+		"ClientMannequinMixin",
+    "AbstractClientPlayerMixin",
 		"AbstractContainerScreenMixin",
 		"AbstractSoundInstanceMixin",
 		"ArmedEntityRenderStateMixin",

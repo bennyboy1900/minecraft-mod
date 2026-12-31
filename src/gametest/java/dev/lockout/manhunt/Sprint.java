@@ -115,6 +115,11 @@ public final class Sprint implements ModInitializer {
 
 		void begin() {
 			Start start = start(server, home, STAGE);
+			if (start.level.dimension() == Level.END) {
+				start.level.getChunk(0, 0);
+				for (int x = -5; x < 5; x++) for (int z = -5; z < 5; z++) start.level.getChunk(x, z);
+				fresh(start.level);
+			}
 			agent = new Runner(this, Kind.values()[rank], 1, start.level, start.at);
 			agent.logger = s -> trace.append(' ').append(ticks).append(':').append(s);
 			if (STAGE.equals("fresh")) return;
@@ -220,14 +225,41 @@ public final class Sprint implements ModInitializer {
 	private record Start(ServerLevel level, Vec3 at) {
 	}
 
+	/** Everybody gets a dragon and ten crystals of his own. */
+	private static void fresh(ServerLevel end) {
+		try {
+			end.getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EndCrystal.class, new net.minecraft.world.phys.AABB(-80, 0, -80, 80, 200, 80)).forEach(net.minecraft.world.entity.Entity::discard);
+			for (var s : net.minecraft.world.level.levelgen.feature.EndSpikeFeature.getSpikesForLevel(end)) {
+				var c = new net.minecraft.world.entity.boss.enderdragon.EndCrystal(end, s.getCenterX() + 0.5, s.getHeight() + 1, s.getCenterZ() + 0.5);
+				end.addFreshEntity(c);
+			}
+			for (BlockPos p : BlockPos.betweenClosed(-3, 55, -3, 3, 75, 3)) if (end.getBlockState(p).is(net.minecraft.world.level.block.Blocks.END_PORTAL)) end.removeBlock(p, false);
+			var d = end.getDragons().stream().filter(LivingEntity::isAlive).findFirst().orElse(null);
+			if (d != null) {
+				d.setHealth(200);
+				return;
+			}
+			var fight = end.getDragonFight();
+			if (fight == null || end.getServer().getTickCount() < 400 && !fight.hasPreviouslyKilledDragon()) return;
+			var make = fight.getClass().getDeclaredMethod("createNewDragon");
+			make.setAccessible(true);
+			make.invoke(fight);
+			var killed = fight.getClass().getDeclaredField("dragonKilled");
+			killed.setAccessible(true);
+			killed.set(fight, false);
+		} catch (ReflectiveOperationException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
 	/** Where somebody begins who wants to run only that part of it. */
 	private static Start start(MinecraftServer server, BlockPos home, String stage) {
 		ServerLevel w = server.overworld();
 		BlockPos p = Agent.place(w, home, 6);
 		Vec3 at = Vec3.atBottomCenterOf(p == null ? w.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, home) : p);
-		if (stage.equals("nether") || stage.equals("fort") || stage.equals("tall") || stage.equals("end") || stage.equals("bare")) {
-			w = server.getLevel(stage.equals("end") || stage.equals("bare") ? Level.END : Level.NETHER);
-			at = stage.equals("end") || stage.equals("bare") ? new Vec3(100.5, 49, 0.5) : new Vec3(home.getX() / 8, 70, home.getZ() / 8);
+		if (stage.equals("nether") || stage.equals("fort") || stage.equals("tall") || stage.equals("end") || stage.equals("bare") || stage.equals("bow")) {
+			w = server.getLevel(stage.equals("end") || stage.equals("bare") || stage.equals("bow") ? Level.END : Level.NETHER);
+			at = stage.equals("end") || stage.equals("bare") || stage.equals("bow") ? new Vec3(100.5, 49, 0.5) : new Vec3(home.getX() / 8, 70, home.getZ() / 8);
 		}
 		if (stage.equals("fort")) {
 			BlockPos f = Runner.structure(w, BlockPos.containing(at), net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS, 20);
@@ -260,10 +292,14 @@ public final class Sprint implements ModInitializer {
 	/** And what he would have in his bag by then. */
 	private static void kit(Agent agent, String part) {
 		// bare: the end without a single bed.
-		String stage = part.equals("bare") ? "end" : part;
+		String stage = part.equals("bare") || part.equals("bow") ? "end" : part;
 		for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.OAK_BOAT),
 				new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.OAK_BOAT), bed(), bed(), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
 		if (stage.equals("end")) for (int i = 0; i < 2; i++) agent.pack.add(new ItemStack(Items.COBBLESTONE, 48));
+		if (part.equals("bow")) {
+			agent.pack.add(new ItemStack(Items.BOW));
+			agent.pack.add(new ItemStack(Items.ARROW, 48));
+		}
 		if (part.equals("bare")) agent.pack.items.removeIf(i -> i.is(net.minecraft.tags.ItemTags.BEDS));
 		if (stage.equals("tall") || stage.equals("strong")) agent.pack.add(new ItemStack(Items.BLAZE_ROD, 7));
 		if (stage.equals("strong")) agent.pack.add(new ItemStack(Items.ENDER_PEARL, 14));

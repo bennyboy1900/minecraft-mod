@@ -29,6 +29,12 @@ final class Figure {
 	private Entity doll;
 	private String who = "";
 
+	/** What a skin looks like, without waiting for anybody. */
+	static void dress(Mannequin m, String face) {
+		m.setComponent(DataComponents.PROFILE, dev.lockout.events.Faces.skin(face));
+		if (m instanceof dev.lockout.client.mixin.ClientMannequinMixin doll) doll.lockout$dress(new net.minecraft.world.entity.player.PlayerSkin(new net.minecraft.core.ClientAsset.ResourceTexture(dev.lockout.Lockout.id("entity/" + face)), null, null, net.minecraft.world.entity.player.PlayerModelType.WIDE, true));
+	}
+
 	/** @return false if there is nothing to show */
 	boolean draw(Draw d, String face, List<ItemStack> worn, boolean out, float x, float y, float w, float h) {
 		var level = Minecraft.getInstance().level;
@@ -36,7 +42,7 @@ final class Figure {
 		if (!face.equals(who) || doll == null || doll.level() != level) {
 			who = face;
 			doll = face.startsWith("mob:") ? Puppets.make(BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(face.substring(4)))) : Puppets.make(EntityTypes.MANNEQUIN);
-			if (doll instanceof Mannequin m) m.setComponent(DataComponents.PROFILE, dev.lockout.events.Faces.skin(face));
+			if (doll instanceof Mannequin m) dress(m, face);
 		}
 		if (doll == null) return false;
 		if (doll instanceof LivingEntity l) for (int i = 0; i < WORN.length; i++) {

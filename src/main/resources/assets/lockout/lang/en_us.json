@@ -5511,6 +5511,7 @@
 	"lockout.show.state.table": "enchants",
 	"lockout.show.state.tall": "hunts endermen",
 	"lockout.show.state.tower": "builds himself up",
+	"lockout.show.state.trade": "trades with a villager",
 	"lockout.show.state.trap": "builds a trap",
 	"lockout.show.state.tunnel": "digs a tunnel",
 	"lockout.show.state.up": "on the way up",
