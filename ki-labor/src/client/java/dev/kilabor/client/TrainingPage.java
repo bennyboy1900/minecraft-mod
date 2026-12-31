@@ -224,23 +224,19 @@ final class TrainingPage {
 			c.coach = v;
 			changed(g);
 		});
-		t.toggle("mirror", "Spiegeln: links gelernt gilt auch rechts", a, 134, 316, c.mirror, v -> {
-			c.mirror = v;
-			changed(g);
-		}, "Jede Erfahrung zählt auch seitenverkehrt.", "Das verdoppelt, was sie aus einem Kampf lernen.");
-		t.toggle("evolve", "Evolution: die besten Bots vererben ihren Charakter", a, 152, 316, c.evolve, v -> {
+		t.toggle("evolve", "Evolution: die besten Bots vererben ihren Charakter", a, 134, 316, c.evolve, v -> {
 			c.evolve = v;
 			changed(g);
 		}, "Nach jeder Generation ersetzen Nachkommen der besten", "Bots die schwächsten, mit kleinen Zufallsänderungen");
-		t.toggle("learnlive", "Auch aus echten Welten, Arenen und Duellen lernen", a, 170, 316, c.learnLive, v -> {
+		t.toggle("learnlive", "Auch aus echten Welten, Arenen und Duellen lernen", a, 152, 316, c.learnLive, v -> {
 			c.learnLive = v;
 			changed(g);
 		});
-		t.toggle("copybest", "Vom Ersten lernen", a, 190, 144, c.copyBest, v -> {
+		t.toggle("copybest", "Vom Ersten lernen", a, 176, 144, c.copyBest, v -> {
 			c.copyBest = v;
 			changed(g);
 		}, "Die besten Versuche werden Schritt für Schritt gespeichert,", "und alle anderen lernen daraus. Siehe Statistiken, Meister.");
-		t.slider("ideas", "Neues ausprobieren", c.ideas == 0 ? "aus" : c.ideas + " % der Versuche", b, 187, w, at(IDEAS, c.ideas), IDEAS.length, k -> {
+		t.slider("ideas", "Neues ausprobieren", c.ideas == 0 ? "aus" : c.ideas + " % der Versuche", b, 173, w, at(IDEAS, c.ideas), IDEAS.length, k -> {
 			c.ideas = IDEAS[k];
 			changed(g);
 		}, "So oft folgt ein Bot einem ungewöhnlichen Einfall.", "Klappt es besser als bisher, übernehmen es die anderen.");

@@ -25,8 +25,6 @@ public final class Config {
 	public float pace = 1;
 	/** How much of each way to practise fighting, from 0 to 3. */
 	public final int[] drill = new int[Drill.COUNT];
-	/** Whether everything learned on one side counts for the other side as well. */
-	public boolean mirror = true;
 	public int kit = Kit.Preset.MIXED.ordinal();
 	/** 0 adjusts itself, otherwise in hundred thousandths. */
 	public int rate;

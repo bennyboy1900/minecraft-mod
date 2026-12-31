@@ -51,6 +51,28 @@ public final class MacroSim {
 		private static final int KEEP = 12;
 		private final Survivor[][] saved = new Survivor[Milestone.COUNT][KEEP];
 		private final int[] count = new int[Milestone.COUNT];
+		/** How often each thing worked out lately, in the whole group. */
+		private final float[] used = new float[Deed.COUNT];
+		private float all = 1;
+		/** How often it was tried in each dimension, and how often it was possible there. */
+		private final float[][] begun = new float[3][Deed.COUNT], went = new float[3][Deed.COUNT];
+
+		void note(int dim, Deed d, boolean ok) {
+			begun[dim][d.ordinal()]++;
+			if (ok) went[dim][d.ordinal()]++;
+		}
+
+		/** Something worked out. @return what it is worth just because hardly anybody does it, from 0 to 1 */
+		synchronized float use(Deed d) {
+			float share = used[d.ordinal()] / all;
+			used[d.ordinal()]++;
+			if (++all > 400000) {
+				all = 1;
+				for (int i = 0; i < used.length; i++) all += used[i] *= 0.5F;
+			}
+			return all < 2000 ? 0 : Math.clamp(1 - share * 200, 0, 1);
+		}
+
 		/** How often somebody went on from there, and how many new steps came of it. */
 		private final float[] tried = new float[Milestone.COUNT], fruit = new float[Milestone.COUNT];
 
@@ -201,6 +223,24 @@ public final class MacroSim {
 		over = !any;
 	}
 
+	/** Something known that hardly anybody does, or null. */
+	public Deed rare(int i, Rng dice) {
+		if (mode != PROGRESS || archive == null || !dice.chance(0.05)) return null;
+		Survivor s = bots[i];
+		Deed best = null;
+		float most = 0;
+		for (Deed d : Deed.values()) {
+			if (!quest.has(d) || !lore.knows(d) || d.crafts() && !s.can(d)) continue;
+			// What never works out here is no idea at all.
+			float works = (archive.went[s.dim][d.ordinal()] + 1) / (archive.begun[s.dim][d.ordinal()] + 2), w = dice.unit() * works / (float) Math.sqrt(archive.used[d.ordinal()] + 20);
+			if (w > most) {
+				most = w;
+				best = d;
+			}
+		}
+		return best;
+	}
+
 	private void finish(int i, Survivor s, boolean win, boolean late) {
 		boolean success = win;
 		float score = s.reached() / (float) quest.path.size();
@@ -289,6 +329,7 @@ public final class MacroSim {
 
 	private float act(int i, Survivor s, Deed d) {
 		s.steps++;
+		int where = s.dim;
 		float r = -0.003F;
 		boolean ok;
 		if (!lore.knows(d)) {
@@ -307,7 +348,10 @@ public final class MacroSim {
 			if (ok) r += worth;
 			else if (s.time == before) r += pass(s, d.ordinal() > Deed.REPAIR.ordinal() ? 10 : 40, 1);
 		}
+		if (mode == PROGRESS && archive != null) archive.note(where, d, ok);
 		if (!ok) r -= 0.02F;
+		// What hardly anybody ever does is a little more interesting, until enough have tried it to know what it is good for.
+		else if (mode == PROGRESS && archive != null && quest.has(d)) r += 0.06F * archive.use(d);
 		if (s.fortress && !s.dead) r += learn(i, Deed.FIND_FORTRESS.ordinal());
 		if (s.near[Sight.ENDERMAN.ordinal()] >= 0 && rng.chance(0.3)) s.near[Sight.ENDERMAN.ordinal()] = -1;
 		s.fails = ok ? 0 : s.fails + 1;

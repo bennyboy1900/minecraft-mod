@@ -38,6 +38,8 @@ public final class DuelEnv extends Env {
 	private final double[] last;
 	/** What the hints were already given for: smashes, lunges, stabs, blasts, minecarts and wind charges. */
 	private final int[][] seen;
+	/** When somebody last flew towards the other one with Lunge. */
+	private final int[] leap;
 
 	/** @param teams number of teams, the bots are spread evenly */
 	public DuelEnv(Grid grid, int count, int teams, int skill, Rng rng) {
@@ -51,6 +53,7 @@ public final class DuelEnv extends Env {
 		this.skill = skill;
 		last = new double[count];
 		seen = new int[count][6];
+		leap = new int[count];
 		limit = 1200 + Math.max(0, count - 6) * 25;
 	}
 
@@ -136,6 +139,7 @@ public final class DuelEnv extends Env {
 			last[i] = Double.NaN;
 			java.util.Arrays.fill(seen[i], 0);
 			seen[i][4] = f.carts;
+			leap[i] = -1000;
 			seen[i][5] = f.wind;
 		}
 		if (training && rng.chance(kit.armor() == 5 ? endgame : endgame / 3)) {
@@ -296,6 +300,17 @@ public final class DuelEnv extends Env {
 		if (f.carts < s[4] && dist < 6) for (Cart c : arena.carts) if (c.by == f && c.age <= 1) reward[i] += Math.hypot(c.x - o.x, c.z - o.z) < 2.5 ? 0.15F : 0.03F;
 		if (f.wind < s[5] && f.pitch > 60 && f.wind > f.kit.arms().wind() - 30 && dist < 9) reward[i] += f.ground ? 0.02F : 0.05F;
 		reward[i] = before + (reward[i] - before) * k;
+		if (f.kit.arms().mace() && f.kit.arms().spear()) {
+			// With both of them the leap through the air is what the kit is all about, so that never stops counting.
+			if (f.lunges > s[1] && f.lunges <= 25 && !f.ground && dist > 3.5 && f.vx * (o.x - f.x) + f.vz * (o.z - f.z) > 0.7 * dist) {
+				reward[i] += 0.12F;
+				leap[i] = tick;
+			}
+			if (f.smashes > s[0] && tick - leap[i] < 50) {
+				reward[i] += 0.4F;
+				leap[i] = -1000;
+			}
+		}
 		s[0] = f.smashes;
 		s[1] = f.lunges;
 		s[2] = f.stabs;

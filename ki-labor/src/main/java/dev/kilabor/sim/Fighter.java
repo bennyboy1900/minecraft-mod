@@ -134,7 +134,7 @@ public class Fighter extends Body {
 		slowed = using > 0 && slot != SPEAR;
 		if (slot == SPEAR && using > 8) charge(a);
 		if (use && slot == WIND && windWait == 0) blow(a);
-		if (use && slot == CART && placeWait == 0) {
+		if (use && slot == CART && carts > 0 && placeWait == 0) {
 			if (a.cart(this, a.look(this, BUILD_REACH))) placeWait = 2;
 			else fumbled = true;
 		}

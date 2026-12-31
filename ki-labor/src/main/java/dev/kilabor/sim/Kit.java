@@ -37,7 +37,7 @@ public record Kit(int sword, int axe, boolean bow, int arrows, boolean shield, i
 		MACE("Mace", "mace", new Kit(0, 5, false, 0, true, 5, 0, false, 8, new Arms(true, true, 1, false, 64, 0, 0))),
 		SPEAR_MACE("Speer und Mace", "wind_charge", new Kit(0, 0, false, 0, false, 5, 0, false, 8, new Arms(true, true, 1, true, 64, 0, 2))),
 		SPEAR("Speer", "netherite_spear", new Kit(5, 0, false, 0, true, 5, 0, false, 8, new Arms(true, false, 0, true, 0, 0, 0))),
-		CART("TNT-Lore", "tnt_minecart", new Kit(5, 0, true, 64, false, 5, 0, false, 8, new Arms(true, false, 0, false, 0, 12, 4))),
+		CART("TNT-Lore", "tnt_minecart", new Kit(5, 0, true, 64, false, 5, 0, false, 8, new Arms(true, false, 0, false, 0, 12, 2))),
 		TOTEM("Netherite und Totem", "totem_of_undying", new Kit(5, 5, false, 0, false, 5, 0, false, 8, new Arms(true, false, 0, false, 0, 0, 2))),
 		ALL("Alles abwechselnd", "nether_star", BARE);
 

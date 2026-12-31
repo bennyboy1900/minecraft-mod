@@ -205,7 +205,8 @@ final class Store {
 		floats(out, g.art);
 		out.writeInt(c.drill.length);
 		for (int d : c.drill) out.writeInt(d);
-		out.writeBoolean(c.mirror);
+		// Not used any more.
+		out.writeBoolean(false);
 		floats(out, g.master);
 		out.writeInt(g.hunters.count);
 		float[] beaten = new float[all.size()];
@@ -394,7 +395,7 @@ final class Store {
 					int d = in.readInt();
 					if (i < c.drill.length) c.drill[i] = Math.clamp(d, 0, 3);
 				}
-				c.mirror = in.readBoolean();
+				in.readBoolean();
 				into(in, g.master);
 				g.hunters.count = in.readInt();
 				float[] beaten = floats(in);

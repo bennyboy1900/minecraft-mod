@@ -703,9 +703,12 @@ final class WildBot {
 	/** From chest to chest, as long as there are any in sight. Whoever built them does not like that. */
 	private End plunder() {
 		if (target == null) {
-			if (!session.mayScan()) return End.RUNNING;
-			target = count >= 5 ? null : scan(b -> b.is(Blocks.CHEST), 48, false);
-			path = null;
+			if (wander == null || since % 20 == 0) {
+				if (session.mayScan()) {
+					target = count >= 5 ? null : scan(b -> b.is(Blocks.CHEST), 48, false);
+					if (target != null || wander == null) path = null;
+				} else if (wander == null) return End.RUNNING;
+			}
 			if (target == null) {
 				if (count == 0) {
 					// Nothing in sight from here, so it goes closer to the walls first.
@@ -1042,10 +1045,14 @@ final class WildBot {
 			if (count >= most) return End.DONE;
 		}
 		if (target == null) {
-			if (!session.mayScan()) return End.RUNNING;
-			target = scan(what, open ? 28 : 12, open);
-			path = null;
-			replans = 0;
+			// Whoever is on the way to a better place looks around from time to time, and does not stop for it.
+			if (wander == null || since % 20 == 0) {
+				if (session.mayScan()) {
+					target = scan(what, open ? 28 : 12, open);
+					if (target != null) path = null;
+					if (target != null || wander == null) replans = 0;
+				} else if (wander == null) return End.RUNNING;
+			}
 		}
 		if (target == null) {
 			if (count > 0) return End.DONE;
@@ -1090,8 +1097,10 @@ final class WildBot {
 	/** Looks for something that is usually deep down, and goes there if it is not in sight. @return DONE once there is a target */
 	private End seek(Predicate<BlockState> what) {
 		if (target != null) return End.DONE;
-		if (!session.mayScan()) return End.RUNNING;
-		target = scan(what, 28, false);
+		if (wander == null || since % 20 == 0) {
+			if (session.mayScan()) target = scan(what, 28, false);
+			else if (wander == null) return End.RUNNING;
+		}
 		if (target != null) {
 			path = null;
 			return End.DONE;
@@ -1329,8 +1338,10 @@ final class WildBot {
 
 	private End fill() {
 		if (target == null) {
-			if (!session.mayScan()) return End.RUNNING;
-			target = scan(matcher(Sight.WATER), 40, true);
+			if (wander == null || since % 20 == 0) {
+				if (session.mayScan()) target = scan(matcher(Sight.WATER), 40, true);
+				else if (wander == null) return End.RUNNING;
+			}
 			if (target == null) {
 				End e = explore(40);
 				if (e != End.RUNNING) {
@@ -1804,6 +1815,14 @@ final class WildBot {
 	String debug() {
 		StringBuilder b = new StringBuilder();
 		for (Item i : Item.values()) if (s.has(i) > 0) b.append(i).append(' ').append(s.has(i)).append(", ");
-		return bot().name + " " + (body == null ? "" : body.blockPosition().toShortString()) + " hp " + Math.round(s.health) + " food " + Math.round(s.food) + " " + doing() + " since " + since + " helped " + helped + "/" + tick + " phase " + phase + " reached " + s.reached() + " frame " + s.frame + " ruin " + ruin + " needs " + s.ruinNeed + "/" + s.ruinCry + " ring " + ring + " [" + b + "] target " + target + " path " + (path == null ? "-" : at + "/" + path.steps.size() + (path.complete ? "" : "?")) + " prey " + prey;
+		return bot().name + " " + (body == null ? "" : body.blockPosition().toShortString()) + " hp " + Math.round(s.health) + " food " + Math.round(s.food) + " " + doing() + " since " + since + " helped " + helped + "/" + tick + " phase " + phase + " reached " + s.reached() + " frame " + s.frame + " ruin " + ruin + " needs " + s.ruinNeed + "/" + s.ruinCry + " ring " + ring + " [" + b + "] target " + target + " path " + (path == null ? "-" : at + "/" + path.steps.size() + (path.complete ? "" : "?")) + " prey " + prey + " " + step();
+	}
+
+	private String step() {
+		if (path == null || at >= path.steps.size()) return "";
+		Path.Step st = path.steps.get(at);
+		StringBuilder b = new StringBuilder("next " + st.pos().toShortString() + " place " + st.place() + " stuck " + stuck + " dug " + dug + " digging " + digging);
+		for (BlockPos p : st.dig()) b.append(" ").append(p.toShortString()).append("=").append(level.getBlockState(p).getBlock());
+		return b.toString();
 	}
 }

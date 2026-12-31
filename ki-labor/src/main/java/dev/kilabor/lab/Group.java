@@ -17,7 +17,6 @@ import dev.kilabor.sim.DuelEnv;
 import dev.kilabor.sim.Env;
 import dev.kilabor.sim.Fighter;
 import dev.kilabor.sim.Kit;
-import dev.kilabor.sim.Mirror;
 import dev.kilabor.sim.Mob;
 import dev.kilabor.sim.MoveEnv;
 import dev.kilabor.sim.Task;
@@ -527,24 +526,12 @@ public final class Group {
 		List<Batch> batches = new ArrayList<>();
 		int steps = Math.clamp(ROUND / pack.slots(), 32, 256);
 		for (int total = 0; total < 12288 && running; total += steps * pack.slots() / 2) batches.add(pack.collect(hunters.policy, steps, 0.99F, false, pool, threads));
-		Ppo.update(hunters.policy, batches, 3, 1024, 0.004F, 0, null, 0, config.mirror ? MIRROR : null, pool, threads, rng);
+		Ppo.update(hunters.policy, batches, 3, 1024, 0.004F, 0, pool, threads, rng);
 		int before = hunters.count;
 		Hunters.Hunter h = hunters.next();
 		if (h != null) tell("Jäger " + h.number + " hat eine Schwäche gefunden und gewinnt " + Math.round(h.won * 100) + " %. Er spielt jetzt in der Liga mit");
 		else if (hunters.count > before) hunters.changed = true;
 	}
-
-	private static final Ppo.Mirror MIRROR = new Ppo.Mirror() {
-		@Override
-		public void senses(float[] x, int at, float[] to) {
-			Mirror.senses(x, at, to);
-		}
-
-		@Override
-		public int act(int head, int option) {
-			return Mirror.act(head, option);
-		}
-	};
 
 	private Runner moves() {
 		int slots = Math.max(1, config.bots * config.worlds);
@@ -763,7 +750,7 @@ public final class Group {
 			best = lessons.mix(best, can, live[0], bots, 4096, pool, rng);
 			weight += 0.25F * Lessons.need(can);
 		}
-		report = Ppo.update(p, batches, config.effort, 1024, config.curiosity / (brain == Brain.MOVE ? 2000F : 1000F), config.rate / 100000F, best, weight, brain != Brain.PLAN && config.mirror ? MIRROR : null, pool, threads, rng);
+		report = Ppo.update(p, batches, config.effort, 1024, config.curiosity / (brain == Brain.MOVE ? 2000F : 1000F), config.rate / 100000F, best, weight, pool, threads, rng);
 		live[brain.ordinal()] = calm(live[brain.ordinal()], p);
 		samples += report.samples();
 		sinceGeneration += report.samples();
