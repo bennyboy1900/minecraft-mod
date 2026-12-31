@@ -572,24 +572,13 @@ final class Runner extends Agent {
 
 	/** Draws and lets go as soon as the string is back. @return whether an arrow is on its way */
 	private boolean draw(Vec3 mid) {
+		return draw(mid, slope(body.getEyePosition(), mid, false));
+	}
+
+	private boolean draw(Vec3 mid, double angle) {
 		human.hold(human.bow);
 		human.doing = "shoot";
-		Vec3 eye = body.getEyePosition();
-		double far = mid.subtract(eye).horizontalDistance(), up = mid.y - eye.y;
-		// Which way it has to leave the string so that it comes by there: a bow at full draw makes three blocks a tick.
-		double angle = Math.atan2(up, far);
-		for (int k = 0; k < 6; k++) {
-			double vx = 3 * Math.cos(angle), vy = 3 * Math.sin(angle), x = 0, y = 0;
-			for (int t = 0; t < 120 && x < far; t++) {
-				double part = Math.min(1, (far - x) / Math.max(0.01, vx));
-				x += vx * part;
-				y += vy * part;
-				vx *= 0.99;
-				vy = vy * 0.99 - 0.05;
-			}
-			angle += Math.atan2(up - y, far);
-		}
-		Vec3 aim = eye.add(mid.subtract(eye).multiply(1, 0, 1).normalize().scale(far)).add(0, Math.tan(Math.min(1.5, angle)) * far, 0);
+		Vec3 eye = body.getEyePosition(), aim = eye.add(mid.subtract(eye).multiply(1, 0, 1).normalize().scale(20 * Math.cos(angle))).add(0, 20 * Math.sin(angle), 0);
 		human.look(aim);
 		human.steady();
 		if (!body.isUsingItem()) body.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -598,6 +587,54 @@ final class Runner extends Agent {
 		body.stopUsingItem();
 		human.loose(aim);
 		return true;
+	}
+
+	/** Which way it has to leave the string so that it comes by there: straight at it, or high up and down on it. */
+	private static double slope(Vec3 eye, Vec3 mid, boolean high) {
+		double far = mid.subtract(eye).horizontalDistance(), up = mid.y - eye.y;
+		if (high) {
+			// The higher he aims the shorter it flies. Somewhere in between it fits.
+			double low = Math.atan2(up, far) * 0.5 + Math.PI / 4, top = 1.56;
+			for (int k = 0; k < 22; k++) {
+				double mean = (low + top) / 2;
+				if (drop(mean, far, null, null, null) > up) low = mean;
+				else top = mean;
+			}
+			return low;
+		}
+		double angle = Math.atan2(up, far);
+		for (int k = 0; k < 6; k++) angle += Math.atan2(up - drop(angle, far, null, null, null), far);
+		return Math.min(1.5, angle);
+	}
+
+	/** How high it is once it has come that far. With a level it stops at whatever is in the way: then the answer is NaN. */
+	private static double drop(double angle, double far, ServerLevel level, Vec3 eye, Vec3 flat) {
+		double vx = 3 * Math.cos(angle), vy = 3 * Math.sin(angle), x = 0, y = 0;
+		Vec3 last = eye;
+		// The last bit does not count, there is the thing itself.
+		for (int t = 0; t < 260 && x < far; t++) {
+			double part = Math.min(1, (far - x) / Math.max(0.01, vx));
+			x += vx * part;
+			y += vy * part;
+			vx *= 0.99;
+			vy = vy * 0.99 - 0.05;
+			if (level == null) continue;
+			Vec3 to = eye.add(flat.scale(x)).add(0, y, 0);
+			if (level.clip(new net.minecraft.world.level.ClipContext(last, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() != net.minecraft.world.phys.HitResult.Type.MISS) return Double.NaN;
+			last = to;
+		}
+		return x < far - 0.1 ? Double.NaN : y;
+	}
+
+	/** The way an arrow finds from there to that, or NaN. Up on a wide tower only one that comes down from above gets there. */
+	private double lane(Vec3 eye, Vec3 mid) {
+		Vec3 flat = mid.subtract(eye).multiply(1, 0, 1);
+		double far = flat.length();
+		for (int i = 0; i < (skill() > 0 ? 2 : 1); i++) {
+			double angle = slope(eye, mid, i > 0), y = drop(angle, far, level, eye, flat.scale(1 / Math.max(0.01, far)));
+			if (Math.abs(y - (mid.y - eye.y)) < 0.8) return angle;
+		}
+		return Double.NaN;
 	}
 
 	/** Whatever shoots at him from where he cannot get at it gets an arrow for it. The rest of them are for the end. */
@@ -3123,7 +3160,7 @@ final class Runner extends Agent {
 			}
 			// From right below nobody sees what stands on top. A few steps away it looks different.
 			if (!human.bow.isEmpty() && has(Items.ARROW) > 0 && lookout()) return false;
-			if (!human.bow.isEmpty() && has(Items.ARROW) > 8 && skill() > 0 && phase.getPhase() == EnderDragonPhase.HOLDING_PATTERN) {
+			if (!human.bow.isEmpty() && has(Items.ARROW) > (standing() == 0 ? 0 : 20) && skill() > 0 && phase.getPhase() == EnderDragonPhase.HOLDING_PATTERN) {
 				// It is only a scratch each time, but it takes back what the last crystals give her.
 				Vec3 fly = lately == null ? Vec3.ZERO : dragon.position().subtract(lately), at = dragon.getBoundingBox().getCenter();
 				lately = dragon.position();
@@ -3147,7 +3184,7 @@ final class Runner extends Agent {
 
 		/** Those that are left and not behind bars. */
 		private long standing() {
-			return level.getEntitiesOfClass(EndCrystal.class, new AABB(-60, 40, -60, 60, 130, 60)).stream().filter(c -> missed.getOrDefault(c.getId(), 0) < 5).count();
+			return level.getEntitiesOfClass(EndCrystal.class, new AABB(-60, 40, -60, 60, 130, 60)).stream().filter(c -> missed.getOrDefault(c.getId(), 0) < 6).count();
 		}
 
 		/** She only feels what people shoot at her, and he is people. */
@@ -3181,7 +3218,7 @@ final class Runner extends Agent {
 			if (post == null) {
 				posted = Runner.this.age;
 				List<EndCrystal> left = new ArrayList<>();
-				for (EndCrystal c : level.getEntitiesOfClass(EndCrystal.class, new AABB(-60, 40, -60, 60, 130, 60))) if (missed.getOrDefault(c.getId(), 0) < 5) left.add(c);
+				for (EndCrystal c : level.getEntitiesOfClass(EndCrystal.class, new AABB(-60, 40, -60, 60, 130, 60))) if (missed.getOrDefault(c.getId(), 0) < 6) left.add(c);
 				if (left.isEmpty()) return false;
 				double most = 0;
 				for (double r = 6; r < 40; r += 8) for (int i = 0; i < 14; i++) {
@@ -3189,7 +3226,7 @@ final class Runner extends Agent {
 					Vec3 at = ground(new Vec3(Math.sin(a) * r, 0, Math.cos(a) * r));
 					if (at.y < 50 || at.y > podium().getY() + 4) continue;
 					int seen = 0;
-					for (EndCrystal c : left) if (level.clip(new net.minecraft.world.level.ClipContext(at.add(0, 1.62, 0), c.position().add(0, 1, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) seen++;
+					for (EndCrystal c : left) if (!Double.isNaN(lane(at.add(0, 1.62, 0), c.position().add(0, 1, 0)))) seen++;
 					double worth = seen == 0 ? 0 : (seen + 0.5) / (30 + pos.distanceTo(at));
 					if (worth <= most) continue;
 					most = worth;
@@ -3456,7 +3493,14 @@ final class Runner extends Agent {
 
 		private EndCrystal crystal() {
 			EndCrystal best = null;
-			for (EndCrystal c : level.getEntitiesOfClass(EndCrystal.class, body.getBoundingBox().inflate(85, 80, 85))) if (level.clip(new net.minecraft.world.level.ClipContext(body.getEyePosition(), c.position().add(0, 1, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() == net.minecraft.world.phys.HitResult.Type.MISS && (best == null || c.distanceTo(body) < best.distanceTo(body)) && missed.getOrDefault(c.getId(), 0) < 5) best = c;
+			for (EndCrystal c : level.getEntitiesOfClass(EndCrystal.class, body.getBoundingBox().inflate(85, 80, 85))) {
+				// One he has already sent something to: that is still on its way.
+				if (Runner.this.age < flying.getOrDefault(c.getId(), 0) || missed.getOrDefault(c.getId(), 0) >= 6 || best != null && c.distanceTo(body) >= best.distanceTo(body)) continue;
+				double way = lane(body.getEyePosition(), c.position().add(0, 1, 0));
+				if (Double.isNaN(way)) continue;
+				best = c;
+				line = way;
+			}
 			return best;
 		}
 
@@ -3464,12 +3508,16 @@ final class Runner extends Agent {
 		private final Map<Integer, Integer> missed = new HashMap<>();
 
 		private void shoot(Vec3 mid, EndCrystal at) {
-			if (!draw(mid) || at == null) return;
+			if (!(at == null ? draw(mid) : draw(mid, line)) || at == null) return;
+			double far = mid.subtract(body.getEyePosition()).horizontalDistance();
+			flying.put(at.getId(), Runner.this.age + (int) (far / 2.6 / Math.max(0.1, Math.cos(line))) + 4);
 			missed.merge(at.getId(), 1, Integer::sum);
-			if (at.getId() != shotAt) log("shoots at " + at.blockPosition().toShortString());
+			if (at.getId() != shotAt) log(String.format("shoots at %s far %.0f way %.2f", at.blockPosition().toShortString(), far, line));
 			shotAt = at.getId();
 		}
 
+		private final Map<Integer, Integer> flying = new HashMap<>();
+		private double line;
 		private int shotAt;
 
 		/** Right beside her head, with a stone between it and himself. */
@@ -3624,9 +3672,11 @@ final class Runner extends Agent {
 			Vec3 off = sits ? mouth.subtract(dragon.position()).multiply(1, 0, 1) : dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.LANDING ? dragon.position().multiply(-1, 0, -1) : faces();
 			if (off.length() < 0.5) off = new Vec3(1, 0, 0);
 			off = off.normalize();
-			boolean flames = dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.SITTING_FLAMING;
+			boolean cuts = near < 2.5, flames = dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.SITTING_FLAMING;
+			// His own beds dig a hole there. From the bottom of it nobody gets at her head.
+			if (human.blocks > 6 && pos.y < podium().getY() - 6 && body.onGround() && !human.floor(body.blockPosition().above(2)) && !human.floor(body.blockPosition().above(3))) return new Vec3(pos.x, podium().getY() - 3, pos.z);
 			Vec3 to = ground(sits && !flames ? mouth.add(off.scale(near)) : off.scale(sits ? 14 : 8.5)), flat = pos.multiply(1, 0, 1);
-			if (flames && bedCount() == 0 && pos.subtract(mouth).horizontalDistance() < 13) {
+			if (flames && cuts && pos.subtract(mouth).horizontalDistance() < 13) {
 				// Beside her head, out of the breath, and quickly back when she stops.
 				Vec3 beside = new Vec3(-off.z, 0, off.x);
 				if (pos.subtract(mouth).dot(beside) < 0) beside = beside.scale(-1);
