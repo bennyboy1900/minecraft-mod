@@ -267,8 +267,8 @@ public final class BattleScreen extends Table {
 			d.round(x, y, w, h, 3, Style.mix(on ? Style.mix(BOARD, GREEN, 0.16F) : BOARD, HOT, o * (on ? 0.3F : 1)));
 			if (on) d.rect(x + 3, y + h - 2, w - 6, 2, GREEN);
 			d.item(icon(option), x + 14, y + h / 2, 15 + 3 * o);
-			d.fitted(name, x + 27, y + 4.5F, 0.95F, w - 31, on ? GREEN : TEXT);
-			d.wrapped(Component.translatable("lockout.option.bt_preset." + option + ".desc"), x + 27, y + 14, 0.62F, w - 31, GREY, false);
+			d.fitted(name, x + 27, y + 3, 0.95F, w - 31, on ? GREEN : TEXT);
+			d.wrapped(Component.translatable("lockout.option.bt_preset." + option + ".desc"), x + 27, y + 12, 0.6F, w - 31, GREY, false);
 		}
 	}
 
