@@ -635,8 +635,12 @@ public final class Warlord extends War {
 		return amount * (1 - 0.1F * camps[v.team].level("guard"));
 	}
 
+	/** Nobody should, but somebody has to count them. */
+	int drowned;
+
 	@Override
 	void fallen(Troop t, Troop by, Component how) {
+		if (t.body.getLastDamageSource() != null && t.body.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.DROWN)) drowned++;
 		back = Math.max(60, 20 * (20 - 4 * camps[t.team].level("back")) - (posts.owner(Outposts.CAMP) == t.team ? Outposts.SOONER : 0));
 		super.fallen(t, by, how);
 		if (by != null && by.team != t.team) {

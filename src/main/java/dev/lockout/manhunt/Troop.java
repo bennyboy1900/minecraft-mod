@@ -420,6 +420,7 @@ class Troop implements Star {
 		// Nobody has to stand in the middle of a giant to hit it.
 		double far = fights ? Math.max(0.5, foe.pos.distanceTo(pos) - Math.max(0, foe.body.getBbWidth() / 2 - 0.3)) : 1e9;
 		if ((age + blink) % 4 == 0) swarm(fights);
+		if (gasp()) return;
 		if (big(fights, far)) return;
 		if (tap > 0) tap--;
 		if (dodge > 0) dodge--;
@@ -663,6 +664,31 @@ class Troop implements Star {
 	}
 
 	// ------------------------------------------------------------------ legs
+
+	private boolean gasping;
+
+	/** Out of breath, so up to the air, also from below a bridge, where up alone leads nowhere. */
+	private boolean gasp() {
+		if (!body.isUnderWater()) return gasping = false;
+		if (body.getAirSupply() < 150) gasping = true;
+		if (!gasping) return false;
+		doing = "gasp";
+		body.setJumping(true);
+		BlockPos c = BlockPos.containing(body.getEyePosition()), best = null;
+		double least = 1e9;
+		for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+			double d = dx * dx + dz * dz;
+			if (d >= least) continue;
+			BlockPos p = c.offset(dx, 0, dz);
+			int k = 0;
+			while (k < 14 && world().getFluidState(p.above(k)).is(FluidTags.WATER) && !solid(p.above(k))) k++;
+			if (k == 0 || solid(p.above(k)) || !world().getFluidState(p.above(k)).isEmpty()) continue;
+			least = d;
+			best = p;
+		}
+		if (best != null && least > 0) press(yaw(Vec3.atCenterOf(best).subtract(pos)), 1, 0, true);
+		return true;
+	}
 
 	static float yaw(Vec3 d) {
 		return (float) Math.toDegrees(Math.atan2(-d.x, d.z));
