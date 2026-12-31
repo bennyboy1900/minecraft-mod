@@ -21,12 +21,12 @@ public final class DoenerScreen extends BaseScreen {
 	/** Each with the colour it has in the bread. */
 	private static final int[] MEATS = {0xFF7D4A26, 0xFFC99A5E, 0xFF8A6A2E}, EXTRAS = {0xFF5F9E36, 0xFFD5342A, 0xFFD9B4DC, 0xFF9CCB6A, 0xFF7A3A80, 0xFFEDE8D8, 0xFFC9D98E, 0xFFF3E9C4, 0xFFDB3E1C};
 	/** What one liked last time. */
-	private static int meat, extras = 0b110000111;
+	private static int meat, extras = 0b110000011;
 
 	private final ItemStack price;
 	/** Runs away from the mouse when the question is asked. */
 	private boolean asked;
-	private float askedAt, noX, noY;
+	private float askedAt, noX, noY, fullAt = -10;
 	private int fled;
 	private float scale = 1, left, top;
 
@@ -90,9 +90,9 @@ public final class DoenerScreen extends BaseScreen {
 		y = head(text("meat"), x, y, w);
 		for (int i = 0; i < 3; i++) {
 			int n = i;
-			row(Doener.MEATS.get(i), MEATS[i], x + i * (w / 3), y, w / 3 - 4, meat == i, true, () -> meat = n);
+			row(Doener.MEATS.get(i), MEATS[i], x + i * (w / 3), y, w / 3 - 4, meat == i, true, () -> meat = n, false);
 		}
-		y = head(text("extras"), x, y + 29, w);
+		y = head(text("extras"), x, y + 29, w, Doener.count(extras) + "/" + Doener.ROOM);
 		for (int i = 0; i < 6; i++) toggle(i, x + i % 3 * (w / 3), y + i / 3 * 29, w / 3 - 4);
 		y = head(text("sauces"), x, y + 58, w);
 		for (int i = 0; i < 3; i++) toggle(Doener.SAUCES + i, x + i * (w / 3), y, w / 3 - 4);
@@ -125,27 +125,43 @@ public final class DoenerScreen extends BaseScreen {
 	}
 
 	private float head(Component title, float x, float y, float w) {
+		return head(title, x, y, w, "");
+	}
+
+	private float head(Component title, float x, float y, float w, String count) {
 		d.text(title, x, y, 1, EDGE);
-		float from = x + d.font.width(title) + 5;
-		d.rect(from, y + 4, x + w - 4 - from, 1, LINE);
+		float from = x + d.font.width(title) + 5, to = x + w - 4;
+		if (!count.isEmpty()) {
+			boolean full = Doener.count(extras) >= Doener.ROOM;
+			float shake = age - fullAt < 0.4F ? 2 * Mth.sin((age - fullAt) * 60) : 0;
+			to -= d.font.width(count) + 4;
+			d.text(Component.literal(count), to + 4 + shake, y, 1, age - fullAt < 0.4F ? EDGE : full ? GREEN : SOFT);
+		}
+		d.rect(from, y + 4, to - from, 1, LINE);
 		return y + 12;
 	}
 
 	private void toggle(int i, float x, float y, float w) {
-		row(Doener.EXTRAS.get(i), EXTRAS[i], x, y, w, (extras & 1 << i) != 0, false, () -> extras ^= 1 << i);
+		row(Doener.EXTRAS.get(i), EXTRAS[i], x, y, w, (extras & 1 << i) != 0, false, () -> extras ^= 1 << i, (extras & 1 << i) == 0 && 1 << i != Doener.HOT && Doener.count(extras) >= Doener.ROOM);
 	}
 
-	private void row(String part, int colour, float x, float y, float w, boolean on, boolean round, Runnable action) {
+	private void row(String part, int colour, float x, float y, float w, boolean on, boolean round, Runnable action, boolean full) {
 		float o = widget(part, x, y, w, 26, b -> {
 			if (asked) return;
+			if (full) {
+				// Nothing more fits. The number at the top says why.
+				fullAt = age;
+				UiSounds.play(Sounds.DENY, 1, 0.7F);
+				return;
+			}
 			UiSounds.play(Sounds.CHANGE, on ? 0.8F : 1.1F, 0.7F);
 			action.run();
 		});
-		d.rect(x, y, w, 26, on ? 0xFFFFFFFF : Style.mix(0xFFEDE5D3, 0xFFFFFFFF, o * 0.6F));
+		d.rect(x, y, w, 26, on ? 0xFFFFFFFF : full ? 0xFFE4DBC8 : Style.mix(0xFFEDE5D3, 0xFFFFFFFF, o * 0.6F));
 		d.frame(x, y, w, 26, on ? GREEN : Style.mix(LINE, SOFT, o));
 		d.rect(x, y, 4, 26, on ? colour : Style.mix(colour, 0xFFEDE5D3, 0.6F));
-		d.fitted(text(part), x + 8, y + 4, 0.95F, w - 20, on ? INK : SOFT);
-		d.fitted(text(part + ".does"), x + 8, y + 15, 0.75F, w - 11, on ? GREEN : SOFT);
+		d.fitted(text(part), x + 8, y + 4, 0.95F, w - 20, on ? INK : full ? 0xFFB5A998 : SOFT);
+		d.fitted(text(part + ".does"), x + 8, y + 15, 0.75F, w - 11, on ? GREEN : full ? 0xFFB5A998 : SOFT);
 		if (on) d.text(Component.literal("✔"), x + w - 11, y + 4, 0.9F, GREEN);
 	}
 

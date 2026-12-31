@@ -434,13 +434,14 @@ public final class Machine extends Entity {
 		}
 		if (state() == BUSY) return;
 		ItemStack price = price();
-		if (!p.isCreative()) {
-			if (p.getInventory().countItem(price.getItem()) < price.getCount()) {
+		boolean has = p.getInventory().countItem(price.getItem()) >= price.getCount();
+		if (has || !p.isCreative()) {
+			if (!has) {
 				tell(p, "price", price.getCount(), price.getHoverName());
 				play("block.dispenser.fail", 1, 0.8F);
 				return;
 			}
-			p.getInventory().clearOrCountMatchingItems(s -> s.is(price.getItem()), true, price.getCount(), p.inventoryMenu.getCraftSlots());
+			p.getInventory().clearOrCountMatchingItems(s -> s.is(price.getItem()), false, price.getCount(), p.inventoryMenu.getCraftSlots());
 			p.inventoryMenu.broadcastChanges();
 		}
 		user = p.getUUID();

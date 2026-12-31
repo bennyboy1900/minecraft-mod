@@ -181,16 +181,46 @@ public final class EventBends {
 
 	/** Creatures in the toy world only move four times a second, like figures that somebody sets down again and again. */
 	public static EntityRenderState toy(Entity entity, EntityRenderState fresh) {
-		if (!allowed() || !EventView.active("toy_world") || entity == Minecraft.getInstance().player || !(entity instanceof LivingEntity)) return fresh;
+		if (!allowed() || !EventView.active("toy_world") || !(entity instanceof LivingEntity)) return fresh;
 		float now = EventView.now();
 		Held held = TOYS.get(entity.getId());
 		if (held != null && held.state.getClass() == fresh.getClass() && now - held.since < 4 && now >= held.since) {
 			held.state.shadowPieces.clear();
 			held.state.shadowPieces.addAll(fresh.shadowPieces);
+			if (entity == Minecraft.getInstance().player) {
+				// The camera hangs on the own body. The figure stays where it is, only its limbs wait for the next picture.
+				held.state.x = fresh.x;
+				held.state.y = fresh.y;
+				held.state.z = fresh.z;
+			}
 			return held.state;
 		}
 		TOYS.put(entity.getId(), new Held(fresh, now));
 		return fresh;
+	}
+
+	/** One hand of the own figure, as it was when the last picture was taken. */
+	private static final class Grip {
+		float since = -100, attack, height, pitch;
+		final org.joml.Matrix4f at = new org.joml.Matrix4f();
+	}
+
+	private static final Grip[] GRIPS = {new Grip(), new Grip()};
+
+	/** The own hands stutter as well. @return attack, how far the hand is lowered and the pitch of the view, or null if nothing changes */
+	public static float[] toyHand(boolean main, com.mojang.blaze3d.vertex.PoseStack pose, float attack, float height, float pitch) {
+		if (!allowed() || !EventView.active("toy_world")) return null;
+		Grip g = GRIPS[main ? 0 : 1];
+		float now = EventView.now();
+		if (now - g.since >= 4 || now < g.since) {
+			g.since = now;
+			g.attack = attack;
+			g.height = height;
+			g.pitch = pitch;
+			g.at.set(pose.last().pose());
+		}
+		pose.last().pose().set(g.at);
+		return new float[]{g.attack, g.height, g.pitch};
 	}
 
 	public static boolean danger(Entity entity) {
@@ -220,6 +250,7 @@ public final class EventBends {
 		level(list, "fisheye", EventView.active("face_cam") ? EventView.strength("face_cam", 16, 12) : 0);
 		level(list, "only_red", EventView.active("only_red") ? EventView.strength("only_red", 24, 20) : 0);
 		level(list, "toy_world", EventView.active("toy_world") ? EventView.strength("toy_world", 24, 20) : 0);
+		level(list, "acid", AcidView.wet());
 		level(list, "panorama", EventView.active("panorama") ? 1 : 0);
 		level(list, "deep", DeepView.strength());
 		level(list, "plastic", EventView.strength("lego_world", 16, 12));

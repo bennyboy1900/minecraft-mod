@@ -99,7 +99,7 @@ public final class Ages {
 					butter_fingers chain_reaction falling_world rainbow_bridge hot_hand trapped_blocks force_fists blink chicken_army mob_scale cavalry
 					creeper_party statue bodyguard parachute hunters chameleon thief swap hot_potato shared_health crown together race assemble
 					gravity_flip moon jupiter bouncy ice_rink wind_storm gravity_pulse tilted_world recoil balloon slow_motion fast_forward jump_tax keep_moving
-					karma only_forward vampire cursed_slot opposite_day ufo black_hole titan kaiju_chicken sky_island shadow frozen_ground meteor_shower
+					karma only_forward vampire cursed_slot opposite_day ufo black_hole titan kaiju_chicken sky_island frozen_ground meteor_shower
 					acid_rain dense_fog time_lapse beanstalk fish_rain earthquake geysers xray_floor ore_bloom disco_floor"""));
 	private static final Map<String, Integer> RANK = new HashMap<>();
 

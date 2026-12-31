@@ -255,9 +255,13 @@ final class LootEvents {
 	}
 
 	/** Everything touched turns to gold, food included. */
-	private static final class Midas extends Run {
+	static final class Midas extends Run {
+		/** Each with how fast it falls. */
+		private final Map<Mob, Double> statues = new HashMap<>();
+
 		@Override
 		protected void tick(ServerPlayer player) {
+			for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(0.3, 0, 0.3))) gild(player, mob);
 			if (!player.onGround() || !every(2)) return;
 			BlockPos below = under(player);
 			ServerLevel level = player.level();
@@ -276,10 +280,92 @@ final class LootEvents {
 			return new ArrayList<>(List.of(new ItemStack(Items.GOLD_NUGGET, 2 + random.nextInt(4))));
 		}
 
+		/** Whoever is hit or only brushed against stands there as a statue until it is over, or until somebody breaks it. */
+		private void gild(ServerPlayer player, Entity target) {
+			if (!(target instanceof Mob mob) || !mob.isAlive() || mob.isNoAi() || mob.isVehicle() || mob.isPassenger() || statues.containsKey(mob) || mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss
+					|| mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon || mob instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerReference() != null) return;
+			statues.put(mob, 0.0);
+			mob.addTag(MogBattle.HELD);
+			mob.setTarget(null);
+			mob.getNavigation().stop();
+			mob.setNoAi(true);
+			mob.setSilent(true);
+			mob.clearFire();
+			if (mob instanceof net.minecraft.world.entity.monster.Creeper creeper) creeper.setSwellDir(-1);
+			CompoundTag tag = new CompoundTag();
+			tag.putInt("entity", mob.getId());
+			tag.putBoolean("on", true);
+			showAll("gild", tag);
+			sound(mob, SoundEvents.ARMOR_EQUIP_GOLD, 1.2F, 0.7F);
+			sound(mob, named("block.metal.place"), 1, 0.8F);
+			sound(mob, named("block.amethyst_block.chime"), 1.2F, 0.7F);
+			particles(player.level(), ParticleTypes.WAX_ON, mob.getBoundingBox().getCenter(), 24, 0.25 + mob.getBbWidth() * 0.3, 0.2);
+		}
+
+		private void wake(Mob mob) {
+			mob.setSilent(false);
+			mob.setNoAi(false);
+			mob.removeTag(MogBattle.HELD);
+		}
+
+		@Override
+		protected void struck(ServerPlayer player, Entity target) {
+			gild(player, target);
+		}
+
+		@Override
+		protected void tick() {
+			statues.keySet().removeIf(m -> m.isRemoved() || m.isDeadOrDying());
+			for (Map.Entry<Mob, Double> e : statues.entrySet()) {
+				Mob mob = e.getKey();
+				ServerLevel level = (ServerLevel) mob.level();
+				if (every(12) && random.nextInt(2) == 0) particles(level, ParticleTypes.WAX_ON, mob.getBoundingBox().getCenter(), 2, 0.2 + mob.getBbWidth() * 0.3, 0.02);
+				// Gold does not burn, and it does not fly.
+				mob.clearFire();
+				double fall = e.getValue(), before = mob.getY();
+				fall = Math.min(2.5, fall + 0.08);
+				mob.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0, -fall, 0));
+				if (before - mob.getY() < fall - 1e-4) {
+					if (fall > 0.4) {
+						sound(mob, SoundEvents.ANVIL_LAND, Math.min(1, (float) fall), 1.2F);
+						particles(level, dust(level.getBlockState(under(mob))), mob.position(), 30, 0.4, 0.1);
+					}
+					fall = 0;
+				}
+				e.setValue(fall);
+			}
+		}
+
+		@Override
+		protected void stop() {
+			for (Mob mob : statues.keySet()) if (!mob.isRemoved()) {
+				wake(mob);
+				CompoundTag tag = new CompoundTag();
+				tag.putInt("entity", mob.getId());
+				tag.putBoolean("on", false);
+				showAll("gild", tag);
+				if (mob.level() instanceof ServerLevel level) particles(level, ParticleTypes.WAX_OFF, mob.getBoundingBox().getCenter(), 14, 0.4, 0.1);
+			}
+			statues.clear();
+		}
+
+		/** The stronger it was, the more gold it is worth: a chicken two nuggets, a zombie nearly two ingots, an iron golem a whole pile. */
+		static int worth(double health, double attack) {
+			return Math.max(2, (int) Math.round(Math.min(health, 300) * 0.6 + attack * 1.5));
+		}
+
 		@Override
 		protected void kill(ServerPlayer player, LivingEntity victim) {
-			drop(player.level(), victim.position().add(0, 0.5, 0), new ItemStack(Items.GOLD_INGOT, 2));
-			particles(player.level(), ParticleTypes.WAX_ON, victim.position().add(0, 0.7, 0), 30, 0.4, 0.4);
+			if (victim instanceof ServerPlayer) return;
+			boolean arms = victim.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE);
+			int gold = worth(victim.getMaxHealth(), arms ? victim.getAttributeValue(Attributes.ATTACK_DAMAGE) : 0);
+			Vec3 at = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
+			for (int ingots = gold / 9; ingots > 0; ingots -= 3) drop(player.level(), at, new ItemStack(Items.GOLD_INGOT, Math.min(3, ingots)));
+			if (gold % 9 > 0) drop(player.level(), at, new ItemStack(Items.GOLD_NUGGET, gold % 9));
+			particles(player.level(), ParticleTypes.WAX_ON, at, 40, 0.4, 0.5);
+			particles(player.level(), dust(Blocks.GOLD_BLOCK.defaultBlockState()), at, 50, 0.3, 0.2);
+			sound(victim, named("block.metal.break"), 1.3F, 0.8F);
+			sound(player, SoundEvents.NOTE_BLOCK_BELL.value(), 0.8F, 1.2F);
 		}
 
 		/** The old story had a catch, too. */
@@ -372,11 +458,19 @@ final class LootEvents {
 		@Override
 		protected void tick(ServerPlayer player) {
 			if (hasWon(player)) return;
-			if (every(4)) for (int i = 0; i < 6; i++) {
-				double a = i * Math.PI / 3 + time * 0.04;
-				particles(player.level(), i % 2 == 0 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, player.position().add(Math.sin(a) * 1.7, 0.1, Math.cos(a) * 1.7), 1, 0, 0);
-			}
 			number(player, player.isShiftKeyDown() ? number(player) + 1 : 0);
+			// The circle climbs up around whoever signs, faster and faster, and closes above the head.
+			double done = Math.min(1, number(player) / 40.0), high = 0.1 + 2.3 * done, wide = 1.7 - 0.8 * done * done;
+			if (every(done > 0 ? 2 : 4)) for (int i = 0; i < (done > 0 ? 12 : 6); i++) {
+				double a = i * Math.PI * 2 / (done > 0 ? 12 : 6) + time * (0.04 + 0.1 * done);
+				particles(player.level(), i % 2 == 0 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, player.position().add(Math.sin(a) * wide, high, Math.cos(a) * wide), 1, 0, 0);
+				// Flames lick up behind it.
+				if (done > 0 && i % 3 == time / 2 % 3) {
+					double t = random.nextDouble(), w = 1.7 - 0.8 * done * done * t;
+					particles(player.level(), i % 2 == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SOUL_FIRE_FLAME, player.position().add(Math.sin(a) * w, 0.1 + (high - 0.1) * t, Math.cos(a) * w), 1, 0.03, 0.005);
+				}
+			}
+			if (number(player) % 8 == 1) sound(player, SoundEvents.FIRECHARGE_USE, 0.35F, (float) (0.6 + done));
 			gauge(player, number(player), 40);
 			if (number(player) < 40) return;
 			player.level().sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1, player.getZ(), 60, 0.4, 0.8, 0.4, 0.1);

@@ -65,6 +65,9 @@ abstract class EntityRenderDispatcherMixin {
 		dev.lockout.client.events.GeneView.extract(entity, original);
 		dev.lockout.client.events.BodyPowers.extract(entity, original);
 		dev.lockout.client.events.NanoArmor.extract(entity, original);
+		dev.lockout.client.events.GoldView.extract(entity, original);
+		dev.lockout.client.events.WingView.extract(entity, original);
+		dev.lockout.client.events.RiseView.extract(entity, original);
 		if (original instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState human && (dev.lockout.client.events.ChairsView.seated(entity) || dev.lockout.client.events.Slides.rides(entity))) human.isPassenger = true;
 		int aura = dev.lockout.client.events.Morphs.aura(entity);
 		if (aura != 0) original.outlineColor = aura;

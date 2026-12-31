@@ -51,7 +51,7 @@ abstract class SkyRendererMixin {
 
 	@ModifyExpressionValue(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/SkyRenderState;skyColor:Lorg/joml/Vector3fc;"))
 	private Vector3fc lockout$haze(Vector3fc sky, SkyRenderState state, RenderPass pass, Vector4f fog) {
-		float haze = Warp.sky();
+		float haze = Math.max(Warp.sky(), 0.8F * dev.lockout.client.events.AcidView.strength());
 		return haze <= 0 ? sky : new Vector3f(sky).lerp(new Vector3f(fog.x, fog.y, fog.z), haze);
 	}
 }

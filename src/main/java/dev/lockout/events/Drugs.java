@@ -106,7 +106,6 @@ public final class Drugs {
 			match.markDirty();
 			return;
 		}
-		player.getFoodData().setFoodLevel(Math.max(0, player.getFoodData().getFoodLevel() - 1));
 		flavour.work(player, row);
 		taste(player, flavour, row);
 		if (flavour == Flavour.RAINBOW) p.aura = now + 300 + 100 * row;
@@ -114,22 +113,86 @@ public final class Drugs {
 		count(player, p, "vape", now);
 	}
 
-	/** Some of them do a little more than their effects. */
-	private static void taste(ServerPlayer player, Flavour flavour, int row) {
+	/** What a flavour does besides its effects, with every puff. Only the others ever feel it. */
+	private void taste(ServerPlayer player, Flavour flavour, int row) {
 		ServerLevel level = player.level();
 		Vec3 at = player.position().add(0, 1, 0);
+		var random = player.getRandom();
 		switch (flavour) {
+			case BLUEBERRY_ICE -> {
+				for (var mob : foes(player, 7)) {
+					mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 9, false, false));
+					mob.setTicksFrozen(mob.getTicksRequiredToFreeze() + 200);
+					mob.setDeltaMovement(0, Math.min(0, mob.getDeltaMovement().y), 0);
+					Run.particles(level, ParticleTypes.SNOWFLAKE, mob.getBoundingBox().getCenter(), 25, 0.4, 0.04);
+				}
+				Run.sound(player, Run.named("block.powder_snow.break"), 1.2F, 0.8F);
+				Run.sound(player, Run.named("block.glass.place"), 0.8F, 1.5F);
+				ring(level, player.position().add(0, 0.3, 0), ParticleTypes.SNOWFLAKE, 0.45);
+			}
+			case STRAWBERRY_PEACH -> {
+				player.heal(6);
+				Run.particles(level, ParticleTypes.HEART, at.add(0, 0.6, 0), 6, 0.45, 0);
+				Run.sound(player, Run.named("block.amethyst_block.chime"), 1.2F, 1.4F);
+			}
+			case WATERMELON_BUBBLEGUM -> {
+				Run.particles(level, ParticleTypes.BUBBLE_POP, at, 40, 0.6, 0.05);
+				Run.sound(player, Run.named("entity.slime.jump"), 0.9F, 1.4F);
+			}
+			case DOUBLE_APPLE -> {
+				Run.particles(level, ParticleTypes.TOTEM_OF_UNDYING, at, 25, 0.4, 0.25);
+				Run.sound(player, Run.named("entity.generic.eat"), 0.9F, 1.1F);
+			}
+			case MANGO_ICE -> Run.sound(player, Run.named("entity.breeze.jump"), 0.8F, 1.3F);
+			case GRAPE_ICE -> {
+				Run.particles(level, ParticleTypes.PORTAL, at, 60, 0.4, 0.6);
+				Run.sound(player, Run.named("entity.illusioner.mirror_move"), 0.8F, 1.2F);
+				// Nobody knows where to look any more.
+				for (var mob : foes(player, 20)) mob.setTarget(null);
+			}
+			case ARCTIC_MINT -> {
+				player.clearFire();
+				Run.sound(player, Run.named("block.fire.extinguish"), 0.5F, 1.5F);
+				ring(level, player.position().add(0, 0.6, 0), ParticleTypes.SNOWFLAKE, 0.25);
+			}
+			case CHERRY_COLA -> {
+				Run.sound(player, Run.named("block.brewing_stand.brew"), 1, 1.5F);
+				Run.particles(level, ParticleTypes.CRIT, at, 25, 0.4, 0.3);
+			}
+			case COTTON_CANDY -> {
+				dev.lockout.game.Abilities.push(player, new Vec3(0, 1.05, 0));
+				Run.sound(player, Run.named("entity.breeze.jump"), 0.8F, 0.9F);
+				Run.particles(level, ParticleTypes.CLOUD, player.position(), 25, 0.5, 0.05);
+			}
+			case DRAGON_FRUIT -> {
+				Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
+				Run.sound(player, Run.named("entity.ender_dragon.shoot"), 0.7F, 1.3F);
+				Run.sound(player, Run.named("item.firecharge.use"), 1, 0.7F);
+				for (int i = 0; i < 70; i++) {
+					Vec3 way = look.add(random.nextGaussian() * 0.13, random.nextGaussian() * 0.1, random.nextGaussian() * 0.13).normalize().scale(0.25 + 0.55 * random.nextDouble());
+					Vec3 from = eye.add(look.scale(0.7)).add(0, -0.15, 0);
+					level.sendParticles(i % 4 == 0 ? ParticleTypes.LAVA : i % 3 == 0 ? ParticleTypes.SMOKE : ParticleTypes.FLAME, from.x, from.y, from.z, 0, way.x, way.y, way.z, 1);
+				}
+				for (var mob : foes(player, 9)) {
+					Vec3 to = mob.getBoundingBox().getCenter().subtract(eye);
+					if (to.normalize().dot(look) < 0.8 || !player.hasLineOfSight(mob)) continue;
+					mob.igniteForSeconds(6);
+					mob.hurtServer(level, player.damageSources().playerAttack(player), 8);
+				}
+			}
 			case HAIRY_TOENAILS -> {
 				// Nobody wants to stand next to that.
-				shove(player, 4 + row, 0.7 + 0.15 * row);
+				shove(player, 6 + row, 1.1 + 0.15 * row);
+				for (var mob : foes(player, 8 + row)) mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, false));
 				Run.sound(player, Run.named("entity.panda.sneeze"), 0.9F, 0.7F);
-				Run.particles(level, ParticleTypes.SNEEZE, at, 20 * row, 1, 0.05);
+				Run.particles(level, ParticleTypes.SNEEZE, at, 30 * row, 1, 0.05);
 			}
 			case CREEPER_FART -> {
-				shove(player, 3 + row, 0.9 + 0.2 * row);
+				for (var mob : foes(player, 5)) mob.hurtServer(level, player.damageSources().explosion(player, player), 12);
+				shove(player, 5, 0.9 + 0.2 * row);
 				Run.sound(player, Run.named("entity.creeper.primed"), 0.8F, 1.6F);
-				Run.sound(player, Run.named("entity.generic.explode"), 0.35F, 1.5F);
-				Run.particles(level, ParticleTypes.EXPLOSION, at, 1 + row, 0.8, 0);
+				Run.sound(player, Run.named("entity.generic.explode"), 0.7F, 1.3F);
+				Run.particles(level, ParticleTypes.EXPLOSION, at, 2 + row, 1, 0);
 			}
 			case RAINBOW -> {
 				Run.sound(player, Run.named("block.beacon.power_select"), 0.8F, 1.3F + 0.1F * row);
@@ -137,18 +200,87 @@ public final class Drugs {
 				Run.particles(level, ParticleTypes.FIREWORK, at, 25 * row, 0.4, 0.15);
 			}
 			case KEBAB -> Run.sound(player, Run.named("entity.player.burp"), 0.9F, 0.8F);
-			case GRANDMAS_COUCH -> Run.particles(level, ParticleTypes.WHITE_ASH, at, 30 * row, 1, 0);
-			case WET_DOG -> {
-				Run.sound(player, Run.named("entity.wolf.shake"), 1, 1);
-				Run.particles(level, ParticleTypes.SPLASH, at, 30 * row, 0.6, 0.2);
+			case GRANDMAS_COUCH -> {
+				Run.particles(level, ParticleTypes.WHITE_ASH, at, 30 * row, 1, 0);
+				Run.sound(player, Run.named("block.wool.fall"), 1.2F, 0.6F);
 			}
+			case WET_DOG -> dog(player, row);
 			case BATTERY_ACID -> {
 				Run.sound(player, Run.named("entity.firework_rocket.twinkle"), 0.7F, 1.7F);
 				Run.particles(level, ParticleTypes.ELECTRIC_SPARK, at, 20 * row, 0.6, 0.3);
-			}
-			default -> {
+				for (var mob : foes(player, 9)) {
+					Vec3 to = mob.getBoundingBox().getCenter();
+					for (int i = 0; i < 12; i++) Run.particles(level, ParticleTypes.ELECTRIC_SPARK, at.lerp(to, i / 12.0), 1, 0.06, 0.02);
+					Run.particles(level, ParticleTypes.ELECTRIC_SPARK, to, 20, 0.35, 0.3);
+					Run.sound(mob, Run.named("entity.bee.sting"), 0.8F, 0.6F);
+					mob.hurtServer(level, player.damageSources().indirectMagic(player, player), 9);
+					mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 5, false, false));
+				}
 			}
 		}
+	}
+
+	/** Whatever is not on one's side. */
+	private static java.util.List<net.minecraft.world.entity.Mob> foes(ServerPlayer player, double reach) {
+		return Run.monsters(player.level(), player.position(), reach).stream().filter(m -> !m.isInvulnerable() && !(m instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerReference() != null)).toList();
+	}
+
+	private static void ring(ServerLevel level, Vec3 at, net.minecraft.core.particles.ParticleOptions type, double speed) {
+		for (int i = 0; i < 32; i++) level.sendParticles(type, at.x, at.y, at.z, 0, Math.sin(i * Math.PI / 16), 0.05, Math.cos(i * Math.PI / 16), speed);
+	}
+
+	/** Dogs that were only borrowed, and when they have to go home. */
+	private final Map<net.minecraft.world.entity.animal.wolf.Wolf, Integer> dogs = new HashMap<>();
+
+	/** One can smell it already. It fights for whoever puffed, and another puff makes all of them stay longer. */
+	private void dog(ServerPlayer player, int row) {
+		ServerLevel level = player.level();
+		int until = now() + 700 + 100 * row;
+		dogs.replaceAll((d, old) -> d.isOwnedBy(player) ? until : old);
+		Run.sound(player, Run.named("entity.wolf.shake"), 1, 1);
+		if (dogs.keySet().stream().filter(d -> d.isAlive() && d.isOwnedBy(player)).count() >= 4) return;
+		var dog = net.minecraft.world.entity.EntityTypes.WOLF.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		if (dog == null) return;
+		Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 40);
+		var hit = level.clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), player.getEyePosition().add(side.scale(1.8)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+		Vec3 spot = hit.getLocation().subtract(side.scale(0.5));
+		dog.snapTo(spot.x, player.getY(), spot.z, player.getYRot(), 0);
+		dog.tame(player);
+		dog.addTag(Run.TAG);
+		dog.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(7);
+		dog.setHealth(dog.getMaxHealth());
+		dogs.put(dog, until);
+		Run.guard(dog);
+		level.addFreshEntity(dog);
+		Run.particles(level, ParticleTypes.SPLASH, dog.position().add(0, 0.6, 0), 80, 0.5, 0.3);
+		Run.sound(dog, Run.named("entity.wolf.ambient"), 1, 1);
+	}
+
+	/** They look for trouble by themselves. */
+	private void walkDogs() {
+		if (dogs.isEmpty()) return;
+		int now = now();
+		dogs.entrySet().removeIf(e -> {
+			var dog = e.getKey();
+			if (dog.isRemoved() || !dog.isAlive()) {
+				Run.unguard(dog);
+				return true;
+			}
+			ServerLevel level = (ServerLevel) dog.level();
+			if (now >= e.getValue()) {
+				Run.particles(level, ParticleTypes.POOF, dog.position().add(0, 0.5, 0), 20, 0.3, 0.04);
+				Run.unguard(dog);
+				dog.discard();
+				return true;
+			}
+			if (now % 10 == 0) {
+				Run.particles(level, ParticleTypes.FALLING_WATER, dog.position().add(0, 0.6, 0), 3, 0.25, 0);
+				if (dog.getTarget() == null || !dog.getTarget().isAlive()) {
+					if (dog.getOwner() instanceof ServerPlayer owner) foes(owner, 14).stream().min(java.util.Comparator.comparingDouble(dog::distanceToSqr)).ifPresent(dog::setTarget);
+				}
+			}
+			return false;
+		});
 	}
 
 	static void shove(ServerPlayer player, double reach, double force) {
@@ -262,6 +394,7 @@ public final class Drugs {
 	}
 
 	void tick() {
+		walkDogs();
 		if (people.isEmpty()) return;
 		int now = now();
 		for (ServerPlayer player : match.playing()) {
@@ -423,6 +556,11 @@ public final class Drugs {
 	void clear() {
 		match.online().forEach(this::forget);
 		people.clear();
+		dogs.keySet().forEach(d -> {
+			Run.unguard(d);
+			d.discard();
+		});
+		dogs.clear();
 	}
 
 	/** Everything back on its feet: used where a player has to be fit. */

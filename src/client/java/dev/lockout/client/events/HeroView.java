@@ -318,8 +318,10 @@ public final class HeroView {
 					if (f != null) HeroEffects.impact(f, other, ticks, now);
 				}
 				if (mine || other == own.getId()) {
-					EventCamera.shake(0.18F + ticks * 0.09F * Math.max(0.5F, hard));
-					HeroCamera.punch(ticks);
+					// His fists are heavy enough to see. The picture only trembles.
+					boolean light = f != null && f.hero == Hero.SUPERMAN;
+					EventCamera.shake(light ? 0.07F : 0.18F + ticks * 0.09F * Math.max(0.5F, hard));
+					HeroCamera.punch(light ? 0 : ticks);
 				}
 			}
 			case "hero_grip" -> {

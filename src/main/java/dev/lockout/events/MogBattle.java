@@ -46,7 +46,7 @@ public final class MogBattle extends Run {
 	public static final double REACH = 8;
 	private static final int PATIENCE = 12 * 20;
 	/** A creature that has been stopped for a battle. Should the game end in the middle of it, the tag tells who to wake up again. */
-	private static final String HELD = "lockout_mog";
+	static final String HELD = "lockout_mog";
 	private static final ResourceKey<DamageType> MOGGED = ResourceKey.create(Registries.DAMAGE_TYPE, Lockout.id("mogged"));
 
 	private static final class Battle {
@@ -116,7 +116,10 @@ public final class MogBattle extends Run {
 
 	/** Wakes up a creature whose battle was cut off by the end of the game. */
 	public static void wake(Entity entity) {
-		if (entity instanceof Mob mob && mob.removeTag(HELD)) mob.setNoAi(false);
+		if (entity instanceof Mob mob && mob.removeTag(HELD)) {
+			mob.setNoAi(false);
+			mob.setSilent(false);
+		}
 	}
 
 	@Override

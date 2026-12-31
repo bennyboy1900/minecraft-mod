@@ -38,6 +38,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -567,6 +569,25 @@ final class PowerEvents {
 				return;
 			}
 			if (every(20)) players().stream().filter(p -> p.level() == ghast.level()).min(Comparator.comparingDouble(p -> p.distanceToSqr(ghast))).ifPresent(ghast::setTarget);
+			ServerLevel level = (ServerLevel) ghast.level();
+			for (LargeFireball ball : level.getEntitiesOfClass(LargeFireball.class, ghast.getBoundingBox().inflate(64))) if (ball.getOwner() instanceof ServerPlayer p) returned(level, ball, p);
+		}
+
+		/** A ball that was hit back in the right direction finds its way, and it never goes through. */
+		private void returned(ServerLevel level, LargeFireball ball, ServerPlayer by) {
+			Vec3 at = ball.position(), way = ball.getDeltaMovement(), to = ghast.getBoundingBox().getCenter().subtract(at);
+			double speed = way.length();
+			if (speed > 0.01 && way.normalize().dot(to.normalize()) > 0.75) {
+				way = way.normalize().lerp(to.normalize(), 0.35).normalize().scale(Math.max(speed, 1.1));
+				ball.setDeltaMovement(way);
+				ball.needsSync = true;
+			}
+			AABB body = ghast.getBoundingBox().inflate(0.6);
+			if (!body.contains(at) && body.clip(at, at.add(way.scale(1.3))).isEmpty()) return;
+			Vec3 hit = body.contains(at) ? at : body.clip(at, at.add(way.scale(1.3))).get();
+			ball.discard();
+			level.explode(null, hit.x, hit.y, hit.z, 1, false, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+			ghast.hurtServer(level, level.damageSources().fireball(ball, by), 1000);
 		}
 
 		@Override

@@ -174,10 +174,11 @@ final class WorldEvents {
 		@Override
 		protected void tick(ServerPlayer player) {
 			ServerLevel level = player.level();
-			if (every(2)) for (int i = 0; i < 5; i++) {
+			if (every(9)) {
+				// It hisses all around.
 				BlockPos pos = player.blockPosition().offset(random.nextInt(17) - 8, 0, random.nextInt(17) - 8);
-				Vec3 at = new Vec3(pos.getX() + random.nextDouble(), surface(level, pos.getX(), pos.getZ()) + 0.1, pos.getZ() + random.nextDouble());
-				particles(level, i == 0 ? ParticleTypes.WHITE_SMOKE : new DustParticleOptions(0x9CE84A, 0.9F), at, 2, 0.1, 0.01);
+				Vec3 at = new Vec3(pos.getX() + 0.5, surface(level, pos.getX(), pos.getZ()) + 0.1, pos.getZ() + 0.5);
+				sound(level, at, SoundEvents.LAVA_EXTINGUISH, 0.18F, 1.7F + 0.3F * random.nextFloat());
 			}
 			if (!wet(player) || !every(30)) return;
 			ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
@@ -440,30 +441,59 @@ final class WorldEvents {
 		}
 	}
 
-	/** The ground turns to glass and shows every cave and every vein below. */
+	/** The ground turns to glass and shows every cave and every vein, all the way down to the bedrock. */
 	private static final class XrayFloor extends Run {
-		private final Map<BlockPos, Integer> shown = new HashMap<>();
+		private static final int RADIUS = 6, STAYS = 160, COLUMNS = 14;
+		private final Map<Long, Integer> shown = new HashMap<>();
+		private final List<BlockPos> order = new ArrayList<>();
+
+		private static long column(ServerLevel level, int x, int z) {
+			return ((long) x << 32 | z & 0xFFFFFFFFL) * 31 + level.dimension().hashCode();
+		}
+
+		@Override
+		protected void start() {
+			for (int x = -RADIUS; x <= RADIUS; x++) for (int z = -RADIUS; z <= RADIUS; z++) if (x * x + z * z <= RADIUS * RADIUS + 2) order.add(new BlockPos(x, 0, z));
+			// It opens from the middle.
+			order.sort(java.util.Comparator.comparingInt(p -> p.getX() * p.getX() + p.getZ() * p.getZ()));
+		}
 
 		@Override
 		protected void tick(ServerPlayer player) {
-			if (!every(6)) return;
+			// Down there it is pitch black.
+			if (every(20)) player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, false, false, false));
+			if (!every(2) || left() < 20) return;
 			ServerLevel level = player.level();
-			int radius = 6;
-			BlockState glass = Blocks.TINTED_GLASS.defaultBlockState();
-			for (int x = -radius; x <= radius; x++) {
-				for (int z = -radius; z <= radius; z++) {
-					if (x * x + z * z > radius * radius) continue;
-					for (int y = 1; y >= -20; y--) {
-						BlockPos pos = player.blockPosition().offset(x, y, z);
-						if (shown.getOrDefault(pos, 0) > time + 40) continue;
-						BlockState state = level.getBlockState(pos);
-						if (!natural(state) && !state.is(Blocks.TUFF)) continue;
-						// Only what touches the ground surface stays visible as glass, everything deeper disappears behind it.
-						match.temp.paint(level, pos, y < -1 && natural(level.getBlockState(pos.above())) && y > -20 ? Blocks.BARRIER.defaultBlockState() : glass, 120);
-						shown.put(pos.immutable(), time + 120);
-					}
-				}
+			int todo = COLUMNS;
+			for (BlockPos p : order) {
+				int x = player.getBlockX() + p.getX(), z = player.getBlockZ() + p.getZ();
+				long key = column(level, x, z);
+				if (shown.getOrDefault(key, 0) > time + 30) continue;
+				shown.put(key, time + STAYS);
+				open(level, x, player.getBlockY() + 1, z);
+				if (--todo == 0) return;
 			}
+		}
+
+		/** Everything ordinary in a column disappears. Only its surface stays as glass, and ores, liquids and what somebody built stay as they are. */
+		private void open(ServerLevel level, int x, int top, int z) {
+			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, top, z);
+			boolean covered = false;
+			int ticks = Math.min(STAYS, left() + 2);
+			for (int y = top; y > level.getMinY(); y--) {
+				BlockState state = level.getBlockState(pos.setY(y));
+				if (!natural(state) && !state.is(Blocks.TUFF) && !state.is(Blocks.DRIPSTONE_BLOCK) && !state.is(BlockTags.TERRACOTTA)) {
+					if (state.isCollisionShapeFullBlock(level, pos)) covered = true;
+					continue;
+				}
+				match.temp.paint(level, pos.immutable(), (covered ? Blocks.BARRIER : Blocks.GLASS).defaultBlockState(), ticks);
+				covered = true;
+			}
+		}
+
+		@Override
+		protected void leave(ServerPlayer player) {
+			player.removeEffect(MobEffects.NIGHT_VISION);
 		}
 	}
 

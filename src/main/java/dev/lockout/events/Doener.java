@@ -21,6 +21,8 @@ public final class Doener {
 	public static final List<String> EXTRAS = List.of("salad", "tomato", "onion", "cucumber", "cabbage", "feta", "herb", "garlic", "hot");
 	/** The first of the sauces. */
 	public static final int SAUCES = 6;
+	/** So many go in, one has to choose. Hot does not count, it always goes in. */
+	public static final int ROOM = 3;
 	public static final int HERB = 1 << 6, GARLIC = 1 << 7, HOT = 1 << 8;
 	public static final String GOLD = "gold", RAINBOW = "rainbow";
 	/** When somebody bites, in ticks since the first one. The last bite is the end. */
@@ -29,6 +31,18 @@ public final class Doener {
 	private static final int TIME = 480, MOST = 120;
 
 	private Doener() {
+	}
+
+	/** How many of the places are taken. */
+	public static int count(int extras) {
+		return Integer.bitCount(extras & ~HOT & (1 << EXTRAS.size()) - 1);
+	}
+
+	/** Leaves out whatever is too much. */
+	static int fit(int extras) {
+		int bits = extras & (1 << EXTRAS.size()) - 1;
+		while (count(bits) > ROOM) bits &= ~Integer.highestOneBit(bits & ~HOT);
+		return bits | HOT;
 	}
 
 	/** @param extras one bit for each of {@link #EXTRAS} */

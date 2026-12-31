@@ -5,7 +5,7 @@
 	"passes": [
 		{
 			"vertex_shader": "minecraft:core/screentriangle",
-			"fragment_shader": "lockout:post/acid",
+			"fragment_shader": "lockout:post/acid_1",
 			"inputs": [
 				{
 					"sampler_name": "In",

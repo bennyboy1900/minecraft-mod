@@ -63,6 +63,13 @@ abstract class FogRendererMixin {
 			fog.cloudEnd = net.minecraft.util.Mth.lerp(storm, Math.min(fog.cloudEnd, 1024), 1);
 			fog.color.lerp(new org.joml.Vector4f(0.6F * light, 0.61F * light, 0.65F * light, fog.color.w), storm);
 		}
+		float acid = dev.lockout.client.events.AcidView.strength();
+		if (acid > 0) {
+			float light = Math.max(0.14F, (fog.color.x + fog.color.y + fog.color.z) / 3);
+			fog.environmentalStart = net.minecraft.util.Mth.lerp(acid, fog.environmentalStart, Math.min(fog.environmentalStart, 18));
+			fog.environmentalEnd = net.minecraft.util.Mth.lerp(acid, fog.environmentalEnd, Math.min(fog.environmentalEnd, 150));
+			fog.color.lerp(new org.joml.Vector4f(0.42F * light, 1.02F * light, 0.2F * light, fog.color.w), acid * 0.75F);
+		}
 		float t = EventCamera.fog();
 		if (t <= 0) return fog;
 		float far = Math.max(16, fog.renderDistanceEnd);

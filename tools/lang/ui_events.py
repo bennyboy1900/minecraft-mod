@@ -114,7 +114,6 @@ black_hole|Black Hole|Schwarzes Loch|A black hole sucks everything in. Sneak or 
 titan|Footsteps of the Titan|Schritte des Titanen|A giant is walking around. Don't stand under its foot.|Ein Riese läuft rum. Steh nicht unter seinem Fuß.
 kaiju_chicken|Chickzilla|Huhnzilla|A giant chicken throws exploding eggs at you. Hit it!|Ein Riesenhuhn bewirft dich mit explosiven Eiern. Hau drauf!
 sky_island|Island in the Sky|Insel im Himmel|You're on a sky island. Grab the loot.|Du bist auf einer Insel im Himmel. Nimm den Loot mit.
-shadow|Your Shadow|Dein Schatten|Your shadow follows you. Don't let it touch you.|Dein Schatten verfolgt dich. Lass dich nicht berühren.
 ''')
 x('event.lockout.','''
 crumbling_floor.deep|Too deep! Now dig or climb.|Zu tief! Jetzt hilft nur graben oder klettern.
@@ -818,9 +817,25 @@ lockout.flavour.kebab|Kebab with Everything|Döner mit alles
 lockout.flavour.grandmas_couch|Grandma's Couch|Omas Sofa
 lockout.flavour.wet_dog|Wet Dog|Nasser Hund
 lockout.flavour.battery_acid|Battery Acid|Batteriesäure
-lockout.flavour.many|%s effects at once|%s Effekte auf einmal
-lockout.flavour.line|Puff %s: %s|Zug %s: %s
-lockout.flavour.knockout|Good night|Gute Nacht
+lockout.flavour.every|Every puff: %s|Jeder Zug: %s
+lockout.flavour.row|%s puffs in a row: Good night|%s Züge am Stück: Gute Nacht
+lockout.flavour.blueberry_ice.does|Freezes monsters around you, plus Speed|Friert Monster um dich ein, dazu Tempo
+lockout.flavour.strawberry_peach.does|Heals 3 hearts, plus Regeneration|Heilt 3 Herzen, dazu Regeneration
+lockout.flavour.watermelon_bubblegum.does|Huge jumps|Riesige Sprünge
+lockout.flavour.double_apple.does|4 extra hearts|4 Extra-Herzen
+lockout.flavour.mango_ice.does|Really fast legs|Richtig schnelle Beine
+lockout.flavour.grape_ice.does|Makes you invisible|Macht dich unsichtbar
+lockout.flavour.arctic_mint.does|Fire and lava can't hurt you|Feuer und Lava tun dir nichts
+lockout.flavour.cherry_cola.does|Sugar rush: mine and hit faster|Zuckerschock: schneller abbauen und schlagen
+lockout.flavour.cotton_candy.does|Lifts you up, then you float down|Hebt dich hoch, dann schwebst du runter
+lockout.flavour.dragon_fruit.does|You breathe fire, plus Strength|Du spuckst Feuer, dazu Stärke
+lockout.flavour.hairy_toenails.does|Blows monsters away, plus Strength|Pustet Monster weg, dazu Stärke
+lockout.flavour.creeper_fart.does|Explodes, but only hurts monsters|Explodiert, trifft aber nur Monster
+lockout.flavour.kebab.does|Fills you up|Macht dich satt
+lockout.flavour.grandmas_couch.does|Almost nothing hurts you|Fast nichts tut dir weh
+lockout.flavour.wet_dog.does|A dog comes and fights for you|Ein Hund kommt und kämpft für dich
+lockout.flavour.battery_acid.does|Shocks every monster near you|Verpasst jedem Monster in der Nähe einen Schlag
+lockout.flavour.rainbow.does|8 good effects at once|8 gute Effekte auf einmal
 lockout.flavour.puff|%s, puff %s|%s, Zug %s
 lockout.flavour.last|%s, puff %s. One more and you're out.|%s, Zug %s. Noch einer und du liegst flach.
 entity.lockout.vape_kid|Little Vaper|Kleiner Vaper
@@ -1122,7 +1137,7 @@ exchanging|Exchanging...|Wird getauscht...
 ''')
 
 e('''
-doener_stand|Döner with Everything|Döner mit alles|A döner stand lands next to you. Right-click the seller and build your own.|Neben euch landet ein Dönerstand. Rechtsklick auf den Verkäufer, dann stellst du dir deinen zusammen.
+doener_stand|Döner with Everything|Döner mit alles|A döner stand lands next to you. Right-click the seller and pick your 3 favorite extras.|Neben euch landet ein Dönerstand. Rechtsklick auf den Verkäufer, dann suchst du dir 3 Zutaten aus.
 silvester|New Year's Eve|Silvester|Midnight comes early. A guy sells firecrackers out of his car.|Es wird schnell Mitternacht. Ein Typ verkauft Böller aus dem Kofferraum.
 ''')
 x('event.lockout.','''
@@ -1897,7 +1912,7 @@ tip.wood|Fells whole trees and brings the wood|Fällt ganze Bäume und bringt da
 tip.food|Harvests fields and berries, hunts animals if there are none|Erntet Felder und Beeren, sonst werden Tiere gejagt
 tip.hunt|Chases what you choose and brings the loot|Jagt, was du willst, und bringt die Beute
 tip.find|Looks for one item in the area|Sucht ein bestimmtes Item in der Gegend
-tip.defend|Stays with you, blocks arrows and pushes attackers away|Bleibt bei dir, wehrt Pfeile ab und stößt Angreifer weg
+tip.defend|Becomes your armor, blocks arrows and hits attackers|Wird deine Rüstung, wehrt Pfeile ab und schlägt Angreifer
 tip.recall|Everybody back to you|Alle zurück zu dir
 tip.search|Marked in blue: already seen nearby|Blau markiert: schon in der Nähe gesehen
 find|Find item|Item suchen

@@ -45,6 +45,7 @@
 		"SpriteContentsAccessor",
 		"ToastManagerMixin",
 		"WideRendererMixin",
+		"WeatherEffectRendererMixin",
 		"WorldBorderRendererMixin",
 		"ModelPartAccessor",
 		"SkyRendererMixin",

@@ -337,40 +337,130 @@ final class ClassicEvents {
 		}
 	}
 
-	/** Five for each of you, straight out of the ground. */
+	/** Five for each of you, straight out of the ground: first two hands, then the rest. */
 	static final class ZombieSwarm extends Run {
+		private static final double DEEP = 2.45;
+
+		private static final class Riser {
+			final ServerPlayer prey;
+			final Vec3 at;
+			final int begin;
+			final boolean husk;
+			Zombie zombie;
+
+			Riser(ServerPlayer prey, Vec3 at, int begin, boolean husk) {
+				this.prey = prey;
+				this.at = at;
+				this.begin = begin;
+				this.husk = husk;
+			}
+		}
+
+		private final List<Riser> risers = new ArrayList<>();
 		private final Map<UUID, List<Mob>> packs = new HashMap<>();
+		private final Map<UUID, Integer> sizes = new HashMap<>();
 
 		@Override
 		protected void start() {
 			each(p -> {
-				List<Mob> pack = new ArrayList<>();
-				for (int i = 0; i < 5; i++) {
+				int size = 0;
+				List<BlockPos> taken = new ArrayList<>();
+				for (int i = 0; i < 12 && size < 5; i++) {
 					BlockPos at = spot(p, 5, 11);
-					if (at == null) continue;
-					EntityType<? extends Zombie> type = p.level().dimension() == net.minecraft.world.level.Level.NETHER ? EntityTypes.ZOMBIFIED_PIGLIN : i == 0 ? EntityTypes.HUSK : EntityTypes.ZOMBIE;
-					Zombie zombie = spawn(type, p.level(), center(at), z -> {
-						if (z.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
-						z.setTarget(p);
-					});
-					if (zombie == null) continue;
-					pack.add(zombie);
-					particles(p.level(), dust(p.level().getBlockState(at.below())), center(at), 40, 0.4, 0.1);
-					sound(zombie, SoundEvents.ZOMBIE_AMBIENT, 1, 0.8F);
+					if (at == null || i < 7 && taken.stream().anyMatch(t -> t.closerThan(at, 2.5))) continue;
+					taken.add(at);
+					risers.add(new Riser(p, center(at), time + 1 + size * 7 + random.nextInt(5), size == 0));
+					size++;
 				}
-				packs.put(p.getUUID(), pack);
-				gauge(p, 0, Math.max(1, pack.size()));
+				packs.put(p.getUUID(), new ArrayList<>());
+				sizes.put(p.getUUID(), size);
+				gauge(p, 0, Math.max(1, size));
 			});
+		}
+
+		/** How far it is out of the ground, 0 to 1. It comes in heaves. */
+		private static double out(double t) {
+			double[][] steps = {{0, 0.2, 0, 0.26}, {0.36, 0.6, 0.26, 0.62}, {0.68, 1, 0.62, 1}};
+			double y = 0;
+			for (double[] s : steps) if (t > s[0]) {
+				double q = Math.min(1, (t - s[0]) / (s[1] - s[0]));
+				y = s[2] + (s[3] - s[2]) * q * q * (3 - 2 * q);
+			}
+			return y;
+		}
+
+		private void appear(Riser r) {
+			ServerLevel level = r.prey.level();
+			EntityType<? extends Zombie> type = level.dimension() == net.minecraft.world.level.Level.NETHER ? EntityTypes.ZOMBIFIED_PIGLIN : r.husk ? EntityTypes.HUSK : EntityTypes.ZOMBIE;
+			BlockState ground = level.getBlockState(BlockPos.containing(r.at).below());
+			r.zombie = spawn(type, level, r.at.add(0, -DEEP, 0), z -> {
+				if (z.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+				// A few always come as children and would never get out of there.
+				z.setBaby(false);
+				z.setNoAi(true);
+				z.noPhysics = true;
+				Vec3 way = r.prey.position().subtract(r.at);
+				z.snapTo(r.at.x, r.at.y - DEEP, r.at.z, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), 0);
+				z.setYBodyRot(z.getYRot());
+				z.setYHeadRot(z.getYRot());
+			});
+			if (r.zombie == null) return;
+			packs.get(r.prey.getUUID()).add(r.zombie);
+			CompoundTag tag = at(r.at);
+			tag.putInt("entity", r.zombie.getId());
+			tag.putInt("block", net.minecraft.world.level.block.Block.getId(ground));
+			showAll("dig_out", tag);
+		}
+
+		private void free(Riser r) {
+			r.zombie.noPhysics = false;
+			r.zombie.setNoAi(false);
+			r.zombie.setTarget(r.prey);
+		}
+
+		@Override
+		protected void tick() {
+			for (Riser r : List.copyOf(risers)) {
+				int t = time - r.begin;
+				if (t < 0) continue;
+				if (t == 0) appear(r);
+				if (r.zombie == null || !r.zombie.isAlive()) {
+					risers.remove(r);
+					continue;
+				}
+				double q = Math.min(1, t / (double) Phase.RISES), y = out(q);
+				Zombie z = r.zombie;
+				z.setPos(r.at.x + (q < 0.95 ? 0.03 * Math.sin(t * 1.3) : 0), r.at.y - DEEP * (1 - y), r.at.z);
+				ServerLevel level = (ServerLevel) z.level();
+				BlockState ground = level.getBlockState(BlockPos.containing(r.at).below());
+				boolean heaves = q < 0.2 || q > 0.36 && q < 0.6 || q > 0.68 && q < 0.95;
+				if (heaves && !ground.isAir()) {
+					particles(level, dust(ground), r.at.add(0, 0.12, 0), 7, 0.28, 0.12);
+					if (t % 5 == 0) sound(level, r.at, named("block.gravel.break"), 0.9F, 0.6F + 0.2F * random.nextFloat());
+				}
+				if (t == 1 || t == 17) sound(level, r.at, named("item.shovel.flatten"), 0.8F, 0.5F);
+				if (t == 20) sound(z, SoundEvents.ZOMBIE_AMBIENT, 1, 0.7F);
+				if (t < Phase.RISES) continue;
+				free(r);
+				risers.remove(r);
+			}
 		}
 
 		@Override
 		protected void tick(ServerPlayer p) {
 			List<Mob> pack = packs.get(p.getUUID());
-			if (pack == null || pack.isEmpty() || hasWon(p) || !every(10)) return;
+			int size = sizes.getOrDefault(p.getUUID(), 0);
+			if (pack == null || size == 0 || hasWon(p) || !every(10)) return;
+			boolean waits = risers.stream().anyMatch(r -> r.prey == p && r.zombie == null);
 			int down = (int) pack.stream().filter(m -> !m.isAlive()).count();
-			gauge(p, down, pack.size());
-			if (down == pack.size()) win(p, 2);
-			else pack.stream().filter(m -> m.isAlive() && m.getTarget() == null).forEach(m -> m.setTarget(p));
+			gauge(p, down, size);
+			if (!waits && down >= pack.size() && !pack.isEmpty()) win(p, 2);
+			else pack.stream().filter(m -> m.isAlive() && !m.isNoAi() && m.getTarget() == null).forEach(m -> m.setTarget(p));
+		}
+
+		@Override
+		protected void stop() {
+			for (Riser r : risers) if (r.zombie != null) free(r);
 		}
 	}
 
