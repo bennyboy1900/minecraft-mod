@@ -66,6 +66,11 @@ final class RacePage {
 		else {
 			List<String> found = School.memo().words();
 			y += d.wrapped(found.isEmpty() ? School.wander() ? "Neue Map, alles muss erst gefunden werden" : "Auf dieser Map noch nichts gefunden" : "Gefunden: " + String.join(", ", found), 322, y, 0.8F, 142, found.isEmpty() ? Look.GREY : Look.GREEN) + 3;
+			// First what they have learned from their own mistakes.
+			for (String w : School.lessons()) {
+				if (y > 104) break;
+				y += d.wrapped(w, 322, y, 0.75F, 142, Look.GREEN) + 2;
+			}
 			for (String w : best.genes.words()) {
 				if (y > 130) break;
 				d.fitted("• " + w, 322, y, 0.75F, 142, Look.TEXT);
@@ -429,7 +434,7 @@ final class RacePage {
 		String[] lines = {
 				"Eine Generation ist ein Rennen. Alle starten in genau der gleichen Welt, aber jeder in seiner eigenen Kopie. Keiner hilft, keiner nimmt dem anderen etwas weg. Wer stirbt, fängt am Startpunkt wieder an.",
 				"Wie man läuft, abbaut, kämpft und ein Portal gießt, können die Bots von Haus aus, mal besser, mal schlechter.",
-				"Lernen müssen sie, wie man es am besten anstellt: was man mitnimmt, was man weglässt, und wie sicher die Hände sind. Jede Generation läuft auf einer neuen Map, damit sie Minecraft lernen und nicht nur eine Map auswendig.",
+				"Lernen müssen sie, wie man es am besten anstellt. Sterben zu viele am gleichen Fehler, zum Beispiel ohne Essen, macht es die nächste Generation anders. Jede Generation läuft auf einer neuen Map, damit sie Minecraft lernen und nicht nur eine Map auswendig.",
 				"Wer am weitesten kommt, gibt das weiter. Die anderen probieren kleine Änderungen aus. So wird es mit der Zeit besser, aber nicht jedes Mal: Pech gibt es auch.",
 				"Jede Zahl hier kommt aus einem echten Lauf in einer echten Welt."};
 		float y = 56;

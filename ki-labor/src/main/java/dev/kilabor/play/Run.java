@@ -14,6 +14,8 @@ public final class Run {
 	public int[] at = new int[Stage.COUNT];
 	/** The place in the recording where that was. */
 	public int[] mark = new int[Stage.COUNT];
+	/** What he died of: nothing left to eat, no armour on, or an enderman. */
+	public int hungry, bare, tall;
 	/** Came with the mod. */
 	public boolean sample;
 

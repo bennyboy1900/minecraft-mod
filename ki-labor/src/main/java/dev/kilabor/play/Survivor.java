@@ -1254,6 +1254,16 @@ final class Survivor {
 		return pack.count(s -> Pack.meal(s) > 0);
 	}
 
+	/** How many decent meals that makes. A steak is one and a half, a raw chop counts as what the fire makes of it. */
+	int rations() {
+		double all = 0;
+		for (ItemStack s : pack.items) {
+			boolean raw = s.is(Items.BEEF) || s.is(Items.PORKCHOP) || s.is(Items.MUTTON) || s.is(Items.CHICKEN);
+			all += s.getCount() * (raw ? 1.2 : Pack.meal(s) / 5.0);
+		}
+		return (int) all;
+	}
+
 	/** Every village has hay lying around, and that is three loaves each. */
 	Task bread(int amount) {
 		int left = amount - meals();

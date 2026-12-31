@@ -43,6 +43,7 @@ Eine Generation ist ein Rennen in echten Minecraft-Welten, vom ersten Holz bis z
 - **Programmiert** ist, wie man Minecraft spielt: Wege finden, abbauen, bauen, kämpfen, Portal gießen, Lohen, Enderperlen, Stronghold und Drache. Die Bots benutzen dafür denselben Läufer wie der Manhunt-Modus von Rambazamba.
 - **Gelernt** wird die Strategie: wie viele Ruten, Perlen, Betten, Blöcke und Mahlzeiten man mitnimmt, ob sich Dorf und Bogen lohnen, was man weglässt und wie sicher die Hände sind. Bleibt die Map gleich, merken sie sich auch, wo Lava, Festung und Stronghold liegen.
 - **Beste Läufe**: Die schnellsten und die ersten Läufe zu jedem Schritt werden aufgenommen und lassen sich im Spiel noch einmal anschauen, mit freier Kamera, Pause und Sprung zu jedem Schritt.
+- **Aus Fehlern gelernt** wird direkt: Stirbt mindestens ein Viertel der Bots an derselben Sache (kein Essen, zu wenig Rüstung, Endermen), nimmt die ganze nächste Generation mehr Essen, mehr Eisenrüstung oder ein Boot mehr mit. Auf der Übersicht steht, was sie daraus gemacht haben.
 - **Eigene Runde**: 1 bis 300 Bots nur zum Zuschauen, immer in einer neuen Welt. Bis 8 Bots bekommt jeder seine eigene Kopie, darüber stehen alle mit Abstand in einer Welt. Das Training bleibt davon unberührt.
 - Wer stirbt, fängt am Startpunkt wieder an. Sterben kostet nur Zeit.
 

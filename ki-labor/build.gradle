@@ -70,6 +70,7 @@ loom.runs.register('sprint') {
 	runDir = project.findProperty('dir') ?: 'build/run/sprint'
 	vmArgs '-Dkilabor.sprint=1', '-Xmx3G'
 	programArgs 'nogui'
+	if (project.hasProperty('stage')) vmArg "-Dkilabor.stage=${project.property('stage')}"
 	if (project.hasProperty('crowd')) vmArg "-Dkilabor.crowd=${project.property('crowd')}"
 }
 

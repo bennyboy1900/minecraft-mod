@@ -48,6 +48,9 @@ public final class School {
 		int bots = 4, minutes = 30, runs;
 		boolean auto = true, wander = true, night;
 		Memo memo = new Memo();
+		/** Learned the hard way: the least everybody takes along from now on, and why. */
+		int meals, mail, boats;
+		List<String> lessons = new ArrayList<>();
 		List<Run> best = new ArrayList<>();
 		List<Class> classes = new ArrayList<>();
 	}
@@ -228,10 +231,46 @@ public final class School {
 				r.genes = s.best.getFirst().genes.copy();
 				r.name = s.best.getFirst().name;
 			} else r.genes = Genes.child(s.best.get(RANDOM.nextInt(Math.min(2, s.best.size()))).genes, s.best.get(RANDOM.nextInt(s.best.size())).genes, RANDOM);
+			taught(r.genes);
 			all.add(r);
 		}
 		save();
 		return all;
+	}
+
+	private static void taught(Genes g) {
+		g.meals = Math.max(g.meals, s.meals);
+		g.mail = Math.max(g.mail, s.mail);
+		g.boats = Math.max(g.boats, s.boats);
+	}
+
+	/** What went wrong and what they do about it, the newest first. */
+	public static List<String> lessons() {
+		return s.lessons;
+	}
+
+	/** Whatever killed some of them does not get them the same way again. */
+	private static void regret(List<Run> runs, int number) {
+		int hungry = 0, bare = 0, tall = 0, meals = 0;
+		for (Run r : runs) {
+			if (r.hungry > 0) hungry++;
+			if (r.bare > 0) bare++;
+			if (r.tall > 0) tall++;
+			meals += r.genes.meals;
+		}
+		int few = Math.max(1, runs.size() / 4);
+		if (hungry >= few && s.meals < 14) {
+			s.meals = Math.min(14, Math.max(s.meals, meals / runs.size()) + 3);
+			lesson(number, hungry + "× im Nether ohne Essen gestorben. Ab jetzt mindestens " + s.meals + " Mahlzeiten.");
+		}
+		if (bare >= few && s.mail < 4) lesson(number, bare + "× ohne gute Rüstung gestorben. Ab jetzt " + (++s.mail == 1 ? "mit Brustplatte." : s.mail == 2 ? "auch mit Hose und Eisenschwert." : s.mail == 3 ? "auch mit Helm." : "mit voller Eisenrüstung."));
+		if (tall >= few && s.boats < 3) lesson(number, tall + "× von Endermen erwischt. Ab jetzt mit " + (++s.boats == 1 ? "einem Boot." : s.boats + " Booten."));
+	}
+
+	private static void lesson(int number, String what) {
+		s.lessons.addFirst("Gen " + number + ": " + what);
+		while (s.lessons.size() > 12) s.lessons.removeLast();
+		KiLabor.LOGGER.info("GELERNT {}", s.lessons.getFirst());
 	}
 
 	/** Runners for a round that does not count. */
@@ -246,6 +285,7 @@ public final class School {
 			r.id = "frei-" + i;
 			r.genes = skill < 0 && !s.best.isEmpty() ? i == 0 ? s.best.getFirst().genes.copy() : Genes.child(s.best.getFirst().genes, s.best.get(RANDOM.nextInt(s.best.size())).genes, RANDOM) : Genes.first(RANDOM);
 			if (skill >= 0) r.genes.skill = skill;
+			taught(r.genes);
 			all.add(r);
 		}
 		return all;
@@ -265,6 +305,7 @@ public final class School {
 		s.best.addAll(runs);
 		s.best.sort(Comparator.comparingLong(Run::score).reversed());
 		while (s.best.size() > 4) s.best.removeLast();
+		regret(runs, c.number);
 		if (s.wander) move();
 		else save();
 	}

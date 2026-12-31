@@ -265,7 +265,10 @@ public final class Human {
 	private int angry;
 	private float before;
 	public int hungry = 20;
-	private int full;
+	/** What is left of the last meal, before the hunger itself goes down. */
+	private float full = 5;
+	private float worn;
+	private Vec3 trod;
 	private BlockPos scoop;
 	private int scooping;
 	private int soaked;
@@ -438,14 +441,28 @@ public final class Human {
 		}
 	}
 
-	/** Hunger and healing as a player has them, only simpler. */
+	/** Hunger and healing with the numbers every player has. */
 	private void stomach() {
-		if (time % 260 == 0 && body.isSprinting() && hungry > 0) hungry--;
-		if (body.getHealth() >= body.getMaxHealth()) return;
-		if (full > 0 && time % 12 == 0) {
-			full--;
+		Vec3 now = body.position();
+		double way = trod == null ? 0 : now.subtract(trod).horizontalDistance();
+		trod = now;
+		if (way < 2) worn += (float) (way * (body.isInWater() ? 0.01 : body.isSprinting() ? body.onGround() ? 0.1 : 0.13 : 0));
+		boolean hurts = body.getHealth() < body.getMaxHealth();
+		if (hurts && hungry >= 20 && full > 0) {
+			if (time % 10 == 0) {
+				float some = Math.min(full, 6);
+				body.heal(some / 6);
+				worn += some;
+			}
+		} else if (hurts && hungry >= 18 && time % 80 == 0) {
 			body.heal(1);
-		} else if (hungry >= 18 && time % 80 == 0) body.heal(1);
+			worn += 6;
+		}
+		if (worn >= 4) {
+			worn -= 4;
+			if (full > 0) full = Math.max(0, full - 1);
+			else if (hungry > 0) hungry--;
+		}
 	}
 
 	// ------------------------------------------------------------------ what comes before everything else
@@ -1042,13 +1059,13 @@ public final class Human {
 
 	/** Eats until nothing hurts any more. */
 	public void feed() {
-		if (food.isEmpty() || eating >= 0 || full > 0 && hungry >= 18 || body.getHealth() >= body.getMaxHealth() || !body.onGround()) return;
+		if (food.isEmpty() || eating >= 0 || hungry >= 20 || full > 0 && hungry >= 18 || body.getHealth() >= body.getMaxHealth() || !body.onGround()) return;
 		bite();
 	}
 
 	/** Eats when he needs it, for somebody who has other things on his mind. @return true once he has begun */
 	public boolean snack() {
-		if (food.isEmpty() || eating >= 0 || !body.onGround() || body.isInWater()) return false;
+		if (food.isEmpty() || eating >= 0 || hungry >= 20 || !body.onGround() || body.isInWater()) return false;
 		if (hungry >= 13 && (full > 0 || body.getHealth() > body.getMaxHealth() * 0.7)) return false;
 		stopMining();
 		bite();
@@ -1174,6 +1191,8 @@ public final class Human {
 	// ------------------------------------------------------------------ eating
 
 	private void bite() {
+		// Nothing goes in on a full stomach, except apples of gold.
+		if (hungry >= 20 && food.stream().noneMatch(f -> f.is(Items.GOLDEN_APPLE) || f.is(Items.ENCHANTED_GOLDEN_APPLE))) return;
 		food.sort((a, b) -> Integer.compare(worth(b), worth(a)));
 		// The good apples are for bad times.
 		int index = body.getHealth() > 9 ? food.size() - 1 : 0;
@@ -1206,7 +1225,7 @@ public final class Human {
 		var value = meal.get(DataComponents.FOOD);
 		int points = value == null ? 4 : value.nutrition();
 		hungry = Math.min(20, hungry + points);
-		full = Math.min(8, 2 + points / 2);
+		full = Math.min(hungry, full + (value == null ? 2 : value.saturation()));
 		noise(body.blockPosition(), SoundEvents.PLAYER_BURP, 0.5F, 0.9F + random.nextFloat() * 0.1F);
 		if (body.isUsingItem()) body.stopUsingItem();
 		rest();
@@ -1791,6 +1810,10 @@ public final class Human {
 		block = Math.max(block, ticks);
 	}
 
+	public boolean eats() {
+		return eating >= 0;
+	}
+
 	/** One tick less of it, for somebody who does not fight right now. */
 	public void guards() {
 		if (block > 0 && --block == 0) body.stopUsingItem();
@@ -1821,6 +1844,25 @@ public final class Human {
 		}
 		hit(foe, falls, weapon);
 		return true;
+	}
+
+	/** Out through a small gap, wherever a bit of him shows. @return true when he has */
+	public boolean poke(LivingEntity foe) {
+		Vec3 eye = body.getEyePosition();
+		AABB box = foe.getBoundingBox();
+		double x = Math.clamp(eye.x, box.minX + 0.05, box.maxX - 0.05), z = Math.clamp(eye.z, box.minZ + 0.05, box.maxZ - 0.05);
+		for (double y = box.minY + 0.1; y < box.maxY; y += 0.2) {
+			Vec3 at = new Vec3(x, y, z);
+			if (at.distanceTo(eye) > 3 || level().clip(new net.minecraft.world.level.ClipContext(eye, at, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getType() != net.minecraft.world.phys.HitResult.Type.MISS) continue;
+			hold(weapon);
+			look(at);
+			if (ready() < 1 || !points(foe, 3)) return false;
+			block = 0;
+			body.stopUsingItem();
+			hit(foe, false, weapon);
+			return true;
+		}
+		return false;
 	}
 
 	/** Would rather shoot than run. */

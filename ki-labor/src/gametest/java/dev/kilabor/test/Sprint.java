@@ -29,6 +29,17 @@ public final class Sprint implements ModInitializer {
 	public void onInitialize() {
 		if (System.getProperty("kilabor.sprint") == null) return;
 		ServerTickEvents.END_SERVER_TICK.register(this::tick);
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((e, by) -> {
+			if (e instanceof net.minecraft.world.entity.monster.Blaze && by.getEntity() != null) KiLabor.LOGGER.info("LOHE tot durch {}", by.getEntity().getName().getString());
+		});
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((e, by, base, taken, blocked) -> {
+			if (race == null || !race.started()) return;
+			for (int i = 0; i < race.runs().size(); i++) if (race.views().get(i).name().equals(e.getName().getString())) {
+				String how = by.getMsgId() + (by.getEntity() == null ? "" : " " + by.getEntity().getType().toShortString());
+				pain.merge(how + (e instanceof net.minecraft.world.entity.LivingEntity l && l.isUsingItem() ? " [nutzt]" : "") + " @ " + race.busy(i), (double) taken, Double::sum);
+				pain.merge("= " + how, (double) taken, Double::sum);
+			}
+		});
 	}
 
 	private void tick(MinecraftServer server) {
@@ -69,11 +80,13 @@ public final class Sprint implements ModInitializer {
 			KiLabor.LOGGER.info("ZEIT {}: {}", r.name, busy.get(i).entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(22).map(e -> e.getKey() + " " + e.getValue() / 20).toList());
 			KiLabor.LOGGER.info("ENDE Gen {} {} Können {} Tode {} steht {} s, längstens {} s: {}", r.generation, r.name, r.genes.skill, r.deaths, idle.getOrDefault(i, 0) / 20, longest.getOrDefault(i, 0) / 20, s);
 		}
+		KiLabor.LOGGER.info("SCHADEN {}", pain.entrySet().stream().sorted((a, b) -> Double.compare(b.getValue(), a.getValue())).limit(40).map(e -> e.getKey() + " " + e.getValue().intValue()).toList());
 		race.close();
 		System.out.flush();
 		Runtime.getRuntime().halt(0);
 	}
 
+	private final Map<String, Double> pain = new HashMap<>();
 	private final Map<Integer, Map<String, Integer>> busy = new HashMap<>();
 	private final Map<Integer, String> last = new HashMap<>();
 }

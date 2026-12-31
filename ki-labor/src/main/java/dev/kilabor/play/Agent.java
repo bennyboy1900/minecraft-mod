@@ -216,6 +216,7 @@ class Agent {
 
 	void log(String what) {
 		if (logger != null) logger.accept(what);
+		if (Drill.PART != null && human != null) dev.kilabor.mc.KiLabor.LOGGER.info("TUT {} {} hp {} {}", body.getName().getString(), body.tickCount / 20, (int) body.getHealth(), what);
 	}
 
 	/** Another name and another face than his job gives him, or null. */

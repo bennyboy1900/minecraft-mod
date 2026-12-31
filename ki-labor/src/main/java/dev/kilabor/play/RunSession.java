@@ -98,6 +98,7 @@ public final class RunSession implements Session {
 		boolean done;
 		/** For the log, when he dies: what he was up to and what he had on him. */
 		String last = "";
+		private int food, plates;
 
 		One(int lane, int number, Run run, BlockPos home) {
 			this.lane = lane;
@@ -119,6 +120,7 @@ public final class RunSession implements Session {
 			agent.alias = Component.literal(run.name);
 			agent.look = Faces.skin("run_" + number % 5);
 			agent.arrive(agent.pos, 40);
+			if (Drill.PART != null) Drill.start(server, lane, agent, home);
 			if (free == null) tape = new Tape(School.tape(run.id));
 			world.getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(home), wide());
 		}
@@ -126,7 +128,11 @@ public final class RunSession implements Session {
 		void tick() {
 			if (agent == null) return;
 			if (done) return;
-			if (agent.body != null && agent.age % 5 == 0) last = agent.gist();
+			if (agent.body != null && agent.age % 5 == 0) {
+				last = agent.gist();
+				food = agent.survivor.meals();
+				plates = agent.body.getArmorValue();
+			}
 			agent.tick();
 			if (tape != null) tape.tick(agent.level, agent.pos, agent.body, agent.health(), doing());
 			run.ticks++;
@@ -185,6 +191,12 @@ public final class RunSession implements Session {
 
 		public void died(Agent a, LivingEntity by, Component how) {
 			run.deaths++;
+			if (Drill.PART != null) stop();
+			if (run.at[Stage.NETHER.ordinal()] >= 0) {
+				if (food == 0) run.hungry++;
+				if (plates < 15) run.bare++;
+				if (how.getString().contains("Enderman")) run.tall++;
+			}
 			dev.kilabor.mc.KiLabor.LOGGER.info("{} nach {}: {} [{}]", run.name, Stage.time(run.ticks), how.getString(), last);
 		}
 
@@ -205,6 +217,7 @@ public final class RunSession implements Session {
 				}
 			}
 			dev.kilabor.mc.KiLabor.LOGGER.info("{}: {} nach {}", run.name, s.title, Stage.time(t));
+			if (Drill.PART != null && s == (Drill.PART.equals("fort") ? Stage.RODS : Stage.PEARLS)) stop();
 		}
 
 		public void finished(Agent a) {
