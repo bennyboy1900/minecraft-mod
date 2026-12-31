@@ -380,7 +380,7 @@ public final class Sprint implements ModInitializer {
 			z = leg == 0 ? along : leg == 1 ? ring : leg == 2 ? -along : -ring;
 		}
 		BlockPos o = new BlockPos(x * 5600 + 300, 64, z * 5600 + 200);
-		if (STAGE.equals("fresh")) {
+		if (List.of("fresh", "nether", "fort", "tall", "strong").contains(STAGE)) {
 			// Every run in a village of its own, or the second one finds empty chests and no golem.
 			BlockPos from = o;
 			for (int i = 0; i < 12; i++) {

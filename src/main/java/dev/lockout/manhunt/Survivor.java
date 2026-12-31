@@ -667,6 +667,7 @@ final class Survivor {
 			if (thing == RUBBLE && state.requiresCorrectToolForDrops() && !agent.human.pickaxe.isCorrectToolForDrops(state)) return -1;
 			if (stone || ore) {
 				// His own bridge stays where it is, he may want to go back.
+				if (thing == RUBBLE && (state.is(Blocks.NETHER_BRICKS) || state.is(Blocks.WARPED_WART_BLOCK) || state.is(Blocks.NETHER_WART_BLOCK))) way += 9;
 				if (thing == RUBBLE && level.dimension() == Level.NETHER && hollow(level, pos.below()) && hollow(level, pos.below(2))) return -1;
 				if (!Eyes.safe(level, pos) || !stone && !Eyes.dry(level, pos)) return -1;
 				// Nobody digs away what he stands on when there may be a sea of fire below.
@@ -705,12 +706,22 @@ final class Survivor {
 		missing.remove(thing.id);
 		return new Task(name) {
 			BlockPos at = first;
-			int hanging, spent;
+			int hanging, spent, shut, given;
 			double least = 1e9;
 
 			@Override
 			boolean tick() {
 				if (pack.count(thing.is) >= amount) return true;
+				if (thing == RUBBLE && at != null && human().walled() && human().doing.equals("travel")) {
+					if (++shut > 24) {
+						// Over there and no stone in his hand. The rock next to it is no closer.
+						shut = 0;
+						for (BlockPos p : BlockPos.betweenClosed(at.offset(-4, -4, -4), at.offset(4, 4, 4))) skip.put(p.immutable(), time + 900);
+						at = null;
+						human().forget();
+						if (++given > 3) return true;
+					}
+				} else shut = 0;
 				if (at == null) {
 					at = find(thing);
 					if (at == null) return true;

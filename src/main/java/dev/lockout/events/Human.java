@@ -317,6 +317,13 @@ public final class Human {
 		return String.valueOf(plannedFor) + " bad " + bad.size() + " pick " + pickaxe + " below " + digTime(body.blockPosition().below(), level().getBlockState(body.blockPosition().below())) + " patience " + patience + " dig " + dig + " route " + told;
 	}
 
+	/** Not one step in that direction the last time he looked. */
+	public boolean walled() {
+		return walled;
+	}
+
+	private boolean walled;
+
 	public String mood() {
 		return "gasped " + gasped + " time " + time + " detour " + detour + " barred " + barred + " stubborn " + stubborn + " wanted " + wanted + " dodge " + dodge + (roam == null ? "" : " roams") + (foe() != null && sees(foe()) ? " sees" : "") + (body.horizontalCollision ? " bumps" : "") + (breaking == null ? "" : " breaks " + breaking.toShortString() + " " + level().getBlockState(breaking).getBlock().getDescriptionId() + " " + (int) (progress * 100) + "%");
 	}
@@ -1988,6 +1995,7 @@ public final class Human {
 		}, old);
 		path = route.steps;
 		told = route.toString();
+		walled = !route.arrived && path.isEmpty();
 		int need = 0;
 		int ahead = 0;
 		// Somebody with a long way to go does not count the blocks for the hill at the horizon.
@@ -2585,13 +2593,36 @@ public final class Human {
 		dir = to.subtract(pos);
 		int left = 0;
 		while (step + left < path.size() && path.get(step + left).move() == Route.Move.SWIM) left++;
+		// Not from one square to the next, but straight ahead as long as there is water.
+		while (left > 1 && body.isInWater() && path.get(step + 1).pos().getY() == path.get(step).pos().getY() && pos.subtract(Vec3.atBottomCenterOf(path.get(step + 1).pos())).horizontalDistance() < 1.2) {
+			step++;
+			left--;
+		}
+		for (int i = Math.min(left - 1, 4); i >= 0; i--) {
+			Vec3 there = Vec3.atBottomCenterOf(path.get(step + i).pos());
+			if (i > 0 && (Math.abs(there.y - path.get(step).pos().getY()) > 0.1 || !wet(pos, there))) continue;
+			to = there;
+			break;
+		}
+		dir = to.subtract(pos);
 		boolean deep = left > 3 && level().getFluidState(BlockPos.containing(to).below()).is(FluidTags.WATER) && body.getAirSupply() > 120;
-		double y = deep ? to.y - 0.6 : to.y + 0.3;
+		// Head under first, that is how the fast stroke begins.
+		double y = deep ? to.y - (body.isSwimming() ? 0.6 : 1.3) : to.y + 0.3;
 		sprint = true;
 		look(new Vec3(to.x, deep && !body.isSwimming() ? body.getEyeY() - 0.6 : body.getEyeY() + Math.clamp(y - pos.y, -2, 2), to.z).add(dir.multiply(1, 0, 1).normalize().scale(2)));
 		boolean rise = y > pos.y || body.horizontalCollision;
 		jump = rise;
 		if (!rise && y < pos.y - 0.2) body.addDeltaMovement(new Vec3(0, -0.04, 0));
+	}
+
+	/** Nothing but water on the straight line there. */
+	private boolean wet(Vec3 from, Vec3 to) {
+		Vec3 way = to.subtract(from).multiply(1, 0, 1), side = new Vec3(-way.z, 0, way.x).normalize().scale(0.35);
+		for (double t = 0.5; t < way.length(); t += 0.5) {
+			Vec3 p = from.add(way.normalize().scale(t));
+			for (Vec3 q : List.of(p.add(side), p.subtract(side))) if (!level().getFluidState(BlockPos.containing(q.x, to.y + 0.1, q.z)).is(FluidTags.WATER)) return false;
+		}
+		return true;
 	}
 
 	/** Backwards, sneaking at the edge, eyes on the side of the last block. */
