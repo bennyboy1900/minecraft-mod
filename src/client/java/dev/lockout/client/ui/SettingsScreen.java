@@ -53,8 +53,16 @@ public final class SettingsScreen extends BaseScreen {
 
 	public SettingsScreen() {
 		super(Component.translatable("lockout.settings"));
+		extras = Modes.extra(ClientMatch.settings.get("mode"));
 		// In the lobby the first question is what to play, during a round that is settled.
 		show(running() ? ClientMatch.settings.get("mode") : null);
+	}
+
+	/** What opens for whoever wants to change something. */
+	public static void open(net.minecraft.client.Minecraft client) {
+		SettingsScreen screen = new SettingsScreen();
+		client.gui.setScreen(screen);
+		if (running() && ClientMatch.is("battle")) screen.battle();
 	}
 
 	@Override
@@ -83,9 +91,22 @@ public final class SettingsScreen extends BaseScreen {
 
 	private void enter(String card) {
 		UiSounds.click();
+		if (card.equals("battle")) {
+			battle();
+			return;
+		}
 		show(Modes.mode(card));
 		Modes.open(shown);
 		search.setValue("");
+	}
+
+	/** Two armies deserve a stage of their own. */
+	private void battle() {
+		Modes.open("battle");
+		extras = true;
+		show(null);
+		if (search != null) search.setValue("");
+		minecraft.gui.setScreen(new dev.lockout.client.show.BattleScreen(this));
 	}
 
 	private void icon(String id, float x, float y, float size) {

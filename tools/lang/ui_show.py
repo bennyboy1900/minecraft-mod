@@ -171,6 +171,8 @@ stronghold|on the way to the stronghold|auf dem Weg zum Stronghold
 shore|swims ashore|schwimmt ans Ufer
 down|on the way down|auf dem Weg nach unten
 rest|takes a breath|verschnauft kurz
+regroup|goes back to the others|sammelt sich mit den anderen
+back|keeps his distance|hält Abstand
 spare|needs a new pickaxe|braucht eine neue Spitzhacke
 ''')
 s('show.event.','''
@@ -205,11 +207,14 @@ score|%s, %s kills|%s, %s Kills
 event_by|%s (from %s)|%s (von %s)
 kills|Kills: %s|Kills: %s
 leave|%s: get out of his head|%s: raus aus seinem Kopf
-roster|Everybody|Alle
-roster.how|Click: pockets and plan. Right click: fly there.|Klick: Inventar und Plan. Rechtsklick: hinfliegen.
-roster.pick|Click on somebody to look into his pockets.|Klick jemanden an, um in seine Taschen zu schauen.
+roster|Everybody|Alle Spieler
 everybody|All|Alle
-living|Alive|Lebend
+living|Alive only|Nur Lebende
+alive_of|%s of %s alive|%s von %s leben
+nobody_here|Nobody like that here|Keiner da, auf den das passt
+wears|Wears|Trägt
+bag|In his bag|Im Inventar
+hearts|%s of %s hearts|%s von %s Herzen
 sort|By %s|Nach %s
 sort.kills|kills|Kills
 sort.hp|health|Leben
@@ -305,6 +310,21 @@ out|%s is out|%s ist raus
 a('show.role.beast.desc','Fights the way it always does. Only now it has a team.','Kämpft wie immer. Nur hat es jetzt ein Team.')
 a('show.plan.beast','Instinct','Instinkt')
 a('show.plan.beast.desc','See enemy, bite enemy.','Gegner sehen, Gegner beißen.')
+m('battle.','''
+bots|%s bots, %s|%s Bots, %s
+beasts|%s × %s|%s × %s
+army|%s: %s|%s: %s
+tab.fights|Fights|Kämpfe
+tab.red|Red|Rot
+tab.blue|Blue|Blau
+tab.place|Map|Map
+tab.rules|Rules|Regeln
+troop|Troops|Truppe
+gear|Gear|Ausrüstung
+no_bots|This team has only mobs. They bring everything they need.|Das Team hat nur Mobs. Die haben alles, was sie brauchen.
+hint|Click on a team or the map to change it.|Klick auf ein Team oder die Map, um was zu ändern.
+start|Start the battle|Schlacht starten
+''')
 m('','''
 group.battle_place|Place|Schauplatz
 group.battle_place.desc|Where they fight and what the place is like.|Wo sie kämpfen und wie es da aussieht.

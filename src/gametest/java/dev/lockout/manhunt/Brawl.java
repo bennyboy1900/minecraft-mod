@@ -62,6 +62,9 @@ public final class Brawl implements ModInitializer {
 			server.tickRateManager().requestGameToSprint(1000000);
 			say("== " + System.getenv("BATTLE") + " map " + war.field().map + " " + war.field().look() + " plans " + war.tactic(0) + " " + war.tactic(1));
 		}
+		// CLEVER=0 leaves red as dumb as they used to be, CLEVER=1 blue.
+		String clever = System.getenv("CLEVER");
+		if (clever != null) war.clever[Integer.parseInt(clever)] = false;
 		ticks++;
 		cost += took;
 		brain += war.cost() * 1000L;
@@ -121,6 +124,17 @@ public final class Brawl implements ModInitializer {
 			Files.writeString(Path.of(report), line + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
+		}
+	}
+
+	/** Puts whoever watches beside the middle, with one army on the left and one on the right. */
+	public static void stand(net.minecraft.server.MinecraftServer server, double far, double high, double at) {
+		if (!(dev.lockout.game.Match.of(server).mode() instanceof War w)) return;
+		var mid = net.minecraft.world.phys.Vec3.atCenterOf(w.field().mid);
+		for (var p : server.getPlayerList().getPlayers()) {
+			p.setCamera(p);
+			float pitch = (float) Math.toDegrees(Math.atan2(high - at, far));
+			p.teleportTo(w.field().level, mid.x, mid.y + high - p.getEyeHeight(), mid.z + far, java.util.Set.of(), 180, pitch, true);
 		}
 	}
 }

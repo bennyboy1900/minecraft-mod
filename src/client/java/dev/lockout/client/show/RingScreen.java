@@ -3,6 +3,7 @@ package dev.lockout.client.show;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.ui.BaseScreen;
+import dev.lockout.client.ui.Table;
 import dev.lockout.client.ui.UiSounds;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
@@ -26,7 +27,7 @@ public final class RingScreen extends BaseScreen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		// The fight goes on behind it.
-		graphics.fill(0, 0, width, height, Style.alpha(0x780B0C0F, Style.easeOut(age * 6)));
+		graphics.fill(0, 0, width, height, Style.alpha(0x9006101A, Style.easeOut(age * 6)));
 	}
 
 	@Override
@@ -44,20 +45,22 @@ public final class RingScreen extends BaseScreen {
 			double a = i * 2 * Math.PI / n - Math.PI / 2;
 			boolean on = i == aimed, now = options.get(i).equals(kind.equals("time") ? Integer.toString(ShowView.data().getIntOr("pace", 3)) : ShowView.chosen[slot]);
 			float s = size + (on ? 6 : 0), x = cx + (float) Math.cos(a) * radius * wide() - s / 2, y = cy + (float) Math.sin(a) * radius - s / 2;
-			int color = kind.equals("event") ? ShowView.color(options.get(i)) : Style.GOLD;
-			d.rect(x, y, s, s, on ? Style.mix(Style.CARD_HOVER, color, 0.3F) : Style.PANEL);
-			d.frame(x, y, s, s, on ? color : now ? Style.GOOD : Style.LINE);
+			int color = kind.equals("event") ? ShowView.color(options.get(i)) : Table.GOLD;
+			if (on) d.round(x - 2, y - 2, s + 4, s + 4, 4, Style.alpha(color, 0.35F));
+			d.round(x, y, s, s, 3, on ? Style.mix(Table.HOT, color, 0.22F) : Table.BOARD);
+			d.rect(x + 3, y + s - 2, s - 6, 2, on ? color : now ? Table.GREEN : Table.EDGE);
 			d.item(icon(kind, options.get(i)), x + s / 2, y + s / 2 - 3, on ? 20 : 16);
-			d.fittedCentered(ShowView.label(slot, options.get(i)), x + s / 2, y + s - 8.5F, 0.6F, s - 3, on ? 0xFFFFFFFF : Style.WARM);
+			d.fittedCentered(ShowView.label(slot, options.get(i)), x + s / 2, y + s - 9.5F, 0.65F, s - 3, on ? 0xFFFFFFFF : Table.GREY);
 		}
+		if (n > 4) d.round(cx - radius * 0.72F, cy - 24, radius * 1.44F, 48, 4, 0xB00C1720);
 		if (aimed < 0) {
-			d.fittedCentered(title, cx, cy - 5, 1, 90, Style.GOLD);
+			d.fittedCentered(title, cx, cy - 5, 1, 90, Table.GOLD);
 			return;
 		}
 		String id = options.get(aimed);
-		d.fittedCentered(ShowView.label(slot, id), cx, cy - 16, 1.2F, radius * 1.35F, kind.equals("event") ? ShowView.color(id) : Style.GOLD);
+		d.fittedCentered(ShowView.label(slot, id), cx, cy - 16, 1.2F, radius * 1.35F, kind.equals("event") ? ShowView.color(id) : Table.GOLD);
 		Component more = kind.equals("event") ? ShowView.t("event." + id + ".desc") : kind.equals("wrath") || kind.equals("spell") ? ShowView.t("tool." + id + ".desc") : Component.empty();
-		d.wrapped(more, cx, cy - 1, 0.75F, radius * 1.3F, Style.WARM, true);
+		d.wrapped(more, cx, cy - 1, 0.75F, radius * 1.3F, Table.TEXT, true);
 	}
 
 	/** On wide screens the wheel is an egg, so that the names in the middle have room. */

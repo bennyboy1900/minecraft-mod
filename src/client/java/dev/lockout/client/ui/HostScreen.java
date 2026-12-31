@@ -49,7 +49,7 @@ public class HostScreen extends BaseScreen {
 			});
 			by += 24;
 		}
-		button("settings", Component.translatable("lockout.settings"), x, by, w, 20, Style.GOLD, () -> minecraft.gui.setScreen(new SettingsScreen()));
+		button("settings", Component.translatable("lockout.settings"), x, by, w, 20, Style.GOLD, () -> SettingsScreen.open(minecraft));
 		by += 24;
 		button("options", Component.translatable("lockout.options"), x, by, w, 20, Style.WARM, () -> minecraft.gui.setScreen(new OptionsScreen(this)));
 		button("close", Component.translatable("gui.back"), x, by + 24, w, 20, Style.LINE, this::onClose);

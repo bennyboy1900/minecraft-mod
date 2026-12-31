@@ -414,7 +414,7 @@ public final class Race extends ShowMode {
 		int number = 1;
 		for (Racer r : all) if (r.team == team && r.agent.kind == kind) number++;
 		Racer r = new Racer(all.size(), team, kind, number, List.of("easy", "normal", "hard", "brutal").indexOf(level));
-		for (ItemStack s : War.kit(gear)) r.agent.pack.add(s);
+		for (ItemStack s : Outfit.kit(gear)) r.agent.pack.add(s);
 		all.add(r);
 		if (team == HUNT) hunters.add(r.agent);
 	}

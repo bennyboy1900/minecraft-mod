@@ -7,6 +7,7 @@ import dev.lockout.client.Style;
 import dev.lockout.client.hud.Announcements;
 import dev.lockout.client.render.World3D;
 import dev.lockout.client.ui.Draw;
+import dev.lockout.client.ui.Table;
 import dev.lockout.client.ui.UiSounds;
 import dev.lockout.core.GameState;
 import net.minecraft.client.Minecraft;
@@ -345,7 +346,7 @@ public final class ShowView {
 		float w = Math.min(300, d.width() - 200), x = d.width() / 2F - w / 2, y = 5;
 		CompoundTag red = data.getCompoundOrEmpty("red"), blue = data.getCompoundOrEmpty("blue");
 		float mid = d.width() / 2F, side = w / 2 - 28;
-		d.plate(x - 4, y - 2, w + 8, 35, 1);
+		Table.plate(d, x - 4, y - 2, w + 8, 35, 0);
 		for (int i = 0; i < 2; i++) {
 			CompoundTag t = i == 0 ? red : blue;
 			boolean left = i == 0;
@@ -354,39 +355,39 @@ public final class ShowView {
 			Component count = Component.literal(alive + " / " + all), percent = Component.literal(Math.round(hp * 100) + " %");
 			if (left) {
 				d.text(count, sx + 2, y + 2, 1.1F, color);
-				d.right(percent, sx + side, y + 3, 0.85F, Style.WARM);
+				d.right(percent, sx + side, y + 3, 0.85F, Table.TEXT);
 			} else {
 				d.right(count, sx + side - 2, y + 2, 1.1F, color);
-				d.text(percent, sx, y + 3, 0.85F, Style.WARM);
+				d.text(percent, sx, y + 3, 0.85F, Table.TEXT);
 			}
-			d.rect(sx, y + 13, side, 7, 0xD80B0C0F);
+			d.rect(sx, y + 13, side, 7, 0xFF05090D);
 			float full = side * Math.clamp(hp, 0, 1);
 			d.rect(left ? sx + side - full : sx, y + 13, full, 7, color);
 			d.rect(left ? sx + side - full : sx, y + 13, full, 2.5F, 0x48FFFFFF);
 			String plan = data.getStringOr("plan" + i, "");
 			Component below = t("score", t("plan." + plan), t.getIntOr("kills", 0));
-			if (left) d.fitted(below, sx + 2, y + 23, 0.7F, side - 4, Style.MUTED);
+			if (left) d.fitted(below, sx + 2, y + 23, 0.7F, side - 4, Table.GREY);
 			else {
 				float size = d.fit(below, 0.7F, side - 4);
-				d.right(below, sx + side - 2, y + 23, size, Style.MUTED);
+				d.right(below, sx + side - 2, y + 23, size, Table.GREY);
 			}
 		}
 		int prep = data.getIntOr("prep", 0) - Math.min(20, since);
 		boolean waits = data.getIntOr("prep", 0) > 0;
 		d.item(waits ? "clock" : "iron_sword", mid, y + 8, 13);
 		Component time = Component.literal(Style.time(waits ? prep : ClientMatch.timer >= 0 ? ClientMatch.timer : ClientMatch.running));
-		d.centered(time, mid, y + 18, 0.95F, waits ? Style.GOLD : Style.WARM);
+		d.centered(time, mid, y + 18, 0.95F, waits ? Table.GOLD : Table.TEXT);
 		if (waits) {
-			d.rect(mid - 62, y + 34, 124, 11, Style.PANEL);
-			d.fittedCentered(t("prep"), mid, y + 36.5F, 0.75F, 118, Style.GOLD);
+			d.round(mid - 62, y + 35, 124, 12, 2, 0xF00C1720);
+			d.fittedCentered(t("prep"), mid, y + 38, 0.75F, 118, Table.GOLD);
 		}
 		int pace = data.getIntOr("pace", 3);
-		if (pace != 3) pace(d, mid, y + (waits ? 48 : 36), pace);
+		if (pace != 3) pace(d, mid, y + (waits ? 50 : 37), pace);
 	}
 
 	static void pace(Draw d, float mid, float y, int pace) {
-		d.rect(mid - 26, y, 52, 11, Style.PANEL);
-		d.fittedCentered(t("pace." + pace), mid, y + 2.5F, 0.75F, 48, pace == 0 ? Style.BAD : Style.GOOD);
+		d.round(mid - 26, y, 52, 12, 2, 0xF00C1720);
+		d.fittedCentered(t("pace." + pace), mid, y + 3, 0.75F, 48, pace == 0 ? Table.RED : Table.GREEN);
 	}
 
 	private static void feed(Draw d) {
@@ -402,9 +403,9 @@ public final class ShowView {
 			Component text = read(f, "text");
 			float size = 0.75F, w = Math.min(d.font.width(text) * size + 20, d.width() * 0.46F);
 			float x = 5 - (1 - in) * 40;
-			d.rect(x, y, w, 13, Style.alpha(Style.PANEL, alpha));
+			d.round(x, y, w, 13, 2, Style.alpha(0xE6172631, alpha));
 			if (alpha > 0.5F) d.item(f.getStringOr("icon", "book"), x + 8, y + 6.5F, 10);
-			d.fitted(text, x + 16, y + 3.5F, size, w - 19, Style.alpha(Style.WARM, Math.max(0.05F, alpha)));
+			d.fitted(text, x + 16, y + 3.5F, size, w - 19, Style.alpha(Table.TEXT, Math.max(0.05F, alpha)));
 			y += 14.5F * in;
 		}
 	}
@@ -415,36 +416,37 @@ public final class ShowView {
 		if (id < 0) return;
 		CompoundTag s = data.getCompoundOrEmpty("followed");
 		if (s.isEmpty()) return;
-		float w = 138, x = 5, y = d.height() - 100;
+		float w = 138, x = 5, y = d.height() - 102;
 		int color = team(s.getIntOr("team", 0));
-		d.plate(x, y, w, 46, color, 1);
+		Table.plate(d, x, y, w, 48, color);
 		face(d, s.getStringOr("face", ""), x + 6, y + 6, 20, -1);
-		d.fitted(read(s, "name"), x + 31, y + 6, 0.85F, w - 36, Style.WARM);
+		d.fitted(read(s, "name"), x + 31, y + 6, 0.85F, w - 36, Table.TEXT);
 		d.fitted(state(s.getStringOr("state", "wait")), x + 31, y + 16, 0.75F, w - 36, color);
 		d.bar(x + 6, y + 30, w - 42, 4, s.getFloatOr("hp", 0), color);
-		d.right(Component.literal(Math.round(s.getFloatOr("hp", 0) * 100) + " %"), x + w - 5, y + 28.5F, 0.8F, Style.WARM);
+		d.right(Component.literal(Math.round(s.getFloatOr("hp", 0) * 100) + " %"), x + w - 5, y + 28.5F, 0.8F, Table.TEXT);
 		boolean inside = data.getBooleanOr("inside", false);
-		d.fitted(inside ? t("leave", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage()) : t("kills", s.getIntOr("kills", 0)), x + 6, y + 37, 0.7F, w - 12, Style.MUTED);
+		d.fitted(inside ? t("leave", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage()) : t("kills", s.getIntOr("kills", 0)), x + 6, y + 37, 0.7F, w - 12, Table.GREY);
 	}
 
 	private static void hotbar(Draw d) {
 		float size = 22, x = d.width() / 2F - 4.5F * size, y = d.height() - 25;
 		boolean may = ClientMatch.host || ClientMatch.settings.on("sh_meddle");
-		d.plate(x - 3, y - 2, 9 * size + 6, 25, 1);
+		Table.plate(d, x - 3, y - 3, 9 * size + 6, 27, 0);
 		for (int i = 0; i < 9; i++) {
 			boolean on = i == slot;
 			float left = x + i * size, up = on ? 3 : 0, pop = on ? Math.max(0, 1 - used / 6F) * 4 : 0;
-			d.rect(left + 1, y - up, size - 2, 21, on ? 0xFF3B3219 : 0xFF20232A);
-			if (on) d.frame(left + 1, y - up, size - 2, 21, Style.GOLD);
+			if (on) d.round(left - 0.5F, y - up - 1.5F, size + 1, 24, 3, Style.alpha(Table.GREEN, 0.3F));
+			d.round(left + 1, y - up, size - 2, 21, 2, on ? Table.HOT : Table.HOLE);
+			if (on) d.rect(left + 3, y - up + 19, size - 6, 2, Table.GREEN);
 			d.item(icon(i), left + size / 2, y + 10.5F - up, 15 + (on ? 2 : 0) - pop);
-			if (!may && i != 0) d.rect(left + 1, y - up, size - 2, 21, 0x90101114);
-			d.shadowed(Component.literal(Integer.toString(i + 1)), left + 3, y + 1 - up, 0.6F, on ? Style.GOLD : Style.MUTED);
+			if (!may && i != 0) d.rect(left + 1, y - up, size - 2, 21, 0xA00B141B);
+			d.shadowed(Component.literal(Integer.toString(i + 1)), left + 3, y + 1 - up, 0.6F, on ? Table.GOLD : Table.GREY);
 		}
 		Tool tool = TOOLS.get(slot);
 		float mid = d.width() / 2F;
 		Component name = chosen[slot].isEmpty() || tool.id.equals("time") ? t("tool." + tool.id) : t("tool_with", t("tool." + tool.id), label(slot, chosen[slot]));
-		if (shown < 600 || switched < 100) d.centeredShadowed(name, mid, y - 26, 1, Style.GOLD);
-		if (shown < 600 || switched < 100) d.centeredShadowed(may || slot == 0 ? t("tool." + tool.id + ".how") : Component.translatable("lockout.error.host_only"), mid, y - 14, 0.75F, Style.WARM);
+		if (shown < 600 || switched < 100) d.centeredShadowed(name, mid, y - 26, 1, Table.GOLD);
+		if (shown < 600 || switched < 100) d.centeredShadowed(may || slot == 0 ? t("tool." + tool.id + ".how") : Component.translatable("lockout.error.host_only"), mid, y - 14, 0.75F, Table.TEXT);
 	}
 
 	// ------------------------------------------------------------------ in the world

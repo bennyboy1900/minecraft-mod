@@ -251,51 +251,11 @@ public final class War extends ShowMode {
 	/** Fills his pockets with what his army starts with. */
 	void equip(Troop t) {
 		if (t instanceof Beast) return;
-		String side = t.team == 0 ? "bt_r_" : "bt_b_";
-		var set = match.settings;
-		List<ItemStack> list = kit(set.get(side + "gear"));
-		if (fond[t.team] != null) {
-			list.removeIf(s -> s.is(net.minecraft.tags.ItemTags.SWORDS) || s.is(Items.MACE));
-			list.add(new ItemStack(fond[t.team]));
+		String spells = match.settings.get((t.team == 0 ? "bt_r_" : "bt_b_") + "spells");
+		for (ItemStack s : Outfit.of(match.settings, match.settings.bag(), t.team)) {
+			if (!spells.equals("none")) enchant(s, spells.equals("most"));
+			t.pack.add(s);
 		}
-		String armor = set.get(side + "armor"), off = set.get(side + "off");
-		if (!armor.equals("standard")) {
-			list.removeIf(s -> Agent.ARMOR.stream().anyMatch(slot -> Pack.armor(s, slot) > 0));
-			if (!armor.equals("none")) for (String part : List.of("helmet", "chestplate", "leggings", "boots")) list.add(new ItemStack(item(armor + "_" + part)));
-		}
-		if (!off.equals("standard")) {
-			list.removeIf(s -> s.is(Items.SHIELD) || off.equals("none") && s.is(Items.TOTEM_OF_UNDYING));
-			if (off.equals("shield")) list.add(new ItemStack(Items.SHIELD));
-			if (off.equals("totem")) list.add(new ItemStack(Items.TOTEM_OF_UNDYING));
-		}
-		int wind = set.getInt(side + "wind");
-		// A mace without a way up is only a heavy stick.
-		if (wind == 0 && fond[t.team] == Items.MACE) wind = 16;
-		add(list, Items.WIND_CHARGE, wind);
-		add(list, Items.GOLDEN_APPLE, set.getInt(side + "gapple"));
-		add(list, Items.ENCHANTED_GOLDEN_APPLE, set.getInt(side + "napple"));
-		add(list, Items.TOTEM_OF_UNDYING, set.getInt(side + "totem"));
-		add(list, Items.ENDER_PEARL, set.getInt(side + "pearl"));
-		add(list, Items.TNT, set.getInt(side + "tnt"));
-		if (set.getInt(side + "tnt") > 0) add(list, Items.FLINT_AND_STEEL, 1);
-		add(list, Items.COOKED_BEEF, set.getInt(side + "food"));
-		add(list, Items.COBBLESTONE, set.getInt(side + "blocks"));
-		add(list, Items.LAVA_BUCKET, set.getInt(side + "lava"));
-		if (set.getInt(side + "arrows") > 0) {
-			if (list.stream().noneMatch(s -> s.is(Items.BOW))) add(list, Items.BOW, 1);
-			add(list, Items.ARROW, set.getInt(side + "arrows"));
-		}
-		set.bag().forEach((what, n) -> {
-			if (what.charAt(0) == (t.team == 0 ? 'r' : 'b')) add(list, item(what.substring(2)), n);
-		});
-		String spells = set.get(side + "spells");
-		if (!spells.equals("none")) for (ItemStack s : list) enchant(s, spells.equals("most"));
-		for (ItemStack s : list) t.pack.add(s);
-	}
-
-	private static void add(List<ItemStack> list, net.minecraft.world.item.Item what, int n) {
-		int most = new ItemStack(what).getMaxStackSize();
-		for (; n > 0; n -= most) list.add(new ItemStack(what, Math.min(n, most)));
 	}
 
 	private void enchant(ItemStack s, boolean most) {
@@ -378,23 +338,6 @@ public final class War extends ShowMode {
 		}
 		if (best == null) for (Troop o : all) if (o.team != t.team && o.alive()) return o;
 		return best;
-	}
-
-	/** What everybody has with him from the start. */
-	static List<ItemStack> kit(String gear) {
-		List<ItemStack> list = new ArrayList<>();
-		switch (gear) {
-			case "stone" -> list.addAll(List.of(new ItemStack(Items.STONE_SWORD), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_AXE), new ItemStack(Items.COBBLESTONE, 32), new ItemStack(Items.BREAD, 4), new ItemStack(Items.OAK_LOG, 4)));
-			case "iron" -> list.addAll(List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.IRON_AXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_HELMET), new ItemStack(Items.IRON_BOOTS),
-					new ItemStack(Items.SHIELD), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 8), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.OAK_LOG, 4)));
-			case "diamond" -> list.addAll(List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.DIAMOND_AXE), new ItemStack(Items.DIAMOND_CHESTPLATE), new ItemStack(Items.DIAMOND_LEGGINGS), new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_BOOTS),
-					new ItemStack(Items.SHIELD), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.GOLDEN_APPLE, 3), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.ENDER_PEARL, 2), new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 32)));
-			case "op" -> list.addAll(List.of(new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.NETHERITE_PICKAXE), new ItemStack(Items.NETHERITE_AXE), new ItemStack(Items.NETHERITE_CHESTPLATE), new ItemStack(Items.NETHERITE_LEGGINGS), new ItemStack(Items.NETHERITE_HELMET), new ItemStack(Items.NETHERITE_BOOTS),
-					new ItemStack(Items.MACE), new ItemStack(Items.WIND_CHARGE, 32), new ItemStack(Items.TOTEM_OF_UNDYING), new ItemStack(Items.TOTEM_OF_UNDYING), new ItemStack(Items.SHIELD), new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 16), new ItemStack(Items.GOLDEN_APPLE, 8), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.ENDER_PEARL, 8), new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 64)));
-			default -> {
-			}
-		}
-		return list;
 	}
 
 	@Override
@@ -558,7 +501,55 @@ public final class War extends ShowMode {
 
 	private void sweep() {
 		grid.values().forEach(List::clear);
-		for (Troop t : all) if (t.alive()) grid.computeIfAbsent(cell(t.body.getX(), t.body.getZ()), k -> new ArrayList<>()).add(t);
+		double[][] sum = new double[2][4];
+		for (Troop t : all) {
+			t.after = 0;
+			if (!t.alive()) continue;
+			grid.computeIfAbsent(cell(t.body.getX(), t.body.getZ()), k -> new ArrayList<>()).add(t);
+			double[] s = sum[t.team];
+			s[0]++;
+			s[1] += t.body.getX();
+			s[2] += t.body.getY();
+			s[3] += t.body.getZ();
+		}
+		// Who goes for whom, and as the how manyth.
+		for (Troop t : all) if (t.alive() && t.foe != null && t.foe.alive()) t.turn = t.foe.after++;
+		for (int i = 0; i < 2; i++) {
+			strong[i] = (int) sum[i][0];
+			hearts[i] = sum[i][0] == 0 ? null : new Vec3(sum[i][1] / sum[i][0], sum[i][2] / sum[i][0], sum[i][3] / sum[i][0]);
+		}
+	}
+
+	/** How many of an army are left, and where the middle of them is. */
+	final int[] strong = {1, 1};
+	final Vec3[] hearts = new Vec3[2];
+	/** Whether an army thinks about where everybody goes. Only tests ever turn that off. */
+	final boolean[] clever = {true, true};
+
+	/** Away from whoever of his own side stands too close, or null when he has room. */
+	Vec3 room(Troop me) {
+		List<Troop> in = grid.get(cell(me.pos.x, me.pos.z));
+		if (in == null || in.size() < 2) return null;
+		double x = 0, z = 0;
+		int n = in.size(), from = random.nextInt(n);
+		// In a big crowd a few of them are enough to know where it is tight.
+		for (int i = 0; i < Math.min(n, 14); i++) {
+			Troop t = in.get((from + i) % n);
+			if (t == me || t.team != me.team || t.body == null) continue;
+			double dx = me.pos.x - t.body.getX(), dz = me.pos.z - t.body.getZ(), d = dx * dx + dz * dz;
+			if (d > 6.5 || Math.abs(me.pos.y - t.body.getY()) > 2.5) continue;
+			d = Math.max(0.15, d);
+			x += dx / d;
+			z += dz / d;
+		}
+		return x == 0 && z == 0 ? null : new Vec3(x, 0, z);
+	}
+
+	/** Friends minus enemies around a place. */
+	int[] odds(Vec3 at, int team, double far) {
+		int[] n = new int[2];
+		for (Troop t : around(at, far)) n[t.team == team ? 0 : 1]++;
+		return n;
 	}
 
 	/** Everybody around there. */
@@ -579,6 +570,10 @@ public final class War extends ShowMode {
 		double least = far;
 		Vec3 at = me.body.position();
 		int most = (int) (far / CELL) + 1;
+		// Ten for one and nobody for the other nine, that is how battles are lost.
+		boolean shares = clever[me.team];
+		int fair = Math.clamp((strong[me.team] + strong[1 - me.team] - 1) / Math.max(1, strong[1 - me.team]), 1, 5);
+		double jealous = new double[]{1.2, 2.6, 4.2, 5}[me.skill];
 		for (int r = 0; r <= most; r++) {
 			if (best != null && (r - 1) * CELL > least) break;
 			for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
@@ -588,6 +583,7 @@ public final class War extends ShowMode {
 				for (Troop t : in) {
 					if (t.team == me.team || !t.alive()) continue;
 					double d = t.body.position().distanceTo(at) + (t.health() - 1) * (me.role == Role.NINJA ? 14 : 4) * (me.skill > 1 ? 1 : 0.2) - (t == me.foe ? 3 : 0);
+					if (shares) d += Math.max(0, t.after - (t == me.foe ? 1 : 0) - fair * Math.max(1, t.body.getBbWidth()) + 1) * jealous;
 					if (d >= least) continue;
 					least = d;
 					best = t;

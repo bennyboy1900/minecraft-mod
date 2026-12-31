@@ -62,6 +62,10 @@ class Troop implements Star {
 	boolean dead;
 	Troop foe;
 	int age;
+	/** How many enemies are after him, and the how manyth he is of those after his own. */
+	int after, turn;
+	private Vec3 apart;
+	private int regroup, wary;
 	private int struck = -99, busy, strafe = 1, eating = -1, draw = -1, tap, guard, stunned, side, blink, cast, sprung = -1, trapped;
 	private ItemStack weapon = ItemStack.EMPTY, pick = ItemStack.EMPTY, axe = ItemStack.EMPTY, shovel = ItemStack.EMPTY, bow = ItemStack.EMPTY, mace = ItemStack.EMPTY;
 	private int stones, arrows;
@@ -393,6 +397,7 @@ class Troop implements Star {
 			return;
 		}
 		if ((age + blink) % 10 == 0) foe = war.nearest(this, sight());
+		if ((age + blink) % 4 == 0) apart = war.open() && war.clever[team] && !war.field().flat ? war.room(this) : null;
 		if ((age + blink) % 40 == 0) {
 			sort();
 			dress();
@@ -425,6 +430,7 @@ class Troop implements Star {
 			return;
 		}
 		if (swat(far)) return;
+		if (fights && falls(far)) return;
 		if (fights && (far < 26 || ready()) && fight(far)) return;
 		if (age % 5 == blink % 5 && craft()) return;
 		if (role == Role.TRAPPER && trap()) return;
@@ -727,7 +733,10 @@ class Troop implements Star {
 		boolean rise = d.y > 1.5 && d.y > h * 0.8, sink = d.y < -1.5 && -d.y > h * 0.8;
 		BlockPos n = c.relative(dir);
 		// On open ground straight at it, along a wall in rows of blocks.
-		float straight = dodge > 0 || solid(n) || !solid(n.below()) ? yaw(Vec3.atBottomCenterOf(n).subtract(pos)) : yaw(d);
+		boolean plain = dodge == 0 && !solid(n) && solid(n.below());
+		Vec3 way = d.multiply(1, 0, 1).normalize();
+		if (plain && apart != null && apart.dot(way) > -2) way = way.add(apart.scale(Math.min(0.7, 0.55 / Math.max(0.1, apart.length()))));
+		float straight = !plain ? yaw(Vec3.atBottomCenterOf(n).subtract(pos)) : yaw(way);
 		if (!body.onGround()) {
 			press(straight, 1, 0, true);
 			return false;
@@ -1178,6 +1187,15 @@ class Troop implements Star {
 			doing = "tunnel";
 			if (Math.abs(to.x - pos.x) + Math.abs(to.z - pos.z) > 5) to = new Vec3(to.x, war.field().ground((int) pos.x - war.field().mid.getX(), (int) pos.z - war.field().mid.getZ()).y - 7, to.z);
 		}
+		else if (war.open() && war.clever[team] && !war.field().flat) {
+			// A broad line instead of a queue.
+			Vec3 d = to.subtract(pos).multiply(1, 0, 1);
+			if (d.length() > 16) {
+				double lane = (number % 15 - 7) * Math.clamp(war.strong[team] / 15.0, 0.6, 2);
+				d = d.normalize();
+				to = to.add(-d.z * lane, 0, d.x * lane);
+			}
+		}
 		if (go(to, war.open() ? 3 : 4)) {
 			if (age % 50 == blink) body.setYRot(body.getYRot() + random.nextInt(120) - 60);
 			hold(weapon);
@@ -1267,7 +1285,13 @@ class Troop implements Star {
 				look(foe.body.getEyePosition());
 				return true;
 			}
-			go(to, 1.4);
+			// Whoever shoots or heals has no business in the front row as long as there is one.
+			if (sees && skill > 0 && far < 8 && war.clever[team] && !war.field().flat && age % 120 < 40 && (role == Role.SNIPER && arrows > 0 && !bow.isEmpty() || role == Role.MEDIC) && war.odds(pos, team, 7)[0] > 1) {
+				doing = "back";
+				go(pos.add(pos.subtract(foe.pos).multiply(1, 0, 1).normalize().scale(6)), 1);
+				return true;
+			}
+			go(role == Role.MOLE ? to : flank(to, far), 1.4);
 			return true;
 		}
 		melee(far);
@@ -1275,6 +1299,39 @@ class Troop implements Star {
 	}
 
 	private boolean seen;
+
+	/** One of them against five is not brave. He goes back to the others and comes again with them. */
+	private boolean falls(double far) {
+		if (skill < 2 || !war.clever[team] || war.field().flat || role == Role.MOLE) return false;
+		if (regroup > 0) {
+			Vec3 home = war.hearts[team];
+			if (--regroup == 0 || home == null || far < 3.5 || pos.distanceTo(home) < 7) {
+				regroup = 0;
+				wary = age + 260;
+				return false;
+			}
+			doing = "regroup";
+			go(home, 5);
+			return true;
+		}
+		if (age < wary || (age + blink) % 15 != 0 || far < 7 || far > 24 || war.strong[team] < 4) return false;
+		Vec3 home = war.hearts[team];
+		if (home == null || pos.distanceTo(home) < 14 || war.strong[team] * 3 < war.strong[1 - team]) return false;
+		int mine = war.odds(pos, team, 12)[0], theirs = war.odds(foe.pos, team, 12)[1];
+		if (theirs < mine * 2 + 1) return false;
+		regroup = 90;
+		return false;
+	}
+
+	/** Not all of them down the same path: the first straight at him, the next ones around him on both sides. */
+	private Vec3 flank(Vec3 to, double far) {
+		if (!war.clever[team] || war.field().flat || skill == 0 || far < 5) return to;
+		int lane = (turn + 1) / 2 * (turn % 2 == 0 ? -1 : 1);
+		if (lane == 0) return to;
+		Vec3 d = to.subtract(pos).multiply(1, 0, 1).normalize();
+		double wide = Math.clamp(lane, -2, 2) * Math.min(5, far * 0.35);
+		return to.add(-d.z * wide, 0, d.x * wide);
+	}
 
 	private void block() {
 		if (body.getOffhandItem().is(Items.SHIELD) && !body.isUsingItem()) body.startUsingItem(InteractionHand.OFF_HAND);
@@ -1319,6 +1376,11 @@ class Troop implements Star {
 		body.setSprinting(forward > 0 && guard == 0);
 		body.setSpeed((float) body.getAttributeValue(Attributes.MOVEMENT_SPEED));
 		body.zza = forward;
+		// Around him to where nobody stands yet, instead of all in one heap.
+		if (apart != null && skill > 0 && guard == 0) {
+			double left = apart.x * d.z - apart.z * d.x;
+			if (Math.abs(left) > 0.25) strafe = left > 0 ? 1 : -1;
+		}
 		body.xxa = war.field().flat ? 0 : strafe * (skill == 0 ? 0.2F : 0.7F);
 		boolean edge = body.onGround() && !solid(body.blockPosition().relative(Direction.fromYRot(yaw(d.scale(-1)))).below()) && forward < 0;
 		if (edge) body.zza = 0;

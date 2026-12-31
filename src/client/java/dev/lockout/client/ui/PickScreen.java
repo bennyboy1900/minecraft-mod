@@ -1,7 +1,6 @@
 package dev.lockout.client.ui;
 
 import dev.lockout.client.ClientMatch;
-import dev.lockout.client.Style;
 import dev.lockout.core.Settings;
 import dev.lockout.game.SettingText;
 import net.minecraft.client.gui.screens.Screen;
@@ -10,14 +9,12 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /** Settings with a lot of options that have a picture: all of them at once instead of one after the other. */
-public final class PickScreen extends BaseScreen {
-	private static final float WIDE = 66, HIGH = 40;
+public final class PickScreen extends Table {
 	private final Settings.Def def;
 	private final Screen parent;
-	private float scroll;
 
 	public PickScreen(Settings.Def def, Screen parent) {
-		super(SettingText.name(def));
+		super(SettingText.name(def), def.icon());
 		this.def = def;
 		this.parent = parent;
 	}
@@ -34,36 +31,32 @@ public final class PickScreen extends BaseScreen {
 	}
 
 	@Override
-	protected void draw() {
-		List<String> all = def.options();
-		int columns = Math.clamp((int) ((width - 40) / WIDE), 3, 9), rows = (all.size() + columns - 1) / columns;
-		float view = Math.min(rows * HIGH, height - 66), x = width / 2F - columns * WIDE / 2, y = Math.max(34, (height - view) / 2);
-		scroll = Math.clamp(scroll, 0, Math.max(0, rows * HIGH - view));
-		d.rect(x - 5, y - 27, columns * WIDE + 10, view + 32, Style.INK);
-		d.centered(title, width / 2F, y - 20, 1.3F, Style.GOLD);
-		d.g.enableScissor((int) x, (int) y, (int) (x + columns * WIDE), (int) (y + view));
+	protected void table() {
+		String text = query.strip().toLowerCase(java.util.Locale.ROOT);
+		List<String> all = def.options().stream().filter(o -> SettingText.value(def, o, "").getString().toLowerCase(java.util.Locale.ROOT).contains(text)).toList();
+		search(LEFT, TOP, 130);
+		d.fitted(SettingText.about(def), LEFT + 138, TOP + 5, 0.9F, W - 2 * LEFT - 138, GREY);
+		int columns = 7;
+		float y = TOP + 22, h = H - y - 10, wide = (W - 2 * LEFT - 14) / columns, high = 45;
+		board(LEFT, y, W - 2 * LEFT, h);
+		if (all.isEmpty()) d.centered(Component.translatable("lockout.codex.nothing"), W / 2, y + h / 2 - 4, 1, GREY);
+		float from = view(LEFT + 4, y + 4, W - 2 * LEFT - 6, h - 8, (all.size() + columns - 1) / columns * high);
+		boolean inside = over(LEFT + 4, y + 4, columns * wide, h - 8);
 		for (int i = 0; i < all.size(); i++) {
 			String option = all.get(i);
-			float cx = x + i % columns * WIDE, cy = y + i / columns * HIGH - scroll;
-			if (cy + HIGH <= y || cy >= y + view) continue;
-			boolean on = ClientMatch.planned.get(def.id()).equals(option), inside = d.g.mouseY() >= y && d.g.mouseY() < y + view;
-			float o = !inside ? 0 : widget("pick_" + option, cx + 1, cy + 1, WIDE - 2, HIGH - 2, b -> {
+			float cx = LEFT + 4 + i % columns * wide, cy = y + 4 + i / columns * high - from;
+			if (cy + high < y || cy > y + h) continue;
+			boolean on = ClientMatch.planned.get(def.id()).equals(option);
+			float o = !inside ? 0 : widget("pick_" + option, cx + 1, cy + 1, wide - 2, high - 2, b -> {
 				UiSounds.click();
 				ClientMatch.send("option", def.id(), def.options().indexOf(option));
 				onClose();
 			});
-			d.rect(cx + 1, cy + 1, WIDE - 2, HIGH - 2, on ? 0xFF3B3219 : Style.mix(Style.CARD, Style.CARD_HOVER, o));
-			d.frame(cx + 1, cy + 1, WIDE - 2, HIGH - 2, on ? Style.GOLD : Style.mix(Style.LINE, Style.WARM, o));
-			d.item(icon(def, option), cx + WIDE / 2, cy + 15, 16 + 3 * o);
-			d.fittedCentered(SettingText.value(def, option, ""), cx + WIDE / 2, cy + HIGH - 13, 0.8F, WIDE - 8, on ? Style.GOLD : Style.WARM);
+			hole(cx + 1, cy + 1, wide - 2, high - 2, o, on ? GREEN : 0);
+			d.item(icon(def, option), cx + wide / 2, cy + 17, 18 + 4 * o);
+			d.fittedCentered(SettingText.value(def, option, ""), cx + wide / 2, cy + high - 14, 0.85F, wide - 8, on ? GREEN : TEXT);
 		}
 		d.g.disableScissor();
-	}
-
-	@Override
-	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-		scroll -= (float) dy * HIGH;
-		return true;
 	}
 
 	@Override

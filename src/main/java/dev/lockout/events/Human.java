@@ -1765,12 +1765,18 @@ public final class Human {
 		Vec3 eye = body.getEyePosition();
 		AABB box = foe.getBoundingBox();
 		look(new Vec3(Math.clamp(eye.x, box.minX + 0.1, box.maxX - 0.1), Math.clamp(eye.y, box.minY + 0.2, box.maxY - 0.2), Math.clamp(eye.z, box.minZ + 0.1, box.maxZ - 0.1)));
+		double left = delay() - (time - lastHit), down = body.getDeltaMovement().y;
+		boolean leaps = skill > 0 && foe.getHealth() > 1 + damage(weapon) && !body.isInWater() && !body.isPassenger() && level().noCollision(body, body.getBoundingBox().expandTowards(0, 0.9, 0));
+		// Up now means coming down right when the arm is ready again, and that hits harder.
+		if (leaps && body.onGround() && left < 7 && points(foe, 3)) jump = true;
 		if (ready() < 1 || !points(foe, 3) || !sees(foe) && body.getBoundingBox().distanceToSqr(foe.position()) > 9) return false;
+		boolean falls = !body.onGround() && down < -0.05 && !body.isInWater();
+		if (leaps && !falls && left > -9) return false;
 		if (block > 0) {
 			block = 0;
 			body.stopUsingItem();
 		}
-		hit(foe, false, weapon);
+		hit(foe, falls, weapon);
 		return true;
 	}
 

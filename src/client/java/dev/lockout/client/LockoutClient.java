@@ -56,6 +56,7 @@ public class LockoutClient implements ClientModInitializer {
 		LobbyHud.init();
 		Huds.init();
 		dev.lockout.client.ui.gamble.Exhibit.init();
+		dev.lockout.client.show.Parade.init();
 		dev.lockout.client.ui.gamble.MogPortrait.init();
 		dev.lockout.client.events.HardwareView.init();
 		dev.lockout.client.events.TempoView.init();

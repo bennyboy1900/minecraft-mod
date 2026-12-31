@@ -40,6 +40,11 @@ public final class Sprint implements ModInitializer {
 	private static final int SHIFT = Integer.parseInt(Objects.requireNonNullElse(System.getenv("SHIFT"), "0"));
 	private final String report = System.getProperty("lockout.trial");
 	private final List<One> all = new ArrayList<>();
+	/** With POOL=40 WIDTH=4 four of them run at the same time, each in his own corner of the world, until forty have. UNTIL=nether is where they stop. */
+	private static final int POOL = Integer.parseInt(Objects.requireNonNullElse(System.getenv("POOL"), "0")), WIDTH = Integer.parseInt(Objects.requireNonNullElse(System.getenv("WIDTH"), "4"));
+	private static final String UNTIL = Objects.requireNonNullElse(System.getenv("UNTIL"), "done");
+	private final List<One> over = new ArrayList<>();
+	private int next;
 	private int ticks = -200;
 	private long cost;
 
@@ -95,6 +100,7 @@ public final class Sprint implements ModInitializer {
 		}
 
 		public void split(Agent a, String name, int t) {
+			if (name.equals(UNTIL)) done = true;
 			splits.append(name).append(' ').append(String.format("%d:%02d", t / 1200, t / 20 % 60)).append("  ");
 		}
 
@@ -118,7 +124,7 @@ public final class Sprint implements ModInitializer {
 		private static final String[] ROUNDS = {"wither_skeleton wither_skeleton wither_skeleton", "blaze blaze blaze", "blaze blaze blaze wither_skeleton wither_skeleton", "blaze blaze blaze blaze blaze"};
 		private final List<net.minecraft.world.entity.Mob> foes = new ArrayList<>();
 		private final java.util.Map<String, double[]> scores = new java.util.LinkedHashMap<>();
-		private int round = -1, since;
+		private int round = -1, since, born, number;
 		private BlockPos room;
 
 		/** STAGE=melee: one fight after the other in a closed room, and how much of him is left afterwards. */
@@ -284,6 +290,53 @@ public final class Sprint implements ModInitializer {
 		return new ItemStack(Survivor.block("minecraft:red_bed"));
 	}
 
+	/** Somewhere nobody has been yet, far away from all the others. */
+	private void fresh(MinecraftServer server) {
+		int n = next++ + SHIFT, ring = (int) Math.ceil((Math.sqrt(n + 1) - 1) / 2), side = Math.max(1, 2 * ring), at = n - (2 * ring - 1) * (2 * ring - 1), x = 0, z = 0;
+		if (ring > 0) {
+			int leg = at / side, along = at % side - ring + 1;
+			x = leg == 0 ? ring : leg == 1 ? -along : leg == 2 ? -ring : along;
+			z = leg == 0 ? along : leg == 1 ? ring : leg == 2 ? -along : -ring;
+		}
+		BlockPos o = new BlockPos(x * 5600 + 300, 64, z * 5600 + 200);
+		if (STAGE.equals("fresh")) o = Race.roll(server.overworld(), o);
+		int[] ranks = java.util.Arrays.stream(Objects.requireNonNullElse(System.getenv("LEVELS"), "3").split(",")).mapToInt(Integer::parseInt).toArray();
+		One one = new One(server, o, ranks[n % ranks.length]);
+		one.number = n;
+		one.born = -1;
+		all.add(one);
+		server.overworld().getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(o), 5);
+	}
+
+	private void pool(MinecraftServer server) {
+		for (One one : List.copyOf(all)) {
+			if (one.born < 0) {
+				if (!server.overworld().isPositionEntityTicking(one.home)) continue;
+				one.born = ticks;
+				one.begin();
+				continue;
+			}
+			one.tick();
+			if (!one.done && ticks - one.born < MOST) continue;
+			all.remove(one);
+			over.add(one);
+			server.overworld().getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(one.home), 5);
+			if (one.agent.body != null) one.agent.body.discard();
+			StringBuilder line = new StringBuilder("RUN " + one.number + " level " + one.rank + (one.done ? " done " : " LATE ") + (ticks - one.born) + " deaths " + one.agent.deaths + " | ");
+			((Runner) one.agent).splits().forEach((k, v) -> line.append(k).append(' ').append(v).append(' '));
+			try {
+				Files.writeString(Path.of(report), line + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+				Files.writeString(Path.of(report.replace(".txt", "-" + one.number + ".log")), line + "\n  " + one.trace);
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		}
+		while (all.size() < WIDTH && next < POOL) fresh(server);
+		if (!all.isEmpty()) return;
+		ticks = Integer.MIN_VALUE;
+		server.halt(false);
+	}
+
 	@Override
 	public void onInitialize() {
 		if (report != null && report.contains("sprint")) ServerTickEvents.END_SERVER_TICK.register(this::tick);
@@ -295,7 +348,7 @@ public final class Sprint implements ModInitializer {
 			server.tickRateManager().requestGameToSprint(1000000);
 			var biomes = level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
 			String[] levels = Objects.requireNonNullElse(System.getenv("LEVELS"), "3").split(",");
-			for (int i = 0; i < levels.length; i++) {
+			for (int i = 0; i < levels.length && POOL == 0; i++) {
 				BlockPos o = new BlockPos(200 + (i + SHIFT) * 500, 64, 300 - (i + SHIFT) * 250);
 				for (int t = 0; t < 80; t++, o = o.offset(40, 0, 30)) {
 					var b = biomes.getNoiseBiome(o.getX() >> 2, 16, o.getZ() >> 2);
@@ -310,6 +363,10 @@ public final class Sprint implements ModInitializer {
 		if (ticks == -1 && !all.stream().allMatch(o -> level.isPositionEntityTicking(o.home))) return;
 		if (++ticks < 0) {
 			server.getPlayerList().getPlayers().forEach(p -> p.setHealth(20));
+			return;
+		}
+		if (POOL > 0) {
+			pool(server);
 			return;
 		}
 		if (ticks == 0) for (One one : all) one.begin();
