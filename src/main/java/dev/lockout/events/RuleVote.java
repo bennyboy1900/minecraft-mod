@@ -40,7 +40,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
-/** Every half minute everybody votes on a new rule. What has won stays until the end, so there are four of them at last. */
+/** Everybody votes on a new rule, up to four times. What has won stays until the end. The more players, the fewer votes, so that the pile does not get too strong. */
 final class RuleVote extends Parlour {
 	/** @param group two rules of one group would cancel each other out */
 	record Rule(String id, String icon, String group) {
@@ -51,7 +51,7 @@ final class RuleVote extends Parlour {
 			new Rule("big_mobs", "zombie_head", "mob_size"), new Rule("small_mobs", "egg", "mob_size"),
 			new Rule("fast_mobs", "sugar", "mob_speed"), new Rule("slow_mobs", "cobweb", "mob_speed"),
 			new Rule("weak_mobs", "wooden_sword", "mob_damage"), new Rule("strong_mobs", "iron_axe", "mob_damage"),
-			new Rule("glowing_mobs", "glow_ink_sac", "glow"), new Rule("no_fall", "feather", "fall"),
+			new Rule("no_fall", "feather", "fall"),
 			new Rule("exploding_arrows", "tnt", "arrows"), new Rule("high_jump", "rabbit_foot", "jump"),
 			new Rule("hungry_jump", "rotten_flesh", "hunger"), new Rule("no_hunger", "cooked_beef", "hunger"),
 			new Rule("fast_players", "golden_boots", "speed"), new Rule("small_players", "brown_mushroom", "size"), new Rule("big_players", "red_mushroom", "size"),
@@ -62,10 +62,12 @@ final class RuleVote extends Parlour {
 			new Rule("night_vision", "ender_eye", "eyes"), new Rule("sneaky", "leather_boots", "sneak"), new Rule("gills", "pufferfish", "water"),
 			new Rule("chicken_souls", "chicken_spawn_egg", "souls"));
 
-	private static final int EVERY = 600, THINK = 20, SHOW = 60;
+	private static final int SHORTEST = 600, THINK = 20, SHOW = 60;
 	static final int OPTIONS = 3;
 
 	private final Set<String> rules = new LinkedHashSet<>();
+	/** Ticks from one vote to the next, spread evenly over the event. */
+	private int every;
 	private final Set<String> offered = new HashSet<>();
 	private List<Rule> options = List.of();
 	private final Map<UUID, Integer> votes = new HashMap<>();
@@ -81,7 +83,8 @@ final class RuleVote extends Parlour {
 
 	@Override
 	protected void tick() {
-		if (time % EVERY == 0 && time < length) {
+		if (every == 0) every = Math.max(SHORTEST, length / Wager.rounds(players().size()));
+		if (time % every == 0 && time < length) {
 			ask();
 			return;
 		}
@@ -149,6 +152,7 @@ final class RuleVote extends Parlour {
 		ListTag list = new ListTag();
 		for (Rule r : RULES) if (on(r.id)) list.add(entry(r));
 		tag.put("rules", list);
+		tag.putInt("every", every);
 		CompoundTag menu = menu();
 		if (menu == null) return;
 		ListTag cards = new ListTag();
@@ -216,7 +220,6 @@ final class RuleVote extends Parlour {
 		if (on("small_mobs")) change(mob, Attributes.SCALE, 0.65);
 		if (on("fast_mobs")) change(mob, Attributes.MOVEMENT_SPEED, 1.2);
 		if (on("slow_mobs")) change(mob, Attributes.MOVEMENT_SPEED, 0.75);
-		if (on("glowing_mobs")) mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, Math.min(60, left() + 5), 0, false, false));
 	}
 
 	@Override

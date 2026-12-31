@@ -1,6 +1,8 @@
 package dev.lockout.events;
 
 import dev.lockout.Lockout;
+import dev.lockout.game.Marks;
+import dev.lockout.game.Match;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -13,6 +15,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -79,6 +82,8 @@ public final class Scooter extends Entity {
 	// ---- of the one who drives
 	private double speed;
 	private float heading, slip;
+	/** How far the head still has to turn along, see {@link #turnHead}. */
+	private float along;
 	private Vec3 way = Vec3.ZERO;
 	private int drift, driftTicks, boost;
 	private boolean jumped, started;
@@ -231,6 +236,20 @@ public final class Scooter extends Entity {
 		Vec3 at = position().add(Vec3.directionFromRotation(0, getYRot()).scale(place(passenger))).add(0, DECK + sink, 0);
 		move.accept(passenger, at.x, at.y, at.z);
 		if (passenger instanceof LivingEntity e) e.setYBodyRot(getYRot());
+		if (steers() && passenger == getControllingPassenger()) {
+			turnHead(passenger, along);
+			along = 0;
+		}
+	}
+
+	/**
+	 * Only here, after the tick of the driver has begun. Turned any earlier, the old angle would already be the new one, there would be nothing
+	 * to blend between, and the view would jump once a tick.
+	 */
+	static void turnHead(Entity driver, float by) {
+		if (by == 0) return;
+		driver.setYRot(driver.getYRot() + by);
+		driver.setYHeadRot(driver.getYHeadRot() + by);
 	}
 
 	@Override
@@ -361,6 +380,7 @@ public final class Scooter extends Entity {
 		Input in = keys.apply(driver);
 		if (!started) {
 			started = true;
+			along = 0;
 			heading = getYRot();
 			slip = 0;
 			drift = driftTicks = boost = 0;
@@ -406,7 +426,7 @@ public final class Scooter extends Entity {
 			int before = charge();
 			if (ground) driftTicks++;
 			float rate = drift * (2.7F + 0.6F * (float) fast) + key * 1.6F;
-			driver.setYRot(driver.getYRot() + rate);
+			along += rate;
 			heading += rate + Math.clamp(look * 0.14F, -1.6F, 1.6F);
 			if (charge() != before) tell.accept("scooter_drift", drift * (1 + charge()));
 			if (!in.jump() || speed < 0.22 || wet) {
@@ -421,7 +441,7 @@ public final class Scooter extends Entity {
 		} else {
 			float turn = key * (2.4F + 2.2F * (float) Math.sin(Math.min(1, fast * 1.4) * Math.PI / 2)) * (speed < -0.01 ? -1 : 1);
 			if (Math.abs(speed) < 0.02) turn *= 0.6F;
-			driver.setYRot(driver.getYRot() + turn);
+			along += turn;
 			// Whoever stands may look around. While driving it goes where the eyes go.
 			boolean follows = Math.abs(speed) > 0.05 || in.forward();
 			float most2 = 9 - 2.6F * (float) fast;
@@ -546,6 +566,10 @@ public final class Scooter extends Entity {
 		int down = entityData.get(FALLEN);
 		if (down > 0) entityData.set(FALLEN, down - 1);
 		if (getY() < level.getMinY() - 40) discard();
+		if (Marks.borrowed(stack()) && !lasts(level.getServer())) {
+			vanish(level);
+			return;
+		}
 		if (!isVehicle()) return;
 		double moved = position().subtract(last).horizontalDistance();
 		if (moved > 6) return;
@@ -562,9 +586,25 @@ public final class Scooter extends Entity {
 		}
 	}
 
+	/** Whether the event is still there that has handed them out. */
+	static boolean lasts(MinecraftServer server) {
+		Match match = Match.of(server);
+		return match != null && match.mode() instanceof EventsMode e && e.runs("e_scooter");
+	}
+
+	/** The time is up. It dissolves under whoever stands on it, and they land softly. */
+	private void vanish(ServerLevel level) {
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
+		level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.5, getZ(), 30, 0.5, 0.4, 0.5, 0.06);
+		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.6, getZ(), 25, 0.5, 0.5, 0.5, 0.4);
+		for (Entity e : getPassengers()) if (e instanceof ServerPlayer p && Match.of(p) != null && Match.of(p).mode() instanceof EventsMode mode) mode.softLanding(p, 100);
+		ejectPassengers();
+		discard();
+	}
+
 	private void use(int points) {
 		ItemStack s = stack().copy();
-		if (s.isEmpty()) return;
+		if (s.isEmpty() || Marks.borrowed(s)) return;
 		s.setDamageValue(s.getDamageValue() + points);
 		if (s.getDamageValue() >= s.getMaxDamage()) {
 			empty();
@@ -641,6 +681,7 @@ public final class Scooter extends Entity {
 			if (!given.add(player.getUUID())) return;
 			ServerLevel level = player.level();
 			ItemStack stack = Hardware.fresh(Hardware.SCOOTER, random);
+			stack.set(Marks.BORROWED, true);
 			Scooter scooter = null;
 			for (double far = 2.6; far < 6 && scooter == null; far += 0.7) {
 				for (int side = 0; side < 7 && scooter == null; side++) {
@@ -663,7 +704,8 @@ public final class Scooter extends Entity {
 
 		@Override
 		protected void stop() {
-			for (ServerPlayer p : match.online()) if (p.getVehicle() instanceof Scooter) say(p, "over");
+			// Those that stand around or are ridden go by themselves.
+			for (ServerPlayer p : match.online()) DreamEvents.takeBack(p, Hardware.SCOOTER);
 		}
 	}
 }

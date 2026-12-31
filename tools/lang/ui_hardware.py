@@ -3,14 +3,13 @@ def _x(prefix,rows):
     for r in rows.strip().split('\n'):
         k,en,de=r.split('|'); L[prefix+k]=(en,de)
 for r in '''
-e_scooter|E-Scooter|E-Scooter|Everybody gets an e-scooter. It is faster than a horse, seats two and fits into one slot. The ride is free while the event lasts, after that the battery counts.|Jeder kriegt einen E-Scooter. Er ist schneller als ein Pferd, trägt zwei und passt in einen Slot. Solange das Event läuft, fährst du gratis, danach zählt der Akku.
+e_scooter|E-Scooter|E-Scooter|Everybody gets an e-scooter. It is faster than a horse, seats two and fits into one slot. When the battery is empty, it's gone.|Jeder kriegt einen E-Scooter. Er ist schneller als ein Pferd, trägt zwei und passt in einen Slot. Ist der Akku leer, ist er weg.
 fire_drill|Fire Drill|Feueralarm|It burns all around you, and in front of every fire stands an extinguisher. Put them all out in time to get things for fire and lava. You keep the extinguishers.|Um euch herum brennt es, und vor jedem Feuer steht ein Feuerlöscher. Löscht alle rechtzeitig, dann kriegt ihr Sachen für Feuer und Lava. Die Feuerlöscher dürft ihr behalten.
 jackhammer|Jackhammer|Presslufthammer|You get a jackhammer. It digs three by three, and straight down it is the fastest way to the diamonds. But it is loud.|Du kriegst einen Presslufthammer. Er gräbt drei mal drei, und nach unten ist er der schnellste Weg zu den Diamanten. Aber er ist laut.
 '''.strip().split('\n'):
     k,en,de,den,dde=r.split('|'); L['event.lockout.'+k]=(en,de); L['event.lockout.'+k+'.desc']=(den,dde)
 _x('event.lockout.','''
 e_scooter.pocket|Your e-scooter is in your hand.|Dein E-Scooter ist in deiner Hand.
-e_scooter.over|The free ride is over. From now on the battery counts.|Die Freifahrt ist vorbei. Ab jetzt zählt der Akku.
 fire_drill.use|Jump and spray down to fly.|Springen und nach unten sprühen trägt dich hoch.
 fire_drill.left|Fire out! %s to go.|Feuer aus! Noch %s.
 fire_drill.done|All out! Here is your reward.|Alles gelöscht! Hier ist eure Belohnung.

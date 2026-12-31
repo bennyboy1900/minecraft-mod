@@ -1,14 +1,13 @@
 package dev.lockout.client.events;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.lockout.Lockout;
 import dev.lockout.client.CameraRig;
 import dev.lockout.client.Style;
 import dev.lockout.client.render.World3D;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.events.Phase;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,7 +15,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -35,10 +33,6 @@ import java.util.UUID;
 
 /** Numbers over all heads, a row of fighters at the bottom and a star for everybody who has left the picture. */
 final class PercentView {
-	private static final Identifier DIGITS = Lockout.id("textures/event/percent.png");
-	/** One digit on the sheet, and how much of that width it really needs. */
-	private static final int CELL = 48, HIGH = 64;
-	private static final float STEP = 0.56F;
 	private static final double SIGHT = 44;
 
 	private static final class Score {
@@ -146,23 +140,16 @@ final class PercentView {
 		}
 	}
 
+	/** The font of the game, like a name over a head. @param size height of the digits in blocks */
 	private static void label(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, int value, float size, int color, float turn) {
-		String text = Integer.toString(value);
-		float step = size * STEP, wide = size * CELL / HIGH, sign = 0.8F, width = step * (text.length() + sign);
+		Minecraft client = Minecraft.getInstance();
+		Component text = Component.literal(value + "%");
 		pose.pushPose();
 		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-		pose.rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+		pose.rotate(client.gameRenderer.mainCamera().rotation());
 		pose.rotate(com.mojang.math.Axis.ZP.rotation(turn));
-		out.order(2).submitCustomGeometry(pose, RenderTypes.text(DIGITS), (p, buffer) -> {
-			for (int i = 0; i <= text.length(); i++) {
-				int digit = i < text.length() ? text.charAt(i) - '0' : 10;
-				float x = -width / 2 + step * i + step / 2 - wide / 2 + (digit == 10 ? step * 0.12F : 0), y = size / 2, z = i * 0.002F, u = digit / 11F, v = (digit + 1) / 11F;
-				buffer.addVertex(p, x, y, z).setColor(color).setUv(u, 0).setLight(LightCoordsUtil.FULL_BRIGHT);
-				buffer.addVertex(p, x, y - size, z).setColor(color).setUv(u, 1).setLight(LightCoordsUtil.FULL_BRIGHT);
-				buffer.addVertex(p, x + wide, y - size, z).setColor(color).setUv(v, 1).setLight(LightCoordsUtil.FULL_BRIGHT);
-				buffer.addVertex(p, x + wide, y, z).setColor(color).setUv(v, 0).setLight(LightCoordsUtil.FULL_BRIGHT);
-			}
-		});
+		pose.scale(size / 8, -size / 8, size / 8);
+		out.order(2).submitText(pose, -client.font.width(text) / 2F, -4, text.getVisualOrderText(), true, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, color, 0, 0);
 		pose.popPose();
 	}
 
@@ -207,22 +194,15 @@ final class PercentView {
 		float value = s == null ? 0 : s.shown, age = s == null ? 100 : EventView.now() - s.hit;
 		int color = color(value);
 		boolean me = Minecraft.getInstance().player.getId() == f.getIntOr("entity", -1);
-		d.rect(2, 6, 72, 25, 0xD0101217);
-		d.rect(2, 29, 72, 2, me ? Style.GOLD : Style.mix(0xFF4DB8FF, color, Math.min(1, value / 100)));
 		var connection = Minecraft.getInstance().getConnection();
 		var info = connection == null ? null : connection.getPlayerInfo(UUID.fromString(f.getStringOr("uuid", new UUID(0, 0).toString())));
 		if (info != null) {
 			int jump = age < 7 && !EventView.calm() ? Math.round(3 * Mth.sin(age * 2.4F)) : 0;
-			d.rect(3 + jump, 1, 26, 26, color);
-			PlayerFaceExtractor.extractRenderState(d.g, info.getSkin(), 4 + jump, 2, 24);
+			PlayerFaceExtractor.extractRenderState(d.g, info.getSkin(), 1 + jump, 6, 24);
 		}
-		String text = Integer.toString(Math.round(value));
-		float size = 18 * (EventView.calm() ? 1 : 1 + 0.5F * (float) Math.exp(-age * 0.3F)), step = size * STEP;
-		float x = 32;
-		for (int i = 0; i <= text.length(); i++) {
-			int digit = i < text.length() ? text.charAt(i) - '0' : 10;
-			d.at(x + step * i, 12 - size / 2, size / HIGH, () -> d.g.blit(GuiPipeline.TEXTURED, DIGITS, 0, 0, digit * CELL, 0, CELL, HIGH, CELL * 11, HIGH, color));
-		}
-		d.fitted(Component.literal(f.getStringOr("name", "")), 32, 21, 0.75F, 40, me ? Style.GOLD : Style.WARM);
+		float size = 2 * (EventView.calm() ? 1 : 1 + 0.4F * (float) Math.exp(-age * 0.3F));
+		d.shadowed(Component.literal(Math.round(value) + "%"), 28, 13 - 4 * size, size, color);
+		Component name = Component.literal(f.getStringOr("name", ""));
+		d.shadowed(name, 28, 23, d.fit(name, 1, 48), me ? Style.GOLD : 0xFFFFFFFF);
 	}
 }

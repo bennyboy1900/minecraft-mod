@@ -77,7 +77,7 @@ public final class Corsa extends Entity {
 
 	// ---- of the one who drives
 	private double speed;
-	private float heading, turning, leans;
+	private float heading, turning, leans, along;
 	private Vec3 way = Vec3.ZERO, last;
 	private boolean started, hand;
 	private int sliding, scraped, bumped;
@@ -223,6 +223,10 @@ public final class Corsa extends Entity {
 		move.accept(rider, seat.x, seat.y, seat.z);
 		if (rider instanceof Player p) {
 			p.setYBodyRot(getYRot());
+			if (steers() && p == getControllingPassenger()) {
+				Scooter.turnHead(p, along);
+				along = 0;
+			}
 			return;
 		}
 		rider.setYRot(getYRot());
@@ -315,7 +319,7 @@ public final class Corsa extends Entity {
 			driver.setYRot(heading);
 			driver.setXRot(6);
 			turning = 0;
-			leans = 0;
+			leans = along = 0;
 			speed = 0;
 			sliding = 0;
 			way = Vec3.directionFromRotation(0, heading);
@@ -355,7 +359,7 @@ public final class Corsa extends Entity {
 		boolean slides = ground && fast > 0.24 && off > 9;
 		// The eyes stay half with where it goes, so the tail can be seen coming around.
 		float slip = slides ? 0.5F * Mth.wrapDegrees(heading - (float) Math.toDegrees(Math.atan2(-way.x, way.z))) : 0, view = leans + (slip - leans) * 0.3F;
-		driver.setYRot(driver.getYRot() + turning - view + leans);
+		along += turning - view + leans;
 		leans = view;
 		if (slides != sliding > 0) {
 			if (!slides && sliding > 16 && in.forward()) Scooter.tell.accept("car_pop", 0);

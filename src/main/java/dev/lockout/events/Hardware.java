@@ -178,6 +178,10 @@ public final class Hardware {
 			if (player.isPassenger()) return InteractionResult.PASS;
 			if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
 			ItemStack stack = p.getItemInHand(hand);
+			if (dev.lockout.game.Marks.borrowed(stack) && !Scooter.lasts(p.level().getServer())) {
+				stack.shrink(1);
+				return InteractionResult.FAIL;
+			}
 			Scooter scooter = Scooter.put(p.level(), p.position(), p.getYRot(), stack.copyWithCount(1));
 			if (scooter == null) return InteractionResult.FAIL;
 			stack.shrink(1);
@@ -219,11 +223,6 @@ public final class Hardware {
 		boolean action(ServerPlayer player, String what, int value) {
 			if (what.startsWith("car_")) {
 				if (player.getVehicle() instanceof Corsa car && car.getControllingPassenger() == player) car.told(player, what.substring(4), value);
-				return true;
-			}
-			// Drifts are counted by the event.
-			if (what.startsWith("racer_") && !what.equals("racer_points")) {
-				if (player.getVehicle() instanceof Racer racer && racer.getControllingPassenger() == player) racer.told(player, what.substring(6), value);
 				return true;
 			}
 			if (!what.startsWith("scooter_")) return false;

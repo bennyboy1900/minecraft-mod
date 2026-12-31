@@ -124,7 +124,6 @@ public final class HardwareView {
 		GunView.init();
 		SniperView.init();
 		CyberGun.all().forEach(CyberGun::init);
-		RacerView.init();
 	}
 
 	static void clear() {
@@ -139,7 +138,6 @@ public final class HardwareView {
 		CyberGun.all().forEach(CyberGun::clear);
 		RailgunView.clear();
 		PrismView.clear();
-		RacerView.clear();
 	}
 
 	static boolean accept(String what, CompoundTag tag) {
@@ -258,7 +256,6 @@ public final class HardwareView {
 		GunView.extract(player, body);
 		SniperView.extract(player, body);
 		for (CyberGun gun : CyberGun.all()) gun.extract(player, body);
-		RacerView.extract(player, body);
 		Hold hold = hold(player, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), body.yRot, body.xRot);
 		if (hold != null) {
 			empty(body);
@@ -284,7 +281,6 @@ public final class HardwareView {
 	/** Whoever digs a shaft hops on it. */
 	public static void pose(LivingEntityRenderState state, PoseStack pose) {
 		ScooterView.pose(state, pose);
-		RacerView.pose(state, pose);
 		SurfView.pose(state, pose);
 		RideView.pose(state, pose);
 		SkyView.pose(state, pose);
@@ -340,7 +336,6 @@ public final class HardwareView {
 		GunView.model(player, body);
 		SniperView.model(player, body);
 		for (CyberGun gun : CyberGun.all()) gun.model(player, body);
-		RacerView.model(player, body);
 		Hold h = body.getData(HOLD);
 		if (h == null) return;
 		Vector3f right, left;
@@ -446,14 +441,14 @@ public final class HardwareView {
 	/** Nothing is left for the off hand. */
 	public static boolean both() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && (busy(player) || player.getVehicle() instanceof Scooter || CarView.hands() || RacerView.hands());
+		return player != null && (busy(player) || player.getVehicle() instanceof Scooter || CarView.hands());
 	}
 
 	/** @return true if this has taken the place of everything the game would draw */
 	public static boolean hands(PoseStack pose, SubmitNodeCollector out, AvatarRenderState body, float lowered) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) return false;
-		boolean rides = player.getVehicle() instanceof Scooter || CarView.hands() || RacerView.hands();
+		boolean rides = player.getVehicle() instanceof Scooter || CarView.hands();
 		// While riding both hands are on the bar, and that is drawn where the bar is.
 		if (GunView.hands(pose, out, body, lowered) || SniperView.hands(pose, out, body, lowered)) return true;
 		for (CyberGun gun : CyberGun.all()) if (gun.hands(pose, out, body, lowered)) return true;
@@ -580,7 +575,6 @@ public final class HardwareView {
 		SniperView.tick(level);
 		RailgunView.tick(level);
 		PrismView.tick(level);
-		RacerView.tick(level);
 	}
 
 	/** The rare ones are never quite still. */
@@ -639,7 +633,7 @@ public final class HardwareView {
 
 	static boolean any() {
 		LocalPlayer p = Minecraft.getInstance().player;
-		return p != null && (jam > 0 || GunView.any() || SniperView.any() || RailgunView.any() || PrismView.any() || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null || RacerView.own() != null);
+		return p != null && (jam > 0 || GunView.any() || SniperView.any() || RailgunView.any() || PrismView.any() || uses(p, Hardware.JACKHAMMER) || p.getVehicle() instanceof Scooter || CarView.own() != null);
 	}
 
 	static void frame(float seconds) {
@@ -648,20 +642,19 @@ public final class HardwareView {
 		SniperView.frame(seconds);
 		RailgunView.frame(seconds);
 		PrismView.frame(seconds);
-		RacerView.frame(seconds);
 	}
 
 	static float roll(float partial) {
-		return ScooterView.roll(partial) + RacerView.roll();
+		return ScooterView.roll(partial);
 	}
 
 	static float zoom(float partial) {
-		return ScooterView.zoom(partial) * CarView.zoom() * RacerView.zoom() * SniperView.zoom() * RailgunView.zoom() * PrismView.zoom();
+		return ScooterView.zoom(partial) * CarView.zoom() * SniperView.zoom() * RailgunView.zoom() * PrismView.zoom();
 	}
 
 	/** The knocking of the hammer, felt in the head. */
 	static Vec3 offset(LocalPlayer player, float partial) {
-		Vec3 at = ScooterView.offset(player, partial).add(CarView.offset(player)).add(GunView.offset(player, partial)).add(RacerView.offset());
+		Vec3 at = ScooterView.offset(player, partial).add(CarView.offset(player)).add(GunView.offset(player, partial));
 		Grip g = GRIPS.get(player.getId());
 		if (g == null || !player.getMainHandItem().is(Hardware.JACKHAMMER)) return at;
 		float use = g.at(partial), time = player.tickCount + partial, strong = EventView.calm() ? 0.15F : 1;

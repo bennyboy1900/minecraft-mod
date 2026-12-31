@@ -194,8 +194,8 @@ public final class CouncilView {
 			if (ban) d.fitted(by(t), x + 20, y + 12.5F, 0.65F, w - 24, 0xFFD79AA2);
 		}
 		if (ban) return;
-		int left = 600 - Math.max(0, ClientMatch.running - l.begin()) % 600;
-		if (l.left() > 610) d.centeredShadowed(Component.translatable("event.lockout.rule_vote.next", (left + 19) / 20), mid, y + h + 3, 0.7F, 0xFFD79AA2);
+		int every = Math.max(1, l.data().getIntOr("every", 600)), left = every - Math.max(0, ClientMatch.running - l.begin()) % every;
+		if (l.left() > left + 10) d.centeredShadowed(Component.translatable("event.lockout.rule_vote.next", (left + 19) / 20), mid, y + h + 3, 0.7F, 0xFFD79AA2);
 	}
 
 	public static MutableComponent by(CompoundTag tag) {

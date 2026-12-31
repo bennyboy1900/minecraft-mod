@@ -28,24 +28,7 @@ weiter) sind Clips von [myinstants.com](https://www.myinstants.com), die Namen s
 haben sie **keine freie Lizenz**, die Rechte liegen bei den jeweiligen Urhebern. Furz-Zündschnur, Quietscheschuhe und Pfeifen rechnet das
 Skript selbst, der Rest kommt aus denselben beiden Paketen.
 
-Die Sportwagen (`sounds/racer/`) macht `tools/racer_sounds.py` aus echten Motoraufnahmen. Alle sind CC0-Clips aus
-[FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k). Das Skript folgt der Tonhöhe beim Beschleunigen, biegt sie gerade und legt
-einen gerechneten Motor mit der richtigen Zylinderzahl darunter. Nicht jede Aufnahme stammt vom selben Modell: Der Porsche ist ein
-Porsche, der Zwölfzylinder kommt zum Teil von einem Aston Martin, der Achtzylinder von Ferrari und Audi. Turbo, Abblasventil und
-Fahrtwind rechnet das Skript, Reifen, Nitro und Fehlzündungen kommen aus den npm-Paketen der Superhelden.
-
-| Nummer | Name | Von |
-|---|---|---|
-| 90404 | Porsche.MP3 | mmplisskin |
-| 320096 | Auston Martin Rapide Start Engine, Engine Revs & Stut Off.wav | Paul368 |
-| 339703 | Audi V8 Acceleration Sound | FFKoenigsegg20012017 |
-| 113188 | Ferarri 360 Exhaust.aif | victormalloy |
-| 152660 | Car Acceleration Drive By.wav | alexftw123 |
-| 406386 | motorcycle or throaty car auto real heavy revving echo pushing up hill Gaza 2016.wav | kyles |
-| 339137 | V8 Supercar Acceleration | FFKoenigsegg20012017 |
-| 113215 | Porsche fire ignition.aif | victormalloy |
-| 433584 | Car Starting and Accelerating | jacklmurr27 |
-| 182785 | AUTO_50sCorvette_StartUpRev_01.wav | wellalbee1 |
+Nitro und Startknall von Überschall (`sounds/racer/`) kommen aus den npm-Paketen der Superhelden, das Abblasventil ist gerechnet.
 
 Husten, Niesen und alles andere aus dem Event Krankheiten kommt ebenfalls aus FSD50K, alles CC0. Geschnitten wird es von
 `tools/sick_sounds.py`. Zähneklappern und Herzschlag sind gerechnet.
