@@ -199,6 +199,16 @@ final class Survivor {
 	}
 
 	/** A bow and that many arrows from somebody in the village. */
+	/** @see Barter#handy() */
+	boolean fletcher() {
+		return barter.handy();
+	}
+
+	/** Somebody is learning the trade already. */
+	boolean taught() {
+		return barter.busy();
+	}
+
 	Task archer(int arrows) {
 		return barter.archer(arrows);
 	}
@@ -591,9 +601,74 @@ final class Survivor {
 			Task t = obtain(DIAMOND_PICK, 1);
 			return t != null ? t : mine("obsidian", OBSIDIAN, amount);
 		}
-		if (thing == FLINT) return mine("flint", FLINT, amount);
+		if (thing == FLINT) {
+			if (agent.skill() > 1 && agent.steadfast()) {
+				Task t = pack.count(STONE_PICK.is) > 0 ? obtain(STONE_SHOVEL, 1) : null;
+				return t != null && t != NONE ? t : sift(amount);
+			}
+			return mine("flint", FLINT, amount);
+		}
 		if (thing == HAY) return mine("food", HAY, amount);
 		return NONE;
+	}
+
+	/** One heap of gravel is enough: down with it, dug up again, until the flint falls out. */
+	private Task sift(int amount) {
+		BlockPos first = find(FLINT);
+		if (first == null) return NONE;
+		Task t = new Task("flint") {
+			BlockPos at = first;
+			int had = pack.count(FLINT.is), wait, lost;
+			boolean mine;
+
+			@Override
+			void missed() {
+				skip.put(at, time + 6000);
+			}
+
+			@Override
+			boolean tick() {
+				if (pack.count(FLINT.is) >= amount) return true;
+				if (level().getBlockState(at).is(Blocks.GRAVEL)) {
+					mine = true;
+					if (!human().fetch(at)) {
+						lost = human().doing.equals("mine") ? 0 : lost + 1;
+						if (lost < 300) return false;
+						missed();
+						return true;
+					}
+				}
+				if (!mine) return true;
+				if (pack.count(FLINT.is) > had) {
+					had = pack.count(FLINT.is);
+					// That heap is gone now. The next one.
+					mine = false;
+					BlockPos next = find(FLINT);
+					if (next == null) return true;
+					at = next;
+					return false;
+				}
+				if (!human().floor(at.below()) || at.distToCenterSqr(agent.body.getEyePosition()) > 18 || !level().getBlockState(at).canBeReplaced() || new net.minecraft.world.phys.AABB(at).intersects(agent.body.getBoundingBox())) {
+					// Not there. On the ground beside him, then.
+					BlockPos spot = null;
+					for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+						BlockPos p = here().relative(d);
+						if (human().floor(p.below()) && level().getBlockState(p).canBeReplaced() && level().getFluidState(p).isEmpty()) spot = p;
+					}
+					if (spot == null) return true;
+					at = spot;
+				}
+				human().steady();
+				human().look(net.minecraft.world.phys.Vec3.atCenterOf(at));
+				human().hold(new ItemStack(Items.GRAVEL));
+				if (++wait < 5) return false;
+				wait = 0;
+				human().place(at, Blocks.GRAVEL.defaultBlockState());
+				return false;
+			}
+		};
+		t.most = 1500;
+		return t;
 	}
 
 	/** Something to light a portal with. @return null when he has it */
@@ -627,6 +702,15 @@ final class Survivor {
 		return s -> s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE);
 	}
 
+	private static boolean rock(BlockState s) {
+		return s.is(Blocks.STONE) || s.is(Blocks.DEEPSLATE);
+	}
+
+	private static boolean earthy(ServerLevel level, BlockPos pos) {
+		BlockState s = Eyes.state(level, pos);
+		return s.is(BlockTags.DIRT) || s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.GRAVEL) || s.is(BlockTags.SAND);
+	}
+
 	private static boolean hollow(ServerLevel level, BlockPos pos) {
 		BlockState s = Eyes.state(level, pos);
 		return s.canBeReplaced();
@@ -647,6 +731,10 @@ final class Survivor {
 		BlockPos me = here();
 		ServerLevel level = level();
 		boolean ore = thing == RAW_IRON || thing == DIAMOND, stone = thing == COBBLE || thing == RUBBLE;
+		// Rock under his feet and earth all around his head: two deeper and there is rock on every side of him, without any earth in the way.
+		int walls = 0;
+		if (thing == COBBLE && agent.steadfast() && agent.skill() > 1 && level.dimension() == Level.OVERWORLD) for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) if (rock(Eyes.state(level, me.above().relative(d)))) walls++;
+		boolean down = thing == COBBLE && agent.steadfast() && agent.skill() > 1 && level.dimension() == Level.OVERWORLD && walls < 3 && rock(Eyes.state(level, me.below())) && rock(Eyes.state(level, me.below(2)));
 		Eyes.Price price = (pos, state) -> {
 			if (skip.containsKey(pos)) return -1;
 			double way = Eyes.way(me, pos);
@@ -654,13 +742,22 @@ final class Survivor {
 			if (thing == RUBBLE && state.requiresCorrectToolForDrops() && !agent.human.pickaxe.isCorrectToolForDrops(state)) return -1;
 			if (stone || ore) {
 				// His own bridge stays where it is, he may want to go back.
+				if (thing == RUBBLE && state.is(Blocks.NETHER_BRICKS)) way += 6;
+				// Without a hoe a wart block takes as long as ten of the red stones, however far they are.
+				if (thing == RUBBLE && (state.is(Blocks.WARPED_WART_BLOCK) || state.is(Blocks.NETHER_WART_BLOCK))) way += 45;
 				if (thing == RUBBLE && level.dimension() == Level.NETHER && hollow(level, pos.below()) && hollow(level, pos.below(2))) return -1;
 				if (!Eyes.safe(level, pos) || !stone && !Eyes.dry(level, pos)) return -1;
 				// Nobody digs away what he stands on when there may be a sea of fire below.
 				if (stone && level.dimension() == Level.NETHER && pos.getY() < me.getY() && Math.abs(pos.getX() - me.getX()) < 2 && Math.abs(pos.getZ() - me.getZ()) < 2) return way + 30;
+				// Under a lid of earth it takes three times as long. One layer deeper everything around him is rock.
+				if (thing == COBBLE && agent.steadfast() && agent.skill() > 1 && level.dimension() == Level.OVERWORLD && earthy(level, pos.above())) way += 14;
 				// What is open can be seen from a cave. What is not, somebody only finds when he digs right past it.
+				if (thing == COBBLE && down && !Eyes.open(level, pos)) return pos.getX() == me.getX() && pos.getZ() == me.getZ() && pos.getY() == me.getY() - 1 ? 0.5 : way + 6;
 				if (!Eyes.open(level, pos)) return ore ? way < (agent.steadfast() ? 24 : 14) ? way + 6 : -1 : way + 4;
+				// Out of his own tower he only gets back what he has just put there.
+				if (thing == COBBLE && state.is(Blocks.COBBLESTONE) && pos.getY() < me.getY() && Math.abs(pos.getX() - me.getX()) < 2 && Math.abs(pos.getZ() - me.getZ()) < 2) return -1;
 				if (stone && !level.getFluidState(pos.above()).isEmpty()) return way + 25;
+				if (thing == COBBLE && down) return pos.getX() == me.getX() && pos.getZ() == me.getZ() && pos.getY() == me.getY() - 1 ? 0.5 : way + 2;
 			}
 			if (thing == OBSIDIAN && !Eyes.safe(level, pos) && !Eyes.state(level, pos.above()).getFluidState().is(FluidTags.WATER)) return -1;
 			// Down there it is dark and the way back is long.
@@ -672,7 +769,7 @@ final class Survivor {
 		};
 		int near = stone ? 1 : 0;
 		BlockPos found = Eyes.find(level, me, near, 8, stone ? 24 : 8, source(thing), price);
-		if (found != null && Eyes.way(me, found) < 9) return found;
+		if (found != null && Eyes.way(me, found) < 9 && !level.getBlockState(found).is(BlockTags.WART_BLOCKS)) return found;
 		return Eyes.find(level, me, stone ? 2 : 4, ore ? 40 : 24, ore ? 100 : 40, source(thing), price);
 	}
 
@@ -688,12 +785,22 @@ final class Survivor {
 		missing.remove(thing.id);
 		return new Task(name) {
 			BlockPos at = first;
-			int hanging, spent;
+			int hanging, spent, shut, given;
 			double least = 1e9;
 
 			@Override
 			boolean tick() {
 				if (pack.count(thing.is) >= amount) return true;
+				if (thing == RUBBLE && at != null && human().walled() && human().doing.equals("travel")) {
+					if (++shut > 24) {
+						// Over there and no stone in his hand. The rock next to it is no closer.
+						shut = 0;
+						for (BlockPos p : BlockPos.betweenClosed(at.offset(-4, -4, -4), at.offset(4, 4, 4))) skip.put(p.immutable(), time + 900);
+						at = null;
+						human().forget();
+						if (++given > 3) return true;
+					}
+				} else shut = 0;
 				if (at == null) {
 					at = find(thing);
 					if (at == null) return true;
@@ -702,6 +809,8 @@ final class Survivor {
 					most = Math.max(most, age + 900);
 				}
 				BlockState there = level().getBlockState(at);
+				// Bricks and warts take their time. Enough for the next few steps, the soft stuff comes later.
+				if (thing == RUBBLE && agent.steadfast() && agent.skill() > 1 && pack.count(thing.is) >= 26 && (there.is(Blocks.NETHER_BRICKS) || there.is(BlockTags.WART_BLOCKS))) return true;
 				if (there.requiresCorrectToolForDrops() && !agent.human.pickaxe.isCorrectToolForDrops(there)) return true;
 				if (human().fetch(at)) {
 					at = null;
@@ -741,6 +850,21 @@ final class Survivor {
 		Vec3 me = agent.body.position(), to = agent.heading();
 		Vec3 way = to == null || !agent.steadfast() && random.nextInt(3) == 0 ? new Vec3(random.nextGaussian(), 0, random.nextGaussian()).normalize() : to.subtract(me).multiply(1, 0, 1).normalize();
 		searches++;
+		if (!ore && agent.steadfast() && agent.skill() > 1 && level().dimension() == Level.OVERWORLD) {
+			// Around the mountain, not over it, and not through the lake either.
+			double least = 1e9;
+			Vec3 first = way;
+			for (int i = 0; i < 9; i++) {
+				Vec3 w = first.yRot(i == 0 ? 0 : (random.nextFloat() - 0.5F) * (to == null ? 5 : 2.4F));
+				int x = (int) Math.floor(me.x + w.x * 44), z = (int) Math.floor(me.z + w.z * 44);
+				if (!level().hasChunk(x >> 4, z >> 4)) continue;
+				int top = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+				double cost = Math.abs(top - me.y) + (level().getFluidState(new BlockPos(x, top - 1, z)).isEmpty() ? 0 : 20) + i;
+				if (cost >= least) continue;
+				least = cost;
+				way = w;
+			}
+		}
 		double y;
 		if (ore && pack.count(STONE_PICK.is) > 0) y = Math.max(level().getMinY() + 14, 16);
 		else y = me.y;
@@ -837,6 +961,8 @@ final class Survivor {
 	Task craft(Recipe r, String name) {
 		// With wood in his pockets a new one is there faster than he is back at the old one.
 		int walk = agent.skill() > 1 && pack.count(PLANK.is) + pack.count(LOG.is) * 4 > 11 ? 5 : 20;
+		// The same down in a shaft: four boards are cheaper than all those stones back up to the old one.
+		if (agent.skill() > 1 && agent.steadfast() && table != null && table.getY() - here().getY() > 2 && pack.count(PLANK.is) + pack.count(LOG.is) * 4 > 3) walk = 3;
 		if (r.table && !stands(table, Blocks.CRAFTING_TABLE, walk)) {
 			table = Eyes.find(level(), here(), 1, 6, 6, s -> s.is(Blocks.CRAFTING_TABLE), (p, s) -> unreachable.contains(p) ? -1 : Eyes.way(here(), p));
 			if (!stands(table, Blocks.CRAFTING_TABLE, walk)) {
@@ -1237,9 +1363,15 @@ final class Survivor {
 		}
 		if (best != null) {
 			ItemEntity item = best;
+			int seen = agent.age;
 			Task t = new Task("loot") {
 				@Override
 				boolean tick() {
+					// Hiding and fighting in between counts as well. A single rod is not worth three fights.
+					if (agent.age - seen > 500) {
+						skip.put(item.blockPosition(), time + 2400);
+						return true;
+					}
 					if (age > most - 2) skip.put(item.blockPosition(), time + 2400);
 					if (!item.isAlive()) return true;
 					if (agent.body.distanceTo(item) < 1 && age > 60) {
@@ -1272,7 +1404,7 @@ final class Survivor {
 					human().noise(chest, SoundEvents.CHEST_OPEN, 0.5F, 1);
 				}
 				human().doing = "craft";
-				if (open < 24) return false;
+				if (open < (agent.steadfast() && agent.skill() > 1 ? 10 : 24)) return false;
 				for (int i = 0; i < box.getContainerSize(); i++) {
 					ItemStack s = box.getItem(i);
 					if (s.isEmpty() || !wanted(s)) continue;

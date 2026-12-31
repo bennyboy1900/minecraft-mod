@@ -57,8 +57,6 @@ final class Camp {
 	static final class Duty {
 		String job = "self";
 		int squad = 1, placed, since;
-		/** How long he has been waiting for the others, and until when he has had enough of it. */
-		int waited, patience;
 		/** Kills since he last fell. */
 		int streak;
 		boolean full;
@@ -76,8 +74,8 @@ final class Camp {
 	/** Nobody is in charge here, so the computer is. */
 	General general;
 	int coins, earned;
-	/** For the end: kills, flags taken, prizes opened, and what the other bed has suffered. */
-	int kills, taken, prizes;
+	/** For the end: kills, flags taken, stones thrown, and what the other bed has suffered. */
+	int kills, taken, shots;
 	float smashed;
 	/** Whether whoever commands here is done preparing. */
 	boolean set;
@@ -86,10 +84,11 @@ final class Camp {
 	final int[] brought = new int[5];
 	int forged, sold;
 	final Squad[] squads = {new Squad(), new Squad(), new Squad(), new Squad()};
+	final Band[] bands = new Band[4];
 	final Map<String, Integer> levels = new HashMap<>();
 	final Map<String, Integer> ready = new HashMap<>();
 	float bed = 100;
-	int most = 100, alarm = -9999, told = -9999, crumbled = -9999;
+	int most = 100, alarm = -9999, told = -9999;
 	/** Middle of the camp on the ground, the bed and the things around it. */
 	Vec3 mid;
 	BlockPos foot, head, chest, anvil;
@@ -103,6 +102,7 @@ final class Camp {
 	Camp(Warlord war, int team) {
 		this.war = war;
 		this.team = team;
+		for (int i = 1; i < 4; i++) bands[i] = new Band(this, i);
 	}
 
 	int level(String id) {
@@ -135,7 +135,8 @@ final class Camp {
 		BlockPos o = BlockPos.containing(c.x, c.y, c.z);
 		boolean red = team == 0;
 		BlockState wool = (red ? Blocks.CONCRETE.red() : Blocks.CONCRETE.blue()).defaultBlockState(), soft = (red ? Blocks.WOOL.red() : Blocks.WOOL.blue()).defaultBlockState();
-		for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+		boolean made = field.fort != null;
+		for (int dx = -7; dx <= 7 && !made; dx++) for (int dz = -7; dz <= 7; dz++) {
 			double d = Math.hypot(dx, dz);
 			if (d > 7.3) continue;
 			BlockPos p = o.offset(dx, -1, dz);
@@ -159,7 +160,7 @@ final class Camp {
 		keep(anvil, Blocks.SMITHING_TABLE.defaultBlockState());
 		keep(anvil.west(), Blocks.BLAST_FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, true).setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING, Direction.SOUTH));
 		keep(anvil.east(), Blocks.ENCHANTING_TABLE.defaultBlockState());
-		for (int dx : new int[]{-4, 5}) for (int dz : new int[]{-5, 5}) {
+		if (!made) for (int dx : new int[]{-4, 5}) for (int dz : new int[]{-5, 5}) {
 			BlockPos p = o.offset(dx, 0, dz);
 			for (int y = 0; y < 5; y++) keep(p.above(y), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
 			keep(p.above(5), Blocks.LANTERN.defaultBlockState());
@@ -208,6 +209,18 @@ final class Camp {
 			set(foot, Blocks.AIR.defaultBlockState());
 			set(head, Blocks.AIR.defaultBlockState());
 		}
+	}
+
+	/** Breaks some of the wall around the bed. @return how many blocks there were to break */
+	int breach(int most) {
+		int n = 0;
+		for (int i = walls.size() - 1; i >= 0 && n < most; i--) {
+			BlockPos p = walls.get(i);
+			if (world().getBlockState(p).canBeReplaced()) continue;
+			world().destroyBlock(p, false);
+			n++;
+		}
+		return n;
 	}
 
 	private BlockPos gap() {
@@ -442,8 +455,13 @@ final class Camp {
 	}
 
 	void idle(Troop t) {
+		idle(t, new Vec3(-sign(), 0, 0));
+	}
+
+	/** Looks around, but mostly where they will come from. */
+	void idle(Troop t, Vec3 ahead) {
 		t.hold(t.role == Role.SNIPER && !t.pack.first(s -> s.is(Items.BOW)).isEmpty() ? t.pack.first(s -> s.is(Items.BOW)) : t.weapon);
-		if (t.age % 60 == t.blink) t.body.setYRot((team == 0 ? -90 : 90) + (t.id * 37 + t.age) % 90 - 45);
+		if (t.age % 60 == t.blink) t.body.setYRot(Troop.yaw(ahead) + (t.id * 37 + t.age) % 90 - 45);
 	}
 
 	/** Not all of them on the same spot. */

@@ -317,6 +317,13 @@ public final class Human {
 		return String.valueOf(plannedFor) + " bad " + bad.size() + " pick " + pickaxe + " below " + digTime(body.blockPosition().below(), level().getBlockState(body.blockPosition().below())) + " patience " + patience + " dig " + dig + " route " + told;
 	}
 
+	/** Not one step in that direction the last time he looked. */
+	public boolean walled() {
+		return walled;
+	}
+
+	private boolean walled;
+
 	public String mood() {
 		return "gasped " + gasped + " time " + time + " detour " + detour + " barred " + barred + " stubborn " + stubborn + " wanted " + wanted + " dodge " + dodge + (roam == null ? "" : " roams") + (foe() != null && sees(foe()) ? " sees" : "") + (body.horizontalCollision ? " bumps" : "") + (breaking == null ? "" : " breaks " + breaking.toShortString() + " " + level().getBlockState(breaking).getBlock().getDescriptionId() + " " + (int) (progress * 100) + "%");
 	}
@@ -381,7 +388,7 @@ public final class Human {
 		stung = hurt;
 		if (!reflex() && !busy(hurt)) act();
 		fear();
-		if (wary) abyss();
+		if (wary || purse != null && skill > 0 && doing.equals("travel") && !body.onGround()) abyss();
 		if (purse != null && !sneak && !jump && body.onGround() && !body.isInLava() && !doing.equals("lava") && !doing.equals("peek") && (!brave || doing.equals("mine") || doing.equals("bridge")) && stumble == 0) {
 			// Half over a deep hole already: whatever else he is up to, the shift key goes down.
 			Vec3 now = body.position();
@@ -1643,7 +1650,7 @@ public final class Human {
 		Vec3 eye = body.getEyePosition(), at = Vec3.atCenterOf(pos);
 		groping = step >= path.size() && eye.distanceTo(at) <= 4.4 ? groping + 1 : 0;
 		BlockPos front = groping > 30 && dig ? first(eye, at) : null;
-		if (front != null && !front.equals(pos) && !level().getBlockState(front).hasBlockEntity() && digTime(front, level().getBlockState(front)) < 300) {
+		if (front != null && !front.equals(pos) && !level().getBlockState(front).hasBlockEntity() && !level().getBlockState(front).is(Blocks.OBSIDIAN) && digTime(front, level().getBlockState(front)) < 300) {
 			// Right next to it and still something in between.
 			mine(front, level().getBlockState(front));
 			return false;
@@ -1988,6 +1995,7 @@ public final class Human {
 		}, old);
 		path = route.steps;
 		told = route.toString();
+		walled = !route.arrived && path.isEmpty();
 		int need = 0;
 		int ahead = 0;
 		// Somebody with a long way to go does not count the blocks for the hill at the horizon.
@@ -2264,6 +2272,7 @@ public final class Human {
 			if (body.onGround()) dir = null;
 			return;
 		}
+		if (glide(foe)) return;
 		Route.Step now = path.get(step);
 		BlockPos next = now.pos(), from = from();
 		Vec3 center = Vec3.atBottomCenterOf(next);
@@ -2377,6 +2386,102 @@ public final class Human {
 		return true;
 	}
 
+	private Vec3 slope;
+	private int sloped = -99;
+
+	/**
+	 * Hills are no staircase: whoever is in a hurry looks at a point far ahead and runs there in one line, jumping
+	 * before every step up and running off every step down.
+	 *
+	 * @return true while he does
+	 */
+	private boolean glide(LivingEntity foe) {
+		if (skill < 1 || purse == null || wary || body.isInWater() || body.onClimbable()) return false;
+		Vec3 pos = body.position();
+		if (!body.onGround()) {
+			if (slope == null || time - sloped > 14) return false;
+			slide(foe);
+			return true;
+		}
+		int last = step - 1;
+		for (int i = step; i < Math.min(path.size(), step + 18); i++) {
+			Route.Step s = path.get(i);
+			BlockPos before = i == 0 ? origin : path.get(i - 1).pos();
+			if (s.move() != Route.Move.WALK && s.move() != Route.Move.UP && (s.move() != Route.Move.DROP || before.getY() - s.pos().getY() > 2)) break;
+			last = i;
+		}
+		slope = null;
+		int tries = 0;
+		for (int i = last; i > step && tries < 6; i -= i - step > 6 ? 2 : 1, tries++) {
+			Vec3 to = Vec3.atBottomCenterOf(path.get(i).pos());
+			if (to.subtract(pos).horizontalDistance() < 2.5) break;
+			if (!rolls(pos, to)) continue;
+			slope = to;
+			break;
+		}
+		if (slope == null) return false;
+		sloped = time;
+		// Where he is on the way by now, in case he has to go back to small steps.
+		double least = 1e9;
+		int at = step;
+		for (int i = step; i <= last; i++) {
+			double d = path.get(i).pos().distToCenterSqr(pos.x, pos.y + 0.5, pos.z);
+			if (d >= least) continue;
+			least = d;
+			at = i;
+		}
+		step = at;
+		stopMining();
+		slide(foe);
+		Vec3 way = slope.subtract(pos).multiply(1, 0, 1).normalize(), v = body.getDeltaMovement().multiply(1, 0, 1);
+		if (v.length() < 0.06 || v.normalize().dot(way) > 0.8) for (double d = 0.5; d < (body.isSprinting() && v.length() > 0.12 ? 1.75 : 1.1); d += 0.3) {
+			BlockPos p = BlockPos.containing(pos.x + way.x * d, pos.y + 0.2, pos.z + way.z * d);
+			if (empty(p) || !empty(p.above()) || !empty(body.blockPosition().above(2))) continue;
+			// Up there has to be room to come down as well, or he flies over a ridge.
+			if (!safe(new Vec3(pos.x + way.x * (d + 1.4), pos.y + 1, pos.z + way.z * (d + 1.4)))) sprint = false;
+			jump = true;
+			break;
+		}
+		return true;
+	}
+
+	private void slide(LivingEntity foe) {
+		rest();
+		run(slope, foe);
+		sprint = true;
+		brave = true;
+	}
+
+	/** Whether one can run there in a straight line, over single steps up and down. */
+	private boolean rolls(Vec3 from, Vec3 to) {
+		Vec3 way = to.subtract(from).multiply(1, 0, 1);
+		double far = way.length();
+		if (far > 22) return false;
+		Vec3 d = way.scale(1 / far), wide = new Vec3(-d.z, 0, d.x).scale(0.34);
+		int y = Mth.floor(from.y + 0.2);
+		for (double i = 0.3; i <= far; i += 0.45) {
+			int high = -999;
+			for (int s = -1; s <= 1; s += 2) {
+				Vec3 at = from.add(d.scale(i)).add(wide.scale(s));
+				BlockPos feet = BlockPos.containing(at.x, y, at.z);
+				if (!level().hasChunkAt(feet)) return false;
+				if (!empty(feet)) {
+					if (!empty(new BlockPos(Mth.floor(from.x + d.x * (i - 0.5)), y + 2, Mth.floor(from.z + d.z * (i - 0.5))))) return false;
+					feet = feet.above();
+				} else for (int down = 0; !floor(feet.below()); down++) {
+					if (down >= 2 || !empty(feet.below())) return false;
+					feet = feet.below();
+				}
+				if (!empty(feet) || !empty(feet.above()) || !floor(feet.below()) || !level().getFluidState(feet).isEmpty()) return false;
+				Vec3 beside = from.add(d.scale(i)).add(wide.scale(s * 2.6));
+				if (Route.nasty(level().getBlockState(BlockPos.containing(beside.x, feet.getY(), beside.z)))) return false;
+				high = Math.max(high, feet.getY());
+			}
+			y = high;
+		}
+		return Math.abs(y - to.y) < 1.2;
+	}
+
 	/** How far one could look ahead on the way without leaving the ground. */
 	private int furthest() {
 		int i = step;
@@ -2463,6 +2568,10 @@ public final class Human {
 		if (hopping > 0 && far > (skill > 0 || purse != null && skill == 0 && step + 1 < path.size() ? 5 : 7) && body.onGround() && body.isSprinting() && room()) jump = true;
 	}
 
+	public boolean digging() {
+		return breaking != null;
+	}
+
 	/** Somebody stands there with his back to him and suspects nothing. */
 	private boolean creeps(LivingEntity foe) {
 		double far = foe.distanceTo(body);
@@ -2484,13 +2593,36 @@ public final class Human {
 		dir = to.subtract(pos);
 		int left = 0;
 		while (step + left < path.size() && path.get(step + left).move() == Route.Move.SWIM) left++;
+		// Not from one square to the next, but straight ahead as long as there is water.
+		while (left > 1 && body.isInWater() && path.get(step + 1).pos().getY() == path.get(step).pos().getY() && pos.subtract(Vec3.atBottomCenterOf(path.get(step + 1).pos())).horizontalDistance() < 1.2) {
+			step++;
+			left--;
+		}
+		for (int i = Math.min(left - 1, 4); i >= 0; i--) {
+			Vec3 there = Vec3.atBottomCenterOf(path.get(step + i).pos());
+			if (i > 0 && (Math.abs(there.y - path.get(step).pos().getY()) > 0.1 || !wet(pos, there))) continue;
+			to = there;
+			break;
+		}
+		dir = to.subtract(pos);
 		boolean deep = left > 3 && level().getFluidState(BlockPos.containing(to).below()).is(FluidTags.WATER) && body.getAirSupply() > 120;
-		double y = deep ? to.y - 0.6 : to.y + 0.3;
+		// Head under first, that is how the fast stroke begins.
+		double y = deep ? to.y - (body.isSwimming() ? 0.6 : 1.3) : to.y + 0.3;
 		sprint = true;
 		look(new Vec3(to.x, deep && !body.isSwimming() ? body.getEyeY() - 0.6 : body.getEyeY() + Math.clamp(y - pos.y, -2, 2), to.z).add(dir.multiply(1, 0, 1).normalize().scale(2)));
 		boolean rise = y > pos.y || body.horizontalCollision;
 		jump = rise;
 		if (!rise && y < pos.y - 0.2) body.addDeltaMovement(new Vec3(0, -0.04, 0));
+	}
+
+	/** Nothing but water on the straight line there. */
+	private boolean wet(Vec3 from, Vec3 to) {
+		Vec3 way = to.subtract(from).multiply(1, 0, 1), side = new Vec3(-way.z, 0, way.x).normalize().scale(0.35);
+		for (double t = 0.5; t < way.length(); t += 0.5) {
+			Vec3 p = from.add(way.normalize().scale(t));
+			for (Vec3 q : List.of(p.add(side), p.subtract(side))) if (!level().getFluidState(BlockPos.containing(q.x, to.y + 0.1, q.z)).is(FluidTags.WATER)) return false;
+		}
+		return true;
 	}
 
 	/** Backwards, sneaking at the edge, eyes on the side of the last block. */
@@ -2729,6 +2861,7 @@ public final class Human {
 		if (best == null) {
 			if (!hot && !nether()) return false;
 			// There is nowhere to step to, and down there is nothing good.
+			scalded = time;
 			stopMining();
 			bad.put(pos.immutable(), time + 900);
 			path = List.of();
@@ -2804,6 +2937,8 @@ public final class Human {
 		if (safe(at)) return;
 		sneak = true;
 		sprint = false;
+		// Sneaking holds nobody back who jumps.
+		if (purse != null && !doing.equals("pillar") && !doing.equals("leap")) jump = false;
 		if (doing.equals("fight")) {
 			side = -side;
 			if (!safe(body.position().add(d.normalize().scale(0.6)))) dir = null;

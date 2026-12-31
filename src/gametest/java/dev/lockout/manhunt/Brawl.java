@@ -92,13 +92,14 @@ public final class Brawl implements ModInitializer {
 			Map<String, Integer> gear = new TreeMap<>();
 			int alive = 0, kills = 0;
 			double hp = 0, worth = 0;
-			int fights = 0, looks = 0;
+			int fights = 0, looks = 0, tight = 0;
 			for (Troop t : war.stars()) {
 				if (t.team != team) continue;
 				kills += t.kills();
 				if (!t.alive()) continue;
 				alive++;
 				hp += t.health();
+				if (war.around(t.pos, 1.3).stream().anyMatch(o -> o != t && o.team == t.team)) tight++;
 				worth += t.gear();
 				if (t.state().equals("fight") && t.foe != null && t.foe.body != null) {
 					fights++;
@@ -108,14 +109,14 @@ public final class Brawl implements ModInitializer {
 				gear.merge(t.worn(net.minecraft.world.entity.EquipmentSlot.MAINHAND).getItem().toString().replace("minecraft:", ""), 1, Integer::sum);
 				gear.merge(t.worn(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem().toString().replace("minecraft:", ""), 1, Integer::sum);
 			}
-			b.append(String.format("\n      %s %s eyes %d/%d alive %d kills %d hp %.2f gear %.2f %s %s", team == 0 ? "RED " : "BLUE", war.tactic(team), looks, fights, alive, kills, alive == 0 ? 0 : hp / alive, alive == 0 ? 0 : worth / alive, states, gear));
+			b.append(String.format("\n      %s %s tight %d eyes %d/%d alive %d kills %d hp %.2f gear %.2f %s %s", team == 0 ? "RED " : "BLUE", war.tactic(team), tight, looks, fights, alive, kills, alive == 0 ? 0 : hp / alive, alive == 0 ? 0 : worth / alive, states, gear));
 		}
 		if (war instanceof Warlord w) {
 			for (Camp c : w.camps) {
 				b.append("\n      camp " + c.team + " bed " + (int) c.bed + " coins " + c.coins + " earned " + c.earned + " store " + java.util.Arrays.toString(c.store) + " brought " + java.util.Arrays.toString(c.brought) + " sold " + c.sold + " forged " + c.forged + " walls " + c.walled() + " " + c.levels);
-				for (int i = 1; i < 4; i++) b.append(" | " + c.squads[i].order.id() + " a" + c.squads[i].armor + " w" + c.squads[i].weapon);
+				for (int i = 1; i < 4; i++) b.append(" | " + c.squads[i].order.id() + " a" + c.squads[i].armor + " w" + c.squads[i].weapon + " [" + c.bands[i] + "]");
 			}
-			b.append("\n      prize " + w.prize.kind + " " + Math.round(w.prize.pull * 100) + " opened " + w.camps[0].prizes + ":" + w.camps[1].prizes + " kills " + w.camps[0].kills + ":" + w.camps[1].kills + " taken " + w.camps[0].taken + ":" + w.camps[1].taken);
+			b.append("\n      shots " + w.camps[0].shots + ":" + w.camps[1].shots + " drowned " + w.drowned + " loaded " + w.posts.loaded() + " kills " + w.camps[0].kills + ":" + w.camps[1].kills + " taken " + w.camps[0].taken + ":" + w.camps[1].taken);
 			b.append("\n      flags");
 			for (Warlord.Flag f : w.flags) b.append(" " + f.owner + "(" + Math.round(f.pull * 100) + ") " + f.at.toShortString());
 		}
@@ -129,6 +130,7 @@ public final class Brawl implements ModInitializer {
 	}
 
 	private void finish(Match match, String how) {
+		if (match.mode() instanceof Warlord w && System.getenv("DRAW") != null) say(w.paths.draw(-80, -28, 5, 28));
 		if (match.mode() instanceof War war) for (var t : war.said) say("  news " + t);
 		say("END " + how + " after " + ticks);
 		ended = true;
@@ -163,7 +165,7 @@ public final class Brawl implements ModInitializer {
 		if (!(Match.of(server).mode() instanceof Warlord w)) return "no war";
 		if (what.equals("bed")) w.camps[1].bed = value;
 		if (what.equals("coins")) w.camps[0].coins = (int) value;
-		StringBuilder b = new StringBuilder("time " + w.time() + " prize " + w.prize.kind + " " + w.prize.at);
+		StringBuilder b = new StringBuilder("time " + w.time() + " loaded " + w.posts.loaded());
 		for (Warlord.Flag f : w.flags) b.append(" flag ").append(f.at.toShortString()).append(" ").append(f.owner);
 		for (Camp c : w.camps) b.append(" bed ").append(c.foot.toShortString()).append(" ").append((int) c.bed);
 		return b.toString();

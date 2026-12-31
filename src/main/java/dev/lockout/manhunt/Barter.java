@@ -106,6 +106,46 @@ final class Barter {
 			}
 	}
 
+	/** Whether there is a fletcher, or everything he needs to make one: that is a matter of seconds then. */
+	boolean handy() {
+		boolean yes = near();
+		if (who.time - told > 200) {
+			told = who.time;
+			who.agent.log((yes ? "bow: " : "no bow: ") + who.level().getEntitiesOfClass(Villager.class, who.agent.body.getBoundingBox().inflate(48, 16, 48)).stream().map(v -> v.getVillagerData().profession().getRegisteredName().replace("minecraft:", "") + (v.isBaby() ? "(baby)" : "")).toList() + " flint " + who.pack.count(Items.FLINT) + " gravel " + (who.find(Survivor.FLINT) != null));
+		}
+		return yes;
+	}
+
+	boolean busy() {
+		return bench != null || who.pack.count(Items.EMERALD) > 0;
+	}
+
+	private void show(Villager idle) {
+		var brain = idle.getBrain();
+		if (bench == null || idle.isSleeping() || brain.hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.POTENTIAL_JOB_SITE)) return;
+		who.level().getPoiManager().take(t -> t.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.FLETCHER), (t, p) -> p.equals(bench), bench, 2);
+		brain.setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.POTENTIAL_JOB_SITE, net.minecraft.core.GlobalPos.of(who.level().dimension(), bench));
+		who.human().swing();
+	}
+
+	private int told = -999;
+
+	private boolean near() {
+		if (bench != null || who.pack.count(Items.FLETCHING_TABLE) > 0) return true;
+		if (nearest(x -> x.getVillagerData().profession().is(VillagerProfession.FLETCHER)) != null) return true;
+		// The bow saves him a climb up ten towers, so a little gravel is worth it.
+		return (who.pack.count(Items.FLINT) > 1 || who.find(Survivor.FLINT) != null) && (nearest(x -> x.getVillagerData().profession().is(VillagerProfession.NONE)) != null || nearest(x -> site(x) != null) != null);
+	}
+
+	/** The table of somebody who has never sold anything. Without it he is free for something better. */
+	private BlockPos site(Villager v) {
+		if (v.getVillagerXp() > 0 || v.getVillagerData().level() > 1) return null;
+		var at = v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).orElse(null);
+		return at == null || at.dimension() != who.level().dimension() || !at.pos().closerThan(who.here(), 40) || !v.blockPosition().closerThan(at.pos(), 24) || who.level().getBlockState(at.pos()).is(Blocks.FLETCHING_TABLE) ? null : at.pos();
+	}
+
+	private int fired;
+
 	private BlockPos bench;
 	private int benched, bows;
 
@@ -149,10 +189,33 @@ final class Barter {
 	/** Somebody who has nothing to do yet, and the table that gives him something. */
 	private Survivor.Task apprentice() {
 		Villager idle = nearest(x -> x.getVillagerData().profession().is(VillagerProfession.NONE));
-		if (idle == null) return no(400);
+		if (idle == null) {
+			Villager busy = fired < 3 ? nearest(x -> site(x) != null) : null;
+			if (busy == null) return no(400);
+			BlockPos site = site(busy);
+			int[] n = {0};
+			fired++;
+			return new Survivor.Task("trade") {
+				{
+					most = 700;
+				}
+
+				@Override
+				boolean tick() {
+					if (n[0] == 0 && !who.human().fetch(site)) return who.human().lost > 100;
+					if (n[0]++ == 0) {
+						who.agent.log("takes a table away");
+						busy.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE);
+					}
+					who.human().steady();
+					who.human().look(busy.getEyePosition());
+					return n[0] > 30;
+				}
+			};
+		}
 		if (bench != null && who.level().getBlockState(bench).is(Blocks.FLETCHING_TABLE)) {
 			// It takes him a moment to find it.
-			if (who.time - benched > 700) {
+			if (who.time - benched > 1300) {
 				bench = null;
 				return no(6000);
 			}
@@ -163,6 +226,9 @@ final class Barter {
 				boolean tick() {
 					who.human().steady();
 					who.human().look(idle.getEyePosition());
+					// Some of them walk past it for hours. So he points at it.
+					if (age == 20) show(idle);
+					if (idle.distanceTo(who.agent.body) > 8) who.human().travel(idle.position(), 5);
 					return age > 40;
 				}
 			};
@@ -195,6 +261,7 @@ final class Barter {
 				who.pack.take(s -> s.is(Items.FLETCHING_TABLE), 1);
 				bench = at;
 				benched = who.time;
+				show(idle);
 				who.agent.log("puts up a fletching table");
 				return true;
 			}

@@ -59,35 +59,20 @@ squad_back|Back in %s s|Zurück in %s s
 now|Now: %s|Gerade: %s
 into|Joins|Kommt in
 all|Counts for your whole army and stays all round.|Gilt für deine ganze Armee und bleibt die ganze Runde.
-prize.drop|Treasure|Schatz
-prize.drop.below|Stand next to it with more bots than they have. 80 coins.|Steht mit mehr Bots daneben als die anderen. 80 Coins.
-prize.drop.soon|Treasure lands in %s s|Schatz landet in %s s
-prize.drop.now|Treasure: get over there!|Schatz: nichts wie hin!
-prize.rich|Gold rush|Goldrausch
-prize.rich.below|One flag pays five times as much now.|Eine Flagge zahlt jetzt das Fünffache.
-prize.rich.line|Gold rush: flag %s, %s s|Goldrausch: Flagge %s, noch %s s
-prize.blood|Payday|Zahltag
-prize.blood.below|Every kill pays double.|Jeder Kill zahlt doppelt.
-prize.blood.line|Kills pay double, %s s|Kills zahlen doppelt, noch %s s
-crumbles|Falls apart: %s|Bröckelt: noch %s
-crumble.ours|YOUR BED FALLS APART|DEIN BETT BRÖCKELT
-crumble.ours.below|They hold all three flags. Take one back!|Sie haben alle drei Flaggen. Hol dir eine zurück!
-crumble.theirs|THEIR BED FALLS APART|IHR BETT BRÖCKELT
-crumble.theirs.below|As long as you hold all three flags.|Solange du alle drei Flaggen hältst.
-news.crumble|%s holds all flags, the bed of %s falls apart|%s hält alle Flaggen, das Bett von %s bröckelt
-news.crumbled|The bed of %s has fallen apart|Das Bett von %s ist zerbröselt
-news.drop|A treasure is about to land|Gleich landet ein Schatz
-news.rich|Gold rush at flag %s|Goldrausch an Flagge %s
-news.blood|Every kill pays double|Jeder Kill zahlt doppelt
-news.opened|%s has got the treasure|%s hat den Schatz
 news.streak|%s: %s kills in a row|%s: %s Kills am Stück
 news.bounty|%s stops %s and gets %s coins|%s stoppt %s und kassiert %s Coins
 sum.kills|Kills|Kills
 sum.coins|Coins|Coins
-sum.flags|Flags|Flaggen
+sum.flags|Outposts|Außenposten
+sum.shots|Catapult hits|Katapult-Treffer
+post.0|Gold mine|Goldmine
+post.1|Catapult|Katapult
+post.2|Barracks|Kaserne
+engine.ours|Your catapult: %s %% loaded|Dein Katapult: %s %% geladen
+engine.theirs|Their catapult: %s %% loaded|Ihr Katapult: %s %% geladen
+news.recruit|%s: a recruit joins|%s: Ein Rekrut kommt dazu
 sum.bed|Bed damage|Bettschaden
 sum.dug|Collected|Gesammelt
-sum.prizes|Treasures|Schätze
 hint.chosen|%s chosen. Now click a box.|%s ausgewählt. Jetzt ein Feld anklicken.
 good|Good at: %s|Kann gut: %s
 good.fight|Born to fight|Zum Kämpfen geboren
@@ -108,7 +93,7 @@ bed_gone|NO BED|BETT WEG
 prep|Truce, nobody attacks yet|Waffenruhe, noch greift keiner an
 fuse|Beds break in %s|Betten platzen in %s
 burning|The ground is burning|Der Boden brennt
-burning.below|Only around flag B it is safe.|Nur rund um Flagge B ist es sicher.
+burning.below|Only around the catapult it is safe.|Nur rund ums Katapult ist es sicher.
 burst|NO MORE BEDS|KEINE BETTEN MEHR
 burst.below|Nobody comes back any more.|Ab jetzt kommt keiner mehr zurück.
 alarm|YOUR BED!|DEIN BETT!
@@ -145,7 +130,7 @@ no.there|Not there|Da geht das nicht
 plan.balanced.short|A bit of everything|Von allem etwas
 plan.rush.short|Straight for the bed|Direkt aufs Bett
 plan.fort.short|Walls and traps|Mauern und Fallen
-plan.rich.short|Diamonds and flags|Diamanten und Flaggen
+plan.rich.short|Diamonds and gold mine|Diamanten und Goldmine
 job.wood.short|Swords, shields, arrows|Schwerter, Schilde, Pfeile
 job.iron.short|For iron armour|Für Eisenrüstung
 job.gems.short|Slow but strong|Dauert, lohnt sich
@@ -157,24 +142,24 @@ job.self.short|Does what he likes|Macht, was er will
 order.bed.short|Attack|Angriff
 order.defend.short|Defend|Abwehr
 order.back.short|Retreat|Rückzug
-order.flag0.short|Flag A|Flagge A
-order.flag1.short|Flag B|Flagge B
-order.flag2.short|Flag C|Flagge C
+order.flag0.short|Gold mine|Goldmine
+order.flag1.short|Catapult|Katapult
+order.flag2.short|Barracks|Kaserne
 news.start|Your army is waiting for orders|Deine Armee wartet auf Befehle
-news.flag|%s holds flag %s|%s hält Flagge %s
+news.flag|%s takes: %s|%s erobert: %s
 news.bed|%s has destroyed the bed of %s|%s hat das Bett von %s zerstört
 news.burst|Both beds are gone. Nobody comes back any more|Beide Betten sind weg. Ab jetzt kommt keiner zurück
-news.burning|The ground is burning. Everybody to flag B|Der Boden brennt. Alle zu Flagge B
+news.burning|The ground is burning. Everybody to the catapult|Der Boden brennt. Alle zum Katapult
 ''')
 s(w,'''
 step0|Prepare|Vorbereiten|Who chops, who digs, who forges?|Wer hackt, wer buddelt, wer schmiedet?
-step1|Command|Befehlen|Send three squads for flags and beds.|Drei Trupps zu Flaggen und Betten schicken.
-step2|Buy|Einkaufen|Coins come in all the time. Flags bring more.|Coins kommen ständig. Flaggen bringen mehr.
+step1|Command|Befehlen|Send three squads for outposts and beds.|Drei Trupps zu Außenposten und Betten schicken.
+step2|Buy|Einkaufen|Coins come in all the time. The gold mine brings more.|Coins kommen ständig. Die Goldmine bringt mehr.
 step3|Win|Gewinnen|Break their bed, then get everybody.|Bett kaputt machen, dann alle erledigen.
 plan.balanced|Balanced|Ausgewogen|A bit of everything.|Von allem etwas.
 plan.rush|Attack|Angriff|Lots of iron, two big squads, straight for the bed.|Viel Eisen, zwei große Trupps, direkt aufs Bett.
 plan.fort|Fortress|Festung|Walls and traps, and most of them at home.|Mauern und Fallen, und die meisten bleiben daheim.
-plan.rich|Get rich|Reich werden|Diamonds, chests and flags. Pays off later.|Diamanten, Kisten und Flaggen. Zahlt sich später aus.
+plan.rich|Get rich|Reich werden|Diamonds, chests and the gold mine. Pays off later.|Diamanten, Kisten und die Goldmine. Zahlt sich später aus.
 job.wood|Wood|Holz|For swords, shields and arrows.|Für Schwerter, Schilde und Pfeile.
 job.iron|Iron|Eisen|The smith makes armour out of it.|Daraus macht der Schmied Rüstung.
 job.gems|Diamonds|Diamanten|Slow, but diamond gear is diamond gear.|Dauert, aber Dia-Gear ist Dia-Gear.
@@ -184,9 +169,9 @@ job.build|Walls|Mauern|Walls in the bed. They have to dig through that first.|Ma
 job.trap|Traps|Fallen|Dripstone pits in front of the camp.|Dripstone-Gruben vor dem Lager.
 job.self|Free|Freizeit|Looks after himself, like in the bot battle.|Kümmert sich um sich selbst, wie in der Bot-Schlacht.
 order.bed|Attack the bed|Bett angreifen|Through the wall and at their bed. When it is gone, everybody else.|Durch die Mauer und aufs Bett. Ist es weg, sind die anderen dran.
-order.flag0|Flag A|Flagge A|Take it and hold it. Brings coins.|Holen und halten. Bringt Coins.
-order.flag1|Flag B|Flagge B|Take it and hold it. With all three their bed falls apart.|Holen und halten. Mit allen dreien bröckelt ihr Bett.
-order.flag2|Flag C|Flagge C|Take it and hold it. Brings coins.|Holen und halten. Bringt Coins.
+order.flag0|Gold mine|Goldmine|Hold it: 6 extra coins every 3 seconds.|Halten bringt 6 Coins extra alle 3 Sekunden.
+order.flag1|Catapult|Katapult|Hold it and it shoots at their bed. With all three outposts it loads faster.|Wer es hält, beschießt das gegnerische Bett. Mit allen drei Außenposten lädt es schneller.
+order.flag2|Barracks|Kaserne|Your bots respawn 6 seconds sooner. A free soldier every 45 seconds, 4 at most.|Deine Bots respawnen 6 Sekunden früher. Alle 45 Sekunden ein Gratis-Soldat, höchstens 4.
 order.defend|Defend|Verteidigen|Stay at your bed and get whoever comes.|Am eigenen Bett bleiben und jeden holen, der kommt.
 order.back|Retreat|Rückzug|Home to heal and pick up new gear.|Heim zum Heilen und neue Ausrüstung holen.
 order.hold|Hold here|Stellung halten|Stay at that spot.|An dieser Stelle bleiben.
@@ -233,7 +218,9 @@ calls|runs to a friend|rennt zu einem Kumpel
 deliver|carries it home|bringt es heim
 smith|forges|schmiedet
 build|builds a wall|mauert
-capture|holds the flag|hält die Flagge
+capture|holds the outpost|hält den Posten
+circle|waits for a gap|lauert auf eine Lücke
+line|holds the line|steht in der Linie
 guard|stands guard|hält Wache
 siege|SMASHES THE BED|HAUT AUFS BETT
 gathers|waits for the others|wartet auf die anderen

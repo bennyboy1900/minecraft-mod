@@ -81,15 +81,6 @@ final class General {
 				tell(2, "defend");
 				continue;
 			}
-			// Something to get, and it is not far for either of them.
-			if (level > 0 && i == 2 && war.prize.is("drop") && !men.isEmpty()) {
-				if (camp.squads[2].order.kind() != Camp.Kind.HOLD || camp.squads[2].order.to() != war.prize.at) war.order(camp, 2, new Camp.Order(Camp.Kind.HOLD, 0, war.prize.at, null));
-				continue;
-			}
-			if (level > 0 && i == 2 && war.prize.is("rich")) {
-				tell(2, "flag" + war.prize.flag);
-				continue;
-			}
 			int flag = nearest(i);
 			// The first squad goes for the bed as soon as there is something to gain from it.
 			if (i == 1 && (flag < 0 || war.time() > 20 * 100 && mine >= theirs - 1)) tell(1, "bed");
@@ -105,7 +96,7 @@ final class General {
 		Vec3 at = men(squad).stream().map(t -> t.pos).findFirst().orElse(camp.mid);
 		for (int i = 0; i < war.flags.size(); i++) {
 			if (war.flags.get(i).owner == camp.team || camp.squads[3 - squad].order.id().equals("flag" + i)) continue;
-			double d = war.flags.get(i).mid().distanceTo(at);
+			double d = war.flags.get(i).mid().distanceTo(at) + (i == Outposts.ENGINE ? -8 : 0);
 			if (d >= least) continue;
 			least = d;
 			best = i;

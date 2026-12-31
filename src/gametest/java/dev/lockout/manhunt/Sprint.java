@@ -37,6 +37,8 @@ import java.util.Set;
 public final class Sprint implements ModInitializer {
 	private static final int MOST = Integer.getInteger("lockout.trial.ticks", 24000);
 	private static final String STAGE = Objects.requireNonNullElse(System.getenv("STAGE"), "fresh");
+	/** FINE=100,200: every tick of that part goes into the log. */
+	private static final int[] FINE = System.getenv("FINE") == null ? null : java.util.Arrays.stream(System.getenv("FINE").split(",")).mapToInt(Integer::parseInt).toArray();
 	private static final int TEAM = Integer.parseInt(Objects.requireNonNullElse(System.getenv("TEAM"), "1"));
 	private static final int SHIFT = Integer.parseInt(Objects.requireNonNullElse(System.getenv("SHIFT"), "0"));
 	private final String report = System.getProperty("lockout.trial");
@@ -122,6 +124,8 @@ public final class Sprint implements ModInitializer {
 		}
 
 		void begin() {
+			// Everybody starts in the morning.
+			if (WIDTH == 1) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + Objects.requireNonNullElse(System.getenv("CLOCK"), "1000"));
 			Start start = start(server, home, STAGE);
 			if (start.level.dimension() == Level.END) {
 				start.level.getChunk(0, 0);
@@ -136,6 +140,13 @@ public final class Sprint implements ModInitializer {
 			if (STAGE.equals("golem")) {
 				for (ItemStack s : List.of(new ItemStack(Items.WOODEN_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_AXE), new ItemStack(Items.STONE_SHOVEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.COBBLESTONE, 40), new ItemStack(Items.BREAD, 8))) agent.pack.add(s);
 				net.minecraft.world.entity.EntityTypes.IRON_GOLEM.spawn(start.level, start.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home.offset(12, 0, 6)), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				return;
+			}
+			if (STAGE.equals("pour")) {
+				// Everything in his bag, only the portal is missing. BUCKETS=1 or 2.
+				for (ItemStack s : List.of(new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.WOODEN_PICKAXE), new ItemStack(Items.STONE_AXE), new ItemStack(Items.OAK_BOAT, 1), new ItemStack(Items.OAK_BOAT, 1), new ItemStack(Items.COBBLESTONE, 48), new ItemStack(Items.BREAD, 16), new ItemStack(Items.OAK_LOG, 10), new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.SHIELD), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
+				if (System.getenv("SPARK") != null) agent.pack.take(s -> s.is(Items.FLINT_AND_STEEL), 1);
+				if (!"1".equals(System.getenv("BUCKETS"))) agent.pack.add(new ItemStack(Items.BUCKET));
 				return;
 			}
 			team.add(agent);
@@ -240,10 +251,29 @@ public final class Sprint implements ModInitializer {
 				if (p.level() != agent.level || p.distanceTo(agent.body) > 30) p.teleportTo(agent.level, agent.pos.x, agent.pos.y + 12, agent.pos.z, Set.<Relative>of(), 0, 0, true);
 			}
 			busy.merge(agent.human.doing, 1, Integer::sum);
+			if (FINE != null && ticks - born >= FINE[0] && ticks - born < FINE[1]) {
+				var b = agent.body;
+				String way = agent.human.way(), mood = agent.human.mood();
+				if (agent.human.digging() && mood.contains("breaks")) way = mood.substring(mood.indexOf("breaks") + 7) + " with " + b.getMainHandItem().getItem();
+				trace.append(String.format("%n F%d %s %s %.2f %.2f %.2f v %.2f %.2f %.2f %s %s | %s", ticks - born, agent.human.doing, agent.state(), b.getX(), b.getY(), b.getZ(), b.getDeltaMovement().x, b.getDeltaMovement().y, b.getDeltaMovement().z, b.onGround() ? "g" : "a", b.horizontalCollision ? "c" : "-", way.replaceAll("Step\\[pos=BlockPos\\{|x=|y=|z=|\\}|move=| ", "").substring(0, Math.min(90, way.replaceAll("Step\\[pos=BlockPos\\{|x=|y=|z=|\\}|move=| ", "").length()))));
+			}
+			if (ticks % 40 == 0 && agent.level.dimension() == Level.NETHER && (STAGE.equals("tall") || splits.indexOf("heap") >= 0) && agent.body != null) {
+				var me = agent.body;
+				int near = 0, seen = 0, mad = 0, low = 0;
+				double least = 99;
+				for (var e : agent.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Enderman.class, me.getBoundingBox().inflate(44, 20, 44))) {
+					near++;
+					if (agent.human.sees(e)) seen++;
+					if (e.getTarget() == me) mad++;
+					if (Math.abs(e.getY() - me.getY()) < 4) low++;
+					least = Math.min(least, e.distanceTo(me));
+				}
+				trace.append(String.format("%n TALL %d %s/%s pearls %d hp %.0f bl %d near %d seen %d mad %d level %d least %.0f at %s", ticks, agent.human.doing, agent.state(), agent.pack.count(net.minecraft.world.item.Items.ENDER_PEARL), me.getHealth(), agent.human.blocks, near, seen, mad, low, least, me.blockPosition().toShortString()));
+			}
 			if (ticks % 5 != 0) return;
 			var b = agent.body;
 			String way = agent.human.way();
-			recent.add(ticks + " " + agent.human.doing + " " + agent.state() + String.format(" %.1f %.1f %.1f", b.getX(), b.getY(), b.getZ()) + " hp " + (int) b.getHealth() + " blocks " + agent.human.blocks + " " + (way.length() > 120 ? way.substring(0, 120) : way));
+			recent.add(ticks + " " + agent.human.doing + " " + agent.state() + String.format(" %.1f %.1f %.1f", b.getX(), b.getY(), b.getZ()) + " hp " + (int) b.getHealth() + " meals " + agent.survivor.meals() + " blocks " + agent.human.blocks + " " + (way.length() > 120 ? way.substring(0, 120) : way));
 			if (recent.size() > 24) recent.removeFirst();
 			if (ticks % 400 == 0) trace.append("\n      ").append(recent.peekLast()).append(' ').append(agent.human.mood()).append("\n      BUSY ").append(busy).append("\n      ");
 			if (ticks % 400 == 0) busy.clear();
@@ -322,12 +352,15 @@ public final class Sprint implements ModInitializer {
 		// bare: the end without a single bed.
 		String stage = part.equals("bare") || part.equals("bow") ? "end" : part;
 		for (ItemStack s : List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_AXE), new ItemStack(Items.SHIELD), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BUCKET), new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.OAK_BOAT), new ItemStack(Items.OAK_BOAT),
-				new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), new ItemStack(Items.OAK_BOAT), bed(), bed(), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
+				new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.COOKED_BEEF, 12), bed(), bed(), bed(), bed(), bed(), bed(), bed(), bed())) agent.pack.add(s);
 		if (stage.equals("end")) for (int i = 0; i < 2; i++) agent.pack.add(new ItemStack(Items.COBBLESTONE, 48));
 		if (part.equals("bow")) {
 			agent.pack.add(new ItemStack(Items.BOW));
 			agent.pack.add(new ItemStack(Items.ARROW, 48));
 		}
+		int beds = Integer.parseInt(Objects.requireNonNullElse(System.getenv("BUNKS"), "8"));
+		for (int i = 0, n = 0; i < agent.pack.items.size(); i++) if (agent.pack.items.get(i).is(net.minecraft.tags.ItemTags.BEDS) && ++n > beds) agent.pack.items.remove(i--);
+		if (System.getenv("NOBOAT") != null) agent.pack.items.removeIf(i -> i.is(net.minecraft.tags.ItemTags.BOATS));
 		if (part.equals("bare")) agent.pack.items.removeIf(i -> i.is(net.minecraft.tags.ItemTags.BEDS));
 		if (stage.equals("tall") || stage.equals("strong")) agent.pack.add(new ItemStack(Items.BLAZE_ROD, 7));
 		if (stage.equals("strong")) agent.pack.add(new ItemStack(Items.ENDER_PEARL, 14));
@@ -354,6 +387,8 @@ public final class Sprint implements ModInitializer {
 		return new ItemStack(Survivor.block("minecraft:red_bed"));
 	}
 
+	private final java.util.Set<BlockPos> used = new java.util.HashSet<>();
+
 	/** Somewhere nobody has been yet, far away from all the others. */
 	private void fresh(MinecraftServer server) {
 		int n = next++ + SHIFT, ring = (int) Math.ceil((Math.sqrt(n + 1) - 1) / 2), side = Math.max(1, 2 * ring), at = n - (2 * ring - 1) * (2 * ring - 1), x = 0, z = 0;
@@ -363,7 +398,15 @@ public final class Sprint implements ModInitializer {
 			z = leg == 0 ? along : leg == 1 ? ring : leg == 2 ? -along : -ring;
 		}
 		BlockPos o = new BlockPos(x * 5600 + 300, 64, z * 5600 + 200);
-		if (STAGE.equals("fresh")) o = Race.roll(server.overworld(), o);
+		if (List.of("fresh", "nether", "fort", "tall", "strong").contains(STAGE)) {
+			// Every run in a place of its own, anywhere on land, like for everybody else.
+			BlockPos from = o;
+			for (int i = 0; i < 12; i++) {
+				o = from.offset(i * 190, 0, i * 230);
+				var b = server.overworld().getBiome(o);
+				if (!b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER) && !b.is(BiomeTags.IS_BEACH) && used.add(o)) break;
+			}
+		}
 		int[] ranks = java.util.Arrays.stream(Objects.requireNonNullElse(System.getenv("LEVELS"), "3").split(",")).mapToInt(Integer::parseInt).toArray();
 		One one = new One(server, o, ranks[n % ranks.length]);
 		one.number = n;
@@ -372,12 +415,30 @@ public final class Sprint implements ModInitializer {
 		server.overworld().getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(o), 5);
 	}
 
+	private static final java.util.Map<net.minecraft.world.level.Level, List<net.minecraft.world.phys.Vec3>> near = new java.util.HashMap<>();
+
+	/** Mobs far away from every runner of a pool. The dragon and what flies through the air go on. */
+	public static boolean rests(net.minecraft.world.entity.Entity e) {
+		if (near.isEmpty() || !(e instanceof net.minecraft.world.entity.Mob) || e instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon || e.level().dimension() == net.minecraft.world.level.Level.END) return false;
+		// Cows do nothing for him until he stands next to them, and what sits in some cave deep below him does not either.
+		double far = e instanceof net.minecraft.world.entity.animal.Animal ? 18 : e.getType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER && e.level().dimension() == net.minecraft.world.level.Level.OVERWORLD && !(e instanceof net.minecraft.world.entity.monster.Enderman) ? 26 : 48;
+		for (var at : near.getOrDefault(e.level(), List.of())) if (at.distanceToSqr(e.position()) < far * far) return false;
+		return true;
+	}
+
 	private void pool(MinecraftServer server) {
+		near.clear();
+		for (One one : all) {
+			if (one.agent == null || one.agent.pos == null || one.agent.level == null) continue;
+			near.computeIfAbsent(one.agent.level, k -> new ArrayList<>()).add(one.agent.pos);
+			for (Agent a : one.team) near.computeIfAbsent(a.level, k -> new ArrayList<>()).add(a.pos);
+		}
 		for (One one : List.copyOf(all)) {
 			if (one.born < 0) {
 				if (!server.overworld().isPositionEntityTicking(one.home)) continue;
 				one.born = ticks;
 				one.begin();
+				server.overworld().getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(one.home), 5);
 				continue;
 			}
 			one.tick();
@@ -419,7 +480,6 @@ public final class Sprint implements ModInitializer {
 					var b = biomes.getNoiseBiome(o.getX() >> 2, 16, o.getZ() >> 2);
 					if (!b.is(BiomeTags.IS_OCEAN) && !b.is(BiomeTags.IS_RIVER) && !b.is(BiomeTags.IS_BEACH)) break;
 				}
-				if (STAGE.equals("fresh")) o = Race.roll(level, o);
 				all.add(new One(server, o, Integer.parseInt(levels[i])));
 				level.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(o), 5);
 			}
