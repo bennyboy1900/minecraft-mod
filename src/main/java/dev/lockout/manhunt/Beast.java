@@ -158,8 +158,24 @@ final class Beast extends Troop {
 	}
 
 	private void choose() {
-		Troop near = war.nearest(this, 40);
+		Troop near = war.choose(this, war.nearest(this, 40));
 		Troop before = foe;
+		Vec3 post = near == null ? war.post(this) : null;
+		if (post != null) {
+			// Somebody has told it where to stand.
+			foe = null;
+			mob.setTarget(null);
+			if (post.distanceTo(pos) > 5 && mob.getNavigation().isDone()) {
+				Vec3 step = post.subtract(pos).multiply(1, 0, 1);
+				if (step.length() > 18) step = step.normalize().scale(18);
+				Vec3 to = war.field().ground((int) Math.floor(pos.x + step.x) - war.field().mid.getX(), (int) Math.floor(pos.z + step.z) - war.field().mid.getZ());
+				mob.getNavigation().moveTo(to.x, to.y, to.z, 1.2);
+				lost = pos.distanceTo(mark) < 1.2 ? lost + 1 : 0;
+				mark = pos;
+				if (lost > 2) dig(step);
+			}
+			return;
+		}
 		foe = near != null ? near : war.prey(this);
 		if (foe == null) return;
 		LivingEntity to = foe.body;

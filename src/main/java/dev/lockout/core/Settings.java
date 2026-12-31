@@ -53,7 +53,7 @@ public final class Settings {
 	public static final List<String> QUIZ_FAMILIES = List.of("knowledge", "stage", "bids", "lab", "arena", "screen", "special");
 
 	static {
-		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "quiz", "mole", "manhunt", "speedrun", "battle");
+		def("mode", "mode", "nether_star", "auction", "auction", "classic", "events", "swap", "market", "force", "pillars", "quiz", "mole", "manhunt", "warlord", "speedrun", "battle");
 		def("preset", "mode", "book", "standard", "quick", "standard", "competitive", "chaos", "marathon", "custom");
 
 		def("team_size", "teams", "player_head", "1", "free", "1", "2", "3", "4");
@@ -142,6 +142,7 @@ public final class Settings {
 		quiz();
 		mole();
 		manhunt();
+		warlord();
 		extras();
 
 		preset("quick", "board_size", "3", "time_limit", "15", "auctions", "3", "difficulty", "easy");
@@ -281,6 +282,20 @@ public final class Settings {
 		preset("mo_detective", "mo_guard", "on", "mo_medic", "on", "mo_quests", "5", "mo_bar", "meetings", "mo_reveal", "off", "mo_talk", "60", "mo_vote", "60", "mo_kill", "30");
 		preset("mo_chaos", "mo_kill", "15", "mo_reach", "long", "mo_sab_wait", "15", "mo_guard", "on", "mo_bell", "2", "mo_talk", "15", "mo_vote", "30");
 		preset("mo_quick", "mo_quests", "2", "mo_effort", "light", "mo_kill", "20", "mo_talk", "15", "mo_vote", "30", "mo_time", "10");
+	}
+
+	/** People command, bots fight. */
+	private static void warlord() {
+		def("wl_versus", "warlord", "white_banner", "friends", "friends", "computer");
+		def("wl_ai", "warlord", "comparator", "normal", "easy", "normal", "hard");
+		def("wl_size", "warlord", "player_head", "12", "6", "8", "10", "12", "16", "20");
+		def("wl_level", "warlord", "iron_sword", "hard", "easy", "normal", "hard", "brutal", "mixed");
+		def("wl_prep", "warlord", "clock", "180", "90", "120", "180", "240", "300");
+		def("wl_coins", "warlord", "gold_nugget", "normal", "few", "normal", "many");
+		def("wl_beds", "warlord", "red_bed", "12", "6", "9", "12", "15", "20", "off");
+		def("wl_map", "warlord", "filled_map", "random", "random", "island", "canyon", "sky");
+		def("wl_look", "warlord", "grass_block", "random", "random", "meadow", "desert", "snow", "nether", "mushroom");
+		def("wl_distance", "warlord", "lead", "80", "60", "80", "120");
 	}
 
 	/** Bots play, people watch. */
@@ -459,7 +474,7 @@ public final class Settings {
 			case "force" -> List.of("seed", "start_time", "weather", "nether", "structures", "rejoin_grace", "tutorial");
 			case "manhunt" -> List.of("seed", "start_time", "weather", "rejoin_grace");
 			case "speedrun" -> List.of("seed", "start_time", "weather");
-			case "battle" -> List.of("seed");
+			case "battle", "warlord" -> List.of("seed");
 			default -> List.of("tutorial");
 		};
 		return group(group).stream().filter(d -> ids.contains(d.id())).toList();

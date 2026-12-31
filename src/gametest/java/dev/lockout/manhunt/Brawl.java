@@ -79,6 +79,8 @@ public final class Brawl implements ModInitializer {
 			for (Star s : war.stars().stream().sorted(java.util.Comparator.comparingInt((Star s) -> -s.kills())).limit(5).toList()) say("  top " + s.team() + " " + s.role() + " kills " + s.kills() + " hp " + s.health());
 			finish(match, "over");
 		}
+		// GENERALS=1 lets the computer play for both sides.
+		if (ticks == 1 && war instanceof Warlord w && System.getenv("GENERALS") != null) for (Camp c : w.camps) { c.names.clear(); c.general = new General(c); };
 		if (ticks >= MOST) finish(match, "time");
 	}
 
@@ -108,6 +110,16 @@ public final class Brawl implements ModInitializer {
 			}
 			b.append(String.format("\n      %s %s eyes %d/%d alive %d kills %d hp %.2f gear %.2f %s %s", team == 0 ? "RED " : "BLUE", war.tactic(team), looks, fights, alive, kills, alive == 0 ? 0 : hp / alive, alive == 0 ? 0 : worth / alive, states, gear));
 		}
+		if (war instanceof Warlord w) {
+			for (Camp c : w.camps) {
+				b.append("\n      camp " + c.team + " bed " + (int) c.bed + " coins " + c.coins + " earned " + c.earned + " store " + java.util.Arrays.toString(c.store) + " brought " + java.util.Arrays.toString(c.brought) + " sold " + c.sold + " forged " + c.forged + " walls " + c.walled() + " " + c.levels);
+				for (int i = 1; i < 4; i++) b.append(" | " + c.squads[i].order.id() + " a" + c.squads[i].armor + " w" + c.squads[i].weapon);
+			}
+			b.append("\n      prize " + w.prize.kind + " " + Math.round(w.prize.pull * 100) + " opened " + w.camps[0].prizes + ":" + w.camps[1].prizes + " kills " + w.camps[0].kills + ":" + w.camps[1].kills + " taken " + w.camps[0].taken + ":" + w.camps[1].taken);
+			b.append("\n      flags");
+			for (Warlord.Flag f : w.flags) b.append(" " + f.owner + "(" + Math.round(f.pull * 100) + ") " + f.at.toShortString());
+		}
+		b.append("\n      given " + war.crew.given + " saved " + war.crew.saved);
 		say(b.toString());
 		String one = System.getenv("ONE");
 		if (one != null) for (String o : one.split("/")) {
@@ -144,5 +156,16 @@ public final class Brawl implements ModInitializer {
 			float pitch = (float) Math.toDegrees(Math.atan2(y - mid.y - at, far));
 			p.teleportTo(w.field().level, mid.x, y - p.getEyeHeight(), mid.z + far, java.util.Set.of(), 180, pitch, true);
 		}
+	}
+
+	/** For filming: where everything is in a round of Warlord, and a bed that is nearly gone. */
+	public static String war(net.minecraft.server.MinecraftServer server, String what, float value) {
+		if (!(Match.of(server).mode() instanceof Warlord w)) return "no war";
+		if (what.equals("bed")) w.camps[1].bed = value;
+		if (what.equals("coins")) w.camps[0].coins = (int) value;
+		StringBuilder b = new StringBuilder("time " + w.time() + " prize " + w.prize.kind + " " + w.prize.at);
+		for (Warlord.Flag f : w.flags) b.append(" flag ").append(f.at.toShortString()).append(" ").append(f.owner);
+		for (Camp c : w.camps) b.append(" bed ").append(c.foot.toShortString()).append(" ").append((int) c.bed);
+		return b.toString();
 	}
 }

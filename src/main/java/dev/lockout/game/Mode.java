@@ -33,6 +33,7 @@ public abstract class Mode {
 			case "pillars" -> new dev.lockout.pillars.PillarsMode(match);
 			case "quiz" -> new dev.lockout.quiz.QuizMode(match);
 			case "speedrun" -> new dev.lockout.manhunt.Race(match);
+			case "warlord" -> new dev.lockout.manhunt.Warlord(match);
 			case "battle" -> new dev.lockout.manhunt.War(match);
 			case "manhunt" -> new dev.lockout.manhunt.ManhuntMode(match);
 			case "mole" -> new dev.lockout.mole.MoleMode(match);
