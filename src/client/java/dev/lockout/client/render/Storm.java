@@ -35,6 +35,27 @@ import org.joml.Vector3f;
  * can be in the middle of it. Shader packs and improved transparency know nothing of that and get walls of painted smoke instead.
  */
 public final class Storm {
+	private static final java.lang.reflect.Method SHADERS = iris();
+
+	/** Shader packs of Iris replace all shaders and know nothing of those of this mod. */
+	private static java.lang.reflect.Method iris() {
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) return null;
+		try {
+			return Class.forName("net.irisshaders.iris.api.v0.IrisApi").getMethod("isShaderPackInUse");
+		} catch (ReflectiveOperationException e) {
+			return null;
+		}
+	}
+
+	private static boolean shaderPack() {
+		if (SHADERS == null) return false;
+		try {
+			return (boolean) SHADERS.invoke(SHADERS.getDeclaringClass().getMethod("getInstance").invoke(null));
+		} catch (ReflectiveOperationException e) {
+			return true;
+		}
+	}
+
 	private static final Identifier NOISE = Lockout.id("textures/event/storm_noise.png"), SMOKE = Lockout.id("textures/event/storm_smoke.png");
 	private static final int SLICES = 14, RINGS = 26, PARTS = 32;
 	private static final RenderPipeline FUNNEL = pipeline("tornado"), CLOUDS = pipeline("storm_clouds");
@@ -78,7 +99,7 @@ public final class Storm {
 	 * game crashes if one can not do it. So this asks what the frame is really drawn with, not what the options say by now.
 	 */
 	static boolean works() {
-		return !Mirror.shaderPack() && !Minecraft.getInstance().gameRenderer.gameRenderState().optionsRenderState.improvedTransparency;
+		return !shaderPack() && !Minecraft.getInstance().gameRenderer.gameRenderState().optionsRenderState.improvedTransparency;
 	}
 
 	public static void draw(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Look look) {

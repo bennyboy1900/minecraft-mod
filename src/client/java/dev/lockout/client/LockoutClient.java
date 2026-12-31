@@ -197,7 +197,6 @@ public class LockoutClient implements ClientModInitializer {
 			boolean hero = dev.lockout.client.events.HeroView.hero() != null;
 			dev.lockout.client.events.ScooterView.keys(client);
 			dev.lockout.client.events.CarView.keys(client);
-			dev.lockout.client.events.RacerView.keys(client);
 			dev.lockout.client.events.SniperView.keys(client);
 			dev.lockout.client.events.NanoView.keys(client);
 			while (Keys.SKILL.consumeClick()) {

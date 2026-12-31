@@ -38,13 +38,11 @@ python3 tools/sick_sounds.py     # Husten, Niesen und Co., siehe klang-quellen.m
 python3 tools/make_stands.py     # Markisen, Schilder und Menütafeln der Stände
 python3 tools/make_logo.py       # Logo und Icon, braucht Pillow
 python3 tools/make_storm.py     # Rauch, Gischt und Klang von Tornado und Tsunami, braucht Pillow
-python3 tools/make_racers.py     # Modelle und Texturen der Sportwagen, braucht Pillow
 python3 tools/make_snail.py      # Modell und Haut der Schnecke, braucht Pillow und numpy
 python3 tools/make_exo.py        # Metall vom Exoskeleton, braucht Pillow
 python3 tools/make_hunter.py     # Haut des Hunters, braucht Pillow
 python3 tools/make_nanobots.py   # Haut, Sichtfeld und Symbole der Nanobots, braucht Pillow
 python3 tools/exo_sounds.py      # Klänge vom Exoskeleton, braucht numpy und ffmpeg
-python3 tools/racer_sounds.py    # Motoren der Sportwagen, siehe klang-quellen.md
 python3 tools/sounds.py          # Klänge und Musik
 python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ein Sprachmodell
 ```

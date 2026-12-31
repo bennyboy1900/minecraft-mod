@@ -38,8 +38,6 @@ public final class Ages {
 			new Batch("2026-12-27", """
 					ragdoll"""),
 			new Batch("2026-12-26", """
-					sports_cars"""),
-			new Batch("2026-12-26", """
 					bunny_hop arrow_rider"""),
 			new Batch("2026-12-26", """
 					growing_tools chain_strike"""),
