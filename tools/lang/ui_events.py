@@ -503,7 +503,6 @@ volcano|Volcano|Vulkan|A volcano grows and throws rocks. There's loot in them.|E
 hamster_ball|Hamster Ball|Hamsterkugel|You're in a hamster ball. Roll everyone over.|Du bist in einer Hamsterkugel. Roll alles um.
 cannonball|Human Cannonball|Lebende Kanonenkugel|You're in a cannon. Aim at the target and sneak.|Du steckst in einer Kanone. Ziel auf die Scheibe und schleich.
 whack_a_mole|Whack-a-Mole|Maulwurfalarm|Hit the moles. Not the green one.|Hau die Maulwürfe. Nicht den grünen.
-talent_show|Talent Show|Talentshow|Do tricks for the judges. Not the same one twice.|Mach Tricks für die Jury. Nicht zweimal denselben.
 tax_inspector|Tax Inspector|Steuerprüfer|Taxes! Stand next to him and sneak to pay.|Steuern! Stell dich neben ihn und schleich, um zu zahlen.
 ad_break|Commercial Break|Werbepause|Ads. Watch them all and you get something.|Werbung. Guck bis zum Ende, dann kriegst du was.
 lag|Bad Connection|Schlechte Verbindung|Your internet is bad. Or so it seems.|Dein Internet ist schlecht. Angeblich.
@@ -521,25 +520,6 @@ cannonball.bull|Bullseye! Only %s m off|Volltreffer! Nur %s m daneben
 cannonball.off|%s m off|%s m daneben
 whack_a_mole.creeper|That was not a mole!|Das war kein Maulwurf!
 whack_a_mole.result|Moles: %s|Maulwürfe: %s
-talent_show.judge0|Kalle|Kalle
-talent_show.judge1|Gundula|Gundula
-talent_show.judge2|Professor Hmm|Professor Hmm
-talent_show.hint|Jump, spin, dance, pose, eat, swap props|Springen, drehen, tanzen, posieren, essen, Requisiten wechseln
-talent_show.spin|Pirouette!|Pirouette!
-talent_show.air_spin|Spin in the air!|Drehung in der Luft!
-talent_show.jump|A jump. Solid.|Ein Sprung. Solide.
-talent_show.dance|What a dance!|Was für ein Tanz!
-talent_show.wave|Waves at the crowd!|Winkt ins Publikum!
-talent_show.sky|A dramatic look up!|Dramatischer Blick nach oben!
-talent_show.bow|A bow! How polite.|Eine Verbeugung! Wie höflich.
-talent_show.run|What energy!|Was für eine Energie!
-talent_show.pose|Stands still. Is this art?|Steht still. Ist das Kunst?
-talent_show.prop|A new prop!|Eine neue Requisite!
-talent_show.eat|Eats on stage. Bold!|Isst auf der Bühne. Mutig!
-talent_show.star|%s points. A star is born!|%s Punkte. Ein Star ist geboren!
-talent_show.good|%s points. Come back any time!|%s Punkte. Komm gern wieder!
-talent_show.ok|%s points. It was something.|%s Punkte. Es war etwas.
-talent_show.boo|%s points. And a beetroot.|%s Punkte. Und eine Rote Bete.
 tax_inspector.name|Mr Kassel, Tax Office|Herr Kassel, Finanzamt
 tax_inspector.title|TAX NOTICE|STEUERBESCHEID
 tax_inspector.due|Due immediately|Sofort fällig

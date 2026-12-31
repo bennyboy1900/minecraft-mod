@@ -206,7 +206,10 @@ public final class EventShow {
 				if (data.contains("bomb")) bomb(pose, out, camera, live, EventView.point(data.getCompoundOrEmpty("bomb")), now);
 			}
 			case "minefield" -> data.getListOrEmpty("mines").forEach(m -> mine(pose, out, camera, EventView.point((CompoundTag) m), now));
-			case "red_button" -> button(pose, out, camera, live, live.spot(), now);
+			case "red_button" -> data.getListOrEmpty("spots").forEach(b -> {
+				CompoundTag tag = (CompoundTag) b;
+				if (Minecraft.getInstance().level.dimension().identifier().toString().equals(tag.getStringOr("dim", ""))) button(pose, out, camera, live, EventView.point(tag), tag.getIntOr("rise", 0), now);
+			});
 			case "snowball" -> {
 				if (live.started()) snowballs(pose, out, camera, seconds, partial);
 			}
@@ -443,10 +446,10 @@ public final class EventShow {
 		World3D.ring(pose, out, camera, at.add(0, 0.04, 0), 2.2, 2.3, Style.alpha(0xFF60FF90, 0.45F * near), Style.alpha(0xFF60FF90, 0.45F * near));
 	}
 
-	private static void button(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, Vec3 at, float now) {
+	private static void button(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, Vec3 at, int since, float now) {
 		if (at == null) return;
 		boolean pressed = live.data().getBooleanOr("pressed", false);
-		float rise = Math.min(Style.easeBack((now - live.begin() + 55) / 24), Style.easeOut(live.left() / 10F));
+		float rise = Math.min(Style.easeBack((now - since) / 24), Style.easeOut(live.left() / 10F));
 		if (rise <= 0) return;
 		Vec3 base = at.add(0, -1.1 * (1 - rise), 0);
 		World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 1.35, 0.55F * Math.min(1, rise));

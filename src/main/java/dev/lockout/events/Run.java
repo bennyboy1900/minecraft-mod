@@ -651,8 +651,17 @@ public abstract class Run {
 		for (int i = 0; i < 24; i++) {
 			double angle = middle + (random.nextDouble() * 2 - 1) * spread;
 			double distance = min + random.nextDouble() * (max - min);
-			BlockPos found = ground(level, center.getX() + (int) (Math.sin(angle) * distance), center.getZ() + (int) (Math.cos(angle) * distance), center.getY(), 7, 9);
+			BlockPos found = level(level, center.offset((int) (Math.sin(angle) * distance), 0, (int) (Math.cos(angle) * distance)));
 			if (found != null && level.getWorldBorder().isWithinBounds(found)) return found;
+		}
+		return null;
+	}
+
+	/** The floor that is closest to a height. Somebody under a tree or a roof does not want anything on top of it. */
+	private static BlockPos level(ServerLevel level, BlockPos at) {
+		for (int step = 0; step <= 9; step++) {
+			if (standable(level, at.below(step))) return at.below(step);
+			if (step <= 7 && standable(level, at.above(step))) return at.above(step);
 		}
 		return null;
 	}
