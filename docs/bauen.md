@@ -108,7 +108,7 @@ STAGE=fresh LEVELS=3,2 SHIFT=40 ./gradlew runEventSweep -Ptrial=/tmp/sprint.txt 
 BATTLE=bt_map=ant,bt_r_size=100,bt_b_size=10 EVENTS=400:meteors ./gradlew runEventSweep -Ptrial=/tmp/battle.txt -PtrialTicks=3000
 ```
 
-Der Dateiname entscheidet: `sprint` lässt je Zahl in `LEVELS` einen Speedrunner los, `battle` eine ganze Schlacht. `STAGE` ist der Anfang: `fresh`, `portal`, `nether`, `fort`, `tall`, `strong` (alle Augen dabei) oder `end`. `SHIFT` sucht andere Orte. `BATTLE` nimmt alle Einstellungen, die mit `bt_` anfangen, `EVENTS` löst zu einem Tick etwas aus, `ONE=0/12` schreibt einen einzelnen Bot mit. Dazu gehört in `server.properties` `level-type=lockout\\:lockout`.
+Der Dateiname entscheidet: `sprint` lässt je Zahl in `LEVELS` einen Speedrunner los, `battle` eine ganze Schlacht. `STAGE` ist der Anfang: `fresh`, `portal`, `nether`, `fort`, `tall`, `strong` (alle Augen dabei) `end`, `bare` (das End ohne Betten) oder `melee` (ein Kampf nach dem anderen in einem geschlossenen Raum, die Zeilen mit `CARD` sind die Auswertung). `SHIFT` sucht andere Orte. `BATTLE` nimmt alle Einstellungen, die mit `bt_` anfangen, `EVENTS` löst zu einem Tick etwas aus, `ONE=0/12` schreibt einen einzelnen Bot mit. Dazu gehört in `server.properties` `level-type=lockout\\:lockout`.
 
 `speedrun <ordner> <bilder/s> <höchstens so viele ticks>` filmt in der Testkonsole die Höhepunkte eines laufenden Bot-Speedruns: Was vorne passiert, bekommt je nach Art ein paar kurze Clips, dazwischen läuft das Spiel ohne Bild so schnell es geht. `list.txt` im Ordner sagt, was auf welchem Clip ist. `leg <fort|tall|strong|end>` setzt den Runner an den Anfang dieses Abschnitts (zum Filmen und Nachstellen). Mit `hands off` und `hud off` verschwinden Zuschauer-Leiste und Anzeige.
 

@@ -250,7 +250,7 @@ final class Runner extends Agent {
 			slips();
 		}
 		else firm = null;
-		if (volley() || ward() || !snug && brawl() || !(snug && body.getHealth() > 4) && refuge()) return;
+		if (volley() || ward() || !snug && hidden == 0 && skiff() || !snug && brawl() || !(snug && body.getHealth() > 4) && refuge()) return;
 		if (snug || rut.distanceTo(pos) > 2.4 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian").contains(state()) || level.dimension() == Level.END) {
 			rut = pos;
 			ruts = goods();
@@ -390,6 +390,11 @@ final class Runner extends Agent {
 			human.doing = "hide";
 			// Somebody is in here with him already. Changing between sword and stones all the time helps nobody, so him first.
 			LivingEntity close = nearest(LivingEntity.class, 2.3, 1.5, e -> e != body && e instanceof net.minecraft.world.entity.monster.Enemy && !(e instanceof net.minecraft.world.entity.monster.Creeper) && human.sees(e) && e.distanceTo(body) < 2.4);
+			// Unless the others keep shooting in through the holes: then those are shut first, as long as nobody sits in them.
+			if (close != null && crowd() > 1 && human.blocks > 0) for (BlockPos p : shell) if (level.getBlockState(p).canBeReplaced() && balks.getOrDefault(p, 0) <= 3 && !new AABB(p).intersects(body.getBoundingBox()) && level.getEntitiesOfClass(LivingEntity.class, new AABB(p), e -> e.isAlive() && e != body).isEmpty()) {
+				close = null;
+				break;
+			}
 			if (close != null) {
 				if (human.strike(close)) last = close;
 				else if (human.ready() < 0.6) human.guard(5);
@@ -2115,6 +2120,113 @@ final class Runner extends Agent {
 		}
 	}
 
+	private double gap(net.minecraft.world.entity.Entity e) {
+		AABB b = e.getBoundingBox();
+		return Math.hypot(Math.max(0, Math.max(b.minX - pos.x, pos.x - b.maxX)), Math.max(0, Math.max(b.minZ - pos.z, pos.z - b.maxZ)));
+	}
+
+	private AbstractBoat launch(LivingEntity e) {
+		ItemStack item = pack.first(s -> s.is(ItemTags.BOATS));
+		if (item.isEmpty()) return null;
+		var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem()));
+		if (!(type.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT) instanceof AbstractBoat b)) return null;
+		// Nobody can put one right under him. But whoever stands close enough to a boat climbs in by himself, so: right beside him.
+		Vec3 best = null;
+		double least = 4.4;
+		for (int i = 0; i < 40; i++) {
+			double along = (i / 4 % 5 - 2) * 0.35, off = i % 2 == 0 ? 1.07 : -1.07;
+			Vec3 at = e.position().add(i % 4 < 2 ? off : along, i / 20 + 0.05, i % 4 < 2 ? along : off);
+			double d = at.distanceTo(body.position());
+			if (d >= least) continue;
+			b.setPos(at);
+			if (!level.noCollision(b, b.getBoundingBox()) || !b.getBoundingBox().inflate(0.2, -0.01, 0.2).intersects(e.getBoundingBox())) continue;
+			least = d;
+			best = at;
+		}
+		if (best == null) return null;
+		b.setPos(best);
+		b.setYRot(body.getYRot());
+		level.addFreshEntity(b);
+		human.swing();
+		pack.take(s -> s.is(item.getItem()), 1);
+		adrift.add(b);
+		return b;
+	}
+
+	private int moor, afloat;
+
+	/** The long black ones hit hard, but sitting in a boat they reach nobody. The same goes for everybody else who only has a sword. */
+	private boolean skiff() {
+		if (skill() < 1 || level.dimension() == Level.END) return false;
+		net.minecraft.world.entity.Mob wild = null, tame = null;
+		int others = 0;
+		for (net.minecraft.world.entity.Mob m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, body.getBoundingBox().inflate(7, 2, 7), m -> m.isAlive() && m instanceof net.minecraft.world.entity.monster.Enemy && !(m instanceof Blaze) && !(m instanceof Enderman) && !(m instanceof net.minecraft.world.entity.monster.Creeper) && !m.isHolding(Items.BOW) && human.sees(m))) {
+			double d = m.distanceTo(body);
+			if (m.getVehicle() instanceof AbstractBoat) {
+				if (d < 5 && (tame == null || d < tame.distanceTo(body))) tame = m;
+			} else if (m.getTarget() == body && !m.isPassenger() && m.getBbWidth() < 1.3) {
+				others++;
+				if (wild == null || d < wild.distanceTo(body)) wild = m;
+			}
+		}
+		if (wild != null && (wild.distanceTo(body) > 4.4 || !boats() || moor > 40 || !(wild instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton) && others < 2 && body.getHealth() > 9)) wild = null;
+		if (wild == null) moor = Math.max(0, moor - 1);
+		if (wild == null && tame == null) return afloat > 0 && moorings();
+		afloat = 200;
+		human.target = null;
+		human.calm = true;
+		net.minecraft.world.entity.Mob loose = wild, foe = tame;
+		human.chore = () -> {
+			human.guards();
+			human.steady();
+			human.doing = "boat";
+			if (loose != null) {
+				human.look(loose.position().add(0, 0.1, 0));
+				human.hold(pack.first(s -> s.is(ItemTags.BOATS)));
+				if (++moor % new int[]{12, 7, 4, 3}[skill()] != 0) return;
+				boolean sits = launch(loose) != null;
+				log((sits ? "boat under " : "no room under ") + loose.getType().toShortString() + String.format(" %.1f", loose.distanceTo(body)));
+				moor = sits ? 0 : moor + 8;
+				return;
+			}
+			double gap = gap(foe);
+			Vec3 away = pos.subtract(foe.position()).multiply(1, 0, 1).normalize();
+			if (gap > 2.7) human.dir(away.scale(-1));
+			else if (gap < 1.8 && human.floor(BlockPos.containing(pos.add(away.scale(0.9))).below())) human.dir(away);
+			if (human.strike(foe)) last = foe;
+			else if (gap < 1.6 && human.ready() < 0.7) human.guard(5);
+		};
+		return true;
+	}
+
+	/** Nobody left in there: he takes his boats along again. */
+	private boolean moorings() {
+		afloat--;
+		adrift.removeIf(b -> b.isRemoved() || b.level() != level);
+		if (body.getHealth() < 9) return false;
+		for (AbstractBoat b : adrift) {
+			if (!b.getPassengers().isEmpty() || b.distanceTo(body) > 6) continue;
+			human.target = null;
+			human.chore = () -> {
+				human.guards();
+				human.doing = "boat";
+				if (b.distanceTo(body) > 3.2) {
+					human.travel(b.position(), 2.4);
+					return;
+				}
+				human.steady();
+				human.look(b.position().add(0, 0.3, 0));
+				if (afloat % 5 != 0) return;
+				human.swing();
+				human.noise(b.blockPosition(), SoundEvents.ITEM_PICKUP, 0.3F, 1.2F);
+				gain(b.getPickResult());
+				b.discard();
+			};
+			return true;
+		}
+		return false;
+	}
+
 	/** A boat under his feet, and he sits in it: no jumping away any more, and his arms are shorter than a sword. */
 	/** When he last had a bed ready for her. */
 	int bombs = -99;
@@ -2135,11 +2247,6 @@ final class Runner extends Agent {
 		void missed() {
 			shun.put(foe.getId(), Runner.this.age + 600);
 			fetch(true);
-		}
-
-		private double gap(net.minecraft.world.entity.Entity e) {
-			AABB b = e.getBoundingBox();
-			return Math.hypot(Math.max(0, Math.max(b.minX - pos.x, pos.x - b.maxX)), Math.max(0, Math.max(b.minZ - pos.z, pos.z - b.maxZ)));
 		}
 
 		/** Whatever is empty and within reach goes back into the bag. */
@@ -2164,35 +2271,6 @@ final class Runner extends Agent {
 				return true;
 			}
 			return false;
-		}
-
-		private boolean launch(Enderman e) {
-			ItemStack item = pack.first(s -> s.is(ItemTags.BOATS));
-			if (item.isEmpty()) return false;
-			var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem()));
-			if (!(type.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT) instanceof AbstractBoat b)) return false;
-			// Nobody can put one right under him. But whoever stands close enough to a boat climbs in by himself, so: right beside him.
-			Vec3 best = null;
-			double least = 4.4;
-			for (int i = 0; i < 40; i++) {
-				double along = (i / 4 % 5 - 2) * 0.35, off = i % 2 == 0 ? 1.07 : -1.07;
-				Vec3 at = e.position().add(i % 4 < 2 ? off : along, i / 20 + 0.05, i % 4 < 2 ? along : off);
-				double d = at.distanceTo(body.position());
-				if (d >= least) continue;
-				b.setPos(at);
-				if (!level.noCollision(b, b.getBoundingBox()) || !b.getBoundingBox().inflate(0.2, -0.01, 0.2).intersects(e.getBoundingBox())) continue;
-				least = d;
-				best = at;
-			}
-			if (best == null) return false;
-			b.setPos(best);
-			b.setYRot(body.getYRot());
-			level.addFreshEntity(b);
-			human.swing();
-			pack.take(s -> s.is(item.getItem()), 1);
-			out.add(b);
-			adrift.add(b);
-			return true;
 		}
 
 		@Override
@@ -2233,7 +2311,9 @@ final class Runner extends Agent {
 					dull++;
 					if (++set < new int[]{12, 7, 4, 3}[skill()] || !human.sees(wild)) return false;
 					set = 0;
-					boolean sits = launch(wild);
+					AbstractBoat under = launch(wild);
+					boolean sits = under != null;
+					if (sits) out.add(under);
 					log((sits ? "boat under " : "no room under ") + wild.getId() + " " + String.format("%.1f", wild.distanceTo(body)));
 					if (sits) dull = 0;
 					else dull += 10;

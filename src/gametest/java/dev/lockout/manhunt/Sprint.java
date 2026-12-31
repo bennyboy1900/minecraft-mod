@@ -115,7 +115,7 @@ public final class Sprint implements ModInitializer {
 			kit(agent, STAGE);
 		}
 
-		private static final String[] ROUNDS = {"wither_skeleton", "wither_skeleton wither_skeleton", "wither_skeleton wither_skeleton wither_skeleton", "wither_skeleton blaze", "blaze blaze", "blaze blaze blaze", "zombie zombie zombie", "skeleton zombie spider"};
+		private static final String[] ROUNDS = {"wither_skeleton wither_skeleton wither_skeleton", "blaze blaze blaze", "blaze blaze blaze blaze blaze", "blaze blaze blaze wither_skeleton wither_skeleton", "zombie skeleton spider", "wither_skeleton wither_skeleton"};
 		private final List<net.minecraft.world.entity.Mob> foes = new ArrayList<>();
 		private final java.util.Map<String, double[]> scores = new java.util.LinkedHashMap<>();
 		private int round = -1, since;
@@ -167,7 +167,7 @@ public final class Sprint implements ModInitializer {
 				int i = 0;
 				for (String kind : ROUNDS[round % ROUNDS.length].split(" ")) {
 					var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(kind));
-					BlockPos at = room.offset(5 - 5 * i, 0, i++ % 2 == 0 ? 5 : -5);
+					BlockPos at = room.offset(5 - 5 * (i % 3), 0, i++ % 2 == 0 ? 5 : -5);
 					if (type.spawn(nether, at, net.minecraft.world.entity.EntitySpawnReason.SPAWNER) instanceof net.minecraft.world.entity.Mob m) {
 						m.setPersistenceRequired();
 						foes.add(m);
