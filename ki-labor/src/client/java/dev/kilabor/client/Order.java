@@ -1,6 +1,5 @@
 package dev.kilabor.client;
 
-import dev.kilabor.lab.Group;
 import dev.kilabor.macro.Quest;
 import dev.kilabor.mc.Live;
 import net.minecraft.client.Minecraft;
@@ -30,16 +29,10 @@ final class Order {
 		});
 	}
 
-	/** Does something that needs the arenas. From the title screen it opens the world of the laboratory first. @return what is in the way, or null */
+	/** Does something that needs the arenas. It opens the world of the laboratory first if somebody is somewhere else. @return what is in the way, or null */
 	static String lab(Consumer<ServerPlayer> what) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.level == null) {
-			Group g = LabScreen.group();
-			LabWorld.open(client, g == null ? Quest.SPEEDRUN : g.config.quest, () -> here(what));
-			return null;
-		}
-		if (Live.server() == null) return "Auf fremden Servern geht das nicht, nur in deiner eigenen Welt";
-		if (!Live.ready()) return "Diese Welt hat keine Arenen. Verlasse sie und starte vom Titelbildschirm aus";
+		if (client.level == null || !Live.ready()) return LabWorld.open(client, Quest.PVP, () -> here(what));
 		client.gui.setScreen(null);
 		here(what);
 		return null;

@@ -1,0 +1,40 @@
+package dev.kilabor.play;
+
+import java.util.Arrays;
+
+/** What is known about one run, with or without a recording of it. */
+public final class Run {
+	public String id = "";
+	/** Of the bot. */
+	public String name = "";
+	public int generation, number, deaths, ticks;
+	public long seed, when;
+	public Genes genes = new Genes();
+	/** Ticks until each part of the way was done, or -1. */
+	public int[] at = new int[Stage.COUNT];
+	/** The place in the recording where that was. */
+	public int[] mark = new int[Stage.COUNT];
+	/** Came with the mod. */
+	public boolean sample;
+
+	public Run() {
+		Arrays.fill(at, -1);
+		Arrays.fill(mark, -1);
+	}
+
+	/** The last part he got to, or null. */
+	public Stage far() {
+		for (int i = Stage.COUNT - 1; i >= 0; i--) if (at[i] >= 0) return Stage.values()[i];
+		return null;
+	}
+
+	/** Further is better, and with the same distance faster is. */
+	public long score() {
+		Stage s = far();
+		return s == null ? 0 : (s.ordinal() + 1) * 10_000_000L - at[s.ordinal()];
+	}
+
+	public String title() {
+		return sample ? name + " (mitgeliefert)" : name + ", Generation " + generation;
+	}
+}

@@ -249,6 +249,7 @@ final class WildBot {
 		me.forward = me.strafe = 0;
 		me.hand = 0;
 		me.turnYaw = me.turnPitch = 0;
+		body.busy = false;
 		if (deed != null) end = run();
 		if (me.dead) return;
 		if (s.dim == Survivor.OVERWORLD && level.dimension() != Level.OVERWORLD) s.dim = level.dimension() == Level.NETHER ? Survivor.NETHER : Survivor.END;
@@ -611,7 +612,8 @@ final class WildBot {
 			level.levelEvent(1501, target, 0);
 			return End.DONE;
 		}
-		if (since % 8 == 0) body.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		if (deed != Deed.TRY_BREAK) body.busy = true;
+		else if (since % 5 == 0) body.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		if (since < (deed == Deed.TRY_BREAK ? 100 : 30)) return End.RUNNING;
 		level.sendParticles(ParticleTypes.SMOKE, me.x, me.y + 1.8, me.z, 5, 0.2, 0.2, 0.2, 0.01);
 		worth += lore().miss(idea);
@@ -634,8 +636,8 @@ final class WildBot {
 				if (!s.can(deed)) return since > 20 ? End.FAILED : End.RUNNING;
 				phase = 1;
 			}
+			body.busy = true;
 			if (since % 8 == 0) {
-				body.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				level.sendParticles(fire ? ParticleTypes.FLAME : ParticleTypes.CRIT, me.x, me.y + 1.2, me.z, 3, 0.3, 0.2, 0.3, 0.01);
 			}
 			// Smelting takes as long as in a real furnace, ten seconds each.
@@ -916,6 +918,8 @@ final class WildBot {
 		return true;
 	}
 
+	private float turnYaw, turnPitch;
+
 	private void think(Brain brain, Goal to) {
 		if (tick % Act.TICKS == 0) {
 			if (brain == Brain.MOVE) {
@@ -927,10 +931,16 @@ final class WildBot {
 				arena.fighters.clear();
 				arena.fighters.addAll(all);
 			} else Senses.fill(scratch, 0, me, arena, to);
-			Policy.sample(Act.HEADS, session.group().live[brain.ordinal()].forward(scratch, 0, session.pass), session.rng, false, act, 0);
+			Act.calm(me, session.group().live[brain.ordinal()].forward(scratch, 0, session.pass), session.rng, act);
+			turnYaw = me.turnYaw;
+			turnPitch = me.turnPitch;
+		} else {
+			Act.apply(me, act, 0);
+			me.turnYaw = turnYaw;
+			me.turnPitch = turnPitch;
 		}
-		Act.apply(me, act, 0);
 		if (brain == Brain.MOVE) me.hand = 0;
+		else me.sensible(arena);
 	}
 
 	private void face(Vec3 to) {

@@ -20,6 +20,8 @@ import java.util.function.Function;
 /** How the bots have developed, and against whom they stand how. */
 final class StatsPage {
 	private static int tab, skill = -1, measure;
+	/** What the simple menu has. */
+	private static final int[] FEW = {0, 1, 6, 7};
 	private static int genA = 0, genB = -1, kit;
 	private static volatile Exam.Score score;
 	private static volatile boolean comparing;
@@ -39,7 +41,12 @@ final class StatsPage {
 	void draw(LabScreen t) {
 		t.groups(34);
 		t.board(10, 54, 462, 231);
-		t.chips("stats", new String[]{"Lernkurve", "Fähigkeiten", "Gruppen", "Generationen", "Strategien", "Meister", "Wissen", "Turnier"}, 18, 60, 446, tab, k -> tab = k);
+		if (!LabScreen.all()) {
+			int at = 0;
+			for (int i = 0; i < FEW.length; i++) if (FEW[i] == tab) at = i;
+			tab = FEW[at];
+			t.chips("few", new String[]{"Fortschritt", "Fähigkeiten", "Entdeckungen", "Turnier"}, 18, 60, 446, at, k -> tab = FEW[k]);
+		} else t.chips("stats", new String[]{"Lernkurve", "Fähigkeiten", "Gruppen", "Generationen", "Strategien", "Meister", "Wissen", "Turnier"}, 18, 60, 446, tab, k -> tab = k);
 		Group g = LabScreen.group();
 		switch (tab) {
 			case 0 -> curve(t, g);
@@ -55,7 +62,7 @@ final class StatsPage {
 
 	private void curve(LabScreen t, Group g) {
 		Pen d = t.d;
-		t.head("Erfolgsquote über alle Versuche", 18, 81);
+		t.head("So oft klappt eine Übung", 18, 81);
 		List<Float> c = g.curve;
 		int n = c.size();
 		float[] xs = new float[n], ys = new float[n];
@@ -63,13 +70,10 @@ final class StatsPage {
 			xs[i] = (i + 1F) * g.every;
 			ys[i] = c.get(Math.min(i, c.size() - 1));
 		}
-		Chart.draw(t, List.of(new Chart.Line("Erfolg", g.config.color, xs, Chart.smooth(ys, Math.min(6, n / 20)))), 16, 90, 220, 88, 0, 1, Look::percent, v -> Look.number(v) + " Versuche");
-		t.head("Spielstärke im 1 gegen 1 (Elo)", 246, 81);
-		Chart.draw(t, List.of(line(g, s -> s.elo)), 244, 90, 222, 88, 0, 0, v -> Look.number(v), v -> "Generation " + Math.round(v));
-		t.head("Erreichte Schritte pro Leben", 18, 186);
-		Chart.draw(t, List.of(line(g, s -> s.milestones)), 16, 195, 220, 82, 0, 0, Look::one, v -> "Generation " + Math.round(v));
-		t.head("Mittlere Überlebenszeit", 246, 186);
-		Chart.draw(t, List.of(line(g, s -> s.survival / 1200)), 244, 195, 222, 82, 0, 0, v -> Look.one(v) + " min", v -> "Generation " + Math.round(v));
+		Chart.draw(t, List.of(new Chart.Line("Erfolg", g.config.color, xs, Chart.smooth(ys, Math.min(6, n / 20)))), 16, 92, 220, 150, 0, 1, Look::percent, v -> Look.number(v) + " Versuche");
+		t.head("Spielstärke im 1 gegen 1", 246, 81);
+		Chart.draw(t, List.of(line(g, s -> s.elo)), 244, 92, 222, 150, 0, 0, v -> Look.number(v), v -> "Generation " + Math.round(v));
+		d.wrapped("Die Übungen werden mit der Zeit schwerer. Deshalb kann die linke Kurve auch mal fallen, obwohl die Bots besser werden. Rechts zählen nur die Kämpfe gegeneinander.", 18, 252, 0.85F, 446, Look.GREY);
 	}
 
 	private static Chart.Line line(Group g, Function<Snapshot, Float> value) {
@@ -100,7 +104,7 @@ final class StatsPage {
 			d.text(s.title, 38, 82, 1.1F, Look.TEXT);
 			t.button("all", "Alle zeigen", 404, 79, 60, 14, () -> skill = -1);
 			List<Chart.Line> lines = new ArrayList<>();
-			for (Group o : LabScreen.lab().groups) lines.add(exam(o, s));
+			for (Group o : LabScreen.fighters()) lines.add(exam(o, s));
 			Chart.draw(t, lines, 18, 100, 446, 160, 0, 1, Look::percent, v -> "Generation " + Math.round(v));
 			d.fitted("Die Prüfung ist für jede Generation und jede Gruppe dieselbe, darum sind die Werte vergleichbar.", 18, 268, 0.75F, 446, Look.GREY);
 			return;
@@ -137,7 +141,7 @@ final class StatsPage {
 	private void groups(LabScreen t) {
 		String[] names = {"Können", "Spielstärke", "Überlebenszeit", "Schritte"};
 		t.chips("measure", names, 18, 80, 240, measure, k -> measure = k);
-		List<Group> all = LabScreen.lab().groups;
+		List<Group> all = LabScreen.fighters();
 		List<Chart.Line> lines = new ArrayList<>();
 		for (Group g : all) lines.add(line(g, switch (measure) {
 			case 0 -> StatsPage::mean;

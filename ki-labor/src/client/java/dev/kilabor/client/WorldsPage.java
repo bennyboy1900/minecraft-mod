@@ -21,7 +21,7 @@ final class WorldsPage {
 	/** Null is the training camp with a bit of everything. */
 	private static Mode mode;
 	private static Skill skill;
-	private static int bots = 200, pace = 8, level = -1, own = -1, rival = -1;
+	private static int bots = 20, pace = 1, level = -1, own = -1, rival = -1;
 	private static Kit.Preset kit = Kit.Preset.ALL;
 	private static boolean everybody;
 	private static String arena = "Meine Arena";
@@ -33,10 +33,95 @@ final class WorldsPage {
 
 	void draw(LabScreen t) {
 		t.groups(34);
+		if (!LabScreen.all()) {
+			if (Live.busy() && Order.host() && !Live.duel) now(t);
+			else simple(t);
+			return;
+		}
 		if (Live.busy() && Order.host() && !Live.duel) running(t);
 		else choose(t);
 		arenas(t);
 	}
+
+	private static final Skill[] SHOWN = {Skill.JUMP, Skill.BRIDGE, Skill.MLG, Skill.CLUTCH, Skill.TOWER, Skill.RUN, Skill.DUEL};
+
+	/** One click and the camera is with a bot. */
+	private void simple(LabScreen t) {
+		Pen d = t.d;
+		Quest q = LabScreen.group().config.quest;
+		boolean pvp = q == Quest.PVP;
+		t.board(10, 54, 462, 84);
+		d.round(20, 64, 40, 40, 3, Look.HOLE);
+		d.item(q.icon, 40, 84, 30);
+		d.fitted("Hauptziel: " + q.title, 70, 64, 1.3F, 220, Look.TEXT);
+		d.wrapped(pvp ? "Die zwei besten Bots kämpfen gegeneinander, jede Runde mit einem anderen Kit." : "Ein Bot fängt in einer echten Welt bei null an. Oben links steht, was er gerade macht und was als Nächstes kommt.", 70, 80, 0.85F, 225, Look.GREY);
+		if (!pvp) d.fitted(q == Quest.EFFECTS ? "Brauen, Wither und Leuchtfeuer können sie nur im Training." : "In echten Welten sind sie noch nicht so weit wie im Training.", 20, 122, 0.75F, 275, Look.GOLD);
+		t.big("goal", "Zuschauen", 310, 72, 150, 32, true, Look.GREEN, () -> Watch.goal(t), "Normales Tempo, die Kamera folgt von selbst");
+		t.board(10, 142, 462, 143);
+		t.head("Oder bei einer Übung zuschauen", 18, 148);
+		for (int i = 0; i < SHOWN.length; i++) {
+			Skill s = SHOWN[i];
+			float x = 18 + i % 4 * 112, y = 160 + i / 4 * 45, o = t.spot("see" + s, x, y, 109, 42, b -> {
+				Sound.click();
+				Watch.skill(t, s);
+			}, "Klicken, um zuzuschauen");
+			d.round(x, y, 109, 42, 2, Look.mix(Look.HOLE, Look.HOVER, o));
+			d.item(s.icon, x + 54.5F, y + 15, 18);
+			d.fittedCentered(s.title, x + 54.5F, y + 29, 0.85F, 103, Look.TEXT);
+		}
+		t.button("camp", "Viele Bots auf einmal", 18, 257, 130, 18, () -> Watch.camp(t), "40 Bots üben nebeneinander, jeder etwas anderes");
+		d.wrapped("Alles läuft in normalem Tempo. Das schnelle Training rechnet unsichtbar im Hintergrund weiter.", 158, 257, 0.8F, 306, Look.GREY);
+	}
+
+	/** Somebody is being watched right now. */
+	private void now(LabScreen t) {
+		Pen d = t.d;
+		List<Session.View> all = Live.views;
+		t.board(10, 54, 462, 231);
+		d.fitted(Live.title, 18, 62, 1.4F, 300, Look.TEXT);
+		d.fitted(all.size() == 1 ? all.getFirst().name() + ": " + all.getFirst().doing() : "Klick auf einen Bot, um ihm zu folgen", 18, 80, 0.85F, 300, Look.GREY);
+		t.button("stop", "Etwas anderes anschauen", 352, 61, 112, 18, () -> {
+			Follow.stop();
+			Order.here(p -> Live.stop());
+		});
+		t.toggle("mark", "Alle Bots markieren", 352, 82, 112, Live.highlight, v -> Live.highlight = v, "Sie leuchten, auch durch Wände");
+		List<Session.View> order = Live.ranking(all);
+		t.scroll("now", 18, 96, 446, 116, y -> {
+			for (int i = 0; i < order.size(); i++) {
+				Session.View v = order.get(i);
+				float x = 18 + i % 4 * 110, ry = y + i / 4 * 30;
+				if (!t.visible(ry, 28)) continue;
+				int k = all.indexOf(v);
+				float o = t.spot("n" + v.bot(), x, ry, 107, 27, b -> {
+					t.minecraft().gui.setScreen(null);
+					Follow.start(k);
+				}, "Klicken, um zu folgen");
+				d.round(x, ry, 107, 27, 2, Follow.bot() == k ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
+				d.fitted(v.name(), x + 5, ry + 4, 0.85F, 98, v.dead() ? 0xFF5F7380 : Look.TEXT);
+				d.fitted(v.doing(), x + 5, ry + 13.5F, 0.7F, 98, Look.GREY);
+				d.bar(x + 5, ry + 22, 97, 2, v.health(), Look.RED);
+			}
+			return (order.size() + 3) / 4 * 30F;
+		});
+		int rate = Live.server() == null ? 20 : Math.round(Live.server().tickRateManager().tickrate());
+		t.chips("fast", new String[]{"Zeitlupe", "Normal", "2× schneller", "5× schneller"}, 18, 219, 446, rate < 20 ? 0 : rate == 20 ? 1 : rate <= 40 ? 2 : 3, i -> Order.here(p -> Live.speed(FAST[i])));
+		t.big("follow", "Weiter zuschauen", 18, 243, 218, 24, true, Look.GREEN, () -> {
+			t.minecraft().gui.setScreen(null);
+			if (Follow.bot() < 0) Follow.wanted = true;
+		});
+		t.button("fly", "Selbst herumfliegen", 246, 245, 105, 20, () -> {
+			t.minecraft().gui.setScreen(null);
+			Follow.stop();
+			Order.here(p -> Live.overview(p, 0));
+		}, "Von oben auf alles schauen");
+		t.button("join", "Mitmischen", 359, 245, 105, 20, () -> {
+			t.minecraft().gui.setScreen(null);
+			Follow.stop();
+			Order.here(p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE));
+		}, "Im Kreativmodus Blöcke setzen und Bots schlagen");
+	}
+
+	private static final int[] FAST = {10, 20, 40, 100};
 
 	private void choose(LabScreen t) {
 		Pen d = t.d;
@@ -53,7 +138,7 @@ final class WorldsPage {
 			}, m == null ? "Alle in einer Welt: die Hälfte übt Bewegung, die anderen kämpfen gegeneinander und gegen Monster" : m.desc(g.config.quest));
 			d.round(x, y, 69, 29, 2, m == mode ? Look.CHOSEN : Look.mix(Look.HOLE, Look.HOVER, o));
 			d.item(m == null ? "target" : m.icon(g.config.quest), x + 34.5F, y + 10, 13);
-			d.fittedCentered((m == null ? "Trainingslager" : m.title(g.config.quest).replace(" Evolution", "")), x + 34.5F, y + 20, 0.72F, 65, m == mode ? 0xFFFFFFFF : Look.GREY);
+			d.fittedCentered((m == null ? "Trainingslager" : m.title(g.config.quest)), x + 34.5F, y + 20, 0.72F, 65, m == mode ? 0xFFFFFFFF : Look.GREY);
 			k++;
 		}
 		boolean wild = wild(mode);
@@ -95,13 +180,13 @@ final class WorldsPage {
 		t.big("start", t.minecraft().level == null ? "Laborwelt öffnen und starten" : "Starten", 18, 240, 286, 24, true, Look.GREEN, () -> {
 			String no;
 			if (wild) {
-				List<Group> who = everybody ? List.copyOf(LabScreen.lab().groups) : List.of(g);
+				List<Group> who = everybody ? List.copyOf(LabScreen.fighters()) : List.of(g);
 				no = Order.any(p -> Live.wild(who, Live.modeOf(mode), bots, p));
 			} else {
 				Snapshot o = own < 0 ? null : LabScreen.kept(g, own), r = rival < 0 ? null : LabScreen.kept(g, rival);
 				ArenaSession.Setup s = new ArenaSession.Setup(mode, skill, bots, level < 0 ? -1 : level / 10F, kit, o, r, pace);
 				boolean side = everybody && (mode == null || mode == Mode.MOVEMENT || mode == Mode.BOSS) && own < 0;
-				List<Group> who = side ? List.copyOf(LabScreen.lab().groups) : List.of(g);
+				List<Group> who = side ? List.copyOf(LabScreen.fighters()) : List.of(g);
 				no = Order.lab(p -> Live.arena(who, s, p));
 			}
 			if (no != null) t.say(no, Look.GOLD);
@@ -158,7 +243,7 @@ final class WorldsPage {
 			Follow.director = v;
 			if (v && Follow.bot() < 0 && !Live.views.isEmpty()) Follow.start(0);
 		}, "Wechselt von selbst zu dem Bot,", "der gerade am weitesten ist");
-		t.toggle("glow", "Die besten drei leuchten", 165, 235, 139, Live.highlight, v -> Live.highlight = v);
+		t.toggle("glow", "Alle Bots markieren", 165, 235, 139, Live.highlight, v -> Live.highlight = v);
 		String[] names = {"Überblick", "Schubsen", "Mitmischen", Live.wild() ? "Nacht" : "Zombie"};
 		String[] tips = {"Von oben auf alle schauen", "Stößt alle Bots weg, um Clutch und Gleichgewicht zu testen", "In den Kreativmodus wechseln, hier und jetzt", Live.wild() ? "Macht Nacht" : "Setzt einen Zombie vor dich"};
 		for (int i = 0; i < 4; i++) {
@@ -202,7 +287,7 @@ final class WorldsPage {
 		t.head("Deine Arenen", 324, 60);
 		List<Template> all = LabScreen.lab().templates;
 		t.scroll("arenas", 324, 71, 142, 82, y -> {
-			if (all.isEmpty()) return d.wrapped("Baue in der Arena-Dimension etwas Eigenes und speichere es hier. Bots trainieren darin im Modus „Free Training“, und du kannst dort gegen sie kämpfen.", 324, y, 0.8F, 138, Look.GREY);
+			if (all.isEmpty()) return d.wrapped("Baue in der Arena-Dimension etwas Eigenes und speichere es hier. Bots trainieren darin im Modus „Eigene Arenen“, und du kannst dort gegen sie kämpfen.", 324, y, 0.8F, 138, Look.GREY);
 			for (int i = 0; i < all.size(); i++) {
 				float ry = y + i * 16;
 				d.round(324, ry, 137, 15, 2, Look.HOLE);

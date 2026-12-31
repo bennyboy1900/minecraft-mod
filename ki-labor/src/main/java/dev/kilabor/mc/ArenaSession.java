@@ -397,10 +397,17 @@ public final class ArenaSession implements Session {
 				p.tape[i].note(b.x, k * b.obs, b.act, k * b.heads);
 				b.gamma[k] = 0.99F;
 				Act.apply(p.env.bots[i], b.act, k * b.heads);
+				if (!lapse) p.env.bots[i].sensible(p.env.arena);
 			} else {
 				Senses.fill(p.scratch, 0, p.env.bots[i], p.env.arena, p.env.goals[i]);
-				Policy.sample(Act.HEADS, (other ? rival : own).forward(p.scratch, 0, p.pass), p.dice, false, p.act, 0);
-				Act.apply(p.env.bots[i], p.act, 0);
+				float[] y = (other ? rival : own).forward(p.scratch, 0, p.pass);
+				if (lapse) {
+					Policy.sample(Act.HEADS, y, p.dice, false, p.act, 0);
+					Act.apply(p.env.bots[i], p.act, 0);
+				} else {
+					Act.calm(p.env.bots[i], y, p.dice, p.act);
+					p.env.bots[i].sensible(p.env.arena);
+				}
 				// An attempt with gaps is no example for anybody.
 				if (!other) p.tape[i].begin(false);
 			}
@@ -688,7 +695,7 @@ public final class ArenaSession implements Session {
 		List<View> out = new ArrayList<>();
 		for (Plot p : plots) for (int i = 0; i < p.bot.length; i++) {
 			Fighter f = p.env.bots[i];
-			String doing = p.env instanceof MoveEnv m ? m.task.title + " " + Math.round(m.level * 100) + " %" : p.env instanceof BossEnv b ? "gegen " + Group.mob(b.level) : f.dead ? "ausgeschieden" : p.env instanceof DuelEnv d ? "Kampf mit " + (i == 0 ? d.kind : d.rivals).title : "Kampf";
+			String doing = p.env instanceof MoveEnv m ? m.task.title + ", Stufe " + Math.clamp((int) (m.level * dev.kilabor.lab.Levels.STEPS) + 1, 1, dev.kilabor.lab.Levels.STEPS) : p.env instanceof BossEnv b ? "gegen " + Group.mob(b.level) : f.dead ? "ausgeschieden" : p.env instanceof DuelEnv d ? "Kampf mit " + (i == 0 ? d.kind : d.rivals).title : "Kampf";
 			out.add(new View(p.bot[i], who(p, i).name, p.body[i] == null || p.body[i].isRemoved() ? -1 : p.body[i].getId(), f.health / f.maxHealth, doing + (p.idea && i == 0 ? " (probiert Neues)" : ""), p.env.sum[i], f.dead,
 					setup.versus != null ? score[i].get() : points[p.bot[i] % points.length], new Vec3(f.x + p.origin.getX(), f.y + p.origin.getY(), f.z + p.origin.getZ()), crowd(i)));
 		}

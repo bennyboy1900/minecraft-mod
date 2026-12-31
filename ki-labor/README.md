@@ -6,8 +6,6 @@ Die Mod liegt komplett in diesem Ordner, hat einen eigenen Build und braucht Ram
 
 ![Übersicht](docs/uebersicht.png)
 
-![Trainingslager](docs/trainingslager.png)
-
 ## Installieren
 
 Benötigt werden Minecraft 26.4.1, Fabric Loader ab 0.20.1, die passende Fabric API und Java 25. Die Datei `ki-labor-….jar` kommt in den Ordner `mods`.
@@ -23,31 +21,34 @@ Das Ergebnis liegt in `build/libs`. Die Mod ist für den Einzelspieler gedacht.
 
 ## Der schnellste Weg
 
-1. Im Titelbildschirm auf **KI-Labor** klicken und aussuchen, wofür die Bots trainieren: Speedrun, PvP, Full Netherite oder How Did We Get Here.
-2. **Trainieren** drücken. Das läuft auch auf dem Titelbildschirm weiter und rechnet so schnell, wie der Computer kann.
-3. Unter **Welten** das **Trainingslager** starten. Bis zu 300 Bots üben gleichzeitig in einer sichtbaren Welt, U folgt dem Ersten der Rangliste.
-4. Unter **Duell** selbst gegen einen Bot antreten.
+1. Im Titelbildschirm auf **KI-Labor** klicken und **Speedrun** oder **PvP** aussuchen. Beides ist komplett getrennt, mit eigenen Menüs und eigenen Welten.
+2. **Speedrun**: „Generation 0 starten“ öffnet eine nagelneue Welt, und die Kamera ist gleich beim ersten Bot.
+3. **PvP**: trainieren lassen (läuft auch auf dem Titelbildschirm weiter), in der Arena zuschauen oder selbst zum Duell antreten.
 
 | Taste | Wirkung |
 |---|---|
 | K | Menü öffnen |
-| U | dem Ersten der Rangliste folgen, noch einmal: aufhören |
-| , und . | zum vorigen oder nächsten Bot |
+| U | Kamera lösen, noch einmal: zurück zum Bot |
+| , und . | zum vorigen oder nächsten Bot, in Aufnahmen zum vorigen oder nächsten Schritt |
+| Tab halten | im Speedrun alle Schritte neben der Rangliste |
 
 Alle Tasten lassen sich in den Minecraft-Optionen ändern.
 
-## Vier Ziele
+## Speedrun
 
-Jede Gruppe trainiert für genau ein Ziel. Netze, Wissen, Bestleistungen und Generationen liegen getrennt in einem eigenen Ordner, und jedes Ziel hat seine eigene Laborwelt. Wer eine neue Welt mit den Arenen erstellt, wird beim ersten Betreten nach dem Ziel gefragt.
+Eine Generation ist ein Rennen in echten Minecraft-Welten, vom ersten Holz bis zum Enderdrachen. Alle Bots starten auf derselben Map, aber jeder ist allein in seiner eigenen Kopie von Oberwelt, Nether und Ende. Danach geben die Besten weiter, wie sie spielen, und die nächste Generation startet von selbst, auf Wunsch auf einer neuen Map.
 
-| Ziel | Worum es geht |
-|---|---|
-| Speedrun | so schnell wie möglich zum Enderdrachen |
-| PvP | 1 gegen 1 mit elf Kits, von der Faust bis zu Speer und Mace |
-| Full Netherite | so schnell wie möglich eine komplette Netheritrüstung |
-| How Did We Get Here | so schnell wie möglich alle 35 Effekte gleichzeitig |
+**Jede Zahl im Menü kommt aus so einem echten Lauf.** Es gibt keine Schnellrechnung mehr, die etwas anderes behauptet als das, was man in der Welt sieht.
 
-Speedrun, Netherite und Effekte werden in einer vereinfachten Fassung des Spiels geübt. In echten Welten können die Bots nicht brauen und weder Wither noch Leuchtfeuer benutzen, die Effekte gibt es deshalb nur in der Simulation vollständig.
+- **Programmiert** ist, wie man Minecraft spielt: Wege finden, abbauen, bauen, kämpfen, Portal gießen, Lohen, Enderperlen, Stronghold und Drache. Die Bots benutzen dafür denselben Läufer wie der Manhunt-Modus von Rambazamba.
+- **Gelernt** wird die Strategie: wie viele Ruten, Perlen, Betten, Blöcke und Mahlzeiten man mitnimmt, ob sich Dorf und Bogen lohnen, was man weglässt und wie sicher die Hände sind. Bleibt die Map gleich, merken sie sich auch, wo Lava, Festung und Stronghold liegen.
+- **Beste Läufe**: Die schnellsten und die ersten Läufe zu jedem Schritt werden aufgenommen und lassen sich im Spiel noch einmal anschauen, mit freier Kamera, Pause und Sprung zu jedem Schritt.
+- **Eigene Runde**: 1 bis 300 Bots nur zum Zuschauen, immer in einer neuen Welt. Bis 8 Bots bekommt jeder seine eigene Kopie, darüber stehen alle mit Abstand in einer Welt. Das Training bleibt davon unberührt.
+- Wer fünfmal stirbt, ist raus.
+
+Bei hohem Tempo wartet die Uhr auf die Welt, wenn sie noch nicht fertig gebaut ist, damit kein Bot vor leerem Land herumsteht. Weiter weg als etwa 50 Blöcke von Bots und Zuschauer halten Tiere und Monster still, das spart die meiste Rechenzeit.
+
+GEMESSEN
 
 ## PvP
 
@@ -78,58 +79,14 @@ Mit Speer und Mace gewinnen die Bots vor allem mit Windkugel und Mace. Den Sprun
 
 ![Bot gegen Bot](docs/bot-gegen-bot.png)
 
-## Was es gibt
+## Wie die PvP-Bots lernen
 
-- **Training**: acht Modi, frei mischbar. Anzahl der Bots, parallele Welten, Tempo der Simulation, Lerntempo und Lauftempo sind getrennt einstellbar.
-- **Bots**: Rangliste, Werte, Herkunft und Entwicklung jedes einzelnen Bots.
-- **Welten**: Trainingslager, einzelne Modi oder echtes Survival ansehen, Ticktempo und Zeitraffer ändern, Bots schubsen, Monster setzen, eigene Arenen bauen und speichern. Mehrere Gruppen können nebeneinander in derselben Welt trainieren. Unter PvP kämpfen auf Wunsch alle in einer einzigen großen Arena.
-- **Duell**: 1 gegen 1 gegen jede gespeicherte Generation, danach eine Auswertung für beide Seiten.
-- **Statistiken**: Lernkurve, Fähigkeiten, Gruppen, Generationen, Strategien, Meister, Wissen und Turniere, bei denen man das Kit aussuchen kann.
-
-## Niemand sagt ihnen, wie Minecraft geht
-
-Eine neue Gruppe weiß nicht, dass Bäume Holz geben, wie eine Spitzhacke gemacht wird oder woher Obsidian, Lohenruten und Enderperlen kommen. Sie kann nur erkunden, graben, kämpfen, sich verstecken und ausprobieren:
-
-- **Unbekanntes abbauen**: Ein Block, den sie sehen, mit dem Werkzeug, das sie haben. Mit dem falschen kommt nichts heraus.
-- **Ein unbekanntes Wesen angreifen** und sehen, was es fallen lässt.
-- **Einen Gegenstand an etwas benutzen**, zum Beispiel den Wassereimer an Lava.
-- **Dinge kombinieren**: ein bis drei Gegenstände in einem von sechs Mustern oder im Ofen.
-
-Was klappt, steht mit Name und Generation im Wissensbuch (**Statistiken → Wissen**) und ist ab dann für die ganze Gruppe möglich. Auch Sackgassen merkt sie sich. Einen Portalrahmen kennt sie erst, wenn jemand eine Portalruine gesehen hat, und Netherfestungen erst, wenn jemand vor einer stand. 44 Dinge gibt es zu entdecken.
-
-Damit sie auch das Herausfinden selbst lernen, beginnen 30 % der Durchgänge ohne oder nur mit einem Teil des Wissens. **Alles vergessen** löscht das Wissen, Kämpfen und Bewegen bleiben.
-
-Gemessen: Im schnellen Training fand eine neue Gruppe aus 100 Bots, die nur Strategie übte, in 30 Sekunden alle 44 Dinge, nach rund 125.000 Versuchen. In einer echten Welt fanden 60 trainierte Bots mit gelöschtem Wissen in etwa 8 Spielminuten 12 Dinge, bis zu Steinspitzhacke, Ofen und Kohle.
-
-Vorgegeben bleiben die Ziele, also welche Schritte Belohnung bringen, und die Auswahl der Muster und Handgriffe. Ein Bot stellt sich keine neuen Aktionen aus dem Nichts vor.
-
-![Wissen](docs/wissen.png)
-
-## Kein Schritt ist Pflicht
-
-Der **Weg zum Drachen** auf der Übersicht ist kein Plan, sondern zeigt, was die Bots wirklich machen. Wer ohne einen Schritt weiterkommt, hat ihn ausgelassen und bekommt dafür genauso viel wie jemand, der ihn gemacht hat. Weil Zeit etwas kostet, lohnen sich Abkürzungen.
-
-In den Nether führen drei Wege, und alle müssen erst entdeckt werden:
-
-- **Mit Diamanten**: Diamantspitzhacke, dann zehn Obsidian abbauen.
-- **Gießen**: eine Form aus Stein neben einem Lavasee, dann Eimer für Eimer Lava mit Wasser zu Obsidian machen. Darauf kommt nur, wer schon ein Portal gesehen hat und weiß, was Wasser mit Lava macht.
-- **Portalruine**: Truhe leeren, weinenden Obsidian aus dem Weg räumen, Lücken mit gefundenem oder gegossenem Obsidian schließen. Weinenden Obsidian bricht auch eine Steinspitzhacke weg, es dauert nur etwa eine Minute und bringt nichts ein.
-
-![Erst die Form, dann das fertige Portal](docs/portal.png)
-
-Auch Rüstung, Schild oder Eisenspitzhacke sind freiwillig. Schritte, die zuletzt meist fehlen, sind in der Leiste durchgestrichen und haben einen goldenen Balken. Fährt man mit der Maus darüber, steht dort, wie viele Bots sie auslassen. Wer einem Bot in einer Survival-Welt folgt, sieht oben links dessen eigenen Weg.
-
-Gemessen: Eine neue Gruppe entdeckte beide Abkürzungen selbst. Nach 100 Sekunden Training waren in der vereinfachten Fassung von rund 18.300 Portalen 98 % gegossen und 2 % reparierte Ruinen. Nur eines entstand aus selbst abgebautem Obsidian.
-
-## Wie die Bots lernen
-
-Jede Gruppe teilt sich drei neuronale Netze. Was ein Bot erlebt, lernen alle.
+Jede Gruppe teilt sich neuronale Netze. Was ein Bot erlebt, lernen alle.
 
 | Netz | Entscheidet | Wie oft |
 |---|---|---|
 | Kampf | Laufen, Springen, Sprinten, Schleichen, Zielen, Schlagen, Schild, Bogen | 10× pro Sekunde |
 | Bewegung | dasselbe für Parkour, Brücken, MLG, Clutch und Hochbauen | 10× pro Sekunde |
-| Strategie | was als Nächstes dran ist, zum Beispiel Holz holen oder Eisen schmelzen | nach jeder Aufgabe |
 
 Gelernt wird mit PPO, einem üblichen Verfahren für Reinforcement Learning, vollständig in Java und ohne fremde Bibliotheken. Dazu kommen:
 
@@ -139,18 +96,9 @@ Gelernt wird mit PPO, einem üblichen Verfahren für Reinforcement Learning, vol
 - **Ruhige Netze**: Gespielt, geprüft und gespeichert wird der Durchschnitt der letzten Lernschritte. Der gewann im Test 58 % gegen das neueste Netz allein.
 - **Vom Ersten lernen**: Von jeder Fähigkeit werden die 16 besten Versuche Schritt für Schritt gespeichert, mit Name und Generation (**Statistiken → Meister**). Beim Lernen dienen sie allen anderen als Vorbild. Alte Bestleistungen verlieren langsam an Wert und werden durch neue ersetzt.
 - **Neues ausprobieren**: In 8 von 100 Versuchen folgt ein Bot absichtlich einem ungewöhnlichen Einfall. Geht es schief, wird daraus nicht gelernt. Gehört es zu den besten Versuchen, wird es zum Vorbild. Der Anteil ist einstellbar.
-- **Zwischenstände**: Die Hälfte der Survival-Versuche beginnt dort, wo ein anderer schon war. Behalten werden die Stände mit der besten Ausrüstung, und Stellen, an denen es zuletzt voranging, kommen öfter dran.
-- **Neugier**: Etwa jede dreißigste Entscheidung im Survival gehört etwas Unbekanntem in der Nähe, wenn es dort eines gibt, und jede hundertste einer frischen Entdeckung. Ohne das blieb eine Gruppe im Test vor den Lohen hängen, mit Neugier besiegte sie nach knapp zwei Minuten den Drachen in der vereinfachten Fassung.
-- **Selten Benutztes**: Was im Survival bekannt ist, aber kaum jemand macht, bringt einen kleinen Bonus und wird ab und zu bewusst ausprobiert, solange es an der Stelle überhaupt geht. Erst damit begann die Gruppe für die Effekte in der Simulation zu brauen und den Wither zu besiegen.
 - **Verschiedene Kampfplätze**: flach, mit Blöcken, Hügeln, Wasser, Mauern oder einer Anhöhe.
 - **Vererbung**: Sechs Charakterwerte je Bot werden an Nachkommen weitergegeben und verändern sich leicht.
 - **Prüfungen**: Nach jeder Generation beantworten alle dieselben Aufgaben. Nur so sind Generationen vergleichbar, und nur daraus ergeben sich die Phasen 1 bis 4.
-
-### Gelernt oder programmiert?
-
-Gelernt sind alle Bewegungen und Schläge in Kampf und Bewegungsübungen sowie die Strategie im Survival.
-
-Programmiert sind die Regeln der Simulation, die Belohnungen, die einfachen Trainingspartner und im Survival die Ausführung einer Entscheidung: Wegsuche, Abbauen, das Auslegen eines bekannten Rezepts, das Gießen und Reparieren eines Portals, Schwimmen und der Weg, den Enderaugen zeigen. Kommt das Bewegungsnetz an einer Stelle zwei Sekunden lang nicht weiter, hilft eine einfache Regel über diese Stelle hinweg.
 
 ### Zeitraffer in einer sichtbaren Welt
 
@@ -177,7 +125,6 @@ Der große Sprung beim Brückenbau kommt von einer besseren Übung: Vorher lohnt
 ## Grenzen
 
 - Kämpfe und Bewegung üben die Bots in einer Nachbildung der Minecraft-Physik. Kleine Unterschiede zum echten Spiel bleiben.
-- Das ganze Spiel bis zum Drachen wird in einer stark vereinfachten Fassung geübt. In echten Welten kommen die Bots deutlich weniger weit, im Test bis zu Steinwerkzeug, Kohle und Rohreisen. Gießen, Ruine reparieren und der Gang in den Nether klappten in der echten Welt mit fertiger Ausrüstung neben einem Lavasee. Von null aus haben die Bots das dort noch nicht geschafft. **Durchgespielt hat noch kein Bot eine echte Welt.**
 - Während eines Duells liegt dein Inventar nur im Arbeitsspeicher. Beim Verlassen der Welt kommt es zurück, nach einem Absturz mitten im Kampf unter Umständen nicht.
 - Alle Texte sind deutsch.
 
@@ -191,7 +138,8 @@ Der große Sprung beim Brückenbau kommt von einer besseren Übung: Vorher lohnt
 |---|---|
 | `learn` | Netze und PPO |
 | `sim` | Physik, Kampf und Bewegungsübungen |
-| `macro` | vereinfachtes Survival für die Strategie |
+| `play` | der Speedrun: Läufer, Welten, Generationen, Aufnahmen |
+| `macro` | altes vereinfachtes Survival, im Menü nicht mehr erreichbar |
 | `lab` | Gruppen, Generationen, Prüfungen, Speichern |
 | `mc` | Bots, Arenen und Duelle im echten Spiel |
 | `client` | Menüs und Kamera |

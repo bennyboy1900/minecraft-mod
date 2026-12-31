@@ -36,6 +36,10 @@ public final class BotEntity extends Mannequin {
 	/** Told about blows of real players in a virtual fight. */
 	public java.util.function.BiConsumer<DamageSource, Float> struck;
 	private int swings;
+	/** Looks down at what the hands are making. */
+	public boolean busy;
+	/** Where it seems to look. The head follows the fighter a little softer, otherwise it would tremble. */
+	private float yaw, pitch;
 	private boolean wasUsing;
 
 	public BotEntity(ServerLevel level, String name, int color, int index) {
@@ -78,6 +82,8 @@ public final class BotEntity extends Mannequin {
 
 	public void show(Vec3 pos, float yaw) {
 		snapTo(pos.x, pos.y, pos.z, yaw, 0);
+		this.yaw = yaw;
+		pitch = 0;
 		setYHeadRot(yaw);
 		setYBodyRot(yaw);
 	}
@@ -85,9 +91,11 @@ public final class BotEntity extends Mannequin {
 	/** Puts the body where the fighter is and gives it what the fighter holds. */
 	public void follow(Fighter f, double ox, double oy, double oz) {
 		setPos(f.x + ox, f.y + oy, f.z + oz);
-		setYRot(f.yaw);
-		setXRot(f.pitch);
-		setYHeadRot(f.yaw);
+		yaw = dev.kilabor.sim.Body.wrap(yaw + dev.kilabor.sim.Body.wrap(f.yaw - yaw) * 0.5F);
+		pitch += ((busy ? 45 : f.pitch) - pitch) * 0.4F;
+		setYRot(yaw);
+		setXRot(pitch);
+		setYHeadRot(yaw);
 		setOnGround(f.ground);
 		setDeltaMovement(f.vx, f.vy, f.vz);
 		setSprinting(f.sprint);

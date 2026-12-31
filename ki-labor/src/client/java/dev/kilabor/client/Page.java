@@ -1,12 +1,25 @@
 package dev.kilabor.client;
 
-/** The parts of the main menu. */
+/** The parts of the menus. The speedrun and the fights have nothing to do with each other, so each has its own. */
 enum Page {
-	HOME("Übersicht"), TRAINING("Training"), BOTS("Bots"), WORLDS("Welten"), DUEL("Duell"), STATS("Statistiken"), SETTINGS("Einstellungen");
+	RACE("Übersicht", Area.RACE), FREE("Eigene Runde", Area.RACE), RUNS("Beste Läufe", Area.RACE), CLASSES("Generationen", Area.RACE), RULES("Einstellungen", Area.RACE),
+	HOME("Übersicht", Area.PVP), TRAINING("Training", Area.PVP), BOTS("Bots", Area.PVP), WORLDS("Zuschauen", Area.PVP), DUEL("Duell", Area.PVP), STATS("Statistiken", Area.PVP), SETTINGS("Einstellungen", Area.PVP);
+
+	enum Area {
+		RACE("Speedrun"), PVP("PvP");
+
+		final String title;
+
+		Area(String title) {
+			this.title = title;
+		}
+	}
 
 	final String title;
+	final Area area;
 
-	Page(String title) {
+	Page(String title, Area area) {
 		this.title = title;
+		this.area = area;
 	}
 }

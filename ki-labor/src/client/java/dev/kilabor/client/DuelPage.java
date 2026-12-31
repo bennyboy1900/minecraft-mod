@@ -25,6 +25,8 @@ final class DuelPage {
 	private static final Kit.Preset[] with = {Kit.Preset.SPEAR_MACE, Kit.Preset.MACE};
 	private static final int[] FIELDS = {1, 2, 4, 9, 16, 25, 50}, LAPSE = {1, 2, 4, 8, 16};
 	static final int[] SIDES = {0xFF5AA9FF, 0xFFFF6B5E};
+	/** Which of the four difficulties, the last one is the newest generation. */
+	private static int hard = 3;
 	private static int fields = 4, lapse = 1;
 	private static volatile Exam.Score score;
 	private static volatile boolean counting;
@@ -65,14 +67,21 @@ final class DuelPage {
 			return bots.length * 16F;
 		});
 		t.board(164, 54, 308, 231);
+		boolean full = LabScreen.all();
+		if (!full) {
+			List<Snapshot> old = LabScreen.kept(g);
+			generation = hard == 3 ? -1 : old.get((old.size() - 1) * (hard + 1) / 4).number;
+			if (LabScreen.lab().templates.isEmpty()) arena = -1;
+		}
 		Snapshot s = generation < 0 ? LabScreen.kept(g, Integer.MAX_VALUE) : LabScreen.kept(g, generation);
 		List<Snapshot> kept = LabScreen.kept(g);
 		t.button("bots", "Bot gegen Bot", 396, 58, 70, 14, () -> versus = true, "Lass zwei Bots gegeneinander kämpfen und schau zu");
 		d.centered("Du", 226, 68, 1.4F, Look.TEXT);
 		d.centered("gegen", 262, 72, 0.8F, Look.GREY);
 		d.fitted(bots[BotsPage.chosen].name, 288, 68, 1.4F, 104, Look.TEXT);
-		d.fitted("Generation " + s.number + " · " + Math.round(s.elo) + " Elo · Prüfung " + Look.percent(s.score[0]), 288, 83, 0.75F, 176, Look.GREY);
-		t.slider("gen", "Generation", generation < 0 ? s.number + " (neueste)" : Integer.toString(s.number), 174, 92, 288, kept.indexOf(s), kept.size(), i -> generation = i == kept.size() - 1 ? -1 : kept.get(i).number, "Zum Üben eine alte Generation, für die Herausforderung die neueste");
+		d.fitted(!full ? "Stand: Generation " + s.number : "Generation " + s.number + " · " + Math.round(s.elo) + " Elo · Prüfung " + Look.percent(s.score[0]), 288, 83, 0.75F, 176, Look.GREY);
+		if (!full) t.chips("hard", new String[]{"Leicht", "Mittel", "Schwer", "Voll trainiert"}, 174, 95, 288, hard, i -> hard = i);
+		else t.slider("gen", "Generation", generation < 0 ? s.number + " (neueste)" : Integer.toString(s.number), 174, 92, 288, kept.indexOf(s), kept.size(), i -> generation = i == kept.size() - 1 ? -1 : kept.get(i).number, "Zum Üben eine alte Generation, für die Herausforderung die neueste");
 		t.head("Kit für beide", 174, 113);
 		int k = 0;
 		List<Kit.Preset> kits = new java.util.ArrayList<>(List.of(DuelEnv.ARTS));
@@ -89,14 +98,14 @@ final class DuelPage {
 			d.fitted(p.many() ? "Zufällig" : p.title, x + 17, y + 5, 0.75F, 52, p == kit ? 0xFFFFFFFF : Look.GREY);
 			k++;
 		}
-		t.head("Arena", 174, 184);
 		List<Template> all = LabScreen.lab().templates;
+		if (full || !all.isEmpty()) t.head("Arena", 174, 184);
 		if (arena >= all.size()) arena = -1;
 		int n = Math.min(all.size(), 5);
 		String[] names = new String[n + 1];
 		names[0] = "Standard";
 		for (int i = 0; i < n; i++) names[i + 1] = all.get(i).name();
-		t.chips("arena", names, 174, 194, 288, Math.min(arena, n - 1) + 1, i -> arena = i - 1);
+		if (full || !all.isEmpty()) t.chips("arena", names, 174, 194, 288, Math.min(arena, n - 1) + 1, i -> arena = i - 1);
 		boolean ready = !Live.duel;
 		t.big("duel", Live.duel ? "Der Kampf läuft" : "Kampf starten", 174, 220, 288, 26, ready, Look.GREEN, () -> {
 			Template place = arena < 0 ? null : all.get(arena);
@@ -106,11 +115,12 @@ final class DuelPage {
 			if (no != null) t.say(no, Look.GOLD);
 		});
 		if (Live.duel) t.button("give", "Aufgeben", 174, 252, 288, 15, () -> Order.here(p -> Live.stop()));
+		else if (!full) d.wrapped("Deine Sachen bekommst du nach dem Kampf zurück.", 174, 253, 0.8F, 288, Look.GREY);
 		else d.wrapped("Deine Sachen werden für den Kampf weggelegt und danach zurückgegeben. Es gelten auf beiden Seiten die echten Regeln für Schaden, Reichweite und Rückstoß. Gegen die neueste Generation lernt der Bot aus dem Kampf.", 174, 253, 0.75F, 288, Look.GREY);
 	}
 
 	private static Exam.Side side(int k) {
-		List<Group> all = LabScreen.lab().groups;
+		List<Group> all = LabScreen.fighters();
 		Group g = from[k] < 0 || from[k] >= all.size() ? LabScreen.group() : all.get(from[k]);
 		Bot b = who[k] < 0 || who[k] >= g.bots.length ? g.best(Skill.DUEL) : g.bots[who[k]];
 		return new Exam.Side(g, LabScreen.kept(g, age[k] < 0 ? Integer.MAX_VALUE : age[k]), b);
@@ -119,7 +129,7 @@ final class DuelPage {
 	/** Two bots, each with its own things. */
 	private void versus(LabScreen t) {
 		Pen d = t.d;
-		List<Group> groups = LabScreen.lab().groups;
+		List<Group> groups = LabScreen.fighters();
 		d.text("Bot gegen Bot", 12, 38, 1.2F, Look.TEXT);
 		t.button("self", "Selbst kämpfen", 396, 36, 76, 14, () -> versus = false);
 		Exam.Side[] both = {side(0), side(1)};

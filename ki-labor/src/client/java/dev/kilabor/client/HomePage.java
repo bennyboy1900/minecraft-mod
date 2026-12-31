@@ -51,13 +51,21 @@ final class HomePage {
 			if (g.running) LabScreen.lab().stop(g);
 			else LabScreen.lab().start(g);
 		}, g.running ? "Der Stand wird gespeichert" : "Läuft auch weiter, wenn das Menü zu ist");
+		if (!LabScreen.all()) {
+			d.fitted(g.running ? "Trainiert gerade" : g.samples == 0 ? "Weiß noch gar nichts" : "Pausiert und gespeichert", 19, 132, 0.8F, 130, g.running ? Look.GREEN : Look.GREY);
+			d.fitted("Geübt: " + Look.span(g.milliseconds / 1000) + " · " + g.config.bots + " Bots", 19, 142, 0.8F, 130, Look.GREY);
+			card(t, 163, q.icon, "Zuschauen", pvp ? "Zwei Bots kämpfen in normalem Tempo. Die Kamera folgt dem Besten." : "Ein Bot spielt „" + LabScreen.brief(q) + "“ in normalem Tempo. Die Kamera folgt ihm.", "Bot zuschauen", () -> Watch.goal(t));
+			card(t, 319, "iron_sword", "Selbst kämpfen", "Tritt im 1 gegen 1 gegen einen deiner Bots an.", "Gegner aussuchen", () -> t.go(Page.DUEL));
+			lower(t, g, pvp);
+			return;
+		}
 		String doing = g.running ? g.doing + " · " + Look.number(g.throughput) + " Entscheidungen/s" : g.samples == 0 ? "Weiß noch gar nichts" : "Pausiert und gespeichert";
 		d.fitted(doing, 19, 132, 0.8F, 130, g.running ? Look.GREEN : Look.GREY);
 		d.fitted("Generation " + g.last().number + " · " + g.config.bots + " Bots · " + Look.span(g.milliseconds / 1000), 19, 142, 0.8F, 130, Look.GREY);
 
 		float x = 163, w = 75;
 		t.tile("Versuche", Look.number(g.tries()), x, 54, w, "Abgeschlossene Versuche in allen Übungen");
-		t.tile("Erfolgsquote", Look.percent(g.recent), x + w + 3, 54, w, "Anteil geschaffter Versuche zuletzt.", "Die Übungen werden mit dem Können schwerer,", "deshalb pendelt sie sich um 50 % ein.");
+		t.tile("Zuletzt geschafft", Look.percent(g.recent), x + w + 3, 54, w, "Anteil geschaffter Versuche zuletzt.", "Die Übungen werden mit dem Können schwerer,", "deshalb pendelt sie sich um 50 % ein.");
 		t.tile("Spielstärke", Math.round(g.elo) + " Elo", x + 2 * (w + 3), 54, w, "Generation 0 hat 1000. Je 400 Punkte mehr", "bedeuten zehnmal so gute Siegchancen im 1 gegen 1.");
 		if (pvp) t.tile("Übungskämpfe", Look.percent(g.arts()), x + 3 * (w + 3), 54, w, "Siege gegen fest programmierte Übungsgegner,", "im Mittel über alle Kits");
 		else t.tile("Ø Überlebenszeit", g.survival == 0 ? "–" : Look.time(g.survival), x + 3 * (w + 3), 54, w, "Mittlere Dauer eines ganzen Lebens");
@@ -75,6 +83,21 @@ final class HomePage {
 		d.item(g.weakness == null ? "spyglass" : g.weakness.icon, x + 15, 140, 16);
 		d.wrapped(weak, x + 29, 132 + (d.width(weak, 0.85F) > 272 ? 0 : 4), 0.85F, 272, Look.TEXT);
 
+		lower(t, g, pvp);
+	}
+
+	private static void card(LabScreen t, float x, String icon, String title, String text, String label, Runnable action) {
+		t.board(x, 54, 153, 100);
+		t.d.round(x + 8, 62, 26, 26, 3, Look.HOLE);
+		t.d.item(icon, x + 21, 75, 19);
+		t.d.fitted(title, x + 41, 71, 1.15F, 106, Look.TEXT);
+		t.d.wrapped(text, x + 8, 94, 0.8F, 138, Look.GREY);
+		t.big("card" + title, label, x + 8, 126, 137, 21, true, Look.GREEN, action);
+	}
+
+	private void lower(LabScreen t, Group g, boolean pvp) {
+		Pen d = t.d;
+		Quest q = g.config.quest;
 		t.board(10, 158, 462, 46);
 		t.head(q.way, 17, 163);
 		if (pvp) arts(t, g);
@@ -82,7 +105,7 @@ final class HomePage {
 
 		// The curve and what happened.
 		t.board(10, 208, 304, 77);
-		t.head("Können über die Generationen (Mittel aller Prüfungen)", 17, 213);
+		t.head(LabScreen.all() ? "Können über die Generationen (Mittel aller Prüfungen)" : "So gut sind sie geworden", 17, 213);
 		List<Snapshot> s = g.generations.stream().filter(k -> k.number > 0).toList();
 		float[] xs = new float[s.size() + 1], ys = new float[xs.length];
 		for (int i = 0; i < s.size(); i++) {
@@ -95,7 +118,10 @@ final class HomePage {
 			t.head("Gerade in der Welt", 325, 213);
 			d.fitted(Live.title, 325, 224, 1, 140, Look.TEXT);
 			d.fitted(Live.views.size() + " Bots", 325, 236, 0.85F, 140, Look.GREY);
-			t.button("towatch", "Zu den Bots", 325, 252, 68, 16, () -> t.go(Page.WORLDS));
+			t.button("towatch", "Zu den Bots", 325, 252, 68, 16, () -> {
+				t.minecraft().gui.setScreen(null);
+				Follow.wanted = true;
+			});
 			t.button("tostop", "Beenden", 397, 252, 68, 16, () -> Order.here(p -> Live.stop()));
 			return;
 		}
@@ -140,7 +166,7 @@ final class HomePage {
 	/** How far they get, and which of the steps they really take on the way. */
 	private void way(LabScreen t, Group g) {
 		Pen d = t.d;
-		d.right(route(g), 465, 163, 0.8F, Look.GREY);
+		if (LabScreen.all()) d.right(route(g), 465, 163, 0.8F, Look.GREY);
 		List<Milestone> all = g.config.quest.path;
 		long most = Math.max(1, g.milestones[0]);
 		float step = 450F / all.size(), size = Math.min(15, step - 1.5F), half = size / 2;

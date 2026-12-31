@@ -55,8 +55,9 @@ final class BotsPage {
 		Bot[] bots = g.bots;
 		if (chosen >= bots.length) chosen = 0;
 		t.board(10, 54, 226, 231);
-		TABS[4] = LabScreen.brief(g.config.quest.lives() ? g.config.quest : Quest.SPEEDRUN);
-		t.chips("rank", TABS, 16, 60, 214, tab, k -> tab = k);
+		// Only what a fighter is measured by.
+		int[] shown = {0, 2, 3};
+		t.chips("rank", new String[]{TABS[0], TABS[2], TABS[3]}, 16, 60, 214, tab == 0 ? 0 : tab == 2 ? 1 : 2, k -> tab = shown[k]);
 		List<Integer> order = new ArrayList<>();
 		for (int i = 0; i < bots.length; i++) order.add(i);
 		ToDoubleFunction<Bot> by = by(tab);
@@ -86,11 +87,14 @@ final class BotsPage {
 		});
 
 		Bot b = bots[chosen];
+		boolean all = LabScreen.all();
 		t.board(240, 54, 232, 231);
 		d.text(b.name, 249, 61, 1.5F, Look.TEXT);
 		String family = b.parent >= 0 && b.parent < bots.length ? "Nachkomme von " + bots[b.parent].name + ", seit Generation " + b.born : "Aus der ersten Generation";
-		d.fitted(family + (b.children > 0 ? " · " + b.children + " Nachkommen" : ""), 249, 77, 0.75F, 214, Look.GREY);
-		String[][] rows = {
+		if (all) d.fitted(family + (b.children > 0 ? " · " + b.children + " Nachkommen" : ""), 249, 77, 0.75F, 214, Look.GREY);
+		String[][] rows = !all ? new String[][]{{"Versuche", Look.number(b.tries())}, {"Geschafft", b.tries() == 0 ? "–" : Look.percent(b.wins() / (double) b.tries())},
+				{"PvP-Siege", Look.number(b.kills)}, {"Trefferquote", b.swings == 0 ? "–" : Look.percent(b.hits / (double) b.swings)},
+				{"Längste Combo", b.bestCombo + " Treffer"}, {"Längstes Leben", b.longest == 0 ? "–" : Look.time(b.longest)}} : new String[][]{
 				{"Versuche", Look.number(b.tries())}, {"Geschafft", b.tries() == 0 ? "–" : Look.percent(b.wins() / (double) b.tries())},
 				{"PvP-Siege", Look.number(b.kills)}, {"Trefferquote", b.swings == 0 ? "–" : Look.percent(b.hits / (double) b.swings)},
 				{"Kritische Treffer", b.hits == 0 ? "–" : Look.percent(b.crits / (double) b.hits)}, {"Sprint-Treffer (W-Tap)", b.hits == 0 ? "–" : Look.percent(b.sprintHits / (double) b.hits)},
@@ -98,12 +102,12 @@ final class BotsPage {
 				{"Schaden gegeben/genommen", b.taken == 0 ? "–" : Look.one(b.dealt / b.taken) + " zu 1"}, {"Schnellste Brücke", b.bridge == 0 ? "–" : Look.one(b.bridge) + " Blöcke/s"},
 				{"Längstes Leben", b.longest == 0 ? "–" : Look.time(b.longest)}, {"Weitester Schritt", b.steps == 0 ? "–" : g.config.quest.path.get(Math.min(b.steps, g.config.quest.path.size()) - 1).title}};
 		for (int i = 0; i < rows.length; i++) {
-			float x = 249 + i % 2 * 110, y = 90 + i / 2 * 13, w = 104;
+			float x = 249 + i % 2 * 110, y = (all ? 90 : 92) + i / 2 * (all ? 13 : 17), w = 104;
 			d.fitted(rows[i][0], x, y, 0.72F, w - d.width(rows[i][1], 0.75F) - 4, Look.GREY);
 			d.right(rows[i][1], x + w, y, 0.75F, Look.TEXT);
 		}
-		t.head("Charakter (vererbbar)", 249, 172);
-		for (int i = 0; i < b.genes.length; i++) {
+		if (all) t.head("Charakter (vererbbar)", 249, 172);
+		if (all) for (int i = 0; i < b.genes.length; i++) {
 			float x = 249 + i % 2 * 110, y = 183 + i / 2 * 11, v0 = t.glide("gene" + i, b.genes[i] / 2);
 			t.spot("gene" + i, x, y - 2, 104, 11, k -> {
 			}, "Ein Eingang aller Netze. Was er bewirkt, entsteht erst beim Lernen,", "der Name ist nur eine Merkhilfe.");
@@ -112,16 +116,16 @@ final class BotsPage {
 			d.rect(x + 67, y, 0.5F, 6, 0xFF3C5A70);
 			d.rect(v0 < 0 ? x + 67 + 35 * v0 : x + 67, y + 2, 35 * Math.abs(v0), 2, g.config.color);
 		}
-		t.head("Leistung gegenüber der Gruppe, je Generation", 249, 219);
+		t.head(all ? "Leistung gegenüber der Gruppe, je Generation" : "So gut war er im Vergleich zu den anderen", 249, all ? 219 : 150);
 		float[] xs = new float[b.past.length];
 		int from = g.last().number - xs.length + 1;
 		for (int i = 0; i < xs.length; i++) xs[i] = from + i;
-		Chart.draw(t, List.of(new Chart.Line("Leistung", g.config.color, xs, b.past)), 246, 226, 220, 38, 0, 0, Look::one, v1 -> "Generation " + Math.round(v1));
+		Chart.draw(t, List.of(new Chart.Line("Leistung", g.config.color, xs, b.past)), 246, all ? 226 : 160, 220, all ? 38 : 98, 0, 0, Look::one, v1 -> "Generation " + Math.round(v1));
 		int at = -1;
 		List<Session.View> live = Live.views;
 		if (Live.group == g && !Live.duel) for (int i = 0; i < live.size() && at < 0; i++) if (live.get(i).bot() == chosen) at = i;
 		int index = at;
-		t.button("watch", at >= 0 ? "Zuschauen" : "In Arena zuschauen", 249, 266, 104, 15, () -> {
+		t.button("watch", at >= 0 ? "Zuschauen" : "Beim Üben zuschauen", 249, 266, 104, 15, () -> {
 			if (index >= 0) {
 				t.minecraft().gui.setScreen(null);
 				Follow.start(index);

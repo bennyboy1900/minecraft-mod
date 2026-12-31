@@ -63,6 +63,16 @@ test {
 	useJUnitPlatform()
 }
 
+// gradlew runSprint -Plabor=<folder> -Pdir=<server folder>: one Speedrun generation without a window, as fast as it goes.
+loom.runs.register('sprint') {
+	server()
+	source sourceSets.gametest
+	runDir = project.findProperty('dir') ?: 'build/run/sprint'
+	vmArgs '-Dkilabor.sprint=1', '-Xmx3G'
+	programArgs 'nogui'
+	if (project.hasProperty('crowd')) vmArg "-Dkilabor.crowd=${project.property('crowd')}"
+}
+
 // gradlew runClientGameTest -Pconsole=<folder> keeps the game open and runs script files from that folder.
 loom.runs.configureEach {
 	if (project.hasProperty('console')) vmArg "-Dkilabor.console=${project.property('console')}"

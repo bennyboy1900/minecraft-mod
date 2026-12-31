@@ -39,7 +39,7 @@ public final class KiLaborClient implements ClientModInitializer {
 
 		@Override
 		public void onPress(InputWithModifiers input) {
-			LabScreen.show(Page.HOME);
+			LabScreen.show(null);
 		}
 
 		@Override
