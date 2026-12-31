@@ -1765,7 +1765,7 @@
 	"event.lockout.say_gone.best": "Talked away the most",
 	"event.lockout.say_gone.d0": "You'll need your microphone in a second. That's all you get to know.",
 	"event.lockout.say_gone.deaf": "Speech recognition is missing",
-	"event.lockout.say_gone.desc": "Say the name of a block and it is gone from everyone's chunk. Dirt, stone, water, anything. German or English.",
+	"event.lockout.say_gone.desc": "Say the name of a block and it is gone 9 chunks around everyone. Dirt, stone, water, anything. German or English.",
 	"event.lockout.say_gone.go": "Watch your mouth!",
 	"event.lockout.say_gone.mic.again": "I hear you! Say it once more",
 	"event.lockout.say_gone.mic.all": "Everyone's ready",

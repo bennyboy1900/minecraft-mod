@@ -2,6 +2,7 @@ package dev.lockout.events;
 
 import dev.lockout.Lockout;
 import dev.lockout.core.Spoken;
+import dev.lockout.world.Chunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -32,12 +33,14 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.UUID;
 
 /**
  * Everything you say goes away. First everybody only gets asked for their microphone, and nobody knows what for. Then
- * whoever says the name of a block, in English or German, deletes it from the chunk of every player.
+ * whoever says the name of a block, in English or German, deletes it around every player: block by block in
+ * the chunk they stand in, and chunk by chunk as far as {@link #RADIUS}.
  */
 final class SayGone extends Parlour {
 	static final String ID = "say_gone";
@@ -47,6 +50,11 @@ final class SayGone extends Parlour {
 	/** Between the word and the first block that goes, and how long the wave takes from there. */
 	private static final int BREATH = 8, WAVE = 30;
 	private static final int MOST_PER_TICK = 5000;
+	/** So many chunks in every direction, as a circle. */
+	private static final int RADIUS = 9;
+	/** Ticks from one ring of chunks to the next, and how long the server may work on them in one tick. */
+	private static final int RING = 5;
+	private static final long MOST_NANOS = 14_000_000;
 	private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
 	/** The way to the dragon stays open. */
 	private static final Set<Block> NEVER = Set.of(Blocks.END_PORTAL_FRAME, Blocks.END_PORTAL, Blocks.END_GATEWAY);
@@ -73,7 +81,12 @@ final class SayGone extends Parlour {
 		}
 	}
 
+	/** A chunk further away, which goes all at once. */
+	private record Far(ServerLevel level, ChunkPos pos, Set<Block> blocks, int due) {
+	}
+
 	private final List<Wave> waves = new ArrayList<>();
+	private final PriorityQueue<Far> far = new PriorityQueue<>(Comparator.comparingInt(Far::due));
 	private final Map<UUID, Integer> last = new HashMap<>();
 	private final Map<UUID, Integer> gone = new LinkedHashMap<>();
 	private final Map<UUID, String> names = new HashMap<>();
@@ -154,16 +167,20 @@ final class SayGone extends Parlour {
 		for (String id : spoken().blocks(phrase)) blocks.add(block(id));
 		blocks.removeAll(NEVER);
 		Map<Block, Integer> counts = new HashMap<>();
-		Set<ServerLevel> dimensions = new HashSet<>();
 		List<Wave> found = new ArrayList<>();
+		List<Far> around = new ArrayList<>();
 		for (ServerPlayer p : places) {
 			List<Spot> spots = search(p, blocks, counts);
 			if (!spots.isEmpty()) found.add(new Wave(p, blocks, spots, time + BREATH));
-			dimensions.add(p.level());
 		}
-		if (found.isEmpty()) return false;
+		int count = found.stream().mapToInt(w -> w.spots.size()).sum() + around(places, blocks, counts, around);
+		if (count == 0) return false;
 		waves.addAll(found);
-		int count = found.stream().mapToInt(w -> w.spots.size()).sum();
+		far.addAll(around);
+		// Whoever does not save themselves dies, unless the host wants it calm.
+		if (match.settings.get("event_intensity").equals("calm")) each(p -> softLanding(p, 300));
+		// With nothing in their own chunk it still has to crack.
+		for (ServerPlayer p : places) if (found.stream().noneMatch(w -> w.player == p)) hit(p, counts.keySet().iterator().next());
 		gone.merge(player.getUUID(), count, Integer::sum);
 		names.put(player.getUUID(), player.getGameProfile().name());
 		CompoundTag tag = person(player);
@@ -174,6 +191,31 @@ final class SayGone extends Parlour {
 		counts.entrySet().stream().max(Map.Entry.comparingByValue()).ifPresent(e -> tag.putString("block", picture(e.getKey())));
 		for (ServerPlayer p : match.online()) show(p, "say_word", tag.copy());
 		return true;
+	}
+
+	/** The chunks around everybody, each of them once and as soon as the nearest player gets it. */
+	private int around(Collection<ServerPlayer> places, Set<Block> blocks, Map<Block, Integer> counts, List<Far> around) {
+		int count = 0;
+		for (ServerLevel level : places.stream().map(ServerPlayer::level).distinct().toList()) {
+			Map<ChunkPos, Integer> rings = new HashMap<>();
+			for (ServerPlayer p : places) {
+				if (p.level() != level) continue;
+				ChunkPos middle = p.chunkPosition();
+				for (int x = -RADIUS; x <= RADIUS; x++) for (int z = -RADIUS; z <= RADIUS; z++) {
+					double away = Math.sqrt(x * x + z * z);
+					if (away < RADIUS + 0.5) rings.merge(new ChunkPos(middle.x() + x, middle.z() + z), (int) (away * RING), Math::min);
+				}
+			}
+			// The chunks they stand in go block by block.
+			for (ServerPlayer p : places) if (p.level() == level) rings.remove(p.chunkPosition());
+			for (var ring : rings.entrySet()) {
+				LevelChunk chunk = level.getChunkSource().getChunkNow(ring.getKey().x(), ring.getKey().z());
+				int here = chunk == null ? 0 : Chunks.count(chunk, s -> fits(s, blocks), counts);
+				if (here > 0) around.add(new Far(level, ring.getKey(), blocks, time + BREATH + ring.getValue()));
+				count += here;
+			}
+		}
+		return count;
 	}
 
 	/** The item that shows a block. Not every block has one. */
@@ -226,15 +268,27 @@ final class SayGone extends Parlour {
 			budget -= advance(wave, Math.max(200, budget));
 			if (wave.done >= wave.spots.size()) it.remove();
 		}
+		sweep();
+	}
+
+	/** One crack for the whole word, not one for every block. */
+	private void hit(ServerPlayer player, Block block) {
+		show(player, "shake", new CompoundTag());
+		block.defaultBlockState().getSounds(player.level()).breakSound().ifPresent(s -> sound(player, s, 1, 0.8F));
+	}
+
+	private void sweep() {
+		long end = System.nanoTime() + MOST_NANOS;
+		while (!far.isEmpty() && far.peek().due <= time && System.nanoTime() < end) {
+			Far next = far.poll();
+			LevelChunk chunk = next.level.getChunkSource().getChunkNow(next.pos.x(), next.pos.z());
+			if (chunk != null) Chunks.strip(next.level, chunk, s -> fits(s, next.blocks), s -> left(s, next.blocks));
+		}
 	}
 
 	private int advance(Wave wave, int most) {
 		if (time == wave.begin) {
-			// Whoever does not save themselves dies, unless the host wants it calm.
-			if (match.settings.get("event_intensity").equals("calm")) softLanding(wave.player, 200);
-			show(wave.player, "shake", new CompoundTag());
-			// One crack for the whole wave, not one for every block.
-			wave.level.getBlockState(wave.spots.getFirst().pos).getSounds(wave.level).breakSound().ifPresent(s -> sound(wave.player, s, 1, 0.8F));
+			hit(wave.player, wave.level.getBlockState(wave.spots.getFirst().pos).getBlock());
 		}
 		double reach = wave.spots.getFirst().order + (time - wave.begin + 1) * 28.0 / WAVE;
 		int from = wave.done, end = Math.min(wave.spots.size(), from + most);
@@ -245,15 +299,20 @@ final class SayGone extends Parlour {
 		return gone;
 	}
 
+	/** What is there afterwards. */
+	private static BlockState left(BlockState state, Set<Block> blocks) {
+		boolean named = blocks.contains(state.getBlock());
+		// Only its water was named: a fence stays and is dry, seaweed is nothing without it.
+		if (!named && state.hasProperty(BlockStateProperties.WATERLOGGED)) return state.setValue(BlockStateProperties.WATERLOGGED, false);
+		// The block was named and not the water it stood in.
+		if (named && !state.getFluidState().isEmpty() && !(state.getBlock() instanceof LiquidBlock) && !blocks.contains(Blocks.WATER)) return state.getFluidState().createLegacyBlock();
+		return Blocks.AIR.defaultBlockState();
+	}
+
 	private void remove(Wave wave, BlockPos pos) {
 		BlockState state = wave.level.getBlockState(pos);
 		if (!fits(state, wave.blocks)) return;
-		boolean named = wave.blocks.contains(state.getBlock()), fluid = !state.getFluidState().isEmpty();
-		BlockState left = Blocks.AIR.defaultBlockState();
-		// Only its water was named: a fence stays and is dry, seaweed is nothing without it.
-		if (!named && state.hasProperty(BlockStateProperties.WATERLOGGED)) left = state.setValue(BlockStateProperties.WATERLOGGED, false);
-		// The block was named and not the water it stood in.
-		else if (named && fluid && !(state.getBlock() instanceof LiquidBlock) && !wave.blocks.contains(Blocks.WATER)) left = state.getFluidState().createLegacyBlock();
+		BlockState left = left(state, wave.blocks);
 		// The rest of a sea stands there like a wall. And both halves of a door know that they go together.
 		boolean still = state.getBlock() instanceof LiquidBlock || !state.isCollisionShapeFullBlock(wave.level, pos);
 		if (state.hasProperty(BlockStateProperties.BED_PART)) {
@@ -299,6 +358,7 @@ final class SayGone extends Parlour {
 	@Override
 	protected void stop() {
 		waves.clear();
+		far.clear();
 		if (gone.isEmpty()) return;
 		ListTag list = new ListTag();
 		gone.entrySet().stream().sorted(Map.Entry.<UUID, Integer>comparingByValue().reversed()).limit(3).forEach(e -> {
