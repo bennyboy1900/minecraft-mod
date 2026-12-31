@@ -87,9 +87,6 @@ public final class RunSession implements Session {
 		return biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_RIVER);
 	}
 
-	/** Whoever has died so often is out. Nobody wants to see the same zombie win twenty times. */
-	public static final int LIVES = 5;
-
 	private final class One implements Agent.Crew {
 		final int lane, number;
 		final Run run;
@@ -99,6 +96,8 @@ public final class RunSession implements Session {
 		Runner agent;
 		Tape tape;
 		boolean done;
+		/** For the log, when he dies: what he was up to and what he had on him. */
+		String last = "";
 
 		One(int lane, int number, Run run, BlockPos home) {
 			this.lane = lane;
@@ -127,10 +126,11 @@ public final class RunSession implements Session {
 		void tick() {
 			if (agent == null) return;
 			if (done) return;
+			if (agent.body != null && agent.age % 5 == 0) last = agent.gist();
 			agent.tick();
 			if (tape != null) tape.tick(agent.level, agent.pos, agent.body, agent.health(), doing());
 			run.ticks++;
-			if (run.ticks >= most || run.deaths >= LIVES) stop();
+			if (run.ticks >= most) stop();
 		}
 
 		void stop() {
@@ -144,8 +144,8 @@ public final class RunSession implements Session {
 		}
 
 		String doing() {
-			if (done) return run.at[Stage.DRAGON.ordinal()] >= 0 ? "hat es geschafft!" : run.deaths >= LIVES ? "ausgeschieden, " + LIVES + "× gestorben" : "Zeit ist um";
-			return agent == null ? "wartet auf seine Welt" : Words.of(agent.state());
+			if (done) return run.at[Stage.DRAGON.ordinal()] >= 0 ? "hat es geschafft!" : "Zeit ist um";
+			return agent == null ? "wartet auf seine Welt" : agent.body == null && run.deaths == 0 ? "legt gleich los" : Words.of(agent.state());
 		}
 
 		public List<ServerPlayer> runners() {
@@ -185,7 +185,7 @@ public final class RunSession implements Session {
 
 		public void died(Agent a, LivingEntity by, Component how) {
 			run.deaths++;
-			dev.kilabor.mc.KiLabor.LOGGER.info("{} nach {}: {}", run.name, Stage.time(run.ticks), how.getString());
+			dev.kilabor.mc.KiLabor.LOGGER.info("{} nach {}: {} [{}]", run.name, Stage.time(run.ticks), how.getString(), last);
 		}
 
 		public void split(Agent a, String name, int t) {
@@ -222,7 +222,8 @@ public final class RunSession implements Session {
 				return;
 			}
 			started = true;
-			server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set 0");
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + (School.night() ? 0 : 3000));
+			server.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, School.night(), server);
 			all.forEach(One::begin);
 		}
 		ticks++;
@@ -278,6 +279,12 @@ public final class RunSession implements Session {
 		Near.clear();
 		if (!over) end();
 		for (One o : all) if (o.agent != null && o.agent.body != null) o.agent.body.discard();
+	}
+
+	/** What his head and his hands are at, for the test log. */
+	public String busy(int i) {
+		Runner a = all.get(i).agent;
+		return a == null || a.body == null ? "away" : (Lane.kind(a.level) == Level.NETHER ? "N " : "") + a.state() + "/" + a.human.doing;
 	}
 
 	public List<Run> runs() {

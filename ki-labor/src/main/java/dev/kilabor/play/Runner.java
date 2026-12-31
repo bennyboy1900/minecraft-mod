@@ -244,6 +244,7 @@ final class Runner extends Agent {
 		human.journey = survivor.task() != null && survivor.task().name.equals("up");
 		human.dry = Lane.kind(level) == Level.OVERWORLD;
 		if (age % 20 == 0) confer();
+		if (idle()) return;
 		if (bothered()) return;
 		if (deaths != died) {
 			// Once more from the start, and this time with enough to eat.
@@ -350,7 +351,7 @@ final class Runner extends Agent {
 
 	/** Fresh from the bed and not even a stick in his hand: he outruns them, and only then goes on with his tree. */
 	private boolean bare() {
-		if (pack.count(x -> x.is(ItemTags.SWORDS) || x.is(ItemTags.AXES) || x.is(ItemTags.PICKAXES)) > 0 || body.isInWater()) {
+		if (pack.count(x -> x.is(ItemTags.SWORDS) || x.is(ItemTags.AXES) || x.is(ItemTags.PICKAXES)) > 0 || body.isInWater() || pos.y < level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, body.getBlockX(), body.getBlockZ()) - 3) {
 			running = 0;
 			return false;
 		}
@@ -384,6 +385,28 @@ final class Runner extends Agent {
 		if (run == null) return false;
 		human.calm = true;
 		walk(run, 3);
+		return true;
+	}
+
+	private Vec3 stay = Vec3.ZERO;
+	private int stayed;
+
+	/** The last resort, before anything else gets a word in: whoever has not moved for so long goes on somewhere else. */
+	private boolean idle() {
+		boolean may = List.of("oven", "wait", "obsidian", "golem").contains(state()) || survivor.task() instanceof Nook;
+		if (stay.distanceTo(pos) > 4 || Lane.kind(level) == Level.END) {
+			stay = pos;
+			stayed = age;
+			return false;
+		}
+		if (age - stayed < (may ? 2400 : 900)) return false;
+		log("idle " + state());
+		stayed = age;
+		grave = null;
+		if (survivor.task() != null) survivor.task().missed();
+		survivor.drop();
+		human.forget();
+		relocate(30);
 		return true;
 	}
 
@@ -1681,6 +1704,7 @@ final class Runner extends Agent {
 			if (d.length() < 52) aside = goal;
 			else if (aside == null || age % 50 == 0 || aside.distanceTo(pos) < 14 || aside.distanceTo(pos) > 70) {
 				aside = pos.add(d.scale(44 / d.length()));
+				if (Lane.kind(level) == Level.NETHER) aside = open(d, aside);
 				if (Lane.kind(level) == Level.END) {
 					// Over there the way goes along the top, not through the inside of the island.
 					int x = (int) Math.floor(aside.x), z = (int) Math.floor(aside.z);
@@ -1692,6 +1716,34 @@ final class Runner extends Agent {
 			human.travel(aside, d.length() < 52 ? near * 0.8 : 3);
 			return false;
 		});
+	}
+
+	/** Through the caves and not through the rock: somewhere ahead where he can stand. */
+	private Vec3 open(Vec3 d, Vec3 straight) {
+		double best = 1e9, ahead = Math.atan2(d.z, d.x);
+		Vec3 to = straight;
+		for (int i = 0; i < 9; i++) {
+			double turn = (i + 1) / 2 * (i % 2 == 0 ? -0.22 : 0.22);
+			for (double far : new double[]{42, 32}) {
+				int x = (int) Math.floor(pos.x + Math.cos(ahead + turn) * far), z = (int) Math.floor(pos.z + Math.sin(ahead + turn) * far);
+				if (!level.hasChunk(x >> 4, z >> 4)) continue;
+				for (int y = (int) pos.y - 18; y <= pos.y + 18; y++) {
+					if (y < 33 || y > 118) continue;
+					BlockPos p = new BlockPos(x, y, z);
+					if (!human.floor(p.below()) || !level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir()) continue;
+					// Rather a long way in the open than a short one through a wall.
+					double cost = Math.abs(y - pos.y) * 0.7 + Math.abs(y - (pos.y + d.y)) * 0.1 + Math.abs(turn) * 16 + (42 - far) * 0.5;
+					if (cost >= best) continue;
+					Vec3 eye = pos.add(0, 1.6, 0), spot = Vec3.atBottomCenterOf(p).add(0, 1.6, 0);
+					Vec3 hit = level.clip(new net.minecraft.world.level.ClipContext(eye, spot, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, body)).getLocation();
+					cost += hit.distanceTo(spot) * 0.5;
+					if (cost >= best) continue;
+					best = cost;
+					to = Vec3.atBottomCenterOf(p);
+				}
+			}
+		}
+		return to;
 	}
 
 	/** Over land to somewhere far away. */
@@ -2545,8 +2597,14 @@ final class Runner extends Agent {
 		Survivor.Task pick = spare(60);
 		if (pick == null) pick = arms(20);
 		if (pick != null) return pick;
-		// Nothing left to eat, and half dead. Back home before that gets worse.
-		if (survivor.meals() == 0 && (body.getHealth() < 14 || !enough()) && (human.hungry < 18 || quick() && powder() < genes.rods * 2 && gates.getOrDefault(Level.NETHER, List.of()).stream().anyMatch(g -> g.distanceTo(pos) < 220)) && !gates.getOrDefault(Level.NETHER, List.of()).isEmpty() && tried("home") < 12) {
+		// The big pigs down here taste as well as the ones at home.
+		if (survivor.meals() < 3 && human.hungry < 19 && body.getHealth() > 12 && wears(EquipmentSlot.CHEST) + skill() > 1 && tried("pork") < 60) {
+			Survivor.Task pork = survivor.food(4);
+			if (pork != null) return pork;
+		}
+		// Nothing left to eat. Home only if that is round the corner, or if he starves otherwise.
+		double home = gates.getOrDefault(Level.NETHER, List.of()).stream().mapToDouble(g -> g.distanceTo(pos)).min().orElse(1e9);
+		if (survivor.meals() == 0 && (human.hungry < 18 && home < 160 || human.hungry < 7) && home < 1e9 && tried("home") < 12) {
 			log("home for supper");
 			tries.remove("fill");
 			tries.remove("thin");

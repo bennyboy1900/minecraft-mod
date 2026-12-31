@@ -44,6 +44,7 @@ public final class Sprint implements ModInitializer {
 			clock = System.currentTimeMillis();
 			return;
 		}
+		for (int i = 0; i < race.runs().size(); i++) busy.computeIfAbsent(i, x -> new HashMap<>()).merge(race.busy(i), 1, Integer::sum);
 		if (ticks % 20 == 0) for (Session.View v : race.views()) {
 			Vec3 p = spot.get(v.bot());
 			if (p == null || p.distanceTo(v.pos()) > 1.5 || race.over) {
@@ -65,6 +66,7 @@ public final class Sprint implements ModInitializer {
 			StringBuilder s = new StringBuilder();
 			for (Stage g : Stage.values()) if (r.at[g.ordinal()] >= 0) s.append(g.title).append(' ').append(Stage.time(r.at[g.ordinal()])).append(", ");
 			int i = race.runs().indexOf(r);
+			KiLabor.LOGGER.info("ZEIT {}: {}", r.name, busy.get(i).entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(22).map(e -> e.getKey() + " " + e.getValue() / 20).toList());
 			KiLabor.LOGGER.info("ENDE Gen {} {} Können {} Tode {} steht {} s, längstens {} s: {}", r.generation, r.name, r.genes.skill, r.deaths, idle.getOrDefault(i, 0) / 20, longest.getOrDefault(i, 0) / 20, s);
 		}
 		race.close();
@@ -72,5 +74,6 @@ public final class Sprint implements ModInitializer {
 		Runtime.getRuntime().halt(0);
 	}
 
+	private final Map<Integer, Map<String, Integer>> busy = new HashMap<>();
 	private final Map<Integer, String> last = new HashMap<>();
 }

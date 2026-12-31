@@ -44,9 +44,9 @@ Eine Generation ist ein Rennen in echten Minecraft-Welten, vom ersten Holz bis z
 - **Gelernt** wird die Strategie: wie viele Ruten, Perlen, Betten, Blöcke und Mahlzeiten man mitnimmt, ob sich Dorf und Bogen lohnen, was man weglässt und wie sicher die Hände sind. Bleibt die Map gleich, merken sie sich auch, wo Lava, Festung und Stronghold liegen.
 - **Beste Läufe**: Die schnellsten und die ersten Läufe zu jedem Schritt werden aufgenommen und lassen sich im Spiel noch einmal anschauen, mit freier Kamera, Pause und Sprung zu jedem Schritt.
 - **Eigene Runde**: 1 bis 300 Bots nur zum Zuschauen, immer in einer neuen Welt. Bis 8 Bots bekommt jeder seine eigene Kopie, darüber stehen alle mit Abstand in einer Welt. Das Training bleibt davon unberührt.
-- Wer fünfmal stirbt, ist raus.
+- Wer stirbt, fängt am Startpunkt wieder an. Sterben kostet nur Zeit.
 
-Bei hohem Tempo wartet die Uhr auf die Welt, wenn sie noch nicht fertig gebaut ist, damit kein Bot vor leerem Land herumsteht. Weiter weg als etwa 50 Blöcke von Bots und Zuschauer halten Tiere und Monster still, das spart die meiste Rechenzeit.
+Bei hohem Tempo wartet die Uhr auf die Welt, wenn sie noch nicht fertig gebaut ist, damit kein Bot vor leerem Land herumsteht. In der Einstellung „Es wird Nacht“ lässt sich wählen, ob es dunkel wird. Standard ist immer Tag, weil die Bots nachts oft sterben. Weiter weg als etwa 50 Blöcke von Bots und Zuschauer halten Tiere und Monster still, das spart die meiste Rechenzeit.
 
 GEMESSEN
 

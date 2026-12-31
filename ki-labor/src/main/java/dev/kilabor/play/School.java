@@ -46,7 +46,7 @@ public final class School {
 	private static final class State {
 		long seed = new Random().nextLong();
 		int bots = 4, minutes = 30, runs;
-		boolean auto = true, wander = true;
+		boolean auto = true, wander = true, night;
 		Memo memo = new Memo();
 		List<Run> best = new ArrayList<>();
 		List<Class> classes = new ArrayList<>();
@@ -147,6 +147,16 @@ public final class School {
 		save();
 	}
 
+	/** Whether it ever gets dark. */
+	public static boolean night() {
+		return s.night;
+	}
+
+	public static void night(boolean on) {
+		s.night = on;
+		save();
+	}
+
 	/** Whether every generation gets a map of its own. */
 	public static boolean wander() {
 		return s.wander;
@@ -195,6 +205,7 @@ public final class School {
 		n.minutes = s.minutes;
 		n.auto = s.auto;
 		n.wander = s.wander;
+		n.night = s.night;
 		n.runs = s.runs;
 		s = n;
 		save();

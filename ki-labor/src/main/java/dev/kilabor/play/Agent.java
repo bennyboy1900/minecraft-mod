@@ -164,7 +164,7 @@ class Agent {
 	int flee;
 	/** The others have covered him not long ago. Not again before that. */
 	int rested;
-	private int woken;
+	private int woken, lost;
 	/** Since when the other one has been in another world while he was still packing. */
 	int gone;
 	/** The other one is on the water, and he has no boat. */
@@ -206,6 +206,12 @@ class Agent {
 
 	int skill() {
 		return rank >= 0 ? rank : crew.level();
+	}
+
+	/** What he is up to and what with, in a few words. */
+	String gist() {
+		int near = level.getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(12), m -> m.getTarget() == body).size();
+		return state() + "/" + (human == null ? "" : human.doing) + " Leben " + (int) body.getHealth() + ", Rüstung " + body.getArmorValue() + ", Hand " + body.getMainHandItem().getItem() + "/" + body.getOffhandItem().getItem() + ", Blöcke " + survivor.blocks() + ", Essen " + survivor.meals() + ", Gegner " + near + ", " + (level.canSeeSky(body.blockPosition()) ? "oben" : "unten") + " y " + (int) pos.y;
 	}
 
 	void log(String what) {
@@ -475,6 +481,13 @@ class Agent {
 			if (!opening && !rush && scatter < 48 && crew.runners().stream().anyMatch(p -> p.level() == level && p.position().distanceTo(pos) < 56)) scatter = 80;
 			BlockPos spot = null;
 			for (int far = scatter; spot == null && far >= 3; far = far * 2 / 3) spot = place(level, BlockPos.containing(pos), far);
+			if (spot == null && ++lost > 5 && level.hasChunk((int) Math.floor(pos.x) >> 4, (int) Math.floor(pos.z) >> 4)) {
+				// Nothing but lava or water around. Then right where he was, on a stone of his own.
+				BlockPos p = BlockPos.containing(pos);
+				while (p.getY() < level.getMaxY() - 2 && !(level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getFluidState(p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty() && level.getFluidState(p.above()).isEmpty())) p = p.above();
+				if (level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) level.setBlockAndUpdate(p.below(), Blocks.COBBLESTONE.defaultBlockState());
+				spot = p;
+			}
 			if (spot == null) {
 				// The world is not there yet.
 				level.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, ChunkPos.containing(BlockPos.containing(pos)), 5);
@@ -483,7 +496,7 @@ class Agent {
 			}
 			pos = Vec3.atBottomCenterOf(spot);
 		}
-		scatter = 0;
+		scatter = lost = 0;
 		if (deaths > woken) {
 			woken = deaths;
 			if (Lane.kind(level) == Level.OVERWORLD) Wild.clear(level, pos);
@@ -1273,7 +1286,9 @@ class Agent {
 		// A body stays for a second, as every dead body does.
 		body = null;
 		human = null;
-		grave = pos.y < level.getMinY() ? null : GlobalPos.of(Lane.kind(level), BlockPos.containing(pos));
+		// Once is worth a try. Whoever dies again so soon leaves his things where they are.
+		boolean again = deaths > 1 && age - buried < 20 * 200;
+		grave = again || pos.y < level.getMinY() ? null : GlobalPos.of(Lane.kind(level), BlockPos.containing(pos));
 		away = crew.wait(this);
 		buried = age + away;
 		health = 20;

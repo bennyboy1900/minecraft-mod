@@ -283,7 +283,7 @@ final class Follow {
 			int far = o.way().lastIndexOf('+');
 			boolean me = v != null && o.bot() == v.bot();
 			int rank = i < 9 ? i + 1 : whole.indexOf(o) + 1;
-			d.text(rank + ".", rx + 7, y, rank > 99 ? 0.6F : 0.85F, i == 0 && far >= 0 ? Look.GOLD : Look.GREY);
+			d.text(rank + ".", rx + 7, y, rank > 99 ? 0.6F : rank > 9 ? 0.7F : 0.85F, i == 0 && far >= 0 ? Look.GOLD : Look.GREY);
 			d.fitted(o.name(), rx + 18, y, 0.85F, 48, me ? Look.GREEN : Look.TEXT);
 			if (far >= 0) d.item(way[far].icon, rx + 74, y + 3.5F, 9);
 			d.right(far < 0 ? "–" : Stage.time(race.runs().get(o.bot()).at[far]), rx + rw - 7, y, 0.8F, Look.GREY);

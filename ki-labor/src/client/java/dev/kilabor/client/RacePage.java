@@ -398,21 +398,23 @@ final class RacePage {
 		t.head("Wie viele Bots pro Generation?", 18, 42);
 		t.chips("bots", names(BOTS), 18, 51, 246, TrainingPage.at(BOTS, School.bots()), i -> School.bots(BOTS[i]));
 		d.wrapped("Mehr Bots probieren mehr aus, aber das Spiel läuft langsamer. 4 passt für die meisten PCs.", 18, 68, 0.75F, 246, Look.GREY);
-		t.head("Wie lange läuft eine Generation? (Spielminuten)", 18, 90);
-		t.chips("time", names(MINUTES), 18, 99, 246, TrainingPage.at(MINUTES, School.minutes()), i -> School.minutes(MINUTES[i]));
-		d.wrapped("Kurz: viele Generationen, aber keiner kommt bis ins Ende. Lang: genug Zeit bis zum Drachen.", 18, 116, 0.75F, 246, Look.GREY);
-		t.toggle("auto", "Nächste Generation startet von selbst", 18, 138, 246, School.auto(), School::auto);
-		d.fitted("10 Sekunden Pause, dann geht es ohne dich weiter.", 18, 152, 0.75F, 246, Look.GREY);
-		t.toggle("wander", "Jede Generation bekommt eine neue Map", 18, 163, 246, School.wander(), School::wander);
-		d.wrapped(School.wander() ? "Alle in einer Generation spielen die gleiche Map, danach kommt eine neue. So lernen sie Minecraft und nicht nur eine Map." : "Es bleibt immer die gleiche Map. Sie merken sich, wo Lava, Festung und Stronghold sind, und werden dort schneller.", 18, 177, 0.75F, 246, Look.GREY);
-		t.toggle("hud", "Infos beim Zuschauen einblenden", 18, 198, 246, Follow.hud, v -> Follow.hud = v);
-		d.fitted("Schritte, Rangliste und Leben am Bildschirmrand.", 18, 212, 0.75F, 246, Look.GREY);
+		t.head("Wie lange läuft eine Generation? (Spielminuten)", 18, 86);
+		t.chips("time", names(MINUTES), 18, 95, 246, TrainingPage.at(MINUTES, School.minutes()), i -> School.minutes(MINUTES[i]));
+		d.wrapped("Kurz: viele Generationen, aber keiner kommt bis ins Ende. Lang: genug Zeit bis zum Drachen.", 18, 111, 0.75F, 246, Look.GREY);
+		t.toggle("auto", "Nächste Generation startet von selbst", 18, 128, 246, School.auto(), School::auto);
+		d.fitted("10 Sekunden Pause, dann geht es ohne dich weiter.", 18, 141, 0.75F, 246, Look.GREY);
+		t.toggle("wander", "Jede Generation bekommt eine neue Map", 18, 151, 246, School.wander(), School::wander);
+		d.wrapped(School.wander() ? "Alle in einer Generation spielen die gleiche Map, danach kommt eine neue. So lernen sie Minecraft und nicht nur eine Map." : "Es bleibt immer die gleiche Map. Sie merken sich, wo Lava, Festung und Stronghold sind, und werden dort schneller.", 18, 164, 0.75F, 246, Look.GREY);
+		t.toggle("night", "Es wird Nacht", 18, 183, 246, School.night(), School::night);
+		d.fitted(School.night() ? "Wie im echten Spiel. Nachts sterben sie oft und fangen dann von vorn an." : "Immer Tag: weniger Monster, die Bots kommen viel weiter.", 18, 196, 0.75F, 246, Look.GREY);
+		t.toggle("hud", "Infos beim Zuschauen einblenden", 18, 207, 246, Follow.hud, v -> Follow.hud = v);
+		d.fitted("Schritte, Rangliste und Leben am Bildschirmrand.", 18, 220, 0.75F, 246, Look.GREY);
 		boolean really = t.age - sure < 4;
-		t.button("move", "Andere Map nehmen", 18, 224, 120, 16, () -> {
+		t.button("move", "Andere Map nehmen", 18, 232, 120, 16, () -> {
 			School.move();
 			t.say("Die nächste Generation läuft auf einer anderen Map", Look.GREEN);
 		}, "Was sie gelernt haben, bleibt.");
-		t.button("forget", really ? "Wirklich?" : "Bei null anfangen", 144, 224, 120, 16, () -> {
+		t.button("forget", really ? "Wirklich?" : "Bei null anfangen", 144, 232, 120, 16, () -> {
 			if (t.age - sure < 4) {
 				School.forget();
 				open = null;
@@ -421,11 +423,11 @@ final class RacePage {
 			} else sure = t.age;
 		}, "Löscht alles Gelernte. Die Aufnahmen bleiben.");
 		String k = Follow.OPEN.getTranslatedKeyMessage().getString(), u = Follow.WATCH.getTranslatedKeyMessage().getString(), a = Follow.LAST.getTranslatedKeyMessage().getString(), b = Follow.NEXT.getTranslatedKeyMessage().getString();
-		d.wrapped("Tasten: " + k + " Menü · " + u + " Kamera lösen oder zurück · " + a + " und " + b + " anderer Bot, in Aufnahmen anderer Schritt · Tab halten: alle Schritte", 18, 246, 0.8F, 246, Look.GREY);
+		d.wrapped("Tasten: " + k + " Menü · " + u + " Kamera lösen oder zurück · " + a + " und " + b + " anderer Bot, in Aufnahmen anderer Schritt · Tab halten: alle Schritte", 18, 252, 0.8F, 246, Look.GREY);
 		t.board(276, 36, 196, 249);
 		t.head("So funktioniert es", 284, 43);
 		String[] lines = {
-				"Eine Generation ist ein Rennen. Alle starten in genau der gleichen Welt, aber jeder in seiner eigenen Kopie. Keiner hilft, keiner nimmt dem anderen etwas weg. Wer fünfmal stirbt, ist raus.",
+				"Eine Generation ist ein Rennen. Alle starten in genau der gleichen Welt, aber jeder in seiner eigenen Kopie. Keiner hilft, keiner nimmt dem anderen etwas weg. Wer stirbt, fängt am Startpunkt wieder an.",
 				"Wie man läuft, abbaut, kämpft und ein Portal gießt, können die Bots von Haus aus, mal besser, mal schlechter.",
 				"Lernen müssen sie, wie man es am besten anstellt: was man mitnimmt, was man weglässt, und wie sicher die Hände sind. Jede Generation läuft auf einer neuen Map, damit sie Minecraft lernen und nicht nur eine Map auswendig.",
 				"Wer am weitesten kommt, gibt das weiter. Die anderen probieren kleine Änderungen aus. So wird es mit der Zeit besser, aber nicht jedes Mal: Pech gibt es auch.",

@@ -1247,7 +1247,7 @@ final class Survivor {
 	// ------------------------------------------------------------------ food and water
 
 	static boolean edible(Animal a) {
-		return a instanceof AbstractCow || a instanceof Pig || a instanceof Sheep || a instanceof Chicken;
+		return a instanceof AbstractCow || a instanceof Pig || a instanceof Sheep || a instanceof Chicken || a instanceof net.minecraft.world.entity.monster.hoglin.Hoglin;
 	}
 
 	int meals() {

@@ -8,7 +8,7 @@ import java.util.Random;
 public final class Genes {
 	/** 0 to 3: how sure his hands are when he fights, builds and jumps. */
 	public int skill = 3;
-	public int rods = 7, pearls = 14, beds = 8, stones = 36, meals = 10;
+	public int rods = 7, pearls = 14, beds = 8, stones = 36, meals = 12;
 	/** Leaves out everything he can do without. */
 	public boolean hurry = true;
 	public boolean village = true, bow = true;
@@ -21,7 +21,7 @@ public final class Genes {
 		g.pearls = 12 + r.nextInt(5);
 		g.beds = 5 + r.nextInt(6);
 		g.stones = 24 + r.nextInt(30);
-		g.meals = 6 + r.nextInt(7);
+		g.meals = 12 + r.nextInt(6);
 		g.hurry = r.nextInt(3) > 0;
 		g.village = r.nextBoolean();
 		g.bow = r.nextBoolean();
@@ -60,7 +60,7 @@ public final class Genes {
 		if (r.nextInt(3) == 0) g.pearls = Math.clamp(g.pearls + r.nextInt(3) - 1, 12, 17);
 		if (r.nextInt(3) == 0) g.beds = Math.clamp(g.beds + r.nextInt(5) - 2, 0, 11);
 		if (r.nextInt(3) == 0) g.stones = Math.clamp(g.stones + r.nextInt(25) - 12, 12, 80);
-		if (r.nextInt(3) == 0) g.meals = Math.clamp(g.meals + r.nextInt(5) - 2, 2, 16);
+		if (r.nextInt(3) == 0) g.meals = Math.clamp(g.meals + r.nextInt(5) - 2, 6, 20);
 		if (r.nextInt(6) == 0) g.hurry = !g.hurry;
 		if (r.nextInt(6) == 0) g.village = !g.village;
 		if (r.nextInt(6) == 0) g.bow = !g.bow;

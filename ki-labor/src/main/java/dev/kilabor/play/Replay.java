@@ -357,7 +357,7 @@ public final class Replay implements Session {
 			case Tape.SWING -> {
 				Entity e = cast.get(in.readInt());
 				boolean off = in.readBoolean();
-				if (e instanceof LivingEntity l && loud) level.getChunkSource().sendToTrackingPlayers(e, new net.minecraft.network.protocol.game.ClientboundAnimatePacket(l, off ? 3 : 0));
+				if (e instanceof LivingEntity l && loud) level.getChunkSource().sendToTrackingPlayers(e, new net.minecraft.network.protocol.game.ClientboundSwingAnimationPacket(l, off ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT));
 			}
 			case Tape.EVENT -> {
 				Entity e = cast.get(in.readInt());
