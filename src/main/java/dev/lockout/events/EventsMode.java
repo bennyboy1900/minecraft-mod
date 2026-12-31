@@ -91,7 +91,7 @@ public final class EventsMode extends Mode {
 	private String before = "";
 	private int beforeEnd;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
-	private static final Set<String> ALONE = Set.of("musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer", "rule_vote",
+	private static final Set<String> ALONE = Set.of("mog_battle", "say_gone", "musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer", "rule_vote",
 			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery", "exoskeleton");
 	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
 	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak", "bow");
@@ -373,7 +373,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** These say themselves how long they take. */
-	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "mog_battle", "gene_lab", "nanobots", "railgun", "prism", "say_gone");
+	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "gene_lab", "nanobots", "railgun", "prism");
 
 	/** Nothing else happens for this long, so that there is time to play in peace. */
 	private static final int GAMBLING = 120 * 20;
