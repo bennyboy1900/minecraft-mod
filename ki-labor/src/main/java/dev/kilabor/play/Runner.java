@@ -184,10 +184,22 @@ final class Runner extends Agent {
 		return hoard.active() && body.getItemBySlot(slot).is(ItemTags.PIGLIN_SAFE_ARMOR);
 	}
 
-	/** With the portal right in front of him nobody looks into chests. */
+	/** With the portal right in front of him nobody looks into chests, and not while twenty piglins are watching either. */
 	@Override
 	boolean browses() {
-		return hall == null || hoard.active();
+		return (hall == null || hoard.active()) && !hoard.inside();
+	}
+
+	/** What he has thrown to the piglins. */
+	@Override
+	boolean leaves(ItemStack s) {
+		return s.is(Items.GOLD_INGOT) && hoard.spends();
+	}
+
+	/** Only iron gets through gold. What is left of it is not for the rock on the way there. */
+	@Override
+	boolean spares(ItemStack s) {
+		return hoard.active() && !hoard.inside() && s.is(Items.IRON_PICKAXE) && s.getMaxDamage() - s.getDamageValue() < 70 && pack.count(x -> x.is(Items.STONE_PICKAXE)) > 0;
 	}
 
 	@Override
@@ -315,7 +327,7 @@ final class Runner extends Agent {
 			return;
 		}
 		if (!snug && squad.tick()) return;
-		if (snug || survivor.task() instanceof Duel || rut.distanceTo(pos) > 2.4 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian", "golem").contains(state()) || Lane.kind(level) == Level.END) {
+		if (snug || survivor.task() instanceof Duel || rut.distanceTo(pos) > 2.4 || goods() != ruts || engaged > 0 || List.of("oven", "wait", "obsidian", "golem", "trade").contains(state()) || Lane.kind(level) == Level.END) {
 			rut = pos;
 			ruts = goods();
 			rooted = age;
@@ -339,7 +351,7 @@ final class Runner extends Agent {
 			else detour = Lane.kind(level) == Level.OVERWORLD && level.getRandom().nextBoolean() ? up() : survivor.search(false);
 			rooted = age;
 		}
-		if (engaged > 0 || Lane.kind(level) == Level.END || List.of("oven", "wait", "obsidian", "golem").contains(state()) || field.distanceTo(pos) > 22 || Math.abs(goods() - crop) > 12) {
+		if (engaged > 0 || Lane.kind(level) == Level.END || List.of("oven", "wait", "obsidian", "golem", "trade").contains(state()) || field.distanceTo(pos) > 22 || Math.abs(goods() - crop) > 12) {
 			field = pos;
 			crop = goods();
 			sown = age;
@@ -429,7 +441,7 @@ final class Runner extends Agent {
 
 	/** The last resort, before anything else gets a word in: whoever has not moved for so long goes on somewhere else. */
 	private boolean idle() {
-		boolean may = List.of("oven", "wait", "obsidian", "golem").contains(state()) || survivor.task() instanceof Nook;
+		boolean may = List.of("oven", "wait", "obsidian", "golem", "trade").contains(state()) || survivor.task() instanceof Nook;
 		if (stay.distanceTo(pos) > 4 || Lane.kind(level) == Level.END) {
 			stay = pos;
 			stayed = age;

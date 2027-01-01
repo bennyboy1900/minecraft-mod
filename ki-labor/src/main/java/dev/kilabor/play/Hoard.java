@@ -34,12 +34,11 @@ final class Hoard {
 	/** For tests: everybody takes this way. */
 	private static final int FORCED = Integer.getInteger("kilabor.gold", -1);
 
-	/** Not fast enough yet to be let loose on the training. */
-	static final boolean ON = FORCED >= 0;
+	static final boolean ON = true;
 
 	private final Runner me;
 	private boolean decided, over, inside;
-	private int since, thrown, had = -1, idle, dug;
+	private int died, since, thrown, had = -1, idle, dug;
 
 	Hoard(Runner me) {
 		this.me = me;
@@ -56,6 +55,15 @@ final class Hoard {
 	/** Whether he is at it. Gold is worth nothing to him otherwise. */
 	boolean active() {
 		return decided && !over && Lane.kind(me.level) == net.minecraft.world.level.Level.NETHER;
+	}
+
+	boolean inside() {
+		return active() && inside;
+	}
+
+	/** What he has thrown to them is theirs. He must not pick it up again on the way to the next one. */
+	boolean spends() {
+		return active() && thrown > 0 && me.age - tossed < 600;
 	}
 
 	private boolean pick() {
@@ -90,8 +98,8 @@ final class Hoard {
 			if (fort != null) me.remember("bastion", fort);
 		}
 		double there = far(fort), blue = far(forest);
-		// Collecting and trading takes its time. For that he can walk a bit to the forest.
-		over = there > FAR || will != 2 && there + 100 > blue;
+		// Measured over 20 minutes both ways are about as good, and the forest is less deadly. The gold is for when that is far away.
+		over = there > FAR || will != 2 && there + 300 > blue;
 		me.log("pearls from " + (over ? "endermen" : "gold") + ", bastion " + (int) Math.min(there, 9999) + " forest " + (int) Math.min(blue, 9999));
 	}
 
@@ -108,6 +116,8 @@ final class Hoard {
 		int missing = me.part() - me.has(Items.ENDER_PEARL) - me.has(Items.ENDER_EYE);
 		if (missing <= 0) return end("enough pearls");
 		if (inside && me.age - since > 20 * 60 * 11) return end("took too long");
+		// It is worth it as long as he gets out of there alive.
+		if (inside && me.deaths > died) return end("too dangerous");
 		BlockPos fort = me.place("bastion");
 		if (!inside) {
 			BlockPos near = far(fort) > 90 ? null : room();
@@ -115,7 +125,9 @@ final class Hoard {
 			if (near == null && far(fort) > 20 || near != null && Eyes.way(me.body.blockPosition(), near) > 26 && me.tried("bastion") < 30) return me.trek("bastion", Vec3.atCenterOf(to), near == null ? 16 : 12, 20 * 60 * 4);
 			inside = true;
 			since = me.age;
+			died = me.deaths;
 			me.split("bastion");
+			me.log("ruin: " + look() + " " + me.human.pickaxe);
 		}
 		me.human.lost = 0;
 		if (gold() > 3 && !safe()) {
@@ -142,10 +154,10 @@ final class Hoard {
 				});
 			}
 		}
-		if (gold() == 0) return end("no gold left");
+		if (gold() == 0) return end(thrown > 0 ? "all spent" : "no gold left");
 		if (bars() < 9 && me.has(Items.GOLD_BLOCK) > 0) return me.survivor.craft(new Survivor.Recipe(SPLIT.item(), 9 * me.has(Items.GOLD_BLOCK), false, List.of(Survivor.p(BLOCK, me.has(Items.GOLD_BLOCK)))), "trade");
 		if (crowd() == 0) {
-			if (me.tried("market") > 12) return end("no piglins");
+			if (me.tried("market") > 25) return end("no piglins");
 			Piglin one = me.nearest(Piglin.class, 60, 30, p -> p.isAdult() && calm(p));
 			if (one != null) return me.task("trade", 400, () -> {
 				if (one.distanceTo(me.body) < 7 && me.human.sees(one) || !one.isAlive() || me.human.lost > 80) return true;
@@ -157,6 +169,26 @@ final class Hoard {
 		return trade();
 	}
 
+	/** What is there, for the test log. */
+	private String look() {
+		int gold = 0, safe = 0, away = 0;
+		StringBuilder kinds = new StringBuilder();
+		for (var p : me.pieces(BuiltinStructures.BASTION_REMNANT, me.place("bastion"))) {
+			var b = p.getBoundingBox();
+			if (!me.level.isLoaded(b.getCenter())) {
+				away++;
+				continue;
+			}
+			if (kinds.isEmpty() && p instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece e) kinds.append(e.getElement());
+			for (BlockPos q : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ())) if (me.level.isLoaded(q) && me.level.getBlockState(q).is(Blocks.GOLD_BLOCK)) {
+				gold++;
+				if (Eyes.safe(me.level, q)) safe++;
+			}
+		}
+		var box = me.body.getBoundingBox().inflate(70, 50, 70);
+		return gold + " gold, " + safe + " safe, " + away + " parts away, piglins " + me.level.getEntitiesOfClass(Piglin.class, box).size() + " brutes " + me.level.getEntitiesOfClass(PiglinBrute.class, box).size() + " " + kinds;
+	}
+
 	private final List<BlockPos> seen = new java.util.ArrayList<>();
 
 	/** The next part of the ruin he has not been to. */
@@ -166,6 +198,7 @@ final class Hoard {
 			var b = p.getBoundingBox();
 			if (b.getXSpan() < 5 || b.getZSpan() < 5) continue;
 			BlockPos c = b.getCenter();
+			if (!me.level.getEntitiesOfClass(PiglinBrute.class, new net.minecraft.world.phys.AABB(c).inflate(13, 7, 13), net.minecraft.world.entity.LivingEntity::isAlive).isEmpty()) continue;
 			if (seen.stream().anyMatch(s -> s.closerThan(c, 16)) || best != null && Eyes.way(here, c) >= Eyes.way(here, best)) continue;
 			best = c;
 		}
@@ -220,7 +253,10 @@ final class Hoard {
 	static double risk(Agent a, BlockPos pos) {
 		double more = 0;
 		boolean safe = PiglinAi.isWearingSafeArmor(a.body);
-		for (AbstractPiglin p : a.level.getEntitiesOfClass(AbstractPiglin.class, new net.minecraft.world.phys.AABB(pos).inflate(14, 6, 14), net.minecraft.world.entity.LivingEntity::isAlive)) more += p instanceof PiglinBrute ? 90 : safe ? 1 : 9;
+		for (AbstractPiglin p : a.level.getEntitiesOfClass(AbstractPiglin.class, new net.minecraft.world.phys.AABB(pos).inflate(14, 6, 14), net.minecraft.world.entity.LivingEntity::isAlive)) {
+			if (p instanceof PiglinBrute && !(p.getVehicle() instanceof net.minecraft.world.entity.vehicle.boat.AbstractBoat) && p.blockPosition().closerThan(pos, 12)) return -1e6;
+			more += p instanceof PiglinBrute ? 30 : safe ? 1 : 9;
+		}
 		return more;
 	}
 
@@ -239,28 +275,29 @@ final class Hoard {
 	}
 
 	private Survivor.Task trade() {
-		int[] n = {0, 0, 0};
+		int[] n = {0, 0, 0, 0};
 		me.log("trades with " + crowd() + " piglins, " + bars() + " bars and " + me.has(Items.GOLD_BLOCK) + " blocks");
 		return me.task("trade", 1200, () -> {
 			if (me.has(Items.ENDER_PEARL) + me.has(Items.ENDER_EYE) >= me.part()) return true;
-			if (bars() == 0) return true;
+			if (bars() == 0) return me.level.getEntitiesOfClass(Piglin.class, me.body.getBoundingBox().inflate(14, 5, 14), p -> p.isAlive() && !p.getOffhandItem().isEmpty()).isEmpty() && goods() == null || ++n[3] > 20 * 60;
 			if (me.level.getEntitiesOfClass(AbstractPiglin.class, me.body.getBoundingBox().inflate(12, 5, 12), p -> p.isAlive() && !calm(p) && me.human.sees(p)).size() > 0) {
 				// Somebody is angry. First that, and the others look away until then.
 				if (++n[2] > 60) return true;
 			} else n[2] = 0;
-			ItemEntity prize = null;
-			for (ItemEntity i : me.level.getEntitiesOfClass(ItemEntity.class, me.body.getBoundingBox().inflate(11, 4, 11), i -> i.isAlive() && me.fancies(i.getItem()) && !i.getItem().is(Items.GOLD_INGOT))) if (prize == null || i.distanceTo(me.body) < prize.distanceTo(me.body)) prize = i;
+			ItemEntity prize = goods();
 			n[0]++;
 			if (prize != null && ++n[1] < 200) {
 				if (prize.distanceTo(me.body) < 1.8) me.human.push(prize.position());
 				else me.human.travel(prize.position(), 1);
 			} else if (prize == null) n[1] = 0;
-			List<Piglin> all = guests(10);
+			List<Piglin> all = guests(24);
 			Piglin to = null;
 			for (Piglin p : all) {
 				if (!p.getOffhandItem().isEmpty() || asked.getOrDefault(p.getId(), 0) > me.age) continue;
 				if (to == null || p.distanceTo(me.body) < to.distanceTo(me.body)) to = p;
 			}
+			// What lies there stays there for a while. Somebody without work is more urgent.
+			if (prize != null && to != null && prize.distanceTo(me.body) > 4) prize = null;
 			if (to == null) {
 				if (prize == null) {
 					me.human.steady();
@@ -276,23 +313,34 @@ final class Hoard {
 			}
 			me.human.look(to.position().add(0, 0.6, 0));
 			me.human.hold(me.pack.first(s -> s.is(Items.GOLD_INGOT)));
+			// Not across a wall or a drop, it would only lie around.
 			if (me.age < wait) return false;
 			wait = me.age + new int[]{16, 9, 5, 3}[me.skill()];
-			asked.put(to.getId(), me.age + 50);
-			toss(to);
+			// A handful for each. They take one after the other and stay where they are.
+			int some = Math.clamp(bars() / Math.max(1, all.size()), 1, 5);
+			asked.put(to.getId(), me.age + 20 + 125 * some);
+			toss(to, some);
 			return false;
 		});
 	}
 
-	private int wait;
+	/** What they have given and he wants. */
+	private ItemEntity goods() {
+		ItemEntity prize = null;
+		for (ItemEntity i : me.level.getEntitiesOfClass(ItemEntity.class, me.body.getBoundingBox().inflate(16, 5, 16), i -> i.isAlive() && me.fancies(i.getItem()) && !i.getItem().is(Items.GOLD_INGOT))) if (prize == null || i.distanceTo(me.body) < prize.distanceTo(me.body)) prize = i;
+		return prize;
+	}
+
+	private int wait, tossed;
 	/** Who has just got one and only has to pick it up. */
 	private final java.util.Map<Integer, Integer> asked = new java.util.HashMap<>();
 
-	private void toss(Piglin to) {
-		me.pack.take(s -> s.is(Items.GOLD_INGOT), 1);
-		thrown++;
+	private void toss(Piglin to, int some) {
+		me.pack.take(s -> s.is(Items.GOLD_INGOT), some);
+		thrown += some;
+		tossed = me.age;
 		Vec3 from = me.body.getEyePosition().add(0, -0.3, 0), way = to.position().add(0, 0.3, 0).subtract(from);
-		ItemEntity bar = new ItemEntity(me.level, from.x, from.y, from.z, new ItemStack(Items.GOLD_INGOT), way.x * 0.1, 0.14 + way.y * 0.05, way.z * 0.1);
+		ItemEntity bar = new ItemEntity(me.level, from.x, from.y, from.z, new ItemStack(Items.GOLD_INGOT, some), way.x * 0.1, 0.14 + way.y * 0.05, way.z * 0.1);
 		bar.setPickUpDelay(10);
 		me.level.addFreshEntity(bar);
 		me.human.swing();

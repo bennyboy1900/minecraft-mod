@@ -1399,7 +1399,7 @@ final class Survivor {
 	Task loot(double far) {
 		ItemEntity best = null;
 		double least = far;
-		for (ItemEntity i : level().getEntitiesOfClass(ItemEntity.class, agent.body.getBoundingBox().inflate(far, 5, far), i -> i.isAlive() && wanted(i.getItem()) && !skip.containsKey(i.blockPosition()))) {
+		for (ItemEntity i : level().getEntitiesOfClass(ItemEntity.class, agent.body.getBoundingBox().inflate(far, 5, far), i -> i.isAlive() && wanted(i.getItem()) && !agent.leaves(i.getItem()) && !skip.containsKey(i.blockPosition()))) {
 			double d = i.distanceTo(agent.body);
 			if (d >= least) continue;
 			least = d;
