@@ -82,15 +82,15 @@ public final class Ages {
 					boulder tsunami crumbling_floor spikes arrow_rain thunderstorm hole_wall sniper land_shark tnt_throw cow_cannon be_creeper bulldozer
 					big_dig item_rain double_or_nothing loot_llama creeper_rain tnt_chickens killer_bunnies bee_swarm ghast_tennis mini_wither mob_tower one_hit"""),
 			new Batch("2026-12-23", """
-					oil_painting matrix synthwave thermal tornado volcano hamster_ball cannonball whack_a_mole tax_inspector ad_break lag"""),
+					oil_painting matrix synthwave thermal tornado volcano hamster_ball cannonball tax_inspector ad_break lag"""),
 			new Batch("2026-12-23", """
-					pig_boss pet_creeper talking_mobs hydra pinata simon speed_limit piano shell_game bomb minefield red_button fake_news falling_moon
+					pig_boss pet_creeper talking_mobs hydra pinata simon speed_limit piano shell_game bomb red_button fake_news falling_moon
 					ghost_train orbital snowball disguise chicken_hat telekinesis web_swing thunder_hands home_run narrator missing_textures"""),
 			new Batch("2026-12-22", """
 					speed_boost sonic super_jump mystery_potion sudden_hunger levitation frozen bodycam google_maps top_down third_person delayed_vision
 					tunnel_vision flat_world dynamic_zoom waterdrop fruit_ninja food_drop xp_rain lucky_minute portal_gun multi_jump random_enchants
 					inventory_upgrade random_durability time_stop time_rewind zombie_swarm inventory_swap body_swap mouse_swap shared_damage player_magnet
-					player_repulsion random_pov teleport_chaos snail chunk_shuffle chunk_delete anvil_rain tnt_snake healing_rain fireworks total_darkness
+					player_repulsion random_pov teleport_chaos snail chunk_shuffle chunk_delete anvil_rain tnt_snake healing_rain total_darkness
 					web_trap chicken_rain"""),
 			new Batch("2026-12-22", """
 					tiny giant size_pulse mirror_controls hiccups spider frog ghost phoenix long_arms glass_bones drunk upside_down director old_movie eight_bit

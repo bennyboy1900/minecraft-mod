@@ -70,8 +70,25 @@ final class Forever {
 
 	void broken(ServerPlayer player, BlockPos pos, BlockState state) {
 		ItemStack axe = player.getMainHandItem();
-		if (felling || player.isShiftKeyDown() || !axe.has(Marks.FELLING) || !state.is(BlockTags.LOGS)) return;
+		if (felling || player.isShiftKeyDown() || !axe.has(Marks.FELLING) || !state.is(BlockTags.LOGS) || !lowest(player.level(), pos)) return;
 		cut(player, axe, pos, state, player.getLookAngle());
+	}
+
+	/** Only at the very bottom. Whoever chops higher up just wants that one log. */
+	private static boolean lowest(ServerLevel level, BlockPos pos) {
+		for (BlockPos n : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, -1, 1))) if (level.getBlockState(n).is(BlockTags.LOGS)) return false;
+		// The end of a branch has nothing but air or leaves below it, and the trunk further down.
+		Set<BlockPos> seen = new HashSet<>(Set.of(pos));
+		ArrayDeque<BlockPos> next = new ArrayDeque<>(seen);
+		while (!next.isEmpty() && seen.size() < 260) {
+			for (BlockPos n : BlockPos.betweenClosed(next.peek().offset(-1, -1, -1), next.poll().offset(1, 1, 1))) {
+				if (Math.abs(n.getX() - pos.getX()) > 9 || Math.abs(n.getZ() - pos.getZ()) > 9 || seen.contains(n) || !level.getBlockState(n).is(BlockTags.LOGS)) continue;
+				if (n.getY() < pos.getY() && level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) return false;
+				seen.add(n.immutable());
+				next.add(n.immutable());
+			}
+		}
+		return !level.getBlockState(pos.below()).is(BlockTags.LEAVES);
 	}
 
 	/** Lets the tree above this log fall, if it is one. The log itself is up to the caller. */
@@ -161,8 +178,8 @@ final class Forever {
 		tag.putIntArray("spots", spots.stream().mapToInt(i -> i).toArray());
 		tag.putIntArray("states", states.stream().mapToInt(i -> i).toArray());
 		match.online().stream().filter(p -> p.level() == level && p.distanceToSqr(t.foot) < 96 * 96).forEach(p -> match.effect(p, "event", tag.copy()));
-		level.playSound(null, foot, Run.named("block.hanging_sign.break"), SoundSource.BLOCKS, 1.4F, 0.5F);
-		level.playSound(null, foot, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 0.7F, 0.6F);
+		// Nothing but wood and leaves, and quiet. A forest gets cut down one tree after the other.
+		level.playSound(null, foot, Run.named("block.wood.break"), SoundSource.BLOCKS, 0.5F, 0.7F);
 	}
 
 	// ------------------------------------------------------------------ boomerang
@@ -428,7 +445,7 @@ final class Forever {
 		if (match.runningTicks() % 20 == 7) for (ServerPlayer p : match.playing()) if ((kept.containsKey(p.getUUID()) || p.getOffhandItem().has(Marks.BREW)) && !mode.witches()) giveBack(p);
 		flights.removeIf(this::fly);
 		falling.removeIf(t -> {
-			if (t.left == 18) t.level.playSound(null, t.foot.x, t.foot.y, t.foot.z, Run.named("block.wooden_door.open"), SoundSource.BLOCKS, 1.6F, 0.5F);
+			if (t.left == 14) t.level.playSound(null, t.foot.x, t.foot.y + 3, t.foot.z, Run.named("block.azalea_leaves.step"), SoundSource.BLOCKS, 0.4F, 0.7F);
 			if (--t.left > 0) return false;
 			land(t);
 			return true;
@@ -444,8 +461,8 @@ final class Forever {
 			t.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, t.wood), at.x, at.y + 0.4, at.z, 14, 0.5, 0.2, 0.5, 0.1);
 			t.level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.2, at.z, 3, 0.7, 0.1, 0.7, 0.04);
 		}
-		t.level.playSound(null, end.x, end.y, end.z, SoundEvents.GENERIC_BIG_FALL, SoundSource.BLOCKS, 1.5F, 0.5F);
-		t.level.playSound(null, t.foot.x, t.foot.y, t.foot.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.BLOCKS, 0.7F, 0.8F);
+		t.level.playSound(null, end.x, end.y, end.z, Run.named("block.azalea_leaves.fall"), SoundSource.BLOCKS, 0.5F, 0.7F);
+		t.level.playSound(null, t.foot.x, t.foot.y, t.foot.z, Run.named("block.wood.fall"), SoundSource.BLOCKS, 0.5F, 0.7F);
 		for (LivingEntity e : t.level.getEntitiesOfClass(LivingEntity.class, new AABB(t.foot, end).inflate(1.2, 2, 1.2), e -> !(e instanceof Player))) {
 			e.hurtServer(t.level, t.level.damageSources().fallingBlock(t.owner), 12);
 		}

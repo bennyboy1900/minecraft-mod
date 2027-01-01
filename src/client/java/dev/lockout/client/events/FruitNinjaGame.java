@@ -159,13 +159,16 @@ final class FruitNinjaGame {
 		while (!BLADE.isEmpty() && now - BLADE.peek().at > 170) BLADE.poll();
 		// A resting blade cuts nothing.
 		if (way > 1.2F || way / Math.max(0.001F, seconds) > 160) {
-			for (Iterator<Flying> it = FLYING.iterator(); it.hasNext(); ) {
+			Flying bomb = null;
+			for (Iterator<Flying> it = FLYING.iterator(); bomb == null && it.hasNext(); ) {
 				Flying f = it.next();
 				if (distance(f.x, f.y) > f.size * 0.55F) continue;
 				it.remove();
-				if (f.bomb) explode(f);
+				if (f.bomb) bomb = f;
 				else cut(f, now);
 			}
+			// It sweeps everything off the screen, so nobody may be walking through the list any more.
+			if (bomb != null) explode(bomb);
 		}
 		lastX = x;
 		lastY = y;

@@ -21,7 +21,10 @@ class PaceTest {
 			assertTrue(Pace.heavy(f + 0.5) > Pace.heavy(f));
 			assertTrue(Pace.up(f + 0.5) > Pace.up(f));
 			assertTrue(Pace.back(f + 0.5) > Pace.back(f));
+			assertTrue(Pace.wide(f + 0.5) >= Pace.wide(f));
 		}
+		assertEquals(1, Pace.wide(Pace.from(3)), 1e-9);
+		assertEquals(1.75, Pace.wide(Pace.from(Pace.LAST)), 1e-9);
 		// The game cuts off everything faster than this.
 		assertTrue(Pace.up(28) < 3.9 && Pace.back(28) < 3.9);
 	}

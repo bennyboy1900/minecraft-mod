@@ -436,7 +436,8 @@ public final class GeneView {
 				pose.pushPose();
 				part.translateAndRotate(pose);
 				l.genes.forEach((gene, g) -> {
-					if (g > 0 && GeneBody.grows(gene, bone)) out.submitCustomGeometry(pose, Pen.hide(), (p, buffer) -> GeneBody.draw(gene, bone, new Pen(p, buffer, light), g, l.mood));
+					if (gene == Gene.SPIDER && g > 0 && bone == GeneBody.Bone.BODY) SpiderLegs.draw(pose, out, light, g, l.mood);
+					else if (g > 0 && GeneBody.grows(gene, bone)) out.submitCustomGeometry(pose, Pen.hide(), (p, buffer) -> GeneBody.draw(gene, bone, new Pen(p, buffer, light), g, l.mood));
 				});
 				muscles(bone, pose, out, light, state, l);
 				float big = l.grown(Gene.HANDS), more = l.grown(Gene.ARMS);

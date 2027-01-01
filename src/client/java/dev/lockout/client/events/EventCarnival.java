@@ -23,21 +23,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Looks of the fairground events: volcano, hamster balls, cannon, moles, tax notice and commercials. */
+/** Looks of the fairground events: volcano, hamster balls, cannon, tax notice and commercials. */
 final class EventCarnival {
 	private record Bomb(Vec3 from, Vec3 to, float at, int ticks) {
 	}
 
-	private record Mole(Vec3 at, int kind, float since, int ticks) {
-	}
-
-	private record Gone(Mole mole, float at) {
-	}
-
 	private static final RandomSource RANDOM = RandomSource.create();
 	private static final List<Bomb> BOMBS = new ArrayList<>();
-	private static final Map<Integer, Mole> MOLES = new HashMap<>();
-	private static final List<Gone> GONE = new ArrayList<>();
 	/** Distance rolled and where a ball was last seen. */
 	private static final Map<Integer, double[]> ROLLED = new HashMap<>();
 	private static CompoundTag spot;
@@ -50,8 +42,6 @@ final class EventCarnival {
 
 	static void clear() {
 		BOMBS.clear();
-		MOLES.clear();
-		GONE.clear();
 		ROLLED.clear();
 		spot = null;
 		lagSince = -1000;
@@ -60,11 +50,6 @@ final class EventCarnival {
 	static boolean accept(String what, CompoundTag tag, Vec3 at, float now) {
 		switch (what) {
 			case "lavabomb" -> BOMBS.add(new Bomb(new Vec3(tag.getDoubleOr("fx", 0), tag.getDoubleOr("fy", 0), tag.getDoubleOr("fz", 0)), at, now, tag.getIntOr("ticks", 40)));
-			case "mole" -> MOLES.put(tag.getIntOr("mole", 0), new Mole(at, tag.getIntOr("kind", 0), now, tag.getIntOr("ticks", 38)));
-			case "whacked" -> {
-				Mole mole = MOLES.remove(tag.getIntOr("mole", 0));
-				if (mole != null) GONE.add(new Gone(mole, now));
-			}
 			case "ad" -> {
 				spot = tag;
 				spotSince = now;
@@ -83,8 +68,6 @@ final class EventCarnival {
 	static void tick(ClientLevel level) {
 		float now = EventView.now();
 		BOMBS.removeIf(b -> now > b.at + b.ticks);
-		MOLES.values().removeIf(m -> now > m.since + m.ticks);
-		GONE.removeIf(g -> now > g.at + 8);
 		if (EventView.get("ad_break") == null) spot = null;
 		if (!EventView.active("hamster_ball")) ROLLED.clear();
 		else for (AbstractClientPlayer p : level.players()) {
@@ -117,10 +100,6 @@ final class EventCarnival {
 			case "cannonball" -> {
 				Vec3 at = EventView.point(data.getCompoundOrEmpty("target"));
 				if (at != null) cannon(pose, out, camera, live, at, now, partial);
-			}
-			case "whack_a_mole" -> {
-				for (Mole m : MOLES.values()) mole(pose, out, camera, m, now, 0);
-				for (Gone g : GONE) mole(pose, out, camera, g.mole, now, (now - g.at) / 8);
 			}
 			default -> {
 				return false;
@@ -238,39 +217,6 @@ final class EventCarnival {
 	}
 
 	// ------------------------------------------------------------------ moles
-
-	private static void mole(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Mole m, float now, float hit) {
-		float age = now - m.since;
-		float up = hit > 0 ? 1 - Style.easeOut(hit) : Math.min(Style.easeBack(age / 6), Style.easeOut((m.ticks - age) / 5));
-		Vec3 way = camera.subtract(m.at);
-		double angle = Math.atan2(way.x, way.z) + 0.22 * Math.sin(now * 0.25 + m.at.x);
-		float yaw = (float) Math.toDegrees(angle);
-		Vec3 ahead = flat(angle), side = new Vec3(ahead.z, 0, -ahead.x);
-		for (int i = 0; i < 7; i++) World3D.block(pose, out, camera, m.at.add(flat(i * 0.9).scale(0.55)).add(0, 0.06, 0), "coarse_dirt", 0.36F, 0.22F, 0.3F, i * 52, 0);
-		World3D.ring(pose, out, camera, m.at.add(0, 0.03, 0), 0, 0.5, 0xFF000000, 0xFF000000);
-		if (up <= 0.03F) return;
-		float squash = hit > 0 ? 1 - 0.6F * Math.min(1, hit * 2) : 1, tall = 0.95F * up * squash, wide = 0.62F / (0.5F + 0.5F * squash);
-		String fur = m.kind == 1 ? "lime_wool" : m.kind == 2 ? "gold_block" : "brown_wool";
-		World3D.block(pose, out, camera, m.at.add(0, tall / 2, 0), fur, wide, tall, wide * 0.9F, yaw, 0);
-		Vec3 face = m.at.add(ahead.scale(wide * 0.46)).add(0, tall * 0.72, 0);
-		if (m.kind == 1) {
-			for (int s = -1; s <= 1; s += 2) {
-				World3D.block(pose, out, camera, face.add(side.scale(s * 0.14)).add(0, 0.06, 0), "black_concrete", 0.13F, 0.13F, 0.04F, yaw, 0);
-				World3D.block(pose, out, camera, face.add(side.scale(s * 0.08)).add(0, -0.2, 0), "black_concrete", 0.08F, 0.15F, 0.04F, yaw, 0);
-			}
-			World3D.block(pose, out, camera, face.add(0, -0.12, 0), "black_concrete", 0.13F, 0.16F, 0.04F, yaw, 0);
-			return;
-		}
-		World3D.block(pose, out, camera, face.add(ahead.scale(0.08)).add(0, -0.08, 0), "pink_wool", 0.18F, 0.14F, 0.18F, yaw, 0);
-		for (int s = -1; s <= 1; s += 2) {
-			World3D.block(pose, out, camera, face.add(side.scale(s * 0.17)).add(0, 0.07, 0), hit > 0 ? "white_concrete" : "black_concrete", 0.08F, 0.1F, 0.04F, yaw, 0);
-			World3D.block(pose, out, camera, face.add(side.scale(s * 0.07)).add(0, -0.21, 0), "white_concrete", 0.07F, 0.1F, 0.04F, yaw, 0);
-			World3D.block(pose, out, camera, m.at.add(side.scale(s * 0.4)).add(ahead.scale(0.2)).add(0, tall * 0.38, 0), "pink_wool", 0.16F, 0.1F, 0.22F, yaw, 0);
-		}
-		// A tiny helmet with a lamp for the hard worker.
-		World3D.block(pose, out, camera, m.at.add(0, tall + 0.05, 0), "yellow_concrete", wide * 0.8F, 0.16F, wide * 0.8F, yaw, 0);
-		World3D.flare(pose, out, camera, m.at.add(ahead.scale(wide * 0.45)).add(0, tall + 0.05, 0), 0.22F, 0xD0FFF0A0, 0x00FFF0A0);
-	}
 
 	// ------------------------------------------------------------------ on the screen
 

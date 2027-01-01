@@ -26,7 +26,7 @@ final class GeneBody {
 		return switch (gene) {
 			case MUSCLES, HANDS, HEAD, LEGS, ARMS, EMBER, GLOW -> false;
 			case FROG, ELEPHANT, BRAIN, RHINO, OWL, EYE, HORNS, ANTLERS, STORM -> bone == Bone.HEAD;
-			case TURTLE, BIRD, SCORPION, DRAGON, TENTACLES, SPIDER -> bone == Bone.BODY;
+			case TURTLE, BIRD, SCORPION, DRAGON, TENTACLES -> bone == Bone.BODY;
 			case GORILLA -> arm(bone);
 			case MOLE -> bone == Bone.HEAD || arm(bone);
 			case SHARK -> bone == Bone.BODY || arm(bone);
@@ -70,7 +70,6 @@ final class GeneBody {
 			case DRAGON -> dragon(p, g, m);
 			case TENTACLES -> tentacles(p, g, m);
 			case METAL -> metal(p, g, m);
-			case SPIDER -> spider(p, g, m);
 			case ANTLERS -> antlers(p, g);
 			case FOX -> fox(bone, p, g, m);
 			case BONES -> bones(bone, p, g, side);
@@ -579,29 +578,6 @@ final class GeneBody {
 			p.tube(Skin.SOFT, stripe, t -> 0.1F, 1, (u, v) -> light);
 		}
 		p.orb(Skin.SOFT, -2.55F, 0.2F, 0, 0.35F, 0.75F, 0.75F, 0, Mth.PI, (u, v) -> light).glow(false);
-	}
-
-	private static void spider(Pen p, float g, Mood m) {
-		int black = 0x2A2028, red = 0xB02838;
-		for (int i = 0; i < 4; i++) {
-			int side = i % 2 == 0 ? -1 : 1;
-			boolean up = i < 2;
-			float step = Mth.sin(m.time * (0.07F + 0.35F * Math.min(1, m.step)) + i * 1.9F) * (0.25F + 0.9F * Math.min(1, m.step)), lift = up ? -5.6F : -2.4F;
-			Vector3f hip = v(0, 0, 0), knee = v(side * (up ? 5.4F : 6.6F), lift + 0.5F * step, 3.4F), foot = v(side * (up ? 11 : 12), lift + 5.4F - 0.4F * step, 3 - step), end = v(side * (up ? 11.6F : 12.6F), up ? 6.6F : 11, 1.2F - 1.6F * step);
-			p.push().move(side * 1.2F, up ? 3.2F : 6.4F, 1.6F).size(g);
-			Curve fat = t -> 0.42F + 0.42F * Mth.sin(Mth.PI * (float) Math.pow(t, 0.7));
-			p.tube(Skin.CHITIN, through(10, hip, new Vector3f(hip).lerp(knee, 0.5F).add(0, -0.7F, 0.3F), knee), t -> fat.at(t) * 1.15F, 1, fade(black, red));
-			p.tube(Skin.CHITIN, through(9, knee, new Vector3f(knee).lerp(foot, 0.5F).add(side * 0.7F, -0.4F, 0), foot), t -> fat.at(t) * 0.85F, 1, fade(black, 0x702030));
-			p.tube(Skin.HORN, through(9, foot, new Vector3f(foot).lerp(end, 0.5F).add(side * 0.35F, 0, 0), end), t -> 0.42F * (1 - 0.9F * t), 1, fade(0x503040, 0x181018));
-			p.orb(Skin.CHITIN, knee.x, knee.y, knee.z, 0.66F, 0.66F, 0.66F, 2, Mth.PI, (u, v) -> red).orb(Skin.CHITIN, foot.x, foot.y, foot.z, 0.5F, 0.5F, 0.5F, 2, Mth.PI, (u, v) -> red);
-			// Bristles.
-			for (int k = 1; k < 7; k++) {
-				Vector3f at = new Vector3f(knee).lerp(foot, k / 7F).add(side * 0.55F * Mth.sin(k * Mth.PI / 7), -0.32F * Mth.sin(k * Mth.PI / 7), 0);
-				p.tube(Skin.SOFT, new Vector3f[]{at, new Vector3f(at).add(side * 0.55F, -0.75F, k % 2 == 0 ? 0.5F : -0.5F)}, t -> 0.07F * (1 - 0.8F * t), 1, (u, v) -> 0x4A3038);
-			}
-			p.pop();
-		}
-		p.orb(Skin.CHITIN, 0, 4.8F, 1.7F, 2.1F * Math.min(1, g), 3.2F * Math.min(1, g), 1.1F * Math.min(1, g), 1, Mth.HALF_PI, (u, v) -> Pen.mix(red, black, v * 1.4F));
 	}
 
 	private static void antlers(Pen p, float g) {

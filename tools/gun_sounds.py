@@ -1,8 +1,8 @@
-"""Calculates the sounds of the bow with the minigun, of the shotgun and of the sniper rifle and writes them as ogg files into the mod.
+"""Calculates the sounds of the bow with the minigun and of the sniper rifle and writes them as ogg files into the mod.
 
     python3 tools/gun_sounds.py [name ...]
 
-Nothing here is a recording. The tools are those of gear_sounds.py.
+Nothing here is a recording. Those of the shotgun are, see shotgun_sounds.py. The tools are those of gear_sounds.py.
 """
 import json
 import subprocess
@@ -17,17 +17,6 @@ def drop(seconds, high, low, fade, quick):
     """A deep hit whose pitch falls."""
     x = t(seconds)
     return np.sin(2 * np.pi * np.cumsum((high - low) * np.exp(-x * quick) + low) / RATE) * np.exp(-x * fade)
-
-
-def blast():
-    x = t(1.5)
-    out = drop(1.5, 210, 38, 6, 26) * 1.5
-    out += band(1.5, 500, 9000) * np.exp(-x * 34) * 1.6
-    out += band(1.5, 120, 1300) * np.exp(-x * 11) * 1.2
-    # It comes back from the hills.
-    for at, loud in ((0.16, 0.2), (0.31, 0.13), (0.52, 0.08)):
-        put(out, band(0.7, 90, 900) * np.exp(-t(0.7) * 7) * loud, at)
-    return out * np.minimum(1, x * 4000)
 
 
 def shot():
@@ -46,39 +35,6 @@ def spin():
 def click(pitch, loud=1.0):
     x = t(0.12)
     return (ding(0.12, pitch, 46) * 0.5 + band(0.12, 900, 6500) * np.exp(-x * 90)) * loud
-
-
-def open_():
-    out = np.zeros(int(0.32 * RATE))
-    put(out, click(1250), 0)
-    put(out, click(620, 0.9), 0.07)
-    # The empty shells jump out.
-    put(out, band(0.12, 600, 3000) * np.exp(-t(0.12) * 30) * 0.5, 0.09)
-    return out
-
-
-def shell():
-    out = np.zeros(int(0.22 * RATE))
-    put(out, drop(0.1, 420, 180, 40, 40) * 0.9, 0)
-    put(out, band(0.09, 1200, 5200) * np.exp(-t(0.09) * 55) * 0.6, 0.01)
-    put(out, click(1900, 0.45), 0.055)
-    return out
-
-
-def close():
-    out = np.zeros(int(0.35 * RATE))
-    put(out, drop(0.2, 240, 85, 24, 40) * 1.1, 0)
-    put(out, click(820, 1.1), 0)
-    put(out, click(1480, 0.7), 0.045)
-    return out
-
-
-def casing():
-    """An empty shell on the floor."""
-    out = np.zeros(int(0.5 * RATE))
-    for at, loud in ((0, 1), (0.13, 0.55), (0.2, 0.3), (0.25, 0.16)):
-        put(out, ding(0.2, 2600 + 300 * at, 34) * loud, at)
-    return out
 
 
 def trick():
@@ -138,7 +94,7 @@ def headshot():
 
 
 # name: (sound, loudness)
-SOUNDS = {"blast": (blast, 0.98), "shot": (shot, 0.85), "spin": (spin, 0.6), "open": (open_, 0.75), "shell": (shell, 0.7), "close": (close, 0.85), "casing": (casing, 0.4), "trick": (trick, 0.7),
+SOUNDS = {"shot": (shot, 0.85), "spin": (spin, 0.6), "trick": (trick, 0.7),
           "sniper": (sniper, 0.98), "bolt_up": (lambda: click(1500), 0.6), "bolt_back": (lambda: slide(900, 5200, 0.1, 760), 0.75), "bolt_forward": (lambda: slide(800, 4600, 0.11, 980), 0.8),
           "bolt_down": (lambda: click(640, 1.2), 0.75), "mag_out": (mag_out, 0.75), "mag_in": (mag_in, 0.85), "hit": (hit, 0.7), "headshot": (headshot, 0.8)}
 
@@ -147,7 +103,7 @@ def main():
     folder = OUT / "sounds/gun"
     folder.mkdir(parents=True, exist_ok=True)
     path = OUT / "sounds.json"
-    events = {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("gun.")}
+    events = {k: v for k, v in json.loads(path.read_text()).items() if not k.startswith("gun.") or k[4:] not in SOUNDS}
     for name, (make, loud) in SOUNDS.items():
         events["gun." + name] = {"sounds": ["lockout:gun/" + name]}
         if len(sys.argv) > 1 and name not in sys.argv:

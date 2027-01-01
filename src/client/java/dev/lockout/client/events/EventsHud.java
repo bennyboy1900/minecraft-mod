@@ -780,7 +780,7 @@ private static void toast(Draw d) {
 		d.at(x, y - rise, 1.5F * pop, () -> d.centeredShadowed(Component.translatable("event.lockout.jump_tax." + (tollBlood ? "blood" : "xp"), toll), 0, -4, 1, Style.alpha(tollBlood ? 0xFFFF6A5E : 0xFFB6FF6A, out)));
 	}
 
-	/** Violet flames over the slot, chains across it, and a skull that opens its mouth when it bites. */
+	/** Violet flames over the slot, chains across it, and a wither rose above it that swells when it bites. */
 	private static void cursed(Draw d, EventView.Live l) {
 		int slot = l.data().getIntOr("slot", -1);
 		if (slot < 0 || CameraRig.onStage()) return;
@@ -799,14 +799,8 @@ private static void toast(Draw d) {
 			d.rect(cx - 1.6F, cy - 1.6F, 3.2F, 3.2F, 0xFF17131C);
 			d.rect(cx - 1, cy - 1, 2, 2, i % 2 == 0 ? 0xFF8C8799 : 0xFF625D70);
 		}
-		float sx = x + 10, sy = y - 13 + (EventView.calm() ? 0 : 1.4F * Mth.sin(now * 0.16F)), jaw = bites ? 1.6F * beat : 0.3F;
-		d.rect(sx - 5, sy - 5.5F, 10, 8, 0xFF17131C);
-		d.rect(sx - 3.6F, sy + 1 + jaw, 7.2F, 4, 0xFF17131C);
-		d.rect(sx - 4, sy - 4.5F, 8, 6, 0xFFEDE6DA);
-		d.rect(sx - 2.6F, sy + 1.4F + jaw, 5.2F, 2.6F, 0xFFCFC6B8);
-		for (int i = -1; i <= 1; i += 2) d.rect(sx + i * 2 - 1.1F, sy - 2.4F, 2.2F, 2.2F, bites ? 0xFFFF3050 : 0xFF8A20D0);
-		d.rect(sx - 0.5F, sy + 0.1F, 1, 1.1F, 0xFF3A2A40);
-		for (int i = 0; i < 3; i++) d.rect(sx - 1.9F + i * 1.5F, sy + 1.4F + jaw, 0.7F, 1.2F, 0xFF3A2A40);
+		float size = 16 * (bites ? 1.15F + 0.12F * beat : 1);
+		d.item("wither_rose", x + 10, y - 11 + (EventView.calm() ? 0 : 1.4F * Mth.sin(now * 0.16F)), size);
 	}
 
 	private static void arrow(Draw d) {
@@ -817,14 +811,28 @@ private static void toast(Draw d) {
 		}
 	}
 
+	private static final int TITLES = 40;
+
+	/** One of the players is the star of every scene. Everybody reads the same about them, and nothing twice. */
+	private static Component title(int begin, int scene) {
+		java.util.Random random = new java.util.Random(ClientMatch.seed.hashCode() * 31L + begin);
+		List<Integer> order = new java.util.ArrayList<>();
+		for (int i = 0; i < TITLES; i++) order.add(i);
+		java.util.Collections.shuffle(order, random);
+		List<String> cast = new java.util.ArrayList<>(Minecraft.getInstance().level.players().stream().filter(p -> !p.isSpectator()).map(p -> p.getName().getString()).sorted().toList());
+		if (cast.isEmpty()) cast.add(Minecraft.getInstance().player.getName().getString());
+		java.util.Collections.shuffle(cast, random);
+		return Component.translatable("event.lockout.old_movie.title" + order.get(scene % TITLES), cast.get(scene % cast.size()));
+	}
+
 	/** Title cards of a silent film. */
 	private static void movie(Draw d, EventView.Live l) {
 		int age = ClientMatch.running - l.begin();
-		int scene = age / 200;
-		int at = age % 200;
-		if (at > 60 || !ClientOptions.get().cameraEvents) return;
-		float in = Math.min(Style.easeOut(at / 10F), Style.easeOut((60 - at) / 10F));
-		Component text = Component.translatable("event.lockout.old_movie.title" + scene % 4);
+		int scene = age / 130;
+		int at = age % 130;
+		if (at > 80 || !ClientOptions.get().cameraEvents) return;
+		float in = Math.min(Style.easeOut(at / 10F), Style.easeOut((80 - at) / 10F));
+		Component text = title(l.begin(), scene);
 		float w = Math.min(d.width() - 60, d.font.width(text) * 1.2F + 50);
 		float x = d.width() / 2F - w / 2;
 		float y = d.height() - 92;

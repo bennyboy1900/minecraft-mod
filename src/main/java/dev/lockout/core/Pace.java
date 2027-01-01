@@ -44,6 +44,11 @@ public final class Pace {
 		return force <= 9 ? Math.max(0, force) : 9 + (Math.min(force, 28) - 9) * 0.35;
 	}
 
+	/** From 300 km/h on an impact reaches further than its size says, at 999 it is three quarters more. */
+	public static double wide(double force) {
+		return 1 + 0.75 * Math.clamp((force - from(4)) / (from(LAST) - from(4)), 0, 1);
+	}
+
 	/** Blocks per tick upwards after an impact. */
 	public static double up(double force) {
 		return 0.45 + 2.7 * (1 - Math.exp(-force / 5));

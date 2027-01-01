@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -426,6 +427,7 @@ final class PowerEvents {
 	/** They only want to cuddle. With a lit fuse on the head. */
 	private static final class TntChickens extends Run {
 		private final Map<Chicken, Integer> fuses = new HashMap<>();
+		private final Map<Chicken, Entity> hats = new HashMap<>();
 
 		@Override
 		protected void tick(ServerPlayer p) {
@@ -433,7 +435,6 @@ final class PowerEvents {
 			BlockPos spot = spot(p, 9, 16);
 			if (spot == null) return;
 			Chicken chicken = spawn(EntityTypes.CHICKEN, p.level(), center(spot), c -> {
-				c.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.42);
 				c.getAttribute(Attributes.SCALE).setBaseValue(1.3);
 				c.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
 				c.setHealth(40);
@@ -443,7 +444,10 @@ final class PowerEvents {
 				d.setBlockState(Blocks.TNT.defaultBlockState());
 				d.setTransformation(new Transformation(new Vector3f(-0.35F, 0, -0.35F), new Quaternionf(), new Vector3f(0.7F, 0.7F, 0.7F), new Quaternionf()));
 			});
-			if (hat != null) hat.startRiding(chicken, true, true);
+			if (hat != null) {
+				hat.startRiding(chicken, true, true);
+				hats.put(chicken, hat);
+			}
 			fuses.put(chicken, 0);
 			sound(p.level(), chicken.position(), named("entity.chicken.ambient"), 2, 0.6F);
 		}
@@ -453,24 +457,33 @@ final class PowerEvents {
 			fuses.entrySet().removeIf(entry -> {
 				Chicken c = entry.getKey();
 				ServerLevel level = (ServerLevel) c.level();
-				if (c.isRemoved()) return true;
+				if (c.isRemoved()) {
+					takeHat(c);
+					return true;
+				}
 				ServerPlayer prey = players().stream().filter(p -> p.level() == level).min(Comparator.comparingDouble(p -> p.distanceToSqr(c))).orElse(null);
 				int fuse = entry.getValue();
 				if (fuse == 0) {
 					if (prey == null) return false;
-					if (every(4)) c.getNavigation().moveTo(prey, 1.5);
+					if (every(4)) c.getNavigation().moveTo(prey, 1);
 					if (every(5)) particles(level, ParticleTypes.SMOKE, c.position().add(0, 1.8, 0), 2, 0.05, 0.01);
 					if (prey.distanceTo(c) < 2.6 || !c.isAlive()) light(c, 18);
 					return false;
 				}
 				if (fuse > time && c.isAlive()) return false;
 				Vec3 at = c.position().add(0, 0.6, 0);
-				c.ejectPassengers();
+				takeHat(c);
 				c.discard();
 				level.explode(null, at.x, at.y, at.z, 2.9F, force(power));
 				farParticles(level, ParticleTypes.POOF, at, 20, 0.6, 0.1);
 				return true;
 			});
+		}
+
+		/** The TNT goes with its chicken. Left alone it would hang in the air. */
+		private void takeHat(Chicken c) {
+			Entity hat = hats.remove(c);
+			if (hat != null) hat.discard();
 		}
 
 		private void light(Chicken c, int ticks) {

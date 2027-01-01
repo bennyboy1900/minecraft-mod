@@ -58,11 +58,12 @@ abstract class Impact extends Run {
 	}
 
 	/**
-	 * A dent at 80 km/h, a crater at 200, at 400 half the mountain is gone, and two players at 999 leave a valley.
+	 * A dent at 80 km/h, a crater at 200, at 400 half the mountain is gone, at 999 all of it, and two players at 999 leave a valley.
 	 *
 	 * @param ahead the way into the wall, or null if it happened in the open
 	 */
 	protected void impact(ServerLevel level, Vec3 at, Vec3 ahead, double force, List<ServerPlayer> except) {
+		double wide = Pace.wide(force);
 		double heavy = Pace.heavy(force);
 		// Some of the wall flies before the rest of it is gone.
 		if (force > 1.8) {
@@ -91,13 +92,13 @@ abstract class Impact extends Run {
 		int blasts = force < 2 ? 1 : (int) Math.min(8, 1 + heavy * 0.75);
 		for (int i = 0; i < blasts; i++) {
 			Vec3 there;
-			if (ahead != null) there = at.add(ahead.scale(i * (2.5 + heavy * 0.45)));
+			if (ahead != null) there = at.add(ahead.scale(i * (2.5 + heavy * 0.45) * wide));
 			else {
 				double angle = Math.PI * 2 * i / Math.max(1, blasts - 1);
-				there = i == 0 ? at : at.add(Math.cos(angle) * heavy * 0.8, 0, Math.sin(angle) * heavy * 0.8);
+				there = i == 0 ? at : at.add(Math.cos(angle) * heavy * 0.8 * wide, 0, Math.sin(angle) * heavy * 0.8 * wide);
 			}
 			float size = (float) Math.min(11, 1 + force * 1.7 - i * 0.6);
-			double hole = force < 1.8 ? 0 : (1 + heavy * 0.95 - (ahead != null ? i * 0.35 : 0)) * (ahead == null && i > 0 ? 0.5 : 1);
+			double hole = force < 1.8 ? 0 : (1 + heavy * 0.95 - (ahead != null ? i * 0.35 : 0)) * wide * (ahead == null && i > 0 ? 0.5 : 1);
 			Runnable blast = () -> {
 				level.explode(null, null, calm, there.x, there.y, there.z, size, force > 2.2, size > 5 ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.TNT);
 				carve(level, there, hole);
@@ -105,8 +106,8 @@ abstract class Impact extends Run {
 			if (i == 0) blast.run();
 			else later(i * 2, blast);
 		}
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, heavy * 7, heavy * 5, heavy * 7), e -> e.isAlive() && !(e instanceof ServerPlayer p && except.contains(p)))) {
-			double far = e.position().distanceTo(at) / (heavy * 3.5);
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, heavy * 7 * wide, heavy * 5 * wide, heavy * 7 * wide), e -> e.isAlive() && !(e instanceof ServerPlayer p && except.contains(p)))) {
+			double far = e.position().distanceTo(at) / (heavy * 3.5 * wide);
 			if (far < 1) push(e, e.position().subtract(at).normalize().scale(Math.min(3.4, heavy * 0.35) * (1 - far)).add(0, 0.4 + Math.min(1.6, heavy * 0.12) * (1 - far), 0));
 		}
 		// The client paints most of it itself. More than this only costs pictures per second.
@@ -125,7 +126,7 @@ abstract class Impact extends Run {
 		if (force < Pace.from(6)) return;
 		sound(level, at, SoundEvents.TRIDENT_THUNDER, 12, 0.5F);
 		sound(level, at, SoundEvents.END_PORTAL_SPAWN, 3, 0.6F);
-		later(14, () -> glow(level, at, heavy));
+		later(14, () -> glow(level, at, heavy * wide));
 		// The echo, and what goes up in flames late.
 		for (int i = 1; i <= Math.min(7, 1 + heavy / 2.5); i++) {
 			float quiet = (float) (heavy * (1 - i * 0.11));

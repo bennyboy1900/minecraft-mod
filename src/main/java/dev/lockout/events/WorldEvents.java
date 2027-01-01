@@ -49,7 +49,6 @@ final class WorldEvents {
 		g.add("anvil_rain", "chipped_anvil", "bad", 5, 28, 1, "sky", Scene::anyOutside, FallingEvents.AnvilRain::new);
 		g.add("tnt_snake", "tnt", "bad", 5, 30, 1, "push place", s -> !s.end(), FallingEvents.TntSnake::new);
 		g.add("healing_rain", "ghast_tear", "good", 2, 20, 1, "weather health", s -> true, ClassicEvents.HealingRain::new);
-		g.add("fireworks", "firework_star", "good", 2, 24, 0.8, "sky", Scene::anyOutside, ClassicEvents.Fireshow::new);
 		g.add("total_darkness", "sculk", "bad", 4, 22, 0.9, "light fog", s -> !s.end(), ClassicEvents.TotalDarkness::new);
 		g.add("web_trap", "cobweb", "bad", 2, 12, 0.9, "blocks", s -> s.grounded() && !s.end(), ClassicEvents.WebTrap::new);
 		g.add("chicken_rain", "feather", "good", 2, 24, 1, "sky", Scene::anyOutside, ClassicEvents.ChickenRain::new);
@@ -389,18 +388,21 @@ final class WorldEvents {
 		}
 	}
 
-	/** Bubbling spots announce where the next jet will break through. A free lift for the brave. */
+	/** One after the other, always right in front of somebody. It bubbles first, then the jet breaks through. A free lift for the brave. */
 	private static final class Geysers extends Run {
 		private record Vent(ServerLevel level, BlockPos pos, int at) {
 		}
 
 		private final List<Vent> vents = new ArrayList<>();
+		private int turn;
 
 		@Override
 		protected void tick() {
-			if (left() > 60 && every((int) (14 / Math.sqrt(power)))) {
-				ServerPlayer p = choose(players());
-				BlockPos spot = spot(p, random.nextInt(3) == 0 ? 0 : 3, 12);
+			if (left() > 60 && vents.isEmpty() && every((int) (16 / Math.sqrt(power)))) {
+				ServerPlayer p = players().get(turn++ % players().size());
+				// Whoever runs needs it a little further away, otherwise they are past it before it breaks out.
+				double ahead = 3 + Math.min(8, p.getKnownMovement().horizontalDistance() * 30);
+				BlockPos spot = spot(p, ahead, ahead + 2);
 				if (spot != null) {
 					vents.add(new Vent(p.level(), spot, time + 36));
 					CompoundTag tag = at(center(spot));

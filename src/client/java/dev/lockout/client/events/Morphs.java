@@ -942,8 +942,19 @@ public final class Morphs {
 		}
 		Vec3 v = player.getDeltaMovement(), look = Vec3.directionFromRotation(0, player.getYRot());
 		boolean ahead = player.input.hasForwardImpulse();
-		double far = ahead ? 0.3 + 0.1 * s : 0;
-		player.setDeltaMovement(ahead ? look.x * far : v.x, 0.68 + 0.14 * s, ahead ? look.z * far : v.z);
+		double far = ahead ? 0.3 + 0.1 * s : 0, up = 0.68 + 0.14 * s;
+		// In a tunnel, and on the way into one, it only makes little hops. A high one would end at the wall above the hole.
+		boolean tight = Shape.squeeze(player, 1, ahead) < 0.72;
+		if (tight) {
+			up = 0.26;
+			far = ahead ? 0.24 : 0;
+		}
+		AABB head = player.getBoundingBox();
+		for (double room = 0; room < 3; room += 0.25) if (!player.level().noBlockCollision(player, head.deflate(0.05, 0, 0.05).expandTowards(0, room + 0.25, 0))) {
+			up = Math.min(up, 0.12 + Math.sqrt(0.16 * room));
+			break;
+		}
+		player.setDeltaMovement(ahead ? look.x * far : v.x, up, ahead ? look.z * far : v.z);
 		player.setOnGround(false);
 	}
 
