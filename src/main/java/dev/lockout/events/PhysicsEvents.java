@@ -2,10 +2,8 @@ package dev.lockout.events;
 
 import dev.lockout.events.Catalog.Group;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.stats.*;
@@ -33,7 +31,6 @@ final class PhysicsEvents {
 		g.add("gravity_flip", "lodestone", "mixed", 7, 32, 1, "gravity camera ground", s -> s.grounded() && (s.outside() || s.underground()), GravityFlip::new);
 		g.add("moon", "end_stone", "good", 3, 45, 1, "gravity", s -> true, Moon::new);
 		g.add("jupiter", "netherite_block", "bad", 4, 30, 0.8, "gravity", s -> s.grounded(), Jupiter::new);
-		g.add("bouncy", "slime_block", "good", 3, 40, 1, "gravity ground", s -> s.grounded(), Bouncy::new);
 		g.add("ice_rink", "blue_ice", "mixed", 3, 40, 1, "ground", s -> s.grounded(), IceRink::new);
 		g.add("wind_storm", "wind_charge", "bad", 5, 35, 1, "push weather", Scene::anyOutside, WindStorm::new);
 		g.add("gravity_pulse", "heart_of_the_sea", "mixed", 4, 30, 1, "gravity push", s -> s.grounded() && s.room(5), GravityPulse::new);
@@ -42,6 +39,7 @@ final class PhysicsEvents {
 		g.add("balloon", "string", "good", 3, 30, 1, "gravity", s -> s.outside() && s.grounded() && s.room(12), Balloon::new);
 		g.add("slow_motion", "clock", "mixed", 2, 14, 0.9, "time", s -> true, () -> new TickRate(9));
 		g.add("fast_forward", "sugar", "mixed", 3, 22, 0.9, "time", s -> true, () -> new TickRate(38));
+		g.add("fast_forward_5x", "firework_rocket", "mixed", 3, 20, 0.7, "time", s -> true, () -> new TickRate(100));
 		return g.list;
 	}
 
@@ -160,38 +158,6 @@ final class PhysicsEvents {
 				for (Mob mob : mobs(player.level(), player.position(), 3.5)) push(mob, new Vec3(0, 0.45, 0));
 			}
 			number(player, ground ? 0 : number(player) + 1);
-		}
-	}
-
-	private static final class Bouncy extends Run {
-		@Override
-		protected void join(ServerPlayer player) {
-			add(player, Attributes.BOUNCINESS, 0.93);
-			multiply(player, Attributes.JUMP_STRENGTH, 1.35);
-			add(player, Attributes.FALL_DAMAGE_MULTIPLIER, -1);
-		}
-
-		@Override
-		protected void tick() {
-			if (every(20)) each(p -> mobs(p.level(), p.position(), 20).forEach(m -> {
-				if (m.onGround()) push(m, new Vec3(0, 0.55, 0));
-			}));
-		}
-
-		@Override
-		protected void tick(ServerPlayer player) {
-			if (player.onGround()) {
-				if (number(player) > 5) {
-					particles(player.level(), ParticleTypes.ITEM_SLIME, player.position(), 20, 0.5, 0.2);
-					sound(player, named("block.slime_block.fall"), 1, 0.8F + random.nextFloat() * 0.5F);
-				}
-				number(player, 0);
-			} else count(player, 1);
-		}
-
-		@Override
-		protected void stop() {
-			each(p -> softLanding(p, 100));
 		}
 	}
 
@@ -356,35 +322,57 @@ final class PhysicsEvents {
 
 	/** Hold jump to rise, sneak to let go. The string is not made for eternity. */
 	private static final class Balloon extends Run {
+		private static final int MOST = 3, EVERY = 200;
+		/** How heavy one still is, how strong a jump lifts and how high it goes, with one, two and three of them. */
+		private static final double[] GRAVITY = {0.3, 0.16, 0.06}, LIFT = {0.042, 0.055, 0.07}, HIGH = {14, 24, 36};
+		private final Map<UUID, Integer> balloons = new HashMap<>();
+
 		@Override
 		protected void join(ServerPlayer player) {
-			multiply(player, Attributes.GRAVITY, 0.12);
 			number(player, player.getBlockY());
+			have(player, 1);
 			sound(player, SoundEvents.PUFFER_FISH_BLOW_UP, 1, 1.2F);
+		}
+
+		private void have(ServerPlayer player, int count) {
+			balloons.put(player.getUUID(), count);
+			multiply(player, Attributes.GRAVITY, count == 0 ? 1 : GRAVITY[count - 1]);
+			gauge(player, count, MOST);
+			tell(player);
+		}
+
+		private void tell(ServerPlayer player) {
+			CompoundTag tag = at(player.position());
+			tag.putInt("entity", player.getId());
+			tag.putInt("count", balloons.getOrDefault(player.getUUID(), 0));
+			showAll("balloons", tag);
 		}
 
 		@Override
 		protected void tick(ServerPlayer player) {
 			if (hasWon(player)) return;
+			int count = balloons.getOrDefault(player.getUUID(), 0);
 			player.fallDistance = 0;
 			softLanding(player, 120);
-			if (player.isShiftKeyDown() && time > 60 || left() < 20) {
+			boolean over = left() == 20;
+			// One press, one balloon.
+			if (count > 0 && (sneaked(player) && time > 20 || over)) {
 				sound(player, SoundEvents.CHICKEN_EGG, 1, 0.5F);
-				particles(player.level(), ParticleTypes.POOF, player.position().add(0, 3.2, 0), 16, 0.4, 0.05);
-				forget(player);
-				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0, false, false));
-				show(player, "pop", new CompoundTag());
-				if (left() >= 20) dropped.add(player.getUUID());
-				return;
-			}
-			if (dropped.contains(player.getUUID())) return;
-			if (player.getLastClientInput().jump() && player.getY() < number(player) + 30) push(player, new Vec3(0, 0.055, 0));
+				particles(player.level(), ParticleTypes.POOF, player.position().add(0, 3.6, 0), 16, 0.4, 0.05);
+				have(player, count = over ? 0 : count - 1);
+				if (count == 0) player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0, false, false));
+			} else if (time > 0 && time % EVERY == 0 && left() > 60 && count < MOST) {
+				have(player, ++count);
+				player.removeEffect(MobEffects.SLOW_FALLING);
+				sound(player, SoundEvents.PUFFER_FISH_BLOW_UP, 1, 1 + count * 0.15F);
+			} else if (every(40)) tell(player);
+			if (count == 0) return;
+			if (player.getLastClientInput().jump() && player.getY() < number(player) + HIGH[count - 1]) push(player, new Vec3(0, LIFT[count - 1], 0));
 			Vec3 look = player.getLookAngle();
 			if (!player.onGround() && player.getLastClientInput().forward()) push(player, new Vec3(look.x, 0, look.z).normalize().scale(0.018));
 		}
-
-		private final Set<UUID> dropped = new HashSet<>();
 	}
+
 
 	/** The whole world runs at another speed, clients follow by themselves. */
 	private static final class TickRate extends Run {

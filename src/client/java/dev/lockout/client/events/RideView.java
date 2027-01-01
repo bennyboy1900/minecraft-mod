@@ -72,7 +72,7 @@ public final class RideView {
 	private static boolean riding, jumpHeld, sneakHeld;
 	private static Input raw = Input.EMPTY;
 	private static Vec3 way = new Vec3(0, 0, 1), last = Vec3.ZERO;
-	private static double pace;
+	private static double pace, cruise = CRUISE;
 	private static int age, near, rustled, hang, leafy;
 	private static int chain;
 	private static float chained = -100, mix, rolled, zoomed, punch, shown;
@@ -175,7 +175,9 @@ public final class RideView {
 		}
 		riding = true;
 		way = look;
-		pace = Math.min(FASTEST, Math.max(pace + 0.5, 1 + 1.7 * power));
+		// Half drawn it only hops along, fully drawn it is off.
+		pace = Mth.lerp(Math.pow(power, 1.3), 0.6, FASTEST * 0.94);
+		cruise = Mth.lerp(power, 0.6, CRUISE * 1.25);
 		last = p.position();
 		age = near = 0;
 		jumpHeld = sneakHeld = true;
@@ -255,7 +257,7 @@ public final class RideView {
 		}
 		// Down gives speed, up costs it.
 		pace -= way.y * (way.y > 0 ? 0.035 : 0.05);
-		pace += (CRUISE - pace) * 0.01;
+		pace += (cruise - pace) * 0.01;
 		if (p.isInWater() || p.isInLava()) pace *= 0.93;
 		if (pace < STALLS) way = way.add(0, -(STALLS - pace) * 0.16, 0).normalize();
 		// Close past something is what makes it fast.

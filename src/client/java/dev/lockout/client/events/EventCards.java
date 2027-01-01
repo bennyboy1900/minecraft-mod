@@ -1,9 +1,7 @@
 package dev.lockout.client.events;
 
 import dev.lockout.Lockout;
-import dev.lockout.client.CameraRig;
 import dev.lockout.client.ClientMatch;
-import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
 import dev.lockout.client.ui.Draw;
 import net.minecraft.client.Minecraft;
@@ -32,8 +30,6 @@ final class EventCards {
 	private static long mistakeSince;
 	private static CompoundTag photo;
 	private static long photoSince;
-	private static String line;
-	private static long lineSince;
 	private static int answer = -1;
 	private static String answered = "";
 	private static double speed;
@@ -54,7 +50,6 @@ final class EventCards {
 	static void clear() {
 		mistake = null;
 		photo = null;
-		line = null;
 		answer = -1;
 		place = null;
 	}
@@ -73,11 +68,6 @@ final class EventCards {
 				photo = tag;
 				photoSince = now;
 				EventsHud.flash(0xFFFFFFFF, 420);
-			}
-			case "line" -> {
-				line = tag.getStringOr("line", "");
-				lineSince = now;
-				RoastVoice.say(line);
 			}
 			case "answer" -> {
 				answer = tag.getIntOr("slot", -1);
@@ -127,7 +117,6 @@ final class EventCards {
 		countdown(d);
 		mistake(d);
 		photo(d);
-		narrator(d);
 	}
 
 	// ------------------------------------------------------------------
@@ -450,21 +439,4 @@ final class EventCards {
 		if (judged) d.centeredShadowed(Component.translatable("event.lockout.bomb." + (good ? "safe" : "boom")), d.width() / 2F, y + h + 5, 1.4F, edge);
 	}
 
-	private static void narrator(Draw d) {
-		if (line == null) return;
-		long age = Util.getMillis() - lineSince;
-		Component text = Component.translatable("event.lockout.narrator." + line);
-		int length = text.getString().length();
-		long stay = 1600 + length * 62L;
-		if (age > stay || !ClientOptions.get().cameraEvents || CameraRig.onStage()) return;
-		// The words appear as if somebody was reading them out.
-		String shown = text.getString().substring(0, (int) Math.min(length, age / 24));
-		float out = Style.easeOut((stay - age) / 250F);
-		float w = Math.min(d.width() - 30, 300);
-		float x = d.width() / 2F - w / 2, y = d.height() - 100;
-		int rows = d.font.split(text, (int) (w - 16)).size();
-		d.plate(x, y - rows * 10, w, 14 + rows * 10, Style.GOLD, out);
-		d.text(Component.translatable("event.lockout.narrator.who"), x + 8, y - rows * 10 + 3, 0.7F, Style.alpha(Style.GOLD, Math.max(0.05F, out)));
-		d.wrapped(Component.literal(shown), x + 8, y - rows * 10 + 11, 1, w - 16, Style.alpha(0xFFF4EFE3, Math.max(0.05F, out)), false);
-	}
 }

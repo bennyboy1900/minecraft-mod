@@ -159,7 +159,7 @@ final class HeroEffects {
 			case "hero_wave" -> WAVES.add(new Wave(at, tag.getFloatOr("far", 6), tag.getFloatOr("high", 0.6F), now));
 			case "hero_quake" -> {
 				double far = own.position().distanceTo(at), reach = 30 + 14 * tag.getDoubleOr("hard", 0.5);
-				if (far < reach) EventCamera.shake((float) (tag.getDoubleOr("hard", 0.5) * (1 - far / reach)));
+				if (far < reach) EventCamera.tremble((float) (tag.getDoubleOr("hard", 0.5) * (1 - far / reach)));
 			}
 			case "hero_echo" -> {
 				HeroView.Figure f = HeroView.of(id);
@@ -177,7 +177,7 @@ final class HeroEffects {
 			}
 			case "hero_cone" -> {
 				CONES.add(new Cone(at, way.normalize(), kind, now));
-				if (own.position().distanceTo(at) < 14) EventCamera.shake(kind.equals("ice") ? 0.15F : 0.7F);
+				if (own.position().distanceTo(at) < 14) EventCamera.tremble(kind.equals("ice") ? 0.15F : 0.7F);
 			}
 			case "hero_claw" -> CLAWS.add(new Claw(id, tag.getIntOr("step", 0), now));
 			case "hero_gather" -> {
@@ -315,7 +315,7 @@ final class HeroEffects {
 			e.level().addParticle(state.isAir() ? ParticleTypes.POOF : new BlockParticleOption(ParticleTypes.BLOCK, state), e.getX() + Math.cos(a) * r, e.getY() + 0.1, e.getZ() + Math.sin(a) * r, Math.cos(a) * 0.25, 0.12, Math.sin(a) * 0.25);
 			if (i % 3 == 0) e.level().addParticle(ParticleTypes.POOF, e.getX() + Math.cos(a) * r, e.getY() + 0.1, e.getZ() + Math.sin(a) * r, Math.cos(a) * 0.14 * f.scale, 0.02, Math.sin(a) * 0.14 * f.scale);
 		}
-		if (e == Minecraft.getInstance().player) EventCamera.shake(0.15F + 0.35F * f.landHard * Math.min(2, f.scale));
+		if (e == Minecraft.getInstance().player) EventCamera.tremble(0.15F + 0.35F * f.landHard * Math.min(2, f.scale));
 	}
 
 	private static void burst(Burst b) {
@@ -327,7 +327,7 @@ final class HeroEffects {
 			case "web" -> spray(ParticleTypes.WHITE_ASH, b.at, (int) (14 * s), 0.3 * s, 0.05);
 			case "sonic" -> {
 				spray(ParticleTypes.CLOUD, b.at, 6, 0.4 * s, 0.16);
-				if (far < 12) EventCamera.shake(0.5F);
+				if (far < 12) EventCamera.tremble(0.5F);
 			}
 			case "firework" -> {
 				for (int i = 0; i < 90; i++) {
@@ -343,7 +343,7 @@ final class HeroEffects {
 			}
 			case "slime" -> {
 				spray(ParticleTypes.SQUID_INK, b.at, (int) (24 * s), 0.35 * s, 0.22);
-				if (far < 14) EventCamera.shake(0.4F);
+				if (far < 14) EventCamera.tremble(0.4F);
 			}
 			default -> {
 			}
@@ -387,7 +387,7 @@ final class HeroEffects {
 			boolean chest = b.kind.equals("chest"), eyes = b.kind.equals("eyes");
 			spray(eyes ? ParticleTypes.FLAME : ParticleTypes.ELECTRIC_SPARK, line[1], chest ? 9 : 3, chest ? 0.35 : 0.1, 0.12);
 			if (chest || eyes) spray(ParticleTypes.LAVA, line[1], chest ? 2 : RANDOM.nextInt(2), 0.2, 0);
-			if (chest && Minecraft.getInstance().player.getId() == b.by) EventCamera.shake(0.32F);
+			if (chest && Minecraft.getInstance().player.getId() == b.by) EventCamera.tremble(0.32F);
 		}
 		for (Cone c : CONES) if (c.kind.equals("ice") && now < c.since + 20) for (int i = 0; i < 26; i++) {
 			Vec3 v = c.way.add(RANDOM.nextGaussian() * 0.2, RANDOM.nextGaussian() * 0.16, RANDOM.nextGaussian() * 0.2).scale(0.7 + RANDOM.nextDouble() * 0.5);
@@ -418,7 +418,7 @@ final class HeroEffects {
 			case HULK -> {
 				BlockState under = level.getBlockState(e.blockPosition().below());
 				if (!under.isAir()) for (int i = 0; i < 4 * t; i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x + Math.cos(a + i) * 0.8, at.y + 0.1, at.z + Math.sin(a + i) * 0.8, 0, 0.25 * t, 0);
-				if (e == Minecraft.getInstance().player) EventCamera.shake(0.1F + 0.35F * t);
+				if (e == Minecraft.getInstance().player) EventCamera.tremble(0.1F + 0.35F * t);
 			}
 			case FLASH -> {
 				for (int i = 0; i < 4; i++) level.addParticle(ParticleTypes.ELECTRIC_SPARK, at.x + Math.cos(a + i) * 0.7, at.y + y, at.z + Math.sin(a + i) * 0.7, -Math.sin(a + i) * 0.9, 0, Math.cos(a + i) * 0.9);
@@ -452,7 +452,7 @@ final class HeroEffects {
 				if (f.ground && fast > 0.2 && Mth.floor(f.phase / Math.PI) != Mth.floor(f.phaseBefore / Math.PI)) {
 					BlockState under = level.getBlockState(BlockPos.containing(at.x, at.y - 0.3, at.z));
 					if (!under.isAir()) for (int i = 0; i < 9; i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x + RANDOM.nextGaussian() * 0.5, at.y + 0.1, at.z + RANDOM.nextGaussian() * 0.5, 0, 0.2, 0);
-					if (own) EventCamera.shake(0.11F);
+					if (own) EventCamera.tremble(0.11F);
 				}
 			}
 			case VENOM -> {

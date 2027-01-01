@@ -42,7 +42,6 @@ public final class GroundEvents {
 		g.add("chunk_fly", "feather", "good", 4, 30, 1.1, "ground body", s -> s.outside() && s.grounded() && ChunkEvents.possible(s), Fly::new);
 		g.add("replace_ground", "bricks", "mixed", 3, 60, 1, "ground", Scene::grounded, Replace::new);
 		g.add("rift", "deepslate_diamond_ore", "bad", 4, 24, 1.1, "ground", s -> s.outside() && s.grounded() && ChunkEvents.possible(s), Rift::new);
-		g.add("block_virus", "purple_concrete", "mixed", 3, 75, 1.1, "ground", s -> s.grounded(), Virus::new);
 		return g.list;
 	}
 
@@ -167,7 +166,7 @@ public final class GroundEvents {
 					level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
 				}
 			});
-			if (time > 6 && time < UP + TURN && every(5)) chosen.forEach((pos, level) -> sound(level, new Vec3(pos.getMinBlockX() + 8, tops.get(pos) + 12, pos.getMinBlockZ() + 8), SoundEvents.ELYTRA_FLYING, 1.4F, 0.6F));
+			if (time > 6 && time < UP + TURN && every(9)) chosen.forEach((pos, level) -> sound(level, new Vec3(pos.getMinBlockX() + 8, tops.get(pos) + 12, pos.getMinBlockZ() + 8), SoundEvents.ENDER_DRAGON_FLAP, 1.2F, 0.5F));
 			if (time == UP + TURN + DOWN) chosen.forEach(this::land);
 			if (time == UP + TURN + DOWN + 40) endNow();
 		}
@@ -633,178 +632,4 @@ public final class GroundEvents {
 
 	// ------------------------------------------------------------------ virus
 
-	/** One block falls ill and infects whatever touches it, faster and faster. */
-	static final class Virus extends Run {
-		private static final int MOST = 7000;
-		private static final BlockState ILL = state("purple_concrete");
-		private static final List<String> CURED = List.of("oak_log", "birch_log", "cherry_log", "iron_ore", "coal_ore", "copper_ore", "gold_ore", "lapis_ore", "redstone_ore", "obsidian", "glowstone", "hay_block", "bookshelf", "bricks", "white_wool", "quartz_block", "melon", "sand", "clay", "copper_block", "slime_block");
-
-		private static final class Core {
-			ServerLevel level;
-			BlockPos pos;
-			final Set<BlockPos> ill = new LinkedHashSet<>();
-			final List<BlockPos> edge = new ArrayList<>();
-			double pace = 0.25;
-			double owed;
-			/** Counts up while the wave of the cure runs through it. */
-			int cured = -1;
-			UUID by;
-		}
-
-		private final List<Core> cores = new ArrayList<>();
-
-		@Override
-		protected void start() {
-			for (ServerPlayer p : players()) {
-				if (cores.stream().anyMatch(c -> c.level == p.level() && c.pos.distToCenterSqr(p.position()) < 48 * 48)) continue;
-				BlockPos spot = null;
-				for (int i = 0; i < 12 && spot == null; i++) {
-					spot = spot(p, 10, 17);
-					if (spot != null && !host(p.level(), spot.below())) spot = null;
-				}
-				if (spot == null) continue;
-				Core c = new Core();
-				c.level = p.level();
-				c.pos = spot.below();
-				cores.add(c);
-				c.level.setBlock(c.pos, Blocks.BUDDING_AMETHYST.defaultBlockState(), QUIET);
-				c.edge.add(c.pos);
-				sound(c.level, Vec3.atCenterOf(c.pos), SoundEvents.WARDEN_EMERGE, 1.5F, 1.4F);
-				sound(c.level, Vec3.atCenterOf(c.pos), SoundEvents.SCULK_CATALYST_BLOOM, 2, 0.6F);
-			}
-			tell();
-		}
-
-		private void tell() {
-			ListTag list = new ListTag();
-			for (Core c : cores) if (c.cured < 0) list.add(at(Vec3.atCenterOf(c.pos)));
-			data.put("cores", list);
-			match.markDirty();
-		}
-
-		private boolean host(ServerLevel level, BlockPos pos) {
-			BlockState state = level.getBlockState(pos);
-			return !state.isAir() && state.getFluidState().isEmpty() && !state.hasBlockEntity() && state.getDestroySpeed(level, pos) >= 0 && (state.isCollisionShapeFullBlock(level, pos) || state.is(BlockTags.LEAVES) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.FARMLAND)) && !match.temp.contains(level, pos) && !state.is(ILL.getBlock()) && !state.is(Blocks.BUDDING_AMETHYST) && !state.is(Blocks.OBSIDIAN);
-		}
-
-		@Override
-		protected void tick() {
-			for (Core c : cores) {
-				if (c.cured >= 0) {
-					heal(c);
-					continue;
-				}
-				spread(c);
-				if (every(20)) {
-					sound(c.level, Vec3.atCenterOf(c.pos), SoundEvents.WARDEN_HEARTBEAT, 3, (float) Math.min(1.7, 0.8 + time * 0.0007));
-				}
-				if (every(2) && !c.level.getBlockState(c.pos).is(Blocks.BUDDING_AMETHYST)) cure(c, null);
-			}
-			if (!cores.isEmpty() && cores.stream().allMatch(c -> c.cured > 0 && c.ill.isEmpty())) endNow();
-		}
-
-		private void spread(Core c) {
-			c.pace = Math.min(26 * Math.max(0.7, power), c.pace * 1.0045 + 0.0009);
-			c.owed += c.pace;
-			ListTag fresh = new ListTag();
-			for (int tries = 0; c.owed >= 1 && tries < 120 && !c.edge.isEmpty() && c.ill.size() < MOST; tries++) {
-				int n = random.nextInt(c.edge.size());
-				BlockPos from = c.edge.get(n);
-				List<BlockPos> open = new ArrayList<>();
-				for (Direction d : Direction.values()) if (host(c.level, from.relative(d))) open.add(from.relative(d));
-				if (open.isEmpty()) {
-					// Diagonal jumps get it across steps and gaps.
-					BlockPos jump = from.offset(random.nextInt(3) - 1, random.nextInt(3) - 1, random.nextInt(3) - 1);
-					if (host(c.level, jump) && random.nextInt(3) == 0) open.add(jump);
-					else {
-						c.edge.set(n, c.edge.getLast());
-						c.edge.removeLast();
-						continue;
-					}
-				}
-				// It likes the open air more than the dark.
-				BlockPos to = open.get(random.nextInt(open.size()));
-				if (!c.level.getBlockState(to.above()).canBeReplaced() && random.nextInt(5) != 0) continue;
-				infect(c, to);
-				if (fresh.size() < 24) fresh.add(at(Vec3.atCenterOf(to)));
-				c.owed--;
-			}
-			c.owed = Math.min(c.owed, 30);
-			if (fresh.isEmpty()) return;
-			CompoundTag tag = new CompoundTag();
-			tag.put("at", fresh);
-			showAll("ill", tag);
-		}
-
-		private void infect(Core c, BlockPos pos) {
-			BlockState above = c.level.getBlockState(pos.above());
-			if (!above.isAir() && above.getFluidState().isEmpty() && above.getCollisionShape(c.level, pos.above()).isEmpty()) c.level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), QUIET);
-			c.level.setBlock(pos, ILL, QUIET);
-			c.ill.add(pos.immutable());
-			c.edge.add(pos.immutable());
-			if (random.nextInt(3) == 0) {
-				sound(c.level, Vec3.atCenterOf(pos), named("block.sculk.spread"), 0.7F, 0.6F + random.nextFloat() * 0.5F);
-				particles(c.level, ParticleTypes.WITCH, Vec3.atCenterOf(pos).add(0, 0.6, 0), 3, 0.3, 0.02);
-			}
-		}
-
-		@Override
-		protected void broken(ServerPlayer p, BlockPos pos, BlockState state) {
-			for (Core c : cores) if (c.cured < 0 && c.level == p.level() && c.pos.equals(pos)) cure(c, p);
-		}
-
-		private void cure(Core c, ServerPlayer p) {
-			c.cured = 0;
-			tell();
-			Vec3 at = Vec3.atCenterOf(c.pos);
-			sound(c.level, at, SoundEvents.WARDEN_DEATH, 2, 1.3F);
-			sound(c.level, at, SoundEvents.BEACON_DEACTIVATE, 2, 1.2F);
-			farParticles(c.level, ParticleTypes.EXPLOSION_EMITTER, at, 1, 0, 0);
-			CompoundTag tag = at(at);
-			tag.putFloat("hard", 1.2F);
-			showAll("quake", tag);
-			if (p != null) reward(p, 2);
-		}
-
-		/** From the core outwards everything becomes something useful, in patches. */
-		private void heal(Core c) {
-			c.cured++;
-			double r = c.cured * 0.9;
-			for (var it = c.ill.iterator(); it.hasNext(); ) {
-				BlockPos pos = it.next();
-				if (pos.distToCenterSqr(Vec3.atCenterOf(c.pos)) > r * r) continue;
-				it.remove();
-				if (!c.level.getBlockState(pos).is(ILL.getBlock())) continue;
-				long patch = (pos.getX() >> 2) * 73856093L ^ (pos.getY() >> 2) * 19349663L ^ (pos.getZ() >> 2) * 83492791L ^ def.id().hashCode() ^ c.pos.asLong();
-				BlockState state = state(CURED.get(new java.util.Random(patch).nextInt(CURED.size())));
-				c.level.setBlock(pos, state, Block.UPDATE_CLIENTS);
-				if (random.nextInt(4) == 0) particles(c.level, ParticleTypes.HAPPY_VILLAGER, Vec3.atCenterOf(pos).add(0, 0.6, 0), 2, 0.3, 0);
-				if (random.nextInt(20) == 0) sound(c.level, Vec3.atCenterOf(pos), named("block.amethyst_block.chime"), 1, 0.8F + random.nextFloat() * 0.8F);
-			}
-		}
-
-		@Override
-		protected void tick(ServerPlayer p) {
-			int n = cores.stream().filter(c -> c.level == p.level() && c.cured < 0).mapToInt(c -> c.ill.size()).sum();
-			if (every(10) && n > 0) p.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("event.lockout.block_virus.count", n).withColor(0xD08CFF));
-		}
-
-		@Override
-		protected void stop() {
-			for (Core c : cores) {
-				if (c.cured >= 0) {
-					c.cured = 1000;
-					heal(c);
-					continue;
-				}
-				// Nobody has stopped it.
-				c.ill.add(c.pos);
-				for (BlockPos pos : c.ill) {
-					BlockState state = c.level.getBlockState(pos);
-					if (state.is(ILL.getBlock()) || state.is(Blocks.BUDDING_AMETHYST)) c.level.setBlock(pos, state("purple_stained_glass"), QUIET);
-				}
-				sound(c.level, Vec3.atCenterOf(c.pos), named("block.glass.break"), 3, 0.5F);
-			}
-		}
-	}
 }

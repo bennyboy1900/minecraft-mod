@@ -35,7 +35,7 @@ final class Effects {
 			case "compass" -> GameHud.compass(tag);
 			case "ores" -> WorldEffects.ores(tag.getLongArray("ores").orElse(new long[0]), tag.getIntOr("ticks", 100));
 			case "glow" -> WorldEffects.glow(tag.getIntArray("entities").orElse(new int[0]), tag.getIntOr("ticks", 60));
-			case "hook" -> WorldEffects.hook(tag.getIntOr("player", -1), new Vec3(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0)), tag.getIntOr("ticks", 0));
+			case "hook" -> WorldEffects.hook(tag.getIntOr("player", -1), new Vec3(tag.getDoubleOr("x", 0), tag.getDoubleOr("y", 0), tag.getDoubleOr("z", 0)), tag.getIntOr("ticks", 0), tag.getBooleanOr("web", false));
 			case "swap" -> SwapHud.swapped(tag);
 			case "swap_alarm" -> SwapHud.alarm();
 			case "swap_death" -> SwapHud.death(tag);

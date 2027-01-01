@@ -390,7 +390,7 @@ final class PowerEvents {
 				ServerLevel level = (ServerLevel) llama.level();
 				farParticles(level, ParticleTypes.TOTEM_OF_UNDYING, at, 120, 0.4, 0.6);
 				sound(level, at, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 2, 1);
-				for (int i = 0; i < 4 + players().size() * 3; i++) drop(level, at.add(random.nextGaussian() * 0.6, 0.4, random.nextGaussian() * 0.6), Gifts.roll(i < players().size() ? 3 : 2, random));
+				for (int i = 0; i < 4 + players().size() * 3; i++) drop(level, at.add(random.nextGaussian() * 0.6, 0.4, random.nextGaussian() * 0.6), Gifts.roll(i < players().size() ? 2 : 1, random));
 				endNow();
 			}
 			return 0.1F;
@@ -620,8 +620,8 @@ final class PowerEvents {
 			BlockPos spot = spot(p, 8, 13);
 			wither = spawn(EntityTypes.WITHER, p.level(), (spot == null ? p.position() : center(spot)).add(0, 3, 0), w -> {
 				w.getAttribute(Attributes.SCALE).setBaseValue(0.35);
-				w.getAttribute(Attributes.MAX_HEALTH).setBaseValue(45);
-				w.setHealth(45);
+				w.getAttribute(Attributes.MAX_HEALTH).setBaseValue(28);
+				w.setHealth(28);
 			});
 			if (wither == null) return;
 			wither.setTarget(p);
@@ -630,8 +630,15 @@ final class PowerEvents {
 
 		@Override
 		protected void tick() {
-			if (wither == null || !wither.isAlive()) endNow();
-			else if (every(40) && wither.getTarget() == null) players().stream().filter(p -> p.level() == wither.level()).findAny().ifPresent(wither::setTarget);
+			if (wither == null || !wither.isAlive()) {
+				endNow();
+				return;
+			}
+			// Small wings: it follows, but one can walk away from it.
+			Vec3 v = wither.getDeltaMovement();
+			double most = 0.16, flat = v.horizontalDistance();
+			if (flat > most) wither.setDeltaMovement(v.x * most / flat, v.y, v.z * most / flat);
+			if (every(40) && wither.getTarget() == null) players().stream().filter(p -> p.level() == wither.level()).findAny().ifPresent(wither::setTarget);
 		}
 
 		@Override

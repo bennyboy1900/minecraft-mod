@@ -33,7 +33,7 @@ final class ChallengeEvents {
 
 	static List<EventDef> list() {
 		Group g = new Group("challenge");
-		g.add("mlg", "water_bucket", "mixed", 7, 14, 1.1, "push gravity hotbar", Mlg::possible, Mlg::new);
+		g.add("mlg", "water_bucket", "mixed", 7, 16, 1.1, "push gravity hotbar", Mlg::possible, Mlg::new);
 		g.add("lava_floor", "lava_bucket", "bad", 8, 30, 1, "ground floor", s -> s.grounded() && !s.end(), LavaFloor::new);
 		g.add("red_light", "redstone_lamp", "bad", 5, 32, 1, "push input", s -> true, RedLight::new);
 		g.add("treasure_dash", "filled_map", "good", 4, 42, 1, "place", s -> s.grounded(), TreasureDash::new);
@@ -94,7 +94,7 @@ final class ChallengeEvents {
 		protected void start() {
 			each(p -> {
 				if (!p.level().canSeeSky(p.blockPosition().above())) return;
-				launch(p, new Vec3(0, 2.9, 0));
+				launch(p, new Vec3(0, 5, 0));
 				hardLanding(p);
 				flying.put(p.getUUID(), false);
 				particles(p.level(), ParticleTypes.GUST_EMITTER_LARGE, p.position(), 1, 0, 0);
@@ -110,7 +110,7 @@ final class ChallengeEvents {
 			if (up == null) return;
 			if (!up) {
 				if (time > 15 && !player.onGround()) flying.put(player.getUUID(), true);
-				else if (time > 40) flying.remove(player.getUUID());
+				else if (time > 60) flying.remove(player.getUUID());
 				return;
 			}
 			if (player.isInWater() && player.level().dimension() == Level.OVERWORLD) {
@@ -118,10 +118,10 @@ final class ChallengeEvents {
 				landed.put(player.getUUID(), player.blockPosition());
 				particles(player.level(), ParticleTypes.SPLASH, player.position(), 120, 1.2, 0.4);
 				sound(player, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 1);
-				win(player, 2);
+				passed(player);
 			} else if (player.onGround()) {
+				crash(player);
 				flying.remove(player.getUUID());
-				failed(player);
 			}
 		}
 
@@ -129,7 +129,12 @@ final class ChallengeEvents {
 		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
 			if (!source.is(DamageTypeTags.IS_FALL)) return amount;
 			// A missed bucket is a missed bucket.
-			return flying.getOrDefault(player.getUUID(), false) && amount > 5 ? splat(player, amount) : amount;
+			return falls(player) ? splat(player, amount) : amount;
+		}
+
+		@Override
+		protected boolean falls(ServerPlayer player) {
+			return flying.getOrDefault(player.getUUID(), false);
 		}
 
 		@Override
@@ -138,9 +143,7 @@ final class ChallengeEvents {
 				Inventory inv = p.getInventory();
 				BlockPos wet = landed.get(p.getUUID());
 				for (int i = 0; i < inv.getContainerSize(); i++) if (Marks.borrowed(inv.getItem(i)) && (inv.getItem(i).is(Items.WATER_BUCKET) || inv.getItem(i).is(Items.BUCKET))) {
-					// The bucket is the trophy of everyone who made it.
-					if (wet != null) inv.getItem(i).remove(Marks.BORROWED);
-					else inv.setItem(i, ItemStack.EMPTY);
+					inv.setItem(i, ItemStack.EMPTY);
 				}
 				if (wet == null) continue;
 				for (BlockPos pos : BlockPos.betweenClosed(wet.offset(-1, -1, -1), wet.offset(1, 1, 1))) {

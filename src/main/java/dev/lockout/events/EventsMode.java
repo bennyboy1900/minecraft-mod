@@ -94,7 +94,7 @@ public final class EventsMode extends Mode {
 	private static final Set<String> ALONE = Set.of("mog_battle", "say_gone", "musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer", "rule_vote",
 			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery", "exoskeleton");
 	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
-	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "narrator", "health", "food", "sneak", "bow");
+	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "health", "food", "sneak", "bow");
 	/** Last ticks of an event that nobody misses. */
 	private static final int NEARLY = 160;
 	private Snail snail;
@@ -283,7 +283,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "sniper", "growing_tools", "railgun", "prism");
+	private static final Set<String> LENDERS = Set.of("jackhammer", "mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "sniper", "growing_tools", "railgun", "prism");
 
 	private boolean running(String id) {
 		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));
@@ -869,6 +869,7 @@ public final class EventsMode extends Mode {
 		if (Friends.is(source.getEntity())) return 0;
 		if (drugs.lying(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return 0;
 		float[] value = {amount};
+		if (source.is(DamageTypeTags.IS_FALL)) for (Active a : active) if (a.started && !a.over && a.run.falls(player)) return a.run.damageTaken(player, source, amount);
 		running((r, a) -> value[0] = r.damageTaken(player, source, value[0]));
 		if (source.is(DamageTypeTags.IS_FALL)) value[0] = surf.fall(player, value[0]);
 		if (source.is(DamageTypeTags.IS_FALL) && feather.containsKey(player.getUUID())) return 0;

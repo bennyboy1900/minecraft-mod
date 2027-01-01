@@ -28,7 +28,6 @@ final class StageEvents {
 
 	static List<EventDef> list() {
 		Group g = new Group("special");
-		g.add("falling_moon", "clock", "bad", 8, 50, 1, "sky place push gravity", s -> s.outside() && s.grounded() && s.sameLevel(), FallingMoon::new);
 		g.add("ghost_train", "rail", "bad", 6, 34, 1.1, "place push", s -> s.grounded() && s.sameLevel(), GhostTrain::new);
 		return g.list;
 	}
@@ -43,6 +42,27 @@ final class StageEvents {
 	/** Rings of TNT gather in the sky and come down from the middle outwards. Running at once is enough, a deep cave as well. */
 	static final class Orbital extends Run {
 		static final int FALL = 30, RADIUS = 26;
+		/** So far out real TNT comes down. Same as in the picture on the clients. */
+		private static final int OUTER = 60;
+		private record Charge(net.minecraft.world.entity.item.PrimedTnt tnt, int at) {
+		}
+
+		private final List<Charge> charges = new ArrayList<>();
+		/** Takes the blocks itself: no thousand things on the ground, and no chest is lost. */
+		private final net.minecraft.world.level.ExplosionDamageCalculator blast = new net.minecraft.world.level.ExplosionDamageCalculator() {
+			@Override
+			public boolean shouldBlockExplode(net.minecraft.world.level.Explosion explosion, net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state, float power) {
+				if (!state.isAir() && !state.hasBlockEntity() && !state.is(BlockTags.BEDS) && state.getFluidState().isEmpty()) broken.add(pos.immutable());
+				return false;
+			}
+
+			@Override
+			public float getEntityDamageAmount(net.minecraft.world.level.Explosion explosion, Entity entity, float exposure) {
+				float amount = super.getEntityDamageAmount(explosion, entity, exposure);
+				return entity instanceof ServerPlayer ? amount * 0.35F : amount;
+			}
+		};
+		private final Set<BlockPos> broken = new HashSet<>();
 		private Vec3 middle;
 		private ServerLevel level;
 		private int dug;
@@ -72,7 +92,10 @@ final class StageEvents {
 		@Override
 		protected void tick() {
 			int ring = time - FALL;
-			if (ring < 0 || ring > RADIUS) return;
+			if (ring < 0) return;
+			land(ring);
+			explode();
+			if (ring > RADIUS) return;
 			int points = 1 + ring / 5;
 			for (int i = 0; i < points; i++) {
 				double a = random.nextDouble() * Math.PI * 2;
@@ -98,6 +121,41 @@ final class StageEvents {
 				m.hurtServer(level, level.damageSources().explosion(null, null), 18);
 				push(m, m.position().subtract(middle).multiply(1, 0, 1).normalize().scale(0.8).add(0, 0.7, 0));
 			}
+		}
+
+		/** What has come down lies there for a moment like every TNT does. */
+		private void land(int ring) {
+			if (ring > OUTER || ring % 4 != 0) return;
+			int count = Math.max(1, (int) Math.round(ring * Math.PI * 2 / 6.5));
+			double turn = random.nextDouble() * 6;
+			for (int i = 0; i < count; i++) {
+				double a = turn + Math.PI * 2 * i / count, r = ring + random.nextDouble() * 3 - 1.5, x = middle.x + Math.sin(a) * r, z = middle.z + Math.cos(a) * r;
+				if (!level.isLoaded(BlockPos.containing(x, middle.y, z))) continue;
+				var tnt = release(EntityTypes.TNT, level, new Vec3(x, surface(level, (int) Math.floor(x), (int) Math.floor(z)) + 0.1, z), (net.minecraft.world.entity.item.PrimedTnt t) -> {
+					t.setFuse(200);
+					t.setDeltaMovement(random.nextGaussian() * 0.05, 0.25, random.nextGaussian() * 0.05);
+				});
+				if (tnt != null) charges.add(new Charge(tnt, time + 4 + random.nextInt(9)));
+			}
+		}
+
+		private void explode() {
+			for (Charge c : List.copyOf(charges)) {
+				if (time < c.at && left() > 1) continue;
+				charges.remove(c);
+				if (!c.tnt.isAlive()) continue;
+				Vec3 at = c.tnt.position().add(0, 0.06, 0);
+				broken.clear();
+				level.explode(c.tnt, null, blast, at, 4, false, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+				c.tnt.discard();
+				for (BlockPos pos : broken) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			}
+		}
+
+		@Override
+		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+			if (source.is(DamageTypeTags.IS_EXPLOSION) && amount > 2) hit.add(player.getUUID());
+			return amount;
 		}
 
 		/** One ring of a single big bowl. That costs a fraction of a thousand real explosions and drops nothing. */
@@ -130,130 +188,6 @@ final class StageEvents {
 			while (dug > 0 && dug <= RADIUS) dig(dug++);
 			if (time >= length) each(p -> {
 				if (!hit.contains(p.getUUID())) reward(p, 3);
-			});
-		}
-	}
-
-	/** Four pillars, and three of them have to shine before the moon is there. */
-	static final class FallingMoon extends Run {
-		private static final int NEED = 3;
-		private static final int CHARGE = 50;
-		private final List<Vec3> pillars = new ArrayList<>();
-		private final int[] charge = new int[4];
-		private ServerLevel level;
-		private Vec3 middle;
-		private boolean saved;
-		private boolean over;
-
-		@Override
-		protected void warn(int left) {
-			if (middle == null) {
-				ServerPlayer p = players().getFirst();
-				level = p.level();
-				middle = p.position();
-				double first = random.nextDouble() * Math.PI * 2;
-				for (int i = 0; i < 4; i++) {
-					BlockPos found = null;
-					for (int k = 0; k < 12 && found == null; k++) {
-						double a = first + i * Math.PI / 2 + random.nextGaussian() * 0.25, r = 13 + random.nextInt(8);
-						int x = (int) (middle.x + Math.sin(a) * r), z = (int) (middle.z + Math.cos(a) * r);
-						found = ground(level, x, z, (int) middle.y, 12, 14);
-					}
-					pillars.add(found == null ? middle.add(i - 1.5, 0, 0) : center(found));
-				}
-				ListTag list = new ListTag();
-				pillars.forEach(v -> list.add(at(v)));
-				data.put("pillars", list);
-				data.put("middle", at(middle));
-				// It comes from where everybody is looking.
-				data.put("from", at(Vec3.directionFromRotation(0, p.getYRot() - 12)));
-				data.putInt("mask", 0);
-				match.markDirty();
-			}
-			if (left % 40 == 0) each(p -> sound(p, SoundEvents.WARDEN_HEARTBEAT, 2, 0.6F));
-		}
-
-		@Override
-		protected void tick() {
-			if (over) return;
-			int left = left();
-			if (every(left > 400 ? 50 : left > 200 ? 30 : 15)) each(p -> {
-				sound(p, SoundEvents.BELL_RESONATE, 1, 0.5F);
-				show(p, left > 300 ? "none" : "rumble", new CompoundTag());
-			});
-			int full = 0;
-			int mask = 0;
-			for (int i = 0; i < 4; i++) {
-				Vec3 pillar = pillars.get(i);
-				boolean someone = players().stream().anyMatch(p -> p.level() == level && p.position().subtract(pillar).horizontalDistance() < 2.2 && Math.abs(p.getY() - pillar.y) < 4);
-				if (charge[i] < CHARGE && someone) {
-					charge[i]++;
-					if (charge[i] % 5 == 0) sound(level, pillar, SoundEvents.NOTE_BLOCK_CHIME.value(), 1.5F, 0.6F + charge[i] / (float) CHARGE);
-					particles(level, ParticleTypes.END_ROD, pillar.add(0, 0.5, 0), 2, 0.8, 0.05);
-					if (charge[i] == CHARGE) {
-						sound(level, pillar, SoundEvents.BEACON_ACTIVATE, 3, 1.2F);
-						each(p -> say(p, "lit", Math.min(NEED, lit()), NEED));
-					}
-				}
-				if (charge[i] >= CHARGE) {
-					full++;
-					mask |= 1 << i;
-				}
-			}
-			int now = 0;
-			for (int c : charge) now += c;
-			int sum = now;
-			each(p -> gauge(p, Math.min(sum, NEED * CHARGE), NEED * CHARGE));
-			if (data.getIntOr("mask", 0) != mask) {
-				data.putInt("mask", mask);
-				match.markDirty();
-			}
-			if (full >= NEED) save();
-			else if (left <= 1) impact();
-		}
-
-		private int lit() {
-			int n = 0;
-			for (int c : charge) if (c >= CHARGE) n++;
-			return n;
-		}
-
-		private void save() {
-			over = saved = true;
-			data.putInt("saved", match.runningTicks());
-			length = time + 90;
-			match.markDirty();
-			each(p -> {
-				sound(p, SoundEvents.BEACON_POWER_SELECT, 2, 0.7F);
-				sound(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
-				say(p, "saved");
-				reward(p, 3);
-			});
-		}
-
-		private void impact() {
-			over = true;
-			data.putInt("impact", match.runningTicks());
-			length = time + 60;
-			match.markDirty();
-			each(p -> {
-				sound(p, SoundEvents.GENERIC_EXPLODE.value(), 4, 0.5F);
-				sound(p, SoundEvents.LIGHTNING_BOLT_THUNDER, 3, 0.5F);
-				show(p, "impact", new CompoundTag());
-				farParticles(p.level(), ParticleTypes.EXPLOSION_EMITTER, p.position().add(0, 2, 0), 8, 6, 0);
-				// Rock above the head takes a good part of it.
-				boolean covered = p.level() != level || !p.level().canSeeSky(p.blockPosition().above());
-				launch(p, new Vec3(random.nextGaussian() * 0.5, 0.9, random.nextGaussian() * 0.5));
-				softLanding(p, 100);
-				deadly(p, covered ? 8 : 18);
-			});
-		}
-
-		/** Splinters of the broken moon. */
-		@Override
-		protected void stop() {
-			if (saved) each(p -> {
-				for (int i = 0; i < 3; i++) drop(p.level(), p.position().add(random.nextGaussian() * 2, 8, random.nextGaussian() * 2), new ItemStack(choose(List.of(Items.AMETHYST_SHARD, Items.QUARTZ, Items.GLOWSTONE_DUST, Items.ENDER_PEARL)), 2));
 			});
 		}
 	}

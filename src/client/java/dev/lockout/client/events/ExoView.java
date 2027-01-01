@@ -343,7 +343,6 @@ public final class ExoView {
 				fold(p, r, now);
 				if (p == me) ExoMotion.stop();
 			}
-			HardwareView.loop(p, "exo.hum", 0.04F + r.work * 0.05F, () -> RIGS.get(p.getId()) == r && r.folded < 0);
 			boolean drills = false;
 			for (Arm a : r.arms) if (a.task == Task.DRILL && a.arrived) {
 				BlockPos pos = BlockPos.containing(a.goal.subtract(a.face.scale(0.5)));

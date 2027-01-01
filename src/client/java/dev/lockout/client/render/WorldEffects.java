@@ -18,7 +18,7 @@ import java.util.Set;
 
 /** Marks in the survival world that only the user of an ability sees, and hook lines that everyone sees. */
 public final class WorldEffects {
-	private record Hook(Vec3 at, int until) {
+	private record Hook(Vec3 at, int until, boolean web) {
 	}
 
 	private static final Map<BlockPos, Integer> ORES = new HashMap<>();
@@ -52,9 +52,9 @@ public final class WorldEffects {
 		return clock < glowUntil && GLOWING.contains(entity);
 	}
 
-	public static void hook(int player, Vec3 at, int ticks) {
+	public static void hook(int player, Vec3 at, int ticks, boolean web) {
 		if (ticks <= 0) HOOKS.remove(player);
-		else HOOKS.put(player, new Hook(at, clock + ticks));
+		else HOOKS.put(player, new Hook(at, clock + ticks, web));
 	}
 
 	public static void tick() {
@@ -82,9 +82,14 @@ public final class WorldEffects {
 			if (player == null) return;
 			float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
 			Vec3 hand = player.getPosition(partial).add(0, player.getBbHeight() * 0.6, 0).add(player.getViewVector(partial).scale(0.4));
-			Vec3 side = hook.at.subtract(hand).cross(camera.subtract(hand)).normalize().scale(0.03);
-			World3D.quad(pose, out, camera, hand.add(side), hand.subtract(side), hook.at.subtract(side), hook.at.add(side), 0xFF6B4A2B, 0xFF8A6238);
-			World3D.item(pose, out, camera, hook.at, dev.lockout.client.ui.Panel.stack("tripwire_hook"), 0.5F, 0);
+			if (hook.web) {
+				// A web comes out of the right hand. Straight from the eyes nobody would see it.
+				float turn = (float) Math.toRadians(player.getViewYRot(partial));
+				hand = hand.add(-Math.cos(turn) * 0.38, -0.05, -Math.sin(turn) * 0.38);
+			}
+			Vec3 side = hook.at.subtract(hand).cross(camera.subtract(hand)).normalize().scale(hook.web ? 0.045 : 0.03);
+			World3D.quad(pose, out, camera, hand.add(side), hand.subtract(side), hook.at.subtract(side), hook.at.add(side), hook.web ? 0xFFF4F6FA : 0xFF6B4A2B, hook.web ? 0xFFDDE3EC : 0xFF8A6238);
+			World3D.item(pose, out, camera, hook.at, dev.lockout.client.ui.Panel.stack(hook.web ? "cobweb" : "tripwire_hook"), 0.5F, 0);
 		});
 	}
 

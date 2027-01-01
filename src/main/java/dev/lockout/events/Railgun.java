@@ -11,40 +11,24 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
 
 /** Everybody may call a station in space and tell it where to shoot. What happens to that place is in {@link Strikes}. */
 public final class Railgun extends Run {
 	/** Same on the client: as far as one can aim. */
 	public static final double RANGE = 220;
 
-	private record Sheet(net.minecraft.server.level.ServerLevel level, int x, int z) {
-	}
-
 	private final Loan loan = new Loan(Marks.RAILGUN);
-	private final Map<UUID, Sheet> maps = new HashMap<>();
+	private final OrbitMap.Sheets maps = new OrbitMap.Sheets(this);
 
 	@Override
 	protected void warn(int left) {
-		each(p -> map(p, p.blockPosition()));
-	}
-
-	/** Has to be there before the camera is so high up that one needs it. */
-	private void map(ServerPlayer p, BlockPos at) {
-		Sheet before = maps.get(p.getUUID());
-		if (before != null && before.level == p.level() && Math.hypot(before.x - at.getX(), before.z - at.getZ()) < OrbitMap.GOOD) return;
-		maps.put(p.getUUID(), new Sheet(p.level(), at.getX(), at.getZ()));
-		OrbitMap.draw(p.level(), at.getX(), at.getZ()).thenAcceptAsync(tag -> {
-			if (!p.hasDisconnected()) show(p, "rail_map", tag);
-		}, match.server);
+		each(maps::send);
 	}
 
 	@Override
 	protected void join(ServerPlayer p) {
-		map(p, p.blockPosition());
+		maps.send(p);
 		if (loan.hotbar(this, p)) sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE, 1, 0.7F);
 	}
 
@@ -56,7 +40,7 @@ public final class Railgun extends Run {
 	@Override
 	protected void tick(ServerPlayer p) {
 		if (every(20) && loan.find(p) < 0) loan.hotbar(this, p);
-		if (every(40) && !mode.strikes().away(p)) map(p, p.blockPosition());
+		if (every(40) && !mode.strikes().away(p)) maps.send(p);
 	}
 
 	@Override
@@ -85,7 +69,7 @@ public final class Railgun extends Run {
 			show(p, "rail_lost", new CompoundTag());
 			return;
 		}
-		map(p, at);
+		maps.send(p, at);
 		mode.strikes().fire(this, p, at);
 	}
 

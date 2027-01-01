@@ -547,6 +547,23 @@ public abstract class Run {
 		if (players().stream().allMatch(this::hasWon)) endNow();
 	}
 
+	/** Like a win, but having made it is all there is. */
+	protected void passed(ServerPlayer player) {
+		if (!winners.add(player.getUUID())) return;
+		mode.succeeded(player);
+		if (players().stream().allMatch(this::hasWon)) endNow();
+	}
+
+	/** True while this fall has to be survived with skill. No other event softens it. */
+	protected boolean falls(ServerPlayer player) {
+		return false;
+	}
+
+	/** Hit the ground without water. If something else has taken the fall away, it still counts. */
+	protected void crash(ServerPlayer player) {
+		if (player.isAlive() && !player.isCreative()) player.hurtServer(player.level(), player.damageSources().fall(), 1000);
+	}
+
 	/** Changes a creature until the event is over. */
 	protected void change(LivingEntity entity, Holder<Attribute> attribute, double factor) {
 		AttributeInstance instance = entity.getAttribute(attribute);

@@ -38,8 +38,8 @@ public final class EventCamera {
 
 	static {
 		for (String pair : List.of("drunk drunk", "old_movie old_movie", "eight_bit eight_bit", "keyhole keyhole", "mirror_world mirror", "comic comic", "ghost ghost",
-				"frozen_ground frost", "midas gold", "vampire blood", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
-				"bodycam bodycam", "google_maps maps", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind",
+				"frozen_ground frost", "midas gold", "vampire blood", "black_hole void", "fast_forward speed", "fast_forward_5x speed", "slow_motion slow", "devils_pact blood",
+				"bodycam bodycam", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind",
 				"oil_painting oil", "matrix matrix", "synthwave synthwave", "thermal thermal")) {
 			PICTURES.put(pair.split(" ")[0], pair.split(" ")[1]);
 		}
@@ -65,6 +65,11 @@ public final class EventCamera {
 		shake = Math.max(shake, strength);
 	}
 
+	/** The heroes hit all the time. Their picture only trembles, no matter how hard it was. */
+	static void tremble(float strength) {
+		shake(Math.min(0.2F, strength * 0.22F));
+	}
+
 	static void kick(float degrees) {
 		kick = degrees;
 	}
@@ -81,6 +86,7 @@ public final class EventCamera {
 			if (EventView.active(event) && EventView.strength(event, 10, 6) > 0.4F) list.add(Lockout.id(picture));
 		});
 		EventBends.pictures(list);
+		MapsView.pictures(list);
 		for (HeroView.Figure f : HeroView.figures()) if (EventView.now() < f.frozenUntil) {
 			list.add(Lockout.id("stopped"));
 			break;
@@ -161,14 +167,13 @@ public final class EventCamera {
 			zoom *= Trip.zoom();
 		}
 		zoom *= 1 - 0.1F * EventView.strength("slow_motion", 6, 4);
-		zoom *= 1 + 0.16F * EventView.strength("fast_forward", 12, 8);
+		zoom *= 1 + 0.16F * EventView.strength("fast_forward", 12, 8) + 0.26F * EventView.strength("fast_forward_5x", 20, 20);
 		zoom *= TempoView.zoom();
 		zoom *= 1 + 0.08F * EventView.strength("cavalry", 20, 20);
 		zoom *= 1 - 0.08F * EventView.strength("jupiter", 20, 20);
 
-		float quake = EventView.strength("earthquake", 100, 60);
 		float hole = EventView.strength("black_hole", 200, 20);
-		float force = Math.max(Math.max(shake, Rush.shake()), Math.max(quake * 0.75F, hole * 0.25F)) * (calm ? 0.2F : 1);
+		float force = Math.max(Math.max(shake, Rush.shake()), hole * 0.25F) * (calm ? 0.2F : 1);
 		if (force > 0.01F) {
 			roll += force * 4 * Mth.sin(now * 2.9F) * Mth.cos(now * 1.7F);
 			zoom *= 1 + force * 0.03F * Mth.sin(now * 4.1F);
@@ -206,7 +211,7 @@ public final class EventCamera {
 		double y = flip > 0 ? (player.getBbHeight() - 2 * player.getEyeHeight()) * Style.easeInOut(flip) : Slides.low();
 		y += HeroView.rise(player, partial) + SurfView.up(player, partial) + HopView.dip();
 		float now = EventView.now();
-		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
+		float force = shake * (EventView.calm() ? 0.15F : 1);
 		Vec3 machine = HardwareView.offset(player, partial).add(DuoView.lean()).add(StrikeView.offset(player, partial)).add(SickView.offset()).add(GeneView.offset()).add(0, y, 0);
 		if (force < 0.01F) return machine;
 		return machine.add(Math.sin(now * 3.3) * 0.09 * force, Math.sin(now * 4.7) * 0.1 * force, Math.cos(now * 3.9) * 0.09 * force);
@@ -283,7 +288,8 @@ public final class EventCamera {
 			}
 		}
 		boolean map = EventView.active("google_maps");
-		if (map || EventView.active("top_down")) return above(client, seconds, partial, map ? 46 : 13, map ? 52 : 62);
+		if (map) return above(client, seconds, partial, MapsView.step(seconds), MapsView.FOV);
+		if (EventView.active("top_down")) return above(client, seconds, partial, 13, 62);
 		height = 0;
 		return director(seconds, partial);
 	}
@@ -294,14 +300,14 @@ public final class EventCamera {
 		Vec3 head = player.getEyePosition(partial);
 		var hit = client.level.clip(new ClipContext(head, head.add(0, most, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
 		float room = (float) (hit.getType() == HitResult.Type.MISS ? most : Math.max(1.2, hit.getLocation().y - head.y - 0.3));
-		height = height == 0 || EventView.calm() ? room : Mth.lerp(1 - (float) Math.exp(-seconds * 4), height, room);
+		height = height == 0 || EventView.calm() || most > 46 && room == most ? room : Mth.lerp(1 - (float) Math.exp(-seconds * 4), height, room);
 		// In a cave the picture gets wider instead of higher.
 		return new CameraRig.Shot(head.add(0, height, 0), player.getViewYRot(partial), 90, height < 7 ? 95 : fov);
 	}
 
 	/** Answer to the question which perspective is set. */
 	public static CameraType perspective(CameraType type) {
-		return type == CameraType.FIRST_PERSON && ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && (EventView.active("third_person") || EventView.active("disguise")) ? CameraType.THIRD_PERSON_BACK : type;
+		return type == CameraType.FIRST_PERSON && ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && EventView.active("third_person") ? CameraType.THIRD_PERSON_BACK : type;
 	}
 
 	/** Entity whose eyes are borrowed at the moment. */
@@ -311,7 +317,7 @@ public final class EventCamera {
 
 	/** No haze in a flat world. */
 	public static boolean clear() {
-		return ClientMatch.present && ClientMatch.isEvents() && (RailgunView.filming() || ClientOptions.get().cameraEvents && EventView.active("flat_world"));
+		return ClientMatch.present && ClientMatch.isEvents() && (RailgunView.filming() || MapsView.on() || ClientOptions.get().cameraEvents && EventView.active("flat_world"));
 	}
 
 	/** Before the game moves the player. */
@@ -340,6 +346,7 @@ public final class EventCamera {
 		SickView.move(player);
 		ExoMotion.move(player);
 		HopView.move(player);
+		WebView.move(player);
 		HeroMotion.loose(player);
 		HeroHud.tick(player);
 		Echo.tick(player);

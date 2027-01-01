@@ -2,13 +2,10 @@ package dev.lockout.client.events;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lockout.client.CameraRig;
-import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.render.World3D;
 import dev.lockout.client.ui.Draw;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -19,19 +16,15 @@ import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-/** Looks of the fairground events: volcano, hamster balls, cannon, tax notice and commercials. */
+/** Looks of the fairground events: volcano, tax notice and commercials. */
 final class EventCarnival {
 	private record Bomb(Vec3 from, Vec3 to, float at, int ticks) {
 	}
 
 	private static final RandomSource RANDOM = RandomSource.create();
 	private static final List<Bomb> BOMBS = new ArrayList<>();
-	/** Distance rolled and where a ball was last seen. */
-	private static final Map<Integer, double[]> ROLLED = new HashMap<>();
 	private static CompoundTag spot;
 	private static float spotSince;
 	private static float lagSince = -1000;
@@ -42,7 +35,6 @@ final class EventCarnival {
 
 	static void clear() {
 		BOMBS.clear();
-		ROLLED.clear();
 		spot = null;
 		lagSince = -1000;
 	}
@@ -69,13 +61,6 @@ final class EventCarnival {
 		float now = EventView.now();
 		BOMBS.removeIf(b -> now > b.at + b.ticks);
 		if (EventView.get("ad_break") == null) spot = null;
-		if (!EventView.active("hamster_ball")) ROLLED.clear();
-		else for (AbstractClientPlayer p : level.players()) {
-			double[] r = ROLLED.computeIfAbsent(p.getId(), k -> new double[2]);
-			double dx = p.getX() - p.xo, dz = p.getZ() - p.zo, way = Math.hypot(dx, dz);
-			r[0] = (r[0] + way / 1.35) % (Math.PI * 2);
-			if (way > 0.02) r[1] = Math.atan2(dx, dz);
-		}
 		for (Bomb b : BOMBS) {
 			Vec3 at = arc(b, now);
 			level.addAlwaysVisibleParticle(ParticleTypes.FLAME, true, at.x, at.y, at.z, 0, 0, 0);
@@ -93,13 +78,6 @@ final class EventCarnival {
 			case "volcano" -> {
 				Vec3 at = EventView.point(data.getCompoundOrEmpty("volcano"));
 				if (at != null) volcano(pose, out, camera, live, at, now);
-			}
-			case "hamster_ball" -> {
-				if (live.started()) for (AbstractClientPlayer p : Minecraft.getInstance().level.players()) ball(pose, out, camera, live, p, now, partial);
-			}
-			case "cannonball" -> {
-				Vec3 at = EventView.point(data.getCompoundOrEmpty("target"));
-				if (at != null) cannon(pose, out, camera, live, at, now, partial);
 			}
 			default -> {
 				return false;
@@ -152,71 +130,8 @@ final class EventCarnival {
 		return b.from.lerp(b.to, t).add(0, Math.sin(Math.PI * t) * 11, 0);
 	}
 
-	// ------------------------------------------------------------------ hamster ball
 
-	private static void ball(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, AbstractClientPlayer p, float now, float partial) {
-		if (p.isSpectator()) return;
-		boolean own = p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-		double[] rolled = ROLLED.getOrDefault(p.getId(), new double[2]);
-		double r = 1.35 * Math.min(Style.easeBack((now - live.begin()) / 10), Style.easeOut(live.left() / 6F)) * p.getBbHeight() / 1.8;
-		if (r < 0.05) return;
-		Vec3 middle = p.getPosition(partial).add(0, r * 0.74, 0);
-		Vec3 ahead = flat(rolled[1]), side = new Vec3(ahead.z, 0, -ahead.x), up = new Vec3(0, 1, 0);
-		double turn = rolled[0];
-		// The ball rolls around the axis at right angles to the way.
-		Vec3 a = ahead.scale(Math.cos(turn)).add(up.scale(-Math.sin(turn))), b = ahead.scale(Math.sin(turn)).add(up.scale(Math.cos(turn)));
-		World3D.shadow(pose, out, camera, p.getPosition(partial).add(0, 0.03, 0), r * 0.95, own ? 0.25F : 0.4F);
-		int slices = 28, rows = 14;
-		for (int i = 0; i < rows; i++) for (int k = 0; k < slices; k++) {
-			double t1 = Math.PI * i / rows, t2 = Math.PI * (i + 1) / rows, f1 = Math.PI * 2 * k / slices, f2 = Math.PI * 2 * (k + 1) / slices;
-			Vec3[] c = new Vec3[4];
-			double[][] at = {{t1, f1}, {t2, f1}, {t2, f2}, {t1, f2}};
-			for (int j = 0; j < 4; j++) c[j] = middle.add(side.scale(Math.cos(at[j][0]) * r)).add(a.scale(Math.sin(at[j][0]) * Math.cos(at[j][1]) * r)).add(b.scale(Math.sin(at[j][0]) * Math.sin(at[j][1]) * r));
-			boolean stripe = k % 14 < 2, belt = i < 2 || i > rows - 3;
-			int color = belt ? 0xFFFF5FA2 : stripe ? 0xFFFFFFFF : 0xFF6FD8FF;
-			float alpha = belt || stripe ? 0.42F : 0.13F;
-			if (own) alpha *= 0.55F;
-			World3D.quad(pose, out, camera, c[0], c[1], c[2], c[3], Style.alpha(color, alpha), Style.alpha(color, alpha));
-		}
-		if (!own) World3D.flare(pose, out, camera, middle.add(camera.subtract(middle).normalize().scale(r)).add(0, r * 0.45, 0), (float) (0.3 * r), 0x90FFFFFF, 0x00FFFFFF);
-	}
 
-	// ------------------------------------------------------------------ cannon
-
-	private static void cannon(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, Vec3 at, float now, float partial) {
-		int[] rings = {0xFFFF4040, 0xFFFFFFFF, 0xFFFF4040, 0xFFFFFFFF};
-		double[] edges = {0, 2, 4, 6.5, 9};
-		for (int i = 0; i < 4; i++) World3D.ring(pose, out, camera, at.add(0, 0.12, 0), edges[i], edges[i + 1], Style.alpha(rings[i], 0.5F), Style.alpha(rings[i], 0.35F));
-		EventWorld.column(pose, out, camera, at, 0.3, 0.1, 40, 0xFFFFC83D, 0.5F);
-		var player = Minecraft.getInstance().player;
-		if (!live.started() || live.data().getBooleanOr("fired", false) || player == null) return;
-		// The barrel below the feet points where the eyes look.
-		Vec3 look = player.getViewVector(partial), feet = player.getPosition(partial);
-		float yaw = -player.getViewYRot(partial), pitch = player.getViewXRot(partial);
-		Vec3 base = feet.add(0, 0.35, 0);
-		World3D.shadow(pose, out, camera, feet.add(0, 0.03, 0), 1.7, 0.5F);
-		for (int i = 0; i < 4; i++) World3D.block(pose, out, camera, base.add(look.scale(0.4 + i * 0.75)), i == 3 ? "gold_block" : "black_concrete", 1.25F - i * 0.06F, 1.25F - i * 0.06F, 0.78F, yaw, pitch);
-		// Same sums as the game does for a flying player: first friction of the ground, then of the air.
-		Vec3 pos = feet, motion = look.scale(3.6);
-		ClientLevel level = Minecraft.getInstance().level;
-		for (int i = 0; i < 90; i++) {
-			Vec3 next = pos.add(motion);
-			// Dots that run along the way, all of the same size on the screen.
-			Vec3 dot = pos.lerp(next, now * 0.12 % 1);
-			double far = dot.distanceTo(camera);
-			if (far > 5) World3D.flare(pose, out, camera, dot, (float) (far * 0.011), 0xC0FFD860, 0x00FF8A20);
-			var hit = level.clip(new net.minecraft.world.level.ClipContext(pos, next, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.ANY, player));
-			if (i > 0 && hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
-				World3D.ring(pose, out, camera, hit.getLocation().add(0, 0.16, 0), 0.7, 1.1, 0xF0FFE070, 0xF0FFE070);
-				return;
-			}
-			double drag = i == 0 ? 0.546 : 0.91;
-			motion = new Vec3(motion.x * drag, (motion.y - 0.08) * 0.98, motion.z * drag);
-			pos = next;
-		}
-	}
-
-	// ------------------------------------------------------------------ moles
 
 	// ------------------------------------------------------------------ on the screen
 
@@ -225,11 +140,6 @@ final class EventCarnival {
 		if (CameraRig.onStage()) return false;
 		float now = EventView.now();
 		switch (l.id()) {
-			case "cannonball" -> {
-				if (l.data().getBooleanOr("fired", false)) return true;
-				int left = (l.data().getIntOr("aim", 180) + l.begin() - ClientMatch.running + 19) / 20;
-				if (left <= 5) d.centeredShadowed(Component.literal(Integer.toString(Math.max(0, left))), d.width() / 2F, d.height() / 2F + 14, 1.8F, left <= 3 ? Style.BAD : Style.GOLD);
-			}
 			case "tax_inspector" -> notice(d, l, now);
 			case "ad_break" -> commercial(d, now);
 			case "lag" -> connection(d, now);

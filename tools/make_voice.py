@@ -1,5 +1,4 @@
 """Speaks the sentences of tools/lang/ui_tutorial.py and writes one sound file per shot of a trailer.
-With --roasts it speaks what the narrator of the random event says (tools/lang/roasts.py, sounds voice/roast/<language>/<occasion><number>).
 
 The narrator does not exist: his voice was designed with a text description (Qwen3-TTS VoiceDesign) and saved as
 tools/voice/narrator.flac. Qwen3-TTS Base then speaks every sentence with it. Both models are licensed under Apache 2.0.
@@ -35,12 +34,6 @@ def narrator():
     return load("ui_tutorial", "tools/lang/ui_tutorial.py").VOICE
 
 
-def roasts():
-    """What the narrator of the random event says, in both languages, English first."""
-    lines = load("roasts", "tools/lang/roasts.py").lines()
-    return {f"roast/{language}/{about}{i}": row[k] for k, language in enumerate(("en", "de")) for about, rows in lines.items() for i, row in enumerate(rows)}
-
-
 def kid():
     """The little vaper only speaks German. His lines are the ones in the speech bubbles."""
     texts = json.loads((ROOT / "src/main/resources/assets/lockout/lang/de_de.json").read_text())
@@ -51,7 +44,7 @@ def kid():
 
 
 def sentences():
-    return narrator() | roasts() | kid()
+    return narrator() | kid()
 
 
 def entries():
@@ -90,14 +83,13 @@ if __name__ == "__main__":
     parser.add_argument("--take", type=int, default=1)
     parser.add_argument("--out", type=pathlib.Path, default=OUT)
     parser.add_argument("--entries", action="store_true")
-    parser.add_argument("--roasts", action="store_true")
     parser.add_argument("--kid", action="store_true")
     args = parser.parse_args()
     if not args.entries:
         args.out.mkdir(parents=True, exist_ok=True)
         for folder in ("roast/en", "roast/de", "kid"):
             (args.out / folder).mkdir(parents=True, exist_ok=True)
-        todo = args.shots or [s for s in (roasts() if args.roasts else kid() if args.kid else narrator()) if not (args.out / f"{s}.ogg").exists()]
+        todo = args.shots or [s for s in (kid() if args.kid else narrator()) if not (args.out / f"{s}.ogg").exists()]
         voices = {"kid": (KID, KID_TEXT)}
         for who in ("kid", None):
             part = [s for s in todo if (s.split("/")[0] if s.split("/")[0] in voices else None) == who]

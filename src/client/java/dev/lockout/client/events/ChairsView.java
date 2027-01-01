@@ -70,7 +70,10 @@ public final class ChairsView {
 		return l != null && l.started() && EventView.room() ? l : null;
 	}
 
+	/** The disco plays the same songs, and they stop there just as suddenly. */
 	private static String wanted() {
+		EventView.Live disco = EventView.get("disco_floor");
+		if (disco != null && disco.started() && dev.lockout.client.ClientMatch.running < disco.data().getIntOr("change", 0)) return "disco" + disco.data().getIntOr("change", 0);
 		EventView.Live l = live();
 		return l == null || !l.data().getStringOr("part", "").equals("music") ? "" : l.data().getIntOr("round", 0) + "";
 	}
@@ -99,7 +102,7 @@ public final class ChairsView {
 		String key = wanted();
 		if (!key.isEmpty() && (song == null || song.isStopped() || !song.key.equals(key))) {
 			if (song != null) song.end();
-			song = new Song(Sounds.JERUSALEM.get(Math.floorMod(live().data().getIntOr("song", 0), 5)), key);
+			song = new Song(Sounds.JERUSALEM.get(Math.floorMod((key.startsWith("disco") ? EventView.get("disco_floor") : live()).data().getIntOr("song", 0), 5)), key);
 			Minecraft.getInstance().getSoundManager().play(song);
 		} else if (key.isEmpty() && song != null) {
 			Minecraft.getInstance().getSoundManager().stop(song);

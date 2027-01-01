@@ -2,7 +2,6 @@ package dev.lockout.events;
 
 import dev.lockout.events.Catalog.Group;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
@@ -24,8 +23,6 @@ import net.minecraft.world.phys.*;
 import java.util.*;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.fox.Fox;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Enemy;
 
 /** Events with company. */
 final class MobEvents {
@@ -37,7 +34,6 @@ final class MobEvents {
 		g.add("chicken_army", "egg", "good", 3, 45, 1, "mobs", s -> s.grounded(), ChickenArmy::new);
 		g.add("mob_scale", "turtle_scute", "mixed", 3, 50, 1, "mobs", s -> s.players().stream().anyMatch(p -> Run.mobs(p.level(), p.position(), 24).size() > 2), MobScale::new);
 		g.add("cavalry", "saddle", "good", 3, 45, 1, "ride", s -> s.anyOutside() && s.grounded(), Cavalry::new);
-		g.add("creeper_party", "creeper_head", "good", 4, 30, 1, "mobs", s -> s.grounded(), CreeperParty::new);
 		g.add("statue", "armor_stand", "bad", 6, 34, 1, "mobs", s -> s.grounded(), Statue::new);
 		g.add("bodyguard", "iron_chestplate", "good", 3, 60, 1, "mobs", s -> s.grounded() && s.room(2), Bodyguard::new);
 		g.add("parachute", "white_carpet", "good", 3, 24, 1, "sky", Scene::anyOutside, Parachute::new);
@@ -169,55 +165,6 @@ final class MobEvents {
 					push(mob, player.getLookAngle().multiply(1, 0, 1).scale(1.2).add(0, 0.6, 0));
 				}
 			}
-		}
-	}
-
-	/** They look like creepers and hiss like creepers, but they only want to celebrate. */
-	private static final class CreeperParty extends Run {
-		private final List<Creeper> guests = new ArrayList<>();
-
-		@Override
-		protected void start() {
-			each(p -> {
-				for (int i = 0; i < 4; i++) {
-					BlockPos spot = spot(p, 7, 13);
-					if (spot == null) continue;
-					Creeper c = spawn(EntityTypes.CREEPER, p.level(), center(spot), m -> {
-						m.setCustomName(Component.translatable("event.lockout.creeper_party.guest"));
-						m.setTarget(p);
-					});
-					if (c != null) {
-						guests.add(c);
-						change(c, Attributes.SCALE, 0.7 + random.nextDouble() * 0.6);
-						change(c, Attributes.FOLLOW_RANGE, 3);
-					}
-				}
-			});
-		}
-
-		@Override
-		protected void tick() {
-			for (Creeper c : List.copyOf(guests)) {
-				if (!c.isAlive()) {
-					guests.remove(c);
-					continue;
-				}
-				ServerLevel level = (ServerLevel) c.level();
-				if (every(8)) particles(level, ParticleTypes.NOTE, c.position().add(0, 2, 0), 1, 0.3, 1);
-				if (c.getSwelling(1) < 0.75F && left() > 5) continue;
-				guests.remove(c);
-				CompoundTag tag = at(c.position().add(0, 1, 0));
-				showAll("confetti", tag);
-				sound(c, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 2, 1);
-				sound(c, SoundEvents.PLAYER_LEVELUP, 1, 1.6F);
-				for (int i = 0; i < 2; i++) drop(level, c.position().add(0, 0.8, 0), Gifts.roll(random.nextInt(4) == 0 ? 2 : 1, random));
-				for (ServerPlayer p : players()) if (p.level() == level && p.distanceTo(c) < 6) {
-					launch(p, p.position().subtract(c.position()).normalize().scale(0.6).add(0, 0.65, 0));
-					softLanding(p, 60);
-				}
-				c.discard();
-			}
-			if (guests.isEmpty() && time > 20) endNow();
 		}
 	}
 

@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.stats.*;
@@ -23,7 +22,6 @@ import net.minecraft.world.phys.*;
 
 import java.util.*;
 import net.minecraft.world.clock.WorldClocks;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Events in which the world itself plays along. */
 final class WorldEvents {
@@ -39,7 +37,6 @@ final class WorldEvents {
 		g.add("time_lapse", "daylight_detector", "mixed", 3, 24, 0.9, "clock", Scene::overworld, TimeLapse::new);
 		g.add("beanstalk", "wheat_seeds", "good", 3, 60, 1, "blocks place", s -> s.outside() && s.grounded(), Beanstalk::new);
 		g.add("fish_rain", "cod", "good", 3, 25, 1, "sky", Scene::anyOutside, FishRain::new);
-		g.add("earthquake", "cracked_stone_bricks", "bad", 6, 20, 1, "ground push camera", s -> s.grounded() && !s.end(), Earthquake::new);
 		g.add("geysers", "prismarine_crystals", "mixed", 4, 34, 1, "push", s -> s.grounded() && !s.end(), Geysers::new);
 		g.add("xray_floor", "glass", "good", 3, 40, 1, "floor", s -> !s.end(), XrayFloor::new);
 		g.add("ore_bloom", "raw_gold", "good", 4, 20, 1.3, "blocks", s -> s.players().stream().anyMatch(p -> p.getY() < 45 && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD), OreBloom::new);
@@ -355,39 +352,6 @@ final class WorldEvents {
 		}
 	}
 
-	/** The ground heaves. Loose blocks jump up, monsters stumble, cracks show what lies below. */
-	private static final class Earthquake extends Run {
-		@Override
-		protected void warn(int left) {
-			if (left % 30 == 0) each(p -> {
-				sound(p, SoundEvents.WARDEN_DIG, 1, 0.5F);
-				show(p, "rumble", new CompoundTag());
-			});
-		}
-
-		@Override
-		protected void tick(ServerPlayer player) {
-			ServerLevel level = player.level();
-			double force = Math.sin(Math.PI * time / length) * power;
-			if (every(5)) {
-				sound(player, named("block.deepslate.break"), 1.2F, 0.4F);
-				if (player.onGround()) push(player, new Vec3(random.nextGaussian() * 0.13 * force, random.nextInt(3) == 0 ? 0.24 : 0, random.nextGaussian() * 0.13 * force));
-			}
-			if (every(2)) for (int i = 0; i < 3; i++) {
-				BlockPos column = player.blockPosition().offset((int) (random.nextGaussian() * 9), 0, (int) (random.nextGaussian() * 9));
-				BlockPos top = ground(level, column.getX(), column.getZ(), player.getBlockY(), 6, 8);
-				if (top == null) continue;
-				BlockState state = level.getBlockState(top.below());
-				particles(level, dust(state), center(top), 8, 0.4, 0.1);
-				if (!natural(state) || !level.getBlockState(top).isAir() || top.below().distManhattan(player.blockPosition()) < 2 || match.temp.contains(level, top.below())) continue;
-				FallingBlockEntity block = FallingBlockEntity.fall(level, top.below(), state);
-				block.setDeltaMovement(random.nextGaussian() * 0.03, 0.35 + random.nextDouble() * 0.4 * force, random.nextGaussian() * 0.03);
-				block.needsSync = true;
-			}
-			if (every(20)) mobs(level, player.position(), 16).forEach(m -> push(m, new Vec3(random.nextGaussian() * 0.3, 0.4, random.nextGaussian() * 0.3)));
-		}
-	}
-
 	/** One after the other, always right in front of somebody. It bubbles first, then the jet breaks through. A free lift for the brave. */
 	private static final class Geysers extends Run {
 		private record Vent(ServerLevel level, BlockPos pos, int at) {
@@ -528,6 +492,7 @@ final class WorldEvents {
 		private static final int ROUND = 100;
 		private int seed;
 		private int called;
+		private int song = -1;
 
 		private int color(int x, int z) {
 			return Math.floorMod(Objects.hash(Math.floorDiv(x, 2) * 31, Math.floorDiv(z, 2) * 17, seed) * 0x9E3779B9 >>> 13, COLORS.size());
@@ -541,16 +506,11 @@ final class WorldEvents {
 				called = random.nextInt(4);
 				data.putString("color", COLORS.get(called));
 				data.putInt("change", match.runningTicks() + 80);
+				if (song < 0) song = random.nextInt(5);
+				data.putInt("song", song++ % 5);
 				match.markDirty();
 			}
-			if (beat < 80 && time % 10 == 0) {
-				each(p -> {
-					sound(p, time % 20 == 0 ? SoundEvents.NOTE_BLOCK_BASEDRUM.value() : SoundEvents.NOTE_BLOCK_SNARE.value(), 0.9F, 1);
-					float[] tune = {1, 1.19F, 1.5F, 1.33F, 1.78F, 1.5F, 1.19F, 1.33F};
-					sound(p, SoundEvents.NOTE_BLOCK_BIT.value(), 0.6F, tune[time / 10 % 8]);
-					particles(p.level(), ParticleTypes.NOTE, p.position().add(random.nextGaussian() * 2, 2.2, random.nextGaussian() * 2), 1, 0, 1);
-				});
-			}
+			if (beat < 80 && time % 10 == 0) each(p -> particles(p.level(), ParticleTypes.NOTE, p.position().add(random.nextGaussian() * 2, 2.2, random.nextGaussian() * 2), 1, 0, 1));
 			if (every(5)) floor(beat < 80 ? -1 : called);
 			if (beat == 80) each(p -> {
 				BlockPos below = under(p);

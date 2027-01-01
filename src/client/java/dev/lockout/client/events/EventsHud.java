@@ -872,7 +872,7 @@ private static void toast(Draw d) {
 		d.rect(x, 28, 74, 13, 0xFFFFFFFF);
 		d.text(Component.literal(player.getBlockX() + ", " + player.getBlockZ()), x + 5, 31, 0.85F, 0xFF5F6368);
 		// The own position: the arrow always points up, because the map turns.
-		float cx = d.width() / 2F, cy = d.height() / 2F;
+		float cx = d.width() / 2F, cy = d.height() / 2F, high = MapsView.height();
 		float pulse = Util.getMillis() / 1800F % 1;
 		disc(d, cx, cy, 8 + pulse * 14, Style.alpha(0xFF2F7DE1, 0.35F * (1 - pulse)));
 		disc(d, cx, cy, 6.5F, 0xFFFFFFFF);
@@ -882,14 +882,23 @@ private static void toast(Draw d) {
 		float bx = d.width() - 24, by = d.height() - 74;
 		d.rect(bx, by, 16, 33, 0xFFFFFFFF);
 		d.rect(bx + 3, by + 16, 10, 1, 0xFFD0D4DA);
+		int pressed = MapsView.pressed();
+		if (pressed != 0) d.rect(bx, pressed > 0 ? by : by + 17, 16, 16, 0xFFCFE0FA);
+		d.centered(Component.literal("↑"), bx - 6, by + 4, 1, 0xFFFFFFFF);
+		d.centered(Component.literal("↓"), bx - 6, by + 21, 1, 0xFFFFFFFF);
 		d.centered(Component.literal("+"), bx + 8.5F, by + 4, 1.1F, 0xFF5F6368);
 		d.centered(Component.literal("-"), bx + 8.5F, by + 21, 1.1F, 0xFF5F6368);
-		float blocks = 10 * d.height() / (2 * 46 * (float) Math.tan(Math.toRadians(26)));
+		// The longest round number that fits next to the buttons.
+		float one = d.height() / (2 * high * (float) Math.tan(Math.toRadians(MapsView.FOV / 2)));
+		int length = 5;
+		for (int i = 0; length * one < 34; i++) length = length * (i % 3 == 1 ? 5 : 4) / 2;
+		float blocks = length * one;
+		int ink = Style.mix(0xFF202124, 0xFFFFFFFF, MapsView.space());
 		float sx = d.width() - 34 - blocks;
-		d.rect(sx, d.height() - 46, blocks, 2, 0xFF3C4043);
-		d.rect(sx, d.height() - 50, 1, 6, 0xFF3C4043);
-		d.rect(sx + blocks, d.height() - 50, 1, 6, 0xFF3C4043);
-		d.centered(Component.literal("10 m"), sx + blocks / 2, d.height() - 56, 0.8F, 0xFF202124);
+		d.rect(sx, d.height() - 46, blocks, 2, ink);
+		d.rect(sx, d.height() - 50, 1, 6, ink);
+		d.rect(sx + blocks, d.height() - 50, 1, 6, ink);
+		d.centered(Component.literal(length < 1000 ? length + " m" : length / 1000F % 1 == 0 ? length / 1000 + " km" : length / 1000F + " km"), sx + blocks / 2, d.height() - 56, 0.8F, ink);
 	}
 
 	private static void disc(Draw d, float x, float y, float r, int color) {

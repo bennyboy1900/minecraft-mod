@@ -12,14 +12,14 @@ public final class Catalog {
 	public static final Map<String, EventDef> ALL = new LinkedHashMap<>();
 	/** Not announced at all. Only events that nobody has to prepare for and that never kill by themselves. */
 	static final Set<String> QUIET = Set.of("mirror_world", "mirror_controls", "drunk", "upside_down", "old_movie", "eight_bit", "comic", "flat_world", "third_person", "dynamic_zoom",
-			"vertigo", "delayed_vision", "bodycam", "ice_rink", "hiccups", "moon", "bouncy", "tiny", "size_pulse", "slow_motion", "fast_forward", "wrong_drops", "butter_fingers",
-			"creeper_party", "parachute", "hotbar_shuffle", "xray_floor", "recoil", "force_fists", "midas", "mob_scale", "long_arms", "opposite_day",
-			"chicken_hat", "talking_mobs", "narrator", "missing_textures", "oil_painting", "matrix", "thermal", "synthwave", "lag",
+			"vertigo", "delayed_vision", "bodycam", "ice_rink", "hiccups", "moon", "tiny", "size_pulse", "slow_motion", "fast_forward", "fast_forward_5x", "wrong_drops", "butter_fingers",
+			"parachute", "hotbar_shuffle", "xray_floor", "recoil", "force_fists", "midas", "mob_scale", "long_arms", "opposite_day",
+			"chicken_hat", "talking_mobs", "missing_textures", "oil_painting", "matrix", "thermal", "synthwave", "lag",
 			"little_planet", "breathing_world", "toy_world", "face_cam", "sound_swap",
 			"doppelganger", "vape_kid", "cow_cannon", "big_dig", "bulldozer", "item_rain", "mob_tower");
-	static final Set<String> DEADLY = Set.of("rift", "lava_floor", "bomb", "falling_moon", "ghost_train", "snail", "hunter", "mlg", "waterdrop", "anvil_rain", "tnt_snake",
-			"meteor_shower", "chunk_delete", "statue", "kaiju_chicken", "titan", "volcano", "pig_boss", "boulder", "tsunami",
-			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "railgun", "prism", "land_shark", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit", "trapped_blocks", "sahur", "self_duel", "backrooms", "be_wither", "percent", "say_gone");
+	static final Set<String> DEADLY = Set.of("rift", "lava_floor", "bomb", "ghost_train", "snail", "hunter", "mlg", "waterdrop", "anvil_rain", "tnt_snake",
+			"meteor_shower", "chunk_delete", "statue", "kaiju_chicken", "volcano", "pig_boss", "boulder", "tsunami",
+			"crumbling_floor", "spikes", "arrow_rain", "thunderstorm", "hole_wall", "sniper", "railgun", "prism", "creeper_rain", "tnt_chickens", "mini_wither", "one_hit", "trapped_blocks", "sahur", "self_duel", "backrooms", "be_wither", "percent", "say_gone");
 
 	static {
 		for (List<EventDef> group : List.of(PhysicsEvents.list(), BodyEvents.list(), MechanicsEvents.list(), ChallengeEvents.list(), WorldEvents.list(),

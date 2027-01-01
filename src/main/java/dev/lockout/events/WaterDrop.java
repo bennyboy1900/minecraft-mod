@@ -88,11 +88,13 @@ final class WaterDrop extends Run {
 		fall.landed = p.blockPosition();
 		fall.at = time;
 		if (!used(p, fall)) {
-			failed(p);
+			fall.landed = null;
+			crash(p);
+			fall.landed = p.blockPosition();
 			return;
 		}
 		particles(p.level(), ParticleTypes.TOTEM_OF_UNDYING, p.position(), 90, 0.9, 0.4);
-		win(p, 3);
+		passed(p);
 	}
 
 	/** The item is gone or has become an empty bucket. */
@@ -127,7 +129,13 @@ final class WaterDrop extends Run {
 		if (fall == null || !source.is(DamageTypeTags.IS_FALL)) return amount;
 		// Hay only softens a fall from this height, that has to count.
 		if (fall.landed == null && player.level().getBlockState(under(player)).is(Blocks.HAY_BLOCK)) return Math.min(amount, 4);
-		return fall.landed == null && amount > 6 ? splat(player, amount) : amount;
+		return fall.landed == null ? splat(player, amount) : amount;
+	}
+
+	@Override
+	protected boolean falls(ServerPlayer player) {
+		Fall fall = falls.get(player.getUUID());
+		return fall != null && fall.flying && fall.landed == null;
 	}
 
 	@Override

@@ -9,31 +9,21 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
-/** What opens in the ground: jets of water and cracks. */
+/** What opens in the ground: jets of water. */
 final class Ground3D {
 	private record Vent(Vec3 at, float bursts) {
 	}
 
-	/** @param far how far away from the middle it begins, from 0 to 1 */
-	private record Crack(Vec3 from, Vec3 to, double wide, double next, float far) {
-	}
-
 	private static final List<Vent> VENTS = new ArrayList<>();
 	/** In these something heavy comes down from the sky. */
-	private static final List<String> RAINS = List.of("anvil_rain", "creeper_rain", "chicken_rain", "item_rain", "fish_rain", "food_drop", "earthquake", "arrow_rain", "tnt_snake", "jackpot_drops");
-	private static final List<Crack> CRACKS = new ArrayList<>();
-	private static Vec3 middle;
-	private static float torn;
+	private static final List<String> RAINS = List.of("anvil_rain", "creeper_rain", "chicken_rain", "item_rain", "fish_rain", "food_drop", "arrow_rain", "tnt_snake", "jackpot_drops");
 
 	private Ground3D() {
 	}
 
 	static void clear() {
 		VENTS.clear();
-		CRACKS.clear();
-		middle = null;
 	}
 
 	static void vent(Vec3 at, float bursts) {
@@ -48,11 +38,6 @@ final class Ground3D {
 			falling(pose, out, camera);
 			break;
 		}
-		EventView.Live quake = EventView.get("earthquake");
-		if (quake == null || !quake.started()) {
-			CRACKS.clear();
-			middle = null;
-		} else cracks(pose, out, camera, quake, now);
 	}
 
 	/** A shadow that gets smaller and darker the closer it is, so everybody can see where to step aside. */
@@ -125,45 +110,4 @@ final class Ground3D {
 		return new Vec3(Math.sin(angle) * r, high * (up - Math.pow(Math.max(0, up - 0.8) / 0.2, 2) * 0.09), Math.cos(angle) * r);
 	}
 
-	/** They run out from below the feet, with branches, and get wider the longer it shakes. */
-	private static void cracks(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live quake, float now) {
-		var player = Minecraft.getInstance().player;
-		if (middle == null || middle.distanceTo(player.position()) > 16) {
-			middle = player.position();
-			torn = now;
-			CRACKS.clear();
-			Random random = new Random((long) middle.x * 31 + (long) middle.z);
-			for (int i = 0; i < 8; i++) tear(random, middle, i * Math.PI / 4 + random.nextDouble() * 0.6, 0, 0.13 + random.nextDouble() * 0.08, 2);
-		}
-		float grown = Style.easeOut((now - torn) / 26), close = Math.min(1, quake.left() / 20F), shiver = 1 + 0.12F * (float) Math.sin(now * 1.7);
-		World3D.tints(pose, out, camera, 1, to -> {
-			for (Crack c : CRACKS) {
-				float open = Math.clamp((grown * 1.25F - c.far) * 4, 0, 1) * close;
-				// Where the block has flown away there is nothing left to be torn.
-				if (open <= 0 || Minecraft.getInstance().level.getBlockState(net.minecraft.core.BlockPos.containing(c.from.x, c.from.y - 0.1, c.from.z)).isAir()) continue;
-				Vec3 way = c.to.subtract(c.from), side = new Vec3(way.z, 0, -way.x).normalize();
-				double a = c.wide * open * shiver, b = c.next * open * shiver;
-				// A light edge, then earth, then nothing.
-				to.quad(c.from.add(side.scale(a * 1.5)), c.from.subtract(side.scale(a * 1.5)), c.to.subtract(side.scale(b * 1.5)), c.to.add(side.scale(b * 1.5)), 0xFF5A4030, 0xFF5A4030);
-				to.quad(c.from.add(side.scale(a)).add(0, 0.006, 0), c.from.subtract(side.scale(a)).add(0, 0.006, 0), c.to.subtract(side.scale(b)).add(0, 0.006, 0), c.to.add(side.scale(b)).add(0, 0.006, 0), 0xFF120C0A, 0xFF120C0A);
-			}
-		});
-	}
-
-	private static void tear(Random random, Vec3 from, double angle, float far, double wide, int branches) {
-		Vec3 at = World3D.ground(from.add(0, 1.2, 0), 5);
-		if (at == null) return;
-		for (int i = 0; i < 26 && wide > 0.02 && far < 1; i++) {
-			angle += random.nextGaussian() * 0.42;
-			double step = 0.35 + random.nextDouble() * 0.4, less = wide * (0.9 + random.nextDouble() * 0.04);
-			Vec3 to = World3D.ground(at.add(Math.sin(angle) * step, 1.2, Math.cos(angle) * step), 5);
-			if (to == null) return;
-			// At an edge it goes on below.
-			if (Math.abs(to.y - at.y) < 0.1) CRACKS.add(new Crack(at, to, wide, less, far));
-			if (branches > 0 && random.nextInt(6) == 0) tear(random, to, angle + (random.nextBoolean() ? 0.9 : -0.9), far, less * 0.7, branches - 1);
-			at = to;
-			wide = less;
-			far += (float) (step / 13);
-		}
-	}
 }

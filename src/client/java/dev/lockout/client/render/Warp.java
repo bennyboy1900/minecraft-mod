@@ -125,20 +125,32 @@ public final class Warp {
 			        /* the top of a cube: at its edges the ground goes on straight down */
 			        float half_ = 6.0 + 24.0 * b, turn = a * PI * 0.5;
 			        vec2 over = abs(X.xz) - half_;
-			        float ground = up + 1.62;
-			        if (a > 0.0 && max(over.x, over.y) > 0.0) {
-			            /* underneath there is nothing but sky */
-			            if (a > 0.999 && max(over.x, over.y) > half_ * 2.0) return vec4(uintBitsToFloat(0x7fc00000u));
-			            bool first = over.x >= over.y;
-			            float far = first ? over.x : over.y, high = X.y + ground;
-			            /* what lies deeper than the middle would come out again on the other side, and the corners belong to no side */
-			            if (high < half_ * -0.75 || a > 0.5 && min(over.x, over.y) > 0.6) return vec4(uintBitsToFloat(0x7fc00000u));
-			            float out_ = half_ + far * cos(turn) + high * sin(turn);
-			            float front = (first ? X.x : X.z) < 0.0 ? -1.0 : 1.0, across = first ? X.z : X.x;
-			            /* the corners of the map have no place on a cube, they shrink into its edges */
-			            across = mix(across, clamp(across, -half_, half_), smoothstep(0.0, 1.0, a));
-			            p.y = high * cos(turn) - far * sin(turn) - ground;
-			            p.xz = first ? vec2(out_ * front, across) : vec2(across, out_ * front);
+			        float ground = up + 1.62, high = X.y + ground, outer = max(over.x, over.y);
+			        if (a > 0.0) {
+			            /* underneath there is nothing but sky, and the corners belong to no side. Under water they close the gap between two sides */
+			            if (a > 0.999 && outer > half_ * 2.0 || a > 0.5 && high > 0.3 && min(over.x, over.y) > 1.01) return vec4(uintBitsToFloat(0x7fc00000u));
+			            float fold = smoothstep(0.0, 1.0, a), shallow = half_ * 0.5, level = high;
+			            /* deep ground is pressed together, so that it never comes out on the other side */
+			            if (high < -shallow) level = -shallow - half_ * 0.4 * (1.0 - exp((high + shallow) / 40.0));
+			            /* what stands high is lower at the edge, or it would be torn apart there */
+			            float near = min(abs(over.x), abs(over.y));
+			            if (min(over.x, over.y) < 0.0 && outer < 0.0) near = -outer;
+			            level = mix(high, min(level, 1.5 + near * 2.0), fold);
+			            /* below the surface the faces meet on the diagonal and do not reach through each other */
+			            float inset = min(level, 0.0), edge = half_ + inset * fold;
+			            if (outer > 0.0) {
+			                bool first = over.x >= over.y;
+			                float far = max(first ? over.x : over.y, -inset * fold);
+			                float out_ = half_ + far * cos(turn) + level * sin(turn);
+			                float front = (first ? X.x : X.z) < 0.0 ? -1.0 : 1.0, across = first ? X.z : X.x;
+			                /* the corners of the map have no place on a cube, they shrink into its edges */
+			                across = mix(across, clamp(across, -edge, edge), fold);
+			                p.y = level * cos(turn) - far * sin(turn) - ground;
+			                p.xz = first ? vec2(out_ * front, across) : vec2(across, out_ * front);
+			            } else {
+			                p.y = level - ground;
+			                p.xz = mix(X.xz, clamp(X.xz, vec2(-edge), vec2(edge)), fold);
+			            }
 			        }
 			    }
 			    return P * M * vec4(p, 1.0);

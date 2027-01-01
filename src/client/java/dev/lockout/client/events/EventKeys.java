@@ -129,7 +129,7 @@ public final class EventKeys {
 			case "throw_homies" -> TossView.hints(list);
 			case "balloon" -> {
 				list.add(new Hint(jump, "up"));
-				list.add(new Hint(sneak, "let_go"));
+				list.add(new Hint(sneak, "pop_one"));
 			}
 			case "atlantis" -> {
 				list.add(new Hint(jump, "up"));
@@ -141,7 +141,6 @@ public final class EventKeys {
 			case "dash" -> list.add(new Hint(sneak, "dash"));
 			case "vacuum" -> list.add(new Hint(sneak, "suck"));
 			case "big_dig" -> list.add(new Hint(sneak, "single"));
-			case "snowball" -> list.add(new Hint(sneak, "launch"));
 			case "telekinesis" -> {
 				list.add(new Hint(sneak, "lift"));
 				list.add(new Hint(hit, "throw"));
@@ -176,6 +175,9 @@ public final class EventKeys {
 				if (BigTools.digs(p)) list.add(new Hint(sneak, "single"));
 			}
 			case "wall_run" -> list.add(new Hint(jump, "next_wall"));
+			case "google_maps" -> {
+				if (MapsView.on()) list.add(new Hint(Component.literal("↑ ↓"), "maps_zoom"));
+			}
 			case "web_swing" -> list.add(new Hint(hit, "web"));
 			case "cow_cannon" -> list.add(new Hint(hit, "cow"));
 			case "tnt_throw" -> list.add(new Hint(hit, "tnt"));
@@ -193,9 +195,6 @@ public final class EventKeys {
 			case "bomb" -> {
 				list.add(new Hint(numbers(), "wire"));
 				list.add(new Hint(sneak, "cut"));
-			}
-			case "cannonball" -> {
-				if (!data.getBooleanOr("fired", false)) list.add(new Hint(sneak, "fire"));
 			}
 			case "tax_inspector" -> {
 				if (data.contains("item") && !data.getBooleanOr("paid", false)) list.add(new Hint(sneak, "pay"));

@@ -166,16 +166,26 @@ final class FireDrill extends Run {
 
 	@Override
 	protected void interact(ServerPlayer player, Entity entity, ItemStack used) {
-		for (Site s : sites) if (s.hand == entity && s.hand != null) grab(player, s);
+		if (!equipped.contains(player.getUUID())) for (Site s : sites) if (s.hand == entity && s.hand != null) {
+			grab(player, s);
+			return;
+		}
 	}
 
 	private void grab(ServerPlayer player, Site site) {
 		equipped.add(player.getUUID());
 		Hardware.take(player, site.stack);
+		remove(site);
+		// One for everybody is enough. The others go as soon as nobody is without.
+		if (players().stream().allMatch(p -> equipped.contains(p.getUUID()))) for (Site s : sites) remove(s);
+		say(player, "use");
+	}
+
+	private static void remove(Site site) {
+		if (site.hand == null) return;
 		site.bottle.discard();
 		site.hand.discard();
 		site.hand = null;
-		say(player, "use");
 	}
 
 	@Override

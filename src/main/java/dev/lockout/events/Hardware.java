@@ -280,7 +280,7 @@ public final class Hardware {
 		Catalog.Group g = new Catalog.Group("loot");
 		g.add("e_scooter", "lockout:scooter", "good", 2, 90, 1.2, "", s -> s.players().stream().noneMatch(p -> p.isPassenger() || p.isInWater()), Scooter.Gift::new);
 		g.add("fire_drill", "lockout:extinguisher", "mixed", 3, 60, 1.2, "card", s -> s.grounded() && !s.end(), FireDrill::new);
-		g.add("jackhammer", "lockout:jackhammer", "good", 2, 8, 1.2, "", s -> true, Jackhammer.Gift::new);
+		g.add("jackhammer", "lockout:jackhammer", "good", 2, 60, 1.2, "", s -> true, Jackhammer.Gift::new);
 		return g.list;
 	}
 }

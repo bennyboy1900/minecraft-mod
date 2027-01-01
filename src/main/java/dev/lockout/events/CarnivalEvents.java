@@ -38,13 +38,11 @@ final class CarnivalEvents {
 
 	static List<EventDef> body() {
 		Group g = new Group("body");
-		g.add("hamster_ball", "heart_of_the_sea", "good", 3, 45, 1, "body push ground gravity", s -> s.grounded() && s.room(3), HamsterBall::new);
 		return g.list;
 	}
 
 	static List<EventDef> challenges() {
 		Group g = new Group("challenge");
-		g.add("cannonball", "firework_rocket", "mixed", 4, 24, 1, "push place gravity body sneak", s -> s.outside() && s.grounded(), Cannonball::new);
 		return g.list;
 	}
 
@@ -304,141 +302,7 @@ final class CarnivalEvents {
 
 	// ------------------------------------------------------------------ hamster ball
 
-	/** Slides, bumps into things and never breaks a bone. */
-	private static final class HamsterBall extends Run {
-		private final Map<UUID, Double> peak = new HashMap<>();
-
-		@Override
-		protected void join(ServerPlayer p) {
-			multiply(p, Attributes.FRICTION_MODIFIER, 0.16);
-			multiply(p, Attributes.MOVEMENT_SPEED, 1.15);
-			add(p, Attributes.STEP_HEIGHT, 0.6);
-			add(p, Attributes.SAFE_FALL_DISTANCE, 1000);
-			sound(p, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1, 0.5F);
-		}
-
-		@Override
-		protected void tick(ServerPlayer p) {
-			double top = Math.max(peak.getOrDefault(p.getUUID(), p.getY()), p.getY());
-			peak.put(p.getUUID(), top);
-			if (p.onGround()) {
-				double fall = top - p.getY();
-				peak.put(p.getUUID(), p.getY());
-				if (fall > 1.6 && !p.isShiftKeyDown()) {
-					Vec3 go = p.getKnownMovement();
-					launch(p, new Vec3(go.x, Math.min(1.6, Math.sqrt(fall) * 0.31), go.z));
-					sound(p, named("block.slime_block.fall"), 1, 0.7F);
-				}
-			}
-			Vec3 go = p.getKnownMovement().multiply(1, 0, 1);
-			if (go.length() < 0.2) return;
-			for (Mob mob : mobs(p.level(), p.position(), 1.9)) {
-				if (mob.hurtTime > 0) continue;
-				mob.hurtServer(p.level(), p.damageSources().playerAttack(p), (float) Math.min(8, 2 + go.length() * 9));
-				push(mob, go.normalize().scale(0.7 + go.length()).add(0, 0.45, 0));
-				sound(p, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, 0.7F);
-				gauge(p, Math.min(10, count(p, 1)), 10);
-				if (number(p) == 10) {
-					say(p, "strike");
-					reward(p, 2);
-				}
-			}
-		}
-
-		@Override
-		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
-			return source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_FALL) ? 0 : amount * 0.5F;
-		}
-
-		@Override
-		protected void stop() {
-			each(p -> {
-				softLanding(p, 100);
-				particles(p.level(), ParticleTypes.BUBBLE_POP, p.position().add(0, 1, 0), 60, 0.9, 0.1);
-				sound(p, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.5F, 0.7F);
-			});
-		}
-	}
-
 	// ------------------------------------------------------------------ cannon
-
-	/** Aim by looking, sneak to fire. The flight itself belongs to the client, both sides know the same curve. */
-	private static final class Cannonball extends Run {
-		private static final int AIM = 180;
-		private final Map<UUID, Vec3> targets = new HashMap<>();
-		private final Map<UUID, Integer> fired = new HashMap<>();
-		private final Set<UUID> landed = new HashSet<>();
-
-		@Override
-		protected void join(ServerPlayer p) {
-			if (fired.containsKey(p.getUUID())) return;
-			BlockPos to = spot(p, 14, 21);
-			if (to == null) to = p.blockPosition().offset(12, 0, 12);
-			targets.put(p.getUUID(), center(to));
-			attribute(p, Attributes.MOVEMENT_SPEED, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-			attribute(p, Attributes.JUMP_STRENGTH, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-			sound(p, named("block.anvil.place"), 0.7F, 0.6F);
-			match.markDirty();
-		}
-
-		@Override
-		protected void write(ServerPlayer viewer, CompoundTag tag) {
-			Vec3 to = targets.get(viewer.getUUID());
-			if (to != null) tag.put("target", at(to));
-			tag.putBoolean("fired", fired.containsKey(viewer.getUUID()));
-			tag.putInt("aim", AIM);
-		}
-
-		@Override
-		protected void tick(ServerPlayer p) {
-			Integer since = fired.get(p.getUUID());
-			if (since == null) {
-				if (targets.containsKey(p.getUUID()) && (sneaked(p) && time > 15 || time >= AIM)) fire(p);
-				return;
-			}
-			if (landed.contains(p.getUUID())) return;
-			int flown = time - since;
-			if (flown % 2 == 0) particles(p.level(), ParticleTypes.CAMPFIRE_COSY_SMOKE, p.position(), 2, 0.1, 0.01);
-			if (flown < 6 || !p.onGround() && !p.isInWater()) return;
-			landed.add(p.getUUID());
-			double off = p.position().subtract(targets.get(p.getUUID())).horizontalDistance();
-			say(p, off < 2 ? "bull" : "off", String.format(Locale.ROOT, "%.1f", off));
-			farParticles(p.level(), ParticleTypes.EXPLOSION, p.position(), 3, 0.7, 0);
-			sound(p, SoundEvents.MACE_SMASH_GROUND, 1.2F, 0.9F);
-			if (off < 9) {
-				if (off < 4) showAll("confetti", at(p.position()));
-				win(p, off < 2 ? 3 : off < 4 ? 2 : 1);
-			} else failed(p);
-			if (landed.size() >= players().size()) length = Math.min(length, time + 40);
-		}
-
-		private void fire(ServerPlayer p) {
-			fired.put(p.getUUID(), time);
-			forgetFrozen(p);
-			softLanding(p, 200);
-			launch(p, p.getLookAngle().scale(3.6));
-			Vec3 mouth = p.getEyePosition().add(p.getLookAngle().scale(1.5));
-			farParticles(p.level(), ParticleTypes.EXPLOSION_EMITTER, mouth, 1, 0, 0);
-			farParticles(p.level(), ParticleTypes.CAMPFIRE_COSY_SMOKE, mouth, 30, 0.6, 0.08);
-			p.level().playSound(null, p.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2, 1.3F);
-			match.markDirty();
-		}
-
-		private void forgetFrozen(ServerPlayer p) {
-			attribute(p, Attributes.MOVEMENT_SPEED, 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-			attribute(p, Attributes.JUMP_STRENGTH, 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		}
-
-		@Override
-		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
-			return source.is(DamageTypeTags.IS_FALL) ? 0 : amount * 0.5F;
-		}
-
-		@Override
-		protected void stop() {
-			each(p -> softLanding(p, 200));
-		}
-	}
 
 	// ------------------------------------------------------------------ tax inspector
 

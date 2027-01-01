@@ -61,9 +61,9 @@ public final class GoofySounds {
 			duck        entity\\.\\w*chicken\\w*\\.(ambient|hurt|death)
 			hog         entity\\.\\w*pig(_big|_mini)?\\.ambient
 			clown_horn  entity\\.\\w*(horse|donkey|mule|camel)\\.(ambient|hurt|death|angry)
-			burp        entity\\.\\w*wolf\\w*\\.(ambient|hurt|death)
+			dog         entity\\.\\w*wolf\\w*\\.(ambient|hurt|death)
 			huh         entity\\.\\w*(cat|ocelot)\\w*\\.(ambient|hurt|death)
-			monkey      entity\\.(spider|creeper|piglin|piglin_brute|zombified_piglin)\\.(ambient|hurt|death|angry)
+			uh_oh       entity\\.(spider|creeper|piglin|piglin_brute|zombified_piglin)\\.(ambient|hurt|death|angry)
 			lego        block\\.glass\\.break
 			bruh        entity\\.item\\.break
 			toot        .*\\.break

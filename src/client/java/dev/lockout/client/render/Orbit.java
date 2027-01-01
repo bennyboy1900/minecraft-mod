@@ -317,6 +317,43 @@ public final class Orbit {
 			put(b, se, kind);
 		}
 
+		finish(main, share, seen);
+	}
+
+	/**
+	 * The same world without the station, straight from above.
+	 *
+	 * @param h blocks above the ground @param share how much of it covers what the game has drawn @param yaw what is up in the picture
+	 */
+	public static void globe(RenderTarget main, double h, float share, float fov, float yaw, double seconds, double x, double z, float day) {
+		if (share <= 0 || map == null) return;
+		sheets(main.width, main.height);
+		double high = Math.tan(Math.toRadians(fov) / 2), wide = high * main.width / main.height, turn = Math.toRadians(yaw);
+		Vector3d look = new Vector3d(0, -1, 0), up = new Vector3d(-Math.sin(turn), 0, Math.cos(turn)), right = new Vector3d(look).cross(up), back = new Vector3d(0, 1, 0);
+		Vector3d none = new Vector3d(0, -1, 0);
+		if (frame == null) frame = new MappableRingBuffer(() -> "Lockout orbit", 130, UNIFORMS);
+		frame.rotate();
+		try (var mapped = frame.currentBuffer().map(false, true)) {
+			Std140Builder b = Std140Builder.intoBuffer(mapped.data());
+			put(b, right, wide);
+			put(b, up, high);
+			put(b, back, seconds);
+			put(b, new Vector3d(0, h, 0), h * (h + 2 * RADIUS));
+			put(b, new Vector3d(0, -RADIUS - h, 0), RADIUS);
+			put(b, new Vector3d(-0.62, 0.62, -0.40).normalize(), day);
+			b.putVec4((float) (x - mapX), (float) (z - mapZ), (float) OrbitMap.SCALE, (float) OrbitMap.STRETCH);
+			b.putVec4(share, 0, 0, 0);
+			b.putVec4(0, 0, 0, 0);
+			put(b, none, main.width);
+			Matrix4f same = new Matrix4f();
+			b.putMat4f(same).putMat4f(same).putMat4f(same);
+			put(b, none, kind);
+		}
+		finish(main, share, false);
+	}
+
+	/** Draws everything and lays it over the picture of the game. */
+	private static void finish(RenderTarget main, float share, boolean seen) {
 		var encoder = RenderSystem.getDevice().createCommandEncoder();
 		if (share < 1) encoder.copyTextureToTexture(main.getColorTexture(), world.texture, 0, 0, 0, 0, 0, main.width, main.height);
 		if (share > 0) {

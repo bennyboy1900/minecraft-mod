@@ -456,9 +456,12 @@ public final class TempoView {
 		public void submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState state, float yRot, float xRot) {
 			Look look = state.getData(LOOK);
 			if (look == null || state.isInvisible) return;
+			ModelPart arm = look.left ? getParentModel().leftArm : getParentModel().rightArm;
+			// Somebody who is a hero or an animal right now has no such arm.
+			if (!arm.visible || HeroView.is(state) || Morphs.is(state)) return;
 			pose.pushPose();
 			getParentModel().root().translateAndRotate(pose);
-			(look.left ? getParentModel().leftArm : getParentModel().rightArm).translateAndRotate(pose);
+			arm.translateAndRotate(pose);
 			wear(pose, out, light, look.left, state.skin.model() == PlayerModelType.SLIM, 0.5F, 7.3F, 0);
 			pose.popPose();
 		}

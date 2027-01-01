@@ -35,6 +35,9 @@ public final class HeroMotion {
 	}
 
 	static void clear() {
+		// Whoever was in the air falls like everybody else from now on.
+		LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+		if (player != null && (hangs() || !mode.isEmpty())) player.setNoGravity(false);
 		mode = "";
 		speed = Vec3.ZERO;
 		anchor = hang = zip = null;
@@ -65,9 +68,10 @@ public final class HeroMotion {
 			case "hero_hang" -> {
 				if (ticks > 0 && !hangs()) hangFrom = player.position();
 				if (ticks <= 0 && hangs()) player.setDeltaMovement(Vec3.ZERO);
+				// Somebody who already hangs is led along without any delay.
+				if (!hangs() || !tag.getBooleanOr("on", false)) hangAge = 0;
 				hang = at;
 				hangTicks = ticks;
-				hangAge = 0;
 				if (ticks > 0) set("", null);
 			}
 			case "hero_shove" -> {
@@ -286,7 +290,7 @@ public final class HeroMotion {
 			boomed = true;
 			say("hero_boom", 0);
 			HeroCamera.lift(1);
-			EventCamera.shake(0.5F);
+			EventCamera.tremble(0.5F);
 		} else if (now < 0.7) boomed = false;
 		player.setNoGravity(true);
 		player.setDeltaMovement(speed);
