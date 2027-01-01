@@ -85,6 +85,11 @@ class Agent {
 
 		void died(Agent agent, LivingEntity by, Component how);
 
+		/** Whether the dead keep their things and go on from the last safe place. */
+		default boolean mercy() {
+			return false;
+		}
+
 		/** Everybody he has to look out for. */
 		default List<? extends LivingEntity> foes(Agent agent) {
 			return List.of();
@@ -282,6 +287,11 @@ class Agent {
 	/** Goes on in the same direction when he looks for something. */
 	boolean steadfast() {
 		return false;
+	}
+
+	/** Whether he opens chests beside his way. */
+	boolean browses() {
+		return true;
 	}
 
 	/** So many beds he takes along. */

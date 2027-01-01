@@ -53,7 +53,7 @@ public final class School {
 	private static final class State {
 		long seed = new Random().nextLong();
 		int bots = 4, minutes = 60, runs;
-		boolean auto = true, wander = true, night, drills = true, know = true, easy = true;
+		boolean auto = true, wander = true, night, drills = true, know = true, easy = true, mercy = true;
 		Memo memo = new Memo();
 		List<Run> best = new ArrayList<>();
 		List<Class> classes = new ArrayList<>();
@@ -207,6 +207,16 @@ public final class School {
 		save();
 	}
 
+	/** Whether somebody who dies goes on from the last safe place instead of starting over with nothing. */
+	public static boolean mercy() {
+		return s.mercy;
+	}
+
+	public static void mercy(boolean on) {
+		s.mercy = on;
+		save();
+	}
+
 	/** Whether some of them only practise one part of the way. */
 	public static boolean drills() {
 		return s.drills;
@@ -284,16 +294,32 @@ public final class School {
 		n.drills = s.drills;
 		n.know = s.know;
 		n.easy = s.easy;
+		n.mercy = s.mercy;
 		s = n;
 		think();
 		save();
+	}
+
+	/** Everything is gone for good, the recordings and the settings as well. @return whether nothing is left */
+	public static synchronized boolean wipe() {
+		s = new State();
+		java.util.Arrays.fill(TRIED, 0);
+		TAPES.removeIf(r -> !r.sample);
+		think();
+		boolean gone = dev.kilabor.lab.Lab.delete(folder);
+		try {
+			Files.createDirectories(folder.resolve("runs"));
+		} catch (IOException e) {
+			KiLabor.LOGGER.warn("Der Ordner für die Läufe fehlt", e);
+		}
+		return gone;
 	}
 
 	/**
 	 * The next one on that lane. The first lane always shows the best there is right now, from the start to the dragon.
 	 * On the others they try what could be even better, and every second one only practises the part that is known least.
 	 */
-	static synchronized Run attempt(long seed, int lane, int lanes, int again) {
+	static synchronized Run attempt(long seed, int lane, int lanes, int again, boolean late) {
 		Run r = new Run();
 		r.number = ++s.runs;
 		r.generation = next();
@@ -303,7 +329,8 @@ public final class School {
 		r.id = "lauf-" + r.number;
 		boolean shows = lane == 0 && (lanes > 1 || again % 2 == 0);
 		r.genes = shows && brain.samples() > 0 ? brain.best() : brain.dare(RANDOM);
-		if (s.drills && !shows && (lane % 2 == 1 || lanes == 1)) r.drill = least();
+		// Not enough time left for a whole run.
+		if (s.drills && (late || !shows && (lane % 2 == 1 || lanes == 1))) r.drill = least();
 		save();
 		return r;
 	}
@@ -407,7 +434,7 @@ public final class School {
 
 	/** Who got there in the shortest time. */
 	public static Run fastest(Stage g) {
-		return TAPES.stream().filter(r -> r.at[g.ordinal()] >= 0 && !r.sample).min(Comparator.comparingInt(r -> r.at[g.ordinal()])).orElse(null);
+		return TAPES.stream().filter(r -> r.at[g.ordinal()] >= 0 && !r.sample).min(Comparator.comparingInt(r -> r.fair(g))).orElse(null);
 	}
 
 	/** The best one there is a recording of, in all generations. It may be from a minute ago. */

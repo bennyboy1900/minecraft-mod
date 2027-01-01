@@ -118,6 +118,46 @@ public final class LabWorld {
 		after(client, () -> LabScreen.show(Page.RACE));
 	}
 
+	/**
+	 * Closes the world and throws away everything the laboratory has ever put onto the disk, its worlds as well.
+	 * @return what is in the way, or null
+	 */
+	static String wipe() {
+		Minecraft client = Minecraft.getInstance();
+		rest = -1;
+		then = null;
+		Follow.stop();
+		return after(client, () -> {
+			boolean gone = School.wipe() & LabScreen.lab().wipe() & worlds(client);
+			pace = 20;
+			LabScreen.show(Page.RACE);
+			if (client.gui.screen() instanceof LabScreen t) t.say(gone ? "Alles gelöscht. Das KI-Labor ist wieder wie neu." : "Gelöscht, aber einzelne Dateien waren gesperrt. Starte Minecraft neu und lösche noch einmal.", gone ? Look.GREEN : Look.GOLD);
+		});
+	}
+
+	/** Only worlds that carry one of the names of the laboratory and have been made by it. */
+	private static boolean worlds(Minecraft client) {
+		var source = client.getLevelSource();
+		boolean gone = true;
+		try (var all = Files.list(source.getBaseDir())) {
+			for (Path at : all.filter(p -> Files.isDirectory(p, java.nio.file.LinkOption.NOFOLLOW_LINKS)).toList()) {
+				String name = at.getFileName().toString();
+				boolean run = name.startsWith("KI-Labor Lauf") && Files.exists(at.resolve(MARK));
+				boolean arena = java.util.Arrays.stream(Quest.values()).anyMatch(q -> folder(q).equals(name)) && Files.isDirectory(at.resolve("dimensions").resolve(KiLabor.MOD_ID));
+				if (!run && !arena) continue;
+				try (var access = source.createAccess(name)) {
+					access.deleteLevel();
+				} catch (IOException | RuntimeException e) {
+					KiLabor.LOGGER.warn("Die Welt {} bleibt liegen", name, e);
+				}
+				gone &= !Files.exists(at);
+			}
+		} catch (IOException e) {
+			return !Files.exists(source.getBaseDir());
+		}
+		return gone;
+	}
+
 	/** A free folder. Old races are deleted, everything else stays. */
 	private static String room(Minecraft client) {
 		var source = client.getLevelSource();

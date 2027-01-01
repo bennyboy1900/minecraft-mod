@@ -78,7 +78,9 @@ public final class Brain {
 			if (drill != null && l.ordinal() > drill.last.ordinal()) break;
 			int to = l.end(r.at);
 			if (to >= 0) {
-				all.add(new Sample(l, r.genes.pick, Math.min(l.most, Math.max(0, to - from) / 1200F), true));
+				// Going on after a death is a favour. It must not look like a good idea to die.
+				float lost = r.falls == null ? 0 : r.falls[l.ordinal()] * Run.LOST / 1200F;
+				all.add(new Sample(l, r.genes.pick, Math.min(l.most * 1.2F, Math.max(0, to - from) / 1200F + lost), true));
 				from = Math.max(from, to);
 				continue;
 			}

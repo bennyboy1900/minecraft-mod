@@ -113,6 +113,7 @@ public final class Lane {
 		DOOMED.clear();
 		STILL.clear();
 		SEEDS.clear();
+		Terrain.clear();
 	}
 
 	/** Where people start in the overworld of that lane, on dry land if there is any. */

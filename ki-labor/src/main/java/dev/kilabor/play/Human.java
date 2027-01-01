@@ -407,7 +407,17 @@ public final class Human {
 		mouse();
 		keys();
 		watch();
+		if (PROF != null) {
+			String k = (nether() ? "N " : "O ") + doing + " " + (step < path.size() ? path.get(step).move() : "-") + (slope != null && time - sloped < 2 ? " glide" : "") + (breaking != null ? " breaks" : "") + (sneak ? " sneaks" : "") + (dir == null ? " stands" : "");
+			double[] v = PROF.computeIfAbsent(k, x -> new double[2]);
+			v[0]++;
+			v[1] += body.position().subtract(was).horizontalDistance() < 2 ? body.position().subtract(was).horizontalDistance() : 0;
+			was = body.position();
+		}
 	}
+
+	static final java.util.Map<String, double[]> PROF = Boolean.getBoolean("kilabor.prof") ? new java.util.TreeMap<>() : null;
+	private Vec3 was = Vec3.ZERO;
 
 	private boolean stung, stings;
 
@@ -2479,6 +2489,7 @@ public final class Human {
 		return true;
 	}
 
+	private static final boolean GLIDE = !Boolean.getBoolean("kilabor.slow");
 	private Vec3 slope;
 	private int sloped = -99;
 
@@ -2489,7 +2500,7 @@ public final class Human {
 	 * @return true while he does
 	 */
 	private boolean glide(LivingEntity foe) {
-		if (skill < 1 || purse == null || wary || body.isInWater() || body.onClimbable()) return false;
+		if (skill < 1 || purse == null || wary && !GLIDE || body.isInWater() || body.onClimbable()) return false;
 		Vec3 pos = body.position();
 		if (!body.onGround()) {
 			if (slope == null || time - sloped > 14) return false;
@@ -2505,7 +2516,8 @@ public final class Human {
 		}
 		slope = null;
 		int tries = 0;
-		for (int i = last; i > step && tries < 6; i -= i - step > 6 ? 2 : 1, tries++) {
+		// Far ones first, but the near ones get their turn as well: in a forest there is hardly ever a straight line of fifteen steps.
+		for (int i = last; i > step && tries < 10; i -= i - step > 9 ? 3 : i - step > 5 ? 2 : 1, tries++) {
 			Vec3 to = Vec3.atBottomCenterOf(path.get(i).pos());
 			if (to.subtract(pos).horizontalDistance() < 2.5) break;
 			if (!rolls(pos, to)) continue;
@@ -2542,7 +2554,8 @@ public final class Human {
 		rest();
 		run(slope, foe);
 		sprint = true;
-		brave = true;
+		// Over the lava he stays careful even on good ground.
+		brave = !wary;
 	}
 
 	/** Whether one can run there in a straight line, over single steps up and down. */
@@ -2568,6 +2581,8 @@ public final class Human {
 				if (!empty(feet) || !empty(feet.above()) || !floor(feet.below()) || !level().getFluidState(feet).isEmpty()) return false;
 				Vec3 beside = from.add(d.scale(i)).add(wide.scale(s * 2.6));
 				if (Route.nasty(level().getBlockState(BlockPos.containing(beside.x, feet.getY(), beside.z)))) return false;
+				// Over there a slip is the end of it: no edge beside him that goes down too far.
+				if (wary && !below(new Vec3(from.x + d.x * i + wide.x * s * 3.2, feet.getY(), from.z + d.z * i + wide.z * s * 3.2))) return false;
 				high = Math.max(high, feet.getY());
 			}
 			y = high;

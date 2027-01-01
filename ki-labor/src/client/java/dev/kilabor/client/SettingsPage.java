@@ -33,6 +33,8 @@ final class SettingsPage {
 		t.button("folder", "Ordner öffnen", 127, 190, 104, 16, () -> com.mojang.blaze3d.Blaze3D.openUri(lab.folder.toUri()), "Einen Gruppenordner kannst du kopieren und weitergeben");
 		d.wrapped("Tasten: " + Follow.OPEN.getTranslatedKeyMessage().getString() + " Menü, " + Follow.WATCH.getTranslatedKeyMessage().getString() + " dem besten Bot folgen oder aufhören, " + Follow.LAST.getTranslatedKeyMessage().getString() + " und " + Follow.NEXT.getTranslatedKeyMessage().getString()
 				+ " Bot wechseln. Änderbar in den Minecraft-Optionen unter Steuerung.", 18, 220, 0.8F, 213, Look.GREY);
+		Wipe.button(t, 18, 263, 213);
+		if (Wipe.draw(t, 243, 36, 229, 249)) return;
 		t.board(243, 36, 229, 249);
 		t.head("So funktioniert es", 251, 43);
 		String[] lines = {

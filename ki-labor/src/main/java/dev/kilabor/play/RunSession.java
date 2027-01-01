@@ -70,7 +70,7 @@ public final class RunSession implements Session {
 		seed = free == null ? School.seed() : new java.util.Random().nextLong();
 		int room = crowd ? free.bots : Lane.MOST, lanes = Math.min(room, free == null ? School.bots() : free.bots);
 		List<Run> runs = free == null ? new ArrayList<>() : School.crowd(seed, free.bots, free.skill);
-		for (int i = 0; free == null && i < lanes; i++) runs.add(School.attempt(seed, i, lanes, 0));
+		for (int i = 0; free == null && i < lanes; i++) runs.add(School.attempt(seed, i, lanes, 0, false));
 		for (int i = 0; i < (crowd ? 1 : lanes); i++) own.add(Lane.open(server, seed, false));
 		if (drill != null) for (Run r : runs) r.drill = drill;
 		ground = Lane.level(server, own.getFirst(), Level.OVERWORLD);
@@ -123,6 +123,8 @@ public final class RunSession implements Session {
 		Runner agent;
 		Tape tape;
 		boolean done;
+		/** There is no land where he is, so this tick does not count for him. */
+		boolean stuck;
 		/** For the log, when he dies: what he was up to and what he had on him. */
 		String last = "";
 
@@ -139,6 +141,10 @@ public final class RunSession implements Session {
 			home = run.drill == null ? at : run.drill.home(at);
 			fresh = true;
 			world.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(this.home), wide());
+		}
+
+		boolean ready(int r) {
+			return RunSession.ready(agent.level, ChunkPos.containing(agent.body.blockPosition()), r);
 		}
 
 		private int wide() {
@@ -162,7 +168,7 @@ public final class RunSession implements Session {
 
 		void tick() {
 			if (pause >= 0 && free == null) again();
-			if (agent == null || done) return;
+			if (agent == null || done || stuck) return;
 			if (agent.body != null && agent.age % 5 == 0) last = agent.gist();
 			try {
 				agent.tick();
@@ -177,11 +183,16 @@ public final class RunSession implements Session {
 			if (tape != null) tape.tick(agent.level, agent.pos, agent.body, agent.health(), doing());
 			run.ticks++;
 			if (run.ticks % 20 == 0 && agent.body != null) reach();
-			if (ticks >= most || run.drill != null && run.ticks >= run.drill.minutes * 1200) stop();
+			if (ticks >= most && !(run.drill == null ? promising() : extra()) || run.drill != null && run.ticks >= run.drill.minutes * 1200) stop();
 			else if (free == null && run.ticks % 200 == 0 && hopeless()) {
 				run.quit = true;
 				stop();
 			}
+		}
+
+		/** On his way to the dragon. Nobody takes that from him because the time is up. */
+		boolean promising() {
+			return free == null && !done && agent != null && run.drill == null && run.at[Stage.NETHER.ordinal()] >= 0 && ticks < most + EXTRA;
 		}
 
 		private void reach() {
@@ -194,11 +205,11 @@ public final class RunSession implements Session {
 		/** Like everybody who runs against the clock: when it has gone wrong he does not play it to the end, he starts over. */
 		private boolean hopeless() {
 			// The third time with empty hands from the start. Somewhere else he is faster.
-			if (run.drill == null && agent.deaths > 2 && run.at[Stage.RODS.ordinal()] < 0) return true;
+			if (run.drill == null && agent.deaths > (mercy() ? 24 : 2) && (mercy() || run.at[Stage.RODS.ordinal()] < 0)) return true;
 			int from = 0;
 			for (Leg l : Leg.values()) {
 				int to = l.end(run.at);
-				if (to < 0) return run.drill == null && run.ticks - from > l.most * 1200;
+				if (to < 0) return run.drill == null && run.ticks - from > l.most * (mercy() ? 1900 : 1200);
 				from = Math.max(from, to);
 			}
 			return false;
@@ -220,7 +231,7 @@ public final class RunSession implements Session {
 			agent = null;
 			tape = null;
 			past.add(run);
-			run = School.attempt(run.seed, number, all.size(), past.size());
+			run = School.attempt(run.seed, number, all.size(), past.size(), ticks > most - 20 * 1200);
 			ServerLevel end = Lane.level(server, lane, Level.END);
 			Anew.reset(end);
 			BlockPos at = first;
@@ -237,7 +248,7 @@ public final class RunSession implements Session {
 			if (done) return;
 			done = true;
 			if (free == null) School.note(run);
-			if (free == null && ticks < most - 5 * 1200 && !over) pause = 0;
+			if (free == null && (ticks < most - 5 * 1200 || School.drills() && extra()) && !over) pause = 0;
 			if (tape != null) {
 				tape.close();
 				School.keep(run);
@@ -278,7 +289,11 @@ public final class RunSession implements Session {
 		}
 
 		public int wait(Agent a) {
-			return 60;
+			return mercy() ? 20 * 20 : 60;
+		}
+
+		public boolean mercy() {
+			return free == null && run.drill == null && School.mercy();
 		}
 
 		public void say(Agent a, String what) {
@@ -286,6 +301,7 @@ public final class RunSession implements Session {
 
 		public void died(Agent a, LivingEntity by, Component how) {
 			run.deaths++;
+			if (mercy()) run.fell();
 			dev.kilabor.mc.KiLabor.LOGGER.info("{} nach {}: {} [{}]", run.name, Stage.time(run.ticks), how.getString(), last);
 		}
 
@@ -336,31 +352,53 @@ public final class RunSession implements Session {
 			return;
 		}
 		ticks++;
-		for (One o : all) if (!o.done && o.agent != null) ground(o);
+		if (Human.PROF != null && ticks % 6000 == 0) {
+			double sum = Human.PROF.values().stream().mapToDouble(v -> v[0]).sum();
+			Human.PROF.entrySet().stream().sorted((a, b) -> Double.compare(b.getValue()[0], a.getValue()[0])).limit(30).forEach(e -> dev.kilabor.mc.KiLabor.LOGGER.info(String.format("PROF %d %-44s %5.1f%% %.1f m/s", ticks, e.getKey(), e.getValue()[0] / sum * 100, e.getValue()[1] / e.getValue()[0] * 20)));
+		}
+		ground();
 		if (ticks % 10 == 1) Near.update(all.stream().map(o -> (Agent) o.agent).toList(), server.getPlayerList().getPlayers());
 		long t = System.nanoTime();
 		for (One o : all) o.tick();
 		cost += System.nanoTime() - t;
-		if (!over && all.stream().allMatch(o -> o.done && o.pause < 0 || ticks >= most)) {
+		if (!over && all.stream().allMatch(o -> o.done && o.pause < 0 || ticks >= most && !extra())) {
 			all.forEach(One::stop);
 			learn();
 		}
 	}
 
 	/**
-	 * With the time turned up he walks faster than the world can be made. Then the clock waits for the world and not he,
-	 * so that nobody stands around in front of land that is not there yet.
+	 * With the time turned up they walk faster than the world can be made. Then the clock waits for the world and not
+	 * they, so that nobody stands around in front of land that is not there yet. It waits once for all of them, because
+	 * the land of everybody is made at the same time. Whoever still has nothing below his feet sits this tick out, and
+	 * so does his own clock.
 	 */
-	private void ground(One o) {
-		if (o.agent.body == null) return;
-		ServerLevel at = o.agent.level;
-		ChunkPos c = ChunkPos.containing(o.agent.body.blockPosition());
-		if (ready(at, c, all.size() > 8 ? 0 : 2)) return;
+	private void ground() {
+		int r = all.size() > 8 ? 0 : 2;
+		List<One> open = new ArrayList<>();
+		for (One o : all) {
+			o.stuck = false;
+			if (o.done || o.agent == null || o.agent.body == null || o.ready(r)) continue;
+			o.agent.level.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, ChunkPos.containing(o.agent.body.blockPosition()), 4);
+			open.add(o);
+		}
+		if (open.isEmpty()) return;
 		boolean fast = server.tickRateManager().isSprinting() || server.tickRateManager().tickrate() > 30;
-		long until = System.nanoTime() + (all.size() > 8 ? 5 : fast ? 1500 : 25) * 1_000_000L;
-		at.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, c, 4);
-		while (!ready(at, c, all.size() > 8 ? 0 : 2) && System.nanoTime() < until) if (!at.getChunkSource().pollTask()) java.util.concurrent.locks.LockSupport.parkNanos(100_000);
+		long until = System.nanoTime() + (fast ? r == 0 ? 250 : 1500 : 25) * 1_000_000L;
+		while (!open.isEmpty() && System.nanoTime() < until) {
+			boolean busy = false;
+			for (One o : open) busy |= o.agent.level.getChunkSource().pollTask();
+			open.removeIf(o -> o.ready(r));
+			if (!busy && !open.isEmpty()) java.util.concurrent.locks.LockSupport.parkNanos(100_000);
+		}
+		for (One o : open) if (!o.ready(0)) {
+			o.stuck = true;
+			frozen++;
+		}
 	}
+
+	/** Ticks somebody had to sit out, for the test log. */
+	public long frozen;
 
 	private static boolean ready(ServerLevel at, ChunkPos c, int r) {
 		for (int x = -r; x <= r; x += Math.max(1, r)) for (int z = -r; z <= r; z += Math.max(1, r)) if (!at.isPositionEntityTicking(new BlockPos(c.getMiddleBlockX() + x * 16, 64, c.getMiddleBlockZ() + z * 16))) return false;
@@ -397,6 +435,7 @@ public final class RunSession implements Session {
 		if (!over) end();
 		for (One o : all) if (o.agent != null && o.agent.body != null) o.agent.body.discard();
 		for (int lane : own) Lane.close(server, lane);
+		if (School.seed() != seed) Terrain.forget(seed);
 	}
 
 	/** What his head and his hands are at, for the test log. */
@@ -431,6 +470,14 @@ public final class RunSession implements Session {
 	public boolean started() {
 		return started;
 	}
+
+	/** As long as somebody is on his way to the dragon, the others go on practising. */
+	public boolean extra() {
+		return free == null && !over && all.stream().anyMatch(One::promising);
+	}
+
+	/** So many ticks more than planned at most. */
+	private static final int EXTRA = 70 * 1200;
 
 	/** Ticks the time still lasts. */
 	public int left() {

@@ -68,6 +68,12 @@ Auf der Seite **Gelernt** steht, wo die Zeit bleibt, welche Wahl bisher am schne
 
 Voreingestellt ist die Schwierigkeit „Leicht“, wie bei echten Speedrun-Rekorden. Es bleibt Tag, weil die Bots nachts öfter sterben. Beides lässt sich umstellen. „Mit Vorwissen starten“ nimmt Erkenntnisse aus früheren Testläufen mit, ohne den Schalter fangen die Bots bei null an.
 
+**Nach dem Tod weiterspielen** (Voreinstellung an): Wer stirbt, behält seine Sachen und macht nach 20 Sekunden am letzten sicheren Ort weiter. Beim Vergleich zählt jeder Tod wie 3 Minuten mehr. Wer am Ende der Zeit schon im Nether war, darf bis zu 70 Minuten länger spielen. In einem Testlauf mit 18 ganzen Versuchen in vier Welten kamen so 4 bis zum toten Drachen, vorher war es 1 von 37.
+
+**Ganzes KI-Labor löschen**: Unter **Speedrun → Optionen** und **PvP → Einstellungen** löscht „KI-Labor löschen“ nach einer Rückfrage das gesamte Training, alle Aufnahmen, Gruppen, Arenen, Einstellungen und die eigenen Welten des Labors, endgültig und ohne Papierkorb. Andere Welten und die Jar selbst bleiben.
+
+Alle Bots einer Generation laufen in Kopien derselben Welt. Das Gelände wird deshalb nur einmal berechnet und dann kopiert, das brachte in einer Messung mit vier Bots rund ein Viertel mehr Ticks.
+
 Gemessen mit denselben vier Welten, je zwei Bots und 90 Minuten Spielzeit, auf Normal, ohne Vorwissen und ohne Etappentraining. Die Zeit ist der Median der Läufe, die so weit kamen.
 
 | | Alter Stand | Neuer Stand |
