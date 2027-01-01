@@ -133,7 +133,7 @@ final class Runner extends Agent {
 
 	@Override
 	int sight() {
-		return 6;
+		return 5;
 	}
 
 	@Override
@@ -178,10 +178,16 @@ final class Runner extends Agent {
 		human.thrifty = true;
 	}
 
+	/** As long as he deals with them the gold stays on, however thin it is. */
+	@Override
+	boolean keeps(EquipmentSlot slot) {
+		return hoard.active() && body.getItemBySlot(slot).is(ItemTags.PIGLIN_SAFE_ARMOR);
+	}
+
 	/** With the portal right in front of him nobody looks into chests. */
 	@Override
 	boolean browses() {
-		return hall == null;
+		return hall == null || hoard.active();
 	}
 
 	@Override
@@ -196,12 +202,12 @@ final class Runner extends Agent {
 
 	@Override
 	boolean fancies(ItemStack s) {
-		return s.is(Items.BLAZE_ROD) && has(Items.BLAZE_ROD) < 12 || s.is(Items.BLAZE_POWDER) || s.is(Items.ENDER_EYE) || s.is(Items.ENDER_PEARL) || skill() > 0 && s.is(ItemTags.BOATS) && pack.count(x -> x.is(ItemTags.BOATS)) < 4 || s.is(Items.OBSIDIAN) || s.is(Items.DIAMOND) || s.is(Items.GOLDEN_APPLE)
+		return hoard.active() && (s.is(Items.GOLD_INGOT) || s.is(Items.GOLD_BLOCK) || s.is(Items.GOLDEN_HELMET) || s.is(Items.GOLDEN_BOOTS)) || s.is(Items.BLAZE_ROD) && has(Items.BLAZE_ROD) < 12 || s.is(Items.BLAZE_POWDER) || s.is(Items.ENDER_EYE) || s.is(Items.ENDER_PEARL) || skill() > 0 && s.is(ItemTags.BOATS) && pack.count(x -> x.is(ItemTags.BOATS)) < 4 || s.is(Items.OBSIDIAN) || s.is(Items.DIAMOND) || s.is(Items.GOLDEN_APPLE)
 				|| s.is(ItemTags.BEDS) && pack.count(b -> b.is(ItemTags.BEDS)) < genes.of(Gene.BEDS) + 2 || s.is(ItemTags.WOOL) && pack.count(b -> b.is(ItemTags.BEDS)) < genes.of(Gene.BEDS) && pack.count(b -> b.is(ItemTags.WOOL)) < 24
 				|| s.is(Items.WATER_BUCKET) || s.is(Items.BUCKET) || s.is(Items.LAVA_BUCKET) || s.is(Items.BREAD) || s.is(Items.HAY_BLOCK) && has(Items.HAY_BLOCK) < 8;
 	}
 
-	private int has(net.minecraft.world.item.Item item) {
+	int has(net.minecraft.world.item.Item item) {
 		return pack.count(item);
 	}
 
@@ -210,7 +216,7 @@ final class Runner extends Agent {
 	}
 
 	/** Every part of the way has a time, as in every video of this kind. */
-	private void split(String name) {
+	void split(String name) {
 		if (splits.putIfAbsent(name, age - begun) == null) {
 			log("SPLIT " + name + " " + (age - begun));
 			if (name.equals("nether")) log("carries " + pack.items.stream().map(i -> i.getCount() + " " + i.getItem().toString().replace("minecraft:", "")).toList() + " wears " + (body == null ? List.of() : java.util.Arrays.stream(EquipmentSlot.values()).map(e -> body.getItemBySlot(e).getItem().toString().replace("minecraft:", "")).toList()));
@@ -1091,7 +1097,7 @@ final class Runner extends Agent {
 		return true;
 	}
 
-	private Survivor.Task task(String name, int most, java.util.function.BooleanSupplier tick) {
+	Survivor.Task task(String name, int most, java.util.function.BooleanSupplier tick) {
 		Survivor.Task t = new Survivor.Task(name) {
 			@Override
 			boolean tick() {
@@ -1143,7 +1149,7 @@ final class Runner extends Agent {
 	private boolean leads;
 
 	/** Everybody brings his part of the eyes, and one more in case something goes wrong. */
-	private int part() {
+	int part() {
 		int n = crew.mates().size();
 		return lacking || n < 2 ? goal : (goal + n - 1) / n + 1;
 	}
@@ -1158,7 +1164,7 @@ final class Runner extends Agent {
 		return splits.containsKey("iron");
 	}
 
-	private int tried(String what) {
+	int tried(String what) {
 		return tries.merge(what, 1, Integer::sum);
 	}
 
@@ -1935,7 +1941,7 @@ final class Runner extends Agent {
 		});
 	}
 
-	private Survivor.Task trek(String name, Vec3 goal, double near, int most) {
+	Survivor.Task trek(String name, Vec3 goal, double near, int most) {
 		human.lost = 0;
 		return task(name, most, () -> {
 			Vec3 d = goal.subtract(pos);
@@ -2880,7 +2886,7 @@ final class Runner extends Agent {
 
 	// ------------------------------------------------------------------ the nether
 
-	private BlockPos structure(ResourceKey<Structure> key, int radius) {
+	BlockPos structure(ResourceKey<Structure> key, int radius) {
 		return structure(level, body.blockPosition(), key, radius);
 	}
 
@@ -2890,7 +2896,7 @@ final class Runner extends Agent {
 		return found == null ? null : found.getFirst();
 	}
 
-	private List<StructurePiece> pieces(ResourceKey<Structure> key, BlockPos at) {
+	List<StructurePiece> pieces(ResourceKey<Structure> key, BlockPos at) {
 		return pieces(level, key, at);
 	}
 
@@ -2976,9 +2982,17 @@ final class Runner extends Agent {
 			split("pearls");
 			return leaveNether();
 		}
-		if (powder() < Math.min(part(), genes.of(Gene.RODS) * 2)) return blazes();
+		if (powder() < Math.min(part(), genes.of(Gene.RODS) * 2)) {
+			if (hoard.close()) {
+				Survivor.Task t = hoard.next();
+				if (t != null) return t;
+			}
+			return blazes();
+		}
 		split("rods");
 		split("heap");
+		Survivor.Task rich = hoard.next();
+		if (rich != null) return rich;
 		if (places.get("warped") != null && !places.get("warped").atY(0).closerThan(body.blockPosition().atY(0), 50) && survivor.blocks() < (quick() ? 40 : 90) && picks() > 200 && tried("stock") < 5) {
 			// The way there leads over a lot of nothing.
 			Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, quick() ? 72 : 140);
@@ -3028,7 +3042,7 @@ final class Runner extends Agent {
 		return false;
 	}
 
-	private <T extends LivingEntity> T nearest(Class<T> type, double far, double high, Predicate<T> which) {
+	<T extends LivingEntity> T nearest(Class<T> type, double far, double high, Predicate<T> which) {
 		T best = null;
 		double least = 1e9;
 		for (T e : level.getEntitiesOfClass(type, body.getBoundingBox().inflate(far, high, far), x -> x.isAlive() && which.test(x))) {
@@ -3171,6 +3185,29 @@ final class Runner extends Agent {
 		return trek("fortress", Vec3.atBottomCenterOf(throne), 5, 20 * 60 * 6);
 	}
 
+	/** Where the forest with all the Endermen is, or null if there is none far and wide. */
+	BlockPos forest() {
+		BlockPos at = places.get("warped");
+		if (at != null || age < barren) return at;
+		var found = level.findClosestBiome3d(b -> b.is(Biomes.WARPED_FOREST), body.blockPosition(), 1600, 32, 64);
+		if (found == null) {
+			barren = age + 1200;
+			return null;
+		}
+		// The same forest at every height, and up under the roof there is nothing but caves.
+		at = found.getFirst().atY(Math.clamp(found.getFirst().getY(), 45, 75));
+		places.put("warped", at);
+		log("warped " + (int) Math.sqrt(at.distSqr(body.blockPosition())));
+		return at;
+	}
+
+	private int barren;
+	final Hoard hoard = new Hoard(this);
+
+	void remember(String what, BlockPos at) {
+		places.put(what, at);
+	}
+
 	/** Where they live the ground is blue, and there are so many that nobody has to wait for the night. */
 	private Survivor.Task tallMen() {
 		human.lost = 0;
@@ -3194,7 +3231,8 @@ final class Runner extends Agent {
 				return true;
 			});
 		}
-		Enderman e = nearest(Enderman.class, 44, 20, x -> shun.getOrDefault(x.getId(), 0) < age);
+		// Up and down takes far longer than straight ahead, and whoever can be seen comes here by himself.
+		Enderman e = level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(44, 20, 44), x -> x.isAlive() && shun.getOrDefault(x.getId(), 0) < age).stream().min(java.util.Comparator.comparingDouble(x -> x.distanceTo(body) + 2 * Math.abs(x.getY() - body.getY()) + (x.getTarget() == body ? -12 : 0) + (x.distanceTo(body) < 32 && human.sees(x) ? 0 : 25))).orElse(null);
 		if (e != null) {
 			if (survivor.blocks() < 12) {
 				Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 32);
@@ -3224,15 +3262,8 @@ final class Runner extends Agent {
 				return false;
 			});
 		}
-		BlockPos at = places.get("warped");
-		if (at == null) {
-			var found = level.findClosestBiome3d(b -> b.is(Biomes.WARPED_FOREST), body.blockPosition(), 1600, 32, 64);
-			if (found == null) return wander("warped");
-			// The same forest at every height, and up under the roof there is nothing but caves.
-			at = found.getFirst().atY(Math.clamp(found.getFirst().getY(), 45, 75));
-			places.put("warped", at);
-			log("warped " + (int) Math.sqrt(at.distSqr(body.blockPosition())));
-		}
+		BlockPos at = forest();
+		if (at == null) return wander("warped");
 		if (level.getBiome(body.blockPosition()).is(Biomes.WARPED_FOREST)) {
 			split("warped");
 			var r = level.getRandom();
@@ -3359,7 +3390,7 @@ final class Runner extends Agent {
 				if (wild == null || d < wild.distanceTo(body)) wild = m;
 			}
 		}
-		if (wild != null && (wild.distanceTo(body) > 4.4 || !boats() || Lane.kind(level) == Level.OVERWORLD && pack.count(s -> s.is(ItemTags.BOATS)) < 2 && splits.containsKey("pearls") || moor > 40 || !(wild instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton) && !(wild instanceof Blaze) && others < 2 && body.getHealth() > 9)) wild = null;
+		if (wild != null && (wild.distanceTo(body) > 4.4 || !boats() || Lane.kind(level) == Level.OVERWORLD && pack.count(s -> s.is(ItemTags.BOATS)) < 2 && splits.containsKey("pearls") || moor > 40 || !(wild instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton) && !(wild instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin) && !(wild instanceof Blaze) && others < 2 && body.getHealth() > 9)) wild = null;
 		// With half a heart there are better ideas than a boat.
 		if (hidden == 0 && body.getHealth() < 9 && human.blocks > 8 && body.onGround() && crowd() > 0) return false;
 		if (wild == null) moor = Math.max(0, moor - 1);

@@ -552,6 +552,11 @@ public final class PlayerDuel implements Session {
 	}
 
 	@Override
+	public Bag bag(int at) {
+		return Bag.of(body, views().get(at), Gear.pockets(level, me), -1, -1);
+	}
+
+	@Override
 	public List<View> views() {
 		return List.of(new View(botIndex, bot.name, body.getId(), me.health / me.maxHealth, "Duell", 0, me.dead, 0, body.position(), group));
 	}

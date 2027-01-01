@@ -30,6 +30,13 @@ public interface Session {
 	/** A good place to look at all of it. */
 	Vec3 overview();
 
+	/** What one of them carries. Only on the server thread.
+	 * @param at his place in {@link #views()} */
+	default Bag bag(int at) {
+		View v = views().get(at);
+		return Bag.seen(v.entity() >= 0 && level(v.bot()).getEntity(v.entity()) instanceof net.minecraft.world.entity.LivingEntity e ? e : null, v);
+	}
+
 	/** What the screens show about one bot.
 	 * @param entity -1 as long as nobody is close enough to see it
 	 * @param points decide who is in first place

@@ -113,7 +113,7 @@ class Agent {
 	}
 
 	final Crew crew;
-	final Kind kind;
+	Kind kind;
 	final int number;
 	final Pack pack = new Pack();
 	final Survivor survivor;
@@ -364,6 +364,7 @@ class Agent {
 			ItemStack tool = body.getMainHandItem();
 			List<ItemStack> drops = !s.requiresCorrectToolForDrops() || tool.isCorrectToolForDrops(s) ? Block.getDrops(s, level, pos, level.getBlockEntity(pos), body, tool) : List.of();
 			level.destroyBlock(pos, false);
+			if (s.is(BlockTags.GUARDED_BY_PIGLINS)) Hoard.stir(Agent.this);
 			for (ItemStack d : drops) {
 				ItemEntity item = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, d, 0, 0.12, 0);
 				item.setPickUpDelay(40);
@@ -411,8 +412,14 @@ class Agent {
 		human.blocks = pack.count(Agent::builds);
 	}
 
+	/** Whether he leaves that on although there is something better. */
+	boolean keeps(EquipmentSlot slot) {
+		return false;
+	}
+
 	void dress() {
 		for (EquipmentSlot slot : ARMOR) {
+			if (keeps(slot)) continue;
 			ItemStack better = pack.best(s -> Pack.armor(s, slot));
 			if (better.isEmpty() || Pack.armor(better, slot) <= wears(slot) + 0.05) continue;
 			ItemStack old = body.getItemBySlot(slot).copy();
@@ -542,6 +549,13 @@ class Agent {
 		dawdle = new int[]{20, 5, 0, 0}[lv];
 	}
 
+	/** From now on his hands are that sure. */
+	void rise(int level) {
+		rank = level;
+		kind = Kind.values()[level];
+		tune();
+	}
+
 	/** How far he wants to get before he goes hunting. On brutal nobody comes in his shirt. */
 	int wants() {
 		int most = plan == Plan.RUSH ? 0 : plan == Plan.GEAR ? Math.min(2, kind.wants + 1) : kind.wants;
@@ -663,6 +677,7 @@ class Agent {
 	/** Beasts only know people. Somebody has to tell them that he is one. */
 	void beasts() {
 		if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
+		if (age % 20 == 0 && Lane.kind(level) == Level.NETHER) Hoard.meet(this);
 		Mob nearest = null;
 		for (Mob m : level.getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(40, 14, 40), m -> m instanceof Enemy && m.distanceTo(body) < m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE) && !(m instanceof net.minecraft.world.entity.NeutralMob) && m.isAlive())) {
 			if (m.getTarget() == null && age % 40 == 0 && m.hasLineOfSight(body)) m.setTarget(body);

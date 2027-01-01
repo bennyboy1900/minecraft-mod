@@ -46,7 +46,7 @@ abstract class Table extends Screen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g) {
-		g.fill(0, 0, width, height, Look.alpha(minecraft.level == null ? 0xE8060A0E : 0xA0060A0E, Look.out(age * 5)));
+		g.fill(0, 0, width, height, Look.alpha(minecraft.level == null || LabWorld.passive() ? 0xE8060A0E : 0xA0060A0E, Look.out(age * 5)));
 	}
 
 	@Override

@@ -22,7 +22,7 @@ import java.util.Map;
 public final class Sprint implements ModInitializer {
 	private RunSession race;
 	private long clock;
-	private int ticks = -100;
+	private int ticks = -100, rounds;
 	private final Map<Integer, Vec3> spot = new HashMap<>();
 	private final Map<Integer, Integer> since = new HashMap<>(), idle = new HashMap<>(), longest = new HashMap<>();
 
@@ -63,6 +63,11 @@ public final class Sprint implements ModInitializer {
 			} else if (!last.getOrDefault(v.bot(), "").endsWith(v.doing())) last.merge(v.bot(), v.doing(), (a, b) -> a.isEmpty() ? b : a + ", " + b);
 		}
 		if (ticks % 2400 == 0) for (Session.View v : race.views()) KiLabor.LOGGER.info("STAND {} {} {} {} {} {}", Stage.time(ticks), v.name(), v.way(), v.doing(), race.level(v.bot()).dimension().identifier(), v.pos());
+		if (ticks % 6000 == 0) {
+			StringBuilder h = new StringBuilder();
+			for (dev.kilabor.play.Leg l : dev.kilabor.play.Leg.values()) h.append(l).append(' ').append(dev.kilabor.play.School.level(l)).append(", ");
+			KiLabor.LOGGER.info("HAND {} {}", Stage.time(ticks), h);
+		}
 		if (ticks % 2400 == 0 || race.over) KiLabor.LOGGER.info("Land {} neu, {} geteilt, {} Ticks ausgesetzt", dev.kilabor.play.Terrain.MADE, dev.kilabor.play.Terrain.SHARED, race.frozen);
 		if (ticks % 2400 == 0 || race.over) KiLabor.LOGGER.info("{} Ticks je Sekunde, {} ms Denken je Bot und Tick", ticks * 1000L / (System.currentTimeMillis() - clock), race.cost / 1e6 / ticks / race.runs().size());
 		if (!race.over) return;
@@ -72,7 +77,7 @@ public final class Sprint implements ModInitializer {
 			StringBuilder s = new StringBuilder();
 			for (Stage g : Stage.values()) if (r.at[g.ordinal()] >= 0) s.append(g.title).append(' ').append(Stage.time(r.at[g.ordinal()])).append(", ");
 			int i = race.runs().indexOf(r);
-			KiLabor.LOGGER.info("ENDE Gen {} {} Können {} Tode {} steht {} s, längstens {} s: {}", r.generation, r.name + (r.drill == null ? "" : "/" + r.drill) + (r.quit ? " quit" : ""), r.genes.skill, r.deaths, i < 0 ? 0 : idle.getOrDefault(i, 0) / 20, i < 0 ? 0 : longest.getOrDefault(i, 0) / 20, s);
+			KiLabor.LOGGER.info("ENDE Gen {} {} Können {} Tode {} steht {} s, längstens {} s: {}", r.generation, r.name + (r.drill == null ? "" : "/" + r.drill) + (r.quit ? " quit" : ""), java.util.Arrays.toString(r.hands), r.deaths, i < 0 ? 0 : idle.getOrDefault(i, 0) / 20, i < 0 ? 0 : longest.getOrDefault(i, 0) / 20, s);
 		}
 		for (int i = 0; i < race.runs().size(); i++) {
 			double[] m = manners.get(i);
@@ -84,6 +89,12 @@ public final class Sprint implements ModInitializer {
 			KiLabor.LOGGER.info(String.format("WO %s %.0f s, %.0f Grad/s, %.0f Zucker, %.0f Sprünge umsonst", e.getKey(), w[0] / 20, w[1] / w[0] * 20, w[2], w[3]));
 		});
 		race.close();
+		if (++rounds < Integer.getInteger("kilabor.rounds", 1)) {
+			race = new RunSession(server);
+			ticks = 0;
+			for (Map<?, ?> m : List.of(spot, since, idle, longest, last, busy, manners, where, from)) m.clear();
+			return;
+		}
 		System.out.flush();
 		Runtime.getRuntime().halt(0);
 	}

@@ -135,6 +135,19 @@ public final class Live {
 		}
 	}
 
+	/** What one of them carries, or null if he is gone. Only on the server thread.
+	 * @param at his place in {@link #views} */
+	public static Bag bag(int at) {
+		if (at < 0) return null;
+		if (cinema != null) return at < cinema.views().size() ? cinema.bag(at) : null;
+		for (Session s : SESSIONS) {
+			int n = s.views().size();
+			if (at < n) return s.bag(at);
+			at -= n;
+		}
+		return null;
+	}
+
 	/** All bots that can be watched, whoever is in first place comes first. */
 	public static List<Session.View> ranking(List<Session.View> all) {
 		List<Session.View> order = new ArrayList<>(all);

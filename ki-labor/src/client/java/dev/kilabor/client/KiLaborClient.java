@@ -18,6 +18,7 @@ public final class KiLaborClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Follow.init();
+		ClientTickEvents.START_CLIENT_TICK.register(Follow::early);
 		ClientTickEvents.END_CLIENT_TICK.register(LabWorld::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(Follow::tick);
 		// The logo of Rambazamba hangs next to the buttons at this place. If it is there, this one goes right below it.

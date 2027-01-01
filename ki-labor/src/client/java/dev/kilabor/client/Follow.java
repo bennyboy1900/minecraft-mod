@@ -5,6 +5,8 @@ import dev.kilabor.mc.KiLabor;
 import dev.kilabor.mc.Live;
 import dev.kilabor.mc.PlayerDuel;
 import dev.kilabor.mc.Session;
+import dev.kilabor.play.Genes;
+import dev.kilabor.play.School;
 import dev.kilabor.play.Stage;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -82,6 +84,19 @@ public final class Follow {
 		star = e;
 	}
 
+	/** The one they have been looking at before the camera was let go. */
+	private static int held;
+
+	/** Lets go of the camera. It stays exactly where it is, and U leads back to the same bot. */
+	static void free() {
+		held = Math.max(0, bot);
+		var camera = Minecraft.getInstance().gameRenderer.mainCamera();
+		var at = camera.position();
+		float yaw = camera.yRot(), pitch = camera.xRot();
+		stop();
+		Order.here(p -> p.teleportTo(p.level(), at.x, at.y - p.getEyeHeight(), at.z, java.util.Set.of(), yaw, pitch, true));
+	}
+
 	static void stop() {
 		Minecraft client = Minecraft.getInstance();
 		name(null);
@@ -127,6 +142,12 @@ public final class Follow {
 		return best;
 	}
 
+	/** Whether the time runs faster than usual in the world on the screen. */
+	public static boolean hurries() {
+		var server = Live.server();
+		return server != null && server.tickRateManager().tickrate() > 21 && Live.busy() && Live.replay() == null;
+	}
+
 	/** Ticks a second the world really manages. */
 	static double rate() {
 		if (Live.server() == null) return 20;
@@ -154,6 +175,7 @@ public final class Follow {
 	private static String news = "", newsIcon = "";
 	private static int newsBot, newsColor;
 	private static long newsTime;
+	private static School.Rise risen;
 
 	/** Notices when somebody gets a part of the way done. */
 	private static void listen() {
@@ -161,6 +183,18 @@ public final class Follow {
 		if (race == null || !race.started()) {
 			if (race == null) SEEN.clear();
 			return;
+		}
+		School.Rise up = School.rise;
+		if (up != null && up != risen) {
+			risen = up;
+			if (race.counts() && System.currentTimeMillis() - up.when() < 5000) {
+				news = "Besser geworden! " + up.leg().title + ": " + Genes.HANDS[up.level() - 1] + " → " + Genes.HANDS[up.level()] + (up.level() == 3 ? ", mit Moonwalk-Bridging" : "");
+				newsIcon = up.leg().icon;
+				newsBot = Math.max(0, bot);
+				newsColor = up.level() == 3 ? Look.GOLD : Look.GREEN;
+				newsTime = net.minecraft.util.Util.getMillis();
+				if (Live.replay() == null) Sound.good();
+			}
 		}
 		var runs = race.runs();
 		if (SEEN.size() > 400) SEEN.clear();
@@ -176,8 +210,8 @@ public final class Follow {
 				if (r.at[k] < 0 || old[k] >= 0) continue;
 				old[k] = r.at[k];
 				if (s == Stage.TOOLS) continue;
-				var record = r.drill == null ? dev.kilabor.play.School.fastest(s) : null;
-				boolean fast = r.drill == null && race.free == null && record != null && record.at[k] > r.at[k];
+				var record = r.drill == null ? School.fastest(s) : null;
+				boolean fast = r.drill == null && race.counts() && record != null && record.at[k] > r.at[k];
 				news = r.name + ": " + s.title + (r.drill == null ? " nach " + Stage.time(r.at[k]) : " (Übung, " + Stage.time(r.at[k]) + ")") + (fast ? " · neuer Rekord!" : "");
 				newsIcon = s.icon;
 				newsBot = i;
@@ -216,6 +250,18 @@ public final class Follow {
 		return best;
 	}
 
+	/** Before the game itself looks at the mouse: a right click while sneaking shows what the bot in front of the player carries. */
+	static void early(Minecraft client) {
+		if (client.player == null || client.gui.screen() != null || !Order.host() || Live.duel || Live.views.isEmpty()) return;
+		// Flying around, Shift goes down and away from him. There the click alone is enough.
+		if (bot >= 0 && !client.options.keyShift.isDown()) return;
+		int at = bot >= 0 && !Live.staged() ? bot : Pockets.under(client, 0.5F, 0.5F);
+		if (at < 0 || !client.options.keyUse.consumeClick() && !client.options.keyUse.isDown()) return;
+		while (client.options.keyUse.consumeClick()) ;
+		client.options.keyUse.setDown(false);
+		Pockets.show(at);
+	}
+
 	static void tick(Minecraft client) {
 		while (OPEN.consumeClick()) if (client.gui.screen() == null) LabScreen.show(null);
 		if (client.player == null) {
@@ -236,9 +282,9 @@ public final class Follow {
 		while (LAST.consumeClick()) if (Live.replay() != null) Live.replay().step(-1);
 		else turn(-1);
 		while (WATCH.consumeClick()) {
-			if (bot >= 0) stop();
+			if (bot >= 0) free();
 			else if (best() >= 0) {
-				start(best());
+				start(Live.staged() && held < Live.views.size() ? held : best());
 				if (Live.staged()) Deck.show();
 			}
 		}
@@ -246,6 +292,7 @@ public final class Follow {
 			if (bot >= 0 || before != null) stop();
 			return;
 		}
+		if (LabWorld.passive()) return;
 		listen();
 		if (wanted) {
 			wanted = false;
@@ -392,14 +439,17 @@ public final class Follow {
 		var race = replay != null ? null : Live.race();
 		List<Session.View> all = Live.views;
 		if (all.isEmpty()) return;
-		Session.View s = v == null ? all.getFirst() : v;
+		Session.View s = v == null ? all.get(held < all.size() ? held : 0) : v;
 		int[] at = race != null ? race.runs().get(s.bot()).at : replay != null ? replay.run.at : new int[0];
 		if (at.length == 0) return;
 		Stage[] way = Stage.values();
 		float w = 196;
 		boolean drills = race != null && race.runs().get(s.bot()).drill != null;
 		box(d, 6, 6, w, deck ? 67 : 76);
-		d.fitted(s.name(), 13, 12, 1.25F, 100, Look.TEXT);
+		float name = Math.min(70, d.width(s.name(), 1.25F));
+		d.fitted(s.name(), 13, 12, 1.25F, 70, Look.TEXT);
+		int level = race != null ? race.runs().get(s.bot()).level() : replay.run.level();
+		d.fitted(Genes.HANDS[level], 18 + name, 14, 0.8F, w - 66 - 20 - name, RacePage.HAND[level]);
 		d.item("golden_apple", w - 62, 16, 9);
 		d.bar(w - 54, 14, 52, 4, s.health(), Look.RED);
 		String doing = s.dead() ? "Gestorben, fängt gleich wieder am Start an" : cap(s.doing());
@@ -417,7 +467,7 @@ public final class Follow {
 		}
 		int last = s.way().lastIndexOf('+');
 		d.fitted(drills ? "Übt nur: " + race.runs().get(s.bot()).drill.about : next < 0 ? "Alles geschafft in " + Stage.time(at[way.length - 1]) : (last < 0 ? "" : way[last].title + " nach " + Stage.time(at[last]) + " · ") + "Nächster: " + way[next].title, 13, 64, 0.85F, w - 14, Look.TEXT);
-		if (!deck) d.fitted((v == null ? watch + " zurück zum Bot" : watch + " Kamera lösen") + (replay != null ? " · " + sides + " Schritt" : all.size() > 1 ? " · " + sides + " anderer Bot" : "") + " · " + menu, 13, 73, 0.75F, w - 14, Look.GREY);
+		if (!deck) d.fitted((v == null ? watch + " zurück zum Bot" : watch + " Kamera lösen") + (replay != null ? " · " + sides + " Schritt" : v == null ? " · Rechtsklick auf einen Bot: Inventar" : all.size() > 1 ? " · " + sides + " anderer Bot" : "") + " · " + menu, 13, 73, 0.75F, w - 14, Look.GREY);
 		if (replay != null) {
 			if (Minecraft.getInstance().options.keyPlayerList.isDown()) steps(d, s, at, next, wide - 176, 6);
 			if (deck) return;

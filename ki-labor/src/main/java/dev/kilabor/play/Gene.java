@@ -16,7 +16,9 @@ public enum Gene {
 	PEARLS("Enderperlen", "ender_pearl", 1, new int[]{13, 14, 15, 16}, "13", "14", "15", "16"),
 	ROOF("Gegen Endermen", "ender_eye", 0, new int[]{0, 1}, "offener Kampf mit Schild", "unter einem niedrigen Dach"),
 	CARE("In Deckung gehen", "shield", 1, new int[]{0, 1, 2}, "erst bei wenig Leben", "normal", "schon früh"),
-	TOWERS("Kristalle im Ende", "end_crystal", 1, new int[]{0, 1, 2}, "ignorieren, sofort Betten", "nur wenn Betten knapp sind", "erst alle zerstören");
+	TOWERS("Kristalle im Ende", "end_crystal", 1, new int[]{0, 1, 2}, "ignorieren, sofort Betten", "nur wenn Betten knapp sind", "erst alle zerstören"),
+	// The order is written into files, new ones only at the end.
+	SOURCE("Woher die Perlen", "gold_ingot", 1, new int[]{1, 0, 2}, "Endermen im Wirrwald", "was näher liegt", "Gold der Bastion tauschen");
 
 	public static final int COUNT = values().length;
 	public final String title, icon;
@@ -31,6 +33,11 @@ public enum Gene {
 		this.usual = usual;
 		this.values = values;
 		this.words = words;
+	}
+
+	/** Whether they can choose that already. */
+	public boolean open() {
+		return this != SOURCE || Hoard.ON;
 	}
 
 	public int size() {
@@ -48,7 +55,7 @@ public enum Gene {
 			case VILLAGE -> leg == Leg.IRON || leg == Leg.PORTAL || leg == Leg.DRAGON;
 			case BOW, BEDS -> leg != Leg.SEARCH;
 			case MEALS, STONES -> leg != Leg.IRON;
-			case RODS, ROOF -> leg == Leg.NETHER;
+			case RODS, ROOF, SOURCE -> leg == Leg.NETHER;
 			case PEARLS -> leg == Leg.NETHER || leg == Leg.SEARCH;
 			case CARE -> leg == Leg.NETHER || leg == Leg.DRAGON;
 			case TOWERS -> leg == Leg.DRAGON;

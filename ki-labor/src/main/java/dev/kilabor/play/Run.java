@@ -21,6 +21,15 @@ public final class Run {
 	private int part = -1;
 	/** How often he died in each part of the way and went on from the last safe place, or null. */
 	int[] falls;
+	/** How sure his hands were in each part of the way, 0 to 3, or -1 where he never got. Null in older runs. */
+	public int[] hands;
+
+	/** How good he is at what he does right now, 0 to 3. */
+	public int level() {
+		if (hands != null) for (int i = Leg.COUNT - 1; i >= 0; i--) if (hands[i] >= 0) return hands[i];
+		return genes.skill;
+	}
+
 	/** Gave up because it had taken far too long already. */
 	public boolean quit;
 	/** Ended by a mistake in the program and not by one of his. */

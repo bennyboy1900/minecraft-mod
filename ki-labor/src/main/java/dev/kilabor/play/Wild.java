@@ -19,6 +19,8 @@ import net.minecraft.world.phys.Vec3;
 /** The game only fills the world around people. Around somebody who plays all alone out there this does it, by the same rules. */
 final class Wild {
 	private static final int NEAR = 24, FAR = 72, CAP = 18;
+	/** Down there nothing hides in caves below him: seventy around a person, and that is the share of this piece of land. */
+	private static final int NETHER = 27;
 
 	private Wild() {
 	}
@@ -34,7 +36,7 @@ final class Wild {
 		if (age % 200 == 0) for (Mob m : level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos, 256, 256, 256), m -> stray(m) && m.getTarget() == null && m.position().distanceTo(pos) > 32)) {
 			if (level.getRandom().nextInt(5) == 0 && level.getEntitiesOfClass(Puppet.class, m.getBoundingBox().inflate(32)).isEmpty() && m.removeWhenFarAway(4000) && level.getNearestPlayer(m, 32) == null) m.discard();
 		}
-		if (level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos, FAR * 2, 96, FAR * 2), m -> m instanceof Enemy).size() >= CAP) return;
+		if (level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos, FAR * 2, 96, FAR * 2), m -> m instanceof Enemy).size() >= (Lane.kind(level) == net.minecraft.world.level.Level.NETHER ? NETHER : CAP)) return;
 		var random = level.getRandom();
 		for (int i = 0; i < 14; i++) {
 			double angle = random.nextDouble() * Math.PI * 2, far = NEAR + random.nextDouble() * (FAR - NEAR);

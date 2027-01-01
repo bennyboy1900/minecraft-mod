@@ -23,8 +23,9 @@ public final class RunSession implements Session {
 	private final List<One> all = new ArrayList<>();
 	/** The worlds that have been made for this. */
 	private final List<Integer> own = new ArrayList<>();
-	private final ServerLevel ground;
 	public final long seed;
+	/** Of each world they are in at the same time. */
+	private final List<Long> seeds = new ArrayList<>();
 	private final int most;
 	private int ticks;
 	private boolean started;
@@ -35,14 +36,14 @@ public final class RunSession implements Session {
 	public volatile boolean over;
 	private boolean kept;
 
-	/** A run that is only for fun, or null. */
+	/** A round somebody has put together himself, or null. */
 	public final Free free;
 	private final Drill drill;
 	/** What thinking costs, in nanoseconds. */
 	public long cost;
 
 	/**
-	 * Any number of bots, just to look at them. Nothing of it goes into the training.
+	 * Any number of bots, put together by hand. It is training like any other, as long as nobody sets how good they are.
 	 * @param crowd all in one world, everybody at a place of his own, instead of a world for each
 	 * @param drill only that part of the way, or null for all of it
 	 * @param skill 0 to 3, or -1 for what the training has come up with
@@ -68,19 +69,27 @@ public final class RunSession implements Session {
 		Tape.fresh();
 		boolean crowd = free != null && free.crowd;
 		seed = free == null ? School.seed() : new java.util.Random().nextLong();
-		int room = crowd ? free.bots : Lane.MOST, lanes = Math.min(room, free == null ? School.bots() : free.bots);
+		int room = crowd ? free.bots : free == null ? School.MOST : Lane.MOST, lanes = free == null ? School.lanes() : Math.min(room, free.bots);
+		// So many neighbours share each of the worlds.
+		int each = free == null ? School.bots() : Math.max(1, lanes);
+		for (int w = 0; w * each < lanes || w == 0; w++) seeds.add(w == 0 ? seed : new java.util.Random(seed + 7919L * w).nextLong());
 		List<Run> runs = free == null ? new ArrayList<>() : School.crowd(seed, free.bots, free.skill);
-		for (int i = 0; free == null && i < lanes; i++) runs.add(School.attempt(seed, i, lanes, 0, false));
-		for (int i = 0; i < (crowd ? 1 : lanes); i++) own.add(Lane.open(server, seed, false));
+		for (int i = 0; free == null && i < lanes; i++) runs.add(School.attempt(seeds.get(i / each), i, lanes, 0, false));
+		for (int i = 0; i < (crowd ? 1 : lanes); i++) own.add(Lane.open(server, seeds.get(crowd ? 0 : i / each), false));
 		if (drill != null) for (Run r : runs) r.drill = drill;
-		ground = Lane.level(server, own.getFirst(), Level.OVERWORLD);
-		BlockPos home = Lane.home(ground);
-		for (int i = 1; i < 200 && wet(home); i++) home = spiral(Lane.home(ground), i, 48);
+		List<BlockPos> homes = new ArrayList<>();
+		for (int w = 0; w < seeds.size(); w++) {
+			ServerLevel ground = Lane.level(server, own.get(Math.min(w * each, own.size() - 1)), Level.OVERWORLD);
+			BlockPos home = Lane.home(ground);
+			for (int i = 1; i < 200 && wet(ground, home); i++) home = spiral(Lane.home(ground), i, 48);
+			homes.add(home);
+		}
+		ServerLevel ground = Lane.level(server, own.getFirst(), Level.OVERWORLD);
 		int step = 0;
 		for (int i = 0; i < runs.size() && i < room; i++) {
-			BlockPos at = home;
+			BlockPos home = homes.get(crowd ? 0 : i / each), at = home;
 			// In circles around the start, on dry land.
-			if (crowd) do at = spiral(home, step++); while (step < runs.size() * 6 && wet(at));
+			if (crowd) do at = spiral(home, step++); while (step < runs.size() * 6 && wet(ground, at));
 			all.add(new One(own.get(crowd ? 0 : i), i, runs.get(i), at));
 		}
 	}
@@ -103,7 +112,7 @@ public final class RunSession implements Session {
 		return home.offset(x * apart, 0, z * apart);
 	}
 
-	private boolean wet(BlockPos at) {
+	private static boolean wet(ServerLevel ground, BlockPos at) {
 		var biome = ground.getUncachedBiome(at.getX() >> 2, 16, at.getZ() >> 2);
 		return biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_RIVER);
 	}
@@ -143,6 +152,16 @@ public final class RunSession implements Session {
 			world.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(this.home), wide());
 		}
 
+		/** His hands are as good as the training has made them, and not as somebody has set them. */
+		private boolean learns() {
+			return counts();
+		}
+
+		/** Three hundred of them are not done learning after a minute. */
+		private float share() {
+			return Math.min(1, (float) School.MOST / all.size());
+		}
+
 		boolean ready(int r) {
 			return RunSession.ready(agent.level, ChunkPos.containing(agent.body.blockPosition()), r);
 		}
@@ -154,15 +173,21 @@ public final class RunSession implements Session {
 		void begin() {
 			fresh = false;
 			if (run.drill != null) run.drill.prepare(world);
+			if (learns()) {
+				run.hands = new int[Leg.COUNT];
+				java.util.Arrays.fill(run.hands, -1);
+				Leg first = run.drill == null ? Leg.IRON : run.drill.first;
+				run.genes.skill = run.hands[first.ordinal()] = School.level(first);
+			}
 			int y = world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home.getX(), home.getZ());
 			agent = new Runner(this, Kind.values()[run.genes.skill], 1, world, Vec3.atBottomCenterOf(home.atY(y)));
-			agent.teach(run.genes, free == null && past.isEmpty() ? School.memo().copy() : new Memo());
+			agent.teach(run.genes, past.isEmpty() && run.seed == School.seed() ? School.memo().copy() : new Memo());
 			agent.alias = Component.literal(run.name);
 			if (LOUD) agent.logger = what -> dev.kilabor.mc.KiLabor.LOGGER.info("LOG {} {} {}", run.name, Stage.time(run.ticks), what);
 			agent.look = Faces.skin("run_" + number % 5);
 			agent.arrive(agent.pos, 40);
 			if (run.drill != null) agent.drill(run.drill);
-			if (free == null && run.drill == null) tape = new Tape(School.tape(run.id), server, lane);
+			if (learns() && run.drill == null && !(free != null && free.crowd)) tape = new Tape(School.tape(run.id), server, lane);
 			world.getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(home), wide());
 		}
 
@@ -198,6 +223,15 @@ public final class RunSession implements Session {
 		private void reach() {
 			for (Leg l : Leg.values()) if (l.end(run.at) < 0 && (run.drill == null || l.ordinal() >= run.drill.first.ordinal())) {
 				run.reach(l, agent.reach(l));
+				if (learns()) {
+					int i = l.ordinal();
+					if (run.hands[i] < 0) {
+						run.hands[i] = School.level(l);
+						if (run.hands[i] != agent.skill()) agent.rise(run.hands[i]);
+						if (i > 0 && run.drill == null) School.practise(Leg.values()[i - 1], true, share());
+					}
+					if (run.ticks % 1200 == 0) School.practise(l, false, share());
+				}
 				return;
 			}
 		}
@@ -232,12 +266,12 @@ public final class RunSession implements Session {
 			tape = null;
 			past.add(run);
 			run = School.attempt(run.seed, number, all.size(), past.size(), ticks > most - 20 * 1200);
-			ServerLevel end = Lane.level(server, lane, Level.END);
+			ServerLevel end = Lane.level(server, lane, Level.END), land = Lane.level(server, lane, Level.OVERWORLD);
 			Anew.reset(end);
 			BlockPos at = first;
 			for (int i = 0, n = 0; i < 400 && n < past.size(); i++) {
 				BlockPos p = spiral(first, (i + 1) * 3, 400);
-				if (wet(p)) continue;
+				if (wet(land, p)) continue;
 				at = p;
 				n++;
 			}
@@ -247,7 +281,11 @@ public final class RunSession implements Session {
 		void stop() {
 			if (done) return;
 			done = true;
-			if (free == null) School.note(run);
+			if (learns()) {
+				School.note(run);
+				if (run.drill != null && run.drill.done(run)) School.practise(run.drill.first, true, share());
+				if (run.won() && run.drill == null) School.practise(Leg.DRAGON, true, share());
+			}
 			if (free == null && (ticks < most - 5 * 1200 || School.drills() && extra()) && !over) pause = 0;
 			if (tape != null) {
 				tape.close();
@@ -293,7 +331,7 @@ public final class RunSession implements Session {
 		}
 
 		public boolean mercy() {
-			return free == null && run.drill == null && School.mercy();
+			return free == null && run.drill == null && School.mercy() && run.level() > 0;
 		}
 
 		public void say(Agent a, String what) {
@@ -408,14 +446,19 @@ public final class RunSession implements Session {
 	private void learn() {
 		Near.clear();
 		over = true;
-		if (kept || free != null) return;
+		if (kept || !counts()) return;
 		kept = true;
 		List<Run> runs = new ArrayList<>();
 		for (One o : all) {
 			runs.addAll(o.past);
 			if (o.run.ticks > 0) runs.add(o.run);
 		}
-		School.learn(runs, all.stream().map(o -> o.memo).toList());
+		School.learn(runs, all.stream().filter(o -> o.run.seed == School.seed()).map(o -> o.memo).toList(), free != null);
+	}
+
+	/** Whether they learn from it. */
+	public boolean counts() {
+		return free == null || free.skill < 0;
 	}
 
 	/** Enough of it. What they have done until now counts. */
@@ -435,7 +478,7 @@ public final class RunSession implements Session {
 		if (!over) end();
 		for (One o : all) if (o.agent != null && o.agent.body != null) o.agent.body.discard();
 		for (int lane : own) Lane.close(server, lane);
-		if (School.seed() != seed) Terrain.forget(seed);
+		for (long one : seeds) if (School.seed() != one) Terrain.forget(one);
 	}
 
 	/** What his head and his hands are at, for the test log. */
@@ -467,6 +510,16 @@ public final class RunSession implements Session {
 		return all.stream().map(o -> o.run).toList();
 	}
 
+	/** In how many different worlds they are. */
+	public int worlds() {
+		return seeds.size();
+	}
+
+	/** The number of the world that one is in, from 1. */
+	public int world(int bot) {
+		return bot < all.size() ? seeds.indexOf(all.get(bot).run.seed) + 1 : 1;
+	}
+
 	public boolean started() {
 		return started;
 	}
@@ -491,7 +544,16 @@ public final class RunSession implements Session {
 
 	@Override
 	public String title() {
-		return free != null ? "Eigene Runde" : "Speedrun, Generation " + all.getFirst().run.generation;
+		return free != null ? counts() ? "Eigene Runde, Generation " + all.getFirst().run.generation : "Eigene Runde" : "Speedrun, Generation " + all.getFirst().run.generation;
+	}
+
+	@Override
+	public dev.kilabor.mc.Bag bag(int at) {
+		One o = all.get(at);
+		Agent a = o.agent;
+		List<net.minecraft.world.item.ItemStack> items = new ArrayList<>();
+		if (a != null) for (var s : a.pack.items) items.add(s.copy());
+		return dev.kilabor.mc.Bag.of(a == null ? null : a.body, views().get(at), items, a == null || a.human == null ? -1 : a.human.hungry, o.run.level());
 	}
 
 	@Override
@@ -500,7 +562,7 @@ public final class RunSession implements Session {
 		for (One o : all) {
 			Agent a = o.agent;
 			boolean in = a != null && a.body != null && !a.body.isRemoved();
-			list.add(new View(o.number, o.run.name, in ? a.body.getId() : -1, a == null ? 1 : a.health() / 20, o.doing(), 0, a != null && !in, o.run.drill == null ? o.run.score() : -1, a == null ? Vec3.atBottomCenterOf(o.home) : a.pos, null, way(o.run.at)));
+			list.add(new View(o.number, o.run.name, in ? a.body.getId() : -1, a == null ? 1 : a.health() / 20, o.doing(), 0, a != null && !in && o.run.deaths > 0, o.run.drill == null ? o.run.score() : -1, a == null ? Vec3.atBottomCenterOf(o.home) : a.pos, null, way(o.run.at)));
 		}
 		return list;
 	}

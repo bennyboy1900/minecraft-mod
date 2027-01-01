@@ -35,6 +35,8 @@ public final class School {
 	public static final class Class {
 		public int number;
 		public long seed;
+		/** A round somebody has put together himself. */
+		public boolean own;
 		public List<Run> runs = new ArrayList<>();
 		/** Minutes from the start to the dragon as far as anybody can say after that generation, or -1. */
 		public float expected = -1;
@@ -52,8 +54,10 @@ public final class School {
 	/** What goes into the file. */
 	private static final class State {
 		long seed = new Random().nextLong();
-		int bots = 4, minutes = 60, runs;
-		boolean auto = true, wander = true, night, drills = true, know = true, easy = true, mercy = true;
+		int bots = 4, worlds = 1, minutes = 60, runs;
+		boolean auto = true, wander = true, night, drills = true, wise, easy = true, mercy = true, grow = true;
+		/** Minutes each part of the way has been practised. Null in files of older versions. */
+		float[] craft;
 		Memo memo = new Memo();
 		List<Run> best = new ArrayList<>();
 		List<Class> classes = new ArrayList<>();
@@ -120,6 +124,8 @@ public final class School {
 	private static void mend(Run r) {
 		if (r.genes == null) r.genes = new Genes();
 		if (r.genes.pick == null) r.genes.pick = new int[Gene.COUNT];
+		// From before there was that much to decide.
+		if (r.genes.pick.length < Gene.COUNT) r.genes.pick = java.util.Arrays.copyOf(r.genes.pick, Gene.COUNT);
 	}
 
 	static Path tape(String id) {
@@ -158,6 +164,23 @@ public final class School {
 		s.bots = n;
 		save();
 	}
+
+	/** How many different worlds there are at the same time. Each has that many bots. */
+	public static int worlds() {
+		return Math.clamp(s.worlds, 1, 4);
+	}
+
+	public static void worlds(int n) {
+		s.worlds = n;
+		save();
+	}
+
+	/** All of them together, as many as a computer can take. */
+	public static int lanes() {
+		return Math.min(MOST, bots() * worlds());
+	}
+
+	public static final int MOST = 16;
 
 	public static int minutes() {
 		return s.minutes;
@@ -217,6 +240,50 @@ public final class School {
 		save();
 	}
 
+	// ------------------------------------------------------------------ how sure their hands are
+
+	/** Minutes of practice for each of the four levels. */
+	private static final float[] STEPS = {0, 20, 60, 140};
+	/** What getting through a part of the way counts on top. */
+	private static final int BONUS = 4;
+	/** The last time they have got better at something, for the screen. */
+	public record Rise(Leg leg, int level, long when) {
+	}
+
+	public static volatile Rise rise;
+
+	/** 0 to 3 for that part of the way. */
+	public static int level(Leg leg) {
+		if (!s.grow) return 3;
+		float m = s.craft == null ? 0 : s.craft[leg.ordinal()];
+		int l = 0;
+		while (l < 3 && m >= STEPS[l + 1]) l++;
+		return l;
+	}
+
+	/** The part of the way to the next level that is done, 0 to 1. */
+	public static float toNext(Leg leg) {
+		int l = level(leg);
+		if (l == 3) return 1;
+		return ((s.craft == null ? 0 : s.craft[leg.ordinal()]) - STEPS[l]) / (STEPS[l + 1] - STEPS[l]);
+	}
+
+	/** Whether nobody has to learn how to use his hands any more. */
+	public static boolean grown() {
+		for (Leg l : Leg.values()) if (level(l) < 3) return false;
+		return true;
+	}
+
+	static synchronized void practise(Leg leg, boolean through, float share) {
+		if (!s.grow) return;
+		int before = level(leg);
+		if (s.craft == null) s.craft = new float[Leg.COUNT];
+		s.craft[leg.ordinal()] += (through ? BONUS : 1) * share;
+		if (level(leg) == before) return;
+		rise = new Rise(leg, level(leg), System.currentTimeMillis());
+		save();
+	}
+
 	/** Whether some of them only practise one part of the way. */
 	public static boolean drills() {
 		return s.drills;
@@ -239,16 +306,16 @@ public final class School {
 
 	private static void think() {
 		brain = new Brain(s.samples);
-		if (s.know) brain.given(start);
+		if (s.wise) brain.given(start);
 	}
 
 	/** Whether what came with the mod counts as well. */
 	public static boolean know() {
-		return s.know && !start.isEmpty();
+		return s.wise && !start.isEmpty();
 	}
 
 	public static synchronized void know(boolean on) {
-		s.know = on;
+		s.wise = on;
 		think();
 		save();
 	}
@@ -270,6 +337,13 @@ public final class School {
 		return s.best.isEmpty() ? null : s.best.getFirst();
 	}
 
+	/** Every run there has ever been, practice included, the newest last. */
+	public static List<Run> ever() {
+		List<Run> all = new ArrayList<>();
+		for (Class c : List.copyOf(s.classes)) all.addAll(c.runs);
+		return all;
+	}
+
 	/** The number of the generation that is next. */
 	public static int next() {
 		return s.classes.isEmpty() ? 1 : s.classes.getLast().number + 1;
@@ -286,15 +360,17 @@ public final class School {
 	public static synchronized void forget() {
 		State n = new State();
 		n.bots = s.bots;
+		n.worlds = s.worlds;
 		n.minutes = s.minutes;
 		n.auto = s.auto;
 		n.wander = s.wander;
 		n.night = s.night;
 		n.runs = s.runs;
 		n.drills = s.drills;
-		n.know = s.know;
+		n.wise = s.wise;
 		n.easy = s.easy;
 		n.mercy = s.mercy;
+		n.grow = s.grow;
 		s = n;
 		think();
 		save();
@@ -317,7 +393,7 @@ public final class School {
 
 	/**
 	 * The next one on that lane. The first lane always shows the best there is right now, from the start to the dragon.
-	 * On the others they try what could be even better, and every second one only practises the part that is known least.
+	 * On the others they try what could be even better, and some of them only practise the part they know least.
 	 */
 	static synchronized Run attempt(long seed, int lane, int lanes, int again, boolean late) {
 		Run r = new Run();
@@ -329,8 +405,15 @@ public final class School {
 		r.id = "lauf-" + r.number;
 		boolean shows = lane == 0 && (lanes > 1 || again % 2 == 0);
 		r.genes = shows && brain.samples() > 0 ? brain.best() : brain.dare(RANDOM);
-		// Not enough time left for a whole run.
-		if (s.drills && (late || !shows && (lane % 2 == 1 || lanes == 1))) r.drill = least();
+		// Whoever hardly knows how to walk has no plan either.
+		int sum = 0;
+		for (Leg l : Leg.values()) sum += level(l);
+		double guess = new double[]{1, 0.6, 0.2, 0}[sum / Leg.COUNT];
+		for (Gene g : Gene.values()) if (RANDOM.nextDouble() < guess) r.genes.pick[g.ordinal()] = RANDOM.nextInt(g.size());
+		// Not enough time left for a whole run. Once they are good at everything, most of them go all the way.
+		if (s.drills && (late || !shows && (lanes == 1 || lane % (grown() && lanes > 2 ? 4 : 2) == 1))) r.drill = least();
+		// Until he starts this is what the screens say about him.
+		r.genes.skill = level(r.drill == null ? Leg.IRON : r.drill.first);
 		save();
 		return r;
 	}
@@ -342,6 +425,8 @@ public final class School {
 		for (Drill d : Drill.values()) {
 			int n = TRIED[d.ordinal()] + brain.samples(d.first);
 			double now = (n + RANDOM.nextDouble()) / (d == Drill.NETHER ? 2.5 : 1);
+			// As long as they are bad at something, that comes first.
+			if (!grown()) now = (level(d.first) == 3 ? 1000 : 0) + (s.craft == null ? 0 : s.craft[d.first.ordinal()]) + TRIED[d.ordinal()] * d.minutes + RANDOM.nextDouble();
 			if (now >= least) continue;
 			least = now;
 			best = d;
@@ -358,15 +443,17 @@ public final class School {
 		List<Run> all = new ArrayList<>();
 		for (int i = 0; i < n; i++) {
 			Run r = new Run();
-			r.number = i + 1;
+			r.number = skill < 0 ? ++s.runs : i + 1;
+			r.generation = next();
 			r.seed = seed;
 			r.when = System.currentTimeMillis();
 			r.name = NAMES[i % NAMES.length] + (i < NAMES.length ? "" : " " + (i / NAMES.length + 1));
-			r.id = "frei-" + i;
+			r.id = skill < 0 ? "lauf-" + r.number : "frei-" + i;
 			r.genes = i == 0 ? brain.best() : brain.dare(RANDOM);
-			if (skill >= 0) r.genes.skill = skill;
+			r.genes.skill = skill >= 0 ? skill : level(Leg.IRON);
 			all.add(r);
 		}
+		if (skill < 0) save();
 		return all;
 	}
 
@@ -374,17 +461,19 @@ public final class School {
 	static synchronized void note(Run r) {
 		if (r.noted || r.ticks <= 0) return;
 		r.noted = true;
-		if (r.genes.skill == 3 && !r.broken) brain.add(Brain.cut(r, r.drill));
+		// Somebody with two left hands says nothing about which way is the best one.
+		if (!r.broken) brain.add(Brain.cut(r, r.drill).stream().filter(c -> (r.hands == null ? r.genes.skill : r.hands[c.leg]) == 3).toList());
 		if (r.drill != null) TRIED[r.drill.ordinal()] = Math.max(0, TRIED[r.drill.ordinal()] - 1);
 	}
 
 	/** A generation is over. */
-	static synchronized void learn(List<Run> runs, List<Memo> memos) {
+	static synchronized void learn(List<Run> runs, List<Memo> memos, boolean own) {
 		java.util.Arrays.fill(TRIED, 0);
 		if (runs.isEmpty()) return;
 		Class c = new Class();
 		c.number = next();
 		c.seed = runs.getFirst().seed;
+		c.own = own;
 		c.runs.addAll(runs);
 		s.classes.add(c);
 		runs.forEach(School::note);
@@ -393,7 +482,7 @@ public final class School {
 		s.best.addAll(c.full());
 		s.best.sort(Comparator.comparingLong(Run::score).reversed());
 		while (s.best.size() > 4) s.best.removeLast();
-		if (s.wander) move();
+		if (s.wander && !own) move();
 		else save();
 	}
 
@@ -420,6 +509,7 @@ public final class School {
 			worth.add(fastest(g));
 			worth.add(first(g));
 		}
+		worth.add(oldest());
 		TAPES.stream().sorted(Comparator.comparingLong((Run r) -> r.when).reversed()).limit(8).forEach(worth::add);
 		for (Run r : List.copyOf(TAPES)) if (!r.sample && !worth.contains(r)) {
 			TAPES.remove(r);
@@ -435,6 +525,11 @@ public final class School {
 	/** Who got there in the shortest time. */
 	public static Run fastest(Stage g) {
 		return TAPES.stream().filter(r -> r.at[g.ordinal()] >= 0 && !r.sample).min(Comparator.comparingInt(r -> r.fair(g))).orElse(null);
+	}
+
+	/** The very first one, to see how far they have come. */
+	public static Run oldest() {
+		return TAPES.stream().filter(r -> !r.sample).min(Comparator.comparingLong((Run r) -> r.when * 10 + r.number)).orElse(null);
 	}
 
 	/** The best one there is a recording of, in all generations. It may be from a minute ago. */

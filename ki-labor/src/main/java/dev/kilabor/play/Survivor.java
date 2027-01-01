@@ -696,6 +696,7 @@ final class Survivor {
 		if (thing == FLINT) return s -> s.is(Blocks.GRAVEL);
 		if (thing == RUBBLE) return s -> s.is(Blocks.NETHERRACK) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.BASALT) || s.is(Blocks.END_STONE) || s.is(Blocks.WARPED_NYLIUM) || s.is(Blocks.CRIMSON_NYLIUM) || s.is(Blocks.NETHER_BRICKS) || s.is(Blocks.SOUL_SOIL) || s.is(Blocks.WARPED_WART_BLOCK) || s.is(Blocks.NETHER_WART_BLOCK);
 		if (thing == OBSIDIAN) return s -> s.is(Blocks.OBSIDIAN);
+		if (thing == Hoard.BLOCK) return s -> s.is(Blocks.GOLD_BLOCK);
 		if (thing == HAY) return s -> s.is(Blocks.HAY_BLOCK);
 		if (thing == COBBLE && Lane.kind(level()) == Level.NETHER) return s -> s.is(Blocks.BLACKSTONE);
 		return s -> s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE);
@@ -753,6 +754,7 @@ final class Survivor {
 					way += 12 + 4 * deep;
 				} else if (deep > 1) way += 8 * deep;
 			}
+			if (thing == Hoard.BLOCK) return Eyes.safe(level, pos) ? way + Hoard.risk(agent, pos) : -1;
 			// With bare hands the rock only turns to dust.
 			if (thing == RUBBLE && state.requiresCorrectToolForDrops() && !agent.human.pickaxe.isCorrectToolForDrops(state)) return -1;
 			if (stone || ore) {
@@ -783,6 +785,7 @@ final class Survivor {
 			return way;
 		};
 		int near = stone ? 1 : 0;
+		if (thing == Hoard.BLOCK) return Eyes.find(level, me, 6, 70, 70, source(thing), price);
 		BlockPos found = Eyes.find(level, me, near, 8, stone ? 24 : 8, source(thing), price);
 		if (found != null && Eyes.way(me, found) < 9 && !level.getBlockState(found).is(BlockTags.WART_BLOCKS)) return found;
 		return Eyes.find(level, me, stone ? 2 : 4, ore ? 40 : 24, ore ? 100 : 40, source(thing), price);
@@ -1443,6 +1446,7 @@ final class Survivor {
 				if (open++ == 0) {
 					human().swing();
 					human().noise(chest, SoundEvents.CHEST_OPEN, 0.5F, 1);
+					if (Lane.kind(level()) == Level.NETHER) Hoard.stir(agent);
 				}
 				human().doing = "craft";
 				if (open < (agent.steadfast() && agent.skill() > 1 ? 10 : 24)) return false;

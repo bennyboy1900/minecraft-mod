@@ -132,6 +132,15 @@ final class Pen {
 		at(x, y, size / 16, () -> g.item(stack, -8, -8));
 	}
 
+	/** Exactly this one with its number, its wear and its shine. */
+	void stack(ItemStack stack, float x, float y, float size) {
+		if (stack.isEmpty()) return;
+		at(x, y, size / 16, () -> {
+			g.item(stack, -8, -8);
+			g.itemDecorations(font, stack, -8, -8);
+		});
+	}
+
 	/** The picture of an item without the item itself. Those that are models in the game get a matching part of their texture. */
 	private void icon(String id, float x, float y, float size) {
 		switch (id) {

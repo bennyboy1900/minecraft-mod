@@ -51,7 +51,7 @@ Der Weg ist in fünf Etappen geteilt: bis zum Eisen, bis in den Nether, Ruten un
 
 - Der erste Bot spielt immer so, wie es nach aktuellem Wissen am besten ist.
 - Die anderen probieren aus, und zwar vor allem das, was noch unsicher ist und gut sein könnte (Thompson Sampling).
-- Jeder zweite Bot übt nur eine Etappe, zum Beispiel den Drachen. Dafür bekommt er die Ausrüstung, die man bis dahin hätte.
+- Jeder zweite Bot übt nur eine Etappe, zum Beispiel den Drachen. Sind alle Etappen auf „Profi“, ist es nur noch jeder vierte, damit immer ganze Läufe dabei sind. Zum Üben bekommt er die Ausrüstung, die man bis dahin hätte.
 - Auch ein verpatzter Lauf zählt: War der Anfang gut, lernt das Training das trotzdem.
 
 Vorher wurde der beste Lauf als Ganzes kopiert und leicht verändert. In einer Simulation mit demselben Zufall ist das neue Verfahren nach 5 Generationen weiter als das alte nach 20 (`BrainTest`).
@@ -62,11 +62,23 @@ Auf der Seite **Gelernt** steht, wo die Zeit bleibt, welche Wahl bisher am schne
 
 - **Im Training**: Die Kamera springt auf Wunsch von selbst zum spannendsten Bot, und eine Meldung sagt, wenn jemand etwas geschafft hat.
 - **Besten Lauf ansehen** geht auch, während das Training weiterläuft. Unten ist eine Zeitleiste mit einem Kapitel für jeden Schritt: Steinwerkzeug, Eisen, Portal, Nether, Festung, Ruten, Perlen, Stronghold, Ende, Drache. Dazu Pause, 10 Sekunden vor und zurück und ¼× bis 8×.
-- **Eigene Runde**: 1 bis 300 Bots nur zum Zuschauen, auf Wunsch gleich ab einer bestimmten Etappe. Das Training bleibt davon unberührt.
+- **Eigene Runde**: 1 bis 300 Bots in einer neuen Welt, auf Wunsch gleich ab einer bestimmten Etappe. Auch das zählt als Training: Die Übungszeit, die Taktik und alle Läufe stehen danach als Generation im Fortschritt. Bei mehr als 16 Bots zählt die Übungszeit jedes einzelnen entsprechend weniger, sonst wären sie nach einer Minute Profis.
+- **Leiste unten**: Dort stehen immer die zurzeit besten Bots, der beste zuerst.
+- **Inventar**: Shift + Rechtsklick auf einen Bot oder auf seine Karte zeigt, was er dabei hat. Mit freier Kamera reicht ein Rechtsklick.
+
+### Passiv trainieren und mehrere Welten
+
+**Passiv trainieren** auf der Übersicht schaltet das Bild der Welt ab und lässt das Training mit Vollgas laufen, eine Generation nach der anderen. Minecraft muss dafür offen bleiben. Wie schnell es wirklich läuft, hängt vom Rechner ab und steht im Fortschritt. Unter **Optionen** lassen sich bis zu vier verschiedene Welten nebeneinander einstellen, zusammen höchstens 16 Bots.
+
+### Fortschritt
+
+Der Reiter **Fortschritt** zeigt für jeden der zehn Schritte, in wie vielen Läufen er geschafft wurde, im Schnitt und am schnellsten, dazu die Kurve und alle Generationen. Ein Klick auf eine Bestzeit spielt die Aufnahme ab.
 
 ### Optionen
 
-Voreingestellt ist die Schwierigkeit „Leicht“, wie bei echten Speedrun-Rekorden. Es bleibt Tag, weil die Bots nachts öfter sterben. Beides lässt sich umstellen. „Mit Vorwissen starten“ nimmt Erkenntnisse aus früheren Testläufen mit, ohne den Schalter fangen die Bots bei null an.
+Voreingestellt ist die Schwierigkeit „Leicht“, wie bei echten Speedrun-Rekorden. Es bleibt Tag, weil die Bots nachts öfter sterben. Beides lässt sich umstellen. „Mit Vorwissen starten“ ist aus, die Bots fangen bei null an. Eingeschaltet nehmen sie Erkenntnisse über die Taktik aus früheren Testläufen mit.
+
+**Vom Anfänger zum Profi**: Am Anfang können die Bots fast nichts. Sie starren herum, laufen gegen Wände, drehen sich im Kreis und sterben oft. Für jede der fünf Etappen steigen sie einzeln auf: nach 20 Spielminuten Übung auf „Okay“, nach 60 auf „Gut“, nach 140 auf „Profi“. Moonwalk-Bridging können erst Profis, vorher bauen sie normal. Alle Bots üben gemeinsam, und eine geschaffte Etappe zählt 4 Minuten extra. Das Herumirren und die unsicheren Hände sind also fest an die Übungszeit gekoppelt. Welche Taktik am schnellsten ist, lernen sie danach aus den gemessenen Zeiten, und nur Etappen auf „Profi“ zählen dafür. Das gilt auch für Spielstände aus älteren Fassungen, die Statistik bleibt dabei erhalten. Direkt mit Profis starten kann man nicht.
 
 **Nach dem Tod weiterspielen** (Voreinstellung an): Wer stirbt, behält seine Sachen und macht nach 20 Sekunden am letzten sicheren Ort weiter. Beim Vergleich zählt jeder Tod wie 3 Minuten mehr. Wer am Ende der Zeit schon im Nether war, darf bis zu 70 Minuten länger spielen. In einem Testlauf mit 18 ganzen Versuchen in vier Welten kamen so 4 bis zum toten Drachen, vorher war es 1 von 37.
 

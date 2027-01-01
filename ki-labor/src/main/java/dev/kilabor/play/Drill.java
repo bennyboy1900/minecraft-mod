@@ -78,6 +78,7 @@ public enum Drill {
 			give(r, Items.ARROW, 32);
 		}
 		if (this == NETHER) give(r, Items.OBSIDIAN, 10);
+		if (this == NETHER && Boolean.getBoolean("kilabor.rods")) give(r, Items.BLAZE_ROD, 9);
 		if (this == STRONGHOLD) give(r, Items.ENDER_EYE, r.genes.of(Gene.PEARLS));
 		if (this != NETHER && this != PORTAL) give(r, Items.ENDER_PEARL, 2);
 	}
