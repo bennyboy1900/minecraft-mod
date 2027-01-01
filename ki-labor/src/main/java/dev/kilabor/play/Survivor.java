@@ -1295,14 +1295,14 @@ final class Survivor {
 		if (meals() >= amount || time < since.getOrDefault("food", -1)) return null;
 		Animal nearest = null;
 		double least = 1e9;
-		for (Animal a : level().getEntitiesOfClass(Animal.class, agent.body.getBoundingBox().inflate(40, 14, 40), a -> edible(a) && a.isAlive() && !a.isBaby() && !a.isInWater())) {
+		for (Animal a : level().getEntitiesOfClass(Animal.class, agent.body.getBoundingBox().inflate(agent.steadfast() ? 64 : 40, agent.steadfast() ? 24 : 14, agent.steadfast() ? 64 : 40), a -> edible(a) && a.isAlive() && !a.isBaby() && !a.isInWater())) {
 			double d = a.distanceTo(agent.body) + Math.abs(a.getY() - agent.body.getY()) * 2;
 			if (d >= least) continue;
 			least = d;
 			nearest = a;
 		}
 		if (nearest == null) {
-			since.put("food", time + 500);
+			since.put("food", time + (agent.steadfast() ? 100 : 500));
 			return null;
 		}
 		Animal a = nearest;
@@ -1323,7 +1323,7 @@ final class Survivor {
 				return a.isAlive() ? a : null;
 			}
 		};
-		t.most = 500;
+		t.most = agent.steadfast() ? 700 : 500;
 		return t;
 	}
 

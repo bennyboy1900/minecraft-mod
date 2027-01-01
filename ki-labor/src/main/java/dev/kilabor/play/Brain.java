@@ -84,10 +84,16 @@ public final class Brain {
 			}
 			float spent = (r.ticks - from) / 1200F;
 			// A minute or two at the end of the time say nothing about him.
-			if (spent > l.most * 0.6F) all.add(new Sample(l, r.genes.pick, l.most, false));
+			if (spent > l.most * 0.6F) all.add(new Sample(l, r.genes.pick, fail(l, r.reach), false));
 			break;
 		}
 		return all;
+	}
+
+	/** Not getting through is worse than being slow, but somebody who had nearly all of it was on a better way than somebody with empty hands. */
+	static float fail(Leg l, float reach) {
+		// It costs more than the time of that part: everything before it was for nothing, too.
+		return l.most * (1.7F - reach);
 	}
 
 	private Model[] models() {
@@ -112,6 +118,11 @@ public final class Brain {
 			a[0][0] = 1.0 / (leg.most * leg.most);
 			b[0] = a[0][0] * leg.most * 0.6;
 			for (int i = 1; i < m.size; i++) a[i][i] = 1 / (PRIOR * PRIOR);
+			// The one thing he believes before he has tried it: without armour the fortress is no fun. Enough bad runs with it, and he changes his mind.
+			if (leg == Leg.NETHER) for (int v = 0; v < 2; v++) {
+				int i = m.at[Gene.MAIL.ordinal()][v];
+				b[i] += a[i][i] * (6 - 3 * v);
+			}
 			double w = 1 / (m.noise * m.noise);
 			for (Sample s : own) {
 				int[] on = active(m, s.pick);

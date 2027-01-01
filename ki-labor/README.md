@@ -81,7 +81,9 @@ Gemessen mit denselben vier Welten, je zwei Bots und 90 Minuten Spielzeit, auf N
 | Im Ende | 1 mal, 58:22 | 0 mal |
 | Tode pro Versuch | 4,5 | 1,2 |
 
-Der neue Stand macht mehr Versuche, weil ein Bot nach einem aussichtslosen Lauf sofort neu anfängt. Einen ganzen Lauf vom ersten Baum bis zum toten Drachen hat in diesem Vergleich keiner geschafft, auch der alte Stand nicht. Beim Üben einzelner Etappen, also mit Start kurz vor dem Ziel, fällt der Drache regelmäßig.
+Der neue Stand macht mehr Versuche, weil ein Bot nach einem aussichtslosen Lauf sofort neu anfängt. Einen ganzen Lauf vom ersten Baum bis zum toten Drachen hat in diesem Vergleich keiner geschafft, auch der alte Stand nicht.
+
+Danach kamen noch besseres Essen, bessere Kämpfe gegen Endermen, Blöcke im Fallen und Boote dazu. Mit dieser Fassung, leichter Schwierigkeit und Vorwissen hat ein Bot den ersten ganzen Lauf geschafft: Drache besiegt nach 55:42, ohne einen Tod. Das ist der mitgelieferte Beispiel-Lauf. Das ist noch selten: In den letzten beiden Testläufen kam nur dieser eine bis ans Ziel, bei rund 50 ganzen Versuchen, von denen einige beim Abbruch der Tests noch unterwegs waren. Am häufigsten scheitern sie an Lohen in der Netherfestung und an zu wenigen Enderperlen. Beim Üben einzelner Etappen, also mit Start kurz vor dem Ziel, fällt der Drache regelmäßig, die beste Zeit dafür war 1:57.
 
 ## PvP
 

@@ -176,6 +176,7 @@ public final class RunSession implements Session {
 			if (LOUD && agent.body != null && agent.age % 60 == 0) agent.log("@ " + agent.body.blockPosition().toShortString() + " " + agent.state() + " " + agent.human.mood() + " to " + agent.human.goal() + " hp " + (int) agent.body.getHealth() + " food " + agent.survivor.meals() + "/" + agent.human.hungry);
 			if (tape != null) tape.tick(agent.level, agent.pos, agent.body, agent.health(), doing());
 			run.ticks++;
+			if (run.ticks % 20 == 0 && agent.body != null) reach();
 			if (ticks >= most || run.drill != null && run.ticks >= run.drill.minutes * 1200) stop();
 			else if (free == null && run.ticks % 200 == 0 && hopeless()) {
 				run.quit = true;
@@ -183,8 +184,17 @@ public final class RunSession implements Session {
 			}
 		}
 
+		private void reach() {
+			for (Leg l : Leg.values()) if (l.end(run.at) < 0 && (run.drill == null || l.ordinal() >= run.drill.first.ordinal())) {
+				run.reach(l, agent.reach(l));
+				return;
+			}
+		}
+
 		/** Like everybody who runs against the clock: when it has gone wrong he does not play it to the end, he starts over. */
 		private boolean hopeless() {
+			// The third time with empty hands from the start. Somewhere else he is faster.
+			if (run.drill == null && agent.deaths > 2 && run.at[Stage.RODS.ordinal()] < 0) return true;
 			int from = 0;
 			for (Leg l : Leg.values()) {
 				int to = l.end(run.at);

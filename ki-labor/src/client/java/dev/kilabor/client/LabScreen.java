@@ -196,7 +196,7 @@ public final class LabScreen extends Table {
 				next == 0 ? "Noch kein Lauf" : next + (next == 1 ? " Generation" : " Generationen") + " trainiert", champion == null ? "" : "Bester: " + RacePage.line(champion));
 		Group g = best(Quest.PVP);
 		area(1, Page.HOME, "mace", "PvP", "Bots lernen kämpfen, mit Schwert, Axt, Mace, Bogen und mehr. Schau ihnen in der Arena zu oder tritt selbst zum Duell an.",
-				g == null || g.samples == 0 ? "Noch nichts trainiert" : "Generation " + g.last().number + (g.running ? ", trainiert gerade" : ", pausiert"), g == null || g.samples == 0 ? "" : "Geübt: " + Look.span(g.milliseconds / 1000));
+				g == null || g.samples == 0 ? "Können schon kämpfen" : "Generation " + g.last().number + (g.running ? ", trainiert gerade" : ", pausiert"), g == null || g.samples == 0 ? "" : "Geübt: " + Look.span(g.milliseconds / 1000));
 	}
 
 	private void area(int i, Page to, String icon, String title, String text, String state, String more) {
