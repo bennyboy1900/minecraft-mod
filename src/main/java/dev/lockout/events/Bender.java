@@ -150,7 +150,7 @@ final class Bender extends Run {
 			case WATER -> switch (power) {
 				case PUNCH -> whip(p);
 				case SKILL -> spikes(p);
-				case MOVE -> glideOn(p, "surf", SoundEvents.PLAYER_SPLASH_HIGH_SPEED);
+				case MOVE -> glideOn(p, "bend_surf", SoundEvents.PLAYER_SPLASH_HIGH_SPEED);
 				default -> shield(p, m, 90, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE);
 			};
 			case FIRE -> switch (power) {
@@ -844,7 +844,7 @@ final class Bender extends Run {
 	/** Surfing and flying on fire: the client of the player moves, everybody sees it. */
 	private boolean glideOn(ServerPlayer p, String what, net.minecraft.sounds.SoundEvent start) {
 		ServerLevel level = p.level();
-		boolean water = what.equals("surf");
+		boolean water = what.equals("bend_surf");
 		// A wave carries as long as the key is held.
 		int length = water ? 72000 : 46;
 		Master m = master(p);

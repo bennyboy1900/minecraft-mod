@@ -159,9 +159,9 @@ public final class Bending {
 				}
 			}
 			case "whip" -> WHIPS.add(new Whip(id, dir, tag.getBooleanOr("left", false), now));
-			case "surf", "rocket" -> {
+			case "bend_surf", "rocket" -> {
 				if (ticks == 0) RIDES.remove(id);
-				else RIDES.put(id, new Lasting(what.equals("surf") ? WATER : FIRE, now, now + ticks));
+				else RIDES.put(id, new Lasting(what.equals("bend_surf") ? WATER : FIRE, now, now + ticks));
 			}
 			case "guard" -> GUARDS.put(id, new Lasting(tag.getIntOr("element", 0), now, now + ticks));
 			case "bolt" -> BOLTS.put(n, new Bolt(at, dir, now));

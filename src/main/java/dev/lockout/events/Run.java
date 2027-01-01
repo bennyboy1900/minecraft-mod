@@ -561,7 +561,6 @@ public abstract class Run {
 
 	/** Hit the ground without water. If something else has taken the fall away, it still counts. */
 	protected void crash(ServerPlayer player) {
-		failed(player);
 		if (player.isAlive() && !player.isCreative()) player.hurtServer(player.level(), player.damageSources().fall(), 1000);
 	}
 

@@ -893,11 +893,12 @@ private static void toast(Draw d) {
 		int length = 5;
 		for (int i = 0; length * one < 34; i++) length = length * (i % 3 == 1 ? 5 : 4) / 2;
 		float blocks = length * one;
+		int ink = Style.mix(0xFF202124, 0xFFFFFFFF, MapsView.space());
 		float sx = d.width() - 34 - blocks;
-		d.rect(sx, d.height() - 46, blocks, 2, 0xFF3C4043);
-		d.rect(sx, d.height() - 50, 1, 6, 0xFF3C4043);
-		d.rect(sx + blocks, d.height() - 50, 1, 6, 0xFF3C4043);
-		d.centered(Component.literal(length < 1000 ? length + " m" : length / 1000F % 1 == 0 ? length / 1000 + " km" : length / 1000F + " km"), sx + blocks / 2, d.height() - 56, 0.8F, 0xFF202124);
+		d.rect(sx, d.height() - 46, blocks, 2, ink);
+		d.rect(sx, d.height() - 50, 1, 6, ink);
+		d.rect(sx + blocks, d.height() - 50, 1, 6, ink);
+		d.centered(Component.literal(length < 1000 ? length + " m" : length / 1000F % 1 == 0 ? length / 1000 + " km" : length / 1000F + " km"), sx + blocks / 2, d.height() - 56, 0.8F, ink);
 	}
 
 	private static void disc(Draw d, float x, float y, float r, int color) {

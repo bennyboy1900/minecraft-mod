@@ -599,19 +599,9 @@ public final class EventWorld {
 	private static void present(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, float now) {
 		if (at == null) return;
 		int look = Math.floorMod(Mth.floor(at.x) * 7 + Mth.floor(at.z) * 3, 4);
-		String paper = List.of("red_concrete", "lime_concrete", "light_blue_concrete", "purple_concrete").get(look);
-		String ribbon = List.of("white_concrete", "red_concrete", "yellow_concrete", "gold_block").get(look);
-		World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 0.85, 0.5F);
 		// Every few seconds one of them cannot wait.
-		float jump = Math.max(0, Mth.sin(now * 0.21F + look * 2)) > 0.93F ? Math.abs(Mth.sin(now * 1.2F)) * 0.12F : 0;
-		Vec3 p = at.add(0, jump, 0);
-		float yaw = look * 23 + (jump > 0 ? Mth.sin(now * 2) * 5 : 0);
-		World3D.block(pose, out, camera, p.add(0, 0.36, 0), paper, 0.78F, 0.72F, 0.78F, yaw, 0);
-		World3D.block(pose, out, camera, p.add(0, 0.36, 0), ribbon, 0.8F, 0.73F, 0.16F, yaw, 0);
-		World3D.block(pose, out, camera, p.add(0, 0.36, 0), ribbon, 0.16F, 0.73F, 0.8F, yaw, 0);
-		World3D.block(pose, out, camera, p.add(0, 0.76, 0), paper, 0.86F, 0.14F, 0.86F, yaw, 0);
-		World3D.block(pose, out, camera, p.add(0, 0.9, 0), ribbon, 0.34F, 0.14F, 0.12F, yaw + 35, 20);
-		World3D.block(pose, out, camera, p.add(0, 0.9, 0), ribbon, 0.34F, 0.14F, 0.12F, yaw - 35, -20);
+		boolean hops = Mth.sin(now * 0.21F + look * 2) > 0.93F;
+		PresentView.render(pose, out, camera, at, hops ? Math.abs(Mth.sin(now * 1.2F)) * 0.12F : 0, hops ? Mth.sin(now * 2) * 4 : 0);
 		World3D.ring(pose, out, camera, at.add(0, 0.05, 0), 0.5, 0.95, Style.alpha(GOLD, 0.35F + 0.2F * Mth.sin(now * 0.15F)), 0);
 	}
 

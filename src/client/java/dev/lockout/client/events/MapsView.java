@@ -64,12 +64,13 @@ public final class MapsView {
 
 	/** How much of the picture comes from space. */
 	static float space() {
-		return Style.easeInOut((float) Math.clamp((zoom - Math.log(edge() * 0.62)) / 0.5, 0, 1));
+		return Style.easeInOut((float) Math.clamp((zoom - Math.log(edge() * 0.58)) / 0.65, 0, 1));
 	}
 
 	static void pictures(java.util.List<net.minecraft.resources.Identifier> list) {
 		if (!on() || EventView.strength("google_maps", 10, 6) < 0.4F) return;
-		int strong = Math.round(8 * (1 - space()));
+		// The colours of the map stay a while longer than the real world.
+		int strong = Math.round(8 * (1 - Style.easeInOut((float) Math.clamp((zoom - Math.log(edge() * 0.85)) / 1.8, 0, 1))));
 		if (strong > 0) list.add(dev.lockout.Lockout.id("maps_" + strong));
 	}
 
