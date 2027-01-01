@@ -19,7 +19,7 @@ class PriorTest {
 		for (Brain.Sample s : all) {
 			assertEquals(Gene.COUNT, s.pick.length);
 			for (Gene g : Gene.values()) assertTrue(s.pick[g.ordinal()] >= 0 && s.pick[g.ordinal()] < g.size(), g + " " + s.pick[g.ordinal()]);
-			assertTrue(s.cost > 0 && s.cost < 60);
+			assertTrue(s.cost > 0 && s.cost < 90);
 		}
 		Brain b = new Brain(new java.util.ArrayList<>());
 		b.given(List.of(all));

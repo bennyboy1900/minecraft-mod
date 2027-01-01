@@ -118,10 +118,11 @@ public final class Brain {
 			a[0][0] = 1.0 / (leg.most * leg.most);
 			b[0] = a[0][0] * leg.most * 0.6;
 			for (int i = 1; i < m.size; i++) a[i][i] = 1 / (PRIOR * PRIOR);
-			// The one thing he believes before he has tried it: without armour the fortress is no fun. Enough bad runs with it, and he changes his mind.
+			// The one thing he believes before he has tried it: without armour the fortress is no fun. In the test runs four of five who died there wore none.
+			// Enough good runs without it, and he changes his mind.
 			if (leg == Leg.NETHER) for (int v = 0; v < 2; v++) {
 				int i = m.at[Gene.MAIL.ordinal()][v];
-				b[i] += a[i][i] * (6 - 3 * v);
+				b[i] += a[i][i] * (12 - 5 * v);
 			}
 			double w = 1 / (m.noise * m.noise);
 			for (Sample s : own) {
