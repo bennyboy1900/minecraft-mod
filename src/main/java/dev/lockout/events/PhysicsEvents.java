@@ -321,35 +321,57 @@ final class PhysicsEvents {
 
 	/** Hold jump to rise, sneak to let go. The string is not made for eternity. */
 	private static final class Balloon extends Run {
+		private static final int MOST = 3, EVERY = 200;
+		/** How heavy one still is, how strong a jump lifts and how high it goes, with one, two and three of them. */
+		private static final double[] GRAVITY = {0.3, 0.16, 0.06}, LIFT = {0.042, 0.055, 0.07}, HIGH = {14, 24, 36};
+		private final Map<UUID, Integer> balloons = new HashMap<>();
+
 		@Override
 		protected void join(ServerPlayer player) {
-			multiply(player, Attributes.GRAVITY, 0.12);
 			number(player, player.getBlockY());
+			have(player, 1);
 			sound(player, SoundEvents.PUFFER_FISH_BLOW_UP, 1, 1.2F);
+		}
+
+		private void have(ServerPlayer player, int count) {
+			balloons.put(player.getUUID(), count);
+			multiply(player, Attributes.GRAVITY, count == 0 ? 1 : GRAVITY[count - 1]);
+			gauge(player, count, MOST);
+			tell(player);
+		}
+
+		private void tell(ServerPlayer player) {
+			CompoundTag tag = at(player.position());
+			tag.putInt("entity", player.getId());
+			tag.putInt("count", balloons.getOrDefault(player.getUUID(), 0));
+			showAll("balloons", tag);
 		}
 
 		@Override
 		protected void tick(ServerPlayer player) {
 			if (hasWon(player)) return;
+			int count = balloons.getOrDefault(player.getUUID(), 0);
 			player.fallDistance = 0;
 			softLanding(player, 120);
-			if (player.isShiftKeyDown() && time > 60 || left() < 20) {
+			boolean over = left() == 20;
+			// One press, one balloon.
+			if (count > 0 && (sneaked(player) && time > 20 || over)) {
 				sound(player, SoundEvents.CHICKEN_EGG, 1, 0.5F);
-				particles(player.level(), ParticleTypes.POOF, player.position().add(0, 3.2, 0), 16, 0.4, 0.05);
-				forget(player);
-				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0, false, false));
-				show(player, "pop", new CompoundTag());
-				if (left() >= 20) dropped.add(player.getUUID());
-				return;
-			}
-			if (dropped.contains(player.getUUID())) return;
-			if (player.getLastClientInput().jump() && player.getY() < number(player) + 30) push(player, new Vec3(0, 0.055, 0));
+				particles(player.level(), ParticleTypes.POOF, player.position().add(0, 3.6, 0), 16, 0.4, 0.05);
+				have(player, count = over ? 0 : count - 1);
+				if (count == 0) player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0, false, false));
+			} else if (time > 0 && time % EVERY == 0 && left() > 60 && count < MOST) {
+				have(player, ++count);
+				player.removeEffect(MobEffects.SLOW_FALLING);
+				sound(player, SoundEvents.PUFFER_FISH_BLOW_UP, 1, 1 + count * 0.15F);
+			} else if (every(40)) tell(player);
+			if (count == 0) return;
+			if (player.getLastClientInput().jump() && player.getY() < number(player) + HIGH[count - 1]) push(player, new Vec3(0, LIFT[count - 1], 0));
 			Vec3 look = player.getLookAngle();
 			if (!player.onGround() && player.getLastClientInput().forward()) push(player, new Vec3(look.x, 0, look.z).normalize().scale(0.018));
 		}
-
-		private final Set<UUID> dropped = new HashSet<>();
 	}
+
 
 	/** The whole world runs at another speed, clients follow by themselves. */
 	private static final class TickRate extends Run {

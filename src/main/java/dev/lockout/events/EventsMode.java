@@ -283,7 +283,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "sniper", "growing_tools", "railgun", "prism");
+	private static final Set<String> LENDERS = Set.of("jackhammer", "mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "sniper", "growing_tools", "railgun", "prism");
 
 	private boolean running(String id) {
 		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));
@@ -869,6 +869,7 @@ public final class EventsMode extends Mode {
 		if (Friends.is(source.getEntity())) return 0;
 		if (drugs.lying(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return 0;
 		float[] value = {amount};
+		if (source.is(DamageTypeTags.IS_FALL)) for (Active a : active) if (a.started && !a.over && a.run.falls(player)) return a.run.damageTaken(player, source, amount);
 		running((r, a) -> value[0] = r.damageTaken(player, source, value[0]));
 		if (source.is(DamageTypeTags.IS_FALL)) value[0] = surf.fall(player, value[0]);
 		if (source.is(DamageTypeTags.IS_FALL) && feather.containsKey(player.getUUID())) return 0;

@@ -63,9 +63,13 @@ final class DreamEvents {
 
 	/** Puts something that only exists for this event into the hand, and moves aside what was there. */
 	static boolean hand(Run run, ServerPlayer p, Item item) {
+		return hand(run, p, item, p.getInventory().getSelectedSlot());
+	}
+
+	static boolean hand(Run run, ServerPlayer p, Item item, int slot) {
 		Inventory inv = p.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(item)) return true;
-		int slot = inv.getSelectedSlot(), free = inv.getItem(slot).isEmpty() ? slot : inv.getFreeSlot();
+		int free = inv.getItem(slot).isEmpty() ? slot : inv.getFreeSlot();
 		if (free < 0) {
 			run.say(p, "full");
 			return false;
@@ -108,7 +112,7 @@ final class DreamEvents {
 
 		@Override
 		protected void join(ServerPlayer p) {
-			if (hand(this, p, Marks.BUBBLEGUM)) sound(p, SoundEvents.SLIME_SQUISH, 0.8F, 1.6F);
+			if (hand(this, p, Marks.BUBBLEGUM, 6)) sound(p, SoundEvents.SLIME_SQUISH, 0.8F, 1.6F);
 		}
 
 		@Override

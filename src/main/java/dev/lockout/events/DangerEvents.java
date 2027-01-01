@@ -184,99 +184,92 @@ public final class DangerEvents {
 
 	/** Block after block breaks away right under the feet and takes whoever is slow deeper and deeper. Everything comes back in the end. */
 	private static final class CrumblingFloor extends Run {
-		private static final int DEEP = 22;
+		private static final int DEEP = 22, CRACKS = 24;
+		private static final double WIDEST = 5.2;
 
 		private static final class Digger {
-			BlockPos pos;
-			double progress;
+			final Map<BlockPos, Double> progress = new HashMap<>();
 			/** Height of the ground outside. */
 			double rim;
-			int out;
 			boolean lost;
 		}
 
 		private final Map<UUID, Digger> diggers = new HashMap<>();
-		private final Map<BlockPos, ServerLevel> holes = new LinkedHashMap<>();
+
+		private double radius() {
+			return 1.1 + (WIDEST - 1.1) * Math.min(1, time / (length * 0.85));
+		}
 
 		@Override
 		protected void tick(ServerPlayer p) {
-			Digger d = diggers.computeIfAbsent(p.getUUID(), id -> new Digger());
-			if (!p.isAlive() || p.isPassenger()) return;
-			if (d.pos == null && !inHole(p) && p.onGround()) d.rim = p.getY();
-			boolean inside = inHole(p);
-			if (p.onGround() && !inside) {
-				if (d.out++ > 4) {
-					d.rim = p.getY();
-					d.lost = false;
-				}
-			} else d.out = 0;
-			if (inside && !d.lost && d.rim - p.getY() > 2.5) {
+			Digger d = diggers.computeIfAbsent(p.getUUID(), id -> {
+				Digger made = new Digger();
+				made.rim = p.getY();
+				return made;
+			});
+			if (p.isPassenger()) return;
+			if (p.onGround() && every(10)) {
+				// The ground around him, not the one in the hole.
+				int around = surface(p.level(), p.getBlockX() + 9, p.getBlockZ()) + surface(p.level(), p.getBlockX() - 9, p.getBlockZ());
+				d.rim = Math.max(p.getY(), Math.min(d.rim, Math.max(p.getY(), around / 2.0)));
+			}
+			if (!d.lost && d.rim - p.getY() > 3.5) {
 				d.lost = true;
 				number(p, 1);
 				say(p, "deep");
 				sound(p, SoundEvents.WARDEN_HEARTBEAT, 1, 0.8F);
+			} else if (d.lost && d.rim - p.getY() < 1) d.lost = false;
+			if (time < 20) return;
+			double radius = radius();
+			int most = (int) Math.ceil(radius), broken = 0;
+			Vec3 feet = p.position();
+			Map<BlockPos, Double> next = new HashMap<>();
+			for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(-most, -most, -most), p.blockPosition().offset(most, 1, most))) {
+				double far = Math.sqrt(Vec3.atCenterOf(pos).distanceToSqr(feet));
+				if (far > radius + 0.3 || d.rim - pos.getY() > DEEP || !breaks(p.level(), pos)) continue;
+				BlockPos at = pos.immutable();
+				// Everything in reach cracks, the closest the fastest.
+				double done = d.progress.getOrDefault(at, 0.0) + (0.7 + 0.3 * power) / (11 + 5 * far);
+				if (done < 1) next.put(at, done);
+				else crumble(p.level(), at, broken++ < 2);
 			}
-			if (time < 20 || left() < 25 || !p.onGround()) return;
-			BlockPos under = under(p);
-			BlockState state = p.level().getBlockState(under);
-			if (state.isAir() || state.hasBlockEntity() || state.getDestroySpeed(p.level(), under) < 0 || d.rim - under.getY() > DEEP) return;
-			if (!under.equals(d.pos)) {
-				if (d.pos != null) p.level().destroyBlockProgress(-7000 - p.getId(), d.pos, -1);
-				// Walking on does not help for long: the next one is already a bit cracked.
-				d.progress = d.pos == null ? 0 : Math.min(0.35, d.progress * 0.5);
-				d.pos = under;
-			}
-			// Slow at the beginning, one can still get out with a jump. In the hole it goes faster and faster.
-			double deep = Math.max(0, d.rim - p.getY());
-			d.progress += (0.034 + 0.02 * time / length + 0.012 * Math.min(4, deep)) * (0.7 + 0.3 * power);
-			if (every(4)) state.getSounds(p.level()).hitSound().ifPresent(s -> sound(p.level(), Vec3.atCenterOf(under), s, 0.6F, 0.6F));
-			if (every(2)) particles(p.level(), dust(state), Vec3.atCenterOf(under).add(0, 0.55, 0), 3, 0.3, 0.02);
-			p.level().destroyBlockProgress(-7000 - p.getId(), under, Math.min(9, (int) (d.progress * 10)));
-			if (d.progress < 1) return;
-			p.level().destroyBlockProgress(-7000 - p.getId(), under, -1);
-			d.pos = null;
-			d.progress = 0;
-			crumble(p.level(), under);
-			// Whoever stands on the edge falls as well, and every now and then a neighbour goes along.
-			for (double x : new double[]{-0.29, 0.29}) for (double z : new double[]{-0.29, 0.29}) crumble(p.level(), BlockPos.containing(p.getX() + x, under.getY(), p.getZ() + z));
-			if (random.nextInt(3) == 0) crumble(p.level(), under.relative(net.minecraft.core.Direction.Plane.HORIZONTAL.getRandomDirection(random)));
+			d.progress.clear();
+			d.progress.putAll(next);
+			if (!every(3)) return;
+			next.forEach((pos, done) -> {
+				if (done > 0.25) p.level().destroyBlockProgress(crack(p, pos), pos, Math.min(9, (int) (done * 10)));
+			});
+			if (every(6)) particles(p.level(), dust(p.level().getBlockState(under(p))), feet.add(0, 0.1, 0), 4, radius * 0.4, 0.02);
 		}
 
-		private void crumble(ServerLevel level, BlockPos pos) {
+		private static int crack(ServerPlayer p, BlockPos pos) {
+			return -7000 - p.getId() * CRACKS - Math.floorMod(pos.hashCode(), CRACKS);
+		}
+
+		private static boolean breaks(ServerLevel level, BlockPos pos) {
 			BlockState state = level.getBlockState(pos);
-			if (state.isAir() || state.hasBlockEntity() || state.getDestroySpeed(level, pos) < 0 || !state.getFluidState().isEmpty()) return;
-			level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));
-			match.temp.put(level, pos.immutable(), Blocks.AIR.defaultBlockState(), left() + 12);
-			holes.put(pos.immutable(), level);
+			return !state.isAir() && !state.hasBlockEntity() && state.getDestroySpeed(level, pos) >= 0 && state.getFluidState().isEmpty();
 		}
 
-		private boolean inHole(ServerPlayer p) {
-			return holes.containsKey(p.blockPosition()) || holes.containsKey(p.blockPosition().above());
+		/** Gone for good, so nobody has to be brought back up. */
+		private void crumble(ServerLevel level, BlockPos pos, boolean heard) {
+			BlockState state = level.getBlockState(pos);
+			if (heard) level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));
+			level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 		}
 
 		@Override
 		protected void stop() {
 			for (ServerPlayer p : match.online()) {
-				Digger d = diggers.get(p.getUUID());
-				if (d == null) continue;
-				if (d.pos != null) p.level().destroyBlockProgress(-7000 - p.getId(), d.pos, -1);
-				if (!p.isAlive() || !inHole(p)) continue;
-				// The ground comes back where he stands. That hurts, but nobody is walled in.
-				if (d.rim - p.getY() > 2.5) {
-					failed(p);
-					deadly(p, Math.min(18, 5 + (d.rim - p.getY()) * 0.8));
-				}
-				if (!p.isAlive()) continue;
-				p.teleportTo(p.level(), p.getX(), d.rim, p.getZ(), Set.of(), p.getYRot(), p.getXRot(), true);
-				p.fallDistance = 0;
+				for (int i = 0; i < CRACKS; i++) p.level().destroyBlockProgress(-7000 - p.getId() * CRACKS - i, p.blockPosition(), -1);
 				softLanding(p, 60);
 			}
-			holes.forEach((pos, level) -> match.temp.back(level, pos));
 			if (time >= length) each(p -> {
 				if (number(p) == 0) reward(p, 2);
 			});
 		}
 	}
+
 
 	// ------------------------------------------------------------------ spikes
 

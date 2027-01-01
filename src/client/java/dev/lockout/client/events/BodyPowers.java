@@ -49,7 +49,7 @@ public final class BodyPowers {
 	/** What a player looks like because of the events that run, as grown parts of the gene doctor. */
 	private static final Map<String, Gene> GROWN = Map.of("spider", Gene.SPIDER, "frog", Gene.FROG, "speed_boost", Gene.CHEETAH, "force_fists", Gene.HANDS, "glass_bones", Gene.BONES, "thunder_hands", Gene.STORM);
 	/** Everybody in these is made of rubber. */
-	private static final List<String> SPRINGY = List.of("frog", "super_jump", "multi_jump", "hiccups", "moon", "gravity_pulse", "jupiter", "bunny_hop");
+	private static final List<String> SPRINGY = List.of("frog", "super_jump", "hiccups", "moon", "gravity_pulse", "jupiter", "bunny_hop");
 
 	/** @param reach how far an arm stretches at a blow, in blocks */
 	private record Look(float squash, float crouch, boolean arms, List<String> worn, float reach, float time) {

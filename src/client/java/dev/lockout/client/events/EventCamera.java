@@ -344,6 +344,7 @@ public final class EventCamera {
 		SickView.move(player);
 		ExoMotion.move(player);
 		HopView.move(player);
+		WebView.move(player);
 		HeroMotion.loose(player);
 		HeroHud.tick(player);
 		Echo.tick(player);

@@ -41,6 +41,9 @@ final class Bender extends Run {
 	/** Ticks until each power is ready again, in the order of the elements. */
 	private static final int[][] WAIT = {{22, 90, 70, 120}, {14, 170, 40, 150}, {16, 130, 110, 170}, {8, 120, 110, 160}};
 
+	/** After a wave, until the next one. */
+	private static final int REST = 20;
+
 	/** Something that is under way. */
 	private interface Move {
 		/** @return true when it is over */
@@ -56,7 +59,7 @@ final class Bender extends Run {
 		/** A punch by the event itself is not one by the player. */
 		int quiet;
 		int guard;
-		boolean gliding;
+		boolean gliding, surfing;
 		Boulder boulder;
 
 		Master(Element element) {
@@ -112,7 +115,8 @@ final class Bender extends Run {
 		Master m = master(p);
 		boolean punched = swung(p), sneaks = sneaked(p);
 		if (punched && time > m.quiet) use(p, m, PUNCH);
-		if (sneaks) use(p, m, MOVE);
+		// A wave also starts when the key is already held, as soon as it may.
+		if (sneaks || m.element == Element.WATER && !m.surfing && p.isShiftKeyDown() && m.ready[MOVE] > 0 && time >= m.ready[MOVE]) use(p, m, MOVE);
 		if (m.element == Element.AIR) glide(p, m);
 		if (m.guard > 0) guard(p, m);
 	}
@@ -159,7 +163,7 @@ final class Bender extends Run {
 		if (!done) return;
 		int wait = WAIT[m.element.ordinal()][power];
 		m.ready[power] = time + wait;
-		cooldown(p, power(m.element, power), wait);
+		if (!m.surfing || power != MOVE) cooldown(p, power(m.element, power), wait);
 		if (m.boulder == null || power != SKILL) pose(p, m, power, power == GUARD ? 16 : 12);
 	}
 
@@ -841,7 +845,10 @@ final class Bender extends Run {
 	private boolean glideOn(ServerPlayer p, String what, net.minecraft.sounds.SoundEvent start) {
 		ServerLevel level = p.level();
 		boolean water = what.equals("surf");
-		int length = water ? 80 : 46;
+		// A wave carries as long as the key is held.
+		int length = water ? 72000 : 46;
+		Master m = master(p);
+		m.surfing = water;
 		sound(p, start, 1.2F, water ? 0.9F : 0.7F);
 		CompoundTag begin = at(p.position());
 		begin.putInt("entity", p.getId());
@@ -870,6 +877,11 @@ final class Bender extends Run {
 
 			@Override
 			public void end() {
+				if (water) {
+					m.surfing = false;
+					m.ready[MOVE] = time + REST;
+					cooldown(p, power(m.element, MOVE), REST);
+				}
 				CompoundTag tag = at(p.position());
 				tag.putInt("entity", p.getId());
 				tag.putInt("ticks", 0);

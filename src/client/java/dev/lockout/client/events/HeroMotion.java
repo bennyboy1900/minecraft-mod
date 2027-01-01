@@ -35,6 +35,9 @@ public final class HeroMotion {
 	}
 
 	static void clear() {
+		// Whoever was in the air falls like everybody else from now on.
+		LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+		if (player != null && (hangs() || !mode.isEmpty())) player.setNoGravity(false);
 		mode = "";
 		speed = Vec3.ZERO;
 		anchor = hang = zip = null;

@@ -43,7 +43,7 @@ public final class EventWorld {
 	private static final List<Egg> EGGS = new ArrayList<>();
 	private static final List<Timed> PULSES = new ArrayList<>();
 	private static final Map<Integer, Integer> CHUTES = new HashMap<>();
-	private static final Map<Integer, Float> POPPED = new HashMap<>();
+	private static final Map<Integer, Integer> BALLOON_COUNT = new HashMap<>();
 	private static final RandomSource RANDOM = RandomSource.create();
 	private static float strike = -100;
 
@@ -55,9 +55,10 @@ public final class EventWorld {
 		EGGS.clear();
 		PULSES.clear();
 		CHUTES.clear();
-		POPPED.clear();
+		BALLOON_COUNT.clear();
 		strike = -100;
 		SnailView.clear();
+		WebView.clear();
 		Hands.clear();
 		Echo.clear();
 		FruitNinjaGame.clear();
@@ -189,10 +190,7 @@ public final class EventWorld {
 				EventCamera.shake(0.5F);
 				for (AbstractClientPlayer p : Minecraft.getInstance().level.players()) PULSES.add(new Timed(p.position(), now, 26, 0, ""));
 			}
-			case "pop" -> {
-				var player = Minecraft.getInstance().player;
-				if (player != null) POPPED.put(player.getId(), now);
-			}
+			case "balloons" -> BALLOON_COUNT.put(tag.getIntOr("entity", -1), tag.getIntOr("count", 0));
 			case "meteor" -> METEORS.add(new Meteor(at, at.add(RANDOM.nextInt(40) - 20, 60, RANDOM.nextInt(40) - 20), now, ticks));
 			case "toll" -> EventsHud.toll(tag);
 			case "geyser_vent" -> Ground3D.vent(at, now + ticks);
@@ -200,6 +198,7 @@ public final class EventWorld {
 			case "gild" -> GoldView.accept(tag, now);
 			case "dig_out" -> RiseView.accept(tag, at, now);
 			case "sink" -> RiseView.sink(tag, at, now);
+			case "web" -> WebView.accept(tag);
 			case "chute" -> CHUTES.put(tag.getIntOr("entity", -1), 0);
 			case "confetti" -> confetti(at);
 			default -> {
@@ -235,7 +234,7 @@ public final class EventWorld {
 			c.setValue(c.getValue() + 1);
 			return e == null ? c.getValue() > 60 : e.onGround();
 		});
-		if (EventView.get("balloon") == null) POPPED.clear();
+		if (EventView.get("balloon") == null) BALLOON_COUNT.clear();
 		for (Meteor m : METEORS) {
 			Vec3 at = m.from.lerp(m.target, (now - m.at) / m.ticks);
 			for (int i = 0; i < 4; i++) level.addAlwaysVisibleParticle(i % 2 == 0 ? ParticleTypes.FLAME : ParticleTypes.CAMPFIRE_COSY_SMOKE, true, at.x + RANDOM.nextGaussian() * 0.5, at.y + RANDOM.nextGaussian() * 0.5, at.z + RANDOM.nextGaussian() * 0.5, 0, 0.02, 0);
@@ -634,11 +633,17 @@ public final class EventWorld {
 	}
 
 	private static void balloon(PoseStack pose, SubmitNodeCollector out, Vec3 camera, AbstractClientPlayer p, float now, float partial) {
-		if (POPPED.containsKey(p.getId()) || p.isSpectator()) return;
+		int count = p.isSpectator() ? 0 : BALLOON_COUNT.getOrDefault(p.getId(), 0);
+		for (int i = 0; i < count; i++) balloon(pose, out, camera, p, now, partial, i, count);
+	}
+
+	/** One of up to three. They push each other aside. */
+	private static void balloon(PoseStack pose, SubmitNodeCollector out, Vec3 camera, AbstractClientPlayer p, float now, float partial, int place, int count) {
 		Vec3 feet = p.getPosition(partial);
 		Vec3 hand = feet.add(Vec3.directionFromRotation(0, p.getViewYRot(partial) + 60).scale(0.45)).add(0, p.getBbHeight() * 0.62, 0);
-		Vec3 at = feet.add(Math.sin(now * 0.05) * 0.25, 4.1 + Math.sin(now * 0.08) * 0.1, Math.cos(now * 0.06) * 0.25);
-		int paint = World3D.tone(at, BALLOONS[Math.floorMod(p.getId(), BALLOONS.length)]);
+		Vec3 at = feet.add(Math.sin(now * 0.05) * 0.25, 4.1 + Math.sin(now * 0.08 + place * 2) * 0.1 + place * 0.45, Math.cos(now * 0.06) * 0.25);
+		if (count > 1) at = at.add(Vec3.directionFromRotation(0, now * 0.3F + place * 360F / count).scale(0.95));
+		int paint = World3D.tone(at, BALLOONS[Math.floorMod(p.getId() + place, BALLOONS.length)]);
 		// Leans against its way, like a balloon on a string does.
 		Vec3 lean = p.getDeltaMovement().multiply(-0.8, 0, -0.8);
 		int rows = 12, columns = 16;

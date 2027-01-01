@@ -1,5 +1,7 @@
 package dev.lockout.events;
 
+import dev.lockout.game.Marks;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -8,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -208,9 +211,31 @@ public final class Jackhammer {
 		@Override
 		protected void join(ServerPlayer player) {
 			if (!given.add(player.getUUID())) return;
-			Hardware.take(player, Hardware.fresh(Hardware.JACKHAMMER, random));
+			ItemStack hammer = Hardware.fresh(Hardware.JACKHAMMER, random);
+			hammer.set(Marks.BORROWED, true);
+			Hardware.take(player, hammer);
 			sound(player, named("block.anvil.place"), 0.5F, 1.2F);
 			say(player, "use");
+		}
+
+		/** It is only lent for this minute. One that was there before stays. */
+		@Override
+		protected void stop() {
+			for (ServerPlayer p : match.online()) {
+				var inv = p.getInventory();
+				boolean gone = false;
+				for (int i = 0; i < inv.getContainerSize(); i++) if (lent(inv.getItem(i))) {
+					if (p.getUseItem() == inv.getItem(i)) p.stopUsingItem();
+					inv.setItem(i, ItemStack.EMPTY);
+					gone = true;
+				}
+				if (lent(p.containerMenu.getCarried())) p.containerMenu.setCarried(ItemStack.EMPTY);
+				if (gone) sound(p, SoundEvents.ITEM_BREAK.value(), 0.8F, 0.7F);
+			}
+		}
+
+		private static boolean lent(ItemStack stack) {
+			return stack.is(Hardware.JACKHAMMER) && Marks.borrowed(stack);
 		}
 	}
 }

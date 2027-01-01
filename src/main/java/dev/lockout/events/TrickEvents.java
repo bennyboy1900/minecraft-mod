@@ -153,39 +153,76 @@ final class TrickEvents {
 
 	/** A punch shoots a line. It pulls the player to walls and animals to the player. */
 	private static final class WebSwing extends Run {
+		private static final double REACH = 46, AIR = 30;
+		/** Who is being pulled in by whose web. */
+		private final Map<UUID, LivingEntity> caught = new HashMap<>();
+
+		@Override
+		protected void action(ServerPlayer p, String what, int value) {
+			if (!what.equals("web") || !p.isAlive() || p.isSpectator()) return;
+			release(p);
+			if (value == 0) return;
+			Vec3 eye = p.getEyePosition();
+			var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getHitResultOnViewVector(p, e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator(), REACH);
+			boolean miss = hit.getType() == HitResult.Type.MISS;
+			// Close blocks are meant to be mined.
+			if (hit instanceof BlockHitResult && !miss && hit.getLocation().distanceTo(eye) < 5) return;
+			// Up in the air there is always something to hold on to, like in every film.
+			Vec3 at = miss ? eye.add(p.getLookAngle().scale(AIR)) : hit.getLocation();
+			if (hit instanceof EntityHitResult found && found.getEntity() instanceof LivingEntity victim) caught.put(p.getUUID(), victim);
+			else show(p, "web", at(at));
+			rope(p, at, 2000);
+			sound(p, SoundEvents.FISHING_BOBBER_THROW, 0.8F, 0.7F);
+			if (!miss) sound(p.level(), at, named("block.cobweb.place"), 1, 1.2F);
+		}
+
+		private void release(ServerPlayer p) {
+			caught.remove(p.getUUID());
+			rope(p, p.position(), 0);
+		}
+
+		private void rope(ServerPlayer p, Vec3 at, int ticks) {
+			CompoundTag tag = at(at);
+			tag.putInt("player", p.getId());
+			tag.putInt("ticks", ticks);
+			tag.putBoolean("web", true);
+			match.effect("hook", tag);
+			number(p, 0);
+		}
+
 		@Override
 		protected void tick(ServerPlayer p) {
 			p.fallDistance = 0;
-			softLanding(p, 100);
-			if (number(p) > 0) count(p, -1);
-			if (!swung(p) || number(p) > 0) return;
-			Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
-			var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getHitResultOnViewVector(p, e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator(), 42);
-			// Close blocks are meant to be mined.
-			if (hit.getType() == HitResult.Type.MISS || hit instanceof BlockHitResult && hit.getLocation().distanceTo(eye) < 5) return;
-			number(p, 7);
-			Vec3 at = hit.getLocation();
-			CompoundTag tag = at(at);
-			tag.putInt("player", p.getId());
-			tag.putInt("ticks", 9);
-			match.effect("hook", tag);
-			sound(p, SoundEvents.FISHING_BOBBER_THROW, 1, 0.7F);
-			sound(p.level(), at, named("block.cobweb.place"), 1, 1.2F);
-			if (hit instanceof EntityHitResult found) {
-				Vec3 back = eye.subtract(found.getEntity().position());
-				push(found.getEntity(), back.normalize().scale(Math.min(2.2, 0.5 + back.length() * 0.09)).add(0, 0.35, 0));
+			featherLanding(p, 60);
+			LivingEntity victim = caught.get(p.getUUID());
+			if (victim == null) return;
+			Vec3 way = p.position().subtract(victim.position());
+			if (!victim.isAlive() || victim.level() != p.level() || way.length() < 2.5 || way.length() > REACH + 20) {
+				release(p);
 				return;
 			}
-			double far = at.distanceTo(eye);
-			Vec3 pull = look.scale(Math.min(2.1, 0.75 + far * 0.045));
-			launch(p, new Vec3(pull.x, Math.max(0.35, pull.y + 0.35), pull.z));
+			int held = count(p, 1);
+			Vec3 goal = way.normalize().scale(Math.min(1.6, 0.35 + held * 0.05)).add(0, 0.12, 0);
+			if (victim instanceof ServerPlayer other) launch(other, goal);
+			else {
+				victim.setDeltaMovement(goal);
+				victim.needsSync = true;
+			}
+			if (every(3)) {
+				rope(p, victim.position().add(0, victim.getBbHeight() * 0.6, 0), 2000);
+				number(p, held);
+			}
 		}
 
 		@Override
 		protected void stop() {
-			each(p -> softLanding(p, 160));
+			for (ServerPlayer p : match.online()) {
+				release(p);
+				featherLanding(p, 200);
+			}
 		}
 	}
+
 
 	/** Zeus with a temperature problem. */
 	private static final class ThunderHands extends Run {

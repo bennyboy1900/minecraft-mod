@@ -250,7 +250,7 @@ final class MechanicsEvents {
 				if (every(2)) gauge(player, 14 - number(player), 14);
 			}
 			if (!sneaked(player) || number(player) > 0) return;
-			if (blink(player, 14)) number(player, 14);
+			if (blink(player, 30)) number(player, 14);
 		}
 	}
 

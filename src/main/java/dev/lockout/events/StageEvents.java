@@ -42,6 +42,27 @@ final class StageEvents {
 	/** Rings of TNT gather in the sky and come down from the middle outwards. Running at once is enough, a deep cave as well. */
 	static final class Orbital extends Run {
 		static final int FALL = 30, RADIUS = 26;
+		/** So far out real TNT comes down. Same as in the picture on the clients. */
+		private static final int OUTER = 60;
+		private record Charge(net.minecraft.world.entity.item.PrimedTnt tnt, int at) {
+		}
+
+		private final List<Charge> charges = new ArrayList<>();
+		/** Takes the blocks itself: no thousand things on the ground, and no chest is lost. */
+		private final net.minecraft.world.level.ExplosionDamageCalculator blast = new net.minecraft.world.level.ExplosionDamageCalculator() {
+			@Override
+			public boolean shouldBlockExplode(net.minecraft.world.level.Explosion explosion, net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state, float power) {
+				if (!state.isAir() && !state.hasBlockEntity() && !state.is(BlockTags.BEDS) && state.getFluidState().isEmpty()) broken.add(pos.immutable());
+				return false;
+			}
+
+			@Override
+			public float getEntityDamageAmount(net.minecraft.world.level.Explosion explosion, Entity entity, float exposure) {
+				float amount = super.getEntityDamageAmount(explosion, entity, exposure);
+				return entity instanceof ServerPlayer ? amount * 0.35F : amount;
+			}
+		};
+		private final Set<BlockPos> broken = new HashSet<>();
 		private Vec3 middle;
 		private ServerLevel level;
 		private int dug;
@@ -71,7 +92,10 @@ final class StageEvents {
 		@Override
 		protected void tick() {
 			int ring = time - FALL;
-			if (ring < 0 || ring > RADIUS) return;
+			if (ring < 0) return;
+			land(ring);
+			explode();
+			if (ring > RADIUS) return;
 			int points = 1 + ring / 5;
 			for (int i = 0; i < points; i++) {
 				double a = random.nextDouble() * Math.PI * 2;
@@ -97,6 +121,41 @@ final class StageEvents {
 				m.hurtServer(level, level.damageSources().explosion(null, null), 18);
 				push(m, m.position().subtract(middle).multiply(1, 0, 1).normalize().scale(0.8).add(0, 0.7, 0));
 			}
+		}
+
+		/** What has come down lies there for a moment like every TNT does. */
+		private void land(int ring) {
+			if (ring > OUTER || ring % 4 != 0) return;
+			int count = Math.max(1, (int) Math.round(ring * Math.PI * 2 / 6.5));
+			double turn = random.nextDouble() * 6;
+			for (int i = 0; i < count; i++) {
+				double a = turn + Math.PI * 2 * i / count, r = ring + random.nextDouble() * 3 - 1.5, x = middle.x + Math.sin(a) * r, z = middle.z + Math.cos(a) * r;
+				if (!level.isLoaded(BlockPos.containing(x, middle.y, z))) continue;
+				var tnt = release(EntityTypes.TNT, level, new Vec3(x, surface(level, (int) Math.floor(x), (int) Math.floor(z)) + 0.1, z), (net.minecraft.world.entity.item.PrimedTnt t) -> {
+					t.setFuse(200);
+					t.setDeltaMovement(random.nextGaussian() * 0.05, 0.25, random.nextGaussian() * 0.05);
+				});
+				if (tnt != null) charges.add(new Charge(tnt, time + 4 + random.nextInt(9)));
+			}
+		}
+
+		private void explode() {
+			for (Charge c : List.copyOf(charges)) {
+				if (time < c.at && left() > 1) continue;
+				charges.remove(c);
+				if (!c.tnt.isAlive()) continue;
+				Vec3 at = c.tnt.position().add(0, 0.06, 0);
+				broken.clear();
+				level.explode(c.tnt, null, blast, at, 4, false, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+				c.tnt.discard();
+				for (BlockPos pos : broken) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			}
+		}
+
+		@Override
+		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+			if (source.is(DamageTypeTags.IS_EXPLOSION) && amount > 2) hit.add(player.getUUID());
+			return amount;
 		}
 
 		/** One ring of a single big bowl. That costs a fraction of a thousand real explosions and drops nothing. */

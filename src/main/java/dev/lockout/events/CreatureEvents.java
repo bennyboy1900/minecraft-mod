@@ -335,7 +335,6 @@ final class CreatureEvents {
 			Vec3 at = mob.position();
 			if (age >= 2) {
 				count(player, 1);
-				drop(level, at.add(0, 0.5, 0), Gifts.roll(random.nextInt(3) == 0 ? 2 : 1, random));
 				sound(level, at, SoundEvents.NOTE_BLOCK_BELL.value(), 1, 1 + number(player) * 0.08F);
 				return;
 			}

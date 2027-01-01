@@ -33,7 +33,7 @@ final class SpecialEvents {
 		g.add("black_hole", "dragon_egg", "bad", 8, 30, 1, "sky place push gravity", s -> s.outside(), BlackHole::new);
 		g.add("kaiju_chicken", "cooked_chicken", "mixed", 7, 50, 1, "mobs place", s -> s.outside() && s.grounded(), KaijuChicken::new);
 		g.add("sky_island", "grass_block", "good", 6, 60, 1, "blocks place gravity", s -> s.outside() && s.sameLevel(), SkyIsland::new);
-		g.add("snail", "nautilus_shell", "bad", 5, 8, 1.2, "card", s -> s.grounded() && !s.end(), Snail.Arrival::new);
+		g.add("snail", "nautilus_shell", "bad", 0, 8, 1.2, "card", s -> s.grounded() && !s.end(), Snail.Arrival::new);
 		g.add("hunter", "compass", "bad", 5, 8, 1.2, "card", s -> s.grounded() && !s.end(), Hunter.Arrival::new);
 		return g.list;
 	}

@@ -198,14 +198,19 @@ final class LootEvents {
 
 	/** Wrapped boxes all around. Most are nice. */
 	private static final class Presents extends Run {
-		private final Map<BlockPos, ServerLevel> boxes = new LinkedHashMap<>();
+		private final Map<BlockPos, Interaction> boxes = new LinkedHashMap<>();
 
 		@Override
 		protected void start() {
 			each(p -> {
 				for (int i = 0; i < 5; i++) {
 					BlockPos spot = spot(p, 4, 14);
-					if (spot != null) boxes.put(spot, p.level());
+					if (spot == null || boxes.containsKey(spot)) continue;
+					Interaction hand = spawn(EntityTypes.INTERACTION, p.level(), center(spot), (Interaction e) -> {
+						e.setWidth(1.05F);
+						e.setHeight(1.15F);
+					});
+					if (hand != null) boxes.put(spot, hand);
 				}
 			});
 			send();
@@ -219,10 +224,20 @@ final class LootEvents {
 		}
 
 		@Override
-		protected void tick(ServerPlayer player) {
-			BlockPos box = boxes.keySet().stream().filter(b -> boxes.get(b) == player.level() && center(b).distanceToSqr(player.position()) < 2.2).findFirst().orElse(null);
-			if (box == null) return;
-			ServerLevel level = boxes.remove(box);
+		protected void interact(ServerPlayer player, Entity entity, ItemStack used) {
+			boxes.keySet().stream().filter(b -> boxes.get(b) == entity).findFirst().ifPresent(b -> open(player, b));
+		}
+
+		@Override
+		protected void tick() {
+			// A blow opens it as well.
+			for (BlockPos box : List.copyOf(boxes.keySet())) if (boxes.get(box).getLastAttacker() instanceof ServerPlayer p && match.isPlaying(p)) open(p, box);
+		}
+
+		private void open(ServerPlayer player, BlockPos box) {
+			Interaction hand = boxes.remove(box);
+			ServerLevel level = (ServerLevel) hand.level();
+			hand.discard();
 			Vec3 at = center(box).add(0, 0.5, 0);
 			send();
 			particles(level, ParticleTypes.FIREWORK, at, 24, 0.2, 0.15);
