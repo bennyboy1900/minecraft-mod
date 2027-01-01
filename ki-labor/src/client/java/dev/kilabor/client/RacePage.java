@@ -298,7 +298,7 @@ final class RacePage {
 		List<Run> runs = race.runs();
 		t.board(10, 36, 462, 249);
 		d.fitted(race.title(), 18, 44, 1.35F, 230, Look.TEXT);
-		d.fitted(!race.started() ? "Die Welt wird gerade gebaut. Gleich geht es für alle gleichzeitig los." : race.over ? race.free != null ? "Vorbei. Diese Runde zählt nicht fürs Training." : "Vorbei. Alles Gelernte geht in die nächste Generation." : (race.free != null && race.free.crowd() ? "Alle in einer Welt, jeder spielt für sich. Noch " : "Jeder allein in seiner eigenen Welt, " + (race.past().size() + runs.size()) + " Versuche bisher. Noch ") + Stage.time(race.left()) + " bis zum Ende.", 18, 59, 0.8F, 270, Look.GREY);
+		d.fitted(!race.started() ? "Die Welt wird gerade gebaut. Gleich geht es für alle gleichzeitig los." : race.over ? race.free != null ? "Vorbei. Diese Runde zählt nicht fürs Training." : "Vorbei. Alles Gelernte geht in die nächste Generation." : (race.free != null && race.free.crowd() ? "Alle in einer Welt, jeder spielt für sich. " : "Jeder allein in seiner eigenen Welt, " + (race.past().size() + runs.size()) + " Versuche bisher. ") + (race.left() == 0 ? "Nachspielzeit, ein ganzer Lauf ist noch unterwegs." : "Noch " + Stage.time(race.left()) + " bis zum Ende."), 18, 59, 0.8F, 270, Look.GREY);
 		t.toggle("mark", "Bot markieren", 300, 43, 90, Live.highlight, v -> Live.highlight = v, "Leuchtet, auch durch Wände");
 		t.button("end", "Training beenden", 392, 42, 72, 16, () -> LabWorld.leave(t.minecraft()), "Speichert und geht zurück ins Hauptmenü.", "Was sie bis jetzt geschafft haben, zählt.");
 		t.scroll("bots", 18, 72, 446, 138, y -> {
@@ -536,7 +536,7 @@ final class RacePage {
 		d.fitted("4 passt für die meisten PCs. Mehr lernen schneller, brauchen aber mehr Leistung.", 18, 67, 0.72F, 246, Look.GREY);
 		t.head("Wie lange läuft eine Generation? (Spielminuten)", 18, 78);
 		t.chips("time", names(MINUTES), 18, 87, 246, TrainingPage.at(MINUTES, School.minutes()), i -> School.minutes(MINUTES[i]));
-		d.fitted("Gelernt wird nach jedem einzelnen Versuch, nicht erst am Ende.", 18, 104, 0.72F, 246, Look.GREY);
+		d.fitted("Wer danach noch unterwegs zum Drachen ist, darf zu Ende spielen.", 18, 104, 0.72F, 246, Look.GREY);
 		t.toggle("drills", "Jeder zweite Bot übt nur einzelne Etappen", 18, 112, 246, School.drills(), School::drills);
 		d.fitted(School.drills() ? "Zum Beispiel nur den Drachen. So lernen sie das Ende, ohne jedes Mal alles zu spielen." : "Alle spielen immer vom Anfang bis zum Drachen. Das Lernen dauert länger.", 18, 124, 0.72F, 246, Look.GREY);
 		t.toggle("auto", "Nächste Generation startet von selbst", 18, 133, 246, School.auto(), School::auto);
@@ -544,18 +544,19 @@ final class RacePage {
 		d.fitted(School.wander() ? "So lernen sie Minecraft und nicht nur eine einzige Welt auswendig." : "Immer dieselbe Welt: Sie merken sich, wo Lava, Festung und Stronghold sind.", 18, 159, 0.72F, 246, Look.GREY);
 		t.toggle("easy", "Leichte Schwierigkeit", 18, 168, 246, School.easy(), School::easy);
 		d.fitted(School.easy() ? "Wie bei echten Speedrun-Rekorden: Monster machen weniger Schaden." : "Normal: Monster machen vollen Schaden, die Bots sterben öfter.", 18, 180, 0.72F, 246, Look.GREY);
-		t.toggle("night", "Es wird Nacht", 18, 189, 246, School.night(), School::night);
+		t.toggle("night", "Es wird Nacht", 18, 189, 120, School.night(), School::night);
+		t.toggle("mercy", "Nach Tod weiterspielen", 144, 189, 120, School.mercy(), School::mercy, "An: Wer stirbt, behält seine Sachen und macht nach 20 Sekunden", "am letzten sicheren Ort weiter. So kommt fast jeder zum Drachen.", "Jeder Tod zählt beim Vergleich wie 3 Minuten mehr.", "Aus: Wer stirbt, fängt ohne alles am Start wieder an.");
 		t.toggle("know", "Mit Vorwissen starten", 18, 203, 246, School.know(), v -> {
 			School.know(v);
 			t.say(v ? "Das Vorwissen ist dabei" : "Jetzt zählt nur, was deine Bots selbst herausgefunden haben", Look.GREEN);
 		});
 		d.fitted(School.know() ? "Erkenntnisse aus " + School.given() + " Etappen sind schon dabei. Sie spielen sofort gut." : "Sie fangen ganz ohne Erfahrung an. Du siehst jeden Fortschritt.", 18, 215, 0.72F, 246, Look.GREY);
 		boolean really = t.age - sure < 4;
-		t.button("move", "Andere Welt nehmen", 18, 224, 120, 15, () -> {
+		t.button("move", "Andere Welt", 18, 224, 78, 15, () -> {
 			School.move();
 			t.say("Die nächste Generation läuft in einer anderen Welt", Look.GREEN);
 		}, "Was sie gelernt haben, bleibt.");
-		t.button("forget", really ? "Wirklich?" : "Alles vergessen", 144, 224, 120, 15, () -> {
+		t.button("forget", really ? "Wirklich?" : "Alles vergessen", 101, 224, 78, 15, () -> {
 			if (t.age - sure < 4) {
 				School.forget();
 				open = null;
@@ -563,15 +564,17 @@ final class RacePage {
 				t.say("Alles vergessen", Look.GREEN);
 			} else sure = t.age;
 		}, "Löscht alles Gelernte und alle Generationen. Die Aufnahmen bleiben.");
+		Wipe.button(t, 184, 224, 80);
 		String k = Follow.OPEN.getTranslatedKeyMessage().getString(), u = Follow.WATCH.getTranslatedKeyMessage().getString(), a = Follow.LAST.getTranslatedKeyMessage().getString(), b = Follow.NEXT.getTranslatedKeyMessage().getString();
 		d.wrapped("Tasten beim Zuschauen: Leertaste Pause · Pfeile 10 Sekunden · " + a + " und " + b + " anderer Bot oder anderes Kapitel · Mausrad Abstand · Maus ziehen dreht die Kamera · " + u + " frei fliegen · " + k + " Menü", 18, 244, 0.75F, 246, Look.GREY);
+		if (Wipe.draw(t, 276, 36, 196, 249)) return;
 		t.board(276, 36, 196, 249);
 		t.head("So funktioniert es", 284, 43);
 		String[] lines = {
 				"Laufen, Bauen, Kämpfen: Das können die Bots schon. Was sie lernen, ist die Taktik. Wie viele Betten braucht man? Lohnt sich eine Rüstung? Lieber ins Dorf oder nicht?",
 				"Jeder Bot probiert eine andere Mischung aus. Nach jedem Versuch wird für jede Etappe einzeln gemessen, wie lange sie gedauert hat. So merkt das Training auch an einem verpatzten Lauf, dass der Anfang gut war.",
 				"Was oft Zeit spart, wird häufiger gewählt. Was noch unsicher ist, wird weiter getestet. Der erste Bot spielt immer so, wie es nach aktuellem Wissen am besten ist.",
-				"Wer hoffnungslos zurückliegt, gibt auf und fängt neu an, so wie echte Speedrunner.",
+				"Wer stirbt, macht am letzten sicheren Ort weiter. Das kostet ihn beim Vergleich 3 Minuten. Wer hoffnungslos zurückliegt, fängt neu an.",
 				"Alle Zahlen kommen aus echten Läufen in echten Welten. Pech gibt es trotzdem, deshalb ist nicht jeder Lauf besser als der letzte."};
 		float y = 56;
 		for (String line : lines) y += d.wrapped(line, 284, y, 0.8F, 180, Look.TEXT) + 6;

@@ -63,6 +63,7 @@ public final class Sprint implements ModInitializer {
 			} else if (!last.getOrDefault(v.bot(), "").endsWith(v.doing())) last.merge(v.bot(), v.doing(), (a, b) -> a.isEmpty() ? b : a + ", " + b);
 		}
 		if (ticks % 2400 == 0) for (Session.View v : race.views()) KiLabor.LOGGER.info("STAND {} {} {} {} {} {}", Stage.time(ticks), v.name(), v.way(), v.doing(), race.level(v.bot()).dimension().identifier(), v.pos());
+		if (ticks % 2400 == 0 || race.over) KiLabor.LOGGER.info("Land {} neu, {} geteilt, {} Ticks ausgesetzt", dev.kilabor.play.Terrain.MADE, dev.kilabor.play.Terrain.SHARED, race.frozen);
 		if (ticks % 2400 == 0 || race.over) KiLabor.LOGGER.info("{} Ticks je Sekunde, {} ms Denken je Bot und Tick", ticks * 1000L / (System.currentTimeMillis() - clock), race.cost / 1e6 / ticks / race.runs().size());
 		if (!race.over) return;
 		List<Run> full = new java.util.ArrayList<>(race.past());

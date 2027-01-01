@@ -129,6 +129,52 @@ public final class Lab {
 		Store.discard(this, g);
 	}
 
+	/**
+	 * Everything that has been trained for the fights is gone for good, and so are the arenas and the settings.
+	 * Only what the laboratory has made itself is touched.
+	 * @return whether nothing is left
+	 */
+	public boolean wipe() {
+		List<Thread> busy = new ArrayList<>(workers.values());
+		for (Group g : groups) g.running = false;
+		groups.clear();
+		workers.clear();
+		// Somebody may be writing right now.
+		for (Thread t : busy) t.interrupt();
+		long end = System.currentTimeMillis() + 5000;
+		for (Thread t : busy) try {
+			t.join(Math.max(1, end - System.currentTimeMillis()));
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			break;
+		}
+		templates.clear();
+		tournament = null;
+		threads = Math.max(1, CORES / 2);
+		full = true;
+		all = false;
+		problem = "";
+		boolean gone = true;
+		for (String name : List.of("gruppen", "papierkorb", "arenen", "labor.txt")) gone &= delete(folder.resolve(name));
+		return gone;
+	}
+
+	/** That file or folder with everything in it. Links are removed, but never followed. */
+	public static boolean delete(Path what) {
+		if (!Files.exists(what, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return true;
+		boolean gone = true;
+		try (var all = Files.walk(what)) {
+			for (Path p : all.sorted(java.util.Comparator.reverseOrder()).toList()) try {
+				Files.deleteIfExists(p);
+			} catch (IOException e) {
+				gone = false;
+			}
+		} catch (IOException | java.io.UncheckedIOException e) {
+			return false;
+		}
+		return gone;
+	}
+
 	public void start(Group g) {
 		g.running = true;
 		work(g);
@@ -194,6 +240,8 @@ public final class Lab {
 	}
 
 	public void save(Group g) {
+		// Somebody may still be at work for a group that has just been thrown away.
+		if (!groups.contains(g)) return;
 		try {
 			g.dirty = false;
 			Store.write(folder.resolve("gruppen").resolve(g.id), g);

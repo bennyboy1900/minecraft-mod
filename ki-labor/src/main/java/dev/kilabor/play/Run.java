@@ -19,6 +19,8 @@ public final class Run {
 	/** How much of the part he is on was done when it ended, 0 to 1. */
 	float reach;
 	private int part = -1;
+	/** How often he died in each part of the way and went on from the last safe place, or null. */
+	int[] falls;
 	/** Gave up because it had taken far too long already. */
 	public boolean quit;
 	/** Ended by a mistake in the program and not by one of his. */
@@ -53,7 +55,36 @@ public final class Run {
 	/** Further is better, and with the same distance faster is. */
 	public long score() {
 		Stage s = far();
-		return s == null ? 0 : (s.ordinal() + 1) * 10_000_000L - at[s.ordinal()];
+		return s == null ? 0 : (s.ordinal() + 1) * 10_000_000L - fair(s);
+	}
+
+	/** The ticks it took him, and a few minutes more for every death. Somebody who never died is worth more. */
+	public int fair(Stage s) {
+		int t = at[s.ordinal()];
+		if (falls != null) for (int i = 0; i < Leg.COUNT; i++) if (i <= part(s)) t += falls[i] * LOST;
+		return t;
+	}
+
+	private static int part(Stage s) {
+		return switch (s) {
+			case TOOLS, IRON -> 0;
+			case PORTAL, NETHER -> 1;
+			case FORTRESS, RODS, PEARLS -> 2;
+			case STRONGHOLD, END -> 3;
+			case DRAGON -> 4;
+		};
+	}
+
+	/** Ticks that a death counts when runs are compared. */
+	static final int LOST = 3 * 1200;
+
+	/** He died there and may go on. */
+	void fell() {
+		if (falls == null) falls = new int[Leg.COUNT];
+		for (Leg l : Leg.values()) if (l.end(at) < 0) {
+			falls[l.ordinal()]++;
+			return;
+		}
 	}
 
 	public String title() {

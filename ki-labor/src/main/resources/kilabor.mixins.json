@@ -12,6 +12,7 @@
 		"LevelMixin",
 		"MinecraftServerAccessor",
 		"NetherPortalBlockMixin",
+		"NoiseBasedChunkGeneratorMixin",
 		"PlayerListMixin",
 		"ServerLevelMixin"
 	],

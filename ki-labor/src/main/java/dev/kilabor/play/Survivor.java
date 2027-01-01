@@ -1430,7 +1430,7 @@ final class Survivor {
 		}
 		double reach = agent.kind == Kind.FINANZAMT ? 26 : 11;
 		BlockPos me = here();
-		BlockPos chest = Eyes.find(level(), me, 1, 8, 8, s -> s.is(Blocks.CHEST) || s.is(Blocks.BARREL), (p, s) -> looted.contains(p) || skip.containsKey(p) || Eyes.way(me, p) > reach ? -1 : Eyes.way(me, p));
+		BlockPos chest = !agent.browses() ? null : Eyes.find(level(), me, 1, 8, 8, s -> s.is(Blocks.CHEST) || s.is(Blocks.BARREL), (p, s) -> looted.contains(p) || skip.containsKey(p) || Eyes.way(me, p) > reach ? -1 : Eyes.way(me, p));
 		if (chest == null) return null;
 		looted.add(chest);
 		Task t = new Task("chest") {

@@ -445,7 +445,7 @@ public final class Follow {
 		box(d, rx, 6, rw, (deck ? 29 : 38) + order.size() * 11);
 		d.fitted(race.title(), rx + 7, 11, 0.85F, rw - 14, Look.TEXT);
 		int wait = LabWorld.pause();
-		d.fitted(!race.started() ? "Die Welt wird gebaut … " + race.loaded + "/" + all.size() : race.over ? wait >= 0 ? "Nächste startet in " + wait + " s" : "Vorbei" : "Noch " + Stage.time(race.left()), rx + 7, 20.5F, 0.75F, rw - 14, race.over ? Look.GOLD : Look.GREY);
+		d.fitted(!race.started() ? "Die Welt wird gebaut … " + race.loaded + "/" + all.size() : race.over ? wait >= 0 ? "Nächste startet in " + wait + " s" : "Vorbei" : race.left() == 0 ? "Nachspielzeit: läuft noch zum Drachen" : "Noch " + Stage.time(race.left()), rx + 7, 20.5F, 0.75F, rw - 14, race.over ? Look.GOLD : Look.GREY);
 		for (int i = 0; i < order.size(); i++) {
 			Session.View o = order.get(i);
 			float y = 31 + i * 11;
