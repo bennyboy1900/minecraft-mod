@@ -152,6 +152,10 @@ final class Survivor {
 	static final Thing LADDER = made("wood", s -> s.is(Items.LADDER), k -> Items.LADDER, 3, true, p(STICK, 7));
 	static final Thing HAY = raw("hay", s -> s.is(Items.HAY_BLOCK));
 	static final Thing BREAD = made("food", s -> s.is(Items.BREAD), k -> Items.BREAD, 3, true, p(HAY, 1));
+	static final Thing REDCAP = raw("redcap", s -> s.is(Items.RED_MUSHROOM));
+	static final Thing BROWNCAP = raw("browncap", s -> s.is(Items.BROWN_MUSHROOM));
+	static final Thing BOWL = made("food", s -> s.is(Items.BOWL), k -> Items.BOWL, 4, true, p(PLANK, 3));
+	static final Thing STEW = made("food", s -> s.is(Items.MUSHROOM_STEW), k -> Items.MUSHROOM_STEW, 1, false, p(BOWL, 1), p(REDCAP, 1), p(BROWNCAP, 1));
 	static final Thing BOAT = made("boat", s -> s.is(ItemTags.BOATS), Survivor::boat, 1, true, p(PLANK, 5));
 	static final Item[] IRONS = {Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_HELMET, Items.IRON_BOOTS};
 	static final Item[] GEMS = {Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_HELMET, Items.DIAMOND_BOOTS};
@@ -697,6 +701,8 @@ final class Survivor {
 		if (thing == RUBBLE) return s -> s.is(Blocks.NETHERRACK) || s.is(Blocks.BLACKSTONE) || s.is(Blocks.BASALT) || s.is(Blocks.END_STONE) || s.is(Blocks.WARPED_NYLIUM) || s.is(Blocks.CRIMSON_NYLIUM) || s.is(Blocks.NETHER_BRICKS) || s.is(Blocks.SOUL_SOIL) || s.is(Blocks.WARPED_WART_BLOCK) || s.is(Blocks.NETHER_WART_BLOCK);
 		if (thing == OBSIDIAN) return s -> s.is(Blocks.OBSIDIAN);
 		if (thing == Hoard.BLOCK) return s -> s.is(Blocks.GOLD_BLOCK);
+		if (thing == REDCAP) return s -> s.is(Blocks.RED_MUSHROOM);
+		if (thing == BROWNCAP) return s -> s.is(Blocks.BROWN_MUSHROOM);
 		if (thing == HAY) return s -> s.is(Blocks.HAY_BLOCK);
 		if (thing == COBBLE && Lane.kind(level()) == Level.NETHER) return s -> s.is(Blocks.BLACKSTONE);
 		return s -> s.is(Blocks.STONE) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.COBBLED_DEEPSLATE);
@@ -785,6 +791,8 @@ final class Survivor {
 			return way;
 		};
 		int near = stone ? 1 : 0;
+		// Only what grows right on his way.
+		if (thing == REDCAP || thing == BROWNCAP) return Eyes.find(level, me, 3, 12, 16, source(thing), (pos, state) -> skip.containsKey(pos) || Eyes.way(me, pos) > (pack.count(thing == REDCAP ? BROWNCAP.is : REDCAP.is) > 0 ? 56 : 30) ? -1 : Eyes.way(me, pos));
 		if (thing == Hoard.BLOCK) return Eyes.find(level, me, 6, 70, 70, source(thing), price);
 		BlockPos found = Eyes.find(level, me, near, 8, stone ? 24 : 8, source(thing), price);
 		if (found != null && Eyes.way(me, found) < 9 && !level.getBlockState(found).is(BlockTags.WART_BLOCKS)) return found;
@@ -1328,6 +1336,20 @@ final class Survivor {
 		};
 		t.most = agent.steadfast() ? 700 : 500;
 		return t;
+	}
+
+	/** Collects what grows around him, a few of both kinds. @return null if there is nothing to do about it */
+	Task stew() {
+		if (pack.count(BOWL.is) == 0 && pack.count(PLANK.is) + 4 * pack.count(LOG.is) < 7) return null;
+		int red = pack.count(REDCAP.is), brown = pack.count(BROWNCAP.is);
+		for (Thing next : red <= brown ? List.of(REDCAP, BROWNCAP) : List.of(BROWNCAP, REDCAP)) {
+			int own = next == REDCAP ? red : brown;
+			Task t = own > 4 ? NONE : mine("food", next, own + 1);
+			if (t != NONE) return t;
+		}
+		if (red == 0 || brown == 0) return null;
+		Task t = obtain(STEW, pack.count(STEW.is) + 1);
+		return t == NONE || t == WAIT ? null : t;
 	}
 
 	/** Raw meat goes into the furnace while he is there anyway. */
