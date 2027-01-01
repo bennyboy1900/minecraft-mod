@@ -16,6 +16,9 @@ public final class Run {
 	public int[] mark = new int[Stage.COUNT];
 	/** Only this part of the way, for practice, or null for all of it. */
 	public Drill drill;
+	/** How much of the part he is on was done when it ended, 0 to 1. */
+	float reach;
+	private int part = -1;
 	/** Gave up because it had taken far too long already. */
 	public boolean quit;
 	/** Ended by a mistake in the program and not by one of his. */
@@ -28,6 +31,13 @@ public final class Run {
 	public Run() {
 		Arrays.fill(at, -1);
 		Arrays.fill(mark, -1);
+	}
+
+	/** @param much of the part of the way he is on right now. What he loses again when he dies still shows that he can get that far. */
+	void reach(Leg leg, float much) {
+		if (part != leg.ordinal()) reach = 0;
+		part = leg.ordinal();
+		reach = Math.max(reach, Math.clamp(much, 0, 1));
 	}
 
 	public boolean won() {

@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Blocks;
  */
 public enum Drill {
 	PORTAL("Portal", "Mit einem Eimer Lava suchen und das Portal gießen", Stage.PORTAL, Stage.NETHER, Leg.PORTAL, Leg.PORTAL, 10),
-	NETHER("Nether", "Lohenruten und Enderperlen holen", Stage.NETHER, Stage.PEARLS, Leg.NETHER, Leg.NETHER, 24),
+	NETHER("Nether", "Lohenruten und Enderperlen holen", Stage.NETHER, Stage.PEARLS, Leg.NETHER, Leg.NETHER, 30),
 	STRONGHOLD("Stronghold", "Mit fertigen Enderaugen das Endportal finden", Stage.STRONGHOLD, Stage.END, Leg.SEARCH, Leg.SEARCH, 15),
 	DRAGON("Drache", "Direkt ins Ende zum Endkampf", Stage.END, Stage.DRAGON, Leg.DRAGON, Leg.DRAGON, 12);
 

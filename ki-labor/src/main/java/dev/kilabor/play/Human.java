@@ -862,6 +862,50 @@ public final class Human {
 			grip = false;
 			return true;
 		}
+		return chain(v);
+	}
+
+	/** Knocked away too far for that. One block after the other out from the edge, until the last one is under his feet. */
+	private boolean chain(Vec3 v) {
+		if (skill < 2) return false;
+		Vec3 at = body.position();
+		Vec3 eye = body.getEyePosition();
+		double fall = v.y;
+		for (int k = 1; k <= 4; k++) {
+			at = at.add(v.x, fall, v.z);
+			fall = (fall - 0.08) * 0.98;
+			BlockPos goal = BlockPos.containing(at.x, at.y - 0.9, at.z);
+			if (!level().getBlockState(goal).canBeReplaced() || new AABB(goal).intersects(body.getBoundingBox())) continue;
+			// From there back to something it can stick to, one step for every tick that is left.
+			java.util.Set<BlockPos> seen = new java.util.HashSet<>(List.of(goal));
+			List<BlockPos> ring = List.of(goal);
+			for (int n = 1; n <= Math.min(k, blocks) && !ring.isEmpty(); n++) {
+				List<BlockPos> next = new ArrayList<>();
+				BlockPos best = null;
+				for (BlockPos p : ring) {
+					if (Vec3.atCenterOf(p).distanceTo(eye) > 4.8) continue;
+					for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+						BlockPos q = p.relative(d);
+						if (level().getBlockState(q).isFaceSturdy(level(), q, d.getOpposite())) best = p;
+						else if (level().getBlockState(q).canBeReplaced() && !new AABB(q).intersects(body.getBoundingBox()) && seen.add(q)) next.add(q);
+					}
+				}
+				if (best != null) {
+					doing = "clutch block";
+					quick = brave = true;
+					look(Vec3.atCenterOf(best));
+					hold(new ItemStack(material.getBlock()));
+					place(best, material);
+					used(material.getBlock().asItem(), 1);
+					blocks--;
+					dir = Vec3.atBottomCenterOf(goal).subtract(body.position()).multiply(1, 0, 1);
+					path = List.of();
+					if (n == 1) grip = false;
+					return true;
+				}
+				ring = next;
+			}
+		}
 		return false;
 	}
 
