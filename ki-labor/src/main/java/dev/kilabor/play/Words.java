@@ -14,6 +14,8 @@ final class Words {
 		Map.entry("sail", "fährt Boot"),
 		Map.entry("golem", "kämpft gegen einen Eisengolem"),
 		Map.entry("away", "gestorben, kommt gleich wieder"),
+		Map.entry("bastion", "auf dem Weg zur Bastion"),
+		Map.entry("gold", "baut Goldblöcke ab"),
 		Map.entry("back", "zieht sich zurück"),
 		Map.entry("blaze", "jagt Lohen für Ruten"),
 		Map.entry("blind", "auf dem Heimweg"),
@@ -72,6 +74,7 @@ final class Words {
 	/** What he does with his hands matters more than where he wants to go. */
 	static String of(String state, String hands, String foe) {
 		return switch (hands) {
+			case "silly" -> "weiß gerade nicht, was zu tun ist";
 			case "eat" -> "isst etwas";
 			case "hide" -> "versteckt sich und heilt";
 			case "bridge", "god" -> "baut eine Brücke";

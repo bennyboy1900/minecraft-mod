@@ -691,6 +691,16 @@ public final class ArenaSession implements Session {
 	}
 
 	@Override
+	public Bag bag(int at) {
+		View v = views().get(at);
+		for (Plot p : plots) {
+			if (at < p.bot.length) return Bag.of(p.body[at], v, Gear.pockets(level, p.env.bots[at]), -1, -1);
+			at -= p.bot.length;
+		}
+		return null;
+	}
+
+	@Override
 	public List<View> views() {
 		List<View> out = new ArrayList<>();
 		for (Plot p : plots) for (int i = 0; i < p.bot.length; i++) {

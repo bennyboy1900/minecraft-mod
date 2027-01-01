@@ -24,6 +24,8 @@ final class Deck extends Table {
 	private static final String[] CAMERAS = {"Hinter ihm", "Seine Augen", "Frei"};
 	/** Ticks that one press of an arrow key is worth. */
 	private static final int JUMP = 200;
+	/** The bot whose card the mouse is on, or -1. */
+	private int tile = -1;
 	private float calm, lastX = -1, lastY = -1;
 
 	Deck() {
@@ -65,6 +67,7 @@ final class Deck extends Table {
 			onClose();
 			return;
 		}
+		tile = -1;
 		calm = mx() != lastX || my() != lastY || drags() ? 0 : calm + frame;
 		lastX = mx();
 		lastY = my();
@@ -182,17 +185,19 @@ final class Deck extends Table {
 		List<Run> runs = race.runs();
 		int n = Math.min(Math.min(all.size(), runs.size()), (int) ((wide() - 20) / 50));
 		float x = 14, w = Math.min(120, (wide() - 28 + 4) / Math.max(1, n));
-		for (int i = 0; i < n; i++) {
+		List<Integer> order = best(all, runs);
+		for (int at = 0; at < n; at++) {
+			int i = order.get(at), k = i;
 			Session.View v = all.get(i);
 			Run r = runs.get(i);
-			float bx = x + i * w;
+			float bx = x + at * w;
 			boolean me = Follow.bot() == i;
-			int k = i;
 			float o = spot("bot" + i, bx, y - 1, w - 4, 27, b -> {
 				Sound.click();
 				Follow.director = false;
 				Follow.start(k);
-			}, r.name + ", seit " + Stage.time(r.ticks) + " unterwegs", r.drill == null ? "Spielt von Anfang an bis zum Drachen" : "Übt nur die Etappe „" + r.drill.title + "“");
+			}, at + 1 + ". Platz: " + r.name + (race.worlds() > 1 ? " in Welt " + race.world(i) : "") + ", seit " + Stage.time(r.ticks) + " unterwegs", r.drill == null ? "Spielt von Anfang an bis zum Drachen" : "Übt nur die Etappe „" + r.drill.title + "“", "Shift + Rechtsklick: sein Inventar");
+			if (inside(bx, y - 1, w - 4, 27)) tile = i;
 			d.round(bx, y - 1, w - 4, 27, 2, me ? Look.CHOSEN : Look.mix(Look.ROW, Look.HOVER, o));
 			int far = v.way().lastIndexOf('+');
 			d.item(r.drill != null ? r.drill.to.icon : far < 0 ? "oak_log" : Stage.values()[far].icon, bx + 10, y + 12, 13);
@@ -209,16 +214,25 @@ final class Deck extends Table {
 		float rx = wide() - 14;
 		button("menu", "Menü", rx - 44, ry, 44, 14, () -> LabScreen.show(null), "Esc");
 		Run best = School.watchable();
+		button("bag", "Inventar", rx - 196, ry, 50, 14, Follow.bot() >= 0, () -> Pockets.show(Follow.bot()), "Was er gerade bei sich hat.", "Geht auch mit Shift + Rechtsklick auf einen Bot im Bild.");
 		button("best", best == null ? "Noch kein Lauf fertig" : "Besten Lauf ansehen", rx - 142, ry, 94, 14, best != null, () -> RacePage.watch(best, null), best == null ? "Sobald der erste Bot seinen Lauf beendet hat, kannst du ihn hier ansehen." : best.title() + ": " + RacePage.line(best), best == null ? "" : "Das Training läuft im Hintergrund weiter.");
 		double rate = Follow.rate();
-		if (rate > 21) d.fitted("läuft gerade mit " + Math.round(rate / 20) + "×", x + 166, ry + 4, 0.8F, rx - 150 - x - 166, Look.GREY);
+		if (rate > 21) d.fitted("läuft gerade mit " + Math.round(rate / 20) + "×", x + 166, ry + 4, 0.8F, rx - 204 - x - 166, Look.GREY);
+	}
+
+	/** Whoever is furthest comes first, and with the same distance whoever was faster. Those who only practise come last. */
+	private static List<Integer> best(List<Session.View> all, List<Run> runs) {
+		List<Integer> order = new java.util.ArrayList<>();
+		for (int i = 0; i < Math.min(all.size(), runs.size()); i++) order.add(i);
+		order.sort(java.util.Comparator.comparing((Integer i) -> runs.get(i).drill != null).thenComparing(i -> -runs.get(i).score()));
+		return order;
 	}
 
 	private void camera(float x, float y) {
 		chips("eye", CAMERAS, x, y, 156, Follow.bot() < 0 ? 2 : Shot.eyes ? 1 : 0, i -> {
 			if (i == 2) {
 				Follow.deck = false;
-				Follow.stop();
+				Follow.free();
 				minecraft.gui.setScreen(null);
 				return;
 			}
@@ -239,7 +253,7 @@ final class Deck extends Table {
 		}
 		if (Follow.WATCH.matches(e)) {
 			Follow.deck = false;
-			Follow.stop();
+			Follow.free();
 			minecraft.gui.setScreen(null);
 			return true;
 		}
@@ -257,6 +271,17 @@ final class Deck extends Table {
 		else if (e.key() == InputConstants.KEY_LEFT) r.jump(r.now() - JUMP);
 		else return super.keyPressed(e);
 		return true;
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent e, boolean twice) {
+		if (e.isRightMouse() && (e.hasShiftDown() || minecraft.hasShiftDown())) {
+			int at = my() > high() - 76 ? tile : Pockets.under(minecraft, (float) (e.x() / width), (float) (e.y() / height));
+			if (at >= 0) Pockets.show(at);
+			else say("Da steht kein Bot", Look.GREY);
+			return true;
+		}
+		return super.mouseClicked(e, twice);
 	}
 
 	@Override

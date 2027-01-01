@@ -301,6 +301,7 @@ public final class Human {
 		slips = clumsy * new double[]{1.9, 1, 0.4, 0.08}[level];
 		strength = new double[]{0.65, 0.9, 1, 1}[level];
 		digging = level == 0 ? 0.85 : 1;
+		folly = purse == null ? 0 : new int[]{170, 900, 0, 0}[level];
 	}
 
 	/** For the tests: the next steps. */
@@ -387,7 +388,12 @@ public final class Human {
 		if (hurt) hurt();
 		stings = hurt;
 		stung = hurt;
-		if (!reflex() && !busy(hurt)) act();
+		if (folly > 0 && silly == 0 && body.onGround() && random.nextInt(folly) == 0) {
+			silly = 30 + random.nextInt(folly < 500 ? 110 : 35);
+			antic = random.nextInt(5);
+		}
+		if (silly > 0) antics();
+		else if (!reflex() && !busy(hurt)) act();
 		fear();
 		if (wary || purse != null && skill > 0 && doing.equals("travel") && !body.onGround()) abyss();
 		if (purse != null && !sneak && !jump && body.onGround() && !body.isInLava() && !doing.equals("lava") && !doing.equals("peek") && (!brave || doing.equals("mine") || doing.equals("bridge")) && stumble == 0) {
@@ -420,6 +426,56 @@ public final class Human {
 	private Vec3 was = Vec3.ZERO;
 
 	private boolean stung, stings;
+
+	/** One in so many ticks he forgets what he was about to do, or 0 if that never happens any more. */
+	int folly;
+	/** Ticks that still lasts, and what it is this time. */
+	private int silly, antic;
+
+	/** What people do who hold a mouse for the first time. */
+	private void antics() {
+		silly--;
+		doing = "silly";
+		looking = true;
+		if (silly == 0) path = List.of();
+		switch (antic) {
+			// Looks everywhere, and nowhere for long.
+			case 0 -> {
+				if (silly % 9 == 0) {
+					wishYaw = body.getYHeadRot() + random.nextInt(260) - 130;
+					wishPitch = random.nextInt(110) - 50;
+				}
+			}
+			// Runs on, no matter what stands in front of him.
+			case 1 -> {
+				dir = ahead(wishYaw);
+				wishPitch = 5;
+				jump = body.horizontalCollision || random.nextInt(25) == 0;
+			}
+			// In circles.
+			case 2 -> {
+				wishYaw += 11;
+				wishPitch = 10;
+				dir = ahead(wishYaw);
+			}
+			// Hits the ground with whatever he holds.
+			case 3 -> {
+				wishPitch = 75;
+				if (silly % 6 == 0) swing();
+			}
+			// Hops on the spot.
+			default -> {
+				if (silly % 24 == 0) wishYaw += random.nextInt(140) - 70;
+				wishPitch = -10;
+				jump = true;
+			}
+		}
+		if (body.isInWater()) jump = true;
+	}
+
+	private static Vec3 ahead(float yaw) {
+		return Vec3.directionFromRotation(0, yaw);
+	}
 
 	void turnAround() {
 		side = -side;
@@ -2766,8 +2822,8 @@ public final class Human {
 		doing = "bridge";
 		brave = true;
 		hold(new ItemStack(material.getBlock()));
-		// Those who can do it look back over one shoulder and never touch the shift key.
-		boolean god = skill > 1;
+		// Only the best look back over one shoulder and never touch the shift key. Everybody else has to learn the slow way first.
+		boolean god = skill > 2;
 		float back = yaw(axis.scale(-1)) + (god ? 45 : 0);
 		wishYaw = back;
 		wishPitch = along > 0.45 ? 80 : 76;

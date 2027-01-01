@@ -26,6 +26,7 @@ public final class LabScreen extends Table {
 	private final StatsPage stats = new StatsPage();
 	private final SettingsPage settings = new SettingsPage();
 	private final RacePage race = new RacePage();
+	private final ProgressPage progress = new ProgressPage();
 
 	public LabScreen() {
 		super("KI-Labor");
@@ -153,7 +154,7 @@ public final class LabScreen extends Table {
 			switch (page) {
 				case RACE -> race.home(this);
 				case FREE -> race.free(this);
-				case RUNS -> race.best(this);
+				case PROGRESS -> progress.draw(this);
 				case LEARNED -> race.learned(this);
 				case CLASSES -> race.classes(this);
 				case RULES -> race.rules(this);
@@ -172,6 +173,7 @@ public final class LabScreen extends Table {
 	@Override
 	public void onClose() {
 		super.onClose();
+		LabWorld.wake();
 		if (Order.host() && Live.staged() && Follow.bot() >= 0) Deck.show();
 	}
 

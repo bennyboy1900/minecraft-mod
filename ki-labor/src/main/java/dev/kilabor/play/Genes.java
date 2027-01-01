@@ -42,7 +42,7 @@ public final class Genes {
 	public List<String> words() {
 		List<String> w = new ArrayList<>();
 		if (skill < 3) w.add("Können: " + HANDS[skill]);
-		for (Gene g : Gene.values()) w.add(g.title + ": " + g.word(choice(g)));
+		for (Gene g : Gene.values()) if (g.open()) w.add(g.title + ": " + g.word(choice(g)));
 		return w;
 	}
 }

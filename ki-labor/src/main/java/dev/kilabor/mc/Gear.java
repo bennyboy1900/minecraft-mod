@@ -69,4 +69,23 @@ final class Gear {
 		if (k.arms().enchanted()) s.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER), 5);
 		return s;
 	}
+
+	/** What a fighter has on him besides his armor. */
+	static java.util.List<ItemStack> pockets(ServerLevel level, dev.kilabor.sim.Fighter f) {
+		java.util.List<ItemStack> all = new java.util.ArrayList<>();
+		Kit k = f.kit;
+		if (k.sword() > 0) all.add(sword(level, k));
+		if (k.axe() > 0) all.add(axe(level, k));
+		if (k.arms().spear()) all.add(spear(level));
+		if (k.arms().mace()) all.add(mace(level, k));
+		if (k.bow()) all.add(bow(level, k));
+		if (k.bucket()) all.add(new ItemStack(f.bucket ? Items.WATER_BUCKET : Items.BUCKET));
+		Bag.put(all, Items.ARROW, f.arrows);
+		Bag.put(all, Items.COBBLESTONE, f.blocks);
+		Bag.put(all, Items.GOLDEN_APPLE, f.apples);
+		Bag.put(all, Items.WIND_CHARGE, f.wind);
+		Bag.put(all, Items.TNT_MINECART, f.carts);
+		Bag.put(all, Items.TOTEM_OF_UNDYING, Math.max(0, f.totems - (k.shield() ? 0 : 1)));
+		return all;
+	}
 }

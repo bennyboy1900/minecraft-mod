@@ -3,7 +3,9 @@
 	"package": "dev.kilabor.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"EntityRenderDispatcherMixin"
+		"EntityRenderDispatcherMixin",
+		"GameRendererMixin",
+		"LivingEntityMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

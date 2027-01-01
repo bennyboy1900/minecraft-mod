@@ -18,7 +18,7 @@ import java.util.List;
 
 /** Everything about the speedrun. Every number on these pages comes from a run in a real world. */
 final class RacePage {
-	private static final int[] BOTS = {1, 2, 3, 4, 6, 8}, MINUTES = {10, 20, 30, 45, 60, 90};
+	private static final int[] WORLDS = {1, 2, 3, 4}, BOTS = {1, 2, 3, 4, 6, 8}, MINUTES = {10, 20, 30, 45, 60, 90};
 	static final int[] FAST = {10, 20, 40, 100, 1000};
 	static final String[] SPEEDS = {"Zeitlupe", "Normal", "2×", "5×", "Vollgas"};
 	private Run open;
@@ -30,6 +30,12 @@ final class RacePage {
 			Live.race(p);
 			Follow.wanted = true;
 		}));
+		if (no != null) t.say(no, Look.GOLD);
+	}
+
+	/** The same without watching. */
+	private static void rush(LabScreen t) {
+		String no = LabWorld.rush();
 		if (no != null) t.say(no, Look.GOLD);
 	}
 
@@ -54,15 +60,16 @@ final class RacePage {
 
 	private void idle(LabScreen t) {
 		Pen d = t.d;
-		int next = School.classes().size(), n = School.bots();
+		int next = School.classes().size(), n = School.lanes();
 		Brain brain = School.brain();
 		t.board(10, 36, 300, 104);
 		d.round(20, 46, 40, 40, 3, Look.HOLE);
 		d.item("dragon_head", 40, 66, 30);
 		d.fitted("Speedrun zum Enderdrachen", 70, 46, 1.25F, 232, Look.TEXT);
-		d.wrapped((n == 1 ? "Ein Bot läuft los, allein in einer frischen Welt." : n + " Bots laufen gleichzeitig los, jeder allein in seiner eigenen Welt.") + " Wer fertig ist, fängt sofort den nächsten Versuch an.", 70, 61, 0.85F, 232, Look.GREY);
-		d.fitted(next == 0 ? "Sie können Minecraft schon spielen. Jetzt lernen sie, was am schnellsten geht." : "Bisher " + next + (next == 1 ? " Generation" : " Generationen") + " und " + brain.samples() + " ausgewertete Etappen.", 20, 93, 0.8F, 282, Look.GREY);
-		t.big("race", "Training starten", 20, 107, 280, 24, true, Look.GREEN, () -> start(t), "Startet Generation " + School.next() + ", und du schaust direkt zu.", "Das Tempo stellst du beim Zuschauen ein.");
+		d.wrapped((n == 1 ? "Ein Bot läuft los, allein in einer frischen Welt." : n + " Bots laufen gleichzeitig los" + (School.worlds() > 1 ? ", verteilt auf " + School.worlds() + " verschiedene Welten." : ", jeder allein in seiner eigenen Welt.")) + " Wer fertig ist, fängt sofort den nächsten Versuch an.", 70, 61, 0.85F, 232, Look.GREY);
+		d.fitted(next == 0 ? School.grown() ? "Sie können Minecraft schon spielen. Jetzt lernen sie, was am schnellsten geht." : "Am Anfang können sie fast nichts. Mit jeder Spielminute werden sie besser." : "Bisher " + next + (next == 1 ? " Generation" : " Generationen") + " und " + brain.samples() + " ausgewertete Etappen.", 20, 93, 0.8F, 282, Look.GREY);
+		t.button("rush", "Passiv trainieren", 212, 107, 88, 24, () -> rush(t), "Ohne Zuschauen, dafür mit Vollgas: So lernen sie am schnellsten.", "Du siehst dabei nur die Zahlen und kannst jederzeit zuschauen.", "Das Fenster darf im Hintergrund liegen, Minecraft muss nur offen bleiben.");
+		t.big("race", "Training starten", 20, 107, 186, 24, true, Look.GREEN, () -> start(t), "Startet Generation " + School.next() + ", und du schaust direkt zu.", "Das Tempo stellst du beim Zuschauen ein.");
 
 		Run best = School.watchable();
 		t.board(314, 36, 158, 104);
@@ -76,6 +83,8 @@ final class RacePage {
 			d.fitted(best.name + " · Generation " + best.generation, 346, 55, 0.95F, 118, Look.TEXT);
 			d.fitted(line(best), 346, 67, 0.85F, 118, Look.GREEN);
 			d.wrapped(best.won() ? "Hat das ganze Spiel geschafft!" : "So weit ist noch keiner schneller gekommen.", 322, 81, 0.75F, 142, Look.GREY);
+			Run old = School.oldest();
+			if (old != null && old != best) t.button("oldest", "Der allererste Lauf", 322, 98, 142, 16, () -> watch(t, old, null), "Zum Vergleich: So haben sie am Anfang gespielt.", old.name + " · " + Genes.HANDS[old.level()]);
 			t.button("best", "Ansehen", 322, 117, sample == null ? 142 : 88, 16, () -> watch(t, best, null), "Mit Zeitleiste: Du kannst zu jedem Schritt springen.");
 			if (sample != null) t.button("sample", "Beispiel", 413, 117, 51, 16, () -> play(t, sample, null), "Ein guter Lauf, der mitgeliefert ist: " + line(sample));
 		}
@@ -99,6 +108,10 @@ final class RacePage {
 		t.board(10, 206, 300, 79);
 		chart(t, 18, 211, 286, 72);
 		t.board(314, 206, 158, 79);
+		if (!School.grown()) {
+			hands(t, 314, 206, 158);
+			return;
+		}
 		t.head("Wichtigste Erkenntnisse", 322, 211);
 		List<Brain.Insight> found = insights().stream().filter(k -> k.sure() > 0.6F).limit(3).toList();
 		if (found.isEmpty()) d.wrapped("Noch nichts Sicheres. Nach ein paar Läufen steht hier, was Zeit spart.", 322, 223, 0.8F, 142, Look.GREY);
@@ -115,6 +128,30 @@ final class RacePage {
 		}, "Klicken für alle Erkenntnisse");
 	}
 
+	/** One color for each of the four levels. */
+	static final int[] HAND = {Look.RED, Look.GOLD, 0xFF6FC3FF, Look.GREEN};
+
+	/** How good they are at each part of the way by now. */
+	private static void hands(LabScreen t, float x, float y, float w) {
+		Pen d = t.d;
+		t.head("Wie gut sie schon sind", x + 8, y + 5);
+		float at = y + 16;
+		for (Leg l : Leg.values()) {
+			int level = School.level(l);
+			d.item(l.icon, x + 14, at + 5, 10);
+			d.fitted(l.title, x + 22, at + 1, 0.75F, 59, Look.TEXT);
+			for (int i = 0; i < 3; i++) {
+				float full = i < level ? 1 : i == level ? School.toNext(l) : 0;
+				d.round(x + 83 + i * 10, at + 2, 9, 5, 1, Look.HOLE);
+				if (full > 0.05F) d.round(x + 83 + i * 10, at + 2, 9 * full, 5, 1, HAND[level]);
+			}
+			d.right(Genes.HANDS[level], x + w - 7, at + 1, 0.72F, HAND[level]);
+			t.spot("hand" + l, x + 6, at - 1, w - 12, 12, b -> {
+			}, l.title + ": " + Genes.HANDS[level], level == 3 ? "Besser geht es nicht, ab hier zählt nur noch die Taktik." : "Jede Spielminute auf dieser Etappe zählt, Schaffen zählt extra.", level == 3 ? "" : "Noch " + Math.round(100 - 100 * School.toNext(l)) + " % bis „" + Genes.HANDS[level + 1] + "“");
+			at += 12;
+		}
+	}
+
 	private static float worst(Brain.Insight k) {
 		float most = 0;
 		for (float m : k.minutes()) most = Math.max(most, m);
@@ -124,7 +161,7 @@ final class RacePage {
 	/** What matters most comes first. */
 	private static List<Brain.Insight> insights() {
 		List<Brain.Insight> all = new ArrayList<>();
-		for (Gene g : Gene.values()) all.add(School.brain().insight(g));
+		for (Gene g : Gene.values()) if (g.open()) all.add(School.brain().insight(g));
 		all.sort((a, b) -> Float.compare(worst(b) * b.sure(), worst(a) * a.sure()));
 		return all;
 	}
@@ -209,7 +246,7 @@ final class RacePage {
 		});
 	}
 
-	private void watch(LabScreen t, Run r, Stage s) {
+	static void watch(LabScreen t, Run r, Stage s) {
 		if (School.kept(r)) play(t, r, s);
 		else t.say("Von diesem Lauf gibt es keine Aufnahme mehr", Look.GOLD);
 	}
@@ -298,7 +335,7 @@ final class RacePage {
 		List<Run> runs = race.runs();
 		t.board(10, 36, 462, 249);
 		d.fitted(race.title(), 18, 44, 1.35F, 230, Look.TEXT);
-		d.fitted(!race.started() ? "Die Welt wird gerade gebaut. Gleich geht es für alle gleichzeitig los." : race.over ? race.free != null ? "Vorbei. Diese Runde zählt nicht fürs Training." : "Vorbei. Alles Gelernte geht in die nächste Generation." : (race.free != null && race.free.crowd() ? "Alle in einer Welt, jeder spielt für sich. " : "Jeder allein in seiner eigenen Welt, " + (race.past().size() + runs.size()) + " Versuche bisher. ") + (race.left() == 0 ? "Nachspielzeit, ein ganzer Lauf ist noch unterwegs." : "Noch " + Stage.time(race.left()) + " bis zum Ende."), 18, 59, 0.8F, 270, Look.GREY);
+		d.fitted(!race.started() ? "Die Welt wird gerade gebaut. Gleich geht es für alle gleichzeitig los." : race.over ? !race.counts() ? "Vorbei. Diese Runde zählt nicht fürs Training." : "Vorbei. Alles Gelernte geht in die nächste Generation." : (race.free != null && race.free.crowd() ? "Alle in einer Welt, jeder spielt für sich. " : "Jeder allein in seiner eigenen Welt, " + (race.past().size() + runs.size()) + " Versuche bisher. ") + (race.left() == 0 ? "Nachspielzeit, ein ganzer Lauf ist noch unterwegs." : "Noch " + Stage.time(race.left()) + " bis zum Ende."), 18, 59, 0.8F, 270, Look.GREY);
 		t.toggle("mark", "Bot markieren", 300, 43, 90, Live.highlight, v -> Live.highlight = v, "Leuchtet, auch durch Wände");
 		t.button("end", "Training beenden", 392, 42, 72, 16, () -> LabWorld.leave(t.minecraft()), "Speichert und geht zurück ins Hauptmenü.", "Was sie bis jetzt geschafft haben, zählt.");
 		t.scroll("bots", 18, 72, 446, 138, y -> {
@@ -309,6 +346,8 @@ final class RacePage {
 				if (!t.visible(ry, 32)) continue;
 				int k = i;
 				float o = t.spot("bot" + i, 18, ry, 440, 31, b -> {
+					LabWorld.wake();
+					Follow.wanted = false;
 					Follow.director = false;
 					Follow.start(k);
 					Deck.show();
@@ -332,12 +371,20 @@ final class RacePage {
 	}
 
 	private void buttons(LabScreen t, float y) {
-		t.big("follow", "Weiter zuschauen", 18, y, 268, 24, true, Look.GREEN, () -> {
+		t.big("follow", LabWorld.passive() ? "Zuschauen" : "Weiter zuschauen", 18, y, 170, 24, true, Look.GREEN, () -> {
+			if (LabWorld.passive()) {
+				t.onClose();
+				return;
+			}
 			t.minecraft().gui.setScreen(null);
 			if (Follow.bot() < 0) Follow.wanted = true;
 			else Deck.show();
 		});
-		t.button("fly", "Selbst herumfliegen", 296, y + 2, 168, 20, () -> {
+		boolean count = Live.race() != null && Live.race().free == null;
+		t.button("rush", LabWorld.passive() ? "Läuft passiv" : "Passiv trainieren", 196, y + 2, 126, 20, count && !LabWorld.passive(), () -> rush(t), "Ohne Bild und mit Vollgas: So lernen sie am schnellsten.");
+		t.button("fly", "Selbst herumfliegen", 330, y + 2, 134, 20, () -> {
+			LabWorld.wake();
+			Follow.wanted = false;
 			Follow.deck = false;
 			t.minecraft().gui.setScreen(null);
 			Follow.stop();
@@ -384,46 +431,6 @@ final class RacePage {
 			if (++g >= 9) break;
 		}
 		buttons(t, 246);
-	}
-
-	// ------------------------------------------------------------------ the best runs
-
-	void best(LabScreen t) {
-		Pen d = t.d;
-		t.board(10, 36, 462, 249);
-		d.fitted("Rekorde", 18, 43, 1.25F, 200, Look.TEXT);
-		d.fitted("Ein Klick, und du siehst die Stelle im Spiel, kurz bevor er den Schritt schafft.", 80, 47, 0.8F, 360, Look.GREY);
-		t.head("Schritt", 18, 62);
-		t.head("Am schnellsten", 140, 62);
-		t.head("Als Erster überhaupt", 304, 62);
-		t.scroll("records", 18, 73, 446, 206, y -> {
-			for (Stage s : Stage.values()) {
-				float ry = y + s.ordinal() * 25;
-				if (!t.visible(ry, 24)) continue;
-				d.round(18, ry, 440, 22, 2, Look.HOLE);
-				d.item(s.icon, 30, ry + 11, 15);
-				d.fitted(s.title, 44, ry + 7.5F, 0.9F, 92, Look.TEXT);
-				record(t, "f" + s, School.fastest(s), s, 140, ry);
-				record(t, "e" + s, School.first(s), s, 304, ry);
-			}
-			return Stage.COUNT * 25F;
-		});
-	}
-
-	private void record(LabScreen t, String id, Run r, Stage s, float x, float y) {
-		Pen d = t.d;
-		if (r == null) {
-			d.fitted("Noch keiner", x + 5, y + 7.5F, 0.85F, 140, Look.GREY);
-			return;
-		}
-		float o = t.spot(id, x, y + 2, 152, 18, b -> {
-			Sound.click();
-			play(t, r, s);
-		}, "Im Spiel anschauen");
-		d.round(x, y + 2, 152, 18, 2, Look.mix(Look.ROW, 0xFF1F6A3A, o));
-		for (int i = 0; i < 4; i++) d.rect(x + 6 + i, y + 7.5F + i, 1, 7 - 2 * i, Look.GREEN);
-		d.fitted(Stage.time(r.at[s.ordinal()]), x + 15, y + 7.5F, 0.9F, 34, Look.TEXT);
-		d.fitted(r.name + " · Gen. " + r.generation, x + 52, y + 8, 0.8F, 96, Look.GREY);
 	}
 
 	// ------------------------------------------------------------------ all generations
@@ -488,8 +495,7 @@ final class RacePage {
 	// ------------------------------------------------------------------ a round of one's own
 
 	private static final int[] MANY = {1, 2, 4, 8, 25, 50, 100, 300};
-	private static final String[] HOW = {"Wie trainiert", "Anfänger", "Okay", "Gut", "Profi"};
-	private int many = 2, how, length = 2, part;
+	private int many = 2, length = 2, part;
 
 	void free(LabScreen t) {
 		if (Order.host() && Live.race() != null) {
@@ -500,24 +506,22 @@ final class RacePage {
 		boolean crowd = MANY[many] > dev.kilabor.play.Lane.MOST;
 		t.board(10, 36, 462, 249);
 		d.fitted("Eigene Runde", 18, 44, 1.35F, 440, Look.TEXT);
-		d.fitted("Nur zum Zuschauen, immer in einer nagelneuen Welt. Dein Training ändert sich dadurch nicht.", 18, 60, 0.85F, 446, Look.GREY);
+		d.fitted("Immer in einer nagelneuen Welt. Zählt voll als Training und steht als Generation im Fortschritt.", 18, 60, 0.85F, 446, Look.GREY);
 		t.head("Wie viele Bots?", 18, 80);
 		t.chips("many", names(MANY), 18, 90, 446, many, i -> many = i);
 		d.wrapped(crowd ? "Alle in einer Welt, aber mit Abstand: Jeder startet an seinem eigenen Platz und spielt nur für sich." + (MANY[many] >= 100 ? " So viele Bots sind extrem viel Rechenarbeit, das Spiel läuft dann in Zeitlupe." : "")
 				: "Jeder bekommt eine eigene Kopie derselben Welt. Keiner kann dem anderen etwas wegnehmen.", 18, 108, 0.8F, 446, crowd && MANY[many] >= 100 ? Look.GOLD : Look.GREY);
-		t.head("Wie gut sollen sie sein?", 18, 134);
-		t.chips("how", HOW, 18, 144, 446, how, i -> how = i);
-		d.wrapped(how == 0 ? School.champion() == null ? "Noch hast du nicht trainiert, deshalb spielen sie wie am Anfang." : "So wie dein Training sie bis jetzt gemacht hat." : how == 1 ? "Kämpfen schlecht, brauchen lange und sterben oft. Zum Lachen." : how == 2 ? "Kommen klar, machen aber noch viele Fehler." : how == 3 ? "Spielen ordentlich und schaffen es oft in den Nether." : "Das Beste, was die Bots können, egal wie weit dein Training ist.", 18, 162, 0.8F, 446, Look.GREY);
-		t.head("Welcher Teil des Spiels?", 18, 176);
+		t.head("Sie spielen so gut, wie dein Training sie bis jetzt gemacht hat.", 18, 132);
+		t.head("Welcher Teil des Spiels?", 18, 150);
 		String[] parts = new String[Drill.values().length + 1];
 		parts[0] = "Alles";
 		for (Drill k : Drill.values()) parts[k.ordinal() + 1] = k.title;
-		t.chips("part", parts, 18, 186, 446, crowd ? 0 : part, i -> part = i);
-		d.fitted(crowd ? "Mit so vielen Bots geht nur das ganze Spiel." : part == 0 ? "Vom ersten Baum bis zum Drachen." : Drill.values()[part - 1].about + ". Die Ausrüstung haben sie dabei.", 18, 203, 0.8F, 446, Look.GREY);
-		t.head("Wie lange, in Spielminuten?", 18, 216);
-		t.chips("length", names(MINUTES), 18, 226, 446, length, i -> length = i);
-		t.big("free", "Runde starten", 18, 248, 446, 28, true, Look.GREEN, () -> {
-			var round = new RunSession.Free(MANY[many], crowd, how - 1, MINUTES[length], crowd || part == 0 ? null : Drill.values()[part - 1]);
+		t.chips("part", parts, 18, 160, 446, crowd ? 0 : part, i -> part = i);
+		d.fitted(crowd ? "Mit so vielen Bots geht nur das ganze Spiel." : part == 0 ? "Vom ersten Baum bis zum Drachen." : Drill.values()[part - 1].about + ". Die Ausrüstung haben sie dabei.", 18, 178, 0.8F, 446, Look.GREY);
+		t.head("Wie lange, in Spielminuten?", 18, 196);
+		t.chips("length", names(MINUTES), 18, 206, 446, length, i -> length = i);
+		t.big("free", "Runde starten", 18, 240, 446, 28, true, Look.GREEN, () -> {
+			var round = new RunSession.Free(MANY[many], crowd, -1, MINUTES[length], crowd || part == 0 ? null : Drill.values()[part - 1]);
 			String no = LabWorld.enter(() -> Order.here(p -> {
 				Live.race(p, round);
 				Follow.wanted = true;
@@ -531,14 +535,17 @@ final class RacePage {
 	void rules(LabScreen t) {
 		Pen d = t.d;
 		t.board(10, 36, 262, 249);
-		t.head("Wie viele Bots gleichzeitig?", 18, 41);
-		t.chips("bots", names(BOTS), 18, 50, 246, TrainingPage.at(BOTS, School.bots()), i -> School.bots(BOTS[i]));
-		d.fitted("4 passt für die meisten PCs. Mehr lernen schneller, brauchen aber mehr Leistung.", 18, 67, 0.72F, 246, Look.GREY);
+		t.head("Bots je Welt", 18, 41);
+		t.chips("bots", names(BOTS), 18, 50, 142, TrainingPage.at(BOTS, School.bots()), i -> School.bots(BOTS[i]));
+		t.head("Welten nebeneinander", 168, 41);
+		t.chips("worlds", names(WORLDS), 168, 50, 96, School.worlds() - 1, i -> School.worlds(WORLDS[i]));
+		int sum = School.lanes();
+		d.fitted(sum == 1 ? "Ein Bot trainiert." : sum + " Bots trainieren gleichzeitig" + (School.bots() * School.worlds() > sum ? " (mehr geht nicht)." : ".") + (sum > 8 ? " Das braucht einen sehr starken PC." : sum > 4 ? " Mehr lernen schneller, brauchen aber mehr Leistung." : " Das passt für die meisten PCs."), 18, 67, 0.72F, 246, sum > 8 ? Look.GOLD : Look.GREY);
 		t.head("Wie lange läuft eine Generation? (Spielminuten)", 18, 78);
 		t.chips("time", names(MINUTES), 18, 87, 246, TrainingPage.at(MINUTES, School.minutes()), i -> School.minutes(MINUTES[i]));
 		d.fitted("Wer danach noch unterwegs zum Drachen ist, darf zu Ende spielen.", 18, 104, 0.72F, 246, Look.GREY);
-		t.toggle("drills", "Jeder zweite Bot übt nur einzelne Etappen", 18, 112, 246, School.drills(), School::drills);
-		d.fitted(School.drills() ? "Zum Beispiel nur den Drachen. So lernen sie das Ende, ohne jedes Mal alles zu spielen." : "Alle spielen immer vom Anfang bis zum Drachen. Das Lernen dauert länger.", 18, 124, 0.72F, 246, Look.GREY);
+		t.toggle("drills", "Ein Teil der Bots übt nur einzelne Etappen", 18, 112, 246, School.drills(), School::drills);
+		d.fitted(School.drills() ? "Am Anfang jeder zweite, später jeder vierte. Alle anderen spielen ganze Läufe." : "Alle spielen immer vom Anfang bis zum Drachen. Das Lernen dauert länger.", 18, 124, 0.72F, 246, Look.GREY);
 		t.toggle("auto", "Nächste Generation startet von selbst", 18, 133, 246, School.auto(), School::auto);
 		t.toggle("wander", "Jede Generation bekommt eine neue Welt", 18, 147, 246, School.wander(), School::wander);
 		d.fitted(School.wander() ? "So lernen sie Minecraft und nicht nur eine einzige Welt auswendig." : "Immer dieselbe Welt: Sie merken sich, wo Lava, Festung und Stronghold sind.", 18, 159, 0.72F, 246, Look.GREY);
@@ -546,11 +553,11 @@ final class RacePage {
 		d.fitted(School.easy() ? "Wie bei echten Speedrun-Rekorden: Monster machen weniger Schaden." : "Normal: Monster machen vollen Schaden, die Bots sterben öfter.", 18, 180, 0.72F, 246, Look.GREY);
 		t.toggle("night", "Es wird Nacht", 18, 189, 120, School.night(), School::night);
 		t.toggle("mercy", "Nach Tod weiterspielen", 144, 189, 120, School.mercy(), School::mercy, "An: Wer stirbt, behält seine Sachen und macht nach 20 Sekunden", "am letzten sicheren Ort weiter. So kommt fast jeder zum Drachen.", "Jeder Tod zählt beim Vergleich wie 3 Minuten mehr.", "Aus: Wer stirbt, fängt ohne alles am Start wieder an.");
-		t.toggle("know", "Mit Vorwissen starten", 18, 203, 246, School.know(), v -> {
+		t.toggle("know", "Mit Vorwissen starten", 18, 203, 120, School.know(), v -> {
 			School.know(v);
 			t.say(v ? "Das Vorwissen ist dabei" : "Jetzt zählt nur, was deine Bots selbst herausgefunden haben", Look.GREEN);
 		});
-		d.fitted(School.know() ? "Erkenntnisse aus " + School.given() + " Etappen sind schon dabei. Sie spielen sofort gut." : "Sie fangen ganz ohne Erfahrung an. Du siehst jeden Fortschritt.", 18, 215, 0.72F, 246, Look.GREY);
+		d.fitted(School.know() ? "Vorwissen: Welche Taktik gut ist, steht aus " + School.given() + " Etappen schon fest." : "Ohne Vorwissen: Welche Taktik gut ist, finden sie ganz allein heraus.", 18, 215, 0.72F, 246, Look.GREY);
 		boolean really = t.age - sure < 4;
 		t.button("move", "Andere Welt", 18, 224, 78, 15, () -> {
 			School.move();
@@ -571,7 +578,7 @@ final class RacePage {
 		t.board(276, 36, 196, 249);
 		t.head("So funktioniert es", 284, 43);
 		String[] lines = {
-				"Laufen, Bauen, Kämpfen: Das können die Bots schon. Was sie lernen, ist die Taktik. Wie viele Betten braucht man? Lohnt sich eine Rüstung? Lieber ins Dorf oder nicht?",
+				"Zuerst üben sie Laufen, Bauen und Kämpfen, jede Etappe für sich: vom Anfänger bis zum Profi. Danach lernen sie Taktik: Wie viele Betten braucht man? Lohnt sich eine Rüstung?",
 				"Jeder Bot probiert eine andere Mischung aus. Nach jedem Versuch wird für jede Etappe einzeln gemessen, wie lange sie gedauert hat. So merkt das Training auch an einem verpatzten Lauf, dass der Anfang gut war.",
 				"Was oft Zeit spart, wird häufiger gewählt. Was noch unsicher ist, wird weiter getestet. Der erste Bot spielt immer so, wie es nach aktuellem Wissen am besten ist.",
 				"Wer stirbt, macht am letzten sicheren Ort weiter. Das kostet ihn beim Vergleich 3 Minuten. Wer hoffnungslos zurückliegt, fängt neu an.",
@@ -580,7 +587,7 @@ final class RacePage {
 		for (String line : lines) y += d.wrapped(line, 284, y, 0.8F, 180, Look.TEXT) + 6;
 	}
 
-	private static String[] names(int[] all) {
+	static String[] names(int[] all) {
 		String[] s = new String[all.length];
 		for (int i = 0; i < s.length; i++) s[i] = Integer.toString(all[i]);
 		return s;

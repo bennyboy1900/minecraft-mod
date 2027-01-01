@@ -225,6 +225,14 @@ public final class WildSession implements Session {
 	}
 
 	@Override
+	public Bag bag(int at) {
+		WildBot b = bots.get(at);
+		List<net.minecraft.world.item.ItemStack> items = new ArrayList<>();
+		for (dev.kilabor.macro.Item i : dev.kilabor.macro.Item.values()) Bag.put(items, net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(i.id)), b.s.inv[i.ordinal()]);
+		return Bag.of(b.body, views().get(at), items, -1, -1);
+	}
+
+	@Override
 	public List<View> views() {
 		List<View> out = new ArrayList<>();
 		for (WildBot b : bots) out.add(new View(b.index, group.bots[b.index % group.bots.length].name, b.rest > 0 ? -1 : b.body.getId(), b.s.health / 20, b.doing(), b.s.reached() / (float) b.s.quest.path.size(), b.rest > 0,

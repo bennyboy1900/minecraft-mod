@@ -75,6 +75,8 @@ final class Console {
 			case "hold" -> input.holdKey(key(a[1]));
 			case "release" -> input.releaseKey(key(a[1]));
 			case "code" -> input.pressKey(Integer.parseInt(a[1]));
+			case "down" -> input.holdKey(Integer.parseInt(a[1]));
+			case "up" -> input.releaseKey(Integer.parseInt(a[1]));
 			case "text" -> input.typeChars(rest);
 			case "scroll" -> input.scroll(Double.parseDouble(a[1]));
 			case "size" -> input.resizeWindow(Integer.parseInt(a[1]), Integer.parseInt(a[2]));
