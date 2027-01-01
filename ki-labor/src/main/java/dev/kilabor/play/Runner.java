@@ -552,6 +552,13 @@ final class Runner extends Agent {
 			}
 			human.steady();
 			human.doing = "hide";
+			// A wall takes longer than the next blow. First the shield, then the stones.
+			net.minecraft.world.entity.Mob due = human.threat();
+			if (due != null) {
+				human.look(due.getEyePosition());
+				human.guard(3);
+				return;
+			}
 			// Somebody is in here with him already. Changing between sword and stones all the time helps nobody, so him first.
 			LivingEntity close = nearest(LivingEntity.class, 2.3, 1.5, e -> e != body && e instanceof net.minecraft.world.entity.monster.Enemy && !(e instanceof net.minecraft.world.entity.monster.Creeper) && human.sees(e) && e.distanceTo(body) < 2.4);
 			// Unless the others keep shooting in through the holes: then those are shut first, as long as nobody sits in them.
@@ -1308,8 +1315,9 @@ final class Runner extends Agent {
 	/** The same on both sides of the portal, or he walks back and forth for ever. */
 	private boolean enough() {
 		if (hole != null && Lane.kind(level) == Level.NETHER) return true;
-		int goal = part();
-		return eyes() >= goal || has(Items.ENDER_EYE) == 0 && has(Items.ENDER_PEARL) >= goal && powder() >= goal - 1 || spentTime() && eyes() >= goal - 1;
+		// One is gone after the first look, and with one too few he stands in front of a dead gate. So never less than that, however late it is.
+		int goal = lacking ? part() : Math.min(part(), genes.of(Gene.RODS) * 2);
+		return eyes() >= goal || has(Items.ENDER_EYE) == 0 && has(Items.ENDER_PEARL) >= goal && powder() >= goal - 1;
 	}
 
 	private boolean stocked() {
@@ -1363,13 +1371,16 @@ final class Runner extends Agent {
 		}
 		if (packing < 0 && splits.containsKey("portal") && !stuck()) packing = age;
 		// Every minute up here is a minute lost, there are pigs on the other side as well.
-		if (splits.containsKey("portal") && (!splits.containsKey("rods") || survivor.meals() < 4) && !stuck() && (built == null || built.distanceTo(pos) < (survivor.meals() < 6 ? 220 : 90)) && age - packing < (survivor.meals() > 5 ? 1600 : 3000) || survivor.baked != null && splits.containsKey("portal") && age - packing < 3600) {
+		if (splits.containsKey("portal") && (!splits.containsKey("rods") || survivor.meals() < 4) && !stuck() && (built == null || built.distanceTo(pos) < (survivor.meals() < 8 ? 220 : 90)) && age - packing < (survivor.meals() > 9 ? 1600 : survivor.meals() > 5 ? 2600 : 4400) || survivor.baked != null && splits.containsKey("portal") && age - packing < 3600) {
 			// The last chance to pack something to eat.
-			if (survivor.meals() < genes.of(Gene.MEALS) && tried("larder") < 50) {
-				Survivor.Task meat = survivor.bread(genes.of(Gene.MEALS) + 2);
-				if (meat == null) meat = survivor.food(genes.of(Gene.MEALS));
+			// An hour over there takes about sixteen of them. What grazes right beside the portal is never left standing.
+			int pack = Math.max(16, genes.of(Gene.MEALS));
+			if (survivor.meals() < pack && tried("larder") < 60) {
+				Survivor.Task meat = survivor.bread(pack + 2);
+				if (meat == null) meat = survivor.food(pack);
 				if (meat != null) return meat;
-				if (survivor.meals() < 9 && tried("shops") < (survivor.meals() < 4 ? 16 : survivor.meals() < 6 ? 9 : 3)) return graze();
+				// Without food nothing heals over there, and then the hunt for pearls takes twice as long.
+				if (survivor.meals() < 10 && tried("shops") < (survivor.meals() < 4 ? 22 : survivor.meals() < 7 ? 14 : 5)) return graze();
 			}
 			// Roasted it is worth almost three times as much, and with a few furnaces side by side it takes no time.
 			Survivor.Task roast = tried("roast") < 60 ? survivor.roast() : null;
@@ -1495,7 +1506,7 @@ final class Runner extends Agent {
 		if (quick() && has(Items.FLINT) == 0) plain = true;
 		boolean shield = body.getOffhandItem().is(Items.SHIELD) || pack.count(Survivor.SHIELD.is()) > 0;
 		int buckets = pack.count(Survivor.BUCKET.is());
-		boolean pickaxe = !quick() && pack.count(Survivor.IRON_PICK.is()) == 0, sword = !quick() && !again && pack.count(Survivor.IRON_SWORD.is()) == 0;
+		boolean pickaxe = !quick() && pack.count(Survivor.IRON_PICK.is()) == 0, sword = !again && pack.count(Survivor.IRON_SWORD.is()) == 0;
 		if (pickaxe) need += 3;
 		// The others leave bucket, lighter and lava to one of them.
 		boolean helps = !again && smith() != null;
@@ -1579,7 +1590,7 @@ final class Runner extends Agent {
 			if (t != Survivor.NONE) return t;
 		}
 		// Whoever runs out of food over there stays there.
-		int full = quick() ? 4 : 14;
+		int full = quick() ? 7 : 14;
 		if (s.meals() < full && tried("fill") < 20) {
 			t = s.bread(full + 2);
 			if (t == null) t = s.food(full + 2);
@@ -2967,9 +2978,14 @@ final class Runner extends Agent {
 			Survivor.Task pork = survivor.food(4);
 			if (pork != null) return pork;
 		}
+		// Two mushrooms in a bowl are a whole dinner, and they grow all over the place.
+		if (survivor.meals() < 5 && skill() > 0 && hidden == 0 && tried("stew") < 90) {
+			Survivor.Task stew = survivor.stew();
+			if (stew != null) return stew;
+		}
 		// Nothing left to eat. Home only if that is round the corner, or if he starves otherwise.
 		double home = gates.getOrDefault(Level.NETHER, List.of()).stream().mapToDouble(g -> g.distanceTo(pos)).min().orElse(1e9);
-		if (survivor.meals() == 0 && (human.hungry < 18 && home < (body.getHealth() < 10 ? 300 : 160) || human.hungry < 7) && home < 1e9 && tried("home") < 5) {
+		if (survivor.meals() == 0 && (human.hungry < 18 && home < (body.getHealth() < 10 ? 400 : 260) || human.hungry < 11) && home < 1e9 && tried("home") < 5) {
 			log("home for supper");
 			tries.remove("fill");
 			tries.remove("thin");
@@ -3011,10 +3027,6 @@ final class Runner extends Agent {
 			if (t != Survivor.NONE) return t;
 		}
 		return tallMen();
-	}
-
-	private boolean spentTime() {
-		return age - begun > 20 * 60 * 25;
 	}
 
 	private Survivor.Task hunt(LivingEntity victim, String name, int most) {
@@ -3244,13 +3256,14 @@ final class Runner extends Agent {
 			});
 		}
 		// Up and down takes far longer than straight ahead, and whoever can be seen comes here by himself.
-		Enderman e = level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(44, 20, 44), x -> x.isAlive() && shun.getOrDefault(x.getId(), 0) < age).stream().min(java.util.Comparator.comparingDouble(x -> x.distanceTo(body) + 2 * Math.abs(x.getY() - body.getY()) + (x.getTarget() == body ? -12 : 0) + (x.distanceTo(body) < 32 && human.sees(x) ? 0 : 25))).orElse(null);
+		Enderman e = level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(60, 30, 60), x -> x.isAlive() && shun.getOrDefault(x.getId(), 0) < age).stream().min(java.util.Comparator.comparingDouble(x -> x.distanceTo(body) + 2 * Math.abs(x.getY() - body.getY()) + (x.getTarget() == body ? -12 : 0) + (x.distanceTo(body) < 60 && human.sees(x) ? -20 : 25))).orElse(null);
 		if (e != null) {
 			if (survivor.blocks() < 12) {
 				Survivor.Task t = survivor.mine("rubble", Survivor.RUBBLE, 32);
 				if (t != Survivor.NONE) return t;
 			}
-			if (human.sees(e) && e.distanceTo(body) < 32) return quarrel(e);
+			// They feel a look from sixty blocks away, and then they come to him. Nobody climbs up a cliff for that.
+			if (human.sees(e) && e.distanceTo(body) < 60) return quarrel(e);
 			Enderman far = e;
 			int[] n = {0, 0};
 			double[] best = {far.distanceTo(body)};
@@ -3260,7 +3273,7 @@ final class Runner extends Agent {
 					detour = quarrel(mad);
 					return true;
 				}
-				if (!far.isAlive() || human.sees(far) && far.distanceTo(body) < 28 || far.distanceTo(body) > 70) return true;
+				if (!far.isAlive() || human.sees(far) && far.distanceTo(body) < 56 || far.distanceTo(body) > 70) return true;
 				// No step closer for a while: there is no way to that one.
 				if (far.distanceTo(body) < best[0] - 2) {
 					best[0] = far.distanceTo(body);
@@ -3527,8 +3540,8 @@ final class Runner extends Agent {
 				return true;
 			}
 			Enderman wild = null, tame = null, next = null;
-			double least = 41;
-			for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(40, 16, 40), LivingEntity::isAlive)) {
+			double least = 61;
+			for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(60, 30, 60), LivingEntity::isAlive)) {
 				double d = e.distanceTo(body);
 				if (e.getVehicle() instanceof AbstractBoat) {
 					if (d < 12 && shun.getOrDefault(e.getId(), 0) < Runner.this.age && (tame == null || d < tame.distanceTo(body))) tame = e;
@@ -3712,7 +3725,7 @@ final class Runner extends Agent {
 				return false;
 			}
 			if (foe.getTarget() != body) {
-				stare = sees && gap < 30 ? stare + 1 : 0;
+				stare = sees && gap < 62 ? stare + 1 : 0;
 				if (stare == 0) {
 					if (gap < least - 1.5) {
 						least = gap;
@@ -3921,7 +3934,7 @@ final class Runner extends Agent {
 			Enderman close = nearest(Enderman.class, 4.5, 3, x -> shun.getOrDefault(x.getId(), 0) < Runner.this.age), next = null;
 			double least = 1e9;
 			int angry = 0;
-			for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(40, 16, 40), LivingEntity::isAlive)) {
+			for (Enderman e : level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(60, 30, 60), LivingEntity::isAlive)) {
 				double d = e.distanceTo(body);
 				if (e.getTarget() == body) {
 					angry++;
@@ -3981,7 +3994,7 @@ final class Runner extends Agent {
 		private int outside, trips;
 
 		private List<Enderman> around() {
-			return level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(40, 16, 40), LivingEntity::isAlive);
+			return level.getEntitiesOfClass(Enderman.class, body.getBoundingBox().inflate(60, 30, 60), LivingEntity::isAlive);
 		}
 
 		/** Somebody he can see and who has nothing against him so far, but not right beside him. */
