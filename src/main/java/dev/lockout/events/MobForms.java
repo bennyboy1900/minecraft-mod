@@ -533,6 +533,8 @@ final class MobForms {
 	private static final class Slime extends Form {
 		private static final int SMALLEST = -3, BIGGEST = 7;
 		private int size;
+		/** How big it is at the moment. In narrow places that is less than it has earned. */
+		private double now = 1;
 		private boolean air;
 		private double fall;
 		/** Everybody hit since the last jump. */
@@ -548,6 +550,9 @@ final class MobForms {
 
 		@Override
 		void join(ServerPlayer p) {
+			now = Math.min(scale(), Shape.squeeze(p, scale(), false));
+			// Not even the little jolt of a fall. It is made of jelly.
+			run.add(p, Attributes.FALL_DAMAGE_MULTIPLIER, -1);
 			weigh(p, 0);
 		}
 
@@ -555,16 +560,21 @@ final class MobForms {
 			return Math.pow(1.19, size);
 		}
 
+		/** Gets through every hole at once, and swells again when there is room. */
+		private void squeeze(ServerPlayer p) {
+			double goal = Shape.squeeze(p, scale(), p.getLastClientInput().forward()), before = now;
+			now = goal < now ? goal : Math.min(goal, now * 1.06);
+			if (Math.abs(now - before) < 0.004) return;
+			run.multiply(p, Attributes.SCALE, now);
+			if (before > 0.8 && now < 0.75) Run.sound(p, SoundEvents.SLIME_SQUISH_SMALL, 0.7F, 1.5F);
+		}
+
 		private void weigh(ServerPlayer p, int change) {
-			int before = size;
 			size = Math.clamp(size + change, SMALLEST, BIGGEST);
 			double s = scale();
-			AABB room = p.getBoundingBox().setMaxY(p.getY() + 1.8 * s).deflate(0.1, 0, 0.1).move(0, 0.1, 0);
-			if (change > 0 && !p.level().noBlockCollision(p, room)) {
-				size = before;
-				s = scale();
-			}
-			run.multiply(p, Attributes.SCALE, s);
+			// Growing takes a moment and needs room, see above.
+			now = Math.min(now, s);
+			run.multiply(p, Attributes.SCALE, now);
 			run.add(p, Attributes.MAX_HEALTH, size * 2);
 			run.multiply(p, Attributes.STEP_HEIGHT, Math.max(1, s));
 			run.multiply(p, Attributes.ENTITY_INTERACTION_RANGE, Math.max(1, s));
@@ -575,6 +585,7 @@ final class MobForms {
 		@Override
 		void tick(ServerPlayer p, boolean pressed) {
 			ServerLevel level = p.level();
+			squeeze(p);
 			if (!p.onGround()) {
 				air = true;
 				fall = Math.max(fall, p.fallDistance);
@@ -586,7 +597,7 @@ final class MobForms {
 			}
 			if (!air) return;
 			air = false;
-			double s = scale(), deep = fall;
+			double s = now, deep = fall;
 			fall = 0;
 			Run.sound(p, s > 1.3 ? SoundEvents.SLIME_SQUISH : SoundEvents.SLIME_SQUISH_SMALL, (float) (0.5 + s * 0.3), (float) (1.3 - s * 0.2));
 			Run.particles(level, ParticleTypes.ITEM_SLIME, p.position().add(0, 0.1, 0), (int) (14 * s), 0.35 * s, 0.1);

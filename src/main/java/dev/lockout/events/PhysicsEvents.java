@@ -195,21 +195,25 @@ final class PhysicsEvents {
 		}
 	}
 
+	/** The ground around everybody is real ice, and what cannot freeze is just as slippery. */
 	private static final class IceRink extends Run {
+		private static final int RADIUS = 7;
+		private final Map<UUID, Boolean> onIce = new HashMap<>();
+
 		@Override
 		protected void join(ServerPlayer player) {
-			multiply(player, Attributes.FRICTION_MODIFIER, 0.08);
+			onIce.remove(player.getUUID());
 			multiply(player, Attributes.MOVEMENT_SPEED, 1.1);
 		}
 
 		@Override
-		protected void tick() {
-			if (every(20)) each(p -> mobs(p.level(), p.position(), 20).forEach(m -> change(m, Attributes.FRICTION_MODIFIER, 0.05)));
-		}
-
-		@Override
 		protected void tick(ServerPlayer player) {
+			freeze(player);
 			if (!player.onGround()) return;
+			boolean ice = player.level().getBlockState(under(player)).is(BlockTags.ICE);
+			// Ice is slippery by itself. Together with the full effect nobody would ever stop again.
+			Boolean before = onIce.put(player.getUUID(), ice);
+			if (before == null || before != ice) multiply(player, Attributes.FRICTION_MODIFIER, ice ? 1.5 : 0.08);
 			double speed = player.getKnownMovement().horizontalDistance();
 			if (speed > 0.12 && every(2)) {
 				particles(player.level(), ParticleTypes.SNOWFLAKE, player.position().add(0, 0.05, 0), 3, 0.15, 0.03);
@@ -219,49 +223,76 @@ final class PhysicsEvents {
 				if (speed > 0.25) push(mob, player.getKnownMovement().multiply(2.4, 0, 2.4).add(0, 0.3, 0));
 			}
 		}
+
+		/** Grows from the feet outwards, then it runs along. Behind everybody it melts again. */
+		private void freeze(ServerPlayer player) {
+			if (!every(2)) return;
+			ServerLevel level = player.level();
+			double radius = Math.min(RADIUS, 1.5 + time / 5.0);
+			int r = (int) Math.ceil(radius);
+			for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+				if (x * x + z * z > radius * radius) continue;
+				for (int y = 1; y >= -6; y--) {
+					BlockPos pos = player.blockPosition().offset(x, y, z);
+					BlockState state = level.getBlockState(pos);
+					if (state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty()) continue;
+					if (freezes(level, pos, state)) {
+						int roll = Math.floorMod(pos.hashCode() * 31 + pos.getX() * 7, 9);
+						if (!state.is(BlockTags.ICE) && random.nextInt(5) == 0) particles(level, ParticleTypes.SNOWFLAKE, Vec3.atCenterOf(pos).add(0, 0.7, 0), 2, 0.3, 0.01);
+						place(level, pos, state.is(BlockTags.ICE) ? state : (roll < 2 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE).defaultBlockState(), Math.min(left() + 20, 160) + random.nextInt(40));
+					}
+					break;
+				}
+			}
+		}
+
+		/** Full blocks with room above them. Chests stay what they are, and so do ores, somebody may be looking for them. */
+		private static boolean freezes(ServerLevel level, BlockPos pos, BlockState state) {
+			return state.isCollisionShapeFullBlock(level, pos) && !state.hasBlockEntity() && state.getDestroySpeed(level, pos) >= 0
+					&& !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().endsWith("_ore") && free(level, pos.above());
+		}
 	}
 
-	/** Gusts from one direction. The next gust announces itself with a whistle, walls and corners give shelter. */
+	/** It never stops, it only swells. Three times the wind turns, a whistle announces it. Right behind a wall there is shelter. */
 	private static final class WindStorm extends Run {
+		private static final int TURNS = 3;
+		/** The client paints the same swell. */
+		private static final double SWELL = 0.09;
 		private Vec3 wind;
-		private int gust;
 
 		@Override
 		protected void start() {
-			turn();
+			turn(random.nextDouble() * Math.PI * 2);
 		}
 
-		private void turn() {
-			double angle = random.nextDouble() * Math.PI * 2;
+		private void turn(double angle) {
 			wind = new Vec3(Math.sin(angle), 0, Math.cos(angle));
 			data.putDouble("wx", wind.x);
 			data.putDouble("wz", wind.z);
-			gust = time + 50;
 			match.markDirty();
-			each(p -> sound(p, SoundEvents.BREEZE_INHALE, 1, 0.7F));
+			each(p -> sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, 0.5F));
 		}
 
 		@Override
 		protected void tick() {
-			if (time >= gust && time < gust + 30) {
-				double force = 0.1 * power;
-				each(p -> {
-					if (!exposed(p)) return;
-					push(p, wind.scale(p.onGround() ? force : force * 0.4).add(0, p.onGround() && time % 10 == 0 ? 0.12 : 0, 0));
-				});
-				if (every(4)) each(p -> p.level().getEntities(p, p.getBoundingBox().inflate(16), e -> !(e instanceof ServerPlayer)).forEach(e -> {
-					if (p.level().canSeeSky(e.blockPosition().above())) push(e, wind.scale(0.28 * power));
-				}));
-			}
-			if (time == gust) each(p -> sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, 0.5F));
-			if (time == gust + 45) turn();
+			int part = length / (TURNS + 1);
+			if (time % part == part - 30 && left() > part / 2) each(p -> sound(p, SoundEvents.BREEZE_INHALE, 1, 0.7F));
+			// Far enough around that everybody notices it.
+			if (time % part == 0 && time > 0 && left() > part / 2) turn(Math.atan2(wind.x, wind.z) + (random.nextBoolean() ? 1 : -1) * (1.3 + random.nextDouble() * 1.8));
+			double force = (0.15 + 0.045 * Math.sin(time * SWELL)) * power;
+			each(p -> {
+				if (!sheltered(p)) push(p, wind.scale(p.onGround() ? force : force * 0.36).add(0, p.onGround() && time % 20 == 0 ? 0.12 : 0, 0));
+			});
+			if (every(4)) each(p -> p.level().getEntities(p, p.getBoundingBox().inflate(16), e -> !(e instanceof ServerPlayer)).forEach(e -> {
+				if (p.level().canSeeSky(e.blockPosition().above())) push(e, wind.scale(0.2 * power));
+			}));
+			if (every(50)) each(p -> sound(p, SoundEvents.BREEZE_IDLE_GROUND, 0.8F, 0.6F));
 		}
 
-		private boolean exposed(ServerPlayer p) {
-			if (!p.level().canSeeSky(p.blockPosition().above())) return false;
+		private boolean sheltered(ServerPlayer p) {
 			Vec3 eye = p.getEyePosition().add(0, -0.4, 0);
-			return p.level().clip(new net.minecraft.world.level.ClipContext(eye, eye.subtract(wind.scale(3)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
-					net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
+			return p.level().clip(new net.minecraft.world.level.ClipContext(eye, eye.subtract(wind.scale(1.5)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+					net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS;
 		}
 	}
 

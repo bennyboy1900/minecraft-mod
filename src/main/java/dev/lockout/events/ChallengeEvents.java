@@ -3,6 +3,7 @@ package dev.lockout.events;
 import dev.lockout.events.Catalog.Group;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
@@ -149,61 +150,107 @@ final class ChallengeEvents {
 		}
 	}
 
-	/** The oldest game of all. Whatever the world is made of burns, everything built or grown is safe. */
+	/** The oldest game of all. Whatever somebody steps on turns to basalt, a second later to magma, and then to lava that stays where it is. Everybody leaves a road of it. */
 	private static final class LavaFloor extends Run {
+		private static final int STEP = 20;
+
+		/** @param since when somebody first stood there */
+		private record Patch(ServerLevel level, BlockPos pos, int since) {
+		}
+
+		private final Map<GlobalPos, Patch> road = new HashMap<>();
+		private final Set<UUID> failures = new HashSet<>();
+
 		@Override
 		protected void warn(int left) {
-			if (left % 10 == 0) paint(3 + (160 - left) / 26, 20, Blocks.BLACKSTONE.defaultBlockState());
 			if (left % 40 == 0) each(p -> sound(p, SoundEvents.LAVA_AMBIENT, 1, 0.6F));
-			// Out in the open there is nothing to climb on. These are enough for the first idea.
-			if (left == 120) each(p -> Gifts.hand(p, new ItemStack(Items.OAK_PLANKS, 6)));
 		}
 
 		@Override
 		protected void tick() {
-			if (every(10)) paint(9, 24, Blocks.MAGMA_BLOCK.defaultBlockState());
+			for (var it = road.values().iterator(); it.hasNext(); ) {
+				Patch patch = it.next();
+				int age = time - patch.since;
+				if (age != STEP && age != STEP * 2) continue;
+				BlockState now = patch.level.getBlockState(patch.pos);
+				// Somebody has dug it up or built something else there.
+				if (!now.is(age == STEP ? Blocks.BASALT : Blocks.MAGMA_BLOCK)) continue;
+				Vec3 top = Vec3.atCenterOf(patch.pos).add(0, 0.6, 0);
+				if (age == STEP) {
+					place(patch.level, patch.pos, Blocks.MAGMA_BLOCK.defaultBlockState(), rest());
+					if (random.nextInt(3) == 0) particles(patch.level, ParticleTypes.SMOKE, top, 3, 0.3, 0.01);
+					if (random.nextInt(5) == 0) sound(patch.level, top, SoundEvents.FIRE_EXTINGUISH, 0.25F, 0.7F);
+					continue;
+				}
+				it.remove();
+				// Next to water it would turn to stone, and then it would stay.
+				if (wet(patch.level, patch.pos)) continue;
+				place(patch.level, patch.pos, Blocks.LAVA.defaultBlockState(), rest());
+				particles(patch.level, ParticleTypes.LAVA, top, 1, 0.2, 0);
+				if (random.nextInt(4) == 0) sound(patch.level, top, SoundEvents.LAVA_POP, 0.7F, 0.8F + random.nextFloat() * 0.4F);
+			}
 		}
 
-		private void paint(int radius, int ticks, BlockState look) {
-			each(p -> {
-				ServerLevel level = p.level();
-				for (int x = -radius; x <= radius; x++) {
-					for (int z = -radius; z <= radius; z++) {
-						if (x * x + z * z > radius * radius) continue;
-						for (int y = 3; y >= -6; y--) {
-							BlockPos pos = p.blockPosition().offset(x, y, z);
-							BlockState state = level.getBlockState(pos);
-							if (!natural(state) || !free(level, pos.above())) continue;
-							match.temp.paint(level, pos, look, ticks);
-							if (random.nextInt(60) == 0) particles(level, ParticleTypes.LAVA, Vec3.atCenterOf(pos).add(0, 0.6, 0), 1, 0.2, 0);
-							break;
-						}
-					}
-				}
-			});
+		/** It all goes back shortly after the end, here and there a little earlier. */
+		private int rest() {
+			return left() + 10 + random.nextInt(50);
+		}
+
+		private static boolean wet(ServerLevel level, BlockPos pos) {
+			for (Direction side : Direction.values()) if (level.getFluidState(pos.relative(side)).is(FluidTags.WATER)) return true;
+			return false;
 		}
 
 		@Override
 		protected void tick(ServerPlayer player) {
-			boolean burning = player.onGround() && !player.isPassenger() && natural(player.level().getBlockState(under(player)));
-			if (!burning) {
-				number(player, 0);
-				return;
+			if (player.isInLava()) burn(player);
+			if (!player.onGround() || player.isPassenger() || left() < 2) return;
+			ServerLevel level = player.level();
+			BlockPos under = under(player);
+			for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+				// As wide as a body with its elbows out.
+				double dx = Math.max(0, Math.abs(under.getX() + x + 0.5 - player.getX()) - 0.5), dz = Math.max(0, Math.abs(under.getZ() + z + 0.5 - player.getZ()) - 0.5);
+				if (dx > 0.55 || dz > 0.55) continue;
+				for (int y = 1; y >= -1; y--) if (take(level, under.offset(x, y, z))) break;
 			}
-			if (count(player, 1) % 14 != 3) return;
-			punish(player, 2, 0.25);
-			player.igniteForTicks(10);
-			push(player, new Vec3(0, 0.42, 0));
-			sound(player, SoundEvents.LAVA_POP, 1, 1);
-			failures.add(player.getUUID());
 		}
 
-		private final Set<UUID> failures = new HashSet<>();
+		/** @return true if this is the ground here, whatever becomes of it */
+		private boolean take(ServerLevel level, BlockPos pos) {
+			BlockState state = level.getBlockState(pos);
+			var shape = state.getCollisionShape(level, pos);
+			if (shape.isEmpty() || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) return false;
+			if (shape.max(Direction.Axis.Y) < 0.9 || state.hasBlockEntity() || state.getDestroySpeed(level, pos) < 0 || match.temp.contains(level, pos)) return true;
+			GlobalPos key = GlobalPos.of(level.dimension(), pos.immutable());
+			if (road.containsKey(key)) return true;
+			road.put(key, new Patch(level, key.pos(), time));
+			place(level, pos, Blocks.BASALT.defaultBlockState(), rest());
+			if (random.nextInt(3) == 0) sound(level, Vec3.atCenterOf(pos), named("block.basalt.place"), 0.4F, 0.8F);
+			return true;
+		}
+
+		/** One deep breath of lava hurts enough. It throws everybody out again before they drown in it. */
+		private void burn(ServerPlayer player) {
+			failures.add(player.getUUID());
+			player.setRemainingFireTicks(Math.min(player.getRemainingFireTicks(), 30));
+			if (count(player, 1) % 12 == 1) {
+				push(player, new Vec3(0, 0.55, 0));
+				sound(player, SoundEvents.LAVA_POP, 1, 1);
+			}
+		}
+
+		@Override
+		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
+			return source.is(net.minecraft.world.damagesource.DamageTypes.LAVA) ? amount * 0.75F * (float) power : amount;
+		}
 
 		@Override
 		protected void stop() {
-			if (time >= length) each(p -> {
-				if (!failures.contains(p.getUUID())) reward(p, 1);
+			each(p -> {
+				// The ground comes back in a moment, nobody should stand inside of it.
+				if (p.isInLava()) push(p, new Vec3(0, 0.7, 0));
+				p.setRemainingFireTicks(Math.min(p.getRemainingFireTicks(), 10));
+				if (time >= length && !failures.contains(p.getUUID())) reward(p, 1);
 			});
 		}
 	}

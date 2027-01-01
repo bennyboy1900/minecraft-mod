@@ -141,7 +141,6 @@ public final class EventKeys {
 			case "dash" -> list.add(new Hint(sneak, "dash"));
 			case "vacuum" -> list.add(new Hint(sneak, "suck"));
 			case "big_dig" -> list.add(new Hint(sneak, "single"));
-			case "minefield" -> list.add(new Hint(sneak, "defuse"));
 			case "snowball" -> list.add(new Hint(sneak, "launch"));
 			case "telekinesis" -> {
 				list.add(new Hint(sneak, "lift"));

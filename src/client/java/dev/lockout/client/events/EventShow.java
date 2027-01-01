@@ -2,18 +2,24 @@ package dev.lockout.client.events;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import dev.lockout.Lockout;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.render.World3D;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
@@ -70,7 +76,10 @@ public final class EventShow {
 	private static final boolean[] GOOD = new boolean[5];
 	private static Train train;
 	private static float head;
-	private static double angle, lastAngle, speed;
+	/** The pinata: where it hangs, seen from its place of rest, and where it is going. */
+	private static Vec3 swing = Vec3.ZERO, lastSwing = Vec3.ZERO, speed = Vec3.ZERO;
+	private static ModelPart llama;
+	private static final Identifier PAPER = Lockout.id("textures/entity/pinata.png");
 	private static float whacked = -100;
 
 	private EventShow() {
@@ -89,7 +98,7 @@ public final class EventShow {
 		train = null;
 		target = null;
 		CHARGES.clear();
-		angle = lastAngle = speed = 0;
+		swing = lastSwing = speed = Vec3.ZERO;
 		whacked = -100;
 		java.util.Arrays.fill(KEYS, -100);
 	}
@@ -128,7 +137,7 @@ public final class EventShow {
 			case "beam" -> BEAMS.add(new Beam(at, now));
 			case "bubble" -> {
 				Font font = Minecraft.getInstance().font;
-				Component text = Component.translatable("event.lockout." + tag.getStringOr("key", "talking_mobs." + tag.getStringOr("line", "")), Component.translatable(tag.getStringOr("block", "")), tag.getIntOr("depth", 0));
+				Component text = Component.translatable("event.lockout." + tag.getStringOr("key", "talking_mobs." + tag.getStringOr("line", "")), tag.contains("block") ? Component.translatable(tag.getStringOr("block", "")) : tag.getStringOr("name", ""), tag.getIntOr("depth", 0));
 				List<FormattedCharSequence> lines = font.split(text, 130);
 				float width = 0;
 				for (FormattedCharSequence line : lines) width = Math.max(width, font.width(line));
@@ -146,8 +155,8 @@ public final class EventShow {
 				GOOD[key] = tag.getBooleanOr("good", true);
 			}
 			case "whack" -> {
-				speed = tag.getDoubleOr("speed", 0);
-				angle = lastAngle = tag.getDoubleOr("angle", 0);
+				speed = new Vec3(tag.getDoubleOr("vx", 0), 0, tag.getDoubleOr("vz", 0));
+				swing = new Vec3(tag.getDoubleOr("sx", 0), 0, tag.getDoubleOr("sz", 0));
 				whacked = now;
 			}
 			case "train" -> train = new Train(at, new Vec3(tag.getDoubleOr("dx", 0), 0, tag.getDoubleOr("dz", 1)), now + tag.getIntOr("ticks", 50), tag.getBooleanOr("gifts", false), now);
@@ -172,11 +181,11 @@ public final class EventShow {
 		if (EventView.get("ghost_train") == null) train = null;
 		if (EventView.get("snowball") == null) BALLS.clear();
 		if (EventView.get("pinata") == null) {
-			angle = lastAngle = speed = 0;
+			swing = lastSwing = speed = Vec3.ZERO;
 		} else {
-			lastAngle = angle;
-			speed = (speed - Math.sin(angle) * 0.03) * 0.985;
-			angle += speed;
+			lastSwing = swing;
+			speed = speed.subtract(swing.scale(0.035)).scale(0.95);
+			swing = swing.add(speed);
 		}
 		if (EventView.active("disguise")) for (AbstractClientPlayer p : level.players()) {
 			Vec3 before = STILL.put(p.getId(), p.position());
@@ -211,7 +220,6 @@ public final class EventShow {
 			case "bomb" -> {
 				if (data.contains("bomb")) bomb(pose, out, camera, live, EventView.point(data.getCompoundOrEmpty("bomb")), now);
 			}
-			case "minefield" -> data.getListOrEmpty("mines").forEach(m -> mine(pose, out, camera, EventView.point((CompoundTag) m), now));
 			case "red_button" -> data.getListOrEmpty("spots").forEach(b -> {
 				CompoundTag tag = (CompoundTag) b;
 				if (Minecraft.getInstance().level.dimension().identifier().toString().equals(tag.getStringOr("dim", ""))) button(pose, out, camera, live, EventView.point(tag), tag.getIntOr("rise", 0), now);
@@ -413,20 +421,6 @@ public final class EventShow {
 		if (!safe) World3D.label(pose, out, camera, at.add(0, 1.85, 0), Component.literal(String.format(java.util.Locale.ROOT, "%.1f", Math.max(0, left / 20))), 0.035F, 0xFFFF4A3A);
 	}
 
-	/** Only shows itself to somebody who is almost standing on it. */
-	private static void mine(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, float now) {
-		var player = Minecraft.getInstance().player;
-		double distance = player.position().distanceTo(at);
-		float near = (float) Math.clamp((3.4 - distance) / 0.8, 0, 1);
-		if (near <= 0) return;
-		boolean on = (int) (now / 5) % 2 == 0;
-		World3D.block(pose, out, camera, at.add(0, 0.05 * near, 0), "gray_concrete", 0.62F, 0.12F, 0.62F, 0, 0);
-		World3D.block(pose, out, camera, at.add(0, 0.05 * near, 0), "gray_concrete", 0.62F, 0.12F, 0.62F, 45, 0);
-		World3D.block(pose, out, camera, at.add(0, 0.14 * near, 0), on ? "redstone_block" : "black_concrete", 0.18F, 0.1F, 0.18F, 45, 0);
-		World3D.ring(pose, out, camera, at.add(0, 0.05, 0), 0.85, 0.98, Style.alpha(0xFFFF3020, 0.6F * near), Style.alpha(0xFFFF3020, 0.6F * near));
-		World3D.ring(pose, out, camera, at.add(0, 0.04, 0), 2.2, 2.3, Style.alpha(0xFF60FF90, 0.45F * near), Style.alpha(0xFF60FF90, 0.45F * near));
-	}
-
 	private static void button(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, Vec3 at, int since, float now) {
 		if (at == null) return;
 		boolean pressed = live.data().getBooleanOr("pressed", false);
@@ -547,34 +541,32 @@ public final class EventShow {
 		}
 	}
 
+	/** The llama of the game in rainbow paper. It hangs on a rope from the sky and leans the way it swings. */
 	private static void pinata(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, Vec3 spot, float now, float partial) {
-		double a = Mth.lerp(partial, lastAngle, angle);
-		float drop = Style.easeBack((now - live.begin() + 60) / 26);
-		Vec3 at = spot.add(Math.sin(a) * 1.6, 2.1 + (1 - Math.cos(a)) * 1.6 + 9 * (1 - drop), Math.sin(a * 0.7) * 0.6);
+		if (llama == null) {
+			llama = Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.LLAMA);
+			llama.getChild("right_chest").visible = llama.getChild("left_chest").visible = false;
+		}
+		Vec3 s = lastSwing.lerp(swing, partial);
+		float drop = Style.easeOut((now - live.begin() + 60) / 26);
+		Vec3 at = spot.add(s.x, 2.1 + s.lengthSqr() * 0.12 + 9 * (1 - drop), s.z);
 		Vec3 floor = World3D.ground(at, 8);
-		if (floor != null) World3D.shadow(pose, out, camera, floor.add(0, 0.01, 0), 1.1, 0.45F);
-		float hurt = Math.max(0, 1 - (now - whacked) / 7);
-		float yaw = now * 0.7F + hurt * 60;
-		Vec3 ahead = flat(Math.toRadians(yaw)), side = new Vec3(ahead.z, 0, -ahead.x);
-		EventWorld.line(pose, out, camera, spot.add(0, 13, 0), at.add(0, 0.4, 0), 0.03, 0xFFB08A50);
-		String[] stripes = {"pink_wool", "yellow_wool", "light_blue_wool", "lime_wool", "orange_wool"};
-		float s = 1 + 0.18F * hurt;
-		for (int i = 0; i < 5; i++) World3D.block(pose, out, camera, at.add(ahead.scale((i - 2) * 0.24)), stripes[i], (0.62F + 0.03F * (i % 2)) * s, (0.64F + 0.03F * (i % 2)) * s, 0.25F, yaw, 0);
-		for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2) {
-			Vec3 leg = at.add(side.scale(x * 0.2)).add(ahead.scale(z * 0.42)).add(0, -0.55, 0);
-			World3D.block(pose, out, camera, leg, "pink_wool", 0.2F, 0.55F, 0.2F, yaw, 8 * Mth.sin(now * 0.2F + z));
-			World3D.block(pose, out, camera, leg.add(0, -0.3, 0), "yellow_wool", 0.24F, 0.14F, 0.24F, yaw, 0);
-		}
-		Vec3 neck = at.add(ahead.scale(0.62)).add(0, 0.45, 0);
-		World3D.block(pose, out, camera, neck, "light_blue_wool", 0.34F, 0.7F, 0.34F, yaw, 14);
-		Vec3 skull = neck.add(ahead.scale(0.2)).add(0, 0.42, 0);
-		World3D.block(pose, out, camera, skull, "pink_wool", 0.42F, 0.4F, 0.62F, yaw, 8);
-		World3D.block(pose, out, camera, skull.add(ahead.scale(0.3)).add(0, -0.06, 0), "white_wool", 0.36F, 0.26F, 0.2F, yaw, 8);
-		for (int i = -1; i <= 1; i += 2) {
-			World3D.block(pose, out, camera, skull.add(side.scale(i * 0.13)).add(ahead.scale(-0.16)).add(0, 0.34, 0), "yellow_wool", 0.1F, 0.34F, 0.1F, yaw, -8);
-			World3D.block(pose, out, camera, skull.add(side.scale(i * 0.21)).add(ahead.scale(0.05)).add(0, 0.06, 0), "black_concrete", 0.05F, hurt > 0 ? 0.03F : 0.1F, 0.1F, yaw, 0);
-		}
-		for (int i = -1; i <= 1; i++) World3D.block(pose, out, camera, at.add(ahead.scale(-0.72)).add(side.scale(i * 0.08)).add(0, 0.05, 0), stripes[i + 2], 0.07F, 0.5F, 0.07F, yaw, -30 + i * 10);
+		if (floor != null) World3D.shadow(pose, out, camera, floor.add(0, 0.01, 0), 0.9, 0.45F);
+		float hurt = Math.max(0, 1 - (now - whacked) / 8), yaw = live.data().getFloatOr("yaw", 0);
+		EventWorld.line(pose, out, camera, spot.add(0, 15, 0), at.add(-s.x * 0.08, 0.5, -s.z * 0.08), 0.03, 0xFFB08A50);
+		pose.pushPose();
+		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+		// The rope pulls the back towards its other end.
+		double lean = Math.min(0.5, s.length() * 0.24);
+		if (lean > 0.001) pose.rotate(new org.joml.Quaternionf().rotateAxis((float) lean, (float) -s.z, 0, (float) s.x));
+		pose.rotate(Axis.YP.rotationDegrees(180 - yaw + 2.5F * Mth.sin(now * 0.07F)));
+		float size = 0.82F * (1 + 0.06F * Mth.sin(hurt * Mth.PI));
+		pose.scale(-size, -size, size);
+		// Its own feet are at 24, the middle of the body at 7.
+		pose.translate(0, -7 / 16F, 0);
+		int light = World3D.around(at.add(0, 0.3, 0));
+		out.submitModelPart(llama, pose, RenderTypes.entityCutout(PAPER), light, OverlayTexture.pack(0, hurt > 0.35F), null);
+		pose.popPose();
 	}
 
 	/** White box with a tail, always turned to the reader. */

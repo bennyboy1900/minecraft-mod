@@ -102,3 +102,7 @@ CC0-Paketen wie bei den Superhelden:
 | 411481 | singing bowl - single strike 4 | s-light |
 | 349905 | Slow Motion Glass Shatter | benjaminharveydesign |
 | 71274 | Dull Decompression Punch Impact Explodes 96kHz | qubodup |
+
+Die Schrotflinte (`gun/blast`, `open`, `casing`, `shell`, `close`) schneidet `tools/shotgun_sounds.py` aus Aufnahmen echter Flinten von
+[freesound.org](https://freesound.org), alle CC0: 382219 und 473846 (MATRIXXX_), 486055 (craigsmith), 171623 (Pjkasinski3), 436070 (rammbostein),
+513350 (shelbyshark), 522286 und 522296 (FilmmakersManual). Alles andere in `sounds/gun/` rechnet `tools/gun_sounds.py` selbst.

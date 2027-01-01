@@ -118,11 +118,14 @@ final class MobEvents {
 			}));
 		}
 
-		/** Size counts at the harvest. */
+		/** Size counts at the harvest: more of whatever such a mob drops anyway. */
 		@Override
 		protected void kill(ServerPlayer player, LivingEntity victim) {
-			if (victim.getScale() < 1.5) return;
-			for (int i = 0; i < 2; i++) drop(player.level(), victim.position().add(0, 1, 0), Gifts.roll(1, random));
+			if (victim instanceof ServerPlayer || victim.getScale() < 1.5) return;
+			int more = (int) Math.round(victim.getScale() * 1.3);
+			victim.getLootTable().ifPresent(table -> {
+				for (int i = 0; i < more; i++) victim.dropFromLootTable(player.level(), player.damageSources().playerAttack(player), true, table);
+			});
 		}
 	}
 

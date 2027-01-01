@@ -85,6 +85,43 @@ public final class Shape {
 		return false;
 	}
 
+	/**
+	 * The biggest size in which a soft body fits between the blocks around it. Whoever goes somewhere gets as small as the way ahead needs it,
+	 * but not in front of a plain wall.
+	 *
+	 * @param most the size it would like to have
+	 */
+	public static double squeeze(net.minecraft.world.entity.player.Player p, double most, boolean ahead) {
+		Body body = body(p);
+		if (body == null) return most;
+		double here = SMALLEST;
+		for (double s = most; s > SMALLEST; s *= 0.9) if (p.level().noBlockCollision(p, box(p, body, s).deflate(0.02, 0, 0.02))) {
+			here = s;
+			break;
+		}
+		if (!ahead) return here;
+		Vec3 look = Vec3.directionFromRotation(0, p.getYRot()), way = p.getKnownMovement().multiply(1, 0, 1);
+		if (way.lengthSqr() > 0.01) look = way.normalize();
+		double reach = p.getBbWidth() / 2 + 0.45;
+		for (double s = here; s > SMALLEST; s *= 0.9) {
+			// With a little room on both sides, nobody hits a hole in the wall exactly in the middle.
+			AABB small = box(p, body, s).inflate(0.1, 0, 0.1);
+			for (double up = 0; up < 0.7; up += 0.6) {
+				boolean free = true;
+				for (double far = reach; far > 0 && free; far -= 0.35) free = p.level().noBlockCollision(p, small.move(look.scale(far).add(0, up, 0)));
+				if (free) return s;
+			}
+		}
+		return here;
+	}
+
+	private static final double SMALLEST = 0.3;
+
+	private static AABB box(Entity p, Body body, double scale) {
+		double half = body.width * scale / 2;
+		return new AABB(p.getX() - half, p.getY() + 0.02, p.getZ() - half, p.getX() + half, p.getY() + body.height * scale + 0.02, p.getZ() + half);
+	}
+
 	/** A big body meets a plain wall earlier than a small one. It is only a gap if the small one also gets past the place where the big one stops. */
 	private static boolean through(net.minecraft.world.entity.player.Player p, AABB small, Vec3 look, double from, double further) {
 		for (double more = 0; ; more = Math.min(further, more + 0.3)) {

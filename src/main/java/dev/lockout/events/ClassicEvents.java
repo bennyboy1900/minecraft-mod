@@ -217,49 +217,6 @@ final class ClassicEvents {
 		}
 	}
 
-	/** For no reason at all. */
-	static final class Fireshow extends Run {
-		private static final int[] COLORS = {0xFF4D5E, 0xFFC83D, 0x5CE08A, 0x4DB8FF, 0xC77DFF, 0xFF8AD0, 0xFFFFFF};
-
-		private ItemStack rocket(int flight, int bursts) {
-			List<FireworkExplosion> list = new ArrayList<>();
-			for (int i = 0; i < bursts; i++) {
-				list.add(new FireworkExplosion(FireworkExplosion.Shape.values()[random.nextInt(FireworkExplosion.Shape.values().length)],
-						IntArrayList.of(color(), color()), IntArrayList.of(color()), random.nextBoolean(), random.nextInt(3) == 0));
-			}
-			ItemStack stack = new ItemStack(Items.FIREWORK_ROCKET);
-			stack.set(DataComponents.FIREWORKS, new Fireworks(flight, list));
-			return stack;
-		}
-
-		private int color() {
-			return COLORS[random.nextInt(COLORS.length)];
-		}
-
-		@Override
-		protected void join(ServerPlayer p) {
-			ItemStack own = rocket(1, 2);
-			own.setCount(6);
-			Gifts.hand(p, own);
-		}
-
-		@Override
-		protected void tick(ServerPlayer p) {
-			// Denser towards the end, as it should be.
-			if (!every(left() < 80 ? 3 : time < 160 ? 9 : 6) || !p.level().canSeeSky(p.blockPosition().above())) return;
-			double angle = Math.toRadians(-p.getYRot()) + random.nextGaussian() * 0.9;
-			double distance = 12 + random.nextDouble() * 16;
-			int x = (int) (p.getX() + Math.sin(angle) * distance);
-			int z = (int) (p.getZ() + Math.cos(angle) * distance);
-			p.level().addFreshEntity(new FireworkRocketEntity(p.level(), x + 0.5, Math.max(surface(p.level(), x, z), p.getY()), z + 0.5, rocket(1 + random.nextInt(2), 1 + random.nextInt(left() < 80 ? 3 : 2))));
-		}
-
-		@Override
-		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
-			return source.is(net.minecraft.world.damagesource.DamageTypes.FIREWORKS) ? 0 : amount;
-		}
-	}
-
 	/** One potion for all, and only good ones in the box. */
 	static final class MysteryPotion extends Run {
 		private record Brew(Holder<MobEffect> effect, int level) {

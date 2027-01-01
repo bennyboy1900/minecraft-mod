@@ -11,8 +11,8 @@ gravity_flip|Upside Down World|Kopfüber|Gravity flips. You fall up.|Die Schwerk
 moon|Moon Walk|Mondspaziergang|You jump really high.|Du springst richtig hoch.
 jupiter|Greetings from Jupiter|Grüße vom Jupiter|You are super heavy and barely get off the ground.|Du bist megaschwer und kommst kaum vom Boden weg.
 bouncy|Rubber Soles|Gummisohlen|You bounce off the ground.|Du prallst vom Boden ab.
-ice_rink|No Grip|Keine Haftung|Everything is slippery. Ram mobs to send them flying.|Alles ist rutschig. Ramm Mobs weg.
-wind_storm|Storm Warning|Sturmwarnung|Strong wind pushes you around. Get behind something.|Starker Wind schiebt dich weg. Stell dich hinter etwas.
+ice_rink|No Grip|Keine Haftung|The ground turns to ice. Ram mobs to send them flying.|Der Boden wird zu Eis. Ramm Mobs weg.
+wind_storm|Storm Warning|Sturmwarnung|A strong wind pushes you the whole time. It turns three times.|Ein starker Wind schiebt dich die ganze Zeit. Er dreht sich dreimal.
 gravity_pulse|Heartbeat of the Earth|Herzschlag der Erde|After three beats everything flies up.|Nach drei Schlägen fliegt alles hoch.
 tilted_world|Slanted|Schieflage|The world is tilted. Sneak to hold on.|Die Welt ist schief. Schleichen hält dich fest.
 recoil|Recoil|Rückstoß|Every punch throws you back.|Jeder Schlag wirft dich zurück.
@@ -22,7 +22,7 @@ mixer|Mixing Desk|Mischpult|Five sliders for the rules of the world, and everyon
 tickspeed|Pacemaker|Taktgeber|The watch on your wrist sets the speed of the whole world. For everyone.|Die Uhr an deinem Arm bestimmt das Tempo der ganzen Welt. Für alle.
 fast_forward|Fast Forward|Schnellvorlauf|Everything runs twice as fast.|Alles läuft doppelt so schnell.
 tiny|Pocket Size|Taschenformat|You are tiny.|Du bist winzig.
-giant|Giant Steps|Riesenschritte|You are huge. Trample monsters.|Du bist riesig. Zertrampel Monster.
+giant|Giant Steps|Riesenschritte|You are huge. Trample monsters or jump on them.|Du bist riesig. Zertrampel Monster oder spring drauf.
 size_pulse|Breathing Body|Ziehharmonika|You keep growing and shrinking.|Du wirst ständig größer und kleiner.
 mirror_controls|Crossed Wires|Verdrahtungsfehler|Your controls are reversed.|Deine Steuerung ist vertauscht.
 hiccups|Hiccups|Schluckauf|You have hiccups and jump randomly.|Du hast Schluckauf und hüpfst einfach los.
@@ -44,7 +44,7 @@ trapped_blocks|Surprise Inside|Mit Überraschung|There is something in every blo
 force_fists|Force Fists|Windfäuste|Your punches blow everything away.|Deine Schläge pusten alles weg.
 blink|Blink|Blinzeln|Sneak to teleport where you look.|Schleichen teleportiert dich dahin, wo du hinguckst.
 mlg|Water Bucket!|Wassereimer!|You get launched. Water bucket or dead.|Du fliegst hoch. Wassereimer oder tot.
-lava_floor|The Floor Is Lava|Der Boden ist Lava|Don't touch the ground. Stand on wood or something built.|Nicht den Boden berühren. Stell dich auf Holz oder was Gebautes.
+lava_floor|The Floor Is Lava|Der Boden ist Lava|Keep moving. What you stand on turns to basalt, then magma, then lava.|Bleib nicht stehen. Worauf du stehst, wird zu Basalt, dann Magma, dann Lava.
 red_light|Red Light, Green Light|Rotes Licht, grünes Licht|Red: don't move. Not even the mouse.|Bei Rot nicht bewegen. Auch nicht die Maus.
 treasure_dash|Treasure Dash|Schatzsprint|There's a chest nearby. Get there fast.|In der Nähe steht eine Truhe. Schnell hin.
 sky_parkour|Sky Stairs|Himmelstreppe|Jump to the golden platform.|Spring bis zur goldenen Plattform.
@@ -61,7 +61,7 @@ time_lapse|Time Lapse|Zeitraffer|Time flies. Plants and animals grow instantly.|
 beanstalk|Beanstalk|Bohnenranke|A beanstalk grows. There's loot on top.|Eine Ranke wächst hoch. Oben gibt's Loot.
 fish_rain|Fish of the Day|Fang des Tages|It's raining fish.|Es regnet Fische.
 earthquake|Earthquake|Erdbeben|The ground shakes and blocks fly out.|Der Boden bebt und Blöcke fliegen raus.
-geysers|Geysers|Geysire|Where it bubbles, you get shot up.|Wo es blubbert, wirst du hochgeschossen.
+geysers|Geysers|Geysire|Where it bubbles in front of you, you get shot up.|Wo es vor dir blubbert, wirst du hochgeschossen.
 xray_floor|Glass Floor|Gläserner Boden|The ground is see-through. Look for ores.|Der Boden ist durchsichtig. Such Erze.
 ore_bloom|Ore Bloom|Erzblüte|Ores grow out of the walls.|Aus den Wänden wachsen Erze.
 disco_floor|Disco Fever|Disco-Fieber|Music stops: stand on the right colour.|Musik aus: Stell dich auf die richtige Farbe.
@@ -77,14 +77,14 @@ magnet|Magnetic|Magnetisch|Items fly to you. So does everything in armour.|Items
 drunk|Sweet Dizziness|Süßer Schwindel|You're drunk. Good luck walking.|Du bist besoffen. Viel Spaß beim Laufen.
 upside_down|Handstand|Handstand|Your screen is upside down.|Dein Bild steht auf dem Kopf.
 director|Director's Cut|Regieanweisung|Someone is filming you.|Jemand filmt dich.
-old_movie|Silent Film|Stummfilm|Black and white like 1921.|Schwarz-weiß wie 1921.
+old_movie|Silent Film|Stummfilm|Black and white like 1921, and one of you is the star.|Schwarz-weiß wie 1921, und einer von euch ist der Star.
 eight_bit|8 Bit|8 Bit|Even more pixels.|Noch mehr Pixel.
 vertigo|Vertigo|Höhenangst|Your view keeps stretching.|Deine Sicht zieht sich ständig lang.
 keyhole|Through the Keyhole|Durchs Schlüsselloch|You look through a keyhole.|Du guckst durch ein Schlüsselloch.
 mirror_world|Mirror World|Spiegelwelt|Left is right and right is left.|Links ist rechts und rechts ist links.
 comic|Comic Strip|Comicheft|Everything looks like a comic.|Alles sieht aus wie ein Comic.
 chicken_army|Chicken Army|Hühnerarmee|Chickens with helmets fight for you.|Hühner mit Helm kämpfen für dich.
-mob_scale|Wrong Measurements|Maßstabsfehler|Mobs are tiny or huge. Big ones drop more.|Mobs sind winzig oder riesig. Große droppen mehr.
+mob_scale|Wrong Measurements|Maßstabsfehler|Mobs are tiny or huge. Big ones drop much more.|Mobs sind winzig oder riesig. Große droppen viel mehr.
 cavalry|Cavalry|Kavallerie|You get a super fast horse. Run monsters over.|Du kriegst ein richtig schnelles Pferd. Reite Monster um.
 creeper_party|Surprise Party|Überraschungsparty|These creepers only explode into confetti. Probably.|Diese Creeper platzen nur mit Konfetti. Wahrscheinlich.
 statue|Do Not Blink|Nicht blinzeln|It only moves when you look away.|Sie bewegt sich nur, wenn du wegguckst.
@@ -147,10 +147,46 @@ red_light.stop|FREEZE!|STOPP!
 red_light.go|GO!|LAUF!
 disco_floor.stand|STAND ON THIS|HIER DRAUF
 scavenger.bring|Hold this|Halte das
-old_movie.title0|Meanwhile, in a wild land ...|Derweil, in einem wilden Land ...
-old_movie.title1|Our hero suspects nothing.|Unser Held ahnt nichts Böses.
-old_movie.title2|What was that sound?|Was war das für ein Geräusch?
-old_movie.title3|To be continued.|Fortsetzung folgt.
+old_movie.title0|%s is the worst player ever.|%s spielt schlechter als jeder andere auf der Welt.
+old_movie.title1|%s looked for diamonds and found gravel.|%s suchte Diamanten und fand Kies.
+old_movie.title2|Nobody had invited %s.|Niemand hatte %s eingeladen.
+old_movie.title3|%s dug straight down. Again.|%s grub gerade nach unten. Schon wieder.
+old_movie.title4|Scientists still do not know what %s is doing.|Die Wissenschaft rätselt bis heute, was %s da macht.
+old_movie.title5|Even the chickens laughed at %s.|Selbst die Hühner lachten über %s.
+old_movie.title6|%s forgot how doors work.|%s hatte vergessen, wie Türen funktionieren.
+old_movie.title7|%s: brave, strong, and completely lost.|%s: mutig, stark und völlig verlaufen.
+old_movie.title8|This scene was shot 47 times because of %s.|Diese Szene wurde wegen %s 47 Mal gedreht.
+old_movie.title9|%s blamed the lag.|%s schob es auf den Lag.
+old_movie.title10|The doctor had bad news: %s has a skill issue.|Der Arzt hatte schlechte Nachrichten: %s hat ein Skill Issue.
+old_movie.title11|%s was once beaten by a sheep.|%s hat mal gegen ein Schaf verloren.
+old_movie.title12|Meanwhile, %s was no help at all.|Derweil war %s überhaupt keine Hilfe.
+old_movie.title13|%s thinks this is a documentary.|%s hält das hier für eine Doku.
+old_movie.title14|Ladies and gentlemen, %s. We are sorry.|Meine Damen und Herren, %s. Wir bitten um Entschuldigung.
+old_movie.title15|%s has not washed since the world was generated.|%s hat sich nicht gewaschen, seit es diese Welt gibt.
+old_movie.title16|The villain was scared. Not of %s, though.|Der Bösewicht hatte Angst. Aber nicht vor %s.
+old_movie.title17|%s was replaced by a better actor later.|%s wurde später durch jemand Besseren ersetzt.
+old_movie.title18|"I have a plan", said %s. There was no plan.|„Ich habe einen Plan“, sagte %s. Es gab keinen Plan.
+old_movie.title19|%s ate the props.|%s hat die Requisiten gegessen.
+old_movie.title20|Nobody trusted %s with the lava bucket.|Niemand traute %s mit dem Lavaeimer.
+old_movie.title21|%s was paid in rotten flesh.|%s wurde in Gammelfleisch bezahlt.
+old_movie.title22|In this moment %s needed the toilet.|In diesem Moment musste %s dringend aufs Klo.
+old_movie.title23|%s practised this walk for three weeks.|%s hat diesen Gang drei Wochen lang geübt.
+old_movie.title24|The creeper felt sorry for %s.|Dem Creeper tat %s leid.
+old_movie.title25|%s does their own stunts. Badly.|%s macht alle Stunts selbst. Leider.
+old_movie.title26|Mom said %s has to be in this film.|Mama hat gesagt, %s muss in dem Film mitspielen.
+old_movie.title27|%s would lose against an armor stand.|%s würde gegen einen Rüstungsständer verlieren.
+old_movie.title28|Here you can see %s thinking. It hurts.|Hier sieht man %s beim Denken. Es tut weh.
+old_movie.title29|%s was the smartest in the room. The room was empty.|%s war im Raum am klügsten. Der Raum war leer.
+old_movie.title30|Critics call %s "present".|Die Kritik nennt %s „anwesend“.
+old_movie.title31|%s has died 300 times and learned nothing.|%s ist 300 Mal gestorben und hat nichts daraus gelernt.
+old_movie.title32|A hero was needed. %s came instead.|Man brauchte jemanden mit Mut. Es kam %s.
+old_movie.title33|%s sold the horse for a stick.|%s hat das Pferd gegen einen Stock getauscht.
+old_movie.title34|Even the silence was louder than the charm of %s.|Selbst die Stille war lauter als der Charme von %s.
+old_movie.title35|%s waved at the camera. We had to cut it.|%s winkte in die Kamera. Wir mussten es rausschneiden.
+old_movie.title36|%s is secretly three chickens in a coat.|%s besteht in Wahrheit aus drei Hühnern im Mantel.
+old_movie.title37|Nobody knew that %s cannot read this.|Niemand ahnte, dass %s das hier nicht lesen kann.
+old_movie.title38|%s will not survive this film.|%s wird diesen Film nicht überleben.
+old_movie.title39|To be continued. Without %s.|Fortsetzung folgt. Ohne %s.
 quiz.right|Correct!|Richtig!
 quiz.wrong|Wrong!|Falsch!
 ''')
@@ -212,7 +248,7 @@ portal_gun|Portal Gun|Portalkanone|You get a portal gun.|Du kriegst eine Portal 
 multi_jump|Multi Jump|Mehrfachsprung|Jump in the air as often as you like.|Spring in der Luft, so oft du willst.
 random_enchants|Wild Magic|Wilde Magie|Every tool you carry gets random enchantments. Even ones that make no sense.|Alles Werkzeug, das du hast, wird zufällig verzaubert. Auch mit völligem Quatsch, und der wirkt.
 inventory_upgrade|Tool Upgrade|Werkzeug-Upgrade|All your tools get one level better. For good.|Alle deine Tools werden eine Stufe besser. Für immer.
-random_durability|Wear Roulette|Verschleiß-Roulette|Your tools get random durability. Good luck.|Deine Tools kriegen zufällige Haltbarkeit. Viel Glück.
+random_durability|Wear Roulette|Verschleiß-Roulette|Your tools and armor get random durability. Good luck.|Deine Werkzeuge und deine Rüstung kriegen zufällige Haltbarkeit. Viel Glück.
 time_stop|Time Stop|Zeitstopp|Everything stops except you.|Alles steht still, nur du nicht.
 time_rewind|Rewind|Zurückspulen|The last 15 seconds get rewound.|Die letzten 15 Sekunden werden zurückgespult.
 waterdrop|Waterdrop|Waterdrop|You fall from 150 blocks. Land with your item or you're dead.|Du fällst aus 150 Blöcken. Lande mit deinem Item oder du bist tot.
@@ -222,7 +258,6 @@ chunk_delete|Chunk Delete|Chunk-Löschung|This chunk gets deleted in 15 seconds.
 anvil_rain|Anvil Rain|Ambossregen|It's raining anvils. Look up.|Es regnet Ambosse. Guck nach oben.
 tnt_snake|TNT Snake|TNT-Schlange|TNT spawns behind you. Don't stop.|Hinter dir spawnt TNT. Nicht stehen bleiben.
 healing_rain|Healing Rain|Heilender Regen|The rain heals you.|Der Regen heilt dich.
-fireworks|Fireworks Party|Feuerwerksparty|Fireworks! You get some rockets too.|Feuerwerk! Du kriegst auch ein paar Raketen.
 total_darkness|Total Darkness|Totale Finsternis|It's completely dark. And you're not alone.|Es ist stockdunkel. Und du bist nicht allein.
 web_trap|Web Trap|Netzfalle|You're stuck in cobwebs.|Du steckst in Spinnennetzen fest.
 chicken_rain|Chickenpocalypse|Hühnerapokalypse|It's raining chickens.|Es regnet Hühner.
@@ -300,8 +335,8 @@ random_enchants.done|Something wild has happened to your gear|Mit deiner Ausrüs
 random_enchants.nothing|Nothing here that could be enchanted|Hier gibt es nichts zu verzaubern
 inventory_upgrade.done|Your tools are better now|Deine Werkzeuge sind jetzt besser
 inventory_upgrade.nothing|No tool to improve|Kein Werkzeug zum Verbessern
-random_durability.done|New durability for every tool|Neue Haltbarkeit für jedes Werkzeug
-random_durability.nothing|You have no tools|Du hast keine Werkzeuge
+random_durability.done|New durability for all your gear|Neue Haltbarkeit für deine ganze Ausrüstung
+random_durability.nothing|You have no tools or armor|Du hast keine Werkzeuge und keine Rüstung
 inventory_swap.from|You now have the inventory of %s|Du hast jetzt das Inventar von %s
 body_swap.whose|You are steering %s|Du steuerst %s
 random_pov.whose|You see what %s sees|Du siehst, was %s sieht
@@ -332,7 +367,6 @@ speed_limit|Speed Trap|Blitzermarathon|Speed trap! Don't run too fast.|Blitzer! 
 piano|Floor Piano|Bodenklavier|Step on the glowing keys.|Tritt auf die leuchtenden Tasten.
 shell_game|Shell Game|Hütchenspiel|Where's the pearl? Pick with 1 to 3.|Wo ist die Perle? Wähl mit 1 bis 3.
 bomb|Bomb Squad|Bombenkommando|Cut the right wire or you blow up. 1 to 3, then sneak.|Schneid das richtige Kabel durch oder du fliegst in die Luft. 1 bis 3, dann schleichen.
-minefield|Minefield|Minenfeld|Mines everywhere. The faster it beeps, the closer. Sneak to defuse.|Überall Minen. Je schneller es piept, desto näher. Schleichen entschärft.
 red_button|Do Not Press|Nicht drücken|Do NOT press the button.|Drück NICHT auf den Knopf.
 fake_news|Breaking News|Eilmeldung|Something bad is about to happen. Maybe.|Gleich passiert was Schlimmes. Vielleicht.
 snowball|Snowball Effect|Schneeballeffekt|Roll a snowball. Sneak to launch it.|Roll eine Schneekugel. Schleichen schießt sie los.
@@ -396,11 +430,6 @@ bomb.label.me|It is me|Ich bin es
 bomb.label.not_me|It is not me|Ich bin es nicht
 bomb.label.not|It is not %s|%s ist es nicht
 bomb.label.that|It is %s|Es ist %s
-minefield.far|All quiet|Alles ruhig
-minefield.near|Something is there|Da ist etwas
-minefield.close|STOP! Sneak!|HALT! Schleichen!
-minefield.working|Defusing ...|Wird entschärft ...
-minefield.defused|Defused: %s of %s|Entschärft: %s von %s
 red_button.sign|DO NOT PRESS|NICHT DRÜCKEN
 red_button.line0|Psst. Hey, you.|Pssst. Hey, du.
 red_button.line1|Just once. Nobody will know.|Nur einmal. Merkt doch keiner.
@@ -485,6 +514,153 @@ talking_mobs.creeper2|My therapist says I should let things out.|Meine Therapeut
 talking_mobs.spider0|During the day I am actually quite nice.|Tagsüber bin ich eigentlich ganz nett.
 talking_mobs.spider1|Eight legs and still no driving licence.|Acht Beine und trotzdem keinen Führerschein.
 talking_mobs.spider2|The ceiling is lovely. You should try it.|Die Decke ist herrlich. Solltest du mal probieren.
+talking_mobs.any12|%s, your fly is open.|%s, dein Hosenstall ist offen.
+talking_mobs.any13|%s smells like a furnace full of rotten flesh.|%s riecht wie ein Ofen voll Gammelfleisch.
+talking_mobs.any14|I have seen your base. I have seen better dirt.|Ich hab deine Base gesehen. Ich hab schon schöneren Dreck gesehen.
+talking_mobs.any15|Your skin was free, right?|Dein Skin war gratis, oder?
+talking_mobs.any16|%s plays with a trackpad. Everybody knows it.|%s spielt mit Trackpad. Das wissen alle.
+talking_mobs.any17|Hit me and I will tell your mom.|Schlag mich und ich sag's deiner Mama.
+talking_mobs.any18|I peed in your water bucket.|Ich hab in deinen Wassereimer gepinkelt.
+talking_mobs.any19|Somebody should tell %s that this is not Fortnite.|Kann mal jemand %s sagen, dass das hier nicht Fortnite ist?
+talking_mobs.any20|Is that your face or did the texture not load?|Ist das dein Gesicht oder hat die Textur nicht geladen?
+talking_mobs.any21|I bet you dig straight down.|Ich wette, du gräbst gerade nach unten.
+talking_mobs.any22|I have 200 ping and I still move better than you.|Ich hab 200 Ping und beweg mich trotzdem besser als du.
+talking_mobs.any23|My wife left me for a boat.|Meine Frau hat mich für ein Boot verlassen.
+talking_mobs.any24|Do not turn around. Seriously. Ok, now you look stupid.|Dreh dich nicht um. Im Ernst. Okay, jetzt siehst du blöd aus.
+talking_mobs.any25|%s owes me 12 emeralds and an apology.|%s schuldet mir 12 Smaragde und eine Entschuldigung.
+talking_mobs.any26|I know where your bed is, %s.|Ich weiß, wo dein Bett steht, %s.
+talking_mobs.any27|Breathe manually.|Ab jetzt musst du selber ans Atmen denken.
+talking_mobs.any28|I do not pay rent and neither should you.|Ich zahl keine Miete, und du solltest das auch nicht.
+talking_mobs.any29|I ate grass once. Changed my life.|Ich hab mal Gras gegessen. Hat mein Leben verändert.
+talking_mobs.any30|Skill issue.|Skill Issue.
+talking_mobs.any31|You walk like you need the toilet.|Du läufst, als müsstest du aufs Klo.
+talking_mobs.any32|I would fight you, but my back hurts.|Ich würd mich ja mit dir prügeln, aber ich hab Rücken.
+talking_mobs.any33|Herobrine says hi.|Schöne Grüße von Herobrine.
+talking_mobs.any34|I am not lost. I despawn on purpose.|Ich hab mich nicht verlaufen. Ich despawne mit Absicht.
+talking_mobs.any35|Last time somebody looked at me like that, we had three kids.|Als mich das letzte Mal jemand so angeschaut hat, hatten wir danach drei Kinder.
+talking_mobs.any36|%s is why shampoo has instructions.|Wegen %s steht auf Shampoo eine Anleitung.
+talking_mobs.any37|Psst. Want to buy a used chunk?|Psst. Willst du einen gebrauchten Chunk kaufen?
+talking_mobs.any38|I have one brain cell and it is on vacation.|Ich hab eine Gehirnzelle, und die ist im Urlaub.
+talking_mobs.any39|Touch grass. It is right there.|Geh mal Gras anfassen. Liegt direkt da.
+talking_mobs.any40|I farted in this chunk. Enjoy.|Ich hab in diesen Chunk gefurzt. Viel Spaß.
+talking_mobs.any41|You look expensive. Like a mistake.|Du siehst teuer aus. Wie ein Fehler.
+talking_mobs.any42|Does %s know that we all laugh about them in the group chat?|Weiß %s eigentlich, dass wir alle in der Gruppe Witze darüber machen?
+talking_mobs.any43|I put a curse on you. It is mostly itchy.|Ich hab dich verflucht. Es juckt hauptsächlich.
+talking_mobs.any44|If you die here, can I have your stuff?|Wenn du hier stirbst, krieg ich dann deine Sachen?
+talking_mobs.any45|My lawyer told me not to talk to %s.|Mein Anwalt sagt, ich soll nicht mit %s reden.
+talking_mobs.cow3|You drink my milk and never text back.|Du trinkst meine Milch und meldest dich dann nie wieder.
+talking_mobs.cow4|My ex is a belt now.|Meine Ex ist jetzt ein Gürtel.
+talking_mobs.cow5|Touch my udder one more time and I call the police.|Fass mir noch einmal ans Euter und ich ruf die Polizei.
+talking_mobs.cow6|I have four stomachs and none of them likes you.|Ich hab vier Mägen und keiner davon mag dich.
+talking_mobs.pig3|I identify as a horse. Get me a saddle.|Ich bin im Herzen ein Pferd. Hol mir einen Sattel.
+talking_mobs.pig4|That is not mud. Do not ask.|Das ist kein Schlamm. Frag nicht.
+talking_mobs.pig5|You eat like me, but without the charm.|Du isst wie ich, nur ohne den Charme.
+talking_mobs.pig6|My cousin went to a barbecue. He never came back.|Mein Cousin war mal grillen. Er kam nie zurück.
+talking_mobs.chicken3|I lay eggs for a living. What do you do?|Ich leg beruflich Eier. Und du so?
+talking_mobs.chicken4|You threw my kids at a wall. I saw it.|Du hast meine Kinder an eine Wand geworfen. Ich hab's gesehen.
+talking_mobs.chicken5|BAWK. Sorry. Tourette.|BOAK. Sorry. Ist mir rausgerutscht.
+talking_mobs.chicken6|A baby zombie rides me to work. Every day.|Jeden Morgen reitet ein Babyzombie auf mir zur Arbeit.
+talking_mobs.sheep3|Dye me pink and I will ruin your life.|Färb mich pink und ich ruinier dein Leben.
+talking_mobs.sheep4|Under this wool I am completely naked.|Unter der Wolle bin ich komplett nackt.
+talking_mobs.sheep5|Baa. That means idiot.|Mäh. Das heißt Idiot.
+talking_mobs.sheep6|Nice haircut. Did you lose a bet?|Schöne Frisur. Wette verloren?
+talking_mobs.villager3|I have a degree and I sell sticks.|Ich hab studiert und verkauf jetzt Stöcke.
+talking_mobs.villager4|Hit me again and I raise the price of everything.|Schlag mich nochmal und alles wird teurer.
+talking_mobs.villager5|You slept in my bed. With shoes on.|Du hast in meinem Bett geschlafen. Mit Schuhen.
+talking_mobs.villager6|My nose is real. Your personality is not.|Meine Nase ist echt. Dein Charakter nicht.
+talking_mobs.zombie3|I lost an arm. If you find it, it waves.|Ich hab einen Arm verloren. Wenn du ihn findest, er winkt.
+talking_mobs.zombie4|You are safe. There is nothing in there to eat.|Keine Angst. Bei dir gibt's kein Hirn zu holen.
+talking_mobs.zombie5|I knocked on your door. It was rude to ignore me.|Ich hab bei dir geklopft. Nicht aufmachen ist unhöflich.
+talking_mobs.zombie6|I have been dead for years and still have more rizz than you.|Ich bin seit Jahren tot und hab trotzdem mehr Rizz als du.
+talking_mobs.skeleton3|I got no body to go out with.|Ich bin nur noch Haut und Knochen. Ohne Haut.
+talking_mobs.skeleton4|I see right through you. You see right through me.|Ich durchschau dich. Du mich aber auch.
+talking_mobs.skeleton5|I had a six-pack once. Now I have ribs.|Früher hatte ich ein Sixpack. Jetzt hab ich Rippen.
+talking_mobs.skeleton6|Hold still, I have to show this to my friends.|Halt mal still, das will ich meinen Kumpels zeigen.
+talking_mobs.creeper3|Aw man.|So we back in the mine.
+talking_mobs.creeper4|I only have one trick, but it is a banger.|Ich kann nur einen Trick, aber der knallt.
+talking_mobs.creeper5|Hug? It will be a short one.|Umarmung? Wird auch nur eine kurze.
+talking_mobs.creeper6|Ssssorry, I have gas.|Tssssschuldigung, Blähungen.
+talking_mobs.spider3|I was in your bed last night. All eight of me.|Ich war heute Nacht in deinem Bett. Mit allen acht Beinen.
+talking_mobs.spider4|You eat eight of us a year. In your sleep. Monster.|Du isst acht von uns im Jahr. Im Schlaf. Du Monster.
+talking_mobs.spider5|Shoes? Do you know what eight shoes cost?|Schuhe? Weißt du, was acht Schuhe kosten?
+talking_mobs.spider6|Your mom screamed when she saw me. I screamed too.|Deine Mama hat geschrien, als sie mich gesehen hat. Ich auch.
+talking_mobs.enderman0|Eyes down. Further. Good.|Blick nach unten. Tiefer. Brav.
+talking_mobs.enderman1|I stole one block from your house. Guess which one.|Ich hab einen Block aus deinem Haus geklaut. Rate mal, welchen.
+talking_mobs.enderman2|I am 3 meters tall and still single.|Ich bin 3 Meter groß und trotzdem Single.
+talking_mobs.enderman3|Water? Ew.|Wasser? Ih.
+talking_mobs.enderman4|I carry this dirt because it listens.|Ich trag den Dreck rum, weil er mir zuhört.
+talking_mobs.enderman5|%1$s has looked at me. %1$s has made a mistake.|%1$s hat mich angeschaut. %1$s hat einen Fehler gemacht.
+talking_mobs.enderman6|I could be anywhere. I chose this. Sad.|Ich könnte überall sein. Und bin hier. Traurig.
+talking_mobs.slime0|Blob.|Blob.
+talking_mobs.slime1|I am not fat, I am three small guys.|Ich bin nicht dick, ich bin drei Kleine.
+talking_mobs.slime2|Do not touch me, I am still wet.|Nicht anfassen, ich bin noch nass.
+talking_mobs.slime3|I came out of somebody's nose.|Ich komm aus irgendeiner Nase.
+talking_mobs.slime4|Legs are overrated.|Beine werden überschätzt.
+talking_mobs.slime5|Cut me in half, I dare you.|Trau dich, schneid mich durch.
+talking_mobs.slime6|I am basically a door for pistons.|Im Grunde bin ich nur Klebstoff mit Gefühlen.
+talking_mobs.bat0|I am useless and proud of it.|Ich bin nutzlos und stolz drauf.
+talking_mobs.bat1|No drops, no XP, no problem.|Keine Drops, kein XP, kein Problem.
+talking_mobs.bat2|Na na na na na na na na, me.|Na na na na na na na na, ich.
+talking_mobs.bat3|I hear everything. Even that fart just now.|Ich hör alles. Auch den Furz gerade eben.
+talking_mobs.bat4|Everything is upside down. Or am I?|Steht alles auf dem Kopf? Oder bin ich das?
+talking_mobs.bat5|I flew into your face on purpose.|Ich bin dir mit Absicht ins Gesicht geflogen.
+talking_mobs.bat6|I am a mouse with a pilot licence.|Ich bin eine Maus mit Flugschein.
+talking_mobs.wolf0|You do not own me. You own a collar.|Ich gehör dir nicht. Dir gehört nur das Halsband.
+talking_mobs.wolf1|I smelled your butt. We have to talk.|Ich hab an deinem Hintern gerochen. Wir müssen reden.
+talking_mobs.wolf2|Who is a good boy? Not you.|Wer ist ein braver Junge? Du jedenfalls nicht.
+talking_mobs.wolf3|Throw the bone. No, the skeleton.|Wirf den Knochen. Nein, das ganze Skelett.
+talking_mobs.wolf4|I said sit and %s did it.|Ich hab Sitz gesagt und %s hat's gemacht.
+talking_mobs.wolf5|I left you something in your shoe.|Ich hab dir was in den Schuh gelegt.
+talking_mobs.wolf6|You forgot me in that cave for 40 days.|Du hast mich 40 Tage in der Höhle vergessen.
+talking_mobs.cat0|No.|Nein.
+talking_mobs.cat1|I sit on your chest because you will not need it.|Ich sitz auf deiner Kiste. Komm damit klar.
+talking_mobs.cat2|I knocked it over. I would do it again.|Ich hab's runtergeworfen. Und ich würd's wieder tun.
+talking_mobs.cat3|You may feed me and leave.|Du darfst mich füttern und dann gehen.
+talking_mobs.cat4|Creepers fear me. You amuse me.|Creeper haben Angst vor mir. Du bist nur lustig.
+talking_mobs.cat5|I have nine lives. You have one. Interesting.|Ich hab neun Leben. Du eins. Interessant.
+talking_mobs.cat6|%s is my human. It is not going well.|%s ist mein Mensch. Es läuft nicht gut.
+talking_mobs.horse0|Why the long face? Say it. Say it and I kick you.|Sag jetzt nix über mein langes Gesicht. Sonst tret ich.
+talking_mobs.horse1|Lose some weight before you get on.|Nimm erst mal ab, bevor du aufsteigst.
+talking_mobs.horse2|I have more horsepower than your PC.|Ich hab mehr PS als dein PC.
+talking_mobs.horse3|Golden carrots or we walk.|Goldene Karotten oder du läufst.
+talking_mobs.horse4|Neigh means neigh.|Wieher heißt Nein.
+talking_mobs.horse5|I have been ridden harder.|Auf mir saßen schon bessere Reiter.
+talking_mobs.horse6|Somebody glued my cousin to a shelf.|Mein Cousin ist jetzt Kleber.
+talking_mobs.squid0|That was ink. I promise.|Das war Tinte. Versprochen.
+talking_mobs.squid1|Ten arms and nobody to hug.|Zehn Arme und keiner zum Umarmen.
+talking_mobs.squid2|I do nothing all day and I get paid in fish.|Ich mach den ganzen Tag nix und werd in Fisch bezahlt.
+talking_mobs.squid3|You swim like a stone with feelings.|Du schwimmst wie ein Stein mit Gefühlen.
+talking_mobs.squid4|Blub means help.|Blubb heißt Hilfe.
+talking_mobs.squid5|Do not pee in here. I drink this.|Nicht hier reinpinkeln. Ich trink das.
+talking_mobs.squid6|My milk was patched out.|Mich konnte man früher melken. Echt jetzt.
+talking_mobs.witch0|It is not a wart, it is a beauty block.|Das ist keine Warze, das ist ein Schönheitsblock.
+talking_mobs.witch1|I put something in your soup, %s.|Ich hab dir was in die Suppe getan, %s.
+talking_mobs.witch2|This potion makes you handsome. Take five.|Der Trank macht schön. Nimm lieber fünf.
+talking_mobs.witch3|My house is on stilts because of people like you.|Mein Haus steht wegen Leuten wie dir auf Stelzen.
+talking_mobs.witch4|I used to be a villager. Then I got interesting.|Ich war mal Dorfbewohnerin. Dann wurde ich interessant.
+talking_mobs.witch5|Hihihi. Sorry, I am drunk.|Hihihi. Sorry, ich bin besoffen.
+talking_mobs.witch6|You want glowstone? Then ask nicely.|Du willst Glowstone? Dann frag nett.
+talking_mobs.iron_golem0|I have a flower. And fists.|Ich hab eine Blume. Und Fäuste.
+talking_mobs.iron_golem1|Touch the villager. Please. I am bored.|Fass den Dorfbewohner an. Bitte. Mir ist langweilig.
+talking_mobs.iron_golem2|I bench press houses.|Ich drück Häuser auf der Bank.
+talking_mobs.iron_golem3|You are 4 ingots at best.|Du bist höchstens 4 Barren wert.
+talking_mobs.iron_golem4|I rust when I cry.|Wenn ich weine, rost ich.
+talking_mobs.iron_golem5|My head is a pumpkin. What is your excuse?|Mein Kopf ist ein Kürbis. Was ist deine Ausrede?
+talking_mobs.iron_golem6|Leave by the door or through the roof, %s.|Durch die Tür oder durchs Dach, %s?
+talking_mobs.piglin0|Gold? GOLD? Gold.|Gold? GOLD? Gold.
+talking_mobs.piglin1|I gave you gravel. Be grateful.|Ich hab dir Kies gegeben. Sei dankbar.
+talking_mobs.piglin2|No gold on you? How embarrassing.|Kein Gold an? Wie peinlich.
+talking_mobs.piglin3|I am not a pig. My mother was a pig.|Ich bin kein Schwein. Meine Mutter war eins.
+talking_mobs.piglin4|You opened a chest. I felt it.|Du hast eine Truhe aufgemacht. Ich hab's gespürt.
+talking_mobs.piglin5|I would sell %s for one nugget.|Ich würd %s für ein Nugget verkaufen.
+talking_mobs.piglin6|It is hot here and I still do not shower.|Es ist heiß hier und ich dusch trotzdem nicht.
+talking_mobs.bee0|Bzzz off.|Summ ab.
+talking_mobs.bee1|I die if I sting you. Worth it.|Wenn ich dich steche, sterb ich. Das ist es wert.
+talking_mobs.bee2|You eat my vomit on bread.|Du schmierst dir meine Kotze aufs Brot.
+talking_mobs.bee3|I have a queen and it is not you.|Ich hab eine Königin, und du bist es nicht.
+talking_mobs.bee4|My butt is a weapon.|Mein Hintern ist eine Waffe.
+talking_mobs.bee5|I work 16 hours a day. You jump on beds.|Ich arbeite 16 Stunden am Tag. Du hüpfst auf Betten.
+talking_mobs.bee6|I know what you did to the flowers, %s.|Ich weiß, was du mit den Blumen gemacht hast, %s.
 ''')
 x('lockout.events.','''
 deadly|DEADLY|TÖDLICH
@@ -501,7 +677,6 @@ tornado|Tornado|Tornado|A storm is coming. The tornado rips out blocks and pulls
 volcano|Volcano|Vulkan|A volcano grows and throws rocks. There's loot in them.|Ein Vulkan wächst und wirft mit Steinen. Da ist Loot drin.
 hamster_ball|Hamster Ball|Hamsterkugel|You're in a hamster ball. Roll everyone over.|Du bist in einer Hamsterkugel. Roll alles um.
 cannonball|Human Cannonball|Lebende Kanonenkugel|You're in a cannon. Aim at the target and sneak.|Du steckst in einer Kanone. Ziel auf die Scheibe und schleich.
-whack_a_mole|Whack-a-Mole|Maulwurfalarm|Hit the moles. Not the green one.|Hau die Maulwürfe. Nicht den grünen.
 tax_inspector|Tax Inspector|Steuerprüfer|Taxes! Stand next to him and sneak to pay.|Steuern! Stell dich neben ihn und schleich, um zu zahlen.
 ad_break|Commercial Break|Werbepause|Ads. Watch them all and you get something.|Werbung. Guck bis zum Ende, dann kriegst du was.
 lag|Bad Connection|Schlechte Verbindung|Your internet is bad. Or so it seems.|Dein Internet ist schlecht. Angeblich.
@@ -517,8 +692,6 @@ tornado.eye|You rode the tornado!|Du hast den Tornado geritten!
 hamster_ball.strike|Ten knocked over. Strike!|Zehn umgekegelt. Strike!
 cannonball.bull|Bullseye! Only %s m off|Volltreffer! Nur %s m daneben
 cannonball.off|%s m off|%s m daneben
-whack_a_mole.creeper|That was not a mole!|Das war kein Maulwurf!
-whack_a_mole.result|Moles: %s|Maulwürfe: %s
 tax_inspector.name|Mr Kassel, Tax Office|Herr Kassel, Finanzamt
 tax_inspector.title|TAX NOTICE|STEUERBESCHEID
 tax_inspector.due|Due immediately|Sofort fällig
@@ -576,7 +749,7 @@ item_rain|Item Rain|Itemregen|It's raining random items.|Es regnet zufällige It
 double_or_nothing|Double or Nothing|Alles oder nichts|Sneak to bet the item in your hand. Doubled or gone.|Schleichen setzt dein Item in der Hand. Verdoppelt oder weg.
 loot_llama|Loot Llama|Loot-Lama|Catch the llama and hit it 6 times.|Fang das Lama und hau es 6 Mal.
 creeper_rain|Creeper Rain|Creeper-Regen|It's raining creepers. Run!|Es regnet Creeper. Lauf!
-tnt_chickens|Kamikaze Chickens|Kamikaze-Hühner|Chickens with TNT on their heads. Punch them away!|Hühner mit TNT auf dem Kopf. Hau sie weg!
+tnt_chickens|Kamikaze Chickens|Kamikaze-Hühner|Chickens with TNT on their heads walk after you. Punch them away!|Hühner mit TNT auf dem Kopf laufen dir nach. Hau sie weg!
 killer_bunnies|Killer Bunnies|Killerkaninchen|They look cute. They're not.|Sie sehen süß aus. Sind sie nicht.
 bee_swarm|Bee Attack|Bienenalarm|The bees are angry. Jump into water.|Die Bienen sind sauer. Spring ins Wasser.
 ghast_tennis|Ghast Tennis|Ghast-Tennis|Hit the fireball back at the ghast.|Schlag dem Ghast seinen Feuerball zurück.
@@ -607,7 +780,7 @@ e('''
 armor_upgrade|Armor Upgrade|Rüstungs-Upgrade|Your armor gets one tier better. For good.|Deine Rüstung wird eine Stufe besser. Für immer.
 material_roulette|Material Roulette|Material-Roulette|Your tools and armor get a random material.|Dein Werkzeug und deine Rüstung bekommen ein zufälliges Material.
 oven_pickaxe|Furnace Pickaxe|Ofen-Spitzhacke|Your pickaxe smelts everything it mines.|Deine Spitzhacke schmilzt alles, was sie abbaut.
-lumberjack|Lumberjack|Holzfäller|One log with the axe and the whole tree falls. Don't stand under it.|Ein Stamm mit der Axt und der ganze Baum fällt. Nicht drunter stehen.
+lumberjack|Lumberjack|Holzfäller|Chop the lowest log with the axe and the whole tree falls. Don't stand under it.|Hau mit der Axt den untersten Stamm ab und der ganze Baum fällt. Nicht drunter stehen.
 double_craft|Two for One|Zwei zum Preis von einem|Everything you craft comes out twice.|Alles, was du craftest, kommt doppelt raus.
 heavy_load|Heavy Load|Schweres Gepäck|Everything has a weight now. The more you carry, the slower you are.|Alles wiegt jetzt etwas. Je mehr du schleppst, desto langsamer bist du.
 combo|Combo|Combo|Every hit in a row hits harder. Get hit and it's gone.|Jeder Treffer in Folge haut stärker rein. Wirst du getroffen, ist sie weg.
@@ -931,7 +1104,7 @@ be_enderman|You're an Enderman|Du bist ein Enderman|Sneak picks up any block, ev
 be_ghast|You're a Ghast|Du bist ein Ghast|You fly slowly to where you look. Sneak shoots a fireball.|Du fliegst langsam dahin, wo du hinschaust. Schleichen schießt einen Feuerball.
 be_warden|You're a Warden|Du bist ein Warden|You're almost blind, but everything that moves glows. Hold sneak for a sonic boom.|Du siehst fast nichts, aber alles, was sich bewegt, leuchtet. Schleichen halten für den Schallstoß.
 be_puffer|You're a Pufferfish|Du bist ein Kugelfisch|Hold sneak to blow yourself up. Everything around you flies away and gets poisoned.|Schleichen halten bläst dich auf. Alles um dich herum fliegt weg und wird vergiftet.
-be_slime|You're a Slime|Du bist ein Schleim|You can't stop jumping. Land on things to squash them. Kills make you bigger, hits smaller.|Du kannst nicht aufhören zu springen. Spring auf alles drauf. Kills machen dich größer, Treffer kleiner.
+be_slime|You're a Slime|Du bist ein Schleim|You can't stop jumping. Land on things to squash them. Kills make you bigger, hits smaller. You squeeze through every hole.|Du kannst nicht aufhören zu springen. Spring auf alles drauf. Kills machen dich größer, Treffer kleiner. Du passt durch jedes Loch.
 be_silverfish|You're a Silverfish|Du bist ein Silberfisch|Hold sneak to swim through dirt and stone. Let go and you shoot out.|Schleichen halten, dann schwimmst du durch Erde und Stein. Beim Loslassen schießt du raus.
 be_anything|Everybody's Something|Jeder ist was anderes|Everybody turns into a different monster with its own power on sneak.|Jeder wird ein anderes Monster mit eigener Fähigkeit auf Schleichen.
 be_wither|You're a Wither|Du bist ein Wither|You float with three heads. Hitting shoots skulls, holding sneak blows up everything around you.|Du schwebst mit drei Köpfen. Zuschlagen schießt Schädel, Schleichen halten sprengt alles um dich weg.
@@ -971,7 +1144,7 @@ who_is_who|Who Is Who|Wer ist wer|You all look the same and have the same name. 
 block_virus|Block Virus|Block-Virus|A sick block infects everything around it. Break the core, or it all turns to glass.|Ein kranker Block steckt alle anderen an. Zerstör den Kern, sonst wird alles zu Glas.
 be_illusionist|You're an Illusioner|Du bist ein Illusionist|Four copies of you copy your moves and attack monsters. Sneak to swap places with one. Five hits and a copy is gone for good.|Vier Kopien von dir machen dir alles nach und greifen Monster an. Schleichen tauscht dich mit einer. Nach fünf Treffern ist eine Kopie für immer weg.
 be_headless|You're a Headless Skeleton|Du bist ein Skelett ohne Kopf|Sneak throws your head, and you fly with it. It kills most things it hits. Your bones come running after.|Schleichen wirft deinen Kopf, und du fliegst mit. Was er trifft, ist meistens tot. Die Knochen kommen einzeln hinterher.
-be_sulfur|You're a Sulfur Cube|Du bist ein Schwefelwürfel|Sneak eats the block you look at, and you become like it. Try obsidian. Or TNT.|Schleichen frisst den Block, den du anschaust, und du wirst wie er. Probier mal Obsidian. Oder TNT.
+be_sulfur|You're a Sulfur Cube|Du bist ein Schwefelwürfel|Sneak eats the block you look at, and you become like it. Almost every block does something else. Try copper, sculk or TNT.|Schleichen frisst den Block, den du anschaust, und du wirst wie er. Fast jeder Block kann was anderes. Probier mal Kupfer, Sculk oder TNT.
 be_witch|You're a Witch|Du bist eine Hexe|Sneak throws the potion in your off hand. It's a random one. How strong it is, you'll see.|Schleichen wirft den Trank aus deiner Nebenhand. Der ist jedes Mal zufällig. Wie stark er ist, siehst du dann.
 be_mage|You're an Evoker|Du bist ein Magier|Sneak makes a row of fangs snap out of the ground. Every kill gives you a Vex that fights for you.|Schleichen lässt eine Reihe Zähne aus dem Boden schnappen. Jeder Kill gibt dir einen Plagegeist, der für dich kämpft.
 ''')
@@ -1063,6 +1236,25 @@ be_sulfur.fast|%s: you roll twice as fast|%s: Du rollst doppelt so schnell
 be_sulfur.wood|%s: you're a rubber ball|%s: Du bist ein Flummi
 be_sulfur.stone|%1$s: %2$s extra hearts|%1$s: %2$s Herzen mehr
 be_sulfur.dirt|%s: you bounce a little|%s: Du hüpfst ein bisschen
+be_sulfur.gold|%s: everything lying around flies to you|%s: Alles, was rumliegt, fliegt zu dir
+be_sulfur.diamond|%1$s: %2$s extra hearts, and whoever hits you gets hurt more than you|%1$s: %2$s Herzen mehr, und wer dich haut, tut sich selber mehr weh
+be_sulfur.emerald|%s: everything you kill drops emeralds|%s: Alles, was du tötest, droppt Smaragde
+be_sulfur.wisdom|%s: every landing gives XP|%s: Jede Landung bringt XP
+be_sulfur.coal|%s: you smoke so much that monsters go blind|%s: Du qualmst so, dass Monster blind werden
+be_sulfur.copper|%s: you attract lightning, and it hits the monsters|%s: Du ziehst Blitze an, und die treffen die Monster
+be_sulfur.sponge|%s: water runs away from you|%s: Das Wasser haut vor dir ab
+be_sulfur.pumpkin|%s: monsters are scared of you|%s: Monster haben Angst vor dir
+be_sulfur.melon|%s: you and everybody near you never get hungry|%s: Du und alle in deiner Nähe werden satt
+be_sulfur.hay|%s: every animal follows you|%s: Alle Tiere laufen dir nach
+be_sulfur.glow|%s: you see every mob through the walls|%s: Du siehst alle Mobs durch die Wände
+be_sulfur.amethyst|%s: every three seconds you ring, and that hurts|%s: Alle drei Sekunden klingelst du, und das tut weh
+be_sulfur.sculk|%s: every four seconds you scream like a Warden|%s: Alle vier Sekunden schreist du wie ein Warden
+be_sulfur.netherrack|%s: you leave a trail of fire|%s: Du ziehst eine Feuerspur hinter dir her
+be_sulfur.end|%s: whoever hits you, you're already gone|%s: Wer dich haut, und zack bist du weg
+be_sulfur.green|%s: everything grows where you roll|%s: Wo du langrollst, wächst alles
+be_sulfur.note|%s: every landing throws everybody around you into the air|%s: Jede Landung wirft alle um dich rum in die Luft
+be_sulfur.snow|%s: you throw snowballs at everything evil|%s: Du wirfst Schneebälle auf alles Böse
+be_sulfur.bone|%s: the undead think you're one of them|%s: Untote halten dich für einen von ihnen
 be_anything.mage|You're an Evoker!|Du bist ein Magier!
 be_anything.wither|You're a Wither!|Du bist ein Wither!
 be_anything.creeper|You're a Creeper!|Du bist ein Creeper!
@@ -1614,7 +1806,6 @@ dash|Dash|Dash
 suck|Hold: suck in|Halten: einsaugen
 chain|Strike|Zuschlagen
 single|Single blocks|Einzelne Blöcke
-defuse|Defuse mines|Minen entschärfen
 launch|Let the ball go|Kugel loslassen
 lift|Hold: lift|Halten: hochheben
 throw|Throw|Werfen

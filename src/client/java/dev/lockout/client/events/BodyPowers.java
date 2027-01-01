@@ -90,9 +90,7 @@ public final class BodyPowers {
 	static void clear() {
 		BODIES.clear();
 		GUSTS.clear();
-		ICE.clear();
 		TRAILS.clear();
-		iceAt = -100;
 		MOVED.clear();
 		shuffled = -100;
 		heat = heatBefore = 0;
@@ -658,7 +656,6 @@ public final class BodyPowers {
 		if (on("magnet")) field(pose, out, camera, now, partial);
 		if (!TRAILS.isEmpty()) trails(pose, out, camera, partial);
 		if (on("wind_storm")) wind(pose, out, camera, now);
-		if (on("ice_rink")) ice(pose, out, camera, now);
 		if (on("player_repulsion")) shove(pose, out, camera, now, partial);
 		for (String id : List.of("legs_swap", "mouse_swap", "body_swap")) if (on(id)) puppets(id, pose, out, camera, now, partial);
 		if (on("together")) hearth(pose, out, camera, now, partial);
@@ -765,14 +762,14 @@ public final class BodyPowers {
 		});
 	}
 
-	/** Long streaks of air with a curl at the end now and then. In a gust they are fast and bright. */
+	/** Long streaks of air with a curl at the end now and then. The stronger it blows, the faster and brighter they are. */
 	private static void wind(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now) {
 		EventView.Live live = EventView.get("wind_storm");
 		Vec3 way = new Vec3(live.data().getDoubleOr("wx", 1), 0, live.data().getDoubleOr("wz", 0));
 		if (way.lengthSqr() < 0.1 || Minecraft.getInstance().level.getBrightness(net.minecraft.world.level.LightLayer.SKY, net.minecraft.core.BlockPos.containing(camera)) < 10) return;
 		Vec3 side = new Vec3(way.z, 0, -way.x);
-		// Fifty ticks of calm, then thirty of storm, then a new direction.
-		float phase = (now - live.begin()) % 95, force = phase < 38 ? 0.25F : phase < 50 ? 0.25F + 0.75F * (phase - 38) / 12 : phase < 82 ? 1 : Math.max(0.25F, 1 - (phase - 82) / 8);
+		// It swells like the push of the server does.
+		float force = (0.8F + 0.2F * Mth.sin((now - live.begin()) * 0.09F)) * Math.clamp((now - live.begin()) / 15, 0.2F, 1);
 		World3D.tints(pose, out, camera, 28, to -> {
 			for (int i = 0; i < 46; i++) {
 				float life = 26 + i % 5 * 5, run = now / life + i * 0.377F, t = run % 1;
@@ -902,57 +899,6 @@ public final class BodyPowers {
 	}
 
 	private static final Map<Integer, java.util.ArrayDeque<Vec3>> TRAILS = new HashMap<>();
-	private static final Map<Long, Double> ICE = new HashMap<>();
-	private static float iceAt = -100;
-	private static net.minecraft.core.BlockPos iceMiddle = net.minecraft.core.BlockPos.ZERO;
-
-	/** A mirror of ice over the ground around the eyes, with scratches and a gleam that wanders. */
-	private static void ice(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now) {
-		ClientLevel level = Minecraft.getInstance().level;
-		LocalPlayer own = Minecraft.getInstance().player;
-		int far = 11;
-		if (now - iceAt > 8 || now < iceAt) {
-			iceAt = now;
-			iceMiddle = own.blockPosition();
-			ICE.clear();
-			for (int x = -far; x <= far; x++) for (int z = -far; z <= far; z++) {
-				if (x * x + z * z > far * far) continue;
-				for (int y = 2; y > -6; y--) {
-					var pos = iceMiddle.offset(x, y, z);
-					var state = level.getBlockState(pos);
-					if (state.getCollisionShape(level, pos).isEmpty()) continue;
-					if (state.isFaceSturdy(level, pos, net.minecraft.core.Direction.UP) && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty() && level.getFluidState(pos.above()).isEmpty()) ICE.put(pos.asLong(), pos.getY() + 1.012);
-					break;
-				}
-			}
-		}
-		Vec3 me = own.position();
-		float bright = Math.max(0.25F, (World3D.around(me) >> 20 & 15) / 15F * (1 - level.getSkyDarken() / 15F));
-		World3D.tints(pose, out, camera, 1, to -> ICE.forEach((key, y) -> {
-			var pos = net.minecraft.core.BlockPos.of(key);
-			double x = pos.getX(), z = pos.getZ();
-			for (int part = 0; part < 4; part++) {
-				double x0 = x + part % 2 * 0.5, z0 = z + part / 2 * 0.5, x1 = x0 + 0.5, z1 = z0 + 0.5;
-				to.quad(new Vec3(x0, y, z0), new Vec3(x1, y, z0), new Vec3(x1, y, z1), new Vec3(x0, y, z1), frost(me, x0, z0, bright, now), frost(me, x1, z0, bright, now), frost(me, x1, z1, bright, now), frost(me, x0, z1, bright, now));
-			}
-			// Scratches of skates, always the same ones in the same place.
-			for (int i = 0; i < 2; i++) {
-				double sx = x + noise(pos.getX(), pos.getZ(), i), sz = z + noise(pos.getX(), pos.getZ(), i + 5), a = noise(pos.getX(), pos.getZ(), i + 9) * Math.PI, l = 0.2 + 0.3 * noise(pos.getX(), pos.getZ(), i + 13);
-				float fade = (float) Math.clamp(1 - Math.hypot(sx - me.x, sz - me.z) / 10, 0, 1);
-				double ex = Math.clamp(sx + Math.cos(a) * l, x, x + 1), ez = Math.clamp(sz + Math.sin(a) * l, z, z + 1), w = 0.012;
-				Vec3 off = new Vec3(-Math.sin(a) * w, 0.003, Math.cos(a) * w);
-				int white = Style.alpha(Style.mix(0xFF000000, 0xFFFFFFFF, bright), 0.75F * fade);
-				to.quad(new Vec3(sx, y, sz).add(off), new Vec3(sx, y + 0.006, sz).subtract(off), new Vec3(ex, y + 0.006, ez).subtract(off), new Vec3(ex, y, ez).add(off), white, white);
-			}
-		}));
-	}
-
-	private static int frost(Vec3 me, double x, double z, float bright, float now) {
-		double far = Math.hypot(x - me.x, z - me.z);
-		float gleam = (float) Math.pow(Math.max(0, Math.sin((x + z) * 0.42 - now * 0.035)), 10);
-		return Style.alpha(Style.mix(0xFF000000, Style.mix(0xFF9CCBEE, 0xFFFFFFFF, gleam), bright), (0.62F + 0.2F * gleam) * (float) Math.clamp((11 - far) / 4, 0, 1));
-	}
-
 	/** One heart for all: a vein runs from chest to chest and beats. */
 	private static void bond(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
 		List<Vec3> chests = new ArrayList<>();

@@ -30,8 +30,6 @@ final class EventCards {
 	private static long photoSince;
 	private static String line;
 	private static long lineSince;
-	private static float work;
-	private static long workSince;
 	private static int answer = -1;
 	private static String answered = "";
 	private static double speed;
@@ -48,7 +46,6 @@ final class EventCards {
 		mistake = null;
 		photo = null;
 		line = null;
-		workSince = 0;
 		answer = -1;
 		place = null;
 	}
@@ -72,10 +69,6 @@ final class EventCards {
 				line = tag.getStringOr("line", "");
 				lineSince = now;
 				RoastVoice.say(line);
-			}
-			case "work" -> {
-				work = tag.getFloatOr("work", 0);
-				workSince = now;
 			}
 			case "answer" -> {
 				answer = tag.getIntOr("slot", -1);
@@ -108,7 +101,6 @@ final class EventCards {
 			case "speed_limit" -> sign(d, l);
 			case "shell_game" -> cups(d, l);
 			case "bomb" -> bomb(d, l);
-			case "minefield" -> detector(d);
 			case "piano" -> {
 				if (ClientMatch.running - l.begin() < 200) d.centeredShadowed(Component.translatable("event.lockout.piano.hint"), d.width() / 2F, d.height() - 74, 0.9F, Style.GOLD);
 			}
@@ -418,21 +410,6 @@ final class EventCards {
 			if (chosen && !judged) d.item("shears", wx + ww - 14, wy + Mth.sin(Util.getMillis() / 150F), 14);
 		}
 		if (judged) d.centeredShadowed(Component.translatable("event.lockout.bomb." + (good ? "safe" : "boom")), d.width() / 2F, y + h + 5, 1.4F, edge);
-	}
-
-	private static void detector(Draw d) {
-		int[] gauge = EventView.gauge("minefield");
-		if (gauge == null) return;
-		float x = d.width() / 2F;
-		int lit = gauge[0] / 2;
-		for (int i = 0; i < 10; i++) {
-			int color = i < 4 ? 0xFF4CD070 : i < 7 ? 0xFFFFC83D : 0xFFFF4040;
-			float h = 6 + i * 1.4F;
-			d.rect(x - 40 + i * 8, 46 - h, 6, h, i < lit ? color : 0xA0202228);
-		}
-		boolean busy = Util.getMillis() - workSince < 300;
-		d.centeredShadowed(Component.translatable("event.lockout.minefield." + (busy ? "working" : lit > 7 ? "close" : lit > 3 ? "near" : "far")), x, 51, 1, lit > 7 ? Style.BAD : Style.WARM);
-		if (busy) d.bar(x - 40, 63, 80, 4, work, Style.GOOD);
 	}
 
 	private static void narrator(Draw d) {

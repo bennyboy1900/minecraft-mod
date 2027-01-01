@@ -51,6 +51,11 @@ final class ToolEvents {
 		return s.players().stream().allMatch(p -> EquipmentSlot.VALUES.stream().anyMatch(slot -> p.getItemBySlot(slot).has(DataComponents.ENCHANTABLE)));
 	}
 
+	/** Tools, weapons and armour, everything that wears out. */
+	static boolean wears(ItemStack stack) {
+		return stack.isDamageableItem();
+	}
+
 	static boolean tool(ItemStack stack) {
 		return stack.isDamageableItem() && !stack.has(DataComponents.EQUIPPABLE);
 	}
@@ -143,7 +148,7 @@ final class ToolEvents {
 	static final class Durability extends Change {
 		@Override
 		boolean change(ServerPlayer player) {
-			return replaceAll(player, ToolEvents::tool, s -> {
+			return replaceAll(player, ToolEvents::wears, s -> {
 				s.setDamageValue(s.getMaxDamage() - 1 - random.nextInt(s.getMaxDamage()));
 				return s;
 			});

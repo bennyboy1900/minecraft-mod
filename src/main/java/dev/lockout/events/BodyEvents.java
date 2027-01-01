@@ -100,6 +100,9 @@ final class BodyEvents {
 
 	/** Four blocks tall: walks over walls, tramples trees and shakes the ground. */
 	private static final class Giant extends Run {
+		/** How deep everybody has fallen since they last stood on something. */
+		private final Map<UUID, Double> falls = new HashMap<>();
+
 		@Override
 		protected void join(ServerPlayer player) {
 			multiply(player, Attributes.SCALE, 2.6);
@@ -123,12 +126,39 @@ final class BodyEvents {
 					if (level.getBlockState(pos).is(BlockTags.LEAVES)) level.destroyBlock(pos, random.nextInt(3) == 0, player);
 				}
 			}
+			stomp(player, level);
 			if (player.onGround() && player.getKnownMovement().horizontalDistanceSqr() > 0.01 && every(9)) {
 				particles(level, dust(level.getBlockState(under(player))), player.position(), 24, 0.7, 0.1);
 				sound(player, SoundEvents.IRON_GOLEM_STEP, 1.2F, 0.5F);
 				for (Mob mob : monsters(level, player.position(), 3)) mob.hurtServer(level, level.damageSources().playerAttack(player), 4);
 				match.online().stream().filter(o -> o.level() == level && o.distanceTo(player) < 20).forEach(o -> show(o, "step", new CompoundTag()));
 			}
+		}
+
+		/** Whoever lands on a mob squashes it. The higher the jump, the flatter. */
+		private void stomp(ServerPlayer player, ServerLevel level) {
+			double fall = falls.getOrDefault(player.getUUID(), 0.0);
+			if (!player.onGround()) {
+				falls.put(player.getUUID(), Math.max(fall, player.fallDistance));
+				return;
+			}
+			falls.remove(player.getUUID());
+			if (fall < 0.6) return;
+			List<Mob> below = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(0.7, 0, 0.7).expandTowards(0, -1, 0), m -> m.isAlive() && m.getY() < player.getY() + 1.5);
+			if (below.isEmpty()) return;
+			for (Mob mob : below) {
+				mob.hurtServer(level, level.damageSources().playerAttack(player), (float) (8 + fall * 3));
+				particles(level, ParticleTypes.CRIT, mob.position().add(0, mob.getBbHeight() * 0.6, 0), 14, 0.35, 0.3);
+				if (mob.isAlive()) push(mob, mob.position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(0.6).add(0, 0.25, 0));
+				else {
+					CompoundTag tag = new CompoundTag();
+					tag.putInt("entity", mob.getId());
+					showAll("flat", tag);
+				}
+			}
+			sound(player, SoundEvents.MACE_SMASH_GROUND, 1, 0.7F);
+			particles(level, dust(level.getBlockState(under(player))), player.position(), 40, 1, 0.15);
+			match.online().stream().filter(o -> o.level() == level && o.distanceTo(player) < 20).forEach(o -> show(o, "step", new CompoundTag()));
 		}
 
 		@Override

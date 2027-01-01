@@ -45,7 +45,6 @@ final class CarnivalEvents {
 	static List<EventDef> challenges() {
 		Group g = new Group("challenge");
 		g.add("cannonball", "firework_rocket", "mixed", 4, 24, 1, "push place gravity body sneak", s -> s.outside() && s.grounded(), Cannonball::new);
-		g.add("whack_a_mole", "brown_wool", "mixed", 3, 36, 1, "place swing", s -> s.grounded() && s.room(2), WhackAMole::new);
 		return g.list;
 	}
 
@@ -438,82 +437,6 @@ final class CarnivalEvents {
 		@Override
 		protected void stop() {
 			each(p -> softLanding(p, 200));
-		}
-	}
-
-	// ------------------------------------------------------------------ whack a mole
-
-	/** They come up, they look around, they go down again. One of them is not a mole. */
-	private static final class WhackAMole extends Run {
-		static final int UP = 38;
-		private record Mole(int id, ServerLevel level, Vec3 at, int kind, int born) {
-		}
-
-		private final List<Mole> moles = new ArrayList<>();
-		private int ids;
-
-		@Override
-		protected void tick() {
-			moles.removeIf(m -> time > m.born + UP);
-			if (left() < UP || !every(Math.max(7, 15 - time / 90))) return;
-			each(p -> {
-				BlockPos pos = spot(p, 2, 4.5);
-				if (pos == null || moles.stream().anyMatch(m -> m.at.distanceTo(center(pos)) < 1.4)) return;
-				int roll = random.nextInt(10);
-				Mole mole = new Mole(++ids, p.level(), center(pos), roll == 0 ? 2 : roll < 3 ? 1 : 0, time);
-				moles.add(mole);
-				CompoundTag tag = at(mole.at);
-				tag.putInt("mole", mole.id);
-				tag.putInt("kind", mole.kind);
-				tag.putInt("ticks", UP);
-				showAll("mole", tag);
-				particles(mole.level, dust(mole.level.getBlockState(pos.below())), mole.at, 12, 0.3, 0.1);
-				sound(mole.level, mole.at, named(mole.kind == 1 ? "entity.creeper.hurt" : "entity.rabbit.ambient"), 1, 1.3F);
-			});
-		}
-
-		@Override
-		protected void tick(ServerPlayer p) {
-			if (!swung(p)) return;
-			Mole best = null;
-			double most = 0.86;
-			for (Mole m : moles) {
-				Vec3 to = m.at.add(0, 0.5, 0).subtract(p.getEyePosition());
-				if (m.level != p.level() || to.length() > 5.5 || time < m.born + 3) continue;
-				double aim = to.normalize().dot(p.getLookAngle());
-				if (aim > most) {
-					most = aim;
-					best = m;
-				}
-			}
-			if (best == null) return;
-			moles.remove(best);
-			CompoundTag tag = new CompoundTag();
-			tag.putInt("mole", best.id);
-			showAll("whacked", tag);
-			if (best.kind == 1) {
-				farParticles(best.level, ParticleTypes.EXPLOSION, best.at.add(0, 0.5, 0), 3, 0.4, 0);
-				sound(best.level, best.at, SoundEvents.GENERIC_EXPLODE.value(), 1, 1.4F);
-				say(p, "creeper");
-				number(p, Math.max(0, number(p) - 2));
-				punish(p, 2, 0.5);
-			} else {
-				count(p, best.kind == 2 ? 3 : 1);
-				particles(best.level, ParticleTypes.CRIT, best.at.add(0, 0.7, 0), 16, 0.3, 0.3);
-				sound(best.level, best.at, SoundEvents.PLAYER_ATTACK_STRONG, 1, 1.2F);
-				sound(best.level, best.at, best.kind == 2 ? SoundEvents.PLAYER_LEVELUP : named("entity.rabbit.hurt"), 1, 1.2F);
-				if (best.kind == 2) showAll("confetti", at(best.at));
-			}
-			gauge(p, Math.min(18, number(p)), 18);
-		}
-
-		@Override
-		protected void stop() {
-			each(p -> {
-				say(p, "result", number(p));
-				if (number(p) >= 5) reward(p, number(p) >= 18 ? 3 : number(p) >= 11 ? 2 : 1);
-				else failed(p);
-			});
 		}
 	}
 

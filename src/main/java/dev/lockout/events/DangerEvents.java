@@ -44,7 +44,7 @@ public final class DangerEvents {
 		g.add("tsunami", "water_bucket", "mixed", 10, 50, 1, "sky weather place push gravity bend", s -> s.outside() && s.sameLevel() && s.grounded(), Tsunami::new);
 		g.add("crumbling_floor", "suspicious_gravel", "bad", 5, 32, 1.1, "blocks ground floor", s -> s.grounded() && !s.end() && !s.nether(), CrumblingFloor::new);
 		g.add("spikes", "pointed_dripstone", "bad", 5, 30, 1, "place", s -> s.grounded(), Spikes::new);
-		g.add("arrow_rain", "arrow", "bad", 5, 27, 1, "sky", Scene::anyOutside, ArrowRain::new);
+		g.add("arrow_rain", "arrow", "bad", 5, 21, 1, "sky", Scene::anyOutside, ArrowRain::new);
 		g.add("thunderstorm", "lightning_rod", "bad", 5, 30, 1, "sky weather", Scene::anyOutside, Thunderstorm::new);
 		return g.list;
 	}
@@ -340,13 +340,18 @@ public final class DangerEvents {
 
 	// ------------------------------------------------------------------ arrows
 
-	/** Three volleys with a pause to find a roof. */
+	/** Three volleys with a pause to find a roof. The first one comes right after the countdown of the event. */
 	private static final class ArrowRain extends Run {
 		private static final int WAVE = 170, NOTICE = 70;
 
 		@Override
+		protected void warn(int left) {
+			if (left > 0 && left <= 60 && left % 20 == 0) each(p -> sound(p, SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), 1, 1.5F - left / 90F));
+		}
+
+		@Override
 		protected void tick(ServerPlayer p) {
-			int t = time % WAVE;
+			int t = (time + NOTICE) % WAVE;
 			if (t < NOTICE) {
 				if (t % 20 == 0) {
 					say(p, "cover", (NOTICE - t + 19) / 20);

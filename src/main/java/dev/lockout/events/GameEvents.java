@@ -44,7 +44,6 @@ final class GameEvents {
 		g.add("piano", "note_block", "good", 4, 50, 1, "place floor", s -> s.grounded() && s.sameLevel() && ChallengeEvents.LaserRope.flat(s.players().getFirst()), Piano::new);
 		g.add("shell_game", "ender_pearl", "mixed", 2, 16, 1, "hotbar card", s -> true, ShellGame::new);
 		g.add("bomb", "tnt", "bad", 3, 28, 1, "hotbar card sneak", s -> true, Bomb::new);
-		g.add("minefield", "light_weighted_pressure_plate", "bad", 5, 32, 1, "place sneak", s -> s.grounded() && !s.calm(), Minefield::new);
 		g.add("red_button", "stone_button", "mixed", 3, 32, 1, "place", s -> s.grounded(), RedButton::new);
 		return g.list;
 	}
@@ -480,100 +479,6 @@ final class GameEvents {
 			launch(p, p.position().subtract(from).multiply(1, 0, 1).normalize().scale(0.8).add(0, 0.6, 0));
 			softLanding(p, 60);
 			deadly(p, damage);
-		}
-	}
-
-	/** Beeps tell the distance. Sneaking next to a mine defuses it. */
-	private static final class Minefield extends Run {
-		private static final int GOAL = 3;
-		private static final int WORK = 24;
-
-		private static final class Mine {
-			final Vec3 pos;
-			final ServerLevel level;
-			int work;
-
-			Mine(ServerLevel level, Vec3 pos) {
-				this.level = level;
-				this.pos = pos;
-			}
-		}
-
-		private final List<Mine> mines = new ArrayList<>();
-
-		@Override
-		protected void warn(int left) {
-			if (left % 25 == 0) each(p -> sound(p, named("block.lever.click"), 1, 0.6F));
-		}
-
-		@Override
-		protected void start() {
-			each(p -> {
-				for (int i = 0; i < 26 && mines.stream().filter(m -> m.level == p.level() && m.pos.distanceTo(p.position()) < 14).count() < 14; i++) {
-					BlockPos spot = spot(p.level(), p.blockPosition(), 3, 13);
-					if (spot == null) continue;
-					Vec3 pos = center(spot);
-					if (mines.stream().anyMatch(m -> m.level == p.level() && m.pos.distanceTo(pos) < 2.6) || players().stream().anyMatch(o -> o.level() == p.level() && o.position().distanceTo(pos) < 2.8)) continue;
-					mines.add(new Mine(p.level(), pos));
-				}
-			});
-			sync();
-		}
-
-		private void sync() {
-			ListTag list = new ListTag();
-			mines.forEach(m -> list.add(at(m.pos)));
-			data.put("mines", list);
-			match.markDirty();
-		}
-
-		@Override
-		protected void tick(ServerPlayer p) {
-			Mine near = mines.stream().filter(m -> m.level == p.level()).min(Comparator.comparingDouble(m -> m.pos.distanceTo(p.position()))).orElse(null);
-			if (near == null) return;
-			double distance = near.pos.distanceTo(p.position());
-			int danger = (int) Math.round(Math.clamp((7.5 - distance) / 6.5, 0, 1) * 20);
-			gauge(p, danger, 20);
-			if (danger > 0 && every(Math.max(3, 26 - danger))) sound(p, SoundEvents.NOTE_BLOCK_BIT.value(), 0.7F, 0.8F + danger * 0.055F);
-			if (distance < 2.3 && p.isShiftKeyDown() && distance > 0.4) {
-				if (++near.work % 6 == 0) sound(p, SoundEvents.REDSTONE_TORCH_BURNOUT, 0.3F, 2);
-				CompoundTag tag = new CompoundTag();
-				tag.putFloat("work", near.work / (float) WORK);
-				if (near.work % 3 == 0) show(p, "work", tag);
-				if (near.work < WORK) return;
-				mines.remove(near);
-				sync();
-				sound(p, SoundEvents.TRIPWIRE_CLICK_OFF, 1.2F, 1.4F);
-				sound(p, SoundEvents.NOTE_BLOCK_BELL.value(), 1, 1.4F);
-				particles(p.level(), ParticleTypes.HAPPY_VILLAGER, near.pos.add(0, 0.4, 0), 14, 0.3, 0);
-				drop(p.level(), near.pos.add(0, 0.5, 0), Gifts.roll(1, random));
-				say(p, "defused", Math.min(GOAL, count(p, 1)), GOAL);
-				if (number(p) == GOAL) reward(p, 3);
-				return;
-			}
-			near.work = 0;
-			if (distance > 0.95 || !p.onGround()) return;
-			mines.remove(near);
-			sync();
-			sound(p, SoundEvents.TRIPWIRE_CLICK_ON, 1.5F, 0.8F);
-			sound(p, SoundEvents.GENERIC_EXPLODE.value(), 2, 1.1F);
-			farParticles(p.level(), ParticleTypes.EXPLOSION_EMITTER, near.pos.add(0, 0.5, 0), 1, 0, 0);
-			particles(p.level(), dust(p.level().getBlockState(under(p))), near.pos.add(0, 0.5, 0), 60, 0.6, 0.3);
-			show(p, "shake", new CompoundTag());
-			launch(p, new Vec3(random.nextGaussian() * 0.2, 0.85, random.nextGaussian() * 0.2));
-			softLanding(p, 80);
-			deadly(p, 7 + 3 * mistakesHere.merge(p.getUUID(), 1, Integer::sum));
-		}
-
-		private final Map<UUID, Integer> mistakesHere = new HashMap<>();
-
-		/** Whatever is left goes up as fireworks. */
-		@Override
-		protected void stop() {
-			for (Mine m : mines) {
-				farParticles(m.level, ParticleTypes.FIREWORK, m.pos.add(0, 1, 0), 25, 0.2, 0.18);
-				if (random.nextInt(3) == 0) sound(m.level, m.pos, SoundEvents.FIREWORK_ROCKET_BLAST, 1, 0.8F + random.nextFloat() * 0.5F);
-			}
 		}
 	}
 

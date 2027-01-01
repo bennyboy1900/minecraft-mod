@@ -553,6 +553,8 @@ final class MoreForms {
 			float tough = b.getExplosionResistance();
 			if (stack.is(ItemTags.SULFUR_CUBE_ARCHETYPE_EXPLOSIVE)) return new Trait("tnt", 0, 0.5, 1.5, 1.2, 0.5, 0.3, 1, 0);
 			if (b == Blocks.SLIME_BLOCK) return new Trait("slime", 2, 0.7, 1.1, 1.6, 1, 0.5, 1, 0);
+			Trait own = special(b, BuiltInRegistries.BLOCK.getKey(b).getPath());
+			if (own != null) return own;
 			if (stack.is(ItemTags.SULFUR_CUBE_ARCHETYPE_STICKY) || b == Blocks.HONEY_BLOCK) return new Trait("honey", 4, 0.8, 0.8, 1, 0, 2, 1, 0.5);
 			if (stack.is(ItemTags.SULFUR_CUBE_ARCHETYPE_HOT)) return new Trait("magma", 2, 0.8, 1.1, 1.1, 0.4, 0.5, 1, 0);
 			if (stack.is(ItemTags.SULFUR_CUBE_ARCHETYPE_COLD)) return new Trait("blue_ice", 2, 0.9, 1.9, 1, 0.1, 0.04, 1, 0.3);
@@ -573,10 +575,35 @@ final class MoreForms {
 			if (stack.is(ItemTags.SULFUR_CUBE_ARCHETYPE_SLOW_BOUNCY) || tough >= 3) return new Trait("stone", Math.clamp(Math.round(tough), 3, 10), 0.7, 0.9, 1.1, 0.45, 0.6, 1, 0.5);
 			return new Trait("dirt", 2, 0.9, 1.1, 1.15, 0.45, 0.6, 1, 0);
 		}
+
+		/** Blocks with an idea of their own, or null. */
+		private static Trait special(Block b, String id) {
+			if (b == Blocks.GOLD_BLOCK || b == Blocks.RAW_GOLD_BLOCK || b == Blocks.GILDED_BLACKSTONE) return new Trait("gold", 4, 0.8, 1.2, 1.1, 0.1, 0.8, 1, 0.5);
+			if (b == Blocks.DIAMOND_BLOCK) return new Trait("diamond", 12, 0.4, 1, 1, 0.1, 0.8, 1, 0.8);
+			if (b == Blocks.EMERALD_BLOCK) return new Trait("emerald", 6, 0.7, 1.2, 1.1, 0.2, 0.8, 1, 0.3);
+			if (b == Blocks.LAPIS_BLOCK || b == Blocks.BOOKSHELF) return new Trait("wisdom", 2, 0.9, 1.1, 1.4, 0.7, 0.7, 1, 0);
+			if (b == Blocks.COAL_BLOCK) return new Trait("coal", 3, 0.8, 1.1, 1.1, 0.2, 0.7, 1, 0.3);
+			if (id.contains("copper") && !id.endsWith("_ore")) return new Trait("copper", 4, 0.75, 1, 1, 0.1, 0.8, 1, 0.6);
+			if (b == Blocks.SPONGE || b == Blocks.WET_SPONGE) return new Trait("sponge", 2, 0.8, 1.2, 1.3, 0.6, 0.8, 1, 0);
+			if (b == Blocks.PUMPKIN || b == Blocks.CARVED_PUMPKIN || b == Blocks.JACK_O_LANTERN) return new Trait("pumpkin", 2, 0.9, 1.2, 1.1, 0.3, 0.6, 1, 0);
+			if (b == Blocks.MELON) return new Trait("melon", 3, 0.9, 1.1, 1.2, 0.4, 0.6, 1, 0);
+			if (b == Blocks.HAY_BLOCK) return new Trait("hay", 3, 0.8, 1, 1.2, 0.4, 0.8, 1, 0);
+			if (b == Blocks.GLOWSTONE || b == Blocks.SEA_LANTERN || b == Blocks.SHROOMLIGHT || b == Blocks.REDSTONE_LAMP || id.endsWith("froglight")) return new Trait("glow", 2, 0.9, 1.3, 1.2, 0.3, 0.6, 1, 0);
+			if (b == Blocks.AMETHYST_BLOCK || b == Blocks.BUDDING_AMETHYST) return new Trait("amethyst", 3, 0.8, 1.1, 1.2, 0.3, 0.6, 1, 0.2);
+			if (b == Blocks.SCULK) return new Trait("sculk", 8, 0.7, 0.9, 1, 0, 1, 1, 0.8);
+			if (b == Blocks.NETHERRACK || b == Blocks.CRIMSON_NYLIUM || b == Blocks.WARPED_NYLIUM) return new Trait("netherrack", 2, 0.9, 1.4, 1.2, 0.3, 0.5, 1, 0);
+			if (id.contains("end_stone") || id.contains("purpur")) return new Trait("end", 2, 1, 1.2, 1.3, 0.3, 0.6, 0.6, 0);
+			if (b == Blocks.MOSS_BLOCK || b == Blocks.PALE_MOSS_BLOCK || id.endsWith("_leaves")) return new Trait("green", 2, 0.9, 1.2, 1.3, 0.5, 0.6, 0.7, 0);
+			if (b == Blocks.NOTE_BLOCK) return new Trait("note", 2, 0.9, 1.2, 1.5, 0.8, 0.5, 1, 0);
+			if (b == Blocks.SNOW_BLOCK) return new Trait("snow", 2, 0.9, 1.5, 1.1, 0.2, 0.15, 1, 0);
+			if (b == Blocks.BONE_BLOCK) return new Trait("bone", 5, 0.7, 1.1, 1.1, 0.3, 0.6, 1, 0.4);
+			return null;
+		}
 	}
 
 	static final class Sulfur extends Form {
-		private static final Set<String> TALK = Set.of("tnt", "slime", "honey", "magma", "blue_ice", "ice", "mushroom", "wool", "soul", "cactus", "redstone", "glass", "obsidian", "sand", "metal", "fast", "wood", "stone", "dirt");
+		private static final Set<String> TALK = Set.of("gold", "diamond", "emerald", "wisdom", "coal", "copper", "sponge", "pumpkin", "melon", "hay", "glow", "amethyst", "sculk", "netherrack", "end", "green", "note", "snow", "bone",
+				"tnt", "slime", "honey", "magma", "blue_ice", "ice", "mushroom", "wool", "soul", "cactus", "redstone", "glass", "obsidian", "sand", "metal", "fast", "wood", "stone", "dirt");
 		private static final int FUSE = 70;
 		private BlockState eaten;
 		private Trait trait = Trait.NONE;
@@ -678,6 +705,136 @@ final class MoreForms {
 					// Nobody sees a pane of glass.
 					for (Mob e : Run.mobs(level, p.position(), 32)) if (e.getTarget() == p) e.setTarget(null);
 				}
+				default -> special(p, level);
+			}
+		}
+
+		/** The blocks with an idea of their own. */
+		private void special(ServerPlayer p, ServerLevel level) {
+			Vec3 middle = p.position().add(0, 0.7, 0);
+			switch (trait.name) {
+				case "gold" -> {
+					for (var e : level.getEntities(p, p.getBoundingBox().inflate(9), e -> e instanceof ItemEntity || e instanceof net.minecraft.world.entity.ExperienceOrb)) {
+						Vec3 way = middle.subtract(e.position());
+						if (way.length() > 0.8) e.setDeltaMovement(way.normalize().scale(Math.min(0.55, 0.18 + 0.8 / way.length())));
+						e.needsSync = true;
+						if (run.every(4)) Run.particles(level, ParticleTypes.WAX_ON, e.position().add(0, 0.2, 0), 1, 0.1, 0);
+					}
+				}
+				case "coal" -> {
+					if (run.every(2)) Run.particles(level, ParticleTypes.LARGE_SMOKE, middle, 4, 0.9, 0.02);
+					if (run.every(10)) for (Mob e : Run.monsters(level, p.position(), 6)) {
+						// Blind monsters do not find anybody.
+						e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), p);
+						e.setTarget(null);
+						e.getNavigation().stop();
+					}
+				}
+				case "copper" -> {
+					if (run.every(4)) Run.particles(level, ParticleTypes.ELECTRIC_SPARK, middle, 3, 0.7, 0.1);
+					if (!run.every(50)) return;
+					Run.monsters(level, p.position(), 14).stream().filter(p::hasLineOfSight).min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p))).ifPresent(e -> {
+						var bolt = EntityTypes.LIGHTNING_BOLT.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+						if (bolt != null) {
+							bolt.snapTo(e.getX(), e.getY(), e.getZ());
+							bolt.setVisualOnly(true);
+							level.addFreshEntity(bolt);
+						}
+						e.hurtServer(level, p.damageSources().playerAttack(p), 12);
+					});
+				}
+				case "sponge" -> {
+					p.setAirSupply(p.getMaxAirSupply());
+					if (!run.every(2)) return;
+					BlockPos at = BlockPos.containing(middle);
+					boolean any = false;
+					for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -4, -4), at.offset(4, 4, 4))) {
+						if (pos.distSqr(at) > 18 || !level.getBlockState(pos).is(Blocks.WATER)) continue;
+						// It comes back behind the cube.
+						run.place(level, pos.immutable(), Blocks.AIR.defaultBlockState(), 60);
+						any = true;
+					}
+					if (any && run.every(8)) Run.sound(p, SoundEvents.SPONGE_ABSORB, 0.7F, 1);
+				}
+				case "pumpkin" -> {
+					if (run.every(5)) for (Mob e : Run.monsters(level, p.position(), 11)) {
+						Vec3 to = e.position().add(away(p, e).scale(8));
+						e.setTarget(null);
+						e.getNavigation().moveTo(to.x, to.y, to.z, 1.5);
+						if (run.random.nextInt(4) == 0) Run.particles(level, ParticleTypes.SPLASH, e.getEyePosition(), 6, 0.2, 0.1);
+					}
+				}
+				case "melon" -> {
+					if (run.every(30)) for (ServerPlayer o : level.players()) if (o.distanceTo(p) < 8 && o.getFoodData().needsFood()) {
+						o.getFoodData().eat(2, 0.5F);
+						Run.sound(o, SoundEvents.GENERIC_EAT, 0.6F, 1.2F);
+						Run.particles(level, Run.dust(eaten), middle, 8, 0.5, 0.1);
+					}
+				}
+				case "hay" -> {
+					if (run.every(10)) for (Mob e : Run.mobs(level, p.position(), 20)) if (e instanceof net.minecraft.world.entity.animal.Animal && e.distanceTo(p) > 2.5) {
+						e.getNavigation().moveTo(p, 1.4);
+						if (run.random.nextInt(8) == 0) Run.particles(level, ParticleTypes.HEART, e.getEyePosition().add(0, 0.4, 0), 1, 0.1, 0);
+					}
+				}
+				case "glow" -> {
+					if (run.every(20)) for (Mob e : Run.mobs(level, p.position(), 40)) e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0, false, false));
+					if (run.every(6)) Run.particles(level, ParticleTypes.END_ROD, middle, 1, 0.7, 0.01);
+				}
+				case "amethyst" -> {
+					if (!run.every(60)) return;
+					for (int i = 0; i < 40; i++) Run.particles(level, ParticleTypes.WITCH, middle.add(Math.cos(i * 0.157) * 5, -0.3, Math.sin(i * 0.157) * 5), 1, 0.05, 0);
+					Run.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 2, 1);
+					Run.sound(p, Run.named("block.amethyst_cluster.break"), 1, 0.7F);
+					for (Mob e : Run.monsters(level, p.position(), 5.5)) {
+						e.hurtServer(level, p.damageSources().playerAttack(p), 7);
+						run.push(e, away(p, e).scale(0.5).add(0, 0.25, 0));
+					}
+				}
+				case "sculk" -> {
+					if (run.every(8)) Run.particles(level, ParticleTypes.SCULK_SOUL, middle, 1, 0.6, 0.02);
+					if (!run.every(80)) return;
+					Vec3 look = p.getLookAngle(), from = p.getEyePosition();
+					for (int i = 1; i < 14; i++) Run.farParticles(level, ParticleTypes.SONIC_BOOM, from.add(look.scale(i)), 1, 0, 0);
+					Run.sound(p, SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 1.1F);
+					for (LivingEntity e : others(p, p.getBoundingBox().expandTowards(look.scale(14)).inflate(1.5))) {
+						Vec3 to = e.getBoundingBox().getCenter().subtract(from);
+						double along = to.dot(look);
+						if (along < 0 || along > 14 || to.subtract(look.scale(along)).length() > 1.7) continue;
+						e.hurtServer(level, p.damageSources().sonicBoom(p), e instanceof ServerPlayer ? 4 : 14);
+						run.push(e, look.multiply(1, 0, 1).scale(1.1).add(0, 0.35, 0));
+					}
+				}
+				case "netherrack" -> {
+					p.clearFire();
+					BlockPos behind = BlockPos.containing(p.position().subtract(p.getKnownMovement().multiply(1, 0, 1).normalize().scale(1.3)).add(0, 0.2, 0));
+					if (p.onGround() && run.every(2) && p.getKnownMovement().horizontalDistance() > 0.08 && level.getBlockState(behind).isAir() && level.getBlockState(behind.below()).isFaceSturdy(level, behind.below(), net.minecraft.core.Direction.UP)
+							&& !level.getBlockState(behind.below()).ignitedByLava()) run.place(level, behind, Blocks.FIRE.defaultBlockState(), 70);
+				}
+				case "green" -> {
+					if (!run.every(4)) return;
+					BlockPos pos = p.blockPosition().offset(run.random.nextInt(7) - 3, run.random.nextInt(3) - 1, run.random.nextInt(7) - 3);
+					BlockState state = level.getBlockState(pos);
+					if (!(state.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock plant) || !plant.isValidBonemealTarget(level, pos, state, net.minecraft.world.level.block.BonemealSource.INTERACTION)) return;
+					plant.performBonemeal(level, level.getRandom(), pos, state, net.minecraft.world.level.block.BonemealSource.INTERACTION);
+					Run.particles(level, ParticleTypes.HAPPY_VILLAGER, Vec3.atCenterOf(pos), 8, 0.5, 0);
+				}
+				case "snow" -> {
+					if (run.every(3)) Run.particles(level, ParticleTypes.SNOWFLAKE, middle, 2, 0.6, 0.02);
+					if (!run.every(9)) return;
+					Run.monsters(level, p.position(), 13).stream().filter(p::hasLineOfSight).min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p))).ifPresent(e -> {
+						var ball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(level, p, new ItemStack(Items.SNOWBALL));
+						Vec3 to = e.getEyePosition().subtract(ball.position());
+						ball.shoot(to.x, to.y + to.horizontalDistance() * 0.1, to.z, 1.9F, 2);
+						level.addFreshEntity(ball);
+						Run.sound(p, SoundEvents.SNOWBALL_THROW, 0.7F, 0.9F);
+						e.hurtServer(level, p.damageSources().thrown(ball, p), 3);
+						e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), p);
+					});
+				}
+				case "bone" -> {
+					for (Mob e : Run.mobs(level, p.position(), 32)) if (e.getTarget() == p && e.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) e.setTarget(null);
+				}
 				default -> {
 				}
 			}
@@ -697,6 +854,19 @@ final class MoreForms {
 			run.anim(p, "squish");
 			Run.sound(p, eaten == null ? SoundEvents.SULFUR_CUBE_SQUISH : SoundEvents.SULFUR_CUBE_BOUNCE, 0.8F, 1);
 			Run.particles(level, eaten == null ? ParticleTypes.SULFUR_CUBE_GOO : Run.dust(eaten), p.position().add(0, 0.1, 0), 14, 0.6, 0.1);
+			if (trait.name.equals("wisdom")) {
+				net.minecraft.world.entity.ExperienceOrb.award(level, p.position().add(0, 0.3, 0), 2);
+				Run.particles(level, ParticleTypes.ENCHANT, p.position().add(0, 1, 0), 20, 0.6, 0.4);
+			}
+			if (trait.name.equals("note")) {
+				Run.sound(p, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 2, 0.8F);
+				for (float pitch : new float[]{0.84F, 1.06F, 1.26F}) Run.sound(p, SoundEvents.NOTE_BLOCK_PLING.value(), 1, pitch);
+				Run.particles(level, ParticleTypes.NOTE, p.position().add(0, 1.2, 0), 12, 1.2, 1);
+				for (LivingEntity e : others(p, p.getBoundingBox().inflate(5, 1.5, 5))) if (e.onGround()) {
+					run.push(e, new Vec3(0, 0.95, 0));
+					if (e instanceof ServerPlayer o) run.softLanding(o, 80);
+				}
+			}
 			// Sand and metal come down like a hammer.
 			if (fall < 1.4 || !trait.name.equals("sand") && !trait.name.equals("metal") && !trait.name.equals("obsidian")) return;
 			for (LivingEntity e : others(p, p.getBoundingBox().inflate(3, 1, 3))) {
@@ -749,6 +919,13 @@ final class MoreForms {
 			if (TALK.contains(trait.name)) p.sendOverlayMessage(Component.translatable("event.lockout.be_sulfur." + trait.name, new ItemStack(state.getBlock()).getHoverName(), (int) trait.hearts).withColor(0xFFE86A));
 		}
 
+		@Override
+		void kill(ServerPlayer p, LivingEntity victim) {
+			if (!trait.name.equals("emerald")) return;
+			Run.drop(p.level(), victim.position().add(0, 0.5, 0), new ItemStack(Items.EMERALD, 1 + run.random.nextInt(3)));
+			Run.particles(p.level(), ParticleTypes.HAPPY_VILLAGER, victim.position().add(0, 0.8, 0), 12, 0.4, 0);
+		}
+
 		/** The old block comes out again as something to pick up. */
 		private void spit(ServerPlayer p) {
 			if (eaten == null) return;
@@ -778,7 +955,7 @@ final class MoreForms {
 		@Override
 		float taken(ServerPlayer p, DamageSource source, float amount) {
 			if (source.is(DamageTypeTags.IS_FALL)) return eaten == null ? amount * 0.4F : 0;
-			if (trait.name.equals("magma") && source.is(DamageTypeTags.IS_FIRE)) return 0;
+			if ((trait.name.equals("magma") || trait.name.equals("netherrack")) && source.is(DamageTypeTags.IS_FIRE)) return 0;
 			return (float) (amount * trait.taken);
 		}
 
@@ -791,6 +968,20 @@ final class MoreForms {
 				eaten = null;
 				become(p, Trait.NONE);
 				for (LivingEntity e : others(p, p.getBoundingBox().inflate(3.5))) e.hurtServer(p.level(), p.damageSources().playerAttack(p), 9);
+			}
+			if (trait.name.equals("diamond") && source.getEntity() instanceof LivingEntity e && e != p) {
+				e.hurtServer(p.level(), p.damageSources().thorns(p), e instanceof ServerPlayer ? 3 : 9);
+				Run.sound(e, SoundEvents.THORNS_HIT, 1, 1.3F);
+				Run.particles(p.level(), Run.dust(eaten), e.getBoundingBox().getCenter(), 14, 0.3, 0.2);
+			}
+			if (trait.name.equals("end") && source.getEntity() != null && source.getEntity() != p) {
+				BlockPos to = run.spot(p, 6, 12);
+				if (to != null) {
+					Run.particles(p.level(), ParticleTypes.PORTAL, p.position().add(0, 0.7, 0), 40, 0.5, 0.5);
+					p.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+					p.resetFallDistance();
+					Run.sound(p, SoundEvents.ENDERMAN_TELEPORT, 1, 1.2F);
+				}
 			}
 			if (trait.name.equals("slime") && source.getEntity() instanceof LivingEntity e && e != p) run.push(e, away(p, e).scale(1.6).add(0, 0.6, 0));
 		}

@@ -276,9 +276,12 @@ final class CreatureEvents {
 
 	/** What they always wanted to say. Some of them know where ores are. */
 	private static final class TalkingMobs extends Run {
-		private static final List<String> KNOWN = List.of("cow", "pig", "chicken", "sheep", "villager", "zombie", "skeleton", "creeper", "spider");
+		/** Lines for everybody, and for each of those that have their own. */
+		private static final int ANY = 46, OWN = 7;
+		private static final List<String> KNOWN = List.of("cow", "pig", "chicken", "sheep", "villager", "zombie", "skeleton", "creeper", "spider", "enderman", "slime", "bat", "wolf", "cat", "horse", "squid", "witch", "iron_golem", "piglin", "bee");
+		/** What everybody has already heard. The good ones get old quickly. */
+		private final Set<String> told = new HashSet<>();
 		private final Map<Mob, Integer> spoken = new HashMap<>();
-		private String last = "";
 
 		@Override
 		protected void tick() {
@@ -290,7 +293,7 @@ final class CreatureEvents {
 				spoken.put(mob, time);
 				CompoundTag tag = new CompoundTag();
 				tag.putInt("entity", mob.getId());
-				BlockPos ore = random.nextInt(3) == 0 ? ore(p.level(), mob.blockPosition()) : null;
+				BlockPos ore = random.nextInt(6) == 0 ? ore(p.level(), mob.blockPosition()) : null;
 				String line;
 				if (ore != null) {
 					line = "ore";
@@ -298,10 +301,11 @@ final class CreatureEvents {
 					tag.putInt("depth", mob.blockPosition().getY() - ore.getY());
 				} else {
 					String kind = EntityType.getKey(mob.getType()).getPath();
-					do line = KNOWN.contains(kind) && random.nextInt(3) > 0 ? kind + random.nextInt(3) : "any" + random.nextInt(12); while (line.equals(last));
-					last = line;
+					int tries = 0;
+					do line = KNOWN.contains(kind) && random.nextInt(3) > 0 ? kind + random.nextInt(OWN) : "any" + random.nextInt(ANY); while (!told.add(line) && ++tries < 20);
 				}
 				tag.putString("line", line);
+				tag.putString("name", p.getName().getString());
 				showAll("bubble", tag);
 				mob.getLookControl().setLookAt(p);
 				sound(mob, SoundEvents.VILLAGER_AMBIENT, 0.5F, mob.getBbHeight() > 1.5 ? 0.7F : 1.6F);
@@ -361,8 +365,8 @@ final class CreatureEvents {
 		private ServerLevel level;
 		private int hits;
 		private int need;
-		private double angle;
-		private double speed;
+		/** Where it hangs, seen from its place of rest, and where it is going. */
+		private Vec3 swing = Vec3.ZERO, speed = Vec3.ZERO;
 		private double height = 2.1;
 
 		@Override
@@ -374,38 +378,44 @@ final class CreatureEvents {
 			level = p.level();
 			need = 12 + players().size() * 4;
 			data.put("pinata", at(spot));
+			// From the side and a little from the front it looks best.
+			data.putFloat("yaw", p.getYRot() + 120);
 			data.putInt("need", need);
 			match.markDirty();
 		}
 
+		/** A pendulum on a long rope. The client counts exactly the same way. */
 		@Override
 		protected void tick() {
-			// A pendulum. Every hit gives it a push, so it gets harder to reach.
-			speed += -Math.sin(angle) * 0.03;
-			speed *= 0.985;
-			angle += speed;
+			speed = speed.subtract(swing.scale(0.035)).scale(0.95);
+			swing = swing.add(speed);
 		}
 
 		private Vec3 body() {
-			return spot.add(Math.sin(angle) * 1.6, height + (1 - Math.cos(angle)) * 1.6, Math.sin(angle * 0.7) * 0.6);
+			return spot.add(swing.x, height + swing.lengthSqr() * 0.12, swing.z);
 		}
 
 		@Override
 		protected void tick(ServerPlayer p) {
 			if (!swung(p) || p.level() != level || hits >= need) return;
 			Vec3 to = body().subtract(p.getEyePosition());
-			if (to.length() > 5 || to.normalize().dot(p.getLookAngle()) < 0.88) {
+			if (to.length() > 5 || to.normalize().dot(p.getLookAngle()) < 0.85) {
 				if (to.length() < 7) sound(p, SoundEvents.PLAYER_ATTACK_NODAMAGE, 1, 1);
 				return;
 			}
 			hits++;
-			speed += (random.nextBoolean() ? 1 : -1) * (0.1 + random.nextDouble() * 0.1);
+			// Away from whoever has hit it, and never around in circles.
+			Vec3 way = p.getLookAngle().multiply(1, 0, 1).normalize();
+			speed = speed.scale(0.25).add(way.scale(0.2));
 			data.putInt("hits", hits);
 			match.markDirty();
 			CompoundTag tag = at(body());
-			tag.putDouble("speed", speed);
-			tag.putDouble("angle", angle);
+			tag.putDouble("sx", swing.x);
+			tag.putDouble("sz", swing.z);
+			tag.putDouble("vx", speed.x);
+			tag.putDouble("vz", speed.z);
 			showAll("whack", tag);
+			for (String wool : List.of("red_wool", "yellow_wool", "lime_wool", "light_blue_wool", "magenta_wool")) particles(level, dust(state(wool)), body(), 5, 0.35, 0.05);
 			each(o -> gauge(o, hits, need));
 			sound(level, body(), named("block.wool.hit"), 2, 0.8F);
 			sound(level, body(), SoundEvents.PLAYER_ATTACK_STRONG, 1, 1.3F);
