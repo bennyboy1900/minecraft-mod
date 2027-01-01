@@ -1357,7 +1357,11 @@ final class Runner extends Agent {
 		return trek("food", to, 6, 400);
 	}
 
+	/** Where he has come into the world. */
+	private Haven cradle;
+
 	private Survivor.Task overworld() {
+		if (cradle == null) cradle = new Haven(level, pos);
 		if (splits.containsKey("room")) {
 			Survivor.Task r = room();
 			if (r != null) return r;
@@ -1582,9 +1586,19 @@ final class Runner extends Agent {
 		t = s.cook();
 		if (t != null && t != Survivor.WAIT && t != Survivor.NONE) return t;
 		if (has(Items.WATER_BUCKET) == 0 && (!again || tried("wet") < 6)) {
+			// Water only goes into an empty one.
+			if (has(Items.BUCKET) == 0) {
+				if (has(Items.LAVA_BUCKET) > 0) return tip();
+				t = s.obtain(Survivor.BUCKET, 1);
+				if (t != null) return t == Survivor.NONE ? s.search(true) : t == Survivor.WAIT ? s.linger() : t;
+			}
 			t = s.water();
-			return t != null ? t : s.search(false);
+			if (t != null) return t;
+			// Nothing in sight, but he knows where he has got some before.
+			if (spring != null && pos.subtract(spring).horizontalDistance() > 20 && tried("spring") < 4) return over("water", spring.x, spring.z, 6);
+			return s.search(false);
 		}
+		if (spring == null) spring = pos;
 		if (s.blocks() < (quick() ? 6 : stones())) {
 			t = s.mine("cobble", Survivor.COBBLE, pack.count(Survivor.COBBLE.is()) + (quick() ? 8 : 24));
 			if (t != Survivor.NONE) return t;
@@ -2238,6 +2252,31 @@ final class Runner extends Agent {
 				if (top > p.getY() + 2 && !Eyes.state(level, new BlockPos(p.getX(), top, p.getZ())).getFluidState().isEmpty()) wet = quick() ? 900 : 60;
 			}
 			return (quick() && Lane.kind(level) == Level.OVERWORLD ? Eyes.toil(level, me, p) : Eyes.way(me, p) + Math.max(0, me.getY() - p.getY()) * 0.4) + wet;
+		});
+	}
+
+	/** Where he filled his bucket the first time, more or less. */
+	private Vec3 spring;
+
+	/** The only bucket is full of lava and he needs it for water. Out with it, a few steps away from him. */
+	private Survivor.Task tip() {
+		int[] n = {0};
+		return task("lava", 200, () -> {
+			BlockPos best = null;
+			for (BlockPos p : BlockPos.betweenClosed(body.blockPosition().offset(-3, -1, -3), body.blockPosition().offset(3, 1, 3))) {
+				double d = Vec3.atBottomCenterOf(p).distanceTo(pos);
+				if (d < 2.6 || d > 4 || !level.getBlockState(p).canBeReplaced() || !level.getFluidState(p).isEmpty() || !human.floor(p.below())) continue;
+				if (best == null || d > Vec3.atBottomCenterOf(best).distanceTo(pos)) best = p.immutable();
+			}
+			human.steady();
+			human.hold(new ItemStack(Items.LAVA_BUCKET));
+			if (best != null) human.look(Vec3.atCenterOf(best));
+			if (++n[0] < 6 || best == null && n[0] < 100) return false;
+			if (best != null) level.setBlock(best, Blocks.LAVA.defaultBlockState(), 3);
+			human.swing();
+			pack.take(x -> x.is(Items.LAVA_BUCKET), 1);
+			gain(new ItemStack(Items.BUCKET));
+			return true;
 		});
 	}
 
@@ -4193,6 +4232,7 @@ final class Runner extends Agent {
 			}
 			// Down on dry land first, then across to it.
 			BlockPos dry = dry(portal);
+			if (dry == null) dry = coast(portal);
 			if (dry != null) {
 				Vec3 down = Vec3.atBottomCenterOf(dry.atY(portal.getY() + 1));
 				if (pos.subtract(down).horizontalDistance() > 14 || body.isInWater()) return over("shore", dry.getX(), dry.getZ(), 2);
@@ -4200,6 +4240,23 @@ final class Runner extends Agent {
 			}
 		}
 		return trek("room", goal, 5, 20 * 60 * 4);
+	}
+
+	private BlockPos coast, coastOf;
+
+	/** Nothing but sea all around. Then from the nearest land, however far that is: a tunnel under the sea takes a few minutes, but nobody drowns in it. */
+	private BlockPos coast(BlockPos to) {
+		if (to.equals(coastOf)) return coast;
+		coastOf = to;
+		coast = null;
+		var source = level.getChunkSource();
+		for (int r = 96; r <= 400 && coast == null; r += 16) for (int i = 0, n = r / 6; i < n && coast == null; i++) {
+			double a = Math.PI * 2 * i / n;
+			int x = to.getX() + (int) (Math.cos(a) * r), z = to.getZ() + (int) (Math.sin(a) * r);
+			if (source.getGenerator().getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, source.randomState()) > level.getSeaLevel() + 2) coast = new BlockPos(x, level.getSeaLevel(), z);
+		}
+		log("coast " + (coast == null ? "none" : coast.toShortString() + " far " + (int) Math.sqrt(coast.atY(0).distSqr(to.atY(0)))));
+		return coast;
 	}
 
 	/** The nearest place to that one where no sea is in the way. */
@@ -5071,6 +5128,14 @@ final class Runner extends Agent {
 		pack.items.addAll(kept);
 		wears.putAll(worn);
 		Haven h = havens.peekLast();
+		if (h != null && cradle != null && Lane.kind(h.level) == Level.NETHER && enough()) {
+			// As in the game: whoever dies over there wakes up at home. With everything in his bag that is where he wanted to go anyway.
+			havens.clear();
+			havens.add(h = cradle);
+			survivor.drop();
+			split("back");
+			log("wakes up at home");
+		}
 		if (h == null) return;
 		level = h.level;
 		pos = h.pos;
