@@ -146,7 +146,8 @@ public final class HeroHud {
 		if (!aiming() || --sentAim > 0) return;
 		sentAim = 2;
 		Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
-		var hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(150)), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+		// Up there he passes through everything. So the ray must not ask for him, or it goes straight through the ground.
+		var hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(150)), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, net.minecraft.world.phys.shapes.CollisionContext.empty()));
 		if (hit.getType() == HitResult.Type.MISS) return;
 		Vec3 at = hit.getLocation();
 		ClientMatch.send("event", String.format(Locale.ROOT, "hero_aim:%.1f,%.1f,%.1f", at.x, at.y, at.z), 0);

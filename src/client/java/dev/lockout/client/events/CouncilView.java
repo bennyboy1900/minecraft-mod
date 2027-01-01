@@ -196,17 +196,18 @@ public final class CouncilView {
 		if (ban) return;
 		// Whoever holds the key of the player list reads what the rules mean.
 		if (EventsHud.details()) {
-			float wide = Math.min(230, room), top = y + h + 4;
+			// The cards of the events open on the left at the same time.
+			float side = 190, wide = Math.min(230, d.width() - side - 6), top = y + h + 4, middle = Math.max(mid, side + wide / 2);
 			for (int i = 0; i < list.size(); i++) {
 				CompoundTag t = (CompoundTag) list.get(i);
 				String id = t.getStringOr("rule", "");
 				Component text = text(l.id(), id);
 				float high = d.font.split(text, (int) ((wide - 28) / 0.8F)).size() * 8.5F + 17;
-				d.round(mid - wide / 2, top, wide, high, 2, DARK);
-				d.rect(mid - wide / 2, top + 2, 1, high - 4, RED);
-				d.item(t.getStringOr("icon", "barrier"), mid - wide / 2 + 12, top + 11, 13);
-				d.fitted(name(l.id(), id), mid - wide / 2 + 23, top + 4, 0.85F, wide - 28, 0xFFFFF0F0);
-				d.wrapped(text, mid - wide / 2 + 23, top + 14, 0.8F, wide - 28, 0xFFD9C4C6, false);
+				d.round(middle - wide / 2, top, wide, high, 2, DARK);
+				d.rect(middle - wide / 2, top + 2, 1, high - 4, RED);
+				d.item(t.getStringOr("icon", "barrier"), middle - wide / 2 + 12, top + 11, 13);
+				d.fitted(name(l.id(), id), middle - wide / 2 + 23, top + 4, 0.85F, wide - 28, 0xFFFFF0F0);
+				d.wrapped(text, middle - wide / 2 + 23, top + 14, 0.8F, wide - 28, 0xFFD9C4C6, false);
 				top += high + 3;
 			}
 			return;
