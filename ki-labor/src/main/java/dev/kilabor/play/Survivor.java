@@ -372,7 +372,7 @@ final class Survivor {
 			return obtain(made("bed", s -> false, k -> bed, 1, true, p(PLANK, 3), p(soft, 3)), 1);
 		}
 		if (time < since.getOrDefault("sheep", -1)) return null;
-		Sheep sheep = sheep(amount > 1 ? 40 : 15);
+		Sheep sheep = sheep(amount > 1 ? agent.steadfast() ? 56 : 40 : 15);
 		if (sheep == null) {
 			since.put("sheep", time + 300);
 			return null;

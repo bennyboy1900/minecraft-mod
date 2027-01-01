@@ -293,7 +293,7 @@ final class Runner extends Agent {
 		// Something else on his mind now. That does not work sitting in a boat.
 		if (human.sailing() && age - rowed > 10) human.land();
 		if (skill() > 0 && Lane.kind(level) == Level.OVERWORLD && bare()) return;
-		if (douse() || quench() || volley() || plug() || ward() || !snug && hidden == 0 && hex() || !snug && hidden == 0 && archery() || !snug && hidden == 0 && skiff() || !snug && brawl() || !(snug && body.getHealth() > 4) && refuge()) {
+		if (douse() || quench() || volley() || parry() || plug() || ward() || !snug && hidden == 0 && hex() || !snug && hidden == 0 && archery() || !snug && hidden == 0 && skiff() || !snug && brawl() || !(snug && body.getHealth() > 4) && refuge()) {
 			// Sitting in cover or fighting is no reason to believe that something holds him.
 			rooted = Math.min(age, rooted + 1);
 			return;
@@ -655,6 +655,49 @@ final class Runner extends Agent {
 
 	private int nerve;
 	private float felt;
+
+	/** For how long each of them has been glowing. */
+	private final Map<Integer, Integer> glowing = new java.util.HashMap<>();
+
+	/** A blaze glows for three seconds and then shoots three times in a row. Up with the shield right before that, and none of it hits, burns or throws him off. */
+	private boolean parry() {
+		if (skill() < 1 || Lane.kind(level) != Level.NETHER || !body.getOffhandItem().is(Items.SHIELD) || body.isInLava()) return false;
+		Vec3 from = null;
+		double least = 1e9;
+		for (var b : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball.class, body.getBoundingBox().inflate(18), b -> b.getOwner() != body)) {
+			Vec3 to = body.getEyePosition().subtract(b.position()), v = b.getDeltaMovement();
+			if (v.lengthSqr() < 0.005 || v.normalize().dot(to.normalize()) < 0.9 || to.length() >= least) continue;
+			least = to.length();
+			from = b.position();
+		}
+		List<Blaze> all = level.getEntitiesOfClass(Blaze.class, body.getBoundingBox().inflate(28, 16, 28), Blaze::isAlive);
+		if (all.isEmpty()) glowing.clear();
+		int late = -1;
+		for (Blaze b : all) {
+			if (!b.isOnFire() || b.getTarget() != body) {
+				glowing.remove(b.getId());
+				continue;
+			}
+			int glows = glowing.merge(b.getId(), 1, Integer::sum);
+			// It takes a moment until the shield is up, so a ball that is already in the air is too late.
+			if (from == null && glows > new int[]{0, 54, 51, 49}[skill()] && glows < 85 && glows > late && human.sees(b)) late = glows;
+		}
+		// One of them right in front of him: hitting it helps more than hiding from the others.
+		if (from == null && late > 0 && body.getHealth() > 7 && nearest(Blaze.class, 3.4, 3, human::sees) != null) return false;
+		if (from == null && late > 0) for (Blaze b : all) if (glowing.getOrDefault(b.getId(), 0) == late) from = b.getEyePosition();
+		if (from == null) return false;
+		Vec3 at = from;
+		human.target = null;
+		human.calm = true;
+		human.chore = () -> {
+			human.guards();
+			human.steady();
+			human.doing = "parry";
+			human.look(at);
+			human.guard(6);
+		};
+		return true;
+	}
 
 	/** The big ones from up there can be sent back. */
 	private boolean volley() {
@@ -1163,7 +1206,7 @@ final class Runner extends Agent {
 		if (well == null || age % 10 == 0) {
 			well = null;
 			double least = 1e9;
-			for (BlockPos p : BlockPos.betweenClosed(body.blockPosition().offset(-8, -4, -8), body.blockPosition().offset(8, 3, 8))) {
+			for (BlockPos p : BlockPos.betweenClosed(body.blockPosition().offset(-15, -5, -15), body.blockPosition().offset(15, 4, 15))) {
 				if (!level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER) || !level.getBlockState(p).canBeReplaced()) continue;
 				double d = Math.sqrt(p.distSqr(body.blockPosition())) + Math.abs(p.getY() - pos.y);
 				if (d >= least) continue;
@@ -1942,6 +1985,19 @@ final class Runner extends Agent {
 				Survivor.Task meat = survivor.food(4);
 				if (meat != null) {
 					detour = meat;
+					return true;
+				}
+			}
+			if (age % 40 == 0 && name.equals("stronghold") && !body.isInWater() && !human.sailing() && Lane.kind(level) == Level.OVERWORLD && bedCount() < Math.max(5, genes.of(Gene.BEDS)) && tries.getOrDefault("flock", 0) < 45) {
+				// Without beds the dragon takes him ten minutes longer, and the sheep for one stand right beside the way.
+				Survivor.Task bed = survivor.beds(Math.max(5, genes.of(Gene.BEDS)));
+				if (bed == null) {
+					bed = survivor.grab(30);
+					if (bed != null && !"bed".equals(bed.name)) bed = null;
+				}
+				if (bed != null && bed != Survivor.NONE && bed != Survivor.WAIT) {
+					tried("flock");
+					detour = bed;
 					return true;
 				}
 			}
