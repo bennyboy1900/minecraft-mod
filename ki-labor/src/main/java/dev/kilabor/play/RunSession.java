@@ -243,7 +243,11 @@ public final class RunSession implements Session {
 			int from = 0;
 			for (Leg l : Leg.values()) {
 				int to = l.end(run.at);
-				if (to < 0) return run.drill == null && run.ticks - from > l.most * (mercy() ? 1900 : 1200);
+				if (to < 0) {
+					// With the rods in his bag the rest is always nearer than a new start.
+					boolean far = run.at[Stage.RODS.ordinal()] >= 0;
+					return run.drill == null && run.ticks - from > l.most * (mercy() ? 1900 : 1200) * (far ? 2 : 1);
+				}
 				from = Math.max(from, to);
 			}
 			return false;

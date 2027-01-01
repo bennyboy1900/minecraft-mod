@@ -1503,6 +1503,11 @@ public final class Human {
 		}
 		quick = true;
 		look(aim(foe));
+		if (foe instanceof Mob && parry()) {
+			doing = "guard";
+			dir = Vec3.ZERO;
+			return;
+		}
 		if (purse != null && time - lastHit > 60 && time % 20 == 0) opener();
 		shield(foe, far);
 		if (skill > 0 && flint && block == 0 && time > burned && far < 4 && far > 1.8 && foe.onGround() && !foe.isOnFire() && !foe.isInWater() && charge < 0.6 && random.nextInt(skill > 1 ? 14 : 50) == 0 && level().getBlockState(foe.blockPosition()).isAir() && floor(foe.blockPosition().below())) {
@@ -1950,6 +1955,41 @@ public final class Human {
 		if (block > 0 && --block == 0) body.stopUsingItem();
 	}
 
+	/** When each of them last struck at him. Whoever has just struck needs a second before he can do it again. */
+	private final java.util.Map<Integer, Integer> blows = new java.util.HashMap<>();
+
+	/** Somebody whose next blow is due any moment, so that the shield has to be up now. It takes a quarter of a second until it holds. */
+	Mob threat() {
+		if (purse == null || skill < 1 || time < stunned || !body.getOffhandItem().is(Items.SHIELD)) return null;
+		if (body instanceof Puppet p) p.struck = m -> blows.put(m.getId(), time);
+		Mob first = null;
+		int soon = 7;
+		var near = level().getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(2.6, 1.5, 2.6), m -> m.isAlive() && m.getTarget() == body && hacks(m));
+		blows.entrySet().removeIf(e -> time - e.getValue() > 20 && near.stream().noneMatch(m -> m.getId() == e.getKey()));
+		for (Mob m : near) {
+			int last = blows.computeIfAbsent(m.getId(), k -> time - 20), due = last + 20 - time;
+			// He waits for it, but not for ever. And those who still learn it miss one now and then.
+			if (due >= soon || time - last > 34 || skill == 1 && (last + m.getId()) % 3 == 0) continue;
+			soon = due;
+			first = m;
+		}
+		return first;
+	}
+
+	/** Fights with his hands or a sword, one blow a second. */
+	private static boolean hacks(Mob m) {
+		return (m instanceof net.minecraft.world.entity.monster.Enderman || m instanceof net.minecraft.world.entity.monster.zombie.Zombie || m instanceof net.minecraft.world.entity.monster.skeleton.WitherSkeleton || m instanceof net.minecraft.world.entity.monster.spider.Spider || m instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin && !m.isHolding(Items.CROSSBOW)) && !m.getMainHandItem().is(ItemTags.AXES);
+	}
+
+	/** Shield up until the blow has hit it. Right after that there is time for two of his own. */
+	private boolean parry() {
+		Mob m = threat();
+		if (m == null || time - lastHit > delay() + 22) return false;
+		look(m.getEyePosition());
+		guard(3);
+		return true;
+	}
+
 	/** Strikes as soon as his arm is ready and his crosshair on it. @return true when he has */
 	public boolean strike(LivingEntity foe) {
 		return strike(foe, true);
@@ -1961,7 +2001,10 @@ public final class Human {
 		quick = true;
 		Vec3 eye = body.getEyePosition();
 		AABB box = foe.getBoundingBox();
+		if (parry()) return false;
 		look(new Vec3(within(eye.x, box.minX, box.maxX, 0.1), within(eye.y, box.minY, box.maxY, 0.2), within(eye.z, box.minZ, box.maxZ, 0.1)));
+		// No time to jump between two blows of somebody who stands right here.
+		if (blows.containsKey(foe.getId()) && time - blows.get(foe.getId()) < 20) hops = false;
 		double left = delay() - (time - lastHit), down = body.getDeltaMovement().y;
 		boolean leaps = hops && skill > 0 && foe.getHealth() > 1 + damage(weapon) && !body.isInWater() && !body.isPassenger() && level().noCollision(body, body.getBoundingBox().expandTowards(0, 0.9, 0));
 		// Up now means coming down right when the arm is ready again, and that hits harder.

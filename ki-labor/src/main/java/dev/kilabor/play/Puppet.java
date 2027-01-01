@@ -94,8 +94,12 @@ public final class Puppet extends Mannequin {
 		return super.causeFallDamage(distance, factor, source);
 	}
 
+	/** Hears about every blow at him, also those that only hit his shield. */
+	java.util.function.Consumer<net.minecraft.world.entity.Mob> struck = m -> {};
+
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		if (source.getDirectEntity() instanceof net.minecraft.world.entity.Mob m) struck.accept(m);
 		// Whoever was just hit by somebody and then falls into lava has been killed by them, as in the game itself.
 		if (tough && !(source.getEntity() instanceof Player) && getLastHurtByPlayer() == null && !source.is(DamageTypes.GENERIC_KILL)) {
 			float most = getHealth() + getAbsorptionAmount() - 2;

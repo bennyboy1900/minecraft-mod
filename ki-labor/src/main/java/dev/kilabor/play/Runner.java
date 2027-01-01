@@ -552,6 +552,13 @@ final class Runner extends Agent {
 			}
 			human.steady();
 			human.doing = "hide";
+			// A wall takes longer than the next blow. First the shield, then the stones.
+			net.minecraft.world.entity.Mob due = human.threat();
+			if (due != null) {
+				human.look(due.getEyePosition());
+				human.guard(3);
+				return;
+			}
 			// Somebody is in here with him already. Changing between sword and stones all the time helps nobody, so him first.
 			LivingEntity close = nearest(LivingEntity.class, 2.3, 1.5, e -> e != body && e instanceof net.minecraft.world.entity.monster.Enemy && !(e instanceof net.minecraft.world.entity.monster.Creeper) && human.sees(e) && e.distanceTo(body) < 2.4);
 			// Unless the others keep shooting in through the holes: then those are shut first, as long as nobody sits in them.
@@ -1308,8 +1315,9 @@ final class Runner extends Agent {
 	/** The same on both sides of the portal, or he walks back and forth for ever. */
 	private boolean enough() {
 		if (hole != null && Lane.kind(level) == Level.NETHER) return true;
-		int goal = part();
-		return eyes() >= goal || has(Items.ENDER_EYE) == 0 && has(Items.ENDER_PEARL) >= goal && powder() >= goal - 1 || spentTime() && eyes() >= goal - 1;
+		// One is gone after the first look, and with one too few he stands in front of a dead gate. So never less than that, however late it is.
+		int goal = lacking ? part() : Math.min(part(), genes.of(Gene.RODS) * 2);
+		return eyes() >= goal || has(Items.ENDER_EYE) == 0 && has(Items.ENDER_PEARL) >= goal && powder() >= goal - 1;
 	}
 
 	private boolean stocked() {
@@ -3019,10 +3027,6 @@ final class Runner extends Agent {
 			if (t != Survivor.NONE) return t;
 		}
 		return tallMen();
-	}
-
-	private boolean spentTime() {
-		return age - begun > 20 * 60 * 25;
 	}
 
 	private Survivor.Task hunt(LivingEntity victim, String name, int most) {
