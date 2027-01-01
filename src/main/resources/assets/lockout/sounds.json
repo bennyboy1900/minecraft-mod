@@ -3684,7 +3684,8 @@
 	},
 	"goofy.slap": {
 		"sounds": [
-			"lockout:goofy/slap"
+			"lockout:goofy/slap1",
+			"lockout:goofy/slap2"
 		]
 	},
 	"goofy.oof": {
@@ -3804,31 +3805,24 @@
 		"sounds": [
 			"lockout:goofy/toot1",
 			"lockout:goofy/toot2",
-			"lockout:goofy/toot3",
-			"lockout:goofy/toot4",
-			"lockout:goofy/toot5"
+			"lockout:goofy/toot3"
 		]
 	},
 	"goofy.burp": {
 		"sounds": [
 			"lockout:goofy/burp1",
-			"lockout:goofy/burp2",
-			"lockout:goofy/burp3"
+			"lockout:goofy/burp2"
 		]
 	},
 	"goofy.squeak": {
 		"sounds": [
-			"lockout:goofy/squeak1",
-			"lockout:goofy/squeak2",
-			"lockout:goofy/squeak3",
-			"lockout:goofy/squeak4"
+			"lockout:goofy/squeak"
 		]
 	},
 	"goofy.boing": {
 		"sounds": [
 			"lockout:goofy/boing1",
-			"lockout:goofy/boing2",
-			"lockout:goofy/boing3"
+			"lockout:goofy/boing2"
 		]
 	},
 	"goofy.up": {
@@ -3843,9 +3837,7 @@
 	},
 	"goofy.pop": {
 		"sounds": [
-			"lockout:goofy/pop1",
-			"lockout:goofy/pop2",
-			"lockout:goofy/pop3"
+			"lockout:goofy/pop"
 		]
 	},
 	"goofy.coin": {
@@ -3883,8 +3875,7 @@
 	"goofy.duck": {
 		"sounds": [
 			"lockout:goofy/duck1",
-			"lockout:goofy/duck2",
-			"lockout:goofy/duck3"
+			"lockout:goofy/duck2"
 		]
 	},
 	"goofy.car_horn": {
@@ -3909,15 +3900,9 @@
 			"lockout:goofy/rooster"
 		]
 	},
-	"goofy.monkey": {
-		"sounds": [
-			"lockout:goofy/monkey"
-		]
-	},
 	"goofy.snore": {
 		"sounds": [
-			"lockout:goofy/snore1",
-			"lockout:goofy/snore2"
+			"lockout:goofy/snore"
 		]
 	},
 	"goofy.laugh": {
@@ -3928,8 +3913,7 @@
 	},
 	"goofy.gasp": {
 		"sounds": [
-			"lockout:goofy/gasp1",
-			"lockout:goofy/gasp2"
+			"lockout:goofy/gasp"
 		]
 	},
 	"goofy.siren": {
@@ -3940,6 +3924,16 @@
 	"goofy.doot": {
 		"sounds": [
 			"lockout:goofy/doot"
+		]
+	},
+	"goofy.uh_oh": {
+		"sounds": [
+			"lockout:goofy/uh_oh"
+		]
+	},
+	"goofy.dog": {
+		"sounds": [
+			"lockout:goofy/dog"
 		]
 	}
 }

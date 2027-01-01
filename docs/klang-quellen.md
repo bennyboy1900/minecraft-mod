@@ -23,10 +23,10 @@ Die Klänge vom Exoskeleton (`sounds/exo/`) rechnet `tools/exo_sounds.py` auf di
 
 Die Klänge von „High Five“ und „Selber essen verboten“ (`sounds/duo/`) mischt `tools/duo_sounds.py` aus den zwei npm-Paketen der Superhelden.
 
-Die Klänge vom „Goofy Pack“ (`sounds/goofy/`) macht `tools/goofy_sounds.py`. Die Memes (Metal Pipe, Vine Boom, Bruh, Tim Gioh und so
-weiter) sind Clips von [myinstants.com](https://www.myinstants.com), die Namen stehen im Skript. Anders als alle anderen Aufnahmen hier
-haben sie **keine freie Lizenz**, die Rechte liegen bei den jeweiligen Urhebern. Furz-Zündschnur, Quietscheschuhe und Pfeifen rechnet das
-Skript selbst, der Rest kommt aus denselben beiden Paketen.
+Die Klänge vom „Goofy Pack“ (`sounds/goofy/`) macht `tools/goofy_sounds.py`. Alles darin sind bekannte Memes
+(Metal Pipe, Vine Boom, Bruh, Tim Gioh und so weiter), nichts ist selbst gemacht. Es sind Clips von
+[myinstants.com](https://www.myinstants.com), die Namen stehen im Skript. Anders als alle anderen Aufnahmen hier haben sie **keine
+freie Lizenz**, die Rechte liegen bei den jeweiligen Urhebern.
 
 Nitro und Startknall von Überschall (`sounds/racer/`) kommen aus den npm-Paketen der Superhelden, das Abblasventil ist gerechnet.
 
