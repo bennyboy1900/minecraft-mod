@@ -66,7 +66,7 @@ final class RacePage {
 		d.round(20, 46, 40, 40, 3, Look.HOLE);
 		d.item("dragon_head", 40, 66, 30);
 		d.fitted("Speedrun zum Enderdrachen", 70, 46, 1.25F, 232, Look.TEXT);
-		d.wrapped((n == 1 ? "Ein Bot läuft los, allein in einer frischen Welt." : n + " Bots laufen gleichzeitig los" + (School.worlds() > 1 ? ", verteilt auf " + School.worlds() + " verschiedene Welten." : ", jeder allein in seiner eigenen Welt.")) + " Wer fertig ist, fängt sofort den nächsten Versuch an.", 70, 61, 0.85F, 232, Look.GREY);
+		d.wrapped((n == 1 ? "Ein Bot läuft los, allein in einer frischen Welt." : n + " Bots laufen gleichzeitig los" + (School.worlds() > 1 ? ", verteilt auf " + School.worlds() + " verschiedene Welten." : ", jeder allein in seiner eigenen Welt.")) + (School.scouts() ? " Die Welten sind ausgesucht, damit die Wege kurz sind." : " Die Welten sind zufällig.") + " Wer fertig ist, fängt sofort neu an.", 70, 61, 0.85F, 232, Look.GREY);
 		d.fitted(next == 0 ? School.grown() ? "Sie können Minecraft schon spielen. Jetzt lernen sie, was am schnellsten geht." : "Am Anfang können sie fast nichts. Mit jeder Spielminute werden sie besser." : "Bisher " + next + (next == 1 ? " Generation" : " Generationen") + " und " + brain.samples() + " ausgewertete Etappen.", 20, 93, 0.8F, 282, Look.GREY);
 		t.button("rush", "Passiv trainieren", 212, 107, 88, 24, () -> rush(t), "Ohne Zuschauen, dafür mit Vollgas: So lernen sie am schnellsten.", "Du siehst dabei nur die Zahlen und kannst jederzeit zuschauen.", "Das Fenster darf im Hintergrund liegen, Minecraft muss nur offen bleiben.");
 		t.big("race", "Training starten", 20, 107, 186, 24, true, Look.GREEN, () -> start(t), "Startet Generation " + School.next() + ", und du schaust direkt zu.", "Das Tempo stellst du beim Zuschauen ein.");
@@ -98,7 +98,7 @@ final class RacePage {
 				if (r == null) return;
 				Sound.click();
 				watch(t, r, s);
-			}, s.title, r == null ? "Hat noch keiner geschafft" : r.title() + ": nach " + Stage.time(r.at[s.ordinal()]));
+			}, s.title, r == null ? "Hat noch keiner geschafft" : r.title() + ": nach " + Stage.time(r.at[s.ordinal()]), r == null ? "" : r.world());
 			d.round(x, 161, w, 36, 2, r == null ? Look.HOLE : Look.mix(0xFF17402A, 0xFF1F6A3A, o));
 			d.item(s.icon, x + w / 2, 172, 15);
 			if (r == null) d.round(x, 161, w, 36, 2, 0x900B141B);
@@ -336,6 +336,7 @@ final class RacePage {
 		t.board(10, 36, 462, 249);
 		d.fitted(race.title(), 18, 44, 1.35F, 230, Look.TEXT);
 		d.fitted(!race.started() ? "Die Welt wird gerade gebaut. Gleich geht es für alle gleichzeitig los." : race.over ? !race.counts() ? "Vorbei. Diese Runde zählt nicht fürs Training." : "Vorbei. Alles Gelernte geht in die nächste Generation." : (race.free != null && race.free.crowd() ? "Alle in einer Welt, jeder spielt für sich. " : "Jeder allein in seiner eigenen Welt, " + (race.past().size() + runs.size()) + " Versuche bisher. ") + (race.left() == 0 ? "Nachspielzeit, ein ganzer Lauf ist noch unterwegs." : "Noch " + Stage.time(race.left()) + " bis zum Ende."), 18, 59, 0.8F, 270, Look.GREY);
+		if (!runs.isEmpty()) d.right(runs.getFirst().site == null ? "Zufällige Welt" : race.worlds() > 1 ? "Ausgesuchte Welten, kurze Wege" : "Ausgesuchte Welt, kurze Wege", 464, 59, 0.72F, runs.getFirst().site == null ? Look.GREY : Look.GOLD);
 		t.toggle("mark", "Bot markieren", 300, 43, 90, Live.highlight, v -> Live.highlight = v, "Leuchtet, auch durch Wände");
 		t.button("end", "Training beenden", 392, 42, 72, 16, () -> LabWorld.leave(t.minecraft()), "Speichert und geht zurück ins Hauptmenü.", "Was sie bis jetzt geschafft haben, zählt.");
 		t.scroll("bots", 18, 72, 446, 138, y -> {
@@ -474,7 +475,8 @@ final class RacePage {
 		Run r = open;
 		d.fitted(r.name, 334, 43, 1.2F, 130, Look.TEXT);
 		d.fitted(r.drill != null ? "Übte nur die Etappe " + r.drill.title : "Gen. " + r.generation + ", " + r.deaths + "× gestorben" + (r.quit ? ", aufgegeben" : ""), 334, 57, 0.8F, 130, Look.GREY);
-		float y = 70;
+		d.fitted(r.site == null ? "Zufällige Welt" : "Ausgesuchte Welt mit kurzen Wegen", 334, 66, 0.72F, 130, r.site == null ? Look.GREY : Look.GOLD);
+		float y = 77;
 		for (Stage s : Stage.values()) {
 			int v = r.at[s.ordinal()];
 			d.item(s.icon, 339, y + 3.5F, 9);
@@ -506,7 +508,7 @@ final class RacePage {
 		boolean crowd = MANY[many] > dev.kilabor.play.Lane.MOST;
 		t.board(10, 36, 462, 249);
 		d.fitted("Eigene Runde", 18, 44, 1.35F, 440, Look.TEXT);
-		d.fitted("Immer in einer nagelneuen Welt. Zählt voll als Training und steht als Generation im Fortschritt.", 18, 60, 0.85F, 446, Look.GREY);
+		d.fitted("Immer in einer neuen, zufälligen Welt. Zählt voll als Training und steht als Generation im Fortschritt.", 18, 60, 0.85F, 446, Look.GREY);
 		t.head("Wie viele Bots?", 18, 80);
 		t.chips("many", names(MANY), 18, 90, 446, many, i -> many = i);
 		d.wrapped(crowd ? "Alle in einer Welt, aber mit Abstand: Jeder startet an seinem eigenen Platz und spielt nur für sich." + (MANY[many] >= 100 ? " So viele Bots sind extrem viel Rechenarbeit, das Spiel läuft dann in Zeitlupe." : "")
@@ -547,8 +549,12 @@ final class RacePage {
 		t.toggle("drills", "Ein Teil der Bots übt nur einzelne Etappen", 18, 112, 246, School.drills(), School::drills);
 		d.fitted(School.drills() ? "Am Anfang jeder zweite, später jeder vierte. Alle anderen spielen ganze Läufe." : "Alle spielen immer vom Anfang bis zum Drachen. Das Lernen dauert länger.", 18, 124, 0.72F, 246, Look.GREY);
 		t.toggle("auto", "Nächste Generation startet von selbst", 18, 133, 246, School.auto(), School::auto);
-		t.toggle("wander", "Jede Generation bekommt eine neue Welt", 18, 147, 246, School.wander(), School::wander);
-		d.fitted(School.wander() ? "So lernen sie Minecraft und nicht nur eine einzige Welt auswendig." : "Immer dieselbe Welt: Sie merken sich, wo Lava, Festung und Stronghold sind.", 18, 159, 0.72F, 246, Look.GREY);
+		t.toggle("wander", "Immer neue Welten", 18, 147, 120, School.wander(), School::wander, "An: Jede Generation bekommt eine neue Welt.", "Aus: Immer dieselbe Welt.");
+		t.toggle("scout", "Gute Welten aussuchen", 144, 147, 120, School.scouts(), v -> {
+			if (v && !School.wander()) School.wander(true);
+			School.scouts(v);
+		}, "An: Dorf, Festung und Stronghold liegen nah beieinander.", "Echte Speedrunner starten auch neu, bis die Welt passt.", "Eigene Runden laufen immer in zufälligen Welten.");
+		d.fitted(School.scouts() ? "Kurze Wege: Vor jeder Generation sucht das Labor Welten mit guter Lage aus." : School.wander() ? "Ganz zufällige Welten: So lernen sie Minecraft, aber die Wege sind oft weit." : "Immer dieselbe Welt: Sie merken sich, wo Lava, Festung und Stronghold sind.", 18, 159, 0.72F, 246, Look.GREY);
 		t.toggle("easy", "Leichte Schwierigkeit", 18, 168, 246, School.easy(), School::easy);
 		d.fitted(School.easy() ? "Wie bei echten Speedrun-Rekorden: Monster machen weniger Schaden." : "Normal: Monster machen vollen Schaden, die Bots sterben öfter.", 18, 180, 0.72F, 246, Look.GREY);
 		t.toggle("night", "Es wird Nacht", 18, 189, 120, School.night(), School::night);

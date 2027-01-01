@@ -4191,11 +4191,13 @@ final class Runner extends Agent {
 			Survivor.Task t = survivor.obtain(Survivor.BOAT, 1);
 			if (t != null && t != Survivor.NONE && t != Survivor.WAIT) return t;
 		}
-		Survivor.Task boat = far > 90 * 90 ? ferry(target.getX(), target.getZ()) : null;
+		// The nearest land may be far off. Whoever is on his way there must not turn round half way because the stronghold is too far again.
+		double near = coast != null && coastOf.atY(0).closerThan(target.atY(0), 200) ? Math.sqrt(coast.atY(0).distSqr(target.atY(0))) + 90 : 90;
+		Survivor.Task boat = far > near * near ? ferry(target.getX(), target.getZ()) : null;
 		if (boat != null) return boat;
-		if (far > 90 * 90) return over("stronghold", target.getX(), target.getZ(), 60);
+		if (far > near * near) return over("stronghold", target.getX(), target.getZ(), 60);
 		BlockPos real = level.findNearestMapStructure(StructureTags.EYE_OF_ENDER_LOCATED, body.blockPosition(), 30, false);
-		if (real == null || real.atY(0).distSqr(body.blockPosition().atY(0)) > 400 * 400) {
+		if (real == null || real.atY(0).distSqr(body.blockPosition().atY(0)) > 600 * 600) {
 			target = null;
 			throwsMade.clear();
 			return toss();
@@ -4231,7 +4233,7 @@ final class Runner extends Agent {
 				if (t != null && t != Survivor.NONE) return t;
 			}
 			// Down on dry land first, then across to it.
-			BlockPos dry = dry(portal);
+			BlockPos dry = coast != null && portal.equals(coastOf) ? coast : dry(portal);
 			if (dry == null) dry = coast(portal);
 			if (dry != null) {
 				Vec3 down = Vec3.atBottomCenterOf(dry.atY(portal.getY() + 1));

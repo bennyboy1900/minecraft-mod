@@ -33,14 +33,35 @@ final class ProgressPage {
 	/** The step the curve is about, or null for how far they get. */
 	private Stage chosen;
 
+	/** All worlds, only picked ones or only random ones. */
+	private int which;
+	/** Wins, whole runs and ticks to the dragon, in picked worlds and in random ones. */
+	private final long[][] kinds = new long[2][3];
+
+	private static String kind(String name, long[] k) {
+		return name + (k[1] == 0 ? "noch kein ganzer Lauf" : k[0] + " von " + k[1] + " Läufen" + (k[0] == 0 ? "" : ", im Schnitt nach " + Stage.time((int) (k[2] / k[0]))));
+	}
+
 	private void count() {
 		rows.clear();
+		for (long[] k : kinds) java.util.Arrays.fill(k, 0);
 		for (School.Class c : List.copyOf(School.classes())) rows.add(new Row(c.number, c.runs, false, c.own));
 		RunSession now = Order.host() ? Live.race() : null;
 		if (now != null && now.counts() && !now.over) {
 			List<Run> runs = new ArrayList<>(now.past());
 			runs.addAll(now.runs());
 			rows.add(new Row(School.next(), runs, true, now.free != null));
+		}
+		for (Row row : rows) for (Run r : row.full()) {
+			long[] k = kinds[r.site == null ? 1 : 0];
+			k[1]++;
+			if (!r.won()) continue;
+			k[0]++;
+			k[2] += r.at[Stage.DRAGON.ordinal()];
+		}
+		if (which > 0) {
+			rows.replaceAll(w -> new Row(w.number, w.runs.stream().filter(r -> r.site == null == (which == 2)).toList(), w.live, w.own));
+			rows.removeIf(w -> w.runs.isEmpty());
 		}
 		full = drills = deaths = 0;
 		ticks = 0;
@@ -73,7 +94,7 @@ final class ProgressPage {
 		Pen d = t.d;
 		Step won = steps[Stage.DRAGON.ordinal()];
 		t.tile("Ganze Läufe", Integer.toString(full), 10, 36, 76, "Läufe vom ersten Baum an, in allen Generationen zusammen.", "Dazu kommen " + drills + " Übungen von einzelnen Etappen.");
-		t.tile("Drache besiegt", won.reached + "×", 90, 36, 76, full == 0 ? "Noch kein ganzer Lauf" : Look.percent(won.reached / (double) full) + " aller ganzen Läufe");
+		t.tile("Drache besiegt", won.reached + "×", 90, 36, 76, full == 0 ? "Noch kein ganzer Lauf" : Look.percent(won.reached / (double) full) + " aller ganzen Läufe", kind("Ausgesuchte Welten: ", kinds[0]), kind("Zufällige Welten: ", kinds[1]));
 		double rate = Order.host() && Live.race() != null ? Follow.rate() : 0;
 		if (rate > 0) t.tile("Tempo gerade", rate < 200 ? Look.one(rate / 20) + "×" : Math.round(rate / 20) + "×", 170, 36, 76, "So viel schneller als normal läuft das Training im Moment.", "Insgesamt gespielt: " + hours(ticks) + ", gestorben " + deaths + "×.", LabWorld.passive() ? "Esc: zuschauen" : "");
 		else t.tile("Gespielte Zeit", hours(ticks), 170, 36, 76, "So lange haben alle Bots zusammen gespielt, in Spielzeit.", "Gestorben sind sie dabei " + deaths + "-mal.");
@@ -89,14 +110,18 @@ final class ProgressPage {
 		}
 
 		t.board(250, 73, 222, 102);
-		curve(t, 258, 78, 208, 94);
+		t.chips("which", new String[]{"Alle Welten", "Ausgesuchte", "Zufällige"}, 256, 77, 210, which, i -> {
+			which = i;
+			count();
+		});
+		curve(t, 258, 95, 208, 77);
 		t.board(250, 179, 222, 106);
 		classes(t);
 	}
 
 	private void best(LabScreen t, Run won) {
 		Pen d = t.d;
-		Run r = won != null ? won : School.watchable();
+		Run r = won != null || which > 0 ? won : School.watchable();
 		t.board(250, 36, 222, 33);
 		if (r == null) {
 			d.fitted("Schnellster Lauf", 258, 42, 0.75F, 200, Look.GREY);
@@ -134,7 +159,7 @@ final class ProgressPage {
 			if (!kept) return;
 			Sound.click();
 			RacePage.watch(t, r, s);
-		}, r == null ? s.title + ": hat noch keiner geschafft" : r.name + " aus Generation " + r.generation, r == null ? "" : kept ? "Klick: zeigt dir die Stelle im Spiel" : "Davon gibt es keine Aufnahme mehr");
+		}, r == null ? s.title + ": hat noch keiner geschafft" : r.name + " aus Generation " + r.generation, r == null ? "" : r.world(), r == null ? "" : kept ? "Klick: zeigt dir die Stelle im Spiel" : "Davon gibt es keine Aufnahme mehr");
 		d.round(172, y, 70, 18, 2, r == null ? Look.HOLE : Look.mix(Look.ROW, kept ? 0xFF1F6A3A : Look.ROW, h));
 		if (r == null) {
 			d.centered("–", 207, y + 5.5F, 0.85F, Look.GREY);

@@ -14,6 +14,8 @@ public final class Run {
 	public int[] at = new int[Stage.COUNT];
 	/** The place in the recording where that was. */
 	public int[] mark = new int[Stage.COUNT];
+	/** What made somebody pick this world, or null if it is just any. Times from both kinds do not compare. */
+	public Scout.Site site;
 	/** Only this part of the way, for practice, or null for all of it. */
 	public Drill drill;
 	/** How much of the part he is on was done when it ended, 0 to 1. */
@@ -49,6 +51,11 @@ public final class Run {
 		if (part != leg.ordinal()) reach = 0;
 		part = leg.ordinal();
 		reach = Math.max(reach, Math.clamp(much, 0, 1));
+	}
+
+	/** In a few words where he had to play, for the screens. */
+	public String world() {
+		return site == null ? "Zufällige Welt" : "Ausgesuchte Welt: " + site.words();
 	}
 
 	public boolean won() {

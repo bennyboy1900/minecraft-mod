@@ -55,7 +55,7 @@ public final class School {
 	private static final class State {
 		long seed = new Random().nextLong();
 		int bots = 4, worlds = 1, minutes = 60, runs;
-		boolean auto = true, wander = true, night, drills = true, wise, easy = true, mercy = true, grow = true;
+		boolean auto = true, wander = true, night, drills = true, wise, easy = true, mercy = true, grow = true, scout = true;
 		/** Minutes each part of the way has been practised. Null in files of older versions. */
 		float[] craft;
 		Memo memo = new Memo();
@@ -294,6 +294,28 @@ public final class School {
 		save();
 	}
 
+	/** Whether new worlds are picked, so that the way to the dragon is short. Only where every generation gets a new one anyway. */
+	public static boolean scouts() {
+		return s.scout && s.wander;
+	}
+
+	public static void scouts(boolean on) {
+		s.scout = on;
+		save();
+	}
+
+	/** What is known about the worlds that have been picked. */
+	private static final java.util.Map<Long, Scout.Site> PICKED = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** The next generation goes there. */
+	static synchronized void settle(List<Scout.Site> sites) {
+		PICKED.clear();
+		for (Scout.Site one : sites) PICKED.put(one.seed(), one);
+		s.seed = sites.getFirst().seed();
+		s.memo = new Memo();
+		save();
+	}
+
 	public static long seed() {
 		return s.seed;
 	}
@@ -371,6 +393,7 @@ public final class School {
 		n.easy = s.easy;
 		n.mercy = s.mercy;
 		n.grow = s.grow;
+		n.scout = s.scout;
 		s = n;
 		think();
 		save();
@@ -400,6 +423,7 @@ public final class School {
 		r.number = ++s.runs;
 		r.generation = next();
 		r.seed = seed;
+		r.site = PICKED.get(seed);
 		r.when = System.currentTimeMillis();
 		r.name = NAMES[(r.number * 7 + 3) % NAMES.length];
 		r.id = "lauf-" + r.number;
