@@ -492,6 +492,7 @@ final class WorldEvents {
 		private static final int ROUND = 100;
 		private int seed;
 		private int called;
+		private int song = random.nextInt(5);
 
 		private int color(int x, int z) {
 			return Math.floorMod(Objects.hash(Math.floorDiv(x, 2) * 31, Math.floorDiv(z, 2) * 17, seed) * 0x9E3779B9 >>> 13, COLORS.size());
@@ -505,16 +506,10 @@ final class WorldEvents {
 				called = random.nextInt(4);
 				data.putString("color", COLORS.get(called));
 				data.putInt("change", match.runningTicks() + 80);
+				data.putInt("song", song++ % 5);
 				match.markDirty();
 			}
-			if (beat < 80 && time % 10 == 0) {
-				each(p -> {
-					sound(p, time % 20 == 0 ? SoundEvents.NOTE_BLOCK_BASEDRUM.value() : SoundEvents.NOTE_BLOCK_SNARE.value(), 0.9F, 1);
-					float[] tune = {1, 1.19F, 1.5F, 1.33F, 1.78F, 1.5F, 1.19F, 1.33F};
-					sound(p, SoundEvents.NOTE_BLOCK_BIT.value(), 0.6F, tune[time / 10 % 8]);
-					particles(p.level(), ParticleTypes.NOTE, p.position().add(random.nextGaussian() * 2, 2.2, random.nextGaussian() * 2), 1, 0, 1);
-				});
-			}
+			if (beat < 80 && time % 10 == 0) each(p -> particles(p.level(), ParticleTypes.NOTE, p.position().add(random.nextGaussian() * 2, 2.2, random.nextGaussian() * 2), 1, 0, 1));
 			if (every(5)) floor(beat < 80 ? -1 : called);
 			if (beat == 80) each(p -> {
 				BlockPos below = under(p);

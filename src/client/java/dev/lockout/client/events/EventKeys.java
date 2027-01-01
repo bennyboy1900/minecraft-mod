@@ -129,7 +129,7 @@ public final class EventKeys {
 			case "throw_homies" -> TossView.hints(list);
 			case "balloon" -> {
 				list.add(new Hint(jump, "up"));
-				list.add(new Hint(sneak, "let_go"));
+				list.add(new Hint(sneak, "pop_one"));
 			}
 			case "atlantis" -> {
 				list.add(new Hint(jump, "up"));
@@ -175,6 +175,9 @@ public final class EventKeys {
 				if (BigTools.digs(p)) list.add(new Hint(sneak, "single"));
 			}
 			case "wall_run" -> list.add(new Hint(jump, "next_wall"));
+			case "google_maps" -> {
+				if (MapsView.on()) list.add(new Hint(Component.literal("↑ ↓"), "maps_zoom"));
+			}
 			case "web_swing" -> list.add(new Hint(hit, "web"));
 			case "cow_cannon" -> list.add(new Hint(hit, "cow"));
 			case "tnt_throw" -> list.add(new Hint(hit, "tnt"));

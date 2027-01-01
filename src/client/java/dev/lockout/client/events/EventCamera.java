@@ -38,8 +38,8 @@ public final class EventCamera {
 
 	static {
 		for (String pair : List.of("drunk drunk", "old_movie old_movie", "eight_bit eight_bit", "keyhole keyhole", "mirror_world mirror", "comic comic", "ghost ghost",
-				"frozen_ground frost", "midas gold", "vampire blood", "black_hole void", "fast_forward speed", "slow_motion slow", "devils_pact blood",
-				"bodycam bodycam", "google_maps maps", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind",
+				"frozen_ground frost", "midas gold", "vampire blood", "black_hole void", "fast_forward speed", "fast_forward_5x speed", "slow_motion slow", "devils_pact blood",
+				"bodycam bodycam", "delayed_vision delay", "tunnel_vision tunnel", "flat_world flat", "time_stop stopped", "time_rewind rewind",
 				"oil_painting oil", "matrix matrix", "synthwave synthwave", "thermal thermal")) {
 			PICTURES.put(pair.split(" ")[0], pair.split(" ")[1]);
 		}
@@ -86,6 +86,7 @@ public final class EventCamera {
 			if (EventView.active(event) && EventView.strength(event, 10, 6) > 0.4F) list.add(Lockout.id(picture));
 		});
 		EventBends.pictures(list);
+		MapsView.pictures(list);
 		for (HeroView.Figure f : HeroView.figures()) if (EventView.now() < f.frozenUntil) {
 			list.add(Lockout.id("stopped"));
 			break;
@@ -166,7 +167,7 @@ public final class EventCamera {
 			zoom *= Trip.zoom();
 		}
 		zoom *= 1 - 0.1F * EventView.strength("slow_motion", 6, 4);
-		zoom *= 1 + 0.16F * EventView.strength("fast_forward", 12, 8);
+		zoom *= 1 + 0.16F * EventView.strength("fast_forward", 12, 8) + 0.26F * EventView.strength("fast_forward_5x", 20, 20);
 		zoom *= TempoView.zoom();
 		zoom *= 1 + 0.08F * EventView.strength("cavalry", 20, 20);
 		zoom *= 1 - 0.08F * EventView.strength("jupiter", 20, 20);
@@ -287,7 +288,8 @@ public final class EventCamera {
 			}
 		}
 		boolean map = EventView.active("google_maps");
-		if (map || EventView.active("top_down")) return above(client, seconds, partial, map ? 46 : 13, map ? 52 : 62);
+		if (map) return above(client, seconds, partial, MapsView.step(seconds), MapsView.FOV);
+		if (EventView.active("top_down")) return above(client, seconds, partial, 13, 62);
 		height = 0;
 		return director(seconds, partial);
 	}
@@ -298,7 +300,7 @@ public final class EventCamera {
 		Vec3 head = player.getEyePosition(partial);
 		var hit = client.level.clip(new ClipContext(head, head.add(0, most, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
 		float room = (float) (hit.getType() == HitResult.Type.MISS ? most : Math.max(1.2, hit.getLocation().y - head.y - 0.3));
-		height = height == 0 || EventView.calm() ? room : Mth.lerp(1 - (float) Math.exp(-seconds * 4), height, room);
+		height = height == 0 || EventView.calm() || most > 46 && room == most ? room : Mth.lerp(1 - (float) Math.exp(-seconds * 4), height, room);
 		// In a cave the picture gets wider instead of higher.
 		return new CameraRig.Shot(head.add(0, height, 0), player.getViewYRot(partial), 90, height < 7 ? 95 : fov);
 	}
@@ -315,7 +317,7 @@ public final class EventCamera {
 
 	/** No haze in a flat world. */
 	public static boolean clear() {
-		return ClientMatch.present && ClientMatch.isEvents() && (RailgunView.filming() || ClientOptions.get().cameraEvents && EventView.active("flat_world"));
+		return ClientMatch.present && ClientMatch.isEvents() && (RailgunView.filming() || MapsView.on() || ClientOptions.get().cameraEvents && EventView.active("flat_world"));
 	}
 
 	/** Before the game moves the player. */

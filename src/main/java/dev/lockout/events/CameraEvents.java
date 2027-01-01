@@ -1,11 +1,8 @@
 package dev.lockout.events;
 
 import dev.lockout.events.Catalog.Group;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.stats.*;
@@ -84,6 +81,18 @@ final class CameraEvents {
 
 	/** Whoever sees himself from outside, or too late, takes half the damage. */
 	private static final class External extends Run {
+		private final OrbitMap.Sheets maps = new OrbitMap.Sheets(this);
+
+		@Override
+		protected void warn(int left) {
+			if (def.id().equals("google_maps")) each(maps::send);
+		}
+
+		@Override
+		protected void join(ServerPlayer player) {
+			if (def.id().equals("google_maps")) maps.send(player);
+		}
+
 		@Override
 		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
 			return amount * 0.5F;

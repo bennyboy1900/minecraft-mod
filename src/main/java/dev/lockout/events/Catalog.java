@@ -12,7 +12,7 @@ public final class Catalog {
 	public static final Map<String, EventDef> ALL = new LinkedHashMap<>();
 	/** Not announced at all. Only events that nobody has to prepare for and that never kill by themselves. */
 	static final Set<String> QUIET = Set.of("mirror_world", "mirror_controls", "drunk", "upside_down", "old_movie", "eight_bit", "comic", "flat_world", "third_person", "dynamic_zoom",
-			"vertigo", "delayed_vision", "bodycam", "ice_rink", "hiccups", "moon", "tiny", "size_pulse", "slow_motion", "fast_forward", "wrong_drops", "butter_fingers",
+			"vertigo", "delayed_vision", "bodycam", "ice_rink", "hiccups", "moon", "tiny", "size_pulse", "slow_motion", "fast_forward", "fast_forward_5x", "wrong_drops", "butter_fingers",
 			"parachute", "hotbar_shuffle", "xray_floor", "recoil", "force_fists", "midas", "mob_scale", "long_arms", "opposite_day",
 			"chicken_hat", "talking_mobs", "missing_textures", "oil_painting", "matrix", "thermal", "synthwave", "lag",
 			"little_planet", "breathing_world", "toy_world", "face_cam", "sound_swap",

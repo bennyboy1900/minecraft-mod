@@ -31,6 +31,33 @@ public final class OrbitMap {
 	/** Further away than this from its middle a map is too coarse. */
 	static final double GOOD = 700;
 
+	/** Who already has which map. */
+	static final class Sheets {
+		private record Sheet(ServerLevel level, int x, int z) {
+		}
+
+		private final Map<java.util.UUID, Sheet> sent = new HashMap<>();
+		private final Run run;
+
+		Sheets(Run run) {
+			this.run = run;
+		}
+
+		/** Has to be there before the camera is so high up that one needs it. */
+		void send(net.minecraft.server.level.ServerPlayer p) {
+			send(p, p.blockPosition());
+		}
+
+		void send(net.minecraft.server.level.ServerPlayer p, net.minecraft.core.BlockPos at) {
+			Sheet before = sent.get(p.getUUID());
+			if (before != null && before.level == p.level() && Math.hypot(before.x - at.getX(), before.z - at.getZ()) < GOOD) return;
+			sent.put(p.getUUID(), new Sheet(p.level(), at.getX(), at.getZ()));
+			draw(p.level(), at.getX(), at.getZ()).thenAcceptAsync(tag -> {
+				if (!p.hasDisconnected()) run.show(p, "rail_map", tag);
+			}, run.match.server);
+		}
+	}
+
 	private OrbitMap() {
 	}
 

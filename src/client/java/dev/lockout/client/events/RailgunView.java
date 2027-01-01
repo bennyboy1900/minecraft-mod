@@ -298,7 +298,7 @@ public final class RailgunView {
 			if (t >= 0 && t < 40) EventCamera.shake((t < 4 ? 1.7F : 0.75F) * near);
 			if (t >= 0 && t < 3) EventCamera.kick(3 * near * (h.id % 2 == 0 ? 1 : -1));
 		}
-		if (HITS.isEmpty() && film == null && !GUN.holds(client.player)) {
+		if (HITS.isEmpty() && film == null && !GUN.holds(client.player) && !MapsView.on()) {
 			Orbit.close();
 			Strike.close();
 		}
@@ -386,6 +386,7 @@ public final class RailgunView {
 
 	/** After the world has been drawn and before anything is laid over it. */
 	public static void picture(Matrix4f projection, Matrix4f lens, Matrix4f view, Vec3 camera) {
+		MapsView.picture();
 		if (film == null && HITS.isEmpty() && aim <= 0 || !ClientMatch.present || !ClientMatch.isEvents()) return;
 		Minecraft client = Minecraft.getInstance();
 		var main = client.gameRenderer.mainRenderTarget();

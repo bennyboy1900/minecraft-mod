@@ -39,6 +39,7 @@ final class PhysicsEvents {
 		g.add("balloon", "string", "good", 3, 30, 1, "gravity", s -> s.outside() && s.grounded() && s.room(12), Balloon::new);
 		g.add("slow_motion", "clock", "mixed", 2, 14, 0.9, "time", s -> true, () -> new TickRate(9));
 		g.add("fast_forward", "sugar", "mixed", 3, 22, 0.9, "time", s -> true, () -> new TickRate(38));
+		g.add("fast_forward_5x", "firework_rocket", "mixed", 3, 20, 0.7, "time", s -> true, () -> new TickRate(100));
 		return g.list;
 	}
 

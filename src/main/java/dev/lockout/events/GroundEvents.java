@@ -166,7 +166,7 @@ public final class GroundEvents {
 					level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
 				}
 			});
-			if (time > 6 && time < UP + TURN && every(5)) chosen.forEach((pos, level) -> sound(level, new Vec3(pos.getMinBlockX() + 8, tops.get(pos) + 12, pos.getMinBlockZ() + 8), SoundEvents.ELYTRA_FLYING, 1.4F, 0.6F));
+			if (time > 6 && time < UP + TURN && every(9)) chosen.forEach((pos, level) -> sound(level, new Vec3(pos.getMinBlockX() + 8, tops.get(pos) + 12, pos.getMinBlockZ() + 8), SoundEvents.ENDER_DRAGON_FLAP, 1.2F, 0.5F));
 			if (time == UP + TURN + DOWN) chosen.forEach(this::land);
 			if (time == UP + TURN + DOWN + 40) endNow();
 		}

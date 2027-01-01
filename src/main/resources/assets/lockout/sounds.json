@@ -1541,8 +1541,7 @@
 		"sounds": [
 			"lockout:exo/servo_0",
 			"lockout:exo/servo_1",
-			"lockout:exo/servo_2",
-			"lockout:exo/servo_3"
+			"lockout:exo/servo_2"
 		]
 	},
 	"exo.clank": {
@@ -1567,14 +1566,10 @@
 			"lockout:exo/drill"
 		]
 	},
-	"exo.hum": {
-		"sounds": [
-			"lockout:exo/hum"
-		]
-	},
 	"exo.whoosh": {
 		"sounds": [
-			"lockout:exo/whoosh"
+			"lockout:exo/whoosh_0",
+			"lockout:exo/whoosh_1"
 		]
 	},
 	"exo.blades": {

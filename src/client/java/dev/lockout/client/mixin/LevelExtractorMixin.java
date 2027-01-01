@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LevelExtractorMixin {
 	@ModifyExpressionValue(method = "extract", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;alpha(I)I", ordinal = 0))
 	private int lockout$noClouds(int alpha) {
-		return Warp.active() || WorldLoad.active() ? 0 : (int) (alpha * (1 - dev.lockout.client.events.SkyView.hidden()));
+		return Warp.active() || WorldLoad.active() || dev.lockout.client.events.MapsView.on() ? 0 : (int) (alpha * (1 - dev.lockout.client.events.SkyView.hidden()));
 	}
 
 	/** A camera that goes through the ground on purpose must not have earth in front of the lens. */

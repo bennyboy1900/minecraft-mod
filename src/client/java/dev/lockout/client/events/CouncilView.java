@@ -194,6 +194,23 @@ public final class CouncilView {
 			if (ban) d.fitted(by(t), x + 20, y + 12.5F, 0.65F, w - 24, 0xFFD79AA2);
 		}
 		if (ban) return;
+		// Whoever holds the key of the player list reads what the rules mean.
+		if (EventsHud.details()) {
+			float wide = Math.min(230, room), top = y + h + 4;
+			for (int i = 0; i < list.size(); i++) {
+				CompoundTag t = (CompoundTag) list.get(i);
+				String id = t.getStringOr("rule", "");
+				Component text = text(l.id(), id);
+				float high = d.font.split(text, (int) ((wide - 28) / 0.8F)).size() * 8.5F + 17;
+				d.round(mid - wide / 2, top, wide, high, 2, DARK);
+				d.rect(mid - wide / 2, top + 2, 1, high - 4, RED);
+				d.item(t.getStringOr("icon", "barrier"), mid - wide / 2 + 12, top + 11, 13);
+				d.fitted(name(l.id(), id), mid - wide / 2 + 23, top + 4, 0.85F, wide - 28, 0xFFFFF0F0);
+				d.wrapped(text, mid - wide / 2 + 23, top + 14, 0.8F, wide - 28, 0xFFD9C4C6, false);
+				top += high + 3;
+			}
+			return;
+		}
 		int every = Math.max(1, l.data().getIntOr("every", 600)), left = every - Math.max(0, ClientMatch.running - l.begin()) % every;
 		if (l.left() > left + 10) d.centeredShadowed(Component.translatable("event.lockout.rule_vote.next", (left + 19) / 20), mid, y + h + 3, 0.7F, 0xFFD79AA2);
 	}

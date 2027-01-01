@@ -15,11 +15,12 @@ wind_storm|Storm Warning|Sturmwarnung|A strong wind pushes you the whole time. I
 gravity_pulse|Heartbeat of the Earth|Herzschlag der Erde|After three beats everything flies up.|Nach drei Schlägen fliegt alles hoch.
 tilted_world|Slanted|Schieflage|The world is tilted. Sneak to hold on.|Die Welt ist schief. Schleichen hält dich fest.
 recoil|Recoil|Rückstoß|Every punch throws you back.|Jeder Schlag wirft dich zurück.
-balloon|Up and Away|Auf und davon|You hang on a balloon. Jump: up. Sneak: down.|Du hängst an einem Ballon. Springen: hoch. Schleichen: runter.
+balloon|Up and Away|Auf und davon|You hang on a balloon and get another one every 10 seconds, up to three. Jump: up. Sneak: pop one.|Du hängst an einem Ballon und kriegst alle 10 Sekunden noch einen, bis zu drei. Springen: hoch. Schleichen: einen platzen lassen.
 slow_motion|Slow Motion|Zeitlupe|Everything is slow.|Alles läuft langsam.
 mixer|Mixing Desk|Mischpult|Five sliders for the rules of the world, and everyone has the same ones. Work together!|Fünf Regler für die Regeln der Welt, und alle haben dieselben. Sprecht euch ab!
 tickspeed|Pacemaker|Taktgeber|The watch on your wrist sets the speed of the whole world. For everyone.|Die Uhr an deinem Arm bestimmt das Tempo der ganzen Welt. Für alle.
 fast_forward|Fast Forward|Schnellvorlauf|Everything runs twice as fast.|Alles läuft doppelt so schnell.
+fast_forward_5x|Fast Forward 5x|Schnellvorlauf 5x|Everything runs five times as fast. Good luck steering.|Alles läuft fünfmal so schnell. Viel Glück beim Lenken.
 tiny|Pocket Size|Taschenformat|You are tiny.|Du bist winzig.
 giant|Giant Steps|Riesenschritte|You are huge. Trample monsters or jump on them.|Du bist riesig. Zertrampel Monster oder spring drauf.
 size_pulse|Breathing Body|Ziehharmonika|You keep growing and shrinking.|Du wirst ständig größer und kleiner.
@@ -41,7 +42,7 @@ hot_hand|Hot Goods|Heiße Ware|Your item gets hot. Switch slots or it burns.|Dei
 trapped_blocks|Surprise Inside|Mit Überraschung|There is something in every block. Could be diamonds, could be a warden.|In jedem Block steckt was. Vielleicht Diamanten, vielleicht ein Warden.
 force_fists|Force Fists|Windfäuste|Your punches blow everything away.|Deine Schläge pusten alles weg.
 blink|Blink|Blinzeln|Sneak to teleport where you look.|Schleichen teleportiert dich dahin, wo du hinguckst.
-mlg|Water Bucket!|Wassereimer!|You get launched. Water bucket or dead.|Du fliegst hoch. Wassereimer oder tot.
+mlg|Water Bucket!|Wassereimer!|You get launched really high. Water bucket or dead.|Du fliegst richtig hoch. Wassereimer oder tot.
 lava_floor|The Floor Is Lava|Der Boden ist Lava|Keep moving. What you stand on turns to basalt, then magma, then lava.|Bleib nicht stehen. Worauf du stehst, wird zu Basalt, dann Magma, dann Lava.
 red_light|Red Light, Green Light|Rotes Licht, grünes Licht|Red: don't move. Not even the mouse.|Bei Rot nicht bewegen. Auch nicht die Maus.
 treasure_dash|Treasure Dash|Schatzsprint|There's a chest nearby. Get there fast.|In der Nähe steht eine Truhe. Schnell hin.
@@ -65,7 +66,7 @@ disco_floor|Disco Fever|Disco-Fieber|Music stops: stand on the right colour.|Mus
 airdrop|Airdrop|Luftfracht|A supply crate is dropping. Monsters want it too.|Eine Lootkiste kommt runter. Monster wollen sie auch.
 black_market|Black Market|Schwarzmarkt|A weird trader is here for one minute.|Ein komischer Händler ist für eine Minute da.
 slot_machine|One-Armed Bandit|Einarmiger Bandit|Three free spins. Three TNT means real TNT.|Drei Freispiele. Dreimal TNT heißt echtes TNT.
-presents|Unwrapping|Bescherung|Presents everywhere. Not all of them are nice.|Überall Geschenke. Nicht alle sind nett.
+presents|Unwrapping|Bescherung|Presents everywhere. Click one to open it. Not all of them are nice.|Überall Geschenke. Klick eins an und es geht auf. Nicht alle sind nett.
 midas|Midas Touch|Midas|Everything you mine turns to gold. Your food too.|Alles, was du abbaust, wird Gold. Dein Essen auch.
 enchant_fairy|Fairy Dust|Feenstaub|The item in your hand gets enchanted.|Das Item in deiner Hand wird verzaubert.
 master_smith|Master Smith|Meisterschmied|Your gear gets repaired.|Deine Ausrüstung wird repariert.
@@ -229,7 +230,7 @@ L['lockout.host.end_run.desc']=('Finishes the run for everyone and shows the res
 
 e('''
 bodycam|Bodycam|Bodycam|You see through a bodycam.|Du guckst durch eine Bodycam.
-google_maps|Map Service|Kartendienst|You see yourself like on Google Maps.|Du siehst dich wie auf Google Maps.
+google_maps|Map Service|Kartendienst|You see yourself like on Google Maps. Zoom with the arrow keys up and down, all the way into space.|Du siehst dich wie auf Google Maps. Zoom mit den Pfeiltasten hoch und runter, bis ins Weltall.
 top_down|Bird's Eye|Vogelperspektive|You see yourself from above.|Du siehst dich von oben.
 third_person|Third Person Only|Nur dritte Person|Only third person works.|Es geht nur noch Third Person.
 delayed_vision|Delayed Vision|Verzögerte Sicht|You see everything one second too late.|Du siehst alles eine Sekunde zu spät.
@@ -363,7 +364,7 @@ red_button|Do Not Press|Nicht drücken|Do NOT press the button.|Drück NICHT auf
 fake_news|Breaking News|Eilmeldung|Something bad is about to happen. Maybe.|Gleich passiert was Schlimmes. Vielleicht.
 chicken_hat|Chicken on Board|Huhn an Bord|You have a chicken on your head.|Du hast ein Huhn auf dem Kopf.
 telekinesis|Telekinesis|Telekinese|Hold sneak to lift things, punch to throw.|Schleichen hebt Sachen hoch, Schlagen wirft sie.
-web_swing|Web Swinger|Netzschwinger|Punch to shoot a web and swing like Spider-Man.|Schlag zu und schwing dich wie Spider-Man.
+web_swing|Web Swinger|Netzschwinger|Hold left-click to swing on a web like Spider-Man. The longer you hold, the harder it pulls.|Halt Linksklick und schwing dich an einem Netz wie Spider-Man. Je länger du hältst, desto stärker zieht es.
 thunder_hands|Thunder Hands|Donnerhände|Every punch is a lightning bolt.|Jeder Schlag ist ein Blitz.
 home_run|Home Run|Homerun|Hit mobs as far as you can.|Schlag Mobs so weit weg, wie du kannst.
 missing_textures|Texture Not Found|Textur nicht gefunden|Some textures are gone. Oops.|Ein paar Texturen fehlen. Ups.
@@ -710,7 +711,7 @@ lag.name3|Player404|Spieler404
 e('''
 boulder|Rolling Stone|Felsbrocken|A giant rock is rolling at you. It's bad at turning.|Ein riesiger Felsen rollt auf dich zu. Kurven kann er nicht so gut.
 tsunami|Tsunami|Tsunami|A giant wave rolls over the land and takes everything with it. Swim up and ride on its crest, or get somewhere really high.|Eine Riesenwelle rollt über das Land und reißt alles mit. Schwimm nach oben und reite auf dem Kamm, oder rette dich weit nach oben.
-crumbling_floor|The Floor Is Crumbling|Der Boden bröckelt|The ground under your feet breaks away. Jump out in time or you end up at the bottom.|Der Boden bricht unter deinen Füßen weg. Spring rechtzeitig raus, sonst bist du ganz unten.
+crumbling_floor|The Floor Is Crumbling|Der Boden bröckelt|The ground around you breaks away, further and further. Keep running or you end up at the bottom.|Der Boden um dich herum bricht weg, und zwar immer weiter. Bleib in Bewegung, sonst bist du ganz unten.
 spikes|Spikes|Stacheln|Spikes shoot out of the ground. Get out of the red circles.|Stacheln schießen aus dem Boden. Raus aus den roten Kreisen.
 arrow_rain|Arrow Rain|Pfeilhagel|Three waves of arrows from above. Get under a roof.|Drei Wellen Pfeile von oben. Ab unters Dach.
 thunderstorm|Lightning Storm|Blitzgewitter|Lightning strikes where the red circles are.|Blitze schlagen in die roten Kreise ein.
@@ -1739,6 +1740,8 @@ drone.osd.attacked|Your body is under attack!|Dein Körper wird angegriffen!
 ''')
 x('lockout.events.hint.','''
 go_limp|Go limp|Fallen lassen
+maps_zoom|Zoom in and out|Rein und raus zoomen
+pop_one|Pop a balloon|Ballon platzen lassen
 stay_down|Hold: stay down|Halten: liegen bleiben
 get_up|Get up|Aufstehen
 knock_over|Knock over|Umhauen
@@ -1775,7 +1778,6 @@ green|Hit the green part|Grün treffen
 throw_now|Throw now|Sofort werfen
 up|Up|Hoch
 down|Down|Runter
-let_go|Let go|Loslassen
 leap|Hold: giant leap|Halten: Riesensprung
 drop|Drop down|Runterfallen
 blink|Teleport|Teleportieren
@@ -1789,7 +1791,7 @@ throw|Throw|Werfen
 wings|Beat your wings|Flügelschlag
 again|Jump again|Nochmal springen
 next_wall|To the next wall|Zur nächsten Wand
-web|Shoot a line|Faden schießen
+web|Hold: swing on a web|Halten: am Netz schwingen
 cow|Shoot a cow|Kuh schießen
 tnt|Throw TNT|TNT werfen
 bolt|Lightning|Blitz

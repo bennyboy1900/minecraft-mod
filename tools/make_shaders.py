@@ -1020,3 +1020,9 @@ for i in range(1, 11):
     effect = {'targets': {'swap': {}, 'one': small, 'two': small}, 'passes': [first, step('lockout:post/fast_wide', 'one', 'two', None), step('lockout:post/fast_high', 'two', 'one', None), last, step('minecraft:post/blit', 'swap', 'minecraft:main', blit)]}
     with open(f'{ROOT}/post_effect/fast_{i}.json', 'w') as f: json.dump(effect, f, indent='\t')
 print(len(S) + 11, 'effects')
+
+# The map service fades away while the camera goes into space.
+for i in range(1, 9):
+    with open(f'{ROOT}/shaders/post/maps_{i}.fsh', 'w') as f: f.write(HEAD + S['maps'].replace('vec4(m, 1.0)', f'vec4(mix(c, m, {i / 8}), 1.0)'))
+    with open(f'{ROOT}/post_effect/maps.json') as f: effect = f.read()
+    with open(f'{ROOT}/post_effect/maps_{i}.json', 'w') as f: f.write(effect.replace('post/maps"', f'post/maps_{i}"'))

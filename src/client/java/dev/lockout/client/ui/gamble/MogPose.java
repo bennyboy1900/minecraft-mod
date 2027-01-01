@@ -47,7 +47,7 @@ final class MogPose {
 
 		/** Seconds in the pose instead of seconds in the category. Below zero it has not begun. */
 		float own(float t) {
-			return (t - delay) * pace;
+			return (t - delay) * pace * SLOW;
 		}
 
 		/** Which of the four ways to strike a pose. Different for different tempers. */
@@ -103,6 +103,9 @@ final class MogPose {
 	/** What hangs loose drags behind the head: to the side and up and down. */
 	float sway, nod;
 	private float swaying, nodding;
+
+	/** Everything goes at its leisure: poses stay long enough to be seen, and nothing bounces. */
+	private static final float SLOW = 0.55F, SOFT = 0.68F, STILL = 0.4F;
 
 	private static final int YAW = 0, PITCH = 1, ROLL = 2, TURN = 3, BOW = 4, HOP = 5, SQUASH = 6, ZOOM = 7, FIELDS = 35;
 	/** How stiff the springs are and how soon they come to rest. Little damping means a lot of swing. */
@@ -196,7 +199,7 @@ final class MogPose {
 		float h = dt / steps;
 		for (int n = 0; n < steps; n++) {
 			for (int i = 0; i < FIELDS; i++) {
-				float k = STIFF[i] * pace, rest = calm ? 1 : REST[i];
+				float k = STIFF[i] * pace * SOFT, rest = calm ? 1 : Math.max(0.9F, REST[i]);
 				speed[i] += (k * k * (goal[i] - now[i]) - 2 * rest * k * speed[i]) * h;
 				now[i] += speed[i] * h;
 			}
@@ -215,17 +218,18 @@ final class MogPose {
 
 	/** Long when it shoots up, flat when it lands. */
 	float stretched() {
-		return Math.clamp(squash - speed[HOP] * 0.0035F, -0.25F, 0.45F);
+		return Math.clamp(squash - speed[HOP] * 0.0015F, -0.12F, 0.2F);
 	}
 
 	/** Something hits, from outside of the pose. */
 	void kick(float pitch, float squash) {
-		speed[PITCH] += pitch;
-		speed[SQUASH] += squash;
+		speed[PITCH] += pitch * STILL;
+		speed[SQUASH] += squash * STILL;
 	}
 
 	/** Nobody who lives stands really still. */
 	void alive(Style style, float age, int seed, boolean calm) {
+		float slow = age * 0.6F;
 		float breath = wave(age, style == Style.HEAVY || style == Style.BOSS ? 1.7F : 2.6F);
 		squash += 0.012F * breath;
 		shrug += 0.35F * breath;
@@ -238,10 +242,10 @@ final class MogPose {
 		}
 		if (calm) return;
 		// The head is never really still, but the eyes stay with the camera.
-		yaw += 1.6F * wave(age, 0.9F) + 0.8F * wave(age, 2.3F);
-		roll += 1.3F * wave(age, 1.3F) + 0.8F * wave(age, 2.9F);
-		lean += 0.8F * wave(age, 1.1F);
-		twist += 1.5F * wave(age, 1.3F);
+		yaw += 1.6F * wave(slow, 0.9F) + 0.8F * wave(slow, 2.3F);
+		roll += 1.3F * wave(slow, 1.3F) + 0.8F * wave(slow, 2.9F);
+		lean += 0.8F * wave(slow, 1.1F);
+		twist += 1.5F * wave(slow, 1.3F);
 	}
 
 	/**
@@ -397,6 +401,8 @@ final class MogPose {
 			if (own < 0 && cue > MEET) return aim(style, temper, battle, cue - 1, cue == SCAN ? 2.2F : cue == 0 ? 2.5F : 1.6F, age, rival, calm);
 			t = Math.max(0, own);
 		}
+		if (cue >= TENSION) t *= 0.75F;
+		age *= SLOW;
 		int variant = temper.variant(battle, cue);
 		MogPose p = new MogPose();
 		if (style == Style.HEAVY || style == Style.BOSS) t *= 0.7F;
@@ -423,6 +429,8 @@ final class MogPose {
 		// A jump around and a blow to the head go wherever they want.
 		boolean free = cue == 5 && t < 0.88F || cue == WIN && t < 0.8F || cue == LOSE && t < 0.7F;
 		if (!free) p.camera(cue, style == Style.FISH ? 24 : 0);
+		p.hop *= cue == MEET ? 1 : STILL;
+		p.squash *= STILL;
 		// The camera stands on a tripod. Only somebody who comes closer gets a little bigger.
 		p.zoom = 0.9F + 0.12F * (p.zoom - 1);
 		// No muscles, nothing holds the skull back.
