@@ -4398,13 +4398,17 @@ final class Runner extends Agent {
 			}
 			arrows(dragon);
 			// Beds are too good for her as long as she is being healed.
-			boolean bare = bedCount() == 0;
+			boolean bare = bedCount() < 2;
 			// From where she sits no crystal reaches her. With enough beds nobody has to climb anything.
 			int towers = genes.of(Gene.TOWERS);
 			boolean once = towers == 0 ? bedCount() > 0 || foot != null : towers == 2 ? standing() == 0 && bedCount() > 0 : bedCount() + (foot != null ? 1 : 0) >= (standing() < 3 ? 2 : (int) Math.ceil(dragon.getHealth() / 44)) && age < 20 * 60 * 5;
-			if (bare && lamp == null && age % 1200 == 0) spared.clear();
+			// A single one that is left gives her back everything he takes from her. So he never gives up on it for good.
+			if (lamp == null && age % 1200 == 0) {
+				spared.clear();
+				rounds = 0;
+			}
 			boolean archer = !human.bow.isEmpty() && has(Items.ARROW) > 0;
-			if (skill() > 0 && !once && !(archer && crystal() != null) && foot == null && (bare ? !sits && !comes || lamp != null : dragon.getHealth() > 60 && age < 20 * 60 * 14) && (body.getHealth() > 8 || !sits) && climb()) return false;
+			if (skill() > 0 && !once && !(archer && crystal() != null) && foot == null && (bare ? !sits && !comes || lamp != null : dragon.getHealth() > 60) && (body.getHealth() > 8 || !sits) && climb()) return false;
 			// What he takes from her now those things up there give back in a minute. First things first.
 			boolean early = archer && skill() > 0 && age < 20 * 60 * 3 && dragon.getHealth() > 100 && foot == null && standing() > 2;
 			if (early && sits && dragon.distanceTo(body) < 16 && !lookout()) {
@@ -4412,6 +4416,7 @@ final class Runner extends Agent {
 				return false;
 			}
 			if ((sits || comes || phase.getPhase() == EnderDragonPhase.LANDING_APPROACH) && !early) {
+				if (foot == null && rests()) return false;
 				// A single one that does not finish her can wait until the sword has done its part.
 				if (bedCount() > 1 || foot != null || bedCount() > 0 && dragon.getHealth() < 62) {
 					bombs = Runner.this.age;
@@ -4943,8 +4948,9 @@ final class Runner extends Agent {
 			boolean cuts = near < 2.5, flames = dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.SITTING_FLAMING;
 			// His own beds dig a hole there. From the bottom of it nobody gets at her head.
 			if (human.blocks > 6 && pos.y < podium().getY() - 6 && body.onGround() && !human.floor(body.blockPosition().above(2)) && !human.floor(body.blockPosition().above(3))) return new Vec3(pos.x, podium().getY() - 3, pos.z);
-			Vec3 to = ground(sits && !flames ? mouth.add(off.scale(near)) : off.scale(sits ? 14 : 8.5)), flat = pos.multiply(1, 0, 1);
-			if (flames && (cuts || quick()) && pos.subtract(mouth).horizontalDistance() < 13) {
+			// Where she comes down her head hits harder than anything else. So he waits a few steps further out.
+			Vec3 to = ground(sits && !flames ? mouth.add(off.scale(near)) : off.scale(sits ? 14 : 13)), flat = pos.multiply(1, 0, 1);
+			if (flames && (cuts || quick()) && reachable(mouth, off)) {
 				// Beside her head, out of the breath, and quickly back when she stops.
 				Vec3 beside = new Vec3(-off.z, 0, off.x);
 				if (pos.subtract(mouth).dot(beside) < 0) beside = beside.scale(-1);
@@ -4958,25 +4964,59 @@ final class Runner extends Agent {
 			return to;
 		}
 
+		/** Her wings push everybody away, also while she sits. Whoever comes from the side never gets to her head, only from the front. */
+		private boolean reachable(Vec3 mouth, Vec3 nose) {
+			Vec3 flat = pos.multiply(1, 0, 1);
+			return pos.subtract(mouth).horizontalDistance() < 4.6 || flat.length() > 0.5 && flat.normalize().dot(nose) > 0.72 && flat.dot(nose) > 5;
+		}
+
+		/** One more bite of her and he is gone. Out of her reach first, and something to eat. @return true while he is at it */
+		private boolean rests() {
+			if (body.getHealth() > (rests ? 15 : 8) || survivor.meals() == 0) return rests = false;
+			rests = true;
+			Vec3 flat = pos.multiply(1, 0, 1);
+			if (flat.length() < 19) human.travel(ground((flat.length() < 1 ? new Vec3(1, 0, 0) : flat.normalize()).scale(23)), 2);
+			else if (!human.snack()) return rests = false;
+			return true;
+		}
+
+		private boolean rests;
+
+		private BlockPos perch;
+
+		private Vec3 flat() {
+			return pos.multiply(1, 0, 1);
+		}
+
 		private boolean strike(EnderDragon dragon, Vec3 mouth, boolean sits) {
 			Vec3 off = pos.subtract(mouth).multiply(1, 0, 1);
 			human.hold(human.weapon);
 			Vec3 nose = mouth.subtract(dragon.position()).multiply(1, 0, 1).normalize();
-			// Beside her neck: the breath goes out in front of her there, and he is too far to the side for her to bite.
-			Vec3 beside = new Vec3(-nose.z, 0, nose.x);
-			if (off.dot(beside) < 0) beside = beside.scale(-1);
-			Vec3 to = ground(mouth.add(beside.scale(3)).subtract(nose.scale(1.8)));
-			boolean near = off.length() < 11 && (off.dot(nose) > -4 || Math.abs(off.dot(beside)) > 2);
+			// Right in front of her mouth, just too far for a bite. Everywhere else her wings push him away. Her breath creeps along the ground, one stone higher it does nothing to him.
+			BlockPos spot = null;
+			double least = 1e9;
+			for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(mouth.add(nose.scale(2.5)).add(-1, 0, -1)), BlockPos.containing(mouth.add(nose.scale(2.5)).add(1, 0, 1)))) {
+				Vec3 d = Vec3.atBottomCenterOf(p).subtract(mouth).multiply(1, 0, 1);
+				double ahead = d.dot(nose), cost = Math.abs(ahead - 2.5) + (ahead < 2.15 ? 3 : 0) + Math.sqrt(Math.max(0, d.lengthSqr() - ahead * ahead)) * 0.7 + (p.equals(perch) ? -0.4 : 0);
+				if (cost >= least) continue;
+				least = cost;
+				spot = p.immutable();
+			}
+			perch = spot;
+			Vec3 to = Vec3.atBottomCenterOf(spot);
+			// With nothing to stand on he hits her from down there.
+			if (human.blocks < 4 && ground(to).y < to.y) to = ground(to);
+			boolean there = pos.subtract(to).horizontalDistance() < 0.9 && pos.y > to.y - 0.4, flames = dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.SITTING_FLAMING;
+			boolean near = reachable(mouth, nose) && (!flames || there || pos.subtract(to).horizontalDistance() < 2.5 || body.getHealth() > 15);
 			if (!sits || !near) {
-				to = front(dragon, mouth, sits, 2.4);
+				to = !sits ? front(dragon, mouth, false, 2.6) : flat().normalize().dot(nose) < 0.8 ? front(dragon, mouth, true, 2.6) : ground(nose.scale(15));
 				if (pos.distanceTo(to) > 1) human.travel(to, 0.7);
 				else human.steady();
-			} else if (body.getEyeY() < mouth.y - 3.4) human.travel(new Vec3(to.x, Math.max(to.y, mouth.y - 3.6), to.z), 0.6);
-			else if (to.subtract(pos).horizontalDistance() > 0.5) {
-				if (to.subtract(pos).horizontalDistance() < 3 && Math.abs(to.y - pos.y) < 0.6) {
+			} else if (!there || pos.subtract(to).horizontalDistance() > 0.5) {
+				if (pos.subtract(to).horizontalDistance() < 1.2 && Math.abs(to.y - pos.y) < 0.4) {
 					human.steady();
 					human.dir(to.subtract(pos).multiply(1, 0, 1));
-				} else human.travel(to, 0.4);
+				} else human.travel(to, 0.35);
 			} else human.steady();
 			eye(mouth);
 			// The head if he gets at it, or else whatever hangs down to him.
@@ -4988,13 +5028,14 @@ final class Runner extends Agent {
 				part = p;
 				reach = d;
 			}
-			if (age % 20 == 0) log(String.format("strike off %.1f up %.1f reach %.1f %s %s", off.length(), mouth.y - body.getEyeY(), Math.min(reach, 99), part == dragon.head ? "head" : part.name, human.doing) + (int) body.getHealth());
+			if (age % 20 == 0) log(String.format("strike off %.1f up %.1f reach %.1f %s %s", off.length(), mouth.y - body.getEyeY(), Math.min(reach, 99), part == dragon.head ? "head" : part.name, human.doing) + (int) body.getHealth() + String.format(" at %.1f/%.1f/%.1f to %.1f/%.1f/%.1f mouth %.1f/%.1f she %.1f/%.1f near %s sits %s", pos.x, pos.y, pos.z, to.x, to.y, to.z, mouth.x, mouth.z, dragon.getX(), dragon.getZ(), near, sits));
 			if (reach > 3.2) {
 				if (body.onGround() && off.length() < 2) human.hop();
 				return false;
 			}
-			if (age - hitAt < 13) return false;
-			hitAt = age;
+			// Not by the clock of this task: a new one starts at zero, and then he would stand there for minutes without a single blow.
+			if (Runner.this.age - hitAt < 13) return false;
+			hitAt = Runner.this.age;
 			human.swing();
 			// She only feels people and explosions, and he is people.
 			float was = dragon.getHealth();
