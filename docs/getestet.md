@@ -284,3 +284,4 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 - Portale der Portal Gun zeigen einen Wirbel, nicht die andere Seite.
 - Die Zeitumkehr setzt Position, Leben, Hunger und Mobs zurück, aber keine Blöcke und Gegenstände.
+- Welle beim Surfen in der Farbe vom Wasser und die Tasten vom KI-Labor in einer Rambazamba-Welt (1.1., abends): mit beiden Mods zusammen im eigenen Spiel angesehen. Nicht geprüft: Shaderpacks, als Gast auf einem fremden Server

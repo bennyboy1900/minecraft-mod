@@ -34,7 +34,7 @@ Das Ergebnis liegt in `build/libs`. Die Mod ist für den Einzelspieler gedacht.
 | Maus ziehen, Mausrad | Kamera um den Bot drehen, näher ran oder weiter weg |
 | Tab halten | im Speedrun alle Schritte neben der Rangliste |
 
-Alle Tasten lassen sich in den Minecraft-Optionen ändern.
+Alle Tasten lassen sich in den Minecraft-Optionen ändern. In Welten von Rambazamba tun K, U, Komma und Punkt nichts.
 
 ## Speedrun
 
