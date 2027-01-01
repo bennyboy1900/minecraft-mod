@@ -23,6 +23,10 @@ final class EventCards {
 	private static final Identifier SIGNS = picture("signs");
 	private static final Identifier CUP = picture("cup");
 	private static final Identifier SIMON = picture("simon");
+	private static final Identifier HEART = heart("full"), HEART_BLINKING = heart("full_blinking");
+	private static final Identifier HEART_HALF = heart("half"), HEART_HALF_BLINKING = heart("half_blinking");
+	private static final Identifier HEART_EMPTY = heart("container"), HEART_EMPTY_BLINKING = heart("container_blinking");
+	private static final long MISTAKE_SHOWN = 2600;
 	private static final int LED = 0xFFFF3B30;
 	private static CompoundTag mistake;
 	private static long mistakeSince;
@@ -42,6 +46,11 @@ final class EventCards {
 
 	private static Identifier picture(String name) {
 		return Lockout.id("textures/event/" + name + ".png");
+	}
+
+	/** From the health bar of the game, so a resource pack changes these as well. */
+	private static Identifier heart(String name) {
+		return Identifier.withDefaultNamespace("hud/heart/" + name);
 	}
 
 	static void clear() {
@@ -148,27 +157,56 @@ final class EventCards {
 		d.at(d.width() / 2F, d.height() * 0.5F, size, () -> d.g.text(d.font, text, -d.font.width(text) / 2, -4, Style.alpha(color, Math.max(0.05F, 1 - part * part * 0.8F)), true));
 	}
 
-	private static void hearts(Draw d, double damage, float x, float y, float size, int color) {
-		String text = String.format(Locale.ROOT, damage % 2 < 0.05 ? "-%.0f" : "-%.1f", damage / 2) + " ❤";
-		d.centeredShadowed(Component.literal(text), x, y, size, color);
-	}
-
-	/** Every mistake costs more than the one before. This says how much. */
+	/** The hearts this mistake has cost, blinking like the ones of the game, and below them what the next one costs. */
 	private static void mistake(Draw d) {
 		if (mistake == null) return;
 		long age = Util.getMillis() - mistakeSince;
-		if (age > 2600) return;
-		float in = Math.min(Style.easeBack(age / 240F), Style.easeOut((2600 - age) / 260F));
-		int n = mistake.getIntOr("n", 1);
-		int color = n < 3 ? 0xFFFFB03A : n < 5 ? 0xFFFF7A3A : 0xFFFF4040;
-		d.at(d.width() / 2F, d.height() - 104, Math.max(0.01F, in), () -> {
-			float w = Math.max(96, d.font.width(Component.translatable("lockout.events.next_mistake")) * 0.8F + 52);
-			d.plate(-w / 2, -9, w, 18, color, 1);
-			// One notch for every mistake so far.
-			for (int i = 0; i < Math.min(n, 12); i++) d.rect(-w / 2 + 3 + i * 5, -12, 4, 2, color);
-			d.text(Component.translatable("lockout.events.next_mistake"), -w / 2 + 6, -3, 0.8F, Style.WARM);
-			hearts(d, mistake.getDoubleOr("next", 0), w / 2 - 22, -4, 1, color);
-		});
+		if (age > MISTAKE_SHOWN) return;
+		float alpha = Math.clamp((MISTAKE_SHOWN - age) / 300F, 0, 1);
+		int x = d.width() / 2, y = d.height() - 108;
+		int lost = mistake.getIntOr("lost", 0);
+		if (lost > 0) {
+			boolean blink = age < 600 && age / 150 % 2 == 0;
+			d.at(x, y, 2, () -> {
+				int from = -(heartsWidth(d, lost) + 7) / 2;
+				d.g.text(d.font, "-", from, 1, Style.alpha(0xFFFFFFFF, Math.max(0.05F, alpha)), true);
+				hearts(d, from + 7, 0, lost, blink, alpha);
+			});
+		}
+		double next = mistake.getDoubleOr("next", 0);
+		Component text = Component.translatable("lockout.events.next_mistake");
+		int w = d.font.width(text) + 4, left = x - (w + heartsWidth(d, next)) / 2;
+		d.g.text(d.font, text, left, y + 23, Style.alpha(0xFFFFFFFF, Math.max(0.05F, alpha)), true);
+		hearts(d, left + w, y + 22, next, false, alpha);
+	}
+
+	/** Damage in half hearts. Whatever hurts at all is worth one. */
+	private static int halves(double damage) {
+		return damage <= 0.05 ? 0 : Math.max(1, (int) Math.round(damage));
+	}
+
+	/** More than one row of the health bar is written as a number. */
+	private static Component heartCount(int halves) {
+		return Component.literal((halves / 2) + (halves % 2 == 1 ? "½" : "") + "×");
+	}
+
+	private static int heartsWidth(Draw d, double damage) {
+		int halves = halves(damage);
+		return halves > 20 ? d.font.width(heartCount(halves)) + 11 : (halves + 1) / 2 * 8 + 1;
+	}
+
+	private static void hearts(Draw d, int x, int y, double damage, boolean blink, float alpha) {
+		int halves = halves(damage), color = Style.alpha(0xFFFFFFFF, Math.max(0.05F, alpha));
+		if (halves > 20) {
+			Component count = heartCount(halves);
+			d.g.text(d.font, count, x, y + 1, color, true);
+			x += d.font.width(count) + 2;
+			halves = 2;
+		}
+		for (int i = 0; i < halves; i += 2) {
+			d.g.blitSprite(GuiPipeline.TEXTURED, blink ? HEART_EMPTY_BLINKING : HEART_EMPTY, x + i * 4, y, 9, 9, color);
+			d.g.blitSprite(GuiPipeline.TEXTURED, i + 1 < halves ? blink ? HEART_BLINKING : HEART : blink ? HEART_HALF_BLINKING : HEART_HALF, x + i * 4, y, 9, 9, color);
+		}
 	}
 
 	private static void light(Draw d, EventView.Live l) {
