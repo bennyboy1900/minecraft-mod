@@ -18,9 +18,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
-import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.storage.LevelResource;
@@ -28,9 +25,6 @@ import net.minecraft.world.level.storage.LevelResource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 /** The worlds that belong to the laboratory: one with arenas for the fights, and a new one for every race. */
 public final class LabWorld {
@@ -44,6 +38,7 @@ public final class LabWorld {
 	/** Ticks a second, for all generations to come as well. */
 	static int pace = 20;
 	private static int rest = -1;
+	private static boolean inside;
 
 	private LabWorld() {
 	}
@@ -90,30 +85,37 @@ public final class LabWorld {
 		});
 	}
 
-	/** A world nobody has set foot in, with so many copies of itself. The one from the last time goes. */
-	public static String fresh(long seed, int lanes, Runnable after) {
+	/** Whether the open world is the one for the races. */
+	static boolean inside() {
+		return inside && Minecraft.getInstance().level != null && Live.server() != null;
+	}
+
+	/**
+	 * Into the world the races are in, which is a new one each time the game is started. Everybody who runs gets worlds
+	 * of his own inside of it, see {@link Lane}, so there is nothing to load between two races.
+	 */
+	public static String enter(Runnable after) {
 		Minecraft client = Minecraft.getInstance();
 		rest = -1;
+		if (inside()) {
+			client.gui.setScreen(null);
+			after.run();
+			return null;
+		}
 		return after(client, () -> {
 			then = after;
 			mark = true;
 			String name = room(client);
 			client.createWorldOpenFlows().createFreshLevel(name, new LevelSettings("KI-Labor Lauf", GameType.SPECTATOR, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT),
-					new WorldOptions(seed, true, false), registries -> {
-						Map<ResourceKey<LevelStem>, LevelStem> normal = registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(PRESET).value().createWorldDimensions().dimensions(), all = new LinkedHashMap<>();
-						for (var k : List.of(LevelStem.OVERWORLD, LevelStem.NETHER, LevelStem.END)) all.put(k, normal.get(k));
-						for (int i = 1; i < lanes; i++) for (var k : List.of(LevelStem.OVERWORLD, LevelStem.NETHER, LevelStem.END)) {
-							var kind = k == LevelStem.NETHER ? Level.NETHER : k == LevelStem.END ? Level.END : Level.OVERWORLD;
-							all.put(ResourceKey.create(Registries.LEVEL_STEM, KiLabor.id(Lane.path(i, kind))), copy(normal.get(k)));
-						}
-						return new WorldDimensions(all);
-					}, new TitleScreen());
+					new WorldOptions(0, true, false), registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(PRESET).value().createWorldDimensions(), new TitleScreen());
 		});
 	}
 
-	/** The game wants every world to have a generator of its own. */
-	private static LevelStem copy(LevelStem s) {
-		return s.generator() instanceof NoiseBasedChunkGenerator g ? new LevelStem(s.type(), new NoiseBasedChunkGenerator(g.getBiomeSource(), g.generatorSettings())) : s;
+	/** Ends what is going on, and then it is the menu again. */
+	static void leave(Minecraft client) {
+		rest = -1;
+		Follow.stop();
+		after(client, () -> LabScreen.show(Page.RACE));
 	}
 
 	/** A free folder. Old races are deleted, everything else stays. */
@@ -155,7 +157,10 @@ public final class LabWorld {
 			turn(client);
 			return;
 		}
-		if (client.player == null || client.level == null) return;
+		if (client.player == null || client.level == null) {
+			inside = false;
+			return;
+		}
 		if (then != null) {
 			if (client.gui.screen() != null) return;
 			if (mark) try {
@@ -165,6 +170,7 @@ public final class LabWorld {
 			}
 			Runnable run = then;
 			then = null;
+			inside = mark;
 			if (mark) Order.here(p -> Live.speed(pace));
 			run.run();
 			return;
@@ -184,10 +190,12 @@ public final class LabWorld {
 			rest = (int) (10_000 - (now - clock)) / 50;
 			return;
 		}
-		boolean watching = Follow.bot() >= 0;
-		fresh(School.seed(), School.bots(), () -> Order.here(p -> {
+		rest = -1;
+		boolean watching = Follow.bot() >= 0 && Live.replay() == null;
+		Order.here(p -> {
+			if (Live.race() != race) return;
 			Live.race(p);
-			Follow.wanted = watching;
-		}));
+			if (watching) Follow.wanted = true;
+		});
 	}
 }

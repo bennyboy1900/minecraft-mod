@@ -385,6 +385,7 @@ public final class Human {
 		boolean hurt = body.getHealth() < before - 0.1F;
 		before = body.getHealth();
 		if (hurt) hurt();
+		stings = hurt;
 		stung = hurt;
 		if (!reflex() && !busy(hurt)) act();
 		fear();
@@ -408,7 +409,7 @@ public final class Human {
 		watch();
 	}
 
-	private boolean stung;
+	private boolean stung, stings;
 
 	void turnAround() {
 		side = -side;
@@ -550,7 +551,7 @@ public final class Human {
 			splash(body.blockPosition());
 			return true;
 		}
-		if (breathe()) return true;
+		if (breathe() || stoke()) return true;
 		douse();
 		return fumes() || bang();
 	}
@@ -1042,18 +1043,55 @@ public final class Human {
 
 	/** Eats until nothing hurts any more. */
 	public void feed() {
-		if (food.isEmpty() || eating >= 0 || full > 0 && hungry >= 18 || body.getHealth() >= body.getMaxHealth() || !body.onGround()) return;
+		if (food.isEmpty() || eating >= 0 || hungry >= 20 || full > 0 && hungry >= 18 && !burns() || body.getHealth() >= body.getMaxHealth() || !body.onGround()) return;
 		bite();
+	}
+
+	/** On fire, and no water anywhere that would put it out. */
+	private boolean burns() {
+		return purse != null && body.isOnFire() && body.getRemainingFireTicks() > 40 && (nether() || !bucket);
+	}
+
+	/** Fifteen seconds of fire cost three quarters of his life. A full stomach heals as fast as it burns, so he eats at once. */
+	private boolean stoke() {
+		if (!burns() || skill < 1 || eating >= 0 || food.isEmpty() || hungry >= 20 || body.getHealth() > 18 || !body.onGround() || body.isInLava()) return false;
+		for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(3.5, 2, 3.5), e -> e != body && e.isAlive() && e instanceof Mob m && m.getTarget() == body)) if (sees(e)) return false;
+		stopMining();
+		bite();
+		return true;
 	}
 
 	/** Eats when he needs it, for somebody who has other things on his mind. @return true once he has begun */
 	public boolean snack() {
 		if (food.isEmpty() || eating >= 0 || !body.onGround() || body.isInWater()) return false;
 		if (hungry >= 13 && (full > 0 || body.getHealth() > body.getMaxHealth() * 0.7)) return false;
+		// Nobody has his lunch in front of somebody who is hitting him.
+		if (purse != null && pressed()) return false;
 		stopMining();
 		bite();
 		return true;
 	}
+
+	/** Stops chewing. What he has bitten into stays his. */
+	void spit() {
+		if (eating < 0) return;
+		body.stopUsingItem();
+		food.addFirst(meal);
+		used(meal.getItem(), -1);
+		eating = -1;
+	}
+
+	/** Somebody with a sword or a bow has him in sight. */
+	private boolean pressed() {
+		if (time != looked) {
+			looked = time;
+			pressed = !level().getEntitiesOfClass(Mob.class, body.getBoundingBox().inflate(14, 6, 14), m -> m.isAlive() && m.getTarget() == body && (m.distanceTo(body) < 7 || m instanceof net.minecraft.world.entity.monster.RangedAttackMob) && sees(m)).isEmpty();
+		}
+		return pressed;
+	}
+
+	private int looked = -1;
+	private boolean pressed;
 
 	/** Somebody has pointed a beast out to him before it bites. */
 	public void beware(Mob mob) {
@@ -1160,12 +1198,9 @@ public final class Human {
 	private void idle() {
 		doing = "idle";
 		path = List.of();
-		if (time % 50 == 0 || wishYaw == 0) {
-			if (random.nextInt(3) != 0) {
-				wishYaw = body.getYHeadRot() + random.nextInt(160) - 80;
-				wishPitch = random.nextInt(30) - 8;
-			}
-			if (random.nextInt(9) == 0) jump = true;
+		if (time % 90 == 0 || wishYaw == 0) if (random.nextInt(3) != 0) {
+			wishYaw = body.getYHeadRot() + random.nextInt(90) - 45;
+			wishPitch = random.nextInt(18) - 4;
 		}
 		looking = true;
 		rest();
@@ -1177,6 +1212,8 @@ public final class Human {
 		food.sort((a, b) -> Integer.compare(worth(b), worth(a)));
 		// The good apples are for bad times.
 		int index = body.getHealth() > 9 ? food.size() - 1 : 0;
+		// The best there is short of an apple when it has to be quick.
+		if (burns() && body.getHealth() > 6) for (int i = food.size() - 1; i >= 0; i--) if (worth(food.get(i)) < 50) index = i;
 		meal = food.get(index).copyWithCount(1);
 		food.get(index).shrink(1);
 		if (food.get(index).isEmpty()) food.remove(index);
@@ -1200,6 +1237,12 @@ public final class Human {
 			// Backs off while chewing.
 			if (inside <= 0 && far < 10 && (skill < 1 || far < 5 || sees(foe))) dir = body.position().subtract(foe.position());
 			else if (inside <= 0 && far > 20) dir = foe.position().subtract(body.position());
+		}
+		if (purse != null && stings && eating > 9 && body.getHealth() < 12 && !(burns() && (foe == null || far > 5))) {
+			// He chokes on it. First of all he has to get out of there.
+			spit();
+			rest();
+			return;
 		}
 		if (--eating > 0) return;
 		eating = -1;
@@ -1692,8 +1735,9 @@ public final class Human {
 		ahead = true;
 		brave = true;
 		sprint = dir.horizontalDistance() > 2;
-		look(to.add(0, 1, 0));
-		jump = body.horizontalCollision && body.onGround() || body.isInWater();
+		// Standing in it already he looks straight on, wherever that is.
+		if (dir.horizontalDistance() > 0.8) look(to.add(0, 1, 0));
+		jump = body.horizontalCollision && body.onGround() && dir.horizontalDistance() > 0.4 || body.isInWater();
 	}
 
 	/** Puts something down that is no building material. */
@@ -1807,7 +1851,7 @@ public final class Human {
 		quick = true;
 		Vec3 eye = body.getEyePosition();
 		AABB box = foe.getBoundingBox();
-		look(new Vec3(Math.clamp(eye.x, box.minX + 0.1, box.maxX - 0.1), Math.clamp(eye.y, box.minY + 0.2, box.maxY - 0.2), Math.clamp(eye.z, box.minZ + 0.1, box.maxZ - 0.1)));
+		look(new Vec3(within(eye.x, box.minX, box.maxX, 0.1), within(eye.y, box.minY, box.maxY, 0.2), within(eye.z, box.minZ, box.maxZ, 0.1)));
 		double left = delay() - (time - lastHit), down = body.getDeltaMovement().y;
 		boolean leaps = hops && skill > 0 && foe.getHealth() > 1 + damage(weapon) && !body.isInWater() && !body.isPassenger() && level().noCollision(body, body.getBoundingBox().expandTowards(0, 0.9, 0));
 		// Up now means coming down right when the arm is ready again, and that hits harder.
@@ -1821,6 +1865,11 @@ public final class Human {
 		}
 		hit(foe, falls, weapon);
 		return true;
+	}
+
+	/** As close to it as the sides allow, and the middle where there is no room for an edge, like on an arrow or a small slime. */
+	private static double within(double x, double low, double high, double edge) {
+		return high - low <= edge * 2 ? (low + high) / 2 : Math.clamp(x, low + edge, high - edge);
 	}
 
 	/** Would rather shoot than run. */
@@ -2552,9 +2601,22 @@ public final class Human {
 		boolean watches = foe != null && foe.distanceTo(body) < 26 && sees(foe) && Math.abs(Mth.wrapDegrees(yaw(foe.position().subtract(pos)) - yaw(d))) < 40;
 		if (watches) look(eyes(foe));
 		else {
-			Vec3 point = pos.add(d.scale(1 / far).scale(Math.max(5, far)));
+			Vec3 on = d.scale(1 / far);
+			if (foe == null && !wary && far < 5) {
+				// Eyes on where the way leads to and not on the next stone of it.
+				Vec3 sum = on;
+				for (int i = step + 1; i < Math.min(path.size(), step + 6); i++) {
+					Route.Step s = path.get(i);
+					if (s.move() != Route.Move.WALK && s.move() != Route.Move.UP && s.move() != Route.Move.DROP) break;
+					Vec3 next = Vec3.atBottomCenterOf(s.pos()), leg = next.subtract(pos).multiply(1, 0, 1);
+					if (leg.length() > 0.5) sum = sum.add(leg.normalize());
+				}
+				if (sum.length() > 0.3 && sum.normalize().dot(on) > 0.5) on = sum.normalize();
+			}
+			Vec3 point = pos.add(on.scale(Math.max(5, far)));
 			look(new Vec3(point.x, body.getEyeY() - 0.8 + Math.sin(time * 0.031) * 0.7, point.z));
 			// A glance to the side.
+			if (far < 1.3 && step + 1 >= path.size()) wishYaw = body.getYHeadRot();
 			if (far > 6) wishYaw += habits.glance(foe != null);
 			if (foe != null || rival != null) habits.play((foe != null ? foe : rival).distanceTo(body));
 		}
@@ -2609,7 +2671,7 @@ public final class Human {
 		// Head under first, that is how the fast stroke begins.
 		double y = deep ? to.y - (body.isSwimming() ? 0.6 : 1.3) : to.y + 0.3;
 		sprint = true;
-		look(new Vec3(to.x, deep && !body.isSwimming() ? body.getEyeY() - 0.6 : body.getEyeY() + Math.clamp(y - pos.y, -2, 2), to.z).add(dir.multiply(1, 0, 1).normalize().scale(2)));
+		if (dir.horizontalDistance() > 0.7) look(new Vec3(to.x, deep && !body.isSwimming() ? body.getEyeY() - 0.6 : body.getEyeY() + Math.clamp(y - pos.y, -2, 2), to.z).add(dir.multiply(1, 0, 1).normalize().scale(2)));
 		boolean rise = y > pos.y || body.horizontalCollision;
 		jump = rise;
 		if (!rise && y < pos.y - 0.2) body.addDeltaMovement(new Vec3(0, -0.04, 0));
@@ -2797,7 +2859,7 @@ public final class Human {
 			}
 			breaking = pos.immutable();
 		}
-		look(at);
+		look(ease(at));
 		if (at.distanceTo(body.getEyePosition()) > 4.4) {
 			dir = at.subtract(body.position());
 			return;
@@ -2805,9 +2867,9 @@ public final class Human {
 		if (saws(pos)) return;
 		hold(tool(s));
 		// The crosshair has to be there first.
-		Vec3 to = at.subtract(body.getEyePosition()).normalize();
+		Vec3 eye = body.getEyePosition();
 		// Unless his head is inside of it.
-		if (progress == 0 && at.distanceTo(body.getEyePosition()) > 0.9 && to.dot(body.getLookAngle()) < 0.94) return;
+		if (progress == 0 && at.distanceTo(eye) > 0.9 && at.subtract(eye).normalize().dot(body.getLookAngle()) < 0.94 && new AABB(pos).clip(eye, eye.add(body.getLookAngle().scale(5))).isEmpty()) return;
 		if (time % 5 == 0) swing();
 		if (time % 4 == 0) noise(pos, s.getSounds(level()).hitSound().map(net.minecraft.core.Holder::value).orElse(null), 0.35F, 0.5F);
 		progress += 1 / digTime(pos, s);
@@ -3003,9 +3065,17 @@ public final class Human {
 
 	public void look(Vec3 at) {
 		Vec3 d = at.subtract(body.getEyePosition());
-		if (d.horizontalDistance() > 0.05) wishYaw = yaw(d);
+		// For one small step to the side nobody turns around.
+		if (d.horizontalDistance() > (!quick && doing.equals("travel") && Math.abs(Mth.wrapDegrees(yaw(d) - body.getYHeadRot())) > 20 ? 0.75 : 0.05)) wishYaw = yaw(d);
+		else if (!looking) wishYaw = body.getYHeadRot();
 		wishPitch = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
 		looking = true;
+	}
+
+	/** Nobody aims at the exact middle of a block. Any spot on it will do, the one that is nearest to where he looks anyway. */
+	private Vec3 ease(Vec3 mid) {
+		Vec3 eye = body.getEyePosition(), at = eye.add(body.getLookAngle().scale(mid.distanceTo(eye))).subtract(mid);
+		return mid.add(Math.clamp(at.x, -0.3, 0.3), Math.clamp(at.y, -0.3, 0.3), Math.clamp(at.z, -0.3, 0.3));
 	}
 
 	/** A hand on a mouse: starts slowly, is fast in the middle, overshoots a little and never rests completely. */
@@ -3021,7 +3091,17 @@ public final class Human {
 			gain *= habits.hand();
 			most *= habits.hand();
 		}
+		if (!quick && (calm || foe() == null)) {
+			// On his way somewhere nobody tears the mouse around. He turns into a bend, and the keys do the rest.
+			boolean works = doing.equals("mine") || doing.equals("gather");
+			gain = works ? 0.5F : wary ? 0.42F : 0.28F;
+			most = works ? 40 : 26;
+			wrist = works ? 0.75F : 0.55F;
+		}
 		float left = looking ? Mth.wrapDegrees(wishYaw - yaw) : 0, down = looking ? wishPitch - pitch : 0;
+		// A hair beside it is close enough.
+		if (Math.abs(left) < 3) left *= Math.abs(left) / 3;
+		if (Math.abs(down) < 3) down *= Math.abs(down) / 3;
 		turning += (Math.clamp(left * gain, -most, most) - turning) * wrist;
 		tilting += (Math.clamp(down * gain, -most, most) - tilting) * wrist;
 		shakeYaw = shakeYaw * 0.8F + shake * (float) random.nextGaussian() * (0.12F + Math.abs(turning) * 0.03F);

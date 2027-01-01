@@ -32,6 +32,17 @@ public final class Near {
 		for (int x = -CHUNKS; x <= CHUNKS; x++) for (int z = -CHUNKS; z <= CHUNKS; z++) set.add(ChunkPos.pack(cx + x, cz + z));
 	}
 
+	/** Somebody of the race is in that world. */
+	public static boolean runs(ServerLevel level) {
+		Map<ServerLevel, LongSet> all = hot;
+		return all != null && all.containsKey(level);
+	}
+
+	/** Whether a race is going on at all. */
+	static boolean busy() {
+		return hot != null;
+	}
+
 	static void clear() {
 		hot = null;
 	}

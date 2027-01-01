@@ -52,14 +52,14 @@ final class HomePage {
 			else LabScreen.lab().start(g);
 		}, g.running ? "Der Stand wird gespeichert" : "Läuft auch weiter, wenn das Menü zu ist");
 		if (!LabScreen.all()) {
-			d.fitted(g.running ? "Trainiert gerade" : g.samples == 0 ? "Weiß noch gar nichts" : "Pausiert und gespeichert", 19, 132, 0.8F, 130, g.running ? Look.GREEN : Look.GREY);
+			d.fitted(g.running ? "Trainiert gerade" : g.samples == 0 ? g.elo > 1001 ? "Kann schon kämpfen, wird weiter besser" : "Weiß noch gar nichts" : "Pausiert und gespeichert", 19, 132, 0.8F, 130, g.running ? Look.GREEN : Look.GREY);
 			d.fitted("Geübt: " + Look.span(g.milliseconds / 1000) + " · " + g.config.bots + " Bots", 19, 142, 0.8F, 130, Look.GREY);
 			card(t, 163, q.icon, "Zuschauen", pvp ? "Zwei Bots kämpfen in normalem Tempo. Die Kamera folgt dem Besten." : "Ein Bot spielt „" + LabScreen.brief(q) + "“ in normalem Tempo. Die Kamera folgt ihm.", "Bot zuschauen", () -> Watch.goal(t));
 			card(t, 319, "iron_sword", "Selbst kämpfen", "Tritt im 1 gegen 1 gegen einen deiner Bots an.", "Gegner aussuchen", () -> t.go(Page.DUEL));
 			lower(t, g, pvp);
 			return;
 		}
-		String doing = g.running ? g.doing + " · " + Look.number(g.throughput) + " Entscheidungen/s" : g.samples == 0 ? "Weiß noch gar nichts" : "Pausiert und gespeichert";
+		String doing = g.running ? g.doing + " · " + Look.number(g.throughput) + " Entscheidungen/s" : g.samples == 0 ? g.elo > 1001 ? "Kann schon kämpfen, wird weiter besser" : "Weiß noch gar nichts" : "Pausiert und gespeichert";
 		d.fitted(doing, 19, 132, 0.8F, 130, g.running ? Look.GREEN : Look.GREY);
 		d.fitted("Generation " + g.last().number + " · " + g.config.bots + " Bots · " + Look.span(g.milliseconds / 1000), 19, 142, 0.8F, 130, Look.GREY);
 

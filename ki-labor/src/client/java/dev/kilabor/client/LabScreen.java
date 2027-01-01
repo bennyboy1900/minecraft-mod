@@ -81,6 +81,10 @@ public final class LabScreen extends Table {
 	}
 
 	static Group create(Quest quest) {
+		return create(quest, true);
+	}
+
+	static Group create(Quest quest, boolean skilled) {
 		Config c = new Config(quest);
 		int n = 1;
 		for (Group g : lab().groups) if (g.config.quest == quest) n++;
@@ -90,7 +94,7 @@ public final class LabScreen extends Table {
 		while (k < used.length - 1 && used[k]) k++;
 		c.color = Live.COLORS[k];
 		c.name = brief(quest) + (n > 1 ? " " + n : "");
-		chosen = lab().create(c);
+		chosen = lab().create(c, skilled);
 		return chosen;
 	}
 
@@ -150,6 +154,7 @@ public final class LabScreen extends Table {
 				case RACE -> race.home(this);
 				case FREE -> race.free(this);
 				case RUNS -> race.best(this);
+				case LEARNED -> race.learned(this);
 				case CLASSES -> race.classes(this);
 				case RULES -> race.rules(this);
 				case HOME -> home.draw(this);
@@ -161,6 +166,13 @@ public final class LabScreen extends Table {
 				case SETTINGS -> settings.draw(this);
 			}
 		});
+	}
+
+	/** Back to the game, and to the one who was being watched. */
+	@Override
+	public void onClose() {
+		super.onClose();
+		if (Order.host() && Live.staged() && Follow.bot() >= 0) Deck.show();
 	}
 
 	private void cross() {
@@ -179,9 +191,9 @@ public final class LabScreen extends Table {
 	private void choose() {
 		d.centered("Was sollen deine Bots lernen?", W / 2, 42, 1.5F, Look.TEXT);
 		var champion = dev.kilabor.play.School.champion();
-		int next = dev.kilabor.play.School.next();
-		area(0, Page.RACE, "dragon_head", "Speedrun", "Echte Läufe in echten Welten, vom ersten Holz bis zum Enderdrachen. Jeder Bot ist allein in seiner eigenen Kopie der Welt, und jede Generation baut auf der letzten auf.",
-				next == 0 ? "Noch kein Lauf" : "Generation " + next + " ist dran", champion == null ? "" : "Bester: " + RacePage.line(champion));
+		int next = dev.kilabor.play.School.classes().size();
+		area(0, Page.RACE, "dragon_head", "Speedrun", "Echte Läufe in echten Welten, vom ersten Holz bis zum Enderdrachen. Jeder Bot ist allein in seiner eigenen Kopie der Welt, und jeder Versuch macht die nächsten besser.",
+				next == 0 ? "Noch kein Lauf" : next + (next == 1 ? " Generation" : " Generationen") + " trainiert", champion == null ? "" : "Bester: " + RacePage.line(champion));
 		Group g = best(Quest.PVP);
 		area(1, Page.HOME, "mace", "PvP", "Bots lernen kämpfen, mit Schwert, Axt, Mace, Bogen und mehr. Schau ihnen in der Arena zu oder tritt selbst zum Duell an.",
 				g == null || g.samples == 0 ? "Noch nichts trainiert" : "Generation " + g.last().number + (g.running ? ", trainiert gerade" : ", pausiert"), g == null || g.samples == 0 ? "" : "Geübt: " + Look.span(g.milliseconds / 1000));
@@ -205,7 +217,7 @@ public final class LabScreen extends Table {
 
 	/** Row of all groups to choose from. */
 	void groups(float y) {
-		float x = 10, most = Math.min(92, (W - 128) / Math.max(1, fighters().size()) - 3);
+		float x = 10, most = Math.min(92, (W - 184) / Math.max(1, fighters().size()) - 3);
 		button("more", all() ? "Weniger zeigen" : "Mehr zeigen", W - 72, y, 64, 15, () -> {
 			lab().all = !lab().all;
 			lab().saveAll();
@@ -223,7 +235,9 @@ public final class LabScreen extends Table {
 			d.fitted(g.config.name, x + 15, y + 4, 0.85F, w - 19, on ? 0xFFFFFFFF : Look.GREY);
 			x += w + 3;
 		}
-		if (lab().groups.size() < 8) button("new", "+ Neu", x, y, 38, 15, () -> create(Quest.PVP), "Neue Gruppe von Bots, die bei null anfängt.");
+		if (lab().groups.size() >= 8) return;
+		button("new", "+ Neu", x, y, 38, 15, () -> create(Quest.PVP), "Neue Gruppe von Bots.", "Sie können schon kämpfen und werden im Training besser.");
+		button("zero", "+ Von null", x + 41, y, 52, 15, () -> create(Quest.PVP, false), "Neue Gruppe, die noch gar nichts kann.", "Am Anfang laufen sie wild herum. Dafür siehst du, wie sie alles lernen.");
 	}
 
 	/** A number that stands for itself. */

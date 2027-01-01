@@ -61,22 +61,7 @@ abstract class Table extends Screen {
 		now = "";
 		nextScrollable = "";
 		tip = null;
-		scale = Math.min(Math.min(width / (W + 10), height / (H + 8)), 3);
-		left = (width - W * scale) / 2;
-		top = (height - H * scale) / 2;
-		float in = 0.9F + 0.1F * Look.back(age / 0.28F);
-		d.at(width / 2F, height / 2F, in, () -> d.at(-W * scale / 2, -H * scale / 2, scale, () -> {
-			d.round(-3, -3, W + 6, H + 6, 4, 0xFF05090D);
-			d.round(-2, -2, W + 4, H + 4, 4, Look.EDGE);
-			d.round(0, 0, W, H, 3, Look.BACK);
-			table();
-			if (messageAge < 4) {
-				float a = Math.min(1, Math.min(messageAge * 6, (4 - messageAge) * 3)), w = Math.min(W - 60, d.width(message, 0.9F) + 24);
-				d.round(W / 2 - w / 2, H - 28 - 4 * a, w, 18, 3, Look.alpha(0xFF05090D, 0.94F * a));
-				d.rect(W / 2 - w / 2 + 3, H - 12 - 4 * a, w - 6, 1, Look.alpha(messageColor, a));
-				if (a > 0.1F) d.fittedCentered(message, W / 2, H - 23 - 4 * a, 0.9F, w - 12, Look.alpha(Look.TEXT, a));
-			}
-		}));
+		paint();
 		super.extractRenderState(g);
 		if (!now.equals(over) && !now.isEmpty()) Sound.hover();
 		over = now;
@@ -87,6 +72,46 @@ abstract class Table extends Screen {
 			for (String line : tip) lines.add(Component.literal(line));
 			g.setComponentTooltipForNextFrame(font, lines, g.mouseX(), g.mouseY());
 		}
+	}
+
+	/** Where the table stands and how large it is. */
+	void paint() {
+		scale = Math.min(Math.min(width / (W + 10), height / (H + 8)), 3);
+		left = (width - W * scale) / 2;
+		top = (height - H * scale) / 2;
+		float in = 0.9F + 0.1F * Look.back(age / 0.28F);
+		d.at(width / 2F, height / 2F, in, () -> d.at(-W * scale / 2, -H * scale / 2, scale, () -> {
+			d.round(-3, -3, W + 6, H + 6, 4, 0xFF05090D);
+			d.round(-2, -2, W + 4, H + 4, 4, Look.EDGE);
+			d.round(0, 0, W, H, 3, Look.BACK);
+			table();
+			message(W, H);
+		}));
+	}
+
+	void message(float w0, float h0) {
+		if (messageAge >= 4) return;
+		float a = Math.min(1, Math.min(messageAge * 6, (4 - messageAge) * 3)), w = Math.min(w0 - 60, d.width(message, 0.9F) + 24);
+		d.round(w0 / 2 - w / 2, h0 - 28 - 4 * a, w, 18, 3, Look.alpha(0xFF05090D, 0.94F * a));
+		d.rect(w0 / 2 - w / 2 + 3, h0 - 12 - 4 * a, w - 6, 1, Look.alpha(messageColor, a));
+		if (a > 0.1F) d.fittedCentered(message, w0 / 2, h0 - 23 - 4 * a, 0.9F, w - 12, Look.alpha(Look.TEXT, a));
+	}
+
+	/** Whether the mouse is on something that can be clicked. */
+	boolean hovers() {
+		return !over.isEmpty();
+	}
+
+	boolean drags() {
+		return dragging != null;
+	}
+
+	void drag(String id) {
+		dragging = id;
+	}
+
+	boolean drags(String id) {
+		return id.equals(dragging);
 	}
 
 	float mx() {

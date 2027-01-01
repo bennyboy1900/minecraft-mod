@@ -22,35 +22,70 @@ Das Ergebnis liegt in `build/libs`. Die Mod ist für den Einzelspieler gedacht.
 ## Der schnellste Weg
 
 1. Im Titelbildschirm auf **KI-Labor** klicken und **Speedrun** oder **PvP** aussuchen. Beides ist komplett getrennt, mit eigenen Menüs und eigenen Welten.
-2. **Speedrun**: „Generation 0 starten“ öffnet eine nagelneue Welt, und die Kamera ist gleich beim ersten Bot.
+2. **Speedrun**: „Training starten“ öffnet die Welten, und die Kamera ist gleich beim spannendsten Bot. Unten am Bildschirm stehen Tempo, alle Bots und „Besten Lauf ansehen“.
 3. **PvP**: trainieren lassen (läuft auch auf dem Titelbildschirm weiter), in der Arena zuschauen oder selbst zum Duell antreten.
 
 | Taste | Wirkung |
 |---|---|
 | K | Menü öffnen |
 | U | Kamera lösen, noch einmal: zurück zum Bot |
-| , und . | zum vorigen oder nächsten Bot, in Aufnahmen zum vorigen oder nächsten Schritt |
+| , und . | zum vorigen oder nächsten Bot, in Aufnahmen zum vorigen oder nächsten Kapitel |
+| Leertaste, Pfeiltasten | in Aufnahmen Pause und 10 Sekunden vor oder zurück |
+| Maus ziehen, Mausrad | Kamera um den Bot drehen, näher ran oder weiter weg |
 | Tab halten | im Speedrun alle Schritte neben der Rangliste |
 
 Alle Tasten lassen sich in den Minecraft-Optionen ändern.
 
 ## Speedrun
 
-Eine Generation ist ein Rennen in echten Minecraft-Welten, vom ersten Holz bis zum Enderdrachen. Alle Bots starten auf derselben Map, aber jeder ist allein in seiner eigenen Kopie von Oberwelt, Nether und Ende. Danach geben die Besten weiter, wie sie spielen, und die nächste Generation startet von selbst, auf Wunsch auf einer neuen Map.
+Jeder Bot spielt allein in einer eigenen echten Welt mit Oberwelt, Nether und Ende, vom ersten Holz bis zum Enderdrachen. Wer fertig ist oder hoffnungslos zurückliegt, fängt sofort den nächsten Versuch an. Zwischen zwei Generationen wird keine Welt mehr neu geladen.
 
-**Jede Zahl im Menü kommt aus so einem echten Lauf.** Es gibt keine Schnellrechnung mehr, die etwas anderes behauptet als das, was man in der Welt sieht.
+**Jede Zahl im Menü kommt aus so einem echten Lauf.**
 
-- **Programmiert** ist, wie man Minecraft spielt: Wege finden, abbauen, bauen, kämpfen, Portal gießen, Lohen, Enderperlen, Stronghold und Drache. Die Bots benutzen dafür denselben Läufer wie der Manhunt-Modus von Rambazamba.
-- **Gelernt** wird die Strategie: wie viele Ruten, Perlen, Betten, Blöcke und Mahlzeiten man mitnimmt, ob sich Dorf und Bogen lohnen, was man weglässt und wie sicher die Hände sind. Bleibt die Map gleich, merken sie sich auch, wo Lava, Festung und Stronghold liegen.
-- **Beste Läufe**: Die schnellsten und die ersten Läufe zu jedem Schritt werden aufgenommen und lassen sich im Spiel noch einmal anschauen, mit freier Kamera, Pause und Sprung zu jedem Schritt.
-- **Eigene Runde**: 1 bis 300 Bots nur zum Zuschauen, immer in einer neuen Welt. Bis 8 Bots bekommt jeder seine eigene Kopie, darüber stehen alle mit Abstand in einer Welt. Das Training bleibt davon unberührt.
-- Wer stirbt, fängt am Startpunkt wieder an. Sterben kostet nur Zeit.
+- **Programmiert** ist das Handwerk: Wege finden, abbauen, bauen, kämpfen, Portal gießen, Lohen, Enderperlen, Stronghold und Drache.
+- **Gelernt** wird die Taktik, zwölf Entscheidungen wie Betten, Essen, Rüstung, Dorf, Bogen oder wie früh man in Deckung geht.
 
-Bei hohem Tempo wartet die Uhr auf die Welt, wenn sie noch nicht fertig gebaut ist, damit kein Bot vor leerem Land herumsteht. In der Einstellung „Es wird Nacht“ lässt sich wählen, ob es dunkel wird. Standard ist immer Tag, weil die Bots nachts oft sterben. Weiter weg als etwa 50 Blöcke von Bots und Zuschauer halten Tiere und Monster still, das spart die meiste Rechenzeit.
+### Wie das Training lernt
 
-**Gemessen am 31.12.2026** (16 Läufe, zwei Maps je Generation, 40 Spielminuten, immer Tag): Alle 16 bauten das Portal, 14 kamen in den Nether oder weiter, 7 hatten die Lohenruten, der schnellste nach 20:31. Enderperlen, Ende und Drache hat in dieser Zeit niemand geschafft. Ob Generation 1 besser ist als Generation 0, ließ sich mit so wenigen Läufen nicht zeigen: Auf der einen Map war sie schneller, auf der anderen schlechter.
+Der Weg ist in fünf Etappen geteilt: bis zum Eisen, bis in den Nether, Ruten und Perlen, bis ins Ende, Drachenkampf. Nach jedem Versuch wird für jede Etappe einzeln gemessen, wie lange sie gedauert hat. Ein Modell (bayessche lineare Regression) schätzt daraus, wie viele Minuten jede Wahl kostet und wie sicher das ist.
+
+- Der erste Bot spielt immer so, wie es nach aktuellem Wissen am besten ist.
+- Die anderen probieren aus, und zwar vor allem das, was noch unsicher ist und gut sein könnte (Thompson Sampling).
+- Jeder zweite Bot übt nur eine Etappe, zum Beispiel den Drachen. Dafür bekommt er die Ausrüstung, die man bis dahin hätte.
+- Auch ein verpatzter Lauf zählt: War der Anfang gut, lernt das Training das trotzdem.
+
+Vorher wurde der beste Lauf als Ganzes kopiert und leicht verändert. In einer Simulation mit demselben Zufall ist das neue Verfahren nach 5 Generationen weiter als das alte nach 20 (`BrainTest`).
+
+Auf der Seite **Gelernt** steht, wo die Zeit bleibt, welche Wahl bisher am schnellsten ist, wie viele Minuten die anderen kosten und wie sicher das ist.
+
+### Zuschauen
+
+- **Im Training**: Die Kamera springt auf Wunsch von selbst zum spannendsten Bot, und eine Meldung sagt, wenn jemand etwas geschafft hat.
+- **Besten Lauf ansehen** geht auch, während das Training weiterläuft. Unten ist eine Zeitleiste mit einem Kapitel für jeden Schritt: Steinwerkzeug, Eisen, Portal, Nether, Festung, Ruten, Perlen, Stronghold, Ende, Drache. Dazu Pause, 10 Sekunden vor und zurück und ¼× bis 8×.
+- **Eigene Runde**: 1 bis 300 Bots nur zum Zuschauen, auf Wunsch gleich ab einer bestimmten Etappe. Das Training bleibt davon unberührt.
+
+### Optionen
+
+Voreingestellt ist die Schwierigkeit „Leicht“, wie bei echten Speedrun-Rekorden. Es bleibt Tag, weil die Bots nachts öfter sterben. Beides lässt sich umstellen. „Mit Vorwissen starten“ nimmt Erkenntnisse aus früheren Testläufen mit, ohne den Schalter fangen die Bots bei null an.
+
+Gemessen mit denselben vier Welten, je zwei Bots und 90 Minuten Spielzeit, auf Normal, ohne Vorwissen und ohne Etappentraining. Die Zeit ist der Median der Läufe, die so weit kamen.
+
+| | Alter Stand | Neuer Stand |
+|---|---|---|
+| Versuche | 8 | 21 |
+| Eisen | 8 mal, 7:28 | 18 mal, 6:18 |
+| Im Nether | 7 mal, 18:08 | 15 mal, 15:26 |
+| Netherfestung | 6 mal, 29:23 | 14 mal, 19:11 |
+| Lohenruten | 3 mal, 36:32 | 12 mal, 28:48 |
+| Enderperlen | 1 mal, 49:11 | 2 mal, 41:49 |
+| Im Ende | 1 mal, 58:22 | 0 mal |
+| Tode pro Versuch | 4,5 | 1,2 |
+
+Der neue Stand macht mehr Versuche, weil ein Bot nach einem aussichtslosen Lauf sofort neu anfängt. Einen ganzen Lauf vom ersten Baum bis zum toten Drachen hat in diesem Vergleich keiner geschafft, auch der alte Stand nicht. Beim Üben einzelner Etappen, also mit Start kurz vor dem Ziel, fällt der Drache regelmäßig.
 
 ## PvP
+
+Eine neue Gruppe kann schon kämpfen, sie startet mit dem Können aus einem langen Training und wird von da an besser. Wer lieber alles von Anfang an sehen will, legt unter „Mehr zeigen“ eine Gruppe mit „+ Von null“ an.
 
 Die Kits sind fest eingestellt, mit echten Items und Verzauberungen: Mace mit Windkugeln, Speer mit Lunge III, Speer und Mace zusammen, TNT-Lore, Netherite mit Totem, Schwert, Axt mit Schild, Schwert mit Schild, Bogen, volle Ausrüstung und Fäuste. Von allein kommt niemand darauf, dass man sich hochschießen, mit Lunge hinüberfliegen und dann mit der Mace zuschlagen kann. Deshalb macht ein programmierter Vorführer diese Tricks anfangs vor. Je besser die Bots werden, desto weniger zählt er, danach lernen sie nur noch aus eigenen Kämpfen.
 

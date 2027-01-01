@@ -35,6 +35,8 @@ public final class Live {
 	private static final List<Session> SESSIONS = new java.util.concurrent.CopyOnWriteArrayList<>();
 	/** Copies for the screens, made on the server thread. */
 	public static volatile List<Session.View> views = List.of();
+	/** Those who run right now, also while somebody looks at a recording. */
+	public static volatile List<Session.View> racers = List.of();
 	public static volatile String title = "";
 	public static volatile Group group;
 	public static volatile boolean duel;
@@ -43,6 +45,8 @@ public final class Live {
 	/** Milliseconds a tick takes. */
 	public static volatile float load;
 	private static int tick;
+	/** A recording somebody looks at. The training may go on behind it. */
+	private static volatile dev.kilabor.play.Replay cinema;
 	/** Whether all bots shine and can be seen through walls. */
 	public static volatile boolean highlight;
 
@@ -76,7 +80,7 @@ public final class Live {
 	}
 
 	public static boolean busy() {
-		return !SESSIONS.isEmpty();
+		return !SESSIONS.isEmpty() || cinema != null;
 	}
 
 	public static List<Session> sessions() {
@@ -111,10 +115,21 @@ public final class Live {
 				session.close();
 			}
 		}
-		if (tick % 5 == 0) {
+		dev.kilabor.play.Lane.sweep(s);
+		var film = cinema;
+		if (film != null) try {
+			film.tick();
+		} catch (RuntimeException e) {
+			KiLabor.LOGGER.error("Aufnahme abgebrochen", e);
+			lab().problem = "Diese Aufnahme lässt sich nicht weiter abspielen";
+			leave(null);
+		}
+		if (tick % 5 == 0 || cinema != null) {
 			List<Session.View> all = new ArrayList<>();
-			for (Session session : SESSIONS) all.addAll(session.views());
+			if (cinema != null) all.addAll(cinema.views());
+			else for (Session session : SESSIONS) all.addAll(session.views());
 			views = all;
+			if (tick % 5 == 0) racers = cinema == null ? all : SESSIONS.stream().flatMap(x -> x.views().stream()).toList();
 			if (tick % 20 == 0) glow(s, all);
 			load = s.getAverageTickTimeNanos() / 1e6F;
 		}
@@ -144,7 +159,7 @@ public final class Live {
 
 	/** Whether this is about the way to the dragon, live or from a recording. */
 	public static boolean staged() {
-		return !SESSIONS.isEmpty() && (SESSIONS.getFirst() instanceof dev.kilabor.play.RunSession || SESSIONS.getFirst() instanceof dev.kilabor.play.Replay);
+		return cinema != null || race() != null;
 	}
 
 	/** The next generation runs. */
@@ -154,21 +169,37 @@ public final class Live {
 
 	/** @param free a round that does not count for the training, or null */
 	public static void race(ServerPlayer watcher, dev.kilabor.play.RunSession.Free free) {
-		stop();
+		// Whoever watches a recording is not torn out of it by the next generation.
+		end();
 		begin(new dev.kilabor.play.RunSession(server, free));
-		watch(watcher, SESSIONS.getFirst());
+		if (cinema == null) watch(watcher, SESSIONS.getFirst());
 	}
 
 	/** Shows a run that is over once more. */
 	public static void replay(dev.kilabor.play.Run run, int from, ServerPlayer watcher) {
-		stop();
+		if (race() == null) stop();
+		var old = cinema;
 		dev.kilabor.play.Replay r = dev.kilabor.play.Replay.of(server, run, from);
 		if (r == null) {
 			lab().problem = "Diese Aufnahme lässt sich nicht lesen";
 			return;
 		}
-		begin(r);
+		if (old != null) old.close();
+		cinema = r;
+		title = r.title();
+		views = r.views();
 		watch(watcher, r);
+	}
+
+	/** Enough of the recording, back to what is going on now. */
+	public static void leave(ServerPlayer watcher) {
+		var old = cinema;
+		cinema = null;
+		if (old == null) return;
+		old.close();
+		views = List.of();
+		title = SESSIONS.isEmpty() ? "" : SESSIONS.getFirst().title();
+		if (!SESSIONS.isEmpty()) watch(watcher, SESSIONS.getFirst());
 	}
 
 	public static dev.kilabor.play.RunSession race() {
@@ -176,7 +207,7 @@ public final class Live {
 	}
 
 	public static dev.kilabor.play.Replay replay() {
-		return SESSIONS.isEmpty() || !(SESSIONS.getFirst() instanceof dev.kilabor.play.Replay r) ? null : r;
+		return cinema;
 	}
 
 	/** Whether the bots are out in the real world and not in arenas. */
@@ -198,6 +229,13 @@ public final class Live {
 
 	/** Ends everything that is going on. */
 	public static void stop() {
+		var film = cinema;
+		cinema = null;
+		if (film != null) film.close();
+		end();
+	}
+
+	private static void end() {
 		for (Session s : SESSIONS) s.close();
 		SESSIONS.clear();
 		views = List.of();
@@ -265,7 +303,8 @@ public final class Live {
 	public static void keep(ServerPlayer p, Session.View v) {
 		if (staged()) {
 			// Through every portal with it, each in a world of its own.
-			ServerLevel to = SESSIONS.getFirst().level(v.bot());
+			Session on = cinema != null ? cinema : SESSIONS.getFirst();
+			ServerLevel to = on.level(v.bot());
 			Vec3 at = v.pos();
 			if (p.level() != to || p.position().distanceToSqr(at) > 20 * 20) {
 				if (!p.isSpectator()) p.setGameMode(GameType.SPECTATOR);

@@ -36,24 +36,35 @@ public final class School {
 		public int number;
 		public long seed;
 		public List<Run> runs = new ArrayList<>();
+		/** Minutes from the start to the dragon as far as anybody can say after that generation, or -1. */
+		public float expected = -1;
+
+		/** Only whoever went all the way. */
+		public List<Run> full() {
+			return runs.stream().filter(r -> r.drill == null).toList();
+		}
 
 		public Run best() {
-			return runs.stream().max(Comparator.comparingLong(Run::score)).orElse(null);
+			return runs.stream().filter(r -> r.drill == null).max(Comparator.comparingLong(Run::score)).orElse(runs.isEmpty() ? null : runs.getFirst());
 		}
 	}
 
 	/** What goes into the file. */
 	private static final class State {
 		long seed = new Random().nextLong();
-		int bots = 4, minutes = 30, runs;
-		boolean auto = true, wander = true, night;
+		int bots = 4, minutes = 60, runs;
+		boolean auto = true, wander = true, night, drills = true, know = true, easy = true;
 		Memo memo = new Memo();
 		List<Run> best = new ArrayList<>();
 		List<Class> classes = new ArrayList<>();
+		List<Brain.Sample> samples = new ArrayList<>();
 	}
 
 	private static Path folder;
 	private static State s = new State();
+	private static Brain brain = new Brain(s.samples);
+	/** What comes with the mod: parts of runs that were timed before. */
+	private static List<Brain.Sample> start = List.of();
 	/** Everything there is a recording of. */
 	private static final List<Run> TAPES = new java.util.concurrent.CopyOnWriteArrayList<>();
 	private static final Random RANDOM = new Random();
@@ -63,17 +74,30 @@ public final class School {
 
 	public static void open(Path lab) {
 		folder = lab.resolve("speedrun");
+		try (InputStream in = School.class.getResourceAsStream("/kilabor/runs/start.json")) {
+			if (in != null) start = List.of(GSON.fromJson(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), Brain.Sample[].class));
+		} catch (IOException | RuntimeException e) {
+			KiLabor.LOGGER.warn("Das Vorwissen fehlt", e);
+		}
+		think();
 		Path file = folder.resolve("training.json");
 		try {
 			Files.createDirectories(folder.resolve("runs"));
 			if (Files.exists(file)) try (Reader r = Files.newBufferedReader(file)) {
 				State old = GSON.fromJson(r, State.class);
 				if (old != null) s = old;
+				if (s.samples == null) s.samples = new ArrayList<>();
+				for (Run o : s.best) mend(o);
+				for (Class c : s.classes) for (Run o : c.runs) mend(o);
+				think();
 			}
 			try (var all = Files.list(folder.resolve("runs"))) {
 				for (Path p : all.filter(p -> p.toString().endsWith(".json")).toList()) try (Reader r = Files.newBufferedReader(p)) {
 					Run run = GSON.fromJson(r, Run.class);
-					if (run != null && Files.exists(tape(run.id))) TAPES.add(run);
+					if (run != null && Files.exists(tape(run.id))) {
+						mend(run);
+						TAPES.add(run);
+					}
 				} catch (RuntimeException e) {
 					KiLabor.LOGGER.warn("Unlesbarer Lauf {}", p);
 				}
@@ -90,6 +114,12 @@ public final class School {
 		} catch (IOException | RuntimeException e) {
 			KiLabor.LOGGER.warn("Der mitgelieferte Lauf fehlt", e);
 		}
+	}
+
+	/** Written by an older version of this mod. */
+	private static void mend(Run r) {
+		if (r.genes == null) r.genes = new Genes();
+		if (r.genes.pick == null) r.genes.pick = new int[Gene.COUNT];
 	}
 
 	static Path tape(String id) {
@@ -167,6 +197,26 @@ public final class School {
 		save();
 	}
 
+	/** Whether blows hurt only as much as they do on easy. */
+	public static boolean easy() {
+		return s.easy;
+	}
+
+	public static void easy(boolean on) {
+		s.easy = on;
+		save();
+	}
+
+	/** Whether some of them only practise one part of the way. */
+	public static boolean drills() {
+		return s.drills;
+	}
+
+	public static void drills(boolean on) {
+		s.drills = on;
+		save();
+	}
+
 	public static long seed() {
 		return s.seed;
 	}
@@ -175,6 +225,30 @@ public final class School {
 
 	public static List<Class> classes() {
 		return s.classes;
+	}
+
+	private static void think() {
+		brain = new Brain(s.samples);
+		if (s.know) brain.given(start);
+	}
+
+	/** Whether what came with the mod counts as well. */
+	public static boolean know() {
+		return s.know && !start.isEmpty();
+	}
+
+	public static synchronized void know(boolean on) {
+		s.know = on;
+		think();
+		save();
+	}
+
+	public static int given() {
+		return start.size();
+	}
+
+	public static Brain brain() {
+		return brain;
 	}
 
 	public static Memo memo() {
@@ -188,7 +262,7 @@ public final class School {
 
 	/** The number of the generation that is next. */
 	public static int next() {
-		return s.classes.isEmpty() ? 0 : s.classes.getLast().number + 1;
+		return s.classes.isEmpty() ? 1 : s.classes.getLast().number + 1;
 	}
 
 	/** Another world. What they can do stays, where things are does not. */
@@ -207,32 +281,50 @@ public final class School {
 		n.wander = s.wander;
 		n.night = s.night;
 		n.runs = s.runs;
+		n.drills = s.drills;
+		n.know = s.know;
+		n.easy = s.easy;
 		s = n;
+		think();
 		save();
 	}
 
-	/** Everybody who runs in the next generation. */
-	static synchronized List<Run> draft(long seed) {
-		List<Run> all = new ArrayList<>();
-		for (int i = 0; i < bots(); i++) {
-			Run r = new Run();
-			r.number = ++s.runs;
-			r.generation = next();
-			r.seed = seed;
-			r.when = System.currentTimeMillis();
-			r.name = NAMES[(r.number * 7 + 3) % NAMES.length];
-			r.id = "lauf-" + r.number;
-			if (s.best.isEmpty()) r.genes = Genes.first(RANDOM);
-			else if (i == 0) {
-				// The champion has to show it again.
-				r.genes = s.best.getFirst().genes.copy();
-				r.name = s.best.getFirst().name;
-			} else r.genes = Genes.child(s.best.get(RANDOM.nextInt(Math.min(2, s.best.size()))).genes, s.best.get(RANDOM.nextInt(s.best.size())).genes, RANDOM);
-			all.add(r);
-		}
+	/**
+	 * The next one on that lane. The first lane always shows the best there is right now, from the start to the dragon.
+	 * On the others they try what could be even better, and every second one only practises the part that is known least.
+	 */
+	static synchronized Run attempt(long seed, int lane, int lanes, int again) {
+		Run r = new Run();
+		r.number = ++s.runs;
+		r.generation = next();
+		r.seed = seed;
+		r.when = System.currentTimeMillis();
+		r.name = NAMES[(r.number * 7 + 3) % NAMES.length];
+		r.id = "lauf-" + r.number;
+		boolean shows = lane == 0 && (lanes > 1 || again % 2 == 0);
+		r.genes = shows && brain.samples() > 0 ? brain.best() : brain.dare(RANDOM);
+		if (s.drills && !shows && (lane % 2 == 1 || lanes == 1)) r.drill = least();
 		save();
-		return all;
+		return r;
 	}
+
+	/** Practised the least, compared to how long it takes. */
+	private static Drill least() {
+		Drill best = Drill.DRAGON;
+		double least = 1e9;
+		for (Drill d : Drill.values()) {
+			int n = TRIED[d.ordinal()] + brain.samples(d.first);
+			double now = (n + RANDOM.nextDouble()) / (d == Drill.NETHER ? 2.5 : 1);
+			if (now >= least) continue;
+			least = now;
+			best = d;
+		}
+		TRIED[best.ordinal()]++;
+		return best;
+	}
+
+	/** Started, but not in the books yet. */
+	private static final int[] TRIED = new int[Drill.values().length];
 
 	/** Runners for a round that does not count. */
 	static synchronized List<Run> crowd(long seed, int n, int skill) {
@@ -244,29 +336,50 @@ public final class School {
 			r.when = System.currentTimeMillis();
 			r.name = NAMES[i % NAMES.length] + (i < NAMES.length ? "" : " " + (i / NAMES.length + 1));
 			r.id = "frei-" + i;
-			r.genes = skill < 0 && !s.best.isEmpty() ? i == 0 ? s.best.getFirst().genes.copy() : Genes.child(s.best.getFirst().genes, s.best.get(RANDOM.nextInt(s.best.size())).genes, RANDOM) : Genes.first(RANDOM);
+			r.genes = i == 0 ? brain.best() : brain.dare(RANDOM);
 			if (skill >= 0) r.genes.skill = skill;
 			all.add(r);
 		}
 		return all;
 	}
 
+	/** What a run has shown counts from the moment it is over: the very next one starts with it. */
+	static synchronized void note(Run r) {
+		if (r.noted || r.ticks <= 0) return;
+		r.noted = true;
+		if (r.genes.skill == 3 && !r.broken) brain.add(Brain.cut(r, r.drill));
+		if (r.drill != null) TRIED[r.drill.ordinal()] = Math.max(0, TRIED[r.drill.ordinal()] - 1);
+	}
+
 	/** A generation is over. */
 	static synchronized void learn(List<Run> runs, List<Memo> memos) {
+		java.util.Arrays.fill(TRIED, 0);
+		if (runs.isEmpty()) return;
 		Class c = new Class();
-		c.number = runs.getFirst().generation;
+		c.number = next();
 		c.seed = runs.getFirst().seed;
 		c.runs.addAll(runs);
 		s.classes.add(c);
-		List<Integer> order = new ArrayList<>();
-		for (int i = 0; i < runs.size(); i++) order.add(i);
-		order.sort(Comparator.comparingLong(i -> runs.get(i).score()));
-		for (int i : order) s.memo.add(memos.get(i));
-		s.best.addAll(runs);
+		runs.forEach(School::note);
+		c.expected = expected();
+		for (Memo m : memos) s.memo.add(m);
+		s.best.addAll(c.full());
 		s.best.sort(Comparator.comparingLong(Run::score).reversed());
 		while (s.best.size() > 4) s.best.removeLast();
 		if (s.wander) move();
 		else save();
+	}
+
+	/** From the start to the dragon the way they would do it now, or -1 as long as some part of it is unknown. */
+	public static float expected() {
+		Genes g = brain.best();
+		float sum = 0;
+		for (Leg l : Leg.values()) {
+			float own = brain.expected(l, g);
+			if (own < 0) return -1;
+			sum += own;
+		}
+		return sum;
 	}
 
 	// ------------------------------------------------------------------ recordings
@@ -295,6 +408,11 @@ public final class School {
 	/** Who got there in the shortest time. */
 	public static Run fastest(Stage g) {
 		return TAPES.stream().filter(r -> r.at[g.ordinal()] >= 0 && !r.sample).min(Comparator.comparingInt(r -> r.at[g.ordinal()])).orElse(null);
+	}
+
+	/** The best one there is a recording of, in all generations. It may be from a minute ago. */
+	public static Run watchable() {
+		return TAPES.stream().filter(r -> !r.sample && r.far() != null).max(Comparator.comparingLong(Run::score)).orElse(null);
 	}
 
 	/** Who was the first ever to get there. */

@@ -21,6 +21,10 @@ import java.util.List;
 public final class RunSession implements Session {
 	private final MinecraftServer server;
 	private final List<One> all = new ArrayList<>();
+	/** The worlds that have been made for this. */
+	private final List<Integer> own = new ArrayList<>();
+	private final ServerLevel ground;
+	public final long seed;
 	private final int most;
 	private int ticks;
 	private boolean started;
@@ -33,17 +37,21 @@ public final class RunSession implements Session {
 
 	/** A run that is only for fun, or null. */
 	public final Free free;
+	private final Drill drill;
 	/** What thinking costs, in nanoseconds. */
 	public long cost;
 
 	/**
 	 * Any number of bots, just to look at them. Nothing of it goes into the training.
 	 * @param crowd all in one world, everybody at a place of his own, instead of a world for each
+	 * @param drill only that part of the way, or null for all of it
 	 * @param skill 0 to 3, or -1 for what the training has come up with
 	 */
-	public record Free(int bots, boolean crowd, int skill, int minutes) {
+	public record Free(int bots, boolean crowd, int skill, int minutes, Drill drill) {
 	}
 
+	/** Everything they think of ends up in the log. */
+	private static final boolean LOUD = Boolean.getBoolean("kilabor.log");
 	/** Blocks between two of them in the same world. */
 	private static final int APART = 64;
 
@@ -55,20 +63,33 @@ public final class RunSession implements Session {
 		this.server = server;
 		this.free = free;
 		most = (free == null ? School.minutes() : free.minutes) * 1200;
-		List<Run> runs = free == null ? School.draft(server.overworld().getSeed()) : School.crowd(server.overworld().getSeed(), free.bots, free.skill);
+		drill = free == null ? null : free.drill;
+		Anew.clear();
+		Tape.fresh();
 		boolean crowd = free != null && free.crowd;
-		int room = crowd ? runs.size() : Lane.count(server);
-		BlockPos home = server.overworld().getRespawnData().pos();
+		seed = free == null ? School.seed() : new java.util.Random().nextLong();
+		int room = crowd ? free.bots : Lane.MOST, lanes = Math.min(room, free == null ? School.bots() : free.bots);
+		List<Run> runs = free == null ? new ArrayList<>() : School.crowd(seed, free.bots, free.skill);
+		for (int i = 0; free == null && i < lanes; i++) runs.add(School.attempt(seed, i, lanes, 0));
+		for (int i = 0; i < (crowd ? 1 : lanes); i++) own.add(Lane.open(server, seed, false));
+		if (drill != null) for (Run r : runs) r.drill = drill;
+		ground = Lane.level(server, own.getFirst(), Level.OVERWORLD);
+		BlockPos home = Lane.home(ground);
+		for (int i = 1; i < 200 && wet(home); i++) home = spiral(Lane.home(ground), i, 48);
 		int step = 0;
 		for (int i = 0; i < runs.size() && i < room; i++) {
 			BlockPos at = home;
 			// In circles around the start, on dry land.
 			if (crowd) do at = spiral(home, step++); while (step < runs.size() * 6 && wet(at));
-			all.add(new One(crowd ? 0 : i, i, runs.get(i), at));
+			all.add(new One(own.get(crowd ? 0 : i), i, runs.get(i), at));
 		}
 	}
 
 	private static BlockPos spiral(BlockPos home, int n) {
+		return spiral(home, n, APART);
+	}
+
+	private static BlockPos spiral(BlockPos home, int n, int apart) {
 		int x = 0, z = 0, dx = 0, dz = -1;
 		for (int i = 0; i < n; i++) {
 			if (x == z || x < 0 && x == -z || x > 0 && x == 1 - z) {
@@ -79,19 +100,25 @@ public final class RunSession implements Session {
 			x += dx;
 			z += dz;
 		}
-		return home.offset(x * APART, 0, z * APART);
+		return home.offset(x * apart, 0, z * apart);
 	}
 
 	private boolean wet(BlockPos at) {
-		var biome = server.overworld().getUncachedBiome(at.getX() >> 2, 16, at.getZ() >> 2);
+		var biome = ground.getUncachedBiome(at.getX() >> 2, 16, at.getZ() >> 2);
 		return biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_RIVER);
 	}
 
 	private final class One implements Agent.Crew {
 		final int lane, number;
-		final Run run;
-		final ServerLevel world;
-		final BlockPos home;
+		Run run;
+		ServerLevel world;
+		BlockPos home;
+		/** What he has behind him already in this generation. */
+		final List<Run> past = new ArrayList<>();
+		private final BlockPos first;
+		/** Ticks since the last one was over, or -1 while somebody runs. */
+		private int pause = -1;
+		private boolean fresh;
 		final Memo memo = new Memo();
 		Runner agent;
 		Tape tape;
@@ -103,9 +130,15 @@ public final class RunSession implements Session {
 			this.lane = lane;
 			this.number = number;
 			this.run = run;
-			world = Lane.level(server, lane, Level.OVERWORLD);
-			this.home = home;
-			world.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(home), wide());
+			first = home;
+			settle(home);
+		}
+
+		private void settle(BlockPos at) {
+			world = Lane.level(server, lane, run.drill == null ? Level.OVERWORLD : run.drill.world());
+			home = run.drill == null ? at : run.drill.home(at);
+			fresh = true;
+			world.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(this.home), wide());
 		}
 
 		private int wide() {
@@ -113,39 +146,97 @@ public final class RunSession implements Session {
 		}
 
 		void begin() {
+			fresh = false;
+			if (run.drill != null) run.drill.prepare(world);
 			int y = world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home.getX(), home.getZ());
 			agent = new Runner(this, Kind.values()[run.genes.skill], 1, world, Vec3.atBottomCenterOf(home.atY(y)));
-			agent.teach(run.genes, free == null ? School.memo().copy() : new Memo());
+			agent.teach(run.genes, free == null && past.isEmpty() ? School.memo().copy() : new Memo());
 			agent.alias = Component.literal(run.name);
+			if (LOUD) agent.logger = what -> dev.kilabor.mc.KiLabor.LOGGER.info("LOG {} {} {}", run.name, Stage.time(run.ticks), what);
 			agent.look = Faces.skin("run_" + number % 5);
 			agent.arrive(agent.pos, 40);
-			if (free == null) tape = new Tape(School.tape(run.id));
+			if (run.drill != null) agent.drill(run.drill);
+			if (free == null && run.drill == null) tape = new Tape(School.tape(run.id), server, lane);
 			world.getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(home), wide());
 		}
 
 		void tick() {
-			if (agent == null) return;
-			if (done) return;
+			if (pause >= 0 && free == null) again();
+			if (agent == null || done) return;
 			if (agent.body != null && agent.age % 5 == 0) last = agent.gist();
-			agent.tick();
+			try {
+				agent.tick();
+			} catch (RuntimeException e) {
+				// One of them may trip over something nobody has thought of. That must never take the whole game with it.
+				dev.kilabor.mc.KiLabor.LOGGER.error("{} ist gestolpert und fängt neu an", run.name, e);
+				run.quit = run.broken = true;
+				stop();
+				return;
+			}
+			if (LOUD && agent.body != null && agent.age % 60 == 0) agent.log("@ " + agent.body.blockPosition().toShortString() + " " + agent.state() + " " + agent.human.mood() + " to " + agent.human.goal() + " hp " + (int) agent.body.getHealth() + " food " + agent.survivor.meals() + "/" + agent.human.hungry);
 			if (tape != null) tape.tick(agent.level, agent.pos, agent.body, agent.health(), doing());
 			run.ticks++;
-			if (run.ticks >= most) stop();
+			if (ticks >= most || run.drill != null && run.ticks >= run.drill.minutes * 1200) stop();
+			else if (free == null && run.ticks % 200 == 0 && hopeless()) {
+				run.quit = true;
+				stop();
+			}
+		}
+
+		/** Like everybody who runs against the clock: when it has gone wrong he does not play it to the end, he starts over. */
+		private boolean hopeless() {
+			int from = 0;
+			for (Leg l : Leg.values()) {
+				int to = l.end(run.at);
+				if (to < 0) return run.drill == null && run.ticks - from > l.most * 1200;
+				from = Math.max(from, to);
+			}
+			return false;
+		}
+
+		/** The next one on this lane, somewhere nobody has been yet. */
+		private void again() {
+			if (over) return;
+			if (fresh) {
+				if (!world.isPositionEntityTicking(home)) return;
+				pause = -1;
+				done = false;
+				begin();
+				return;
+			}
+			// A moment to look at what he has done.
+			if (++pause < 100) return;
+			if (agent.body != null) agent.body.discard();
+			agent = null;
+			tape = null;
+			past.add(run);
+			run = School.attempt(run.seed, number, all.size(), past.size());
+			ServerLevel end = Lane.level(server, lane, Level.END);
+			Anew.reset(end);
+			BlockPos at = first;
+			for (int i = 0, n = 0; i < 400 && n < past.size(); i++) {
+				BlockPos p = spiral(first, (i + 1) * 3, 400);
+				if (wet(p)) continue;
+				at = p;
+				n++;
+			}
+			settle(at);
 		}
 
 		void stop() {
 			if (done) return;
 			done = true;
+			if (free == null) School.note(run);
+			if (free == null && ticks < most - 5 * 1200 && !over) pause = 0;
 			if (tape != null) {
-				// A moment to look at what he has done.
 				tape.close();
 				School.keep(run);
 			}
 		}
 
 		String doing() {
-			if (done) return run.at[Stage.DRAGON.ordinal()] >= 0 ? "hat es geschafft!" : "Zeit ist um";
-			return agent == null ? "wartet auf seine Welt" : agent.body == null && run.deaths == 0 ? "legt gleich los" : Words.of(agent.state());
+			if (done && agent != null) return run.drill != null ? run.drill.done(run) ? "Übung geschafft!" : "Übung vorbei" : run.won() ? "hat es geschafft!" : run.quit ? "gibt auf und startet neu" : "Zeit ist um";
+			return agent == null ? "wartet auf seine Welt" : agent.body == null && run.deaths == 0 ? "legt gleich los" : Words.of(agent.state(), agent.human == null ? "" : agent.human.doing, agent.human == null || agent.human.target == null || agent.state().equals("dragon") ? null : agent.human.target.getType().getDescription().getString());
 		}
 
 		public List<ServerPlayer> runners() {
@@ -205,6 +296,7 @@ public final class RunSession implements Session {
 				}
 			}
 			dev.kilabor.mc.KiLabor.LOGGER.info("{}: {} nach {}", run.name, s.title, Stage.time(t));
+			if (run.drill != null && run.drill.done(run)) stop();
 		}
 
 		public void finished(Agent a) {
@@ -227,13 +319,22 @@ public final class RunSession implements Session {
 			server.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
 			all.forEach(One::begin);
 		}
+		if (all.stream().noneMatch(o -> o.agent != null && !o.done) && all.stream().anyMatch(o -> o.pause >= 0)) {
+			// Nobody is running because all of them wait for their next world. The clock waits as well, and the worlds get the computer.
+			for (One o : all) o.tick();
+			java.util.concurrent.locks.LockSupport.parkNanos(3_000_000);
+			return;
+		}
 		ticks++;
-		for (One o : all) if (!o.done) ground(o);
+		for (One o : all) if (!o.done && o.agent != null) ground(o);
 		if (ticks % 10 == 1) Near.update(all.stream().map(o -> (Agent) o.agent).toList(), server.getPlayerList().getPlayers());
 		long t = System.nanoTime();
 		for (One o : all) o.tick();
 		cost += System.nanoTime() - t;
-		if (!over && all.stream().allMatch(o -> o.done)) learn();
+		if (!over && all.stream().allMatch(o -> o.done && o.pause < 0 || ticks >= most)) {
+			all.forEach(One::stop);
+			learn();
+		}
 	}
 
 	/**
@@ -261,12 +362,17 @@ public final class RunSession implements Session {
 		over = true;
 		if (kept || free != null) return;
 		kept = true;
-		School.learn(all.stream().map(o -> o.run).toList(), all.stream().map(o -> o.memo).toList());
+		List<Run> runs = new ArrayList<>();
+		for (One o : all) {
+			runs.addAll(o.past);
+			if (o.run.ticks > 0) runs.add(o.run);
+		}
+		School.learn(runs, all.stream().map(o -> o.memo).toList());
 	}
 
 	/** Enough of it. What they have done until now counts. */
 	public void end() {
-		if (all.stream().anyMatch(o -> o.run.ticks > 1200)) {
+		if (all.stream().anyMatch(o -> o.run.ticks > 1200 || !o.past.isEmpty())) {
 			all.forEach(One::stop);
 			learn();
 		} else all.forEach(o -> {
@@ -280,12 +386,32 @@ public final class RunSession implements Session {
 		Near.clear();
 		if (!over) end();
 		for (One o : all) if (o.agent != null && o.agent.body != null) o.agent.body.discard();
+		for (int lane : own) Lane.close(server, lane);
 	}
 
 	/** What his head and his hands are at, for the test log. */
 	public String busy(int i) {
 		Runner a = all.get(i).agent;
 		return a == null || a.body == null ? "away" : (Lane.kind(a.level) == Level.NETHER ? "N " : "") + a.state() + "/" + a.human.doing;
+	}
+
+	/** Where he is and where he goes next, for the test log. */
+	public String mind(int i) {
+		Runner a = all.get(i).agent;
+		return a == null || a.body == null ? "" : String.format("%.1f %.1f %.1f ", a.body.getX(), a.body.getY(), a.body.getZ()) + a.human.way().replaceAll("Step.pos=BlockPos.", "").replaceAll("[xyzmove]+=|[{}\\[\\]]", "") + " " + a.human.mood().replaceAll("gasped.*dodge", "dodge");
+	}
+
+	/** Him in person, or null. */
+	public net.minecraft.world.entity.LivingEntity body(int i) {
+		Runner a = all.get(i).agent;
+		return a == null ? null : a.body;
+	}
+
+	/** What has been run to the end already in this generation. */
+	public List<Run> past() {
+		List<Run> list = new ArrayList<>();
+		for (One o : all) list.addAll(o.past);
+		return list;
 	}
 
 	public List<Run> runs() {
@@ -298,9 +424,7 @@ public final class RunSession implements Session {
 
 	/** Ticks the time still lasts. */
 	public int left() {
-		int far = 0;
-		for (One o : all) if (!o.done) far = Math.max(far, o.run.ticks);
-		return most - far;
+		return Math.max(0, most - ticks);
 	}
 
 	@Override
@@ -319,7 +443,7 @@ public final class RunSession implements Session {
 		for (One o : all) {
 			Agent a = o.agent;
 			boolean in = a != null && a.body != null && !a.body.isRemoved();
-			list.add(new View(o.number, o.run.name, in ? a.body.getId() : -1, a == null ? 1 : a.health() / 20, o.doing(), 0, a != null && !in, o.run.score(), a == null ? Vec3.atBottomCenterOf(o.home) : a.pos, null, way(o.run.at)));
+			list.add(new View(o.number, o.run.name, in ? a.body.getId() : -1, a == null ? 1 : a.health() / 20, o.doing(), 0, a != null && !in, o.run.drill == null ? o.run.score() : -1, a == null ? Vec3.atBottomCenterOf(o.home) : a.pos, null, way(o.run.at)));
 		}
 		return list;
 	}

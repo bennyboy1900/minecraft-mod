@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -35,7 +36,8 @@ public final class Sprint implements ModInitializer {
 		if (++ticks < 0) return;
 		if (race == null) {
 			int crowd = Integer.getInteger("kilabor.crowd", 0);
-			race = new RunSession(server, crowd > 0 ? new RunSession.Free(crowd, true, 3, School.minutes()) : null);
+			String drill = System.getProperty("kilabor.drill");
+			race = new RunSession(server, drill != null ? new RunSession.Free(School.bots(), false, 3, School.minutes(), dev.kilabor.play.Drill.valueOf(drill)) : crowd > 0 ? new RunSession.Free(crowd, true, 3, School.minutes(), null) : null);
 			server.tickRateManager().requestGameToSprint(100_000_000);
 		}
 		race.tick();
@@ -45,6 +47,7 @@ public final class Sprint implements ModInitializer {
 			return;
 		}
 		for (int i = 0; i < race.runs().size(); i++) busy.computeIfAbsent(i, x -> new HashMap<>()).merge(race.busy(i), 1, Integer::sum);
+		for (int i = 0; i < race.runs().size(); i++) manner(i);
 		if (ticks % 20 == 0) for (Session.View v : race.views()) {
 			Vec3 p = spot.get(v.bot());
 			if (p == null || p.distanceTo(v.pos()) > 1.5 || race.over) {
@@ -62,16 +65,69 @@ public final class Sprint implements ModInitializer {
 		if (ticks % 2400 == 0) for (Session.View v : race.views()) KiLabor.LOGGER.info("STAND {} {} {} {} {} {}", Stage.time(ticks), v.name(), v.way(), v.doing(), race.level(v.bot()).dimension().identifier(), v.pos());
 		if (ticks % 2400 == 0 || race.over) KiLabor.LOGGER.info("{} Ticks je Sekunde, {} ms Denken je Bot und Tick", ticks * 1000L / (System.currentTimeMillis() - clock), race.cost / 1e6 / ticks / race.runs().size());
 		if (!race.over) return;
-		for (Run r : race.runs()) {
+		List<Run> full = new java.util.ArrayList<>(race.past());
+		full.addAll(race.runs());
+		for (Run r : full) {
 			StringBuilder s = new StringBuilder();
 			for (Stage g : Stage.values()) if (r.at[g.ordinal()] >= 0) s.append(g.title).append(' ').append(Stage.time(r.at[g.ordinal()])).append(", ");
 			int i = race.runs().indexOf(r);
-			KiLabor.LOGGER.info("ZEIT {}: {}", r.name, busy.get(i).entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(22).map(e -> e.getKey() + " " + e.getValue() / 20).toList());
-			KiLabor.LOGGER.info("ENDE Gen {} {} Können {} Tode {} steht {} s, längstens {} s: {}", r.generation, r.name, r.genes.skill, r.deaths, idle.getOrDefault(i, 0) / 20, longest.getOrDefault(i, 0) / 20, s);
+			KiLabor.LOGGER.info("ENDE Gen {} {} Können {} Tode {} steht {} s, längstens {} s: {}", r.generation, r.name + (r.drill == null ? "" : "/" + r.drill) + (r.quit ? " quit" : ""), r.genes.skill, r.deaths, i < 0 ? 0 : idle.getOrDefault(i, 0) / 20, i < 0 ? 0 : longest.getOrDefault(i, 0) / 20, s);
 		}
+		for (int i = 0; i < race.runs().size(); i++) {
+			double[] m = manners.get(i);
+			if (m != null) KiLabor.LOGGER.info(String.format("ART %s: %.0f Grad/s, %.1f Zucker/min, %.1f Sprünge umsonst/min", i, m[1] / m[0] * 20, m[2] / m[0] * 1200, m[3] / m[0] * 1200));
+			KiLabor.LOGGER.info("ZEIT {}: {}", i, busy.get(i).entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(22).map(e -> e.getKey() + " " + e.getValue() / 20).toList());
+		}
+		where.entrySet().stream().sorted((a, b) -> Double.compare(b.getValue()[2], a.getValue()[2])).limit(16).forEach(e -> {
+			double[] w = e.getValue();
+			KiLabor.LOGGER.info(String.format("WO %s %.0f s, %.0f Grad/s, %.0f Zucker, %.0f Sprünge umsonst", e.getKey(), w[0] / 20, w[1] / w[0] * 20, w[2], w[3]));
+		});
 		race.close();
 		System.out.flush();
 		Runtime.getRuntime().halt(0);
+	}
+
+	/** How he moves: degrees his view turns in a second, how often it jerks back, and how often he jumps against something. Per minute. */
+	private final Map<Integer, Vec3> from = new HashMap<>();
+	private static final boolean LOUD = Boolean.getBoolean("kilabor.log");
+	private final Map<String, double[]> where = new HashMap<>();
+	private final Map<Integer, double[]> manners = new HashMap<>();
+
+	private void manner(int i) {
+		var b = race.body(i);
+		double[] m = manners.computeIfAbsent(i, x -> new double[8]);
+		if (b == null || race.runs().get(i).at[Stage.DRAGON.ordinal()] >= 0) {
+			m[5] = 0;
+			return;
+		}
+		double[] w = where.computeIfAbsent(race.busy(i).replaceAll(".*/", ""), x -> new double[4]);
+		w[0]++;
+		double d = net.minecraft.util.Mth.wrapDegrees(b.getYHeadRot() - (float) m[4]);
+		if (m[5] > 0) {
+			m[0]++;
+			m[1] += Math.abs(d);
+			w[1] += Math.abs(d);
+			if (Math.abs(d) > 10 && Math.abs(m[6]) > 0 && Math.signum(d) != Math.signum(m[6]) && m[7] > 0) {
+				m[2]++;
+				w[2]++;
+				if (LOUD) KiLabor.LOGGER.info("ZUCK {} {} {}", race.busy(i), Math.round(d), race.mind(i));
+			}
+			// A jump that has led nowhere.
+			if (!b.onGround() && m[5] == 2 && b.getDeltaMovement().y > 0.1 && !b.isInWater()) from.put(i, b.position());
+			else if (b.onGround() && m[5] == 1 && from.containsKey(i)) {
+				Vec3 by = b.position().subtract(from.remove(i));
+				if (by.y < 0.4 && by.y > -0.4 && by.horizontalDistance() < 1) {
+					m[3]++;
+					w[3]++;
+				}
+			}
+		}
+		if (Math.abs(d) > 10) {
+			m[6] = d;
+			m[7] = 20;
+		} else if (m[7] > 0) m[7]--;
+		m[4] = b.getYHeadRot();
+		m[5] = b.onGround() ? 2 : 1;
 	}
 
 	private final Map<Integer, Map<String, Integer>> busy = new HashMap<>();

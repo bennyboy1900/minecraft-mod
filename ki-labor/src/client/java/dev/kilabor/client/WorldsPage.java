@@ -239,8 +239,8 @@ final class WorldsPage {
 			t.slider("lapse", "Zeitraffer", arena.real > 0 && arena.real < arena.pace ? arena.pace + "×, schafft " + Math.round(arena.real) + "×" : arena.pace + "× schneller", 18, 234, 139, TrainingPage.at(LAPSE, arena.pace) - 1, LAPSE.length - 1, i -> {
 				for (Session s : Live.sessions()) if (s instanceof ArenaSession o) o.pace = LAPSE[i + 1];
 			}, "So viel mehr üben alle Bots in jedem Tick.", "Bei sehr vielen Bots bremst es sich selbst, damit nichts ruckelt.");
-		t.toggle("director", "Regie: den Spannendsten zeigen", 165, 220, 139, Follow.director, v -> {
-			Follow.director = v;
+		t.toggle("director", "Regie: den Spannendsten zeigen", 165, 220, 139, Follow.regie, v -> {
+			Follow.regie = v;
 			if (v && Follow.bot() < 0 && !Live.views.isEmpty()) Follow.start(0);
 		}, "Wechselt von selbst zu dem Bot,", "der gerade am weitesten ist");
 		t.toggle("glow", "Alle Bots markieren", 165, 235, 139, Live.highlight, v -> Live.highlight = v);

@@ -174,9 +174,9 @@ final class Habits {
 	/** A look around now and then, further and longer the less there is to do. Nobody does that by the clock. */
 	float glance(boolean chased) {
 		if (me.time >= peeked) {
-			peeked = me.time + 70 + me.random.nextInt(chased ? 90 : 260);
-			peek = me.time + 6 + me.random.nextInt(9);
-			peekAt = (me.random.nextBoolean() ? 1 : -1) * (24 + me.random.nextInt(34));
+			peeked = me.time + (chased ? 70 + me.random.nextInt(90) : 260 + me.random.nextInt(500));
+			peek = me.time + 10 + me.random.nextInt(10);
+			peekAt = (me.random.nextBoolean() ? 1 : -1) * (18 + me.random.nextInt(24));
 		}
 		return me.time < peek ? peekAt : 0;
 	}

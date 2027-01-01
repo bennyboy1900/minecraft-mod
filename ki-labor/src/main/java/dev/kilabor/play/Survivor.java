@@ -726,9 +726,17 @@ final class Survivor {
 		return false;
 	}
 
+	/** How much water stands over that place. */
+	private static int deep(ServerLevel level, BlockPos pos) {
+		if (Lane.kind(level) != Level.OVERWORLD) return 0;
+		return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) - level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, pos.getX(), pos.getZ());
+	}
+
 	BlockPos find(Thing thing) {
 		BlockPos me = here();
 		ServerLevel level = level();
+		// From inside a dry cave the lake overhead does not matter.
+		boolean dry = agent.steadfast() && !agent.body.isInWater() && level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, me.getX(), me.getZ()) - me.getY() > 6;
 		boolean ore = thing == RAW_IRON || thing == DIAMOND, stone = thing == COBBLE || thing == RUBBLE;
 		// Rock under his feet and earth all around his head: two deeper and there is rock on every side of him, without any earth in the way.
 		int walls = 0;
@@ -737,6 +745,14 @@ final class Survivor {
 		Eyes.Price price = (pos, state) -> {
 			if (skip.containsKey(pos)) return -1;
 			double way = Eyes.way(me, pos);
+			if (agent.steadfast() && !dry) {
+				// Nobody dives for that. The air does not last, and digging under water takes five times as long.
+				int deep = deep(level, pos);
+				if (deep > 3) {
+					if (!stone) return -1;
+					way += 12 + 4 * deep;
+				} else if (deep > 1) way += 8 * deep;
+			}
 			// With bare hands the rock only turns to dust.
 			if (thing == RUBBLE && state.requiresCorrectToolForDrops() && !agent.human.pickaxe.isCorrectToolForDrops(state)) return -1;
 			if (stone || ore) {
@@ -786,6 +802,14 @@ final class Survivor {
 			BlockPos at = first;
 			int hanging, spent, shut, given;
 			double least = 1e9;
+
+			@Override
+			void missed() {
+				if (at == null) return;
+				var what = source(thing);
+				for (BlockPos p : BlockPos.betweenClosed(at.offset(-5, -6, -5), at.offset(5, 6, 5))) if (what.test(level().getBlockState(p))) skip.put(p.immutable(), time + 6000);
+				at = null;
+			}
 
 			@Override
 			boolean tick() {
@@ -849,25 +873,30 @@ final class Survivor {
 		Vec3 me = agent.body.position(), to = agent.heading();
 		Vec3 way = to == null || !agent.steadfast() && random.nextInt(3) == 0 ? new Vec3(random.nextGaussian(), 0, random.nextGaussian()).normalize() : to.subtract(me).multiply(1, 0, 1).normalize();
 		searches++;
+		double far = 44;
 		if (!ore && agent.steadfast() && agent.skill() > 1 && Lane.kind(level()) == Level.OVERWORLD) {
 			// Around the mountain, not over it, and not through the lake either.
 			double least = 1e9;
 			Vec3 first = way;
-			for (int i = 0; i < 9; i++) {
-				Vec3 w = first.yRot(i == 0 ? 0 : (random.nextFloat() - 0.5F) * (to == null ? 5 : 2.4F));
-				int x = (int) Math.floor(me.x + w.x * 44), z = (int) Math.floor(me.z + w.z * 44);
+			boolean lake = agent.body.isInWater();
+			for (int i = 0; i < (lake ? 24 : 9); i++) {
+				// In the middle of the water any shore will do, the nearest first.
+				double wide = lake ? 20 + i * 4 : 44;
+				Vec3 w = first.yRot(i == 0 ? 0 : (random.nextFloat() - 0.5F) * (to == null || lake ? 6.28F : 2.4F));
+				int x = (int) Math.floor(me.x + w.x * wide), z = (int) Math.floor(me.z + w.z * wide);
 				if (!level().hasChunk(x >> 4, z >> 4)) continue;
 				int top = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-				double cost = Math.abs(top - me.y) + (level().getFluidState(new BlockPos(x, top - 1, z)).isEmpty() ? 0 : 20) + i;
+				double cost = Math.abs(top - me.y) + (level().getFluidState(new BlockPos(x, top - 1, z)).isEmpty() ? 0 : lake ? 80 : 20) + i;
 				if (cost >= least) continue;
 				least = cost;
 				way = w;
+				far = wide;
 			}
 		}
 		double y;
 		if (ore && pack.count(STONE_PICK.is) > 0) y = Math.max(level().getMinY() + 14, 16);
 		else y = me.y;
-		Vec3 goal = me.add(way.scale(ore ? 26 : 44));
+		Vec3 goal = me.add(way.scale(ore ? 26 : far));
 		if (!ore) {
 			int x = (int) Math.floor(goal.x), z = (int) Math.floor(goal.z);
 			if (level().dimensionType().hasCeiling()) y = ground(x, z);
@@ -1065,7 +1094,7 @@ final class Survivor {
 				share = n;
 				if (agent.skill() >= 1 || agent.steadfast()) {
 					more.removeIf(p -> !stands(p, Blocks.FURNACE, 8));
-					int fires = Math.min(Math.max(4, agent.skill() + 2), (n + 2) / (agent.steadfast() && agent.skill() > 1 ? 2 : 3)), spare = (pack.count(COBBLE.is) - 8) / 8;
+					int fires = Math.min(agent.steadfast() && agent.skill() > 1 ? 8 : Math.max(4, agent.skill() + 2), (n + 2) / (agent.steadfast() && agent.skill() > 1 ? 2 : 3)), spare = (pack.count(COBBLE.is) - 8) / 8;
 					fires = Math.min(fires, 1 + more.size() + Math.max(0, spare));
 					share = (n + fires - 1) / fires;
 				}
@@ -1306,6 +1335,14 @@ final class Survivor {
 		if (baked != null && baked != Items.IRON_INGOT) return collect() == WAIT ? null : collect();
 		if (baked != null || pack.count(raw) < 3 || !stands(oven, Blocks.FURNACE, 24)) return null;
 		return smelt(raw, Items.COOKED_BEEF, "food");
+	}
+
+	/** The same for somebody who is about to leave for a place without cows. He puts up a furnace for it, and waits. */
+	Task roast() {
+		if (baked != null) return collect();
+		Predicate<ItemStack> raw = s -> s.is(Items.BEEF) || s.is(Items.PORKCHOP) || s.is(Items.MUTTON) || s.is(Items.CHICKEN);
+		if (pack.count(raw) < 3 || !stands(oven, Blocks.FURNACE, 24) && pack.count(FURNACE.is) == 0 && pack.count(COBBLE.is) < 16) return null;
+		return smelt(raw, Items.COOKED_BEEF, "roast");
 	}
 
 	Task water() {

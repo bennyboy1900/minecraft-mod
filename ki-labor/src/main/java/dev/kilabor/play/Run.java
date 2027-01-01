@@ -14,12 +14,24 @@ public final class Run {
 	public int[] at = new int[Stage.COUNT];
 	/** The place in the recording where that was. */
 	public int[] mark = new int[Stage.COUNT];
+	/** Only this part of the way, for practice, or null for all of it. */
+	public Drill drill;
+	/** Gave up because it had taken far too long already. */
+	public boolean quit;
+	/** Ended by a mistake in the program and not by one of his. */
+	boolean broken;
+	/** His times have gone into the training. */
+	boolean noted;
 	/** Came with the mod. */
 	public boolean sample;
 
 	public Run() {
 		Arrays.fill(at, -1);
 		Arrays.fill(mark, -1);
+	}
+
+	public boolean won() {
+		return at[Stage.DRAGON.ordinal()] >= 0;
 	}
 
 	/** The last part he got to, or null. */

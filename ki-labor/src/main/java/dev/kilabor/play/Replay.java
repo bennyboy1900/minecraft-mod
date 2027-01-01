@@ -63,8 +63,6 @@ import java.util.zip.GZIPInputStream;
 public final class Replay implements Session {
 	/** Clients, no neighbours, no drops, nothing that a block would do on its own. */
 	private static final int QUIET = 2 | 16 | 32 | 256 | 512;
-	/** Set for as long as the open world only exists to show a recording. */
-	public static volatile boolean world;
 	private static Replay current;
 	private static final String TAG = "kilabor_replay";
 
@@ -93,15 +91,29 @@ public final class Replay implements Session {
 	public volatile boolean paused;
 	private volatile int jump = -1;
 	private int waiting;
+	/** How many times as fast as it really was. */
+	public volatile float speed = 1;
+	private double due;
+	/** Nobody can see him yet, so nothing happens until then. */
+	public volatile long hold;
+	private long clock;
 
 	public static void init() {
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, fresh) -> {
-			if (current != null) current.loaded.add(Pair.of(level, chunk.getPos().pack()));
+			if (current != null && current.mine(level)) current.loaded.add(Pair.of(level, chunk.getPos().pack()));
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (world && current != null && !(entity instanceof Player) && !entity.entityTags().contains(TAG)) current.strangers.add(entity);
+			if (current != null && current.mine(level) && !(entity instanceof Player) && !entity.entityTags().contains(TAG)) current.strangers.add(entity);
 		});
 	}
+
+	private boolean mine(ServerLevel l) {
+		return l == worlds[0] || l == worlds[1] || l == worlds[2];
+	}
+
+	/** In worlds of its own, so that everything else can go on. */
+	private final ServerLevel[] worlds = new ServerLevel[3];
+	private final int lane;
 
 	private Replay(MinecraftServer server, Run run, byte[] data) throws IOException {
 		this.server = server;
@@ -109,7 +121,11 @@ public final class Replay implements Session {
 		this.data = data;
 		scan();
 		if (keys.isEmpty()) throw new IOException("leer");
-		level = server.overworld();
+		lane = Lane.open(server, run.seed, true);
+		worlds[0] = Lane.level(server, lane, Level.OVERWORLD);
+		worlds[1] = Lane.level(server, lane, Level.NETHER);
+		worlds[2] = Lane.level(server, lane, Level.END);
+		level = worlds[0];
 	}
 
 	/** @param from where in the recording to start
@@ -125,12 +141,7 @@ public final class Replay implements Session {
 			}
 			Replay r = new Replay(server, run, all.toByteArray());
 			current = r;
-			world = true;
-			var rules = server.getGameRules();
-			rules.set(GameRules.SPAWN_MOBS, false, server);
-			rules.set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
-			rules.set(GameRules.ADVANCE_WEATHER, false, server);
-			for (ServerLevel l : server.getAllLevels()) for (Entity e : l.getAllEntities()) if (!(e instanceof Player)) r.strangers.add(e);
+			server.getGameRules().set(GameRules.SHOW_ADVANCEMENT_MESSAGES, false, server);
 			r.jump = Math.clamp(from, 0, r.offsets.size() - 1);
 			return r;
 		} catch (IOException | RuntimeException e) {
@@ -250,7 +261,20 @@ public final class Replay implements Session {
 		level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(BlockPos.containing(at)), 4);
 		if (!level.isPositionEntityTicking(BlockPos.containing(at)) && waiting++ < 400) return;
 		waiting = 0;
-		if (!paused && now < offsets.size()) play(now++, true);
+		// Real time, no matter how fast the training next door runs.
+		long time = System.nanoTime();
+		// After a jump the screen needs a moment until the world around him is there. He waits for it.
+		if (time < hold) {
+			clock = 0;
+			due = 0;
+			return;
+		}
+		due += clock == 0 ? 0 : Math.min(0.5, (time - clock) / 1e9) * 20 * speed;
+		clock = time;
+		if (paused) due = 0;
+		// Nobody can see more than that between two pictures.
+		for (int i = 0; due >= 1 && i < 60; i++, due--) if (now < offsets.size()) play(now++, true);
+		if (due > 2) due = 0;
 	}
 
 	private void clean() {
@@ -267,7 +291,7 @@ public final class Replay implements Session {
 	}
 
 	private ServerLevel world(int i) {
-		return server.getLevel(i == 1 ? Level.NETHER : i == 2 ? Level.END : Level.OVERWORLD);
+		return worlds[i];
 	}
 
 	private void put(ServerLevel l, BlockPos pos, int state) {
@@ -322,8 +346,8 @@ public final class Replay implements Session {
 			case Tape.TIME -> {
 				long time = in.readLong();
 				boolean rain = in.readBoolean();
-				if (Math.abs(server.overworld().getOverworldClockTime() - time) > 60) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + time);
-				server.overworld().getWeatherData().setRaining(rain);
+				if (!Near.busy() && Math.abs(server.overworld().getOverworldClockTime() - time) > 60) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + time);
+				if (!Near.busy()) server.overworld().getWeatherData().setRaining(rain);
 			}
 			case Tape.ADD -> add(in.readInt(), in.readUTF());
 			case Tape.POS -> {
@@ -454,13 +478,14 @@ public final class Replay implements Session {
 	public void close() {
 		for (Entity e : cast.values()) e.discard();
 		cast.clear();
-		current = null;
+		if (current == this) current = null;
+		Lane.close(server, lane);
 	}
 
-	/** The world is closed, the next one is a normal one again. */
+	/** The world is closed. */
 	public static void leave() {
-		world = false;
 		current = null;
+		Lane.forget();
 	}
 
 	@Override
