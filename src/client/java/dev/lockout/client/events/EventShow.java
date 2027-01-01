@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.lockout.Lockout;
-import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.render.World3D;
 import net.minecraft.client.Minecraft;
@@ -35,20 +34,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Big props of the events: watchman, wings, moon, train, piano, snowballs and everything else built from blocks and light. */
+/** Big props of the events: watchman, wings, train, piano and everything else built from blocks and light. */
 public final class EventShow {
 	private static final int GOLD = 0xFFFFC83D;
 	private static final RandomSource RANDOM = RandomSource.create();
-
-	private static final class Ball {
-		float size;
-		float goal;
-		float roll;
-		Vec3 last;
-		/** Set while it rolls on its own. */
-		Vec3 free;
-		Vec3 freeGoal;
-	}
 
 	private record Beam(Vec3 to, float at) {
 	}
@@ -65,9 +54,7 @@ public final class EventShow {
 	private record Train(Vec3 middle, Vec3 dir, float rides, boolean gifts, float since) {
 	}
 
-	private static final Map<Integer, Ball> BALLS = new HashMap<>();
 	private static final Map<Integer, Float> FLAPS = new HashMap<>();
-	private static final Map<Integer, Vec3> STILL = new HashMap<>();
 	private static final Map<Integer, Bubble> BUBBLES = new HashMap<>();
 	private static final List<Beam> BEAMS = new ArrayList<>();
 	private static final List<Distance> DISTANCES = new ArrayList<>();
@@ -86,11 +73,9 @@ public final class EventShow {
 	}
 
 	static void clear() {
-		BALLS.clear();
 		FLAPS.clear();
 		HENS.clear();
 		WingView.clear();
-		STILL.clear();
 		BUBBLES.clear();
 		BEAMS.clear();
 		DISTANCES.clear();
@@ -101,11 +86,6 @@ public final class EventShow {
 		swing = lastSwing = speed = Vec3.ZERO;
 		whacked = -100;
 		java.util.Arrays.fill(KEYS, -100);
-	}
-
-	public static boolean hides(int entity) {
-		EventView.Live live = EventView.get("disguise");
-		return live != null && live.started() && live.data().getCompoundOrEmpty("looks").contains(Integer.toString(entity));
 	}
 
 	public static boolean canFlap() {
@@ -122,18 +102,6 @@ public final class EventShow {
 	static boolean accept(String what, String id, CompoundTag tag, Vec3 at, float now) {
 		int entity = tag.getIntOr("entity", -1);
 		switch (what) {
-			case "ball" -> BALLS.computeIfAbsent(entity, k -> new Ball()).goal = tag.getFloatOr("size", 0);
-			case "loose" -> {
-				Ball ball = BALLS.computeIfAbsent(-1 - entity, k -> new Ball());
-				ball.freeGoal = at;
-				if (ball.free == null) {
-					ball.free = at;
-					Ball own = BALLS.get(entity);
-					if (own != null) own.size = 0;
-				}
-				ball.size = ball.goal = tag.getFloatOr("size", 1);
-			}
-			case "burst" -> BALLS.remove(-1 - entity);
 			case "beam" -> BEAMS.add(new Beam(at, now));
 			case "bubble" -> {
 				Font font = Minecraft.getInstance().font;
@@ -160,10 +128,6 @@ public final class EventShow {
 				whacked = now;
 			}
 			case "train" -> train = new Train(at, new Vec3(tag.getDoubleOr("dx", 0), 0, tag.getDoubleOr("dz", 1)), now + tag.getIntOr("ticks", 50), tag.getBooleanOr("gifts", false), now);
-			case "impact" -> {
-				EventCamera.shake(2.2F);
-				EventsHud.flash(0xFFFFFFFF, 1500);
-			}
 			default -> {
 				return false;
 			}
@@ -179,7 +143,6 @@ public final class EventShow {
 		BUBBLES.values().removeIf(b -> now > b.at + 90 || level.getEntity(b.entity) == null);
 		if (train != null && now > train.rides + 60) train = null;
 		if (EventView.get("ghost_train") == null) train = null;
-		if (EventView.get("snowball") == null) BALLS.clear();
 		if (EventView.get("pinata") == null) {
 			swing = lastSwing = speed = Vec3.ZERO;
 		} else {
@@ -187,19 +150,9 @@ public final class EventShow {
 			speed = speed.subtract(swing.scale(0.035)).scale(0.95);
 			swing = swing.add(speed);
 		}
-		if (EventView.active("disguise")) for (AbstractClientPlayer p : level.players()) {
-			Vec3 before = STILL.put(p.getId(), p.position());
-			if (before != null && before.distanceTo(p.position()) > 0.02) FLAPS.put(p.getId(), now);
-		}
 		if (EventView.active("phoenix")) for (AbstractClientPlayer p : level.players()) {
 			// Others flap too: a sudden way up in the air is a beat of the wings.
 			if (p != Minecraft.getInstance().player && !p.onGround() && p.getY() - p.yo > 0.35 && now - FLAPS.getOrDefault(p.getId(), -100F) > 8) flap(p.getId());
-		}
-		EventView.Live moon = EventView.get("falling_moon");
-		if (moon != null && moon.started() && !moon.data().contains("saved") && RANDOM.nextInt(3) == 0) {
-			Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
-			// Dust rises towards it.
-			level.addParticle(ParticleTypes.WHITE_ASH, eye.x + RANDOM.nextGaussian() * 9, eye.y - 1 + RANDOM.nextGaussian() * 3, eye.z + RANDOM.nextGaussian() * 9, 0, 0.3, 0);
 		}
 	}
 
@@ -224,16 +177,9 @@ public final class EventShow {
 				CompoundTag tag = (CompoundTag) b;
 				if (Minecraft.getInstance().level.dimension().identifier().toString().equals(tag.getStringOr("dim", ""))) button(pose, out, camera, live, EventView.point(tag), tag.getIntOr("rise", 0), now);
 			});
-			case "snowball" -> {
-				if (live.started()) snowballs(pose, out, camera, seconds, partial);
-			}
-			case "disguise" -> {
-				if (live.started()) disguises(pose, out, camera, data.getCompoundOrEmpty("looks"), now, partial);
-			}
 			case "pinata" -> {
 				if (data.contains("pinata") && data.getIntOr("hits", 0) < data.getIntOr("need", 1)) pinata(pose, out, camera, live, EventView.point(data.getCompoundOrEmpty("pinata")), now, partial);
 			}
-			case "falling_moon" -> moon(pose, out, camera, live, now);
 			case "orbital" -> orbital(pose, out, camera, live, now);
 			case "ghost_train" -> {
 				if (train != null) train(pose, out, camera, now);
@@ -454,40 +400,6 @@ public final class EventShow {
 
 	// ------------------------------------------------------------------ bodies
 
-	private static void snowballs(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds, float partial) {
-		ClientLevel level = Minecraft.getInstance().level;
-		for (var entry : BALLS.entrySet()) {
-			Ball ball = entry.getValue();
-			ball.size += (ball.goal - ball.size) * (1 - (float) Math.exp(-seconds * 8));
-			Vec3 at;
-			float yaw;
-			if (entry.getKey() < 0) {
-				if (ball.free == null) continue;
-				Vec3 way = ball.freeGoal.subtract(ball.free);
-				ball.free = ball.free.lerp(ball.freeGoal, 1 - Math.exp(-seconds * 14));
-				at = ball.free;
-				yaw = way.horizontalDistance() > 0.05 ? (float) Math.toDegrees(Math.atan2(way.x, way.z)) : 0;
-			} else {
-				if (!(level.getEntity(entry.getKey()) instanceof AbstractClientPlayer p) || ball.size < 0.27F) continue;
-				float view = p.getViewYRot(partial);
-				at = p.getPosition(partial).add(Vec3.directionFromRotation(0, view).scale(ball.size + 1)).add(0, ball.size, 0);
-				yaw = -view;
-			}
-			if (ball.last != null) ball.roll += (float) Math.toDegrees(at.subtract(ball.last).horizontalDistance() / Math.max(0.3F, ball.size));
-			ball.last = at;
-			World3D.shadow(pose, out, camera, at.add(0, 0.03 - ball.size, 0), ball.size * 1.25, 0.6F);
-			snow(pose, out, camera, at, ball.size, yaw, ball.roll);
-			// What it has picked up on its way.
-			String[] stuck = {"oak_log", "grass_block", "cobblestone", "hay_block", "oak_leaves", "pumpkin"};
-			Vec3 ahead = flat(Math.toRadians(yaw)), side = new Vec3(ahead.z, 0, -ahead.x);
-			for (int i = 0; i < Math.min(stuck.length, (int) ((ball.size - 0.38F) * 14)); i++) {
-				double a = Math.toRadians(ball.roll) + i * 1.05, w = (i % 3 - 1) * 0.45;
-				Vec3 spot = ahead.scale(Math.sin(a)).add(0, Math.cos(a), 0).scale(Math.sqrt(1 - w * w)).add(side.scale(w));
-				World3D.block(pose, out, camera, at.add(spot.scale(ball.size * 0.95)), stuck[i], 0.2F, 0.2F, 0.2F, yaw + i * 20, ball.roll + i * 60);
-			}
-		}
-	}
-
 	/** A real ball out of small flat pieces, each with its own shade of snow. */
 	private static void snow(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, float r, float yaw, float roll) {
 		int rows = 12, columns = 20;
@@ -513,32 +425,6 @@ public final class EventShow {
 	private static Vec3 globe(int row, int column, int rows, int columns) {
 		double a = Math.PI * row / rows, b = Math.PI * 2 * column / columns;
 		return new Vec3(Math.cos(a), Math.sin(a) * Math.cos(b), Math.sin(a) * Math.sin(b));
-	}
-
-	private static void disguises(PoseStack pose, SubmitNodeCollector out, Vec3 camera, CompoundTag looks, float now, float partial) {
-		ClientLevel level = Minecraft.getInstance().level;
-		for (String key : looks.keySet()) {
-			Entity e = level.getEntity(Integer.parseInt(key));
-			if (e == null || e.isSpectator()) continue;
-			float still = now - FLAPS.getOrDefault(e.getId(), -100F);
-			Vec3 at = e.getPosition(partial);
-			// Standing still it slips into the grid like a real block.
-			float snap = Style.easeInOut((still - 6) / 8);
-			Vec3 grid = new Vec3(Math.floor(at.x) + 0.5, at.y, Math.floor(at.z) + 0.5);
-			float hop = still < 3 ? Math.abs(Mth.sin(now * 0.55F)) * 0.22F : 0;
-			float yaw = (1 - snap) * -Mth.wrapDegrees(e.getViewYRot(partial));
-			float squash = 1 - 0.12F * (hop > 0 ? 1 - hop / 0.22F : 0);
-			if (snap < 0.99F) World3D.shadow(pose, out, camera, at.add(0, 0.03, 0), 0.85, 0.5F * (1 - snap) * (1 - hop));
-			String look = looks.getStringOr(key, "hay_block");
-			World3D.block(pose, out, camera, at.lerp(grid, snap).add(0, 0.5 * squash + hop, 0), look, 1 / squash, squash, 1 / squash, yaw, hop > 0 ? 7 * Mth.sin(now * 0.55F) : 0);
-			if (still < 14) for (int i = -1; i <= 1; i += 2) {
-				// Two eyes give it away while it moves.
-				Vec3 ahead = flat(Math.toRadians(-e.getViewYRot(partial))), side = new Vec3(ahead.z, 0, -ahead.x);
-				Vec3 eye = at.add(ahead.scale(0.52)).add(side.scale(i * 0.2)).add(0, 0.66 + hop, 0);
-				World3D.block(pose, out, camera, eye, "white_concrete", 0.2F, 0.2F, 0.05F, -e.getViewYRot(partial), 0);
-				World3D.block(pose, out, camera, eye.add(ahead.scale(0.025)), "black_concrete", 0.09F, 0.1F, 0.05F, -e.getViewYRot(partial), 0);
-			}
-		}
 	}
 
 	/** The llama of the game in rainbow paper. It hangs on a rope from the sky and leans the way it swings. */
@@ -609,125 +495,6 @@ public final class EventShow {
 		buffer.addVertex(p, x, y, z).setColor(color);
 	}
 
-	// ------------------------------------------------------------------ moon
-
-	/** Colour of the moon at a place of its face. u goes right, v goes up, both from -1 to 1. */
-	private static int surface(double u, double v, double facing, float rage) {
-		if (facing > 0) {
-			double ax = Math.abs(u);
-			// Eyes that slope towards the nose, a nose and two rows of teeth.
-			double ex = (ax - 0.36) / 0.2, ey = (v - 0.2 - (ax - 0.36) * 0.55) / 0.13;
-			if (ex * ex + ey * ey < 1) {
-				double iris = Math.hypot(ax - 0.33, (v - 0.19) * 1.2);
-				return iris < 0.045 ? 0xFF1A0402 : iris < 0.1 ? Style.mix(0xFFFFB030, 0xFFFF3010, rage) : 0xFFFFF2C8;
-			}
-			if (ex * ex + ey * ey < 1.7 || v > 0.36 + ax * 0.5 && v < 0.46 + ax * 0.5 && ax > 0.12 && ax < 0.6) return 0xFF3A322E;
-			if (ax < 0.09 - v * 0.12 && v < 0.12 && v > -0.16) return 0xFF6E645A;
-			double mouth = -0.42 + ax * ax * 0.35;
-			if (Math.abs(v - mouth) < 0.14 && ax < 0.55) {
-				if (Math.abs(v - mouth) < 0.015 || (int) Math.floor(ax * 11 + 0.5) != (int) Math.floor((ax + 0.02) * 11 + 0.5)) return 0xFF1C1210;
-				return 0xFFE8DCC0;
-			}
-			if (Math.abs(v - mouth) < 0.19 && ax < 0.6) return 0xFF3A2A26;
-		}
-		int color = 0xFFA89C8C;
-		double[][] craters = {{0.62, 0.55, 0.17}, {-0.7, 0.42, 0.13}, {0.05, 0.74, 0.15}, {-0.68, -0.38, 0.18}, {0.72, -0.28, 0.12}, {-0.2, -0.8, 0.14}, {-0.32, 0.62, 0.09}};
-		for (double[] c : craters) {
-			double r = Math.hypot(u - c[0], v - c[1]);
-			if (r < c[2]) return Style.mix(0xFF7A6F62, color, (float) (r / c[2]) * 0.5F);
-			if (r < c[2] * 1.2) return 0xFFC4B9A8;
-		}
-		return Style.mix(color, 0xFF8A7F72, (float) (0.5 + 0.5 * Math.sin(u * 23 + v * 17) * Math.sin(v * 31 - u * 9)) * 0.45F);
-	}
-
-	private static void moon(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, float now) {
-		CompoundTag data = live.data();
-		if (!data.contains("middle")) return;
-		Vec3 middle = EventView.point(data.getCompoundOrEmpty("middle"));
-		int saved = data.getIntOr("saved", 0), impact = data.getIntOr("impact", 0);
-		int mask = data.getIntOr("mask", 0);
-		var pillars = data.getListOrEmpty("pillars");
-		float whole = live.def().seconds() * 20F;
-		float t = Math.clamp(((saved > 0 ? saved : impact > 0 ? impact : now) - live.begin()) / whole, 0, 1);
-		if (impact > 0 && now > impact + 4) return;
-		// Comes down slowly at first. Everything is drawn at the edge of the view, in the size it would have.
-		Vec3 from = EventView.point(data.getCompoundOrEmpty("from"));
-		Vec3 dir = from.add(0, 0.42 + 0.25 * t, 0).normalize();
-		double distance = Mth.lerp(t * t * 0.55 + t * 0.45, 620, 88);
-		double r = 88 * 52 / distance;
-		Vec3 at = camera.add(dir.scale(88)).add(middle.subtract(camera).multiply(1, 0, 1).scale(88 / distance));
-		if (live.started() || now > live.begin() - 120) {
-			float appear = Style.easeOut((now - live.begin() + 120) / 60);
-			float broken = saved > 0 ? Style.easeOut((now - saved - 26) / 55) : 0;
-			if (broken < 1) sphere(pose, out, camera, at, r * appear, t, broken, now);
-			float heat = Math.max(0, (t - 0.35F) / 0.65F);
-			if (saved == 0) World3D.flare(pose, out, camera, at.subtract(dir.scale(r * 0.4)), (float) r * (1.25F + 0.06F * Mth.sin(now * 0.3F)), Style.alpha(0xFFFF6A20, 0.3F * heat), Style.alpha(0xFFFF3010, 0));
-		}
-		for (int i = 0; i < pillars.size(); i++) {
-			Vec3 p = EventView.point((CompoundTag) pillars.get(i));
-			boolean lit = (mask >> i & 1) == 1;
-			int color = lit ? 0xFF7CF0FF : 0xFFB070FF;
-			World3D.block(pose, out, camera, p.add(0, 0.12, 0), "polished_deepslate", 2.6F, 0.25F, 2.6F, 0, 0);
-			for (int k = 0; k < 4; k++) {
-				Vec3 leg = p.add((k % 2 * 2 - 1) * 1.05, 0.7, (k / 2 * 2 - 1) * 1.05);
-				World3D.block(pose, out, camera, leg, "chiseled_deepslate", 0.35F, 1.1F, 0.35F, 0, 0);
-				World3D.block(pose, out, camera, leg.add(0, 0.7, 0), lit ? "sea_lantern" : "amethyst_block", 0.28F, 0.28F, 0.28F, now * 3, 0);
-			}
-			float beat = 0.5F + 0.5F * Mth.sin(now * 0.12F + i);
-			World3D.ring(pose, out, camera, p.add(0, 0.28, 0), 0.2, 1.9, Style.alpha(color, 0.5F), Style.alpha(color, 0.15F + 0.3F * beat));
-			EventWorld.column(pose, out, camera, p, lit ? 0.9 : 0.35, lit ? 0.5 : 0.1, lit ? 60 : 34, color, lit ? 0.75F : 0.4F);
-			if (saved > 0 && lit) {
-				float k = Math.min(1, (now - saved) / 14);
-				Vec3 foot = p.add(0, 2, 0);
-				ray(pose, out, camera, foot, foot.lerp(at, k), 0.9, 0xFFB8F8FF, now - saved < 60 ? 0.9F : 0);
-				ray(pose, out, camera, foot, foot.lerp(at, k), 2.4, 0xFF60D0FF, now - saved < 60 ? 0.35F : 0);
-			}
-		}
-	}
-
-	private static void sphere(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, double r, float t, float broken, float now) {
-		Vec3 look = camera.subtract(at).normalize();
-		Vec3 right = new Vec3(0, 1, 0).cross(look).normalize();
-		Vec3 up = look.cross(right);
-		int rows = 44, columns = 44;
-		float shudder = t > 0.7F ? (t - 0.7F) * 0.03F * Mth.sin(now * 2.7F) : 0;
-		pose.pushPose();
-		pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-		out.submitCustomGeometry(pose, World3D.solid(), (p, buffer) -> {
-			// Only the half that can be seen, so that the face gets all of the detail.
-			for (int i = 0; i < rows; i++) for (int k = 0; k < columns; k++) {
-				double v0 = i * 2.0 / rows - 1, v1 = (i + 1) * 2.0 / rows - 1;
-				double w0 = Math.sqrt(Math.max(0, 1 - v0 * v0)), w1 = Math.sqrt(Math.max(0, 1 - v1 * v1));
-				double h0 = k * 2.0 / columns - 1, h1 = (k + 1) * 2.0 / columns - 1;
-				double u = (h0 + h1) / 2 * (w0 + w1) / 2, v = (v0 + v1) / 2;
-				double depth = Math.sqrt(Math.max(0, 1 - u * u - v * v));
-				int color = surface(u + shudder, v, 1, t);
-				// Light from the upper left, dark towards the edge, red heat from below.
-				float light = (float) Math.clamp(0.35 + 0.55 * depth + 0.2 * (v - u) * 0.7, 0.15, 1);
-				boolean eye = color == 0xFFFFF2C8 || (color & 0xFF) < 0x40 && (color >> 16 & 0xFF) > 0xF0;
-				if (!eye) color = Style.mix(Style.mix(0xFF120C10, color, light), 0xFFFF5A20, (float) Math.max(0, (0.35 - depth) * t));
-				if (broken > 0) color = Style.mix(0xFFC8F8FF, color, Math.min(1, broken * 2));
-				Vec3 push = Vec3.ZERO;
-				double shrink = 1;
-				if (broken > 0) {
-					int piece = (i / 5) * 31 + (k / 5) * 17;
-					push = right.scale(u).add(up.scale(v)).add(look.scale(0.2 + piece % 7 * 0.08)).scale(broken * r * (1.2 + piece % 5 * 0.35)).add(0, -broken * broken * r * 0.6, 0);
-					shrink = 1 - broken;
-				}
-				double[][] corners = {{h0 * w0, v0}, {h1 * w0, v0}, {h1 * w1, v1}, {h0 * w1, v1}};
-				Vec3[] q = new Vec3[4];
-				for (int j = 0; j < 4; j++) {
-					double[] c = corners[j];
-					double z = Math.sqrt(Math.max(0, 1 - c[0] * c[0] - c[1] * c[1]));
-					double cu = u + (c[0] - u) * shrink, cv = v + (c[1] - v) * shrink;
-					Vec3 pos = right.scale(cu * r).add(up.scale(cv * r)).add(look.scale(z * r)).add(push);
-					q[j] = pos;
-				}
-				World3D.face(p, buffer, q[0], q[1], q[2], q[3], color);
-			}
-		});
-		pose.popPose();
-	}
 
 	// ------------------------------------------------------------------ ?
 

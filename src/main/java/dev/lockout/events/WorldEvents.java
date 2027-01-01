@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.stats.*;
@@ -23,7 +22,6 @@ import net.minecraft.world.phys.*;
 
 import java.util.*;
 import net.minecraft.world.clock.WorldClocks;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Events in which the world itself plays along. */
 final class WorldEvents {
@@ -39,7 +37,6 @@ final class WorldEvents {
 		g.add("time_lapse", "daylight_detector", "mixed", 3, 24, 0.9, "clock", Scene::overworld, TimeLapse::new);
 		g.add("beanstalk", "wheat_seeds", "good", 3, 60, 1, "blocks place", s -> s.outside() && s.grounded(), Beanstalk::new);
 		g.add("fish_rain", "cod", "good", 3, 25, 1, "sky", Scene::anyOutside, FishRain::new);
-		g.add("earthquake", "cracked_stone_bricks", "bad", 6, 20, 1, "ground push camera", s -> s.grounded() && !s.end(), Earthquake::new);
 		g.add("geysers", "prismarine_crystals", "mixed", 4, 34, 1, "push", s -> s.grounded() && !s.end(), Geysers::new);
 		g.add("xray_floor", "glass", "good", 3, 40, 1, "floor", s -> !s.end(), XrayFloor::new);
 		g.add("ore_bloom", "raw_gold", "good", 4, 20, 1.3, "blocks", s -> s.players().stream().anyMatch(p -> p.getY() < 45 && p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD), OreBloom::new);
@@ -352,39 +349,6 @@ final class WorldEvents {
 			if (count % 4 == 0) sound(p.level(), at.add(0, -18, 0), SoundEvents.COD_FLOP, 1.5F, 0.8F + random.nextFloat() * 0.5F);
 			// The best catch of the day.
 			if (count % 28 == 0) drop(p.level(), at, Gifts.roll(2, random));
-		}
-	}
-
-	/** The ground heaves. Loose blocks jump up, monsters stumble, cracks show what lies below. */
-	private static final class Earthquake extends Run {
-		@Override
-		protected void warn(int left) {
-			if (left % 30 == 0) each(p -> {
-				sound(p, SoundEvents.WARDEN_DIG, 1, 0.5F);
-				show(p, "rumble", new CompoundTag());
-			});
-		}
-
-		@Override
-		protected void tick(ServerPlayer player) {
-			ServerLevel level = player.level();
-			double force = Math.sin(Math.PI * time / length) * power;
-			if (every(5)) {
-				sound(player, named("block.deepslate.break"), 1.2F, 0.4F);
-				if (player.onGround()) push(player, new Vec3(random.nextGaussian() * 0.13 * force, random.nextInt(3) == 0 ? 0.24 : 0, random.nextGaussian() * 0.13 * force));
-			}
-			if (every(2)) for (int i = 0; i < 3; i++) {
-				BlockPos column = player.blockPosition().offset((int) (random.nextGaussian() * 9), 0, (int) (random.nextGaussian() * 9));
-				BlockPos top = ground(level, column.getX(), column.getZ(), player.getBlockY(), 6, 8);
-				if (top == null) continue;
-				BlockState state = level.getBlockState(top.below());
-				particles(level, dust(state), center(top), 8, 0.4, 0.1);
-				if (!natural(state) || !level.getBlockState(top).isAir() || top.below().distManhattan(player.blockPosition()) < 2 || match.temp.contains(level, top.below())) continue;
-				FallingBlockEntity block = FallingBlockEntity.fall(level, top.below(), state);
-				block.setDeltaMovement(random.nextGaussian() * 0.03, 0.35 + random.nextDouble() * 0.4 * force, random.nextGaussian() * 0.03);
-				block.needsSync = true;
-			}
-			if (every(20)) mobs(level, player.position(), 16).forEach(m -> push(m, new Vec3(random.nextGaussian() * 0.3, 0.4, random.nextGaussian() * 0.3)));
 		}
 	}
 

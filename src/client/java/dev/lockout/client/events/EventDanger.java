@@ -23,8 +23,6 @@ final class EventDanger {
 	private static final Map<Integer, Laser> LASERS = new HashMap<>();
 	private static Vec3 boulder, boulderGoal;
 	private static double boulderWay, rolled;
-	private static Vec3 shark, sharkGoal;
-	private static double sharkWay, sharkWayGoal;
 	private static float bite = -100;
 	private static Wall wall;
 
@@ -33,7 +31,7 @@ final class EventDanger {
 
 	static void clear() {
 		LASERS.clear();
-		boulder = boulderGoal = shark = sharkGoal = null;
+		boulder = boulderGoal = null;
 		wall = null;
 		bite = -100;
 	}
@@ -45,12 +43,6 @@ final class EventDanger {
 				boulderGoal = at;
 				boulderWay = tag.getDoubleOr("way", 0);
 				if (boulder == null) boulder = at;
-			}
-			case "shark" -> {
-				sharkGoal = at;
-				sharkWayGoal = tag.getDoubleOr("way", 0);
-				if (shark == null) shark = at;
-				if (tag.getBooleanOr("bite", false)) bite = now;
 			}
 			case "wall" -> wall = new Wall(at, new Vec3(tag.getDoubleOr("dx", 0), 0, tag.getDoubleOr("dz", 1)), tag.getDoubleOr("lane", 0), tag.getIntOr("kind", 0), now, tag.getIntOr("ticks", 60));
 			case "laser" -> LASERS.put(tag.getIntOr("entity", 0), new Laser(EventView.point(tag.getCompoundOrEmpty("from")), at, tag.getIntOr("state", 0), now));
@@ -71,7 +63,6 @@ final class EventDanger {
 				if (wall != null) wall(pose, out, camera, now);
 			}
 			case "sniper" -> lasers(pose, out, camera, now);
-			case "land_shark" -> shark(pose, out, camera, seconds, now);
 			default -> {
 				return false;
 			}
@@ -81,7 +72,6 @@ final class EventDanger {
 
 	static void tick() {
 		if (EventView.get("boulder") == null) boulder = boulderGoal = null;
-		if (EventView.get("land_shark") == null) shark = sharkGoal = null;
 		if (EventView.get("hole_wall") == null) wall = null;
 		if (EventView.get("sniper") == null) LASERS.clear();
 	}
@@ -215,60 +205,5 @@ final class EventDanger {
 		World3D.glow(pose, out, camera, l.from.add(side), l.from.subtract(side), l.to.subtract(side.scale(0.4)), l.to.add(side.scale(0.4)), color, color);
 	}
 
-	// ------------------------------------------------------------------ shark
 
-	private static void shark(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float seconds, float now) {
-		if (sharkGoal == null) return;
-		shark = shark.lerp(sharkGoal, 1 - Math.exp(-seconds * 10));
-		double off = sharkWayGoal - sharkWay;
-		sharkWay += Math.atan2(Math.sin(off), Math.cos(off)) * (1 - Math.exp(-seconds * 8));
-		double sway = Math.sin(now * 0.35) * 0.12;
-		Vec3 ahead = new Vec3(Math.sin(sharkWay + sway), 0, Math.cos(sharkWay + sway)), side = new Vec3(ahead.z, 0, -ahead.x);
-		float leap = (now - bite) / 22;
-		if (leap >= 0 && leap < 1) {
-			body(pose, out, camera, shark, ahead, side, leap);
-			return;
-		}
-		// Back fin with a curved rear edge, and the tip of the tail behind it.
-		fin(pose, out, camera, shark.add(ahead.scale(0.5)), ahead, side, 1.25, 1.5);
-		fin(pose, out, camera, shark.subtract(ahead.scale(1.7)).add(side.scale(Math.sin(now * 0.35) * 0.25)), ahead, side, 0.6, 0.8);
-		for (int i = -1; i <= 1; i += 2) {
-			Vec3 a = shark.add(ahead.scale(0.8)).add(0, 0.05, 0), b = shark.subtract(ahead.scale(3.2)).add(side.scale(i * 1.3)).add(0, 0.05, 0);
-			World3D.quad(pose, out, camera, a, a.add(side.scale(i * 0.12)), b.add(side.scale(i * 0.4)), b, 0xB03A2A1C, 0x003A2A1C);
-		}
-	}
-
-	private static void fin(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, Vec3 ahead, Vec3 side, double high, double wide) {
-		int steps = 6;
-		for (int i = 0; i < steps; i++) {
-			double y0 = high * i / steps, y1 = high * (i + 1) / steps, a = i / (double) steps, b = (i + 1) / (double) steps;
-			Vec3 f0 = at.add(ahead.scale(-wide * a * a * 0.95)).add(0, y0, 0), f1 = at.add(ahead.scale(-wide * b * b * 0.95)).add(0, y1, 0);
-			Vec3 r0 = at.add(ahead.scale(-wide * (1 - 0.35 * Math.sin(a * Math.PI) * (1 - a)))).add(0, y0, 0), r1 = at.add(ahead.scale(-wide * (1 - 0.35 * Math.sin(b * Math.PI) * (1 - b)))).add(0, y1, 0);
-			double t0 = 0.13 * (1 - a), t1 = 0.13 * (1 - b);
-			for (int s = -1; s <= 1; s += 2) {
-				int color = s > 0 ? 0xFF6D7F8C : 0xFF52626E;
-				Vec3 m0 = f0.lerp(r0, 0.45).add(side.scale(s * t0)), m1 = f1.lerp(r1, 0.45).add(side.scale(s * t1));
-				World3D.quad(pose, out, camera, f0, m0, m1, f1, color, Style.mix(color, 0xFF8FA2B0, 0.3F));
-				World3D.quad(pose, out, camera, m0, r0, r1, m1, Style.mix(color, 0xFF2A343C, 0.25F), color);
-			}
-		}
-	}
-
-	/** Shoots out of the ground, mouth first. */
-	private static void body(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Vec3 at, Vec3 ahead, Vec3 side, float t) {
-		double up = Math.sin(t * Math.PI) * 3.4 - 1.6;
-		float yaw = (float) Math.toDegrees(Math.atan2(ahead.x, ahead.z));
-		float jaw = 24 * (1 - Style.easeInOut(t * 2.4F));
-		Vec3 base = at.add(0, up, 0);
-		World3D.block(pose, out, camera, base.add(0, -0.7, 0), "gray_concrete", 1.5F, 2.8F, 1.3F, yaw, 0);
-		World3D.block(pose, out, camera, base.add(0, -0.7, 0).add(ahead.scale(0.5)), "light_gray_concrete", 1.2F, 2.6F, 0.5F, yaw, 0);
-		for (int s = -1; s <= 1; s += 2) {
-			Vec3 part = base.add(0, 1.3, 0).add(ahead.scale(s * (0.34 + jaw * 0.012)));
-			World3D.block(pose, out, camera, part, s < 0 ? "gray_concrete" : "light_gray_concrete", 1.35F, 1.5F, 0.5F, yaw, s * jaw);
-			World3D.block(pose, out, camera, part.subtract(ahead.scale(s * 0.2)), "red_concrete", 1.1F, 1.3F, 0.2F, yaw, s * jaw);
-			for (int i = -2; i <= 2; i++) World3D.block(pose, out, camera, part.subtract(ahead.scale(s * 0.3)).add(side.scale(i * 0.24)).add(0, 0.55, 0), "quartz_block", 0.13F, 0.34F, 0.13F, yaw + 45, s * jaw);
-			World3D.block(pose, out, camera, base.add(0, 0.95, 0).add(side.scale(s * 0.72)).subtract(ahead.scale(0.3)), "black_concrete", 0.12F, 0.2F, 0.2F, yaw, 0);
-			World3D.block(pose, out, camera, base.add(0, -0.5, 0).add(side.scale(s * 1.05)), "gray_concrete", 0.9F, 0.22F, 0.6F, yaw + s * 12, 0);
-		}
-	}
 }

@@ -2,10 +2,8 @@ package dev.lockout.events;
 
 import dev.lockout.events.Catalog.Group;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.stats.*;
@@ -34,7 +32,6 @@ final class MechanicsEvents {
 		g.add("wrong_drops", "ender_chest", "mixed", 2, 45, 1, "drops", s -> true, WrongDrops::new);
 		g.add("butter_fingers", "golden_pickaxe", "good", 2, 35, 1, "mining", s -> true, InstantMining::new);
 		g.add("chain_reaction", "chain_command_block", "good", 2, 45, 1, "drops mining", s -> true, ChainMining::new);
-		g.add("falling_world", "sand", "mixed", 4, 40, 0.8, "blocks", s -> !s.end(), FallingWorld::new);
 		g.add("rainbow_bridge", "pink_dye", "good", 2, 45, 1, "blocks", s -> true, RainbowBridge::new);
 		g.add("hot_hand", "magma_cream", "bad", 4, 40, 1, "hotbar", s -> s.holding(), HotHand::new);
 		g.add("trapped_blocks", "tripwire_hook", "mixed", 3, 45, 1, "drops", s -> true, Surprise::new);
@@ -163,37 +160,6 @@ final class MechanicsEvents {
 				spread(link.player, link.pos, link.block, link.depth);
 			}
 			working = false;
-		}
-	}
-
-	/** Nothing holds by itself any more: whatever stands above or beside a broken block comes down. */
-	private static final class FallingWorld extends Run {
-		private record Loose(ServerLevel level, BlockPos pos, int at) {
-		}
-
-		private final List<Loose> loose = new ArrayList<>();
-
-		@Override
-		protected void broken(ServerPlayer player, BlockPos pos, BlockState state) {
-			for (int y = 1; y <= 5; y++) {
-				for (int side = 0; side < 5; side++) {
-					BlockPos at = side == 4 ? pos.above(y) : pos.above(y - 1).relative(Direction.from2DDataValue(side));
-					if (side == 4 || random.nextInt(3) == 0) loose.add(new Loose(player.level(), at, time + y * 2 + random.nextInt(3)));
-				}
-			}
-		}
-
-		@Override
-		protected void tick() {
-			for (Loose l : List.copyOf(loose)) {
-				if (l.at > time) continue;
-				loose.remove(l);
-				BlockState state = l.level.getBlockState(l.pos);
-				if (state.isAir() || state.hasBlockEntity() || !state.getFluidState().isEmpty() || state.getDestroySpeed(l.level, l.pos) < 0 || !free(l.level, l.pos.below()) || match.temp.contains(l.level, l.pos)) continue;
-				FallingBlockEntity block = FallingBlockEntity.fall(l.level, l.pos, state);
-				block.setHurtsEntities(0.6F, 4);
-				sound(l.level, center(l.pos), named("block.gravel.fall"), 0.8F, 0.7F);
-			}
 		}
 	}
 

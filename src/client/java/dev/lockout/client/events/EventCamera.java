@@ -166,9 +166,8 @@ public final class EventCamera {
 		zoom *= 1 + 0.08F * EventView.strength("cavalry", 20, 20);
 		zoom *= 1 - 0.08F * EventView.strength("jupiter", 20, 20);
 
-		float quake = EventView.strength("earthquake", 100, 60);
 		float hole = EventView.strength("black_hole", 200, 20);
-		float force = Math.max(Math.max(shake, Rush.shake()), Math.max(quake * 0.75F, hole * 0.25F)) * (calm ? 0.2F : 1);
+		float force = Math.max(Math.max(shake, Rush.shake()), hole * 0.25F) * (calm ? 0.2F : 1);
 		if (force > 0.01F) {
 			roll += force * 4 * Mth.sin(now * 2.9F) * Mth.cos(now * 1.7F);
 			zoom *= 1 + force * 0.03F * Mth.sin(now * 4.1F);
@@ -206,7 +205,7 @@ public final class EventCamera {
 		double y = flip > 0 ? (player.getBbHeight() - 2 * player.getEyeHeight()) * Style.easeInOut(flip) : Slides.low();
 		y += HeroView.rise(player, partial) + SurfView.up(player, partial) + HopView.dip();
 		float now = EventView.now();
-		float force = Math.max(shake, EventView.strength("earthquake", 100, 60) * 0.7F) * (EventView.calm() ? 0.15F : 1);
+		float force = shake * (EventView.calm() ? 0.15F : 1);
 		Vec3 machine = HardwareView.offset(player, partial).add(DuoView.lean()).add(StrikeView.offset(player, partial)).add(SickView.offset()).add(GeneView.offset()).add(0, y, 0);
 		if (force < 0.01F) return machine;
 		return machine.add(Math.sin(now * 3.3) * 0.09 * force, Math.sin(now * 4.7) * 0.1 * force, Math.cos(now * 3.9) * 0.09 * force);
@@ -301,7 +300,7 @@ public final class EventCamera {
 
 	/** Answer to the question which perspective is set. */
 	public static CameraType perspective(CameraType type) {
-		return type == CameraType.FIRST_PERSON && ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && (EventView.active("third_person") || EventView.active("disguise")) ? CameraType.THIRD_PERSON_BACK : type;
+		return type == CameraType.FIRST_PERSON && ClientMatch.present && ClientMatch.isEvents() && ClientOptions.get().cameraEvents && EventView.active("third_person") ? CameraType.THIRD_PERSON_BACK : type;
 	}
 
 	/** Entity whose eyes are borrowed at the moment. */

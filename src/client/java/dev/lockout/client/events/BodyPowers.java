@@ -27,7 +27,6 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -50,14 +49,14 @@ public final class BodyPowers {
 	/** What a player looks like because of the events that run, as grown parts of the gene doctor. */
 	private static final Map<String, Gene> GROWN = Map.of("spider", Gene.SPIDER, "frog", Gene.FROG, "speed_boost", Gene.CHEETAH, "force_fists", Gene.HANDS, "glass_bones", Gene.BONES, "thunder_hands", Gene.STORM);
 	/** Everybody in these is made of rubber. */
-	private static final List<String> SPRINGY = List.of("frog", "super_jump", "multi_jump", "hiccups", "bouncy", "moon", "gravity_pulse", "jupiter", "bunny_hop");
+	private static final List<String> SPRINGY = List.of("frog", "super_jump", "multi_jump", "hiccups", "moon", "gravity_pulse", "jupiter", "bunny_hop");
 
 	/** @param reach how far an arm stretches at a blow, in blocks */
 	private record Look(float squash, float crouch, boolean arms, List<String> worn, float reach, float time) {
 	}
 
 	/** Things that sit on the body while an event runs. The crown belongs to one player only. */
-	private static final List<String> WORN = List.of("magnet", "vampire", "moon", "jupiter", "bouncy", "ice_rink", "super_jump", "multi_jump", "player_magnet", "bulldozer", "heavy_load", "home_run", "bunny_hop");
+	private static final List<String> WORN = List.of("magnet", "vampire", "moon", "jupiter", "ice_rink", "super_jump", "multi_jump", "player_magnet", "bulldozer", "heavy_load", "home_run", "bunny_hop");
 
 	private static final class Body {
 		private float squash, before, speed, crouch, crouchBefore, reach = 5;
@@ -299,7 +298,7 @@ public final class BodyPowers {
 			case "home_run" -> on(m.head, pose, out, light, BodyPowers::cap);
 			case "heavy_load" -> on(m.body, pose, out, light, pen -> backpack(pen, l.time, Math.min(1, state.walkAnimationSpeed)));
 			case "crown" -> on(m.head, pose, out, light, pen -> crown(pen, l.time));
-			case "jupiter", "bouncy", "ice_rink", "super_jump", "multi_jump" -> {
+			case "jupiter", "ice_rink", "super_jump", "multi_jump" -> {
 				for (ModelPart leg : List.of(m.leftLeg, m.rightLeg)) on(leg, pose, out, light, pen -> sole(pen, id, l.time, l.squash));
 			}
 			default -> {
@@ -545,12 +544,6 @@ public final class BodyPowers {
 					for (int k = 0; k < 4; k++) pen.box(i > 0 ? 0 : -5.4F + k * 1.05F, -3.2F + k * 0.95F, -0.2F + k * 0.03F, i > 0 ? 5.4F - k * 1.05F : 0, -2.2F + k * 0.95F, 0.25F + k * 0.03F, k % 2 == 0 ? 0xFFFFFFFF : 0xFFDCE6F2);
 					pen.pop();
 				}
-			}
-			case "bouncy" -> {
-				float wobble = 0.25F * Mth.sin(time * 0.5F) - squash * 1.6F;
-				pen.box(-2.8F - wobble * 0.4F, 9.4F, -2.8F - wobble * 0.4F, 2.8F + wobble * 0.4F, 12.02F, 2.8F + wobble * 0.4F, 0xFF79C45A);
-				pen.box(-3.1F, 10.6F, -3.1F, 3.1F, 11.6F, 3.1F, 0xFF93DB6F);
-				pen.glow(true).box(-2.2F, 9.9F, -2.95F - wobble * 0.4F, -1, 10.5F, -2.7F, 0xFFD6FFB8).glow(false);
 			}
 			default -> {
 				pen.box(-2.3F, 8.4F, -2.5F, 2.3F, 11, 2.4F, 0xFFF2F6FA);

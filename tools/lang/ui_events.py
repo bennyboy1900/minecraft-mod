@@ -10,7 +10,6 @@ e('''
 gravity_flip|Upside Down World|Kopfüber|Gravity flips. You fall up.|Die Schwerkraft dreht sich um. Du fällst nach oben.
 moon|Moon Walk|Mondspaziergang|You jump really high.|Du springst richtig hoch.
 jupiter|Greetings from Jupiter|Grüße vom Jupiter|You are super heavy and barely get off the ground.|Du bist megaschwer und kommst kaum vom Boden weg.
-bouncy|Rubber Soles|Gummisohlen|You bounce off the ground.|Du prallst vom Boden ab.
 ice_rink|No Grip|Keine Haftung|The ground turns to ice. Ram mobs to send them flying.|Der Boden wird zu Eis. Ramm Mobs weg.
 wind_storm|Storm Warning|Sturmwarnung|A strong wind pushes you the whole time. It turns three times.|Ein starker Wind schiebt dich die ganze Zeit. Er dreht sich dreimal.
 gravity_pulse|Heartbeat of the Earth|Herzschlag der Erde|After three beats everything flies up.|Nach drei Schlägen fliegt alles hoch.
@@ -37,7 +36,6 @@ jackpot_drops|Combo Mining|Combo-Abbau|Mine fast to get more and more drops.|Bau
 wrong_drops|Wrong Delivery|Falsch geliefert|Blocks drop the wrong stuff.|Blöcke droppen das falsche Zeug.
 butter_fingers|Butter World|Butterwelt|Almost everything breaks instantly.|Fast alles geht sofort kaputt.
 chain_reaction|Chain Reaction|Kettenreaktion|Mine one and all connected ones break too.|Bau einen ab und alle verbundenen gehen mit kaputt.
-falling_world|Bad Structural Engineer|Pfusch am Bau|Mine a block and everything above it falls.|Baust du einen Block ab, fällt alles darüber runter.
 rainbow_bridge|Rainbow Road|Regenbogenbrücke|A bridge appears under your feet. Sneak to drop.|Unter dir entsteht eine Brücke. Schleichen: runterfallen.
 hot_hand|Hot Goods|Heiße Ware|Your item gets hot. Switch slots or it burns.|Dein Item wird heiß. Wechsel den Slot, sonst brennt's.
 trapped_blocks|Surprise Inside|Mit Überraschung|There is something in every block. Could be diamonds, could be a warden.|In jedem Block steckt was. Vielleicht Diamanten, vielleicht ein Warden.
@@ -60,7 +58,6 @@ dense_fog|Dense Fog|Dichter Nebel|You can barely see anything.|Du siehst fast ni
 time_lapse|Time Lapse|Zeitraffer|Time flies. Plants and animals grow instantly.|Die Zeit rast. Pflanzen und Tiere wachsen sofort.
 beanstalk|Beanstalk|Bohnenranke|A beanstalk grows. There's loot on top.|Eine Ranke wächst hoch. Oben gibt's Loot.
 fish_rain|Fish of the Day|Fang des Tages|It's raining fish.|Es regnet Fische.
-earthquake|Earthquake|Erdbeben|The ground shakes and blocks fly out.|Der Boden bebt und Blöcke fliegen raus.
 geysers|Geysers|Geysire|Where it bubbles in front of you, you get shot up.|Wo es vor dir blubbert, wirst du hochgeschossen.
 xray_floor|Glass Floor|Gläserner Boden|The ground is see-through. Look for ores.|Der Boden ist durchsichtig. Such Erze.
 ore_bloom|Ore Bloom|Erzblüte|Ores grow out of the walls.|Aus den Wänden wachsen Erze.
@@ -86,7 +83,6 @@ comic|Comic Strip|Comicheft|Everything looks like a comic.|Alles sieht aus wie e
 chicken_army|Chicken Army|Hühnerarmee|Chickens with helmets fight for you.|Hühner mit Helm kämpfen für dich.
 mob_scale|Wrong Measurements|Maßstabsfehler|Mobs are tiny or huge. Big ones drop much more.|Mobs sind winzig oder riesig. Große droppen viel mehr.
 cavalry|Cavalry|Kavallerie|You get a super fast horse. Run monsters over.|Du kriegst ein richtig schnelles Pferd. Reite Monster um.
-creeper_party|Surprise Party|Überraschungsparty|These creepers only explode into confetti. Probably.|Diese Creeper platzen nur mit Konfetti. Wahrscheinlich.
 statue|Do Not Blink|Nicht blinzeln|It only moves when you look away.|Sie bewegt sich nur, wenn du wegguckst.
 bodyguard|Bodyguard|Leibwächter|A golem protects you.|Ein Golem beschützt dich.
 parachute|Farm Delivery|Bauernhof frei Haus|Animals drop in by parachute. You can keep them.|Tiere landen mit Fallschirm. Du darfst sie behalten.
@@ -109,9 +105,7 @@ only_forward|Only Forward|Nur vorwärts|You can only walk forward.|Du kannst nur
 vampire|Night Creature|Nachtgestalt|Hitting heals you, sunlight burns you.|Schlagen heilt dich, Sonne verbrennt dich.
 cursed_slot|Cursed Slot|Verfluchter Slot|One slot is cursed. Don't stay on it.|Ein Slot ist verflucht. Bleib nicht drauf.
 opposite_day|Opposite Day|Verkehrte Welt|Damage heals, food hurts.|Schaden heilt, Essen tut weh.
-ufo|First Contact|Erster Kontakt|Aliens want your cows. And maybe you.|Aliens wollen deine Kühe. Und vielleicht dich.
 black_hole|Black Hole|Schwarzes Loch|A black hole sucks everything in. Sneak or get inside.|Ein schwarzes Loch saugt alles ein. Schleichen oder ab ins Haus.
-titan|Footsteps of the Titan|Schritte des Titanen|A giant is walking around. Don't stand under its foot.|Ein Riese läuft rum. Steh nicht unter seinem Fuß.
 kaiju_chicken|Chickzilla|Huhnzilla|A giant chicken throws exploding eggs at you. Hit it!|Ein Riesenhuhn bewirft dich mit explosiven Eiern. Hau drauf!
 sky_island|Island in the Sky|Insel im Himmel|You're on a sky island. Grab the loot.|Du bist auf einer Insel im Himmel. Nimm den Loot mit.
 ''')
@@ -127,9 +121,7 @@ hot_potato.yours|You have it! Touch someone!|Du hast sie! Berühre jemanden!
 race.place|Place %s!|Platz %s!
 jump_tax.xp|-%s XP|-%s XP
 jump_tax.blood|Broke! Paid in blood|Pleite! Mit Blut bezahlt
-ufo.probe|Thank you for taking part in our study.|Danke für die Teilnahme an unserer Studie.
 black_market.name|A Friend of a Friend|Ein Freund eines Freundes
-creeper_party.guest|Party Guest|Partygast
 bodyguard.name|Bodyguard of %s|Leibwächter von %s
 kaiju_chicken.name|Chickzilla|Huhnzilla
 hunters.role0|The Captain|Der Hauptmann
@@ -369,21 +361,17 @@ shell_game|Shell Game|Hütchenspiel|Where's the pearl? Pick with 1 to 3.|Wo ist 
 bomb|Bomb Squad|Bombenkommando|Cut the right wire or you blow up. 1 to 3, then sneak.|Schneid das richtige Kabel durch oder du fliegst in die Luft. 1 bis 3, dann schleichen.
 red_button|Do Not Press|Nicht drücken|Do NOT press the button.|Drück NICHT auf den Knopf.
 fake_news|Breaking News|Eilmeldung|Something bad is about to happen. Maybe.|Gleich passiert was Schlimmes. Vielleicht.
-snowball|Snowball Effect|Schneeballeffekt|Roll a snowball. Sneak to launch it.|Roll eine Schneekugel. Schleichen schießt sie los.
-disguise|I Am a Block|Ich bin ein Block|Stand still and you're a block. First hit does 4x damage.|Steh still und du bist ein Block. Dein erster Schlag macht 4x Schaden.
 chicken_hat|Chicken on Board|Huhn an Bord|You have a chicken on your head.|Du hast ein Huhn auf dem Kopf.
 telekinesis|Telekinesis|Telekinese|Hold sneak to lift things, punch to throw.|Schleichen hebt Sachen hoch, Schlagen wirft sie.
 web_swing|Web Swinger|Netzschwinger|Punch to shoot a web and swing like Spider-Man.|Schlag zu und schwing dich wie Spider-Man.
 thunder_hands|Thunder Hands|Donnerhände|Every punch is a lightning bolt.|Jeder Schlag ist ein Blitz.
 home_run|Home Run|Homerun|Hit mobs as far as you can.|Schlag Mobs so weit weg, wie du kannst.
-narrator|The Narrator|Der Erzähler|He watches you play. He is not impressed.|Er schaut dir beim Spielen zu. Er ist nicht beeindruckt.
 missing_textures|Texture Not Found|Textur nicht gefunden|Some textures are gone. Oops.|Ein paar Texturen fehlen. Ups.
 pig_boss|Final Boss|Endgegner|A pig. But as a boss.|Ein Schwein. Aber als Boss.
 pet_creeper|Bernd|Bernd|This is Bernd. Bernd blows up your enemies.|Das ist Bernd. Bernd sprengt deine Gegner.
 talking_mobs|They Can Talk|Sie können sprechen|The mobs can talk.|Die Mobs können reden.
 hydra|Hydra|Hydra|Kill one monster and two smaller ones appear.|Tötest du ein Monster, kommen zwei kleinere.
 pinata|Piñata|Piñata|Hit the piñata until it bursts.|Hau auf die Piñata, bis sie platzt.
-falling_moon|The Moon Is Falling|Der Mond fällt|The moon is falling! Stand in the light pillars to stop it.|Der Mond fällt runter! Stell dich in die Lichtsäulen, um ihn zu stoppen.
 orbital|?|?|?|?
 ghost_train|Ghost Train|Geisterzug|A train is coming. Get off the rails!|Ein Zug kommt. Runter von den Schienen!
 ''')
@@ -456,12 +444,10 @@ fake_news.t3|Double Wither|Doppelter Wither
 fake_news.d3|Two withers are on their way. They are in a bad mood.|Zwei Wither sind unterwegs. Sie haben schlechte Laune.
 fake_news.fooled|Fooled You!|Reingefallen!
 fake_news.fooled.desc|Nothing happens. There is cake.|Es passiert nichts. Es gibt Kuchen.
-disguise.ambush|Nobody expected the block!|Damit hat niemand gerechnet!
 thunder_hands.hot|Hot, hot, hot!|Heiß, heiß, heiß!
 home_run.best|Best shot: %s m|Bester Schlag: %s m
 home_run.meters|%s m|%s m
 home_run.record|%s m, record!|%s m, Rekord!
-narrator.who|NARRATOR|ERZÄHLER
 pig_boss.boss|Schnitzel, Lord of the Pasture|Schnitzel, Herrscher der Weide
 pig_boss.angry|Schnitzel, Seriously Offended|Schnitzel, ernsthaft beleidigt
 pig_boss.phase|Now it is personal!|Jetzt wird es persönlich!
@@ -472,8 +458,6 @@ pet_creeper.boom0|Bernd did that for you.|Das hat Bernd für dich getan.
 pet_creeper.boom1|Good Bernd!|Braver Bernd!
 pet_creeper.boom2|Bernd needed that.|Das hat Bernd gebraucht.
 pet_creeper.pet|Bernd is happy.|Bernd freut sich.
-falling_moon.lit|Pillar shines: %s of %s|Säule leuchtet: %s von %s
-falling_moon.saved|The moon breaks apart. The world is safe!|Der Mond zerbricht. Die Welt ist gerettet!
 talking_mobs.ore|There is %1$s right below me. %2$s blocks down. You did not hear that from me.|Direkt unter mir liegt %1$s. %2$s Blöcke tief. Von mir hast du das nicht.
 talking_mobs.any0|Do you live around here?|Wohnst du hier in der Gegend?
 talking_mobs.any1|Please do not look at me like that.|Schau mich bitte nicht so an.
@@ -675,8 +659,6 @@ death.attack.lockout.mistake.player|%1$s made one mistake too many|%1$s hat eine
 e('''
 tornado|Tornado|Tornado|A storm is coming. The tornado rips out blocks and pulls you up. There's loot at the top.|Ein Sturm zieht auf. Der Tornado reißt Blöcke mit und zieht dich hoch. Ganz oben gibt's Loot.
 volcano|Volcano|Vulkan|A volcano grows and throws rocks. There's loot in them.|Ein Vulkan wächst und wirft mit Steinen. Da ist Loot drin.
-hamster_ball|Hamster Ball|Hamsterkugel|You're in a hamster ball. Roll everyone over.|Du bist in einer Hamsterkugel. Roll alles um.
-cannonball|Human Cannonball|Lebende Kanonenkugel|You're in a cannon. Aim at the target and sneak.|Du steckst in einer Kanone. Ziel auf die Scheibe und schleich.
 tax_inspector|Tax Inspector|Steuerprüfer|Taxes! Stand next to him and sneak to pay.|Steuern! Stell dich neben ihn und schleich, um zu zahlen.
 ad_break|Commercial Break|Werbepause|Ads. Watch them all and you get something.|Werbung. Guck bis zum Ende, dann kriegst du was.
 lag|Bad Connection|Schlechte Verbindung|Your internet is bad. Or so it seems.|Dein Internet ist schlecht. Angeblich.
@@ -689,9 +671,6 @@ x('event.lockout.','''
 tsunami.ride|You rode the tsunami!|Du hast den Tsunami geritten!
 tsunami.dry|You stayed dry!|Du bist trocken geblieben!
 tornado.eye|You rode the tornado!|Du hast den Tornado geritten!
-hamster_ball.strike|Ten knocked over. Strike!|Zehn umgekegelt. Strike!
-cannonball.bull|Bullseye! Only %s m off|Volltreffer! Nur %s m daneben
-cannonball.off|%s m off|%s m daneben
 tax_inspector.name|Mr Kassel, Tax Office|Herr Kassel, Finanzamt
 tax_inspector.title|TAX NOTICE|STEUERBESCHEID
 tax_inspector.due|Due immediately|Sofort fällig
@@ -739,7 +718,6 @@ hole_wall|Hole in the Wall|Loch in der Wand|Walls are coming. Get through the ho
 sniper|Sniper|Scharfschütze|You get a sniper rifle with a scope. But somebody in the sky has one too. If his laser stops on you, move! Or shoot him down.|Du kriegst eine Sniper mit Zielfernrohr. Aber am Himmel sitzt einer, der auch eine hat. Bleibt sein Laser auf dir stehen: weg da! Oder hol ihn runter.
 prism|Prism Laser|Prisma|Your laser bounces off every wall. Hold it down long enough and it goes nuts.|Dein Laser prallt von jeder Wand ab. Halte ihn lange genug und er dreht komplett durch.
 railgun|Orbital Railgun|Orbital Railgun|You are now in charge of a railgun in space. Aim, shoot, get away.|Dir gehört jetzt eine Railgun im Weltall. Zielen, abdrücken, wegrennen.
-land_shark|Land Shark|Landhai|A shark swims through the ground. You're safe on planks.|Ein Hai schwimmt durch den Boden. Auf Brettern bist du sicher.
 tnt_throw|TNT Hands|TNT-Hände|Every punch throws TNT. Don't blow yourself up.|Jeder Schlag wirft TNT. Spreng dich nicht selbst.
 cow_cannon|Cow Cannon|Kuhkanone|You shoot cows. They explode.|Du schießt Kühe. Die explodieren.
 be_creeper|You're a Creeper|Du bist ein Creeper|Hold sneak to explode. It doesn't hurt you.|Schleichen halten und du explodierst. Dir passiert nichts.
@@ -1141,7 +1119,6 @@ splitscreen|Split Screen|Splitscreen|You see everybody's screen at once. Yours t
 dont_look|Don't Look|Nicht angucken|Whoever you look at turns to stone. Look at each other and you're both stuck.|Wen du anguckst, der wird zu Stein. Guckt ihr euch beide an, hängt ihr fest.
 heart_theft|Heart Theft|Herzklau|Hit a friend and steal half a heart. You keep it until one of you dies.|Schlag einen Freund und klau ihm ein halbes Herz. Es bleibt deins, bis einer von euch stirbt.
 who_is_who|Who Is Who|Wer ist wer|You all look the same and have the same name. Some of you are cows.|Ihr seht alle gleich aus und heißt gleich. Ein paar von euch sind Kühe.
-block_virus|Block Virus|Block-Virus|A sick block infects everything around it. Break the core, or it all turns to glass.|Ein kranker Block steckt alle anderen an. Zerstör den Kern, sonst wird alles zu Glas.
 be_illusionist|You're an Illusioner|Du bist ein Illusionist|Four copies of you copy your moves and attack monsters. Sneak to swap places with one. Five hits and a copy is gone for good.|Vier Kopien von dir machen dir alles nach und greifen Monster an. Schleichen tauscht dich mit einer. Nach fünf Treffern ist eine Kopie für immer weg.
 be_headless|You're a Headless Skeleton|Du bist ein Skelett ohne Kopf|Sneak throws your head, and you fly with it. It kills most things it hits. Your bones come running after.|Schleichen wirft deinen Kopf, und du fliegst mit. Was er trifft, ist meistens tot. Die Knochen kommen einzeln hinterher.
 be_sulfur|You're a Sulfur Cube|Du bist ein Schwefelwürfel|Sneak eats the block you look at, and you become like it. Almost every block does something else. Try copper, sculk or TNT.|Schleichen frisst den Block, den du anschaust, und du wirst wie er. Fast jeder Block kann was anderes. Probier mal Kupfer, Sculk oder TNT.
@@ -1873,11 +1850,6 @@ headless|Throw your head|Kopf werfen
 sulfur|Eat a block|Block fressen
 witch|Throw a potion|Trank werfen
 ''')
-
-import importlib.util as _u
-_s=_u.spec_from_file_location('roasts','tools/lang/roasts.py'); _m=_u.module_from_spec(_s); _s.loader.exec_module(_m)
-for _k,_rows in _m.lines().items():
-    for _i,(_en,_de) in enumerate(_rows): L[f'event.lockout.narrator.{_k}{_i}']=(_en,_de)
 
 # the end of a run
 x('lockout.run.','''

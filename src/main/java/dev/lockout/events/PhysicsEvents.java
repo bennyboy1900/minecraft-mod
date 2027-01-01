@@ -2,10 +2,8 @@ package dev.lockout.events;
 
 import dev.lockout.events.Catalog.Group;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.*;
 import net.minecraft.nbt.*;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.stats.*;
@@ -33,7 +31,6 @@ final class PhysicsEvents {
 		g.add("gravity_flip", "lodestone", "mixed", 7, 32, 1, "gravity camera ground", s -> s.grounded() && (s.outside() || s.underground()), GravityFlip::new);
 		g.add("moon", "end_stone", "good", 3, 45, 1, "gravity", s -> true, Moon::new);
 		g.add("jupiter", "netherite_block", "bad", 4, 30, 0.8, "gravity", s -> s.grounded(), Jupiter::new);
-		g.add("bouncy", "slime_block", "good", 3, 40, 1, "gravity ground", s -> s.grounded(), Bouncy::new);
 		g.add("ice_rink", "blue_ice", "mixed", 3, 40, 1, "ground", s -> s.grounded(), IceRink::new);
 		g.add("wind_storm", "wind_charge", "bad", 5, 35, 1, "push weather", Scene::anyOutside, WindStorm::new);
 		g.add("gravity_pulse", "heart_of_the_sea", "mixed", 4, 30, 1, "gravity push", s -> s.grounded() && s.room(5), GravityPulse::new);
@@ -160,38 +157,6 @@ final class PhysicsEvents {
 				for (Mob mob : mobs(player.level(), player.position(), 3.5)) push(mob, new Vec3(0, 0.45, 0));
 			}
 			number(player, ground ? 0 : number(player) + 1);
-		}
-	}
-
-	private static final class Bouncy extends Run {
-		@Override
-		protected void join(ServerPlayer player) {
-			add(player, Attributes.BOUNCINESS, 0.93);
-			multiply(player, Attributes.JUMP_STRENGTH, 1.35);
-			add(player, Attributes.FALL_DAMAGE_MULTIPLIER, -1);
-		}
-
-		@Override
-		protected void tick() {
-			if (every(20)) each(p -> mobs(p.level(), p.position(), 20).forEach(m -> {
-				if (m.onGround()) push(m, new Vec3(0, 0.55, 0));
-			}));
-		}
-
-		@Override
-		protected void tick(ServerPlayer player) {
-			if (player.onGround()) {
-				if (number(player) > 5) {
-					particles(player.level(), ParticleTypes.ITEM_SLIME, player.position(), 20, 0.5, 0.2);
-					sound(player, named("block.slime_block.fall"), 1, 0.8F + random.nextFloat() * 0.5F);
-				}
-				number(player, 0);
-			} else count(player, 1);
-		}
-
-		@Override
-		protected void stop() {
-			each(p -> softLanding(p, 100));
 		}
 	}
 

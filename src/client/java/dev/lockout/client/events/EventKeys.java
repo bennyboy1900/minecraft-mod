@@ -141,7 +141,6 @@ public final class EventKeys {
 			case "dash" -> list.add(new Hint(sneak, "dash"));
 			case "vacuum" -> list.add(new Hint(sneak, "suck"));
 			case "big_dig" -> list.add(new Hint(sneak, "single"));
-			case "snowball" -> list.add(new Hint(sneak, "launch"));
 			case "telekinesis" -> {
 				list.add(new Hint(sneak, "lift"));
 				list.add(new Hint(hit, "throw"));
@@ -193,9 +192,6 @@ public final class EventKeys {
 			case "bomb" -> {
 				list.add(new Hint(numbers(), "wire"));
 				list.add(new Hint(sneak, "cut"));
-			}
-			case "cannonball" -> {
-				if (!data.getBooleanOr("fired", false)) list.add(new Hint(sneak, "fire"));
 			}
 			case "tax_inspector" -> {
 				if (data.contains("item") && !data.getBooleanOr("paid", false)) list.add(new Hint(sneak, "pay"));

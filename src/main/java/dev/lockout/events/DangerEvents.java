@@ -15,10 +15,8 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -55,7 +53,6 @@ public final class DangerEvents {
 		g.add("sniper", "lockout:sniper", "mixed", 5, 75, 1.2, "sky hotbar", s -> s.outside() && s.grounded(), Sniper::new);
 		g.add("railgun", "lockout:railgun", "mixed", 5, 60, 1.2, "sky hotbar", s -> s.grounded(), Railgun::new);
 		g.add("prism", "lockout:prism", "mixed", 5, 60, 1.2, "hotbar", s -> true, Prism::new);
-		g.add("land_shark", "tropical_fish", "bad", 5, 40, 1.1, "ground mobs", s -> s.grounded() && s.sameLevel() && !s.end(), LandShark::new);
 		return g.list;
 	}
 
@@ -511,68 +508,5 @@ public final class DangerEvents {
 	}
 
 	// ------------------------------------------------------------------ land shark
-
-	/** Swims through earth like others through water, but it cannot get through anything that was built. */
-	private static final class LandShark extends Run {
-		private ServerLevel level;
-		private Vec3 at;
-		private double way;
-		private int full;
-		private double pace = 0.2;
-
-		@Override
-		protected void start() {
-			ServerPlayer p = choose(players());
-			level = p.level();
-			BlockPos spot = spot(p, 14, 20);
-			at = spot == null ? p.position().add(10, 0, 0) : center(spot);
-			each(o -> Gifts.hand(o, new ItemStack(Items.OAK_PLANKS, 6)));
-		}
-
-		private static boolean edible(ServerPlayer p) {
-			return natural(p.level().getBlockState(under(p))) || !p.onGround() && natural(p.level().getBlockState(p.blockPosition().below(2)));
-		}
-
-		@Override
-		protected void tick() {
-			ServerPlayer prey = players().stream().filter(p -> p.level() == level).min(Comparator.comparingDouble(p -> p.position().distanceToSqr(at) + (edible(p) ? 0 : 900))).orElse(null);
-			if (prey == null) return;
-			boolean hunting = time > full && edible(prey);
-			Vec3 to = prey.position().subtract(at).multiply(1, 0, 1);
-			double distance = to.horizontalDistance();
-			double wanted = Math.atan2(to.x, to.z);
-			// Without prey it circles at a safe distance.
-			if (!hunting) wanted += distance > 9 ? 0 : distance < 6 ? 2.4 : Math.PI / 2;
-			double off = wanted - way;
-			way += Math.clamp(Math.atan2(Math.sin(off), Math.cos(off)), -0.13, 0.13);
-			pace += Math.clamp((hunting ? distance < 6 ? 0.36 : 0.27 + 0.02 * power : 0.2) - pace, -0.01, 0.01);
-			double x = at.x + Math.sin(way) * pace, z = at.z + Math.cos(way) * pace;
-			BlockPos ground = ground(level, (int) Math.floor(x), (int) Math.floor(z), (int) Math.floor(at.y), 3, 5);
-			at = new Vec3(x, ground == null ? at.y : at.y + Math.clamp(ground.getY() - at.y, -0.4, 0.4), z);
-			boolean bite = hunting && distance < 1.5 && Math.abs(prey.getY() - at.y) < 2.2;
-			if (every(2) || bite) {
-				CompoundTag tag = at(at);
-				tag.putDouble("way", way);
-				tag.putBoolean("bite", bite);
-				showAll("shark", tag);
-				particles(level, dust(level.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z))), at, 8, 0.4, 0.05);
-			}
-			if (every(8)) sound(level, at, named("block.gravel.break"), 0.8F, 0.6F);
-			if (hunting && every(Math.max(4, (int) distance * 2))) sound(prey, SoundEvents.NOTE_BLOCK_BASS.value(), 1, time / 8 % 2 == 0 ? 0.6F : 0.65F);
-			if (!bite) return;
-			full = time + 60;
-			sound(level, at, SoundEvents.EVOKER_FANGS_ATTACK, 2, 0.6F);
-			launch(prey, new Vec3(Math.sin(way) * 0.5, 0.8, Math.cos(way) * 0.5));
-			softLanding(prey, 60);
-			deadly(prey, 11 + 4 * count(prey, 1));
-		}
-
-		@Override
-		protected void stop() {
-			if (time >= length) each(p -> {
-				if (number(p) == 0) reward(p, 2);
-			});
-		}
-	}
 
 }

@@ -14,22 +14,17 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** Everything events put into the world that is neither a block nor a creature. */
 public final class EventWorld {
@@ -45,16 +40,11 @@ public final class EventWorld {
 	private static final int GOLD = 0xFFFFC83D;
 	private static final int[] PARTY = {0xFF4D5E, 0xFFC83D, 0x5CE08A, 0x4DB8FF, 0xC77DFF, 0xFF8AD0};
 	private static final List<Meteor> METEORS = new ArrayList<>();
-	private static final List<Timed> FEET = new ArrayList<>();
 	private static final List<Egg> EGGS = new ArrayList<>();
-	private static final List<Timed> DEBRIS = new ArrayList<>();
 	private static final List<Timed> PULSES = new ArrayList<>();
 	private static final Map<Integer, Integer> CHUTES = new HashMap<>();
 	private static final Map<Integer, Float> POPPED = new HashMap<>();
 	private static final RandomSource RANDOM = RandomSource.create();
-	private static Vec3 ufo;
-	private static Vec3 ufoGoal;
-	private static boolean ufoBeam;
 	private static float strike = -100;
 
 	private EventWorld() {
@@ -62,14 +52,10 @@ public final class EventWorld {
 
 	public static void clear() {
 		METEORS.clear();
-		FEET.clear();
 		EGGS.clear();
-		DEBRIS.clear();
 		PULSES.clear();
 		CHUTES.clear();
 		POPPED.clear();
-		ufo = null;
-		ufoGoal = null;
 		strike = -100;
 		SnailView.clear();
 		Hands.clear();
@@ -94,7 +80,6 @@ public final class EventWorld {
 		Wonders.clear();
 		Bending.clear();
 		Slabs.clear();
-		VirusView.clear();
 		DeepView.clear();
 		DreamView.clear();
 		TempoView.clear();
@@ -163,7 +148,7 @@ public final class EventWorld {
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
-		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || VirusView.accept(tag.getStringOr("what", ""), tag, now) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
+		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		switch (tag.getStringOr("what", "")) {
 			case "push" -> {
@@ -211,17 +196,10 @@ public final class EventWorld {
 			case "meteor" -> METEORS.add(new Meteor(at, at.add(RANDOM.nextInt(40) - 20, 60, RANDOM.nextInt(40) - 20), now, ticks));
 			case "toll" -> EventsHud.toll(tag);
 			case "geyser_vent" -> Ground3D.vent(at, now + ticks);
-			case "foot" -> FEET.add(new Timed(at, now, ticks, tag.getDoubleOr("yaw", 0), ""));
 			case "egg" -> EGGS.add(new Egg(EventView.point(tag.getCompoundOrEmpty("from")), at, tag.getDoubleOr("arc", 4), now, ticks, tag.getIntOr("rest", 20)));
-			case "debris" -> DEBRIS.add(new Timed(at, now, 70, RANDOM.nextFloat() * 6, BuiltInRegistries.BLOCK.getKey(Block.stateById(tag.getIntOr("block", 1)).getBlock()).toString()));
 			case "gild" -> GoldView.accept(tag, now);
 			case "dig_out" -> RiseView.accept(tag, at, now);
 			case "chute" -> CHUTES.put(tag.getIntOr("entity", -1), 0);
-			case "ufo" -> {
-				ufoGoal = at;
-				if (ufo == null) ufo = at;
-				ufoBeam = tag.getBooleanOr("beam", false);
-			}
 			case "confetti" -> confetti(at);
 			default -> {
 			}
@@ -243,23 +221,19 @@ public final class EventWorld {
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) {
 			TornadoView.clear();
 			TsunamiView.clear();
-			if (ufo != null || !METEORS.isEmpty() || !CHUTES.isEmpty()) clear();
+			if (!METEORS.isEmpty() || !CHUTES.isEmpty()) clear();
 			return;
 		}
 		float now = EventView.now();
 		METEORS.removeIf(m -> now > m.at + m.ticks);
 		EGGS.removeIf(e -> now > e.at + e.flight + e.rest);
-		for (List<Timed> list : List.of(FEET, DEBRIS, PULSES)) list.removeIf(t -> now > t.at + t.ticks + (list == FEET ? 14 : 0));
+		PULSES.removeIf(t -> now > t.at + t.ticks);
 		ClientLevel level = Minecraft.getInstance().level;
 		CHUTES.entrySet().removeIf(c -> {
 			Entity e = level.getEntity(c.getKey());
 			c.setValue(c.getValue() + 1);
 			return e == null ? c.getValue() > 60 : e.onGround();
 		});
-		if (EventView.get("ufo") == null) {
-			ufo = null;
-			ufoGoal = null;
-		}
 		if (EventView.get("balloon") == null) POPPED.clear();
 		for (Meteor m : METEORS) {
 			Vec3 at = m.from.lerp(m.target, (now - m.at) / m.ticks);
@@ -280,7 +254,6 @@ public final class EventWorld {
 		Wonders.tick(level, now);
 		Bending.tick(level, now);
 		Slabs.tick(level);
-		VirusView.tick(level, now);
 		DeepView.tick(level);
 		DreamView.tick(level, now);
 		CrewView.tick(level, now);
@@ -348,7 +321,6 @@ public final class EventWorld {
 		HomingView.render(pose, out, camera, EventView.now());
 		BigTools.render(pose, out, camera, EventView.now());
 		StrikeView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
-		VirusView.render(pose, out, camera, EventView.now());
 		DeepView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		PercentView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		PiggyView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
@@ -400,16 +372,13 @@ public final class EventWorld {
 		}
 		EventShow.renderLoose(pose, out, camera, seconds, now, partial);
 		for (Meteor m : METEORS) meteor(pose, out, camera, m, now);
-		for (Timed foot : FEET) foot(pose, out, camera, foot, now);
 		for (Egg egg : EGGS) egg(pose, out, camera, egg, now);
-		for (Timed d : DEBRIS) debris(pose, out, camera, d, now);
 		for (Timed p : PULSES) {
 			float t = (now - p.at) / p.ticks;
 			World3D.ring(pose, out, camera, p.pos.add(0, 0.2, 0), t * 17, t * 17 + 2.2, Style.alpha(0xFF8A6BFF, 0), Style.alpha(0xFF8A6BFF, 0.9F * (1 - t)));
 		}
 		Ground3D.render(pose, out, camera, now);
 		CHUTES.keySet().forEach(id -> chute(pose, out, camera, level.getEntity(id), partial));
-		if (ufo != null) ufo(pose, out, camera, now, seconds);
 	}
 
 	private static float fade(EventView.Live live, float now) {
@@ -450,29 +419,6 @@ public final class EventWorld {
 		World3D.ring(pose, out, camera, m.target.add(0, 0.09, 0), 0, 4.5, 0x00FF4020, Style.alpha(0xFFFF4020, 0.25F + 0.2F * t));
 	}
 
-	/** A sole, a heel, five toes and a leg that vanishes in the clouds. */
-	private static void foot(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Timed foot, float now) {
-		float t = (now - foot.at) / foot.ticks;
-		float yaw = (float) Math.toDegrees(foot.yaw);
-		float pulse = 0.35F + 0.25F * Mth.sin(now * 0.6F);
-		if (t < 1) {
-			World3D.ring(pose, out, camera, foot.pos.add(0, 0.12, 0), 4.2, 4.6, Style.alpha(0xFFFF4020, pulse + 0.3F), 0);
-			World3D.ring(pose, out, camera, foot.pos.add(0, 0.1, 0), 0, 4.4 * t, 0x20FF4020, Style.alpha(0xFFFF4020, 0.5F));
-		}
-		// Falls in the last third, rests for a moment, lifts off again.
-		float up = t < 0.62F ? 46 : t < 1 ? 46 * (1 - Style.easeInOut((t - 0.62F) / 0.38F) * Style.easeInOut((t - 0.62F) / 0.38F)) : Math.max(0, now - foot.at - foot.ticks - 6) * 3;
-		World3D.shadow(pose, out, camera, foot.pos.add(0, 0.05, 0), 5.5, 0.65F * Math.min(1, t) * Math.max(0, 1 - Math.max(0, now - foot.at - foot.ticks - 6) / 8));
-		if (t < 0.6F) return;
-		Vec3 at = foot.pos.add(0, up, 0);
-		Vec3 ahead = new Vec3(Math.sin(foot.yaw), 0, Math.cos(foot.yaw));
-		Vec3 side = new Vec3(ahead.z, 0, -ahead.x);
-		World3D.block(pose, out, camera, at.add(0, 1.1, 0), "smooth_basalt", 5.4F, 2.2F, 8, yaw, 0);
-		World3D.block(pose, out, camera, at.add(ahead.scale(-2)).add(0, 3.4, 0), "deepslate", 4.4F, 3.2F, 4.2F, yaw, 0);
-		World3D.block(pose, out, camera, at.add(ahead.scale(-2.2)).add(0, 24, 0), "deepslate", 3.6F, 40, 3.6F, yaw, 0);
-		for (int i = -2; i <= 2; i++) World3D.block(pose, out, camera, at.add(ahead.scale(4.5 - Math.abs(i) * 0.25)).add(side.scale(i * 1.05)).add(0, 0.7, 0), "smooth_basalt", 0.95F, 1.4F, 1.6F, yaw, 0);
-		for (int i = 0; i < 4; i++) World3D.block(pose, out, camera, at.add(ahead.scale(-2.2)).add(0, 7 + i * 9, 0), "moss_block", 3.9F, 1.2F, 3.9F, yaw + i * 4, 0);
-	}
-
 	/** Comes down in a high arc, lies there for a moment and cracks open. */
 	private static void egg(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Egg egg, float now) {
 		float fly = (now - egg.at) / egg.flight;
@@ -509,17 +455,6 @@ public final class EventWorld {
 			int color = crack ? 0xFFFFA020 : Style.mix(Style.mix(0xFF4A3524, shell, light), 0xFFFF3A20, rest * 0.45F * (0.5F + 0.5F * Mth.sin(now * 1.6F)));
 			World3D.quad(pose, out, camera, grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k], color, color);
 		}
-	}
-
-	private static void debris(PoseStack pose, SubmitNodeCollector out, Vec3 camera, Timed d, float now) {
-		EventView.Live live = EventView.get("black_hole");
-		if (live == null || live.spot() == null) return;
-		float t = (now - d.at) / d.ticks;
-		Vec3 way = d.pos.subtract(live.spot());
-		double angle = t * t * 7 + d.yaw * 0.02;
-		Vec3 turned = way.yRot((float) angle).scale(1 - t * t);
-		float size = 1 - t * 0.8F;
-		World3D.block(pose, out, camera, live.spot().add(turned), d.block, size, size, size, (float) (t * 500 + d.yaw * 60), t * 330);
 	}
 
 	private static void hole(PoseStack pose, SubmitNodeCollector out, Vec3 camera, EventView.Live live, Vec3 at, float now) {
@@ -777,33 +712,4 @@ public final class EventWorld {
 		}
 	}
 
-	private static void ufo(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float seconds) {
-		ufo = ufo.lerp(ufoGoal, 1 - Math.exp(-seconds * 6));
-		Vec3 at = ufo.add(0, Math.sin(now * 0.06) * 0.4, 0);
-		float spin = now * 2.4F;
-		for (int i = 0; i < 4; i++) {
-			World3D.block(pose, out, camera, at, "iron_block", 11, 0.8F, 4.6F, spin + i * 45, 0);
-			World3D.block(pose, out, camera, at.add(0, 0.7, 0), "light_gray_concrete", 7.5F, 0.8F, 3.2F, spin + i * 45, 0);
-			World3D.block(pose, out, camera, at.add(0, -0.6, 0), "gray_concrete", 7, 0.6F, 3, spin + i * 45, 0);
-		}
-		World3D.block(pose, out, camera, at.add(0, 1.7, 0), "lime_stained_glass", 3, 1.8F, 3, spin, 0);
-		World3D.block(pose, out, camera, at.add(0, 1.7, 0), "lime_stained_glass", 2.9F, 1.7F, 2.9F, spin + 45, 0);
-		for (int i = 0; i < 12; i++) {
-			double a = Math.toRadians(-spin) + i * Math.PI / 6;
-			boolean on = (i + (int) (now / 4)) % 3 == 0;
-			World3D.block(pose, out, camera, at.add(Math.sin(a) * 5.3, 0, Math.cos(a) * 5.3), on ? "sea_lantern" : "red_concrete", 0.5F, 0.5F, 0.5F, spin, 0);
-		}
-		Vec3 floor = World3D.ground(at.add(0, -1, 0), 40);
-		if (floor != null) World3D.shadow(pose, out, camera, floor.add(0, 0.02, 0), 7, 0.45F);
-		if (!ufoBeam) return;
-		for (int i = 0; i < 24; i++) {
-			double a = i * Math.PI / 12, b = (i + 1) * Math.PI / 12;
-			Vec3 da = new Vec3(Math.sin(a), 0, Math.cos(a)), db = new Vec3(Math.sin(b), 0, Math.cos(b));
-			World3D.glow(pose, out, camera, at.add(da.scale(1.4)).add(0, -0.9, 0), at.add(db.scale(1.4)).add(0, -0.9, 0), at.add(db.scale(3.6)).add(0, -26, 0), at.add(da.scale(3.6)).add(0, -26, 0), 0x8060FF90, 0x2060FF90);
-		}
-		for (int i = 0; i < 5; i++) {
-			float t = (now / 50 + i / 5F) % 1;
-			World3D.ring(pose, out, camera, at.add(0, -26 + t * 25, 0), 3.3 - t * 2, 3.6 - t * 2, Style.alpha(0xFF90FFB0, 0.7F * (1 - t)), 0);
-		}
-	}
 }
