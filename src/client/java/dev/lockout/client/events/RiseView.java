@@ -37,11 +37,16 @@ public final class RiseView {
 	private record Hole(Vec3 at, float since, String block, int seed) {
 	}
 
+	/** Somebody who is pulled into the ground by ants. */
+	private record Sink(float since, float ticks, Vec3 at, double wide) {
+	}
+
 	private record Look(float t, float time, int seed) {
 	}
 
 	private static final RenderStateDataKey<Look> LOOK = RenderStateDataKey.create(() -> "lockout:rise");
 	private static final Map<Integer, Rise> RISES = new HashMap<>();
+	private static final Map<Integer, Sink> SINKS = new HashMap<>();
 	private static final List<Hole> HOLES = new ArrayList<>();
 
 	private RiseView() {
@@ -49,6 +54,7 @@ public final class RiseView {
 
 	static void clear() {
 		RISES.clear();
+		SINKS.clear();
 		HOLES.clear();
 	}
 
@@ -57,8 +63,14 @@ public final class RiseView {
 		HOLES.add(new Hole(at, now, BuiltInRegistries.BLOCK.getKey(Block.stateById(tag.getIntOr("block", 1)).getBlock()).toString(), tag.getIntOr("entity", 0)));
 	}
 
+	static void sink(CompoundTag tag, Vec3 at, float now) {
+		SINKS.put(tag.getIntOr("entity", -1), new Sink(now, tag.getIntOr("ticks", 40), at, tag.getDoubleOr("wide", 0.6)));
+		HOLES.add(new Hole(at, now + 8, BuiltInRegistries.BLOCK.getKey(Block.stateById(tag.getIntOr("block", 1)).getBlock()).toString(), tag.getIntOr("entity", 0)));
+	}
+
 	static void tick() {
 		float now = EventView.now();
+		SINKS.values().removeIf(s -> now > s.since + s.ticks + 14 || now < s.since - 20);
 		RISES.values().removeIf(r -> now > r.since + Phase.RISES + 12 || now < r.since - 20);
 		HOLES.removeIf(h -> now > h.since + STAYS || now < h.since - 20);
 	}
@@ -67,12 +79,18 @@ public final class RiseView {
 		Rise r = RISES.get(entity.getId());
 		if (r == null) {
 			state.setData(LOOK, null);
+			Sink s = SINKS.get(entity.getId());
+			if (s != null) light(state, s.at);
 			return;
 		}
 		float now = EventView.now();
 		state.setData(LOOK, new Look((now - r.since) / Phase.RISES, now, entity.getId()));
-		// Below the ground it is dark. What looks out of it is not.
-		BlockPos cell = BlockPos.containing(r.at.x, r.at.y + 0.6, r.at.z);
+		light(state, r.at);
+	}
+
+	/** Below the ground it is dark. What looks out of it is not. */
+	private static void light(EntityRenderState state, Vec3 at) {
+		BlockPos cell = BlockPos.containing(at.x, at.y + 0.6, at.z);
 		var level = Minecraft.getInstance().level;
 		state.lightCoords = LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, cell), level.getBrightness(LightLayer.SKY, cell));
 		state.shadowPieces.clear();
@@ -108,6 +126,12 @@ public final class RiseView {
 	}
 
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now) {
+		for (Sink s : SINKS.values()) {
+			float age = now - s.since, open = Style.easeInOut(age / 8) * Style.easeInOut((s.ticks + 12 - age) / 12);
+			if (open <= 0 || s.at.distanceToSqr(camera) > 60 * 60) continue;
+			World3D.shadow(pose, out, camera, s.at.add(0, 0.02, 0), (s.wide + 0.35) * open, 0.95F * open);
+			HeroCrowd.hole(pose, out, camera, s.at, s.wide, age, open, now);
+		}
 		for (Hole h : HOLES) {
 			float age = now - h.since, gone = Style.easeInOut(Math.clamp((age - STAYS + 25) / 25F, 0F, 1F));
 			if (age < 0 || h.at.distanceToSqr(camera) > 60 * 60) continue;

@@ -51,7 +51,7 @@ final class HeroCamera {
 	}
 
 	static void punch(int ticks) {
-		punch = Math.max(punch, 0.4F + ticks * 0.15F);
+		if (ticks > 0) punch = Math.max(punch, 0.15F + ticks * 0.06F);
 	}
 
 	/** The senses pull the head to where danger comes from. */
@@ -97,7 +97,7 @@ final class HeroCamera {
 	}
 
 	static float roll() {
-		return EventView.calm() || filming() ? 0 : roll + jerk * jerkRoll * 5;
+		return EventView.calm() || filming() ? 0 : roll + jerk * jerkRoll * 2;
 	}
 
 	// ------------------------------------------------------------------ seen from outside
@@ -168,6 +168,20 @@ final class HeroCamera {
 				at = place.add(ahead.scale(-8.5)).add(side.scale(6)).add(0, 1.1 + 2.4 * t, 0);
 				to = age < 9 ? body.lerp(place, 0.4) : place.add(0, 1, 0);
 				view = 70;
+			}
+			case "plunge" -> {
+				// From the edge of the place he comes down on: first he is small in the sky, then he is there.
+				at = place.add(ahead.scale(13)).add(side.scale(7)).add(0, 2.6, 0);
+				to = body.y > place.y + 3 ? body : place.add(0, 1.5 * size, 0);
+				view = 66;
+				pace = 22;
+			}
+			case "throw" -> {
+				// Over the shoulder, and it stays there: so one sees how far somebody flies.
+				at = place.add(ahead.scale(-5.5 * size)).add(side.scale(3.2 * size)).add(0, 2.4 * size, 0);
+				to = (them == null ? body : body.lerp(them, age < 10 ? 0.5 : 0.85)).add(0, 0.4, 0);
+				view = 64;
+				pace = 9;
 			}
 			case "low" -> {
 				Vec3 thing = them == null ? place : them;

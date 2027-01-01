@@ -65,6 +65,11 @@ public final class EventCamera {
 		shake = Math.max(shake, strength);
 	}
 
+	/** The heroes hit all the time. Their picture only trembles, no matter how hard it was. */
+	static void tremble(float strength) {
+		shake(Math.min(0.2F, strength * 0.22F));
+	}
+
 	static void kick(float degrees) {
 		kick = degrees;
 	}

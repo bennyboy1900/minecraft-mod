@@ -199,6 +199,7 @@ public final class EventWorld {
 			case "egg" -> EGGS.add(new Egg(EventView.point(tag.getCompoundOrEmpty("from")), at, tag.getDoubleOr("arc", 4), now, ticks, tag.getIntOr("rest", 20)));
 			case "gild" -> GoldView.accept(tag, now);
 			case "dig_out" -> RiseView.accept(tag, at, now);
+			case "sink" -> RiseView.sink(tag, at, now);
 			case "chute" -> CHUTES.put(tag.getIntOr("entity", -1), 0);
 			case "confetti" -> confetti(at);
 			default -> {

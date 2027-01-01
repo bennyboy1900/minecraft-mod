@@ -19,7 +19,7 @@ import java.util.UUID;
 /** Tiny or huge, never normal, and never alone. */
 final class AntKit extends Kit {
 	private static final int[] WAIT = {8, 80, 22, 130, 0};
-	private static final int SWARM = 220;
+	private static final int SWARM = 220, SINKS = 40;
 	private double size = 1, goal;
 
 	AntKit(Heroes run) {
@@ -82,7 +82,7 @@ final class AntKit extends Kit {
 		int step = step(4, 30);
 		act("ant_" + step, 11);
 		if (e == null) {
-			run.sound(p, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F, 1.8F);
+			run.sound(p, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_WEAK, 0.4F, 1.4F);
 			return true;
 		}
 		Vec3 to = Heroes.out(p.position(), e, flat());
@@ -91,20 +91,15 @@ final class AntKit extends Kit {
 		int s = step;
 		run.later(far > 4 ? 5 : 3, () -> {
 			if (!e.isAlive() || !p.isAlive() || e.distanceTo(p) > 6) return;
-			boolean grows = s == 3 && small();
-			if (grows) {
-				become(1.5, true);
-				run.later(9, () -> {
-					if (goal == 1.5) become(hero.size, true);
-				});
-			}
-			hear(grows ? "hit" : "small_hit", 1, grows ? 0.8 : 1 + s * 0.08);
-			run.strike(this, e, grows ? 16 : 7, switch (s) {
+			// The body stays as small as it is: whoever grows and shrinks with every fourth blow sees nothing but a jumping picture.
+			boolean last = s == 3 && small();
+			hear(last ? "hit" : "small_hit", last ? 0.8 : 0.6, last ? 1.1 : 1 + s * 0.06);
+			run.strike(this, e, last ? 16 : 7, switch (s) {
 				case 0 -> to.scale(0.35).add(0, 0.25, 0);
 				case 1 -> new Vec3(0, 0.55, 0);
 				case 2 -> to.scale(0.2).add(0, 0.7, 0);
 				default -> to.scale(2.1).add(0, 0.75, 0);
-			}, grows ? 4 : 1);
+			}, last ? 3 : 0);
 		});
 		return true;
 	}
@@ -154,7 +149,7 @@ final class AntKit extends Kit {
 						on = 0;
 						run.flyEnd(id);
 						run.cover(e, "ants", 84);
-						run.hear(level, e.position(), "ants", 1.1, 1.1);
+						run.hear(level, e.position(), "ants", 0.6, 1.1);
 						return false;
 					}
 					Vec3 step = way.multiply(1, 0, 1).normalize().scale(0.55);
@@ -185,27 +180,43 @@ final class AntKit extends Kit {
 		});
 	}
 
-	/** From the top down until nothing is left, and then the ants vanish in the ground. */
+	/** They pull it down into the ground, one tug after the other, until the earth closes over it. */
 	private void eat(LivingEntity e, boolean last) {
 		run.hold(e);
-		run.cover(e, "eaten", 46);
-		Vec3 at = e.position();
+		run.cover(e, "eaten", SINKS + 6);
+		ServerLevel level = (ServerLevel) e.level();
+		BlockPos ground = Heroes.floor(level, e.getX(), e.getY(), e.getZ(), 1, 8);
+		Vec3 from = e.position(), at = ground == null ? from : new Vec3(from.x, ground.getY() + 1, from.z);
+		CompoundTag tag = Run.at(at);
+		tag.putInt("entity", e.getId());
+		tag.putInt("ticks", SINKS);
+		tag.putDouble("wide", Math.max(0.5, e.getBbWidth() * 0.75));
+		tag.putInt("block", net.minecraft.world.level.block.Block.getId(ground == null ? net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState() : level.getBlockState(ground)));
+		run.showAll("sink", tag);
 		run.fresh.add(new Heroes.Move() {
 			int age;
 
 			@Override
 			public boolean tick() {
 				age++;
-				if (age % 14 == 1) run.hear(level(), at, "ants", 1, 0.9);
-				return age >= 40 || e.isRemoved();
+				if (e.isRemoved()) return true;
+				// First down to the ground, then four tugs, each of them a little deeper.
+				double tug = (SINKS - 8) / 4.0, n = Math.max(0, age - 8) / tug, k = Math.floor(n) + 1 - Math.pow(1 - n % 1, 3);
+				double deep = age <= 8 ? 0 : Math.min(4, k) / 4 * (e.getBbHeight() + 0.4);
+				run.put(e, from.lerp(at, Math.min(1, age / 6.0)).subtract(0, deep, 0));
+				if (age >= 8 && (age - 8) % (int) tug == 0 && age < SINKS) {
+					run.sound(level, at, Run.named("block.rooted_dirt.break"), 0.8F, 0.6F + age * 0.008F);
+					run.particles(level, Run.dust(level.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z))), at.add(0, 0.15, 0), 14, e.getBbWidth() * 0.4, 0.08);
+				}
+				return age >= SINKS;
 			}
 
 			@Override
 			public void end() {
-				run.burst("ants", at, 1.6);
-				if (last) return;
-				if (e.isRemoved()) return;
+				if (last || e.isRemoved()) return;
 				e.setInvisible(true);
+				// What it leaves behind has to lie on top of the earth.
+				e.setPos(at.x, at.y + 0.1, at.z);
 				run.kill(AntKit.this, e);
 			}
 		});
@@ -262,7 +273,7 @@ final class AntKit extends Kit {
 	boolean ulti() {
 		ServerLevel level = level();
 		ulting = true;
-		hear("ants", 1.6, 0.8);
+		hear("ants", 0.8, 0.9);
 		hear("shrink", 1, 0.8);
 		become(0.14, false);
 		run.multiply(p, Attributes.MOVEMENT_SPEED, 2.1);
@@ -278,7 +289,7 @@ final class AntKit extends Kit {
 			public boolean tick() {
 				age++;
 				if (!p.isAlive() || p.level() != level) return true;
-				if (age % 24 == 0) hear("ants", 1.2, 0.8 + run.random.nextDouble() * 0.3);
+				if (age % 40 == 0) hear("ants", 0.5, 0.9);
 				for (LivingEntity e : run.foes(AntKit.this, p.position().add(0, 0.5, 0), 3.4)) if (!on.containsKey(e)) {
 					on.put(e, age);
 					run.cover(e, "ants", SWARM - age + 30);

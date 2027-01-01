@@ -674,6 +674,14 @@ final class Heroes extends Run {
 		show(by.p, "hero_hang", tag);
 	}
 
+	/** Leads somebody who already hangs along a way, tick by tick. */
+	void lead(Kit by, Vec3 at, int ticks) {
+		CompoundTag tag = at(at);
+		tag.putInt("ticks", ticks);
+		tag.putBoolean("on", true);
+		show(by.p, "hero_hang", tag);
+	}
+
 	void hangOff(Kit by) {
 		CompoundTag tag = new CompoundTag();
 		tag.putInt("ticks", 0);
@@ -916,12 +924,12 @@ final class Heroes extends Run {
 	void hear(ServerLevel level, Vec3 at, String name, double volume, double pitch) {
 		double far = Math.max(1, volume) * 16 + 24;
 		for (ServerPlayer p : level.players()) {
-			if (p.position().distanceTo(at) < far) p.connection.send(new ClientboundSoundPacket(sound(name), SoundSource.PLAYERS, at.x, at.y, at.z, (float) (volume * 1.6), (float) Math.clamp(pitch, 0.5, 2), random.nextLong()));
+			if (p.position().distanceTo(at) < far) p.connection.send(new ClientboundSoundPacket(sound(name), SoundSource.PLAYERS, at.x, at.y, at.z, (float) (volume * 0.9), (float) Math.clamp(pitch * (0.95 + random.nextDouble() * 0.1), 0.5, 2), random.nextLong()));
 		}
 	}
 
 	void hearOnly(ServerPlayer p, String name, double volume, double pitch) {
-		p.connection.send(new ClientboundSoundPacket(sound(name), SoundSource.PLAYERS, p.getX(), p.getEyeY(), p.getZ(), (float) volume, (float) pitch, random.nextLong()));
+		p.connection.send(new ClientboundSoundPacket(sound(name), SoundSource.PLAYERS, p.getX(), p.getEyeY(), p.getZ(), (float) (volume * 0.7), (float) pitch, random.nextLong()));
 	}
 
 	void tell(ServerPlayer p, String key, Object... args) {

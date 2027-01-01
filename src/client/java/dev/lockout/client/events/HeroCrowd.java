@@ -176,19 +176,37 @@ final class HeroCrowd {
 	/** All over somebody, always on the way up. */
 	static void on(PoseStack.Pose p, VertexConsumer b, Entity e, Vec3 at, boolean eats, float age, float left, float now) {
 		double w = e.getBbWidth() / 2 + 0.03, h = e.getBbHeight();
-		int n = (int) Math.min(eats ? 260 : 90, (14 + age * 1.6) * Math.clamp(w * h * 1.6, 0.6, 3));
+		int n = (int) Math.min(eats ? 170 : 90, (14 + age * 1.6) * Math.clamp(w * h * 1.6, 0.6, 3));
 		RandomSource r = RandomSource.create(e.getId() * 13L);
-		int light = LightCoordsUtil.getLightCoords(e.level(), BlockPos.containing(at.add(0, h, 0)));
-		// Towards the end there is less and less left that they could stand on.
-		double rest = eats ? Math.clamp(left / 26, 0.05, 1) : 1;
+		int light = LightCoordsUtil.getLightCoords(e.level(), BlockPos.containing(at.add(0, h + (eats ? 1 : 0), 0)));
 		for (int i = 0; i < n; i++) {
 			double start = r.nextDouble(), fast = 0.004 + r.nextDouble() * 0.01, a = r.nextDouble() * Math.PI * 2 + now * (r.nextDouble() - 0.5) * 0.09, y = (start + now * fast) % 1;
 			Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
 			// A body is more of a box than of a pipe.
 			double box = w / Math.max(Math.abs(out.x), Math.abs(out.z)) * 0.92;
-			Vec3 spot = at.add(out.scale(box * (0.4 + 0.6 * rest))).add(0, y * h * rest, 0);
+			Vec3 spot = at.add(out.scale(box)).add(0, y * h, 0);
 			ant(p, b, spot, out, new Vec3(-out.z * 0.5, 1, out.x * 0.5).normalize(), now * 1.4F + i, 1, light);
 		}
+	}
+
+	/** They come from all sides in curved lanes, and go down the hole with what they have got. */
+	static void hole(PoseStack pose, net.minecraft.client.renderer.SubmitNodeCollector out, Vec3 camera, Vec3 at, double wide, float age, float open, float now) {
+		int light = LightCoordsUtil.getLightCoords(Minecraft.getInstance().level, BlockPos.containing(at.add(0, 0.5, 0)));
+		pose.pushPose();
+		pose.translate(-camera.x, -camera.y, -camera.z);
+		out.submitCustomGeometry(pose, dev.lockout.client.render.World3D.solid(), (p, b) -> {
+			RandomSource r = RandomSource.create(5);
+			for (int i = 0; i < 90; i++) {
+				double start = r.nextDouble(), t = (start + age * (0.018 + r.nextDouble() * 0.012)) % 1, far = (wide + 2.2) * (1 - t) + wide * 0.45 * t;
+				double a = (i % 6) * Math.PI / 3 + (r.nextDouble() - 0.5) * 0.35 + t * 1.5;
+				// Nobody appears out of nothing: small at the rim, and gone below the edge in the middle.
+				float size = (float) (1.2 * Math.min(1, t * 5) * open);
+				if (size < 0.05F) continue;
+				Vec3 out2 = new Vec3(Math.cos(a), 0, Math.sin(a)), way = out2.scale(-1).add(new Vec3(-out2.z, 0, out2.x).scale(0.7)).normalize();
+				ant(p, b, at.add(out2.scale(far)).add(0, 0.03 - Math.max(0, t - 0.85) * 1.2, 0), new Vec3(0, 1, 0), way, now * 1.6F + i, size, light);
+			}
+		});
+		pose.popPose();
 	}
 
 	// ------------------------------------------------------------------ slime
@@ -239,18 +257,19 @@ final class HeroCrowd {
 		return Math.sin(v.x * 2.1 + now * 0.05) * Math.sin(v.z * 1.9 - now * 0.04) + 0.6 * Math.sin(v.y * 2.7 + v.x * 1.3 + now * 0.07);
 	}
 
-	/** The surface at one place: how thick, and thinner towards the rim until nothing is left. */
-	private static Vec3 lift(Vec3 v, Vec3 n, Vec3 middle, double wide, float now) {
-		double d = v.distanceTo(middle), k = Math.clamp(1 - d / wide, 0, 1);
-		double wave = Math.max(0, Math.sin(d * 2.6 - now * 0.32)) * 0.05 * k;
-		return v.add(n.scale(0.015 + 0.16 * Math.sqrt(k) + 0.03 * noise(v, now) * k + wave));
+	/** Black with a cold shine that wanders over it, in the same steps of colour as any other block. */
+	private static int color(Vec3 v, Vec3 n, float now) {
+		double shine = 0.5 + 0.5 * Math.sin(v.x * 1.7 + v.y * 1.9 + v.z * 1.4 + Math.floor(now / 3) * 0.16 + noise(v, 0));
+		int hash = (int) (Math.floor(v.x * 8) * 73856093) ^ (int) (Math.floor(v.y * 8) * 19349663) ^ (int) (Math.floor(v.z * 8) * 83492791);
+		int tone = Math.floorMod(hash >> 3, 7);
+		int base = shine > 0.97 ? 0xFF8C9CC4 : shine > 0.9 ? 0xFF3C4460 : tone < 2 ? 0xFF1E2130 : tone < 5 ? 0xFF161824 : 0xFF10111A;
+		return n.y > 0.5 ? base : Style.mix(base, 0xFF000000, n.y < -0.5 ? 0.45F : 0.25F);
 	}
 
-	private static int color(Vec3 v, Vec3 n, float now) {
-		// Black with a cold shine that wanders over it.
-		double shine = Math.pow(0.5 + 0.5 * Math.sin(v.x * 3.1 + v.y * 2.3 + v.z * 2.7 + now * 0.09 + noise(v, now) * 1.5), 9);
-		int base = n.y > 0.5 ? 0xFF171924 : n.y < -0.5 ? 0xFF0C0C13 : 0xFF11121B;
-		return Style.mix(base, 0xFF9FB2D8, (float) (0.42 * shine));
+	/** How thick the slime is at a place of the surface, or 0 where there is none: fingers at the rim, and two steps up to the middle. */
+	private static double thick(Vec3 v, Vec3 middle, double wide, float now) {
+		double d = v.distanceTo(middle), rim = wide * (0.84 + 0.2 * noise(v.scale(1.4), (float) Math.floor(now / 4) * 2.4F));
+		return d > rim ? 0 : d > rim - 0.3 ? 0.045 : d > wide * 0.45 ? 0.09 : 0.14;
 	}
 
 	static void solid(PoseStack.Pose p, VertexConsumer b, Vec3 camera, ClientLevel level, float now, float partial) {
@@ -269,19 +288,39 @@ final class HeroCrowd {
 		if (wide < 0.1) return;
 		Entity e = level.getPlayerByUUID(id);
 		Vec3 middle = e == null ? s.middle : e.getPosition(partial);
-		int cuts = 4;
+		// A skin of little blocks with real sides, also around every edge of the ground.
+		int cuts = s.faces.size() > 260 ? 4 : 8;
+		double part = 1.0 / cuts;
 		for (Face f : s.faces) {
 			Vec3 n = f.side.getUnitVec3(), u = f.side.getAxis() == Direction.Axis.Y ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0), v = n.cross(u), corner = middle(f).subtract(u.scale(0.5)).subtract(v.scale(0.5));
+			if (middle(f).distanceTo(middle) > wide * 1.1 + 0.8) continue;
 			int light = LightCoordsUtil.getLightCoords(level, f.pos.relative(f.side));
+			BlockPos air = f.pos.relative(f.side);
+			// At an outer edge the skin sticks out so far that it meets the one on the other side.
+			boolean[] open = new boolean[4];
+			Vec3[] ways = {u.scale(-1), u, v.scale(-1), v};
+			for (int w = 0; w < 4; w++) {
+				Direction to = Direction.getApproximateNearest(ways[w]);
+				open[w] = !solid(level, f.pos.relative(to)) && !solid(level, air.relative(to));
+			}
 			for (int i = 0; i < cuts; i++) for (int k = 0; k < cuts; k++) {
-				Vec3 a = corner.add(u.scale(i / (double) cuts)).add(v.scale(k / (double) cuts)), c = a.add(u.scale(0.5 / cuts)).add(v.scale(0.5 / cuts));
-				// Fingers at the rim.
-				double rim = wide * (0.86 + 0.16 * noise(c.scale(1.4), now * 0.6F));
-				if (c.distanceTo(middle) > rim) continue;
-				Vec3 a1 = a.add(u.scale(1.0 / cuts)), a2 = a1.add(v.scale(1.0 / cuts)), a3 = a.add(v.scale(1.0 / cuts));
-				Vec3 q0 = lift(a, n, middle, rim + 0.2, now), q1 = lift(a1, n, middle, rim + 0.2, now), q2 = lift(a2, n, middle, rim + 0.2, now), q3 = lift(a3, n, middle, rim + 0.2, now);
+				Vec3 c = corner.add(u.scale((i + 0.5) * part)).add(v.scale((k + 0.5) * part));
+				double high = thick(c, middle, wide, now);
+				if (high <= 0) continue;
+				double[] around = {thick(c.subtract(u.scale(part)), middle, wide, now), thick(c.add(u.scale(part)), middle, wide, now), thick(c.subtract(v.scale(part)), middle, wide, now), thick(c.add(v.scale(part)), middle, wide, now)};
+				boolean[] edge = {i == 0 && open[0], i == cuts - 1 && open[1], k == 0 && open[2], k == cuts - 1 && open[3]};
+				double u0 = i * part - (edge[0] ? high : 0), u1 = (i + 1) * part + (edge[1] ? high : 0), v0 = k * part - (edge[2] ? high : 0), v1 = (k + 1) * part + (edge[3] ? high : 0);
+				Vec3 up = n.scale(high + 0.004);
+				Vec3 a = corner.add(u.scale(u0)).add(v.scale(v0)), a1 = corner.add(u.scale(u1)).add(v.scale(v0)), a2 = corner.add(u.scale(u1)).add(v.scale(v1)), a3 = corner.add(u.scale(u0)).add(v.scale(v1));
 				int tone = color(c, n, now);
-				HeroBody.quad(p, b, px(q0), px(q1), px(q2), px(q3), tone, light);
+				HeroBody.quad(p, b, px(a.add(up)), px(a1.add(up)), px(a2.add(up)), px(a3.add(up)), tone, light);
+				Vec3[][] sides = {{a3, a}, {a1, a2}, {a, a1}, {a2, a3}};
+				for (int w = 0; w < 4; w++) {
+					double low = edge[w] ? -high : around[w];
+					if (low >= high) continue;
+					Vec3 foot = n.scale(Math.max(low, edge[w] ? -high : 0));
+					HeroBody.quad(p, b, px(sides[w][0].add(foot)), px(sides[w][1].add(foot)), px(sides[w][1].add(up)), px(sides[w][0].add(up)), Style.mix(tone, 0xFF000000, 0.3F), light);
+				}
 			}
 			int hash = f.pos.hashCode() * 31 + f.side.ordinal();
 			if ((hash & 3) == 0 && f.side != Direction.UP && middle(f).distanceTo(middle) < wide * 0.9) {
