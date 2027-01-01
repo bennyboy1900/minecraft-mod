@@ -1169,7 +1169,7 @@ final class Runner extends Agent {
 
 	private Survivor.Task quest() {
 		through = false;
-		if (!modest && quick()) goal = genes.of(Gene.PEARLS) - 1;
+		if (!modest && quick()) goal = genes.of(Gene.PEARLS);
 		modest = true;
 		if (detour != null) {
 			Survivor.Task d = detour;

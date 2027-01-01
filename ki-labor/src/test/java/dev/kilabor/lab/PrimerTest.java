@@ -18,6 +18,6 @@ class PrimerTest {
 		for (float v : g.live[Brain.FIGHT.ordinal()].p) assertTrue(Float.isFinite(v));
 		assertTrue(g.elo > 1000, "elo " + g.elo);
 		assertEquals(1, g.generations.size());
-		System.out.println("PRIMER elo " + g.elo + " score " + java.util.Arrays.toString(g.score));
+		System.out.println("PRIMER elo " + g.elo + " score " + java.util.Arrays.toString(g.score) + " art " + java.util.Arrays.toString(g.art) + " phase " + g.phase());
 	}
 }

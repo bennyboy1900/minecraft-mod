@@ -927,7 +927,12 @@ public final class Group {
 			live[i] = policy[i].actor.copy();
 		}
 		elo = o.elo;
-		if (o.config.quest == config.quest) lore.copy(o.lore);
+		if (o.config.quest == config.quest) {
+			lore.copy(o.lore);
+			// Same net, so the exam results still hold.
+			System.arraycopy(o.art, 0, art, 0, art.length);
+			System.arraycopy(o.master, 0, master, 0, master.length);
+		}
 		masters.copy(o.masters);
 		System.arraycopy(o.score, 0, score, 0, score.length);
 		System.arraycopy(o.levels.level, 0, levels.level, 0, score.length);

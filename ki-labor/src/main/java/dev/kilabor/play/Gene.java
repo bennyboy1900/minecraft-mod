@@ -12,8 +12,8 @@ public enum Gene {
 	MEALS("Essen einpacken", "cooked_beef", 1, new int[]{7, 11, 15, 20}, "7", "11", "15", "20"),
 	STONES("Blöcke einpacken", "cobblestone", 2, new int[]{16, 32, 56}, "16", "32", "56"),
 	MAIL("Eisenrüstung", "iron_chestplate", 2, new int[]{0, 1, 2, 4}, "gar keine", "nur Brustpanzer", "Brust und Hose", "komplett"),
-	RODS("Lohenruten", "blaze_rod", 1, new int[]{6, 7, 8}, "6", "7", "8"),
-	PEARLS("Enderperlen", "ender_pearl", 1, new int[]{12, 13, 14, 16}, "12", "13", "14", "16"),
+	RODS("Lohenruten", "blaze_rod", 0, new int[]{7, 8, 9}, "7", "8", "9"),
+	PEARLS("Enderperlen", "ender_pearl", 1, new int[]{13, 14, 15, 16}, "13", "14", "15", "16"),
 	ROOF("Gegen Endermen", "ender_eye", 1, new int[]{0, 1}, "offener Kampf mit Schild", "unter einem niedrigen Dach"),
 	CARE("In Deckung gehen", "shield", 1, new int[]{0, 1, 2}, "erst bei wenig Leben", "normal", "schon früh"),
 	TOWERS("Kristalle im Ende", "end_crystal", 1, new int[]{0, 1, 2}, "ignorieren, sofort Betten", "nur wenn Betten knapp sind", "erst alle zerstören");

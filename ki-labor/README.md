@@ -68,7 +68,20 @@ Auf der Seite **Gelernt** steht, wo die Zeit bleibt, welche Wahl bisher am schne
 
 Voreingestellt ist die Schwierigkeit „Leicht“, wie bei echten Speedrun-Rekorden. Es bleibt Tag, weil die Bots nachts öfter sterben. Beides lässt sich umstellen. „Mit Vorwissen starten“ nimmt Erkenntnisse aus früheren Testläufen mit, ohne den Schalter fangen die Bots bei null an.
 
-@@MESS@@
+Gemessen mit denselben vier Welten, je zwei Bots und 90 Minuten Spielzeit, auf Normal, ohne Vorwissen und ohne Etappentraining. Die Zeit ist der Median der Läufe, die so weit kamen.
+
+| | Alter Stand | Neuer Stand |
+|---|---|---|
+| Versuche | 8 | 21 |
+| Eisen | 8 mal, 7:28 | 18 mal, 6:18 |
+| Im Nether | 7 mal, 18:08 | 15 mal, 15:26 |
+| Netherfestung | 6 mal, 29:23 | 14 mal, 19:11 |
+| Lohenruten | 3 mal, 36:32 | 12 mal, 28:48 |
+| Enderperlen | 1 mal, 49:11 | 2 mal, 41:49 |
+| Im Ende | 1 mal, 58:22 | 0 mal |
+| Tode pro Versuch | 4,5 | 1,2 |
+
+Der neue Stand macht mehr Versuche, weil ein Bot nach einem aussichtslosen Lauf sofort neu anfängt. Einen ganzen Lauf vom ersten Baum bis zum toten Drachen hat in diesem Vergleich keiner geschafft, auch der alte Stand nicht. Beim Üben einzelner Etappen, also mit Start kurz vor dem Ziel, fällt der Drache regelmäßig.
 
 ## PvP
 
