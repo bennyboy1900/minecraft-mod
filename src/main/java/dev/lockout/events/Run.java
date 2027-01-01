@@ -29,6 +29,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -330,16 +331,19 @@ public abstract class Run {
 	}
 
 	/**
-	 * Punishes a mistake, every time harder than the time before. The screen of the player says what the next one costs.
+	 * Punishes a mistake, every time harder than the time before. The screen of the player says what it cost and what the next one will.
 	 *
 	 * @param base   damage of the first mistake
 	 * @param growth share of the base that is added with every further one
 	 */
 	protected void punish(ServerPlayer player, double base, double growth) {
 		int before = mistakes.merge(player.getUUID(), 1, Integer::sum) - 1;
+		float health = player.getHealth() + player.getAbsorptionAmount();
 		mode.punish(player, base * power * (1 + growth * before), EventsMode.MISTAKE);
 		CompoundTag tag = new CompoundTag();
-		tag.putInt("n", before + 1);
+		// Half hearts that are gone from the bar, which rounds up. Resistance, a totem or an almost empty bar make it less than the price.
+		float left = player.getHealth() + player.getAbsorptionAmount();
+		if (left < health) tag.putInt("lost", Math.max(1, Mth.ceil(health) - Mth.ceil(left)));
 		tag.putDouble("next", base * power * (1 + growth * (before + 1)));
 		show(player, "mistake", tag);
 	}

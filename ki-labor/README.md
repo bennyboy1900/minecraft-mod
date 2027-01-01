@@ -43,7 +43,7 @@ Jeder Bot spielt allein in einer eigenen echten Welt mit Oberwelt, Nether und En
 **Jede Zahl im Menü kommt aus so einem echten Lauf.**
 
 - **Programmiert** ist das Handwerk: Wege finden, abbauen, bauen, kämpfen, Portal gießen, Lohen, Enderperlen, Stronghold und Drache.
-- **Gelernt** wird die Taktik, zwölf Entscheidungen wie Betten, Essen, Rüstung, Dorf, Bogen oder wie früh man in Deckung geht.
+- **Gelernt** wird die Taktik, dreizehn Entscheidungen wie Betten, Essen, Rüstung, Dorf, Bogen oder wie früh man in Deckung geht.
 
 ### Wie das Training lernt
 
@@ -57,6 +57,8 @@ Der Weg ist in fünf Etappen geteilt: bis zum Eisen, bis in den Nether, Ruten un
 Vorher wurde der beste Lauf als Ganzes kopiert und leicht verändert. In einer Simulation mit demselben Zufall ist das neue Verfahren nach 5 Generationen weiter als das alte nach 20 (`BrainTest`).
 
 Auf der Seite **Gelernt** steht, wo die Zeit bleibt, welche Wahl bisher am schnellsten ist, wie viele Minuten die anderen kosten und wie sicher das ist.
+
+**Zwei Wege zu den Enderperlen:** Mit einem Wirrwald in der Nähe jagen die Bots dort Endermen. Ist keiner in der Nähe, suchen sie eine Bastion, bauen die Goldblöcke ab, setzen sich einen Goldhelm auf und tauschen das Gold bei mehreren Piglins gleichzeitig. Um Piglin-Brutes machen sie einen Bogen, und wer dort stirbt, versucht es mit Endermen. Welcher Weg schneller ist, lernt das Training selbst („Woher die Perlen“). In einem Vergleich über 20 Spielminuten in drei Welten hatten 10 von 24 Bots mit Endermen und 4 von 12 mit Gold alle Perlen, das liegt innerhalb des Zufalls.
 
 ### Zuschauen
 
@@ -80,7 +82,7 @@ Voreingestellt ist die Schwierigkeit „Leicht“, wie bei echten Speedrun-Rekor
 
 **Vom Anfänger zum Profi**: Am Anfang können die Bots fast nichts. Sie starren herum, laufen gegen Wände, drehen sich im Kreis und sterben oft. Für jede der fünf Etappen steigen sie einzeln auf: nach 20 Spielminuten Übung auf „Okay“, nach 60 auf „Gut“, nach 140 auf „Profi“. Moonwalk-Bridging können erst Profis, vorher bauen sie normal. Alle Bots üben gemeinsam, und eine geschaffte Etappe zählt 4 Minuten extra. Das Herumirren und die unsicheren Hände sind also fest an die Übungszeit gekoppelt. Welche Taktik am schnellsten ist, lernen sie danach aus den gemessenen Zeiten, und nur Etappen auf „Profi“ zählen dafür. Das gilt auch für Spielstände aus älteren Fassungen, die Statistik bleibt dabei erhalten. Direkt mit Profis starten kann man nicht.
 
-**Nach dem Tod weiterspielen** (Voreinstellung an): Wer stirbt, behält seine Sachen und macht nach 20 Sekunden am letzten sicheren Ort weiter. Beim Vergleich zählt jeder Tod wie 3 Minuten mehr. Wer am Ende der Zeit schon im Nether war, darf bis zu 70 Minuten länger spielen. In einem Testlauf mit 18 ganzen Versuchen in vier Welten kamen so 4 bis zum toten Drachen, vorher war es 1 von 37.
+**Nach dem Tod weiterspielen** (Voreinstellung an): Wer stirbt, behält seine Sachen und macht nach 20 Sekunden am letzten sicheren Ort weiter. Beim Vergleich zählt jeder Tod wie 3 Minuten mehr. Wer am Ende der Zeit schon im Nether war, darf bis zu 70 Minuten länger spielen. In einem Testlauf mit 18 ganzen Versuchen in vier Welten kamen so 4 bis zum toten Drachen, vorher war es 1 von 37. Ein zweiter Testlauf mit 16 Profis in denselben Welten: alle 16 holten die Lohenruten, 9 die Enderperlen, 4 kamen ins Ende und 2 besiegten den Drachen (nach 70 und 74 Minuten).
 
 **Ganzes KI-Labor löschen**: Unter **Speedrun → Optionen** und **PvP → Einstellungen** löscht „KI-Labor löschen“ nach einer Rückfrage das gesamte Training, alle Aufnahmen, Gruppen, Arenen, Einstellungen und die eigenen Welten des Labors, endgültig und ohne Papierkorb. Andere Welten und die Jar selbst bleiben.
 

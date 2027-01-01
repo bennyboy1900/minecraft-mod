@@ -290,6 +290,15 @@ class Agent {
 	}
 
 	/** Whether he opens chests beside his way. */
+	/** Whether that lies there for somebody else. */
+	boolean leaves(ItemStack s) {
+		return false;
+	}
+
+	boolean spares(ItemStack s) {
+		return false;
+	}
+
 	boolean browses() {
 		return true;
 	}
@@ -383,7 +392,7 @@ class Agent {
 	/** Best tool in every hand, best armour on. */
 	void equip() {
 		human.weapon = pack.best(this::blade);
-		human.pickaxe = pack.best(s -> s.is(ItemTags.PICKAXES) ? s.getDestroySpeed(Blocks.STONE.defaultBlockState()) : 0);
+		human.pickaxe = pack.best(s -> s.is(ItemTags.PICKAXES) ? spares(s) ? 0.5F : s.getDestroySpeed(Blocks.STONE.defaultBlockState()) : 0);
 		human.axe = pack.best(s -> s.is(ItemTags.AXES) ? s.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()) : 0);
 		human.shovel = pack.best(s -> s.is(ItemTags.SHOVELS) ? s.getDestroySpeed(Blocks.DIRT.defaultBlockState()) : 0);
 		human.bow = pack.first(s -> s.is(Items.BOW));
@@ -455,7 +464,7 @@ class Agent {
 			return true;
 		});
 		if (age % 3 != 0) return;
-		for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(1, 0.5, 1))) if (i.isAlive() && !i.hasPickUpDelay() && useful(i.getItem())) grab(i);
+		for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(1, 0.5, 1))) if (i.isAlive() && !i.hasPickUpDelay() && useful(i.getItem()) && !leaves(i.getItem())) grab(i);
 	}
 
 	/** Somebody throws him that. Nobody else picks it up, and he only once it is there. */
