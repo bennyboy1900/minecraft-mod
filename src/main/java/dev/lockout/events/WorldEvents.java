@@ -492,7 +492,7 @@ final class WorldEvents {
 		private static final int ROUND = 100;
 		private int seed;
 		private int called;
-		private int song = random.nextInt(5);
+		private int song = -1;
 
 		private int color(int x, int z) {
 			return Math.floorMod(Objects.hash(Math.floorDiv(x, 2) * 31, Math.floorDiv(z, 2) * 17, seed) * 0x9E3779B9 >>> 13, COLORS.size());
@@ -506,6 +506,7 @@ final class WorldEvents {
 				called = random.nextInt(4);
 				data.putString("color", COLORS.get(called));
 				data.putInt("change", match.runningTicks() + 80);
+				if (song < 0) song = random.nextInt(5);
 				data.putInt("song", song++ % 5);
 				match.markDirty();
 			}
