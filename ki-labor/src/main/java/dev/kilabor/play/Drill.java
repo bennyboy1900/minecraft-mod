@@ -72,7 +72,7 @@ public enum Drill {
 		give(r, Items.OAK_LOG, 6);
 		give(r, Items.OAK_BOAT, 1);
 		give(r, Items.OAK_BOAT, 1);
-		for (int i = 0; i < Math.min(8, r.genes.of(Gene.BEDS)); i++) give(r, Items.BED.pick(net.minecraft.world.item.DyeColor.WHITE), 1);
+		for (int i = 0; i < Integer.getInteger("kilabor.beds", Math.min(8, r.genes.of(Gene.BEDS))); i++) give(r, Items.BED.pick(net.minecraft.world.item.DyeColor.WHITE), 1);
 		if (r.genes.yes(Gene.BOW)) {
 			give(r, Items.BOW, 1);
 			give(r, Items.ARROW, 32);
