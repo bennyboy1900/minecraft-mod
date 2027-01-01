@@ -321,7 +321,7 @@ class Agent {
 	boolean useful(ItemStack s) {
 		return fancies(s) || builds(s) || Pack.meal(s) > 0 || s.is(ItemTags.LOGS) || s.is(ItemTags.PLANKS) || s.is(Items.STICK) || s.isDamageableItem() || s.is(Items.RAW_IRON) || s.is(Items.IRON_INGOT) || s.is(Items.DIAMOND)
 				|| s.is(Items.COAL) || s.is(Items.CHARCOAL) || s.is(Items.FLINT) || s.is(Items.OBSIDIAN) || s.is(Items.ARROW) || s.is(Items.ENDER_PEARL) || s.is(Items.CRAFTING_TABLE) || s.is(Items.FURNACE)
-				|| s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET) || s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.TOTEM_OF_UNDYING) || trick(s);
+				|| s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET) || s.is(Items.STRING) || s.is(Items.FEATHER) || s.is(Items.TOTEM_OF_UNDYING) || s.is(Items.RED_MUSHROOM) || s.is(Items.BROWN_MUSHROOM) || s.is(Items.BOWL) || trick(s);
 	}
 
 	/** Not for the crafting table, but for a good moment. */

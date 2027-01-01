@@ -60,6 +60,8 @@ Auf der Seite **Gelernt** steht, wo die Zeit bleibt, welche Wahl bisher am schne
 
 **Zwei Wege zu den Enderperlen:** Mit einem Wirrwald in der Nähe jagen die Bots dort Endermen. Ist keiner in der Nähe, suchen sie eine Bastion, bauen die Goldblöcke ab, setzen sich einen Goldhelm auf und tauschen das Gold bei mehreren Piglins gleichzeitig. Um Piglin-Brutes machen sie einen Bogen, und wer dort stirbt, versucht es mit Endermen. Welcher Weg schneller ist, lernt das Training selbst („Woher die Perlen“). In einem Vergleich über 20 Spielminuten in drei Welten hatten 10 von 24 Bots mit Endermen und 4 von 12 mit Gold alle Perlen, das liegt innerhalb des Zufalls.
 
+**Essen und Endermen:** Vor dem Portal sammeln die Bots mehr Vorrat, und im Nether kochen sie sich aus roten und braunen Pilzen Suppe, wenn das Essen knapp wird. Endermen sehen sie aus bis zu 60 Blöcken Entfernung an, damit die zu ihnen kommen, statt ihnen nachzulaufen. Beim Üben der Jagd hatten damit 7 von 12 Bots in 20 Spielminuten alle Perlen und 3 starben, vorher 5 von 12 bei 5 und 9 Toden. Bei ganzen Läufen mit erfahrenen Bots ist noch kein Unterschied messbar: In denselben vier Welten besiegten vorher wie nachher 2 den Drachen, von 16 Läufen vorher und 17 nachher, und im Schnitt starb jeder gut dreimal.
+
 ### Zuschauen
 
 - **Im Training**: Die Kamera springt auf Wunsch von selbst zum spannendsten Bot, und eine Meldung sagt, wenn jemand etwas geschafft hat.
