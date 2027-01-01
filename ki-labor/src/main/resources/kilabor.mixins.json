@@ -5,10 +5,12 @@
 	"mixins": [
 		"BaseFireBlockMixin",
 		"BaseSpawnerMixin",
+		"ChunkMapMixin",
 		"EndPortalBlockMixin",
 		"EnderDragonFightMixin",
 		"LevelChunkMixin",
 		"LevelMixin",
+		"MinecraftServerAccessor",
 		"NetherPortalBlockMixin",
 		"PlayerListMixin",
 		"ServerLevelMixin"

@@ -72,7 +72,14 @@ public final class Tape {
 	private String doing = "";
 	private float health = -1;
 
-	Tape(Path file) {
+	/** What has changed in the worlds of this race so far, for everybody who starts there later: as it was first, and as it is. */
+	private static final Map<ServerLevel, Map<Long, BlockState[]>> SO_FAR = new HashMap<>();
+
+	static void fresh() {
+		SO_FAR.clear();
+	}
+
+	Tape(Path file, net.minecraft.server.MinecraftServer server, int lane) {
 		this.file = file;
 		try {
 			Files.createDirectories(file.getParent());
@@ -80,6 +87,13 @@ public final class Tape {
 			ALL.add(this);
 		} catch (IOException e) {
 			broken(e);
+		}
+		for (ResourceKey<Level> kind : List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
+			ServerLevel l = Lane.level(server, lane, kind);
+			Map<Long, BlockState[]> all = SO_FAR.get(l);
+			if (all != null) all.forEach((pos, s) -> {
+				if (s[0] != s[1]) put(l, pos, s[0], s[1]);
+			});
 		}
 	}
 
@@ -308,19 +322,26 @@ public final class Tape {
 
 	/** A block near him is a different one now. */
 	public static void changed(ServerLevel level, BlockPos pos, BlockState old, BlockState now) {
-		if (ALL.isEmpty() || old == now || !level.getServer().isSameThread()) return;
+		if (old == now || !level.getServer().isSameThread()) return;
+		if (Near.runs(level) && !Lane.still(level)) {
+			BlockState[] s = SO_FAR.computeIfAbsent(level, k -> new HashMap<>()).computeIfAbsent(pos.asLong(), k -> new BlockState[]{old, now});
+			s[1] = now;
+		}
 		for (Tape t : ALL) {
 			if (t.level != level || t.far(pos.getX(), pos.getY(), pos.getZ(), BLOCKS)) continue;
-			int a = t.state(old), b = t.state(now);
-			long at = pos.asLong();
-			t.write(o -> {
-				o.writeByte(BLOCK);
-				o.writeByte(world(level));
-				o.writeLong(at);
-				o.writeInt(a);
-				o.writeInt(b);
-			});
+			t.put(level, pos.asLong(), old, now);
 		}
+	}
+
+	private void put(ServerLevel level, long at, BlockState old, BlockState now) {
+		int a = state(old), b = state(now);
+		write(o -> {
+			o.writeByte(BLOCK);
+			o.writeByte(world(level));
+			o.writeLong(at);
+			o.writeInt(a);
+			o.writeInt(b);
+		});
 	}
 
 	public static void heard(ResourceKey<Level> dimension, double x, double y, double z, Packet<?> packet) {

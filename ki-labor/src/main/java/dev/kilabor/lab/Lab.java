@@ -100,10 +100,16 @@ public final class Lab {
 	}
 
 	public Group create(Config config) {
+		return create(config, false);
+	}
+
+	/** @param skilled whether they can fight already or have to find out everything on their own */
+	public Group create(Config config, boolean skilled) {
 		// Every group has its own folder, and its name says what is trained there.
 		String id = config.quest.name().toLowerCase(java.util.Locale.ROOT) + "-" + Long.toString(System.currentTimeMillis(), 36);
 		while (exists(id)) id += "x";
 		Group g = new Group(id, config, System.nanoTime());
+		if (skilled) Primer.teach(g);
 		g.begin();
 		groups.add(g);
 		save(g);

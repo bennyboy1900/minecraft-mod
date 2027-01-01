@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Looks over the shoulder of a bot, and says what is going on. */
-final class Follow {
+public final class Follow {
 	private static final KeyMapping.Category KEYS = KeyMapping.Category.register(KiLabor.id("kilabor"));
 	static final KeyMapping OPEN = key("open", InputConstants.KEY_K), NEXT = key("next", InputConstants.KEY_PERIOD), LAST = key("last", InputConstants.KEY_COMMA), WATCH = key("watch", InputConstants.KEY_U);
 
@@ -28,11 +28,13 @@ final class Follow {
 	private static Shot shot;
 	private static CameraType before;
 	/** Changes to wherever most is happening on its own. */
-	static boolean director;
+	static boolean director = true, regie;
 	private static int stay, gone;
 	static boolean hud = true;
 	/** Set by the world as soon as there is somebody new to follow. */
 	static volatile boolean wanted;
+	/** Whether the buttons lie over the picture. The game closes every screen on the way into another world, so they come back on their own. */
+	static boolean deck;
 	private static PlayerDuel shown;
 
 	private Follow() {
@@ -66,20 +68,144 @@ final class Follow {
 		}
 	}
 
+	/** The one in the picture, his name stands in the corner already. */
+	private static Entity star;
+
+	/** Whether the camera sits in his head, where nobody wants to see the inside of his face. */
+	public static boolean inside(Entity e) {
+		return e == star && shot != null && shot.inside;
+	}
+
+	private static void name(Entity e) {
+		if (star == e) return;
+		if (star != null) star.setCustomNameVisible(true);
+		star = e;
+	}
+
 	static void stop() {
 		Minecraft client = Minecraft.getInstance();
+		name(null);
+		if (lit && client.player != null) client.player.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+		lit = false;
 		bot = -1;
 		entity = -1;
 		shot = null;
-		director = false;
+		regie = false;
 		if (client.player != null) client.setCameraEntity(client.player);
 		if (before != null) client.options.setCameraType(before);
 		before = null;
 	}
 
-	private static void turn(int by) {
+	static void turn(int by) {
 		int n = Live.views.size();
 		if (n > 0) start(Math.floorMod((bot < 0 ? by > 0 ? -1 : 0 : bot) + by, n));
+	}
+
+	/** Where most is going on: a fight with the dragon beats everything, and after that whoever is furthest. */
+	private static int exciting() {
+		List<Session.View> all = Live.views;
+		var race = Live.race();
+		if (race == null || Live.replay() != null) return best();
+		int best = -1;
+		double most = -1;
+		for (int i = 0; i < all.size() && i < race.runs().size(); i++) {
+			Session.View v = all.get(i);
+			if (v.dead() || v.entity() < 0) continue;
+			var run = race.runs().get(i);
+			Stage far = run.far();
+			double now = (far == null ? 0 : far.ordinal() + 1) + (run.drill != null ? Math.max(0, run.drill.from.ordinal() - 1) * 0.9 - (far == null ? 0 : 1) : 0);
+			if (run.won() || v.doing().startsWith("Übung")) now = 0;
+			if (v.doing().contains("kämpft") || v.doing().contains("gießt")) now += 0.7;
+			if (v.doing().contains("Enderdrachen")) now += 5;
+			// Nobody likes a camera that cannot make up its mind.
+			if (i == bot) now += 0.8;
+			if (now > most) {
+				most = now;
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	/** Ticks a second the world really manages. */
+	static double rate() {
+		if (Live.server() == null) return 20;
+		long now = net.minecraft.util.Util.getMillis();
+		int ticks = Live.server().getTickCount();
+		if (now - rated > 5000 || ticks < counted) {
+			rated = now;
+			counted = ticks;
+		} else if (now - rated > 1500) {
+			measured = (ticks - counted) * 1000.0 / (now - rated);
+			rated = now;
+			counted = ticks;
+		}
+		return measured;
+	}
+
+	private static boolean lit;
+	private static long rated;
+	private static int counted;
+	private static double measured = 20;
+
+	// ------------------------------------------------------------------ what has just happened
+
+	private static final java.util.Map<String, int[]> SEEN = new java.util.HashMap<>();
+	private static String news = "", newsIcon = "";
+	private static int newsBot, newsColor;
+	private static long newsTime;
+
+	/** Notices when somebody gets a part of the way done. */
+	private static void listen() {
+		var race = Live.race();
+		if (race == null || !race.started()) {
+			if (race == null) SEEN.clear();
+			return;
+		}
+		var runs = race.runs();
+		if (SEEN.size() > 400) SEEN.clear();
+		for (int i = 0; i < runs.size(); i++) {
+			var r = runs.get(i);
+			int[] old = SEEN.get(r.id);
+			if (old == null) {
+				SEEN.put(r.id, r.at.clone());
+				continue;
+			}
+			for (Stage s : Stage.values()) {
+				int k = s.ordinal();
+				if (r.at[k] < 0 || old[k] >= 0) continue;
+				old[k] = r.at[k];
+				if (s == Stage.TOOLS) continue;
+				var record = r.drill == null ? dev.kilabor.play.School.fastest(s) : null;
+				boolean fast = r.drill == null && race.free == null && record != null && record.at[k] > r.at[k];
+				news = r.name + ": " + s.title + (r.drill == null ? " nach " + Stage.time(r.at[k]) : " (Übung, " + Stage.time(r.at[k]) + ")") + (fast ? " · neuer Rekord!" : "");
+				newsIcon = s.icon;
+				newsBot = i;
+				newsColor = fast || s == Stage.DRAGON ? Look.GOLD : Look.GREEN;
+				newsTime = net.minecraft.util.Util.getMillis();
+				if (Live.replay() == null && (fast || s == Stage.DRAGON)) Sound.good();
+			}
+		}
+	}
+
+	/** Says it at the top of the screen for a moment. */
+	static void news(Table t, float wide, float y) {
+		float age = (net.minecraft.util.Util.getMillis() - newsTime) / 1000F;
+		if (age > 6 || Live.race() == null) return;
+		Pen d = t.d;
+		float in = Look.out(Math.min(age * 4, (6 - age) * 3)), w = d.width(news, 1) + 34, x = (wide - w) / 2;
+		y -= 30 * (1 - in);
+		float o = t.spot("news", x, y, w, 22, b -> {
+			Sound.click();
+			director = false;
+			if (Live.replay() != null) Deck.live();
+			start(newsBot);
+			wanted = false;
+		}, "Klicken, um hinzuschauen");
+		d.round(x - 1, y - 1, w + 2, 24, 3, Look.mix(0xFF22364A, newsColor, 0.4F + 0.6F * o));
+		d.round(x, y, w, 22, 3, 0xF0101C25);
+		d.item(newsIcon, x + 14, y + 11, 15);
+		d.text(news, x + 26, y + 7.5F, 1, newsColor);
 	}
 
 	/** Whoever is in first place. */
@@ -111,18 +237,24 @@ final class Follow {
 		else turn(-1);
 		while (WATCH.consumeClick()) {
 			if (bot >= 0) stop();
-			else if (best() >= 0) start(best());
+			else if (best() >= 0) {
+				start(best());
+				if (Live.staged()) Deck.show();
+			}
 		}
 		if (!Order.host() || Live.duel || Live.views.isEmpty()) {
 			if (bot >= 0 || before != null) stop();
 			return;
 		}
+		listen();
 		if (wanted) {
 			wanted = false;
-			start(Math.max(0, best()));
+			start(Math.max(0, Live.staged() ? exciting() : best()));
+			deck = Live.staged();
 		}
-		if (director && ++stay > 160) {
-			int b = best();
+		if (deck && client.gui.screen() == null && Live.staged() && bot >= 0) Deck.show();
+		if ((Live.staged() ? director : regie) && ++stay > (Live.staged() ? 100 : 160)) {
+			int b = Live.staged() ? exciting() : best();
 			if (b >= 0 && b != bot) start(b);
 			stay = 0;
 		}
@@ -135,8 +267,16 @@ final class Follow {
 			gone = 0;
 			return;
 		}
+		loads(client, v);
 		Entity e = v.entity() < 0 ? null : client.level.getEntity(v.entity());
 		if (e != null) {
+			name(e);
+			if (e.isCustomNameVisible()) e.setCustomNameVisible(false);
+			// Half of it happens in caves and at night. Nobody wants to look at a black screen.
+			if (Live.staged() && !client.player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION)) {
+				client.player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, -1, 0, false, false, false));
+				lit = true;
+			}
 			if (shot == null || entity != v.entity() || !shot.on(client)) {
 				shot = new Shot(client, e);
 				shot.take(client);
@@ -144,6 +284,26 @@ final class Follow {
 			} else shot.tick(client, e);
 		}
 		if (++tick % (Live.staged() ? 3 : 10) == 0) Order.here(p -> Live.keep(p, v));
+	}
+
+	/** Ticks since the picture around the one in the recording is complete, or how long it has not been. */
+	private static int blank, last;
+	static boolean loading;
+
+	/** A recording does not go on while there is nothing to see of it. */
+	private static void loads(Minecraft client, Session.View v) {
+		var film = Live.replay();
+		loading = false;
+		if (film == null) return;
+		if (Math.abs(film.now() - last) > 60) blank = 0;
+		last = film.now();
+		Entity e = v.entity() < 0 ? null : client.level.getEntity(v.entity());
+		boolean there = e != null;
+		if (there) for (int x = -1; x < 2 && there; x++) for (int z = -1; z < 2 && there; z++) there = client.level.getChunkSource().hasChunk(e.chunkPosition().x() + x, e.chunkPosition().z() + z);
+		if (there) there = client.levelRenderer.isSectionCompiledAndVisible(e.blockPosition(), 1L);
+		if (there || ++blank > 20 * 12) return;
+		loading = !film.paused;
+		film.hold = System.nanoTime() + 300_000_000L;
 	}
 
 	/** The best of everybody who is practising here right now. */
@@ -195,7 +355,7 @@ final class Follow {
 		d.fitted(v.name(), 13, 12, 1.2F, 90, Look.TEXT);
 		d.item("golden_apple", w - 62, 16, 9);
 		d.bar(w - 54, 14, 52, 4, v.health(), Look.RED);
-		String doing = v.dead() ? "Gestorben, gleich geht es von vorn los" : Character.toUpperCase(v.doing().charAt(0)) + v.doing().substring(1);
+		String doing = v.dead() ? "Gestorben, gleich geht es von vorn los" : cap(v.doing());
 		d.fitted(doing, 13, 26, 1, w - 14, Look.GREEN);
 		if (way) {
 			var path = v.group().config.quest.path;
@@ -216,15 +376,20 @@ final class Follow {
 		d.fitted(watch + " Kamera lösen" + (n > 1 ? " · " + LAST.getTranslatedKeyMessage().getString() + " " + NEXT.getTranslatedKeyMessage().getString() + " anderer Bot" : "") + " · " + menu, 13, way ? 87 : 43, 0.8F, w - 14, Look.GREY);
 	}
 
+	private static String cap(String s) {
+		return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+	}
+
 	private static void box(Pen d, float x, float y, float w, float h) {
 		d.round(x, y, w, h, 3, 0xD80C1720);
 	}
 
 	/** On the way to the dragon: who that is, what he does, how far he is, and how the others are doing. */
-	private static void staged(Pen d, Session.View v, int wide, int high) {
+	static void staged(Pen d, Session.View v, int wide, int high, boolean deck) {
 		String menu = OPEN.getTranslatedKeyMessage().getString() + " Menü", watch = WATCH.getTranslatedKeyMessage().getString(), sides = LAST.getTranslatedKeyMessage().getString() + " " + NEXT.getTranslatedKeyMessage().getString();
-		var race = Live.race();
 		var replay = Live.replay();
+		// The recording has nothing to do with whoever runs next door meanwhile.
+		var race = replay != null ? null : Live.race();
 		List<Session.View> all = Live.views;
 		if (all.isEmpty()) return;
 		Session.View s = v == null ? all.getFirst() : v;
@@ -232,17 +397,18 @@ final class Follow {
 		if (at.length == 0) return;
 		Stage[] way = Stage.values();
 		float w = 196;
-		box(d, 6, 6, w, 76);
+		boolean drills = race != null && race.runs().get(s.bot()).drill != null;
+		box(d, 6, 6, w, deck ? 67 : 76);
 		d.fitted(s.name(), 13, 12, 1.25F, 100, Look.TEXT);
 		d.item("golden_apple", w - 62, 16, 9);
 		d.bar(w - 54, 14, 52, 4, s.health(), Look.RED);
-		String doing = s.dead() ? "Gestorben, fängt gleich wieder am Start an" : Character.toUpperCase(s.doing().charAt(0)) + s.doing().substring(1);
+		String doing = s.dead() ? "Gestorben, fängt gleich wieder am Start an" : cap(s.doing());
 		d.fitted(doing, 13, 27, 1, w - 14, s.dead() ? Look.GOLD : Look.GREEN);
 		float step = (w - 14) / way.length;
 		int next = -1;
 		for (int i = 0; i < way.length; i++) {
 			boolean on = s.way().charAt(i) == '+';
-			if (!on && next < 0) next = i;
+			if (!on && next < 0 && (!drills || i >= race.runs().get(s.bot()).drill.from.ordinal())) next = i;
 			float x = 13 + i * step;
 			if (i == next) d.round(x - 1, 40, step, 20, 2, Look.GOLD);
 			d.round(x, 41, step - 2, 18, 2, on ? 0xFF1F6A3A : Look.HOLE);
@@ -250,10 +416,11 @@ final class Follow {
 			if (!on && i != next) d.round(x, 41, step - 2, 18, 2, 0x900B141B);
 		}
 		int last = s.way().lastIndexOf('+');
-		d.fitted(next < 0 ? "Alles geschafft in " + Stage.time(at[way.length - 1]) : (last < 0 ? "" : way[last].title + " nach " + Stage.time(at[last]) + " · ") + "Nächster: " + way[next].title, 13, 64, 0.85F, w - 14, Look.TEXT);
-		d.fitted((v == null ? watch + " zurück zum Bot" : watch + " Kamera lösen") + (replay != null ? " · " + sides + " Schritt" : all.size() > 1 ? " · " + sides + " anderer Bot" : "") + " · " + menu, 13, 73, 0.75F, w - 14, Look.GREY);
+		d.fitted(drills ? "Übt nur: " + race.runs().get(s.bot()).drill.about : next < 0 ? "Alles geschafft in " + Stage.time(at[way.length - 1]) : (last < 0 ? "" : way[last].title + " nach " + Stage.time(at[last]) + " · ") + "Nächster: " + way[next].title, 13, 64, 0.85F, w - 14, Look.TEXT);
+		if (!deck) d.fitted((v == null ? watch + " zurück zum Bot" : watch + " Kamera lösen") + (replay != null ? " · " + sides + " Schritt" : all.size() > 1 ? " · " + sides + " anderer Bot" : "") + " · " + menu, 13, 73, 0.75F, w - 14, Look.GREY);
 		if (replay != null) {
 			if (Minecraft.getInstance().options.keyPlayerList.isDown()) steps(d, s, at, next, wide - 176, 6);
+			if (deck) return;
 			// Where in the recording this is.
 			float x = 20, y = high - 62, l = Math.min(wide - 40, 360);
 			x = (wide - l) / 2F;
@@ -272,9 +439,10 @@ final class Follow {
 			order = new java.util.ArrayList<>(whole.subList(0, 9));
 			order.add(v == null || order.contains(v) ? whole.get(9) : v);
 		}
+		if (deck && order.size() > 7) order = new java.util.ArrayList<>(order.subList(0, 7));
 		boolean tab = Minecraft.getInstance().options.keyPlayerList.isDown();
 		if (tab) steps(d, s, at, next, rx - 176, 6);
-		box(d, rx, 6, rw, 38 + order.size() * 11);
+		box(d, rx, 6, rw, (deck ? 29 : 38) + order.size() * 11);
 		d.fitted(race.title(), rx + 7, 11, 0.85F, rw - 14, Look.TEXT);
 		int wait = LabWorld.pause();
 		d.fitted(!race.started() ? "Die Welt wird gebaut … " + race.loaded + "/" + all.size() : race.over ? wait >= 0 ? "Nächste startet in " + wait + " s" : "Vorbei" : "Noch " + Stage.time(race.left()), rx + 7, 20.5F, 0.75F, rw - 14, race.over ? Look.GOLD : Look.GREY);
@@ -282,6 +450,14 @@ final class Follow {
 			Session.View o = order.get(i);
 			float y = 31 + i * 11;
 			int far = o.way().lastIndexOf('+');
+			var run = race.runs().get(o.bot());
+			if (run.drill != null) {
+				// Only practises, so there is nothing to compare.
+				d.item(run.drill.to.icon, rx + 11, y + 3.5F, 8);
+				d.fitted(o.name(), rx + 18, y, 0.85F, 48, v != null && o.bot() == v.bot() ? Look.GREEN : Look.GREY);
+				d.right("übt " + run.drill.title, rx + rw - 7, y, 0.75F, Look.GREY);
+				continue;
+			}
 			boolean me = v != null && o.bot() == v.bot();
 			int rank = i < 9 ? i + 1 : whole.indexOf(o) + 1;
 			d.text(rank + ".", rx + 7, y, rank > 99 ? 0.6F : rank > 9 ? 0.7F : 0.85F, i == 0 && far >= 0 ? Look.GOLD : Look.GREY);
@@ -289,7 +465,7 @@ final class Follow {
 			if (far >= 0) d.item(way[far].icon, rx + 74, y + 3.5F, 9);
 			d.right(far < 0 ? "–" : Stage.time(race.runs().get(o.bot()).at[far]), rx + rw - 7, y, 0.8F, Look.GREY);
 		}
-		d.fitted(Minecraft.getInstance().options.keyPlayerList.getTranslatedKeyMessage().getString() + " halten: alle Schritte", rx + 7, 33 + order.size() * 11, 0.7F, rw - 14, Look.GREY);
+		if (!deck) d.fitted(Minecraft.getInstance().options.keyPlayerList.getTranslatedKeyMessage().getString() + " halten: alle Schritte", rx + 7, 33 + order.size() * 11, 0.7F, rw - 14, Look.GREY);
 	}
 
 	/** Every step by its number and name, and when this one got there. */
@@ -315,7 +491,7 @@ final class Follow {
 		Pen d = new Pen(g);
 		Session.View v = view();
 		if (Live.staged()) {
-			staged(d, v, g.guiWidth(), g.guiHeight());
+			staged(d, v, g.guiWidth(), g.guiHeight(), false);
 			return;
 		}
 		var group = Live.group;

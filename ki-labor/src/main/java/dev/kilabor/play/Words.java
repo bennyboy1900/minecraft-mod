@@ -5,12 +5,19 @@ import java.util.Map;
 /** What somebody is doing, in words. */
 final class Words {
 	private static final Map<String, String> ALL = Map.ofEntries(
+		Map.entry("dragon", "kämpft gegen den Enderdrachen"),
+		Map.entry("frame", "gießt das Portal"),
+		Map.entry("trade", "tauscht mit Piglins"),
+		Map.entry("roast", "brät Fleisch"),
+		Map.entry("boat", "baut ein Boot"),
+		Map.entry("beds", "besorgt Betten"),
+		Map.entry("sail", "fährt Boot"),
 		Map.entry("golem", "kämpft gegen einen Eisengolem"),
 		Map.entry("away", "gestorben, kommt gleich wieder"),
 		Map.entry("back", "zieht sich zurück"),
-		Map.entry("blaze", "jagt Lohen"),
+		Map.entry("blaze", "jagt Lohen für Ruten"),
 		Map.entry("blind", "auf dem Heimweg"),
-		Map.entry("cage", "knackt einen Käfig"),
+		Map.entry("cage", "belagert den Lohen-Käfig"),
 		Map.entry("chest", "räumt eine Kiste aus"),
 		Map.entry("cobble", "baut Stein ab"),
 		Map.entry("company", "läuft zum Teamkollegen"),
@@ -41,12 +48,12 @@ final class Words {
 		Map.entry("room", "sucht den Portalraum"),
 		Map.entry("rooms", "sucht den Portalraum"),
 		Map.entry("rubble", "sammelt Blöcke"),
-		Map.entry("run", "rennt"),
-		Map.entry("search", "schaut sich um"),
+		Map.entry("run", "orientiert sich"),
+		Map.entry("search", "erkundet die Gegend"),
 		Map.entry("sheep", "schert ein Schaf"),
 		Map.entry("shore", "schwimmt ans Ufer"),
 		Map.entry("stronghold", "auf dem Weg zum Stronghold"),
-		Map.entry("tall", "jagt Endermen"),
+		Map.entry("tall", "jagt Endermen für Perlen"),
 		Map.entry("tools", "baut Werkzeug"),
 		Map.entry("up", "klettert nach oben"),
 		Map.entry("village", "auf dem Weg ins Dorf"),
@@ -59,6 +66,17 @@ final class Words {
 	}
 
 	static String of(String state) {
-		return ALL.getOrDefault(state, "schaut sich um");
+		return ALL.getOrDefault(state, "überlegt kurz");
+	}
+
+	/** What he does with his hands matters more than where he wants to go. */
+	static String of(String state, String hands, String foe) {
+		return switch (hands) {
+			case "eat" -> "isst etwas";
+			case "hide" -> "versteckt sich und heilt";
+			case "bridge", "god" -> "baut eine Brücke";
+			case "fight", "brawl" -> foe == null ? of(state) : "kämpft gegen " + foe;
+			default -> of(state);
+		};
 	}
 }

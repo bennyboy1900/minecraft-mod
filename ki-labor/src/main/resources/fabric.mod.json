@@ -21,7 +21,11 @@
 		]
 	},
 	"mixins": [
-		"kilabor.mixins.json"
+		"kilabor.mixins.json",
+		{
+			"config": "kilabor.client.mixins.json",
+			"environment": "client"
+		}
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",

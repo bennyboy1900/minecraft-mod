@@ -1,5 +1,6 @@
 package dev.kilabor.mixin;
 
+import dev.kilabor.play.Anew;
 import dev.kilabor.play.Tape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +23,8 @@ abstract class LevelChunkMixin {
 
 	@Inject(method = "setBlockState", at = @At("RETURN"))
 	private void kilabor$record(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<BlockState> cir) {
-		if (cir.getReturnValue() != null && level instanceof ServerLevel l) Tape.changed(l, pos, cir.getReturnValue(), state);
+		if (cir.getReturnValue() == null || !(level instanceof ServerLevel l)) return;
+		Anew.changed(l, pos, cir.getReturnValue());
+		Tape.changed(l, pos, cir.getReturnValue(), state);
 	}
 }
