@@ -35,6 +35,16 @@ public final class Sprint implements ModInitializer {
 	private void tick(MinecraftServer server) {
 		if (++ticks < 0) return;
 		if (race == null) {
+			String scout = System.getProperty("kilabor.scout");
+			if (scout != null) {
+				for (String one : scout.split(",")) {
+					long t = System.nanoTime();
+					var site = dev.kilabor.play.Scout.rate(server, Long.parseLong(one), 1e9, true);
+					KiLabor.LOGGER.info("SCOUT {} {} min, {} ms", site, Math.round(site.minutes() * 10) / 10.0, (System.nanoTime() - t) / 1000000);
+				}
+				for (int i = 0; i < 3; i++) dev.kilabor.play.Scout.search(server, 3, 2500);
+				Runtime.getRuntime().halt(0);
+			}
 			int crowd = Integer.getInteger("kilabor.crowd", 0);
 			String drill = System.getProperty("kilabor.drill");
 			race = new RunSession(server, drill != null ? new RunSession.Free(School.bots(), false, 3, School.minutes(), dev.kilabor.play.Drill.valueOf(drill)) : crowd > 0 ? new RunSession.Free(crowd, true, 3, School.minutes(), null) : null);
