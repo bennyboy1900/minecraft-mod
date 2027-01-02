@@ -59,7 +59,7 @@ final class Surprises extends Run {
 		});
 	}
 
-	private static boolean swims(EntityType<?> type) {
+	static boolean swims(EntityType<?> type) {
 		return SWIMMERS.contains(type) || switch (type.getCategory()) {
 			case WATER_CREATURE, WATER_AMBIENT, UNDERGROUND_WATER_CREATURE, AXOLOTLS -> true;
 			default -> false;

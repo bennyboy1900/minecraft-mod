@@ -62,7 +62,7 @@ public final class Sweep implements ModInitializer {
 	private static final int SETTLE = 60, MOST_TICKS = 5000;
 	private static final long MOST_MILLIS = 60_000;
 	/** What the client may send during an event. */
-	private static final String[] ACTIONS = {"mic_ready", "say", "air", "bet_back", "bet_pass", "bet_place", "bomb", "chair_pick", "crash", "defend", "dig", "doener", "flap", "gene", "gene", "gene_no",
+	private static final String[] ACTIONS = {"mic_ready", "say", "say 0:12 50:3", "say 1:1", "say 41:20", "say 87:2", "say 88:1", "say 89:2", "say 90:30", "say 91:10 92:10", "air", "bet_back", "bet_pass", "bet_place", "bomb", "chair_pick", "crash", "defend", "dig", "doener", "flap", "gene", "gene", "gene_no",
 			"hero_belt", "legs", "mime", "mixer0", "mixer3", "mog", "mog", "mog_pick", "mog_skip", "out", "point", "portal", "ray", "scooter_bell", "skill", "slice", "slot", "steal", "tempo", "vote", "wall", "hands 20.0 -10.0",
 			"swing", "sneak", "sneak", "jump", "answer", "g_bet", "g_out", "ban", "up", "down", "drift", "horn", "charge", "beam", "ulti", "shotgun 20.0 80.0", "shotgun x y", "prism", "prism", "rail 0.0 40.0", "rail x y", "sniper 20.0 -20.0", "sniper x y", "sniper_load", "nonsense",
 			"nano_task", "nano_task", "nano_task", "nano_groups", "nano_look", "nano_find:minecraft:diamond", "nano_find:minecraft:porkchop", "nano_find:nonsense"};

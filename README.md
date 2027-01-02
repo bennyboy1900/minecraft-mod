@@ -156,4 +156,4 @@ Texturen und Shader sind für diese Mod entstanden. Die Klänge sind Arrangement
 
 Die Stimme der Trailer ist künstlich und gehört keinem echten Menschen: Sie wurde nach einer Beschreibung erzeugt, mit [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-Lizenz 2.0). `tools/make_voice.py` nimmt neue Sätze mit derselben Stimme auf.
 
-Das Event „Alles, was du sagst, ist weg“ versteht Sprache mit [Vosk](https://alphacephei.com/vosk/) und den kleinen Modellen für Deutsch und Englisch (Apache-Lizenz 2.0). Die Mod lädt sie beim ersten Mal selbst herunter, rund 113 MB. Erkannt wird alles auf dem eigenen PC, es geht kein Ton ins Internet.
+Die Events mit Spracheingabe, zum Beispiel „Alles, was du sagst, ist weg“ und „Sag einen Mob“, verstehen Sprache mit [Vosk](https://alphacephei.com/vosk/) und den kleinen Modellen für Deutsch und Englisch (Apache-Lizenz 2.0). Die Mod lädt sie beim ersten Mal selbst herunter, rund 113 MB. Erkannt wird alles auf dem eigenen PC, es geht kein Ton ins Internet.
