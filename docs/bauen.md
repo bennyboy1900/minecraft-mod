@@ -100,6 +100,8 @@ CHASE=tower,nether,end ./gradlew runEventSweep -Ptrial=/tmp/chase.txt -PtrialTic
 
 Die Umgebungsvariable `LEVEL` (0 easy bis 3 brutal) stellt die Stufe ein. `DUEL=3,2 ./gradlew runEventSweep -Plab=/tmp/duel.txt -PlabOnly=duel*` lässt zwei Stufen gegeneinander kämpfen.
 
+Mit `GRAVE=1` stirbt jede Sorte beim ersten Lauf einmal mit anderen Sachen in der Tasche, und im Bericht steht, ob sie zurückgeht (`fetches`) oder es liegen lässt (`lets it lie`).
+
 Das erste lässt alle sechs Sorten mit nichts anfangen und schreibt auf, wie weit sie kommen. Heißt die Datei etwas mit `chase`, jagen sie stattdessen Testspieler. Mehrere Läufe gleichzeitig gehen mit `-PsweepPart=A` und eigenem Port in `build/run/eventSweepA/server.properties`.
 
 Speedrunner und Bot-Schlacht (Fun-Extras), auch ohne Bild:

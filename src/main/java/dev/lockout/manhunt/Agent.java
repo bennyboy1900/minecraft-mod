@@ -140,6 +140,16 @@ class Agent {
 	int riding;
 	GlobalPos grave;
 	int buried;
+	/** What lies there, as far as he remembers. */
+	List<ItemStack> lost = List.of();
+	/** How sure he is that it is still there and that he gets away with it, from 0 to 1. */
+	private double hope;
+	/** When he set out to get it, 0 before that, and how long he gives himself. */
+	private int fetching, allowed;
+	private double nearest;
+	private int nearestAt;
+	/** Where it has gone wrong before. */
+	private GlobalPos trap;
 	double closest = 1e9;
 	Vec3 preyAt = Vec3.ZERO;
 	int gain;
@@ -1069,23 +1079,127 @@ class Agent {
 		};
 	}
 
+	/** How many ticks it would take to get something like this again. What he has better himself is worth nothing. */
+	double worth(ItemStack s) {
+		int n = s.getCount();
+		double magic = s.isEnchanted() ? 400 : 0;
+		for (EquipmentSlot slot : ARMOR) {
+			double armor = Pack.armor(s, slot);
+			if (armor > 0) return armor <= wears(slot) + 0.05 ? 0 : (armor - wears(slot)) * 170 + magic;
+		}
+		if (s.is(Items.TOTEM_OF_UNDYING) || s.is(Items.ENCHANTED_GOLDEN_APPLE) || s.is(Items.MACE) || s.is(Items.ELYTRA)) return 2500;
+		if (s.is(Items.SHIELD)) return body.getOffhandItem().is(Items.SHIELD) || pack.count(Items.SHIELD) > 0 ? 0 : 400;
+		if (s.is(Items.BOW) || s.is(Items.CROSSBOW) || s.is(Items.FLINT_AND_STEEL) || s.is(Items.FISHING_ROD)) return pack.count(s.getItem()) > 0 ? 0 : 350 + magic;
+		if (s.is(Items.BUCKET) || s.is(Items.WATER_BUCKET) || s.is(Items.LAVA_BUCKET)) return 400 * n;
+		if (s.isDamageableItem()) {
+			if (s.is(ItemTags.SWORDS) && Human.damage(s) <= Human.damage(human.weapon)) return 0;
+			BlockState stone = Blocks.STONE.defaultBlockState();
+			if (s.is(ItemTags.PICKAXES) && s.getDestroySpeed(stone) <= human.pickaxe.getDestroySpeed(stone)) return 0;
+			// Wood and stone grow on every corner.
+			int most = s.getMaxDamage();
+			return (most < 140 ? 30 : most < 200 ? 150 : most < 400 ? 500 : 1500) * (1 - (double) s.getDamageValue() / most) + (most < 140 ? 0 : magic);
+		}
+		if (s.is(Items.DIAMOND) || s.is(Items.GOLDEN_APPLE)) return 600 * n;
+		if (s.is(Items.ENDER_PEARL) || s.is(Items.BLAZE_ROD)) return 400 * n;
+		if (s.is(Items.RAW_IRON) || s.is(Items.IRON_INGOT)) return 120 * n;
+		if (s.is(Items.OBSIDIAN)) return 150 * n;
+		if (s.is(ItemTags.BEDS)) return 150 * n;
+		if (s.is(Items.EMERALD) || s.is(Items.GOLD_INGOT)) return 50 * n;
+		if (s.is(Items.ARROW)) return 10 * n;
+		if (Pack.meal(s) > 0) return human.food.isEmpty() ? Math.min(250, 25 * n) : 0;
+		return 0;
+	}
+
+	/** About as many ticks as the way there costs him. */
+	private double trip(BlockPos at) {
+		Vec3 to = Vec3.atCenterOf(at);
+		double way = to.distanceTo(pos);
+		// On the way to the one he is after it costs next to nothing.
+		if (prey != null && prey.level() == level) way = Math.max(way * 0.4, way + to.distanceTo(prey.position()) - pos.distanceTo(prey.position()));
+		// Down into some cave takes much longer than over a meadow.
+		return 60 + way * 4.5 + Math.max(0, pos.y - to.y - 6) * 12;
+	}
+
+	/** Is it smart to run back for that? */
+	private boolean pays(BlockPos at) {
+		double sum = 0;
+		for (ItemStack s : lost) sum += worth(s);
+		// A handful of sticks and a wooden pickaxe: that is gone, and he makes a new one.
+		if (sum < 200) return false;
+		sum *= hope * new double[]{1.4, 1.15, 1, 1}[skill()];
+		if (prey != null && prey.level() == level) {
+			double there = prey.position().distanceTo(Vec3.atCenterOf(at));
+			// Whoever has just beaten him with all that on stands right beside it.
+			if (there < 20) sum *= 0.4;
+			else if (rush && prey.distanceTo(body) < 50) sum *= 0.6;
+		}
+		double trip = trip(at);
+		return age - buried + trip < 20 * 280 && sum * (fetching > 0 ? 1.4 : 1) > trip;
+	}
+
+	private void forgo(String why) {
+		log("lets it lie: " + why);
+		if (fetching > 0) survivor.drop();
+		grave = null;
+		lost = List.of();
+		fetching = 0;
+	}
+
 	/** Back to where all his things are, if they are still worth it. */
 	void recover() {
 		BlockPos at = grave.pos();
-		boolean gone = grave.dimension() != level.dimension() || age - buried > 20 * 280 || !at.closerThan(body.blockPosition(), 260);
-		if (!gone && at.closerThan(body.blockPosition(), 3)) {
-			Survivor.Task loot = survivor.loot(12);
-			if (loot != null) {
-				survivor.order(loot);
-			} else gone = true;
+		if (grave.dimension() != level.dimension() || age - buried > 20 * 280) {
+			forgo("gone");
+			return;
 		}
-		if (survivor.task() != null) {
+		double far = Math.sqrt(at.distSqr(body.blockPosition()));
+		if (fetching == 0 || age % 40 == 0 && far > 12) {
+			if (!pays(at)) {
+				forgo("junk");
+				return;
+			}
+		}
+		if (fetching == 0) {
+			fetching = nearestAt = age;
+			nearest = far;
+			allowed = (int) (200 + trip(at) * 2);
+			log("fetches his things from " + (int) far);
+		}
+		if (far < nearest - 2) {
+			nearest = far;
+			nearestAt = age;
+		}
+		if (age - fetching > allowed || far > 8 && age - nearestAt > 20 * 12) {
+			forgo("no way there");
+			return;
+		}
+		Survivor.Task task = survivor.task();
+		if (task != null && !task.name.equals("loot") && !task.name.equals("chest")) {
+			// Everything picked up, and he already has the next thing in mind.
+			if (far < 16) {
+				fetching = 0;
+				forgo("done");
+				return;
+			}
+			survivor.drop();
+			task = null;
+		}
+		if (task != null) {
 			chore(0, false);
 			return;
 		}
-		if (gone) {
-			grave = null;
-			return;
+		if (far < 9) {
+			boolean any = !level.getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(14, 8, 14), i -> i.isAlive() && survivor.wanted(i.getItem())).isEmpty();
+			Survivor.Task loot = any ? survivor.loot(12) : null;
+			if (loot != null) {
+				survivor.order(loot);
+				chore(0, false);
+				return;
+			}
+			if (!any || far < 3) {
+				forgo("done");
+				return;
+			}
 		}
 		walk(Vec3.atBottomCenterOf(at), 2);
 	}
@@ -1252,6 +1366,7 @@ class Agent {
 		var random = level.getRandom();
 		LivingEntity by = lastBy = body.getKillCredit();
 		Component how = body.getCombatTracker().getDeathMessage();
+		boolean burnt = body.isInLava();
 		List<ItemStack> drops = new ArrayList<>(pack.items);
 		for (EquipmentSlot s : ARMOR) drops.add(body.getItemBySlot(s).copy());
 		drops.add(body.getOffhandItem().copy());
@@ -1270,7 +1385,13 @@ class Agent {
 		// A body stays for a second, as every dead body does.
 		body = null;
 		human = null;
-		grave = pos.y < level.getMinY() ? null : GlobalPos.of(level.dimension(), BlockPos.containing(pos));
+		GlobalPos spot = GlobalPos.of(level.dimension(), BlockPos.containing(pos));
+		grave = pos.y < level.getMinY() ? null : spot;
+		lost = drops.stream().filter(s -> !s.isEmpty()).map(ItemStack::copy).toList();
+		fetching = 0;
+		// Nothing comes out of lava again. And where he has died twice he has no business a third time.
+		hope = burnt ? 0 : trap != null && trap.dimension() == spot.dimension() && trap.pos().closerThan(spot.pos(), 24) ? 0.35 : 1;
+		trap = spot;
 		away = crew.wait(this);
 		buried = age + away;
 		health = 20;

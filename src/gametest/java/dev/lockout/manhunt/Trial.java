@@ -29,6 +29,8 @@ public final class Trial implements ModInitializer {
 	private static final int LEVEL = Integer.parseInt(java.util.Objects.requireNonNullElse(System.getenv("LEVEL"), "1"));
 	/** TEAM=1: all of them start in the same place and know each other, and every now and then one of them is in trouble. */
 	private static final boolean TEAM = System.getenv("TEAM") != null;
+	/** GRAVE=1: each of them dies with something else in his pockets. Which of it is worth going back for? */
+	private static final boolean GRAVE = System.getenv("GRAVE") != null;
 	private final String report = System.getProperty("lockout.trial");
 	private final List<One> all = new ArrayList<>();
 	private int ticks = -200;
@@ -169,12 +171,43 @@ public final class Trial implements ModInitializer {
 		cost += t;
 		most = Math.max(most, t);
 		if (TEAM) trouble(level);
+		if (GRAVE) graves(level);
 		if (ticks < MOST) return;
 		if (TEAM) for (One one : all) say(one.agent.kind.id + " gave " + one.agent.squad.given + " helped " + one.agent.squad.saved + " covered " + one.agent.squad.covered);
 		for (One one : all) say(one.agent.kind.id + " " + one.trace + "\n    PACK " + one.agent.pack.items + " health " + one.agent.health() + " at " + BlockPos.containing(one.agent.pos).toShortString() + " deaths " + one.agent.deaths + "\n");
 		say("DONE " + cost / ticks / 1000 + " us a tick for all, longest " + most / 1000000 + " ms");
 		ticks = Integer.MIN_VALUE;
 		server.halt(false);
+	}
+
+	private void graves(ServerLevel level) {
+		if (ticks != 60 && ticks != 64 && ticks != 70) return;
+		var iron = List.of(net.minecraft.world.item.Items.IRON_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS, net.minecraft.world.item.Items.IRON_SWORD, net.minecraft.world.item.Items.IRON_PICKAXE);
+		var wood = List.of(net.minecraft.world.item.Items.WOODEN_PICKAXE, net.minecraft.world.item.Items.WOODEN_SWORD, net.minecraft.world.item.Items.STICK);
+		var stone = List.of(net.minecraft.world.item.Items.STONE_PICKAXE, net.minecraft.world.item.Items.STONE_SWORD, net.minecraft.world.item.Items.COBBLESTONE);
+		var gems = List.of(net.minecraft.world.item.Items.DIAMOND_CHESTPLATE, net.minecraft.world.item.Items.DIAMOND_SWORD);
+		List<List<net.minecraft.world.item.Item>> bags = List.of(wood, iron, iron, stone, gems, iron);
+		List<String> what = List.of("wood, 50 away", "iron, 50 away", "iron in lava", "stone, 15 away", "diamond, walled in", "iron, but taken away");
+		for (int i = 0; i < all.size(); i++) {
+			One one = all.get(i);
+			if (ticks == 60) {
+				BlockPos at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, one.home.offset(i == 3 ? 15 : 50, 0, 0));
+				one.agent.survivor.drop();
+				one.agent.body.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+				one.agent.pos = one.agent.body.position();
+				one.agent.pack.items.clear();
+				for (var item : bags.get(i)) one.agent.pack.add(new net.minecraft.world.item.ItemStack(item));
+				one.trace.append("\n  CASE ").append(what.get(i));
+				if (i == 2) level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+			} else if (ticks == 64) one.agent.die();
+			else {
+				BlockPos at = one.agent.grave == null ? null : one.agent.grave.pos();
+				if (at == null) continue;
+				if (i == 4) for (BlockPos p : BlockPos.betweenClosed(at.offset(-3, -3, -3), at.offset(3, 4, 3)))
+					if (Math.abs(p.getX() - at.getX()) == 3 || Math.abs(p.getZ() - at.getZ()) == 3 || p.getY() == at.getY() - 3 || p.getY() == at.getY() + 4) level.setBlockAndUpdate(p.immutable(), net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState());
+				if (i == 5) level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(6)).forEach(net.minecraft.world.entity.Entity::discard);
+			}
+		}
 	}
 
 	private void trouble(ServerLevel level) {
