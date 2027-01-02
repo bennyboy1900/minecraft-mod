@@ -108,7 +108,10 @@ public final class London extends Run {
 		gang.put(m, goal);
 		// The cap keeps the sun away.
 		if (m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+			boolean silent = m.isSilent();
+			m.setSilent(true);
 			m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+			m.setSilent(silent);
 			m.setDropChance(EquipmentSlot.HEAD, 0);
 			capped.add(m);
 		}
