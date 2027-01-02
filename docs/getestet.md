@@ -338,4 +338,5 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 **London, UK (2.1.)**
 - Im Spiel gefilmt: Aussehen von allen Seiten, auch kleine Zombies, Wüstenzombie, Ertrunkener, Eiswanderer und Sumpfskelett; Messerstich von der Seite und aus der eigenen Sicht, Schüsse, Tod durch das Messer, eigene Glock bis zum letzten Schuss und danach leer
 - Ohne Bildschirm mit drei Testspielern in Oberwelt, Höhle und Nether, in Höhle und Nether mit Sterben, Verlassen und Dimensionswechsel: nichts bleibt übrig
+- Mit den Mods aus dem Modpack gestartet und gespielt, auch zusammen mit FAT Mobs: kein Absturz
 - Nicht geprüft: Klang nicht angehört, zwei echte Spieler, echte Grafikkarte
