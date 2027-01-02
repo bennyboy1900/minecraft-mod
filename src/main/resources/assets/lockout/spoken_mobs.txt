@@ -1,0 +1,109 @@
+# Everything people say for creatures. One line for each of them:
+#   id | English | German
+# "?any", "?monster" and "?animal" are a surprise, each one a different creature.
+# All words have to be in the dictionaries of the speech models. Names they do not know are written the way they sound.
+# A "~" in front marks words that mean something else in a normal sentence. They only count with a number in front of them
+# or when nothing else is said. With a "^" they need the number, because people say them all the time.
+
+# animals
+sheep | sheep, lamb, lambs | schaf, schafe, schäfchen, lamm, lämmer, ~schieb, ~ship
+cow | cow, cows, calf | kuh, kühe, rind, rinder, kälber, kalb, ~cow, ~kau
+mooshroom | mushroom cow, mushroom cows, moose room, moose rooms, ~mushroom | pilz kuh, pilz kühe, ~mushroom
+pig | pig, pigs | schwein, schweine, ferkel, schweinchen, ~pig, ~pick
+chicken | chicken, chickens, hen, rooster | huhn, hühner, hühnchen, hähnchen, hahn, henne, hennen, küken, chicken
+horse | horse, horses, pony, ponies | pferd, pferde, gaul, pony, ponys, fohlen, horse
+donkey | donkey, donkeys | esel, donkey
+mule | mule, mules | maultier, maultiere
+wolf | wolf, wolves, dog, dogs, puppy, puppies, doggy | wolf, wölfe, hund, hunde, hündchen, welpe, welpen, köter
+cat | cat, cats, kitten, kitty | katze, katzen, kätzchen, kater, mieze, miezekatze
+ocelot | ocelot, ocelots | ~oh gelobt, ~oh lob
+fox | fox, foxes | fuchs, füchse, fox
+rabbit | rabbit, rabbits, bunny, bunnies | hase, hasen, kaninchen, karnickel, bunny
+bee | bee, bees | biene, bienen, ~bee
+bat | bat, bats | fledermaus, fledermäuse
+frog | frog, frogs | frosch, frösche, kröte, kröten, frog
+tadpole | tadpole, tadpoles | kaulquappe, kaulquappen
+axolotl | axolotl, axolotls | axolotl
+dolphin | dolphin, dolphins | delfin, delfine, delphin, delphine, dolphin
+cod | cod, fish, fishes | fisch, fische, kabeljau, dorsch, fish
+salmon | salmon | lachs, lachse, salmon
+pufferfish | pufferfish, puffer fish | kugelfisch, kugelfische
+tropical_fish | tropical fish | tropen fisch, tropen fische, clownfisch
+squid | squid, squids, octopus | tintenfisch, tintenfische, krake, kraken, squid
+glow_squid | glow squid, glow squids | leucht tintenfisch, leucht tintenfische, glüh tintenfisch
+turtle | turtle, turtles | schildkröte, schildkröten, turtle
+panda | panda, pandas | panda, pandas
+polar_bear | polar bear, polar bears, bear, bears | eisbär, eisbären, bär, bären, braunbär
+parrot | parrot, parrots, bird, birds | papagei, papageien, vogel, vögel, parrot
+goat | goat, goats | ziege, ziegen, ziegenbock, geißbock
+llama | llama, llamas | lama, lamas
+camel | camel, camels | kamel, kamele, dromedar
+armadillo | armadillo, armadillos | gürteltier, gürteltiere
+sniffer | sniffer, sniffers | schnüffler, ~kniffe
+allay | allay, allays, ~alley | ~elli
+strider | strider, striders | strider
+nautilus | nautilus | nautilus
+happy_ghast | happy gust, happy gast, happy gas | happy gast, happy geist, glücklicher geist, glücklicher gast, fröhlicher geist
+
+# people and golems
+villager | villager, villagers | dorfbewohner
+wandering_trader | wandering trader, wandering traders, trader, traders | wander händler, händler, trader
+iron_golem | iron golem, iron goal, iron goals, golem, ~gollum | eisen golem, eisen golems, golem, golems, iron golem
+snow_golem | snow golem, snowman, snowmen | schnee golem, schnee golems, schneemann, schneemänner
+copper_golem | copper golem, copper goal | kupfer golem, kupfer golems
+
+# monsters
+zombie | zombie, zombies, undead | zombie, zombies, zombi, untote, untoter
+zombie_villager | zombie villager, zombie villagers | zombie dorfbewohner
+husk | husk, husks | ~hast, wüsten zombie, wüsten zombies
+drowned | drowned | ertrunkener, ertrunkene
+frostbite | frostbite | frostbite
+skeleton | skeleton, skeletons | skelett, skelette, skeleton
+stray | stray, strays | stray, ~strecke
+bogged | bogged | ~bock
+parched | parched | dürrer, ausgetrockneter
+wither_skeleton | wither skeleton, wither skeletons, with a skeleton, whither skeleton | witter skelett, witter skelette, wieder skelett, wieder skelette, wisser skelett, wisser skelette, widder skelett, widder skelette
+creeper | creeper, creepers | kriecher, ~grippe, ~krippe, ~kreta, ~krieger
+spider | spider, spiders | spinne, spinnen, vogelspinne
+cave_spider | cave spider, cave spiders | höhlen spinne, höhlen spinnen
+enderman | ender man, ender men | ende man, ende mann, ende männer
+endermite | ender mite, ender mites, ender might | ~ende miete, milbe, milben
+slime | slime, ~slim | schleim, schleime, ~slim
+magma_cube | magma cube, magma cubes | magma würfel, magma cube
+sulfur_cube | sulfur cube, sulfur cubes, sulphur cube | schwefel würfel
+witch | witch, witches | hexe, hexen, witch
+phantom | phantom, phantoms | phantom, phantome
+silverfish | silverfish | silberfisch, silberfische
+blaze | blaze, blazes | blaze, lohe, lohen, ~bläst
+ghast | ~gust, ~gast, ~gas, ~guest, ghost, ghosts | ~gast, ~gäste, geist, geister, gespenst, gespenster
+piglin | ~pig lin, ~piglet, piglets, ~pig lean | ~pig lin, ~pick lin, ~pickel in
+piglin_brute | piglet brute, pig lin brute | pig lin barbar, pig lin brute, barbar, barbaren
+zombified_piglin | zombie piglet, zombie piglets, zombie pig lin, zombie pigman, zombified piglet | zombie pig lin, zombie pick lin, zombie schwein, zombie schweine, zombie schweinchen
+hoglin | hog lin, hog lynn, hog, hogs | hock lin, hoch lin
+zoglin | zoglin | ~zog lin
+breeze | breeze, breezes | breeze, böe, ~brise
+shulker | ~choker, ~sulk her, ~shoulder | ~schulter, ~schalke
+guardian | guardian, guardians | guardian, guardians, wächter
+elder_guardian | elder guardian, elder guardians | großer wächter, elder guardian
+creaking | creaking, ~creaking | ~knarren, ~knarre
+vex | vex, vexes | plagegeist, plagegeister, ~wecks
+pillager | pillager, pillagers, ~pillage her | plünderer, ~billiger
+vindicator | vindicator | diener, ~indikator
+evoker | ~evoke her, ~evoke a | magier, zauberer, ~woker
+illusioner | illusionist | ~illusion
+ravager | ~ravage her, ~ravage a | verwüster, ~revanche
+skeleton_horse | skeleton horse, skeleton horses | skelett pferd, skelett pferde
+zombie_horse | zombie horse, zombie horses | zombie pferd, zombie pferde
+zombie_nautilus | zombie nautilus | zombie nautilus
+camel_husk | camel husk, zombie camel | zombie kamel, zombie kamele
+giant | giant, giants | riese, riesen
+
+# bosses
+wither | wither, withers, ~whither, ~weather, ~with her | witter, ~wieder, ~wider, ~widder, ~wisser, ^bitte
+ender_dragon | dragon, dragons, ender dragon, ender dragons | drache, drachen, ende drache, ende drachen, dragon
+warden | warden, wardens | warden, wärter, ^warten, ~worden, ~waden
+
+# surprises
+?any | mob, mobs, creature, creatures | mob, mobs, kreatur, kreaturen, viecher, viech
+?monster | monster, monsters | monster, bestie
+?animal | animal, animals | tier, tiere, biester

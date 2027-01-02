@@ -55,6 +55,7 @@ public final class EventsHud {
 		VEILED.clear();
 		SayView.clear();
 		SpellView.clear();
+		MobCallView.clear();
 		ForbiddenView.clear();
 		VoiceView.clear();
 		pictures = List.of();
@@ -243,6 +244,7 @@ public final class EventsHud {
 		EventCards.drawAlways(d);
 		SayView.draw(d);
 		SpellView.draw(d);
+		MobCallView.draw(d);
 		ForbiddenView.draw(d);
 		VoiceView.draw(d);
 		toast(d);

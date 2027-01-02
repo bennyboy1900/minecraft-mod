@@ -16,7 +16,7 @@ public final class Ages {
 	/** Newest first. */
 	private static final List<Batch> BATCHES = List.of(
 			new Batch("2027-01-02", """
-					forbidden_word spells"""),
+					forbidden_word mob_call spells"""),
 			new Batch("2027-01-02", """
 					full_enchant"""),
 			new Batch("2027-01-01", """

@@ -144,7 +144,7 @@ public final class EventWorld {
 		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (SickView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (GeneView.accept(tag.getStringOr("what", ""), tag)) return;
-		if (SayView.accept(tag.getStringOr("what", ""), tag) || ForbiddenView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (SayView.accept(tag.getStringOr("what", ""), tag) || ForbiddenView.accept(tag.getStringOr("what", ""), tag) || MobCallView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (SpellView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (NanoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (RagdollView.accept(tag.getStringOr("what", ""), tag)) return;

@@ -26,7 +26,8 @@ public final class VoiceView {
 	private static final List<Voice> ALL = List.of(
 			new Voice(SayView.ID, SayView::words, SayView::said),
 			new Voice(SpellView.ID, SpellView::words, SpellView::said),
-			new Voice(ForbiddenView.ID, () -> ForbiddenView.WORDS, ForbiddenView::said));
+			new Voice(ForbiddenView.ID, () -> ForbiddenView.WORDS, ForbiddenView::said),
+			new Voice(MobCallView.ID, MobCallView::words, MobCallView::said));
 	private static boolean mute;
 
 	private VoiceView() {

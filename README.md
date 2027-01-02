@@ -8,7 +8,7 @@ Eine Fabric-Mod für Minecraft 26.4.1 mit einer gemeinsamen Lobby und mehreren S
 | --- | --- |
 | **LOCKOUT Auktion** | Teams ersteigern Fähigkeiten und bezahlen mit Handicaps. Danach geht es auf die Karte. |
 | **LOCKOUT Klassisch** | Direkt auf die Karte: Wer eine Aufgabe zuerst schafft, sperrt das Feld für alle anderen. |
-| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 349 Events. |
+| **Random Events** | Survival zusammen bis zum Enderdrachen, aber jede Minute passiert etwas. 352 Events. |
 | **Death Swap** | Alle paar Minuten steht jeder dort, wo eben noch ein anderer war. Bau Fallen und überleb die der anderen. |
 | **Markt** | Alle starten mit 1.000 Münzen. Verkaufen, Preise beobachten, Special Items kaufen, am Ende gewinnt der Reichste. |
 | **Force** | Alle bekommen gleichzeitig dieselbe zufällige Quest. Wer sie zuerst schafft, holt den Punkt, und sofort kommt die nächste. |
@@ -156,4 +156,4 @@ Texturen und Shader sind für diese Mod entstanden. Die Klänge sind Arrangement
 
 Die Stimme der Trailer ist künstlich und gehört keinem echten Menschen: Sie wurde nach einer Beschreibung erzeugt, mit [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Apache-Lizenz 2.0). `tools/make_voice.py` nimmt neue Sätze mit derselben Stimme auf.
 
-Die Events „Alles, was du sagst, ist weg“ und „Verbotenes Wort“ verstehen Sprache mit [Vosk](https://alphacephei.com/vosk/) und den kleinen Modellen für Deutsch und Englisch (Apache-Lizenz 2.0). Die Mod lädt sie beim ersten Mal selbst herunter, rund 113 MB. Erkannt wird alles auf dem eigenen PC, es geht kein Ton ins Internet.
+Die Events „Alles, was du sagst, ist weg“, „Verbotenes Wort“ und „Sag einen Mob“ verstehen Sprache mit [Vosk](https://alphacephei.com/vosk/) und den kleinen Modellen für Deutsch und Englisch (Apache-Lizenz 2.0). Die Mod lädt sie beim ersten Mal selbst herunter, rund 113 MB. Erkannt wird alles auf dem eigenen PC, es geht kein Ton ins Internet.
