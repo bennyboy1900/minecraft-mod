@@ -76,6 +76,8 @@ public final class EventsMode extends Mode {
 	private final Feast feast;
 	private final Bangs bangs;
 	private final Strikes strikes = new Strikes();
+	/** What everybody has voted for. Works like an event that never ends, but is none. */
+	private Rulebook book;
 	private final Rooms rooms;
 	private final Friends friends;
 	private final Regrowth regrowth;
@@ -226,6 +228,7 @@ public final class EventsMode extends Mode {
 		}
 		if (down) match.markDirty();
 		down = false;
+		law(() -> book.advance());
 		if (active.stream().noneMatch(a -> a.started && a.def.id().equals("time_rewind"))) history.record(match.playing());
 		if (alone) next++;
 		for (Active a : List.copyOf(active)) {
@@ -504,6 +507,7 @@ public final class EventsMode extends Mode {
 		if (id.equals("none")) {
 			active.forEach(this::close);
 			active.clear();
+			repeal();
 			snail = null;
 			dismiss();
 			match.markDirty();
@@ -629,6 +633,7 @@ public final class EventsMode extends Mode {
 	}
 
 	private void endAll() {
+		repeal();
 		drugs.clear();
 		feast.clear();
 		bangs.clear();
@@ -672,11 +677,13 @@ public final class EventsMode extends Mode {
 		fortune.apply(player);
 		genes.apply(player);
 		for (Active a : List.copyOf(active)) if (a.started && !a.over && !a.waits) guard(a, () -> a.run.join(player));
+		law(() -> book.join(player));
 	}
 
 	@Override
 	public void remove(ServerPlayer player) {
 		active.forEach(a -> a.run.forget(player));
+		if (book != null) book.forget(player);
 		Match.modifier(player, Attributes.MAX_HEALTH, "lost_hearts", 0, AttributeModifier.Operation.ADD_VALUE);
 		Match.modifier(player, Attributes.MAX_HEALTH, "stolen_hearts", 0, AttributeModifier.Operation.ADD_VALUE);
 		fortune.remove(player);
@@ -829,6 +836,7 @@ public final class EventsMode extends Mode {
 		lostHearts.remove(player.getUUID());
 		hearts(player);
 		active.forEach(a -> a.run.forget(player));
+		if (book != null) book.forget(player);
 		boolean out = lives > 0 && --lives == 0;
 		if (out || match.settings.on("event_death_ends")) match.finish(null);
 		match.markDirty();
@@ -859,7 +867,36 @@ public final class EventsMode extends Mode {
 		return all.isEmpty() ? null : match.data(all.getFirst()).team;
 	}
 
+	Rulebook rules() {
+		if (book == null) book = new Rulebook(this, match);
+		return book;
+	}
+
+	/** For tests: as if everybody had voted for it. */
+	public boolean rule(String id) {
+		return match.state().isPlaying() && rules().add(id);
+	}
+
+	private void repeal() {
+		Rulebook old = book;
+		book = null;
+		if (old != null) old.finish();
+	}
+
+	/** A mistake in one rule ends the rules and not the round. */
+	private void law(Runnable action) {
+		if (book == null) return;
+		try {
+			action.run();
+		} catch (RuntimeException e) {
+			Lockout.LOGGER.error("The rules failed and are gone", e);
+			repeal();
+			match.markDirty();
+		}
+	}
+
 	private void running(BiConsumer<Run, Active> action) {
+		law(() -> action.accept(book, null));
 		for (Active a : List.copyOf(active)) if (a.started && !a.over && !a.waits) guard(a, () -> action.accept(a.run, a));
 	}
 
@@ -982,7 +1019,7 @@ public final class EventsMode extends Mode {
 			if (id.getPath().endsWith("_one_cm")) match.data(player).count("distance", amount);
 			else if (id.equals(net.minecraft.stats.Stats.JUMP)) match.data(player).count("jumps", amount);
 		}
-		if (!active.isEmpty()) running((r, a) -> r.stat(player, stat, amount));
+		if (!active.isEmpty() || book != null) running((r, a) -> r.stat(player, stat, amount));
 	}
 
 	@Override
@@ -1115,6 +1152,7 @@ public final class EventsMode extends Mode {
 			list.add(t);
 		}
 		events.put("active", list);
+		if (book != null) events.put("rules", book.view());
 		tag.put("events", events);
 		if (match.state() == GameState.FINISHED || match.state() == GameState.CEREMONY) {
 			tag.put("result", chronicle.result());
@@ -1149,6 +1187,7 @@ public final class EventsMode extends Mode {
 		List<ItemStack> held = new ArrayList<>();
 		for (Active a : active) if (a.started && !a.over && a.run instanceof SharedBar bar) held.addAll(bar.held());
 		tag.put("vault", vault.save(held));
+		if (book != null) tag.putString("rules", book.save());
 		return tag;
 	}
 
@@ -1171,6 +1210,7 @@ public final class EventsMode extends Mode {
 		dubs.load(tag.getListOrEmpty("dubs"));
 		forever.loadKept(tag.getCompoundOrEmpty("kept"));
 		vault.load(tag.getCompoundOrEmpty("vault"));
+		tag.getString("rules").ifPresent(saved -> rules().load(saved));
 		picker = new EventPicker(match.roundSeed() + tag.getIntOr("happened", 0));
 		next = tag.getIntOr("next", FIRST);
 		happened = tag.getIntOr("happened", 0);

@@ -128,7 +128,7 @@ public abstract class Gamble extends Run {
 	protected void owe(ServerPlayer player, List<ItemStack> stacks, int ticks, double stake) {
 		double value = worth(stacks);
 		boolean big = !stacks.isEmpty() && value >= NEWS && value >= stake * 3;
-		owed.add(new Owed(player.getUUID(), stacks, time + ticks, big ? Component.translatable("event.lockout.gamble.news", player.getDisplayName(), stacks.getFirst().getCount(), stacks.getFirst().getHoverName()) : null));
+		owed.add(new Owed(player.getUUID(), stacks, time + ticks, big ? Component.translatable("event.lockout.gamble.news", player.getDisplayName(), stacks.stream().filter(s -> ItemStack.isSameItemSameComponents(s, stacks.getFirst())).mapToInt(ItemStack::getCount).sum(), stacks.getFirst().getHoverName()) : null));
 	}
 
 	private void pay(ServerPlayer player, Owed debt) {
@@ -179,24 +179,35 @@ public abstract class Gamble extends Run {
 
 	// ------------------------------------------------------------------ upgrade
 
-	/** A stack of something for a chance on one piece of something better. */
+	/** A stack of something for a chance on something better, or on a lot of something cheaper. */
 	static final class Upgrade extends Gamble {
 		@Override
-		protected boolean play(ServerPlayer player, String what, List<Cell> cells, List<ItemStack> stake, String target) {
+		protected boolean play(ServerPlayer player, String what, List<Cell> cells, List<ItemStack> stake, String wish) {
 			Values values = values();
-			if (stake.isEmpty() || busy(player) || !values.prize(target)) return false;
+			String[] parts = wish.split("\\*", 2);
+			String target = parts[1];
+			int amount = Integer.parseInt(parts[0]);
+			if (stake.isEmpty() || busy(player) || amount < 1 || amount > Casino.MOST || !values.prize(target)) return false;
 			// One stack of one thing, wherever it was in the pockets.
 			int count = stake.stream().mapToInt(ItemStack::getCount).sum();
 			if (count > stake.getFirst().getMaxStackSize() || stake.stream().anyMatch(s -> !ItemStack.isSameItemSameComponents(s, stake.getFirst()))) return false;
-			double worth = worth(stake), chance = Casino.chance(worth, values.all.get(target)), roll = random.nextDouble();
+			double worth = worth(stake), chance = Casino.chance(worth, values.all.get(target) * amount), roll = random.nextDouble();
 			take(player, cells);
-			owe(player, roll < chance ? List.of(Goods.stack(target, 1)) : List.of(), SPIN, worth);
+			owe(player, roll < chance ? stacks(target, amount) : List.of(), SPIN, worth);
 			CompoundTag tag = new CompoundTag();
 			tag.putDouble("chance", chance);
 			tag.putDouble("roll", roll);
 			tag.putString("target", target);
+			tag.putInt("amount", amount);
 			show(player, "gamble_spin", tag);
 			return true;
+		}
+
+		private static List<ItemStack> stacks(String id, int amount) {
+			int most = Goods.stack(id, 1).getMaxStackSize();
+			List<ItemStack> list = new ArrayList<>();
+			for (int left = amount; left > 0; left -= most) list.add(Goods.stack(id, Math.min(left, most)));
+			return list;
 		}
 	}
 

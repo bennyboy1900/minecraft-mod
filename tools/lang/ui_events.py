@@ -206,7 +206,38 @@ q=[('How many planks does a boat need?','Wie viele Bretter braucht ein Boot?',('
 ('What does an iron golem need besides iron?','Was braucht ein Eisengolem außer Eisen?',('A carved pumpkin','Einen geschnitzten Kürbis'),('A heart of the sea','Ein Herz des Meeres'),('Redstone','Redstone')),
 ('Which colour are lapis ores?','Welche Farbe hat Lapislazuli?',('Blue','Blau'),('Violet','Violett'),('Green','Grün')),
 ('What must you not do with an Enderman?','Was sollte man bei einem Enderman lassen?',('Look at him','Ihn ansehen'),('Give him blocks','Ihm Blöcke geben'),('Stand in the rain','Im Regen stehen')),
-('What does a Totem of Undying need to work?','Wie wirkt ein Totem der Unsterblichkeit?',('Hold it in a hand','In einer Hand halten'),('Wear it on the head','Auf dem Kopf tragen'),('Eat it','Aufessen'))]
+('What does a Totem of Undying need to work?','Wie wirkt ein Totem der Unsterblichkeit?',('Hold it in a hand','In einer Hand halten'),('Wear it on the head','Auf dem Kopf tragen'),('Eat it','Aufessen')),
+# Harder ones, to be guessed. Every number is taken from the code and data of 26.4.1, so check them after an update.
+('How many hearts does the Ender Dragon have?','Wie viele Herzen hat der Enderdrache?',('100','75','150')),
+('How many hearts does a Warden have?','Wie viele Herzen hat ein Warden?',('250','150','200')),
+('How many hearts does a Ghast have?','Wie viele Herzen hat ein Ghast?',('5','10','20')),
+('How many blocks does a diamond pickaxe last?','Wie viele Blöcke hält eine Diamantspitzhacke?',('1561','1024','2031')),
+('Which pickaxe is the fastest, unenchanted?','Welche Spitzhacke ist unverzaubert am schnellsten?',('Gold',)*2,('Diamond','Diamant'),('Netherite','Netherit')),
+('How long can you glide with new, unenchanted Elytra?','Wie lange fliegt man mit neuen Elytren ohne Verzauberung?',('About 7 min','Etwa 7 Min.'),('About 3 min','Etwa 3 Min.'),('About 15 min','Etwa 15 Min.')),
+('How many strongholds does a world have?','Wie viele Festungen gibt es in einer Welt?',('128','3','64')),
+('How likely does a portal frame already hold an eye?','Wie oft steckt im Endportalrahmen schon ein Auge?',('10 %','5 %','25 %')),
+('How often do Wither Skeletons drop a skull?','Wie oft droppen Wither-Skelette ihren Schädel?',('2.5 %','2,5 %'),('1 %','1 %'),('5 %','5 %')),
+('How rare is a naturally pink sheep?','Wie selten ist ein von Natur aus rosa Schaf?',('1 in 600','1 von 600'),('1 in 100','1 von 100'),('1 in 5000','1 von 5000')),
+('How many blocks can a piston push?','Wie viele Blöcke schiebt ein Kolben höchstens?',('12','10','16')),
+('How many blocks does a full beacon pyramid need?','Wie viele Blöcke braucht eine volle Leuchtfeuer-Pyramide?',('164','128','200')),
+('How much ancient debris is in full netherite armour?','Wie viel antiker Schrott steckt in voller Netheritrüstung?',('16','4','36')),
+('How many iron ingots does full armour cost?','Wie viele Eisenbarren kostet eine volle Rüstung?',('24','20','28')),
+('How many iron ingots does an anvil cost in total?','Wie viele Eisenbarren kostet ein Amboss insgesamt?',('31','27','36')),
+('How many bookshelves for the best enchantments?','Wie viele Bücherregale braucht der beste Zaubertisch?',('15','12','20')),
+('How often does a thrown egg hatch?','Wie oft schlüpft aus einem geworfenen Ei ein Küken?',('1 in 8','1 von 8'),('1 in 4','1 von 4'),('1 in 16','1 von 16')),
+('How long does lit TNT take to explode?','Wie lange braucht gezündetes TNT bis zur Explosion?',('4 seconds','4 Sekunden'),('3 seconds','3 Sekunden'),('6 seconds','6 Sekunden')),
+('How many items does a lava bucket smelt?','Wie viele Items schmilzt ein Lavaeimer im Ofen?',('100','64','80')),
+('After how many days without sleep do Phantoms come?','Nach wie vielen Tagen ohne Schlaf kommen Phantome?',('3','2','5')),
+('How much damage does an ender pearl deal to you?','Wie viel Schaden macht dir eine Enderperle?',('2.5 hearts','2,5 Herzen'),('1 heart','1 Herz'),('4 hearts','4 Herzen')),
+('How often does gravel drop flint?','Wie oft droppt Kies einen Feuerstein?',('10 %','5 %','25 %')),
+('How often do oak leaves drop an apple?','Wie oft droppt Eichenlaub einen Apfel?',('0.5 %','0,5 %'),('2 %','2 %'),('5 %','5 %')),
+('What does an ender chest drop without Silk Touch?','Was droppt eine Endertruhe ohne Behutsamkeit?',('8 obsidian','8 Obsidian'),('4 obsidian','4 Obsidian'),('Nothing','Nichts')),
+('When does a dropped item disappear?','Wann verschwindet ein gedropptes Item?',('After 5 min','Nach 5 Min.'),('After 3 min','Nach 3 Min.'),('After 10 min','Nach 10 Min.')),
+('How little obsidian is enough for a Nether portal?','Wie wenig Obsidian reicht für ein Netherportal?',('10','12','14')),
+('How often do Piglins give ender pearls for gold?','Wie oft geben Piglins für Gold Enderperlen her?',('About 2 %','Etwa 2 %'),('About 5 %','Etwa 5 %'),('About 10 %','Etwa 10 %')),
+('What fills the most hunger?','Was füllt den meisten Hunger?',('Steak',)*2,('Golden carrot','Goldene Karotte'),('Golden apple','Goldener Apfel')),
+('How long can you hold your breath under water?','Wie lange kann man unter Wasser die Luft anhalten?',('15 seconds','15 Sekunden'),('10 seconds','10 Sekunden'),('30 seconds','30 Sekunden')),
+('How long does obsidian take with a diamond pickaxe?','Wie lange braucht eine Diamantspitzhacke für Obsidian?',('About 9 s','Etwa 9 s'),('About 5 s','Etwa 5 s'),('About 15 s','Etwa 15 s'))]
 for i,t in enumerate(q):
     L[f'event.lockout.quiz.q{i}']=(t[0],t[1])
     a=t[2] if len(t)==3 else None
@@ -240,7 +271,7 @@ dynamic_zoom|Zoom by Speed|Tempo-Zoom|The faster you go, the more it zooms out.|
 portal_gun|Portal Gun|Portalkanone|You get a portal gun.|Du kriegst eine Portal Gun.
 multi_jump|Multi Jump|Mehrfachsprung|Jump in the air as often as you like.|Spring in der Luft, so oft du willst.
 random_enchants|Wild Magic|Wilde Magie|Every tool you carry gets random enchantments. Even ones that make no sense.|Alles Werkzeug, das du hast, wird zufällig verzaubert. Auch mit völligem Quatsch, und der wirkt.
-inventory_upgrade|Tool Upgrade|Werkzeug-Upgrade|All your tools get one level better. For good.|Alle deine Tools werden eine Stufe besser. Für immer.
+inventory_upgrade|Tool Upgrade|Werkzeug-Upgrade|All your tools get one tier better. Netherite gets more Efficiency, blades get Sharpness.|Alle deine Tools werden eine Stufe besser. Netherite bekommt mehr Effizienz, Klingen Schärfe.
 random_durability|Wear Roulette|Verschleiß-Roulette|Your tools and armor get random durability. Good luck.|Deine Werkzeuge und deine Rüstung kriegen zufällige Haltbarkeit. Viel Glück.
 time_stop|Time Stop|Zeitstopp|Everything stops except you.|Alles steht still, nur du nicht.
 time_rewind|Rewind|Zurückspulen|The last 15 seconds get rewound.|Die letzten 15 Sekunden werden zurückgespult.
@@ -358,7 +389,7 @@ e('''
 simon|Simon Says|Simon sagt|Do it only if Simon says so.|Mach es nur, wenn Simon es sagt.
 speed_limit|Speed Trap|Blitzermarathon|Speed trap! Don't run too fast.|Blitzer! Lauf nicht zu schnell.
 piano|Floor Piano|Bodenklavier|Step on the glowing keys.|Tritt auf die leuchtenden Tasten.
-shell_game|Shell Game|Hütchenspiel|Where's the pearl? Pick with 1 to 3.|Wo ist die Perle? Wähl mit 1 bis 3.
+shell_game|Shell Game|Hütchenspiel|Where's the pearl? Pick with 1 to 3 and it's yours.|Wo ist die Perle? Wähl mit 1 bis 3, dann gehört sie dir.
 bomb|Bomb Squad|Bombenkommando|Cut the right wire or you blow up. 1 to 3, then sneak.|Schneid das richtige Kabel durch oder du fliegst in die Luft. 1 bis 3, dann schleichen.
 red_button|Do Not Press|Nicht drücken|Do NOT press the button.|Drück NICHT auf den Knopf.
 fake_news|Breaking News|Eilmeldung|Something bad is about to happen. Maybe.|Gleich passiert was Schlimmes. Vielleicht.
@@ -756,7 +787,7 @@ only_red|Only Red|Nur Rot|Everything is grey. Whatever is red wants to kill you.
 face_cam|Face Cam|Gesichtskamera|The camera hangs right in front of your face.|Die Kamera hängt dir direkt vor dem Gesicht.
 ''')
 e('''
-armor_upgrade|Armor Upgrade|Rüstungs-Upgrade|Your armor gets one tier better. For good.|Deine Rüstung wird eine Stufe besser. Für immer.
+armor_upgrade|Armor Upgrade|Rüstungs-Upgrade|Your armor gets one tier better. Netherite gets more Protection.|Deine Rüstung wird eine Stufe besser. Netherite bekommt mehr Schutz.
 full_enchant|Fully Enchanted|Voll verzaubert|You get a random tool, weapon or piece of armor with the best enchantments on it.|Du bekommst ein zufälliges Werkzeug, eine Waffe oder ein Rüstungsteil mit den besten Verzauberungen drauf.
 material_roulette|Material Roulette|Material-Roulette|Your tools and armor get a random material.|Dein Werkzeug und deine Rüstung bekommen ein zufälliges Material.
 oven_pickaxe|Furnace Pickaxe|Ofen-Spitzhacke|Your pickaxe smelts everything it mines.|Deine Spitzhacke schmilzt alles, was sie abbaut.
@@ -1255,6 +1286,9 @@ ready|Ready|Bereit
 drop|Put an item in|Leg ein Item rein
 pick|Pick a target|Such dir ein Ziel aus
 hopeless|Your stake is worth more than that|Dein Einsatz ist mehr wert als das
+too_few|Too few for that. Click the item again|Zu wenig dafür. Klick nochmal auf das Item
+more|Click: one more (Shift: 10)|Klick: eins mehr (Shift: 10)
+less|Click: one less (Shift: 10)|Klick: eins weniger (Shift: 10)
 search|Search...|Suchen...
 nothing|Nothing found|Nichts gefunden
 upgrade|Upgrade|Upgrade
@@ -1426,7 +1460,7 @@ entity.lockout.cracker|Firecracker|Böller
 ''')
 e('''
 betting|Betting Office|Wettbüro|One question, everybody bets. Whoever is closest gets what the others put in.|Eine Frage, alle wetten. Wer am nächsten dran ist, kriegt den Einsatz der anderen.
-rule_vote|Rule Vote|Regel-Abstimmung|Vote on new rules. They all stay until the end. The more players, the fewer votes.|Ihr stimmt über neue Regeln ab. Alle bleiben bis zum Schluss. Je mehr Spieler, desto weniger Abstimmungen.
+rule_vote|Rule Vote|Regel-Abstimmung|Vote on new rules. They all stay until the round is over. The more players, the fewer votes.|Ihr stimmt über neue Regeln ab. Alle bleiben, bis die Runde vorbei ist. Je mehr Spieler, desto weniger Abstimmungen.
 bans|Ban Round|Verbotsrunde|Everybody bans one thing. For everyone, themselves included.|Jeder verbietet eine Sache. Für alle, auch für sich selbst.
 ''')
 x('event.lockout.betting.','''
@@ -1532,7 +1566,7 @@ hungry_jump|Jumping Makes Hungry|Springen macht hungrig|Every jump costs a bit o
 no_hunger|No Hunger|Kein Hunger|Your food bar stays as it is.|Deine Hungerleiste bleibt, wie sie ist.
 fast_players|Quick Feet|Schnelle Füße|You walk 15% faster.|Du läufst 15 % schneller.
 small_players|Shrunk|Geschrumpft|You are a quarter smaller.|Du bist ein Viertel kleiner.
-big_players|Grown|Gewachsen|You are a quarter bigger.|Du bist ein Viertel größer.
+big_players|Grown|Gewachsen|You are a bit bigger, but still fit through doors.|Du bist etwas größer, passt aber noch durch Türen.
 less_gravity|Less Gravity|Weniger Schwerkraft|You fall more slowly and jump further.|Du fällst langsamer und springst weiter.
 quick_digging|Quick Digging|Schneller abbauen|You mine 50% faster.|Du baust 50 % schneller ab.
 more_ore|More Ore|Mehr Erz|Every ore drops one more.|Jedes Erz droppt eins mehr.

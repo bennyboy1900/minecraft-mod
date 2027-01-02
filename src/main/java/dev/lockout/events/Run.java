@@ -572,6 +572,11 @@ public abstract class Run {
 		changed.computeIfAbsent(entity, e -> new HashSet<>()).add(attribute);
 	}
 
+	/** Forgets creatures that are gone. Only for what runs much longer than an event. */
+	protected void tidy() {
+		changed.keySet().removeIf(Entity::isRemoved);
+	}
+
 	protected boolean isChanged(LivingEntity entity) {
 		return changed.containsKey(entity);
 	}

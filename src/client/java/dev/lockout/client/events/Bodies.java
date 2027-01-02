@@ -125,7 +125,7 @@ public final class Bodies {
 		if (!TUMBLES.isEmpty()) falling();
 		boolean events = ClientMatch.present && ClientMatch.isEvents();
 		if (events && EventView.active("big_heads")) Heads.set(true, true);
-		else Heads.grow(true, events ? MixerView.heads() : 1, false);
+		else Heads.grow(true, events ? MixerView.heads() : 1, true);
 		if (BODIES.isEmpty()) return;
 		boolean fat = EventView.active("diet"), wall = EventView.active("wall_run");
 		var level = Minecraft.getInstance().level;
@@ -149,7 +149,7 @@ public final class Bodies {
 		float big = ClientMatch.present && ClientMatch.isEvents() && Heads.has(entity) ? EventView.strength("big_heads", 14, 10) : 0;
 		float flat = FLAT.containsKey(entity.getId()) ? Math.min(1, (EventView.now() - FLAT.get(entity.getId())) / 4) : 0;
 		Tumble tumble = TUMBLES.get(entity.getId());
-		float turned = big <= 0 && Heads.has(entity) && !(entity instanceof net.minecraft.world.entity.player.Player) ? MixerView.heads() : 1;
+		float turned = big <= 0 && Heads.has(entity) ? MixerView.heads() : 1;
 		if (body == null && big <= 0 && turned == 1 && flat <= 0 && tumble == null) {
 			state.setData(LOOK, null);
 			return;

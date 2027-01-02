@@ -5,6 +5,7 @@ import dev.lockout.Sounds;
 import dev.lockout.client.Style;
 import dev.lockout.client.events.EventView;
 import dev.lockout.client.ui.Panel;
+import dev.lockout.client.ui.UiSounds;
 import dev.lockout.core.Casino;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -23,6 +24,8 @@ final class UpgradeScreen extends GambleScreen {
 	private static final float LENGTH = 4.3F, CX = LEFT + LW / 2, CY = TOP + 55;
 	private static final int TURNS = 6;
 	private static String target = "netherite_ingot";
+	/** How many of it somebody wants. */
+	private static int amount = 1;
 
 	private String query = "";
 	private List<Row> rows = List.of();
@@ -110,7 +113,7 @@ final class UpgradeScreen extends GambleScreen {
 			spin = null;
 			after = false;
 		}
-		double worth = spin != null ? playedWorth : worth(), price = values().all.getOrDefault(target, 0.0), chance = spin != null ? spin.getDoubleOr("chance", 0) : Casino.chance(worth, price);
+		double worth = spin != null ? playedWorth : worth(), price = values().all.getOrDefault(target, 0.0) * amount, chance = spin != null ? spin.getDoubleOr("chance", 0) : Casino.chance(worth, price);
 		boolean won = spin != null && spin.getDoubleOr("roll", 1) < chance;
 
 		// Nobody wants to swap four ingots for a chance at one.
@@ -123,13 +126,19 @@ final class UpgradeScreen extends GambleScreen {
 		ItemStack shown = spin != null ? played : stack();
 		place(0, LEFT + 14, TOP + 34, 38, shown, shown.isEmpty() ? 0 : GREEN);
 		d.centered(Component.literal(number(worth)), LEFT + 33, TOP + 78, 1, worth > 0 ? TEXT : GREY);
-		ItemStack prize = Panel.stack(target);
-		hole(LEFT + LW - 52, TOP + 34, 38, 0, GOLD);
+		ItemStack prize = Panel.stack(target).copyWithCount(amount);
+		// Like the stake on the other side: a click takes some of it away again.
+		float hot = widget("target", LEFT + LW - 52, TOP + 34, 38, 38, b -> want(-step()));
+		hole(LEFT + LW - 52, TOP + 34, 38, hot, GOLD);
+		if (hot("target")) {
+			if (amount > 1) tip(prize, word("less"));
+			else tip(prize);
+		}
 		thing(prize, LEFT + LW - 33, TOP + 53, 24 * (after && won ? 1.2F : 1));
 		d.centered(Component.literal(number(price)), LEFT + LW - 33, TOP + 78, 1, TEXT);
 		wheel((float) chance, spinning, after, won);
 
-		Component line = spinning ? word("spinning") : after ? won ? word("won") : word(spin.getDoubleOr("roll", 1) < chance + 0.03 ? "close" : "lost") : remark(worth <= 0 ? word("drop") : cheap ? word("hopeless") : word("ready"));
+		Component line = spinning ? word("spinning") : after ? won ? word("won") : word(spin.getDoubleOr("roll", 1) < chance + 0.03 ? "close" : "lost") : remark(worth <= 0 ? word("drop") : cheap ? word(amount < Casino.MOST ? "too_few" : "hopeless") : word("ready"));
 		int color = spinning ? GOLD : after ? won ? GREEN : RED : remarking() ? RED : worth <= 0 ? GREY : cheap ? RED : GREEN;
 		d.fittedCentered(line, CX, TOP + 99, 1, LW - 20, color);
 
@@ -138,9 +147,16 @@ final class UpgradeScreen extends GambleScreen {
 		if (!busy()) refresh(worth);
 		if (rows.isEmpty()) d.centered(word("nothing"), RIGHT + RW / 2, TOP + 62, 0.9F, GREY);
 		String over = list(rows, RIGHT + 6, TOP + 27, RW - 12, 79, target, id -> {
-			if (!busy()) target = id;
+			if (id.equals(target)) want(step());
+			else if (!busy()) {
+				target = id;
+				amount = 1;
+			}
 		});
-		if (over != null) tip(Panel.stack(over));
+		if (over != null) {
+			if (over.equals(target)) tip(Panel.stack(over).copyWithCount(amount), word("more"));
+			else tip(Panel.stack(over));
+		}
 
 		board(RIGHT, LOW, RW, 110);
 		label("chance", RIGHT + 10, LOW + 9, 80);
@@ -150,7 +166,7 @@ final class UpgradeScreen extends GambleScreen {
 		d.text(Component.literal(worth > 0 ? "×" + number(Math.round(price / worth * 100) / 100.0) : "—"), RIGHT + 112, LOW + 26, 1.1F, GOLD);
 		big("go", word(spinning ? "spinning" : "upgrade"), RIGHT + 9, LOW + 68, RW - 18, 32, worth() > 0 && !cheap && !busy(), GREEN, () -> {
 			waiting = Util.getMillis();
-			send("g_up", target);
+			send("g_up", amount + "*" + target);
 		});
 	}
 
@@ -165,7 +181,7 @@ final class UpgradeScreen extends GambleScreen {
 			notch = now;
 			if (seconds() >= LENGTH) {
 				told = true;
-				if (won) won(Panel.stack(spin.getStringOr("target", target)).copy(), playedWorth);
+				if (won) won(Panel.stack(spin.getStringOr("target", target)).copyWithCount(spin.getIntOr("amount", 1)), playedWorth);
 				else {
 					play(Sounds.GAMBLE_LOSE, 1);
 					shake();
@@ -211,6 +227,20 @@ final class UpgradeScreen extends GambleScreen {
 
 	// ------------------------------------------------------------------ target
 
+	private int step() {
+		return minecraft.hasShiftDown() ? 10 : 1;
+	}
+
+	private void want(int more) {
+		int wanted = Math.clamp(amount + more, 1, Casino.MOST);
+		if (busy() || wanted == amount) {
+			deny(null);
+			return;
+		}
+		amount = wanted;
+		UiSounds.play(more > 0 ? Sounds.GAMBLE_INSERT : Sounds.CHANGE, 0.95F, 0.7F);
+	}
+
 	private void search() {
 		round(RIGHT + 6, TOP + 6, RW - 12, 17, 2, HOLE);
 		boolean blink = Util.getMillis() / 500 % 2 == 0;
@@ -227,20 +257,25 @@ final class UpgradeScreen extends GambleScreen {
 	}
 
 	private void refresh(double worth) {
-		String key = query + "|" + Math.round(worth * 1000);
+		String key = query + "|" + Math.round(worth * 1000) + "|" + amount + "*" + target;
 		if (key.equals(rowsFor)) return;
 		rowsFor = key;
 		String wanted = query.toLowerCase(Locale.ROOT).strip();
-		List<Row> list = new ArrayList<>();
+		List<Row> list = new ArrayList<>(), cheaper = new ArrayList<>();
 		// The pool is sorted by value, so the best chance comes first.
 		for (Casino.Good good : values().pool) {
-			if (wanted.isEmpty() && good.value() < worth * 1.02) continue;
+			boolean several = wanted.isEmpty() && good.value() < worth * 1.02;
+			if (several && good.value() * Casino.MOST < worth * 1.02) continue;
 			ItemStack stack = Panel.stack(good.id());
 			if (!wanted.isEmpty() && !stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(wanted) && !good.id().contains(wanted.replace(' ', '_'))) continue;
-			list.add(new Row(stack, stack.getHoverName(), worth > 0 ? percent(Casino.chance(worth, good.value())) : number(good.value()), worth > 0 ? GREEN : GOLD, good.id()));
+			int count = good.id().equals(target) ? amount : 1;
+			double value = good.value() * count;
+			(several ? cheaper : list).add(new Row(stack.copyWithCount(count), stack.getHoverName(), worth > 0 ? percent(Casino.chance(worth, value)) : number(value), worth > 0 ? GREEN : GOLD, good.id()));
 		}
 		// Without a stake there are no chances yet, then the good things are what one wants to see.
 		if (worth <= 0) java.util.Collections.reverse(list);
+		// What only pays off in numbers comes last, the dearest of it first.
+		list.addAll(cheaper.reversed());
 		rows = list;
 	}
 

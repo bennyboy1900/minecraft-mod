@@ -168,10 +168,34 @@ public final class CouncilView {
 
 	/** Left is the list of events, so the cards share what is left of the row. */
 	static void draw(Draw d, EventView.Live l) {
-		if (ClientMatch.halted || CameraRig.onStage()) return;
 		boolean ban = l.id().equals("bans");
-		ListTag list = l.data().getListOrEmpty(ban ? "bans" : "rules");
-		if (list.isEmpty()) return;
+		draw(d, l, l.id(), ban ? l.data().getListOrEmpty("bans") : rules());
+	}
+
+	private static ListTag rules() {
+		return ClientMatch.raw.getCompoundOrEmpty("events").getListOrEmpty("rules");
+	}
+
+	/** Rules outlive their vote. Then only their pictures stay, at the edge, until somebody wants to read them. */
+	static void kept(Draw d) {
+		ListTag list = rules();
+		if (list.isEmpty() || ClientMatch.halted || CameraRig.onStage() || EventView.active("rule_vote")) return;
+		if (EventsHud.details()) {
+			draw(d, null, "rule_vote", list);
+			return;
+		}
+		int rows = Math.max(1, (int) ((d.height() - 58 - 50) / 16));
+		for (int i = 0; i < list.size(); i++) {
+			float x = d.width() - 18 - i / rows * 16, y = 58 + i % rows * 16;
+			d.round(x, y, 14, 14, 2, DARK);
+			d.rect(x + 2, y + 13, 10, 1, RED);
+			d.item(((CompoundTag) list.get(i)).getStringOr("icon", "barrier"), x + 7, y + 6.5F, 10);
+		}
+	}
+
+	private static void draw(Draw d, EventView.Live l, String event, ListTag list) {
+		if (list.isEmpty() || ClientMatch.halted || CameraRig.onStage()) return;
+		boolean ban = event.equals("bans");
 		float from = 134, room = d.width() - from - 6, w = 88, h = ban ? 21 : 17, gap = 3;
 		int row = Math.max(1, Math.min(list.size(), (int) ((room + gap) / (w + gap))));
 		if (row == 1) w = Math.min(w, room);
@@ -184,36 +208,48 @@ public final class CouncilView {
 			int inRow = Math.min(row, list.size() - i / row * row);
 			float x = mid - (inRow * (w + gap) - gap) / 2 + i % row * (w + gap);
 			y = 5 + i / row * (h + gap);
+			// The list below says it all.
+			if (!ban && EventsHud.details()) break;
 			float hot = id.equals(tried) ? Math.max(0, 1 - (Util.getMillis() - triedAt) / 600F) : 0;
 			if (hot > 0 && !EventView.calm()) x += Mth.sin(hot * 26) * 3 * hot;
 			d.round(x, y, w, h, 2, Style.mix(DARK, 0xFFB0202F, hot));
 			d.rect(x + 2, y + h - 1, w - 4, 1, RED);
 			d.item(t.getStringOr("icon", "barrier"), x + 10, y + h / 2, 12);
 			if (ban) d.item("barrier", x + 14, y + h / 2 + 4, 7);
-			d.fitted(name(l.id(), id), x + 20, y + (ban ? 3.5F : 5), 0.8F, w - 24, 0xFFFFF0F0);
+			d.fitted(name(event, id), x + 20, y + (ban ? 3.5F : 5), 0.8F, w - 24, 0xFFFFF0F0);
 			if (ban) d.fitted(by(t), x + 20, y + 12.5F, 0.65F, w - 24, 0xFFD79AA2);
 		}
 		if (ban) return;
 		// Whoever holds the key of the player list reads what the rules mean.
 		if (EventsHud.details()) {
 			// The cards of the events open on the left at the same time.
-			float side = 190, wide = Math.min(230, d.width() - side - 6), top = y + h + 4, middle = Math.max(mid, side + wide / 2);
-			for (int i = 0; i < list.size(); i++) {
-				CompoundTag t = (CompoundTag) list.get(i);
-				String id = t.getStringOr("rule", "");
-				Component text = text(l.id(), id);
-				float high = d.font.split(text, (int) ((wide - 28) / 0.8F)).size() * 8.5F + 17;
-				d.round(middle - wide / 2, top, wide, high, 2, DARK);
-				d.rect(middle - wide / 2, top + 2, 1, high - 4, RED);
-				d.item(t.getStringOr("icon", "barrier"), middle - wide / 2 + 12, top + 11, 13);
-				d.fitted(name(l.id(), id), middle - wide / 2 + 23, top + 4, 0.85F, wide - 28, 0xFFFFF0F0);
-				d.wrapped(text, middle - wide / 2 + 23, top + 14, 0.8F, wide - 28, 0xFFD9C4C6, false);
-				top += high + 3;
-			}
+			float wide = Math.min(230, d.width() - 196), top = 5, middle = Math.max(mid, 190 + wide / 2), high = 0;
+			for (var t : list) high += lines(d, event, (CompoundTag) t, wide) + 3;
+			// A whole round can bring more rules than fit under each other.
+			float small = Math.clamp((d.height() - top - 4) / high, 0.4F, 1);
+			d.at(middle, top, small, () -> {
+				float at = 0;
+				for (var entry : list) {
+					CompoundTag t = (CompoundTag) entry;
+					String id = t.getStringOr("rule", "");
+					float tall = lines(d, event, t, wide);
+					d.round(-wide / 2, at, wide, tall, 2, DARK);
+					d.rect(-wide / 2, at + 2, 1, tall - 4, RED);
+					d.item(t.getStringOr("icon", "barrier"), 12 - wide / 2, at + 11, 13);
+					d.fitted(name(event, id), 23 - wide / 2, at + 4, 0.85F, wide - 28, 0xFFFFF0F0);
+					d.wrapped(text(event, id), 23 - wide / 2, at + 14, 0.8F, wide - 28, 0xFFD9C4C6, false);
+					at += tall + 3;
+				}
+			});
 			return;
 		}
+		if (l == null) return;
 		int every = Math.max(1, l.data().getIntOr("every", 600)), left = every - Math.max(0, ClientMatch.running - l.begin()) % every;
 		if (l.left() > left + 10) d.centeredShadowed(Component.translatable("event.lockout.rule_vote.next", (left + 19) / 20), mid, y + h + 3, 0.7F, 0xFFD79AA2);
+	}
+
+	private static float lines(Draw d, String event, CompoundTag rule, float wide) {
+		return d.font.split(text(event, rule.getStringOr("rule", "")), (int) ((wide - 28) / 0.8F)).size() * 8.5F + 17;
 	}
 
 	public static MutableComponent by(CompoundTag tag) {

@@ -392,19 +392,8 @@ final class Console {
 			case "find" -> {
 				return context.computeOnClient(client -> find(client, a[1], a.length > 2 ? Integer.parseInt(a[2]) : 12));
 			}
-			// rule <id>: as if everybody had voted for it, while a rule vote is running.
-			case "rule" -> world.getServer().runOnServer(server -> {
-				try {
-					for (Object live : (List<?>) field(dev.lockout.game.Match.of(server).mode(), "active")) {
-						Object run = field(live, "run");
-						if (!run.getClass().getSimpleName().equals("RuleVote")) continue;
-						@SuppressWarnings("unchecked") var rules = (java.util.Set<String>) field(run, "rules");
-						rules.add(a[1]);
-					}
-				} catch (ReflectiveOperationException e) {
-					throw new IllegalStateException(e);
-				}
-			});
+			// rule <id>: as if everybody had voted for it.
+			case "rule" -> world.getServer().runOnServer(server -> ((dev.lockout.events.EventsMode) dev.lockout.game.Match.of(server).mode()).rule(a[1]));
 			// How big everybody is for this client, and how big they should be.
 			case "sizes" -> {
 				return context.computeOnClient(client -> client.level.players().stream().map(p -> p.getPlainTextName() + " " + p.getBbHeight() + "/"

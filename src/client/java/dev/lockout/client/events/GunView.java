@@ -216,7 +216,7 @@ public final class GunView {
 		if (now == 0 && before < 0) HardwareView.play(p, "gun.open", 0.7F, 1);
 		if (now == 3) HardwareView.play(p, "gun.casing", 0.4F, 0.95F + RANDOM.nextFloat() * 0.1F);
 		if (now == 8 && shells == 0 || now == 11) HardwareView.play(p, "gun.shell", 0.7F, now == 8 ? 0.95F : 1.05F);
-		if (now == Shotgun.RELOAD - 3) HardwareView.play(p, "gun.close", 0.85F, 1);
+		if (now == Shotgun.RELOAD - 3) HardwareView.play(p, "gun.close", 1, 1);
 	}
 
 	/** The machine pushes the other way. Movement belongs to the client. */

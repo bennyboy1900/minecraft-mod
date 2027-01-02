@@ -40,7 +40,7 @@ final class MechanicsEvents {
 		g.add("portal_gun", "end_portal_frame", "good", 3, 60, 1.2, "hotbar place", s -> !s.end(), PortalGun::new);
 		g.add("multi_jump", "rabbit_hide", "good", 2, 45, 1, "gravity", s -> true, AirJump::new);
 		g.add("random_enchants", "enchanted_book", "good", 3, 3, 0.9, "card", s -> ToolEvents.anybody(s, i -> i.isDamageableItem()), ToolEvents.Enchant::new);
-		g.add("inventory_upgrade", "smithing_table", "good", 3, 3, 0.6, "card", s -> ToolEvents.anybody(s, i -> ToolEvents.better(i) != null), ToolEvents.Upgrade::new);
+		g.add("inventory_upgrade", "smithing_table", "good", 3, 3, 0.6, "card", s -> ToolEvents.anybody(s, i -> ToolEvents.better(i) != null || ToolEvents.best(i)), ToolEvents.Upgrade::new);
 		g.add("random_durability", "grindstone", "mixed", 3, 3, 0.7, "card", s -> ToolEvents.anybody(s, ToolEvents::wears), ToolEvents.Durability::new);
 		g.add("time_stop", "sculk_shrieker", "good", 3, 25, 1, "time", s -> true, TimeEvents.Stop::new);
 		g.add("tickspeed", "clock", "mixed", 3, 180, 1.2, "time hotbar card", s -> true, Tempo::new);

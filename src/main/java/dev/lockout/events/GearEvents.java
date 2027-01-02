@@ -108,6 +108,8 @@ final class GearEvents {
 
 	/** Piece by piece from head to toe, each with the blow of a hammer. */
 	private static final class ArmorUpgrade extends Run {
+		private static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> PROTECTION = net.minecraft.world.item.enchantment.Enchantments.PROTECTION;
+
 		private static String next(String material) {
 			return switch (material) {
 				case "leather" -> "copper";
@@ -125,7 +127,8 @@ final class GearEvents {
 			if (!before.isEmpty() && !own(before)) return;
 			String[] parts = before.isEmpty() ? null : parts(before);
 			ItemStack after = before.isEmpty() ? new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("leather_" + List.of("helmet", "chestplate", "leggings", "boots").get(i))))
-					: parts == null ? before : made(before, next(parts[0]), parts[1]);
+					: parts == null ? before
+					: parts[0].equals("netherite") ? ToolEvents.raised(p, before, PROTECTION) : made(before, next(parts[0]), parts[1]);
 			if (after == before) return;
 			p.setItemSlot(BODY[i], after);
 			Vec3 at = p.position().add(0, p.getBbHeight() * (0.95 - i * 0.28), 0);
@@ -137,6 +140,7 @@ final class GearEvents {
 			tag.putString("from", before.isEmpty() ? "" : id(before));
 			tag.putString("to", id(after));
 			tag.putInt("n", i);
+			if (parts != null && parts[0].equals("netherite")) tag.putInt("level", net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(p.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(PROTECTION), after));
 			show(p, "forged", tag);
 			if (i == 3) sound(p, SoundEvents.PLAYER_LEVELUP, 0.7F, 1.2F);
 		}
