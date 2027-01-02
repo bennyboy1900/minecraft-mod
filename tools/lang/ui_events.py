@@ -1253,6 +1253,9 @@ ready|Ready|Bereit
 drop|Put an item in|Leg ein Item rein
 pick|Pick a target|Such dir ein Ziel aus
 hopeless|Your stake is worth more than that|Dein Einsatz ist mehr wert als das
+too_few|Too few for that. Click the item again|Zu wenig dafür. Klick nochmal auf das Item
+more|Click: one more (Shift: 10)|Klick: eins mehr (Shift: 10)
+less|Click: one less (Shift: 10)|Klick: eins weniger (Shift: 10)
 search|Search...|Suchen...
 nothing|Nothing found|Nichts gefunden
 upgrade|Upgrade|Upgrade
