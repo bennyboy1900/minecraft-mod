@@ -13,6 +13,8 @@ public final class Casino {
 	/** Share of the stake that comes back on average. */
 	public static final double UPGRADE = 0.9, PRIZES = 0.92, CRASH = 0.95;
 	public static final double BEST_CHANCE = 0.9;
+	/** Pieces of the target that somebody can ask for at once. */
+	public static final int MOST = 64;
 	/** How fast the rocket climbs: doubled after about four and a half seconds. */
 	private static final double CLIMB = 0.0075;
 	/** The way to the dragon. Events give these half as often as everything else. */
