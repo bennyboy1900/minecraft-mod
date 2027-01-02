@@ -40,6 +40,8 @@ public final class Sprint implements ModInitializer {
 				for (String one : scout.split(",")) {
 					long t = System.nanoTime();
 					var site = dev.kilabor.play.Scout.rate(server, Long.parseLong(one), 1e9, true);
+					var quick = dev.kilabor.play.Scout.rate(server, Long.parseLong(one), 1e9, false);
+					KiLabor.LOGGER.info("SCOUT stronghold exact {} quick {}", site.stronghold(), quick.stronghold());
 					KiLabor.LOGGER.info("SCOUT {} {} min, {} ms", site, Math.round(site.minutes() * 10) / 10.0, (System.nanoTime() - t) / 1000000);
 				}
 				for (int i = 0; i < 3; i++) dev.kilabor.play.Scout.search(server, 3, 2500);

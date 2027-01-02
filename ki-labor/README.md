@@ -34,7 +34,7 @@ Das Ergebnis liegt in `build/libs`. Die Mod ist für den Einzelspieler gedacht.
 | Maus ziehen, Mausrad | Kamera um den Bot drehen, näher ran oder weiter weg |
 | Tab halten | im Speedrun alle Schritte neben der Rangliste |
 
-Alle Tasten lassen sich in den Minecraft-Optionen ändern.
+Alle Tasten lassen sich in den Minecraft-Optionen ändern. In Welten von Rambazamba tun K, U, Komma und Punkt nichts.
 
 ## Speedrun
 
@@ -64,7 +64,7 @@ Auf der Seite **Gelernt** steht, wo die Zeit bleibt, welche Wahl bisher am schne
 
 **Ganze Läufe:** Mit erfahrenen Bots, leichter Schwierigkeit und Weiterspielen nach dem Tod besiegten in vier Welten 12 von 18 Läufen den Drachen, der schnellste nach 50 Minuten, in der Mitte lagen sie bei knapp 80. In den drei Durchgängen davor war es etwa jeder zweite, ganz am Anfang 2 von 17. Den größten Unterschied machte ein behobener Fehler: Nach 25 Minuten im Nether gingen die Bots mit einem Auge zu wenig los, und am Endportal fehlte ihnen dann genau eins. Außerdem gibt niemand mehr so früh auf, der die Lohenruten schon hat, ein Lauf darf also länger dauern als früher.
 
-**Ausgesuchte Welten:** Bevor eine Trainingsrunde beginnt, vergleicht das Labor etwa drei Sekunden lang viele Weltseeds und nimmt die mit den kürzesten Wegen zu Dorf, Festung und Stronghold. Das Gelände und die Bots bleiben dabei ganz normales Minecraft. Im Spiel steht beim Lauf dabei, ob seine Welt ausgesucht oder zufällig ist, und der Reiter „Fortschritt“ zeigt beide auch getrennt, denn Zeiten aus ausgesuchten Welten sind nicht mit zufälligen vergleichbar. Mit „Gute Welten aussuchen“ in den Optionen schaltest du das ab. Eigene Runden laufen immer in einer zufälligen Welt. Im Test mit vier ausgesuchten Welten besiegten 8 von 18 Läufen den Drachen, der schnellste nach 44 Minuten, in der Mitte lagen die Siege bei etwa 75. In einer der vier Welten kam dabei keiner ins Stronghold, weil alle mit dem Boot endlos zwischen Ufer und Stronghold unter dem Meer pendelten. Das ist danach behoben und nur als Übung in dieser Welt geprüft, nicht mit neuen ganzen Läufen.
+**Ausgesuchte Welten:** Bevor eine Trainingsrunde beginnt, vergleicht das Labor etwa eine Sekunde lang viele Weltseeds (für die nächste Generation sucht es schon im Hintergrund weiter) und nimmt die mit den kürzesten Wegen zu Dorf, Festung und Stronghold. Das Gelände und die Bots bleiben dabei ganz normales Minecraft. Im Spiel steht beim Lauf dabei, ob seine Welt ausgesucht oder zufällig ist, und der Reiter „Fortschritt“ zeigt beide auch getrennt, denn Zeiten aus ausgesuchten Welten sind nicht mit zufälligen vergleichbar. Mit „Gute Welten aussuchen“ in den Optionen schaltest du das ab. Eigene Runden laufen immer in einer zufälligen Welt. Im Test mit vier ausgesuchten Welten besiegten 8 von 18 Läufen den Drachen, der schnellste nach 44 Minuten, in der Mitte lagen die Siege bei etwa 75. In einer der vier Welten kam dabei keiner ins Stronghold, weil alle mit dem Boot endlos zwischen Ufer und Stronghold unter dem Meer pendelten. Das ist danach behoben und nur als Übung in dieser Welt geprüft, nicht mit neuen ganzen Läufen.
 
 **Der Drache:** Seine Flügel schieben jeden weg, der von der Seite kommt, auch wenn er sitzt. Die Bots gehen deshalb im Bogen nach vorn und stellen sich vor sein Maul, einen Block hoch, damit der Atem unter ihnen durchzieht. Bei der Landung halten sie Abstand, mit wenig Leben gehen sie erst essen, und Kristalle geben sie nicht mehr auf. Im letzten Durchgang gewannen damit 9 von 11, die ins Ende kamen, vorher 8 von 16.
 
