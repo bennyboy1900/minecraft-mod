@@ -68,6 +68,7 @@ public final class EventWorld {
 		EventDanger.clear();
 		EventBends.clear();
 		EventGear.clear();
+		PrizeView.clear();
 		Trip.clear();
 		ChairsView.clear();
 		Figures.clear();
@@ -149,6 +150,7 @@ public final class EventWorld {
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (BigTools.accept(tag.getStringOr("what", ""), tag, at, now) || StrikeView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (HomingView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
+		if (PrizeView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (CrewView.accept(tag.getStringOr("what", ""), tag, now) || DreamView.accept(tag.getStringOr("what", ""), tag, at, now) || Slabs.accept(tag.getStringOr("what", ""), tag) || Bending.accept(tag.getStringOr("what", ""), tag, at, now) || Wonders.accept(tag.getStringOr("what", ""), tag, at, now) || Slides.accept(tag.getStringOr("what", ""), tag, now) || EventKeys.accept(tag.getStringOr("what", ""), tag, now) || Morphs.accept(tag.getStringOr("what", ""), tag) || Bodies.accept(tag.getStringOr("what", ""), tag) || Rush.accept(tag.getStringOr("what", ""), tag, at, now) || BackroomsView.accept(tag.getStringOr("what", ""), tag) || Figures.accept(tag.getStringOr("what", ""), tag) || ChairsView.accept(tag.getStringOr("what", ""), tag) || Trip.accept(tag.getStringOr("what", ""), tag) || EventGear.accept(tag.getStringOr("what", ""), tag, now) || EventCards.accept(tag.getStringOr("what", ""), tag) || EventShow.accept(tag.getStringOr("what", ""), id, tag, at, now)
 				|| EventCarnival.accept(tag.getStringOr("what", ""), tag, at, now) || EventDanger.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		switch (tag.getStringOr("what", "")) {
@@ -245,6 +247,7 @@ public final class EventWorld {
 		EventCarnival.tick(level);
 		EventDanger.tick();
 		EventGear.tick(level, now);
+		PrizeView.tick(now);
 		Trip.tick(level);
 		ChairsView.tick();
 		Coaster.tick();

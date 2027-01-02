@@ -283,7 +283,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** Events that put something of theirs into a hand. */
-	private static final Set<String> LENDERS = Set.of("jackhammer", "mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "sniper", "growing_tools", "railgun", "prism");
+	private static final Set<String> LENDERS = Set.of("jackhammer", "e_scooter", "mlg", "waterdrop", "super_rod", "backrooms", "portal_gun", "shrink_ray", "bubblegum", "tickspeed", "mixer", "one_enchant", "shotgun", "sniper", "growing_tools", "railgun", "prism");
 
 	private boolean running(String id) {
 		return active.stream().anyMatch(a -> a.started && !a.over && a.def.id().equals(id));

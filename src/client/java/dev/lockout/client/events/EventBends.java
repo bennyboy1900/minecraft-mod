@@ -180,6 +180,9 @@ public final class EventBends {
 		EventView.Live glass = ClientMatch.present && ClientMatch.isEvents() && ClientMatch.state.isPlaying() && EventView.active("xray_floor") ? EventView.get("xray_floor") : null;
 		if (glass == null) GlassFloor.clear();
 		else GlassFloor.tick(now - glass.begin());
+		// A click into the air is a bolt as well, so the next one does not have to wait.
+		Minecraft mc = Minecraft.getInstance();
+		if (allowed() && EventView.active("thunder_hands") && mc.missTime <= 10) mc.missTime = 0;
 		if (!EventView.active("toy_world")) TOYS.clear();
 		else if (TOYS.size() > 400) TOYS.clear();
 	}

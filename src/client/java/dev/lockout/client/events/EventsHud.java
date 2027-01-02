@@ -547,7 +547,7 @@ public final class EventsHud {
 				if (shake != 0) for (int i = 0; i < 9; i++) d.frame(d.width() / 2F - 90 + i * 20 + shake * (i % 2 == 0 ? 1 : -1), d.height() - 21 + shake * 0.5F * (i % 3 - 1), 20, 20, Style.alpha(Style.GOLD, 0.6F * Math.abs(shake)));
 			}
 			default -> {
-				if (!StrikeView.draw(d, l) && !GunView.draw(d, l) && !SniperView.draw(d, l) && !RailgunView.draw(d, l) && !PrismView.draw(d, l) && !DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
+				if (!PrizeView.draw(d, l) && !StrikeView.draw(d, l) && !GunView.draw(d, l) && !SniperView.draw(d, l) && !RailgunView.draw(d, l) && !PrismView.draw(d, l) && !DuoView.draw(d, l) && !TossView.draw(d, l) && !TwistHud.draw(d, l) && !Rush.draw(d, l) && !EventGear.draw(d, l) && !EventCarnival.draw(d, l)) EventCards.draw(d, l);
 			}
 		}
 	}
@@ -560,7 +560,7 @@ public final class EventsHud {
 		d.centeredShadowed(Component.translatable("event.lockout.hotbar_control.theirs", l.data().getStringOr("holder", "")), d.width() / 2F, 28, 1, Style.GOLD);
 		d.plate(x - 3, y - 3, 186, 26, 1);
 		var bar = l.data().getListOrEmpty("bar");
-		int slot = l.data().getIntOr("slot", 0);
+		int slot = Hands.theirs();
 		for (int i = 0; i < bar.size(); i++) {
 			d.rect(x + i * 20 + 1, y + 1, 18, 18, i == slot ? 0xFF4A4020 : 0xFF23262D);
 			net.minecraft.world.item.ItemStack stack = ((CompoundTag) bar.get(i)).read("item", net.minecraft.world.item.ItemStack.CODEC, ops).orElse(net.minecraft.world.item.ItemStack.EMPTY);
@@ -568,7 +568,7 @@ public final class EventsHud {
 			d.g.item(stack, (int) x + i * 20 + 2, (int) y + 2);
 			d.g.itemDecorations(d.font, stack, (int) x + i * 20 + 2, (int) y + 2);
 		}
-		PLACE.put("#bar", Mth.lerp(0.35F, PLACE.getOrDefault("#bar", (float) slot), slot));
+		PLACE.put("#bar", Mth.lerp(0.6F, PLACE.getOrDefault("#bar", (float) slot), slot));
 		d.frame(x + PLACE.get("#bar") * 20, y, 20, 20, Style.GOLD);
 		d.centeredShadowed(Component.translatable("event.lockout.hotbar_control.yours", l.data().getStringOr("boss", "")), d.width() / 2F, d.height() - 74, 0.85F, Style.MUTED);
 	}

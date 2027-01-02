@@ -20,6 +20,17 @@ abstract class MouseHandlerMixin {
 		if (dev.lockout.client.events.MixerView.scroll(way) || dev.lockout.client.events.SniperView.scroll(way) || dev.lockout.client.show.ShowView.scroll(way)) ci.cancel();
 	}
 
+	/** The wheel may belong to the hotbar of somebody else. */
+	@WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;getSelectedSlot()I"))
+	private int lockout$selected(net.minecraft.world.entity.player.Inventory inventory, Operation<Integer> original) {
+		return Hands.selected(original.call(inventory));
+	}
+
+	@WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;setSelectedSlot(I)V"))
+	private void lockout$select(net.minecraft.world.entity.player.Inventory inventory, int slot, Operation<Void> original) {
+		if (!Hands.select(slot)) original.call(inventory, slot);
+	}
+
 	@WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
 	private void lockout$turn(LocalPlayer player, double x, double y, Operation<Void> original) {
 		if (Hands.mouse(x, y)) return;
