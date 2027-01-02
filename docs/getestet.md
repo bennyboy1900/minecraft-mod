@@ -105,6 +105,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Alle fünf eigenen Items und alle 15 Fähigkeiten eingesetzt: im Fallen, an der Wand und gegen eine Puppe direkt davor
 - Sturz auf Abyss (Tor wirft zurück nach oben), Deep Ocean und Greenhouse (Wasser fängt auf), Tresor auf und zu, Truhen neu gefüllt, Endspiel auf Classic
 - Einstellungswand und Sperrliste
+- Enterhaken als Mitspieler ohne OP auf einem eigenen Server mit rund 170 ms Ping: zieht im Stehen und beim Schleichen, neu gedrücktes Schleichen lässt los
 - Erdbändiger mit zwei Testspielern auf einem Server ohne Bild: Rückstoß gemessen, Brocken zerschlagen mit gutem und schlechtem Timing, mit Blick weg und durch den Werfer selbst
 - Vor dem Umbau zu zweit auf einem eigenen Server: jemanden runterboxen, Verbindung verlieren und mitten in der Runde zurückkommen, nach 45 Sekunden ohne Verbindung ausscheiden
 - Nicht geprüft: der Umbau zu zweit, mehr als zwei Spieler, Teams mit mehreren Leuten und ob Items und Abklingzeiten über viele Runden ausgewogen sind

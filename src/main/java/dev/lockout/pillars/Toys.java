@@ -184,8 +184,11 @@ public final class Toys {
 		Vec3 back = end.subtract(p.getEyePosition()).normalize().scale(0.35);
 		Vec3 flat = end.subtract(p.position()).multiply(1, 0, 1).lengthSqr() < 1 ? Vec3.ZERO : end.subtract(p.position()).multiply(1, 0, 1).normalize();
 		int[] caught = {-1};
+		// Sneaking lets go, but people on a pillar often sneak already when they throw: only a new press counts.
+		boolean[] stood = {false};
 		go(t -> {
-			boolean over = claw.isRemoved() || !p.isAlive() || p.isSpectator() || t > 110 || caught[0] >= 0 && (p.isShiftKeyDown() || !kit.solid(hold));
+			if (caught[0] >= 0 && !p.isShiftKeyDown()) stood[0] = true;
+			boolean over = claw.isRemoved() || !p.isAlive() || p.isSpectator() || t > 110 || caught[0] >= 0 && (stood[0] && p.isShiftKeyDown() || !kit.solid(hold));
 			if (!over && caught[0] < 0) {
 				Vec3 way = end.subtract(back).subtract(claw.middle());
 				if (way.length() > 2.2) {
