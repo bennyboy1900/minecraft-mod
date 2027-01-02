@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EnchantmentTags;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 import java.util.ArrayList;
@@ -71,6 +73,26 @@ final class ToolEvents {
 		if (next == null) return null;
 		Item item = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(next + name.substring(cut)));
 		return item == Items.AIR ? null : item;
+	}
+
+	/** Nothing is better than netherite, so from there on magic helps. */
+	static boolean best(ItemStack stack) {
+		String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return name.startsWith("netherite_") && TOOLS.contains(name.substring("netherite_".length()));
+	}
+
+	/** Efficiency does nothing for a blade. */
+	private static ResourceKey<Enchantment> magic(ItemStack stack) {
+		String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return name.endsWith("_sword") || name.endsWith("_spear") ? Enchantments.SHARPNESS : Enchantments.EFFICIENCY;
+	}
+
+	/** The same thing with one level more, also past what the game itself knows. */
+	static ItemStack raised(ServerPlayer player, ItemStack stack, ResourceKey<Enchantment> enchantment) {
+		ItemStack result = stack.copy();
+		Holder<Enchantment> holder = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantment);
+		EnchantmentHelper.updateEnchantments(result, list -> list.set(holder, Math.min(Enchantment.MAX_LEVEL, list.getLevel(holder) + 1)));
+		return result;
 	}
 
 	/** Shared show: the event happens after a second of glitter, item by item. */
@@ -135,7 +157,8 @@ final class ToolEvents {
 	static final class Upgrade extends Change {
 		@Override
 		boolean change(ServerPlayer player) {
-			return replaceAll(player, s -> better(s) != null, s -> {
+			return replaceAll(player, s -> better(s) != null || best(s), s -> {
+				if (best(s)) return raised(player, s, magic(s));
 				double worn = s.getDamageValue() / (double) Math.max(1, s.getMaxDamage());
 				ItemStack result = s.transmuteCopy(better(s));
 				result.setDamageValue((int) (worn * result.getMaxDamage()));

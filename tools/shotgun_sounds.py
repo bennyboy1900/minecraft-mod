@@ -1,8 +1,9 @@
 """Cuts the sounds of the shotgun out of recordings of real ones and writes them as ogg files into the mod.
 
-    python3 tools/shotgun_sounds.py <folder with the recordings, each named after its number on freesound.org>
+    python3 tools/shotgun_sounds.py <folder with the recordings, each named after its number on freesound.org> [only these sounds]
 
-All of them are CC0, see docs/klang-quellen.md. The gun in the game breaks open and has two barrels, so there is nothing to pump.
+All of them are CC0, see docs/klang-quellen.md. The gun in the game breaks open, but a pump sounds so
+much better that it snaps shut with one. Recordings with "chamber round" in the title may be somebody saying just that.
 """
 import pathlib
 import subprocess
@@ -17,10 +18,10 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/asset
 SOUNDS = {
     # A Beretta from close by, a second gun for the weight, and the long way back from an old film recording.
     "blast": (1.5, [("382219", 0.02, 1.0, 1, 0.92, 0), ("473846", 0.02, 1.6, 0.8, 0.85, 0), ("486055", 0.24, 1.7, 0.4, 0.95, 0.01)]),
-    "open": (0.34, [("171623", 0.17, 0.52, 1, 1, 0)]),
+    "open": (0.34, [("145209", 0.3, 0.64, 1, 1, 0)]),
     "casing": (0.5, [("436070", 1.63, 2.1, 1, 1.05, 0), ("522296", 0.16, 0.4, 0.5, 1, 0.14)]),
-    "shell": (0.2, [("522286", 2.36, 2.56, 1, 0.95, 0)]),
-    "close": (0.34, [("513350", 2.97, 3.3, 1, 0.95, 0)]),
+    "shell": (0.26, [("145209", 1.2, 1.46, 1, 0.95, 0)]),
+    "close": (0.42, [("145209", 4.84, 5.25, 1, 0.94, 0)]),
 }
 
 
@@ -33,6 +34,8 @@ def load(source, name):
 def main():
     source = pathlib.Path(sys.argv[1])
     for name, (seconds, layers) in SOUNDS.items():
+        if sys.argv[2:] and name not in sys.argv[2:]:
+            continue
         out = np.zeros(int(seconds * RATE))
         for file, a, b, volume, pitch, at in layers:
             wave = load(source, file)[int(a * RATE):int(b * RATE)]

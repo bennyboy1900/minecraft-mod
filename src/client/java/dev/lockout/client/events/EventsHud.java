@@ -232,6 +232,7 @@ public final class EventsHud {
 		float list = y + 2;
 		if (!details()) live.stream().filter(l -> !instant(l) && !l.id().equals("orbital") && Util.getMillis() - SEEN.get(l.id()) < SHOW).max((a, b) -> Long.compare(SEEN.get(a.id()), SEEN.get(b.id()))).ifPresent(l -> card(d, l));
 		for (EventView.Live l : live) if (l.started()) extras(d, l);
+		CouncilView.kept(d);
 		EventKeys.draw(d, folded + 2, list);
 		dev.lockout.client.ui.gamble.GambleScreen.hud(d);
 		MogView.hud(d);
