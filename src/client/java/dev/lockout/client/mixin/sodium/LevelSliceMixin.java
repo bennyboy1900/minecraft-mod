@@ -1,5 +1,6 @@
 package dev.lockout.client.mixin.sodium;
 
+import dev.lockout.client.render.GlassFloor;
 import dev.lockout.client.render.WorldLoad;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,14 +25,18 @@ abstract class LevelSliceMixin {
 
 	@Inject(method = "copyData", at = @At("TAIL"), remap = false, require = 0)
 	private void lockout$missing(CallbackInfo ci) {
-		if (!WorldLoad.active()) return;
+		boolean glass = GlassFloor.near(originBlockX, originBlockZ, originBlockX + 47, originBlockZ + 47);
+		if (!WorldLoad.active() && !glass) return;
 		// Three sections in each direction, the origin is the corner of the first one.
 		for (int section = 0; section < blockArrays.length; section++) {
 			BlockState[] states = blockArrays[section];
 			if (states == null) continue;
 			int sx = originBlockX + section % 3 * 16, sz = originBlockZ + section / 3 % 3 * 16, sy = originBlockY + section / 9 * 16;
 			for (int i = 0; i < states.length; i++) {
-				if (states[i] != null && WorldLoad.missing(sx + (i & 15), sy + (i >> 8 & 15), sz + (i >> 4 & 15))) states[i] = WorldLoad.air();
+				if (states[i] == null) continue;
+				int x = sx + (i & 15), y = sy + (i >> 8 & 15), z = sz + (i >> 4 & 15);
+				if (WorldLoad.active() && WorldLoad.missing(x, y, z)) states[i] = WorldLoad.air();
+				else if (glass) states[i] = GlassFloor.see(states[i], x, y, z);
 			}
 		}
 	}

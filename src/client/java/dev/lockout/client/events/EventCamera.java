@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
@@ -35,6 +36,10 @@ public final class EventCamera {
 	private static float pace;
 	private static float height;
 	private static int hidden = -1;
+	/** Whose eyes these are in the friend cam, and where its camera is. */
+	private static int lender = -1;
+	private static Vec3 lent = Vec3.ZERO;
+	private static float lentYaw, lentPitch;
 
 	static {
 		for (String pair : List.of("drunk drunk", "old_movie old_movie", "eight_bit eight_bit", "keyhole keyhole", "mirror_world mirror", "comic comic", "ghost ghost",
@@ -222,6 +227,7 @@ public final class EventCamera {
 	public static CameraRig.Shot shot(float seconds) {
 		Minecraft client = Minecraft.getInstance();
 		hidden = -1;
+		if (!EventView.active("random_pov")) lender = -1;
 		if (!ClientMatch.isEvents() || EventView.live().isEmpty() && !Trip.lying() && !RailgunView.filming() && !RideView.any() && !SkyView.any() && !RagdollView.any()) {
 			height = 0;
 			return null;
@@ -282,10 +288,10 @@ public final class EventCamera {
 		CameraRig.Shot planet = EventBends.planet(client.player, seconds, partial);
 		if (planet != null) return planet;
 		if (EventView.active("random_pov")) {
-			var friend = client.level.getEntity(EventView.get("random_pov").data().getIntOr("eyes", -1));
+			Entity friend = client.level.getEntity(EventView.get("random_pov").data().getIntOr("eyes", -1));
 			if (friend != null) {
 				hidden = friend.getId();
-				return new CameraRig.Shot(friend.getEyePosition(partial), friend.getViewYRot(partial), friend.getViewXRot(partial), client.options.fov().get());
+				return borrowed(friend, seconds, partial);
 			}
 		}
 		boolean map = EventView.active("google_maps");
@@ -293,6 +299,30 @@ public final class EventCamera {
 		if (EventView.active("top_down")) return above(client, seconds, partial, 13, 62);
 		height = 0;
 		return director(seconds, partial);
+	}
+
+	/**
+	 * Through the eyes of a friend. What the net brings is jerky and rounded, and the friend looks around wildly because of a foreign view as well.
+	 * So the camera glides after them: small twitches hardly count, and nobody is spun around faster than they can follow.
+	 */
+	private static CameraRig.Shot borrowed(Entity friend, float seconds, float partial) {
+		Vec3 eye = friend.getEyePosition(partial);
+		float yaw = friend.getViewYRot(partial), pitch = friend.getViewXRot(partial);
+		if (lender != friend.getId() || lent.distanceToSqr(eye) > 64) {
+			lender = friend.getId();
+			lent = eye;
+			lentYaw = yaw;
+			lentPitch = pitch;
+		}
+		lent = lent.lerp(eye, 1 - Math.exp(-seconds * 9));
+		lentYaw += follow(Mth.wrapDegrees(yaw - lentYaw), seconds);
+		lentPitch += follow(pitch - lentPitch, seconds);
+		return new CameraRig.Shot(lent, lentYaw, lentPitch, Minecraft.getInstance().options.fov().get());
+	}
+
+	private static float follow(float off, float seconds) {
+		float far = Math.min(1, Math.abs(off) / 30), step = off * (1 - (float) Math.exp(-seconds * (1 + 4 * far)));
+		return Math.clamp(step, -130 * seconds, 130 * seconds);
 	}
 
 	/** Straight from above, as high as the ceiling allows. North turns with the player, so forward is always up. */

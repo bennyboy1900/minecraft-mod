@@ -407,54 +407,12 @@ final class WorldEvents {
 		}
 	}
 
-	/** The ground turns to glass and shows every cave and every vein, all the way down to the bedrock. */
+	/** The ground looks like glass and shows every cave and every vein. That is only a picture, which every client draws for itself. */
 	private static final class XrayFloor extends Run {
-		private static final int RADIUS = 6, STAYS = 160, COLUMNS = 14;
-		private final Map<Long, Integer> shown = new HashMap<>();
-		private final List<BlockPos> order = new ArrayList<>();
-
-		private static long column(ServerLevel level, int x, int z) {
-			return ((long) x << 32 | z & 0xFFFFFFFFL) * 31 + level.dimension().hashCode();
-		}
-
-		@Override
-		protected void start() {
-			for (int x = -RADIUS; x <= RADIUS; x++) for (int z = -RADIUS; z <= RADIUS; z++) if (x * x + z * z <= RADIUS * RADIUS + 2) order.add(new BlockPos(x, 0, z));
-			// It opens from the middle.
-			order.sort(java.util.Comparator.comparingInt(p -> p.getX() * p.getX() + p.getZ() * p.getZ()));
-		}
-
 		@Override
 		protected void tick(ServerPlayer player) {
 			// Down there it is pitch black.
 			if (every(20)) player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, false, false, false));
-			if (!every(2) || left() < 20) return;
-			ServerLevel level = player.level();
-			int todo = COLUMNS;
-			for (BlockPos p : order) {
-				int x = player.getBlockX() + p.getX(), z = player.getBlockZ() + p.getZ();
-				long key = column(level, x, z);
-				if (shown.getOrDefault(key, 0) > time + 30) continue;
-				shown.put(key, time + STAYS);
-				open(level, x, player.getBlockY() + 1, z);
-				if (--todo == 0) return;
-			}
-		}
-
-		/** Everything ordinary in a column disappears. Only its surface stays as glass, and ores, liquids and what somebody built stay as they are. */
-		private void open(ServerLevel level, int x, int top, int z) {
-			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, top, z);
-			boolean covered = false;
-			int ticks = Math.min(STAYS, left() + 2);
-			for (int y = top; y > level.getMinY(); y--) {
-				BlockState state = level.getBlockState(pos.setY(y));
-				if (!natural(state) && !state.is(Blocks.TUFF) && !state.is(Blocks.DRIPSTONE_BLOCK) && !state.is(BlockTags.TERRACOTTA)) {
-					if (state.isCollisionShapeFullBlock(level, pos)) covered = true;
-					continue;
-				}
-				match.temp.paint(level, pos.immutable(), (covered ? Blocks.BARRIER : Blocks.GLASS).defaultBlockState(), ticks);
-				covered = true;
-			}
 		}
 
 		@Override

@@ -66,7 +66,7 @@ public final class SurfView {
 	private static final float THICK = 0.1F;
 	private static final RandomSource RANDOM = RandomSource.create();
 
-	private static boolean riding, sneakHeld, jumpHeld, skims;
+	private static boolean riding, fresh, sneakHeld, jumpHeld, skims;
 	private static Input raw = Input.EMPTY;
 	private static Vec3 way = new Vec3(0, 0, 1), last = Vec3.ZERO, set = Vec3.ZERO, shove;
 	private static double pace, fall;
@@ -159,13 +159,19 @@ public final class SurfView {
 
 	/** Before the tick of the player: whatever has changed the movement since then has pushed the shield. */
 	static void before(LocalPlayer p) {
-		shove = riding && p.getDeltaMovement().distanceToSqr(set) > 1e-6 ? p.getDeltaMovement() : null;
+		Vec3 now = p.getDeltaMovement();
+		shove = riding && now.distanceToSqr(set) > 1e-6 ? now : null;
+		// With every little damage, also that of a landing, the server sends its own idea of the movement, which is next to nothing. Only real pushes count.
+		if (shove != null && shove.horizontalDistance() <= 0.1 && shove.y <= 0.1) {
+			shove = null;
+			p.setDeltaMovement(set);
+		}
 	}
 
 	// ------------------------------------------------------------------ the ride
 
 	private static void start(LocalPlayer p) {
-		riding = true;
+		riding = fresh = true;
 		Vec3 went = new Vec3(p.getX() - p.xo, 0, p.getZ() - p.zo), look = Vec3.directionFromRotation(0, p.getYRot());
 		double speed = went.length();
 		way = speed > 0.08 ? went.normalize() : look;
@@ -202,10 +208,16 @@ public final class SurfView {
 		}
 		Vec3 at = p.position(), went = at.subtract(last);
 		last = at;
-		if (shove != null) {
+		if (fresh) {
+			// It has only just begun, so nothing can have been in the way. All of the momentum comes along.
+			fresh = false;
+		} else if (shove != null) {
+			double push = shove.horizontalDistance();
+			if (push > 0.1) {
+				pace = Math.min(FASTEST, push);
+				way = shove.multiply(1, 0, 1).normalize();
+			}
 			fall = shove.y;
-			pace = Math.min(FASTEST, shove.horizontalDistance());
-			if (pace > 0.02) way = shove.multiply(1, 0, 1).normalize();
 			air = Math.max(air, 5);
 			shove = null;
 		} else {
@@ -269,6 +281,8 @@ public final class SurfView {
 		double hard = Math.max(0, -fall), slope = slope(p);
 		// A landing on a slope gives the fall back as speed.
 		if (slope > 0.1) pace += Math.min(0.3, hard * Math.min(1, slope) * 0.35);
+		// On flat ground a part of a deep fall still comes along. A hop is too low for that.
+		else if (slope > -0.1) pace += Math.clamp((hard - 0.6) * 0.3, 0, 0.3);
 		if (hard < 0.25) return;
 		play(p, SoundEvents.SHIELD_BLOCK.value(), (float) Math.min(1, hard * 0.8), 1.1F);
 		EventCamera.shake((float) Math.min(0.6, hard * 0.4));
@@ -313,7 +327,13 @@ public final class SurfView {
 	/** Momentum carries: the faster, the flatter the flight. Not like Slow Falling, one always comes down. */
 	private static void glide() {
 		double strong = Math.min(1, pace / 0.9);
-		fall = Math.max((fall - (0.08 - 0.045 * strong)) * 0.98, -Mth.lerp(strong, 3, 0.8));
+		double most = -Mth.lerp(strong, 3, 0.8);
+		// Who already falls faster is not stopped in the air. The fall bends forward and becomes speed.
+		if (fall < most) {
+			double bend = (most - fall) * 0.15;
+			fall += bend;
+			pace += bend * 0.5;
+		} else fall = Math.max((fall - (0.08 - 0.045 * strong)) * 0.98, most);
 		pace *= 0.998;
 		if (fall < 0 && pace > 0.2) pace += Math.min(0.011, -fall * 0.013) * strong;
 		kick = 0;

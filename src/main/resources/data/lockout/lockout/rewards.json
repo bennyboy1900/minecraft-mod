@@ -1560,7 +1560,7 @@
 			"pool": "universal",
 			"animation": "ender",
 			"color": "#B45CFF",
-			"weight": 1,
+			"weight": 0.5,
 			"tags": [
 				"explore",
 				"climb"

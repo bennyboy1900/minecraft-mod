@@ -143,7 +143,7 @@ public final class Machine extends Entity {
 		}
 		if (kind() == Kind.WHEEL) {
 			List<Integer> good = new ArrayList<>(), bad = new ArrayList<>();
-			for (int i = 0; i < POOL.size(); i++) (POOL.get(i).good ? good : bad).add(i);
+			for (int i = 0; i < POOL.size(); i++) if (!rare(i)) (POOL.get(i).good ? good : bad).add(i);
 			Random shuffle = new Random(random.nextLong());
 			Collections.shuffle(good, shuffle);
 			Collections.shuffle(bad, shuffle);
@@ -152,6 +152,11 @@ public final class Machine extends Entity {
 			for (int i = 0; i < FIELDS; i++) text.append(i == 0 ? "" : ",").append(i % 2 == 0 ? good.get(i / 2) : bad.get(i / 2));
 			entityData.set(TEXT, text.toString());
 		}
+	}
+
+	/** Every other time such a field is left out. */
+	private boolean rare(int field) {
+		return Gifts.scarce(POOL.get(field).icon) && random.nextBoolean();
 	}
 
 	// ------------------------------------------------------------------ what everybody knows
@@ -669,7 +674,7 @@ public final class Machine extends Entity {
 		happen(level, p, field);
 		// What has come once makes room for something new of the same kind.
 		List<Integer> rest = new ArrayList<>();
-		for (int i = 0; i < POOL.size(); i++) if (POOL.get(i).good == field.good && !fields.contains("" + i)) rest.add(i);
+		for (int i = 0; i < POOL.size(); i++) if (POOL.get(i).good == field.good && !fields.contains("" + i) && !rare(i)) rest.add(i);
 		fields.set(at, "" + rest.get(random.nextInt(rest.size())));
 		entityData.set(TEXT, String.join(",", fields));
 	}

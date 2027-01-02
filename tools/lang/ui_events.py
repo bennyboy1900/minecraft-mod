@@ -105,7 +105,7 @@ karma|Karma|Karma|Hit animals and it hurts you. Kill monsters to heal.|Haust du 
 only_forward|Only Forward|Nur vorwärts|You can only walk forward.|Du kannst nur noch vorwärts laufen.
 vampire|Night Creature|Nachtgestalt|Hitting heals you, sunlight burns you.|Schlagen heilt dich, Sonne verbrennt dich.
 cursed_slot|Cursed Slot|Verfluchter Slot|One slot is cursed. Don't stay on it.|Ein Slot ist verflucht. Bleib nicht drauf.
-opposite_day|Opposite Day|Verkehrte Welt|Damage heals, food hurts.|Schaden heilt, Essen tut weh.
+opposite_day|Opposite Day|Verkehrte Welt|Damage heals and fills you up, food hurts.|Schaden heilt und macht satt, Essen tut weh.
 black_hole|Black Hole|Schwarzes Loch|A black hole sucks everything in. Sneak or get inside.|Ein schwarzes Loch saugt alles ein. Schleichen oder ab ins Haus.
 kaiju_chicken|Chickzilla|Huhnzilla|A giant chicken throws exploding eggs at you. Hit it!|Ein Riesenhuhn bewirft dich mit explosiven Eiern. Hau drauf!
 sky_island|Island in the Sky|Insel im Himmel|You're on a sky island. Grab the loot.|Du bist auf einer Insel im Himmel. Nimm den Loot mit.
@@ -245,7 +245,7 @@ random_durability|Wear Roulette|Verschleiß-Roulette|Your tools and armor get ra
 time_stop|Time Stop|Zeitstopp|Everything stops except you.|Alles steht still, nur du nicht.
 time_rewind|Rewind|Zurückspulen|The last 15 seconds get rewound.|Die letzten 15 Sekunden werden zurückgespult.
 waterdrop|Waterdrop|Waterdrop|You fall from 150 blocks. Land with your item or you're dead.|Du fällst aus 150 Blöcken. Lande mit deinem Item oder du bist tot.
-fruit_ninja|Fruit Ninja|Fruit Ninja|Slice fruit with the mouse. Every TNT costs a heart for good.|Zerschneide Obst mit der Maus. Jedes TNT kostet dauerhaft ein Herz.
+fruit_ninja|Fruit Ninja|Fruit Ninja|Slice fruit with the mouse. Every TNT costs a heart until you die.|Zerschneide Obst mit der Maus. Jedes TNT kostet ein Herz, bis du stirbst.
 chunk_shuffle|Chunk Shuffle|Chunk-Mischer|The chunks around you swap places.|Die Chunks um dich herum tauschen die Plätze.
 chunk_delete|Chunk Delete|Chunk-Löschung|This chunk gets deleted in 15 seconds. RUN!|Dieser Chunk wird in 15 Sekunden gelöscht. LAUF!
 anvil_rain|Anvil Rain|Ambossregen|It's raining anvils. Look up.|Es regnet Ambosse. Guck nach oben.
@@ -1318,10 +1318,6 @@ doener_stand.call0|First one is free, boss!|Der erste ist geschenkt, Chef!
 doener_stand.call1|With everything?|Mit alles?
 doener_stand.call2|Eat here or take away?|Zum Hieressen oder zum Mitnehmen?
 doener_stand.call3|You look hungry, my friend.|Du siehst hungrig aus, mein Freund.
-doener_stand.hot|With hot sauce?|Mit scharf?
-doener_stand.no0|What do you mean, no?|Wie, nein?
-doener_stand.no1|I didn't hear that. With hot sauce?|Hab ich nicht gehört. Mit scharf?
-doener_stand.no2|"No" we don't have.|„Nein“ haben wir nicht.
 doener_stand.yes|Very good. One minute, boss.|Sehr gut. Kommt sofort, Chef.
 doener_stand.done0|Here you go! Enjoy!|Bitte schön! Lass es dir schmecken!
 doener_stand.done1|With everything and hot, my friend.|Mit alles und scharf, mein Freund.
@@ -1371,14 +1367,6 @@ doener.free|The first one is free!|Der erste ist geschenkt!
 doener.price|Price:|Preis:
 doener.order|Order|Bestellen
 doener.poor|Not enough|Zu wenig
-doener.yes|YES|JA
-doener.no|No|Nein
-doener.no.gone|not available|haben wir nicht
-doener.hot.question|With hot sauce?|Mit scharf?
-doener.hot.hint0|Think about your answer.|Überleg dir die Antwort gut.
-doener.hot.hint1|That was the wrong answer.|Das war die falsche Antwort.
-doener.hot.hint2|He looks at you, disappointed.|Er schaut dich enttäuscht an.
-doener.hot.hint3|There is only one answer.|Es gibt nur eine Antwort.
 doener.beef|Veal|Kalb
 doener.beef.does|Strength|Stärke
 doener.chicken|Chicken|Hähnchen

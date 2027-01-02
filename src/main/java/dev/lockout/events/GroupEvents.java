@@ -84,14 +84,15 @@ final class GroupEvents {
 		protected void tick() {
 			if (every(200)) {
 				match.markDirty();
-				each(p -> show(p, "blink", new CompoundTag()));
+				if (players().size() > 2) each(p -> show(p, "blink", new CompoundTag()));
 			}
 		}
 
 		@Override
 		protected void write(ServerPlayer viewer, CompoundTag tag) {
 			List<ServerPlayer> others = new ArrayList<>(players());
-			others.removeIf(p -> p == viewer || p.level() != viewer.level());
+			// Who is too far away comes and goes for the game of the viewer, and the picture would jump back and forth.
+			others.removeIf(p -> p == viewer || p.level() != viewer.level() || p.distanceTo(viewer) > 80);
 			if (others.isEmpty()) return;
 			ServerPlayer friend = others.get(time / 200 % others.size());
 			tag.putInt("eyes", friend.getId());

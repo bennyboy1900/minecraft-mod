@@ -54,7 +54,7 @@ final class Surprise extends Run {
 			case 0 -> fountain(level, at, 8);
 			case 1, 2 -> drop(level, at, Gifts.parse(choose(PILE)));
 			case 3 -> {
-				ItemStack any = new ItemStack(choose(everything(match.server)));
+				ItemStack any = new ItemStack(Gifts.pick(everything(match.server), random));
 				drop(level, at, any);
 				particles(level, ParticleTypes.PORTAL, at, 40, 0.3, 0.5);
 				sound(level, at, SoundEvents.ILLUSIONER_CAST_SPELL, 0.7F, 1.4F);
@@ -104,7 +104,7 @@ final class Surprise extends Run {
 	/** Once or twice per event, if at all. */
 	private void great(ServerPlayer player, ServerLevel level, Vec3 at) {
 		switch (random.nextInt(4)) {
-			case 0 -> drop(level, at, Gifts.parse(choose(TREASURE)));
+			case 0 -> drop(level, at, Gifts.parse(Gifts.pick(TREASURE, random)));
 			case 1 -> {
 				ItemStack gear = Gifts.parse(choose(GEAR));
 				var registry = match.server.registryAccess();

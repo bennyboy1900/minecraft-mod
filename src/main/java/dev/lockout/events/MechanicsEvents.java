@@ -97,7 +97,7 @@ final class MechanicsEvents {
 			if (state.hasBlockEntity() || drops.isEmpty()) return drops;
 			particles(player.level(), ParticleTypes.WITCH, Vec3.atCenterOf(pos), 10, 0.3, 0.05);
 			sound(player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.4F, 1.6F);
-			return new ArrayList<>(List.of(Gifts.parse(choose(POOL))));
+			return new ArrayList<>(List.of(Gifts.parse(Gifts.pick(POOL, random))));
 		}
 	}
 

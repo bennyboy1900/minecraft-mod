@@ -205,6 +205,8 @@ final class RuleEvents {
 		protected float damageTaken(ServerPlayer player, DamageSource source, float amount) {
 			if (busy || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
 			player.heal(Math.min(4, amount));
+			// It fills one up as well. Saturation never goes above the food, so both rise.
+			player.getFoodData().eat(1, 1);
 			particles(player.level(), ParticleTypes.HEART, player.position().add(0, 2, 0), 4, 0.4, 0);
 			sound(player, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.7F, 1.2F);
 			return 0;

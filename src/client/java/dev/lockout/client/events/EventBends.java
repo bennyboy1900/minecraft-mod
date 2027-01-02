@@ -6,6 +6,7 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
 import dev.lockout.client.render.Warp;
+import dev.lockout.client.render.GlassFloor;
 import dev.lockout.client.render.WorldLoad;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -42,6 +43,7 @@ public final class EventBends {
 		if (Warp.wide()) culling(true);
 		Warp.set(null, false, 0, Vec3.ZERO);
 		WorldLoad.clear();
+		GlassFloor.clear();
 		TOYS.clear();
 		folded = false;
 	}
@@ -175,6 +177,9 @@ public final class EventBends {
 			WorldLoad.land(now);
 			WorldLoad.tick(now, Math.min(6 + age / 90F, 14) + end * end * 26);
 		}
+		EventView.Live glass = ClientMatch.present && ClientMatch.isEvents() && ClientMatch.state.isPlaying() && EventView.active("xray_floor") ? EventView.get("xray_floor") : null;
+		if (glass == null) GlassFloor.clear();
+		else GlassFloor.tick(now - glass.begin());
 		if (!EventView.active("toy_world")) TOYS.clear();
 		else if (TOYS.size() > 400) TOYS.clear();
 	}

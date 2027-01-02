@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** A döner stand comes down from the sky. The first one is free, and he only knows one answer to the question of all questions. */
+/** A döner stand comes down from the sky. The first one is free. */
 final class DoenerStand extends Booth {
 	/** How long it falls. The client draws it until then. */
 	private static final int FALL = 30;
@@ -280,8 +280,6 @@ final class DoenerStand extends Booth {
 		Stand stand = near(player, NEAR);
 		if (stand == null) return;
 		switch (what) {
-			case "doener_ask" -> speak(stand.seller, "hot");
-			case "doener_no" -> speak(stand.seller, "no" + random.nextInt(3));
 			case "doener" -> {
 				if (orders.stream().anyMatch(o -> o.player.equals(player.getUUID()))) return;
 				ItemStack price = prices.get(player.getUUID());
@@ -290,7 +288,6 @@ final class DoenerStand extends Booth {
 					return;
 				}
 				prices.remove(player.getUUID());
-				// There is only one answer.
 				orders.add(new Order(player.getUUID(), Doener.make(value & 3, Doener.fit(value >> 2), Doener.luck(random)), stand));
 				speak(stand.seller, "yes");
 			}

@@ -688,7 +688,7 @@ public final class EventsMode extends Mode {
 		if (player.isAlive() && player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
 	}
 
-	/** For the rest of the run. Three hearts always stay, otherwise nobody could go on. */
+	/** Until the next death. Three hearts always stay, otherwise nobody could go on. */
 	void loseHeart(ServerPlayer player) {
 		if (player.getMaxHealth() <= 6) return;
 		lostHearts.merge(player.getUUID(), 1, Integer::sum);
@@ -825,6 +825,8 @@ public final class EventsMode extends Mode {
 		feast.forget(player);
 		bangs.forget(player);
 		forever.died(player);
+		lostHearts.remove(player.getUUID());
+		hearts(player);
 		active.forEach(a -> a.run.forget(player));
 		boolean out = lives > 0 && --lives == 0;
 		if (out || match.settings.on("event_death_ends")) match.finish(null);

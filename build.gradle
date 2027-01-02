@@ -66,6 +66,8 @@ test {
 // gradlew runClientGameTest -Pconsole=<folder> keeps the game open and runs script files from that folder.
 loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
 	if (project.hasProperty('console')) vmArg "-Dlockout.console=${project.property('console')}"
+	// -PextraMods=<folder> adds other mods of the modpack, to see whether they get along.
+	if (project.hasProperty('extraMods')) vmArg "-Dfabric.addMods=${project.property('extraMods')}"
 	if (project.hasProperty('join')) vmArg "-Dlockout.join=${project.property('join')}"
 	// Two clients on one server need two names.
 	if (project.hasProperty('name2')) programArgs '--username', project.property('name2')
