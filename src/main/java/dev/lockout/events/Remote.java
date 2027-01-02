@@ -27,6 +27,8 @@ final class Remote extends Run {
 	private final Part part;
 	private List<ServerPlayer> ring = List.of();
 	private int seen;
+	/** What was picked for somebody and when. Their own game needs a moment to follow. */
+	private final java.util.Map<java.util.UUID, int[]> picked = new java.util.HashMap<>();
 
 	Remote(Part part) {
 		this.part = part;
@@ -54,12 +56,17 @@ final class Remote extends Run {
 		if (part == Part.HOTBAR && every(4)) {
 			int hash = 1;
 			for (ServerPlayer p : ring) {
-				hash = hash * 31 + p.getInventory().getSelectedSlot();
+				hash = hash * 31 + slot(p);
 				for (int i = 0; i < 9; i++) hash = hash * 31 + ItemStack.hashItemAndComponents(p.getInventory().getItem(i)) + p.getInventory().getItem(i).getCount();
 			}
 			if (hash != seen) match.markDirty();
 			seen = hash;
 		}
+	}
+
+	private int slot(ServerPlayer player) {
+		int[] pick = picked.get(player.getUUID());
+		return pick != null && time - pick[1] < 20 ? pick[0] : player.getInventory().getSelectedSlot();
 	}
 
 	private ServerPlayer next(ServerPlayer player) {
@@ -89,7 +96,7 @@ final class Remote extends Run {
 			items.add(entry);
 		}
 		tag.put("bar", items);
-		tag.putInt("slot", target.getInventory().getSelectedSlot());
+		tag.putInt("slot", slot(target));
 	}
 
 	@Override
@@ -103,7 +110,9 @@ final class Remote extends Run {
 			return;
 		}
 		if (part == Part.HOTBAR && what.equals("slot")) {
-			tag.putInt("slot", Math.floorMod(value, 9));
+			int slot = Math.floorMod(value, 9);
+			picked.put(target.getUUID(), new int[]{slot, time});
+			tag.putInt("slot", slot);
 			show(target, "slot", tag);
 			sound(target, SoundEvents.UI_BUTTON_CLICK, 0.4F, 1.7F);
 			return;

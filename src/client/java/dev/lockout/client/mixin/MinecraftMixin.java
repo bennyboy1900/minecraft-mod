@@ -57,6 +57,12 @@ abstract class MinecraftMixin {
 		return Hands.held(key, original.call(key));
 	}
 
+	/** The own number keys, but maybe for the hotbar of somebody else. */
+	@WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;setSelectedSlot(I)V"))
+	private void lockout$select(net.minecraft.world.entity.player.Inventory inventory, int slot, Operation<Void> original) {
+		if (!Hands.select(slot)) original.call(inventory, slot);
+	}
+
 	/** The game never lets its players run faster than usual. While they turn the speed themselves, it does. */
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getTickTargetMillis", at = @At("RETURN"))
 	private float lockout$tempo(float usual) {

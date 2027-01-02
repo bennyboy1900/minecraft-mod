@@ -285,7 +285,19 @@ public final class Scooter extends Entity {
 		return true;
 	}
 
+	/** Who has folded one up, and when their key was last seen down. */
+	private static final java.util.Map<ServerPlayer, Integer> FOLDED = new java.util.WeakHashMap<>();
+
+	/** A held key asks every four ticks. */
+	static boolean holds(ServerPlayer player) {
+		Integer before = FOLDED.get(player);
+		if (before == null || player.tickCount - before > 7) return false;
+		FOLDED.put(player, player.tickCount);
+		return true;
+	}
+
 	private void pack(ServerPlayer player) {
+		FOLDED.put(player, player.tickCount);
 		Hardware.sound(player, "item.armor.equip_iron", 1, 0.9F);
 		Hardware.sound(player, "block.iron_trapdoor.close", 0.6F, 1.4F);
 		Gifts.hand(player, stack());

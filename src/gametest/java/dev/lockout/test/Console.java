@@ -392,6 +392,19 @@ final class Console {
 			case "find" -> {
 				return context.computeOnClient(client -> find(client, a[1], a.length > 2 ? Integer.parseInt(a[2]) : 12));
 			}
+			// rule <id>: as if everybody had voted for it, while a rule vote is running.
+			case "rule" -> world.getServer().runOnServer(server -> {
+				try {
+					for (Object live : (List<?>) field(dev.lockout.game.Match.of(server).mode(), "active")) {
+						Object run = field(live, "run");
+						if (!run.getClass().getSimpleName().equals("RuleVote")) continue;
+						@SuppressWarnings("unchecked") var rules = (java.util.Set<String>) field(run, "rules");
+						rules.add(a[1]);
+					}
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(e);
+				}
+			});
 			case "state" -> {
 				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running
 						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps() + " trailer " + dev.lockout.client.tutorial.TutorialClient.progress());
