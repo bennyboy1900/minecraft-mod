@@ -35,6 +35,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nur allein getestet, nicht mit einem zweiten Spieler ohne Rechte
 
 **Random Events**
+- Goldener Rahmen der seltenen Events (02.01.): im eigenen Spiel bei Schwarzem Loch, Himmelsinsel, Geisterzug und Huhnzilla angesehen, auf Deutsch und Englisch, mit GUI-Größe 2, 3 und 4. Nicht geprüft: Bens Modpack
 - Voll verzaubert (02.01.): im eigenen Spiel von der Walze bis zum fertigen Item angesehen, dazu ein Lauf mit drei Testspielern an der Oberfläche, auch mit Sterben und Verlassen mittendrin. Ein Test vergleicht die Liste der Verzauberungen mit den Regeln von Minecraft. Nicht geprüft: Klang mit Ohren, zwei echte Clients
 - Rucksack bei Heavy Load (02.01.): alle zehn Größen an Mitspielern von hinten, schräg und von vorne angesehen, dazu den eigenen beim Stehen, Laufen, Einsammeln und Wegwerfen. Mitspieler waren Testspieler. Nicht geprüft: zwei echte Clients, Bens Modpack, Shaderpacks
 - Ragdoll, allein und mit zwei Spielern auf einem eigenen Server: Sturz aus vier Blöcken, Schleichen, mit Shift liegen bleiben, aufstehen, zehn Mob-Arten aus der Höhe, Schwein, Eisengolem und Mitspieler umhauen (auch bei ausgeschaltetem PvP), im Wasser, in einem Schacht von einem Block Breite, einen echten Berg (127 Höhenblöcke) aus der Egoperspektive runter, denselben Weg von außen, einen gebauten Hang vom Mitspieler aus gesehen, Teleport im Fallen, mit Springen aufstehen, Tod im Liegen, Runde endet im Liegen. Nicht geprüft: wie die Klänge klingen, drei oder mehr Spieler, schlechte Verbindung, andere Mods.
@@ -310,6 +311,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Hulk als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle
 - Nicht geprüft: Landung der Ulti in der Höhle mit der neuen Kamera, mehrere echte Spieler, Bens Modpack
 - Thunder Hands: schnelles Klicken im Stehen und beim Springen, sechs Blitze bis zum Überhitzen, danach wieder frei, auch in die Luft. Hotbar Control (mit einem Bot): eigener Slot bleibt beim Scrollen und bei den Zahlentasten stehen. E-Scooter bleibt nach dem Einsammeln im Inventar, auch mit gehaltener Taste. Cow Cannon mit halber Pause. Rule Vote: Zwei für einen, Raketenfäuste, Eiersprünge.
+- Rule Vote: Regeln überstehen das Event-Ende, den Tod, den Nether und ein zweites Rule Vote; nicht geprüft ist ein Neustart des Servers mitten in der Runde. Armor- und Tool-Upgrade zweimal hintereinander auf Netherite.
+- Mischpult: Spielerkopf bei 4x und 0,3x, danach wieder normal. Hütchenspiel: richtig getippt, genau eine Enderperle. Nachladen der Schrotflinte nur als Spektrum geprüft (keine Sprache), nicht angehört.
 
 **Doppelgänger laufen wie der Hunter (2.1.)**
 - Drei Testspieler ohne Bildschirm, draußen, in der Höhle und im Nether, auch mit Tod, Verlassen und anderer Dimension mitten im Event

@@ -108,5 +108,5 @@ CC0-Paketen wie bei den Superhelden:
 | 71274 | Dull Decompression Punch Impact Explodes 96kHz | qubodup |
 
 Die Schrotflinte (`gun/blast`, `open`, `casing`, `shell`, `close`) schneidet `tools/shotgun_sounds.py` aus Aufnahmen echter Flinten von
-[freesound.org](https://freesound.org), alle CC0: 382219 und 473846 (MATRIXXX_), 486055 (craigsmith), 171623 (Pjkasinski3), 436070 (rammbostein),
-513350 (shelbyshark), 522286 und 522296 (FilmmakersManual). Alles andere in `sounds/gun/` rechnet `tools/gun_sounds.py` selbst.
+[freesound.org](https://freesound.org), alle CC0: 382219 und 473846 (MATRIXXX_), 486055 (craigsmith), 436070 (rammbostein), 522296 (FilmmakersManual)
+und fürs Nachladen 145209 „shotgun sounds“ (lensflare8642, aus [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k)). Alles andere in `sounds/gun/` rechnet `tools/gun_sounds.py` selbst.

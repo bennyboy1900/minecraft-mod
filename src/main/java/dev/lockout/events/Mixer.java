@@ -211,7 +211,7 @@ public final class Mixer extends Run {
 		notches[i] = next;
 		if (turned != 0) {
 			version++;
-			if (rule == Rule.HEADS) Heads.grow(false, (float) value(Rule.HEADS), false);
+			if (rule == Rule.HEADS) Heads.grow(false, (float) value(Rule.HEADS), true);
 			each(this::follow);
 			creatures();
 		}
