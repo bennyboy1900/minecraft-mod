@@ -25,7 +25,8 @@ public final class VoiceView {
 	/** All of them. Their server side is a VoiceEvent. */
 	private static final List<Voice> ALL = List.of(
 			new Voice(SayView.ID, SayView::words, SayView::said),
-			new Voice(SpellView.ID, SpellView::words, SpellView::said));
+			new Voice(SpellView.ID, SpellView::words, SpellView::said),
+			new Voice(ForbiddenView.ID, () -> ForbiddenView.WORDS, ForbiddenView::said));
 	private static boolean mute;
 
 	private VoiceView() {
