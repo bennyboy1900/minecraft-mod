@@ -428,15 +428,19 @@ final class VenomKit extends Kit {
 		return true;
 	}
 
+	/** When it hangs over the mouth, when it goes down, when it is gone, and when something comes back up. */
+	private static final int OVER = 30, GULP = 46, GONE = 58, BURP = 82, DONE = 104;
+
 	/** In one piece. */
 	private void finisher(ServerLevel level, Vec3 home) {
 		LivingEntity e = star;
 		Vec3 from = e.position();
-		run.hang(this, home, 70);
-		run.film(this, "front", 66, home.add(0, 1.6, 0), e);
-		act("venom_swallow", 64);
+		run.stage(this, Heroes.open(level, home, p.getYRot(), 7, 0), DONE + 10);
+		run.hang(this, home, DONE + 4);
+		run.film(this, "front", DONE - 2, home.add(0, 1.6, 0), e);
+		act("venom_swallow", DONE);
 		hear("slow", 0.7, 0.8);
-		run.cover(e, "swallow", 40);
+		run.cover(e, "swallow", GONE + 6);
 		run.fresh.add(new Heroes.Move() {
 			int age;
 
@@ -444,21 +448,20 @@ final class VenomKit extends Kit {
 			public boolean tick() {
 				age++;
 				double high = p.getBbHeight();
-				if (age <= 26) {
-					// Lifted high up over the open mouth.
-					double t = Math.min(1, age / 16.0);
+				if (age <= GULP) {
+					// Lifted high up over the open mouth, as high as the roof allows.
+					double t = Math.min(1, age / (double) OVER);
 					Vec3 over = home.add(flat().scale(0.7)).add(0, high + 0.4, 0);
-					run.put(e, from.lerp(over, t * t * (3 - 2 * t)));
-				} else if (age <= 34) run.put(e, home.add(0, high * (1.05 - (age - 26) * 0.05), 0).add(flat().scale(0.5)));
+					run.carry(e, from.lerp(over, t * t * (3 - 2 * t)), true);
+				} else if (age < GONE) run.put(e, home.add(0, high * (1.05 - (age - GULP) * 0.035), 0).add(flat().scale(0.5)));
 				if (age == 6) hear("slime", 1, 0.7);
-				if (age == 28) hear("swallow", 1.5, 1);
-				if (age == 34) {
+				if (age == GULP) hear("swallow", 1.5, 1);
+				if (age == GONE) {
 					e.setInvisible(true);
 					run.put(e, home.add(0, 0.5, 0));
 				}
-				if (age == 48) {
-					hear("burp", 1.7, 1);
-					run.quake(home, 0.6);
+				if (age == BURP) {
+					hear("burp", 1.5, 1);
 					run.particles(level, ParticleTypes.SNEEZE, home.add(0, high * 0.85, 0).add(flat().scale(0.8)), 12, 0.2, 0.05);
 					Vec3 mouth = home.add(0, high * 0.8, 0).add(flat().scale(1));
 					run.finishStar(VenomKit.this, mouth);
@@ -467,7 +470,7 @@ final class VenomKit extends Kit {
 						i.needsSync = true;
 					}));
 				}
-				return age >= 64;
+				return age >= DONE;
 			}
 
 			@Override

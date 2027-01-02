@@ -342,6 +342,16 @@ final class SuperKit extends Kit {
 
 	// ------------------------------------------------------------------ out of space
 
+	/** When he has it, when he is at the top, when he falls, when he arrives, and how long one looks at what is left. */
+	private static final int GRABS = 14, TOP = 80, FALLS = 112, LANDS = 150, LOOKS = 30;
+	/** Ticks for the way to a roof and from a roof down. */
+	private static final int ROOF = 14;
+
+	/** The height at which the sky begins above a place. */
+	private static double sky(ServerLevel level, Vec3 at) {
+		return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(at.x), (int) Math.floor(at.z)) + 2;
+	}
+
 	@Override
 	boolean ulti() {
 		ServerLevel level = level();
@@ -357,74 +367,128 @@ final class SuperKit extends Kit {
 		CompoundTag ghost = new CompoundTag();
 		ghost.putInt("ghost", 2);
 		run.show(p, "hero_ghost", ghost);
-		act("super_grab", 14);
+		act("super_grab", GRABS + 2);
 		hear("fly", 1.2, 1);
-		double top = home.y + 150;
+		run.stage(this, Heroes.open(level, target, p.getYRot(), 12, 0), 400);
+		// Out of a cave there are two pictures: how he breaks through the roof, and how he goes on above it. Nobody wants to look at the inside of a rock.
+		double roof = Heroes.room(level, home.add(0, 2, 0), 48), roofDown = Heroes.room(level, target.add(0, 1, 0), 48);
+		boolean covered = roof < 48 && sky(level, home) > home.y + 4, coveredDown = roofDown < 48 && sky(level, target) > target.y + 4;
+		// Only as high as he can fall in the time of the picture, or the bang comes before him.
+		double top = Math.max(home.y, Math.max(covered ? sky(level, home) : home.y, coveredDown ? sky(level, target) : target.y)) + 84;
 		run.fresh.add(new Heroes.Move() {
 			int age;
-			double y = home.y;
 			Vec3 at = home;
+
+			private void space() {
+				CompoundTag tag = new CompoundTag();
+				tag.putInt("ticks", FALLS + 16 - age);
+				run.show(p, "hero_space", tag);
+			}
+
+			private double smooth(double t) {
+				return t * t * (3 - 2 * t);
+			}
 
 			@Override
 			public boolean tick() {
 				age++;
 				if (!p.isAlive() || p.level() != level) return true;
-				if (age <= 10) {
+				if (age <= GRABS) {
 					Vec3 beside = prey == null ? home : prey.position().subtract(Heroes.out(home, prey, flat()).scale(1 + prey.getBbWidth() / 2));
-					at = home.lerp(beside, age / 10.0);
+					at = home.lerp(beside, smooth(age / (double) GRABS));
 					run.hang(SuperKit.this, at, 30);
-				} else if (age <= 62) {
-					if (age == 11) {
-						act("super_rise", 54);
-						run.film(SuperKit.this, "rise", 86, at, prey);
-						hear("sonic", 1.6, 0.8);
-						run.boom(SuperKit.this, level, at, 2, false, 0);
-						run.shaft(SuperKit.this, level, at.add(0, 3, 0), 40);
-						CompoundTag tag = new CompoundTag();
-						tag.putInt("ticks", 120);
-						run.show(p, "hero_space", tag);
+				} else if (age <= TOP) {
+					if (age == GRABS + 1) {
+						act("super_rise", TOP - GRABS + 2);
+						run.film(SuperKit.this, "rise", covered ? ROOF + 2 : FALLS - age + 2, at, prey);
+						hear("sonic", 1.4, 0.8);
+						run.dustRing(level, at, 2, 30);
+						if (!covered) space();
 					}
-					double t = (age - 10) / 52.0;
-					y = at.y + (top - at.y) * t * t * (3 - 2 * t);
-					run.hang(SuperKit.this, new Vec3(at.x, y, at.z), 30);
-					run.farParticles(level, ParticleTypes.CLOUD, new Vec3(at.x, y, at.z), 4, 0.3, 0.02);
-				} else if (age <= 90) {
+					double begin = at.y;
+					int since = GRABS;
+					if (covered) {
+						if (age <= GRABS + ROOF) {
+							double t = (age - GRABS) / (double) ROOF;
+							run.lead(SuperKit.this, new Vec3(at.x, at.y + Math.max(0, roof - 0.5) * t * t, at.z), 30);
+							hold();
+							return false;
+						}
+						begin = sky(level, at);
+						since += ROOF;
+						if (age == since + 1) {
+							Vec3 hole = new Vec3(at.x, at.y + roof + 2, at.z), out = new Vec3(at.x, begin, at.z);
+							run.boom(SuperKit.this, level, hole, 3, false, 0);
+							run.farParticles(level, ParticleTypes.EXPLOSION, out, 4, 1, 0);
+							p.teleportTo(out.x, out.y, out.z);
+							run.film(SuperKit.this, "rise", FALLS - age + 2, out, prey);
+							run.hear(level, out, "sonic", 1.2, 0.9);
+							space();
+						}
+					}
+					double y = begin + (top - begin) * smooth((age - since) / (double) (TOP - since));
+					run.lead(SuperKit.this, new Vec3(at.x, y, at.z), 30);
+					run.farParticles(level, ParticleTypes.CLOUD, new Vec3(at.x, y, at.z), 2, 0.3, 0.02);
+				} else if (age <= FALLS) {
 					// Nothing at all, and a look into its face.
-					if (age == 63) {
-						act("super_still", 28);
+					if (age == TOP + 1) {
+						act("super_still", FALLS - TOP + 2);
 						hear("space", 1, 1);
 					}
-					run.hang(SuperKit.this, new Vec3(at.x, top, at.z), 30);
-				} else if (age <= 118) {
-					if (age == 91) {
-						act("super_dive", 28);
-						run.film(SuperKit.this, "dive", 27, at, prey);
+					run.lead(SuperKit.this, new Vec3(at.x, top, at.z), 30);
+				} else if (age <= LANDS) {
+					int ends = coveredDown ? LANDS - ROOF : LANDS;
+					if (age == FALLS + 1) {
+						act("super_dive", LANDS - FALLS + 2);
+						run.film(SuperKit.this, "dive", ends - FALLS - (coveredDown ? -1 : 11), at, prey);
 						hear("reentry", 1.5, 1);
 						CompoundTag tag = new CompoundTag();
 						tag.putInt("entity", p.getId());
-						tag.putInt("ticks", 28);
+						tag.putInt("ticks", LANDS - FALLS);
 						run.showAll("hero_fire", tag);
 					}
-					double t = (age - 90) / 28.0;
-					Vec3 now = new Vec3(at.x, top, at.z).lerp(target, t * t);
-					run.hang(SuperKit.this, now, 30);
-					run.farParticles(level, ParticleTypes.FLAME, now.add(0, 1, 0), 14, 0.6, 0.06);
-					run.farParticles(level, ParticleTypes.LAVA, now.add(0, 1, 0), 4, 0.4, 0.1);
+					Vec3 now;
+					if (age <= ends) now = new Vec3(at.x, top, at.z).lerp(coveredDown ? new Vec3(target.x, sky(level, target), target.z) : target, Math.pow((age - FALLS) / (double) (ends - FALLS), 1.5));
+					else {
+						double high = Math.max(1, Math.min(18, roofDown - 1));
+						if (age == ends + 1) {
+							// Through the roof, and from here on one sees him from below.
+							run.boom(SuperKit.this, level, target.add(0, roofDown + 1.5, 0), 3, false, 0);
+							p.teleportTo(target.x, target.y + high, target.z);
+						}
+						now = target.add(0, high * (1 - Math.pow((age - ends) / (double) ROOF, 1.5)), 0);
+					}
+					// The last moments are seen from the place where he arrives.
+					if (age == (coveredDown ? ends + 1 : LANDS - 11)) run.film(SuperKit.this, "plunge", LANDS - age + LOOKS, target, null);
+					run.lead(SuperKit.this, now, 30);
+					run.farParticles(level, ParticleTypes.FLAME, now.add(0, 1, 0), 8, 0.5, 0.05);
+					run.farParticles(level, ParticleTypes.LAVA, now.add(0, 1, 0), 2, 0.4, 0.1);
 				}
-				if (prey != null && !prey.isRemoved()) {
-					Vec3 offset = new Vec3(0, age > 90 ? -0.9 : 0.05, age > 90 ? 0.3 : 0.75 + prey.getBbWidth() / 2);
-					if (age > 8) run.put(prey, Heroes.local(p, offset));
-					if (age % 4 == 0 || age == 9 || age == 91) run.grip(prey, p, offset, age > 90 ? 90 : 0, 0, 8);
+				if (age <= LANDS) {
+					hold();
+					return false;
 				}
-				if (age < 119) return false;
-				if (age == 119) impact(level, target, prey, dragon);
-				return age >= 123;
+				if (age == LANDS + 1) impact(level, target, prey, dragon);
+				// Down into the crater with both of them.
+				BlockPos floor = Heroes.floor(level, target.x, target.y, target.z, 0, 14);
+				if (floor != null) run.lead(SuperKit.this, new Vec3(target.x, Math.max(floor.getY() + 1, target.y - (age - LANDS) * 0.8), target.z), 30);
+				if (star != null && run.holds(star)) run.carry(star, star.position().add(0, -0.5, 0), false);
+				return age >= LANDS + LOOKS;
+			}
+
+			/** What he holds in his hands, and below himself on the way down. */
+			private void hold() {
+				if (prey == null || prey.isRemoved() || age <= GRABS - 2) return;
+				boolean down = age > FALLS;
+				Vec3 offset = new Vec3(0, down ? -0.9 : 0.05, down ? 0.3 : 0.75 + prey.getBbWidth() / 2);
+				run.put(prey, Heroes.local(SuperKit.this, offset));
+				if (age % 4 == 0 || age == GRABS - 1 || age == FALLS + 1) run.grip(prey, p, offset, down ? 90 : 0, 0, 8);
 			}
 
 			@Override
 			public void end() {
 				if (prey != null) run.release(prey);
-				if (age < 119 && p.isAlive()) p.teleportTo(target.x, target.y + 0.1, target.z);
+				if (age <= LANDS && p.isAlive()) p.teleportTo(target.x, target.y + 0.1, target.z);
 				Phase.ghost(p, 0);
 				CompoundTag tag = new CompoundTag();
 				tag.putInt("ghost", 0);
@@ -432,7 +496,7 @@ final class SuperKit extends Kit {
 				CompoundTag space = new CompoundTag();
 				space.putInt("ticks", 0);
 				run.show(p, "hero_space", space);
-				if (age >= 119 && p.isAlive() && p.level() == level) after(level, target);
+				if (age > LANDS && p.isAlive() && p.level() == level) after(level, target);
 				else {
 					run.finishStar(SuperKit.this, null);
 					run.hangOff(SuperKit.this);
@@ -451,7 +515,7 @@ final class SuperKit extends Kit {
 
 	private void impact(ServerLevel level, Vec3 at, LivingEntity prey, LivingEntity dragon) {
 		run.hear(level, at, "meteor", 2.4, 0.9);
-		act("land_big", 20);
+		act("land_big", LOOKS);
 		run.farParticles(level, ParticleTypes.EXPLOSION_EMITTER, at.add(0, 1, 0), 2, 1, 0);
 		// Deep, not only wide.
 		for (int i = 0; i < 4; i++) {

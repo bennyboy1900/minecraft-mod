@@ -292,7 +292,6 @@ public final class HeroView {
 				boolean left = tag.getBooleanOr("left", false);
 				act(f, left ? "flurry_l" : "flurry_r", 4, now);
 				f.flurry++;
-				if (mine && tag.getBooleanOr("hit", false)) EventCamera.tremble(0.12F);
 			}
 			case "hero_energy" -> energy = tag.getIntOr("value", 0);
 			case "hero_ulti" -> {
@@ -318,9 +317,9 @@ public final class HeroView {
 					if (f != null) HeroEffects.impact(f, other, ticks, now);
 				}
 				if (mine || other == own.getId()) {
-					// Their fists are heavy enough to see. The small one hits so often that the picture has to stay still.
-					boolean light = f != null && (f.hero == Hero.SUPERMAN || f.hero == Hero.ANT);
-					EventCamera.tremble(light ? 0.07F : 0.18F + ticks * 0.09F * Math.max(0.5F, hard));
+					// Only what is really hard moves the picture. Their fists are heavy enough to see, and the small one hits all the time.
+					boolean light = ticks < 3 || f != null && (f.hero == Hero.SUPERMAN || f.hero == Hero.ANT);
+					if (!light) EventCamera.tremble(0.2F + Math.min(0.5F, hard * 0.03F));
 					HeroCamera.punch(light ? 0 : ticks);
 				}
 			}

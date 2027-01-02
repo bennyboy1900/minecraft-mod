@@ -32,6 +32,8 @@ abstract class Kit {
 	Vec3 anchor;
 	/** The biggest victim of this ulti. It waits for the last act. */
 	LivingEntity star;
+	/** Where the stage of the last act looks. The mouse has no say in it, or everything would swing around with it. */
+	float staged = Float.NaN;
 
 	Kit(Heroes run, Hero hero) {
 		this.run = run;
@@ -109,12 +111,16 @@ abstract class Kit {
 		return p.getLookAngle();
 	}
 
+	float yaw() {
+		return Float.isNaN(staged) ? p.getYRot() : staged;
+	}
+
 	Vec3 flat() {
-		return Vec3.directionFromRotation(0, p.getYRot());
+		return Vec3.directionFromRotation(0, yaw());
 	}
 
 	Vec3 side() {
-		return Vec3.directionFromRotation(0, p.getYRot() + 90);
+		return Vec3.directionFromRotation(0, yaw() + 90);
 	}
 
 	Vec3 middle() {

@@ -85,7 +85,6 @@ final class Heroes extends Run {
 	final List<Move> fresh = new ArrayList<>();
 	private final List<Later> later = new ArrayList<>();
 	private final Map<LivingEntity, Held> held = new HashMap<>();
-	private static final Map<String, Holder<SoundEvent>> SOUNDS = new HashMap<>();
 	private int ids;
 	/** Until this tick the whole world stands still, except for the players. */
 	int frozenUntil = -1;
@@ -596,9 +595,142 @@ final class Heroes extends Run {
 		showAll("hero_grip", tag);
 	}
 
-	static Vec3 local(Entity by, Vec3 offset) {
-		Vec3 flat = Vec3.directionFromRotation(0, by.getYRot()), side = Vec3.directionFromRotation(0, by.getYRot() + 90);
-		return by.position().add(side.scale(offset.x)).add(0, offset.y, 0).add(flat.scale(offset.z));
+	static Vec3 local(Kit by, Vec3 offset) {
+		return by.p.position().add(by.side().scale(offset.x)).add(0, offset.y, 0).add(by.flat().scale(offset.z));
+	}
+
+	/** The other way round: where a place is, seen from the hero. */
+	static Vec3 seen(Kit by, Vec3 at) {
+		Vec3 off = at.subtract(by.p.position());
+		return new Vec3(off.dot(by.side()), off.y, off.dot(by.flat()));
+	}
+
+	private static boolean fits(LivingEntity e, Vec3 at) {
+		return e.level().noBlockCollision(e, e.getDimensions(e.getPose()).makeBoundingBox(at).deflate(0.06));
+	}
+
+	/**
+	 * Brings somebody who is held to a place, around whatever is in the way and never through it.
+	 *
+	 * @param slides whether it may slip along walls and over low edges
+	 * @return whether it got there
+	 */
+	boolean carry(LivingEntity e, Vec3 to, boolean slides) {
+		Vec3 at = e.position(), way = to.subtract(at);
+		int parts = (int) Math.clamp(Math.ceil(way.length() / 0.3), 1, 40);
+		Vec3 step = way.scale(1.0 / parts);
+		boolean stuck = !fits(e, at), whole = true;
+		for (int i = 0; i < parts; i++) {
+			Vec3 next = at.add(step);
+			if (stuck || fits(e, next)) {
+				// Somebody who already is inside of something may leave it.
+				stuck = stuck && !fits(e, next);
+				at = next;
+				continue;
+			}
+			whole = false;
+			if (!slides) break;
+			Vec3[] others = {at.add(step).add(0, 0.5, 0), at.add(step.x, 0, 0), at.add(0, 0, step.z), at.add(0, step.y, 0)};
+			for (Vec3 other : others) if (other.distanceToSqr(at) > 1e-5 && fits(e, other)) {
+				at = other;
+				break;
+			}
+		}
+		if (!stuck || fits(e, at)) put(e, at);
+		return whole;
+	}
+
+	private static double free(ServerLevel level, Vec3 from, Vec3 way, double most) {
+		BlockHitResult hit = wall(level, from, from.add(way.normalize().scale(most)));
+		return hit.getType() == HitResult.Type.MISS ? 1 : hit.getLocation().distanceTo(from) / most;
+	}
+
+	/** The direction in which there is the most room: ahead for what flies, on the right for the camera. The own view is the best if it is good enough. */
+	static float open(ServerLevel level, Vec3 at, float yaw, double ahead, double behind) {
+		Vec3 eye = at.add(0, 1.2, 0);
+		float best = yaw;
+		double most = -10;
+		for (int i = 0; i < 16; i++) {
+			float off = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 22.5F;
+			Vec3 flat = Vec3.directionFromRotation(0, yaw + off), side = Vec3.directionFromRotation(0, yaw + off + 90);
+			double good = 2 * free(level, eye, flat, ahead) + 0.6 * free(level, eye, flat.add(0, 0.6, 0), ahead) + free(level, eye, side, 5) + 0.4 * free(level, eye, side.scale(-1), 3) - Math.abs(off) / 180 * 0.7;
+			if (behind > 0) good += 2 * free(level, eye, flat.scale(-1), behind);
+			if (good > most) {
+				most = good;
+				best = yaw + off;
+			}
+		}
+		return best;
+	}
+
+	/** From now on the hero looks there, whatever the mouse does. Ends together with the hanging. */
+	void stage(Kit by, float yaw, int ticks) {
+		by.staged = yaw;
+		CompoundTag tag = new CompoundTag();
+		tag.putFloat("yaw", yaw);
+		tag.putInt("ticks", ticks);
+		show(by.p, "hero_still", tag);
+	}
+
+	/** The last way through the air, slow enough to follow. Under the sky it ends as a star, and at a wall it ends at that wall. */
+	final class Flight {
+		private static final int FAR = 46;
+		private final Kit by;
+		private final LivingEntity e;
+		private Vec3 way;
+		private int age, crash = -1;
+
+		Flight(Kit by, LivingEntity e, double spin) {
+			this.by = by;
+			this.e = e;
+			ServerLevel level = (ServerLevel) e.level();
+			Vec3 from = e.getBoundingBox().getCenter();
+			double most = -1;
+			for (double up : new double[]{0.45, 0.75, 0.2, 1.3}) {
+				Vec3 one = by.flat().add(0, up, 0).normalize();
+				double good = free(level, from, one, 50) - Math.abs(up - 0.45) * 0.15;
+				if (good > most) {
+					most = good;
+					way = one.scale(0.85);
+				}
+			}
+			grip(e, null, Vec3.ZERO, 180, spin, FAR + 12);
+		}
+
+		/** @return true when there is nothing more to see */
+		boolean tick() {
+			age++;
+			ServerLevel level = (ServerLevel) e.level();
+			if (crash >= 0) {
+				if (age == crash + 16) {
+					farParticles(level, ParticleTypes.POOF, e.getBoundingBox().getCenter(), 24, 0.5, 0.05);
+					e.setInvisible(true);
+				}
+				return age >= crash + 26;
+			}
+			if (age <= FAR && !carry(e, e.position().add(way), false)) {
+				crash = age;
+				Vec3 at = e.getBoundingBox().getCenter(), to = at.add(way.normalize().scale(e.getBbWidth() / 2 + 1.5));
+				BlockHitResult hit = wall(level, at, to);
+				BlockState state = level.getBlockState(hit.getType() == HitResult.Type.MISS ? BlockPos.containing(to) : hit.getBlockPos());
+				if (!state.isAir()) farParticles(level, dust(state), hit.getLocation(), 50, 0.6, 0.2);
+				farParticles(level, ParticleTypes.EXPLOSION, hit.getLocation(), 2, 0.4, 0);
+				hear(level, at, "slam", 1.1, 1.1);
+				quake(at, 0.8);
+				grip(e, null, Vec3.ZERO, 180, 0, 30);
+				return false;
+			}
+			if (age < FAR) {
+				farParticles(level, ParticleTypes.CLOUD, e.getBoundingBox().getCenter(), 2, 0.15, 0.01);
+				way = way.scale(1.015).add(0, -0.003, 0);
+			}
+			if (age == FAR) {
+				burst("twinkle", e.getBoundingBox().getCenter(), 3);
+				hearOnly(by.p, "twinkle", 0.8, 1);
+				e.setInvisible(true);
+			}
+			return age >= FAR + 14;
+		}
 	}
 
 	// ------------------------------------------------------------------ the last act
@@ -686,6 +818,9 @@ final class Heroes extends Run {
 		CompoundTag tag = new CompoundTag();
 		tag.putInt("ticks", 0);
 		show(by.p, "hero_hang", tag);
+		if (Float.isNaN(by.staged)) return;
+		by.staged = Float.NaN;
+		show(by.p, "hero_still", tag.copy());
 	}
 
 	/** The camera of the hero leaves the head for a while. */
@@ -694,6 +829,7 @@ final class Heroes extends Run {
 		tag.putString("shot", shot);
 		tag.putInt("ticks", ticks);
 		tag.putInt("other", other == null ? -1 : other.getId());
+		tag.putFloat("yaw", by.yaw());
 		show(by.p, "hero_film", tag);
 	}
 
@@ -917,19 +1053,13 @@ final class Heroes extends Run {
 		show(by.p, "hero_marks", tag);
 	}
 
-	private static Holder<SoundEvent> sound(String name) {
-		return SOUNDS.computeIfAbsent(name, n -> Holder.direct(SoundEvent.createVariableRangeEvent(Lockout.id("hero." + n))));
-	}
-
 	void hear(ServerLevel level, Vec3 at, String name, double volume, double pitch) {
 		double far = Math.max(1, volume) * 16 + 24;
-		for (ServerPlayer p : level.players()) {
-			if (p.position().distanceTo(at) < far) p.connection.send(new ClientboundSoundPacket(sound(name), SoundSource.PLAYERS, at.x, at.y, at.z, (float) (volume * 0.9), (float) Math.clamp(pitch * (0.95 + random.nextDouble() * 0.1), 0.5, 2), random.nextLong()));
-		}
+		HeroSounds.play(level.players().stream().filter(p -> p.position().distanceTo(at) < far).toList(), at, name, volume, pitch * (0.95 + random.nextDouble() * 0.1), random.nextLong(), this::later);
 	}
 
 	void hearOnly(ServerPlayer p, String name, double volume, double pitch) {
-		p.connection.send(new ClientboundSoundPacket(sound(name), SoundSource.PLAYERS, p.getX(), p.getEyeY(), p.getZ(), (float) (volume * 0.7), (float) pitch, random.nextLong()));
+		HeroSounds.play(List.of(p), p.getEyePosition(), name, volume * 0.8, pitch, random.nextLong(), this::later);
 	}
 
 	void tell(ServerPlayer p, String key, Object... args) {

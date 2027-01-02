@@ -23,6 +23,12 @@ final class HeroCamera {
 	/** 0 where a hole is so tight that the camera would sit inside of somebody: then one sees with the own eyes. */
 	private static float room = 1;
 	private static float wide, lift, punch, roll, jerk, jerkRoll;
+	/** Where the hero looked when the picture began: the mouse does not turn the camera while it stands outside. */
+	private static float front;
+	/** From one picture to the next there is a cut, and not a way back through the own head. */
+	private static boolean cut;
+	/** The side to which the camera had to step because of a wall. It stays there as long as that works. */
+	private static double aside;
 
 	private HeroCamera() {
 	}
@@ -35,8 +41,11 @@ final class HeroCamera {
 
 	static boolean accept(String what, CompoundTag tag, Vec3 at, float now) {
 		if (!what.equals("hero_film")) return false;
-		// From one picture to the next there is a cut.
 		film = tag.getStringOr("shot", "");
+		if (film.isEmpty()) return true;
+		cut = now < until;
+		front = tag.contains("yaw") ? tag.getFloatOr("yaw", 0) : Minecraft.getInstance().player.getYRot();
+		aside = 0;
 		since = now;
 		until = now + tag.getIntOr("ticks", 40);
 		place = at;
@@ -51,7 +60,7 @@ final class HeroCamera {
 	}
 
 	static void punch(int ticks) {
-		if (ticks > 0) punch = Math.max(punch, 0.15F + ticks * 0.06F);
+		if (ticks > 0) punch = Math.max(punch, 0.1F + ticks * 0.05F);
 	}
 
 	/** The senses pull the head to where danger comes from. */
@@ -78,10 +87,10 @@ final class HeroCamera {
 			fast = (float) Math.clamp((v.length() - 0.28) / 1.3, 0, 1);
 			if (f.is(Hero.HULK) && f.air > 3) fast = Math.max(fast, 0.35F);
 			double turn = f.before.x * f.way.z - f.before.z * f.way.x;
-			if (f.flies() || f.mode.equals("glide") || f.mode.equals("soar")) tilt = (float) Math.clamp(turn * 130 / Math.max(0.2, f.way.horizontalDistance()), -14, 14);
+			if (f.flies() || f.mode.equals("glide") || f.mode.equals("soar")) tilt = (float) Math.clamp(turn * 100 / Math.max(0.2, f.way.horizontalDistance()), -9, 9);
 			if (f.mode.equals("swing") && f.anchor != null) {
 				Vec3 side = Vec3.directionFromRotation(0, Minecraft.getInstance().player.getYRot() + 90), up = f.anchor.subtract(Minecraft.getInstance().player.getEyePosition()).normalize();
-				tilt += (float) up.dot(side) * 8;
+				tilt += (float) up.dot(side) * 5;
 			}
 		}
 		wide = Mth.lerp(1 - (float) Math.exp(-seconds * 4.5F), wide, fast);
@@ -93,11 +102,11 @@ final class HeroCamera {
 
 	static float zoom() {
 		boolean calm = EventView.calm();
-		return 1 + wide * (calm ? 0.05F : 0.3F) + (calm ? 0 : lift * 0.13F - punch * 0.07F - jerk * 0.05F);
+		return 1 + wide * (calm ? 0.05F : 0.24F) + (calm ? 0 : lift * 0.08F - punch * 0.04F - jerk * 0.02F);
 	}
 
 	static float roll() {
-		return EventView.calm() || filming() ? 0 : roll + jerk * jerkRoll * 2;
+		return EventView.calm() || filming() ? 0 : roll + jerk * jerkRoll * 0.8F;
 	}
 
 	// ------------------------------------------------------------------ seen from outside
@@ -108,16 +117,17 @@ final class HeroCamera {
 		if (film.isEmpty() || player == null) return null;
 		if (now >= until || HeroView.hero() == null || !player.isAlive()) {
 			film = "";
+			until = -100;
 			return null;
 		}
 		// Whoever wants a quiet picture stays in the own head.
 		if (EventView.calm()) return null;
-		float age = now - since, long_ = until - since, t = age / long_;
+		float age = now - since, long_ = until - since, t = Math.min(1, age / long_);
 		Vec3 body = player.getPosition(partial).add(0, player.getBbHeight() * 0.6, 0), feet = player.getPosition(partial);
 		double size = Math.max(0.8, player.getBbHeight() / 1.8);
 		Entity e = other < 0 ? null : player.level().getEntity(other);
 		Vec3 them = e == null ? null : e.getPosition(partial).add(0, e.getBbHeight() * 0.5, 0);
-		float yaw = player.getViewYRot(partial);
+		float yaw = front;
 		Vec3 ahead = Vec3.directionFromRotation(0, yaw), side = Vec3.directionFromRotation(0, yaw + 90);
 		Vec3 at, to = body;
 		float view = 62;
@@ -225,7 +235,9 @@ final class HeroCamera {
 				return null;
 			}
 		}
-		at = free(player, to, at);
+		// What flies away is watched from one place. The camera only has to stand in the open, not to keep the thing in sight.
+		if (film.equals("follow")) at = from == null ? place(player, body, at) : from;
+		else at = place(player, film.equals("throw") ? body : to, at);
 		boolean tight = at.distanceTo(to) < 1.7 && !film.equals("chest") || e != null && e.getBoundingBox().inflate(0.45).contains(at);
 		if (from == null) room = tight ? 0 : 1;
 		else room = Mth.lerp(1 - (float) Math.exp(-seconds * 9), room, tight ? 0 : 1);
@@ -240,7 +252,7 @@ final class HeroCamera {
 			lens = Mth.lerp((float) k, lens, view);
 		}
 		// Out of the head in the beginning and back into it at the end, instead of a cut.
-		float out = Style.easeInOut(age / 5), back = Style.easeInOut((until - now) / 5), in = Math.min(out, back) * room;
+		float out = cut ? 1 : Style.easeInOut((age + 1) / 9), back = Style.easeInOut((until - now) / 9), in = Math.min(out, back) * room;
 		Vec3 eye = player.getEyePosition(partial), spot = eye.lerp(from, in), way = target.subtract(from).normalize().scale(in).add(player.getViewVector(partial).scale(1 - in));
 		if (way.lengthSqr() < 0.01) way = player.getViewVector(partial);
 		if (in < 0.25F) return null;
@@ -249,22 +261,33 @@ final class HeroCamera {
 
 	/** Never inside of a wall: as far from what it films as there is air, and up a little where a tunnel is too narrow. */
 	static Vec3 free(LocalPlayer player, Vec3 from, Vec3 to) {
+		double before = aside;
+		aside = 0;
+		Vec3 at = place(player, from, to);
+		aside = before;
+		return at;
+	}
+
+	private static Vec3 place(LocalPlayer player, Vec3 from, Vec3 to) {
 		Vec3 best = null;
-		double most = -1, wanted = from.distanceTo(to);
+		double most = -1, wanted = from.distanceTo(to), turned = 0;
 		for (int i = 0; i < 12; i++) {
-			// Turned around what it films until there is room.
-			double a = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.5;
+			// Turned around what it films until there is room. Where it already stands it stays as long as it can, or the picture jumps.
+			double a = aside + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.5;
 			Vec3 off = to.subtract(from).yRot((float) a), goal = from.add(off);
 			var hit = player.level().clip(new ClipContext(from, goal, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
 			double far = hit.getType() == HitResult.Type.MISS ? wanted : hit.getLocation().distanceTo(from) - 0.3;
-			double good = far - Math.abs(a) * wanted * 0.12;
+			double good = far - Math.abs(Mth.wrapDegrees(Math.toDegrees(a))) / 57.3 * wanted * 0.1 + (i == 0 ? wanted * 0.2 : 0);
 			if (good > most) {
 				most = good;
+				turned = a;
 				best = from.add(off.normalize().scale(Math.max(0.6, far)));
 			}
-			if (i == 0 && far >= wanted * 0.9) break;
+			if (i == 0 && far >= wanted * 0.8) break;
 		}
-		if (most > 2.4) return best;
+		aside = turned;
+		if (best != null && best.distanceTo(from) > 2.4) return best;
+		most = best == null ? 0 : best.distanceTo(from);
 		// At the bottom of a shaft there is only room above.
 		Vec3 flat = to.subtract(from).multiply(1, 0, 1);
 		flat = flat.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : flat.normalize();

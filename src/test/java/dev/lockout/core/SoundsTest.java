@@ -38,6 +38,22 @@ class SoundsTest {
 	}
 
 	@Test
+	void everySoundOfTheHeroesExists() throws IOException {
+		JsonObject sounds = sounds(), cues = JsonParser.parseString(Files.readString(ASSETS.resolve("cues.json"))).getAsJsonObject();
+		for (var cue : cues.entrySet()) for (JsonElement layer : cue.getValue().getAsJsonArray()) assertTrue(sounds.has(layer.getAsJsonArray().get(0).getAsString().substring(8)), cue.getKey());
+		Pattern call = Pattern.compile("hear(?:Only)?\\(([^;]*?), *[\\d(]"), name = Pattern.compile("\"([a-z_]+)\"");
+		Set<String> asked = new TreeSet<>();
+		try (var files = Files.list(Path.of("src/main/java/dev/lockout/events"))) {
+			for (Path file : files.filter(f -> f.toString().endsWith("Kit.java") || f.endsWith("Heroes.java")).toList()) {
+				Matcher m = call.matcher(Files.readString(file));
+				while (m.find()) for (Matcher n = name.matcher(m.group(1)); n.find(); ) asked.add(n.group(1));
+			}
+		}
+		assertTrue(asked.size() > 50, "only " + asked);
+		for (String one : asked) assertTrue(cues.has("hero." + one), one);
+	}
+
+	@Test
 	void theGoofyPackHasAllItsSounds() throws IOException {
 		JsonObject sounds = sounds();
 		String table = Files.readString(Path.of("src/client/java/dev/lockout/client/events/GoofySounds.java")).split("\"\"\"")[1];

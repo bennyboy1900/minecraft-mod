@@ -356,45 +356,54 @@ final class IronKit extends Kit {
 		return true;
 	}
 
-	/** The ray lifts it into the sky, where it becomes a firework. */
+	/** When it hangs at the top, and when it blows up. */
+	private static final int TOP = 62, BANG = 76;
+
+	/** The ray lifts it up, holds it there for a moment, and then it becomes a firework. */
 	private void finisher(ServerLevel level, Vec3 home) {
 		LivingEntity e = star;
 		Vec3 begin = e.position();
-		run.hang(this, p.position(), 60);
-		run.film(this, "sky", 76, begin, e);
-		act("iron_lift", 46);
-		run.beam(this, "lift", begin, 44);
-		hear("chest_beam", 0.8, 1.2);
-		run.grip(e, null, Vec3.ZERO, 30, 14, 60);
-		run.shaft(this, level, begin.add(0, e.getBbHeight(), 0), 50);
+		// Not further up than one can see, and never through a roof.
+		double high = Math.max(0, Math.min(13, Heroes.room(level, begin.add(0, e.getBbHeight(), 0), 14) - 0.4));
+		run.stage(this, (float) Math.toDegrees(Math.atan2(p.getX() - begin.x, begin.z - p.getZ())), 140);
+		run.hang(this, p.position(), BANG + 24);
+		run.film(this, "sky", BANG + 46, begin, e);
+		act("iron_lift", BANG + 6);
+		run.beam(this, "lift", begin, BANG);
+		hear("lift", 1, 1);
+		run.grip(e, null, Vec3.ZERO, 30, 5, BANG + 10);
 		run.fresh.add(new Heroes.Move() {
 			int age;
 
 			@Override
 			public boolean tick() {
 				age++;
-				if (age <= 42) {
-					double t = age / 42.0;
-					run.put(e, begin.add(0, 30 * t * t, 0));
-					run.farParticles(level, ParticleTypes.FLAME, e.position(), 6, 0.3, 0.03);
+				if (age < BANG) {
+					double t = Math.min(1, age / (double) TOP);
+					run.carry(e, begin.add(0, high * t * t * (3 - 2 * t), 0), true);
+					run.farParticles(level, age > TOP ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.FLAME, e.getBoundingBox().getCenter(), age > TOP ? 9 : 3, 0.35, 0.04);
+					if (age == TOP) hear("lock", 1, 0.8);
 				}
-				if (age == 43) {
-					Vec3 at = e.position().add(0, 1, 0);
-					for (int i = 0; i < 7; i++) {
-						Vec3 one = at.add(run.random.nextGaussian() * 3.4, run.random.nextGaussian() * 2.4, run.random.nextGaussian() * 3.4);
-						run.later(i * 2, () -> run.burst("firework", one, 1));
+				if (age == BANG) {
+					Vec3 at = e.getBoundingBox().getCenter();
+					double wide = Math.min(2.4, 0.6 + high * 0.2);
+					for (int i = 0; i < 6; i++) {
+						Vec3 one = at.add(run.random.nextGaussian() * wide, run.random.nextGaussian() * wide * 0.5, run.random.nextGaussian() * wide);
+						run.later(i * 3, () -> run.burst("firework", one, 1));
 					}
 					run.hear(level, p.position().lerp(at, 0.6), "finish", 1.4, 1.1);
-					run.sound(level, at, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 6, 0.8F);
+					run.sound(level, at, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 3, 0.8F);
 					run.farParticles(level, ParticleTypes.EXPLOSION_EMITTER, at, 1, 0, 0);
 					run.finishStar(IronKit.this, begin);
+				}
+				if (age == BANG + 20) {
 					run.hangOff(IronKit.this);
-					run.launch(p, new Vec3(0, -1.6, 0));
+					run.launch(p, new Vec3(0, -1, 0));
 					act("fist_land", 34);
 				}
-				if (age > 43 && (p.onGround() || age > 62)) {
+				if (age > BANG + 20 && (p.onGround() || age > BANG + 44)) {
 					run.hear(level, p.position(), "land", 1.2, 0.8);
-					run.quake(p.position(), 0.9);
+					run.quake(p.position(), 0.6);
 					run.dustRing(level, p.position(), 1.5, 26);
 					act("fist_land_hold", 24);
 					return true;
