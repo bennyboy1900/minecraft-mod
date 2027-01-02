@@ -14,7 +14,11 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Locale;
@@ -262,7 +266,15 @@ public final class Follow {
 		Pockets.show(at);
 	}
 
+	private static final ResourceKey<Level> LOBBY = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("lockout", "stage"));
+
+	/** Whether this is a world of Rambazamba, as the host or as a guest. The lab has nothing to do with it, so its keys do nothing there. */
+	private static boolean foreign(Minecraft client) {
+		return client.getConnection() != null && client.getConnection().levels().contains(LOBBY);
+	}
+
 	static void tick(Minecraft client) {
+		if (foreign(client)) for (KeyMapping k : new KeyMapping[]{OPEN, NEXT, LAST, WATCH}) while (k.consumeClick()) ;
 		while (OPEN.consumeClick()) if (client.gui.screen() == null) LabScreen.show(null);
 		if (client.player == null) {
 			if (bot >= 0 || before != null) {

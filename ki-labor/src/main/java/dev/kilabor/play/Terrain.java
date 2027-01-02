@@ -70,7 +70,8 @@ public final class Terrain {
 
 	private static LevelChunkSection[] copy(LevelChunkSection[] from) {
 		LevelChunkSection[] to = new LevelChunkSection[from.length];
-		for (int i = 0; i < to.length; i++) to[i] = from[i].copy();
+		// Not LevelChunkSection.copy(): other mods, Lithium for one, count along in fields of their own. Only the way a world is loaded from disk fills those too.
+		for (int i = 0; i < to.length; i++) to[i] = new LevelChunkSection(from[i].getStates().copy(), from[i].getBiomes().copy());
 		return to;
 	}
 

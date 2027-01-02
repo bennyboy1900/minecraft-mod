@@ -31,8 +31,12 @@ import net.minecraft.world.level.levelgen.structure.structures.NetherFortressPie
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
 /**
@@ -216,34 +220,102 @@ public final class Scout {
 		return new Site(seed, village, fortress, warped, stronghold, sea);
 	}
 
+	/** What is ready for the next generation. Seeds stay good in every world of the game. */
+	private static final Map<Long, Site> READY = new ConcurrentHashMap<>();
+	private static volatile Thread ahead;
+
+	/** The worlds for this generation: the ones found meanwhile, or else a quick look, because everybody waits for it. */
+	static List<Site> take(MinecraftServer server, int n) {
+		List<Site> found = READY.values().stream().sorted(Comparator.comparingDouble(Site::minutes)).limit(n).toList();
+		READY.clear();
+		if (found.size() < n) return search(server, n, 1000);
+		KiLabor.LOGGER.info("Welten lagen schon bereit: {}", found);
+		return found;
+	}
+
+	/** Looks around for the next generation while this one runs, with half of one core at most, so that nobody has to wait. */
+	static synchronized void prepare(MinecraftServer server, int n) {
+		if (ahead != null && ahead.isAlive() || READY.size() >= n) return;
+		Thread t = new Thread(() -> {
+			try {
+				// Right after the start every core is busy making land.
+				Thread.sleep(15_000);
+				Search search = new Search(server, n);
+				for (int i = 0; i < 500 || search.all.size() < n && i < 3000; i++) {
+					if (!server.isRunning()) return;
+					long t0 = System.nanoTime();
+					search.one();
+					Thread.sleep(1 + (System.nanoTime() - t0) / 1_000_000);
+				}
+				List<Site> best = new ArrayList<>();
+				for (Site one : search.best()) {
+					if (!server.isRunning()) return;
+					best.add(rate(server, one.seed(), 1e9, true));
+					Thread.sleep(50);
+				}
+				best.stream().sorted(Comparator.comparingDouble(Site::minutes)).limit(n).forEach(one -> READY.put(one.seed(), one));
+			} catch (InterruptedException ignored) {
+			} catch (RuntimeException e) {
+				if (server.isRunning()) KiLabor.LOGGER.warn("Keine Welten für die nächste Generation gefunden", e);
+			}
+		}, "KI-Labor Weltsuche");
+		t.setDaemon(true);
+		t.setPriority(Thread.MIN_PRIORITY);
+		ahead = t;
+		t.start();
+	}
+
+	private static final class Search {
+		final MinecraftServer server;
+		final int n;
+		final StructureSet complexes;
+		/** A datapack may have turned all of it upside down. Then every world gets the long look. */
+		final RandomSpreadStructurePlacement spread;
+		final ConcentricRingsStructurePlacement rings;
+		final ConcurrentLinkedQueue<Site> all = new ConcurrentLinkedQueue<>();
+		final AtomicInteger seen = new AtomicInteger();
+
+		Search(MinecraftServer server, int n) {
+			this.server = server;
+			this.n = n;
+			var sets = server.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+			complexes = sets.getOrThrow(BuiltinStructureSets.NETHER_COMPLEXES).value();
+			spread = complexes.placement() instanceof RandomSpreadStructurePlacement p ? p : null;
+			rings = sets.getOrThrow(BuiltinStructureSets.STRONGHOLDS).value().placement() instanceof ConcentricRingsStructurePlacement p ? p : null;
+		}
+
+		/** Looks at one more. */
+		void one() {
+			double most = all.size() < n ? 1e9 : all.stream().mapToDouble(Site::minutes).sorted().skip(n - 1).findFirst().orElse(1e9);
+			Random random = ThreadLocalRandom.current();
+			long seed = random.nextLong();
+			for (int k = 0; k < 5000 && spread != null && rings != null && !likely(seed, complexes, spread, rings); k++) seed = random.nextLong();
+			Site s = rate(server, seed, most, false);
+			seen.incrementAndGet();
+			if (s.minutes() < most) all.add(s);
+		}
+
+		/** A few more than needed, because the last look is a little more exact. */
+		List<Site> best() {
+			return all.stream().sorted(Comparator.comparingDouble(Site::minutes)).limit(n + 3).toList();
+		}
+	}
+
 	/** The best ones out of as many as it can look at in that time. */
 	public static List<Site> search(MinecraftServer server, int n, int millis) {
 		long end = System.nanoTime() + millis * 1_000_000L;
-		var sets = server.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
-		StructureSet complexes = sets.getOrThrow(BuiltinStructureSets.NETHER_COMPLEXES).value();
-		// A datapack may have turned all of it upside down. Then every world gets the long look.
-		RandomSpreadStructurePlacement spread = complexes.placement() instanceof RandomSpreadStructurePlacement p ? p : null;
-		ConcentricRingsStructurePlacement rings = sets.getOrThrow(BuiltinStructureSets.STRONGHOLDS).value().placement() instanceof ConcentricRingsStructurePlacement p ? p : null;
-		ConcurrentLinkedQueue<Site> all = new ConcurrentLinkedQueue<>();
-		java.util.concurrent.atomic.AtomicInteger seen = new java.util.concurrent.atomic.AtomicInteger();
+		Search search = new Search(server, n);
 		IntStream.range(0, Math.max(1, Runtime.getRuntime().availableProcessors() - 1)).parallel().forEach(i -> {
-			Random random = new Random();
-			while (System.nanoTime() < end || all.size() < n && System.nanoTime() < end + 10_000_000_000L) {
-				double most = all.size() < n ? 1e9 : all.stream().mapToDouble(Site::minutes).sorted().skip(n - 1).findFirst().orElse(1e9);
-				try {
-					long seed = random.nextLong();
-					for (int k = 0; k < 5000 && spread != null && rings != null && !likely(seed, complexes, spread, rings); k++) seed = random.nextLong();
-					Site s = rate(server, seed, most, false);
-					seen.incrementAndGet();
-					if (s.minutes() < most) all.add(s);
-				} catch (RuntimeException e) {
-					KiLabor.LOGGER.warn("Eine Welt ließ sich nicht prüfen", e);
-					return;
-				}
+			while (System.nanoTime() < end || search.all.size() < n && System.nanoTime() < end + 10_000_000_000L) try {
+				search.one();
+			} catch (RuntimeException e) {
+				KiLabor.LOGGER.warn("Eine Welt ließ sich nicht prüfen", e);
+				return;
 			}
 		});
-		List<Site> best = all.stream().sorted(Comparator.comparingDouble(Site::minutes)).limit(n + 3).toList().parallelStream().map(s -> rate(server, s.seed(), 1e9, true)).sorted(Comparator.comparingDouble(Site::minutes)).limit(n).toList();
-		KiLabor.LOGGER.info("{} Welten geprüft, genommen: {}", seen, best);
+		// Without the exact look at the strongholds: it takes another two seconds and moves them by 70 blocks at most.
+		List<Site> best = search.best().stream().limit(n).toList();
+		KiLabor.LOGGER.info("{} Welten geprüft, genommen: {}", search.seen, best);
 		return best;
 	}
 }

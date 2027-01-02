@@ -61,6 +61,7 @@ public final class RunSession implements Session {
 	}
 
 	public RunSession(MinecraftServer server, Free free) {
+		long t0 = System.nanoTime();
 		this.server = server;
 		this.free = free;
 		most = (free == null ? School.minutes() : free.minutes) * 1200;
@@ -71,7 +72,7 @@ public final class RunSession implements Session {
 		// Rounds somebody puts together himself stay in any world.
 		List<Scout.Site> picked = List.of();
 		if (free == null && School.scouts()) try {
-			picked = Scout.search(server, School.worlds(), 2500);
+			picked = Scout.take(server, School.worlds());
 			if (!picked.isEmpty()) School.settle(picked);
 		} catch (RuntimeException e) {
 			dev.kilabor.mc.KiLabor.LOGGER.warn("Keine gute Welt gefunden", e);
@@ -81,9 +82,11 @@ public final class RunSession implements Session {
 		// So many neighbours share each of the worlds.
 		int each = free == null ? School.bots() : Math.max(1, lanes);
 		for (int w = 0; w * each < lanes || w == 0; w++) seeds.add(w == 0 ? seed : w < picked.size() ? picked.get(w).seed() : new java.util.Random(seed + 7919L * w).nextLong());
+		long t1 = System.nanoTime();
 		List<Run> runs = free == null ? new ArrayList<>() : School.crowd(seed, free.bots, free.skill);
 		for (int i = 0; free == null && i < lanes; i++) runs.add(School.attempt(seeds.get(i / each), i, lanes, 0, false));
 		for (int i = 0; i < (crowd ? 1 : lanes); i++) own.add(Lane.open(server, seeds.get(crowd ? 0 : i / each), false));
+		long t2 = System.nanoTime();
 		if (drill != null) for (Run r : runs) r.drill = drill;
 		List<BlockPos> homes = new ArrayList<>();
 		for (int w = 0; w < seeds.size(); w++) {
@@ -100,6 +103,8 @@ public final class RunSession implements Session {
 			if (crowd) do at = spiral(home, step++); while (step < runs.size() * 6 && wet(ground, at));
 			all.add(new One(own.get(crowd ? 0 : i), i, runs.get(i), at));
 		}
+		if (free == null && School.scouts()) Scout.prepare(server, School.worlds());
+		dev.kilabor.mc.KiLabor.LOGGER.info("Start: {} ms Welten suchen, {} ms Welten öffnen, {} ms Startplatz", (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, (System.nanoTime() - t2) / 1_000_000);
 	}
 
 	private static BlockPos spiral(BlockPos home, int n) {
