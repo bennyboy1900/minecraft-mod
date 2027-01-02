@@ -666,6 +666,14 @@ final class Heroes extends Run {
 	/** From now on the hero looks there, whatever the mouse does. Ends together with the hanging. */
 	void stage(Kit by, float yaw, int ticks) {
 		by.staged = yaw;
+		// Everybody else makes room, or they stand in the picture.
+		for (Mob mob : by.level().getEntitiesOfClass(Mob.class, by.p.getBoundingBox().inflate(7, 4, 7), m -> !holds(m) && m != by.star && !m.isNoAi())) {
+			Vec3 off = mob.position().subtract(by.p.position()).multiply(1, 0, 1);
+			off = off.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : off.normalize();
+			mob.setTarget(null);
+			mob.setDeltaMovement(off.x * 0.8, 0.35, off.z * 0.8);
+			mob.needsSync = true;
+		}
 		CompoundTag tag = new CompoundTag();
 		tag.putFloat("yaw", yaw);
 		tag.putInt("ticks", ticks);

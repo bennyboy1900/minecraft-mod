@@ -133,6 +133,14 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Neue Angriffe: Hulks Sturzschlag, Flashs Schlag aus dem Lauf, Batmans Nahkampf, Supermans Rammen, Ant-Mans Riesen-Klatscher, Venoms Biss, Iron Mans Doppelschuss
 - Nicht geprüft: mehrere Spieler, Schaden an Freunden mit PvP, Enderdrache, Batmans Konter gegen einen echten Angriff und Bens Modpack
 
+**Superhelden aufgeräumt (2.1.)**
+- Spider-Man: von einer Klippe unter eine Höhlenkante geschwungen, innen und außen gefilmt: taucht unter die Kante, schwingt drinnen weiter und kommt hinten heraus
+- Alle acht Finisher auf freiem Feld gefilmt, dazu Hulk, Superman, Iron Man, Batman, Flash und Spider-Man in einer 8 Blöcke hohen Höhle
+- Normale Attacken aller acht Helden einmal angesehen
+- Alle acht Helden als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle: kein Fehler, nichts bleibt zurück
+- Die Sounds wurden nur gemessen (vorhanden, Länge, Lautstärke), nicht angehört
+- Nicht geprüft: Ant-Mans und Venoms Finisher in der Höhle im Bild, mehrere Spieler mit Bild, Bens Modpack
+
 **E-Scooter, Feuerlöscher und Presslufthammer (26.12.)**
 - E-Scooter: aufstellen, fahren, in die Kurve legen, Driften mit Funken und Turbo, Blinker, Anzeige mit Akku, absteigen, Sturz nach fünf Turbos
 - Zu zweit auf einem eigenen Server: hinten aufsteigen, an der Hüfte festhalten, mitfahren, zusammen stürzen

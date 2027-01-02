@@ -29,13 +29,17 @@ final class HeroCamera {
 	private static boolean cut;
 	/** The side to which the camera had to step because of a wall. It stays there as long as that works. */
 	private static double aside;
+	/** Where the other one was last, for the moment after the end. */
+	private static Vec3 last;
+	/** Where the camera stands right now, or null while one sees with the own eyes. */
+	private static Vec3 lensAt;
 
 	private HeroCamera() {
 	}
 
 	static void clear() {
 		film = "";
-		from = null;
+		from = last = lensAt = null;
 		wide = lift = punch = roll = jerk = 0;
 	}
 
@@ -50,8 +54,18 @@ final class HeroCamera {
 		until = now + tag.getIntOr("ticks", 40);
 		place = at;
 		other = tag.getIntOr("other", -1);
-		from = null;
+		from = last = lensAt = null;
 		return true;
+	}
+
+	/** Somebody who has nothing to do with it stands between the camera and the scene. */
+	static boolean blocks(Entity e) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (film.isEmpty() || film.equals("swarm") || lensAt == null || target == null || e == player || e.getId() == other || !(e instanceof net.minecraft.world.entity.LivingEntity)) return false;
+		var box = e.getBoundingBox().inflate(0.3);
+		if (box.inflate(0.6).contains(lensAt)) return true;
+		if (box.clip(lensAt, target).isPresent() || box.clip(lensAt, player.getBoundingBox().getCenter()).isPresent()) return true;
+		return last != null && box.clip(lensAt, last).isPresent();
 	}
 
 	/** A push for the view when something throws the body up or forward. */
@@ -114,6 +128,7 @@ final class HeroCamera {
 	/** How the two of them stand in the picture. */
 	static CameraRig.Shot shot(LocalPlayer player, float seconds, float partial) {
 		float now = EventView.now();
+		lensAt = null;
 		if (film.isEmpty() || player == null) return null;
 		if (now >= until || HeroView.hero() == null || !player.isAlive()) {
 			film = "";
@@ -126,7 +141,10 @@ final class HeroCamera {
 		Vec3 body = player.getPosition(partial).add(0, player.getBbHeight() * 0.6, 0), feet = player.getPosition(partial);
 		double size = Math.max(0.8, player.getBbHeight() / 1.8);
 		Entity e = other < 0 ? null : player.level().getEntity(other);
-		Vec3 them = e == null ? null : e.getPosition(partial).add(0, e.getBbHeight() * 0.5, 0);
+		if (e != null) last = e.getPosition(partial).add(0, e.getBbHeight() * 0.5, 0);
+		Vec3 them = last;
+		// Nothing can hurt now, so nobody has to turn red for it.
+		player.hurtTime = 0;
 		float yaw = front;
 		Vec3 ahead = Vec3.directionFromRotation(0, yaw), side = Vec3.directionFromRotation(0, yaw + 90);
 		Vec3 at, to = body;
@@ -145,10 +163,12 @@ final class HeroCamera {
 			}
 			case "side" -> {
 				Vec3 middle = them == null ? body : body.lerp(them, 0.5);
+				// Whoever is pulled into the ground does not take the camera along.
+				middle = new Vec3(middle.x, Math.max(middle.y, feet.y + 0.5), middle.z);
 				double far = Math.max(3.6, 2.2 + (them == null ? 0 : body.distanceTo(them)) * 0.85 + (e == null ? 0 : e.getBbHeight() * 0.7)) * (1.12 - 0.25 * t);
 				Vec3 line = them == null ? ahead : them.subtract(body).multiply(1, 0, 1).lengthSqr() < 0.04 ? ahead : them.subtract(body).multiply(1, 0, 1).normalize();
 				Vec3 across = new Vec3(-line.z, 0, line.x);
-				at = middle.add(across.scale(far)).add(line.scale((t - 0.5) * 1.6)).add(0, 0.25, 0);
+				at = middle.add(across.scale(far)).add(line.scale((t - 0.5) * 1.6)).add(0, size < 1 ? 2.6 : 0.35, 0);
 				to = middle;
 				view = 52;
 			}
@@ -181,8 +201,9 @@ final class HeroCamera {
 			}
 			case "plunge" -> {
 				// From the edge of the place he comes down on: first he is small in the sky, then he is there.
-				at = place.add(ahead.scale(13)).add(side.scale(7)).add(0, 2.6, 0);
-				to = body.y > place.y + 3 ? body : place.add(0, 1.5 * size, 0);
+				// High enough to see down into the crater.
+				at = place.add(ahead.scale(11)).add(side.scale(5)).add(0, 7.5, 0);
+				to = body;
 				view = 66;
 				pace = 22;
 			}
@@ -221,6 +242,14 @@ final class HeroCamera {
 				to = body.add(0, 0.3, 0);
 				view = 54;
 			}
+			case "swarm" -> {
+				// So small one sees nothing but dirt. From up here one sees where the ants run, and steers them like with the own eyes.
+				Vec3 run = Vec3.directionFromRotation(0, player.getViewYRot(partial));
+				at = feet.subtract(run.scale(4.6)).add(0, 4.4, 0);
+				to = feet.add(run.scale(1.6)).add(0, 0.5, 0);
+				view = 70;
+				pace = 12;
+			}
 			case "above" -> {
 				at = body.add(ahead.scale(-4.4)).add(0, 7.4 - 2 * t, 0);
 				to = place;
@@ -237,7 +266,8 @@ final class HeroCamera {
 		}
 		// What flies away is watched from one place. The camera only has to stand in the open, not to keep the thing in sight.
 		if (film.equals("follow")) at = from == null ? place(player, body, at) : from;
-		else at = place(player, film.equals("throw") ? body : to, at);
+		else at = place(player, film.equals("throw") ? body : film.equals("plunge") ? place.add(0, 2, 0) : film.equals("swarm") ? feet.add(0, 0.5, 0) : to, at);
+		at = clear(player, at);
 		boolean tight = at.distanceTo(to) < 1.7 && !film.equals("chest") || e != null && e.getBoundingBox().inflate(0.45).contains(at);
 		if (from == null) room = tight ? 0 : 1;
 		else room = Mth.lerp(1 - (float) Math.exp(-seconds * 9), room, tight ? 0 : 1);
@@ -256,7 +286,21 @@ final class HeroCamera {
 		Vec3 eye = player.getEyePosition(partial), spot = eye.lerp(from, in), way = target.subtract(from).normalize().scale(in).add(player.getViewVector(partial).scale(1 - in));
 		if (way.lengthSqr() < 0.01) way = player.getViewVector(partial);
 		if (in < 0.25F) return null;
+		lensAt = spot;
 		return new CameraRig.Shot(spot, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), Mth.lerp(in, Minecraft.getInstance().options.fov().get(), lens));
+	}
+
+	/** Not with the lens in high grass or below the surface of something, as long as there is air above. */
+	private static Vec3 clear(LocalPlayer player, Vec3 at) {
+		for (int i = 0; i < 4; i++) {
+			var pos = net.minecraft.core.BlockPos.containing(at.add(0, -0.1, 0));
+			var state = player.level().getBlockState(pos);
+			if (state.isAir() || state.getFluidState().isEmpty() && !state.getCollisionShape(player.level(), pos).isEmpty()) return at;
+			var above = pos.above();
+			if (!player.level().getBlockState(above).getCollisionShape(player.level(), above).isEmpty()) return at;
+			at = new Vec3(at.x, above.getY() + 0.3, at.z);
+		}
+		return at;
 	}
 
 	/** Never inside of a wall: as far from what it films as there is air, and up a little where a tunnel is too narrow. */

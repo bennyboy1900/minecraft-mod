@@ -550,11 +550,25 @@ final class HulkKit extends Kit {
 			int age;
 			double top, high;
 			Vec3 spot;
+			/** Below rock he does not fly through it: he jumps to the roof and comes straight down again. Leaves do not count. */
+			final boolean roofed = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(home.x), (int) Math.floor(home.z)) > home.y + 2.5;
 
 			@Override
 			public boolean tick() {
 				age++;
 				if (!p.isAlive() || p.level() != level) return true;
+				if (roofed && age >= 14 && age < 24) {
+					if (age == 14) {
+						act("hulk_leap", 12);
+						hear("leap", 1.2, 0.9);
+						hear("roar", 1.4, 1);
+						run.boom(HulkKit.this, level, home, 1.8, false, 0);
+					}
+					double up = Math.max(0.5, Math.min(HIGH, Heroes.room(level, landing.add(0, 1, 0), HIGH) + 1 - size * 1.9)), t = (age - 13) / 10.0;
+					run.lead(HulkKit.this, landing.add(0, up * t * (2 - t), 0), 8);
+					return false;
+				}
+				if (roofed && age == 24) age = FALLS;
 				if (age == 14) {
 					act("hulk_leap", 40);
 					hear("leap", 1.5, 0.8);

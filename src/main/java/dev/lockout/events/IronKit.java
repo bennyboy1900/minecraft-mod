@@ -367,7 +367,8 @@ final class IronKit extends Kit {
 		double high = Math.max(0, Math.min(13, Heroes.room(level, begin.add(0, e.getBbHeight(), 0), 14) - 0.4));
 		run.stage(this, (float) Math.toDegrees(Math.atan2(p.getX() - begin.x, begin.z - p.getZ())), 140);
 		run.hang(this, p.position(), BANG + 24);
-		run.film(this, "sky", BANG + 46, begin, e);
+		// Below a low roof there is no sky to look up to: then from the side, with both of them in it.
+		run.film(this, high < 7 ? "side" : "sky", BANG + 46, begin, e);
 		act("iron_lift", BANG + 6);
 		run.beam(this, "lift", begin, BANG);
 		hear("lift", 1, 1);

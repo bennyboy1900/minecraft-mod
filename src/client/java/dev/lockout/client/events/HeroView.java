@@ -1021,6 +1021,11 @@ public final class HeroView {
 		return e.getPosition(partial).add(0, first ? e.getEyeHeight() - 0.4 * s : 1.25 * s, 0).add(side.scale(0.38 * s)).add(look.scale(0.6 * s));
 	}
 
+	/** Stands in front of the camera while a hero is filmed from outside. */
+	public static boolean hides(Entity entity) {
+		return HeroCamera.blocks(entity);
+	}
+
 	/** Somebody else in the grip of a hero, or a hero, is never seen too far to the side to be drawn. */
 	public static boolean wide(Entity entity) {
 		return !FIGURES.isEmpty() && (of(entity) != null || GRIPS.containsKey(entity.getId()));

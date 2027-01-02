@@ -283,6 +283,7 @@ final class AntKit extends Kit {
 		tag.putInt("entity", p.getId());
 		tag.putInt("ticks", SWARM);
 		run.showAll("hero_swarm", tag);
+		run.film(this, "swarm", SWARM + 10, p.position(), null);
 		Map<LivingEntity, Integer> on = new HashMap<>();
 		run.fresh.add(new Heroes.Move() {
 			int age;
@@ -325,7 +326,10 @@ final class AntKit extends Kit {
 			@Override
 			public void end() {
 				if (star != null && p.isAlive() && p.level() == level) finisher(level);
-				else back();
+				else {
+					run.film(AntKit.this, "", 0, null, null);
+					back();
+				}
 			}
 		});
 		return true;
@@ -377,7 +381,10 @@ final class AntKit extends Kit {
 
 			@Override
 			public void end() {
-				if (star != null || ulting) back();
+				if (star != null || ulting) {
+					run.film(AntKit.this, "", 0, null, null);
+					back();
+				}
 				run.hangOff(AntKit.this);
 			}
 		});
