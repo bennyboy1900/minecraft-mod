@@ -448,7 +448,8 @@ final class ChallengeEvents {
 
 	/** Answers are given with the selected hotbar slot, so nothing has to be opened or typed. */
 	private static final class Quiz extends Run {
-		private static final int QUESTIONS = 24;
+		/** As many as there are in tools/lang/ui_events.py. From 24 on they are the harder ones. */
+		private static final int QUESTIONS = 54;
 		private static final List<Integer> asked = new ArrayList<>();
 		private int right;
 
