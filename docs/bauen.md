@@ -69,6 +69,8 @@ Neue Strecken für `CHASE`: `c-boat`, `c-slime`, `c-hay`, `c-ladder`, `c-pearl`,
 
 Bots filmen: `site <x> <z>` sucht eine flache Wiese, `scene <ordner> <bilder/s> <strecke> <bot> <x> <y> <z> <wann@ticks@abstand@höhe> …` spielt dort eine Strecke aus `Chase` und filmt den Bot von außen (`<ordner>_0`, `_1`, …). `wann`: `t100` ab diesem Tick, `d20` höchstens so weit weg, `p9` so nah am Portal, `s:grave` was er vorhat, sonst was er gerade tut (`pillar`, `bridge`, `tease`, …). Vorher eine Manhunt-Runde starten und mit `bots 1` jemanden dazuholen, den er jagt.
 
+`sizes` schreibt auf, wie groß jeder Spieler für diesen Client ist und wie groß er sein müsste. `stale` tut so, als wäre die Nachricht über das Ende einer Schrumpfung verloren gegangen.
+
 `climb 0 68` läuft in der Lobby den Parcours wirklich ab, nur mit Tasten und Maus. Dafür vorher auf das Startfeld stellen.
 
 `record <ordner> <bilder pro sekunde> <erste szene>` nimmt den Trailer der laufenden Runde Bild für Bild auf, egal wie langsam der Rechner ist. Das geht nur in einer eigenen Welt, nicht auf einem Server. `bare on` lässt vorher die Untertitel weg. Die Liste der Klänge landet daneben, `python3 tools/film_sound.py <ordner> ton.wav` mischt daraus die Tonspur. Zum Beispiel der Trailer von LOCKOUT:
