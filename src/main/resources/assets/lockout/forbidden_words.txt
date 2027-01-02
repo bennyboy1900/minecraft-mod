@@ -1,0 +1,132 @@
+# Words that nobody may say: what people say all the time anyway, as far as the recogniser understands it well.
+# Language | how it is written above the head | how it is heard. A * means: the recogniser for the whole language does not know it, so it is enough that the one for these words is fairly sure.
+de | ja | ja
+de | nein | nein
+de | nee* | nee
+de | okay | okay, ok
+de | was | was
+de | wo | wo
+de | wer | wer
+de | wie | wie
+de | warum | warum
+de | wieso | wieso
+de | hä* | hä
+de | warte | warte, wartet, warten
+de | digga* | digger, dicker
+de | alter | alter, alta
+de | junge | junge
+de | komm | komm, kommt
+de | guck | guck, guckt
+de | schau | schau, schaut
+de | hier | hier
+de | da | da
+de | jetzt | jetzt
+de | gleich | gleich
+de | schnell | schnell
+de | weg | weg
+de | hilfe | hilfe
+de | tot | tot
+de | bitte | bitte
+de | danke | danke
+de | sorry | sorry
+de | hallo | hallo
+de | tschüss* | tschüss
+de | genau | genau
+de | echt | echt
+de | krass | krass
+de | geil | geil
+de | cool | cool
+de | mann | mann, man
+de | leute | leute
+de | mal | mal
+de | aber | aber
+de | doch | doch
+de | nicht | nicht, nich
+de | alles | alles
+de | nichts | nichts, nix
+de | gut | gut
+de | egal | egal
+de | vielleicht | vielleicht
+de | sicher | sicher
+de | sag | sag, sagt
+de | wort | wort
+de | blitz | blitz
+de | klar | klar
+de | stimmt | stimmt
+de | gott | gott
+de | moment | moment
+de | kurz | kurz
+de | immer | immer
+de | wieder | wieder
+de | einfach | einfach
+de | eigentlich | eigentlich
+de | ahnung | ahnung
+de | falsch | falsch
+de | oben | oben
+de | unten | unten
+de | links | links
+de | rechts | rechts
+de | los | los
+de | wirklich | wirklich
+de | essen | essen
+de | diamanten | diamanten, diamant
+de | wasser | wasser
+de | haus | haus
+en | yes | yes
+en | yeah | yeah
+en | no | no
+en | nope | nope
+en | okay | okay, ok
+en | what | what
+en | where | where
+en | who | who
+en | why | why
+en | how | how
+en | wait | wait
+en | dude | dude
+en | man | man
+en | guys | guys
+en | come | come
+en | look | look
+en | here | here
+en | there | there
+en | now | now
+en | quick | quick
+en | help | help
+en | dead | dead
+en | please | please
+en | thanks | thanks
+en | sorry | sorry
+en | hello | hello
+en | exactly | exactly
+en | really | really
+en | crazy | crazy
+en | cool | cool
+en | stop | stop
+en | but | but
+en | not | not
+en | nothing | nothing
+en | everything | everything
+en | good | good
+en | maybe | maybe
+en | sure | sure
+en | say | say
+en | word | word
+en | lightning | lightning
+en | right | right
+en | left | left
+en | just | just
+en | actually | actually
+en | never | never
+en | always | always
+en | going | going
+en | think | think
+en | know | know
+en | mean | mean
+en | like | like
+en | literally | literally
+en | wow | wow
+en | food | food
+en | zombie | zombie, zombies
+en | diamonds | diamonds, diamond
+en | water | water
