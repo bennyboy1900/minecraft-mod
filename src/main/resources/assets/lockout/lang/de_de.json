@@ -769,7 +769,7 @@
 	"event.lockout.fast_forward_5x": "Schnellvorlauf 5x",
 	"event.lockout.fast_forward_5x.desc": "Alles läuft fünfmal so schnell. Viel Glück beim Lenken.",
 	"event.lockout.fat_mobs": "FETTE Mobs",
-	"event.lockout.fat_mobs.desc": "Alle sind eklig fett, du auch. Mehr Leben, dafür langsamer, und fette Mobs droppen doppelt so viel.",
+	"event.lockout.fat_mobs.desc": "Alle sind eklig fett, du auch. Mehr Leben, dafür langsamer, und fette Mobs droppen doppelt so viel. Spring von oben auf jemanden drauf und du triffst wie mit der Mace: je höher, desto krasser.",
 	"event.lockout.feed_friends": "Selber essen verboten",
 	"event.lockout.feed_friends.desc": "Du kannst nur andere füttern. Rechtsklick mit Essen auf einen Mitspieler.",
 	"event.lockout.feed_friends.fed": "%s füttert dich",

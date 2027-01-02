@@ -201,6 +201,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Rund 25 Mob-Arten fett angesehen, vom Huhn bis zum Wither, dazu Spieler, Baby-Zombie und Pferderüstung. 75 fette Kühe auf einmal
 - Klone von Mobs behalten Ausrüstung und Aussehen, droppen Aufgehobenes nicht doppelt und verschwinden am Ende
 - Fünf Testspieler auf einem Server hauen sich bei ausgeschaltetem PvP: Klone mit drei Herzen entstehen. Mit echten Spielern noch nicht ausprobiert
+- Mace-Landung (02.01.2027): auf einen fetten Eisengolem aus 3, 8 und 20 Blöcken gesprungen macht 17, 27 und 50 Schaden, dazu eine Druckwelle. Wer trifft, prallt ab und nimmt keinen Fallschaden, wer danebenspringt schon. Schlagen im Fallen zählt auch. Nicht getestet: gegen echte Spieler und wie es klingt
 
 **The Goofy Pack (26.12.2026)**
 - Allein im Spiel gestartet und mitgeschrieben, welcher Klang wirklich abgespielt wird: Amboss, Explosion, Creeper, Schritte, Schaden, Tod, Level, Aufheben, Kuh, Huhn, Truhe, Fass, Eimer, Dorfbewohner, Enderman, Totem und Raid. Nach dem Event ist der Amboss wieder ein Amboss
