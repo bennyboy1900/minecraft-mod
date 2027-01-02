@@ -358,7 +358,7 @@ e('''
 simon|Simon Says|Simon sagt|Do it only if Simon says so.|Mach es nur, wenn Simon es sagt.
 speed_limit|Speed Trap|Blitzermarathon|Speed trap! Don't run too fast.|Blitzer! Lauf nicht zu schnell.
 piano|Floor Piano|Bodenklavier|Step on the glowing keys.|Tritt auf die leuchtenden Tasten.
-shell_game|Shell Game|Hütchenspiel|Where's the pearl? Pick with 1 to 3.|Wo ist die Perle? Wähl mit 1 bis 3.
+shell_game|Shell Game|Hütchenspiel|Where's the pearl? Pick with 1 to 3 and it's yours.|Wo ist die Perle? Wähl mit 1 bis 3, dann gehört sie dir.
 bomb|Bomb Squad|Bombenkommando|Cut the right wire or you blow up. 1 to 3, then sneak.|Schneid das richtige Kabel durch oder du fliegst in die Luft. 1 bis 3, dann schleichen.
 red_button|Do Not Press|Nicht drücken|Do NOT press the button.|Drück NICHT auf den Knopf.
 fake_news|Breaking News|Eilmeldung|Something bad is about to happen. Maybe.|Gleich passiert was Schlimmes. Vielleicht.

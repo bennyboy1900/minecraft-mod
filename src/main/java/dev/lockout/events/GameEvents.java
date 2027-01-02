@@ -375,8 +375,13 @@ final class GameEvents {
 			each(p -> {
 				boolean correct = answer(p) == prize;
 				verdict(p, correct);
-				if (correct) reward(p, 2);
-				else {
+				if (correct) {
+					// The very one that lay under it.
+					mode.succeeded(p);
+					Gifts.hand(p, new ItemStack(Items.ENDER_PEARL));
+					particles(p.level(), ParticleTypes.PORTAL, p.position().add(0, 1, 0), 40, 0.5, 0.5);
+					sound(p, SoundEvents.PLAYER_LEVELUP, 0.7F, 1.2F);
+				} else {
 					sound(p, SoundEvents.VILLAGER_NO, 1, 0.8F);
 					release(EntityTypes.SILVERFISH, p.level(), p.position().add(p.getLookAngle().multiply(1.5, 0, 1.5)), m -> m.setCustomName(Component.translatable("event.lockout.shell_game.guest")));
 				}

@@ -1709,7 +1709,7 @@
 	"event.lockout.shared_health.desc": "Ihr teilt euch den Schaden.",
 	"event.lockout.shell_game": "Hütchenspiel",
 	"event.lockout.shell_game.choose": "Wo ist sie?",
-	"event.lockout.shell_game.desc": "Wo ist die Perle? Wähl mit 1 bis 3.",
+	"event.lockout.shell_game.desc": "Wo ist die Perle? Wähl mit 1 bis 3, dann gehört sie dir.",
 	"event.lockout.shell_game.guest": "Falsches Hütchen",
 	"event.lockout.shell_game.right": "Richtig!",
 	"event.lockout.shell_game.watch": "Merk dir die Perle!",

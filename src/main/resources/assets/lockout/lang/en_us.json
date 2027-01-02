@@ -1709,7 +1709,7 @@
 	"event.lockout.shared_health.desc": "You share all damage.",
 	"event.lockout.shell_game": "Shell Game",
 	"event.lockout.shell_game.choose": "Where is it?",
-	"event.lockout.shell_game.desc": "Where's the pearl? Pick with 1 to 3.",
+	"event.lockout.shell_game.desc": "Where's the pearl? Pick with 1 to 3 and it's yours.",
 	"event.lockout.shell_game.guest": "Wrong shell",
 	"event.lockout.shell_game.right": "Correct!",
 	"event.lockout.shell_game.watch": "Watch the pearl!",
