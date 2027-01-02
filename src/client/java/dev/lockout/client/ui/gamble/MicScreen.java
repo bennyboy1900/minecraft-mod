@@ -6,7 +6,7 @@ import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
 import dev.lockout.client.events.EventView;
 import dev.lockout.client.events.Microphone;
-import dev.lockout.client.events.SayView;
+import dev.lockout.client.events.VoiceView;
 import dev.lockout.client.speech.Listener;
 import dev.lockout.client.ui.BaseScreen;
 import dev.lockout.client.ui.Panel;
@@ -42,17 +42,23 @@ public final class MicScreen extends BaseScreen {
 	private int lastSecond = -1;
 
 	private MicScreen() {
-		super(Component.translatable("event.lockout." + SayView.ID + ".t0"));
+		super(Component.translatable("event.lockout.say_gone.t0"));
 	}
 
 	public static void tick(Minecraft client) {
-		if (MenuClock.menu(SayView.ID) == null || client.player == null || !client.player.isAlive() || client.gui.screen() instanceof MicScreen) return;
+		if (VoiceView.menu() == null || client.player == null || !client.player.isAlive() || client.gui.screen() instanceof MicScreen) return;
 		client.gui.setScreen(new MicScreen());
 		UiSounds.play(Sounds.GAMBLE_UNLOCK, 0.7F, 0.8F);
 	}
 
 	private static MutableComponent word(String key, Object... args) {
-		return Component.translatable("event.lockout." + SayView.ID + "." + key, args);
+		return Component.translatable("event.lockout.say_gone." + key, args);
+	}
+
+	/** Some events say what they are for. */
+	private static Component secret() {
+		String own = "event.lockout." + VoiceView.asking() + ".mic";
+		return net.minecraft.locale.Language.getInstance().has(own) ? Component.translatable(own) : word("mic.secret");
 	}
 
 	@Override
@@ -70,7 +76,7 @@ public final class MicScreen extends BaseScreen {
 
 	@Override
 	public void tick() {
-		CompoundTag menu = MenuClock.menu(SayView.ID);
+		CompoundTag menu = VoiceView.menu();
 		if (menu == null || minecraft.player == null || !minecraft.player.isAlive()) {
 			onClose();
 			return;
@@ -87,12 +93,12 @@ public final class MicScreen extends BaseScreen {
 
 	@Override
 	public boolean shouldCloseOnEsc() {
-		return MenuClock.menu(SayView.ID) == null;
+		return VoiceView.menu() == null;
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		return MenuClock.menu(SayView.ID) != null || super.keyPressed(event);
+		return VoiceView.menu() != null || super.keyPressed(event);
 	}
 
 	@Override
@@ -108,7 +114,7 @@ public final class MicScreen extends BaseScreen {
 		ClientOptions.get().save();
 		heard = "";
 		voiceSince = 0;
-		Listener.start(device);
+		VoiceView.listen();
 	}
 
 	/** It has to have heard a voice, and understood something as far as it can. */
@@ -121,7 +127,7 @@ public final class MicScreen extends BaseScreen {
 	private void finish(boolean with) {
 		if (sent) return;
 		sent = true;
-		SayView.mute(!with);
+		VoiceView.mute(!with);
 		ClientMatch.send("event", with ? "mic_ready" : "mic_pass", 0);
 		UiSounds.play(with ? Sounds.GAMBLE_INSERT : Sounds.GAMBLE_MEH, 1, 0.7F);
 	}
@@ -135,7 +141,7 @@ public final class MicScreen extends BaseScreen {
 
 	@Override
 	protected void draw() {
-		CompoundTag menu = MenuClock.menu(SayView.ID);
+		CompoundTag menu = VoiceView.menu();
 		if (menu == null) return;
 		scale = Math.min(Math.min(width / (W + 8), height / (H + 8)), 2);
 		left = (width - W * scale) / 2;
@@ -162,7 +168,7 @@ public final class MicScreen extends BaseScreen {
 		lastSecond = seconds;
 		d.item("ender_eye", 21, 17, 18 + (EventView.calm() ? 0 : Mth.sin(age * 2.5F)));
 		d.text(word("mic.title"), 36, 8, 1.25F, TEXT);
-		d.fitted(word("mic.secret"), 36, 21, 0.8F, W - 88, GREY);
+		d.fitted(secret(), 36, 21, 0.8F, W - 88, GREY);
 		d.right(Component.literal(Style.time(seconds * 20)), W - 12, 9, 1, seconds <= 10 ? RED : GREY);
 		d.rect(0, 33, W, 1, EDGE);
 

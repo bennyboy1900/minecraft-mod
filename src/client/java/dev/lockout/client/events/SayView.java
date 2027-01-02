@@ -1,13 +1,12 @@
 package dev.lockout.client.events;
 
 import dev.lockout.client.ClientMatch;
-import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
 import dev.lockout.client.speech.Listener;
+import dev.lockout.client.speech.Vocabulary;
 import dev.lockout.client.ui.Draw;
-import dev.lockout.client.ui.gamble.MicScreen;
 import dev.lockout.core.Spoken;
-import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -18,9 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Everything you say goes away: listens to the player, and shows the words that have just cost everybody a block. */
+/** Everything you say goes away: finds the blocks in what was said, and shows the words that have just cost everybody a block. */
 public final class SayView {
-	public static final String ID = "say_gone";
+	static final String ID = "say_gone";
 	/** Longest text of a packet, without the word in front. */
 	private static final int ROOM = 58;
 	private static final int STAYS = 1300, FALLS = 1100, BEST = 7000;
@@ -32,44 +31,29 @@ public final class SayView {
 	private static final List<Word> WORDS = new ArrayList<>();
 	private static List<CompoundTag> best = List.of();
 	private static long bestSince, goSince = -10000;
-	private static boolean mute;
+	private static Spoken spoken;
+	private static Vocabulary words;
 
 	private SayView() {
-	}
-
-	/** Without a microphone one only watches. */
-	public static void mute(boolean on) {
-		mute = on;
-		if (on) Listener.stop();
 	}
 
 	private static boolean menu(EventView.Live l) {
 		return l.data().contains("menu");
 	}
 
-	/** Not yet revealed: another name and another picture. */
-	static boolean veiled(EventView.Live l) {
-		return l.id().equals(ID) && l.data().contains("variant");
+	private static Spoken spoken() {
+		if (spoken == null) spoken = new Spoken(BuiltInRegistries.BLOCK.keySet().stream().filter(id -> id.getNamespace().equals("minecraft")).map(id -> id.getPath()).sorted().toList());
+		return spoken;
 	}
 
-	public static void tick(Minecraft client) {
-		boolean plays = ClientMatch.isEvents() && ClientMatch.state.isPlaying() && ClientMatch.team >= 0;
-		// Fetched at the beginning of the round, so that nobody has to wait for it later.
-		if (plays) Listener.prepare(false);
-		EventView.Live l = plays ? EventView.get(ID) : null;
-		if (l == null || !l.started()) {
-			mute = false;
-			Listener.stop();
-			return;
-		}
-		MicScreen.tick(client);
-		if (mute) return;
-		Listener.start(ClientOptions.get().microphone);
-		if (menu(l) || veiled(l) || l.left() <= 0) return;
-		for (Listener.Utterance u; (u = Listener.current().next()) != null; ) {
-			String packed = Spoken.pack(u.options(), ROOM);
-			if (!packed.isEmpty() && client.player.isAlive()) ClientMatch.send("event", "say " + packed, 0);
-		}
+	static Vocabulary words() {
+		if (words == null) words = spoken()::vocabulary;
+		return words;
+	}
+
+	static void said(Listener.Utterance u) {
+		String packed = Spoken.pack(spoken().understand(u.heard()), ROOM);
+		if (!packed.isEmpty()) ClientMatch.send("event", "say " + packed, 0);
 	}
 
 	static boolean accept(String what, CompoundTag tag) {
@@ -93,8 +77,6 @@ public final class SayView {
 	static void clear() {
 		WORDS.clear();
 		best = List.of();
-		mute = false;
-		Listener.stop();
 	}
 
 	private static Component word(String key, Object... args) {
@@ -116,10 +98,9 @@ public final class SayView {
 		}
 		winners(d, now);
 		EventView.Live l = EventView.get(ID);
-		if (l == null || !l.started() || menu(l) || veiled(l) || ClientMatch.team < 0) return;
+		if (l == null || !l.started() || menu(l) || VoiceView.veiled(l) || ClientMatch.team < 0) return;
 		float go = (now - goSince) / 1400F;
 		if (go < 1) d.at(d.width() / 2F, d.height() * 0.42F, EventView.calm() ? 1.6F : 2.2F * Style.easeBack(Math.min(1, go * 5)), () -> d.centeredShadowed(word("go"), 0, -4, 1, Style.alpha(0xFFFF7A66, Math.max(0.05F, Math.min(1, (1 - go) * 4)))));
-		trouble(d);
 	}
 
 	/** Slams in, gets struck through, and falls apart letter by letter. */
@@ -160,13 +141,6 @@ public final class SayView {
 		int h = (seed + i * 374761393) * 668265263;
 		h = (h ^ h >>> 13) * 1274126177;
 		return ((h ^ h >>> 16) & 0xFFFF) / 65535F;
-	}
-
-	/** Only when it does not work. Otherwise nobody would find out. */
-	private static void trouble(Draw d) {
-		Listener ear = Listener.current();
-		if (mute || ear == null || !ear.broken() && Listener.files() != Listener.Files.FAILED) return;
-		d.centeredShadowed(word(ear.broken() ? "mic.broken" : "deaf"), d.width() / 2F, d.height() - 78, 0.8F, Style.BAD);
 	}
 
 	private static void winners(Draw d, long now) {

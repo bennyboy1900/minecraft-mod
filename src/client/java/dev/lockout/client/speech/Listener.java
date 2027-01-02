@@ -2,7 +2,6 @@ package dev.lockout.client.speech;
 
 import dev.lockout.Lockout;
 import dev.lockout.core.Spoken;
-import net.minecraft.core.registries.BuiltInRegistries;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC10;
@@ -11,7 +10,6 @@ import org.lwjgl.openal.ALC11;
 import java.nio.ShortBuffer;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
@@ -25,8 +23,11 @@ import java.util.concurrent.TimeUnit;
  * saying something, the recognisers get to hear it.
  */
 public final class Listener {
-	/** @param text everything that was understood, only for the eyes of the speaker */
-	public record Utterance(String text, List<List<Spoken.Phrase>> options) {
+	/**
+	 * @param text  everything that was understood, only for the eyes of the speaker
+	 * @param heard what each language made of it
+	 */
+	public record Utterance(String text, Map<String, Spoken.Heard> heard) {
 	}
 
 	public enum Files {MISSING, LOADING, READY, FAILED}
@@ -40,18 +41,19 @@ public final class Listener {
 
 	private static final ExecutorService FETCHER = thread("Lockout speech files");
 	private static volatile Files files = Files.MISSING;
-	private static Spoken spoken;
 	private static Listener current;
 
 	private final String device;
+	private final Vocabulary vocabulary;
 	private final Queue<Utterance> heard = new ConcurrentLinkedQueue<>();
 	private final ExecutorService ears = thread("Lockout speech"), second = thread("Lockout speech 2");
 	private final Map<String, Vosk.Ear> languages = new HashMap<>();
 	private volatile boolean stopped, broken, able, speaking, voice;
 	private volatile float level;
 
-	private Listener(String device) {
+	private Listener(String device, Vocabulary vocabulary) {
 		this.device = device;
+		this.vocabulary = vocabulary;
 	}
 
 	private static ExecutorService thread(String name) {
@@ -61,11 +63,6 @@ public final class Listener {
 			t.setPriority(Thread.NORM_PRIORITY - 1);
 			return t;
 		});
-	}
-
-	public static Spoken spoken() {
-		if (spoken == null) spoken = new Spoken(BuiltInRegistries.BLOCK.keySet().stream().filter(id -> id.getNamespace().equals("minecraft")).map(id -> id.getPath()).sorted().toList());
-		return spoken;
 	}
 
 	// ------------------------------------------------------------------ what it needs
@@ -106,11 +103,11 @@ public final class Listener {
 	}
 
 	/** @param device empty for the microphone the system uses */
-	public static void start(String device) {
-		if (current != null && current.device.equals(device)) return;
+	public static void start(String device, Vocabulary vocabulary) {
+		if (current != null && current.device.equals(device) && current.vocabulary == vocabulary) return;
 		stop();
 		prepare(false);
-		Listener listener = new Listener(device);
+		Listener listener = new Listener(device, vocabulary);
 		current = listener;
 		listener.ears.execute(listener::open);
 		Thread thread = new Thread(listener::capture, "Lockout microphone");
@@ -163,7 +160,7 @@ public final class Listener {
 		try {
 			while (files == Files.LOADING && !stopped) Thread.sleep(100);
 			if (stopped || files != Files.READY) return;
-			for (String language : Spoken.LANGUAGES) languages.put(language, new Vosk.Ear(SpeechFiles.model(language), spoken().vocabulary(language)));
+			for (String language : Spoken.LANGUAGES) languages.put(language, new Vosk.Ear(SpeechFiles.model(language), vocabulary.words(language)));
 			able = true;
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
@@ -302,8 +299,7 @@ public final class Listener {
 			Spoken.Heard german = languages.get("de").listen(samples);
 			Map<String, Spoken.Heard> both = Map.of("de", german, "en", english.get(20, TimeUnit.SECONDS));
 			String text = Spoken.text(both);
-			List<List<Spoken.Phrase>> options = spoken().understand(both);
-			if (!text.isEmpty() || !options.isEmpty()) heard.add(new Utterance(text, options));
+			if (!text.isEmpty() || both.values().stream().anyMatch(h -> !h.names().isEmpty())) heard.add(new Utterance(text, both));
 		} catch (Exception e) {
 			if (!stopped) Lockout.LOGGER.warn("Could not listen to that", e);
 		}

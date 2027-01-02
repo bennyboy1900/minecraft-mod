@@ -54,6 +54,7 @@ public final class EventsHud {
 		LEAVING.clear();
 		VEILED.clear();
 		SayView.clear();
+		VoiceView.clear();
 		pictures = List.of();
 		spin = null;
 		toastSince = -10000;
@@ -158,7 +159,7 @@ public final class EventsHud {
 	private static final java.util.Set<String> VEILED = new java.util.HashSet<>();
 
 	private static String icon(EventView.Live l) {
-		return SayView.veiled(l) ? "ender_eye" : l.def().icon();
+		return VoiceView.veiled(l) ? "ender_eye" : l.def().icon();
 	}
 
 	private static Component text(EventView.Live l) {
@@ -206,7 +207,7 @@ public final class EventsHud {
 		SEEN.keySet().removeIf(id -> live.stream().noneMatch(l -> l.id().equals(id)));
 		for (EventView.Live l : live) {
 			// Once it shows its true name it is introduced like a new one.
-			if (SayView.veiled(l)) VEILED.add(l.id());
+			if (VoiceView.veiled(l)) VEILED.add(l.id());
 			else if (VEILED.remove(l.id())) SEEN.remove(l.id());
 		}
 		live.forEach(l -> SEEN.putIfAbsent(l.id(), Util.getMillis()));
@@ -239,6 +240,7 @@ public final class EventsHud {
 		marks(d);
 		EventCards.drawAlways(d);
 		SayView.draw(d);
+		VoiceView.draw(d);
 		toast(d);
 	}
 
@@ -445,8 +447,8 @@ public final class EventsHud {
 		}
 		float pop = calm ? 1 : 1 + 0.35F * Math.max(0, 1 - age / 600F) + 0.04F * Mth.sin(age / 180F);
 		d.item(icon(l), -w / 2 + 21, 1, 27 * pop);
-		d.fitted(name, -w / 2 + 49, -h / 2 + 7, 1.4F, w - 58, l.def().mood().equals("bad") && !SayView.veiled(l) ? 0xFFFF7A66 : l.def().mood().equals("good") ? 0xFF8CF0A0 : Style.GOLD);
-		if (l.def().deadly() && !SayView.veiled(l)) {
+		d.fitted(name, -w / 2 + 49, -h / 2 + 7, 1.4F, w - 58, l.def().mood().equals("bad") && !VoiceView.veiled(l) ? 0xFFFF7A66 : l.def().mood().equals("good") ? 0xFF8CF0A0 : Style.GOLD);
+		if (l.def().deadly() && !VoiceView.veiled(l)) {
 			Component deadly = Component.translatable("lockout.events.deadly");
 			float tw = d.font.width(deadly) * 0.8F + 18;
 			d.round(w / 2 - tw - 1, -h / 2 - 12, tw, 13, 1, 0xFF5A0C0E);
@@ -471,7 +473,7 @@ public final class EventsHud {
 		int x = -w / 2 + 52, y = -h / 2, right = w / 2 - 10;
 		d.item(icon(l), -w / 2 + 28, 0, 32);
 		d.text(Component.translatable("lockout.events.rare"), x, y + 9, 1, 0xFFF7BE34);
-		if (l.def().deadly() && !SayView.veiled(l)) d.right(Component.translatable("lockout.events.deadly"), right, y + 9, 1, Style.BAD);
+		if (l.def().deadly() && !VoiceView.veiled(l)) d.right(Component.translatable("lockout.events.deadly"), right, y + 9, 1, Style.BAD);
 		// Letters twice as big if the name has room for them, nothing in between.
 		boolean big = d.font.width(name) * 2 <= right - x;
 		d.text(name, x, y + (big ? 21 : 25), big ? 2 : 1, 0xFFFFFFFF);

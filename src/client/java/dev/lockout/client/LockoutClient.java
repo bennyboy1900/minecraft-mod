@@ -240,7 +240,7 @@ public class LockoutClient implements ClientModInitializer {
 		dev.lockout.client.ui.gamble.CouncilScreen.tick(client);
 		dev.lockout.client.ui.gamble.BetScreen.tick(client);
 		dev.lockout.client.ui.gamble.DubScreen.tick(client);
-		dev.lockout.client.events.SayView.tick(client);
+		dev.lockout.client.events.VoiceView.tick(client);
 		dev.lockout.client.events.CouncilView.tick(client);
 		dev.lockout.client.ui.PocketScreen.tick(client);
 		dev.lockout.client.ui.gamble.GambleScreen.tick(client);

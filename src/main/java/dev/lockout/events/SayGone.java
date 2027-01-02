@@ -42,11 +42,8 @@ import java.util.UUID;
  * whoever says the name of a block, in English or German, deletes it around every player: block by block in
  * the chunk they stand in, and chunk by chunk as far as {@link #RADIUS}.
  */
-final class SayGone extends Parlour {
+final class SayGone extends VoiceEvent {
 	static final String ID = "say_gone";
-	private static final int SECONDS = 150, SHOW = 50;
-	/** Nobody loses anything to what they were still saying when it was revealed. */
-	private static final int GRACE = 50;
 	/** Between the word and the first block that goes, and how long the wave takes from there. */
 	private static final int BREATH = 8, WAVE = 30;
 	private static final int MOST_PER_TICK = 5000;
@@ -109,16 +106,6 @@ final class SayGone extends Parlour {
 
 	// ------------------------------------------------------------------ the microphone
 
-	@Override
-	protected void start() {
-		open(SECONDS);
-	}
-
-	@Override
-	protected int decide() {
-		return SHOW;
-	}
-
 	/** Now they may know. */
 	@Override
 	protected void closed() {
@@ -129,25 +116,11 @@ final class SayGone extends Parlour {
 		});
 	}
 
-	@Override
-	protected void write(ServerPlayer viewer, CompoundTag tag) {
-		CompoundTag menu = menu();
-		if (menu == null) return;
-		if (isDone(viewer)) menu.putBoolean("done", true);
-		tag.put("menu", menu);
-	}
-
-	@Override
-	protected void action(ServerPlayer player, String what, int value) {
-		// Without a microphone one only sits and watches what the others say.
-		if (what.equals("mic_ready") || what.equals("mic_pass")) {
-			if (asking() && player.isAlive()) done(player, true);
-		} else if (what.startsWith("say ") && !halts() && time >= GRACE && left() > BREATH && player.isAlive()) say(player, what.substring(4));
-	}
-
 	// ------------------------------------------------------------------ words
 
-	private void say(ServerPlayer player, String packed) {
+	@Override
+	protected void said(ServerPlayer player, String packed) {
+		if (left() <= BREATH) return;
 		Integer before = last.put(player.getUUID(), time);
 		if (before != null && time - before < 4) return;
 		List<List<List<Integer>>> options = spoken().unpack(packed);
