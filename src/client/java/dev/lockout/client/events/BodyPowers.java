@@ -47,7 +47,7 @@ import java.util.Map;
 /** Shows on the body what an event does to it: long arms are long, magnets hang on the back, and whoever jumps like a spring looks like one. */
 public final class BodyPowers {
 	/** What a player looks like because of the events that run, as grown parts of the gene doctor. */
-	private static final Map<String, Gene> GROWN = Map.of("spider", Gene.SPIDER, "frog", Gene.FROG, "speed_boost", Gene.CHEETAH, "force_fists", Gene.HANDS, "glass_bones", Gene.BONES, "thunder_hands", Gene.STORM);
+	private static final Map<String, Gene> GROWN = Map.of("spider", Gene.SPIDER, "frog", Gene.FROG, "speed_boost", Gene.CHEETAH, "force_fists", Gene.HANDS, "thunder_hands", Gene.STORM);
 	/** Everybody in these is made of rubber. */
 	private static final List<String> SPRINGY = List.of("frog", "super_jump", "hiccups", "moon", "gravity_pulse", "jupiter", "bunny_hop");
 
@@ -206,6 +206,7 @@ public final class BodyPowers {
 			state.setData(HELMET, c.getItemBySlot(EquipmentSlot.HEAD).isEmpty() ? null : Boolean.TRUE);
 			return;
 		}
+		BoneBody.extract(entity, state);
 		if (!(entity instanceof Player) || !(state instanceof AvatarRenderState)) return;
 		boolean arms = on("long_arms");
 		List<String> worn = new ArrayList<>();
@@ -243,6 +244,7 @@ public final class BodyPowers {
 	}
 
 	public static void model(Model<?> model, Object state) {
+		BoneBody.model(model, state);
 		Look l = look(state);
 		if (l == null || !l.arms || !(model instanceof HumanoidModel<?> m) || !(state instanceof AvatarRenderState s)) return;
 		for (int i = -1; i <= 1; i += 2) {
@@ -264,6 +266,7 @@ public final class BodyPowers {
 
 	/** What a long arm holds is at its end, and as large as ever. */
 	public static void hand(Object state, HumanoidArm arm, PoseStack pose) {
+		BoneBody.hold(state, arm, pose);
 		Look l = look(state);
 		if (l == null || !l.arms || !(state instanceof AvatarRenderState s)) return;
 		float length = length(l, s, s.mainArm == arm), wide = Mth.lerp(Style.easeOut(Mth.sin(Math.min(1, s.mainArm == arm ? s.swingAnimation : 0) * Mth.PI) * 1.6F), 0.9F, 0.78F);
@@ -273,6 +276,7 @@ public final class BodyPowers {
 
 	/** On top of the skin. */
 	public static void skin(LivingEntityRenderState state, Model<?> model, PoseStack pose, SubmitNodeCollector out, int light) {
+		BoneBody.skin(state, model, pose, out, light);
 		Look l = look(state);
 		if (l == null || l.worn.isEmpty() || state.isInvisible || !(model instanceof HumanoidModel<?> m)) return;
 		for (String id : l.worn) switch (id) {
