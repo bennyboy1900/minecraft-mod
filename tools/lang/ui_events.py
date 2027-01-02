@@ -1548,6 +1548,9 @@ night_vision|Cat Eyes|Katzenaugen|You can see in the dark.|Du siehst im Dunkeln.
 sneaky|Sneaky|Leisetreter|Mobs barely notice you when you sneak.|Beim Schleichen bemerken dich Mobs kaum.
 gills|Gills|Kiemen|You can breathe underwater.|Du kannst unter Wasser atmen.
 chicken_souls|Chicken Souls|Hühnerseelen|A chicken hatches from every killed mob.|Aus jedem gekillten Mob schlüpft ein Huhn.
+twin_mobs|Two for One|Zwei für einen|Every killed mob splits into two tiny ones.|Jeder gekillte Mob teilt sich in zwei winzige.
+rocket_hits|Rocket Fists|Raketenfäuste|Your hits send mobs straight up into the sky.|Deine Schläge schießen Mobs senkrecht in den Himmel.
+egg_jumps|Egg Jumps|Eiersprünge|You lay an egg with every jump.|Bei jedem Sprung legst du ein Ei.
 ''')
 cards('event.lockout.bans.r.','''
 left|Walking Left|Nach links laufen|The key for left does nothing.|Die Taste für links geht nicht.

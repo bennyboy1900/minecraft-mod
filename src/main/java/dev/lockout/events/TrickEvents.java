@@ -226,24 +226,33 @@ final class TrickEvents {
 
 	/** Zeus with a temperature problem. */
 	private static final class ThunderHands extends Run {
+		/** A full bar, and how much of it one bolt takes. */
+		private static final int FULL = 60, BOLT = 12;
+
 		private final Set<UUID> hot = new HashSet<>();
 
 		@Override
 		protected void tick(ServerPlayer p) {
 			if (number(p) > 0 && every(2)) count(p, -1);
-			gauge(p, number(p), 60);
+			gauge(p, number(p), FULL);
 			boolean over = hot.contains(p.getUUID());
 			if (over && number(p) <= 0) hot.remove(p.getUUID());
 			if (over && every(4)) particles(p.level(), ParticleTypes.LARGE_SMOKE, p.position().add(0, 1.2, 0), 3, 0.3, 0.02);
-			if (!swung(p)) return;
-			if (over) {
+		}
+
+		/** Every click counts, however fast they come. */
+		@Override
+		protected void punch(ServerPlayer p) {
+			if (p.isSpectator()) return;
+			if (hot.contains(p.getUUID())) {
 				sound(p, SoundEvents.FIRE_EXTINGUISH, 0.7F, 1.2F);
 				return;
 			}
 			var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getHitResultOnViewVector(p, e -> e instanceof LivingEntity && e.isAlive(), 36);
 			Vec3 at = hit.getLocation();
-			if (hit.getType() == HitResult.Type.MISS || hit instanceof BlockHitResult && at.distanceTo(p.getEyePosition()) < 4) return;
 			ServerLevel level = p.level();
+			// Somebody on the ground with a block right in front of them wants to mine it.
+			if (hit.getType() == HitResult.Type.BLOCK && p.onGround() && at.distanceTo(p.getEyePosition()) < 4 && mobs(level, at, 3).isEmpty()) return;
 			var bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
 			if (bolt == null) return;
 			bolt.snapTo(at.x, at.y, at.z);
@@ -251,11 +260,14 @@ final class TrickEvents {
 			level.addFreshEntity(bolt);
 			particles(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 0.5, 0), 40, 0.6, 0.6);
 			for (Mob mob : mobs(level, at, 3)) {
-				mob.setInvulnerableTime(0);
+				// The fist has just hit it, and so has the bolt before.
+				mob.damageCooldownTime = 0;
 				mob.hurtServer(level, p.damageSources().playerAttack(p), 9);
 				push(mob, mob.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.6).add(0, 0.5, 0));
 			}
-			if (count(p, 17) < 60) return;
+			int heat = count(p, Math.min(BOLT, FULL - number(p)));
+			gauge(p, heat, FULL);
+			if (heat < FULL) return;
 			hot.add(p.getUUID());
 			sound(p, SoundEvents.LAVA_EXTINGUISH, 1, 0.8F);
 			say(p, "hot");

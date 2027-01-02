@@ -60,7 +60,8 @@ final class RuleVote extends Parlour {
 			new Rule("hard_hits", "piston", "knock"), new Rule("burning_hits", "blaze_powder", "burn"), new Rule("healing_kills", "golden_apple", "heal"),
 			new Rule("strong_hits", "diamond_sword", "strength"), new Rule("tough_tools", "anvil", "tools"), new Rule("big_steps", "oak_stairs", "step"),
 			new Rule("night_vision", "ender_eye", "eyes"), new Rule("sneaky", "leather_boots", "sneak"), new Rule("gills", "pufferfish", "water"),
-			new Rule("chicken_souls", "chicken_spawn_egg", "souls"));
+			new Rule("chicken_souls", "chicken_spawn_egg", "souls"), new Rule("twin_mobs", "slime_ball", "souls"),
+			new Rule("rocket_hits", "firework_rocket", "knock"), new Rule("egg_jumps", "egg", "hunger"));
 
 	private static final int SHORTEST = 600, THINK = 20, SHOW = 60;
 	static final int OPTIONS = 3;
@@ -74,6 +75,8 @@ final class RuleVote extends Parlour {
 	private int winner = -1;
 	private final List<Runnable> booms = new ArrayList<>();
 	private final Set<UUID> spent = new HashSet<>();
+	/** The small ones that came out of a bigger one. */
+	private final Set<UUID> twins = new HashSet<>();
 
 	private boolean on(String rule) {
 		return rules.contains(rule);
@@ -234,7 +237,50 @@ final class RuleVote extends Parlour {
 	protected float damageDealt(ServerPlayer player, LivingEntity victim, DamageSource source, float amount) {
 		if (source.getDirectEntity() instanceof AbstractArrow arrow) burst(arrow);
 		if (on("burning_hits") && victim != player && source.getDirectEntity() == player && !(victim instanceof ServerPlayer)) victim.igniteForSeconds(2);
+		// After the hit, because the hit itself still adds its own, much smaller push.
+		if (on("rocket_hits") && source.getDirectEntity() == player && victim instanceof Mob mob && !(mob instanceof EnderDragon)) booms.add(() -> rocket(mob));
 		return amount;
+	}
+
+	private void rocket(Mob mob) {
+		if (!(mob.level() instanceof ServerLevel level)) return;
+		mob.setDeltaMovement(mob.getDeltaMovement().multiply(1, 0, 1).add(0, 1.25, 0));
+		mob.needsSync = true;
+		particles(level, ParticleTypes.FIREWORK, mob.position(), 15, 0.2, 0.1);
+		sound(mob, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.8F, 1.2F);
+	}
+
+	/** Two small ones out of a big one. They split no further and have nothing in their pockets. */
+	private void split(Mob mob) {
+		if (twins.remove(mob.getUUID()) || mob instanceof EnderDragon || mob.getMaxHealth() >= 150 || !(mob.level() instanceof ServerLevel level)) return;
+		for (int side = -1; side <= 1; side += 2) {
+			var twin = spawn(mob.getType(), level, mob.position(), e -> {
+			});
+			if (!(twin instanceof Mob small)) continue;
+			twins.add(small.getUUID());
+			// There is no such table, so nothing falls out.
+			small.lootTable = java.util.Optional.of(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, dev.lockout.Lockout.id("nothing")));
+			for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) small.setDropChance(slot, 0);
+			multiplyBase(small, Attributes.SCALE, 0.5);
+			multiplyBase(small, Attributes.MAX_HEALTH, 0.4);
+			small.setHealth(small.getMaxHealth());
+			small.setDeltaMovement(side * 0.25, 0.35, (random.nextDouble() - 0.5) * 0.4);
+		}
+		particles(level, ParticleTypes.ITEM_SLIME, mob.position().add(0, 0.5, 0), 20, 0.3, 0.1);
+		sound(mob, SoundEvents.SLIME_SQUISH, 1, 1.3F);
+	}
+
+	private static void multiplyBase(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double factor) {
+		var instance = mob.getAttribute(attribute);
+		if (instance != null) instance.setBaseValue(instance.getBaseValue() * factor);
+	}
+
+	/** One egg in eight is already ready. */
+	private void egg(ServerPlayer player) {
+		ServerLevel level = player.level();
+		if (random.nextInt(8) == 0) release(EntityTypes.CHICKEN, level, player.position(), c -> c.setBaby(true));
+		else drop(level, player.position().add(0, 0.2, 0), new ItemStack(net.minecraft.world.item.Items.EGG));
+		sound(player, SoundEvents.CHICKEN_EGG, 0.8F, 1);
 	}
 
 	/** The arrow is gone after a hit, so the bang waits until the hit is over. */
@@ -267,6 +313,7 @@ final class RuleVote extends Parlour {
 			player.heal(2);
 			particles(player.level(), ParticleTypes.HEART, player.position().add(0, 2, 0), 3, 0.3, 0);
 		}
+		if (on("twin_mobs") && victim instanceof Mob mob) split(mob);
 		if (on("chicken_souls") && victim instanceof Mob && victim.getType() != EntityTypes.CHICKEN) {
 			release(EntityTypes.CHICKEN, (ServerLevel) victim.level(), victim.position(), c -> {
 			});
@@ -278,6 +325,7 @@ final class RuleVote extends Parlour {
 	@Override
 	protected void stat(ServerPlayer player, Stat<?> stat, int amount) {
 		if (on("hungry_jump") && stat == Stats.CUSTOM.get(Stats.JUMP)) player.causeFoodExhaustion(1);
+		if (on("egg_jumps") && stat == Stats.CUSTOM.get(Stats.JUMP)) egg(player);
 	}
 
 	@Override
