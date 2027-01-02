@@ -33,6 +33,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
@@ -224,10 +225,32 @@ public final class Scout {
 	private static final Map<Long, Site> READY = new ConcurrentHashMap<>();
 	private static volatile Thread ahead;
 
+	private static volatile CompletableFuture<List<Site>> early;
+
+	/** A world of the laboratory has just opened. The first look can start while the player is still on his way in. */
+	public static void early(MinecraftServer server) {
+		early = null;
+		if (!School.scouts() || READY.size() >= School.worlds()) return;
+		int n = School.worlds();
+		early = CompletableFuture.supplyAsync(() -> search(server, n, 1000), r -> {
+			Thread t = new Thread(r, "KI-Labor erste Weltsuche");
+			t.setDaemon(true);
+			t.start();
+		});
+	}
+
 	/** The worlds for this generation: the ones found meanwhile, or else a quick look, because everybody waits for it. */
 	static List<Site> take(MinecraftServer server, int n) {
 		List<Site> found = READY.values().stream().sorted(Comparator.comparingDouble(Site::minutes)).limit(n).toList();
 		READY.clear();
+		CompletableFuture<List<Site>> first = early;
+		early = null;
+		if (found.size() < n && first != null) try {
+			found = first.join();
+			if (found.size() >= n) return found.subList(0, n);
+		} catch (java.util.concurrent.CompletionException e) {
+			KiLabor.LOGGER.warn("Die erste Weltsuche ging schief", e);
+		}
 		if (found.size() < n) return search(server, n, 1000);
 		KiLabor.LOGGER.info("Welten lagen schon bereit: {}", found);
 		return found;

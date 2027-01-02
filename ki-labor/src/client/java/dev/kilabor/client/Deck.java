@@ -286,7 +286,7 @@ final class Deck extends Table {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
-		if (drags() || my() > high() - 74 || minecraft.player == null) return super.mouseDragged(e, dx, dy);
+		if (d == null || drags() || my() > high() - 74 || minecraft.player == null) return super.mouseDragged(e, dx, dy);
 		// Takes the camera around him, like looking around in the game.
 		minecraft.player.turn(-dx * 3, -dy * 3);
 		return true;
