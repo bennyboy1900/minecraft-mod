@@ -932,7 +932,7 @@ abstract class Magic extends VoiceEvent {
 		hidden.put(p.getUUID(), time + 260);
 		effect(p, MobEffects.INVISIBILITY, 260, 0);
 		for (Mob m : mobs(level, p.position(), 40)) if (m.getTarget() == p) m.setTarget(null);
-		particles(level, ParticleTypes.LARGE_SMOKE, p.position().add(0, 1, 0), 40, 0.4, 0.03);
+		particles(level, ParticleTypes.SMOKE, p.position().add(0, 0.4, 0), 40, 0.5, 0.03);
 		sound(p, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1, 1.2F);
 		return true;
 	}
@@ -940,7 +940,7 @@ abstract class Magic extends VoiceEvent {
 	private boolean strong(ServerPlayer p, ServerLevel level) {
 		strong.put(p.getUUID(), time + STRONG);
 		effect(p, MobEffects.STRENGTH, STRONG, 0);
-		farParticles(level, new DustParticleOptions(0xFFB02E, 2), p.position().add(0, 1, 0), 50, 0.5, 0);
+		farParticles(level, new DustParticleOptions(0xFFB02E, 1.2F), p.position().add(0, 0.5, 0), 40, 0.6, 0);
 		sound(p, SoundEvents.RAVAGER_ROAR, 0.8F, 1.4F);
 		quake(level, p.position(), 0.5F);
 		return true;
@@ -1251,6 +1251,15 @@ abstract class Magic extends VoiceEvent {
 	private boolean tree(ServerPlayer p, ServerLevel level) {
 		BlockPos ground = place(p, 3, 24);
 		if (ground == null) return false;
+		// Where no tree fits, one may fit right next to it.
+		for (int i = 0; i < 24; i++) {
+			BlockPos spot = i == 0 ? ground : floor(level, ground.getX() + 0.5 + random.nextInt(9) - 4, ground.getY() + 0.5, ground.getZ() + 0.5 + random.nextInt(9) - 4, 3, 6);
+			if (spot != null && grow(level, spot)) return true;
+		}
+		return false;
+	}
+
+	private boolean grow(ServerLevel level, BlockPos ground) {
 		BlockState foot = level.getBlockState(ground);
 		boolean nether = level.dimension() == Level.NETHER;
 		if (!natural(foot)) return false;

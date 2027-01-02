@@ -26,6 +26,10 @@ public final class SpokenSpells {
 	private static final int SENTENCE = 4;
 	/** The German ears also know many English words, but not the other way round. */
 	private static final float HOME = 0.3F, BOTH = 0.4F;
+	/** So sure are the ears about ordinary words: if both have heard the same, and if only the free ones have. */
+	private static final float CHAT_TWICE = 0.85F, CHAT = 0.95F;
+	/** If both ears of a language have heard the same spell and the free ones are this sure, it was no chat. */
+	private static final float AGREED = 0.7F;
 	private static final int LONGEST = 3;
 	/** So many in one breath. */
 	public static final int MOST = 3;
@@ -90,7 +94,23 @@ public final class SpokenSpells {
 		return find(language, heard.get(language).free(), SURE_IN_SENTENCE);
 	}
 
+	private static boolean same(Heard h) {
+		return h.free().stream().map(Word::text).toList().equals(h.names().stream().map(Word::text).toList());
+	}
+
+	/** Whether that was clearly a few ordinary words: the ears for the whole language are sure, and none of it is a spell. */
+	private boolean chat(String language, Heard h) {
+		List<Word> free = h.free();
+		if (free.size() < 2 || !find(language, free, 0).isEmpty()) return false;
+		return average(free) >= (same(h) ? CHAT_TWICE : free.size() > 2 ? CHAT : 2);
+	}
+
 	private List<Spell> call(Map<String, Heard> heard) {
+		boolean agreed = heard.entrySet().stream().anyMatch(e -> find(e.getKey(), e.getValue().names(), SURE).stream().anyMatch(find(e.getKey(), e.getValue().free(), AGREED)::contains));
+		for (String language : heard.keySet()) {
+			Heard h = heard.get(language);
+			if (chat(language, h) && (!agreed || h.free().size() > 2 && same(h))) return List.of();
+		}
 		List<Spell> best = List.of();
 		float most = 0;
 		for (String language : heard.keySet()) {

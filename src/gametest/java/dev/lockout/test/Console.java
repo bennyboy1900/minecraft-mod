@@ -117,7 +117,7 @@ final class Console {
 			case "mouse" -> input.pressMouse(Integer.parseInt(a[1]));
 			case "grab" -> input.holdMouse(Integer.parseInt(a[1]));
 			case "drop" -> input.releaseMouse(Integer.parseInt(a[1]));
-			case "act" -> context.runOnClient(client -> ClientPlayNetworking.send(new ActionPayload(a[1], a.length > 2 && !a[2].equals("-") ? a[2] : "",
+			case "act" -> context.runOnClient(client -> ClientPlayNetworking.send(new ActionPayload(a[1], a.length > 2 && !a[2].equals("-") ? a[2].replace('*', ' ') : "",
 					a.length > 3 ? Integer.parseInt(a[3]) : 0)));
 			case "set" -> context.runOnClient(client -> {
 				var options = dev.lockout.core.Settings.def(a[1]).options();

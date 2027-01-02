@@ -183,7 +183,9 @@ final class SpellView {
 		Spell shown = own.into == null ? own.spell : own.into;
 		Component text = Component.empty().append(name(shown)).append("!");
 		d.at(d.width() / 2F, d.height() * 0.2F - (calm ? 0 : (1 - fade) * 10), in, () -> {
-			float size = Math.min(2.2F, d.width() * 0.5F / d.font.width(text)), w = d.font.width(text) * size;
+			// It may not run into the book.
+			float room = d.width() < 300 ? d.width() * 0.8F : Math.max(d.width() * 0.3F, d.width() - 2 * (ROW * CELL + 20) - 24);
+			float size = Math.min(2.2F, Math.min(room, d.width() * 0.5F) / d.font.width(text)), w = d.font.width(text) * size;
 			if (fade > 0.3F) d.item(shown.icon, -w / 2 - 6, 0, 22);
 			d.shadowed(text, -w / 2 + 9, -4.5F * size + 1, size, Style.alpha(shown.color, fade));
 			if (own.into != null) d.centeredShadowed(name(own.spell), 0, -24, 0.9F, Style.alpha(Spell.MAGIC.color, fade));
@@ -235,7 +237,8 @@ final class SpellView {
 		Spell spell = rest.stream().min(java.util.Comparator.comparingInt(s -> Math.floorMod((int) (s.ordinal() * 37 + turn * 23 + Minecraft.getInstance().player.getId() * 11L), 97))).orElseThrow();
 		String language = Minecraft.getInstance().getLanguageManager().getSelected().startsWith("de") ? "de" : "en";
 		d.plate(x, y, w, 13, 1);
-		d.fittedCentered(word("hint", spell.words(language).getFirst()), x + w / 2, y + 3.5F, 0.8F, w - 8, Style.MUTED);
+		String say = spell.words(language).getFirst();
+		d.fittedCentered(word("hint", Character.toUpperCase(say.charAt(0)) + say.substring(1)), x + w / 2, y + 3.5F, 0.8F, w - 8, Style.MUTED);
 	}
 
 	private static void winners(Draw d, long now) {

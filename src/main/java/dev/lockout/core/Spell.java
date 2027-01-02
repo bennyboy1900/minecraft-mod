@@ -26,7 +26,7 @@ public enum Spell {
 	EXPLOSION("gunpowder", 0xFF8A4A, 8, "explosion, explodieren, explodiere, bumm, boom", "explosion, explode, boom, kaboom"),
 	BOMB("tnt", 0xFF4A3A, 8, "bombe, bomben, dynamit, sprengstoff", "bomb, bombs, dynamite"),
 	ANVIL("anvil", 0x9AA0AC, 7, "amboss", "anvil"),
-	DEATH("wither_skeleton_skull", 0x5CFF6A, 18, "tod, stirb, todesfluch", "death, die, kill"),
+	DEATH("wither_skeleton_skull", 0x5CFF6A, 18, "tod, tot, stirb, stirbt, todesfluch", "death, die, kill"),
 	WEB("cobweb", 0xF0F0F0, 7, "spinnennetz, netz, spinne", "web, spider web, cobweb, spider"),
 	HOLE("bucket", 0x8A6A4A, 9, "loch, grube, falltür", "hole, pit, trap"),
 	// How one gets around.
@@ -69,12 +69,12 @@ public enum Spell {
 	FOOD("cooked_beef", 0xE88A5A, 20, "hunger, essen, pizza, hungrig", "food, hungry, pizza"),
 	CAKE("cake", 0xFFC0D8, 15, "kuchen, torte, geburtstag", "cake, birthday"),
 	MONEY("gold_nugget", 0xFFD700, 35, "geld, kohle, reich, lotto", "money, cash, rich, gold"),
-	FART("green_dye", 0xA8C84A, 5, "furz, furzen, pups, pupsen", "fart, toot"),
+	FART("green_dye", 0xA8C84A, 5, "furz, furzen, pups, pupsen", "fart"),
 	POOP("brown_dye", 0x9A6A3A, 9, "scheiße, kacke, kacken, mist", "poop, crap, shit"),
 	MAGIC("enchanted_book", 0xE070FF, 6, "hokuspokus, abrakadabra, simsalabim, zauber, zaubern, magie", "abracadabra, magic, hocus pocus"),
 	FISH("cod", 0x7AB8E0, 12, "fische, fisch, fischstäbchen", "fish, fishes"),
 	FIREWORK("firework_star", 0xFF9AE0, 10, "feuerwerk, silvester", "fireworks, firework"),
-	BEES("bee_nest", 0xFFC83D, 16, "bienen, biene, honig", "bees, bee, honey");
+	BEES("bee_nest", 0xFFC83D, 16, "bienen, biene, honig", "bees, bee");
 
 	public final String icon;
 	public final int color;
