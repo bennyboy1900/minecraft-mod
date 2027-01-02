@@ -183,13 +183,15 @@ final class AntKit extends Kit {
 	/** They pull it down into the ground, one tug after the other, until the earth closes over it. */
 	private void eat(LivingEntity e, boolean last) {
 		run.hold(e);
-		run.cover(e, "eaten", SINKS + 6);
+		// The last one gets more time, everybody looks at it.
+		int sinks = last ? 76 : SINKS;
+		run.cover(e, "eaten", sinks + 6);
 		ServerLevel level = (ServerLevel) e.level();
 		BlockPos ground = Heroes.floor(level, e.getX(), e.getY(), e.getZ(), 1, 8);
 		Vec3 from = e.position(), at = ground == null ? from : new Vec3(from.x, ground.getY() + 1, from.z);
 		CompoundTag tag = Run.at(at);
 		tag.putInt("entity", e.getId());
-		tag.putInt("ticks", SINKS);
+		tag.putInt("ticks", sinks);
 		tag.putDouble("wide", Math.max(0.5, e.getBbWidth() * 0.75));
 		tag.putInt("block", net.minecraft.world.level.block.Block.getId(ground == null ? net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState() : level.getBlockState(ground)));
 		run.showAll("sink", tag);
@@ -201,14 +203,14 @@ final class AntKit extends Kit {
 				age++;
 				if (e.isRemoved()) return true;
 				// First down to the ground, then four tugs, each of them a little deeper.
-				double tug = (SINKS - 8) / 4.0, n = Math.max(0, age - 8) / tug, k = Math.floor(n) + 1 - Math.pow(1 - n % 1, 3);
+				double tug = (sinks - 8) / 4.0, n = Math.max(0, age - 8) / tug, k = Math.floor(n) + 1 - Math.pow(1 - n % 1, 3);
 				double deep = age <= 8 ? 0 : Math.min(4, k) / 4 * (e.getBbHeight() + 0.4);
 				run.put(e, from.lerp(at, Math.min(1, age / 6.0)).subtract(0, deep, 0));
-				if (age >= 8 && (age - 8) % (int) tug == 0 && age < SINKS) {
+				if (age >= 8 && (age - 8) % (int) tug == 0 && age < sinks) {
 					run.sound(level, at, Run.named("block.rooted_dirt.break"), 0.8F, 0.6F + age * 0.008F);
 					run.particles(level, Run.dust(level.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z))), at.add(0, 0.15, 0), 14, e.getBbWidth() * 0.4, 0.08);
 				}
-				return age >= SINKS;
+				return age >= sinks;
 			}
 
 			@Override
@@ -281,6 +283,7 @@ final class AntKit extends Kit {
 		tag.putInt("entity", p.getId());
 		tag.putInt("ticks", SWARM);
 		run.showAll("hero_swarm", tag);
+		run.film(this, "swarm", SWARM + 10, p.position(), null);
 		Map<LivingEntity, Integer> on = new HashMap<>();
 		run.fresh.add(new Heroes.Move() {
 			int age;
@@ -323,7 +326,10 @@ final class AntKit extends Kit {
 			@Override
 			public void end() {
 				if (star != null && p.isAlive() && p.level() == level) finisher(level);
-				else back();
+				else {
+					run.film(AntKit.this, "", 0, null, null);
+					back();
+				}
 			}
 		});
 		return true;
@@ -341,34 +347,44 @@ final class AntKit extends Kit {
 		ulting = false;
 	}
 
+	/** When they begin to pull, when the earth has closed, and when it is over. */
+	private static final int PULLS = 20, CLOSED = 104, OVER = 134;
+
 	/** All of them on the biggest one. */
 	private void finisher(ServerLevel level) {
 		LivingEntity e = star;
 		Vec3 at = e.position();
-		Vec3 beside = at.add(Heroes.out(at, p, flat()).scale(1.6 + e.getBbWidth()));
-		run.hang(this, beside, 70);
-		run.film(this, "side", 66, at.add(0, e.getBbHeight() * 0.5, 0), e);
+		double off = 1.6 + e.getBbWidth();
+		float yaw = Heroes.open(level, at, (float) Math.toDegrees(Math.atan2(p.getX() - at.x, at.z - p.getZ())) + 180, 2, off + 1);
+		Vec3 beside = at.subtract(Vec3.directionFromRotation(0, yaw).scale(off));
+		if (!level.noCollision(p, p.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(beside.add(0, 0.05, 0)))) beside = p.position();
+		run.stage(this, yaw, OVER);
+		run.hang(this, beside, OVER);
+		run.film(this, "side", OVER - 4, at.add(0, e.getBbHeight() * 0.5, 0), e);
 		hear("slow", 0.7, 1);
-		run.later(12, () -> eat(e, true));
+		run.later(PULLS, () -> eat(e, true));
 		run.fresh.add(new Heroes.Move() {
 			int age;
 
 			@Override
 			public boolean tick() {
 				age++;
-				if (age == 52) {
+				if (age == CLOSED) {
 					e.setInvisible(true);
 					run.finishStar(AntKit.this, at);
 					hear("finish", 0.9, 1.2);
 					back();
 					act("ant_pose", 30);
 				}
-				return age >= 66;
+				return age >= OVER;
 			}
 
 			@Override
 			public void end() {
-				if (star != null || ulting) back();
+				if (star != null || ulting) {
+					run.film(AntKit.this, "", 0, null, null);
+					back();
+				}
 				run.hangOff(AntKit.this);
 			}
 		});

@@ -159,7 +159,9 @@ final class HeroEffects {
 			case "hero_wave" -> WAVES.add(new Wave(at, tag.getFloatOr("far", 6), tag.getFloatOr("high", 0.6F), now));
 			case "hero_quake" -> {
 				double far = own.position().distanceTo(at), reach = 30 + 14 * tag.getDoubleOr("hard", 0.5);
-				if (far < reach) EventCamera.tremble((float) (tag.getDoubleOr("hard", 0.5) * (1 - far / reach)));
+				// What is not hard is only to be seen and heard.
+				double hard = tag.getDoubleOr("hard", 0.5);
+				if (far < reach && hard >= 0.5) EventCamera.tremble((float) (hard * (1 - far / reach)));
 			}
 			case "hero_echo" -> {
 				HeroView.Figure f = HeroView.of(id);
@@ -177,7 +179,7 @@ final class HeroEffects {
 			}
 			case "hero_cone" -> {
 				CONES.add(new Cone(at, way.normalize(), kind, now));
-				if (own.position().distanceTo(at) < 14) EventCamera.tremble(kind.equals("ice") ? 0.15F : 0.7F);
+				if (own.position().distanceTo(at) < 14) EventCamera.tremble(kind.equals("ice") ? 0 : 0.7F);
 			}
 			case "hero_claw" -> CLAWS.add(new Claw(id, tag.getIntOr("step", 0), now));
 			case "hero_gather" -> {
@@ -315,7 +317,7 @@ final class HeroEffects {
 			e.level().addParticle(state.isAir() ? ParticleTypes.POOF : new BlockParticleOption(ParticleTypes.BLOCK, state), e.getX() + Math.cos(a) * r, e.getY() + 0.1, e.getZ() + Math.sin(a) * r, Math.cos(a) * 0.25, 0.12, Math.sin(a) * 0.25);
 			if (i % 3 == 0) e.level().addParticle(ParticleTypes.POOF, e.getX() + Math.cos(a) * r, e.getY() + 0.1, e.getZ() + Math.sin(a) * r, Math.cos(a) * 0.14 * f.scale, 0.02, Math.sin(a) * 0.14 * f.scale);
 		}
-		if (e == Minecraft.getInstance().player) EventCamera.tremble(0.15F + 0.35F * f.landHard * Math.min(2, f.scale));
+		if (e == Minecraft.getInstance().player && f.landHard > 0.7F) EventCamera.tremble(0.35F * f.landHard * Math.min(2, f.scale));
 	}
 
 	private static void burst(Burst b) {
@@ -387,7 +389,6 @@ final class HeroEffects {
 			boolean chest = b.kind.equals("chest"), eyes = b.kind.equals("eyes");
 			spray(eyes ? ParticleTypes.FLAME : ParticleTypes.ELECTRIC_SPARK, line[1], chest ? 9 : 3, chest ? 0.35 : 0.1, 0.12);
 			if (chest || eyes) spray(ParticleTypes.LAVA, line[1], chest ? 2 : RANDOM.nextInt(2), 0.2, 0);
-			if (chest && Minecraft.getInstance().player.getId() == b.by) EventCamera.tremble(0.32F);
 		}
 		for (Cone c : CONES) if (c.kind.equals("ice") && now < c.since + 20) for (int i = 0; i < 26; i++) {
 			Vec3 v = c.way.add(RANDOM.nextGaussian() * 0.2, RANDOM.nextGaussian() * 0.16, RANDOM.nextGaussian() * 0.2).scale(0.7 + RANDOM.nextDouble() * 0.5);
@@ -418,7 +419,6 @@ final class HeroEffects {
 			case HULK -> {
 				BlockState under = level.getBlockState(e.blockPosition().below());
 				if (!under.isAir()) for (int i = 0; i < 4 * t; i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x + Math.cos(a + i) * 0.8, at.y + 0.1, at.z + Math.sin(a + i) * 0.8, 0, 0.25 * t, 0);
-				if (e == Minecraft.getInstance().player) EventCamera.tremble(0.1F + 0.35F * t);
 			}
 			case FLASH -> {
 				for (int i = 0; i < 4; i++) level.addParticle(ParticleTypes.ELECTRIC_SPARK, at.x + Math.cos(a + i) * 0.7, at.y + y, at.z + Math.sin(a + i) * 0.7, -Math.sin(a + i) * 0.9, 0, Math.cos(a + i) * 0.9);
@@ -452,14 +452,14 @@ final class HeroEffects {
 				if (f.ground && fast > 0.2 && Mth.floor(f.phase / Math.PI) != Mth.floor(f.phaseBefore / Math.PI)) {
 					BlockState under = level.getBlockState(BlockPos.containing(at.x, at.y - 0.3, at.z));
 					if (!under.isAir()) for (int i = 0; i < 9; i++) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x + RANDOM.nextGaussian() * 0.5, at.y + 0.1, at.z + RANDOM.nextGaussian() * 0.5, 0, 0.2, 0);
-					if (own) EventCamera.tremble(0.11F);
 				}
 			}
 			case VENOM -> {
 				if (RANDOM.nextInt(5) == 0 && !f.slimy(now)) level.addParticle(ParticleTypes.FALLING_OBSIDIAN_TEAR, at.x + RANDOM.nextGaussian() * 0.35, at.y + RANDOM.nextDouble() * 1.9, at.z + RANDOM.nextGaussian() * 0.35, 0, 0, 0);
 			}
 			case BATMAN -> {
-				if (now < f.nightUntil) for (int i = 0; i < 3; i++) level.addParticle(ParticleTypes.LARGE_SMOKE, at.x + RANDOM.nextGaussian() * 0.5, at.y + RANDOM.nextDouble() * 1.4, at.z + RANDOM.nextGaussian() * 0.5, 0, 0.01, 0);
+				// Around the own head the smoke would only be a wall.
+				if (now < f.nightUntil && (!own || HeroCamera.filming())) for (int i = 0; i < 3; i++) level.addParticle(ParticleTypes.LARGE_SMOKE, at.x + RANDOM.nextGaussian() * 0.5, at.y + RANDOM.nextDouble() * 1.4, at.z + RANDOM.nextGaussian() * 0.5, 0, 0.01, 0);
 			}
 			default -> {
 			}
@@ -845,13 +845,19 @@ final class HeroEffects {
 
 	// ------------------------------------------------------------------ rays
 
+	/** Whether the player of this screen looks at it out of this head. */
+	private static boolean ownEyes(int id) {
+		var client = Minecraft.getInstance();
+		return client.player != null && client.player.getId() == id && client.options.getCameraType().isFirstPerson() && dev.lockout.client.CameraRig.shot() == null;
+	}
+
 	/** From where to where a ray goes in this moment. */
 	private static Vec3[] line(Beam b, float partial, float now) {
 		ClientLevel level = Minecraft.getInstance().level;
 		Entity by = level.getEntity(b.by);
 		if (by == null) return null;
 		HeroView.Figure f = HeroView.of(by);
-		boolean own = by == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson() && dev.lockout.client.CameraRig.shot() == null;
+		boolean own = ownEyes(b.by);
 		Vec3 eye = by.getEyePosition(partial), look = by.getViewVector(partial);
 		return switch (b.kind) {
 			case "palm_l", "palm_r" -> new Vec3[]{HeroView.hand(by, b.kind.equals("palm_l"), partial), b.at};
@@ -859,7 +865,7 @@ final class HeroEffects {
 			default -> {
 				boolean chest = b.kind.equals("chest");
 				Vec3 from = f == null || own ? null : chest ? HeroView.place(f, f.rig == null ? null : f.rig.chest, 0, 3.2F, -2.6F, now) : HeroView.place(f, f.rig == null ? null : f.rig.head, 0, -4, -4.1F, now);
-				if (from == null) from = chest ? eye.add(0, -0.45, 0).add(look.scale(0.5)) : eye.add(0, own ? -0.09 : 0, 0).add(look.scale(0.2));
+				if (from == null) from = chest ? own ? eye.add(look.scale(0.9)).subtract(by.getUpVector(partial).scale(0.95)) : eye.add(0, -0.45, 0).add(look.scale(0.5)) : eye.add(0, own ? -0.09 : 0, 0).add(look.scale(0.2));
 				var hit = level.clip(new ClipContext(eye, eye.add(look.scale(chest ? 48 : 40)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
 				yield new Vec3[]{from, hit.getLocation()};
 			}
@@ -875,7 +881,9 @@ final class HeroEffects {
 		switch (b.kind) {
 			case "chest" -> {
 				float breath = 1 + 0.12F * Mth.sin(now * 1.9F) + 0.08F * Mth.sin(now * 3.1F);
-				square(pose, out, line[0], line[1], 0.34F * in * breath, 0.78F * in * breath, 0xFFD8F6FF, 0xFF58C4FF, now, 0.6F);
+				// Seen with the own eyes it is thinner, or nobody sees what it hits.
+				float thick = in * breath * (ownEyes(b.by) ? 0.42F : 1);
+				square(pose, out, line[0], line[1], 0.34F * thick, 0.78F * thick, 0xFFD8F6FF, 0xFF58C4FF, now, 0.6F);
 			}
 			case "eyes" -> {
 				Vec3 way = line[1].subtract(line[0]).normalize(), side = way.cross(new Vec3(0, 1, 0));
@@ -936,7 +944,7 @@ final class HeroEffects {
 			float in = Math.clamp((b.until - now) / 3, 0, 1), size = chest ? 1.9F : eyes ? 0.5F : 0.6F;
 			int core = eyes ? 0xFFFFD090 : 0xFFE0F8FF, rim = eyes ? 0xFFFF3010 : 0xFF3AA8FF;
 			World3D.flare(pose, out, camera, line[1].subtract(line[1].subtract(line[0]).normalize().scale(0.25)), size * in * (0.9F + 0.2F * Mth.sin(now * 3)), Style.alpha(core, 0.95F * in), Style.alpha(rim, 0));
-			World3D.flare(pose, out, camera, line[0], (chest ? 0.9F : eyes ? 0.12F : 0.28F) * in, Style.alpha(core, 0.9F * in), Style.alpha(rim, 0));
+			World3D.flare(pose, out, camera, line[0], (chest ? ownEyes(b.by) ? 0.3F : 0.9F : eyes ? 0.12F : 0.28F) * in, Style.alpha(core, 0.9F * in), Style.alpha(rim, 0));
 		}
 		for (Fly f : FLIES.values()) if (f.kind.equals("missile")) World3D.flare(pose, out, camera, place(f, now).subtract(f.way.normalize().scale(0.3)), 0.32F, 0xFFFFE0A0, 0x00FF6010);
 		if (!IMPACTS.isEmpty()) World3D.lights(pose, out, camera, l -> impacts(l, camera, now));
@@ -1065,6 +1073,7 @@ final class HeroEffects {
 		f.ghosts.forEach(g -> way.add(g.at()));
 		way.add(e.getPosition(partial));
 		RandomSource r = RandomSource.create((long) (now / 1.4F) * 7919);
+		boolean own = ownEyes(f.entity);
 		for (int line = 0; line < 4; line++) {
 			double y = (0.25 + line * 0.42) * f.scale, x = (r.nextDouble() - 0.5) * 0.5;
 			Vec3 before = null;
@@ -1073,8 +1082,12 @@ final class HeroEffects {
 				Vec3 at = way.get(i).add(x, y, x);
 				if (before != null) for (int n = 1; n <= 3; n++) {
 					Vec3 a = before, c = way.get(i - 1).lerp(way.get(i), n / 3.0).add(x + (r.nextDouble() - 0.5) * 0.34, y + (r.nextDouble() - 0.5) * 0.34, x + (r.nextDouble() - 0.5) * 0.34);
-					World3D.ray(l, camera, a, c, 0.14, Style.alpha(0xFFFFB820, 0.5F * k), Style.alpha(0xFFFFB820, 0.5F * k));
-					World3D.ray(l, camera, a, c, 0.04, Style.alpha(0xFFFFFFE0, k), Style.alpha(0xFFFFFFE0, k));
+					// Right in front of the own eyes lightning is only a white wall.
+					double near = own ? Math.clamp((a.lerp(c, 0.5).distanceTo(camera) - 1.8) / 5, 0, 1) : 1;
+					if (near > 0) {
+						World3D.ray(l, camera, a, c, 0.14 * near, Style.alpha(0xFFFFB820, (float) (0.5 * k * near)), Style.alpha(0xFFFFB820, (float) (0.5 * k * near)));
+						World3D.ray(l, camera, a, c, 0.04 * near, Style.alpha(0xFFFFFFE0, (float) (k * near)), Style.alpha(0xFFFFFFE0, (float) (k * near)));
+					}
 					before = c;
 				}
 				else before = at;

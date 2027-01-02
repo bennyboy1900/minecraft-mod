@@ -489,51 +489,47 @@ final class SpiderKit extends Kit {
 		}
 	}
 
+	/** When it hangs still, when the finger snaps, and when it flies. */
+	private static final int STILL = 18, SNAP = 46, FLIES = 52;
+
 	/** Upside down in front of the hero, one snap with the finger, and gone. */
 	private void finisher(Vec3 middle) {
 		ServerLevel level = level();
 		LivingEntity e = star;
-		Vec3 flat = flat(), spot = middle.add(flat.scale(2.1 + e.getBbWidth() / 2)).add(0, 0.9 - e.getBbHeight() / 2, 0);
-		run.cover(e, "cocoon", 80);
-		run.web(this, "hang", spot.add(0, 9, 0), e, 40);
-		run.web(this, "ceiling", middle.add(0, 10, 0), p, 40);
-		run.grip(e, null, Vec3.ZERO, 180, 0, 90);
-		run.hang(this, middle, 62);
-		run.film(this, "side", 50, middle.lerp(spot, 0.5).add(0, 0.9, 0), e);
-		act("spider_finish", 50);
+		run.stage(this, Heroes.open(level, middle, p.getYRot(), 16, 0), 160);
+		Vec3 flat = flat(), begin = e.position(), spot = middle.add(flat.scale(2.1 + e.getBbWidth() / 2)).add(0, 0.9 - e.getBbHeight() / 2, 0);
+		run.cover(e, "cocoon", 130);
+		run.web(this, "ceiling", middle.add(0, Math.max(2.5, Heroes.room(level, middle.add(0, 1, 0), 9) + 1), 0), p, FLIES + 30);
+		run.grip(e, null, Vec3.ZERO, 180, 0, FLIES + 10);
+		run.hang(this, middle, 160);
+		run.film(this, "side", FLIES + 2, middle.lerp(spot, 0.5).add(0, 0.9, 0), e);
+		act("spider_finish", 120);
 		hear("slow", 0.8, 1);
 		run.fresh.add(new Heroes.Move() {
 			int age;
-			Vec3 at = spot;
-			Vec3 way;
+			Heroes.Flight flight;
 
 			@Override
 			public boolean tick() {
 				age++;
 				if (e.isRemoved()) return true;
-				if (age <= 26) {
-					run.put(e, spot.add(0, Math.sin(age * 0.25) * 0.06, 0));
-					if (age == 26) {
-						hear("snap", 1.3, 1);
-						run.later(2, () -> hear("finish", 1.2, 1));
-						run.quake(spot, 1.2);
-						run.film(SpiderKit.this, "follow", 26, spot, e);
-						boolean open = Heroes.room(level, spot.add(0, 1, 0), 40) >= 40;
-						if (!open) run.shaft(SpiderKit.this, level, spot.add(0, e.getBbHeight(), 0), 60);
-						way = open ? flat.scale(2.6).add(0, 1.15, 0) : new Vec3(0, 2.3, 0);
-						run.grip(e, null, Vec3.ZERO, 180, 55, 60);
-					}
+				if (age <= FLIES) {
+					double t = Math.min(1, age / (double) STILL);
+					// Lets it swing a little on its web, and stops that the moment the finger snaps.
+					double sway = age > STILL && age < SNAP ? Math.sin((age - STILL) * 0.22) * 0.07 : 0;
+					run.carry(e, begin.lerp(spot, t * t * (3 - 2 * t)).add(0, sway, 0), true);
+					if (age == STILL) run.web(SpiderKit.this, "hang", e.position().add(0, Math.max(2, Heroes.room(level, e.position().add(0, e.getBbHeight(), 0), 8) + e.getBbHeight()), 0), e, FLIES - STILL);
+					if (age == SNAP) hear("snap", 1.3, 1);
 					return false;
 				}
-				at = at.add(way);
-				way = way.multiply(1.03, 0.985, 1.03);
-				run.put(e, at);
-				run.farParticles(level, ParticleTypes.CLOUD, at.add(0, 1, 0), 4, 0.2, 0.02);
-				run.farParticles(level, ParticleTypes.FIREWORK, at.add(0, 1, 0), 3, 0.2, 0.05);
-				if (age < 60) return false;
-				// A last twinkle on the horizon.
-				run.burst("twinkle", at, 3);
-				return true;
+				if (flight == null) {
+					hear("finish", 1.2, 1);
+					run.burst("web", e.getBoundingBox().getCenter(), 3);
+					run.quake(e.position(), 0.9);
+					flight = run.new Flight(SpiderKit.this, e, 16);
+					run.film(SpiderKit.this, "follow", 62, spot, e);
+				}
+				return flight.tick();
 			}
 
 			@Override

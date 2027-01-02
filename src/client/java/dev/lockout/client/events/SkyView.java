@@ -480,7 +480,7 @@ public final class SkyView {
 			return;
 		}
 		HardwareView.play(p, "racer.nitro", 1, 0.9F);
-		HardwareView.play(p, "hero.sonic", 0.5F, 1.3F);
+		dev.lockout.client.ui.UiSounds.playAt(HardwareView.sound("hero.sonic"), p.position(), 1.3F, 0.5F);
 		BURSTS.add(new Burst(p.position().add(0, 0.9, 0), f.way, EventView.now(), f.form == Flight.FREE ? Flight.FREE : Flight.JETS, color(p)));
 	}
 
@@ -565,7 +565,7 @@ public final class SkyView {
 		var wind = HardwareView.loop(p, "wind", (float) Math.min(1, 0.12 + f.pace * 0.2), () -> FLYERS.containsKey(id));
 		if (wind != null) wind.tone = 0.7F + (float) Math.min(1.1, f.pace * 0.17) + f.fire * 0.15F;
 		if (f.form >= Flight.JETS) {
-			var jet = HardwareView.loop(p, "hero.jet", (float) Math.min(1, 0.35 + f.pace * 0.1), () -> FLYERS.containsKey(id) && FLYERS.get(id).form >= Flight.JETS);
+			var jet = HardwareView.loop(p, "hero.jet_loop", (float) Math.min(1, 0.35 + f.pace * 0.1), () -> FLYERS.containsKey(id) && FLYERS.get(id).form >= Flight.JETS);
 			if (jet != null) jet.tone = 0.8F + (float) Math.min(1.1, f.pace * 0.17) + f.fire * 0.3F;
 		}
 		if (f.pace > 1.3) wake(level, p, f);

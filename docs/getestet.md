@@ -133,6 +133,14 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Neue Angriffe: Hulks Sturzschlag, Flashs Schlag aus dem Lauf, Batmans Nahkampf, Supermans Rammen, Ant-Mans Riesen-Klatscher, Venoms Biss, Iron Mans Doppelschuss
 - Nicht geprüft: mehrere Spieler, Schaden an Freunden mit PvP, Enderdrache, Batmans Konter gegen einen echten Angriff und Bens Modpack
 
+**Superhelden aufgeräumt (2.1.)**
+- Spider-Man: von einer Klippe unter eine Höhlenkante geschwungen, innen und außen gefilmt: taucht unter die Kante, schwingt drinnen weiter und kommt hinten heraus
+- Alle acht Finisher auf freiem Feld gefilmt, dazu Hulk, Superman, Iron Man, Batman, Flash und Spider-Man in einer 8 Blöcke hohen Höhle
+- Normale Attacken aller acht Helden einmal angesehen
+- Alle acht Helden als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle: kein Fehler, nichts bleibt zurück
+- Die Sounds wurden nur gemessen (vorhanden, Länge, Lautstärke), nicht angehört
+- Nicht geprüft: Ant-Mans und Venoms Finisher in der Höhle im Bild, mehrere Spieler mit Bild, Bens Modpack
+
 **E-Scooter, Feuerlöscher und Presslufthammer (26.12.)**
 - E-Scooter: aufstellen, fahren, in die Kurve legen, Driften mit Funken und Turbo, Blinker, Anzeige mit Akku, absteigen, Sturz nach fünf Turbos
 - Zu zweit auf einem eigenen Server: hinten aufsteigen, an der Hüfte festhalten, mitfahren, zusammen stürzen
@@ -279,6 +287,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Event-Review vom 31.12. (19 Notizen): Gold-Mobs, Zombies aus dem Boden, Säureregen (auch unter Blättern), Fallschirme, Feuerflügel, Huhn auf dem Kopf, Amboss, Feuerkreis, Glasboden bis Bedrock, Kamerawinkel, Dönerkarte, Vapes, Toy World und Nanobots als Rüstung im eigenen Spiel mit den Mods aus dem Modpack (ohne Essential) angesehen. Nicht geprüft: echte Grafikkarte, zu zweit, Klang mit Ohren
 - Event-Review vom 1.1. (23 Notizen, Whack a Mole, Minefield und Fireworks sind raus): im eigenen Spiel angesehen: Spinnenbeine, Piñata mit Schlägen, Lava-Spur, Eis aus echten Blöcken, verfluchter Slot, Stummfilm-Sätze, Schleim im 1x1-Tunnel, Fruit Ninja mit TNT-Treffer (kein Absturz mehr), redende Mobs. Achtzehn der geänderten Events liefen ohne Bild im Dauertest an der Oberfläche und in der Höhle, auch mit Sterben und Verlassen mittendrin. Nicht geprüft: Klang mit Ohren (Shotgun, Holzfäller), Shotgun im Spiel, wie stark sich der Wind anfühlt, zu zweit, echte Grafikkarte
 - Event-Review vom 1.1., zweite Liste (47 Notizen, 14 Events sind raus, Fast Forward 5x ist neu): im eigenen Spiel angesehen: Surfen auf der Welle, Web Swinger mit Faden, Ballons, MLG mit Absturz, Crumbling Floor, Arrow Rider mit kurzem und langem Zug, Orbital, Rule Vote mit Tab, Google Maps bis ins Weltall, Geschenke, Cube Planet am Wasser, Uhr am Arm von außen, Hulks Ulti mit Finisher, Venoms Schleim, Ant-Mans Ameisen. 38 Events liefen ohne Bild im Dauertest an der Oberfläche und in der Höhle, auch mit Sterben und Verlassen mittendrin. Nicht geprüft: Klang mit Ohren, Mog Battle gegen einen zweiten Spieler, echte Grafikkarte
+- Welle beim Surfen in der Farbe vom Wasser und die Tasten vom KI-Labor in einer Rambazamba-Welt (1.1., abends): mit beiden Mods zusammen im eigenen Spiel angesehen. Nicht geprüft: Shaderpacks, als Gast auf einem fremden Server
 
 ## Bekannte Grenzen
 

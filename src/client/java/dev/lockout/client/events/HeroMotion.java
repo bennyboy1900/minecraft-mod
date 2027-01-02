@@ -2,6 +2,7 @@ package dev.lockout.client.events;
 
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Keys;
+import dev.lockout.core.Swing;
 import dev.lockout.events.Hero;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -40,7 +41,7 @@ public final class HeroMotion {
 		if (player != null && (hangs() || !mode.isEmpty())) player.setNoGravity(false);
 		mode = "";
 		speed = Vec3.ZERO;
-		anchor = hang = zip = null;
+		anchor = hang = zip = under = null;
 		hangTicks = floating = dashing = facing = zipTicks = boostWait = 0;
 		wheel = false;
 		keys = 0;
@@ -61,6 +62,10 @@ public final class HeroMotion {
 		return mode;
 	}
 
+	static boolean staged() {
+		return still > 0;
+	}
+
 	static boolean accept(String what, CompoundTag tag, Vec3 at, float now) {
 		int ticks = tag.getIntOr("ticks", 0);
 		LocalPlayer player = Minecraft.getInstance().player;
@@ -78,6 +83,10 @@ public final class HeroMotion {
 				speed = at;
 				if (mode.equals("swing")) release(player);
 				speed = at;
+			}
+			case "hero_still" -> {
+				still = ticks;
+				stillYaw = tag.getFloatOr("yaw", 0);
 			}
 			case "hero_float" -> floating = ticks;
 			case "hero_dash" -> dashing = ticks;
@@ -168,6 +177,11 @@ public final class HeroMotion {
 		if (unstick > 0) unstick--;
 		player.fallDistance = 0;
 		if (facing > 0) turn(player);
+		if (still > 0) {
+			// The stage of the last act has a direction of its own.
+			still--;
+			player.setYRot(player.getYRot() + Mth.wrapDegrees(stillYaw - player.getYRot()) * 0.5F);
+		}
 		if (hangs()) {
 			hold(player);
 			return;
@@ -290,7 +304,6 @@ public final class HeroMotion {
 			boomed = true;
 			say("hero_boom", 0);
 			HeroCamera.lift(1);
-			EventCamera.tremble(0.5F);
 		} else if (now < 0.7) boomed = false;
 		player.setNoGravity(true);
 		player.setDeltaMovement(speed);
@@ -308,11 +321,35 @@ public final class HeroMotion {
 
 	// ------------------------------------------------------------------ webs
 
-	/** The pull of the ground while swinging, and how far past the middle the hand lets go. */
-	private static final double SWING_PULL = 0.082, LET_GO = 0.64;
 	private static int soaring, swingAge, wallRush;
+	/** So long the view belongs to the stage and not to the mouse. */
+	private static int still;
+	private static float stillYaw;
 	/** How high it swings: every bow leads back up to here, unless one looks up or down. */
 	private static double level;
+	/** The way in under an edge, as long as it leads there. */
+	private static Vec3 under;
+	private static int underTicks;
+
+	/** What the web asks the world. */
+	private record Air(LocalPlayer player) implements Swing.Space {
+		@Override
+		public boolean free(Vec3 feet) {
+			return player.level().noBlockCollision(player, player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(feet).deflate(0.03));
+		}
+
+		@Override
+		public double under(Vec3 feet, double most) {
+			var hit = player.level().clip(new ClipContext(feet.add(0, 0.2, 0), feet.subtract(0, most, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+			return hit.getType() == HitResult.Type.MISS ? most : feet.y - hit.getLocation().y;
+		}
+
+		@Override
+		public Vec3 hit(Vec3 from, Vec3 to) {
+			var hit = player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+			return hit.getType() == HitResult.Type.MISS ? null : hit.getLocation();
+		}
+	}
 
 	private static void spider(LocalPlayer player, HeroView.Figure f, boolean jump, boolean pressed) {
 		boolean sneak = Minecraft.getInstance().gui.screen() == null && Minecraft.getInstance().options.keyShift.isDown(), thrown = sneak && !sneakHeld;
@@ -340,7 +377,13 @@ public final class HeroMotion {
 			speed = player.position().subtract(player.xo, player.yo, player.zo);
 			swings = 0;
 			level = player.getY();
-			hook(player);
+			under = null;
+			if (!hook(player)) {
+				// Nothing good to hold on to: then it glides where one looks until there is something.
+				soaring = 0;
+				set("soar", null);
+				player.setNoGravity(true);
+			}
 		}
 	}
 
@@ -348,50 +391,40 @@ public final class HeroMotion {
 	private static Vec3 course(LocalPlayer player) {
 		Vec3 look = Vec3.directionFromRotation(0, player.getYRot()), wish = wish(player, false).multiply(1, 0, 1), now = speed.multiply(1, 0, 1);
 		Vec3 to = wish.lengthSqr() > 0.01 ? wish.normalize() : look;
-		return now.lengthSqr() > 0.05 ? to.scale(0.8).add(now.normalize().scale(0.2)).normalize() : to;
+		to = now.lengthSqr() > 0.05 ? to.scale(0.8).add(now.normalize().scale(0.2)) : to;
+		return to.lengthSqr() < 0.01 ? look : to.normalize();
 	}
 
-	/**
-	 * Looks for something to hold on to: ahead, above, a little to the side of the hand whose turn it is, and high enough that the bow
-	 * passes over the ground. Where there is nothing the web goes to the sky, somewhere everybody would swear a house stands.
-	 */
-	private static void hook(LocalPlayer player) {
-		Vec3 eye = player.getEyePosition(), ahead = course(player), side = new Vec3(-ahead.z, 0, ahead.x).scale(leftHand ? -1 : 1);
-		// Looking up makes the bow higher, looking down flatter and faster.
-		double pitch = Math.clamp(-player.getXRot() / 60.0, -1, 1), rise = 43 + pitch * 14, ground = player.getY() - floor(player, 60);
-		Vec3 best = null;
-		double most = -99;
-		for (double up = 28; up <= 84; up += 7) for (double turn : new double[]{12, 0, 26, -14, 42}) {
-			double a = Math.toRadians(up), t = Math.toRadians(turn);
-			Vec3 way = ahead.scale(Math.cos(t)).add(side.scale(Math.sin(t))).scale(Math.cos(a)).add(0, Math.sin(a), 0);
-			var hit = player.level().clip(new ClipContext(eye, eye.add(way.scale(46)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-			if (hit.getType() == HitResult.Type.MISS) continue;
-			Vec3 at = hit.getLocation();
-			double far = at.distanceTo(eye), high = at.y - eye.y;
-			if (far < 4.5 || high < 3) continue;
-			double good = -Math.abs(up - rise) * 0.03 - Math.abs(far - 17) * 0.05 - Math.abs(turn - 12) * 0.015 - Math.max(0, 7 - (at.y - ground)) * 0.4;
-			if (good > most) {
-				most = good;
-				best = at;
-			}
-		}
-		if (best == null) {
-			double long_ = 15 + Math.min(1.5, speed.horizontalDistance()) * 4, a = Math.toRadians(rise);
-			best = eye.add(ahead.scale(Math.cos(a) * long_)).add(side.scale(2.5)).add(0, Math.sin(a) * long_, 0);
-		}
-		anchor = best;
-		rope = best.distanceTo(eye);
+	/** 1 looks up, -1 looks down. */
+	private static double pitch(LocalPlayer player) {
+		return Math.clamp(-player.getXRot() / 60.0, -1, 1);
+	}
+
+	/** How much higher or lower than now the next bow should end. */
+	private static double wanted(LocalPlayer player) {
+		double pitch = pitch(player), to = level + (pitch > 0.15 ? pitch * 9 : pitch < -0.15 ? pitch * 14 : 0);
+		return Math.clamp(to - player.getY(), -14, 12);
+	}
+
+	/** Holds on to the best place there is. @return false where every bow would end at an edge */
+	private static boolean hook(LocalPlayer player) {
+		Vec3 ahead = course(player), side = new Vec3(-ahead.z, 0, ahead.x).scale(leftHand ? -1 : 1);
+		Swing.Bow bow = Swing.find(new Air(player), player.position(), player.getEyeHeight(), speed, ahead, side, pitch(player), wanted(player));
+		// Against a wall is fine for whoever does not look down: then the feet take over and run up.
+		if (bow == null || !bow.clear() && player.getXRot() > 12) return false;
+		anchor = bow.anchor();
+		rope = anchor.distanceTo(player.getEyePosition());
 		swingAge = 0;
 		say("hero_thwip", leftHand ? 1 : 0);
 		mode = "";
 		set("swing", anchor);
 		HeroCamera.lift(0.25F);
 		swings++;
+		return true;
 	}
 
 	private static double floor(LocalPlayer player, double most) {
-		var hit = player.level().clip(new ClipContext(player.position().add(0, 0.2, 0), player.position().subtract(0, most, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
-		return hit.getType() == HitResult.Type.MISS ? most : player.getY() - hit.getLocation().y;
+		return new Air(player).under(player.position(), most);
 	}
 
 	/** Turns the way without making it slower. @param most degrees in this tick */
@@ -402,109 +435,154 @@ public final class HeroMotion {
 		double now = Math.atan2(v.z, v.x), want = Math.atan2(wish.z, wish.x), d = Math.IEEEremainder(want - now, Math.PI * 2);
 		// Whoever pulls back brakes instead of turning on the spot.
 		if (Math.abs(d) > 2.4) return new Vec3(v.x * 0.96, v.y, v.z * 0.96);
-		double a = now + Math.clamp(d * 0.16, -Math.toRadians(most), Math.toRadians(most));
+		double a = now + Math.clamp(d * 0.2, -Math.toRadians(most), Math.toRadians(most));
 		return new Vec3(Math.cos(a) * flat, v.y, Math.sin(a) * flat);
+	}
+
+	/** An edge is in the way, and below it goes on: looks for the way in. @param close right at the wall already */
+	private static boolean under(LocalPlayer player, boolean close) {
+		Vec3 flat = speed.multiply(1, 0, 1), ahead = close || flat.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0, player.getYRot()) : flat.normalize();
+		if (close && player.getXRot() < -15) return false;
+		under = close ? Swing.below(new Air(player), player.position(), ahead, 1, 1.2, 1.5, player.getXRot() > 10 ? 8 : 2.5)
+				: Swing.below(new Air(player), player.position(), ahead, Math.toRadians(player.getXRot()), 0.5, 20, 18);
+		if (under != null) underTicks = 30;
+		return under != null;
+	}
+
+	/** Head first down to the opening and in, and there the way gets flat again. */
+	private static void dive(LocalPlayer player) {
+		underTicks--;
+		Vec3 flat = under.subtract(player.position()).multiply(1, 0, 1);
+		double fast = Math.max(0.7, speed.length());
+		if (player.position().distanceTo(under) < Math.max(0.9, speed.length() * 0.8) || underTicks <= 0) {
+			flat = speed.multiply(1, 0, 1).lengthSqr() > 0.01 ? speed.multiply(1, 0, 1) : flat;
+			under = null;
+			// Maybe this was only the corner in front of it.
+			if (underTicks > 0 && under(player, false)) return;
+			if (flat.lengthSqr() > 1e-4) speed = flat.normalize().scale(Math.min(1.2, fast)).add(0, Math.max(speed.y * 0.3, -0.12), 0);
+			level = player.getY() + 1;
+			return;
+		}
+		speed = Swing.dive(speed, player.position(), under);
+	}
+
+	/** What happens at a wall: under it, over a low edge, or up along it. @return true if the web is done with */
+	private static boolean wall(LocalPlayer player, Vec3 before) {
+		if (!player.horizontalCollision || !against(player)) return false;
+		double fast = before.horizontalDistance();
+		if (under(player, true)) {
+			speed = new Vec3(0, Math.min(before.y, -0.35), 0);
+			if (!mode.equals("soar")) {
+				soaring = 0;
+				leftHand = !leftHand;
+				set("soar", null);
+			}
+			return false;
+		}
+		Vec3 ahead = before.multiply(1, 0, 1).lengthSqr() > 0.01 ? before.multiply(1, 0, 1).normalize() : Vec3.directionFromRotation(0, player.getYRot());
+		Air air = new Air(player);
+		for (double up = 0.5; up <= 1.6; up += 0.5) if (player.getXRot() < 35 && air.free(player.position().add(0, up, 0)) && air.free(player.position().add(ahead.scale(0.7)).add(0, up, 0))) {
+			// Over a low edge without stopping.
+			speed = ahead.scale(Math.max(0.35, fast * 0.9)).add(0, 0.22 + up * 0.2, 0);
+			return false;
+		}
+		wallRush = (int) Math.clamp(before.length() * 12, 4, 16);
+		set("", null);
+		leftHand = !leftHand;
+		if (!cling(player, true, false)) release(player);
+		return true;
 	}
 
 	/** A pendulum on a rope that is always tight: the body runs along a clean bow and never gets pulled back and forth. */
 	private static void swing(LocalPlayer player, boolean holds) {
+		Vec3 before = speed;
 		carry(player);
 		swingAge++;
-		Vec3 eye = player.getEyePosition(), out = eye.subtract(anchor);
 		if (player.onGround() && swingAge > 3) {
 			player.setNoGravity(false);
 			set("", null);
 			run(player);
 			return;
 		}
-		if (player.horizontalCollision && swingAge > 2 && against(player)) {
-			// The wall takes over, and the swing goes on upwards.
-			wallRush = (int) Math.clamp(speed.length() * 12, 4, 16);
-			set("", null);
-			leftHand = !leftHand;
-			if (!cling(player, true, false)) release(player);
+		if (swingAge > 1 && wall(player, before)) return;
+		if (mode.equals("swing") && swingAge % 2 == 0) {
+			int hit = Swing.hits(new Air(player), player.position(), player.getEyeHeight(), speed, anchor, rope, swingAge, 14);
+			if (hit > 0 && under(player, false)) {
+				// The bow would end at the edge, and below it goes on.
+				soaring = 0;
+				leftHand = !leftHand;
+				set("soar", null);
+			}
+		}
+		if (mode.equals("soar")) {
+			if (under != null) dive(player);
+			player.setNoGravity(true);
+			player.setDeltaMovement(speed);
 			return;
 		}
-		if (!holds) {
+		if (!holds || player.verticalCollision && above(player)) {
 			release(player);
 			return;
 		}
-		speed = steer(player, speed.add(0, -SWING_PULL, 0), 4);
+		speed = steer(player, speed.add(0, -Swing.PULL, 0), 5);
 		// The legs swing along until it is as fast as a good bow has to be.
-		double fast = speed.length();
 		Vec3 flat = speed.multiply(1, 0, 1);
 		if (flat.lengthSqr() < 0.04) flat = course(player);
-		if (fast < 1.2 && player.input.keyPresses.forward()) speed = speed.add(flat.normalize().scale(0.045));
-		// Close above the ground the rope gets shorter in time, not at the last moment.
-		double low = anchor.y - (player.getY() - floor(player, 24)) - player.getEyeHeight() - 1.1;
-		if (rope > low) rope = Math.max(Math.max(3, low), rope - Math.clamp((rope - low) * 0.2, 0.05, 0.5));
-		Vec3 line = eye.add(speed).subtract(anchor);
-		double far = line.length();
-		if (far > rope) {
-			Vec3 dir = line.scale(1 / far);
-			double before = speed.length(), away = speed.dot(dir);
-			if (away > 0) {
-				// The fall turns into the bow, only a little of it is lost.
-				Vec3 along = speed.subtract(dir.scale(away));
-				if (along.length() > 0.05) speed = along.normalize().scale(Mth.lerp(0.75, along.length(), before));
-			}
-			Vec3 on = eye.add(speed).subtract(anchor);
-			double over = on.length() - rope;
-			if (over > 0) speed = speed.subtract(on.normalize().scale(Math.min(0.6, over)));
-		}
-		if (speed.length() > 1.9) speed = speed.normalize().scale(1.9);
+		if (speed.length() < 1.2 && player.input.keyPresses.forward()) speed = speed.add(flat.normalize().scale(0.045));
+		Vec3 eye = player.getEyePosition();
+		rope = Swing.tighten(rope, anchor.y, player.getY() - floor(player, 24), player.getEyeHeight());
+		speed = Swing.pull(eye, speed, anchor, rope, swingAge);
 		player.setNoGravity(true);
 		player.setDeltaMovement(speed);
-		Vec3 way = speed.multiply(1, 0, 1);
-		double past = way.lengthSqr() < 0.01 ? 0 : out.multiply(1, 0, 1).dot(way.normalize()) / Math.max(1, rope);
-		if (past > LET_GO && speed.y > 0 || eye.y > anchor.y - 1 || swingAge > 14 && speed.y > 0 && speed.length() < 0.35 || swingAge > 70) release(player);
+		if (Swing.over(eye, speed, anchor, rope, swingAge)) release(player);
 	}
 
 	/** Lets go: a last push out of the arm, and then a moment of flying. */
 	private static void release(LocalPlayer player) {
-		double pitch = Math.clamp(-player.getXRot() / 60.0, -0.6, 1), flat = Math.min(1.5, speed.horizontalDistance() * 1.06);
-		Vec3 way = speed.multiply(1, 0, 1);
-		way = way.lengthSqr() < 1e-4 ? Vec3.ZERO : way.normalize().scale(flat);
-		level += pitch > 0.15 ? pitch * 9 : pitch < -0.15 ? pitch * 14 : 0;
-		level = Math.clamp(level, player.getY() - 12, player.getY() + 12);
-		double up = speed.y > 0 ? Math.clamp(Math.sqrt(2 * 0.075 * Math.max(0, level - player.getY())), 0.34, 0.98) : speed.y * 0.9;
-		speed = new Vec3(way.x, up, way.z);
+		double high = wanted(player), pitch = pitch(player);
+		level = player.getY() + high;
+		speed = Swing.leave(speed, high, pitch, Swing.room(new Air(player), player.position(), player.getEyeHeight(), speed));
 		soaring = 0;
+		under = null;
 		set("soar", null);
 		leftHand = !leftHand;
 		player.setNoGravity(true);
 		player.setDeltaMovement(speed);
-		if (up > 0.45) {
+		if (speed.y > 0.45) {
 			HeroCamera.lift(0.35F);
 			// Not every time, or it is nothing special any more.
-			if (swings % 2 == 0 || up > 0.8) say("hero_flip", swings / 2 % 3);
+			if (swings % 2 == 0 || speed.y > 0.8) say("hero_flip", swings / 2 % 3);
 		}
 	}
 
 	/** Between two webs: light, fast, and with time to look around. */
 	private static void soar(LocalPlayer player, boolean jump, boolean holds, boolean pressed) {
+		Vec3 before = speed;
 		carry(player);
 		soaring++;
 		if (player.onGround() || player.isInWater()) {
 			player.setNoGravity(false);
+			under = null;
 			set("", null);
 			if (player.onGround()) run(player);
 			return;
 		}
-		if (player.horizontalCollision && against(player)) {
-			wallRush = (int) Math.clamp(speed.length() * 12, 4, 16);
-			set("", null);
-			if (cling(player, true, false)) return;
-			set("soar", null);
+		if (under == null && wall(player, before)) return;
+		if (under == null && holds && soaring % 2 == 0 && Swing.hits(new Air(player), player.position(), speed, 16) > 0) under(player, false);
+		if (under != null) dive(player);
+		else {
+			speed = steer(player, new Vec3(speed.x * 0.995, speed.y - (Math.abs(speed.y) < 0.18 ? 0.05 : Swing.AIR), speed.z * 0.995), 6);
+			if (player.input.keyPresses.forward() && speed.horizontalDistance() < 0.6) speed = speed.add(Vec3.directionFromRotation(0, player.getYRot()).scale(0.03));
+			// Whoever looks down while falling shoots there instead of dropping like a stone.
+			if (holds && player.getXRot() > 20 && speed.y < 0.1) speed = speed.lerp(player.getLookAngle().scale(Math.clamp(speed.length(), 0.6, 1.6)), 0.12);
+			speed = new Vec3(speed.x, Math.max(speed.y, -2.2), speed.z);
 		}
-		speed = steer(player, new Vec3(speed.x * 0.995, speed.y - (Math.abs(speed.y) < 0.18 ? 0.05 : 0.075), speed.z * 0.995), 5);
-		if (player.input.keyPresses.forward() && speed.horizontalDistance() < 0.6) speed = speed.add(Vec3.directionFromRotation(0, player.getYRot()).scale(0.03));
-		speed = new Vec3(speed.x, Math.max(speed.y, -2.2), speed.z);
 		player.setNoGravity(true);
 		player.setDeltaMovement(speed);
-		if (pressed && soaring > 2 || holds && soaring > 6 && speed.y < -0.3 && floor(player, 4) > 1.5) hook(player);
+		if (under != null) return;
+		// Trying costs something, so not in every tick.
+		if (pressed && soaring > 2 || holds && soaring > 6 && soaring % 3 == 0 && speed.y < -0.25 && floor(player, 4) > 1.5) hook(player);
 	}
-
 	/** Down on the feet and on without stopping. */
 	private static void run(LocalPlayer player) {
 		double flat = speed.horizontalDistance();

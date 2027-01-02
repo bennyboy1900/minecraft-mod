@@ -107,16 +107,16 @@ public final class ChainStrike extends Run {
 		launch(p, new Vec3(0, s.step == 1 ? 0.75 : 0.09, 0));
 		boolean lost = strike(p, s, e, way);
 		show(p, e, from, to, s, lost);
-		level.playSound(null, to.x, to.y, to.z, hero("phase"), net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.5F);
+		hero(level, to, "phase", 0.5, 1.5);
 		float pitch = Math.min(1.6F, 0.85F + s.hits * 0.035F);
-		sound(p, hero(s.step == 0 ? "blade_hit" : "punch"), 1, pitch);
-		if (lost) sound(p, hero("slice"), 0.9F, pitch);
+		hero(level, p.position(), s.step == 0 ? "blade_hit" : "punch", 1, pitch);
+		if (lost) hero(level, p.position(), "slice", 0.9, pitch);
 		particles(level, ParticleTypes.CRIT, e.getBoundingBox().getCenter(), 14, 0.3, 0.5);
 	}
 
-	/** These have a file, but no entry in the registry. */
-	private static SoundEvent hero(String name) {
-		return SoundEvent.createVariableRangeEvent(Lockout.id("hero." + name));
+	/** Borrowed from the superheroes. */
+	private static void hero(ServerLevel level, Vec3 at, String name, double volume, double pitch) {
+		HeroSounds.play(level.players().stream().filter(p -> p.position().distanceTo(at) < 40).toList(), at, name, volume, pitch, level.getRandom().nextLong(), null);
 	}
 
 	/** A free place next to somebody, first on this side, then further and further around. */
@@ -192,7 +192,7 @@ public final class ChainStrike extends Run {
 	private void end(ServerPlayer p, Series s) {
 		if (!s.doomed.isEmpty()) {
 			falls.add(new Fall(p, s, time + 6));
-			sound(p, hero("finish"), 0.8F, 1.15F);
+			hero(p.level(), p.position(), "finish", 0.8, 1.15);
 			CompoundTag tag = at(p.position());
 			tag.putInt("entity", p.getId());
 			tag.putInt("lost", s.doomed.size());
@@ -216,7 +216,7 @@ public final class ChainStrike extends Run {
 		tag.putInt("other", e.getId());
 		tag.putDouble("size", e.getBbHeight());
 		showAll("chain_cut", tag);
-		sound(level, middle, hero("slice"), 0.9F, Math.min(1.9F, 0.9F + fall.next * 0.06F));
+		hero(level, middle, "slice", 0.9, Math.min(1.9F, 0.9F + fall.next * 0.06F));
 		farParticles(level, ParticleTypes.SWEEP_ATTACK, middle, 1, 0, 0);
 		farParticles(level, ParticleTypes.CRIT, middle, 16, 0.3, 0.5);
 		e.setInvulnerableTime(0);

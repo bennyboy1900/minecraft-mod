@@ -77,7 +77,7 @@ final class FlashKit extends Kit {
 		}
 		if (carried != null) {
 			if (!carried.isAlive() || !stopped()) drop();
-			else run.put(carried, Heroes.local(p, new Vec3(0, 0.75, 0.75)));
+			else run.put(carried, Heroes.local(this, new Vec3(0, 0.75, 0.75)));
 		}
 	}
 
@@ -362,17 +362,23 @@ final class FlashKit extends Kit {
 		finisher(level);
 	}
 
+	/** Between these two the blows arrive, then nothing happens for a moment, and then it falls. */
+	private static final int FIRST = 18, LAST = 58, BOLT = 70, OVER = 92;
+
 	/** Already standing behind it, with the back turned, while a hundred blows arrive. */
 	private void finisher(ServerLevel level) {
 		LivingEntity e = star;
-		Vec3 at = e.position(), way = Heroes.out(e.position(), p, flat()).scale(-1);
-		Vec3 stand = at.add(way.scale(2.6 + e.getBbWidth() / 2));
+		Vec3 at = e.position();
+		double off = 2.6 + e.getBbWidth() / 2;
+		float yaw = Heroes.open(level, at, (float) Math.toDegrees(Math.atan2(p.getX() - at.x, at.z - p.getZ())), off + 1, 0);
+		Vec3 stand = at.add(Vec3.directionFromRotation(0, yaw).scale(off));
 		if (level.noCollision(p, p.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(stand.add(0, 0.1, 0)))) {
-			p.teleportTo(level, stand.x, stand.y + 0.05, stand.z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)), 0, true);
+			p.teleportTo(level, stand.x, stand.y + 0.05, stand.z, java.util.Set.of(), yaw, 0, true);
 		}
-		run.film(this, "side", 40, at.lerp(p.position(), 0.5).add(0, 1, 0), e);
-		run.hang(this, p.position(), 40);
-		act("flash_finish", 42);
+		run.stage(this, yaw, OVER + 10);
+		run.film(this, "side", OVER - 2, at.lerp(p.position(), 0.5).add(0, 1, 0), e);
+		run.hang(this, p.position(), OVER + 4);
+		act("flash_finish", OVER);
 		hear("slow", 0.7, 1.2);
 		run.fresh.add(new Heroes.Move() {
 			int age;
@@ -381,19 +387,20 @@ final class FlashKit extends Kit {
 			public boolean tick() {
 				age++;
 				if (e.isRemoved()) return true;
-				if (age > 8 && age < 30) {
-					run.put(e, at.add(run.random.nextGaussian() * 0.12, Math.min(1.2, (age - 8) * 0.07), run.random.nextGaussian() * 0.12));
-					run.burst("bill", e.getBoundingBox().getCenter().add(run.random.nextGaussian() * 0.5, run.random.nextGaussian() * 0.6, run.random.nextGaussian() * 0.5), 0.9);
-					run.hear(level, at, "hit_light", 0.7, 0.9 + age * 0.03);
+				if (age >= FIRST && age <= LAST) {
+					double up = Math.min(1.1, (age - FIRST) * 0.035);
+					run.carry(e, at.add(run.random.nextGaussian() * 0.07, up, run.random.nextGaussian() * 0.07), true);
+					if (age % 2 == 0) run.burst("bill", e.getBoundingBox().getCenter().add(run.random.nextGaussian() * 0.4, run.random.nextGaussian() * 0.5, run.random.nextGaussian() * 0.4), 0.7);
+					if (age % 3 == 0) run.hear(level, at, "hit_light", 0.6, 0.9 + (age - FIRST) * 0.008);
 				}
-				if (age == 30) {
+				if (age == BOLT) {
 					run.release(EntityTypes.LIGHTNING_BOLT, level, at, l -> l.setVisualOnly(true));
-					hear("finish", 1.2, 1.2);
-					run.hear(level, at, "bolt", 1.3, 0.8);
-					run.farParticles(level, ParticleTypes.EXPLOSION, e.getBoundingBox().getCenter(), 4, 0.6, 0);
+					hear("finish", 1.1, 1.2);
+					run.hear(level, at, "bolt", 1.2, 0.8);
+					run.farParticles(level, ParticleTypes.EXPLOSION, e.getBoundingBox().getCenter(), 3, 0.5, 0);
 					run.finishStar(FlashKit.this, at);
 				}
-				return age >= 40;
+				return age >= OVER;
 			}
 
 			@Override

@@ -6,11 +6,15 @@ Fast alles, was man hört, sind Aufnahmen, die Minecraft selbst mitbringt. Sie w
 Der Trailer-Sprecher ist eine künstliche Stimme (Qwen3-TTS, Apache 2.0, `tools/make_voice.py`). Kein echter
 Mensch wurde nachgemacht.
 
-Die Klänge der Superhelden (`sounds/hero/`) mischt `tools/hero_sounds.py` aus zwei npm-Paketen: `game-sound-effects` 0.2.6
-(Kenney, OpenGameArt und Freesound, davon nur CC0) und `@fastmotion/sfx` 0.7.0 (SFX Kit von Wyzowl). Nichts davon stammt aus
-den Filmen.
+Die Klänge der Superhelden sind ebenfalls Aufnahmen aus dem Spiel, jeweils mehrere übereinander (`hero.` in `tools/sounds.py`,
+gespielt von `HeroSounds`). Nur der Anzug und die Strahlen von Iron Man leihen sich etwas aus `sounds/exo/` und `sounds/prism/`.
+Nichts davon stammt aus den Filmen.
 
-Aus denselben beiden Paketen mischt `tools/party_sounds.py` die Klänge von Dönerstand und Böllern (`sounds/doener/`,
+Zwei npm-Pakete liefern freie Aufnahmen für mehrere andere Events („die zwei npm-Pakete der Superhelden“, weil sie dort zuerst
+benutzt wurden): `game-sound-effects` 0.2.6 (Kenney, OpenGameArt und Freesound, davon nur CC0) und `@fastmotion/sfx` 0.7.0 (SFX Kit
+von Wyzowl). Den Mischer dafür enthält `tools/hero_sounds.py`.
+
+Aus diesen beiden Paketen mischt `tools/party_sounds.py` die Klänge von Dönerstand und Böllern (`sounds/doener/`,
 `sounds/boeller/`). Das Pfeifen des Screamers, das Pfeifen im Ohr und den Döner-Furz rechnet das Skript selbst.
 
 Das Auto des Böllerhändlers (`sounds/car/`) macht `tools/car_sounds.py`: Den Motor rechnet das Skript selbst, der Rest kommt aus

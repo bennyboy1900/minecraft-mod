@@ -229,6 +229,122 @@ STAGE = {
 for name, layers in STAGE.items():
     cue("stage." + name, *layers)
 
+# ---------------------------------------------------------------- the superheroes
+# The server plays these in the world, layer by layer (HeroSounds). What is heard all the time has few and soft layers.
+STRONG = "entity/player/attack/strong1 entity/player/attack/strong2 entity/player/attack/strong3 entity/player/attack/strong4 entity/player/attack/strong5 entity/player/attack/strong6"
+CRIT = "entity/player/attack/crit1 entity/player/attack/crit2 entity/player/attack/crit3"
+SWEEP = "entity/player/attack/sweep1 entity/player/attack/sweep3 entity/player/attack/sweep4 entity/player/attack/sweep7"
+BODY = "item/shield/block4 item/shield/block3 item/shield/block1"
+CLOTH = "dig/cloth1 dig/cloth2 dig/cloth3 dig/cloth4"
+STONE = "dig/stone1 dig/stone2 dig/stone3 dig/stone4"
+LEATHER = "item/armor/equip_leather1 item/armor/equip_leather2 item/armor/equip_leather5"
+COBWEB = "block/cobweb/break1 block/cobweb/break2 block/cobweb/break3 block/cobweb/break4"
+SWING = "item/spear/wood/attack1 item/spear/wood/attack2 item/spear/wood/attack3"
+SPEAR = "item/spear/attack1 item/spear/attack2 item/spear/attack3"
+CROSSBOW = "item/crossbow/shoot1 item/crossbow/shoot2 item/crossbow/shoot3"
+GUST = "entity/wind_charge/wind_burst1 entity/wind_charge/wind_burst2"
+GOLEM = "mob/irongolem/walk1 mob/irongolem/walk2 mob/irongolem/walk3 mob/irongolem/walk4"
+METAL = "mob/irongolem/hit1 mob/irongolem/hit2 mob/irongolem/hit3"
+PLATES = "item/armor/equip_netherite1 item/armor/equip_netherite2 item/armor/equip_netherite3 item/armor/equip_netherite4"
+SERVO = "lockout:exo/servo_0 lockout:exo/servo_1 lockout:exo/servo_2"
+CLANK = "lockout:exo/clank_0 lockout:exo/clank_1 lockout:exo/clank_2"
+PIERCE = "item/trident/pierce1 item/trident/pierce2 item/trident/pierce3"
+WINGS = "mob/enderdragon/wings1 mob/enderdragon/wings2 mob/enderdragon/wings3"
+HEART = "mob/warden/heartbeat_1 mob/warden/heartbeat_2"
+SLIME = "mob/slime/big1 mob/slime/big2 mob/slime/big3 mob/slime/big4"
+LEGS = "mob/spider/step1 mob/spider/step2 mob/spider/step3 mob/spider/step4"
+HEROES = {
+    # everybody
+    "land": [L(GOLEM, 1, 0.85), L(STONE, 0.8, 0.7), L("damage/fallsmall", 0.6, 0.8)],
+    "slam": [L(SMASH, 0.8, 0.8), L(STONE, 1, 0.5), L("random/explode1", 0.25, 0.7)],
+    "ready": [L("block/beacon/power1 block/beacon/power2", 0.8, 1.2), L("block/respawn_anchor/charge1", 0.35, 1.5)],
+    "hit": [L(STRONG, 1, 0.8), L(CRIT, 0.5, 0.85), L(BODY, 0.3, 0.6)],
+    "hit_light": [L(STRONG, 0.9, 1.1)],
+    "finish": [L(SMASH, 0.7, 0.7), L("random/explode1", 0.35, 0.6), L("block/beacon/deactivate", 0.5, 0.7, 3)],
+    "slow": [L("block/beacon/deactivate", 0.5, 0.6), L(HEART, 0.7, 0.8, 8)],
+    "twinkle": [L("fireworks/twinkle1", 0.6, 1.2), L("block/amethyst/shimmer", 1, 1.3)],
+    # Spider-Man
+    "web": [L(CROSSBOW, 0.5, 1.5), L(SPEAR, 0.45, 1.7), L(COBWEB, 1, 1.2)],
+    "web_hit": [L(CLOTH, 1, 0.9), L(COBWEB, 1, 0.8), L("block/honeyblock/break1 block/honeyblock/break2", 0.6, 1.3)],
+    "web_pull": [L(SPEAR, 0.8, 0.9), L("random/bow", 0.6, 0.7)],
+    "swing": [L(SWING, 0.8, 0.75), L(LEATHER, 0.5, 0.8)],
+    "flip": [L(SWEEP, 0.45, 0.8), L(CLOTH, 0.6, 1.2, 3)],
+    "sense": [L(HEART, 0.7, 1.5), L("block/sculk_sensor/sculk_clicking1 block/sculk_sensor/sculk_clicking2", 0.35, 1.5)],
+    "cocoon": [L(CLOTH, 1, 0.8), L(COBWEB, 1, 0.7, 2), L(CLOTH, 1, 1, 4)],
+    "snap": [L("random/wood_click", 1, 1.6), L("random/click", 0.8, 1.3)],
+    "web_wave": [L("item/mace/smash_air1 item/mace/smash_air2", 0.8, 0.7), L(GUST, 0.6, 0.7), L(CLOTH, 1, 0.5)],
+    # Iron Man
+    "repulsor": [L("mob/breeze/shoot", 0.55, 1.3), L("fireworks/blast1", 0.8, 0.8)],
+    "lock": [L("block/iron_trapdoor/close1 block/iron_trapdoor/close2", 0.6, 1.6), L(SERVO, 0.4, 1.2)],
+    "missile": [L("fireworks/launch1", 1, 1), L("mob/ghast/fireball4", 0.35, 1.4)],
+    "thrust": [L("mob/ghast/fireball4", 0.55, 0.8), L("item/trident/riptide1", 0.5, 1.1)],
+    "jet": [L("mob/blaze/breathe1 mob/blaze/breathe2 mob/blaze/breathe3", 0.6, 0.9)],
+    # Flying with a machine of one's own: this one has no end.
+    "jet_loop": [L("item/elytra/elytra_loop", 1, 1)],
+    "sonic": [L(GUST, 1, 0.6), L("fireworks/largeblast1", 0.8, 0.6), L("item/trident/riptide3", 0.45, 0.8, 2)],
+    "suit": [L(CLANK, 0.9, 1), L(PLATES, 1, 1), L(SERVO, 0.6, 1, 2)],
+    "suit_done": [L("lockout:exo/deploy", 0.5, 1), L("block/iron_door/close1", 0.8, 0.8, 6), L("block/beacon/power1", 0.5, 1.4, 8)],
+    "chest_charge": [L("mob/warden/sonic_charge1", 0.35, 1.2), L("block/respawn_anchor/charge1", 0.5, 1.2)],
+    "chest_beam": [L("lockout:prism/hot", 0.55, 0.9), L("mob/blaze/breathe1", 0.4, 0.7), L("lockout:prism/on", 0.7, 0.8), L("mob/blaze/breathe2", 0.35, 0.7, 52)],
+    "lift": [L("lockout:prism/loop", 0.35, 1.1), L("block/beacon/activate", 0.7, 1.2)],
+    "field": [L("block/beacon/power2", 0.6, 1.5), L("block/respawn_anchor/set_spawn1", 0.5, 1.3)],
+    "clank": [L(METAL, 0.6, 1.2)],
+    # Hulk
+    "roar": [L("mob/ravager/roar1 mob/ravager/roar2 mob/ravager/roar4", 0.5, 0.75), L("mob/polarbear/warning1", 0.4, 0.6)],
+    "grunt": [L("mob/ravager/hurt1 mob/ravager/hurt2 mob/ravager/hurt3", 0.45, 0.7)],
+    "smash": [L(SMASH, 0.65, 0.75), L(STRONG, 0.8, 0.7), L(STONE, 1, 0.6)],
+    "clap": [L(GUST, 1, 0.6), L("fireworks/largeblast1", 1, 0.7), L(BODY, 0.5, 0.6)],
+    "leap": [L("mob/breeze/jump2", 0.7, 0.6), L(GOLEM, 1, 0.7)],
+    "rip": [L(STONE, 1, 0.6), L("block/mud_bricks/break1 block/mud_bricks/break2", 0.9, 0.6), L("random/break", 0.7, 0.5, 2)],
+    "tear": [L("item/axe/strip1 item/axe/strip2", 1, 0.7), L(CLOTH, 1, 0.8, 2), L(LEATHER, 0.8, 0.7, 3)],
+    # Flash
+    "spark": [L("item/spear/lunge1", 0.45, 1.5), L("block/respawn_anchor/deplete1", 0.3, 1.8)],
+    "bolt": [L("ambient/weather/thunder3", 0.35, 1.5), L("fireworks/blast1", 0.9, 0.8)],
+    "vortex": [L("item/trident/riptide2", 0.7, 1.2), L("mob/breeze/slide1 mob/breeze/slide2", 1, 1)],
+    "freeze": [L("block/beacon/deactivate", 0.9, 0.8), L("block/respawn_anchor/deplete2", 0.5, 0.6)],
+    "tick": [L(HEART, 0.8, 0.9)],
+    "resume": [L(GUST, 0.8, 0.8), L("ambient/weather/thunder3", 0.6, 1.2, 3)],
+    "phase": [L("item/spear/lunge2", 0.4, 1.3)],
+    "drum": [L(BODY, 0.45, 0.8)],
+    # Batman
+    "blade": [L(SPEAR, 0.8, 1.4), L("item/trident/throw1", 0.4, 1.6)],
+    "blade_hit": [L(PIERCE, 1, 1.1), L("item/spear/hit1", 0.4, 1.3)],
+    "cape": [L(WINGS, 0.8, 0.9), L(LEATHER, 0.6, 0.7)],
+    "hook": [L(CROSSBOW, 0.9, 0.8), L("block/chain/step1 block/chain/step2", 1, 1.3, 1)],
+    "hook_pull": [L("block/chain/break1 block/chain/break2", 0.5, 1.2), L("item/trident/return1", 0.5, 1.1)],
+    "smoke": [L("random/fizz", 0.45, 0.6), L("entity/wind_charge/wind_burst2", 0.5, 0.7)],
+    "bats": [L("mob/bat/takeoff", 0.6, 0.9), L("mob/bat/takeoff", 0.5, 1.1, 4), L("mob/bat/takeoff", 0.4, 1, 9), L("mob/phantom/flap1 mob/phantom/flap4", 1, 1.2, 2)],
+    "beep": [L("random/click", 0.8, 1.8)],
+    "counter": [L(BODY, 0.7, 1.1), L(STRONG, 1, 0.8)],
+    "night": [L("block/bell/bell_use01", 1, 0.5), L("ambient/cave/cave13", 0.4, 0.8), L(WINGS, 0.9, 0.7, 10)],
+    "tap": [L(CLOTH, 1, 1.2), L("random/wood_click", 0.35, 0.8)],
+    "slice": [L(SWEEP, 0.8, 1.1), L(PIERCE, 1, 1, 1)],
+    # Superman
+    "fly": [L("mob/breeze/jump2", 0.7, 0.7), L("item/trident/riptide1", 0.6, 0.8)],
+    "punch": [L(STRONG, 1, 0.65), L("mob/ravager/step1 mob/ravager/step2 mob/ravager/step3", 0.6, 0.8), L(SMASH, 0.3, 0.9)],
+    "eyes": [L("mob/guardian/attack_loop", 1, 1.3), L("random/fizz", 0.35, 0.7)],
+    "shout": [L("mob/warden/sonic_boom3", 0.5, 0.9), L(GUST, 0.7, 0.7)],
+    "ice": [L("event/mob_effects/freezing", 0.2, 1.2), L("block/ice/break1 block/ice/break2 block/ice/break3", 0.8, 0.9, 4)],
+    "space": [L("block/beacon/ambient", 1, 0.6), L(HEART, 0.8, 0.7), L(HEART, 0.8, 0.7, 24)],
+    "reentry": [L("item/trident/riptide3", 0.8, 0.6), L("mob/blaze/breathe1", 0.6, 0.6)],
+    "meteor": [L("item/mace/smash_ground_heavy", 1, 0.7), L("random/explode3", 0.8, 0.6), L("random/explode1", 0.6, 0.5, 3)],
+    # Ant-Man
+    "shrink": [L(SWEEP, 0.4, 1.7), L("random/pop", 0.7, 1.3, 2)],
+    "grow": [L("item/spear/lunge1", 0.5, 0.7), L("random/pop", 0.7, 0.6, 3)],
+    "ants": [L(LEGS, 0.5, 1.8, i * 3) for i in range(5)],
+    "small_hit": [L(STRONG, 0.8, 1.3)],
+    # Venom
+    "slime": [L("mob/slime/attack1 mob/slime/attack2", 0.9, 0.7), L("block/honeyblock/slide1 block/honeyblock/slide2", 1, 0.7)],
+    "claw": [L(SWEEP, 0.7, 0.7), L("item/spear/hit1 item/spear/hit3", 0.4, 0.7, 1)],
+    "screech": [L("mob/ravager/roar3", 0.35, 0.6), L("block/sculk_shrieker/shriek3", 0.2, 0.7)],
+    "spread": [L(SLIME, 0.9, 0.5), L("block/mud/break1 block/mud/break2 block/mud/break3", 0.6, 0.6, 3), L(SLIME, 0.7, 0.6, 6)],
+    "gather": [L("mob/breeze/inhale1 mob/breeze/inhale2", 1, 0.7), L(SLIME, 1, 0.6, 7)],
+    "swallow": [L("item/bottle/drink_honey1 item/bottle/drink_honey2", 0.7, 0.6), L("item/bottle/drink_honey3", 0.7, 0.5, 6), L(SLIME, 0.8, 0.5, 11)],
+    "burp": [L("random/burp", 1, 0.5)],
+}
+for name, layers in HEROES.items():
+    cue("hero." + name, *layers)
+
 # ---------------------------------------------------------------- the review of the events
 cue("review.whoosh", L("item/trident/throw1", 0.4, 0.9), L("entity/wind_charge/wind_burst2", 0.35, 1.3))
 
@@ -251,25 +367,30 @@ for name, gain in GAIN.items():
         part["volume"] = round(min(1, part["volume"] * gain), 3)
 
 
+def full(name):
+    """Recordings of the mod itself are written with their namespace, all others belong to the game."""
+    return name if ":" in name else "minecraft:" + name
+
+
 def write():
     path = OUT / "sounds.json"
-    old = json.loads(path.read_text()) if path.exists() else {}
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     # Whatever brings files of its own belongs to another script (voices, heroes, memes, machines ...) and is kept as it is.
     files = lambda event: [s if isinstance(s, str) else s["name"] for s in event["sounds"]]
-    events = {k: v for k, v in old.items() if k.startswith("gear.") or any(f.startswith("lockout:") for f in files(v))}
-    lang = json.loads((OUT / "lang/en_us.json").read_text())
+    events = {k: v for k, v in old.items() if not k.startswith(("hero.", "layer.")) and (k.startswith("gear.") or any(f.startswith("lockout:") for f in files(v)))}
+    lang = json.loads((OUT / "lang/en_us.json").read_text(encoding="utf-8"))
     cues, layers = {}, {}
     for name, parts in CUES.items():
         event = {}
         subtitle = "subtitles.lockout." + name
         if subtitle in lang:
             event["subtitle"] = subtitle
-        event["sounds"] = ["minecraft:" + f for f in parts[0]["files"]]
+        event["sounds"] = [full(f) for f in parts[0]["files"]]
         events[name] = event
         cues[name] = []
         for part in parts:
-            key = "layer." + "_".join(part["files"][0].split("/")[-2:]) + ("" if len(part["files"]) == 1 else "_or_" + "_".join(f.split("/")[-1] for f in part["files"][1:3]))
-            sounds = ["minecraft:" + f for f in part["files"]]
+            key = "layer." + "_".join(part["files"][0].replace(":", "/").split("/")[-2:]) + ("" if len(part["files"]) == 1 else "_or_" + "_".join(f.split("/")[-1] for f in part["files"][1:3]))
+            sounds = [full(f) for f in part["files"]]
             if layers.setdefault(key, sounds) != sounds:
                 raise SystemExit(f"two layers called {key}")
             cues[name].append(["lockout:" + key, part["at"], part["volume"], part["pitch"]])
@@ -289,8 +410,8 @@ def write():
     events["gear.nano_drill"] = {"sounds": ["minecraft:minecart/base"]}
     # Chosen by Ben for everybody who falls to pieces in the world of bricks.
     events["event.brick_death"] = {"sounds": ["lockout:event/brick_death"]}
-    path.write_text(json.dumps(events, indent="\t", ensure_ascii=False) + "\n")
-    (OUT / "cues.json").write_text("{\n" + ",\n".join(f"\t{json.dumps(k)}: {json.dumps(v)}" for k, v in cues.items()) + "\n}\n")
+    path.write_text(json.dumps(events, indent="\t", ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    (OUT / "cues.json").write_text("{\n" + ",\n".join(f"\t{json.dumps(k)}: {json.dumps(v)}" for k, v in cues.items()) + "\n}\n", encoding="utf-8", newline="\n")
     print(len(CUES), "cues from", len({f for c in CUES.values() for p in c for f in p["files"]}), "recordings")
 
 
@@ -303,8 +424,12 @@ def check(assets):
 
     def load(name):
         if name not in cache:
-            h = index["minecraft/sounds/" + name + ".ogg"]["hash"]
-            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(pathlib.Path(assets, "objects", h[:2], h)), "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            if name.startswith("lockout:"):
+                file = OUT / "sounds" / (name[8:] + ".ogg")
+            else:
+                h = index["minecraft/sounds/" + name + ".ogg"]["hash"]
+                file = pathlib.Path(assets, "objects", h[:2], h)
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(file), "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"], capture_output=True, check=True).stdout
             cache[name] = np.frombuffer(raw, np.float32)
         return cache[name]
 

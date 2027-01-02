@@ -262,7 +262,7 @@ final class HulkKit extends Kit {
 			public boolean tick() {
 				age++;
 				if (grabbed != e || !e.isAlive() || !p.isAlive()) return true;
-				run.put(e, Heroes.local(p, over));
+				run.put(e, Heroes.local(HulkKit.this, over));
 				if (age == 44) hurl();
 				return age > 44;
 			}
@@ -531,7 +531,7 @@ final class HulkKit extends Kit {
 	}
 
 	/** When he begins to fall, when he arrives, and from how high he comes. */
-	private static final int FALLS = 84, LANDS = 106, HIGH = 32;
+	private static final int FALLS = 84, LANDS = 114, HIGH = 32;
 
 	@Override
 	boolean ulti() {
@@ -548,13 +548,27 @@ final class HulkKit extends Kit {
 		run.film(this, "launch", 26, home, null);
 		run.fresh.add(new Heroes.Move() {
 			int age;
-			double top;
+			double top, high;
 			Vec3 spot;
+			/** Below rock he does not fly through it: he jumps to the roof and comes straight down again. Leaves do not count. */
+			final boolean roofed = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(home.x), (int) Math.floor(home.z)) > home.y + 2.5;
 
 			@Override
 			public boolean tick() {
 				age++;
 				if (!p.isAlive() || p.level() != level) return true;
+				if (roofed && age >= 14 && age < 24) {
+					if (age == 14) {
+						act("hulk_leap", 12);
+						hear("leap", 1.2, 0.9);
+						hear("roar", 1.4, 1);
+						run.boom(HulkKit.this, level, home, 1.8, false, 0);
+					}
+					double up = Math.max(0.5, Math.min(HIGH, Heroes.room(level, landing.add(0, 1, 0), HIGH) + 1 - size * 1.9)), t = (age - 13) / 10.0;
+					run.lead(HulkKit.this, landing.add(0, up * t * (2 - t), 0), 8);
+					return false;
+				}
+				if (roofed && age == 24) age = FALLS;
 				if (age == 14) {
 					act("hulk_leap", 40);
 					hear("leap", 1.5, 0.8);
@@ -584,18 +598,27 @@ final class HulkKit extends Kit {
 				if (age == FALLS) {
 					// For a moment he hangs high above the place, so that everybody sees where he comes from.
 					spot = landing;
-					p.teleportTo(spot.x, spot.y + HIGH, spot.z);
-					run.lead(HulkKit.this, spot.add(0, HIGH, 0), 8);
-					run.film(HulkKit.this, "plunge", LANDS - FALLS + 34, spot, null);
+					// In a cave he comes through the roof, and not out of the middle of the rock.
+					double room = Heroes.room(level, spot.add(0, 1, 0), HIGH);
+					high = room >= HIGH ? HIGH : Math.max(0.5, room + 1 - size * 1.9);
+					if (room < HIGH) {
+						Vec3 roof = spot.add(0, room + 1, 0);
+						run.boom(HulkKit.this, level, roof, 2.6, false, 0);
+						run.hear(level, roof, "smash", 1.2, 0.8);
+					}
+					run.stage(HulkKit.this, Heroes.open(level, spot, p.getYRot(), 14, 0), 400);
+					p.teleportTo(spot.x, spot.y + high, spot.z);
+					run.lead(HulkKit.this, spot.add(0, high, 0), 8);
+					run.film(HulkKit.this, "plunge", LANDS - FALLS + 46, spot, null);
 					act("hulk_fall", LANDS - FALLS + 2);
 				}
 				if (age > FALLS && age < LANDS) {
-					double t = Math.max(0, (age + 1 - FALLS - 6) / (double) (LANDS - FALLS - 6));
-					run.lead(HulkKit.this, spot.add(0, HIGH * (1 - Math.pow(t, 1.8)), 0), 8);
+					double t = Math.max(0, (age + 1 - FALLS - 10) / (double) (LANDS - FALLS - 10));
+					run.lead(HulkKit.this, spot.add(0, high * (1 - Math.pow(t, 1.8)), 0), 8);
 				}
 				if (age < LANDS) return false;
 				if (age == LANDS) impact(level, spot);
-				return age >= LANDS + 30;
+				return age >= LANDS + 42;
 			}
 
 			@Override
@@ -618,7 +641,7 @@ final class HulkKit extends Kit {
 
 	private void impact(ServerLevel level, Vec3 at) {
 		run.hear(level, at, "meteor", 2, 1.1);
-		act("land_big", 32);
+		act("land_big", 44);
 		run.farParticles(level, ParticleTypes.EXPLOSION_EMITTER, at, 1, 0, 0);
 		// One clean crater, and little that flies around in front of the picture.
 		run.boom(this, level, at.add(0, 0.5, 0), 5.2, false, 0);
@@ -626,7 +649,7 @@ final class HulkKit extends Kit {
 		double deep = 0;
 		while (deep < 4 && at.y - deep - 1 > level.getMinY() + 1 && level.noCollision(new AABB(at.x - 2.2, at.y - deep - 1, at.z - 2.2, at.x + 2.2, at.y - deep, at.z + 2.2))) deep++;
 		p.teleportTo(at.x, at.y - deep, at.z);
-		run.lead(this, new Vec3(at.x, at.y - deep, at.z), 34);
+		run.lead(this, new Vec3(at.x, at.y - deep, at.z), 48);
 		air(level);
 		for (LivingEntity e : run.foes(this, at, 9)) {
 			double close = 1 - Math.min(1, e.position().distanceTo(at) / 11);
@@ -642,31 +665,38 @@ final class HulkKit extends Kit {
 		run.clear(level, new AABB(at.x - 3, at.y + 0.1, at.z - 3, at.x + 3, at.y + size * 1.9 + 1.5, at.z + 3), null, 50);
 	}
 
-	/** When the blows of the finisher land, when he lets go, and when it is over. */
-	private static final int[] BLOWS = {26, 48};
-	private static final int GONE = 68, DONE = 106;
+	/** When he has it by the leg, when the blows of the finisher land, and when he lets go. */
+	private static final int TAKES = 14, GONE = 98;
+	private static final int[] BLOWS = {36, 68};
 
 	/** By the leg: once to the left, once to the right, and then further than anybody can see. Each of it has its time. */
 	private void finisher(ServerLevel level) {
 		LivingEntity e = star;
-		run.film(this, "low", 54, p.position(), e);
-		run.hang(this, p.position(), DONE);
-		act("hulk_finish", DONE);
+		run.stage(this, Heroes.open(level, p.position(), yaw(), 18, 0), 240);
+		run.film(this, "low", BLOWS[1] + 12, p.position(), e);
+		run.hang(this, p.position(), 240);
+		act("hulk_finish", 190);
 		hear("slow", 0.6, 0.9);
 		// Now the hands are free, so nobody else may kill it any more.
 		run.fresh.add(new Heroes.Move() {
 			int age;
 			final Vec3 home = p.position(), begin = e.position();
-			Vec3 at, way;
+			Heroes.Flight flight;
 
 			/** Where it hangs, seen from him: over his head on the way from one side to the other, and then flat on the ground. */
 			private Vec3 place() {
 				double reach = size * 1.5;
-				if (age <= BLOWS[0]) return bow(0.25, -1, (age - 10) / (double) (BLOWS[0] - 10), reach);
-				if (age <= BLOWS[1]) return bow(-1, 1, (age - BLOWS[0] - 6) / (double) (BLOWS[1] - BLOWS[0] - 6), reach);
+				if (age <= BLOWS[0]) return bow(0.25, -1, (age - TAKES) / (double) (BLOWS[0] - TAKES), reach);
+				// After each blow it lies there for a moment, so that one sees it.
+				if (age <= BLOWS[1]) return bow(-1, 1, (age - BLOWS[0] - 10) / (double) (BLOWS[1] - BLOWS[0] - 10), reach);
 				// Back behind the shoulder, and then forward.
-				double back = Math.clamp((age - BLOWS[1] - 4) / 9.0, 0, 1), on = Math.clamp((age - GONE + 4) / 4.0, 0, 1);
+				double back = smooth((age - BLOWS[1] - 10) / 14.0), on = Math.clamp((age - GONE + 4) / 4.0, 0, 1);
 				return new Vec3(reach, 0.1, size * 0.75).lerp(new Vec3(reach * 0.5, size * 1.9, -size * 1.1), back).lerp(new Vec3(0, size * 1.6, size), on);
+			}
+
+			private double smooth(double t) {
+				t = Math.clamp(t, 0, 1);
+				return t * t * (3 - 2 * t);
 			}
 
 			private Vec3 bow(double from, double to, double t, double reach) {
@@ -678,46 +708,33 @@ final class HulkKit extends Kit {
 			public boolean tick() {
 				age++;
 				if (e.isRemoved() || !p.isAlive()) return true;
-				if (age % 3 == 0 && age < GONE) air(level);
 				if (age < GONE) {
+					if (age % 3 == 0) air(level);
 					Vec3 local = place();
-					if (age <= 10) {
+					if (age <= TAKES) {
 						// He pulls it to himself first.
-						double t = age / 10.0;
-						run.put(e, begin.lerp(Heroes.local(p, local), t * t * (3 - 2 * t)));
+						run.carry(e, begin.lerp(Heroes.local(HulkKit.this, local), smooth(age / (double) TAKES)), true);
 						return false;
 					}
-					run.put(e, Heroes.local(p, local));
-					run.grip(e, p, local, 180, 0, 6);
+					run.carry(e, Heroes.local(HulkKit.this, local), true);
+					// The picture hangs where the body really is, so it is never inside of a wall.
+					run.grip(e, p, Heroes.seen(HulkKit.this, e.position()), 180, 0, 6);
 					for (int i = 0; i < 2; i++) if (age == BLOWS[i]) {
-						Vec3 spot = Heroes.local(p, local);
+						Vec3 spot = e.position();
 						run.hear(level, spot, "smash", 1.2, 0.85 + i * 0.1);
 						run.quake(spot, 0.9);
 						run.dustRing(level, spot, 1.4, 26);
 						run.farParticles(level, ParticleTypes.EXPLOSION, spot.add(0, 0.5, 0), 2, 0.4, 0);
 					}
-					if (age == BLOWS[1] + 5) run.film(HulkKit.this, "throw", DONE - age, home, e);
+					if (age == BLOWS[1] + 10) run.film(HulkKit.this, "throw", 100, home, e);
 					return false;
 				}
-				if (age == GONE) {
+				if (flight == null) {
 					hear("roar", 1, 1.05);
 					hear("leap", 1, 0.9);
-					at = Heroes.local(p, place());
-					boolean open = Heroes.room(level, at.add(0, 2, 0), 40) >= 38;
-					if (!open) run.shaft(HulkKit.this, level, at.add(0, 1, 0), 60);
-					way = open ? flat().scale(1.7).add(0, 0.95, 0) : new Vec3(0, 1.8, 0);
-					run.grip(e, null, Vec3.ZERO, 180, 34, DONE - GONE);
+					flight = run.new Flight(HulkKit.this, e, 14);
 				}
-				at = at.add(way);
-				way = way.multiply(1.02, 0.985, 1.02);
-				run.put(e, at);
-				run.farParticles(level, ParticleTypes.CLOUD, at, 2, 0.15, 0.01);
-				if (age < DONE - 6) return false;
-				if (age == DONE - 6) {
-					run.burst("twinkle", at, 3);
-					e.setInvisible(true);
-				}
-				return age >= DONE;
+				return flight.tick();
 			}
 
 			@Override

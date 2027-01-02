@@ -523,29 +523,46 @@ final class BatKit extends Kit {
 		run.showAll("hero_night", tag);
 	}
 
+	/** When he begins to tap, when it turns around, when he begins to cut, and when it notices. */
+	private static final int TAPS = 20, TURNS = 42, CUTS = 74, FALLS = 102, LEAVES = 122;
+
 	/** Suddenly behind it. A tap on the shoulder, it turns around, a cut. */
 	private void finisher(ServerLevel level) {
 		LivingEntity e = star;
 		night = -1;
-		Vec3 way = Vec3.directionFromRotation(0, e.getYRot()), at = e.position();
-		double low = e.getBbHeight() < 1.1 ? 1 : 0;
-		double off = 0.75 + e.getBbWidth() / 2;
-		Vec3 stand = at.subtract(way.scale(off));
+		Vec3 at = e.position();
+		double low = e.getBbHeight() < 1.1 ? 1 : 0, off = 0.75 + e.getBbWidth() / 2;
+		// Behind it, or wherever there is room for him to stand. Then it just looks the other way.
 		var box = p.getDimensions(net.minecraft.world.entity.Pose.STANDING);
-		for (double up = 0; up < 2.5 && !level.noCollision(p, box.makeBoundingBox(stand)); up += 0.5) stand = at.subtract(way.scale(off)).add(0, up, 0);
+		float from = Heroes.open(level, at, e.getYRot(), 2, off + 1);
+		Vec3 stand = null;
+		for (int i = 0; i < 16 && stand == null; i++) {
+			float yaw = from + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 22.5F;
+			for (double up = 0; up < 1.6 && stand == null; up += 0.5) {
+				Vec3 spot = at.subtract(Vec3.directionFromRotation(0, yaw).scale(off)).add(0, up, 0);
+				if (!level.noCollision(p, box.makeBoundingBox(spot).deflate(0.02))) continue;
+				stand = spot;
+				from = yaw;
+			}
+		}
+		if (stand == null) stand = p.position();
+		float begin = from;
+		e.setYRot(begin);
+		e.setYBodyRot(begin);
+		e.setYHeadRot(begin);
+		e.needsSync = true;
 		run.particles(level, ParticleTypes.LARGE_SMOKE, p.position().add(0, 1, 0), 30, 0.4, 0.05);
 		hear("smoke", 0.8, 1.2);
 		run.hang(this, p.position(), 6);
 		Vec3 spot = stand;
 		run.later(4, () -> {
-			p.teleportTo(level, spot.x, spot.y, spot.z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) (low * 25), true);
-			run.hang(this, spot, 64);
+			p.teleportTo(level, spot.x, spot.y, spot.z, java.util.Set.of(), begin, (float) (low * 25), true);
+			run.stage(this, begin, LEAVES + 10);
+			run.hang(this, spot, LEAVES);
 			run.particles(level, ParticleTypes.LARGE_SMOKE, spot.add(0, 1, 0), 20, 0.3, 0.03);
-			run.film(this, "side", 62, at.lerp(spot, 0.5).add(0, 0.5 + e.getBbHeight() * 0.35, 0), e);
-			act(low > 0 ? "bat_tap_low" : "bat_tap", 22);
+			run.film(this, "side", LEAVES - 4, at.lerp(spot, 0.5).add(0, 0.5 + e.getBbHeight() * 0.35, 0), e);
 		});
 		hear("slow", 0.7, 0.8);
-		float from = e.getYRot();
 		run.fresh.add(new Heroes.Move() {
 			int age;
 
@@ -553,34 +570,37 @@ final class BatKit extends Kit {
 			public boolean tick() {
 				age++;
 				if (e.isRemoved()) return true;
-				if (age == 16 || age == 22) {
+				if (age == TAPS) act(low > 0 ? "bat_tap_low" : "bat_tap", 22);
+				// The finger touches it in these two moments of the movement.
+				if (age == TAPS + 6 || age == TAPS + 12) {
 					run.hear(level, at, "tap", 1.3, 0.9);
 					run.particles(level, ParticleTypes.CRIT, at.add(0, e.getBbHeight() * 0.85, 0), 2, 0.1, 0.02);
 				}
-				if (age > 28 && age <= 38) {
-					float turn = from + 180 * (age - 28) / 10F;
+				if (age > TURNS && age <= TURNS + 16) {
+					double t = (age - TURNS) / 16.0;
+					float turn = begin + (float) (180 * t * t * (3 - 2 * t));
 					e.setYRot(turn);
 					e.setYBodyRot(turn);
 					e.setYHeadRot(turn);
 					e.needsSync = true;
 				}
-				if (age == 46) {
-					act(low > 0 ? "bat_slice_low" : "bat_slice", 18);
+				if (age == CUTS) act(low > 0 ? "bat_slice_low" : "bat_slice", LEAVES - CUTS);
+				if (age == CUTS + 10) {
 					hear("slice", 1.4, 1);
 					CompoundTag tag = Run.at(e.getBoundingBox().getCenter());
 					tag.putString("kind", "slice");
 					tag.putDouble("size", Math.max(1.2, e.getBbHeight()));
-					tag.putDouble("yaw", from);
+					tag.putDouble("yaw", begin);
 					run.showAll("hero_burst", tag);
 				}
-				if (age == 56) {
-					hear("finish", 1.3, 1);
-					run.quake(at, 1.2);
-					run.farParticles(level, ParticleTypes.EXPLOSION, e.getBoundingBox().getCenter(), 6, 0.7, 0);
+				if (age == FALLS) {
+					hear("finish", 1.1, 1);
+					run.quake(at, 0.7);
 					run.farParticles(level, ParticleTypes.LARGE_SMOKE, e.getBoundingBox().getCenter(), 40, 0.6, 0.06);
+					run.farParticles(level, ParticleTypes.POOF, e.getBoundingBox().getCenter(), 20, 0.5, 0.04);
 					run.finishStar(BatKit.this, at);
 				}
-				return age >= 66;
+				return age >= LEAVES;
 			}
 
 			@Override

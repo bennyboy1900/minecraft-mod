@@ -60,18 +60,19 @@ public final class EventCamera {
 		CameraRig.tilt(0, 1);
 	}
 
-	/** Jolt of the camera, for impacts. */
+	/** Jolt of the camera, for impacts. However hard it was, one still has to see what happens: it never gets stronger than a third. */
 	static void shake(float strength) {
-		shake = Math.max(shake, strength);
+		if (strength > 0) shake = Math.max(shake, 0.34F * strength / (0.6F + strength));
 	}
 
-	/** The heroes hit all the time. Their picture only trembles, no matter how hard it was. */
+	/** The heroes hit all the time. Their picture hardly trembles, no matter how hard it was. */
 	static void tremble(float strength) {
-		shake(Math.min(0.2F, strength * 0.22F));
+		shake = Math.max(shake, Math.min(0.07F, strength * 0.07F));
 	}
 
+	/** Tips the horizon for a moment. */
 	static void kick(float degrees) {
-		kick = degrees;
+		kick = degrees * 0.4F;
 	}
 
 	/** 0 upright, 1 head down. */
@@ -173,9 +174,9 @@ public final class EventCamera {
 		zoom *= 1 - 0.08F * EventView.strength("jupiter", 20, 20);
 
 		float hole = EventView.strength("black_hole", 200, 20);
-		float force = Math.max(Math.max(shake, Rush.shake()), hole * 0.25F) * (calm ? 0.2F : 1);
+		float force = Math.max(Math.max(shake, Rush.shake() * 0.4F), hole * 0.25F) * (calm ? 0.2F : 1);
 		if (force > 0.01F) {
-			roll += force * 4 * Mth.sin(now * 2.9F) * Mth.cos(now * 1.7F);
+			roll += force * 3 * Mth.sin(now * 2.1F) * Mth.cos(now * 1.3F);
 			zoom *= 1 + force * 0.03F * Mth.sin(now * 4.1F);
 		}
 		roll += calm ? 0 : kick;
@@ -214,7 +215,7 @@ public final class EventCamera {
 		float force = shake * (EventView.calm() ? 0.15F : 1);
 		Vec3 machine = HardwareView.offset(player, partial).add(DuoView.lean()).add(StrikeView.offset(player, partial)).add(SickView.offset()).add(GeneView.offset()).add(0, y, 0);
 		if (force < 0.01F) return machine;
-		return machine.add(Math.sin(now * 3.3) * 0.09 * force, Math.sin(now * 4.7) * 0.1 * force, Math.cos(now * 3.9) * 0.09 * force);
+		return machine.add(Math.sin(now * 2.3) * 0.08 * force, Math.sin(now * 2.9) * 0.1 * force, Math.cos(now * 2.6) * 0.08 * force);
 	}
 
 	/** Everything that takes the camera out of the head of the player. */
@@ -489,6 +490,8 @@ public final class EventCamera {
 
 	/** Mouse: with a turned picture the hand would otherwise go the wrong way. */
 	public static float turn() {
+		// The last act of a hero has a direction of its own.
+		if (HeroMotion.staged()) return 0;
 		return flip > 0.5F || EventView.strength("upside_down", 34, 26) > 0.5F && ClientOptions.get().cameraEvents ? -1 : 1;
 	}
 
