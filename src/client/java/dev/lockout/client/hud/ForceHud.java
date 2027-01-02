@@ -107,13 +107,15 @@ public final class ForceHud {
 		if (!ClientMatch.state.isPlaying() && ClientMatch.state != GameState.COUNTDOWN && ClientMatch.state != GameState.FINISHED) return;
 		if (Minecraft.getInstance().gui.screen() instanceof dev.lockout.client.ui.ForceScreen) return;
 		Draw d = new Draw(g);
-		GameHud.scores(d);
-		past(d);
+		Room.right(d, 97, () -> {
+			GameHud.scores(d);
+			past(d);
+		});
 		long now = Util.getMillis();
 		// The point that ends the round has nothing after it to make room for.
 		int shown = ClientMatch.state == GameState.FINISHED ? 3 * DONE : DONE;
 		if (done != null && now - doneSince < shown) {
-			point(d, (now - doneSince) / (float) shown);
+			Room.middle(d, W, () -> point(d, (now - doneSince) / (float) shown));
 			return;
 		}
 		if (!ClientMatch.state.isPlaying()) return;
@@ -135,9 +137,9 @@ public final class ForceHud {
 		}
 		float big = Math.min(1.5F, (d.width() - 220) / W);
 		float size = Mth.lerp(move, Math.max(1, big) * pop, 1);
-		float y = Mth.lerp(move, d.height() * 0.3F, 4 + H / 2);
+		float y = Mth.lerp(move, d.height() * 0.3F, 4 + H / 2 + Room.below(d, d.width() / 2F - W / 2, W));
 		d.at(d.width() / 2F, y, size, () -> card(d, quest));
-		if (move >= 1) below(d, 4 + H + 2);
+		if (move >= 1) Room.middle(d, W, () -> below(d, 4 + H + 2));
 	}
 
 	/** Drawn around its own middle, so that it can be scaled. */

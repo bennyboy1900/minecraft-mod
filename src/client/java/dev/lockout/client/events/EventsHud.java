@@ -6,6 +6,7 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
 import dev.lockout.client.review.ReviewClient;
+import dev.lockout.client.hud.Room;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.client.ui.UiSounds;
 import net.minecraft.client.Minecraft;
@@ -218,10 +219,12 @@ public final class EventsHud {
 			for (EventView.Live l : live) if (l.started()) DuoView.draw(d, l);
 			return;
 		}
-		timer(d);
+		// With F3 or the coordinates of another mod in this corner the whole list hangs lower.
+		float down = Room.below(d, 0, LEFT + WIDTH);
+		Room.aside(d, 0, LEFT + WIDTH, () -> timer(d));
 		leaving(d, live);
-		float y = 25;
-		folded = 25 + 26 * live.size() + (SEEN.isEmpty() ? 0 : 9) + (SnailView.distance() == -1 || EventView.get("snail") != null ? 0 : 17) + (EventProps.hunterDistance() == -1 ? 0 : 17);
+		float y = 25 + down;
+		folded = y + 26 * live.size() + (SEEN.isEmpty() ? 0 : 9) + (SnailView.distance() == -1 || EventView.get("snail") != null ? 0 : 17) + (EventProps.hunterDistance() == -1 ? 0 : 17);
 		for (EventView.Live l : live) {
 			chip(d, l, y);
 			boolean open = details() || instant(l) && Util.getMillis() - SEEN.get(l.id()) < UNFOLDED;

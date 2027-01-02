@@ -400,6 +400,19 @@ final class Console {
 				context.waitFor(client -> ClientMatch.present && client.player != null && client.gui.screen() == null, 1200);
 			}
 			case "boxes" -> context.runOnClient(client -> client.debugEntries.toggleStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES));
+			// corner <entry>: one line of F3 that stays, such as player_position. "corner sodium" switches on the coordinates of Sodium Extra.
+			case "corner" -> context.runOnClient(client -> {
+				if (!a[1].equals("sodium")) {
+					client.debugEntries.toggleStatus(net.minecraft.resources.ResourceKey.create(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES.registryKey(), net.minecraft.resources.Identifier.withDefaultNamespace(a[1])));
+					return;
+				}
+				try {
+					Object all = Class.forName("me.flashyreese.mods.sodiumextra.client.SodiumExtraClientMod").getMethod("options").invoke(null), extra = all.getClass().getField("extraSettings").get(all);
+					extra.getClass().getField("showCoords").setBoolean(extra, true);
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(e);
+				}
+			});
 			// The nearest block or creature whose name contains the word, and a place to stand in front of it.
 			case "find" -> {
 				return context.computeOnClient(client -> find(client, a[1], a.length > 2 ? Integer.parseInt(a[2]) : 12));

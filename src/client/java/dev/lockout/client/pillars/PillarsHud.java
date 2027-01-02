@@ -4,6 +4,7 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Keys;
 import dev.lockout.client.Style;
+import dev.lockout.client.hud.Room;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.client.ui.Panel;
 import dev.lockout.client.ui.UiSounds;
@@ -172,13 +173,13 @@ public final class PillarsHud {
 		if (!PillarsView.here()) return;
 		Draw d = new Draw(g);
 		title(d);
-		players(d);
+		Room.right(d, 88, () -> players(d));
 		if (!ClientMatch.state.isPlaying()) {
 			if (in()) skillTile(d);
 			return;
 		}
-		clock(d);
-		feed(d, 5);
+		Room.middle(d, 64, () -> clock(d));
+		Room.aside(d, 0, 130, () -> feed(d, 5));
 		if (in()) {
 			skillTile(d);
 			won(d);

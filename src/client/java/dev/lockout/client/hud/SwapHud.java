@@ -107,11 +107,11 @@ public final class SwapHud {
 	static void draw(GuiGraphicsExtractor g) {
 		if (!ClientMatch.state.isPlaying() && ClientMatch.state != GameState.COUNTDOWN && ClientMatch.state != GameState.FINISHED) return;
 		Draw d = new Draw(g);
-		players(d);
+		Room.right(d, 104, () -> players(d));
 		if (!ClientMatch.state.isPlaying()) return;
 		boolean in = ClientMatch.team >= 0 && !swap().getBooleanOr("out", false);
 		tension(d, in);
-		clock(d);
+		Room.middle(d, 112, () -> clock(d));
 		if (in) {
 			GameHud.abilities(d);
 			offer(d);
@@ -119,7 +119,7 @@ public final class SwapHud {
 			if (ClientMatch.team >= 0) d.centeredShadowed(Component.translatable("lockout.swap.watching"), d.width() / 2F, d.height() - 72, 1, Style.MUTED);
 			if (Minecraft.getInstance().gui.screen() == null) d.centeredShadowed(Component.translatable("lockout.swap.watch_key", Keys.BOARD.getTranslatedKeyMessage()), d.width() / 2F, d.height() - 60, 0.9F, Style.GOLD);
 		}
-		spy(d);
+		Room.middle(d, 150, () -> spy(d));
 		moment(d);
 	}
 

@@ -343,3 +343,6 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 **Locator Bar im Manhunt (02.01.2027)**
 Runde mit fünf Spielern: Runner sehen nur ihre Mitrunner, Hunter niemanden, Bots erscheinen nie, nach der Runde ist die Leiste wieder aus. Nachsehen mit `bar` in der Konsole.
+
+**Koordinaten in der Ecke (02.01.2027)**
+F3 und die Koordinaten von Sodium Extra bei GUI-Scale 1, 2 und 4, mit Bens Mods (ohne Essential): Random Events, Manhunt und Market rutschen darunter (`hud/Room`). Die übrigen Modi nutzen dasselbe, dort nicht angesehen. Einschalten mit `corner player_position` oder `corner sodium`.

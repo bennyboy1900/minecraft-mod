@@ -35,6 +35,7 @@ public final class Huds {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Lockout.id("hero_frame"), guarded(g -> dev.lockout.client.events.HeroHud.frame(new Draw(g))));
 		HudElementRegistry.addFirst(Lockout.id("nano_visor"), guarded(g -> dev.lockout.client.events.NanoArmor.visor(new Draw(g))));
 		HudElementRegistry.addFirst(Lockout.id("sleep"), guarded(g -> dev.lockout.client.events.GeneView.lids(new Draw(g))));
+		HudElementRegistry.addLast(Lockout.id("room"), guarded(g -> Room.frame()));
 		HudElementRegistry.addLast(Lockout.id("auction"), guarded(AuctionHud::draw));
 		HudElementRegistry.addLast(Lockout.id("game"), guarded(g -> {
 			if (ClientMatch.isEvents()) EventsHud.draw(g);

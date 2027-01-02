@@ -13,6 +13,7 @@
 		"BlockStateModelSetMixin",
 		"CameraMixin",
 		"CreativeModeInventoryScreenMixin",
+		"DebugColumnMixin",
 		"EntityHitboxDebugRendererMixin",
 		"EntityMixin",
 		"EntityRenderDispatcherMixin",

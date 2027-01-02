@@ -6,6 +6,7 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
 import dev.lockout.client.hud.Announcements;
 import dev.lockout.client.render.World3D;
+import dev.lockout.client.hud.Room;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.client.ui.Table;
 import dev.lockout.client.ui.UiSounds;
@@ -333,9 +334,9 @@ public final class ShowView {
 			Curtain.draw(d, end, ended);
 			return;
 		}
-		if (race()) RaceHud.draw(d);
-		else score(d);
-		feed(d);
+		if (race()) Room.aside(d, d.width() / 2F - 59, d.width() / 2F + 59, () -> RaceHud.draw(d));
+		else Room.middle(d, Math.min(300, d.width() - 200) + 8, () -> score(d));
+		Room.aside(d, 0, 130, () -> feed(d));
 		if (bare || !watching() || Minecraft.getInstance().gui.screen() != null) return;
 		follows(d);
 		hotbar(d);

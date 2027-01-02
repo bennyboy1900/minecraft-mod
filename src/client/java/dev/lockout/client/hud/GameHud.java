@@ -72,14 +72,16 @@ public final class GameHud {
 	static void draw(GuiGraphicsExtractor g) {
 		if (!ClientMatch.state.isPlaying() && ClientMatch.state != GameState.COUNTDOWN && ClientMatch.state != GameState.FINISHED) return;
 		Draw d = new Draw(g);
-		clock(d);
-		scores(d);
+		Room.middle(d, 60, () -> clock(d));
+		Room.right(d, 92, () -> scores(d));
 		if (ClientMatch.state != GameState.COUNTDOWN) {
 			if (ClientMatch.team >= 0) {
 				abilities(d);
-				pins(d);
+				Room.right(d, 120, () -> pins(d));
 			}
-			miniBoard(d);
+			boolean top = ClientOptions.get().miniBoardPlace.startsWith("top"), left = ClientOptions.get().miniBoardPlace.endsWith("left");
+			if (top) Room.aside(d, left ? 0 : d.width() - 100, 100, () -> miniBoard(d));
+			else miniBoard(d);
 		}
 	}
 

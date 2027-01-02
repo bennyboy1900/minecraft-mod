@@ -113,10 +113,10 @@ public final class MarketHud {
 		long now = Util.getMillis();
 		float seconds = Math.min(0.1F, (now - last) / 1000F);
 		last = now;
-		if (ClientMatch.team >= 0) purse(d, seconds, now);
-		ranking(d);
+		if (ClientMatch.team >= 0) Room.left(d, 90, () -> purse(d, seconds, now));
+		Room.right(d, 104, () -> ranking(d));
 		if (!ClientMatch.state.isPlaying()) return;
-		clock(d);
+		Room.middle(d, 116, () -> clock(d));
 		if (ClientMatch.team >= 0 && Minecraft.getInstance().gui.screen() == null) hand(d);
 		tipCard(d, now);
 	}

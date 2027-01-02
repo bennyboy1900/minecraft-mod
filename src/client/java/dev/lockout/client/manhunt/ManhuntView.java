@@ -6,6 +6,7 @@ import dev.lockout.client.ClientMatch;
 import dev.lockout.client.ClientOptions;
 import dev.lockout.client.Style;
 import dev.lockout.client.hud.Announcements;
+import dev.lockout.client.hud.Room;
 import dev.lockout.client.ui.Draw;
 import dev.lockout.client.ui.UiSounds;
 import dev.lockout.core.GameState;
@@ -112,8 +113,8 @@ public final class ManhuntView {
 		if (!ClientMatch.state.isPlaying() || data.isEmpty()) return;
 		Draw d = new Draw(g);
 		heart(d);
-		clock(d);
-		people(d);
+		Room.middle(d, 124, () -> clock(d));
+		Room.right(d, 116, () -> people(d));
 		if (watching()) heads(d);
 	}
 
