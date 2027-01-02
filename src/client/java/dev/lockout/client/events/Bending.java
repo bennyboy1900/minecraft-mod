@@ -568,11 +568,11 @@ public final class Bending {
 		}
 	}
 
-	/** The wave under a surfer: a long back, a crest right behind the feet and a steep front. */
+	/** The wave under a surfer: a long back, a crest right behind the feet and a steep front. Looks like the water of the game, so no white in it. */
 	private static void wave(PoseStack.Pose p, VertexConsumer buffer, Entity e, float grown, float now, float partial, float frame, ClientLevel level) {
 		Vec3 feet = e.getPosition(partial), way = Vec3.directionFromRotation(0, e.getViewYRot(partial)), side = new Vec3(-way.z, 0, way.x);
 		double floor = Math.max(feet.y - 5, ground(e)), high = Math.max(0.4, feet.y - floor) * grown;
-		int rows = 14, columns = 12, color = tint(level, feet, 215), light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(feet.add(0, 0.5, 0)));
+		int rows = 20, columns = 16, color = 0xFF000000 | BiomeColors.getAverageWaterColor(level, BlockPos.containing(feet)), light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(feet.add(0, 0.5, 0)));
 		Vec3[][] grid = new Vec3[rows + 1][columns + 1];
 		for (int i = 0; i <= rows; i++) {
 			// From far behind to just in front.
@@ -584,14 +584,19 @@ public final class Bending {
 				grid[i][k] = new Vec3(feet.x, floor, feet.z).add(way.scale(z + crest * 0.45)).add(side.scale(x)).add(0, y + 0.02, 0);
 			}
 		}
-		Vec3 normal = new Vec3(0, 1, 0);
+		Vec3[][] normals = new Vec3[rows + 1][columns + 1];
+		for (int i = 0; i <= rows; i++) for (int k = 0; k <= columns; k++) {
+			Vec3 along = grid[Math.min(rows, i + 1)][k].subtract(grid[Math.max(0, i - 1)][k]), across = grid[i][Math.min(columns, k + 1)].subtract(grid[i][Math.max(0, k - 1)]);
+			Vec3 n = along.cross(across).normalize();
+			normals[i][k] = n.y < 0 ? n.reverse() : n;
+		}
+		// Four parts are about a block, as large as the picture is on a lake.
 		for (int i = 0; i < rows; i++) for (int k = 0; k < columns; k++) {
 			float u = k % 4 / 4F, v = frame + (i + (int) (now * 0.6F)) % 4 / 4F / 32;
-			int tone = streak(Style.mix(color, 0xE8FFFFFF, (float) Math.clamp((grid[i][k].y - feet.y) * 1.1, 0, 0.75)), i * 1.3 + now * 0.8, k * 1.4);
-			vertex(p, buffer, grid[i][k], u, v, tone, light, normal);
-			vertex(p, buffer, grid[i][k + 1], u + 0.25F, v, tone, light, normal);
-			vertex(p, buffer, grid[i + 1][k + 1], u + 0.25F, v + 0.25F / 32, tone, light, normal);
-			vertex(p, buffer, grid[i + 1][k], u, v + 0.25F / 32, tone, light, normal);
+			vertex(p, buffer, grid[i][k], u, v, color, light, normals[i][k]);
+			vertex(p, buffer, grid[i][k + 1], u + 0.25F, v, color, light, normals[i][k + 1]);
+			vertex(p, buffer, grid[i + 1][k + 1], u + 0.25F, v + 0.25F / 32, color, light, normals[i + 1][k + 1]);
+			vertex(p, buffer, grid[i + 1][k], u, v + 0.25F / 32, color, light, normals[i + 1][k]);
 		}
 	}
 
