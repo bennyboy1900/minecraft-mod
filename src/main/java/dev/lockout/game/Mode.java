@@ -121,6 +121,11 @@ public abstract class Mode {
 		return false;
 	}
 
+	/** Who shows up on whose locator bar, where the mode has one. */
+	public boolean locates(ServerPlayer viewer, LivingEntity shown) {
+		return true;
+	}
+
 	/** What a player of the running round is: usually in survival, but some modes have players who are out. */
 	public GameType gameType(PlayerData data) {
 		return GameType.SURVIVAL;

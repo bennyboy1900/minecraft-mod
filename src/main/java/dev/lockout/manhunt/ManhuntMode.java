@@ -260,6 +260,18 @@ public final class ManhuntMode extends Mode {
 		match.markDirty();
 	}
 
+	@Override
+	public boolean locatorBar() {
+		return true;
+	}
+
+	/** Runners find each other on the bar. Hunters have their compass and get nothing for free. */
+	@Override
+	public boolean locates(ServerPlayer viewer, LivingEntity shown) {
+		PlayerData a = match.data(viewer), b = shown instanceof ServerPlayer p ? match.data(p) : null;
+		return a != null && b != null && runs(a) && runs(b);
+	}
+
 	private static boolean out(PlayerData data) {
 		return data.stat("out") > 0;
 	}
@@ -757,6 +769,7 @@ public final class ManhuntMode extends Mode {
 	@Override
 	public void end() {
 		dismiss();
+		match.server.getGameRules().set(GameRules.LOCATOR_BAR, false, match.server);
 		before.forEach((id, team) -> {
 			PlayerData d = match.data(id);
 			if (d != null) match.regroup(d, team);

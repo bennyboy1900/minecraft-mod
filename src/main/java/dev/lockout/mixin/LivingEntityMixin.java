@@ -92,6 +92,14 @@ abstract class LivingEntityMixin {
 		return dev.lockout.events.Board.step((LivingEntity) (Object) this, original);
 	}
 
+	/** Not only while the round runs: a connection that was made before it would stay. */
+	@ModifyReturnValue(method = "makeWaypointConnectionWith", at = @At("RETURN"))
+	private java.util.Optional<net.minecraft.world.waypoints.WaypointTransmitter.Connection> lockout$locate(java.util.Optional<net.minecraft.world.waypoints.WaypointTransmitter.Connection> original, ServerPlayer viewer) {
+		if (original.isEmpty()) return original;
+		dev.lockout.game.Match match = dev.lockout.game.Match.of(viewer);
+		return match == null || match.mode() == null || match.mode().locates(viewer, (LivingEntity) (Object) this) ? original : java.util.Optional.empty();
+	}
+
 	/** An echo is only air: the crosshair goes through it. */
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "isPickable", at = @At("RETURN"))
 	private boolean lockout$echo(boolean pickable) {

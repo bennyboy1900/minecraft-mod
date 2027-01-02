@@ -424,6 +424,26 @@ final class Console {
 				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running
 						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps() + " trailer " + dev.lockout.client.tutorial.TutorialClient.progress());
 			}
+			// bar: who has whom on the locator bar, with the team of both.
+			case "bar" -> {
+				return world.getServer().computeOnServer(server -> {
+					var match = dev.lockout.game.Match.of(server);
+					List<String> lines = new java.util.ArrayList<>();
+					for (var level : server.getAllLevels()) {
+						try {
+							var field = level.getWaypointManager().getClass().getDeclaredField("connections");
+							field.setAccessible(true);
+							for (var cell : ((com.google.common.collect.Table<?, ?, ?>) field.get(level.getWaypointManager())).cellSet()) {
+								var viewer = (net.minecraft.server.level.ServerPlayer) cell.getRowKey();
+								lines.add(viewer.getPlainTextName() + match.data(viewer).team + ">" + (cell.getColumnKey() instanceof net.minecraft.server.level.ServerPlayer p ? p.getPlainTextName() + match.data(p).team : "?"));
+							}
+						} catch (ReflectiveOperationException e) {
+							throw new IllegalStateException(e);
+						}
+					}
+					return server.getPlayerList().getPlayers().stream().map(p -> p.getPlainTextName() + match.data(p).team + (p.isSpectator() ? "s" : "")).toList() + " sees " + lines;
+				});
+			}
 			case "board" -> {
 				return context.computeOnClient(client -> ClientMatch.board.stream()
 						.map(c -> c.task().id() + ":" + (c.owner() < 0 ? c.progress() + "/" + c.task().goal() : "CLAIMED")).toList().toString());

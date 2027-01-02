@@ -340,3 +340,6 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Ohne Bildschirm mit drei Testspielern in Oberwelt, Höhle und Nether, in Höhle und Nether mit Sterben, Verlassen und Dimensionswechsel: nichts bleibt übrig
 - Mit den Mods aus dem Modpack gestartet und gespielt, auch zusammen mit FAT Mobs: kein Absturz
 - Nicht geprüft: Klang nicht angehört, zwei echte Spieler, echte Grafikkarte
+
+**Locator Bar im Manhunt (02.01.2027)**
+Runde mit fünf Spielern: Runner sehen nur ihre Mitrunner, Hunter niemanden, Bots erscheinen nie, nach der Runde ist die Leiste wieder aus. Nachsehen mit `bar` in der Konsole.
