@@ -42,6 +42,7 @@ final class LootEvents {
 		g.add("presents", "red_wool", "mixed", 3, 45, 1, "place", s -> s.grounded(), Presents::new);
 		g.add("midas", "gold_ingot", "good", 3, 40, 1, "drops floor", s -> true, Midas::new);
 		g.add("enchant_fairy", "enchanting_table", "good", 3, 16, 0.8, "card", s -> s.holding(), EnchantFairy::new);
+		g.add("full_enchant", "enchanted_book", "good", 3, 9, 0.8, "card", s -> true, FullEnchant::new);
 		g.add("master_smith", "anvil", "good", 2, 14, 0.8, "card", s -> s.players().stream().anyMatch(MasterSmith::worn), MasterSmith::new);
 		g.add("devils_pact", "nether_star", "mixed", 3, 16, 0.8, "sneak card health", s -> s.players().stream().allMatch(p -> p.getHealth() > 8), DevilsPact::new);
 		g.add("magnet", "iron_block", "good", 2, 45, 1, "items", s -> true, Magnet::new);
