@@ -429,7 +429,9 @@ final class Doubles extends Run {
 			int i = n % all.size(), next = 1 + n / all.size() % Math.max(1, all.size() - 1);
 			ServerPlayer face = all.get(i), near = all.get((i + next) % all.size());
 			Fake fake = new Fake(face, near);
-			if (fake.enter()) fakes.add(fake);
+			// No room around him right now, on the sea for example: then he comes as soon as there is.
+			if (!fake.enter()) fake.later = 40;
+			fakes.add(fake);
 		}
 		if (fakes.isEmpty()) endNow();
 	}
