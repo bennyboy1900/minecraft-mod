@@ -99,7 +99,6 @@ public final class ItemPool {
 		// These only exist with contents, which are rolled when somebody gets one.
 		for (Item item : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) list.add(new Entry(key(item), "potions", 2, item));
 		list.add(new Entry(key(Items.TIPPED_ARROW), "projectiles", 2, Items.TIPPED_ARROW));
-		list.add(new Entry(key(Items.ENCHANTED_BOOK), "enchanted", 1, Items.ENCHANTED_BOOK));
 		all = List.copyOf(list);
 		return all;
 	}
@@ -235,11 +234,9 @@ public final class ItemPool {
 			return PotionContents.createItemStack(item, brews.get(random.nextInt(brews.size())));
 		}
 		ItemStack stack = new ItemStack(item);
-		boolean book = item == Items.ENCHANTED_BOOK;
-		boolean gear = stack.isEnchantable() && settings.on("plk_enchanted") && random.nextInt(100) < 35;
-		if (!book && !gear) return stack;
+		if (!stack.isEnchantable() || item == Items.BOOK || !settings.on("plk_enchanted") || random.nextInt(100) >= 35) return stack;
 		var lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
 		Stream<Holder<net.minecraft.world.item.enchantment.Enchantment>> source = lookup.get(EnchantmentTags.IN_ENCHANTING_TABLE).map(net.minecraft.core.HolderSet::stream).orElse(Stream.empty());
-		return EnchantmentHelper.enchantItem(random, book ? new ItemStack(Items.BOOK) : stack, 8 + random.nextInt(22), source);
+		return EnchantmentHelper.enchantItem(random, stack, 8 + random.nextInt(22), source);
 	}
 }

@@ -294,7 +294,7 @@ public final class Toys {
 		}
 		boolean up = way == Direction.UP;
 		int length = up ? 18 : 10;
-		BlockState wood = Blocks.JUNGLE_WOOD.defaultBlockState();
+		BlockState stem = Blocks.MOSS_BLOCK.defaultBlockState();
 		BlockState leaf = Blocks.AZALEA_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
 		BlockState bloom = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
 		kit.sound(Vec3.atCenterOf(root), Kit.noise("block.rooted_dirt.place"), 1, 0.8F);
@@ -308,7 +308,7 @@ public final class Toys {
 			// The stalk winds around its own axis.
 			BlockPos at = up ? root.offset((int) Math.round(Math.sin(k * 0.55) * 0.9), k, (int) Math.round(Math.cos(k * 0.55) * 0.9 - 0.9)) : root.relative(way, k);
 			if (!kit.free(at) && !kit.level.getBlockState(at).is(Blocks.VINE)) return true;
-			kit.level.setBlockAndUpdate(at, wood);
+			kit.level.setBlockAndUpdate(at, stem);
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				BlockPos side = at.relative(d);
 				if ((up || d.getAxis() != way.getAxis()) && kit.free(side)) kit.level.setBlock(side, Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(d.getOpposite()), true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);

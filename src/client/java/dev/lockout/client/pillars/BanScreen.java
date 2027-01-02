@@ -48,6 +48,8 @@ public final class BanScreen extends BaseScreen {
 			ItemStack stack = new ItemStack(e.item());
 			sections.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(new Entry(e.id(), stack, "", stack.getHoverName(), Component.translatable("lockout.setting.plk_" + e.kind())));
 		}
+		// Enchanted gear is listed with its own kind.
+		sections.values().removeIf(List::isEmpty);
 	}
 
 	@Override

@@ -53,7 +53,7 @@ plk_projectiles|Projectiles|Geschosse|Arrows, snowballs, pearls, wind charges.|P
 plk_redstone|Redstone|Redstone|Pistons, TNT and everything with a switch.|Kolben, TNT und alles mit Schalter.
 plk_potions|Potions|Tränke|To drink and to throw.|Zum Trinken und zum Werfen.
 plk_eggs|Spawn eggs|Spawn-Eier|Pets with bad intentions.|Haustiere mit bösen Absichten.
-plk_enchanted|Enchanted|Verzaubertes|Books and enchanted gear.|Bücher und verzauberte Ausrüstung.
+plk_enchanted|Enchanted|Verzaubertes|Enchanted gear.|Verzauberte Ausrüstung.
 plk_buckets|Buckets|Eimer|Water, lava and fish.|Wasser, Lava und Fisch.
 plk_decoration|Decoration|Deko|Pretty useless, mostly.|Hübsch und meistens nutzlos.
 plk_transport|Transport|Transport|Boats, minecarts, saddles.|Boote, Loren, Sättel.

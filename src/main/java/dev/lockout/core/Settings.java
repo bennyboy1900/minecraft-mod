@@ -167,7 +167,7 @@ public final class Settings {
 		toggle("pl_custom", "pillars_items", "nether_star", true);
 		def("pl_custom_rate", "pillars_items", "amethyst_shard", "10", "5", "10", "20", "35", "50", "100");
 		def("pl_custom_max", "pillars_items", "hopper", "3", "1", "2", "3", "5", "10", "unlimited");
-		String[] icons = {"bricks", "iron_sword", "iron_chestplate", "iron_pickaxe", "bread", "arrow", "redstone", "potion", "creeper_spawn_egg", "enchanted_book", "water_bucket", "flower_pot", "oak_boat", "enchanted_golden_apple"};
+		String[] icons = {"bricks", "iron_sword", "iron_chestplate", "iron_pickaxe", "bread", "arrow", "redstone", "potion", "creeper_spawn_egg", "experience_bottle", "water_bucket", "flower_pot", "oak_boat", "enchanted_golden_apple"};
 		for (int i = 0; i < PILLAR_KINDS.size(); i++) toggle("plk_" + PILLAR_KINDS.get(i), "pillars_kinds", icons[i], true);
 
 		toggle("pl_abilities", "pillars_powers", "blaze_powder", true);
