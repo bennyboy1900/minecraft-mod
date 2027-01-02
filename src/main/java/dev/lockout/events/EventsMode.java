@@ -377,7 +377,7 @@ public final class EventsMode extends Mode {
 	}
 
 	/** These say themselves how long they take. */
-	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "gene_lab", "nanobots", "railgun", "prism");
+	private static final Set<String> EXACT = Set.of("betting", "bans", "drone", "diseases", "gene_lab", "nanobots", "railgun", "prism", "london");
 
 	/** Nothing else happens for this long, so that there is time to play in peace. */
 	private static final int GAMBLING = 120 * 20;
@@ -1115,6 +1115,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public boolean onAction(ServerPlayer player, PlayerData data, ActionPayload action) {
 		if (!action.action().equals("event") || !match.isPlaying(player)) return false;
+		if (Glock.action(match, player, action.target())) return false;
 		if (hardware.action(player, action.target(), action.value()) || surf.action(player, action.target(), action.value())) return false;
 		running((r, a) -> r.action(player, action.target(), action.value()));
 		return false;

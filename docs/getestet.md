@@ -331,3 +331,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Finisher auf freiem Feld mit einem Zombie-Wesen und in der 8 Blöcke hohen Höhle mit einer Spinne gefilmt: packen, hochheben, in den Mund, zubeißen, schlucken
 - Venom als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle
 - Nicht geprüft: sehr große Opfer, der Blick eines Mitspielers, Sounds nicht angehört
+
+**London, UK (2.1.)**
+- Im Spiel gefilmt: Aussehen von allen Seiten, auch kleine Zombies, Wüstenzombie, Ertrunkener, Eiswanderer und Sumpfskelett; Messerstich von der Seite und aus der eigenen Sicht, Schüsse, Tod durch das Messer, eigene Glock bis zum letzten Schuss und danach leer
+- Ohne Bildschirm mit drei Testspielern in Oberwelt, Höhle und Nether, in Höhle und Nether mit Sterben, Verlassen und Dimensionswechsel: nichts bleibt übrig
+- Nicht geprüft: Klang nicht angehört, zwei echte Spieler, echte Grafikkarte

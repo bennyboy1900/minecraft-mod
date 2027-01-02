@@ -245,6 +245,7 @@ public final class EventsHud {
 		SayView.draw(d);
 		SpellView.draw(d);
 		MobCallView.draw(d);
+		LondonView.draw(d);
 		ForbiddenView.draw(d);
 		VoiceView.draw(d);
 		toast(d);

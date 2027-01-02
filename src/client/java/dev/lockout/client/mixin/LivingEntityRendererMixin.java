@@ -24,6 +24,7 @@ abstract class LivingEntityRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
 	private void lockout$shadow(LivingEntity entity, LivingEntityRenderState state, float partial, CallbackInfo ci) {
 		dev.lockout.client.events.StrikeView.extract(entity, state);
+		dev.lockout.client.events.LondonView.extract(entity, state);
 		if (dev.lockout.client.events.BackroomsView.pale(entity.getId())) state.lightCoords = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
 		if (entity instanceof net.minecraft.world.entity.player.Player && dev.lockout.client.events.Trip.lies(entity.getId())) {
 			state.pose = net.minecraft.world.entity.Pose.SLEEPING;
@@ -101,6 +102,7 @@ abstract class LivingEntityRendererMixin {
 	private void lockout$morph(net.minecraft.client.renderer.SubmitNodeCollector out, net.minecraft.client.model.Model<?> model, Object state, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.rendertype.RenderType type, int light, int overlay, int tint, net.minecraft.client.renderer.texture.UvMapping mapping, int outline, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
 		if (state instanceof LivingEntityRenderState living && dev.lockout.client.events.Morphs.is(living)) dev.lockout.client.events.Morphs.draw(living, pose, out, overlay);
 		else if (state instanceof LivingEntityRenderState living) {
+			if (dev.lockout.client.events.LondonView.draw(living, pose, out, light, overlay, tint, outline)) return;
 			if (dev.lockout.client.events.HeroView.draw(living, model, pose, out, light, overlay, tint, outline)) return;
 			if (dev.lockout.client.events.DreamView.apart(living, model, pose, type)) return;
 			int ghost = dev.lockout.client.events.DreamView.tint(living);
@@ -116,6 +118,6 @@ abstract class LivingEntityRendererMixin {
 
 	@ModifyExpressionValue(method = SUBMIT, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;shouldRenderLayers(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Z"))
 	private boolean lockout$naked(boolean layers, @Local(argsOnly = true) LivingEntityRenderState state) {
-		return layers && !dev.lockout.client.events.GoldView.bare(state) && !dev.lockout.client.events.Morphs.is(state) && !dev.lockout.client.events.DreamView.fallen(state) && !dev.lockout.client.events.DuoView.bare(state);
+		return layers && !dev.lockout.client.events.LondonView.is(state) && !dev.lockout.client.events.GoldView.bare(state) && !dev.lockout.client.events.Morphs.is(state) && !dev.lockout.client.events.DreamView.fallen(state) && !dev.lockout.client.events.DuoView.bare(state);
 	}
 }

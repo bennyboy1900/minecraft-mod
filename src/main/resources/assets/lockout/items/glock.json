@@ -1,0 +1,24 @@
+{
+	"model": {
+		"type": "minecraft:select",
+		"property": "minecraft:display_context",
+		"cases": [
+			{
+				"when": [
+					"gui"
+				],
+				"model": {
+					"type": "minecraft:model",
+					"model": "lockout:item/glock"
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:special",
+			"base": "lockout:item/glock_held",
+			"model": {
+				"type": "lockout:glock"
+			}
+		}
+	}
+}

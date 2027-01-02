@@ -41,6 +41,6 @@ abstract class ModelFeatureRendererMixin {
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"))
 	private void lockout$fat(net.minecraft.client.model.Model<?> model, com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer out, int light, int overlay, int color,
 			com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original, @Local(argsOnly = true) ModelFeatureRenderer.Submit<?> submit) {
-		if (!dev.lockout.client.events.FatView.draw(model, submit.state(), pose, out, light, overlay, color)) original.call(model, pose, out, light, overlay, color);
+		if (model instanceof dev.lockout.client.events.LondonView.Gangster || !dev.lockout.client.events.FatView.draw(model, submit.state(), pose, out, light, overlay, color)) original.call(model, pose, out, light, overlay, color);
 	}
 }

@@ -116,17 +116,34 @@ abstract class CyberGun {
 		return h.since < 1 ? h.since : (float) Math.exp((1 - h.since) * 0.34F);
 	}
 
-	private static Matrix4f place(Vector3f at, Vector3f dir, Vector3f up, float size) {
+	static Matrix4f place(Vector3f at, Vector3f dir, Vector3f up, float size) {
 		Vector3f z = new Vector3f(dir).normalize(), x = new Vector3f(up).cross(z).normalize();
 		return new Matrix4f().translate(at).mul(new Matrix4f(new Matrix3f(x, new Vector3f(z).cross(x), z))).scale(size);
 	}
 
+	/** How long the arms are, how big it is, and where it is in front of the eyes. */
+	float stretch() {
+		return 8.4F;
+	}
+
+	float outside() {
+		return 0.68F;
+	}
+
+	float inside() {
+		return 0.62F;
+	}
+
+	Vector3f hip() {
+		return new Vector3f(5, -7.4F, -13.5F);
+	}
+
 	/** In the space of the model of a player: y goes down and forward is -z. */
-	private static Matrix4f carried(Hold h) {
+	private Matrix4f carried(Hold h) {
 		float y = h.yaw * Mth.DEG_TO_RAD, p = h.pitch * Mth.DEG_TO_RAD;
 		Vector3f dir = new Vector3f(-Mth.sin(y) * Mth.cos(p), Mth.sin(p), -Mth.cos(y) * Mth.cos(p)), up = new Vector3f(0, -Mth.cos(p), -Mth.sin(p)).rotateY(-y);
 		dir.add(new Vector3f(up).mul(0.14F * kick(h)));
-		return place(new Vector3f(-3.6F, 3.2F - 1.2F * h.aim, -0.5F).add(new Vector3f(dir).mul(8.4F - 2.4F * kick(h))), dir, up, 0.68F);
+		return place(new Vector3f(-3.6F, 3.2F - 1.2F * h.aim, -0.5F).add(new Vector3f(dir).mul(stretch() - 2.4F * kick(h))), dir, up, outside());
 	}
 
 	final void model(PlayerModel player, AvatarRenderState body) {
@@ -151,8 +168,8 @@ abstract class CyberGun {
 		if (h == null) return false;
 		if (hidden()) return true;
 		boolean calm = EventView.calm();
-		float size = 0.62F, breath = calm ? 0 : Mth.sin(h.time * 0.07F) * 0.1F, kick = kick(h) * (calm ? 0.4F : 1), in = Style.easeInOut(Math.min(1, h.aim * 1.3F));
-		Vector3f at = new Vector3f(5, -7.4F, -13.5F).add(0, breath, 0).lerp(new Vector3f(0, -5.4F, -12), in);
+		float size = inside(), breath = calm ? 0 : Mth.sin(h.time * 0.07F) * 0.1F, kick = kick(h) * (calm ? 0.4F : 1), in = Style.easeInOut(Math.min(1, h.aim * 1.3F));
+		Vector3f at = hip().add(0, breath, 0).lerp(new Vector3f(0, -5.4F, -12), in);
 		Vector3f dir = new Vector3f(-0.13F, 0.07F, -1).lerp(new Vector3f(0, 0.02F, -1), in), up = new Vector3f(0.24F, 1, 0).lerp(new Vector3f(0, 1, 0), in);
 		at.add(0, 0.9F * kick, 4.6F * kick);
 		dir.add(0, 0.2F * kick, 0);
@@ -182,7 +199,7 @@ abstract class CyberGun {
 			if (h == null || state.isInvisible) return;
 			pose.pushPose();
 			getParentModel().root().translateAndRotate(pose);
-			gun.parts(pose, out, light, carried(h), h);
+			gun.parts(pose, out, light, gun.carried(h), h);
 			pose.popPose();
 		}
 	}
@@ -228,7 +245,7 @@ abstract class CyberGun {
 	}
 
 	static List<CyberGun> all() {
-		return List.of(RailgunView.GUN, PrismView.GUN);
+		return List.of(RailgunView.GUN, PrismView.GUN, LondonView.GLOCK);
 	}
 
 	static CyberGun held(Player p) {

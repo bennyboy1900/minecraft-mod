@@ -41,6 +41,7 @@ final class MobEvents {
 		g.add("chameleon", "glass_bottle", "bad", 4, 45, 0.9, "mobs", s -> s.night() || s.nether() || s.underground(), Chameleon::new);
 		g.add("thief", "sweet_berries", "mixed", 3, 40, 1, "mobs", s -> s.grounded() && s.players().stream().anyMatch(p -> Thief.loot(p) >= 0), Thief::new);
 		g.add("zombie_swarm", "zombie_head", "bad", 5, 45, 1, "mobs", s -> s.grounded(), ClassicEvents.ZombieSwarm::new);
+		g.add("london", "lockout:glock", "bad", 5, 60, 1.2, "mobs weather", s -> true, London::new);
 		return g.list;
 	}
 

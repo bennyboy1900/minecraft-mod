@@ -4450,5 +4450,30 @@
 				"volume": 1.0
 			}
 		]
+	},
+	"london.glock": {
+		"sounds": [
+			"lockout:london/glock"
+		]
+	},
+	"london.swish": {
+		"sounds": [
+			"lockout:london/swish"
+		]
+	},
+	"london.stab": {
+		"sounds": [
+			"lockout:london/stab"
+		]
+	},
+	"london.draw": {
+		"sounds": [
+			"lockout:london/draw"
+		]
+	},
+	"london.siren": {
+		"sounds": [
+			"lockout:london/siren"
+		]
 	}
 }

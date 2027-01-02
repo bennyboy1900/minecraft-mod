@@ -321,6 +321,11 @@ public final class Hands {
 			if (clicked && attack) SniperView.trigger(Minecraft.getInstance().player);
 			return false;
 		}
+		// With an empty pistol in the hand doors still open.
+		if (LondonView.GLOCK.holds(Minecraft.getInstance().player)) {
+			if (clicked && attack) LondonView.trigger(Minecraft.getInstance().player);
+			return clicked && !attack;
+		}
 		if (CyberGun.held(Minecraft.getInstance().player) != null) {
 			if (clicked && attack && RailgunView.GUN.holds(Minecraft.getInstance().player)) RailgunView.trigger(Minecraft.getInstance().player);
 			return false;
@@ -347,6 +352,7 @@ public final class Hands {
 		if (worker != null && worker.getMainHandItem().is(dev.lockout.events.Hardware.JACKHAMMER) && !busy()) return !attack && (down || options.keyAttack.isDown());
 		if (swapped() || CrewView.role() == 0) return (keys & (attack ? ATTACK : USE)) != 0;
 		if (attack && StrikeView.holds()) return false;
+		if (!busy() && !attack && LondonView.GLOCK.holds(Minecraft.getInstance().player)) return down;
 		if (busy() || gun() || GunView.shotgun(Minecraft.getInstance().player) || SniperView.holds(Minecraft.getInstance().player) || CyberGun.held(Minecraft.getInstance().player) != null || RailgunView.filming() || TempoView.held(Minecraft.getInstance().player) || MixerView.held(Minecraft.getInstance().player)) return false;
 		// One click is enough for anything from the dealer, nobody has to hold the key until it is empty.
 		LocalPlayer player = Minecraft.getInstance().player;

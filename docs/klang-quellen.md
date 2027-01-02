@@ -110,3 +110,8 @@ CC0-Paketen wie bei den Superhelden:
 Die Schrotflinte (`gun/blast`, `open`, `casing`, `shell`, `close`) schneidet `tools/shotgun_sounds.py` aus Aufnahmen echter Flinten von
 [freesound.org](https://freesound.org), alle CC0: 382219 und 473846 (MATRIXXX_), 486055 (craigsmith), 436070 (rammbostein), 522296 (FilmmakersManual)
 und fürs Nachladen 145209 „shotgun sounds“ (lensflare8642, aus [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k)). Alles andere in `sounds/gun/` rechnet `tools/gun_sounds.py` selbst.
+
+London, UK (`london/`) schneidet `tools/london_sounds.py` aus echten Aufnahmen von [freesound.org](https://freesound.org), alle CC0 und aus
+[FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k): 427592 „9mm pistol shot“ (michorvath), 392229 „Single Pistol Gunshot 3.3“ (morganpurkis),
+344403 „Knife Swish 1“ (jawbutch), 269483 „Chop Hard and Withdraw“ (editor_adp), 387957 „Metal sound 9 (knife unsheathed)“ (giddster)
+und 159750 „MISC_Police_Siren_Start_Away_001“ (conleec).

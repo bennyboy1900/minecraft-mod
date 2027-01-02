@@ -53,6 +53,8 @@ public final class ReviewItems {
 
 		for (Boeller.Kind kind : Boeller.Kind.values()) add(kind.id, "boeller", () -> Boeller.make(kind, 8, ""));
 
+		add("glock", "gear", () -> new ItemStack(Marks.GLOCK));
+
 		bound("railgun", "railgun", () -> new ItemStack(Marks.RAILGUN));
 		bound("prism", "prism", () -> new ItemStack(Marks.PRISM));
 		bound("sniper", "sniper", () -> new ItemStack(Marks.SNIPER));

@@ -100,6 +100,7 @@ public final class EventKeys {
 		for (EventView.Live l : EventView.live()) if (EventView.active(l.id())) event(list, l, p);
 		String kind = Morphs.kind(p);
 		if (kind != null) body(list, kind);
+		if (LondonView.loaded(p)) list.add(new Hint(Minecraft.getInstance().options.keyAttack, "shoot"));
 		ScooterView.hints(list);
 		CarView.hints(list);
 		if (rides(p)) list.add(new Hint(Minecraft.getInstance().options.keyShift, "get_off"));

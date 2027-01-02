@@ -41,6 +41,8 @@ python3 tools/make_snail.py      # Modell und Haut der Schnecke, braucht Pillow 
 python3 tools/make_exo.py        # Metall vom Exoskeleton, braucht Pillow
 python3 tools/make_hunter.py     # Haut des Hunters, braucht Pillow
 python3 tools/make_nanobots.py   # Haut, Sichtfeld und Symbole der Nanobots, braucht Pillow
+python3 tools/make_london.py    # Haut, Messer, Glock und Symbol von London, braucht Pillow und numpy
+python3 tools/london_sounds.py   # Klänge von London, siehe klang-quellen.md
 python3 tools/exo_sounds.py      # Klänge vom Exoskeleton, braucht numpy und ffmpeg
 python3 tools/sounds.py          # Klänge und Musik
 python3 tools/make_voice.py      # Sprecher der Trailer, braucht qwen-tts und ein Sprachmodell

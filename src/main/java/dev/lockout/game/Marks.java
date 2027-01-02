@@ -63,6 +63,11 @@ public final class Marks {
 	public static final Item RAILGUN = item("railgun");
 	/** A laser that bounces. */
 	public static final Item PRISM = item("prism");
+	/** How many shots are left in a Glock. */
+	public static final DataComponentType<Integer> ROUNDS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Lockout.id("rounds"),
+			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+	/** A pistol that nobody can load. It stays with whoever has picked it up. */
+	public static final Item GLOCK = glock();
 	/** Held for as long as the bubble may grow, and nobody gets slower by chewing. */
 	public static final Item BUBBLEGUM = gum();
 
@@ -98,6 +103,37 @@ public final class Marks {
 			@Override
 			public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
 				return 72000;
+			}
+		});
+	}
+
+	private static Item glock() {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Lockout.id("glock"));
+		int full = dev.lockout.events.Glock.ROUNDS;
+		return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1).component(ROUNDS, full)) {
+			@Override
+			public net.minecraft.network.chat.Component getName(ItemStack stack) {
+				return dev.lockout.events.Glock.rounds(stack) > 0 ? super.getName(stack) : net.minecraft.network.chat.Component.translatable("item.lockout.glock.empty");
+			}
+
+			@Override
+			public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<net.minecraft.network.chat.Component> out, net.minecraft.world.item.TooltipFlag flag) {
+				out.accept(net.minecraft.network.chat.Component.translatable("item.lockout.glock.rounds", dev.lockout.events.Glock.rounds(stack), full).withColor(0xA0A0A8));
+			}
+
+			@Override
+			public boolean isBarVisible(ItemStack stack) {
+				return dev.lockout.events.Glock.rounds(stack) < full;
+			}
+
+			@Override
+			public int getBarWidth(ItemStack stack) {
+				return Math.round(MAX_BAR_WIDTH * (float) dev.lockout.events.Glock.rounds(stack) / full);
+			}
+
+			@Override
+			public int getBarColor(ItemStack stack) {
+				return 0xE9BC55;
 			}
 		});
 	}
