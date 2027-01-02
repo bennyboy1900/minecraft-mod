@@ -66,6 +66,8 @@ public class Abilities {
 	private static final class State {
 		Vec3 hook;
 		int hookUntil;
+		/** Did not sneak at some point since the throw. Only then sneaking lets go of the rope. */
+		boolean hookStood;
 		int scoutUntil;
 		double peak;
 		int vampireAt;
@@ -370,6 +372,7 @@ public class Abilities {
 		State state = state(player);
 		state.hook = hit.getLocation();
 		state.hookUntil = match.runningTicks() + 50;
+		state.hookStood = false;
 		CompoundTag tag = new CompoundTag();
 		tag.putInt("player", player.getId());
 		tag.putDouble("x", state.hook.x);
@@ -384,7 +387,8 @@ public class Abilities {
 	private void pull(ServerPlayer player, State state) {
 		if (state.hook == null) return;
 		Vec3 way = state.hook.subtract(player.position().add(0, 1, 0));
-		if (way.length() < 1.6 || match.runningTicks() > state.hookUntil || player.isShiftKeyDown()) {
+		if (!player.isShiftKeyDown()) state.hookStood = true;
+		if (way.length() < 1.6 || match.runningTicks() > state.hookUntil || state.hookStood && player.isShiftKeyDown()) {
 			state.hook = null;
 			CompoundTag tag = new CompoundTag();
 			tag.putInt("player", player.getId());
