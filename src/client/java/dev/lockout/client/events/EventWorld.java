@@ -144,7 +144,7 @@ public final class EventWorld {
 		if (DroneView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (SickView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (GeneView.accept(tag.getStringOr("what", ""), tag)) return;
-		if (SayView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (SayView.accept(tag.getStringOr("what", ""), tag) || ForbiddenView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (NanoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (RagdollView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -348,6 +348,7 @@ public final class EventWorld {
 		TornadoView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		TsunamiView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		NanoView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		ForbiddenView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;

@@ -78,6 +78,13 @@ final class Console {
 			case "climb" -> {
 				return new Climber(context).climb(Integer.parseInt(a[1]), Integer.parseInt(a[2]));
 			}
+			// language de_de: the texts of this client, and what it tells the server.
+			case "language" -> context.runOnClient(client -> {
+				client.getLanguageManager().setSelected(a[1]);
+				client.options.languageCode = a[1];
+				client.options.broadcastOptions();
+				client.reloadResourcePacks();
+			});
 			case "respawn" -> context.runOnClient(client -> client.player.respawn());
 			case "pov" -> context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(a[1])]));
 			case "shot" -> context.takeScreenshot(a[1]);
