@@ -83,7 +83,12 @@ public final class VoiceView {
 			return;
 		}
 		MicScreen.tick(client);
-		if (mute) return;
+		// The answer from an earlier event still counts.
+		if (!live.data().contains("menu")) mute = live.data().getBooleanOr("mute", false);
+		if (mute) {
+			Listener.stop();
+			return;
+		}
 		Listener.start(ClientOptions.get().microphone, voice.words.get());
 		if (live.data().contains("menu") || veiled(live) || live.left() <= 0) return;
 		for (Listener.Utterance u; (u = Listener.current().next()) != null; ) if (client.player.isAlive()) voice.said.accept(u);

@@ -38,6 +38,12 @@ final class TestCommands {
 				return true;
 			})));
 			root.then(Commands.literal("end").executes(c -> host(c.getSource(), "lockout.command.ended", Match::endNow)));
+			// For whoever has another microphone now.
+			root.then(Commands.literal("mic").executes(c -> {
+				dev.lockout.events.Microphones.forget(c.getSource().getPlayerOrException().getUUID());
+				c.getSource().sendSuccess(() -> Component.translatable("lockout.command.mic"), false);
+				return 1;
+			}));
 			root.then(test("start").executes(c -> run(c.getSource(), (m, p) -> {
 				m.onAction(p, new dev.lockout.net.ActionPayload("start", "", 0));
 				return m.state() != GameState.LOBBY;

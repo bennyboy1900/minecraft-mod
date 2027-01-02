@@ -2998,6 +2998,7 @@
 	"lockout.codex.sign.locked": "Reference book locked",
 	"lockout.codex.title": "Reference book",
 	"lockout.command.ended": "The round ends with the current standing.",
+	"lockout.command.mic": "The next microphone event asks for it again.",
 	"lockout.command.no_match": "No match is running here.",
 	"lockout.command.not_now": "Not possible in this phase.",
 	"lockout.command.not_running": "No round is running right now.",
