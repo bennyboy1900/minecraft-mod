@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
@@ -49,7 +50,7 @@ public final class Skills {
 
 	public static final List<Skill> ALL = List.of(new Skill("dash", "rabbit_foot", 8), new Skill("air_jump", "feather", 8), new Skill("lifeline", "lead", 25), new Skill("builder", "scaffolding", 20),
 			new Skill("bulwark", "deepslate_bricks", 16), new Skill("stomp", "mace", 14), new Skill("burst", "wind_charge", 14), new Skill("fireball", "fire_charge", 16),
-			new Skill("tornado", "breeze_rod", 22), new Skill("earthbender", "cobblestone", 16), new Skill("decoy", "armor_stand", 20), new Skill("time_freeze", "clock", 30),
+			new Skill("tornado", "breeze_rod", 22), new Skill("earthbender", "cobblestone", 21), new Skill("decoy", "armor_stand", 20), new Skill("time_freeze", "clock", 30),
 			new Skill("double", "bundle", 40), new Skill("reroll", "emerald", 14), new Skill("spider", "cobweb", 18));
 	private static final int DECIDE = 20 * 15;
 	private static final int CLIMB = 160;
@@ -471,6 +472,27 @@ public final class Skills {
 		for (ServerPlayer other : mode.match().online()) if (other != p && other.level() == p.level()) other.connection.send(new ClientboundSetEquipmentPacket(p.getId(), all));
 	}
 
+	/**
+	 * Breaks a rock in the air when an enemy of its owner punches at it. A rock is too fast to be clicked on,
+	 * so it counts when it gets in front of a fist that is still swinging.
+	 */
+	private boolean smashed(ServerPlayer owner, Prop rock, BlockState stone) {
+		Vec3 middle = rock.middle();
+		AABB box = AABB.ofSize(middle, 1.9, 1.9, 1.9);
+		for (LivingEntity e : kit.foes(owner, middle, 6)) {
+			if (!(e instanceof ServerPlayer) || !e.isSwinging() || !e.hasLineOfSight(rock)) continue;
+			Vec3 eye = e.getEyePosition();
+			if (!box.contains(eye) && box.clip(eye, eye.add(e.getLookAngle().scale(4))).isEmpty()) continue;
+			kit.crumbs(stone, middle, 45, 0.45);
+			kit.particles(ParticleTypes.CRIT, middle, 12, 0.3, 0.3);
+			kit.sound(middle, Kit.noise("block.stone.break"), 1.5F, 1.1F);
+			kit.sound(middle, SoundEvents.PLAYER_ATTACK_STRONG, 1, 0.9F);
+			rock.discard();
+			return true;
+		}
+		return false;
+	}
+
 	/** Three rocks rise next to their owner and fly where they look, one after the other. The ground stays whole. */
 	private boolean bend(ServerPlayer p) {
 		BlockState under = kit.level.getBlockState(p.getOnPos());
@@ -490,7 +512,7 @@ public final class Skills {
 						Vec3 to = p.position().add(right.scale(side)).add(ahead(p).scale(0.5)).add(0, 1.1 + (side == 0 ? 0.9 : 0), 0);
 						rock.setPos(rock.position().lerp(to, 0.35));
 						if (!p.isAlive() || p.isSpectator()) rock.discard();
-						if (rock.age < wait) return;
+						if (rock.isRemoved() || smashed(p, rock, stone) || rock.age < wait) return;
 						Vec3 aim = p.getEyePosition().add(p.getLookAngle().scale(24));
 						way[0] = aim.subtract(rock.middle()).normalize();
 						kit.sound(rock.position(), SoundEvents.WIND_CHARGE_THROW, 0.9F, 0.7F);
@@ -498,11 +520,14 @@ public final class Skills {
 					// Two short steps instead of a long one, so that it goes through nothing.
 					for (int step = 0; step < 2; step++) {
 						rock.setPos(rock.position().add(way[0].scale(0.65)));
+						if (smashed(p, rock, stone)) return;
 						// The rock hits what it touches, also a head or a shoulder right in front of its owner.
 						LivingEntity e = kit.foes(p, rock.middle(), 3).stream().filter(f -> f.getBoundingBox().inflate(0.9).contains(rock.middle())).findFirst().orElse(null);
 						if (e != null) {
 							kit.hurt(e, 2, p, "earthbender");
-							kit.push(e, way[0].multiply(1, 0, 1).normalize().scale(0.62).add(0, 0.26, 0), p, "earthbender");
+							// Softer than the other pushes, and so is what the damage itself adds.
+							e.setDeltaMovement(e.getDeltaMovement().scale(0.7));
+							kit.push(e, way[0].multiply(1, 0, 1).normalize().scale(0.62).add(0, 0.26, 0).scale(0.7), p, "earthbender");
 						}
 						if (e == null && !kit.solid(BlockPos.containing(rock.middle()))) continue;
 						kit.crumbs(stone, rock.middle(), 24, 0.3);

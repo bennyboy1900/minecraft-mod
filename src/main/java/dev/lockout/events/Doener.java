@@ -21,7 +21,7 @@ public final class Doener {
 	public static final List<String> EXTRAS = List.of("salad", "tomato", "onion", "cucumber", "cabbage", "feta", "herb", "garlic", "hot");
 	/** The first of the sauces. */
 	public static final int SAUCES = 6;
-	/** So many go in, one has to choose. Hot does not count, it always goes in. */
+	/** So many go in, one has to choose. Hot does not count. */
 	public static final int ROOM = 3;
 	public static final int HERB = 1 << 6, GARLIC = 1 << 7, HOT = 1 << 8;
 	public static final String GOLD = "gold", RAINBOW = "rainbow";
@@ -42,7 +42,7 @@ public final class Doener {
 	static int fit(int extras) {
 		int bits = extras & (1 << EXTRAS.size()) - 1;
 		while (count(bits) > ROOM) bits &= ~Integer.highestOneBit(bits & ~HOT);
-		return bits | HOT;
+		return bits;
 	}
 
 	/** @param extras one bit for each of {@link #EXTRAS} */

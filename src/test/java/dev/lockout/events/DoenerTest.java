@@ -12,8 +12,8 @@ class DoenerTest {
 			int fit = Doener.fit(extras);
 			assertTrue(Doener.count(fit) <= Doener.ROOM);
 			assertEquals(Math.min(Doener.ROOM, Doener.count(extras)), Doener.count(fit));
-			assertTrue((fit & Doener.HOT) != 0, "it is always hot");
-			assertEquals(0, fit & ~(extras | Doener.HOT), "nothing that was not ordered");
+			assertEquals(extras & Doener.HOT, fit & Doener.HOT, "hot only for those who want it");
+			assertEquals(0, fit & ~extras, "nothing that was not ordered");
 		}
 	}
 }

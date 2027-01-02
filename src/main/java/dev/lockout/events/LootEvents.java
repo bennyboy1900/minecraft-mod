@@ -113,6 +113,7 @@ final class LootEvents {
 				if (trader == null) continue;
 				trader.getOffers().clear();
 				List<String> deals = new ArrayList<>(DEALS);
+				deals.removeIf(d -> Gifts.scarce(d.split(">")[1]) && random.nextBoolean());
 				Collections.shuffle(deals, new Random(random.nextLong()));
 				for (String deal : deals.subList(0, 6)) {
 					ItemStack cost = Gifts.parse(deal.split(">")[0]);
@@ -149,9 +150,9 @@ final class LootEvents {
 			if (spin == null) {
 				if (!sneaked(player) || number(player) >= 3 || left() < SPIN + 5) return;
 				count(player, 1);
-				int first = random.nextInt(5);
-				int second = random.nextInt(100) < 55 ? first : random.nextInt(5);
-				int third = second == first && random.nextInt(100) < 55 ? first : random.nextInt(5);
+				int first = symbol();
+				int second = random.nextInt(100) < 55 ? first : symbol();
+				int third = second == first && random.nextInt(100) < 55 ? first : symbol();
 				spins.put(player.getUUID(), new int[]{time, first, second, third});
 				CompoundTag tag = new CompoundTag();
 				tag.putString("a", SYMBOLS.get(first));
@@ -186,6 +187,10 @@ final class LootEvents {
 				Gifts.hand(player, Gifts.roll(1, random));
 				sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 1, 1);
 			} else sound(player, SoundEvents.VILLAGER_NO, 0.7F, 1);
+		}
+
+		private int symbol() {
+			return SYMBOLS.indexOf(Gifts.pick(SYMBOLS, random));
 		}
 
 		private void prize(ServerPlayer player, String item) {

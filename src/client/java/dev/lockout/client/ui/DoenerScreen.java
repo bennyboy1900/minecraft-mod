@@ -14,7 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
-/** The menu of the döner stand: everything that can go in, a look at how it turns out, and at the end the one question. */
+/** The menu of the döner stand: everything that can go in, a look at how it turns out. */
 public final class DoenerScreen extends BaseScreen {
 	private static final float W = 392, H = 250;
 	private static final int PAPER = 0xFFF6F1E4, EDGE = 0xFFC62A2C, INK = 0xFF2C2320, SOFT = 0xFF8A7B6C, LINE = 0xFFE0D6C2, GREEN = 0xFF3F9A45;
@@ -24,10 +24,7 @@ public final class DoenerScreen extends BaseScreen {
 	private static int meat, extras = 0b110000011;
 
 	private final ItemStack price;
-	/** Runs away from the mouse when the question is asked. */
-	private boolean asked;
-	private float askedAt, noX, noY, fullAt = -10;
-	private int fled;
+	private float fullAt = -10;
 	private float scale = 1, left, top;
 
 	private DoenerScreen(ItemStack price) {
@@ -107,21 +104,16 @@ public final class DoenerScreen extends BaseScreen {
 			d.text(Component.literal(price.getCount() + "× ").append(price.getHoverName()), at + 21, 224, 1, enough ? INK : EDGE);
 		}
 		float o = widget("order", W - 126, 217, 116, 23, b -> {
-			if (asked) return;
 			if (!enough) {
 				UiSounds.play(Sounds.DENY, 1, 0.7F);
 				return;
 			}
 			UiSounds.click();
-			asked = true;
-			askedAt = age;
-			noX = 236;
-			noY = 150;
-			ClientMatch.send("event", "doener_ask", 0);
+			ClientMatch.send("event", "doener", meat | extras << 2);
+			onClose();
 		});
 		d.rect(W - 126, 217, 116, 23, enough ? Style.mix(EDGE, 0xFFFF6A50, o * 0.6F) : 0xFFB9AEA0);
 		d.fittedCentered(text(enough ? "order" : "poor"), W - 68, 224, 1.1F, 108, 0xFFFFFFFF);
-		if (asked) question();
 	}
 
 	private float head(Component title, float x, float y, float w) {
@@ -147,7 +139,6 @@ public final class DoenerScreen extends BaseScreen {
 
 	private void row(String part, int colour, float x, float y, float w, boolean on, boolean round, Runnable action, boolean full) {
 		float o = widget(part, x, y, w, 26, b -> {
-			if (asked) return;
 			if (full) {
 				// Nothing more fits. The number at the top says why.
 				fullAt = age;
@@ -163,54 +154,5 @@ public final class DoenerScreen extends BaseScreen {
 		d.fitted(text(part), x + 8, y + 4, 0.95F, w - 20, on ? INK : full ? 0xFFB5A998 : SOFT);
 		d.fitted(text(part + ".does"), x + 8, y + 15, 0.75F, w - 11, on ? GREEN : full ? 0xFFB5A998 : SOFT);
 		if (on) d.text(Component.literal("✔"), x + w - 11, y + 4, 0.9F, GREEN);
-	}
-
-	/** He has asked this a thousand times, and nobody has ever said no. */
-	private void question() {
-		float in = Style.easeBack((age - askedAt) / 0.25F);
-		d.rect(0, 0, W, H, Style.alpha(0xFF1A0C08, 0.72F * Math.min(1, (age - askedAt) * 6)));
-		d.at(W / 2, 108, Math.max(0.05F, in), () -> {
-			d.rect(-112, -34, 224, 62, 0xFF23252B);
-			d.rect(-110, -32, 220, 58, 0xFFFDFBF5);
-			d.centered(text("hot.question"), 0, -20, 2.4F, EDGE);
-			d.fittedCentered(text("hot.hint" + Math.min(3, fled)), 0, 10, 0.9F, 206, SOFT);
-		});
-		float o = widget("yes", 72, 150, 112, 30, b -> {
-			UiSounds.click();
-			extras |= Doener.HOT;
-			ClientMatch.send("event", "doener", meat | extras << 2);
-			onClose();
-		});
-		float pulse = 0.5F + 0.5F * Mth.sin(age * 5);
-		d.rect(72 - 2 * pulse, 150 - 2 * pulse, 112 + 4 * pulse, 30 + 4 * pulse, Style.alpha(0xFFFF8A4D, 0.5F));
-		d.rect(72, 150, 112, 30, Style.mix(EDGE, 0xFFFF6A50, o));
-		d.centered(text("yes"), 128, 160, 1.4F, 0xFFFFFFFF);
-		if (fled >= 4) {
-			// It has given up.
-			widget("no", noX, noY, 84, 30, b -> UiSounds.play(Sounds.DENY, 1, 0.7F));
-			d.rect(noX, noY, 84, 30, 0xFF6A625A);
-			d.centered(text("no.gone"), noX + 42, noY + 10, 1.2F, 0xFFB9AEA0);
-			return;
-		}
-		float over = widget("no", noX - 6, noY - 6, 96, 42, b -> flee());
-		if (over > 0.35F) flee();
-		d.rect(noX, noY, 84, 30, 0xFF8A7B6C);
-		d.centered(text("no"), noX + 42, noY + 10, 1.2F, 0xFFFFFFFF);
-	}
-
-	private void flee() {
-		fled++;
-		UiSounds.play(Sounds.DENY, 1 + 0.12F * fled, 0.7F);
-		ClientMatch.send("event", "doener_no", 0);
-		float mx = (d.g.mouseX() - left) / scale, my = (d.g.mouseY() - top) / scale;
-		float[][] places = {{10, 30}, {298, 30}, {298, 196}, {10, 196}, {154, 200}};
-		int n = fled % places.length;
-		for (int i = 0; i < places.length; i++) {
-			float[] p = places[(n + i) % places.length];
-			if (Math.hypot(p[0] + 42 - mx, p[1] + 15 - my) < 90) continue;
-			noX = p[0];
-			noY = p[1];
-			return;
-		}
 	}
 }

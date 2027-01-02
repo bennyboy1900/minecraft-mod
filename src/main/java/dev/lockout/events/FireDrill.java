@@ -139,7 +139,7 @@ final class FireDrill extends Run {
 			ItemStack splash = new ItemStack(Items.SPLASH_POTION);
 			splash.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.FIRE_RESISTANCE));
 			Gifts.hand(p, splash);
-			Gifts.hand(p, Gifts.parse(choose(EXTRAS)));
+			Gifts.hand(p, Gifts.parse(Gifts.pick(EXTRAS, random)));
 			sound(p, SoundEvents.VAULT_EJECT_ITEM, 1, 1);
 			particles(p.level(), ParticleTypes.HAPPY_VILLAGER, p.position().add(0, 1, 0), 24, 0.6, 0);
 		});

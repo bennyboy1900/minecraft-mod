@@ -281,7 +281,7 @@ final class PowerEvents {
 			BlockPos from = p.blockPosition().offset((int) (random.nextGaussian() * 4), 2, (int) (random.nextGaussian() * 4));
 			if (!p.level().getBlockState(from).isAir()) return;
 			for (int i = 0; i < 12 && p.level().getBlockState(from.above()).isAir(); i++) from = from.above();
-			Item item = choose(pool);
+			Item item = Gifts.pick(pool, random);
 			drop(p.level(), Vec3.atCenterOf(from), new ItemStack(item, 1 + random.nextInt(Math.min(6, item.getDefaultMaxStackSize()))));
 			sound(p.level(), Vec3.atCenterOf(from), SoundEvents.ITEM_PICKUP, 0.8F, 0.6F);
 		}

@@ -201,7 +201,17 @@ final class SuperRod extends Run {
 		else fly(player, line.at, Gifts.parse(got));
 	}
 
+	/** Scarce things are thrown back every other time. */
 	private String roll(List<String> fish) {
+		String got = draw(fish);
+		for (int i = 0; Gifts.scarce(got) && i < 20; i++) {
+			if (i == 0 && random.nextBoolean()) return got;
+			got = draw(fish);
+		}
+		return got;
+	}
+
+	private String draw(List<String> fish) {
 		int sum = 0;
 		for (String f : fish) sum += Integer.parseInt(f.substring(0, f.indexOf(' ')));
 		int n = random.nextInt(sum);
@@ -242,7 +252,7 @@ final class SuperRod extends Run {
 			return;
 		}
 		String has = BELONGINGS.get(BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).getPath());
-		if (has != null) fly(player, at, Gifts.parse(has));
+		if (has != null && (!Gifts.scarce(has) || random.nextBoolean())) fly(player, at, Gifts.parse(has));
 		else fly(player, at, Gifts.roll(1, random));
 	}
 

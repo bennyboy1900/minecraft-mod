@@ -15,6 +15,8 @@ public final class Casino {
 	public static final double BEST_CHANCE = 0.9;
 	/** How fast the rocket climbs: doubled after about four and a half seconds. */
 	private static final double CLIMB = 0.0075;
+	/** The way to the dragon. Events give these half as often as everything else. */
+	public static final List<String> SCARCE = List.of("blaze_rod", "blaze_powder", "ender_pearl", "ender_eye");
 	/** Things in one contract. */
 	public static final int CONTRACT = 5;
 
@@ -62,7 +64,26 @@ public final class Casino {
 			if (weigh(prizes, goal, middle).average() > goal) low = middle;
 			else high = middle;
 		}
-		return weigh(prizes, goal, high);
+		return halve(weigh(prizes, goal, high));
+	}
+
+	/** What is scarce comes half as often. Its neighbours share the rest in a way that the average stays the same. */
+	private static Table halve(Table table) {
+		List<Prize> prizes = table.prizes;
+		double[] chances = table.chances;
+		for (int i = 0; i < chances.length; i++) {
+			if (!SCARCE.contains(prizes.get(i).item)) continue;
+			int up = i - 1, down = i + 1;
+			while (up >= 0 && SCARCE.contains(prizes.get(up).item)) up--;
+			while (down < chances.length && SCARCE.contains(prizes.get(down).item)) down++;
+			if (up < 0 || down >= chances.length) continue;
+			double high = prizes.get(up).value, low = prizes.get(down).value, free = chances[i] / 2;
+			double share = high - low < 1e-9 ? 0.5 : (prizes.get(i).value - low) / (high - low);
+			chances[i] -= free;
+			chances[up] += free * share;
+			chances[down] += free * (1 - share);
+		}
+		return table;
 	}
 
 	private static Table weigh(List<Prize> prizes, double goal, double steep) {

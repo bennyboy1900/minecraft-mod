@@ -51,7 +51,7 @@ final class MultiplayerEvents {
 		g.add("shared_damage", "bone_meal", "bad", 4, 45, 0.9, "health", Scene::group, GroupEvents.SharedDamage::new);
 		g.add("player_magnet", "iron_ingot", "mixed", 4, 35, 1, "push", s -> s.close(80), () -> new GroupEvents.Poles(true));
 		g.add("player_repulsion", "slime_ball", "mixed", 4, 35, 1, "push", s -> s.close(40) && !s.end(), () -> new GroupEvents.Poles(false));
-		g.add("random_pov", "ender_eye", "bad", 5, 30, 1, "camera", s -> s.group() && s.sameLevel() && !s.end(), GroupEvents.Eyes::new);
+		g.add("random_pov", "ender_eye", "bad", 5, 30, 1, "camera", s -> s.group() && s.close(64) && !s.end(), GroupEvents.Eyes::new);
 		g.add("teleport_chaos", "ender_pearl", "mixed", 6, 3, 0.9, "place push", s -> s.overworld(), GroupEvents.TeleportChaos::new);
 		return g.list;
 	}

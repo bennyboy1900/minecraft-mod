@@ -440,6 +440,7 @@ final class CarnivalEvents {
 			if (watchers.containsKey(p.getUUID())) return;
 			Watcher w = new Watcher();
 			List<Integer> all = new ArrayList<>(java.util.stream.IntStream.range(0, SAMPLES.size()).boxed().toList());
+			all.removeIf(i -> Gifts.scarce(SAMPLES.get(i)) && random.nextBoolean());
 			while (w.spots.size() < 3) w.spots.add(all.remove(random.nextInt(all.size())));
 			watchers.put(p.getUUID(), w);
 			next(p, w);

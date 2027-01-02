@@ -1,6 +1,7 @@
 package dev.lockout.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.lockout.client.CameraRig;
 import dev.lockout.client.events.EventCamera;
 import dev.lockout.client.render.Charges;
@@ -71,10 +72,13 @@ abstract class CameraMixin {
 		}
 	}
 
-	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
-	private void lockout$fov(float partialTicks, CallbackInfoReturnable<Float> cir) {
-		float fov = CameraRig.shot() != null ? CameraRig.shot().fov() : cir.getReturnValueF();
-		cir.setReturnValue(Math.clamp(fov * CameraRig.zoom(), 10, 160));
+	/** Passed on and never returned early: the zoom key of other mods changes the same number and would be skipped. */
+	@ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))
+	private float lockout$fov(float fov) {
+		float zoom = CameraRig.zoom();
+		if (CameraRig.shot() != null) fov = CameraRig.shot().fov();
+		else if (zoom == 1) return fov;
+		return Math.clamp(fov * zoom, Math.min(fov, 10), 160);
 	}
 
 	/** Tiny players stand closer to walls than the picture normally begins. */

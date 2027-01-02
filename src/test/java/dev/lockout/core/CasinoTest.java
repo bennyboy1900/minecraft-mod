@@ -49,4 +49,15 @@ class CasinoTest {
 		assertTrue(sum <= 150.001 && sum > 149);
 		assertTrue(Casino.change(0.01, coins).isEmpty());
 	}
+
+	@Test
+	void scarceThingsComeHalfAsOften() {
+		for (String scarce : List.of("ender_pearl", "blaze_rod")) {
+			List<Casino.Prize> list = List.of(new Casino.Prize("coal", 1, 1), new Casino.Prize("iron", 1, 5), new Casino.Prize(scarce, 1, 9), new Casino.Prize("gold", 1, 12), new Casino.Prize("diamond", 1, 60));
+			Casino.Table with = Casino.balance(list, 8), without = Casino.balance(list.stream().map(p -> p.item().equals(scarce) ? new Casino.Prize("thing", 1, 9) : p).toList(), 8);
+			assertEquals(without.chances()[2] / 2, with.chances()[2], 1e-9);
+			assertEquals(without.average(), with.average(), 1e-9);
+			assertEquals(1, java.util.Arrays.stream(with.chances()).sum(), 1e-9);
+		}
+	}
 }

@@ -256,7 +256,7 @@ public final class GeneView {
 
 	/** Still has a body of its own. */
 	private static boolean plainly(AvatarRenderState body) {
-		return !body.isInvisible && !HeroView.is(body) && !Morphs.is(body) && !FatView.is(body);
+		return !body.isInvisible && !HeroView.is(body) && !Morphs.is(body) && !FatView.is(body) && !BoneBody.is(body);
 	}
 
 	private static void lie(HumanoidModel<?> m, Look l) {
