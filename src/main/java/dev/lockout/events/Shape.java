@@ -149,6 +149,22 @@ public final class Shape {
 		if (before == null ? width != 1 : before != width) entity.refreshDimensions();
 	}
 
+	/**
+	 * The game only measures a body again when it is told to. If that gets lost, the picture has the right size again, but the hitbox and the
+	 * name above it stay where they were. So everybody who is not as big as they should be is measured once more.
+	 */
+	public static void check(Iterable<? extends Entity> all) {
+		for (Entity e : all) {
+			if (!(e instanceof LivingEntity living) || e.isRemoved()) continue;
+			EntityDimensions right = living.getDimensions(e.getPose());
+			if (off(e.getBbWidth(), right.width()) || off(e.getBbHeight(), right.height()) || off(e.getEyeHeight(), right.eyeHeight())) e.refreshDimensions();
+		}
+	}
+
+	private static boolean off(float now, float right) {
+		return Math.abs(now - right) > 1e-3F;
+	}
+
 	public static void forget(boolean client) {
 		(client ? CLIENT : SERVER).clear();
 		(client ? CLIENT_BODIES : SERVER_BODIES).clear();

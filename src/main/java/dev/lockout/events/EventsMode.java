@@ -200,6 +200,7 @@ public final class EventsMode extends Mode {
 		regrowth.tick();
 		surf.tick();
 		Crawl.tick(match.server);
+		Shape.check(match.server.getPlayerList().getPlayers());
 		boolean alone = alone();
 		if (now % 20 == 0) rooms.sweep(alone);
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);

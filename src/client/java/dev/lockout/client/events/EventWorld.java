@@ -220,6 +220,7 @@ public final class EventWorld {
 		dev.lockout.client.render.Plastic.tick(ClientMatch.present && ClientMatch.isEvents() && ClientMatch.state.isPlaying() && EventView.active("lego_world"));
 		Bodies.tick();
 		Morphs.tick();
+		if (Minecraft.getInstance().level != null) dev.lockout.events.Shape.check(Minecraft.getInstance().level.entitiesForRendering());
 		if (!ClientMatch.isEvents() || !ClientMatch.state.isPlaying()) {
 			TornadoView.clear();
 			TsunamiView.clear();

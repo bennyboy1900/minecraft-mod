@@ -405,6 +405,20 @@ final class Console {
 					throw new IllegalStateException(e);
 				}
 			});
+			// How big everybody is for this client, and how big they should be.
+			case "sizes" -> {
+				return context.computeOnClient(client -> client.level.players().stream().map(p -> p.getPlainTextName() + " " + p.getBbHeight() + "/"
+						+ p.getDimensions(p.getPose()).height() + " scale " + p.getScale() + " " + p.getPose()).toList().toString());
+			}
+			// As if the news that somebody is big again had got lost: everybody else keeps the body of a tiny player.
+			case "stale" -> context.runOnClient(client -> client.level.players().forEach(p -> {
+				if (p == client.player) return;
+				var size = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+				size.setBaseValue(0.12);
+				p.refreshDimensions();
+				size.setBaseValue(1);
+				p.getAttributes().getAttributesToUpdate().clear();
+			}));
 			case "state" -> {
 				return context.computeOnClient(client -> ClientMatch.state + " timer " + ClientMatch.timer + " running " + ClientMatch.running
 						+ " pos " + client.player.position() + " in " + client.level.dimension().identifier() + " fps " + client.getFps() + " trailer " + dev.lockout.client.tutorial.TutorialClient.progress());
