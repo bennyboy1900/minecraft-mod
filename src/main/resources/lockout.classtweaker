@@ -9,3 +9,4 @@ accessible	field	net/minecraft/world/entity/Mob	goalSelector	Lnet/minecraft/worl
 accessible	field	net/minecraft/world/entity/Mob	lootTable	Ljava/util/Optional;
 accessible	field	net/minecraft/world/entity/boss/enderdragon/EnderDragon	nodes	[Lnet/minecraft/world/level/pathfinder/Node;
 accessible	field	net/minecraft/client/gui/components/BossHealthOverlay	events	Ljava/util/Map;
+accessible	field	net/minecraft/world/entity/Mob	goalSelector	Lnet/minecraft/world/entity/ai/goal/GoalSelector;

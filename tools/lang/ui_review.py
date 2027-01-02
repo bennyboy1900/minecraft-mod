@@ -81,6 +81,7 @@ a('.item_event.desc','Only works in "%s". Click starts it.','Geht nur in „%s�
 T='.item.'
 a(T+'outfit','Starter kit','Startausrüstung')
 a(T+'boomerang','Boomerang sword','Bumerang-Schwert')
+a(T+'auto_mlg','Auto MLG bucket','Auto-MLG-Eimer')
 a(T+'oven_pickaxe','Oven pickaxe','Ofen-Spitzhacke')
 a(T+'lumberjack','Lumberjack axe','Holzfäller-Axt')
 a(T+'surf_shield','Surf shield','Surf-Schild')

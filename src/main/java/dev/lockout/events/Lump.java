@@ -46,6 +46,11 @@ final class Lump {
 		return new net.minecraft.util.Brightness(Math.max(block, 3), sky);
 	}
 
+	/** Takes the light of where it is going, not of where it comes from. */
+	void lit(ServerLevel level, Vec3 there) {
+		if (!gone()) display.setBrightnessOverride(light(level, there));
+	}
+
 	private Transformation shape() {
 		Vector3f corner = new Vector3f(-0.5F * size).rotate(turn);
 		return new Transformation(corner, new Quaternionf(turn), new Vector3f(size), new Quaternionf());

@@ -18,6 +18,7 @@ public final class Ages {
 			new Batch("2027-01-02", """
 					london"""),
 			new Batch("2027-01-02", """
+					auto_mlg bare_hands
 					forbidden_word mob_call spells"""),
 			new Batch("2027-01-02", """
 					full_enchant"""),

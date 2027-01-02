@@ -88,6 +88,7 @@ statue|Do Not Blink|Nicht blinzeln|It only moves when you look away.|Sie bewegt 
 bodyguard|Bodyguard|Leibwächter|A golem protects you.|Ein Golem beschützt dich.
 parachute|Farm Delivery|Bauernhof frei Haus|Animals drop in by parachute. You can keep them.|Tiere landen mit Fallschirm. Du darfst sie behalten.
 hunters|Bounty Hunters|Kopfgeldjäger|Three killers are after you. Kill them for loot.|Drei Killer sind hinter dir her. Besiege sie für Loot.
+bare_hands|No Wall Is Safe|Keine Wand ist sicher|Monsters are twice as fast and dig through any block with their bare hands. Hiding does not help.|Monster sind doppelt so schnell und buddeln sich mit bloßen Händen durch jeden Block. Verstecken bringt nichts.
 chameleon|Chameleons|Chamäleons|All monsters are invisible.|Alle Monster sind unsichtbar.
 thief|Stop the Thief|Haltet den Dieb|A fox stole your stuff. Get it!|Ein Fuchs hat dich beklaut. Hol ihn dir!
 swap|Musical Chairs|Bäumchen wechsle dich|You all keep swapping places.|Ihr tauscht ständig die Plätze.
@@ -332,6 +333,8 @@ heart_theft.up|You stole %s hearts. They're yours now.|Du hast %s Herzen geklaut
 heart_theft.down|You lost %s hearts. They stay gone for now.|Dir fehlen %s Herzen. Die sind erst mal weg.
 heart_theft.reset|%s died. The stolen hearts are back where they belong.|%s ist gestorben. Die geklauten Herzen sind wieder da, wo sie hingehören.
 who_is_who.animal|That was a %s|Das war: %s
+auto_mlg.lore|Deep falls: lands you in water on its own, not in the Nether|Tiefe Stürze: setzt von selbst Wasser unter dich, nicht im Nether
+auto_mlg.done|Your bucket does the MLG for you now!|Dein Eimer macht ab jetzt den MLG für dich!
 boomerang.lore|Right-click: throw it, it comes back|Rechtsklick: werfen, kommt zurück
 boomerang.done|Your sword can fly now!|Dein Schwert kann jetzt fliegen!
 bubblegum.full|No free slot for the gum|Kein freier Platz für das Kaugummi
@@ -1143,6 +1146,7 @@ rift|The Rift|Erdspalte|The ground tears open and the gorge is coming for you. J
 cube_planet|Cube Planet|Würfelplanet|The world has edges now. It folds straight down just ahead of you.|Die Welt hat jetzt Kanten. Kurz vor dir klappt sie senkrecht nach unten.
 atlantis|Atlantis|Atlantis|You swim through the air, the fish do too. Jump goes up, sneak goes down.|Du schwimmst durch die Luft, die Fische auch. Springen geht hoch, Schleichen runter.
 lego_world|Brick World|Noppenwelt|Everything is made of plastic bricks. Mobs fall to pieces when they die.|Alles ist aus Plastiksteinen. Mobs zerfallen in ihre Einzelteile.
+auto_mlg|Auto MLG|Auto MLG|Fall 10 blocks or more and your water bucket saves you on its own. It only has to be in your inventory. Works forever, except in the Nether.|Fällst du 10 Blöcke oder tiefer, rettet dich dein Wassereimer von selbst. Er muss nur im Inventar sein. Klappt für immer, nur nicht im Nether.
 boomerang|Boomerang Sword|Bumerang-Schwert|Right-click throws your sword. It hits everything on the way and comes back.|Rechtsklick wirft dein Schwert. Es trifft alles auf dem Weg und kommt zurück.
 bubblegum|Bubble Gum|Kaugummi|Hold right-click to blow a bubble and float up. Too big and it sticks to your face.|Halt Rechtsklick und du schwebst an deiner Blase hoch. Zu groß, und sie klebt dir im Gesicht.
 shrink_ray|Shrink Ray|Schrumpfstrahler|Left-click shrinks, right-click grows. Sneak to aim at yourself.|Linksklick macht klein, Rechtsklick macht groß. Beim Schleichen triffst du dich selbst.

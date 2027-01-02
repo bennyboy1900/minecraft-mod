@@ -31,6 +31,7 @@ public final class ReviewItems {
 		add("boomerang", "gear", () -> GearEvents.mark(new ItemStack(Items.IRON_SWORD), Marks.BOOMERANG, "boomerang"));
 		add("oven_pickaxe", "gear", () -> GearEvents.mark(new ItemStack(Items.DIAMOND_PICKAXE), Marks.SMELTING, "oven_pickaxe"));
 		add("lumberjack", "gear", () -> GearEvents.mark(new ItemStack(Items.DIAMOND_AXE), Marks.FELLING, "lumberjack"));
+		add("auto_mlg", "gear", () -> GearEvents.mark(new ItemStack(Items.WATER_BUCKET), Marks.AUTO_MLG, "auto_mlg"));
 		add("surf_shield", "gear", ShieldSurf::shield);
 
 		for (Item item : List.of(Hardware.SCOOTER, Hardware.EXTINGUISHER, Hardware.JACKHAMMER)) {
