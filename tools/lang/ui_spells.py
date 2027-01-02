@@ -43,7 +43,7 @@ web|Spider web|Spinnennetz
 hole|Hole|Loch
 fly|Fly|Fliegen
 teleport|Teleport|Teleport
-rocket|Human rocket|Rakete
+rocket|Rockets|Raketen
 jump|Giant leap|Riesensprung
 speed|Turbo|Turbo
 swap|Swap places|Platztausch

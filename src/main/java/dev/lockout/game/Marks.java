@@ -27,6 +27,8 @@ public final class Marks {
 	public static final DataComponentType<Boolean> FELLING = register("felling");
 	/** A sword that flies and comes back. */
 	public static final DataComponentType<Boolean> BOOMERANG = register("boomerang");
+	/** A water bucket that catches every deep fall on its own. */
+	public static final DataComponentType<Boolean> AUTO_MLG = register("auto_mlg");
 	/** A shield that slides down hills with its owner on top. */
 	public static final DataComponentType<Boolean> SURF = register("surf");
 	/** Became food for the length of an event and turns back afterwards. */

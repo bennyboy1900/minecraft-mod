@@ -1,9 +1,9 @@
 package dev.lockout.client.events;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.lockout.client.ClientMatch;
 import dev.lockout.client.Style;
-import dev.lockout.client.render.World3D;
 import dev.lockout.client.speech.Listener;
 import dev.lockout.client.speech.Vocabulary;
 import dev.lockout.client.ui.Draw;
@@ -12,9 +12,13 @@ import dev.lockout.core.Spell;
 import dev.lockout.core.SpokenSpells;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
@@ -29,10 +33,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Spells by voice: what was said, the book of everything found so far, and the light that comes out of hands and eyes. */
+/** Spells by voice: what was said, the book of everything found so far, and the light that comes out of the eyes. */
 final class SpellView {
 	static final String ID = "spells";
 	private static final int SHOW = 1500, FRIEND = 2600, NOTE = 1300, BEST = 7000, HINT = 14000;
+	private static final Identifier BEAM = Identifier.withDefaultNamespace("textures/entity/beacon/beacon_beam.png");
 	private static final int ROW = 8, CELL = 13;
 
 	/** @param into what hocus-pocus has turned into, otherwise null */
@@ -42,15 +47,11 @@ final class SpellView {
 	private record Wait(float from, int ticks) {
 	}
 
-	private record Ray(int entity, Vec3 to, int color, float since) {
-	}
-
 	private record Laser(float since, float until) {
 	}
 
 	private static final Map<Spell, Wait> WAITS = new EnumMap<>(Spell.class);
 	private static final List<Cast> FRIENDS = new ArrayList<>();
-	private static final List<Ray> RAYS = new ArrayList<>();
 	private static final Map<Integer, Laser> LASERS = new HashMap<>();
 	private static Cast own;
 	/** Why nothing has happened. */
@@ -122,7 +123,6 @@ final class SpellView {
 				noteSince = Util.getMillis();
 				if (wait) UiSounds.play(SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.5F);
 			}
-			case "spell_ray" -> RAYS.add(new Ray(tag.getIntOr("entity", -1), at, tag.getIntOr("color", 0xFFFFFFFF), now));
 			case "spell_laser" -> LASERS.put(tag.getIntOr("entity", -1), new Laser(now, now + tag.getIntOr("ticks", 20)));
 			case "spell_end" -> {
 				best = tag.getListOrEmpty("best").stream().map(t -> (CompoundTag) t).toList();
@@ -139,7 +139,6 @@ final class SpellView {
 	static void clear() {
 		WAITS.clear();
 		FRIENDS.clear();
-		RAYS.clear();
 		LASERS.clear();
 		own = null;
 		note = null;
@@ -262,39 +261,45 @@ final class SpellView {
 	// ------------------------------------------------------------------ light
 
 	static void render(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float now, float partial) {
-		RAYS.removeIf(r -> now > r.since + 9);
 		LASERS.values().removeIf(l -> now > l.until);
-		if (RAYS.isEmpty() && LASERS.isEmpty()) return;
+		if (LASERS.isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();
-		World3D.lights(pose, out, camera, lights -> {
-			for (Ray r : RAYS) {
-				Entity by = client.level.getEntity(r.entity);
-				if (by == null) continue;
-				float left = 1 - Math.max(0, now - r.since) / 9;
-				Vec3 from = hand(by, partial, client);
-				World3D.ray(lights, camera, from, r.to, 0.3 * left + 0.05, Style.alpha(r.color, left), Style.alpha(r.color, left));
-				World3D.ray(lights, camera, from, r.to, 0.09 * left + 0.02, Style.alpha(0xFFFFFFFF, left), Style.alpha(0xFFFFFFFF, left));
+		pose.pushPose();
+		pose.translate(-camera.x, -camera.y, -camera.z);
+		out.submitCustomGeometry(pose, RenderTypes.eyes(BEAM), (p, buffer) -> LASERS.forEach((id, l) -> {
+			Entity by = client.level.getEntity(id);
+			if (by == null) return;
+			Vec3 eye = by.getEyePosition(partial), look = by.getViewVector(partial), up = by.getUpVector(partial), side = look.cross(up).normalize();
+			Vec3 end = client.level.clip(new ClipContext(eye, eye.add(look.scale(40)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by)).getLocation();
+			boolean mine = by == client.player && client.options.getCameraType().isFirstPerson();
+			float on = Math.min(1, (now - l.since) / 3) * Math.clamp((l.until - now) / 4, 0, 1), beat = EventView.calm() ? 1 : 1 + 0.2F * Mth.sin(now * 2.3F);
+			float wide = on * beat * (mine ? 0.5F : 1);
+			for (int s = -1; s <= 1; s += 2) {
+				Vec3 from = eye.add(side.scale(s * 0.13)).add(look.scale(mine ? 1.1 : 0.28)).subtract(up.scale(mine ? 0.3 : 0));
+				// Thin and almost white inside, red around it.
+				beam(p, buffer, from, end, side, up, 0.03F * wide, now, 0xFFFFB0A0);
+				beam(p, buffer, from, end, side, up, 0.055F * wide, now, 0xFFFF2018);
+				beam(p, buffer, from, end, side, up, 0.085F * wide, -now, 0xFFA01008);
 			}
-			LASERS.forEach((id, l) -> {
-				Entity by = client.level.getEntity(id);
-				if (by == null) return;
-				Vec3 eye = by.getEyePosition(partial), look = by.getViewVector(partial), side = look.cross(by.getUpVector(partial)).normalize();
-				Vec3 end = client.level.clip(new ClipContext(eye, eye.add(look.scale(40)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by)).getLocation();
-				boolean mine = by == client.player && client.options.getCameraType().isFirstPerson();
-				float on = Math.min(1, (now - l.since) / 3) * Math.clamp((l.until - now) / 4, 0, 1), beat = EventView.calm() ? 1 : 1 + 0.2F * Mth.sin(now * 2.3F);
-				for (int s = -1; s <= 1; s += 2) {
-					Vec3 from = eye.add(side.scale(s * 0.13)).add(look.scale(mine ? 0.5 : 0.28)).subtract(by.getUpVector(partial).scale(mine ? 0.16 : 0));
-					World3D.ray(lights, camera, from, end, 0.16 * beat, Style.alpha(0xFFFF2A2A, on), Style.alpha(0xFFFF2A2A, on));
-					World3D.ray(lights, camera, from, end, 0.05 * beat, Style.alpha(0xFFFFE0D8, on), Style.alpha(0xFFFFE0D8, on));
-				}
-			});
-		});
+		}));
+		pose.popPose();
 	}
 
-	/** The own hand is where one sees it. */
-	private static Vec3 hand(Entity e, float partial, Minecraft client) {
-		boolean mine = e == client.player && client.options.getCameraType().isFirstPerson();
-		Vec3 look = mine ? e.getViewVector(partial) : Vec3.directionFromRotation(0, e.getViewYRot(partial)), side = Vec3.directionFromRotation(0, e.getViewYRot(partial) + 90);
-		return e.getPosition(partial).add(0, e.getEyeHeight() - 0.4, 0).add(side.scale(0.4)).add(look.scale(0.8));
+	/** A square beam with the picture of the one over a beacon, which runs along it. */
+	private static void beam(PoseStack.Pose p, VertexConsumer buffer, Vec3 from, Vec3 to, Vec3 side, Vec3 up, float wide, float now, int color) {
+		float far = (float) from.distanceTo(to), run = -now * 0.35F;
+		for (int i = 0; i < 4; i++) {
+			double a = Math.PI / 2 * i + Math.PI / 4, b = a + Math.PI / 2;
+			Vec3 one = side.scale(Math.cos(a) * wide * 1.41).add(up.scale(Math.sin(a) * wide * 1.41)), two = side.scale(Math.cos(b) * wide * 1.41).add(up.scale(Math.sin(b) * wide * 1.41));
+			Vec3 normal = one.add(two).normalize();
+			corner(p, buffer, from.add(one), 0, run, color, normal);
+			corner(p, buffer, from.add(two), 1, run, color, normal);
+			corner(p, buffer, to.add(two), 1, run + far, color, normal);
+			corner(p, buffer, to.add(one), 0, run + far, color, normal);
+		}
+	}
+
+	private static void corner(PoseStack.Pose p, VertexConsumer buffer, Vec3 at, float u, float v, int color, Vec3 normal) {
+		buffer.addVertex(p, (float) at.x, (float) at.y, (float) at.z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(p, (float) normal.x, (float) normal.y, (float) normal.z);
 	}
 }

@@ -327,6 +327,11 @@ final class Console {
 			});
 			// rest on|off: nothing is drawn in between, so that waiting takes no time.
 			case "rest" -> Rest.on = a[1].equals("on");
+			// everyone <what>: every player, the others of bots as well, sends this to the running event, such as mic_ready.
+			case "everyone" -> world.getServer().runOnServer(server -> {
+				var match = dev.lockout.game.Match.of(server);
+				match.playing().forEach(p -> match.onAction(p, new ActionPayload("event", a[1].replace('*', ' '), 0)));
+			});
 			// alone: no event of its own accord for the next five minutes.
 			case "alone" -> world.getServer().runOnServer(server -> {
 				try {

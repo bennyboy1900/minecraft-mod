@@ -30,9 +30,9 @@ public enum Spell {
 	WEB("cobweb", 0xF0F0F0, 7, "spinnennetz, netz, spinne", "web, spider web, cobweb, spider"),
 	HOLE("bucket", 0x8A6A4A, 9, "loch, grube, falltür", "hole, pit, trap"),
 	// How one gets around.
-	FLY("feather", 0xCFF3FF, 7, "fliegen, flieg, fliege, flug, abheben", "fly, flying, flight"),
+	FLY("feather", 0xCFF3FF, 7, "fliegen, flieg, fliege, flug, abheben, abflug, katapult", "fly, flying, flight, launch, catapult"),
 	TELEPORT("ender_pearl", 0xC77DFF, 4, "teleport, teleportieren, beamen, beam", "teleport, blink, warp"),
-	ROCKET("firework_rocket", 0xFF6B9A, 9, "rakete, raketen, katapult, abflug", "rocket, rockets, launch, catapult"),
+	ROCKET("firework_rocket", 0xFF6B9A, 9, "rakete, raketen", "rocket, rockets"),
 	JUMP("rabbit_foot", 0x9BE870, 3, "springen, sprung, spring, hüpfen, hüpf", "jump, leap, hop"),
 	SPEED("sugar", 0x7AF0FF, 14, "turbo, tempo, schnell, schneller, rennen", "turbo, speed, fast, faster"),
 	SWAP("ender_eye", 0x7DE0B0, 5, "tauschen, tausch, tausche, wechsel", "swap, switch, swap places"),
@@ -57,7 +57,7 @@ public enum Spell {
 	// What it does to the world.
 	WALL("stone_bricks", 0xA8A8A8, 7, "mauer, wand, wände", "wall, walls"),
 	TOWER("scaffolding", 0xE0C080, 5, "turm, säule, aufzug", "tower, pillar, elevator"),
-	BRIDGE("oak_planks", 0xD0A060, 8, "brücke, steg", "bridge"),
+	BRIDGE("cherry_planks", 0xF0B0B8, 8, "brücke, steg", "bridge"),
 	TREE("oak_sapling", 0x6FCB5A, 8, "baum, bäume, wald", "tree, trees, forest"),
 	TUNNEL("diamond_pickaxe", 0x7AE8E0, 10, "tunnel, graben, bohrer, bagger", "tunnel, dig, drill"),
 	LIGHT("glowstone", 0xFFF0A0, 15, "licht, lampe, hell, leuchten", "light, lamp, bright"),

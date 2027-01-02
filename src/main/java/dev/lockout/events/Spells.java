@@ -106,7 +106,10 @@ final class Spells extends Magic {
 		mage.next = time + GAP;
 		mage.count++;
 		mage.name = p.getGameProfile().name();
-		p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		gesture(p, spell);
+		// A little of what it is made of comes out of the hand.
+		var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(spell.icon));
+		if (item != net.minecraft.world.item.Items.AIR) Prop.crumbs(p.level(), item, p.getEyePosition().add(p.getLookAngle().scale(1.3)).add(0, -0.4, 0), 8, 0.08);
 		boolean first = found.add(said);
 		CompoundTag tag = person(p);
 		tag.remove("id");

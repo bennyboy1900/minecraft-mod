@@ -35,6 +35,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nur allein getestet, nicht mit einem zweiten Spieler ohne Rechte
 
 **Random Events**
+- Zaubersprüche (2.1.2027): alle 62 einzeln gezaubert, aus der eigenen Sicht und von außen angesehen. Auf Gras mit zwei Wüstenzombies und einer Kuh. Nicht über das Mikrofon, nicht im Nether.
+- Auto MLG: 12 bis 24 Blöcke tief auf Gras, Stufen, hohes Gras, neben eine Truhe und im Laufen, 9 Blöcke (kein Wasser), Nether (kein Wasser), Eimer danach wieder voll
+- No Wall Is Safe: Haus aus Bruchstein und Glas, sechs Blöcke unter der Erde, auf einer Säule
 - Karte der seltenen Events mit schlichtem Goldrahmen (02.01.): im eigenen Spiel bei Schwarzem Loch, Geisterzug und Huhnzilla angesehen, auf Deutsch, mit GUI-Größe 2, 3 und 4. Nicht geprüft: Bens Modpack
 - Voll verzaubert (02.01.): im eigenen Spiel von der Walze bis zum fertigen Item angesehen, dazu ein Lauf mit drei Testspielern an der Oberfläche, auch mit Sterben und Verlassen mittendrin. Ein Test vergleicht die Liste der Verzauberungen mit den Regeln von Minecraft. Nicht geprüft: Klang mit Ohren, zwei echte Clients
 - Rucksack bei Heavy Load (02.01.): alle zehn Größen an Mitspielern von hinten, schräg und von vorne angesehen, dazu den eigenen beim Stehen, Laufen, Einsammeln und Wegwerfen. Mitspieler waren Testspieler. Nicht geprüft: zwei echte Clients, Bens Modpack, Shaderpacks

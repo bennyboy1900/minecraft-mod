@@ -85,6 +85,7 @@ public final class EventsMode extends Mode {
 	private final Genes genes;
 	private final Vault vault;
 	private final ShieldSurf.Riders surf;
+	private final AutoMlg mlg;
 	private final Chronicle chronicle;
 	private final Dubs dubs;
 	/** The event whose code is running right now. */
@@ -133,6 +134,7 @@ public final class EventsMode extends Mode {
 		genes = new Genes(match);
 		vault = new Vault(match);
 		surf = new ShieldSurf.Riders(match);
+		mlg = new AutoMlg(match);
 		chronicle = new Chronicle(match);
 		dubs = new Dubs(match);
 	}
@@ -192,6 +194,7 @@ public final class EventsMode extends Mode {
 		soft.values().removeIf(until -> until < now);
 		feather.values().removeIf(until -> until < now);
 		forever.tick();
+		mlg.tick();
 		drugs.tick();
 		genes.tick();
 		hardware.tick();
@@ -539,6 +542,7 @@ public final class EventsMode extends Mode {
 		lostHearts.clear();
 		fortune.clear();
 		forever.clear();
+		mlg.clear();
 		for (ServerPlayer player : match.online()) {
 			genes.forget(player);
 			hearts(player);
@@ -815,6 +819,7 @@ public final class EventsMode extends Mode {
 	@Override
 	public boolean allowDeath(ServerPlayer player, DamageSource source) {
 		chronicle.dying(player, culprit(source));
+		mlg.end(player);
 		forever.giveBack(player);
 		running((r, a) -> r.dying(player, source));
 		return true;
@@ -822,6 +827,7 @@ public final class EventsMode extends Mode {
 
 	@Override
 	public void onLeave(ServerPlayer player) {
+		mlg.end(player);
 		running((r, a) -> r.leave(player));
 	}
 
@@ -911,6 +917,7 @@ public final class EventsMode extends Mode {
 		float[] value = {amount};
 		if (source.is(DamageTypeTags.IS_FALL)) for (Active a : active) if (a.started && !a.over && a.run.falls(player)) return a.run.damageTaken(player, source, amount);
 		running((r, a) -> value[0] = r.damageTaken(player, source, value[0]));
+		if (source.is(DamageTypeTags.IS_FALL) && mlg.catches(player)) return 0;
 		if (source.is(DamageTypeTags.IS_FALL)) value[0] = surf.fall(player, value[0]);
 		if (source.is(DamageTypeTags.IS_FALL) && feather.containsKey(player.getUUID())) return 0;
 		if (source.is(DamageTypeTags.IS_FALL) && soft.containsKey(player.getUUID())) {

@@ -59,6 +59,7 @@ final class GearEvents {
 	static List<EventDef> mechanics() {
 		Group g = new Group("mechanics");
 		g.add("oven_pickaxe", "blast_furnace", "good", 2, 6, 1, "", s -> s.players().stream().anyMatch(p -> !marked(p, Marks.SMELTING)), () -> new Gift(Marks.SMELTING, "_pickaxe", Items.STONE_PICKAXE));
+		g.add("auto_mlg", "water_bucket", "good", 3, 8, 1.1, "", s -> s.players().stream().anyMatch(p -> !marked(p, Marks.AUTO_MLG)), () -> new Gift(Marks.AUTO_MLG, "water_bucket", Items.WATER_BUCKET));
 		g.add("lumberjack", "iron_axe", "good", 2, 6, 1, "", s -> s.players().stream().anyMatch(p -> !marked(p, Marks.FELLING)), () -> new Gift(Marks.FELLING, "_axe", Items.STONE_AXE));
 		g.add("double_craft", "crafting_table", "good", 2, 60, 1.1, "crafting", s -> true, DoubleCraft::new);
 		g.add("heavy_load", "anvil", "bad", 3, 45, 1.1, "speed", s -> s.players().stream().allMatch(p -> Weights.total(p) > 40), HeavyLoad::new);
@@ -240,8 +241,8 @@ final class GearEvents {
 		@Override
 		protected void tick(ServerPlayer p) {
 			if (time < 24 && time % 4 == 0) {
-				particles(p.level(), mark == Marks.SMELTING ? ParticleTypes.FLAME : ParticleTypes.CHERRY_LEAVES, p.position().add(0, 1.1, 0), 12, 0.45, 0.04);
-				sound(p, named(mark == Marks.SMELTING ? "entity.blaze.ambient" : "item.axe.strip"), 0.6F, 0.8F + time * 0.03F);
+				particles(p.level(), mark == Marks.SMELTING ? ParticleTypes.FLAME : mark == Marks.AUTO_MLG ? ParticleTypes.SPLASH : ParticleTypes.CHERRY_LEAVES, p.position().add(0, 1.1, 0), 12, 0.45, 0.04);
+				sound(p, named(mark == Marks.SMELTING ? "entity.blaze.ambient" : mark == Marks.AUTO_MLG ? "item.bucket.fill" : "item.axe.strip"), 0.6F, 0.8F + time * 0.03F);
 			}
 			if (time != 24) return;
 			Inventory inv = p.getInventory();
@@ -271,7 +272,7 @@ final class GearEvents {
 		stack.set(mark, true);
 		var lore = stack.getOrDefault(DataComponents.LORE, net.minecraft.world.item.component.ItemLore.EMPTY);
 		stack.set(DataComponents.LORE, lore.withLineAdded(Component.translatable("event.lockout." + event + ".lore")
-				.withStyle(s -> s.withItalic(false).withColor(mark == Marks.SMELTING ? 0xFFA64D : 0x8CF0A0))));
+				.withStyle(s -> s.withItalic(false).withColor(mark == Marks.SMELTING ? 0xFFA64D : mark == Marks.AUTO_MLG ? 0x7FD8FF : 0x8CF0A0))));
 		return stack;
 	}
 

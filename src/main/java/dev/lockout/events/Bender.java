@@ -359,15 +359,25 @@ final class Bender extends Run {
 					l.to(homes.get(i), 0, 0, 0, 4);
 				}
 			}
-			return age >= 13;
+			// The real ground is back a moment before the picture goes, so that nobody sees through it.
+			if (age == 13) back();
+			return age >= 19;
 		}
 
 		@Override
 		public void end() {
-			// The ground first, then what grows on it.
+			if (age < 13) back();
+			lumps.forEach(Lump::remove);
+		}
+
+		/** The ground first, then what grows on it. */
+		private void back() {
 			match.temp.back(level, pos);
 			if (lumps.size() > 1) match.temp.back(level, pos.above());
-			lumps.forEach(Lump::remove);
+			for (Lump l : lumps) {
+				l.size = 0.996F;
+				l.reshape(1);
+			}
 		}
 	}
 
@@ -405,7 +415,10 @@ final class Bender extends Run {
 			age++;
 			int n = states.size();
 			if (n == 0) return true;
-			if (age == 1) for (int i = 0; i < n; i++) lumps.add(new Lump(Bender.this, level, home(i).subtract(0, n, 0), states.get(i), 0.998F));
+			if (age == 1) for (int i = 0; i < n; i++) {
+				lumps.add(new Lump(Bender.this, level, home(i).subtract(0, n, 0), states.get(i), 0.998F));
+				lumps.get(i).lit(level, home(i));
+			}
 			if (age == 2) {
 				for (int i = 0; i < n; i++) lumps.get(i).to(home(i), 0, 0, 0, 4);
 				crumble(level, base.below(), states.getLast(), 0.8F);
@@ -425,7 +438,7 @@ final class Bender extends Run {
 				}
 			}
 			// The picture leaves a moment after the real one has come, so that nothing blinks.
-			if (age == 10) for (int i = 0; i < n; i++) if (placed.contains(base.above(i))) lumps.get(i).remove();
+			if (age == 16) for (int i = 0; i < n; i++) if (placed.contains(base.above(i))) lumps.get(i).remove();
 			if (age == hold) {
 				for (int i = 0; i < n; i++) {
 					if (lumps.get(i).gone()) lumps.set(i, new Lump(Bender.this, level, home(i), states.get(i), 0.998F));
