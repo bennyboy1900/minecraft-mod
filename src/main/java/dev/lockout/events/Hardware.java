@@ -177,6 +177,8 @@ public final class Hardware {
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			if (player.isPassenger()) return InteractionResult.PASS;
 			if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
+			// The click that has just folded it up is still held.
+			if (Scooter.holds(p)) return InteractionResult.FAIL;
 			ItemStack stack = p.getItemInHand(hand);
 			if (dev.lockout.game.Marks.borrowed(stack) && !Scooter.lasts(p.level().getServer())) {
 				stack.shrink(1);

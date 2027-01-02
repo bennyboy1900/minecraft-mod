@@ -127,7 +127,7 @@ final class PowerEvents {
 		@Override
 		protected void tick(ServerPlayer p) {
 			if (!swung(p) || ready.getOrDefault(p.getUUID(), 0) > time) return;
-			ready.put(p.getUUID(), time + 9);
+			ready.put(p.getUUID(), time + 4);
 			Vec3 look = p.getLookAngle();
 			Cow cow = spawn(EntityTypes.COW, p.level(), p.getEyePosition().add(look.scale(1.8)).add(0, -0.7, 0), c -> {
 				c.setDeltaMovement(look.scale(2).add(0, 0.2, 0));

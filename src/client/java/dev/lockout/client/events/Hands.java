@@ -39,8 +39,11 @@ public final class Hands {
 	private static double gotY;
 	private static int sentKeys;
 	private static int legsSince;
-	/** Slot the boss of this hotbar wants. */
-	private static int slot = -1;
+	/** Slot this player has just picked for somebody else, and for whom. */
+	private static int chosen = -1;
+	private static int chosenFor;
+	private static int chosenSince;
+	private static boolean unsent;
 
 	private Hands() {
 	}
@@ -52,7 +55,8 @@ public final class Hands {
 		sentX = sentY = gotX = gotY = 0;
 		attackEdge = useEdge = false;
 		sentKeys = 0;
-		slot = -1;
+		chosen = -1;
+		unsent = false;
 	}
 
 	/** Somebody else walks. */
@@ -64,17 +68,36 @@ public final class Hands {
 		return EventView.active("hotbar_control") && EventView.get("hotbar_control").data().contains("drive");
 	}
 
-	/** Every change of the own selection is meant for the hotbar of somebody else. */
-	private static void hotbar(LocalPlayer player) {
-		int now = player.getInventory().getSelectedSlot();
-		if (slot < 0) slot = now;
-		if (now == slot) return;
-		boolean number = false;
-		for (KeyMapping key : Minecraft.getInstance().options.keyHotbarSlots) number |= key.isDown();
-		int theirs = EventView.get("hotbar_control").data().getIntOr("slot", 0);
-		int step = Math.floorMod(now - slot + 4, 9) - 4;
-		ClientMatch.send("event", "slot", number ? now : Math.floorMod(theirs + step, 9));
-		player.getInventory().setSelectedSlot(slot);
+	/** The slot in the hotbar of the other one. The own choice shows at once, without waiting for the way there and back. */
+	static int theirs() {
+		CompoundTag data = EventView.get("hotbar_control").data();
+		if (data.getIntOr("drive", -1) != chosenFor) chosen = -1;
+		return chosen >= 0 ? chosen : data.getIntOr("slot", 0);
+	}
+
+	/** The slot the mouse wheel counts from. */
+	public static int selected(int own) {
+		return ClientMatch.present && ClientMatch.isEvents() && hotbar() ? theirs() : own;
+	}
+
+	/** @return true if this choice is for the hotbar of somebody else, so that the own one stays as it is */
+	public static boolean select(int slot) {
+		if (!ClientMatch.present || !ClientMatch.isEvents() || !hotbar()) return false;
+		chosen = slot;
+		chosenFor = EventView.get("hotbar_control").data().getIntOr("drive", -1);
+		chosenSince = 0;
+		unsent = true;
+		return true;
+	}
+
+	/** Once per tick is enough, however fast the wheel turns. */
+	private static void tellSlot() {
+		theirs();
+		if (chosen < 0) return;
+		if (unsent) ClientMatch.send("event", "slot", chosen);
+		unsent = false;
+		// By now the server knows better.
+		if (++chosenSince > 30) chosen = -1;
 	}
 
 	static void accept(String what, CompoundTag tag) {
@@ -84,9 +107,8 @@ public final class Hands {
 			return;
 		}
 		if (what.equals("slot")) {
-			slot = tag.getIntOr("slot", 0);
 			LocalPlayer player = Minecraft.getInstance().player;
-			if (player != null) player.getInventory().setSelectedSlot(slot);
+			if (player != null) player.getInventory().setSelectedSlot(tag.getIntOr("slot", 0));
 			return;
 		}
 		float x = tag.getFloatOr("yaw", 0);
@@ -163,8 +185,8 @@ public final class Hands {
 			boolean free = Minecraft.getInstance().gui.screen() == null;
 			ClientMatch.send("event", String.format(Locale.ROOT, "hands %.2f %.2f", Mth.wrapDegrees(yaw), pitch), free ? (ownAttack ? ATTACK : 0) | (ownUse ? USE : 0) : 0);
 		}
-		if (hotbar() && player != null) hotbar(player);
-		else slot = -1;
+		if (hotbar() && player != null) tellSlot();
+		else chosen = -1;
 		if (legs()) {
 			boolean free = Minecraft.getInstance().gui.screen() == null;
 			int bits = !free ? 0 : (own.forward() ? 1 : 0) | (own.backward() ? 2 : 0) | (own.left() ? 4 : 0) | (own.right() ? 8 : 0);
@@ -258,6 +280,8 @@ public final class Hands {
 	public static boolean click(KeyMapping key, boolean clicked) {
 		if (CouncilView.blocks(key, clicked)) return false;
 		var options = Minecraft.getInstance().options;
+		// Picking a block would change the own slot as well.
+		if (clicked && key == options.keyPickItem && ClientMatch.present && ClientMatch.isEvents() && hotbar()) return false;
 		if (key != options.keyAttack && key != options.keyUse || !ClientMatch.present || !ClientMatch.isEvents()) return clicked;
 		boolean attack = key == options.keyAttack;
 		if (swapped()) {

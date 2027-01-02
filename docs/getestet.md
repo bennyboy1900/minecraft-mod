@@ -306,3 +306,4 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Alle acht Helden im Wasser gefilmt, Spider-Man und Hulk auch beim schnellen Schwimmen; Flash auf dem Wasser von vorne und hinten
 - Hulk als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle
 - Nicht geprüft: Landung der Ulti in der Höhle mit der neuen Kamera, mehrere echte Spieler, Bens Modpack
+- Thunder Hands: schnelles Klicken im Stehen und beim Springen, sechs Blitze bis zum Überhitzen, danach wieder frei, auch in die Luft. Hotbar Control (mit einem Bot): eigener Slot bleibt beim Scrollen und bei den Zahlentasten stehen. E-Scooter bleibt nach dem Einsammeln im Inventar, auch mit gehaltener Taste. Cow Cannon mit halber Pause. Rule Vote: Zwei für einen, Raketenfäuste, Eiersprünge.
