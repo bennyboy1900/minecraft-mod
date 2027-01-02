@@ -76,6 +76,7 @@ public final class PillarsMode extends Mode {
 	private final Map<UUID, Integer> returns = new HashMap<>();
 	private final Map<UUID, Integer> pads = new HashMap<>();
 	private final Map<UUID, Integer> dry = new HashMap<>();
+	private final Map<UUID, List<String>> recent = new HashMap<>();
 	private final Map<GameRule<?>, Object> rules = new HashMap<>();
 	private final List<Mannequin> dummies = new ArrayList<>();
 	private boolean placed;
@@ -86,7 +87,8 @@ public final class PillarsMode extends Mode {
 
 	public PillarsMode(Match match) {
 		super(match);
-		random = Seeds.random(match.roundSeed() ^ 0x9111A5);
+		// Not the seed of the round: a rematch repeats that one, and with it every item and every ability.
+		random = new Random();
 		kit = new Kit(this, match);
 		toys = new Toys(this, kit);
 		skills = new Skills(this, kit);
@@ -523,7 +525,7 @@ public final class PillarsMode extends Mode {
 
 	ItemStack draw(ServerPlayer p) {
 		PlayerData data = match.data(p);
-		ItemStack stack = pool.next(random, given, progress() + (sudden() ? 0.5 : 0), dry.getOrDefault(p.getUUID(), 0), data.stat("drawn"));
+		ItemStack stack = pool.next(random, given, progress() + (sudden() ? 0.5 : 0), dry.getOrDefault(p.getUUID(), 0), data.stat("drawn"), recent.computeIfAbsent(p.getUUID(), id -> new ArrayList<>()));
 		if (Toy.of(stack) != null) data.count("drawn", 1);
 		data.count("items", 1);
 		boolean good = Toy.of(stack) != null || stack.getItem() instanceof net.minecraft.world.item.BlockItem || stack.has(DataComponents.WEAPON) || stack.has(DataComponents.TOOL);

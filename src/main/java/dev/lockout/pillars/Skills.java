@@ -63,6 +63,8 @@ public final class Skills {
 	private final Kit kit;
 	private final Map<UUID, String> owned = new HashMap<>();
 	private final Map<UUID, List<String>> offers = new HashMap<>();
+	/** What everybody could choose from in the round before. This time it is something else. */
+	private static final Map<UUID, List<String>> BEFORE = new java.util.concurrent.ConcurrentHashMap<>();
 	private final Map<UUID, Integer> ready = new HashMap<>();
 	private final Map<UUID, Integer> full = new HashMap<>();
 	/** Until when an ability works that takes a while, and how long that is in total. */
@@ -108,7 +110,10 @@ public final class Skills {
 					List<String> offer = new ArrayList<>(all);
 					if (mode.settings().get("pl_assign").equals("choice")) {
 						Collections.shuffle(offer, mode.random());
+						List<String> before = BEFORE.getOrDefault(data.id, List.of());
+						offer.sort(java.util.Comparator.comparing(before::contains));
 						offer = new ArrayList<>(offer.subList(0, Math.min(3, offer.size())));
+						BEFORE.put(data.id, List.copyOf(offer));
 					}
 					offers.put(data.id, offer);
 				}

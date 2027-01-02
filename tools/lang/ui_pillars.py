@@ -45,19 +45,18 @@ pl_same|Same for all|Alle dasselbe|Everybody gets the same item at the same time
 pl_custom|Lucky Items|Lucky Items|Five items that only exist in this mode.|Fünf Items, die es nur in diesem Modus gibt.
 pl_custom_rate|Lucky Item chance|Lucky-Item-Chance|How often an item is a Lucky Item.|Wie oft ein Item ein Lucky Item ist.
 plk_blocks|Blocks|Blöcke|Everything to build with.|Alles zum Bauen.
-plk_weapons|Weapons|Waffen|Swords, axes, bows and the mace.|Schwerter, Äxte, Bögen und der Streitkolben.
+plk_weapons|Weapons|Waffen|Swords, axes, spears, bows and TNT.|Schwerter, Äxte, Speere, Bögen und TNT.
 plk_armor|Armor|Rüstung|Something to wear.|Etwas zum Anziehen.
 plk_tools|Tools|Werkzeuge|Pickaxes, shovels, shears and rods.|Spitzhacken, Schaufeln, Scheren und Angeln.
 plk_food|Food|Essen|From bread to pufferfish.|Vom Brot bis zum Kugelfisch.
 plk_projectiles|Projectiles|Geschosse|Arrows, snowballs, pearls, wind charges.|Pfeile, Schneebälle, Perlen, Windkugeln.
-plk_redstone|Redstone|Redstone|Pistons, TNT and everything with a switch.|Kolben, TNT und alles mit Schalter.
 plk_potions|Potions|Tränke|To drink and to throw.|Zum Trinken und zum Werfen.
 plk_eggs|Spawn eggs|Spawn-Eier|Pets with bad intentions.|Haustiere mit bösen Absichten.
 plk_enchanted|Enchanted|Verzaubertes|Enchanted gear.|Verzauberte Ausrüstung.
 plk_buckets|Buckets|Eimer|Water, lava and fish.|Wasser, Lava und Fisch.
-plk_decoration|Decoration|Deko|Pretty useless, mostly.|Hübsch und meistens nutzlos.
-plk_transport|Transport|Transport|Boats, minecarts, saddles.|Boote, Loren, Sättel.
-plk_rare|Rare finds|Seltenes|Totems, elytra, golden apples.|Totems, Elytren, goldene Äpfel.
+plk_decoration|Small blocks|Kleine Blöcke|Stairs, fences, doors, ladders.|Treppen, Zäune, Türen, Leitern.
+plk_transport|Boats|Boote|For water. Or for falling in style.|Für Wasser. Oder um mit Stil zu fallen.
+plk_rare|Rare finds|Seltenes|Elytra, mace, totems, golden apples.|Elytren, Streitkolben, Totems, goldene Äpfel.
 pl_abilities|Abilities|Fähigkeiten|Everybody has one ability on a key of their own.|Jeder hat eine Fähigkeit auf einer eigenen Taste.
 pl_assign|Who gets which|Wer bekommt was|How the abilities are handed out.|Wie die Fähigkeiten verteilt werden.
 pl_rotate|New ability every|Neue Fähigkeit alle|Then everybody gets another one.|Dann bekommt jeder eine andere.
