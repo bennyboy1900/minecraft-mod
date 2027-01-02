@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.kilabor.mc.Bag;
 import dev.kilabor.mc.Live;
 import dev.kilabor.mc.Session;
-import dev.kilabor.play.Genes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.world.entity.Entity;
@@ -122,7 +121,6 @@ final class Pockets extends Table {
 		}
 		float name = Math.min(110, d.width(b.name(), 1.2F));
 		d.fitted(b.name(), 9, 8, 1.2F, 112, 0xFFFFFFFF);
-		if (b.level() >= 0) d.text(Genes.HANDS[b.level()], 15 + name, 10.5F, 0.8F, RacePage.HAND[b.level()]);
 		d.fitted(b.end() ? "ist gerade nicht in der Welt" : b.doing(), 9, 22, 0.8F, PW - 18, Look.GREY);
 
 		float y = 36;
@@ -136,7 +134,7 @@ final class Pockets extends Table {
 		float x = PW - 9 - 9 * CELL;
 		if (b.items() == null) {
 			board(x, y, 9 * CELL - 1, 4 * CELL - 1);
-			d.wrapped("In Aufnahmen sieht man nur, was er in den Händen hält und anhat. Die Taschen gibt es nur live im Training.", x + 8, y + 24, 0.85F, 9 * CELL - 17, Look.GREY);
+			d.wrapped("Hier sieht man nur, was er in den Händen hält und anhat.", x + 8, y + 24, 0.85F, 9 * CELL - 17, Look.GREY);
 		} else {
 			boolean held = false;
 			for (int i = 0; i < Bag.SIZE; i++) {

@@ -39,8 +39,8 @@ public final class KiLabor implements ModInitializer {
 		String own = System.getProperty("kilabor.folder");
 		java.nio.file.Path folder = own != null ? java.nio.file.Path.of(own) : FabricLoader.getInstance().getGameDir().resolve("ki-labor");
 		Lab.open(folder, LOGGER::warn);
-		dev.kilabor.play.School.open(folder);
-		dev.kilabor.play.Replay.init();
+		dev.kilabor.life.Academy.open(folder, LOGGER::warn);
+		Runtime.getRuntime().addShutdownHook(new Thread(dev.kilabor.life.Academy::close, "KI-Labor Speichern"));
 		ServerLifecycleEvents.SERVER_STARTED.register(Live::open);
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> Live.closed());
 		ServerTickEvents.END_SERVER_TICK.register(Live::tick);

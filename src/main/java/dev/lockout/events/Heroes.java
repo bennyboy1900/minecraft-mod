@@ -583,7 +583,13 @@ final class Heroes extends Run {
 
 	/** Turns the picture of a creature. The clients keep it at the hands of the holder. */
 	void grip(LivingEntity e, Entity by, Vec3 offset, double tilt, double spin, int ticks) {
+		grip(e, by, offset, tilt, spin, ticks, false);
+	}
+
+	/** @param hand whether it hangs by the neck in the right hand, wherever that is */
+	void grip(LivingEntity e, Entity by, Vec3 offset, double tilt, double spin, int ticks, boolean hand) {
 		CompoundTag tag = new CompoundTag();
+		tag.putBoolean("hand", hand);
 		tag.putInt("other", e.getId());
 		tag.putInt("entity", by == null ? -1 : by.getId());
 		tag.putDouble("r", offset.x);

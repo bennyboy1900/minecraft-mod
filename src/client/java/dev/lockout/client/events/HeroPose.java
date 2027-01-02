@@ -226,7 +226,7 @@ final class HeroPose {
 				hulk_3 0: ra -60 0 30 40; to 20 30 0; pl 1 | 4!: ra -92 -10 6 10; to 26 -40 0; la 20 0 -40 60; rl 20 0 12 30; ll -40 0 -12 50; of 0 0 5 | 13: ra -120 0 20 20; to 0 -10 0; of 0 0 0
 				hulk_dive 0: ro 0 0 0; pl 0; to -14 0 0; ra -150 0 30 60; la -150 0 -30 60; rl -60 0 14 90; ll -30 0 -14 80; hd -10 | 5: to -34 0 0; ra -200 0 14 50; la -200 0 -14 50; rl -20 0 16 100; ll -10 0 -16 110; ro -14 0 0 | 8!: ro 52 0 0; to 26 0 0; ra -150 0 6 4; la -150 0 -6 4; rl 24 0 10 50; ll 34 0 -10 70; hd -50 | 60:
 				hulk_slam 0: ro 0 0 0; pl 1; to 78 0 0; ra -62 -8 6 0; la -62 8 -6 0; rl -112 10 22 116; ll -84 -10 -22 112; hd 0 | 6: to 74 0 0; hd -20 | 12: to 40 0 0; hd -30; ra -20 0 24 30; la -20 0 -24 30; rl -60 0 16 70; ll -44 0 -16 64 | 18: to 22 0 0; hd 0; rl -20 12 12 30; ll -10 -12 -12 24
-				hulk_hold 0: ra -130 0 24 20; to -4 -6 0; la 10 0 -40 50; rl -10 0 12 16; ll -10 0 -12 16; pl 1 | 20: ra -134 4 24 16; to -8 -10 0; hd -14 | 60:
+				hulk_hold 0: ra -104 0 8 12; to -4 -6 0; la 10 0 -40 50; rl -10 0 12 16; ll -10 0 -12 16; pl 1 | 20: ra -108 2 8 8; to -8 -10 0; hd -4 | 60:
 				hulk_throw 0: ra -190 0 20 60; la -190 0 -20 60; to -30 20 0; rl 16 0 12 30; ll -40 0 -10 30; pl 1 | 3!: ra -60 -10 10 8; la -60 10 -10 8; to 50 -20 0; of 0 0 5 | 7: ra -20 -20 10 20; la -20 20 -10 20 | 14: to 18 0 0; ra -5 0 28 36; la -5 0 -28 36; of 0 0 0
 				hulk_lift 0: to 70 0 0; ra -50 0 10 10; la -50 0 -10 10; rl -70 0 18 90; ll -70 0 -18 90; pl 1; hd -20 | 8: ra -56 0 20 0; la -56 0 -20 0 | 16: to 0 0 0; ra -166 0 26 30; la -166 0 -26 30; rl -20 0 14 26; ll -20 0 -14 26; hd -10 | 70: ra -170 0 24 26; la -170 0 -24 26 | 130:
 				hulk_crouch 0: pl 1 | 5: to 56 0 0; ra 40 0 40 20; la 40 0 -40 20; rl -96 0 20 110; ll -96 0 -20 110; hd -44 | 32: to 64 0 0; ra 54 0 46 10; la 54 0 -46 10; rl -112 0 24 122; ll -112 0 -24 122 | 200:
@@ -396,6 +396,29 @@ final class HeroPose {
 	/** Swing of the legs, of the knees, of the arms, how far it leans, elbows, arms away from the body, arms further back. */
 	private static final float[][] STYLE = {{58, 96, 44, 34, 60, 22, 6}, {40, 60, 26, 8, 28, 12, 4}, {48, 70, 46, 26, 50, 30, 0}, {74, 124, 78, 36, 96, 6, 0}, {54, 92, 10, 40, 14, 16, 46},
 			{46, 74, 40, 10, 56, 8, 0}, {60, 100, 52, 26, 86, 12, -14}, {50, 80, 40, 34, 60, 30, 0}};
+
+	/** In the water and not on the ground. @param stroke goes round once for every pull of the arms @param ahead 0 keeps the head above water, 1 swims forward */
+	static float[] swim(float stroke, float ahead) {
+		float c = Mth.cos(stroke), s = Mth.sin(stroke), reach = 0.5F + 0.5F * c, pull = Math.max(0, s), back = Math.max(0, -s);
+		float[] still = new float[SIZE], p = new float[SIZE];
+		// Hands push the water down and out, the feet tread it in turn.
+		set(still, RA, -46 - 10 * s, -18 + 30 * c, 40 + 14 * c, 34);
+		set(still, LA, -46 - 10 * s, 18 - 30 * c, -40 - 14 * c, 34);
+		set(still, RL, -30 - 26 * s, 0, 8, 44 + 24 * c);
+		set(still, LL, -30 + 26 * s, 0, -8, 44 - 24 * c);
+		still[TO] = 6;
+		still[OF + 1] = 0.7F * s;
+		// Both hands reach out, part the water and come back under the chest. The feet beat.
+		float kick = 24 * Mth.sin(stroke * 2);
+		set(p, RA, -80 - 88 * reach, 0, 6 + 58 * pull, 8 + 78 * back);
+		set(p, LA, -80 - 88 * reach, 0, -6 - 58 * pull, 8 + 78 * back);
+		set(p, RL, 6 + kick, 0, 4, 12 + Math.max(0, kick));
+		set(p, LL, 6 - kick, 0, -4, 12 + Math.max(0, -kick));
+		p[RO] = 56 + 5 * s;
+		p[HD] = -44 - 6 * s;
+		mix(still, p, ahead);
+		return still;
+	}
 
 	/** Up a wall, one hand and the other foot at a time. @param phase grows with the way along the wall */
 	static float[] climb(float phase) {
