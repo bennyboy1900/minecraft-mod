@@ -64,6 +64,7 @@ public final class Live {
 	static void open(MinecraftServer s) {
 		server = s;
 		lab().playing = true;
+		if (ready()) dev.kilabor.play.Scout.early(s);
 	}
 
 	static void closed() {

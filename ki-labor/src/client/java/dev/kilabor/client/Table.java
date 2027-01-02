@@ -114,12 +114,13 @@ abstract class Table extends Screen {
 		return id.equals(dragging);
 	}
 
+	/** The mouse may already move while the first picture is still being drawn. Until then it is nowhere. */
 	float mx() {
-		return (d.g.mouseX() - left) / scale;
+		return d == null ? -1 : (d.g.mouseX() - left) / scale;
 	}
 
 	float my() {
-		return (d.g.mouseY() - top) / scale;
+		return d == null ? -1 : (d.g.mouseY() - top) / scale;
 	}
 
 	boolean inside(float x, float y, float w, float h) {
