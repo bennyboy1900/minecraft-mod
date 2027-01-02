@@ -57,6 +57,11 @@ abstract class Impact extends Run {
 		hurtBy(p, p.level().damageSources().flyIntoWall(), Math.min(Math.max(1, p.getHealth() - 2), force * 2.4));
 	}
 
+	/** Depth of a crater for its radius. Flat at the bottom, so that one can walk out of it. */
+	protected double deep(double force) {
+		return 0.63;
+	}
+
 	/**
 	 * A dent at 80 km/h, a crater at 200, at 400 half the mountain is gone, at 999 all of it, and two players at 999 leave a valley.
 	 *
@@ -64,7 +69,7 @@ abstract class Impact extends Run {
 	 */
 	protected void impact(ServerLevel level, Vec3 at, Vec3 ahead, double force, List<ServerPlayer> except) {
 		double wide = Pace.wide(force);
-		double heavy = Pace.heavy(force);
+		double heavy = Pace.heavy(force), deep = deep(force);
 		// Some of the wall flies before the rest of it is gone.
 		if (force > 1.8) {
 			int most = (int) Math.min(110, heavy * 12), reach = (int) Math.min(7, 1 + heavy);
@@ -101,7 +106,7 @@ abstract class Impact extends Run {
 			double hole = force < 1.8 ? 0 : (1 + heavy * 0.95 - (ahead != null ? i * 0.35 : 0)) * wide * (ahead == null && i > 0 ? 0.5 : 1);
 			Runnable blast = () -> {
 				level.explode(null, null, calm, there.x, there.y, there.z, size, force > 2.2, size > 5 ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.TNT);
-				carve(level, there, hole);
+				carve(level, there, hole, deep);
 			};
 			if (i == 0) blast.run();
 			else later(i * 2, blast);
@@ -126,7 +131,7 @@ abstract class Impact extends Run {
 		if (force < Pace.from(6)) return;
 		sound(level, at, SoundEvents.TRIDENT_THUNDER, 12, 0.5F);
 		sound(level, at, SoundEvents.END_PORTAL_SPAWN, 3, 0.6F);
-		later(14, () -> glow(level, at, heavy * wide));
+		later(14, () -> glow(level, at, heavy * wide, deep));
 		// The echo, and what goes up in flames late.
 		for (int i = 1; i <= Math.min(7, 1 + heavy / 2.5); i++) {
 			float quiet = (float) (heavy * (1 - i * 0.11));
@@ -143,21 +148,22 @@ abstract class Impact extends Run {
 	 * The game's own explosions hardly scratch stone, so the big ones get a real hole. Chests and bedrock stay. It opens from
 	 * the inside to the outside, which looks better and does not hold up the server.
 	 */
-	private void carve(ServerLevel level, Vec3 middle, double radius) {
+	private void carve(ServerLevel level, Vec3 middle, double radius, double deep) {
 		for (int part = 0; part * 5 < radius; part++) {
 			double from = part * 5, to = Math.min(radius, from + 5);
-			if (part == 0) carve(level, middle, from, to, to >= radius);
-			else later(part, () -> carve(level, middle, from, to, to >= radius));
+			if (part == 0) carve(level, middle, from, to, deep, to >= radius);
+			else later(part, () -> carve(level, middle, from, to, deep, to >= radius));
 		}
 	}
 
-	private void carve(ServerLevel level, Vec3 middle, double from, double to, boolean edge) {
-		int r = (int) Math.ceil(to) + 1;
+	private void carve(ServerLevel level, Vec3 middle, double from, double to, double deep, boolean edge) {
+		int r = (int) Math.ceil(to) + 1, down = (int) Math.ceil(to * deep) + 1;
 		BlockPos center = BlockPos.containing(middle);
-		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
-			// Flat at the bottom, so that one can walk out of it, and ragged at the edges.
-			double y = pos.getY() - center.getY();
-			double far = Math.sqrt(pos.distSqr(center) + (y < 0 ? y * y * 1.5 : 0));
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -down, -r), center.offset(r, r, r))) {
+			// Stretched or pressed flat below the middle, and ragged at the edges.
+			double x = pos.getX() - center.getX(), y = pos.getY() - center.getY(), z = pos.getZ() - center.getZ();
+			if (y < 0) y /= deep;
+			double far = Math.sqrt(x * x + y * y + z * z);
 			if (far > to || far < from - 1.5 || edge && far + random.nextDouble() * 1.3 > to) continue;
 			BlockState state = level.getBlockState(pos);
 			if (state.isAir() || state.hasBlockEntity() || state.getDestroySpeed(level, pos) < 0 || state.getBlock().getExplosionResistance() > 100 || !state.getFluidState().isEmpty()) continue;
@@ -168,11 +174,11 @@ abstract class Impact extends Run {
 	}
 
 	/** The bottom of a really big crater stays red hot for a while. */
-	private void glow(ServerLevel level, Vec3 at, double heavy) {
+	private void glow(ServerLevel level, Vec3 at, double heavy, double deep) {
 		for (int i = 0; i < heavy * 14; i++) {
 			double angle = random.nextDouble() * Math.PI * 2, far = Math.sqrt(random.nextDouble()) * heavy;
 			BlockPos pos = BlockPos.containing(at.x + Math.cos(angle) * far, at.y + 1, at.z + Math.sin(angle) * far);
-			for (int down = 0; down < heavy + 3 && level.getBlockState(pos).isAir(); down++) pos = pos.below();
+			for (int down = 0; down < heavy * Math.max(1, deep) + 6 && level.getBlockState(pos).isAir(); down++) pos = pos.below();
 			if (!natural(level.getBlockState(pos)) || !level.getBlockState(pos.above()).isAir()) continue;
 			int ticks = 100 + random.nextInt(120);
 			place(level, pos, state("magma_block"), ticks);

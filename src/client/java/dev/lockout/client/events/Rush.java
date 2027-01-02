@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +33,7 @@ public final class Rush {
 	private static final List<Streak> STREAKS = new ArrayList<>();
 	private static double speed;
 	private static double kept;
+	private static boolean skims;
 	/** The tick before last. Right in front of a wall the last one is cut short. */
 	private static double earlier;
 	private static float shown;
@@ -85,6 +87,7 @@ public final class Rush {
 		speed = 0;
 		earlier = 0;
 		kept = 0;
+		skims = false;
 	}
 
 	// ------------------------------------------------------------------ controls
@@ -110,29 +113,42 @@ public final class Rush {
 		}
 		Vec3 v = player.getDeltaMovement();
 		boolean ahead = player.input.hasForwardImpulse();
-		if (player.onGround()) kept = speed;
+		if (player.onGround() || skims) kept = speed;
 		else if (ahead && kept > 0.35) {
-			// In the air nothing is lost, so hills and jumps do not end the run.
-			kept *= 0.995;
+			// In the air nothing is lost, so hills and jumps do not end the run. They do not hold it up either.
+			double goal = player.getAttributeValue(Attributes.MOVEMENT_SPEED) * 2.15;
+			kept = goal > kept && speed > kept * 0.5 && !player.isInWater() && !player.isInLava() ? kept + (goal - kept) * 0.12 : kept * 0.995;
+		}
+		boolean ground = player.onGround();
+		skims = false;
+		if (!ground && ahead && kept > 0.35) {
 			Vec3 look = Vec3.directionFromRotation(0, player.getYRot()).scale(kept);
 			player.setDeltaMovement(look.x, v.y, look.z);
 		}
 		if (speed < 0.45 || v.y > 0.1) return;
-		if (speed > 1.5 && ahead && !player.onGround() && !player.input.keyPresses.jump() && hug(player)) return;
+		skims = skim(player, ahead);
+		// The next step starts on the ground, so it pushes like one. Without the friction of the ground it would push too hard.
+		if (skims && !ground && ahead) player.setDeltaMovement(player.getDeltaMovement().multiply(0.546, 1, 0.546));
+	}
+
+	/** Keeps the runner on hills and on top of water. */
+	private static boolean skim(LocalPlayer player, boolean ahead) {
+		if (speed > 1.5 && ahead && !player.onGround() && !player.input.keyPresses.jump() && hug(player)) return true;
 		// Water and lava are too slow to give way.
 		for (int down = 0; down <= 1; down++) {
 			BlockPos pos = BlockPos.containing(player.getX(), player.getY() + 0.4 - down, player.getZ());
 			var fluid = player.level().getFluidState(pos);
 			if (fluid.isEmpty()) continue;
-			if (!player.level().getFluidState(pos.above()).isEmpty()) return;
+			if (!player.level().getFluidState(pos.above()).isEmpty()) return false;
 			double top = pos.getY() + fluid.getHeight(player.level(), pos) + 0.01;
-			if (player.getY() > top + 0.12 || player.getY() < top - 1.3) return;
+			if (player.getY() > top + 0.12 || player.getY() < top - 1.3) return false;
 			player.setPos(player.getX(), top, player.getZ());
 			player.setDeltaMovement(player.getDeltaMovement().multiply(1, 0, 1));
 			player.setOnGround(true);
 			player.fallDistance = 0;
-			return;
+			return true;
 		}
+		return false;
 	}
 
 	/** Air presses the runner to the ground. Otherwise every hill would be a ramp, and the next one a wall. */
