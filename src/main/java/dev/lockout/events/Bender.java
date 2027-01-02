@@ -37,7 +37,7 @@ import java.util.UUID;
 final class Bender extends Run {
 	enum Element {EARTH, AIR, WATER, FIRE}
 
-	private static final int PUNCH = 0, SKILL = 1, MOVE = 2, GUARD = 3;
+	static final int PUNCH = 0, SKILL = 1, MOVE = 2, GUARD = 3;
 	/** Ticks until each power is ready again, in the order of the elements. */
 	private static final int[][] WAIT = {{22, 90, 70, 120}, {14, 170, 40, 150}, {16, 130, 110, 170}, {8, 120, 110, 160}};
 
@@ -54,7 +54,9 @@ final class Bender extends Run {
 	}
 
 	private static final class Master {
-		final Element element;
+		Element element;
+		/** What the shield is made of. */
+		Element ward;
 		final int[] ready = new int[4];
 		/** A punch by the event itself is not one by the player. */
 		int quiet;
@@ -64,6 +66,7 @@ final class Bender extends Run {
 
 		Master(Element element) {
 			this.element = element;
+			ward = element;
 		}
 	}
 
@@ -134,7 +137,15 @@ final class Bender extends Run {
 			return;
 		}
 		if (time < m.ready[power]) return;
-		boolean done = switch (m.element) {
+		if (!perform(p, m, power)) return;
+		int wait = WAIT[m.element.ordinal()][power];
+		m.ready[power] = time + wait;
+		if (!m.surfing || power != MOVE) cooldown(p, power(m.element, power), wait);
+		if (m.boulder == null || power != SKILL) pose(p, m, power, power == GUARD ? 16 : 12);
+	}
+
+	private boolean perform(ServerPlayer p, Master m, int power) {
+		return switch (m.element) {
 			case EARTH -> switch (power) {
 				case PUNCH -> row(p);
 				case SKILL -> boulder(p, m);
@@ -160,11 +171,72 @@ final class Bender extends Run {
 				default -> shield(p, m, 100, SoundEvents.BLAZE_SHOOT.value());
 			};
 		};
-		if (!done) return;
-		int wait = WAIT[m.element.ordinal()][power];
-		m.ready[power] = time + wait;
-		if (!m.surfing || power != MOVE) cooldown(p, power(m.element, power), wait);
-		if (m.boulder == null || power != SKILL) pose(p, m, power, power == GUARD ? 16 : 12);
+	}
+
+	// ------------------------------------------------------------------ for other events, which have no keys for it
+
+	/** One power of any element, without a wait. Whoever calls it ticks this one and ends it with {@link #finish()}. */
+	boolean cast(ServerPlayer p, Element element, int power) {
+		Master m = master(p);
+		// Nobody can hold two rocks.
+		if (m.boulder != null && element == Element.EARTH && power == SKILL) return false;
+		m.element = element;
+		if (!perform(p, m, power)) return false;
+		if (m.boulder != null && power == SKILL) m.boulder.patience = 18;
+		else pose(p, m, power, power == GUARD ? 16 : 12);
+		return true;
+	}
+
+	/** Once per tick for a player who may have a shield. */
+	void ward(ServerPlayer p) {
+		Master m = masters.get(p.getUUID());
+		if (m != null && m.guard > 0) guard(p, m);
+	}
+
+	boolean warded(ServerPlayer p) {
+		Master m = masters.get(p.getUUID());
+		return m != null && m.guard > 0;
+	}
+
+	/** One beat of everything that is under way. */
+	void beat(int now) {
+		time = now;
+		tick();
+	}
+
+	/** The ground jumps up in a circle that gets wider and wider. */
+	boolean shock(ServerPlayer p) {
+		ServerLevel level = p.level();
+		BlockPos under = floor(level, p.getX(), p.getY(), p.getZ(), 0, 4);
+		if (under == null) return false;
+		Vec3 middle = new Vec3(p.getX(), under.getY() + 1, p.getZ());
+		sound(p, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4F, 0.6F);
+		pose(p, master(p), PUNCH, 12);
+		Set<UUID> hit = new HashSet<>();
+		fresh.add(new Move() {
+			int ring = 1;
+
+			@Override
+			public boolean tick() {
+				ring++;
+				int n = ring * 5;
+				for (int i = 0; i < n; i++) {
+					double a = Math.PI * 2 * i / n;
+					BlockPos pos = floor(level, middle.x + Math.cos(a) * ring, middle.y, middle.z + Math.sin(a) * ring, 2, 4);
+					if (pos == null || random.nextInt(4) == 0 || !loose(level, pos) || !level.getBlockState(pos.above()).canBeReplaced()) continue;
+					fresh.add(new Heave(level, pos, 0.5 + random.nextDouble() * 0.7));
+				}
+				for (LivingEntity e : near(level, middle, ring + 1)) {
+					if (e == p || Math.abs(e.getY() - middle.y) > 4 || !hit.add(e.getUUID())) continue;
+					strike(p, e, 8, e.position().subtract(middle).multiply(1, 0, 1).normalize().scale(0.45).add(0, 0.85, 0));
+				}
+				CompoundTag tag = at(middle);
+				tag.putFloat("hard", 1);
+				if (ring % 3 == 0) showAll("quake", tag);
+				return ring >= 10;
+			}
+		});
+		return true;
 	}
 
 	private static String power(Element element, int power) {
@@ -182,12 +254,12 @@ final class Bender extends Run {
 
 	// ------------------------------------------------------------------ help
 
-	private static Vec3 flat(ServerPlayer p) {
+	static Vec3 flat(ServerPlayer p) {
 		return Vec3.directionFromRotation(0, p.getYRot());
 	}
 
 	/** Damage with the name of the player on it. Teammates are spared most of it. */
-	private void strike(ServerPlayer by, LivingEntity e, double amount, Vec3 motion) {
+	void strike(ServerPlayer by, LivingEntity e, double amount, Vec3 motion) {
 		if (e == by || !e.isAlive() || e.isSpectator()) return;
 		ServerLevel level = (ServerLevel) e.level();
 		if (amount > 0) {
@@ -204,12 +276,12 @@ final class Bender extends Run {
 		}
 	}
 
-	private static List<LivingEntity> near(ServerLevel level, Vec3 at, double r) {
+	static List<LivingEntity> near(ServerLevel level, Vec3 at, double r) {
 		return level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, r * 2, r * 2, r * 2), e -> e.isAlive() && !e.isSpectator() && e.getBoundingBox().distanceToSqr(at) <= r * r);
 	}
 
 	/** The top block of the ground near a height, also under water. */
-	private static BlockPos floor(ServerLevel level, double x, double y, double z, int up, int down) {
+	static BlockPos floor(ServerLevel level, double x, double y, double z, int up, int down) {
 		BlockPos start = BlockPos.containing(x, y, z);
 		for (int i = up; i >= -down; i--) {
 			BlockPos pos = start.above(i);
@@ -218,7 +290,7 @@ final class Bender extends Run {
 		return null;
 	}
 
-	private static boolean solid(ServerLevel level, BlockPos pos) {
+	static boolean solid(ServerLevel level, BlockPos pos) {
 		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
@@ -436,6 +508,8 @@ final class Bender extends Run {
 		final org.joml.Quaternionf roll = new org.joml.Quaternionf();
 		Vec3 middle, motion;
 		int age, flying;
+		/** Ticks until it is thrown, even if nobody does. */
+		int patience = 160;
 
 		Boulder(ServerPlayer by, Master master, List<BlockPos> from) {
 			this.by = by;
@@ -488,7 +562,7 @@ final class Bender extends Run {
 					if (age > i) l.to(l.at.lerp(place(i, 1 + Math.max(0, 14 - age) * 0.06), near), 0, 0.05F, 0.02F, 2);
 				}
 				if (age % 8 == 0) particles(level, dust(lumps.getFirst().state), middle.subtract(0, 1.2, 0), 6, 0.6, 0.02);
-				if (age == 160) thrown();
+				if (age == patience) thrown();
 				return false;
 			}
 			flying++;
@@ -832,7 +906,7 @@ final class Bender extends Run {
 		return true;
 	}
 
-	private static BlockPos surfaceOf(ServerLevel level, Vec3 at, double y) {
+	static BlockPos surfaceOf(ServerLevel level, Vec3 at, double y) {
 		for (int i = 2; i >= -4; i--) {
 			BlockPos pos = BlockPos.containing(at.x, y - 0.5 + i, at.z);
 			boolean carries = solid(level, pos) || !level.getFluidState(pos).isEmpty();
@@ -1000,6 +1074,7 @@ final class Bender extends Run {
 
 	private boolean shield(ServerPlayer p, Master m, int ticks, net.minecraft.sounds.SoundEvent sound) {
 		m.guard = ticks;
+		m.ward = m.element;
 		sound(p, sound, 1.3F, 0.9F);
 		CompoundTag tag = at(p.position());
 		tag.putInt("entity", p.getId());
@@ -1013,34 +1088,34 @@ final class Bender extends Run {
 		m.guard--;
 		ServerLevel level = p.level();
 		Vec3 middle = p.position().add(0, 1, 0);
-		double reach = m.element == Element.FIRE ? 3.4 : 2.9;
+		double reach = m.ward == Element.FIRE ? 3.4 : 2.9;
 		for (Entity e : level.getEntities(p, AABB.ofSize(middle, reach * 2 + 1, reach * 2 + 1, reach * 2 + 1), e -> e.isAlive() && !e.isSpectator())) {
 			Vec3 out = e.getBoundingBox().getCenter().subtract(middle);
 			if (out.length() > reach + 0.4) continue;
 			out = out.lengthSqr() < 0.01 ? new Vec3(0, 1, 0) : out.normalize();
 			if (e instanceof Projectile shot && shot.getOwner() != p) {
-				if (m.element == Element.FIRE) {
+				if (m.ward == Element.FIRE) {
 					particles(level, ParticleTypes.LAVA, e.position(), 6, 0.1, 0.1);
 					e.discard();
 				} else {
-					shot.setDeltaMovement(out.scale(m.element == Element.AIR ? Math.max(1.2, shot.getDeltaMovement().length()) : 0.15));
+					shot.setDeltaMovement(out.scale(m.ward == Element.AIR ? Math.max(1.2, shot.getDeltaMovement().length()) : 0.15));
 					shot.setOwner(p);
 					shot.needsSync = true;
 				}
 				sound(e, SoundEvents.BREEZE_DEFLECT, 1, 1);
 			} else if (e instanceof LivingEntity living && !(e instanceof ServerPlayer)) {
-				boolean hot = m.element == Element.FIRE && time % 10 == 0;
+				boolean hot = m.ward == Element.FIRE && time % 10 == 0;
 				if (hot) living.igniteForSeconds(5);
-				strike(p, living, hot ? 4 : 0, out.multiply(1, 0, 1).scale(m.element == Element.AIR ? 0.5 : 0.28).add(0, 0.08, 0));
+				strike(p, living, hot ? 4 : 0, out.multiply(1, 0, 1).scale(m.ward == Element.AIR ? 0.5 : 0.28).add(0, 0.08, 0));
 			}
 		}
-		if (m.element == Element.WATER) {
+		if (m.ward == Element.WATER) {
 			p.clearFire();
 			if (time % 14 == 0) p.heal(1);
 			if (time % 16 == 0) sound(p, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 1, 1);
 		}
-		if (m.element == Element.FIRE && time % 12 == 0) sound(p, SoundEvents.FIRE_AMBIENT, 1.4F, 0.8F);
-		if (m.element == Element.AIR && time % 12 == 0) sound(p, SoundEvents.BREEZE_WHIRL, 1, 1.2F);
+		if (m.ward == Element.FIRE && time % 12 == 0) sound(p, SoundEvents.FIRE_AMBIENT, 1.4F, 0.8F);
+		if (m.ward == Element.AIR && time % 12 == 0) sound(p, SoundEvents.BREEZE_WHIRL, 1, 1.2F);
 	}
 
 	@Override
@@ -1050,7 +1125,7 @@ final class Bender extends Run {
 		if (m.element == Element.WATER && source.is(DamageTypeTags.IS_DROWNING)) return 0;
 		// Earth stands in the way of its owner now and then, that should not cost anything.
 		if (source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || source.is(net.minecraft.world.damagesource.DamageTypes.FALLING_BLOCK)) return 0;
-		if (m.guard > 0 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return m.element == Element.WATER ? 0 : amount * 0.35F;
+		if (m.guard > 0 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return m.ward == Element.WATER ? 0 : amount * 0.35F;
 		return amount;
 	}
 

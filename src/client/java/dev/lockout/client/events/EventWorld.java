@@ -145,6 +145,7 @@ public final class EventWorld {
 		if (SickView.accept(tag.getStringOr("what", ""), tag, now)) return;
 		if (GeneView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (SayView.accept(tag.getStringOr("what", ""), tag)) return;
+		if (SpellView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (NanoView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
 		if (RagdollView.accept(tag.getStringOr("what", ""), tag)) return;
 		if (HopView.accept(tag.getStringOr("what", ""), tag, at, now) || RideView.accept(tag.getStringOr("what", ""), tag, at, now)) return;
@@ -347,6 +348,7 @@ public final class EventWorld {
 		ScooterView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		TornadoView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		TsunamiView.render(pose, out, camera, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		SpellView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		NanoView.render(pose, out, camera, EventView.now(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
 		if (EventView.live().isEmpty()) return;
 		Minecraft client = Minecraft.getInstance();

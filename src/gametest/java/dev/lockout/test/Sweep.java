@@ -463,6 +463,8 @@ public final class Sweep implements ModInitializer {
 		int value = random.nextInt(8) - 2;
 		// Any block that has a name.
 		if (action.equals("say")) action += " " + random.nextInt(400);
+		// Every spell should have its turn.
+		if (current().equals("spells") && !match.halted()) action = "say " + random.nextInt(dev.lockout.core.Spell.values().length);
 		// Group, task and what to hunt in one number.
 		if (action.equals("nano_task")) value = random.nextInt(256);
 		if (action.equals("mog")) {
