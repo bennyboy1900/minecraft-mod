@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -20,11 +21,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * and is mined like always. What stands much higher than the feet looks normal, so a shaft has normal walls.
  */
 public final class GlassFloor {
-	/** @param level the highest block that is see-through, @param top the one that is drawn as glass */
-	private record Column(int level, int top) {
+	/**
+	 * @param level the highest block that is see-through
+	 * @param top the one that is drawn as glass, however deep it is
+	 * @param shell one bit for each block from the level downwards that borders on open space. Those are glass as well, otherwise one would bump into nothing in a cave.
+	 */
+	private record Column(int level, int top, int shell) {
 	}
 
-	private static final int RADIUS = 6, DEEP = 40, NONE = Integer.MIN_VALUE;
+	private static final int RADIUS = 6, DEEP = 40, SHELL = 10, NONE = Integer.MIN_VALUE;
 	private static volatile Map<Long, Column> shown;
 	private static volatile int minX, maxX, minZ, maxZ;
 	private static ClientLevel level;
@@ -53,7 +58,8 @@ public final class GlassFloor {
 		// Snow that lies on the ground goes with it.
 		if (state.is(Blocks.SNOW)) return Blocks.AIR.defaultBlockState();
 		if (y > c.level || !clear(state)) return state;
-		return (y == c.top ? Blocks.GLASS : Blocks.AIR).defaultBlockState();
+		int down = c.level - y;
+		return (y == c.top || down < SHELL && (c.shell >> down & 1) != 0 ? Blocks.GLASS : Blocks.AIR).defaultBlockState();
 	}
 
 	/** What the world itself is made of. Ores, liquids and what somebody has built stay. */
@@ -117,7 +123,7 @@ public final class GlassFloor {
 			Column before = map.get(key(x, z));
 			if (before == null && Mth.square(x - px) + Mth.square(z - pz) > r * r + 2) continue;
 			int high = surface(pos, x, z);
-			Column now = new Column(high, top(pos, x, z, high));
+			Column now = new Column(high, top(pos, x, z, high), shell(pos, x, z, high));
 			if (now.equals(before)) continue;
 			map.put(key(x, z), now);
 			if (before == null) dirty(x, z, high + 1);
@@ -125,6 +131,7 @@ public final class GlassFloor {
 				// Only where something looks different now.
 				range(x, z, Math.min(high, before.level), Math.max(high, before.level) + 1);
 				if (high != before.level) range(x, z, Math.min(high, before.level) - DEEP, Math.max(high, before.level) - DEEP);
+				if (before.shell != now.shell) range(x, z, high - SHELL, high);
 				if (before.top != now.top) for (int y : new int[]{before.top, now.top}) if (y != NONE) range(x, z, y, y);
 			}
 		}
@@ -147,6 +154,20 @@ public final class GlassFloor {
 			if (state.isSolidRender()) return NONE;
 		}
 		return NONE;
+	}
+
+	private static int shell(BlockPos.MutableBlockPos pos, int x, int z, int high) {
+		int bits = 0;
+		for (int i = 0; i < SHELL; i++) {
+			if (!clear(level.getBlockState(pos.set(x, high - i, z)))) continue;
+			for (Direction d : Direction.values()) {
+				BlockState next = level.getBlockState(pos.set(x + d.getStepX(), high - i + d.getStepY(), z + d.getStepZ()));
+				if (next.isSolidRender() || !next.getFluidState().isEmpty()) continue;
+				bits |= 1 << i;
+				break;
+			}
+		}
+		return bits;
 	}
 
 	private static void dirty(int x, int z, int high) {

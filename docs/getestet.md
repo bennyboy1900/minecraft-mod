@@ -291,9 +291,17 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Event-Review vom 1.1., zweite Liste (47 Notizen, 14 Events sind raus, Fast Forward 5x ist neu): im eigenen Spiel angesehen: Surfen auf der Welle, Web Swinger mit Faden, Ballons, MLG mit Absturz, Crumbling Floor, Arrow Rider mit kurzem und langem Zug, Orbital, Rule Vote mit Tab, Google Maps bis ins Weltall, Geschenke, Cube Planet am Wasser, Uhr am Arm von außen, Hulks Ulti mit Finisher, Venoms Schleim, Ant-Mans Ameisen. 38 Events liefen ohne Bild im Dauertest an der Oberfläche und in der Höhle, auch mit Sterben und Verlassen mittendrin. Nicht geprüft: Klang mit Ohren, Mog Battle gegen einen zweiten Spieler, echte Grafikkarte
 - Event-Wünsche vom 2.1.: im eigenen Spiel geprüft: Zoomtaste zusammen mit Zoomify, Shield Surfing nach einem Sprung aus 25 Blöcken ohne Bremsen bei Shift und Landung, Glasboden mit Schnee, Hügeln und Graben nach unten, Fruit-Ninja-Herzen nach dem Tod, Sättigung bei Opposite Day, Döner ohne Rückfrage, Friend Cam mit einem Testspieler. Nicht geprüft: Friend Cam mit echten Mitspielern und echtem Ping
 - Glass Bones: im eigenen Spiel angesehen: Skelett-Körper mit eigenem Kopf von vorn und hinten, beim Laufen, bei Schaden, mit Schwert, Schild und Brustpanzer, Knochenarm in der Ich-Ansicht. Nicht angesehen: zusammen mit Events, die den Körper auch verändern
+- Glasboden in zwei echten Höhlen mit Sodium angesehen: Stufen und Vorsprünge bleiben als Glas sichtbar, Laufen, Graben, Ende des Events
+- Dauerfeuer gegen einen Testspieler mit 1000 Leben und PvP an: 124 Schaden in 6 Sekunden Sprühen, mit der alten Trefferpause wären höchstens etwa 36 möglich gewesen
 - Welle beim Surfen in der Farbe vom Wasser und die Tasten vom KI-Labor in einer Rambazamba-Welt (1.1., abends): mit beiden Mods zusammen im eigenen Spiel angesehen. Nicht geprüft: Shaderpacks, als Gast auf einem fremden Server
 
 ## Bekannte Grenzen
 
 - Portale der Portal Gun zeigen einen Wirbel, nicht die andere Seite.
 - Die Zeitumkehr setzt Position, Leben, Hunger und Mobs zurück, aber keine Blöcke und Gegenstände.
+
+**Hulk nachgebessert, Helden im Wasser (2.1.)**
+- Hulk: mit Shift beim Laufen gemessen, rund sechsmal langsamer als sonst; Landung der Ulti auf freiem Feld von hinten gefilmt; Wüstenzombie und Spinne mit Schwert in der Hand gepackt, aus den eigenen Augen und von außen gefilmt
+- Alle acht Helden im Wasser gefilmt, Spider-Man und Hulk auch beim schnellen Schwimmen; Flash auf dem Wasser von vorne und hinten
+- Hulk als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle
+- Nicht geprüft: Landung der Ulti in der Höhle mit der neuen Kamera, mehrere echte Spieler, Bens Modpack

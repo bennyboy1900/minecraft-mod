@@ -11,8 +11,8 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +32,7 @@ import java.util.UUID;
 public final class GatlingBow extends Run {
 	/** Ticks from the first shot to full speed, and back again after letting go. */
 	private static final int WARM = 120, COOL = 80;
-	/** Creatures with more life than this are bosses, and every hit counts for them only as often as usual. */
+	/** Creatures with more life than this are bosses, and a hit counts for them only as often as usual. */
 	private static final float BOSS = 150;
 	private static GatlingBow live;
 
@@ -88,8 +88,8 @@ public final class GatlingBow extends Run {
 
 		@Override
 		protected void onHitEntity(EntityHitResult hit) {
-			// Otherwise nine out of ten arrows would bounce off.
-			if (hit.getEntity() instanceof Mob mob && mob.getMaxHealth() < BOSS) mob.setInvulnerableTime(0);
+			// After every hit the game lets nothing else through for half a second, so nine out of ten arrows would bounce off.
+			if (hit.getEntity() instanceof LivingEntity body && (body instanceof Player || body.getMaxHealth() < BOSS)) body.damageCooldownTime = 0;
 			super.onHitEntity(hit);
 		}
 	}
