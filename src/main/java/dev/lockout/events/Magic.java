@@ -214,6 +214,15 @@ abstract class Magic extends VoiceEvent {
 		return p.isAlive() && !p.isRemoved() && p.level() == level && !p.isSpectator();
 	}
 
+	/** No fall of theirs counts for so long, not even as a flinch. */
+	private void lightly(ServerPlayer p, int ticks) {
+		featherLanding(p, ticks);
+		during(t -> {
+			p.resetFallDistance();
+			return t < ticks && p.isAlive() && !p.isRemoved();
+		}, null);
+	}
+
 	// ------------------------------------------------------------------ questions of the game
 
 	@Override
@@ -500,7 +509,7 @@ abstract class Magic extends VoiceEvent {
 			case WALL -> arts.cast(p, Bender.Element.EARTH, Bender.GUARD);
 			case TOWER -> {
 				boolean up = arts.cast(p, Bender.Element.EARTH, Bender.MOVE);
-				if (up) featherLanding(p, 180);
+				if (up) lightly(p, 180);
 				yield up;
 			}
 			case BRIDGE -> bridge(p, level);
@@ -948,7 +957,7 @@ abstract class Magic extends VoiceEvent {
 	private boolean fly(ServerPlayer p, ServerLevel level) {
 		p.stopRiding();
 		launch(p, new Vec3(0, 1.55, 0).add(flat(p).scale(0.5)));
-		featherLanding(p, 260);
+		lightly(p, 260);
 		puff(p);
 		sound(p, SoundEvents.BREEZE_JUMP, 1.4F, 0.8F);
 		sound(p, SoundEvents.ENDER_DRAGON_FLAP, 1, 1.2F);
@@ -995,7 +1004,7 @@ abstract class Magic extends VoiceEvent {
 
 	private boolean jump(ServerPlayer p) {
 		if (!arts.cast(p, Bender.Element.AIR, Bender.MOVE)) return false;
-		featherLanding(p, 120);
+		lightly(p, 120);
 		return true;
 	}
 
@@ -1728,7 +1737,7 @@ abstract class Magic extends VoiceEvent {
 			made++;
 		}
 		if (made == 0) return false;
-		featherLanding(p, 320);
+		lightly(p, 320);
 		launch(p, new Vec3(0, 1.3, 0));
 		particles(level, ParticleTypes.ITEM_SLIME, p.position(), 40, 1.2, 0.1);
 		sound(p, named("block.slime_block.fall"), 1.5F, 0.7F);
