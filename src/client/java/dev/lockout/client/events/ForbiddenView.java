@@ -131,7 +131,7 @@ final class ForbiddenView {
 				Vec3 at = p.getPosition(partial);
 				double far = at.distanceTo(camera);
 				// Stays readable from far away. The name has its place below.
-				float size = 0.045F * (1 + (float) Math.min(far, 70) / 16) * pop(tag);
+				float size = 0.022F * (1 + (float) Math.min(far, 70) / 20) * pop(tag);
 				sign(pose, out, camera, at.add(0, p.getBbHeight() + 0.7 + size * 6, 0), loud(tag), size);
 			}
 		}

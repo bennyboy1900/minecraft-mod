@@ -41,6 +41,7 @@ Das Kürzel für die Sprachausgabe (Narrator) liegt mit dieser Mod nicht mehr au
 | --- | --- |
 | `/settings` | Alle Einstellungen aller Modi, in der Lobby und mitten in der Runde |
 | `/rambazamba stop` | Spiel sofort beenden, alle zurück in die Lobby |
+| `/rambazamba mic` | Beim nächsten Mikrofon-Event noch einmal nach dem Mikrofon fragen |
 | `/rambazamba end` | Runde jetzt auswerten, danach Siegerehrung |
 | `/randomqueue` | Random Events: Events heimlich in die Warteschlange stellen |
 

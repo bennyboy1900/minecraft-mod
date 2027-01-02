@@ -3004,6 +3004,7 @@
 	"lockout.codex.sign.locked": "Nachschlagewerk gesperrt",
 	"lockout.codex.title": "Nachschlagewerk",
 	"lockout.command.ended": "Die Runde endet mit dem aktuellen Stand.",
+	"lockout.command.mic": "Beim nächsten Mikrofon-Event wird wieder gefragt.",
 	"lockout.command.no_match": "Hier läuft kein Spiel.",
 	"lockout.command.not_now": "In dieser Phase nicht möglich.",
 	"lockout.command.not_running": "Gerade läuft keine Runde.",

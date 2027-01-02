@@ -180,6 +180,7 @@ a('lockout.machine.name.wheel','Wheel of Fortune','Glücksrad')
 a('lockout.machine.name.cube','Trash Cube','Müllwürfel')
 a('lockout.events.power.lift','Lift, throw','Heben, werfen')
 a('lockout.command.stopped','The match was stopped. Back to the lobby.','Das Spiel wurde beendet. Zurück in die Lobby.')
+a('lockout.command.mic','The next microphone event asks for it again.','Beim nächsten Mikrofon-Event wird wieder gefragt.')
 a('lockout.command.ended','The round ends with the current standing.','Die Runde endet mit dem aktuellen Stand.')
 a('lockout.command.not_running','No round is running right now.','Gerade läuft keine Runde.')
 
