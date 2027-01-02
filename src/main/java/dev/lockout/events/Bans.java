@@ -35,7 +35,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 
-/** Everybody forbids one thing for all, themselves included. How bad it gets is up to them. */
+/** Every thirty seconds everybody forbids one thing for all, themselves included. It is all over with the event. How bad it gets is up to them. */
 public final class Bans extends Parlour {
 	public record Ban(String id, String icon, int level) {
 	}
@@ -49,7 +49,16 @@ public final class Bans extends Parlour {
 			new Ban("forward", "diamond_boots", 3), new Ban("break", "iron_pickaxe", 3), new Ban("hit", "iron_sword", 3), new Ban("heal", "golden_apple", 3),
 			new Ban("stand", "magma_block", 3), new Ban("turn", "compass", 3), new Ban("use", "lever", 3), new Ban("sight", "ink_sac", 3));
 
-	private static final int THINK = 25, SHOW = 80;
+	private static final int THINK = 25, SHOW = 80, EVERY = 600;
+	private static final List<String> WAYS = List.of("forward", "back", "left", "right");
+
+	/** How many times everybody may ban something, and how often they have. */
+	private int turns;
+	private int turn;
+	/** One direction always stays allowed. */
+	private String free = "";
+	/** Only what has just been added. */
+	private final java.util.Set<String> fresh = new java.util.HashSet<>();
 
 	private final Map<UUID, List<Ban>> hands = new HashMap<>();
 	private final Map<UUID, Ban> picks = new HashMap<>();
@@ -74,13 +83,44 @@ public final class Bans extends Parlour {
 
 	@Override
 	protected void start() {
+		turns = Wager.bans(players().size());
+		free = WAYS.get(random.nextInt(WAYS.size()));
+		ask();
+	}
+
+	@Override
+	protected void tick() {
+		if (time > 0 && time % EVERY == 0 && turn < turns && left() > EVERY / 2) ask();
+	}
+
+	/** What is forbidden already, would change nothing any more or would leave nobody a way to live. */
+	private boolean pointless(Ban ban) {
+		return bans.containsKey(ban.id) || ban.id.equals(free) || switch (ban.id) {
+			case "stand" -> WAYS.stream().anyMatch(bans::containsKey);
+			case "forward", "back", "left", "right" -> bans.containsKey("stand");
+			case "eat", "shoot" -> bans.containsKey("use");
+			default -> false;
+		};
+	}
+
+	/** New cards for everybody, without what is forbidden already. */
+	private void ask() {
 		List<ServerPlayer> all = players();
+		// Both of them on the table could both be chosen.
+		String kept = random.nextBoolean() ? "stand" : "";
 		List<List<Ban>> piles = new ArrayList<>();
 		for (int level = 1; level <= 3; level++) {
 			int wanted = level;
-			piles.add(BANS.stream().filter(b -> b.level == wanted).toList());
+			List<Ban> pile = BANS.stream().filter(b -> b.level == wanted && !pointless(b))
+					.filter(b -> kept.isEmpty() ? !b.id.equals("stand") : !WAYS.contains(b.id)).toList();
+			if (!pile.isEmpty()) piles.add(pile);
 		}
-		List<List<Ban>> dealt = Wager.deal(piles, Math.max(1, all.size()), new Random(random.nextLong()));
+		if (piles.isEmpty() || all.isEmpty()) return;
+		turn++;
+		picks.clear();
+		hands.clear();
+		fresh.clear();
+		List<List<Ban>> dealt = Wager.deal(piles, all.size(), new Random(random.nextLong()));
 		for (int i = 0; i < all.size(); i++) hands.put(all.get(i).getUUID(), dealt.get(i));
 		spare = dealt.getFirst();
 		open(THINK);
@@ -107,9 +147,12 @@ public final class Bans extends Parlour {
 		each(p -> picks.computeIfAbsent(p.getUUID(), k -> choose(hand(p))));
 		Map<String, List<String>> found = new HashMap<>();
 		each(p -> found.computeIfAbsent(picks.get(p.getUUID()).id, k -> new ArrayList<>()).add(p.getGameProfile().name()));
-		for (Ban b : BANS) if (found.containsKey(b.id)) bans.put(b.id, found.get(b.id));
+		for (Ban b : BANS) if (found.containsKey(b.id)) {
+			bans.put(b.id, found.get(b.id));
+			fresh.add(b.id);
+		}
 		each(p -> sound(p, SoundEvents.ANVIL_LAND, 0.5F, 0.8F));
-		return SHOW + 15 * bans.size();
+		return SHOW + 15 * fresh.size();
 	}
 
 	@Override
@@ -125,15 +168,20 @@ public final class Bans extends Parlour {
 			ListTag by = new ListTag();
 			bans.get(b.id).forEach(n -> by.add(StringTag.valueOf(n)));
 			t.put("by", by);
+			if (fresh.contains(b.id)) t.putBoolean("fresh", true);
 			list.add(t);
 		}
 		tag.put("bans", list);
+		tag.putInt("every", EVERY);
+		tag.putBoolean("more", turn < turns);
 		CompoundTag menu = menu();
 		if (menu == null) return;
 		ListTag cards = new ListTag();
 		List<Ban> hand = viewer.isAlive() && match.isPlaying(viewer) ? hand(viewer) : List.of();
 		hand.forEach(b -> cards.add(entry(b)));
 		menu.put("cards", cards);
+		menu.putInt("round", turn);
+		menu.putInt("rounds", turns);
 		menu.putInt("choice", picks.containsKey(viewer.getUUID()) ? hand.indexOf(picks.get(viewer.getUUID())) : -1);
 		tag.put("menu", menu);
 	}

@@ -1461,7 +1461,7 @@ entity.lockout.cracker|Firecracker|Böller
 e('''
 betting|Betting Office|Wettbüro|One question, everybody bets. Whoever is closest gets what the others put in.|Eine Frage, alle wetten. Wer am nächsten dran ist, kriegt den Einsatz der anderen.
 rule_vote|Rule Vote|Regel-Abstimmung|Vote on new rules. They all stay until the round is over. The more players, the fewer votes.|Ihr stimmt über neue Regeln ab. Alle bleiben, bis die Runde vorbei ist. Je mehr Spieler, desto weniger Abstimmungen.
-bans|Ban Round|Verbotsrunde|Everybody bans one thing. For everyone, themselves included.|Jeder verbietet eine Sache. Für alle, auch für sich selbst.
+bans|Ban Round|Verbotsrunde|Everybody bans something, again and again. For everyone, themselves included. After two minutes it is over.|Jeder verbietet was, immer wieder. Für alle, auch für sich selbst. Nach zwei Minuten ist es vorbei.
 ''')
 x('event.lockout.betting.','''
 q.who_death|Who dies next?|Wer stirbt als Nächstes?

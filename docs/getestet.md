@@ -318,3 +318,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Drei Testspieler ohne Bildschirm, draußen, in der Höhle und im Nether, auch mit Tod, Verlassen und anderer Dimension mitten im Event
 - Spieler auf einem 9 Blöcke hohen Obsidianturm, in einem zugemauerten Haus und auf einer Insel hinter einem Graben: die Doppelgänger bauen mit Eichenbrettern hoch und rüber, graben sich rein und klauen; zwei Läufe, keiner hing nach dem Start länger als zwei Sekunden fest
 - Nicht geprüft: im Spiel mit Bild angesehen, echte Spieler, Modpack
+
+**Verbotsrunde mit mehreren Abstimmungen (2.1.)**
+- Zu zweit mit einem Testspieler: vier Abstimmungen alle 30 Sekunden, schon Verbotenes kommt nicht nochmal, alle acht Verbote oben zu sehen, nach 120 Sekunden alles weg, der Timer fürs nächste Event steht die ganze Zeit
+- Nicht geprüft: drei oder mehr Spieler (nur die Anzahl der Abstimmungen im Unit-Test), Regeln gegen sinnlose Kombis nur im Code durchgegangen

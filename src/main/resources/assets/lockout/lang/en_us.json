@@ -211,7 +211,7 @@
 	"event.lockout.bans": "Ban Round",
 	"event.lockout.bans.applies": "BANNED!",
 	"event.lockout.bans.by": "by %s",
-	"event.lockout.bans.desc": "Everybody bans one thing. For everyone, themselves included.",
+	"event.lockout.bans.desc": "Everybody bans something, again and again. For everyone, themselves included. After two minutes it is over.",
 	"event.lockout.bans.held": "Dropping items is banned!",
 	"event.lockout.bans.level1": "Annoying",
 	"event.lockout.bans.level2": "Mean",

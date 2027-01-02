@@ -106,6 +106,7 @@ final class RuleVote extends Parlour {
 		menu.putInt("choice", votes.getOrDefault(viewer.getUUID(), -1));
 		menu.putInt("winner", winner);
 		menu.putInt("round", held + 1);
+		menu.putInt("rounds", length / Math.max(1, every));
 		tag.put("menu", menu);
 	}
 

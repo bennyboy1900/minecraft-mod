@@ -59,7 +59,8 @@ class WagerTest {
 
 	@Test
 	void morePlayersVoteLessOften() {
-		int[] rounds = {4, 4, 2, 1, 1};
+		int[] rounds = {4, 4, 2, 1, 1}, bans = {4, 4, 3, 2, 2};
+		for (int i = 0; i < bans.length; i++) assertEquals(bans[i], Wager.bans(i + 1));
 		for (int i = 0; i < rounds.length; i++) assertEquals(rounds[i], Wager.rounds(i + 1));
 	}
 }

@@ -211,7 +211,7 @@
 	"event.lockout.bans": "Verbotsrunde",
 	"event.lockout.bans.applies": "VERBOTEN!",
 	"event.lockout.bans.by": "von %s",
-	"event.lockout.bans.desc": "Jeder verbietet eine Sache. Für alle, auch für sich selbst.",
+	"event.lockout.bans.desc": "Jeder verbietet was, immer wieder. Für alle, auch für sich selbst. Nach zwei Minuten ist es vorbei.",
 	"event.lockout.bans.held": "Wegwerfen ist verboten!",
 	"event.lockout.bans.level1": "Nervig",
 	"event.lockout.bans.level2": "Fies",

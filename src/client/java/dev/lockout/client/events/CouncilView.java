@@ -219,9 +219,8 @@ public final class CouncilView {
 			d.fitted(name(event, id), x + 20, y + (ban ? 3.5F : 5), 0.8F, w - 24, 0xFFFFF0F0);
 			if (ban) d.fitted(by(t), x + 20, y + 12.5F, 0.65F, w - 24, 0xFFD79AA2);
 		}
-		if (ban) return;
 		// Whoever holds the key of the player list reads what the rules mean.
-		if (EventsHud.details()) {
+		if (!ban && EventsHud.details()) {
 			// The cards of the events open on the left at the same time.
 			float wide = Math.min(230, d.width() - 196), top = 5, middle = Math.max(mid, 190 + wide / 2), high = 0;
 			for (var t : list) high += lines(d, event, (CompoundTag) t, wide) + 3;
@@ -243,7 +242,7 @@ public final class CouncilView {
 			});
 			return;
 		}
-		if (l == null) return;
+		if (l == null || ban && !l.data().getBooleanOr("more", false)) return;
 		int every = Math.max(1, l.data().getIntOr("every", 600)), left = every - Math.max(0, ClientMatch.running - l.begin()) % every;
 		if (l.left() > left + 10) d.centeredShadowed(Component.translatable("event.lockout.rule_vote.next", (left + 19) / 20), mid, y + h + 3, 0.7F, 0xFFD79AA2);
 	}
