@@ -757,6 +757,7 @@ face_cam|Face Cam|Gesichtskamera|The camera hangs right in front of your face.|D
 ''')
 e('''
 armor_upgrade|Armor Upgrade|Rüstungs-Upgrade|Your armor gets one tier better. Netherite gets more Protection.|Deine Rüstung wird eine Stufe besser. Netherite bekommt mehr Schutz.
+full_enchant|Fully Enchanted|Voll verzaubert|You get a random tool, weapon or piece of armor with the best enchantments on it.|Du bekommst ein zufälliges Werkzeug, eine Waffe oder ein Rüstungsteil mit den besten Verzauberungen drauf.
 material_roulette|Material Roulette|Material-Roulette|Your tools and armor get a random material.|Dein Werkzeug und deine Rüstung bekommen ein zufälliges Material.
 oven_pickaxe|Furnace Pickaxe|Ofen-Spitzhacke|Your pickaxe smelts everything it mines.|Deine Spitzhacke schmilzt alles, was sie abbaut.
 lumberjack|Lumberjack|Holzfäller|Chop the lowest log with the axe and the whole tree falls. Don't stand under it.|Hau mit der Axt den untersten Stamm ab und der ganze Baum fällt. Nicht drunter stehen.
@@ -888,6 +889,7 @@ sahur.you|He's after you! %s m|Er ist hinter dir her! %s m
 sahur.other|He's after %s|Er ist hinter %s her
 sahur.done|He's done with you|Mit dir ist er fertig
 homing_bow.over|The magic is gone. The bow is yours.|Der Zauber ist weg. Der Bogen gehört dir.
+full_enchant.done|%s, fully enchanted. Yours to keep!|%s, voll verzaubert. Gehört dir!
 material_roulette.held|Spin first, throw away later!|Erst drehen, dann wegwerfen!
 self_duel.you|You|Du
 self_duel.twin|Also you|Auch du
