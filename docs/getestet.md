@@ -309,3 +309,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Hulk als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle
 - Nicht geprüft: Landung der Ulti in der Höhle mit der neuen Kamera, mehrere echte Spieler, Bens Modpack
 - Thunder Hands: schnelles Klicken im Stehen und beim Springen, sechs Blitze bis zum Überhitzen, danach wieder frei, auch in die Luft. Hotbar Control (mit einem Bot): eigener Slot bleibt beim Scrollen und bei den Zahlentasten stehen. E-Scooter bleibt nach dem Einsammeln im Inventar, auch mit gehaltener Taste. Cow Cannon mit halber Pause. Rule Vote: Zwei für einen, Raketenfäuste, Eiersprünge.
+
+**Doppelgänger laufen wie der Hunter (2.1.)**
+- Drei Testspieler ohne Bildschirm, draußen, in der Höhle und im Nether, auch mit Tod, Verlassen und anderer Dimension mitten im Event
+- Spieler auf einem 9 Blöcke hohen Obsidianturm, in einem zugemauerten Haus und auf einer Insel hinter einem Graben: die Doppelgänger bauen mit Eichenbrettern hoch und rüber, graben sich rein und klauen; zwei Läufe, keiner hing nach dem Start länger als zwei Sekunden fest
+- Nicht geprüft: im Spiel mit Bild angesehen, echte Spieler, Modpack

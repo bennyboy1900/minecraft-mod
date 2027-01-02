@@ -966,6 +966,9 @@ public final class Human {
 		toss = null;
 		habits.grab();
 		tricks.quit();
+		// Somebody who belongs to an event takes his water with him.
+		if (purse == null && scoop != null && (level().getBlockState(scoop).is(Blocks.WATER) || level().getBlockState(scoop).is(Blocks.TWISTING_VINES))) level().setBlock(scoop, Blocks.AIR.defaultBlockState(), 3);
+		scoop = null;
 	}
 
 	/** Has something with him that catches a fall in this world. */
