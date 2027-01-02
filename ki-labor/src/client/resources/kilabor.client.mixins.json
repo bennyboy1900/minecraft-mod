@@ -4,8 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"EntityRenderDispatcherMixin",
-		"GameRendererMixin",
-		"LivingEntityMixin"
+		"LivingEntityMixin",
+		"LivingEntityRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
