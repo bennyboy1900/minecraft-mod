@@ -255,10 +255,12 @@ final class HeroCamera {
 				to = place;
 				view = 76;
 			}
-			case "front" -> {
-				at = feet.add(ahead.scale(5.2 - 1.4 * t)).add(side.scale(2.2)).add(0, 1.2 * size, 0);
-				to = body.lerp(them == null ? body : them, 0.3).add(0, 0.35 * size, 0);
-				view = 62;
+			case "feast" -> {
+				// From the side, so that one sees the mouth and who is in front of it.
+				at = feet.add(ahead.scale((1.5 - 0.5 * t) * size)).add(side.scale((1.95 - 0.5 * t) * size)).add(0, 1.35 * size, 0);
+				to = feet.add(ahead.scale((0.55 - 0.35 * t) * size)).add(0, (1.1 + 0.2 * t) * size, 0);
+				view = 60;
+				pace = 9;
 			}
 			default -> {
 				return null;

@@ -365,6 +365,7 @@ final class VenomKit extends Kit {
 		hear("screech", 0.8, 0.8);
 		run.fresh.add(new Heroes.Move() {
 			final Map<LivingEntity, Vec3> held = new HashMap<>();
+			Vec3 chosen;
 			int age;
 
 			@Override
@@ -408,14 +409,27 @@ final class VenomKit extends Kit {
 						double a = run.random.nextDouble() * 6.28;
 						run.ultiHit(VenomKit.this, e, 30, new Vec3(Math.cos(a) * 1.3, 0.9, Math.sin(a) * 1.3));
 					}
+					if (star != null) {
+						// Everybody else has gone into the slime. Nothing of them lies in the picture.
+						for (LivingEntity e : held.keySet()) if (e != star && !e.isAlive() && !(e instanceof net.minecraft.server.level.ServerPlayer)) e.discard();
+						// The one that is left lands right in front of it, and the camera stays with both.
+						chosen = star.position();
+						run.stage(VenomKit.this, Heroes.open(level, middle, p.getYRot(), 7, 0), DONE + 30);
+						run.film(VenomKit.this, "feast", DONE + 12, middle, star);
+					}
 				}
-				return age >= 84;
+				if (chosen != null && star != null && star.isAlive()) {
+					double t = Math.min(1, (age - 65) / 9.0), far = p.getBbWidth() * 0.5 + star.getBbWidth() * 0.5 + 0.3;
+					run.carry(star, chosen.lerp(middle.add(flat().scale(far)), t).add(0, Math.sin(Math.PI * t) * 0.6, 0), true);
+				}
+				return age >= (star != null ? 77 : 84);
 			}
 
 			@Override
 			public void end() {
 				held.keySet().forEach(run::release);
-				slime(0, 1);
+				// Once it stands again there is no slime left to hide, and the body would only flicker.
+				if (age < 65) slime(0, 1);
 				if (star != null && p.isAlive() && p.level() == level) finisher(level, middle);
 				else {
 					run.finishStar(VenomKit.this, null);
@@ -428,61 +442,48 @@ final class VenomKit extends Kit {
 		return true;
 	}
 
-	/** When it hangs over the mouth, when it goes down, when it is gone, and when something comes back up. */
-	private static final int OVER = 30, GULP = 46, GONE = 58, BURP = 82, DONE = 104;
+	/** When the teeth close, when it goes down, and when everything is over. The way there is drawn by the clients. */
+	private static final int FEED = 26, BITE = 36, GULP = 54, DONE = 84;
 
-	/** In one piece. */
+	/** In one piece: taken with both hands, lifted to the face, and head first into the mouth. */
 	private void finisher(ServerLevel level, Vec3 home) {
 		LivingEntity e = star;
-		Vec3 from = e.position();
-		run.stage(this, Heroes.open(level, home, p.getYRot(), 7, 0), DONE + 10);
+		Vec3 front = home.add(flat().scale(p.getBbWidth() * 0.5 + e.getBbWidth() * 0.5 + 0.3));
 		run.hang(this, home, DONE + 4);
-		run.film(this, "front", DONE - 2, home.add(0, 1.6, 0), e);
 		act("venom_swallow", DONE);
-		hear("slow", 0.7, 0.8);
-		run.cover(e, "swallow", GONE + 6);
+		run.eat(e, p, DONE + 10);
+		hear("slime", 1, 0.7);
 		run.fresh.add(new Heroes.Move() {
 			int age;
 
 			@Override
 			public boolean tick() {
 				age++;
-				double high = p.getBbHeight();
-				if (age <= GULP) {
-					// Lifted high up over the open mouth, as high as the roof allows.
-					double t = Math.min(1, age / (double) OVER);
-					Vec3 over = home.add(flat().scale(0.7)).add(0, high + 0.4, 0);
-					run.carry(e, from.lerp(over, t * t * (3 - 2 * t)), true);
-				} else if (age < GONE) run.put(e, home.add(0, high * (1.05 - (age - GULP) * 0.035), 0).add(flat().scale(0.5)));
-				if (age == 6) hear("slime", 1, 0.7);
-				if (age == GULP) hear("swallow", 1.5, 1);
-				if (age == GONE) {
-					e.setInvisible(true);
-					run.put(e, home.add(0, 0.5, 0));
+				if (!p.isAlive() || p.level() != level) return true;
+				if (star != null && e.isAlive()) run.carry(e, front, true);
+				if (age == 15) hear("screech", 0.8, 0.8);
+				if (age == FEED) hear("slime", 1, 0.9);
+				if (age == BITE) {
+					hear("hit", 1.3, 0.65);
+					run.quake(home, 0.4);
 				}
-				if (age == BURP) {
-					hear("burp", 1.5, 1);
-					run.particles(level, ParticleTypes.SNEEZE, home.add(0, high * 0.85, 0).add(flat().scale(0.8)), 12, 0.2, 0.05);
-					Vec3 mouth = home.add(0, high * 0.8, 0).add(flat().scale(1));
-					run.finishStar(VenomKit.this, mouth);
-					run.later(1, () -> level.getEntitiesOfClass(ItemEntity.class, net.minecraft.world.phys.AABB.ofSize(mouth, 3, 3, 3), i -> i.getAge() < 4).forEach(i -> {
-						i.setDeltaMovement(flat().scale(0.35).add(run.random.nextGaussian() * 0.06, 0.25, run.random.nextGaussian() * 0.06));
-						i.needsSync = true;
-					}));
+				if (age == GULP) {
+					hear("swallow", 1.5, 1);
+					// What it had on it simply lies there.
+					run.finishStar(VenomKit.this, front.add(0, 0.1, 0));
 				}
 				return age >= DONE;
 			}
 
 			@Override
 			public void end() {
-				run.finishStar(VenomKit.this, home);
+				run.finishStar(VenomKit.this, front);
 				run.hangOff(VenomKit.this);
 				run.multiply(p, Attributes.SCALE, hero.size);
 				ulting = false;
 			}
 		});
 	}
-
 	@Override
 	void end() {
 		for (Projectile shot : caught) shot.setNoGravity(false);

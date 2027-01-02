@@ -586,6 +586,16 @@ final class Heroes extends Run {
 		grip(e, by, offset, tilt, spin, ticks, false);
 	}
 
+	/** The clients show how it ends in the mouth of somebody. */
+	void eat(LivingEntity e, Entity by, int ticks) {
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("other", e.getId());
+		tag.putInt("entity", by.getId());
+		tag.putBoolean("eaten", true);
+		tag.putInt("ticks", ticks);
+		showAll("hero_grip", tag);
+	}
+
 	/** @param hand whether it hangs by the neck in the right hand, wherever that is */
 	void grip(LivingEntity e, Entity by, Vec3 offset, double tilt, double spin, int ticks, boolean hand) {
 		CompoundTag tag = new CompoundTag();
@@ -800,11 +810,20 @@ final class Heroes extends Run {
 		if (e == null || e.isRemoved()) return;
 		if (drops != null) {
 			grip(e, null, Vec3.ZERO, 0, 0, 0);
+			gone(e, 60);
 			e.setInvisible(true);
 			e.setPos(drops.x, drops.y, drops.z);
 		}
 		kill(by, e);
 		boast(by, e.getType().getDescription());
+	}
+
+	/** Nobody sees this one any more. An invisible creature would still show its helmet. */
+	void gone(Entity e, int ticks) {
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("other", e.getId());
+		tag.putInt("ticks", ticks);
+		showAll("hero_gone", tag);
 	}
 
 	/** One line for everybody. */

@@ -323,3 +323,8 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 **Verbotsrunde mit mehreren Abstimmungen (2.1.)**
 - Zu zweit mit einem Testspieler: vier Abstimmungen alle 30 Sekunden, schon Verbotenes kommt nicht nochmal, alle acht Verbote oben zu sehen, nach 120 Sekunden alles weg, der Timer fürs nächste Event steht die ganze Zeit
 - Nicht geprüft: drei oder mehr Spieler (nur die Anzahl der Abstimmungen im Unit-Test), Regeln gegen sinnlose Kombis nur im Code durchgegangen
+
+**Venoms Auffressen (2.1.)**
+- Finisher auf freiem Feld mit einem Zombie-Wesen und in der 8 Blöcke hohen Höhle mit einer Spinne gefilmt: packen, hochheben, in den Mund, zubeißen, schlucken
+- Venom als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle
+- Nicht geprüft: sehr große Opfer, der Blick eines Mitspielers, Sounds nicht angehört

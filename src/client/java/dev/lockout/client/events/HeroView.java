@@ -142,7 +142,7 @@ public final class HeroView {
 	private record Shake(float since, float ticks) {
 	}
 
-	record Grip(int by, double r, double u, double f, float tilt, float spin, float since, float until, boolean hand) {
+	record Grip(int by, double r, double u, double f, float tilt, float spin, float since, float until, boolean hand, boolean eaten) {
 	}
 
 	private static final int BACK = 24;
@@ -151,6 +151,10 @@ public final class HeroView {
 	private static final Map<UUID, Figure> FIGURES = new HashMap<>();
 	private static final Map<Integer, Shake> SHAKES = new HashMap<>();
 	static final Map<Integer, Grip> GRIPS = new HashMap<>();
+	/** Nothing of them is drawn any more, not even what they wear. */
+	private static final Map<Integer, Float> GONE = new HashMap<>();
+	/** When somebody who is eaten is taken to the mouth, and when the teeth close behind them. As in VenomKit. */
+	static final int LIFT = 9, FEED = 26, BITE = 36;
 	private static final Map<Hero, PlayerSkin> SKINS = new HashMap<>();
 	private static int energy;
 	private static boolean lottery;
@@ -163,6 +167,7 @@ public final class HeroView {
 		FIGURES.clear();
 		SHAKES.clear();
 		GRIPS.clear();
+		GONE.clear();
 		energy = 0;
 		lottery = false;
 		small = false;
@@ -271,6 +276,7 @@ public final class HeroView {
 			}
 			HeroEffects.clear();
 			GRIPS.clear();
+		GONE.clear();
 		}
 		FIGURES.values().removeIf(f -> now > f.gone + BACK);
 	}
@@ -328,9 +334,10 @@ public final class HeroView {
 				if (ticks <= 0) GRIPS.remove(other);
 				else {
 					Grip old = GRIPS.get(other);
-					GRIPS.put(other, new Grip(id, tag.getDoubleOr("r", 0), tag.getDoubleOr("u", 0), tag.getDoubleOr("f", 0), tag.getFloatOr("tilt", 0), tag.getFloatOr("spin", 0), old == null ? now : old.since, now + ticks, tag.getBooleanOr("hand", false)));
+					GRIPS.put(other, new Grip(id, tag.getDoubleOr("r", 0), tag.getDoubleOr("u", 0), tag.getDoubleOr("f", 0), tag.getFloatOr("tilt", 0), tag.getFloatOr("spin", 0), old == null ? now : old.since, now + ticks, tag.getBooleanOr("hand", false), tag.getBooleanOr("eaten", false)));
 				}
 			}
+			case "hero_gone" -> GONE.put(tag.getIntOr("other", -1), now + ticks);
 			case "hero_ghost" -> dev.lockout.events.Phase.ghost(own, tag.getIntOr("ghost", 0));
 			case "hero_night" -> {
 				if (f == null) return true;
@@ -393,6 +400,7 @@ public final class HeroView {
 		if (FIGURES.isEmpty()) return;
 		SHAKES.values().removeIf(s -> now > s.since + s.ticks);
 		GRIPS.values().removeIf(g -> now > g.until);
+		GONE.values().removeIf(until -> now > until);
 		for (AbstractClientPlayer p : level.players()) {
 			Figure f = of(p);
 			if (f != null) follow(f, p, now);
@@ -543,7 +551,8 @@ public final class HeroView {
 		if (g != null) {
 			Entity by = g.by < 0 ? null : Minecraft.getInstance().level.getEntity(g.by);
 			float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-			if (by != null) {
+			if (g.eaten && by != null) turn = eaten(entity, state, by, now - g.since, now, partial);
+			else if (by != null) {
 				float yaw = by.getViewYRot(partial);
 				Vec3 at = by.getPosition(partial).add(Vec3.directionFromRotation(0, yaw + 90).scale(g.r)).add(0, g.u, 0).add(Vec3.directionFromRotation(0, yaw).scale(g.f));
 				if (g.hand) {
@@ -558,7 +567,7 @@ public final class HeroView {
 				state.y += (at.y - state.y) * t;
 				state.z += (at.z - state.z) * t;
 			}
-			turn = new Vec3(g.tilt * Math.min(1, (now - g.since) / 5), g.spin * (now - g.since), 0);
+			if (!g.eaten) turn = new Vec3(g.tilt * Math.min(1, (now - g.since) / 5), g.spin * (now - g.since), 0);
 		}
 		if (shake != null) {
 			float left = 1 - (now - shake.since) / shake.ticks;
@@ -568,6 +577,38 @@ public final class HeroView {
 			}
 		}
 		if (turn != null || state.getData(TURN) != null) state.setData(TURN, turn);
+	}
+
+	/** From the ground into both hands, up to the face and head first into the mouth. Whatever does not fit gets small on the way. @return how it is turned, and how much smaller it is */
+	private static Vec3 eaten(Entity who, EntityRenderState state, Entity by, float age, float now, float partial) {
+		Figure f = of(by);
+		float yaw = by.getViewYRot(partial);
+		Vec3 flat = Vec3.directionFromRotation(0, yaw);
+		double tall = who.getBbHeight(), wide = who.getBbWidth(), long_ = Math.max(tall, wide);
+		Vec3 inside = f == null || f.rig == null ? null : place(f, f.rig.head, 0, -2.6F, -1, now), lips = f == null || f.rig == null ? null : place(f, f.rig.head, 0, -2.6F, -6, now);
+		if (inside == null || lips == null) {
+			inside = by.getPosition(partial).add(0, by.getBbHeight() * 0.8, 0);
+			lips = inside.add(flat.scale(by.getBbWidth() * 0.5));
+		}
+		Vec3 hands = hand(by, false, partial).lerp(hand(by, true, partial), 0.5).add(flat.scale(wide * 0.3));
+		float lift = Style.easeInOut(age / LIFT), aim = Style.easeInOut((age - LIFT - 4) / (FEED - LIFT - 4)), in = Math.clamp((age - FEED) / (BITE - FEED), 0, 1);
+		in *= in;
+		float small = (float) Mth.lerp(in, 1, Math.min(0.45, by.getBbHeight() * 0.16 / Math.max(wide, tall * 0.5)));
+		Vec3 out = lips.subtract(inside).normalize(), before = lips.add(out.scale(long_ * 0.5 + 0.1));
+		Vec3 middle = new Vec3(state.x, state.y + tall * 0.5, state.z).lerp(hands, lift).lerp(before, aim).lerp(inside, in);
+		state.x = middle.x;
+		state.y = middle.y - tall * 0.5;
+		state.z = middle.z;
+		float fear = lift * (1 - in);
+		if (state instanceof LivingEntityRenderState body) {
+			body.bodyRot += Mth.wrapDegrees(yaw + 180 - body.bodyRot) * lift;
+			body.yRot = Mth.sin(now * 1.1F) * 22 * fear;
+			body.xRot = 0;
+			body.walkAnimationPos = now * 1.3F;
+			body.walkAnimationSpeed = 0.7F * fear;
+		}
+		// What walks on many legs goes in the way it is.
+		return new Vec3(tall > wide ? -88 * aim : 0, Mth.sin(now * 0.9F) * 7 * fear, 1 - small);
 	}
 
 	/** Where somebody hangs whom a hand holds by the neck. */
@@ -601,6 +642,7 @@ public final class HeroView {
 			pose.translate(0, middle, 0);
 			pose.rotate(Axis.XP.rotationDegrees((float) turn.x));
 			pose.rotate(Axis.YP.rotationDegrees((float) turn.y));
+			if (turn.z > 0) pose.scale((float) (1 - turn.z), (float) (1 - turn.z), (float) (1 - turn.z));
 			pose.translate(0, -middle, 0);
 		}
 		Look look = look(state);
@@ -1070,6 +1112,9 @@ public final class HeroView {
 
 	/** Stands in front of the camera while a hero is filmed from outside. */
 	public static boolean hides(Entity entity) {
+		if (GONE.containsKey(entity.getId())) return true;
+		Grip g = GRIPS.get(entity.getId());
+		if (g != null && g.eaten && EventView.now() - g.since >= BITE) return true;
 		return HeroCamera.blocks(entity);
 	}
 
