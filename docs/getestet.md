@@ -307,3 +307,4 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Hulk als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle
 - Nicht geprüft: Landung der Ulti in der Höhle mit der neuen Kamera, mehrere echte Spieler, Bens Modpack
 - Thunder Hands: schnelles Klicken im Stehen und beim Springen, sechs Blitze bis zum Überhitzen, danach wieder frei, auch in die Luft. Hotbar Control (mit einem Bot): eigener Slot bleibt beim Scrollen und bei den Zahlentasten stehen. E-Scooter bleibt nach dem Einsammeln im Inventar, auch mit gehaltener Taste. Cow Cannon mit halber Pause. Rule Vote: Zwei für einen, Raketenfäuste, Eiersprünge.
+- Rule Vote: Regeln überstehen das Event-Ende, den Tod, den Nether und ein zweites Rule Vote; nicht geprüft ist ein Neustart des Servers mitten in der Runde. Armor- und Tool-Upgrade zweimal hintereinander auf Netherite.

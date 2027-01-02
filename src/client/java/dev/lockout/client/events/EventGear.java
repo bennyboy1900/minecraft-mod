@@ -38,7 +38,7 @@ public final class EventGear {
 	private record Wheel(String from, String to, String kind, int stop, List<String> all) {
 	}
 
-	private record Forged(String from, String to, long since) {
+	private record Forged(String from, String to, int level, long since) {
 	}
 
 	private record Tree(BlockPos foot, Vec3 way, float at, int ticks, int[] spots, int[] states) {
@@ -83,7 +83,7 @@ public final class EventGear {
 			}
 			case "forged" -> {
 				if (tag.getIntOr("n", 0) == 0 || !FORGED.isEmpty() && Util.getMillis() - FORGED.getLast().since > 4000) FORGED.clear();
-				FORGED.add(new Forged(tag.getStringOr("from", ""), tag.getStringOr("to", ""), Util.getMillis()));
+				FORGED.add(new Forged(tag.getStringOr("from", ""), tag.getStringOr("to", ""), tag.getIntOr("level", 0), Util.getMillis()));
 			}
 			case "doubled" -> {
 				doubled = tag.getStringOr("item", "minecraft:stick");
@@ -236,6 +236,8 @@ public final class EventGear {
 				if (!shown.isEmpty()) d.item(shown, 0, 0, 25 * pop);
 				if (fresh) d.rect(-19, -19, 38, 38, Style.alpha(0xFFFFFFFF, 0.75F * Math.max(0, 1 - (age - 330) / 280F)));
 				d.frame(-19, -19, 38, 38, fresh ? Style.GOLD : Style.LINE);
+				// Netherite stays netherite, so the picture alone would not tell what has changed.
+				if (fresh && f.level > 0) d.fittedCentered(Component.translatable("enchantment.minecraft.protection").append(" " + f.level), 0, 22, 0.7F, 40, Style.GOLD);
 			});
 		}
 	}

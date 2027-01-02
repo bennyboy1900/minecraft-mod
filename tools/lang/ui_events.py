@@ -240,7 +240,7 @@ dynamic_zoom|Zoom by Speed|Tempo-Zoom|The faster you go, the more it zooms out.|
 portal_gun|Portal Gun|Portalkanone|You get a portal gun.|Du kriegst eine Portal Gun.
 multi_jump|Multi Jump|Mehrfachsprung|Jump in the air as often as you like.|Spring in der Luft, so oft du willst.
 random_enchants|Wild Magic|Wilde Magie|Every tool you carry gets random enchantments. Even ones that make no sense.|Alles Werkzeug, das du hast, wird zufällig verzaubert. Auch mit völligem Quatsch, und der wirkt.
-inventory_upgrade|Tool Upgrade|Werkzeug-Upgrade|All your tools get one level better. For good.|Alle deine Tools werden eine Stufe besser. Für immer.
+inventory_upgrade|Tool Upgrade|Werkzeug-Upgrade|All your tools get one tier better. Netherite gets more Efficiency, blades get Sharpness.|Alle deine Tools werden eine Stufe besser. Netherite bekommt mehr Effizienz, Klingen Schärfe.
 random_durability|Wear Roulette|Verschleiß-Roulette|Your tools and armor get random durability. Good luck.|Deine Werkzeuge und deine Rüstung kriegen zufällige Haltbarkeit. Viel Glück.
 time_stop|Time Stop|Zeitstopp|Everything stops except you.|Alles steht still, nur du nicht.
 time_rewind|Rewind|Zurückspulen|The last 15 seconds get rewound.|Die letzten 15 Sekunden werden zurückgespult.
@@ -756,7 +756,7 @@ only_red|Only Red|Nur Rot|Everything is grey. Whatever is red wants to kill you.
 face_cam|Face Cam|Gesichtskamera|The camera hangs right in front of your face.|Die Kamera hängt dir direkt vor dem Gesicht.
 ''')
 e('''
-armor_upgrade|Armor Upgrade|Rüstungs-Upgrade|Your armor gets one tier better. For good.|Deine Rüstung wird eine Stufe besser. Für immer.
+armor_upgrade|Armor Upgrade|Rüstungs-Upgrade|Your armor gets one tier better. Netherite gets more Protection.|Deine Rüstung wird eine Stufe besser. Netherite bekommt mehr Schutz.
 material_roulette|Material Roulette|Material-Roulette|Your tools and armor get a random material.|Dein Werkzeug und deine Rüstung bekommen ein zufälliges Material.
 oven_pickaxe|Furnace Pickaxe|Ofen-Spitzhacke|Your pickaxe smelts everything it mines.|Deine Spitzhacke schmilzt alles, was sie abbaut.
 lumberjack|Lumberjack|Holzfäller|Chop the lowest log with the axe and the whole tree falls. Don't stand under it.|Hau mit der Axt den untersten Stamm ab und der ganze Baum fällt. Nicht drunter stehen.
@@ -1424,7 +1424,7 @@ entity.lockout.cracker|Firecracker|Böller
 ''')
 e('''
 betting|Betting Office|Wettbüro|One question, everybody bets. Whoever is closest gets what the others put in.|Eine Frage, alle wetten. Wer am nächsten dran ist, kriegt den Einsatz der anderen.
-rule_vote|Rule Vote|Regel-Abstimmung|Vote on new rules. They all stay until the end. The more players, the fewer votes.|Ihr stimmt über neue Regeln ab. Alle bleiben bis zum Schluss. Je mehr Spieler, desto weniger Abstimmungen.
+rule_vote|Rule Vote|Regel-Abstimmung|Vote on new rules. They all stay until the round is over. The more players, the fewer votes.|Ihr stimmt über neue Regeln ab. Alle bleiben, bis die Runde vorbei ist. Je mehr Spieler, desto weniger Abstimmungen.
 bans|Ban Round|Verbotsrunde|Everybody bans one thing. For everyone, themselves included.|Jeder verbietet eine Sache. Für alle, auch für sich selbst.
 ''')
 x('event.lockout.betting.','''
@@ -1530,7 +1530,7 @@ hungry_jump|Jumping Makes Hungry|Springen macht hungrig|Every jump costs a bit o
 no_hunger|No Hunger|Kein Hunger|Your food bar stays as it is.|Deine Hungerleiste bleibt, wie sie ist.
 fast_players|Quick Feet|Schnelle Füße|You walk 15% faster.|Du läufst 15 % schneller.
 small_players|Shrunk|Geschrumpft|You are a quarter smaller.|Du bist ein Viertel kleiner.
-big_players|Grown|Gewachsen|You are a quarter bigger.|Du bist ein Viertel größer.
+big_players|Grown|Gewachsen|You are a bit bigger, but still fit through doors.|Du bist etwas größer, passt aber noch durch Türen.
 less_gravity|Less Gravity|Weniger Schwerkraft|You fall more slowly and jump further.|Du fällst langsamer und springst weiter.
 quick_digging|Quick Digging|Schneller abbauen|You mine 50% faster.|Du baust 50 % schneller ab.
 more_ore|More Ore|Mehr Erz|Every ore drops one more.|Jedes Erz droppt eins mehr.
