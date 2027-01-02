@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public record ActionPayload(String action, String target, int value) implements CustomPacketPayload {
 	public static final Type<ActionPayload> TYPE = new Type<>(Lockout.id("action"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, ActionPayload> CODEC = StreamCodec.composite(
-			ByteBufCodecs.stringUtf8(32), ActionPayload::action, ByteBufCodecs.stringUtf8(64), ActionPayload::target,
+			ByteBufCodecs.stringUtf8(32), ActionPayload::action, ByteBufCodecs.stringUtf8(256), ActionPayload::target,
 			ByteBufCodecs.VAR_INT, ActionPayload::value, ActionPayload::new);
 
 	@Override

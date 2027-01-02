@@ -451,12 +451,13 @@ public abstract class GambleScreen extends BaseScreen {
 		if (over && !shown.isEmpty() && carried < 0) tip(shown);
 	}
 
-	protected void tip(ItemStack stack) {
+	protected void tip(ItemStack stack, Component... hints) {
 		List<Component> lines = new ArrayList<>();
 		lines.add(stack.getHoverName());
 		// In the lists even things have a value that can't be put in here.
 		if (Values.takes(stack) && values().each(stack) > 0) lines.add(word("value", number(values().of(stack)) + (stack.getCount() > 1 ? "  (" + stack.getCount() + " × " + number(values().each(stack)) + ")" : "")).withColor(GOLD));
 		else lines.add(word("refused").withColor(RED));
+		for (Component hint : hints) lines.add(hint.copy().withColor(GREY));
 		d.g.setComponentTooltipForNextFrame(font, lines, d.g.mouseX(), d.g.mouseY());
 	}
 
