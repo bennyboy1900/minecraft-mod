@@ -111,16 +111,16 @@ public final class Warp {
 			        p.z += cos(world.y * k * 4.0 + world.x * k + time * 3.0) * b * tall * 0.12;
 			    } else if (mode == 5) {
 			        vec3 v = (M * vec4(X, 1.0)).xyz;
-			        float far = length(v);
-			        vec4 usual = P * vec4(v, 1.0);
-			        float turn = atan(v.x, -v.z), high = atan(v.y, length(v.xz));
-			        /* the picture ends behind the back; a face that crosses this line would be drawn over everything */
-			        if (v.z > 0.0 && abs(v.x) < 0.72 || abs(high) > 1.45) return vec4(uintBitsToFloat(0x7fc00000u));
-			        vec4 straight = P * vec4(0.0, 0.0, -far, 1.0);
-			        float w = max(straight.w, 0.0001);
-			        /* the last bit on both sides is cut off, there faces are missing that would reach around the picture */
-			        vec4 around = vec4(turn / (PI * 0.8), (high - 0.1) / 1.06, clamp(straight.z / w, -1.0, 1.0), 1.0);
-			        return around;
+			        float off = length(v.xy);
+			        /* As far from the middle as it is turned away from the view. Only w is bent, x and y stay in proportion: so
+			           whatever lies in the line of sight is exactly under the crosshair, even in the middle of a large face close by. */
+			        float turn = atan(off, -v.z);
+			        float w = max(turn > 0.001 ? off / turn : length(v), 0.0001);
+			        /* The picture ends behind the back. Close to that line w goes below zero, so a face that reaches across it is cut
+			           off there and not drawn over everything, and the walls of a tunnel run out of the picture on both sides. */
+			        if (v.z > 0.0) w = min(w, off - smoothstep(0.0, 0.25, v.z));
+			        float wide = 1.0 / (PI * 0.8), high = wide * P[1][1] / P[0][0] * 1.15;
+			        return vec4(v.x * wide, v.y * high, (P * vec4(0.0, 0.0, -w, 1.0)).z, w);
 			    } else if (mode == 6) {
 			        /* the top of a cube: at its edges the ground goes on straight down */
 			        float half_ = 6.0 + 24.0 * b, turn = a * PI * 0.5;
