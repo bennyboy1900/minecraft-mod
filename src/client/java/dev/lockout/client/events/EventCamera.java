@@ -208,12 +208,6 @@ public final class EventCamera {
 			Vec3 side = Vec3.directionFromRotation(0, player.getViewYRot(partial) + 90);
 			return side.scale(Math.sin(walk) * 0.07 * swing).add(0, -0.42 + Math.abs(Math.cos(walk)) * 0.08 * swing + Math.sin(EventView.now() * 0.08) * 0.01, 0).scale(cam);
 		}
-		if (EventView.active("panorama") && ClientOptions.get().cameraEvents) {
-			// From a little higher up less of the own surroundings falls into the gap behind the back.
-			Vec3 head = player.getEyePosition(partial);
-			var hit = player.level().clip(new ClipContext(head, head.add(0, 1.5, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
-			return new Vec3(0, hit.getType() == HitResult.Type.MISS ? 1.2 : Math.max(0, hit.getLocation().y - head.y - 0.3), 0);
-		}
 		double y = flip > 0 ? (player.getBbHeight() - 2 * player.getEyeHeight()) * Style.easeInOut(flip) : Slides.low();
 		y += HeroView.rise(player, partial) + SurfView.up(player, partial) + HopView.dip();
 		float now = EventView.now();

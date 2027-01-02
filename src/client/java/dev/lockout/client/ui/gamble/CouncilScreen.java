@@ -125,7 +125,7 @@ public final class CouncilScreen extends BaseScreen {
 		d.text(title, 33, 10.5F, 1.2F, TEXT);
 		d.rect(10, 25, 28 + tab, 2, RED);
 		d.rect(0, 28, W, 1, EDGE);
-		if (rules) d.text(word("round", menu.getIntOr("round", 1), 4), 48 + tab, 12, 0.9F, GREY);
+		if (menu.getIntOr("rounds", 1) > 1) d.text(Component.translatable("event.lockout.rule_vote.round", menu.getIntOr("round", 1), menu.getIntOr("rounds", 1)), 48 + tab, 12, 0.9F, GREY);
 		if (!show) {
 			int seconds = MenuClock.seconds(menu);
 			if (seconds != lastSecond && seconds <= 5 && lastSecond > 0) UiSounds.play(Sounds.TICK, 1 + (5 - seconds) * 0.1F, 0.6F);
@@ -208,7 +208,8 @@ public final class CouncilScreen extends BaseScreen {
 	private void bans() {
 		EventView.Live l = EventView.get(event);
 		if (l == null) return;
-		ListTag bans = l.data().getListOrEmpty("bans");
+		ListTag bans = new ListTag();
+		for (var b : l.data().getListOrEmpty("bans")) if (((CompoundTag) b).getBooleanOr("fresh", false)) bans.add(b.copy());
 		d.fittedCentered(word("applies"), W / 2, 36, 1.4F, W - 30, RED);
 		int columns = bans.size() > 4 ? 2 : 1, lines = (bans.size() + columns - 1) / columns;
 		float w = columns == 1 ? 260 : 203, h = Math.min(38, 172F / Math.max(1, lines)), x0 = W / 2 - (columns * w + (columns - 1) * 10) / 2;

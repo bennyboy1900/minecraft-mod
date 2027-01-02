@@ -93,7 +93,7 @@ public final class EventsMode extends Mode {
 	private String before = "";
 	private int beforeEnd;
 	/** Events that need all players for themselves. Nothing else runs meanwhile. */
-	private static final Set<String> ALONE = Set.of("mog_battle", "say_gone", "musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer", "rule_vote",
+	private static final Set<String> ALONE = Set.of("mog_battle", "say_gone", "musical_chairs", "backrooms", "split_or_steal", "split_or_steal_extreme", "rollercoaster", "tickspeed", "mixer", "rule_vote", "bans",
 			"hero_spider", "hero_iron", "hero_hulk", "hero_flash", "hero_batman", "hero_superman", "hero_ant", "hero_venom", "hero_lottery", "exoskeleton");
 	/** What only concerns the pockets and the hands can wait for the end of such an event. Everything else would be gone or wrong by then. */
 	private static final Set<String> PATIENT = Set.of("card", "hotbar", "inventory", "drops", "crafting", "items", "swing", "mining", "health", "food", "sneak", "bow");
@@ -202,6 +202,7 @@ public final class EventsMode extends Mode {
 		regrowth.tick();
 		surf.tick();
 		Crawl.tick(match.server);
+		Shape.check(match.server.getPlayerList().getPlayers());
 		boolean alone = alone();
 		if (now % 20 == 0) rooms.sweep(alone);
 		if (now % 40 == 0 && active.stream().noneMatch(a -> a.started && a.def.id().equals("all_edible"))) match.playing().forEach(Forever::clean);

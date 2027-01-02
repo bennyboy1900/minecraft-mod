@@ -35,7 +35,6 @@ python3 tools/make_gene_icons.py # Icons der Gene, braucht Pillow und numpy
 python3 tools/make_gene_flesh.py # Muskeln und Hände mit Fingern, braucht Pillow und numpy
 python3 tools/sick_sounds.py     # Husten, Niesen und Co., siehe klang-quellen.md
 python3 tools/make_stands.py     # Markisen, Schilder und Menütafeln der Stände
-python3 tools/make_rare_frame.py # Goldener Rahmen der seltenen Events, braucht Pillow und numpy
 python3 tools/make_logo.py       # Logo und Icon, braucht Pillow
 python3 tools/make_storm.py     # Rauch, Gischt und Klang von Tornado und Tsunami, braucht Pillow
 python3 tools/make_snail.py      # Modell und Haut der Schnecke, braucht Pillow und numpy
@@ -68,6 +67,8 @@ und `rest on` (zeichnet beim Warten nichts, geht viel schneller).
 Neue Strecken für `CHASE`: `c-boat`, `c-slime`, `c-hay`, `c-ladder`, `c-pearl`, `c-void`, `start`, `startnether`, `startsea`, `sail`, `row`, `rod`, `rodup`, `spear`, `lance`, `dive`, `pearls`, `baiter`, `bomb`. Höchstens sieben je Server.
 
 Bots filmen: `site <x> <z>` sucht eine flache Wiese, `scene <ordner> <bilder/s> <strecke> <bot> <x> <y> <z> <wann@ticks@abstand@höhe> …` spielt dort eine Strecke aus `Chase` und filmt den Bot von außen (`<ordner>_0`, `_1`, …). `wann`: `t100` ab diesem Tick, `d20` höchstens so weit weg, `p9` so nah am Portal, `s:grave` was er vorhat, sonst was er gerade tut (`pillar`, `bridge`, `tease`, …). Vorher eine Manhunt-Runde starten und mit `bots 1` jemanden dazuholen, den er jagt.
+
+`sizes` schreibt auf, wie groß jeder Spieler für diesen Client ist und wie groß er sein müsste. `stale` tut so, als wäre die Nachricht über das Ende einer Schrumpfung verloren gegangen.
 
 `climb 0 68` läuft in der Lobby den Parcours wirklich ab, nur mit Tasten und Maus. Dafür vorher auf das Startfeld stellen.
 

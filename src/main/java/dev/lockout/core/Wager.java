@@ -71,6 +71,11 @@ public final class Wager {
 		return hands;
 	}
 
+	/** How often everybody may ban something. Each of them bans a thing of their own, so more players need fewer turns. */
+	public static int bans(int players) {
+		return players <= 2 ? 4 : players == 3 ? 3 : 2;
+	}
+
 	/** How often a group votes on a new rule: two players four times, three twice, from four on only once. */
 	public static int rounds(int players) {
 		return players <= 2 ? 4 : players == 3 ? 2 : 1;

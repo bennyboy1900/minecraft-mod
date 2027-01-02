@@ -35,7 +35,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Nur allein getestet, nicht mit einem zweiten Spieler ohne Rechte
 
 **Random Events**
-- Goldener Rahmen der seltenen Events (02.01.): im eigenen Spiel bei Schwarzem Loch, Himmelsinsel, Geisterzug und Huhnzilla angesehen, auf Deutsch und Englisch, mit GUI-Größe 2, 3 und 4. Nicht geprüft: Bens Modpack
+- Karte der seltenen Events mit schlichtem Goldrahmen (02.01.): im eigenen Spiel bei Schwarzem Loch, Geisterzug und Huhnzilla angesehen, auf Deutsch, mit GUI-Größe 2, 3 und 4. Nicht geprüft: Bens Modpack
 - Voll verzaubert (02.01.): im eigenen Spiel von der Walze bis zum fertigen Item angesehen, dazu ein Lauf mit drei Testspielern an der Oberfläche, auch mit Sterben und Verlassen mittendrin. Ein Test vergleicht die Liste der Verzauberungen mit den Regeln von Minecraft. Nicht geprüft: Klang mit Ohren, zwei echte Clients
 - Rucksack bei Heavy Load (02.01.): alle zehn Größen an Mitspielern von hinten, schräg und von vorne angesehen, dazu den eigenen beim Stehen, Laufen, Einsammeln und Wegwerfen. Mitspieler waren Testspieler. Nicht geprüft: zwei echte Clients, Bens Modpack, Shaderpacks
 - Ragdoll, allein und mit zwei Spielern auf einem eigenen Server: Sturz aus vier Blöcken, Schleichen, mit Shift liegen bleiben, aufstehen, zehn Mob-Arten aus der Höhe, Schwein, Eisengolem und Mitspieler umhauen (auch bei ausgeschaltetem PvP), im Wasser, in einem Schacht von einem Block Breite, einen echten Berg (127 Höhenblöcke) aus der Egoperspektive runter, denselben Weg von außen, einen gebauten Hang vom Mitspieler aus gesehen, Teleport im Fallen, mit Springen aufstehen, Tod im Liegen, Runde endet im Liegen. Nicht geprüft: wie die Klänge klingen, drei oder mehr Spieler, schlechte Verbindung, andere Mods.
@@ -59,6 +59,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - High Five und Selber essen verboten, mit zwei Spielern auf einem eigenen Server: alle vier Stärken des High Five (nur die stärkste von außen gefilmt), einseitiger Schlag, Füttern aus der Sicht von beiden, Hunger danach, allein essen gesperrt, im Dauertest auch Tod und Verlassen mitten im Event. Nicht geprüft: wie die Klänge klingen, drei oder mehr Spieler im Bild, enge Höhlen, andere Mods.
 - Throw Your Homies, mit zwei Spielern und einem Zuschauer auf einem eigenen Server: hochheben, auf den Händen sitzen, Zeiger treffen und verfehlen, abrutschen ohne Treffer, Würfe nach vorn, oben und durch den Boden, Stufe 5 und 6 durch fünf Wände (108 Blöcke weit), Kamera im Flug. Nicht geprüft: Event endet mitten im Flug, niedrige Decken, Nether.
 - Aneinandergekettet, mit zwei Spielern und einem Zuschauer: Kette am Boden, über die Kante fallen, festhalten, hochklettern, hochziehen, beide stürzen ab, Teleport nimmt den Freund mit. Nicht geprüft: drei Spieler an einer Kette, Portale, Wiederbeleben während des Events.
+- Rundumblick: in einem Raum aus farbigen Blöcken liegt bei 30 von 30 Blickrichtungen genau der Block unter dem Fadenkreuz, der getroffen wird, dazu im Wald und in einem engen Tunnel angesehen. Nicht geprüft: mit Sodium, anderes Bildformat als 16:9.
 - Mit zwei Spielern auf einem eigenen Server: Split or Steal (auch Extrem), WASD-Tausch, Hotbar Control, Reise nach Jerusalem bis zur Siegerehrung, Backrooms, Achterbahn, Doppelgänger
 - Verpatzter Wassereimer, TNT aus dem Einarmigen Banditen und weggebrochener Boden töten wirklich
 - Director's Cut mit fester Kamera, Eier von Huhnzilla, Beschreibung sofort links bei Events ohne Ankündigung
@@ -202,6 +203,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Rund 25 Mob-Arten fett angesehen, vom Huhn bis zum Wither, dazu Spieler, Baby-Zombie und Pferderüstung. 75 fette Kühe auf einmal
 - Klone von Mobs behalten Ausrüstung und Aussehen, droppen Aufgehobenes nicht doppelt und verschwinden am Ende
 - Fünf Testspieler auf einem Server hauen sich bei ausgeschaltetem PvP: Klone mit drei Herzen entstehen. Mit echten Spielern noch nicht ausprobiert
+- Mace-Landung (02.01.2027): auf einen fetten Eisengolem aus 3, 8 und 20 Blöcken gesprungen macht 17, 27 und 50 Schaden, dazu eine Druckwelle. Wer trifft, prallt ab und nimmt keinen Fallschaden, wer danebenspringt schon. Schlagen im Fallen zählt auch. Nicht getestet: gegen echte Spieler und wie es klingt
 
 **The Goofy Pack (26.12.2026)**
 - Allein im Spiel gestartet und mitgeschrieben, welcher Klang wirklich abgespielt wird: Amboss, Explosion, Creeper, Schritte, Schaden, Tod, Level, Aufheben, Kuh, Huhn, Truhe, Fass, Eimer, Dorfbewohner, Enderman, Totem und Raid. Nach dem Event ist der Amboss wieder ein Amboss
@@ -317,3 +319,7 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 - Drei Testspieler ohne Bildschirm, draußen, in der Höhle und im Nether, auch mit Tod, Verlassen und anderer Dimension mitten im Event
 - Spieler auf einem 9 Blöcke hohen Obsidianturm, in einem zugemauerten Haus und auf einer Insel hinter einem Graben: die Doppelgänger bauen mit Eichenbrettern hoch und rüber, graben sich rein und klauen; zwei Läufe, keiner hing nach dem Start länger als zwei Sekunden fest
 - Nicht geprüft: im Spiel mit Bild angesehen, echte Spieler, Modpack
+
+**Verbotsrunde mit mehreren Abstimmungen (2.1.)**
+- Zu zweit mit einem Testspieler: vier Abstimmungen alle 30 Sekunden, schon Verbotenes kommt nicht nochmal, alle acht Verbote oben zu sehen, nach 120 Sekunden alles weg, der Timer fürs nächste Event steht die ganze Zeit
+- Nicht geprüft: drei oder mehr Spieler (nur die Anzahl der Abstimmungen im Unit-Test), Regeln gegen sinnlose Kombis nur im Code durchgegangen
