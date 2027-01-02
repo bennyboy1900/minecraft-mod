@@ -299,3 +299,9 @@ Stand der Version 1.0.0. Getestet wurde in einem echten Minecraft 26.4.1 unter L
 
 - Portale der Portal Gun zeigen einen Wirbel, nicht die andere Seite.
 - Die Zeitumkehr setzt Position, Leben, Hunger und Mobs zurück, aber keine Blöcke und Gegenstände.
+
+**Hulk nachgebessert, Helden im Wasser (2.1.)**
+- Hulk: mit Shift beim Laufen gemessen, rund sechsmal langsamer als sonst; Landung der Ulti auf freiem Feld von hinten gefilmt; Wüstenzombie und Spinne mit Schwert in der Hand gepackt, aus den eigenen Augen und von außen gefilmt
+- Alle acht Helden im Wasser gefilmt, Spider-Man und Hulk auch beim schnellen Schwimmen; Flash auf dem Wasser von vorne und hinten
+- Hulk als Event mit drei Testspielern ohne Bildschirm, draußen und in der Höhle
+- Nicht geprüft: Landung der Ulti in der Höhle mit der neuen Kamera, mehrere echte Spieler, Bens Modpack

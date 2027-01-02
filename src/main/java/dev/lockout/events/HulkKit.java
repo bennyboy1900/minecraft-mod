@@ -27,6 +27,7 @@ final class HulkKit extends Kit {
 	private LivingEntity grabbed;
 	private Rock rock;
 	private int leaping = -1;
+	private boolean ducked;
 	private double force;
 	private Vec3 landing;
 
@@ -253,8 +254,9 @@ final class HulkKit extends Kit {
 		run.hold(e);
 		act("hulk_hold", 60);
 		hear("grunt", 1, 0.8);
-		Vec3 over = new Vec3(0, size * 2.05, 0);
-		run.grip(e, p, over, 90, 0, 70);
+		// At arm's length in front of him. The picture hangs in the hand itself.
+		Vec3 over = new Vec3(0.35 * size, 0.5 * size, 0.85 * size + e.getBbWidth() * 0.5);
+		run.grip(e, p, over, 0, 0, 70, true);
 		run.fresh.add(new Heroes.Move() {
 			int age;
 
@@ -262,7 +264,7 @@ final class HulkKit extends Kit {
 			public boolean tick() {
 				age++;
 				if (grabbed != e || !e.isAlive() || !p.isAlive()) return true;
-				run.put(e, Heroes.local(HulkKit.this, over));
+				run.carry(e, Heroes.local(HulkKit.this, over), true);
 				if (age == 44) hurl();
 				return age > 44;
 			}
@@ -427,12 +429,17 @@ final class HulkKit extends Kit {
 
 	@Override
 	boolean move() {
-		if (p.onGround()) act("hulk_crouch", 200);
+		ducked = false;
 		return false;
 	}
 
 	@Override
 	void moveHeld(int ticks) {
+		// Also when the key was already down before he touched the ground.
+		if (!ducked && !ulting && p.onGround()) {
+			ducked = true;
+			act("hulk_crouch", 200);
+		}
 		if (ticks == 8 || ticks == 20 || ticks == 32) {
 			run.dustRing(level(), p.position(), size * 0.8, 14);
 			run.quake(p.position(), 0.2 + ticks * 0.01);
@@ -606,7 +613,7 @@ final class HulkKit extends Kit {
 						run.boom(HulkKit.this, level, roof, 2.6, false, 0);
 						run.hear(level, roof, "smash", 1.2, 0.8);
 					}
-					run.stage(HulkKit.this, Heroes.open(level, spot, p.getYRot(), 14, 0), 400);
+					run.stage(HulkKit.this, Heroes.open(level, spot, p.getYRot(), 4, 12), 400);
 					p.teleportTo(spot.x, spot.y + high, spot.z);
 					run.lead(HulkKit.this, spot.add(0, high, 0), 8);
 					run.film(HulkKit.this, "plunge", LANDS - FALLS + 46, spot, null);

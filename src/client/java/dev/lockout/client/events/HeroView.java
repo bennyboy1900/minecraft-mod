@@ -72,7 +72,7 @@ public final class HeroView {
 		float outAt = -100, restSince = -100, restLong;
 		String doing = "";
 		/** How much it runs and how fast, and how much it speeds up. */
-		float moves, hurry, push;
+		float moves, hurry, push, wet, stroke, strokeBefore;
 		/** From the space of the model to the world around the camera, as it was drawn last. */
 		final Matrix4f place = new Matrix4f();
 		Vec3 placeCamera = Vec3.ZERO;
@@ -142,7 +142,7 @@ public final class HeroView {
 	private record Shake(float since, float ticks) {
 	}
 
-	record Grip(int by, double r, double u, double f, float tilt, float spin, float since, float until) {
+	record Grip(int by, double r, double u, double f, float tilt, float spin, float since, float until, boolean hand) {
 	}
 
 	private static final int BACK = 24;
@@ -328,7 +328,7 @@ public final class HeroView {
 				if (ticks <= 0) GRIPS.remove(other);
 				else {
 					Grip old = GRIPS.get(other);
-					GRIPS.put(other, new Grip(id, tag.getDoubleOr("r", 0), tag.getDoubleOr("u", 0), tag.getDoubleOr("f", 0), tag.getFloatOr("tilt", 0), tag.getFloatOr("spin", 0), old == null ? now : old.since, now + ticks));
+					GRIPS.put(other, new Grip(id, tag.getDoubleOr("r", 0), tag.getDoubleOr("u", 0), tag.getDoubleOr("f", 0), tag.getFloatOr("tilt", 0), tag.getFloatOr("spin", 0), old == null ? now : old.since, now + ticks, tag.getBooleanOr("hand", false)));
 				}
 			}
 			case "hero_ghost" -> dev.lockout.events.Phase.ghost(own, tag.getIntOr("ghost", 0));
@@ -414,7 +414,11 @@ public final class HeroView {
 		Vec3 step = at.subtract(f.seen);
 		f.way = f.way.lerp(step, p == Minecraft.getInstance().player ? 0.6 : 0.4);
 		f.seen = at;
-		boolean ground = p.onGround() || p.isPassenger();
+		// The game does not know that quick feet stand on water.
+		boolean ground = p.onGround() || p.isPassenger() || f.is(Hero.FLASH) && f.way.horizontalDistance() > 0.25 && onWater(p);
+		f.wet = Math.clamp(f.wet + (ground ? -0.34F : p.isInWater() || p.isInLava() ? 0.25F : -0.12F), 0, 1);
+		f.strokeBefore = f.stroke;
+		f.stroke += 0.2F + (float) Math.min(0.2, f.way.length() * 0.9);
 		if (!ground) {
 			f.air++;
 			f.fell = Math.max(f.fell, (float) -f.way.y);
@@ -444,6 +448,13 @@ public final class HeroView {
 			if (fast && f.shown != null) f.ghosts.addLast(new Ghost(at, p.yBodyRot, f.shown.clone(), Mth.wrapDegrees(p.getYHeadRot() - p.yBodyRot), p.getXRot(), f.scale, now));
 		}
 		while (!f.ghosts.isEmpty() && (f.ghosts.size() > 5 || now > f.ghosts.peekFirst().since + 6)) f.ghosts.removeFirst();
+	}
+
+	/** Feet on the surface and not under it. */
+	private static boolean onWater(AbstractClientPlayer p) {
+		var low = net.minecraft.core.BlockPos.containing(p.getX(), p.getY() - 0.3, p.getZ());
+		var high = net.minecraft.core.BlockPos.containing(p.getX(), p.getY() + 0.4, p.getZ());
+		return !p.level().getFluidState(low).isEmpty() && p.level().getFluidState(high).isEmpty();
 	}
 
 	private static void cape(Figure f, AbstractClientPlayer p, float now) {
@@ -499,6 +510,11 @@ public final class HeroView {
 			avatar.showCape = false;
 			avatar.parrotOnLeftShoulder = avatar.parrotOnRightShoulder = null;
 		}
+		// Full hands: nothing else fits in there.
+		if (f.acts("hulk_hold", now) || f.acts("hulk_throw", now) || f.acts("hulk_lift", now) || f.acts("flash_carry", now)) {
+			avatar.rightHandItemState.clear();
+			avatar.leftHandItemState.clear();
+		}
 		if (f.slimy(now) || f.swarms(now) && now > f.swarm + 8) {
 			avatar.shadowRadius = 0;
 			avatar.rightHandItemState.clear();
@@ -530,6 +546,13 @@ public final class HeroView {
 			if (by != null) {
 				float yaw = by.getViewYRot(partial);
 				Vec3 at = by.getPosition(partial).add(Vec3.directionFromRotation(0, yaw + 90).scale(g.r)).add(0, g.u, 0).add(Vec3.directionFromRotation(0, yaw).scale(g.f));
+				if (g.hand) {
+					at = neck(by, entity, yaw, partial);
+					if (state instanceof LivingEntityRenderState body) {
+						body.bodyRot = yaw + 180;
+						body.yRot = 0;
+					}
+				}
 				float t = Math.min(1, (now - g.since) / 4);
 				state.x += (at.x - state.x) * t;
 				state.y += (at.y - state.y) * t;
@@ -545,6 +568,20 @@ public final class HeroView {
 			}
 		}
 		if (turn != null || state.getData(TURN) != null) state.setData(TURN, turn);
+	}
+
+	/** Where somebody hangs whom a hand holds by the neck. */
+	private static Vec3 neck(Entity by, Entity who, float yaw, float partial) {
+		var client = Minecraft.getInstance();
+		Vec3 hand = hand(by, false, partial), flat = Vec3.directionFromRotation(0, yaw);
+		double wide = who.getBbWidth();
+		if (by == client.player && client.options.getCameraType().isFirstPerson() && dev.lockout.client.CameraRig.shot() == null) {
+			// The own hand is drawn right in front of the eyes and with a lens of its own. Behind it, on the same spot of the screen, is the neck.
+			Vec3 eye = client.gameRenderer.mainCamera().position(), look = by.getViewVector(partial), off = hand.subtract(eye);
+			double deep = Math.max(0.05, off.dot(look)), lens = Math.tan(Math.toRadians(client.options.fov().get() / 2.0)) / Math.tan(Math.toRadians(35));
+			hand = eye.add(look.add(off.subtract(look.scale(deep)).scale(lens / deep)).scale(by.getBbHeight() * 0.55 + wide * 0.5));
+		} else hand = hand.add(flat.scale(wide * 0.35));
+		return hand.subtract(0, who.getBbHeight() * 0.76, 0);
 	}
 
 	private static Look look(Object state) {
@@ -634,6 +671,12 @@ public final class HeroView {
 				degrees(p, HeroPose.RL, model.rightLeg);
 				degrees(p, HeroPose.LL, model.leftLeg);
 				if (s.isPassenger) p[HeroPose.RK] = p[HeroPose.LK] = 75;
+			}
+			if (s.swimAmount > 0.5F && !s.isPassenger && !s.isFallFlying && !s.isAutoSpinAttack && s.deathTime <= 0) {
+				// The game lays the body flat. Arms and legs of its own would stay stretched out for far too long.
+				float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+				p = HeroPose.swim(Mth.lerp(partial, f.strokeBefore, f.stroke), 1);
+				p[HeroPose.RO] = p[HeroPose.OF + 1] = 0;
 			}
 		} else {
 			p = now(f, s, look.now);
@@ -748,6 +791,10 @@ public final class HeroView {
 					float flail = Math.clamp((float) -way.y - 0.5F, 0, 0.6F) * 18;
 					goal[HeroPose.RA] += Mth.sin(now * 0.9F) * flail;
 					goal[HeroPose.LA] += Mth.cos(now * 0.8F) * flail;
+					if (f.wet > 0) {
+						float ahead = Style.easeInOut((float) way.dot(Vec3.directionFromRotation(0, s.bodyRot)) / 0.09F);
+						HeroPose.mix(goal, HeroPose.swim(Mth.lerp(partial, f.strokeBefore, f.stroke), ahead), Style.easeInOut(f.wet * 1.5F));
+					}
 					quick = 10;
 				} else {
 					goal = HeroPose.STAND[hero].clone();
