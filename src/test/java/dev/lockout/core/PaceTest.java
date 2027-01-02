@@ -16,6 +16,20 @@ class PaceTest {
 	}
 
 	@Test
+	void isInAHurryAfterTheFirstHundred() {
+		assertTrue(Pace.shown(Pace.SPRINT * Pace.factor(80)) >= 100);
+		assertTrue(Pace.shown(Pace.SPRINT * Pace.factor(130)) >= 200);
+		assertTrue(Pace.shown(Pace.SPRINT * Pace.factor(230)) >= 400);
+	}
+
+	@Test
+	void craterGetsDeeperThanItIsWide() {
+		for (double f = 0.5; f < 27; f += 0.5) assertTrue(Pace.deep(f + 0.5) >= Pace.deep(f));
+		assertTrue(Pace.deep(0) > 1);
+		assertEquals(1.8, Pace.deep(Pace.from(Pace.LAST)), 1e-9);
+	}
+
+	@Test
 	void harderHitsAreBigger() {
 		for (double f = 0.5; f < 27; f += 0.5) {
 			assertTrue(Pace.heavy(f + 0.5) > Pace.heavy(f));

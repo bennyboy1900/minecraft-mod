@@ -55,6 +55,11 @@ final class NoLimit extends Impact {
 		all.forEach(p -> last.put(p.getUUID(), p.position()));
 	}
 
+	@Override
+	protected double deep(double force) {
+		return Pace.deep(force);
+	}
+
 	private boolean dazed(ServerPlayer p) {
 		Integer since = crashed.get(p.getUUID());
 		if (since == null) return false;
@@ -103,7 +108,8 @@ final class NoLimit extends Impact {
 			stages.put(p.getUUID(), stage);
 			boom(p, level, v.scale(1 / speed), stage);
 		}
-		if (speed > 1.5 && every(4)) for (double d = 0; d <= speed * 42; d += 48)
+		// The world ahead has to be there before the runner is, and making a new one takes a while. So this starts early.
+		if (n > 30 && every(4)) for (double d = 0, reach = Math.min(640, 160 + speed * 42); d <= reach; d += 48)
 			level.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, ChunkPos.containing(BlockPos.containing(p.position().add(v.scale(d / speed)))), 2);
 		if (every(6)) sound(p, SoundEvents.ELYTRA_FLYING, (float) Math.min(1.2, speed * 0.2), (float) Math.min(2, 0.9 + speed * 0.3));
 		if (stage >= 7 && every(10)) sound(p, SoundEvents.BEACON_AMBIENT, 2, 2);

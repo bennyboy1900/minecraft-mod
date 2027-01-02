@@ -10,8 +10,8 @@ public final class Pace {
 	/** Blocks per tick of a sprinting player. */
 	public static final double SPRINT = 0.28;
 	/** Ticks of running until there is nothing left to gain. */
-	public static final int FULL = 720;
-	private static final int EASY = 380;
+	public static final int FULL = 500;
+	private static final int EASY = 80;
 
 	private Pace() {
 	}
@@ -32,11 +32,11 @@ public final class Pace {
 		return (int) Math.min(999, Math.round(blocksPerTick * KMH));
 	}
 
-	/** Times normal speed after so many ticks: 400 km/h after 19 seconds, then faster and faster, 999 after 36. */
+	/** Times normal speed after so many ticks: 100 km/h after 4 seconds, 200 after 6.5, 400 after 11.5, 999 after 25. */
 	public static double factor(int ticks) {
 		if (ticks <= EASY) return 1 + Math.max(0, ticks) / 20.0;
 		double more = Math.min(ticks, FULL) - EASY;
-		return 20 + more * 0.05 + more * more * 0.00011;
+		return 5 + more * 0.1 + more * more * 0.0000155;
 	}
 
 	/** Size of an impact. Grows with the speed all the way, but two players at full speed do not take the whole map with them. */
@@ -47,6 +47,11 @@ public final class Pace {
 	/** From 300 km/h on an impact reaches further than its size says, at 999 it is three quarters more. */
 	public static double wide(double force) {
 		return 1 + 0.75 * Math.clamp((force - from(4)) / (from(LAST) - from(4)), 0, 1);
+	}
+
+	/** How deep a crater is, measured by how wide it is: round at first, at 999 km/h a shaft. */
+	public static double deep(double force) {
+		return 1.1 + 0.7 * Math.clamp((force - from(1)) / (from(LAST) - from(1)), 0, 1);
 	}
 
 	/** Blocks per tick upwards after an impact. */
