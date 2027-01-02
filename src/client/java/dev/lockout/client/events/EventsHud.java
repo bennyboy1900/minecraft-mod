@@ -1,5 +1,6 @@
 package dev.lockout.client.events;
 
+import dev.lockout.Lockout;
 import dev.lockout.Sounds;
 import dev.lockout.client.CameraRig;
 import dev.lockout.client.ClientMatch;
@@ -10,6 +11,7 @@ import dev.lockout.client.ui.Draw;
 import dev.lockout.client.ui.UiSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -384,12 +386,14 @@ public final class EventsHud {
 		float in = Style.easeOut(age / 420F);
 		float out = Style.easeInOut((age - SHOW + 450) / 450F);
 		boolean special = l.def().special();
-		int color = color(l);
+		int color = special ? Style.GOLD : color(l);
 		Component name = name(l);
 		Component text = text(l);
-		float w = Math.min(d.width() - 40, 250);
+		// The golden frame is made of whole pixels, so its card has even sides.
+		float w = special ? Math.min(d.width() - 40, 250) / 2 * 2 : Math.min(d.width() - 40, 250);
 		int lines = d.font.split(text, (int) ((w - 58) / 0.85F)).size();
 		float h = Math.max(40, 27 + lines * 8.5F);
+		if (special) h = Mth.ceil(h / 2) * 2;
 		float dx = 0, dy = 0, turn = 0, scale = 1;
 		if (!calm) switch (l.def().category()) {
 			case "physics" -> dy = (Style.easeBack(age / 520F) - 1) * -d.height() * 0.45F;
@@ -408,12 +412,9 @@ public final class EventsHud {
 		float cy = Mth.lerp(out, d.height() * 0.25F + dy, 25 + 12);
 		scale *= 1 - out * 0.75F;
 		if (scale <= 0.02F || out >= 1) return;
-		float glow = special ? 1 : 0;
 		if (special && out <= 0) {
-			float stripe = d.width() * Style.easeOut(age / 500F);
-			d.rect(d.width() / 2F - stripe / 2, cy - h / 2 - 7, stripe, 1.5F, color);
-			d.rect(d.width() / 2F - stripe / 2, cy + h / 2 + 6, stripe, 1.5F, color);
-			d.centeredShadowed(Component.translatable("lockout.events.rare"), d.width() / 2F, cy - h / 2 - 19, 0.9F, color);
+			cx = Math.round(cx);
+			cy = Math.round(cy);
 		}
 		float lift = turn;
 		d.g.pose().pushMatrix();
@@ -422,7 +423,7 @@ public final class EventsHud {
 		d.g.pose().scale(scale, scale);
 		d.plate(-w / 2, -h / 2, w, h, 1);
 		float wide = (w - 2) * Style.easeOut(age / 700F);
-		d.rect(-w / 2 + 1, -h / 2, wide, 2, color);
+		if (!special) d.rect(-w / 2 + 1, -h / 2, wide, 2, color);
 		d.fade(-w / 2 + 1, -h / 2 + 2, wide, 9, Style.alpha(color, 0.22F), 0);
 		d.fade(-w / 2 + 1, -h / 2 + 2, 40, h - 3, Style.alpha(color, 0.34F), Style.alpha(color, 0.1F));
 		if (!calm) for (int i = 0; i < 8; i++) {
@@ -438,24 +439,54 @@ public final class EventsHud {
 			float a = Math.max(-w / 2 + 1, -w / 2 - 50 + sweep * (w + 50) + i * 6), b = Math.min(w / 2 - 1, -w / 2 - 44 + sweep * (w + 50) + i * 6);
 			if (b > a) d.rect(a, -h / 2 + 2, b - a, h - 3, Style.alpha(0xFFFFFFFF, 0.1F * Mth.sin((i + 0.5F) / 9 * (float) Math.PI)));
 		}
-		if (glow > 0) d.frame(-w / 2, -h / 2, w, h, Style.mix(color, 0xFFFFFFFF, 0.5F + 0.5F * Mth.sin(age / 120F)));
+		if (special) rareFrame(d, (int) w, (int) h);
 		float pop = calm ? 1 : 1 + 0.35F * Math.max(0, 1 - age / 600F) + 0.04F * Mth.sin(age / 180F);
 		d.item(icon(l), -w / 2 + 21, 1, 27 * pop);
 		d.fitted(name, -w / 2 + 49, -h / 2 + 7, 1.4F, w - 58, l.def().mood().equals("bad") && !SayView.veiled(l) ? 0xFFFF7A66 : l.def().mood().equals("good") ? 0xFF8CF0A0 : Style.GOLD);
 		if (l.def().deadly() && !SayView.veiled(l)) {
 			Component deadly = Component.translatable("lockout.events.deadly");
-			float tw = d.font.width(deadly) * 0.8F + 18;
-			d.round(w / 2 - tw - 1, -h / 2 - 12, tw, 13, 1, 0xFF5A0C0E);
-			d.fade(w / 2 - tw, -h / 2 - 11, tw - 2, 11, 0xFFD8302C, 0xFF9A1618);
-			d.item("skeleton_skull", w / 2 - tw + 8, -h / 2 - 6, 10);
-			d.text(deadly, w / 2 - tw + 15, -h / 2 - 9, 0.8F, 0xFFFFFFFF);
+			// Next to the stud on the corner of the golden frame.
+			float tw = d.font.width(deadly) * 0.8F + 18, right = special ? w / 2 - 6 : w / 2;
+			d.round(right - tw - 1, -h / 2 - 12, tw, 13, 1, 0xFF5A0C0E);
+			d.fade(right - tw, -h / 2 - 11, tw - 2, 11, 0xFFD8302C, 0xFF9A1618);
+			d.item("skeleton_skull", right - tw + 8, -h / 2 - 6, 10);
+			d.text(deadly, right - tw + 15, -h / 2 - 9, 0.8F, 0xFFFFFFFF);
 		}
 		// Text appears line by line.
 		float shown = calm ? 1 : Style.easeOut((age - 250) / 350F);
 		if (shown > 0) d.wrapped(text, -w / 2 + 49, -h / 2 + 22, 0.85F, w - 58, Style.alpha(Style.WARM, Math.max(0.05F, shown)), false);
-		int wait = l.begin() - ClientMatch.running;
-		if (wait > 0 && l.def().warning() > 0) d.bar(-w / 2 + 1, h / 2 - 3, w - 2, 2, (l.begin() - EventView.now()) / (l.def().warning() * 20F), Style.BAD);
+		int wait = l.begin() - ClientMatch.running, edge = special ? 4 : 1;
+		if (wait > 0 && l.def().warning() > 0) d.bar(-w / 2 + edge, h / 2 - 3, w - 2 * edge, 2, (l.begin() - EventView.now()) / (l.def().warning() * 20F), Style.BAD);
 		d.g.pose().popMatrix();
+	}
+
+	/** The golden frame of rare events around a card whose middle is at zero, drawn by tools/make_rare_frame.py. */
+	private static void rareFrame(Draw d, int w, int h) {
+		Component words = Component.translatable("lockout.events.rare");
+		int x = -w / 2 - 8, y = -h / 2 - 16, r = w / 2 - 8, b = h / 2 - 8;
+		for (int side = 0; side < 2; side++) {
+			int sx = side == 0 ? x : r, u = side * 160;
+			piece(d, sx, y, 16, 24, u, 0, 16, 24);
+			piece(d, sx, y + 24, 16, h / 2 - 20, u, 24, 16, 1);
+			piece(d, sx, -12, 16, 24, u, 36, 16, 24);
+			piece(d, sx, 12, 16, h / 2 - 20, u, 24, 16, 1);
+			piece(d, sx, b, 16, 24, u, 72, 16, 24);
+		}
+		// Above, the plate is as wide as its words.
+		int plate = (d.font.width(words) + 1) / 2 + 12;
+		piece(d, x + 16, y, w / 2 - 8 - plate, 24, 20, 0, 1, 24);
+		piece(d, plate, y, w / 2 - 8 - plate, 24, 20, 0, 1, 24);
+		piece(d, -plate, y, 10, 24, 64, 0, 10, 24);
+		piece(d, 10 - plate, y, 2 * plate - 20, 24, 88, 0, 1, 24);
+		piece(d, plate - 10, y, 10, 24, 102, 0, 10, 24);
+		piece(d, x + 16, b, w / 2 - 34, 24, 20, 72, 1, 24);
+		piece(d, 26, b, w / 2 - 34, 24, 20, 72, 1, 24);
+		piece(d, -26, b, 52, 24, 62, 72, 52, 24);
+		d.g.text(d.font, words, -d.font.width(words) / 2, y + 8, 0xFFFFE27A, false);
+	}
+
+	private static void piece(Draw d, int x, int y, int w, int h, int u, int v, int from, int down) {
+		if (w > 0 && h > 0) d.g.blit(GuiPipeline.TEXTURED, Lockout.id("textures/gui/rare_frame.png"), x, y, u, v, w, h, from, down, 176, 96, 0xFFFFFFFF);
 	}
 
 	// ------------------------------------------------------------------ single events
