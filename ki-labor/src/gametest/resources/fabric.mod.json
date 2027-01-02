@@ -7,9 +7,6 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"dev.kilabor.test.LabClientTest"
-		],
-		"main": [
-			"dev.kilabor.test.Sprint"
 		]
 	},
 	"depends": {

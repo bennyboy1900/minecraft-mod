@@ -21,7 +21,7 @@ import java.util.Deque;
 /** Real blocks, seen the way the bots learned to see them. */
 public final class McGrid implements Grid {
 	private static final Reference2FloatOpenHashMap<BlockState> TOPS = new Reference2FloatOpenHashMap<>();
-	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_ON_PLACE;
+	static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_ON_PLACE;
 	private static final BlockState AIR_STATE = Blocks.AIR.defaultBlockState();
 
 	private record Change(BlockPos pos, byte block) {
@@ -72,7 +72,7 @@ public final class McGrid implements Grid {
 		chunk = null;
 	}
 
-	static float top(BlockState s) {
+	public static float top(BlockState s) {
 		if (s.isAir()) return 0;
 		float t = TOPS.getOrDefault(s, -1);
 		if (t >= 0) return t;

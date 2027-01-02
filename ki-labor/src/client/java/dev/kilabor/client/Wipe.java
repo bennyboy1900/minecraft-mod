@@ -21,8 +21,8 @@ final class Wipe {
 		d.fitted("Alles endgültig löschen?", x + 8, at, 1.15F, in, Look.RED);
 		at += 17;
 		String[] lines = {
-				"• Das ganze Training, Speedrun und PvP",
-				"• Alle Generationen, Rekorde und Aufnahmen",
+				"• Das ganze Training, Lernen und PvP",
+				"• Alle Generationen und Rekorde",
 				"• Alle PvP-Gruppen, auch die im Papierkorb",
 				"• Gespeicherte Arenen und alle Einstellungen",
 				"• Die Welten des KI-Labors, mit allem, was du dort gebaut hast"};
