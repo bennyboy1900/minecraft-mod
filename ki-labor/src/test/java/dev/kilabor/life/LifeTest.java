@@ -113,7 +113,7 @@ class LifeTest {
 		Patch p = new Patch();
 		Life b = new Life();
 		for (Task t : Task.ALL) for (int i = 0; i < 60; i++) {
-			p.make(t, i / 59F, r, b);
+			p.make(t, i % 2 == 0 && t == Task.WOOD, i / 59F, r, b);
 			assertTrue(b.free(p, b.x, b.y, b.z), t + " " + i);
 			if (t.led()) assertFalse(Double.isNaN(p.gx), t.toString());
 			if (t == Task.FIGHT) assertFalse(p.ghouls.isEmpty());

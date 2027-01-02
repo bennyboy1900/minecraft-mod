@@ -38,7 +38,7 @@ public final class Lesson {
 		this.run = run;
 		this.hard = hard;
 		place = patch;
-		patch.make(t, hard, r, bot);
+		patch.make(t, run, hard, r, bot);
 		enter(t);
 	}
 

@@ -43,6 +43,7 @@ public final class School implements AutoCloseable {
 			begin(i);
 		}
 		batch = new Batch(slots, STEPS, Sight.SIZE, Life.KEYS.length);
+		batch.curious = new float[slots * STEPS];
 		pool = Executors.newFixedThreadPool(threads, r -> {
 			Thread t = new Thread(r, "KI-Labor Training");
 			t.setDaemon(true);
@@ -93,6 +94,7 @@ public final class School implements AutoCloseable {
 		for (int t = 0; t < STEPS; t++) {
 			int i = b.index(s, t), a = i * b.heads;
 			l.see(b.x, i * b.obs);
+			b.curious[i] = report.stuck(l.task) ? 8 : 1;
 			b.logp[i] = Policy.sample(policy.heads, policy.actor.forward(b.x, i * b.obs, pass), rngs[s], false, b.act, a);
 			l.act(b.act, a);
 			b.reward[i] = l.reward;
@@ -137,6 +139,12 @@ public final class School implements AutoCloseable {
 
 		public synchronized float level(Task t) {
 			return level[t.ordinal()];
+		}
+
+		/** Whether nobody has found out yet how that works. Then they try out more. */
+		boolean stuck(Task t) {
+			int i = t.ordinal();
+			return level[i] < 0.1F && rate[i] < 0.4F;
 		}
 
 		/** What they still cannot do is practised most. */

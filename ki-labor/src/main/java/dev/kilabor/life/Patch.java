@@ -24,6 +24,8 @@ public final class Patch implements Place {
 	/** Counts up with every change, for whoever shows this world. */
 	public int version;
 	private int lootSeed;
+	/** Somebody will need everything that can be found here, and not only for one task. */
+	private boolean whole;
 
 	@Override
 	public byte get(int x, int y, int z) {
@@ -88,7 +90,8 @@ public final class Patch implements Place {
 	}
 
 	/** Makes the world for a task. @param hard from 0, where it is almost done already, to 1 */
-	public void make(Task t, float hard, Rng r, Life b) {
+	public void make(Task t, boolean run, float hard, Rng r, Life b) {
+		whole = run;
 		begin(r);
 		face = r.range(-180, 180);
 		switch (t) {
@@ -220,6 +223,10 @@ public final class Patch implements Place {
 		}
 	}
 
+	private boolean bare(int x, int y, int z) {
+		return get(x + 1, y, z) == AIR || get(x - 1, y, z) == AIR || get(x, y + 1, z) == AIR || get(x, y, z + 1) == AIR || get(x, y, z - 1) == AIR;
+	}
+
 	private boolean stand(int x, int z) {
 		int y = ground(x, z);
 		return y > 1 && Stuff.solid(get(x, y - 1, z)) && get(x, y - 1, z) != Stuff.LEAVES && !Stuff.solid(get(x, y, z)) && !Stuff.solid(get(x, y + 1, z)) && get(x, y, z) != WATER;
@@ -249,6 +256,8 @@ public final class Patch implements Place {
 			int at = (int) ((off + i * 7919L) % cells.length);
 			if (cells[at] != what) continue;
 			int x = at % W, z = at / W % W, y = at / W / W;
+			// For a start it is something one can see.
+			if (i < cells.length / 2 && hard < 0.5F && !bare(x, y, z)) continue;
 			for (int t = 0; t < 12; t++) {
 				int px = x + r.below(2 * q + 1) - q, pz = z + r.below(2 * q + 1) - q;
 				if (px < 1 || pz < 1 || px >= W - 1 || pz >= W - 1 || px == x && pz == z) continue;
@@ -267,13 +276,13 @@ public final class Patch implements Place {
 
 	/** The world of a whole run. */
 	private void wild(Task t, float hard, Rng r) {
-		boolean deep = t == Task.IRON || t == Task.DIAMOND;
+		boolean deep = whole || t == Task.IRON || t == Task.DIAMOND;
 		land(r, t == Task.WOOD && hard < 0.3F ? 2 : r.range(2, 14), 1 + r.below(3));
 		if (deep || r.chance(0.6)) caves(r, 2 + r.below(4));
 		ore(r, Stuff.COAL, 8, 6, false);
-		ore(r, Stuff.IRON, t == Task.IRON ? Math.round(30 - 18 * hard) : 14, 5, r.chance(0.7));
+		ore(r, Stuff.IRON, t == Task.IRON ? Math.round(30 - 12 * hard) : whole ? 18 : 14, 5, r.chance(0.7));
 		if (t == Task.DIAMOND) ore(r, Stuff.DIAMOND, Math.round(24 - 18 * hard), 4, r.chance(0.7));
-		else ore(r, Stuff.DIAMOND, 4, 4, false);
+		else ore(r, Stuff.DIAMOND, whole ? 7 : 4, 4, whole && r.chance(0.7));
 		decorate(r, t == Task.WOOD ? 14 - Math.round(8 * hard) : 4 + r.below(8));
 		switch (t) {
 			case WOOD -> near(r, Stuff.LOG, hard);
@@ -362,7 +371,7 @@ public final class Patch implements Place {
 	}
 
 	private void jump(float hard, Rng r) {
-		int y = 10, x = W / 2 + r.below(7) - 3, z = 4, q = hard < 0.5F ? 1 : r.below(2);
+		int y = 10, x = W / 2 + r.below(7) - 3, z = 4, q = hard < 0.7F ? 1 : r.below(2);
 		plate(x, y, z, 1, Stuff.STONE);
 		sx = x + 0.5;
 		sy = y + 1;

@@ -146,7 +146,7 @@ public final class Watching implements Session {
 			home = null;
 			search = 0;
 			lesson.bot.born(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, rng.range(-180, 180));
-			lesson.patience = 5;
+			lesson.patience = 3;
 			appear(new Vec3(p.getX() + 0.5, p.getY(), p.getZ() + 0.5));
 			wilds = new Wilds(level, body);
 			lesson.begin(wilds);

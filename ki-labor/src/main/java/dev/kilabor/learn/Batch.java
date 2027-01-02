@@ -14,6 +14,8 @@ public final class Batch {
 	/** What the critic thinks of the situation after the last step, or of the one that was cut off. */
 	public final float[] tail;
 	public final float[] cut;
+	/** How much more than usual somebody shall try things out in each situation, or null for everybody the same. */
+	public float[] curious;
 
 	public Batch(int slots, int steps, int obs, int heads) {
 		this.slots = slots;

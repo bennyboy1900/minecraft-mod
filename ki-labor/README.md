@@ -39,7 +39,7 @@ Die Bots können am Anfang **nichts**. Es gibt keine eingebauten Abläufe, keine
 
 - **Was ein Bot tun kann:** laufen, springen, schleichen, schauen, linke und rechte Maustaste, etwas in die Hand nehmen, ein Rezept anklicken. Alle drei Ticks drückt er neue Tasten.
 - **Was ein Bot sieht:** 77 Blickstrahlen nach vorn, die am ersten Block enden. Dazu spürt er, was ihn berührt, und weiß, was in seinen Taschen ist. Durch Wände sieht er nie etwas (das prüft ein Test).
-- **Was er gesagt bekommt:** nur das Ziel, zum Beispiel „Hol 6 Stämme“. Bei Laufen, Springen und Bauen kennt er die Richtung zum Ziel. Wie etwas geht, sagt ihm niemand.
+- **Was er gesagt bekommt:** nur das Ziel, zum Beispiel „Hol 8 Stämme“. Bei Laufen, Springen und Bauen kennt er die Richtung zum Ziel. Wie etwas geht, sagt ihm niemand.
 - **Wofür es Belohnung gibt:** Ziel erreicht, näher gekommen, am gesuchten Block Fortschritt gemacht, etwas zum ersten Mal in der Hand, neue Orte. Schaden und Tod kosten.
 
 Gelernt wird mit PPO (Proximal Policy Optimization). 256 Bots üben gleichzeitig in kleinen nachgebauten Welten im Speicher, mit derselben Spielerphysik, denselben Abbauzeiten und Rezepten wie in Minecraft. Nur deshalb geht es über tausendmal schneller als im echten Spiel. Beim Zuschauen spielt dasselbe Netz mit demselben Körper in echten Blöcken.

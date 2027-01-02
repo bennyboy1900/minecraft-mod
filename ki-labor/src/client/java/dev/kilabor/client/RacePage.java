@@ -361,7 +361,7 @@ final class RacePage {
 		for (String s : new String[]{
 				"Ein Bot sieht nur, was vor ihm ist, spürt seinen Körper und weiß, was in seinen Taschen liegt. Durch Wände sieht er nicht.",
 				"Er kann nur, was du auch kannst: laufen, springen, schauen, klicken, etwas in die Hand nehmen und Rezepte anklicken.",
-				"Er bekommt ein Ziel, zum Beispiel „Hol 6 Stämme“. Wie das geht, sagt ihm niemand.",
+				"Er bekommt ein Ziel, zum Beispiel „Hol 8 Stämme“. Wie das geht, sagt ihm niemand.",
 				"Belohnung gibt es fürs Schaffen, fürs Näherkommen und für Neues. Sterben kostet.",
 				"Alle teilen sich ein Gehirn. Was einer herausfindet, können danach alle."}) y += d.wrapped("• " + s, 18, y, 0.8F, 246, Look.TEXT) + 4;
 		if (Wipe.draw(t, 276, 36, 196, 249)) return;

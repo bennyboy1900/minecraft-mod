@@ -147,7 +147,7 @@ public final class Live {
 				var body = l.getEntity(v.entity());
 				if (!(body instanceof BotEntity e)) continue;
 				e.setGlowingTag(highlight);
-				e.crown(i == 0 && v.points() > 0, v.name(), v.group() == null ? 0xFFFFFFFF : v.group().config.color);
+				if (v.group() != null) e.crown(i == 0 && v.points() > 0, v.name(), v.group().config.color);
 			}
 		}
 	}
@@ -170,7 +170,10 @@ public final class Live {
 		BlockPos spot = BlockPos.ZERO;
 		if (plan.wild()) {
 			var r = new java.util.Random();
-			spot = home(level, level.getRespawnData().pos().offset(r.nextInt(6000) - 3000, 0, r.nextInt(6000) - 3000));
+			BlockPos near = level.getRespawnData().pos().offset(r.nextInt(6000) - 3000, 0, r.nextInt(6000) - 3000);
+			// Whoever shall fetch wood starts where there is some.
+			var found = level.findClosestBiome3d(b -> b.is(net.minecraft.world.level.biome.Biomes.FOREST) || b.is(net.minecraft.world.level.biome.Biomes.BIRCH_FOREST) || b.is(net.minecraft.world.level.biome.Biomes.TAIGA), near, 3200, 32, 64);
+			spot = found == null ? home(level, near) : found.getFirst();
 		}
 		try {
 			begin(new Watching(plan, level, spot));

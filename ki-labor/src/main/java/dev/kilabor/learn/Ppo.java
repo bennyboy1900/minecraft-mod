@@ -210,6 +210,7 @@ public final class Ppo {
 		float diff = Math.clamp(log - b.logp[i], -10, 10), ratio = (float) Math.exp(diff), adv = (b.adv[i] - mean) / sd;
 		boolean flat = adv > 0 ? ratio > 1 + CLIP : ratio < 1 - CLIP;
 		float push = flat ? 0 : -adv * ratio * weight;
+		if (b.curious != null) entropy *= b.curious[i];
 		o = 0;
 		for (int h = 0; h < heads.length; h++) {
 			int n = heads[h], a = b.act[i * heads.length + h];

@@ -55,9 +55,9 @@ public final class Academy {
 	private Academy() {
 	}
 
-	/** Zero as long as luck explains it just as well. */
+	/** How hard it may be, and less if that does not work out most of the time. */
 	public static float skill(float level, float rate) {
-		return Math.clamp(level * 0.9F + rate * 0.1F, 0, 1) * (level <= 0 ? rate : 1);
+		return Math.max(level, 0.03F) * Math.min(1, 0.4F + rate);
 	}
 
 	public static synchronized void open(Path where, Consumer<String> to) {
