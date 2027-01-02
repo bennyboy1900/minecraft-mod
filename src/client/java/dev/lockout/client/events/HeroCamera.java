@@ -200,9 +200,9 @@ final class HeroCamera {
 				view = 70;
 			}
 			case "plunge" -> {
-				// From the edge of the place he comes down on: first he is small in the sky, then he is there.
+				// From behind, so that one looks the same way as he does: first he is small in the sky, then he is there.
 				// High enough to see down into the crater.
-				at = place.add(ahead.scale(11)).add(side.scale(5)).add(0, 7.5, 0);
+				at = place.add(ahead.scale(-11)).add(side.scale(2.5)).add(0, 7.5, 0);
 				to = body;
 				view = 66;
 				pace = 22;

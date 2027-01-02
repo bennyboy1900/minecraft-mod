@@ -153,9 +153,16 @@ public final class HeroMotion {
 		keys(in);
 		if (HeroView.hero() == null) return in;
 		if (hangs() || HeroHud.aiming()) return Input.EMPTY;
+		// Whoever gathers strength for the great leap only creeps: so one feels that it is being charged.
+		if (charging(Minecraft.getInstance().player)) return new Input(in.forward(), in.backward(), in.left(), in.right(), false, true, false);
 		// Sneaking is a power here: no edge holds the feet back, and nobody walks at half speed because of it.
 		boolean slime = HeroView.own().slimy(EventView.now());
 		return in.shift() && !slime ? new Input(in.forward(), in.backward(), in.left(), in.right(), in.jump(), false, in.sprint()) : in;
+	}
+
+	/** The Hulk ducks for the great leap. */
+	private static boolean charging(LocalPlayer player) {
+		return HeroView.hero() == Hero.HULK && player != null && player.onGround() && (keys & Hero.HOLD_MOVE) != 0;
 	}
 
 	// ------------------------------------------------------------------ every tick
@@ -218,6 +225,15 @@ public final class HeroMotion {
 			case ANT -> {
 				if (f.swarms(EventView.now())) creep(player, jump);
 				else set("", null);
+			}
+			case HULK -> {
+				set("", null);
+				if (charging(player)) {
+					// What is left of a run ends here, too.
+					Vec3 v = player.getDeltaMovement();
+					player.setSprinting(false);
+					player.setDeltaMovement(v.x * 0.25, v.y, v.z * 0.25);
+				}
 			}
 			default -> set("", null);
 		}

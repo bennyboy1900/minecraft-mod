@@ -1070,8 +1070,12 @@ final class HeroEffects {
 	/** Lightning along the way of the last moments. */
 	private static void trail(World3D.Lights l, Vec3 camera, HeroView.Figure f, Entity e, float now, float partial) {
 		List<Vec3> way = new ArrayList<>();
-		f.ghosts.forEach(g -> way.add(g.at()));
+		// The newest place is where the body only gets to during this tick. The trail must not run ahead of it.
+		f.ghosts.forEach(g -> {
+			if (g.at().distanceToSqr(e.position()) > 1e-6) way.add(g.at());
+		});
 		way.add(e.getPosition(partial));
+		if (way.size() < 2) return;
 		RandomSource r = RandomSource.create((long) (now / 1.4F) * 7919);
 		boolean own = ownEyes(f.entity);
 		for (int line = 0; line < 4; line++) {
@@ -1083,7 +1087,7 @@ final class HeroEffects {
 				if (before != null) for (int n = 1; n <= 3; n++) {
 					Vec3 a = before, c = way.get(i - 1).lerp(way.get(i), n / 3.0).add(x + (r.nextDouble() - 0.5) * 0.34, y + (r.nextDouble() - 0.5) * 0.34, x + (r.nextDouble() - 0.5) * 0.34);
 					// Right in front of the own eyes lightning is only a white wall.
-					double near = own ? Math.clamp((a.lerp(c, 0.5).distanceTo(camera) - 1.8) / 5, 0, 1) : 1;
+					double away = Math.min(a.lerp(c, 0.5).distanceTo(camera), Math.min(a.distanceTo(camera), c.distanceTo(camera))), near = own ? Math.clamp((away - 1.8) / 5, 0, 1) : Math.clamp((away - 0.8) / 2, 0, 1);
 					if (near > 0) {
 						World3D.ray(l, camera, a, c, 0.14 * near, Style.alpha(0xFFFFB820, (float) (0.5 * k * near)), Style.alpha(0xFFFFB820, (float) (0.5 * k * near)));
 						World3D.ray(l, camera, a, c, 0.04 * near, Style.alpha(0xFFFFFFE0, (float) (k * near)), Style.alpha(0xFFFFFFE0, (float) (k * near)));
