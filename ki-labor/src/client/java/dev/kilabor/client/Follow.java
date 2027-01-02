@@ -82,6 +82,10 @@ public final class Follow {
 		return e == star && shot != null && shot.inside;
 	}
 
+	public static boolean followed(Entity e) {
+		return e == star;
+	}
+
 	private static void name(Entity e) {
 		if (star == e) return;
 		if (star != null) star.setCustomNameVisible(true);

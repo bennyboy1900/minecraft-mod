@@ -369,8 +369,8 @@ final class RacePage {
 		t.head("Was realistisch ist", 284, 42);
 		y = 53;
 		for (String s : new String[]{
-				"Laufen, Holz und die erste Spitzhacke lernen sie in wenigen Minuten. Stein und Kämpfen kommen kurz danach.",
-				"Eisen und Diamanten dauern viel länger, weil man sie erst finden muss.",
+				"Laufen, Holz und die erste Spitzhacke lernen sie in wenigen Minuten, Stein und Kämpfen kurz danach.",
+				"Eisen und Diamanten muss man erst finden. Im Test schaffte das nach 20 Minuten nur ein Teil der Übungsläufe. In echten Welten ist es noch schwerer, weil die viel größer sind.",
 				"Nether und Enderdrache sind noch nicht dabei. Das von null zu lernen schafft ein normaler PC nicht in vernünftiger Zeit, und schummeln sollen sie nicht."}) y += d.wrapped("• " + s, 284, y, 0.8F, 180, Look.TEXT) + 4;
 		d.wrapped("Geübt wird in kleinen nachgebauten Welten mit denselben Regeln wie in Minecraft. Nur so geht es so viel schneller als im echten Spiel.", 284, y + 4, 0.78F, 180, Look.GREY);
 		Wipe.button(t, 284, 262, 180);

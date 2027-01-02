@@ -50,7 +50,16 @@ Jede Übung fängt leicht an und wird schwerer, sobald sie klappt. Die nächste 
 |---|---|
 | Holz, Werkbank, Holzspitzhacke, Stein, Steinspitzhacke, Eisen, Ofen, Schmelzen, Eisenspitzhacke, Diamant | Laufen, Springen, Kämpfen, Bauen, Wasser-MLG |
 
-@MESSUNG@
+Gemessen mit vier Prozessorkernen, von null an. Die Zahl sagt, wie viele der letzten ganzen Übungsläufe den Schritt geschafft haben, jeder ohne alles in einer neuen Übungswelt:
+
+| Training | Holz | Holzspitzhacke | Steinspitzhacke | Eisen | Eisenspitzhacke | Diamant |
+|---|---|---|---|---|---|---|
+| 3 min | 53 % | 52 % | 18 % | 0 % | 0 % | 0 % |
+| 5 min | 77 % | 76 % | 55 % | 5 % | 0 % | 0 % |
+| 9 min | 86 % | 86 % | 76 % | 29 % | 0 % | 0 % |
+| 20 min | 87 % | 87 % | 86 % | 32 % | 6 % | 2 % |
+
+Jedes Training verläuft anders, weil der Zufall mitspielt. Echte Minecraft-Welten sind schwerer als die Übungswelten, vor allem beim Eisen.
 
 **Nicht dabei** sind Nether und Enderdrache. Das von null zu lernen schafft ein normaler PC nicht in vernünftiger Zeit, und feste Abläufe soll es hier nicht geben.
 
