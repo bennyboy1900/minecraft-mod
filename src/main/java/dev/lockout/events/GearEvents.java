@@ -295,12 +295,22 @@ final class GearEvents {
 	/** Every kilogram costs speed. What weighs how much is written next to the open inventory. */
 	private static final class HeavyLoad extends Run {
 		private final Map<UUID, Integer> before = new HashMap<>();
+		private final CompoundTag packs = new CompoundTag();
 
 		@Override
 		protected void tick(ServerPlayer p) {
 			if (!every(5)) return;
 			int kg = Weights.total(p);
 			double pace = Math.max(0.16, 1 / (1 + Math.max(0, kg - 15) / (260 / power)));
+			// Everybody else only knows the pockets of this player from the size of the backpack.
+			String who = p.getStringUUID();
+			int worn = packs.getIntOr(who, 1), pack = Weights.pack(kg, worn);
+			if (pack != worn || !packs.contains(who)) {
+				packs.putInt(who, pack);
+				data.put("packs", packs);
+				match.markDirty();
+				if (pack > worn) sound(p, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.8F, 1.3F - pack * 0.07F);
+			}
 			multiply(p, Attributes.MOVEMENT_SPEED, pace);
 			multiply(p, Attributes.JUMP_STRENGTH, kg > 900 ? 0.72 : 1);
 			multiply(p, Attributes.GRAVITY, 1 + Math.min(0.8, kg / 1500.0));

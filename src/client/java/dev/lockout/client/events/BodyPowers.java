@@ -51,8 +51,8 @@ public final class BodyPowers {
 	/** Everybody in these is made of rubber. */
 	private static final List<String> SPRINGY = List.of("frog", "super_jump", "hiccups", "moon", "gravity_pulse", "jupiter", "bunny_hop");
 
-	/** @param reach how far an arm stretches at a blow, in blocks */
-	private record Look(float squash, float crouch, boolean arms, List<String> worn, float reach, float time) {
+	/** @param reach how far an arm stretches at a blow, in blocks @param pack size of the backpack, 1 to 10 */
+	private record Look(float squash, float crouch, boolean arms, List<String> worn, float reach, float time, float pack) {
 	}
 
 	/** Things that sit on the body while an event runs. The crown belongs to one player only. */
@@ -72,6 +72,8 @@ public final class BodyPowers {
 	private static final RenderStateDataKey<Look> LOOK = RenderStateDataKey.create(() -> "lockout:body_powers");
 	private static final RenderStateDataKey<Boolean> HELMET = RenderStateDataKey.create(() -> "lockout:chicken_helmet");
 	private static final Map<Integer, Body> BODIES = new HashMap<>();
+	/** Size of every backpack one tick ago and now. */
+	private static final Map<java.util.UUID, float[]> PACKS = new HashMap<>();
 	private static final List<Gust> GUSTS = new ArrayList<>();
 	private static final List<Moved> MOVED = new ArrayList<>();
 	private static final ItemStack[] BAR = new ItemStack[9];
@@ -88,6 +90,7 @@ public final class BodyPowers {
 
 	static void clear() {
 		BODIES.clear();
+		PACKS.clear();
 		GUSTS.clear();
 		TRAILS.clear();
 		MOVED.clear();
@@ -164,6 +167,16 @@ public final class BodyPowers {
 				while (way.size() > 14) way.removeLast();
 			}
 		} else TRAILS.clear();
+		if (on("heavy_load")) {
+			var sizes = EventView.get("heavy_load").data().getCompoundOrEmpty("packs");
+			for (AbstractClientPlayer p : level.players()) {
+				int size = sizes.getIntOr(p.getStringUUID(), 1);
+				float[] pack = PACKS.computeIfAbsent(p.getUUID(), i -> new float[]{size, size});
+				pack[0] = pack[1];
+				pack[1] += Math.clamp((size - pack[1]) * 0.25F, -0.5F, 0.5F);
+				if (Math.abs(size - pack[1]) < 0.01F) pack[1] = size;
+			}
+		} else PACKS.clear();
 		heatBefore = heat;
 		int[] gauge = on("hot_hand") ? EventView.gauge("hot_hand") : null;
 		heat += ((gauge == null ? 0 : gauge[0] / 100F) - heat) * 0.3F;
@@ -219,7 +232,8 @@ public final class BodyPowers {
 			return;
 		}
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-		state.setData(LOOK, new Look(b == null ? 0 : Mth.lerp(partial, b.before, b.squash), b == null ? 0 : Mth.lerp(partial, b.crouchBefore, b.crouch), arms, worn, b == null ? 5 : b.reach, EventView.now()));
+		float[] pack = PACKS.get(entity.getUUID());
+		state.setData(LOOK, new Look(b == null ? 0 : Mth.lerp(partial, b.before, b.squash), b == null ? 0 : Mth.lerp(partial, b.crouchBefore, b.crouch), arms, worn, b == null ? 5 : b.reach, EventView.now(), pack == null ? 1 : Mth.lerp(partial, pack[0], pack[1])));
 	}
 
 	private static Look look(Object state) {
@@ -300,7 +314,7 @@ public final class BodyPowers {
 				on(m.body, pose, out, light, pen -> pen.ball(0, 10.6F, 3.4F, 1.9F, 0xFFF7F3EE).ball(0.6F, 10.1F, 4.2F, 1.3F, 0xFFFFFFFF));
 			}
 			case "home_run" -> on(m.head, pose, out, light, BodyPowers::cap);
-			case "heavy_load" -> on(m.body, pose, out, light, pen -> backpack(pen, l.time, Math.min(1, state.walkAnimationSpeed)));
+			case "heavy_load" -> on(m.body, pose, out, light, pen -> backpack(pen, l.pack, state.walkAnimationPos, Math.min(1, state.walkAnimationSpeed)));
 			case "crown" -> on(m.head, pose, out, light, pen -> crown(pen, l.time));
 			case "jupiter", "ice_rink", "super_jump", "multi_jump" -> {
 				for (ModelPart leg : List.of(m.leftLeg, m.rightLeg)) on(leg, pose, out, light, pen -> sole(pen, id, l.time, l.squash));
@@ -415,45 +429,141 @@ public final class BodyPowers {
 		pen.pop();
 	}
 
-	/** Far too much luggage: a bag, a rolled up blanket, a pan and a lantern that swing with every step. */
-	private static void backpack(Pen pen, float time, float speed) {
-		int leather = 0xFF9A6236, dark = 0xFF6E4322, brass = 0xFFE2B94A, cloth = 0xFFB23A34;
-		float sway = Mth.sin(time * (0.12F + 0.35F * speed)) * (0.05F + 0.12F * speed);
+	/** Half the width, upper edge, lower edge and depth of the bag for each of the ten sizes. */
+	private static final float[][] BAGS = {{2.5F, 2.2F, 7.6F, 2.2F}, {3.2F, 1.4F, 9, 3.1F}, {3.9F, 0.8F, 10.2F, 3.9F}, {4.5F, 0.2F, 11, 4.8F}, {5.1F, -1.4F, 11.4F, 5.8F},
+			{5.8F, -3.4F, 11.6F, 7}, {6.6F, -5.8F, 11.8F, 8.2F}, {7.6F, -8.6F, 12, 9.6F}, {8.8F, -11.8F, 12, 11.2F}, {10.2F, -15.4F, 12, 13}};
+
+	/** How far something that belongs to the backpack from a size on has come out, a bit too large for a moment. */
+	private static float grown(float size, int from) {
+		float f = Math.clamp(size - from + 1, 0F, 1F);
+		return f + 0.35F * Mth.sin(f * Mth.PI) * f;
+	}
+
+	/**
+	 * From a small pouch to half a household. The bag sits tight, only what hangs on it swings along with the legs.
+	 * @param size 1 to 10, anything between while it grows @param step how far the legs have walked
+	 */
+	private static void backpack(Pen pen, float size, float step, float speed) {
+		int leather = 0xFF9A6236, light = 0xFFAE7445, dark = 0xFF6E4322, brass = 0xFFE2B94A, iron = 0xFF3C4048;
+		int k = Math.clamp((int) size, 1, 9);
+		float[] bag = new float[4];
+		for (int i = 0; i < 4; i++) bag[i] = Mth.lerp(size - k, BAGS[k - 1][i], BAGS[k][i]);
+		float w = bag[0], top = bag[1], low = bag[2], back = 2.1F + bag[3], swing = Mth.sin(step * 0.6662F) * 0.3F * speed;
+		// What is higher than the shoulders stays behind the head.
+		float front = top < 0 ? 5.4F : 2.1F, middle = (Math.max(front, 2.1F) + back) / 2, thick = Math.min(1, 0.45F + size * 0.06F);
 		for (int i = -1; i <= 1; i += 2) {
-			pen.box(i * 2.9F - 0.7F, -0.35F, -2.45F, i * 2.9F + 0.7F, 0.35F, 3, dark);
-			pen.box(i * 2.9F - 0.7F, 0, -2.5F, i * 2.9F + 0.7F, 8.6F, -2.05F, dark);
+			float x = i * 2.9F;
+			pen.box(x - 0.7F, -0.35F, -2.45F, x + 0.7F, 0.35F, 2.6F, dark);
+			pen.box(x - 0.7F, 0, -2.5F, x + 0.7F, Math.min(9, low), -2.05F, dark);
+			pen.box(x - 0.7F, Math.min(9, low) - 0.7F, -2.5F, x + 0.7F, Math.min(9, low), 2.6F, dark);
 		}
-		pen.push().move(0, 0, 2.1F).turn(0, 0, sway * 0.4F);
-		pen.box(-5.2F, -4.5F, 0, 5.2F, 11, 7, leather);
-		pen.box(-5.5F, -5.4F, -0.2F, 5.5F, -1.6F, 7.4F, dark);
-		pen.box(-3.6F, 3.4F, 6.8F, 3.6F, 9.6F, 9.2F, leather);
-		pen.box(-3.9F, 2.9F, 6.7F, 3.9F, 5, 9.5F, dark);
-		pen.box(-0.8F, 4.5F, 9.3F, 0.8F, 5.8F, 9.8F, brass);
+		pen.box(-w, Math.max(0, top), 2.1F, w, low, back, leather);
+		if (top < 0) pen.box(-w, top, front, w, 0, back, leather);
+		// Seams at the bottom and along the back.
+		pen.box(-w - 0.15F, low - 1.1F, 2.2F, w + 0.15F, low + 0.1F, back + 0.15F, dark);
+		// The lid with its two belts.
+		float lid = top + (low - top) * 0.3F;
+		pen.box(-w - 0.3F, top - 0.7F, front - 0.1F, w + 0.3F, top + 0.2F, back + 0.4F, dark);
+		pen.box(-w - 0.3F, top, back - 0.2F, w + 0.3F, lid, back + 0.4F, dark);
 		for (int i = -1; i <= 1; i += 2) {
-			pen.box(i * 3.2F - 0.6F, -5.6F, 7.2F, i * 3.2F + 0.6F, 1.4F, 7.7F, dark);
-			pen.box(i * 3.2F - 0.8F, -0.4F, 7.4F, i * 3.2F + 0.8F, 1, 8, brass);
+			float x = i * w * 0.58F;
+			pen.box(x - 0.55F * thick, top - 0.9F, back + 0.3F, x + 0.55F * thick, lid + 1.6F * thick, back + 0.75F, light);
+			pen.box(x - 0.8F * thick, lid + 0.2F, back + 0.5F, x + 0.8F * thick, lid + 1.5F * thick, back + 1, brass);
 		}
-		// The blanket on top.
+		// 2: a pocket at the back.
+		piece(pen, size, 2, 0, low - 0.6F, back, p -> {
+			float a = w * 0.62F, h = (low - lid) * 0.62F, d = 0.9F + size * 0.16F;
+			p.box(-a, -h, 0, a, 0, d, light);
+			p.box(-a - 0.2F, -h - 0.3F, 0, a + 0.2F, -h * 0.68F, d + 0.25F, dark);
+			p.box(-0.6F, -h * 0.76F, d + 0.1F, 0.6F, -h * 0.52F, d + 0.5F, brass);
+		});
+		// 3: pockets on both sides.
+		for (int i = -1; i <= 1; i += 2) {
+			int side = i;
+			piece(pen, size, 3, i * w, low - 0.8F, (2.1F + back) / 2, p -> {
+				float d = (back - 2.1F) * 0.34F, h = 3.2F + size * 0.25F, out = side * (1 + size * 0.09F);
+				p.box(Math.min(0, out), -h, -d, Math.max(0, out), 0, d, light);
+				p.box(Math.min(0, out * 1.15F), -h - 0.3F, -d - 0.2F, Math.max(0, out * 1.15F), -h + 0.9F, d + 0.2F, dark);
+			});
+		}
+		// 4: a rolled up blanket on top.
+		float roll = 1.3F + size * 0.11F, ground = top - 0.7F;
+		piece(pen, size, 4, 0, ground, Math.max(middle, 4.4F + roll), p -> roll(p, 0, -roll, 0, w + 1.4F, roll, 0xFFB23A34, 0xFF9C2F2B));
+		// 5: a pan.
+		piece(pen, size, 5, w + 0.4F, Math.max(top, -3) + 1.6F, middle + 0.8F, p -> {
+			p.turn(swing, 0, -0.06F);
+			p.box(0, -0.4F, -0.5F, 0.6F, 4, 0.5F, iron);
+			p.box(0, 4, -2.6F, 1.1F, 9.2F, 2.6F, 0xFF4A4F59);
+			p.box(1, 4.6F, -2, 1.25F, 8.6F, 2, 0xFF2E3138);
+		});
+		// 6: a lantern.
+		piece(pen, size, 6, -w - 2, Math.max(top, -4) + 1.4F, middle + 0.8F, p -> {
+			p.box(-0.3F, -0.5F, -0.3F, 2.2F, 0.1F, 0.3F, dark);
+			p.turn(swing * 1.3F, 0, 0);
+			p.box(-0.2F, 0, -0.2F, 0.2F, 2.4F, 0.2F, iron);
+			p.box(-1.5F, 2.4F, -1.5F, 1.5F, 3, 1.5F, iron);
+			p.glow(true).box(-1.2F, 3, -1.2F, 1.2F, 5.8F, 1.2F, 0xFFFFD27A).glow(false);
+			p.box(-1.5F, 5.8F, -1.5F, 1.5F, 6.4F, 1.5F, iron);
+		});
+		// 7: a pickaxe across the back.
+		piece(pen, size, 7, 0, (top + low) / 2 - 1, back + 1.1F, p -> {
+			p.turn(0, 0, 0.72F);
+			p.box(-0.6F, -9, 0, 0.6F, 8, 1.1F, 0xFF7A5230);
+			p.box(-4.6F, -9.6F, -0.1F, 4.6F, -7.8F, 1.3F, 0xFF62DCD2);
+			for (int i = -1; i <= 1; i += 2) p.box(i * 5.2F - 1, -8.9F, 0, i * 5.2F + 1, -6.6F, 1.2F, 0xFF3DB5AE);
+		});
+		// 8: a chest on top of the blanket.
+		float chest = ground - roll * 2;
+		piece(pen, size, 8, 0, chest, middle, p -> {
+			p.box(-5, -7.4F, -3.9F, 5, 0, 3.9F, 0xFFA8752F);
+			p.box(-5.2F, -5.2F, -4.1F, 5.2F, -4.5F, 4.1F, 0xFF4A3216);
+			for (int i = -1; i <= 1; i += 2) {
+				p.box(i * 4.8F - 0.5F, -7.6F, -4.1F, i * 4.8F + 0.5F, 0, 4.1F, 0xFF6B4A1E);
+				p.box(i * 2.8F - 0.5F, -7.8F, -4.2F, i * 2.8F + 0.5F, 0.4F, 4.2F, dark);
+			}
+			p.box(-0.9F, -5.8F, 3.9F, 0.9F, -3.4F, 4.8F, 0xFFD9DDE4);
+		});
+		// 9: a barrel on each side.
+		for (int i = -1; i <= 1; i += 2) {
+			int side = i;
+			piece(pen, size, 9, i * w, top + 1.2F, middle + 1, p -> {
+				p.move(side * 2.9F, 0, 0);
+				for (int j = 0; j < 2; j++) {
+					p.push().turn(0, j * Mth.PI / 4, 0);
+					p.box(-2.5F, -3.4F, -2.5F, 2.5F, 3.8F, 2.5F, j == 0 ? 0xFF8A6138 : 0xFF7B5530);
+					p.box(-2.7F, -2.5F, -2.7F, 2.7F, -1.7F, 2.7F, iron);
+					p.box(-2.7F, 2.1F, -2.7F, 2.7F, 2.9F, 2.7F, iron);
+					p.pop();
+				}
+			});
+		}
+		// 10: and on top of everything an anvil.
+		piece(pen, size, 10, 0, chest - 7.6F, middle, p -> {
+			int steel = 0xFF50545E;
+			p.box(-3.6F, -1.4F, -3.2F, 3.6F, 0, 3.2F, steel);
+			p.box(-2.4F, -2.2F, -2.2F, 2.4F, -1.4F, 2.2F, 0xFF444851);
+			p.box(-1.5F, -4.6F, -1.3F, 1.5F, -2.2F, 1.3F, steel);
+			p.box(-5.2F, -8, -2.6F, 5.2F, -4.6F, 2.6F, 0xFF5E636E);
+		});
+	}
+
+	/** Something on the backpack that is there from a size on. It grows out of the place where it is fixed. */
+	private static void piece(Pen pen, float size, int from, float x, float y, float z, java.util.function.Consumer<Pen> draw) {
+		float f = grown(size, from);
+		if (f < 0.02F) return;
+		pen.push().move(x, y, z).size(f);
+		draw.accept(pen);
+		pen.pop();
+	}
+
+	private static void roll(Pen pen, float x, float y, float z, float w, float r, int cloth, int shade) {
 		for (int i = 0; i < 4; i++) {
-			pen.push().move(0, -8, 3.6F).turn(i * Mth.PI / 8, 0, 0);
-			pen.box(-7.5F, -2.3F, -2.3F, 7.5F, 2.3F, 2.3F, i % 2 == 0 ? cloth : 0xFF9C2F2B);
-			pen.box(-7.6F, -1.2F, -1.2F, 7.6F, 1.2F, 1.2F, 0xFFE7CFA6);
+			pen.push().move(x, y, z).turn(i * Mth.PI / 8, 0, 0);
+			pen.box(-w, -r, -r, w, r, r, i % 2 == 0 ? cloth : shade);
+			pen.box(-w - 0.1F, -r * 0.55F, -r * 0.55F, w + 0.1F, r * 0.55F, r * 0.55F, 0xFFE7CFA6);
 			pen.pop();
 		}
-		for (int i = -1; i <= 1; i += 2) pen.box(i * 4 - 0.6F, -10.7F, 0.9F, i * 4 + 0.6F, -5.2F, 6.3F, dark);
-		// A pan on one side, a light on the other.
-		pen.push().move(5.4F, 1.5F, 4).turn(sway * 2.5F, 0, -0.06F);
-		pen.box(0, -0.4F, -0.5F, 0.6F, 5, 0.5F, 0xFF3C4048);
-		pen.box(0, 5, -2.6F, 1.1F, 10.2F, 2.6F, 0xFF4A4F59);
-		pen.box(1, 5.6F, -2, 1.25F, 9.6F, 2, 0xFF2E3138);
-		pen.pop();
-		pen.push().move(-6.4F, 2, 4).turn(sway * 3, 0, 0.06F);
-		pen.box(-0.2F, 0, -0.2F, 0.2F, 2.4F, 0.2F, 0xFF3C4048);
-		pen.box(-1.5F, 2.4F, -1.5F, 1.5F, 3, 1.5F, 0xFF3C4048);
-		pen.glow(true).box(-1.2F, 3, -1.2F, 1.2F, 5.8F, 1.2F, 0xFFFFD27A).glow(false);
-		pen.box(-1.5F, 5.8F, -1.5F, 1.5F, 6.4F, 1.5F, 0xFF3C4048);
-		pen.pop();
-		pen.pop();
+		for (int i = -1; i <= 1; i += 2) pen.box(x + i * w * 0.55F - 0.6F, y - r - 0.3F, z - r - 0.3F, x + i * w * 0.55F + 0.6F, y + r, z + r + 0.3F, 0xFF6E4322);
 	}
 
 	/** Long ears that lag behind every hop. */

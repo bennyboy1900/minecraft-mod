@@ -12,7 +12,17 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** What things weigh. Server and client ask the same question, so the list on the screen is always right. */
 public final class Weights {
+	/** From this many kilograms on the backpack is one size larger. */
+	private static final int[] PACKS = {25, 60, 120, 200, 320, 480, 700, 950, 1200};
+
 	private Weights() {
+	}
+
+	/** Size of the backpack, 1 to 10. @param before the size so far. It shrinks a little late, so it does not flicker at a border. */
+	public static int pack(int kg, int before) {
+		int size = 1;
+		for (int i = 0; i < PACKS.length; i++) if (kg >= PACKS[i] * (i + 2 <= before ? 0.93 : 1)) size = i + 2;
+		return size;
 	}
 
 	public static int total(Player player) {
