@@ -35,7 +35,6 @@ python3 tools/make_gene_icons.py # Icons der Gene, braucht Pillow und numpy
 python3 tools/make_gene_flesh.py # Muskeln und Hände mit Fingern, braucht Pillow und numpy
 python3 tools/sick_sounds.py     # Husten, Niesen und Co., siehe klang-quellen.md
 python3 tools/make_stands.py     # Markisen, Schilder und Menütafeln der Stände
-python3 tools/make_rare_frame.py # Goldener Rahmen der seltenen Events, braucht Pillow und numpy
 python3 tools/make_logo.py       # Logo und Icon, braucht Pillow
 python3 tools/make_storm.py     # Rauch, Gischt und Klang von Tornado und Tsunami, braucht Pillow
 python3 tools/make_snail.py      # Modell und Haut der Schnecke, braucht Pillow und numpy
