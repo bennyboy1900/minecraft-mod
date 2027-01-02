@@ -112,6 +112,27 @@ public final class BotEntity extends Mannequin {
 		wasUsing = using;
 	}
 
+	/** The same for somebody who learns to play from nothing. */
+	public void follow(dev.kilabor.life.Life f, double ox, double oy, double oz) {
+		setPos(f.x + ox, f.y + oy, f.z + oz);
+		yaw = dev.kilabor.sim.Body.wrap(yaw + dev.kilabor.sim.Body.wrap(f.yaw - yaw) * 0.6F);
+		pitch += (f.pitch - pitch) * 0.6F;
+		setYRot(yaw);
+		setXRot(pitch);
+		setYHeadRot(yaw);
+		setOnGround(f.ground);
+		setDeltaMovement(f.vx, f.vy, f.vz);
+		setSprinting(f.sprint);
+		setShiftKeyDown(f.sneak);
+		setPose(f.sneak ? Pose.CROUCHING : Pose.STANDING);
+		fallDistance = 0;
+		if (f.swings != swings) {
+			swings = f.swings;
+			swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		}
+		put(EquipmentSlot.MAINHAND, f.hand == null ? Items.AIR : Things.item(f.hand));
+	}
+
 	public void wear(Kit k) {
 		for (int i = 0; i < 4; i++) put(SLOTS[i], Gear.armor(home(), k, i));
 		put(EquipmentSlot.OFFHAND, k.shield() ? Items.SHIELD : k.arms().totems() > 0 ? Items.TOTEM_OF_UNDYING : Items.AIR);

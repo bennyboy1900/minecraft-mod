@@ -35,8 +35,6 @@ public final class Live {
 	private static final List<Session> SESSIONS = new java.util.concurrent.CopyOnWriteArrayList<>();
 	/** Copies for the screens, made on the server thread. */
 	public static volatile List<Session.View> views = List.of();
-	/** Those who run right now, also while somebody looks at a recording. */
-	public static volatile List<Session.View> racers = List.of();
 	public static volatile String title = "";
 	public static volatile Group group;
 	public static volatile boolean duel;
@@ -45,8 +43,6 @@ public final class Live {
 	/** Milliseconds a tick takes. */
 	public static volatile float load;
 	private static int tick;
-	/** A recording somebody looks at. The training may go on behind it. */
-	private static volatile dev.kilabor.play.Replay cinema;
 	/** Whether all bots shine and can be seen through walls. */
 	public static volatile boolean highlight;
 
@@ -64,13 +60,11 @@ public final class Live {
 	static void open(MinecraftServer s) {
 		server = s;
 		lab().playing = true;
-		if (ready()) dev.kilabor.play.Scout.early(s);
 	}
 
 	static void closed() {
 		stop();
 		server = null;
-		dev.kilabor.play.Replay.leave();
 		lab().playing = false;
 	}
 
@@ -81,7 +75,7 @@ public final class Live {
 	}
 
 	public static boolean busy() {
-		return !SESSIONS.isEmpty() || cinema != null;
+		return !SESSIONS.isEmpty();
 	}
 
 	public static List<Session> sessions() {
@@ -116,21 +110,10 @@ public final class Live {
 				session.close();
 			}
 		}
-		dev.kilabor.play.Lane.sweep(s);
-		var film = cinema;
-		if (film != null) try {
-			film.tick();
-		} catch (RuntimeException e) {
-			KiLabor.LOGGER.error("Aufnahme abgebrochen", e);
-			lab().problem = "Diese Aufnahme lässt sich nicht weiter abspielen";
-			leave(null);
-		}
-		if (tick % 5 == 0 || cinema != null) {
+		if (tick % 5 == 0) {
 			List<Session.View> all = new ArrayList<>();
-			if (cinema != null) all.addAll(cinema.views());
-			else for (Session session : SESSIONS) all.addAll(session.views());
+			for (Session session : SESSIONS) all.addAll(session.views());
 			views = all;
-			if (tick % 5 == 0) racers = cinema == null ? all : SESSIONS.stream().flatMap(x -> x.views().stream()).toList();
 			if (tick % 20 == 0) glow(s, all);
 			load = s.getAverageTickTimeNanos() / 1e6F;
 		}
@@ -140,7 +123,6 @@ public final class Live {
 	 * @param at his place in {@link #views} */
 	public static Bag bag(int at) {
 		if (at < 0) return null;
-		if (cinema != null) return at < cinema.views().size() ? cinema.bag(at) : null;
 		for (Session s : SESSIONS) {
 			int n = s.views().size();
 			if (at < n) return s.bag(at);
@@ -163,65 +145,40 @@ public final class Live {
 			if (v.entity() < 0) continue;
 			for (ServerLevel l : s.getAllLevels()) {
 				var body = l.getEntity(v.entity());
-				if (body instanceof dev.kilabor.play.Puppet) body.setGlowingTag(highlight);
 				if (!(body instanceof BotEntity e)) continue;
 				e.setGlowingTag(highlight);
-				e.crown(i == 0 && v.points() > 0, v.name(), v.group().config.color);
+				e.crown(i == 0 && v.points() > 0, v.name(), v.group() == null ? 0xFFFFFFFF : v.group().config.color);
 			}
 		}
 	}
 
-	/** Whether this is about the way to the dragon, live or from a recording. */
+	/** Whether this is about those who learn everything from nothing. */
 	public static boolean staged() {
-		return cinema != null || race() != null;
+		return watching() != null;
 	}
 
-	/** The next generation runs. */
-	public static void race(ServerPlayer watcher) {
-		race(watcher, null);
+	/** What is being looked at, or null. */
+	public static Watching watching() {
+		return SESSIONS.isEmpty() || !(SESSIONS.getFirst() instanceof Watching w) ? null : w;
 	}
 
-	/** @param free a round that does not count for the training, or null */
-	public static void race(ServerPlayer watcher, dev.kilabor.play.RunSession.Free free) {
-		// Whoever watches a recording is not torn out of it by the next generation.
-		end();
-		begin(new dev.kilabor.play.RunSession(server, free));
-		if (cinema == null) watch(watcher, SESSIONS.getFirst());
-	}
-
-	/** Shows a run that is over once more. */
-	public static void replay(dev.kilabor.play.Run run, int from, ServerPlayer watcher) {
-		if (race() == null) stop();
-		var old = cinema;
-		dev.kilabor.play.Replay r = dev.kilabor.play.Replay.of(server, run, from);
-		if (r == null) {
-			lab().problem = "Diese Aufnahme lässt sich nicht lesen";
+	/** Shows what they have learned. */
+	public static void look(Watching.Plan plan, ServerPlayer watcher) {
+		ServerLevel level = plan.wild() ? server.overworld() : server.getLevel(ARENA);
+		if (level == null) return;
+		stop();
+		BlockPos spot = BlockPos.ZERO;
+		if (plan.wild()) {
+			var r = new java.util.Random();
+			spot = home(level, level.getRespawnData().pos().offset(r.nextInt(6000) - 3000, 0, r.nextInt(6000) - 3000));
+		}
+		try {
+			begin(new Watching(plan, level, spot));
+		} catch (IllegalStateException e) {
+			lab().problem = e.getMessage();
 			return;
 		}
-		if (old != null) old.close();
-		cinema = r;
-		title = r.title();
-		views = r.views();
-		watch(watcher, r);
-	}
-
-	/** Enough of the recording, back to what is going on now. */
-	public static void leave(ServerPlayer watcher) {
-		var old = cinema;
-		cinema = null;
-		if (old == null) return;
-		old.close();
-		views = List.of();
-		title = SESSIONS.isEmpty() ? "" : SESSIONS.getFirst().title();
-		if (!SESSIONS.isEmpty()) watch(watcher, SESSIONS.getFirst());
-	}
-
-	public static dev.kilabor.play.RunSession race() {
-		return SESSIONS.isEmpty() || !(SESSIONS.getFirst() instanceof dev.kilabor.play.RunSession r) ? null : r;
-	}
-
-	public static dev.kilabor.play.Replay replay() {
-		return cinema;
+		watch(watcher, SESSIONS.getFirst());
 	}
 
 	/** Whether the bots are out in the real world and not in arenas. */
@@ -243,13 +200,6 @@ public final class Live {
 
 	/** Ends everything that is going on. */
 	public static void stop() {
-		var film = cinema;
-		cinema = null;
-		if (film != null) film.close();
-		end();
-	}
-
-	private static void end() {
 		for (Session s : SESSIONS) s.close();
 		SESSIONS.clear();
 		views = List.of();
@@ -316,8 +266,7 @@ public final class Live {
 	/** Keeps up with a bot that is being followed. Its surroundings only appear once somebody is there. */
 	public static void keep(ServerPlayer p, Session.View v) {
 		if (staged()) {
-			// Through every portal with it, each in a world of its own.
-			Session on = cinema != null ? cinema : SESSIONS.getFirst();
+			Session on = SESSIONS.getFirst();
 			ServerLevel to = on.level(v.bot());
 			Vec3 at = v.pos();
 			if (p.level() != to || p.position().distanceToSqr(at) > 20 * 20) {

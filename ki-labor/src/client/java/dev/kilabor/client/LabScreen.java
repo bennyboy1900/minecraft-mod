@@ -173,7 +173,6 @@ public final class LabScreen extends Table {
 	@Override
 	public void onClose() {
 		super.onClose();
-		LabWorld.wake();
 		if (Order.host() && Live.staged() && Follow.bot() >= 0) Deck.show();
 	}
 
@@ -187,15 +186,18 @@ public final class LabScreen extends Table {
 			say(lab().problem, Look.RED);
 			lab().problem = "";
 		}
+		if (!dev.kilabor.life.Academy.problem.isEmpty()) {
+			say(dev.kilabor.life.Academy.problem, Look.RED);
+			dev.kilabor.life.Academy.problem = "";
+		}
 	}
 
 	/** Two things to do, and nothing that belongs to only one of them. */
 	private void choose() {
 		d.centered("Was sollen deine Bots lernen?", W / 2, 42, 1.5F, Look.TEXT);
-		var champion = dev.kilabor.play.School.champion();
-		int next = dev.kilabor.play.School.classes().size();
-		area(0, Page.RACE, "dragon_head", "Speedrun", "Echte Läufe in echten Welten, vom ersten Holz bis zum Enderdrachen. Jeder Bot ist allein in seiner eigenen Kopie der Welt, und jeder Versuch macht die nächsten besser.",
-				next == 0 ? "Noch kein Lauf" : next + (next == 1 ? " Generation" : " Generationen") + " trainiert", champion == null ? "" : "Bester: " + RacePage.line(champion));
+		int n = dev.kilabor.life.Academy.generation();
+		area(0, Page.RACE, "wooden_pickaxe", "Minecraft lernen", "Bots, die am Anfang gar nichts können. Sie drücken Tasten, bekommen Belohnungen und finden alles selbst heraus: laufen, Holz, Werkzeug, Eisen, kämpfen, bauen.",
+				n == 0 ? "Können noch gar nichts" : "Generation " + n + (dev.kilabor.life.Academy.running() ? ", trainiert gerade" : ", pausiert"), n == 0 ? "" : "Zusammen geübt: " + Look.span(dev.kilabor.life.Academy.played()));
 		Group g = best(Quest.PVP);
 		area(1, Page.HOME, "mace", "PvP", "Bots lernen kämpfen, mit Schwert, Axt, Mace, Bogen und mehr. Schau ihnen in der Arena zu oder tritt selbst zum Duell an.",
 				g == null || g.samples == 0 ? "Können schon kämpfen" : "Generation " + g.last().number + (g.running ? ", trainiert gerade" : ", pausiert"), g == null || g.samples == 0 ? "" : "Geübt: " + Look.span(g.milliseconds / 1000));

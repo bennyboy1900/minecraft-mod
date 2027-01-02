@@ -15,13 +15,18 @@ public final class Policy {
 	public int updates;
 
 	public Policy(int obs, int width, int[] heads, long seed) {
+		this(obs, width, width, heads, seed);
+	}
+
+	/** @param second how wide the second layer of the actor is */
+	public Policy(int obs, int width, int second, int[] heads, long seed) {
 		this.obs = obs;
 		this.heads = heads;
 		int sum = 0;
 		for (int h : heads) sum += h;
 		logits = sum;
 		Rng rng = new Rng(seed);
-		actor = new Net(obs, width, width, sum).init(rng, 0.01F);
+		actor = new Net(obs, width, second, sum).init(rng, 0.01F);
 		critic = new Net(obs, width * 3 / 4, width / 2, 1).init(rng, 1);
 		actorAdam = new Adam(actor.p.length);
 		criticAdam = new Adam(critic.p.length);

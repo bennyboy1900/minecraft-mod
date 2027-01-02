@@ -5,9 +5,9 @@ import dev.kilabor.mc.KiLabor;
 import dev.kilabor.mc.Live;
 import dev.kilabor.mc.PlayerDuel;
 import dev.kilabor.mc.Session;
-import dev.kilabor.play.Genes;
-import dev.kilabor.play.School;
-import dev.kilabor.play.Stage;
+import dev.kilabor.life.Academy;
+import dev.kilabor.life.Task;
+import dev.kilabor.mc.Watching;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.CameraType;
@@ -120,24 +120,20 @@ public final class Follow {
 		if (n > 0) start(Math.floorMod((bot < 0 ? by > 0 ? -1 : 0 : bot) + by, n));
 	}
 
-	/** Where most is going on: a fight with the dragon beats everything, and after that whoever is furthest. */
+	/** Where most is going on: whoever is furthest, but never for long the same one. */
 	private static int exciting() {
 		List<Session.View> all = Live.views;
-		var race = Live.race();
-		if (race == null || Live.replay() != null) return best();
+		Watching w = Live.watching();
+		if (w == null) return best();
 		int best = -1;
 		double most = -1;
-		for (int i = 0; i < all.size() && i < race.runs().size(); i++) {
+		for (int i = 0; i < all.size() && i < w.pupils.size(); i++) {
 			Session.View v = all.get(i);
 			if (v.dead() || v.entity() < 0) continue;
-			var run = race.runs().get(i);
-			Stage far = run.far();
-			double now = (far == null ? 0 : far.ordinal() + 1) + (run.drill != null ? Math.max(0, run.drill.from.ordinal() - 1) * 0.9 - (far == null ? 0 : 1) : 0);
-			if (run.won() || v.doing().startsWith("Übung")) now = 0;
-			if (v.doing().contains("kämpft") || v.doing().contains("gießt")) now += 0.7;
-			if (v.doing().contains("Enderdrachen")) now += 5;
+			var l = w.pupils.get(i).lesson;
+			double now = (l.run ? l.reached * 2 : 0) + v.progress() + (l.task == Task.FIGHT || l.task == Task.BUILD ? 0.3 : 0);
 			// Nobody likes a camera that cannot make up its mind.
-			if (i == bot) now += 0.8;
+			if (i == bot) now += 0.5;
 			if (now > most) {
 				most = now;
 				best = i;
@@ -149,7 +145,7 @@ public final class Follow {
 	/** Whether the time runs faster than usual in the world on the screen. */
 	public static boolean hurries() {
 		var server = Live.server();
-		return server != null && server.tickRateManager().tickrate() > 21 && Live.busy() && Live.replay() == null;
+		return server != null && server.tickRateManager().tickrate() > 21 && Live.busy();
 	}
 
 	/** Ticks a second the world really manages. */
@@ -175,68 +171,54 @@ public final class Follow {
 
 	// ------------------------------------------------------------------ what has just happened
 
-	private static final java.util.Map<String, int[]> SEEN = new java.util.HashMap<>();
 	private static String news = "", newsIcon = "";
 	private static int newsBot, newsColor;
 	private static long newsTime;
-	private static School.Rise risen;
+	private static Academy.Rise risen;
+	private static Watching.News heard;
 
-	/** Notices when somebody gets a part of the way done. */
+	/** Notices when somebody reaches something, or when all of them have become better. */
 	private static void listen() {
-		var race = Live.race();
-		if (race == null || !race.started()) {
-			if (race == null) SEEN.clear();
-			return;
-		}
-		School.Rise up = School.rise;
+		Watching w = Live.watching();
+		if (w == null) return;
+		Academy.Rise up = Academy.rise;
 		if (up != null && up != risen) {
 			risen = up;
-			if (race.counts() && System.currentTimeMillis() - up.when() < 5000) {
-				news = "Besser geworden! " + up.leg().title + ": " + Genes.HANDS[up.level() - 1] + " → " + Genes.HANDS[up.level()] + (up.level() == 3 ? ", mit Moonwalk-Bridging" : "");
-				newsIcon = up.leg().icon;
-				newsBot = Math.max(0, bot);
-				newsColor = up.level() == 3 ? Look.GOLD : Look.GREEN;
-				newsTime = net.minecraft.util.Util.getMillis();
-				if (Live.replay() == null) Sound.good();
+			if (System.currentTimeMillis() - up.when() < 5000) {
+				tell(up.task().title + ": jetzt " + up.percent() + " % gelernt", up.task().icon, Math.max(0, bot), Look.GOLD);
+				Sound.good();
+				return;
 			}
 		}
-		var runs = race.runs();
-		if (SEEN.size() > 400) SEEN.clear();
-		for (int i = 0; i < runs.size(); i++) {
-			var r = runs.get(i);
-			int[] old = SEEN.get(r.id);
-			if (old == null) {
-				SEEN.put(r.id, r.at.clone());
-				continue;
-			}
-			for (Stage s : Stage.values()) {
-				int k = s.ordinal();
-				if (r.at[k] < 0 || old[k] >= 0) continue;
-				old[k] = r.at[k];
-				if (s == Stage.TOOLS) continue;
-				var record = r.drill == null ? School.fastest(s) : null;
-				boolean fast = r.drill == null && race.counts() && record != null && record.at[k] > r.at[k];
-				news = r.name + ": " + s.title + (r.drill == null ? " nach " + Stage.time(r.at[k]) : " (Übung, " + Stage.time(r.at[k]) + ")") + (fast ? " · neuer Rekord!" : "");
-				newsIcon = s.icon;
-				newsBot = i;
-				newsColor = fast || s == Stage.DRAGON ? Look.GOLD : Look.GREEN;
-				newsTime = net.minecraft.util.Util.getMillis();
-				if (Live.replay() == null && (fast || s == Stage.DRAGON)) Sound.good();
-			}
-		}
+		Watching.News n = w.news;
+		if (n == null || n == heard) return;
+		heard = n;
+		tell(n.name() + ": " + n.task().title + (w.plan.runs() || w.plan.wild() ? " nach " + time(n.ticks()) : " geschafft"), n.task().icon, n.bot(), Look.GREEN);
+	}
+
+	private static void tell(String what, String icon, int who, int color) {
+		news = what;
+		newsIcon = icon;
+		newsBot = who;
+		newsColor = color;
+		newsTime = net.minecraft.util.Util.getMillis();
+	}
+
+	/** Ticks as minutes and seconds. */
+	static String time(int ticks) {
+		return ticks <= 0 ? "–" : ticks / 1200 + ":" + String.format(Locale.ROOT, "%02d", ticks / 20 % 60);
 	}
 
 	/** Says it at the top of the screen for a moment. */
 	static void news(Table t, float wide, float y) {
 		float age = (net.minecraft.util.Util.getMillis() - newsTime) / 1000F;
-		if (age > 6 || Live.race() == null) return;
+		if (age > 6 || !Live.staged()) return;
 		Pen d = t.d;
 		float in = Look.out(Math.min(age * 4, (6 - age) * 3)), w = d.width(news, 1) + 34, x = (wide - w) / 2;
-		y -= 30 * (1 - in);
+		y -= 10 * (1 - in);
 		float o = t.spot("news", x, y, w, 22, b -> {
 			Sound.click();
 			director = false;
-			if (Live.replay() != null) Deck.live();
 			start(newsBot);
 			wanted = false;
 		}, "Klicken, um hinzuschauen");
@@ -289,10 +271,8 @@ public final class Follow {
 			shown = over;
 			LabScreen.show(Page.DUEL);
 		}
-		while (NEXT.consumeClick()) if (Live.replay() != null) Live.replay().step(1);
-		else turn(1);
-		while (LAST.consumeClick()) if (Live.replay() != null) Live.replay().step(-1);
-		else turn(-1);
+		while (NEXT.consumeClick()) turn(1);
+		while (LAST.consumeClick()) turn(-1);
 		while (WATCH.consumeClick()) {
 			if (bot >= 0) free();
 			else if (best() >= 0) {
@@ -304,7 +284,6 @@ public final class Follow {
 			if (bot >= 0 || before != null) stop();
 			return;
 		}
-		if (LabWorld.passive()) return;
 		listen();
 		if (wanted) {
 			wanted = false;
@@ -326,7 +305,6 @@ public final class Follow {
 			gone = 0;
 			return;
 		}
-		loads(client, v);
 		Entity e = v.entity() < 0 ? null : client.level.getEntity(v.entity());
 		if (e != null) {
 			name(e);
@@ -343,26 +321,6 @@ public final class Follow {
 			} else shot.tick(client, e);
 		}
 		if (++tick % (Live.staged() ? 3 : 10) == 0) Order.here(p -> Live.keep(p, v));
-	}
-
-	/** Ticks since the picture around the one in the recording is complete, or how long it has not been. */
-	private static int blank, last;
-	static boolean loading;
-
-	/** A recording does not go on while there is nothing to see of it. */
-	private static void loads(Minecraft client, Session.View v) {
-		var film = Live.replay();
-		loading = false;
-		if (film == null) return;
-		if (Math.abs(film.now() - last) > 60) blank = 0;
-		last = film.now();
-		Entity e = v.entity() < 0 ? null : client.level.getEntity(v.entity());
-		boolean there = e != null;
-		if (there) for (int x = -1; x < 2 && there; x++) for (int z = -1; z < 2 && there; z++) there = client.level.getChunkSource().hasChunk(e.chunkPosition().x() + x, e.chunkPosition().z() + z);
-		if (there) there = client.levelRenderer.isSectionCompiledAndVisible(e.blockPosition(), 1L);
-		if (there || ++blank > 20 * 12) return;
-		loading = !film.paused;
-		film.hold = System.nanoTime() + 300_000_000L;
 	}
 
 	/** The best of everybody who is practising here right now. */
@@ -443,107 +401,97 @@ public final class Follow {
 		d.round(x, y, w, h, 3, 0xD80C1720);
 	}
 
-	/** On the way to the dragon: who that is, what he does, how far he is, and how the others are doing. */
+	/** Those who learn: who that is, what he does, how far he is, and how the others are doing. */
 	static void staged(Pen d, Session.View v, int wide, int high, boolean deck) {
 		String menu = OPEN.getTranslatedKeyMessage().getString() + " Menü", watch = WATCH.getTranslatedKeyMessage().getString(), sides = LAST.getTranslatedKeyMessage().getString() + " " + NEXT.getTranslatedKeyMessage().getString();
-		var replay = Live.replay();
-		// The recording has nothing to do with whoever runs next door meanwhile.
-		var race = replay != null ? null : Live.race();
+		Watching on = Live.watching();
 		List<Session.View> all = Live.views;
-		if (all.isEmpty()) return;
+		if (on == null || all.isEmpty() || all.size() > on.pupils.size()) return;
 		Session.View s = v == null ? all.get(held < all.size() ? held : 0) : v;
-		int[] at = race != null ? race.runs().get(s.bot()).at : replay != null ? replay.run.at : new int[0];
-		if (at.length == 0) return;
-		Stage[] way = Stage.values();
+		Watching.Pupil me = on.pupils.get(s.bot());
+		boolean run = me.lesson.run;
+		Task task = me.lesson.task;
 		float w = 196;
-		boolean drills = race != null && race.runs().get(s.bot()).drill != null;
 		box(d, 6, 6, w, deck ? 67 : 76);
 		float name = Math.min(70, d.width(s.name(), 1.25F));
 		d.fitted(s.name(), 13, 12, 1.25F, 70, Look.TEXT);
-		int level = race != null ? race.runs().get(s.bot()).level() : replay.run.level();
-		d.fitted(Genes.HANDS[level], 18 + name, 14, 0.8F, w - 66 - 20 - name, RacePage.HAND[level]);
+		if (me.brain != null) d.fitted("Gen. " + me.brain.generation(), 18 + name, 14, 0.8F, w - 66 - 20 - name, Look.GOLD);
 		d.item("golden_apple", w - 62, 16, 9);
 		d.bar(w - 54, 14, 52, 4, s.health(), Look.RED);
-		String doing = s.dead() ? "Gestorben, fängt gleich wieder am Start an" : cap(s.doing());
-		d.fitted(doing, 13, 27, 1, w - 14, s.dead() ? Look.GOLD : Look.GREEN);
-		float step = (w - 14) / way.length;
-		int next = -1;
-		for (int i = 0; i < way.length; i++) {
-			boolean on = s.way().charAt(i) == '+';
-			if (!on && next < 0 && (!drills || i >= race.runs().get(s.bot()).drill.from.ordinal())) next = i;
-			float x = 13 + i * step;
-			if (i == next) d.round(x - 1, 40, step, 20, 2, Look.GOLD);
-			d.round(x, 41, step - 2, 18, 2, on ? 0xFF1F6A3A : Look.HOLE);
-			d.item(way[i].icon, x + (step - 2) / 2, 50, 13);
-			if (!on && i != next) d.round(x, 41, step - 2, 18, 2, 0x900B141B);
+		d.fitted(s.doing(), 13, 27, 1, w - 14, s.dead() ? Look.GOLD : Look.GREEN);
+		if (run) {
+			int next = steps(d, me, 13, 40, (w - 14) / Task.RUN.length, 20);
+			int last = s.way().lastIndexOf('+');
+			d.fitted(next < 0 ? "Alles geschafft in " + time(me.lesson.when[Task.RUN.length - 1]) : (last < 0 ? "" : Task.RUN[last].title + " nach " + time(me.lesson.when[last]) + " · ") + "Ziel: " + task.words, 13, 64, 0.85F, w - 14, Look.TEXT);
+		} else {
+			d.round(12, 40, 21, 20, 2, Look.HOLE);
+			d.item(task.icon, 22.5F, 50, 14);
+			d.fitted("Übung: " + task.title, 38, 41, 0.95F, w - 40, Look.TEXT);
+			d.bar(38, 53, w - 40, 4, s.progress(), Look.GREEN);
+			d.fitted(me.tries == 0 ? "Sein erster Versuch" : "Geschafft: " + me.wins + " von " + me.tries + " Versuchen", 13, 64, 0.85F, w - 14, Look.TEXT);
 		}
-		int last = s.way().lastIndexOf('+');
-		d.fitted(drills ? "Übt nur: " + race.runs().get(s.bot()).drill.about : next < 0 ? "Alles geschafft in " + Stage.time(at[way.length - 1]) : (last < 0 ? "" : way[last].title + " nach " + Stage.time(at[last]) + " · ") + "Nächster: " + way[next].title, 13, 64, 0.85F, w - 14, Look.TEXT);
-		if (!deck) d.fitted((v == null ? watch + " zurück zum Bot" : watch + " Kamera lösen") + (replay != null ? " · " + sides + " Schritt" : v == null ? " · Rechtsklick auf einen Bot: Inventar" : all.size() > 1 ? " · " + sides + " anderer Bot" : "") + " · " + menu, 13, 73, 0.75F, w - 14, Look.GREY);
-		if (replay != null) {
-			if (Minecraft.getInstance().options.keyPlayerList.isDown()) steps(d, s, at, next, wide - 176, 6);
-			if (deck) return;
-			// Where in the recording this is.
-			float x = 20, y = high - 62, l = Math.min(wide - 40, 360);
-			x = (wide - l) / 2F;
-			box(d, x - 8, y - 5, l + 16, 24);
-			d.fitted((replay.paused ? "Pause" : "Aufnahme") + " · " + Stage.time(replay.now()) + " von " + Stage.time(replay.length()), x, y - 1, 0.75F, l, Look.GREY);
-			d.rect(x, y + 11, l, 2, Look.HOLE);
-			d.rect(x, y + 11, l * replay.now() / Math.max(1, replay.length()), 2, Look.GREEN);
-			for (Stage g : way) if (replay.run.mark[g.ordinal()] >= 0) d.item(g.icon, x + l * replay.run.mark[g.ordinal()] / Math.max(1, replay.length()), y + 12, 9);
-			return;
-		}
-		if (race == null) return;
+		if (!deck) d.fitted((v == null ? watch + " zurück zum Bot" : watch + " Kamera lösen") + (v == null ? " · Rechtsklick auf einen Bot: Inventar" : all.size() > 1 ? " · " + sides + " anderer Bot" : "") + " · " + menu, 13, 73, 0.75F, w - 14, Look.GREY);
 		float rw = 128, rx = wide - rw - 6;
 		List<Session.View> order = Live.ranking(all), whole = order;
-		if (order.size() > 10) {
-			// The first nine, and the one that is being watched.
-			order = new java.util.ArrayList<>(whole.subList(0, 9));
-			order.add(v == null || order.contains(v) ? whole.get(9) : v);
+		int fit = deck ? 7 : 10;
+		if (order.size() > fit) {
+			// The first ones, and the one that is being watched.
+			order = new java.util.ArrayList<>(whole.subList(0, fit - 1));
+			order.add(v == null || order.contains(v) ? whole.get(fit - 1) : v);
 		}
-		if (deck && order.size() > 7) order = new java.util.ArrayList<>(order.subList(0, 7));
-		boolean tab = Minecraft.getInstance().options.keyPlayerList.isDown();
-		if (tab) steps(d, s, at, next, rx - 176, 6);
-		box(d, rx, 6, rw, (deck ? 29 : 38) + order.size() * 11);
-		d.fitted(race.title(), rx + 7, 11, 0.85F, rw - 14, Look.TEXT);
-		int wait = LabWorld.pause();
-		d.fitted(!race.started() ? "Die Welt wird gebaut … " + race.loaded + "/" + all.size() : race.over ? wait >= 0 ? "Nächste startet in " + wait + " s" : "Vorbei" : race.left() == 0 ? "Nachspielzeit: läuft noch zum Drachen" : "Noch " + Stage.time(race.left()), rx + 7, 20.5F, 0.75F, rw - 14, race.over ? Look.GOLD : Look.GREY);
+		boolean runs = on.plan.runs() || on.plan.wild();
+		if (run && Minecraft.getInstance().options.keyPlayerList.isDown()) steps(d, me, rx - 176, 6);
+		box(d, rx, 6, rw, (deck || !runs ? 29 : 38) + order.size() * 11);
+		d.fitted(on.title(), rx + 7, 11, 0.85F, rw - 14, Look.TEXT);
+		d.fitted(Academy.running() ? "Lernt im Hintergrund weiter: Gen. " + Academy.generation() : "Das Training ist pausiert", rx + 7, 20.5F, 0.75F, rw - 14, Academy.running() ? Look.GREEN : Look.GREY);
 		for (int i = 0; i < order.size(); i++) {
 			Session.View o = order.get(i);
+			Watching.Pupil p = on.pupils.get(o.bot());
 			float y = 31 + i * 11;
-			int far = o.way().lastIndexOf('+');
-			var run = race.runs().get(o.bot());
-			if (run.drill != null) {
-				// Only practises, so there is nothing to compare.
-				d.item(run.drill.to.icon, rx + 11, y + 3.5F, 8);
-				d.fitted(o.name(), rx + 18, y, 0.85F, 48, v != null && o.bot() == v.bot() ? Look.GREEN : Look.GREY);
-				d.right("übt " + run.drill.title, rx + rw - 7, y, 0.75F, Look.GREY);
-				continue;
+			int rank = i < fit - 1 ? i + 1 : whole.indexOf(o) + 1;
+			d.text(rank + ".", rx + 7, y, rank > 99 ? 0.6F : rank > 9 ? 0.7F : 0.85F, i == 0 && o.points() > 0 ? Look.GOLD : Look.GREY);
+			d.fitted(o.name(), rx + 18, y, 0.85F, 48, v != null && o.bot() == v.bot() ? Look.GREEN : Look.TEXT);
+			if (p.lesson.run) {
+				int far = o.way().lastIndexOf('+');
+				if (far >= 0) d.item(Task.RUN[far].icon, rx + 74, y + 3.5F, 9);
+				d.right(far < 0 ? "–" : time(p.lesson.when[far]), rx + rw - 7, y, 0.8F, Look.GREY);
+			} else {
+				d.item(p.lesson.task.icon, rx + 74, y + 3.5F, 9);
+				d.right(p.wins + " von " + p.tries, rx + rw - 7, y, 0.8F, Look.GREY);
 			}
-			boolean me = v != null && o.bot() == v.bot();
-			int rank = i < 9 ? i + 1 : whole.indexOf(o) + 1;
-			d.text(rank + ".", rx + 7, y, rank > 99 ? 0.6F : rank > 9 ? 0.7F : 0.85F, i == 0 && far >= 0 ? Look.GOLD : Look.GREY);
-			d.fitted(o.name(), rx + 18, y, 0.85F, 48, me ? Look.GREEN : Look.TEXT);
-			if (far >= 0) d.item(way[far].icon, rx + 74, y + 3.5F, 9);
-			d.right(far < 0 ? "–" : Stage.time(race.runs().get(o.bot()).at[far]), rx + rw - 7, y, 0.8F, Look.GREY);
 		}
-		if (!deck) d.fitted(Minecraft.getInstance().options.keyPlayerList.getTranslatedKeyMessage().getString() + " halten: alle Schritte", rx + 7, 33 + order.size() * 11, 0.7F, rw - 14, Look.GREY);
+		if (!deck && runs) d.fitted(Minecraft.getInstance().options.keyPlayerList.getTranslatedKeyMessage().getString() + " halten: alle Schritte", rx + 7, 33 + order.size() * 11, 0.7F, rw - 14, Look.GREY);
+	}
+
+	/** The whole way as a row of pictures. @return the step he is at, or -1 if he has done them all */
+	private static int steps(Pen d, Watching.Pupil p, float x, float y, float step, float h) {
+		int next = -1;
+		for (int i = 0; i < Task.RUN.length; i++) {
+			boolean on = p.lesson.when[i] > 0;
+			if (!on && next < 0) next = i;
+			float at = x + i * step;
+			if (i == next) d.round(at - 1, y, step, h, 2, Look.GOLD);
+			d.round(at, y + 1, step - 2, h - 2, 2, on ? 0xFF1F6A3A : Look.HOLE);
+			d.item(Task.RUN[i].icon, at + (step - 2) / 2, y + h / 2, 13);
+			if (!on && i != next) d.round(at, y + 1, step - 2, h - 2, 2, 0x900B141B);
+		}
+		return next;
 	}
 
 	/** Every step by its number and name, and when this one got there. */
-	private static void steps(Pen d, Session.View s, int[] at, int next, float x, float y) {
-		Stage[] way = Stage.values();
+	private static void steps(Pen d, Watching.Pupil p, float x, float y) {
 		float w = 170;
-		box(d, x, y, w, 24 + way.length * 14);
-		d.fitted("Die Schritte · " + s.name(), x + 8, y + 6, 0.95F, w - 16, Look.TEXT);
-		for (int i = 0; i < way.length; i++) {
+		box(d, x, y, w, 24 + Task.RUN.length * 14);
+		d.fitted("Die Schritte · " + p.name, x + 8, y + 6, 0.95F, w - 16, Look.TEXT);
+		for (int i = 0; i < Task.RUN.length; i++) {
 			float r = y + 20 + i * 14;
-			boolean on = at[i] >= 0;
-			if (i == next) d.round(x + 4, r - 1.5F, w - 8, 13, 2, 0xFF3A3213);
-			d.right(i + 1 + ".", x + 20, r + 1.5F, 0.85F, on ? Look.GREEN : i == next ? Look.GOLD : Look.GREY);
-			d.item(way[i].icon, x + 30, r + 5, 11);
-			d.fitted(way[i].title, x + 40, r + 1.5F, 0.85F, 84, on ? Look.GREEN : i == next ? Look.GOLD : Look.GREY);
-			d.right(on ? Stage.time(at[i]) : i == next ? "dran" : "–", x + w - 8, r + 1.5F, 0.8F, on ? Look.TEXT : i == next ? Look.GOLD : Look.GREY);
+			int at = p.lesson.when[i];
+			boolean on = at > 0, next = !on && i == p.lesson.task.step;
+			if (next) d.round(x + 4, r - 1.5F, w - 8, 13, 2, 0xFF3A3213);
+			d.right(i + 1 + ".", x + 20, r + 1.5F, 0.85F, on ? Look.GREEN : next ? Look.GOLD : Look.GREY);
+			d.item(Task.RUN[i].icon, x + 30, r + 5, 11);
+			d.fitted(Task.RUN[i].title, x + 40, r + 1.5F, 0.85F, 84, on ? Look.GREEN : next ? Look.GOLD : Look.GREY);
+			d.right(on ? time(at) : next ? "dran" : "–", x + w - 8, r + 1.5F, 0.8F, on ? Look.TEXT : next ? Look.GOLD : Look.GREY);
 		}
 	}
 
